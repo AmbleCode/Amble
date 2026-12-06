@@ -1,13 +1,13 @@
 import type {
-  SongBotAccessRequest,
-  SongBotAccessResult,
-  SongBotAccessSnapshot,
-  SongBotConnectionMode,
-} from "@getpaseo/protocol/song-connections";
+  BotAccessRequest,
+  BotAccessResult,
+  BotAccessSnapshot,
+  BotConnectionMode,
+} from "@getpaseo/protocol/bot-connections";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { DotsData } from "../model";
 
-type Mutation = Exclude<SongBotAccessRequest, { action: "access_read" }>;
+type Mutation = Exclude<BotAccessRequest, { action: "access_read" }>;
 /** One edit, without the revision: the model sends it against the view it was made on. */
 export type BotAccessChange = Mutation extends infer Request
   ? Request extends Mutation
@@ -17,7 +17,7 @@ export type BotAccessChange = Mutation extends infer Request
 
 export interface BotAccessState {
   status: "loading" | "loaded" | "failed";
-  access: SongBotAccessSnapshot | null;
+  access: BotAccessSnapshot | null;
   /** The change being saved; controls stay disabled until the computer answers. */
   pending: BotAccessChange | null;
   /** A diagnostic code from the last read or save. */
@@ -30,7 +30,7 @@ const code = (error: unknown) =>
 
 /** One computer's Bot settings for one mounted page. The computer owns every value shown. */
 export function createBotAccessModel(ports: {
-  request(request: SongBotAccessRequest): Promise<SongBotAccessResult>;
+  request(request: BotAccessRequest): Promise<BotAccessResult>;
 }) {
   let state: BotAccessState = { status: "loading", access: null, pending: null, error: null };
   let disposed = false;
@@ -97,12 +97,12 @@ export function createBotAccessModel(ports: {
 }
 export type BotAccessModel = ReturnType<typeof createBotAccessModel>;
 
-const STRICTNESS: Record<SongBotConnectionMode, number> = { off: 2, ask: 1, allowed: 0 };
+const STRICTNESS: Record<BotConnectionMode, number> = { off: 2, ask: 1, allowed: 0 };
 /** The computer and Bot settings both apply, so the stricter one decides. */
 export function effectiveBotMode(
-  host: SongBotConnectionMode,
-  bot: SongBotConnectionMode,
-): SongBotConnectionMode {
+  host: BotConnectionMode,
+  bot: BotConnectionMode,
+): BotConnectionMode {
   return STRICTNESS[host] >= STRICTNESS[bot] ? host : bot;
 }
 
@@ -110,8 +110,8 @@ export interface BotSettingsRow {
   dotId: string;
   /** Null when this device does not know the Bot the computer holds settings for. */
   name: string | null;
-  mode: SongBotConnectionMode;
-  effective: SongBotConnectionMode;
+  mode: BotConnectionMode;
+  effective: BotConnectionMode;
   connectionsOn: number;
 }
 
@@ -122,7 +122,7 @@ export interface BotSettingsRow {
 export function botSettingsRows(input: {
   data: DotsData;
   serverId: string;
-  access: SongBotAccessSnapshot | null;
+  access: BotAccessSnapshot | null;
 }): BotSettingsRow[] {
   const { data, serverId, access } = input;
   const saved = new Map(access?.bots.map((bot) => [bot.dotId, bot]));

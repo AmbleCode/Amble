@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useHostFeature } from "@/runtime/host-features";
 import { hostDisplayName } from "@/hosts/host-display-name";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { useBotsCreationReview } from "./review";
 import { useBotsDraftPolicy } from "./use-draft-policy";
 import { runScheduleSummary, useBotRunSchedule } from "../run-schedule";
@@ -13,7 +13,7 @@ import { styles } from "../styles";
 type HostLabel = Parameters<typeof hostDisplayName>[0];
 
 /**
- * A Bot chat started in the app sends its reviewed Bot request (`song`) with the create request, so the
+ * A Bot chat started in the app sends its reviewed Bot request (`bot`) with the create request, so the
  * host connects the new chat to the Owner's Bot connections before its first prompt (ADR-0360). It
  * applies wherever a Bot draft is sent from. Only a draft that belongs to no Bot is an ordinary chat:
  * a Bot draft whose request this device does not hold is held back.
@@ -41,7 +41,7 @@ export function useBotsChatCreation(input: {
   const { checkpoint, intent } = review;
   const { confirm } = draft;
   /** Locks the reviewed request for this send; refuses rather than sending an ordinary chat. */
-  const prepare = useCallback(async (): Promise<SongCreationIntent | undefined> => {
+  const prepare = useCallback(async (): Promise<BotCreationIntent | undefined> => {
     if (blocked) throw new Error("SONG_CREATION_REVIEW_REQUIRED");
     await confirm();
     await checkpoint();

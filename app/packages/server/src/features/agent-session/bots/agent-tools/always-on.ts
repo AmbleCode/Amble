@@ -1,4 +1,4 @@
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import {
   ALWAYS_ON_PROMPT,
   defaultAlwaysOnSchedule,
@@ -122,12 +122,12 @@ export function ensureAlwaysOnForAgent(input: {
 export async function applyChatRunSchedule(input: {
   agentId: string;
   dotId: string;
-  choice: SongRunSchedule | undefined;
+  choice: BotRunSchedule | undefined;
   getAgent: Parameters<typeof ensureAlwaysOnForAgent>[0]["getAgent"];
   scheduleService: AlwaysOnScheduleService;
   setLabels(agentId: string, labels: Record<string, string>): Promise<void>;
   /** The Bot's saved schedule on this computer. Throws when it cannot be read. */
-  saved?(dotId: string): Promise<SongRunSchedule | undefined>;
+  saved?(dotId: string): Promise<BotRunSchedule | undefined>;
   log: AlwaysOnPorts["log"];
 }): Promise<void> {
   const { agentId, dotId } = input;

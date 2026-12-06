@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
-  SongRunAuditAnswerFilters,
-  SongRunAuditEntry as BotsRunAuditEntry,
-  SongRunAuditRequest,
-  SongRunAuditResult,
-} from "@getpaseo/protocol/song-run-audit";
+  BotRunAuditAnswerFilters,
+  BotRunAuditEntry as BotsRunAuditEntry,
+  BotRunAuditRequest,
+  BotRunAuditResult,
+} from "@getpaseo/protocol/bot-run-audit";
 import { appendEntries, classifyAuditError, type RunAuditReadError } from "./model";
 
 export interface RunAuditClient {
-  songRunAudit(request: SongRunAuditRequest): Promise<SongRunAuditResult>;
+  songRunAudit(request: BotRunAuditRequest): Promise<BotRunAuditResult>;
 }
 
 interface State {
@@ -20,14 +20,14 @@ interface State {
 const PAGE = 50;
 
 /** `filters` must keep its identity while unchanged: a new one reloads the rows. */
-export function useRunAudit(client: RunAuditClient, filters: SongRunAuditAnswerFilters) {
+export function useRunAudit(client: RunAuditClient, filters: BotRunAuditAnswerFilters) {
   const [state, setState] = useState<State>({ status: "loading", entries: [], next: null });
   const [moreFailed, setMoreFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   // A response only applies while it belongs to the newest filter or reload.
   const generation = useRef(0);
   const query = useCallback(
-    (beforeSeq?: number): SongRunAuditRequest => ({
+    (beforeSeq?: number): BotRunAuditRequest => ({
       action: "query",
       query: {
         limit: PAGE,

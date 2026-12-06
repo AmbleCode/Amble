@@ -1,5 +1,5 @@
 import { create, type StoreApi, type UseBoundStore } from "zustand";
-import type { SongPetEntry, SongPetsRequest, SongPetsResult } from "@getpaseo/protocol/song-pets";
+import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@getpaseo/protocol/bot-pets";
 import type { CustomPetRecord } from "./custom-pets";
 
 // COMPAT(songPetLibrary): imported pets live on the person's own computers (hosts) that advertise
@@ -8,7 +8,7 @@ import type { CustomPetRecord } from "./custom-pets";
 
 /** The one host call this store needs. */
 export interface PetLibraryClient {
-  songPets(request: SongPetsRequest): Promise<SongPetsResult>;
+  botPets(request: BotPetsRequest): Promise<BotPetsResult>;
 }
 
 /** What this device already holds locally, which the library reconciles with each host. */
@@ -40,7 +40,7 @@ export interface HostPetsDependencies {
 
 interface HostLibrary {
   client: PetLibraryClient;
-  entries: readonly SongPetEntry[];
+  entries: readonly BotPetEntry[];
   ready: boolean;
 }
 
@@ -77,7 +77,7 @@ export function createHostPetsStore(
       });
     const attached = () => Object.entries(get().hosts);
     async function put(client: PetLibraryClient, record: CustomPetRecord, blob: Blob) {
-      await client.songPets({
+      await client.botPets({
         action: "put",
         id: record.id,
         name: record.name,
@@ -107,9 +107,9 @@ export function createHostPetsStore(
       async refresh(serverId) {
         const client = get().hosts[serverId]?.client;
         if (!client) return;
-        let result: SongPetsResult;
+        let result: BotPetsResult;
         try {
-          result = await client.songPets({ action: "list" });
+          result = await client.botPets({ action: "list" });
         } catch {
           // Unreachable or denied: keep what we last knew; this device's pets are untouched.
           return;
@@ -143,7 +143,7 @@ export function createHostPetsStore(
             if (localIds.has(pet.id)) continue;
             if (get().hosts[serverId]?.client !== client) return;
             try {
-              const got = await client.songPets({ action: "get", id: pet.id });
+              const got = await client.botPets({ action: "get", id: pet.id });
               if (got.type !== "pet" || got.pet.revision !== pet.revision) continue;
               await deps.local.saveLocal(
                 {
@@ -168,7 +168,7 @@ export function createHostPetsStore(
         await deps.saveSynced(serverId, [...synced]);
         if (get().hosts[serverId]?.client !== client) return;
         try {
-          const after = await client.songPets({ action: "list" });
+          const after = await client.botPets({ action: "list" });
           if (after.type === "list") patchHost(serverId, { entries: after.pets });
         } catch {
           /* the first list stands */
@@ -189,7 +189,7 @@ export function createHostPetsStore(
         const run = (async () => {
           if (!client) return null;
           try {
-            const result = await client.songPets({ action: "get", id });
+            const result = await client.botPets({ action: "get", id });
             if (result.type !== "pet" || result.pet.revision !== entry.revision) return null;
             const url = deps.materialize
               ? deps.materialize(result.data, result.pet.mime, `${id}-${result.pet.revision}`)
@@ -225,7 +225,7 @@ export function createHostPetsStore(
       async removeEverywhere(id) {
         for (const [serverId, host] of attached()) {
           try {
-            await host.client.songPets({ action: "remove", id });
+            await host.client.botPets({ action: "remove", id });
             const synced = new Set(await deps.loadSynced(serverId));
             synced.delete(id);
             await deps.saveSynced(serverId, [...synced]);

@@ -58,7 +58,7 @@ async function readRuns(serverId: string, id: string): Promise<ScheduleRun[]> {
   return result.schedule.runs;
 }
 
-/** Registers the schedule's own saved conversation with the host Song runtime. */
+/** Registers the schedule's own saved conversation with the host Bot runtime. */
 async function enrollConversation(input: {
   data: DotsData;
   schedule: ScheduleSummary;
@@ -119,7 +119,7 @@ function SavedRuns({ runs }: { runs: readonly ScheduleRun[] }) {
 /**
  * Pause, resume, run now, edit and delete for one schedule of a Bot. These are the same host
  * schedule RPCs and form every other schedule uses; Resume and Run now first register the
- * Bot's conversation with the host Song runtime, exactly as creating a schedule does. A request
+ * Bot's conversation with the host Bot runtime, exactly as creating a schedule does. A request
  * whose outcome is unknown blocks further changes until its saved runs have been inspected.
  */
 export function BotScheduleControls({
@@ -221,7 +221,7 @@ export function BotScheduleControls({
   }, [onChanged]);
   const blocked = busy || uncertain;
   return (
-    <View style={styles.root} testID={`song-activity-schedule-controls-${scheduleId}`}>
+    <View style={styles.root} testID={`bot-activity-schedule-controls-${scheduleId}`}>
       <View style={styles.row}>
         <Button size="sm" variant="outline" disabled={busy} onPress={inspectRuns}>
           {t("Inspect runs")}

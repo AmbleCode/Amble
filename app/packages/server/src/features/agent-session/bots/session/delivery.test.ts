@@ -8,7 +8,7 @@ import {
   createBotsSessionHandler,
 } from "./index.js";
 import type { BotsSessionServices } from "./index.js";
-import { SongResponsibilitySchema } from "@getpaseo/protocol/song-responsibilities";
+import { BotResponsibilitySchema } from "@getpaseo/protocol/bot-responsibilities";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 
 const payload = { agentId: "researcher", requestId: "enable-attempt", reason: "paused" as const };
@@ -112,7 +112,7 @@ test("an event with the enable request identity never consumes the voice RPC rep
 });
 
 test.each([false, true])(
-  "Music feature flags retain false service values and owner authority=%s",
+  "Bot feature flags retain false service values and owner authority=%s",
   (ownerAllowed) => {
     const handler = createBotsSessionHandler({
       services: { runtime: {}, computer: {}, creation: {} } as BotsSessionServices,
@@ -124,8 +124,8 @@ test.each([false, true])(
     });
     expect(
       botsSessionFeatureFlags({
-        allowsSongPages: () => false,
-        allowsSongCapability: handler.allows,
+        allowsBotPages: () => false,
+        allowsBotCapability: handler.allows,
       }),
     ).toEqual({
       songPages: false,
@@ -181,7 +181,7 @@ test.each([false, true])(
 );
 
 function ruleRecord() {
-  return SongResponsibilitySchema.parse({
+  return BotResponsibilitySchema.parse({
     id: "rule",
     target: {
       dotId: "dot",
@@ -229,8 +229,8 @@ test.each([
   "source-rule advertisement requires each service and peer capability: missing=%s",
   (missing) => {
     const flags = botsSessionFeatureFlags({
-      allowsSongPages: () => false,
-      allowsSongCapability: (feature) =>
+      allowsBotPages: () => false,
+      allowsBotCapability: (feature) =>
         feature !== missing && (feature === "responsibilities" || feature === "connections"),
       supports: (capability) => capability !== missing,
     });
@@ -272,8 +272,8 @@ test.each([
   "Bot chat creation is advertised only when the host can connect one: creation=%s pages=%s",
   (creation, pages, advertised) => {
     const flags = botsSessionFeatureFlags({
-      allowsSongPages: () => pages,
-      allowsSongCapability: (feature) => feature === "creation" && creation,
+      allowsBotPages: () => pages,
+      allowsBotCapability: (feature) => feature === "creation" && creation,
     });
     expect(flags.songChatCreation).toBe(advertised);
   },
@@ -316,7 +316,7 @@ test.each([false, true])(
     else {
       expect(Object.hasOwn(returned, "sourceRule")).toBe(false);
       expect(() =>
-        SongResponsibilitySchema.omit({ sourceRule: true }).strict().parse(returned),
+        BotResponsibilitySchema.omit({ sourceRule: true }).strict().parse(returned),
       ).not.toThrow();
     }
   },

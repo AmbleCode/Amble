@@ -1,4 +1,4 @@
-import type { SongRuntimeCallEndedPayload } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeCallEndedPayload } from "@getpaseo/protocol/bot-runtime";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 type CallEnded = Extract<SessionOutboundMessage, { type: "song.runtime.call-ended" }>;
@@ -11,7 +11,7 @@ export function deliverBotsCallEnded(
     authorize(message: CallEnded): boolean;
     emit(message: CallEnded, source?: object): void;
   },
-  payload: SongRuntimeCallEndedPayload,
+  payload: BotRuntimeCallEndedPayload,
 ): void {
   const message: CallEnded = { type: "song.runtime.call-ended", payload };
   if (!ports.authorize(message)) return;

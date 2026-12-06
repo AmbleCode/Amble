@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongCreationIntentSchema } from "@getpaseo/protocol/song-creation";
+import { BotCreationIntentSchema } from "@getpaseo/protocol/bot-creation";
 import type { BotsDraftPolicyStorage } from "./repository";
 
 export const BotsSendReviewSchema = z.strictObject({
@@ -8,7 +8,7 @@ export const BotsSendReviewSchema = z.strictObject({
   serverId: z.string().min(1).max(200),
   snapshot: z.string().max(65536),
   provider: z.string().nullable(),
-  intent: SongCreationIntentSchema,
+  intent: BotCreationIntentSchema,
   approved: z.string().nullable(),
   locked: z.boolean(),
 });

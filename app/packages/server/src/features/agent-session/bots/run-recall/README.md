@@ -16,7 +16,7 @@ global state, and has no import-time side effects.
 - **Authority.** `authorizeBot` (live unarchived Chords bot, owner authority, project grant) is
   re-read after every await, by the search owner around each cache read, and once more before
   results are returned. Failure throws `CHORDS_RECALL_DENIED` and drops all excerpts.
-- **Pause.** `assertRuntimeRunning` (`songRuntime.assertOwnerRunning`) is checked first in every
+- **Pause.** `assertRuntimeRunning` (`botRuntime.assertOwnerRunning`) is checked first in every
   authority check. While Chords is paused the tool fails closed with `CHORDS_RECALL_PAUSED`
   ("Chords is paused ...") and no excerpt leaves; any other runtime failure is `CHORDS_RECALL_DENIED`.
 - **Bounds.** Query 256 characters; at most 5 matches; excerpts at most 512 bytes (the owner

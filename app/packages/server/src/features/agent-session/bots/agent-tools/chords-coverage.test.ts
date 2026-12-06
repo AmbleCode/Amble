@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 /**
  * ADR-0108 coverage guard. Every Chords owner RPC needs an explicit decision: agent tools that
- * control it, or a reason it is owner-only. A new `song.*.request` fails this test until someone
+ * control it, or a reason it is owner-only. A new `bot.*.request` fails this test until someone
  * records that decision, so a Chords control cannot ship UI-only by accident.
  *
  * `gap` means the owner wants a tool and none exists yet (docs/plan/chords-agent-control-20261103.md).

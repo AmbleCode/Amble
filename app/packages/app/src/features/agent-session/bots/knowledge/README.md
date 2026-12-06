@@ -1,6 +1,6 @@
-# Song research, memories and reviewed learning
+# Bot research, memories and reviewed learning
 
-Public entry: `index.ts`. `BotsKnowledgePanel` composes the existing Song document,
+Public entry: `index.ts`. `BotsKnowledgePanel` composes the existing Bot document,
 specialist, canonical conversation and injected host/composer ports. Its exact
 target is `{serverId,workspaceId,agentId,draftId,dotId}`. Research preparation now
 receives `prepareResearch(target,dot,task)`; the panel's own conversation picker
@@ -25,7 +25,7 @@ Memory editing is explicit and revision checked. Recall reads current authorized
 enabled records before calling the unsent composer. Preferred
 `reviewProjectMemory(target,memory)` lets Root re-fetch its current revision,
 validate canonical agent/workspace/project and compose the actual
-`openProjectMemory` / `ProjectMemoryPanel`. `stageSongMemoryInProjectBrief` stages
+`openProjectMemory` / `ProjectMemoryPanel`. `stageBotMemoryInProjectBrief` stages
 only into an empty existing draft; explicit Save and filesystem revision/conflict
 authority remain there. Static legacy `projectMemory` is used only for a matching
 conversation when the preferred port is absent. A denied preferred review never

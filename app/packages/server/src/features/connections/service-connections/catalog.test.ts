@@ -174,7 +174,7 @@ describe("Connections production tool wiring", () => {
       ).toBeUndefined();
     const restricted = createPaseoToolCatalog({
       ...f.dependencies,
-      assertSongSlackToolDispatch: async () => {
+      assertBotSlackToolDispatch: async () => {
         throw new Error("SONG_SLACK_TOOL_DENIED");
       },
     });

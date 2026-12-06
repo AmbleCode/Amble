@@ -38,7 +38,7 @@ async function computer() {
         fence = structuredClone(value);
       },
     },
-    isSongAgent: async () => false,
+    isBotAgent: async () => false,
   });
   await runtime.enrollAgent(
     { ...owner, authorizeAgent: async () => true },

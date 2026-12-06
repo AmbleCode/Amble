@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-  SongRoomTranscriptRequest,
-  SongRoomTranscriptResult,
-} from "@getpaseo/protocol/song-room-transcript";
+  BotRoomTranscriptRequest,
+  BotRoomTranscriptResult,
+} from "@getpaseo/protocol/bot-room-transcript";
 import { appendOlder, classifyTranscriptError, type TranscriptFailure } from "./transcript-model";
 
 export interface RoomTranscriptClient {
-  songRoomTranscript(request: SongRoomTranscriptRequest): Promise<SongRoomTranscriptResult>;
+  songRoomTranscript(request: BotRoomTranscriptRequest): Promise<BotRoomTranscriptResult>;
 }
 
 export type TranscriptPhase = "loading" | "ready" | TranscriptFailure;

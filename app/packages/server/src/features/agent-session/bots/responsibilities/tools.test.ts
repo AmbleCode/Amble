@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { expect, test, vi } from "vitest";
 import {
-  SongResponsibilitiesRequestSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilitiesResult,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequestSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilitiesResult,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotsResponsibilitiesService } from "./service.js";
 import type { BotsResponsibilityAccess } from "./contracts.js";
@@ -32,7 +32,7 @@ function fixture() {
     authorize: async () => true,
     assertCurrent: vi.fn(),
   };
-  const result: SongResponsibilitiesResult = {
+  const result: BotResponsibilitiesResult = {
     type: "responsibility",
     nextRequestId: "2",
     record: {
@@ -95,8 +95,8 @@ test("registered self-create advertises creation fields and dispatches the exact
   expect(tool.inputSchema).toBeInstanceOf(z.ZodType);
   const schema = tool.inputSchema as z.ZodType;
   expect(schema.parse(input)).toEqual(input);
-  const request: SongResponsibilitiesRequest = { action: "create", target, ...input };
-  expect(SongResponsibilitiesRequestSchema.parse(request)).toEqual(request);
+  const request: BotResponsibilitiesRequest = { action: "create", target, ...input };
+  expect(BotResponsibilitiesRequestSchema.parse(request)).toEqual(request);
   expect(await tool.handler(input, {})).toEqual({
     content: [{ type: "text", text: JSON.stringify(f.result) }],
     structuredContent: f.result,

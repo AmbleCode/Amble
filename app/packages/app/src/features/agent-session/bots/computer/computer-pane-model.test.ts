@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type {
-  SongLiveBrowserResult,
-  SongLiveControlState,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserResult,
+  BotLiveControlState,
+} from "@getpaseo/protocol/bot-live-browser";
 import { computerScreenModel, type ComputerScreenInput } from "./computer-pane-model";
 import { botsComputerPaneKeys as K } from "./computer-pane-keys";
 import { botsComputerPaneResources } from "../../../../i18n/resources/bots-computer-pane";
 
-const idle: SongLiveControlState = {
+const idle: BotLiveControlState = {
   botId: "b",
   holder: "bot",
   heldBy: null,
@@ -16,9 +16,9 @@ const idle: SongLiveControlState = {
   recoveryRequired: false,
 };
 const result = (
-  state: Partial<SongLiveControlState>,
-  extra: Partial<SongLiveBrowserResult> = {},
-): SongLiveBrowserResult => ({
+  state: Partial<BotLiveControlState>,
+  extra: Partial<BotLiveBrowserResult> = {},
+): BotLiveBrowserResult => ({
   state: { ...idle, ...state },
   heldByYou: false,
   interactive: true,
@@ -37,7 +37,7 @@ const input = (over: Partial<ComputerScreenInput> = {}): ComputerScreenInput => 
   localWebview: false,
   ...over,
 });
-const holding = (extra: Partial<SongLiveBrowserResult> = {}) =>
+const holding = (extra: Partial<BotLiveBrowserResult> = {}) =>
   result({ holder: "human", heldBy: "me" }, { heldByYou: true, ...extra });
 
 describe("computerScreenModel", () => {

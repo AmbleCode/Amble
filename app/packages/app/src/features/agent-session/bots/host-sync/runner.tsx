@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { z } from "zod";
 import AsyncStorage from "@/storage/legacy-key-storage";
-import { SongBotDocumentSchema } from "@getpaseo/protocol/song-bots";
+import { BotDocumentSchema } from "@getpaseo/protocol/bots";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -17,7 +17,7 @@ import { adoptionPorts, loadOwnership, ownerFor } from "./ownership-storage";
 const ids = z.array(z.string().min(1).max(120)).max(512);
 const CacheSchema = z.strictObject({
   generation: z.number().int().safe().nonnegative(),
-  document: SongBotDocumentSchema,
+  document: BotDocumentSchema,
   tracked: z.strictObject({ bots: ids, spaces: ids, projects: ids, chats: ids }),
   migrated: z.boolean(),
 });
@@ -89,7 +89,7 @@ function HostLinkRunner({
   const online = isHostRuntimeConnected(runtime);
   const info = session?.client === client ? session?.serverInfo : null;
   const owner = info?.permissions?.includes("daemon.manage") === true;
-  const supported = info?.features?.songBotSync === true && typeof client?.songBots === "function";
+  const supported = info?.features?.songBotSync === true && typeof client?.bots === "function";
   const linkable = !!client && online && owner && supported;
 
   const controller = useMemo(() => {
@@ -101,7 +101,7 @@ function HostLinkRunner({
       owns: ownerFor(serverId),
       adoption: adoptionPorts(serverId, repository),
       current: () => linkIsCurrent(serverId, client, epoch),
-      request: (input) => client.songBots(input),
+      request: (input) => client.bots(input),
     });
     // The link is rebuilt for a new connection; `linkable` already folds in the live checks.
   }, [linkable, client, epoch, repository, serverId]);

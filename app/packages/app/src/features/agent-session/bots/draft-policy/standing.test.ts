@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { createLockedBotsCreationLoader } from "./locked-creation";
 import { makeBotsDraftPolicy } from "./model";
@@ -50,7 +50,7 @@ const withDot = (change: Partial<Dot>): DotsData => ({ ...data, dots: [{ ...dot,
 const judge = (current: DotsData, saved = stored, draftId = "draft") =>
   judgeBotsDraft({ data: current, draftId, stored: saved, ordinaryChosen: false });
 
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft",
   dotId: "researcher",
   spaceIds: ["space"],

@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { SongLiveBrowserResult, SongLiveRecorded } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveBrowserResult, BotLiveRecorded } from "@getpaseo/protocol/bot-live-browser";
 import { TeachRecorderControls, type TeachRecorderPort } from "./controls";
 import { BotsTeachSection } from "../knowledge/teach/section";
 import { clearRecordedSteps, readRecordedSteps } from "./model";
@@ -71,10 +71,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const result = (
-  over: Partial<SongLiveBrowserResult> = {},
-  holder = true,
-): SongLiveBrowserResult => ({
+const result = (over: Partial<BotLiveBrowserResult> = {}, holder = true): BotLiveBrowserResult => ({
   state: {
     botId: "bot-1",
     holder: holder ? "human" : "bot",
@@ -88,7 +85,7 @@ const result = (
   frame: null,
   ...over,
 });
-const recorded = (over: Partial<SongLiveRecorded> = {}): SongLiveRecorded => ({
+const recorded = (over: Partial<BotLiveRecorded> = {}): BotLiveRecorded => ({
   steps: [
     { kind: "navigate", url: "https://shop.example/cart", name: "Cart" },
     { kind: "click", role: "button", name: "Place order" },

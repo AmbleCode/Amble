@@ -6,7 +6,7 @@ import {
   type BarChartArgs,
   type FormArgs,
   type TableArgs,
-} from "@getpaseo/protocol/song-generative-results";
+} from "@getpaseo/protocol/bot-generative-results";
 import { BarChartCard, TableCard } from "./cards";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";

@@ -62,7 +62,7 @@ export interface ComputerUseServiceDependencies {
   readSettings: () => ComputerUseSettings;
   logger: Logger;
   /**
-   * Per-agent admission. Used to keep background Chords/Song bots off the
+   * Per-agent admission. Used to keep background Chords/Bot bots off the
    * desktop even while the host owner has the switch on. Absent means allow.
    */
   isAgentAllowed?: (agentId: string) => Promise<boolean>;

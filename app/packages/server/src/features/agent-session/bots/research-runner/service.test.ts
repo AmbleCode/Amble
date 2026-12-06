@@ -1,13 +1,13 @@
 import { expect, it, vi } from "vitest";
 import type { AgentClient, AgentSession } from "../../../../server/agent/agent-sdk-types.js";
-import type { SongKnowledgeSnapshot, SongResearchCapture } from "@getpaseo/protocol/song-knowledge";
-import type { SongResearchRequest } from "@getpaseo/protocol/song-research";
+import type { BotKnowledgeSnapshot, BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
+import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
 import { BotsResearchRunner, type BotsResearchRunnerPorts } from "./index.js";
 import { BotsKnowledgeService, type BotsKnowledgeState } from "../knowledge/index.js";
 
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 const runId = "11111111-1111-4111-8111-111111111111";
-const request: Extract<SongResearchRequest, { action: "run" }> = {
+const request: Extract<BotResearchRequest, { action: "run" }> = {
   ...target,
   action: "run",
   runId,
@@ -31,7 +31,7 @@ function fixture() {
   const pause = new AbortController();
   let allowed = true;
   let configurationRevision = "config1";
-  const snapshot: SongKnowledgeSnapshot = {
+  const snapshot: BotKnowledgeSnapshot = {
     generation: 0,
     binding: {
       agentId: target.agentId,
@@ -113,7 +113,7 @@ function fixture() {
   const execute = vi.fn(
     async (
       _access: unknown,
-      input: { action: string; draft?: SongResearchCapture["draft"]; requestId?: string },
+      input: { action: string; draft?: BotResearchCapture["draft"]; requestId?: string },
     ) => {
       if (input.action === "snapshot")
         return { type: "snapshot", snapshot: structuredClone(snapshot) };

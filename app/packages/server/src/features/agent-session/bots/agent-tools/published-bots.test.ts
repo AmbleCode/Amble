@@ -14,8 +14,8 @@ afterEach(async () => {
 async function computer() {
   const home = await mkdtemp(path.join(os.tmpdir(), "amble-published-bots-"));
   homes.push(home);
-  const receipts = new FileBotsAgentSetupPersistence(path.join(home, "song", "agent-setups"));
-  const file = path.join(home, "song", "published-bots.json");
+  const receipts = new FileBotsAgentSetupPersistence(path.join(home, "bot", "agent-setups"));
+  const file = path.join(home, "bot", "published-bots.json");
   const diagnose = vi.fn();
   const start = () => createBotsAgentSetups(home, diagnose);
   return { home, receipts, file, diagnose, start };
@@ -71,7 +71,7 @@ test("the first start records only receipts whose Bot reached enrollment", async
   ])
     await c.receipts.save(saved.key, saved);
   const broken = "f".repeat(64);
-  await writeFile(path.join(c.home, "song", "agent-setups", `${broken}.json`), "{corrupt");
+  await writeFile(path.join(c.home, "bot", "agent-setups", `${broken}.json`), "{corrupt");
 
   const bots = await c.start();
 
@@ -122,7 +122,7 @@ test("a linked record is refused", async () => {
   );
   await symlink(
     elsewhere,
-    path.join(c.home, "song"),
+    path.join(c.home, "bot"),
     process.platform === "win32" ? "junction" : "dir",
   );
   const bots = await c.start();
@@ -154,5 +154,5 @@ test("Bots created at the same moment are all recorded", async () => {
       bots.setups.create("parent", { ...input, requestId: agentId }, ports(agentId)),
     ),
   );
-  for (const agentId of agents) expect(await bots.publishedDotId(agentId)).toMatch(/^song-/);
+  for (const agentId of agents) expect(await bots.publishedDotId(agentId)).toMatch(/^bot-/);
 });

@@ -1,9 +1,9 @@
-import type { SongPageReview } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
 import { canUseBotsSpace, type DotChat, type DotsData, type Space } from "./model";
 import { currentSavedBotsChat } from "./chat-search";
 import { botsChatTargetKey } from "./chat-sync/controller";
 
-export const SONG_EXPORT_FAILED =
+export const BOT_EXPORT_FAILED =
   "Could not prepare a conversation export. Refresh proposed pages before retrying. DOTS_EXPORT_FAILED";
 export interface BotsExportDestination {
   id: string;
@@ -54,7 +54,7 @@ export interface BotsExportForm {
   open: boolean;
   selected: BotsExportDestination | null;
   phase: "idle" | "pending" | "ready" | "uncertain";
-  review: SongPageReview | null;
+  review: BotPageReview | null;
   error: string | null;
   openingSpace: boolean;
   noticeHidden: boolean;
@@ -65,7 +65,7 @@ export interface BotsExportPorts {
   online(serverId: string): boolean;
   supports(serverId: string): boolean;
   save(): Promise<void>;
-  exportConversation(chat: DotChat, spaceId: string): Promise<SongPageReview>;
+  exportConversation(chat: DotChat, spaceId: string): Promise<BotPageReview>;
 }
 
 /** Screen-lifetime UI state; host export and review authority remain injected. */
@@ -229,7 +229,7 @@ export function createBotsConversationExport(ports: BotsExportPorts) {
         publish(key, {
           ...forms[key],
           phase: "uncertain",
-          error: SONG_EXPORT_FAILED,
+          error: BOT_EXPORT_FAILED,
           selected,
           open: false,
         });

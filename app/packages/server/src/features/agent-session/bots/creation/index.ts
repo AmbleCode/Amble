@@ -1,9 +1,6 @@
-import {
-  SongCreationIntentSchema,
-  type SongCreationIntent,
-} from "@getpaseo/protocol/song-creation";
-import type { SongAgentBinding } from "@getpaseo/protocol/song-pages";
-import type { SongKnowledgeBinding } from "@getpaseo/protocol/song-knowledge";
+import { BotCreationIntentSchema, type BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
+import type { BotKnowledgeBinding } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsPagesAccess, BotsPagesService } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 
@@ -12,13 +9,13 @@ export interface BotsCreationPorts {
   knowledge: Pick<BotsKnowledgeService, "execute">;
 }
 
-const samePages = (binding: SongAgentBinding, intent: SongCreationIntent) =>
+const samePages = (binding: BotAgentBinding, intent: BotCreationIntent) =>
   binding.dotId === intent.dotId &&
   binding.mode === intent.pageMode &&
   binding.defaultSpaceId === intent.defaultSpaceId &&
   binding.spaceIds.length === intent.spaceIds.length &&
   intent.spaceIds.every((id) => binding.spaceIds.includes(id));
-const samePolicy = (binding: SongKnowledgeBinding, intent: SongCreationIntent) =>
+const samePolicy = (binding: BotKnowledgeBinding, intent: BotCreationIntent) =>
   binding.dotId === intent.dotId &&
   Object.entries(intent.policy).every(
     ([key, value]) => binding.policy[key as keyof typeof binding.policy] === value,
@@ -29,7 +26,7 @@ export function createBotsInitialAdmission(ports: BotsCreationPorts) {
   return async (
     access: BotsPagesAccess,
     agentId: string,
-    raw: SongCreationIntent,
+    raw: BotCreationIntent,
     signal?: AbortSignal,
   ) => {
     const check = async () => {
@@ -42,7 +39,7 @@ export function createBotsInitialAdmission(ports: BotsCreationPorts) {
         throw new Error("SONG_CREATION_DENIED");
     };
     await check();
-    const intent = SongCreationIntentSchema.parse(raw);
+    const intent = BotCreationIntentSchema.parse(raw);
     const bindings = await ports.pages.execute(access, { action: "list_bindings" }, signal);
     if (bindings.type !== "bindings") throw new Error("SONG_CREATION_UNAVAILABLE");
     let pageBinding = bindings.bindings.find((row) => row.agentId === agentId);

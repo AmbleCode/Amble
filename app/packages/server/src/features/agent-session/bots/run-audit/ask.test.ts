@@ -3,9 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  SongRunAuditRequestSchema,
-  SongRunAuditResultSchema,
-} from "@getpaseo/protocol/song-run-audit";
+  BotRunAuditRequestSchema,
+  BotRunAuditResultSchema,
+} from "@getpaseo/protocol/bot-run-audit";
 import {
   BotsRunAuditService,
   createBotsRunAuditAsk,
@@ -46,7 +46,7 @@ async function fixture(replies: string[], overrides: Partial<BotsRunAuditAskPort
 }
 
 const ask = (request: typeof question) =>
-  SongRunAuditRequestSchema.parse({
+  BotRunAuditRequestSchema.parse({
     action: request.action,
     question: request.question,
     provider: request.provider,
@@ -59,7 +59,7 @@ test("a question becomes checked filters that select the rows", async () => {
     '```json\n{"answerable":"yes","unanswered":null,"filters":{"bot":"b1","kind":"schedule","unattended":null,"phase":null,"since":"2026-11-27T00:00:00Z","until":null}}\n```',
   ]);
   const answer = await f.rpc.execute(owner, ask(question));
-  expect(SongRunAuditResultSchema.parse(answer)).toEqual({
+  expect(BotRunAuditResultSchema.parse(answer)).toEqual({
     type: "answer",
     answerable: "yes",
     unanswered: null,

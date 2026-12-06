@@ -8,7 +8,7 @@ const B = "computer-b";
 const fixture = vi.hoisted(() => {
   const clients = new Map<
     string,
-    { songBots(request: { action: string; look?: string }): Promise<unknown> }
+    { bots(request: { action: string; look?: string }): Promise<unknown> }
   >();
   const state = {
     hosts: ["computer-a"] as string[],
@@ -21,7 +21,7 @@ const fixture = vi.hoisted(() => {
       let client = clients.get(serverId);
       if (!client) {
         client = {
-          songBots: (request) =>
+          bots: (request) =>
             (state.reply[serverId] ?? (async () => ({ type: "look", look: null })))(request),
         };
         clients.set(serverId, client);

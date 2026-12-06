@@ -1,8 +1,8 @@
-# song-live-browser
+# bot-live-browser
 
 Host side of the Chords live browser view (ADR-0103, `docs/implementation/chords-live-browser-20261102.md`).
 
-- `control.ts` holder/request state machine. Audit goes through `song-run-audit` before a take-over changes state.
+- `control.ts` holder/request state machine. Audit goes through `bot-run-audit` before a take-over changes state.
 - `gate.ts` wraps the browser facade handed to the Bot computer host: bot actions are refused while a person holds control; input is refused until a fresh snapshot after hand-back. An action that was already running when control changed hands is discarded, captures included: the epoch is read at admission and compared before the result is returned, stored or counted as a fresh snapshot, so a frame taken while a person typed a credential never reaches the model.
 - `LiveBrowserControl.release(botId, principalId, expectedEpoch?)` ignores a release whose view is stale (the hold it saw has ended and another begun) and returns the real state. Nothing on the wire carries `expectedEpoch` yet; the public state still omits the epoch. Exposing it needs an additive optional field with a capability flag and a downgrade (ADR-0164 decision 2), which is a separate change.
 - `session.ts` Owner-checked screenshots; one stream per bot for the holder only when the channel is interactive.

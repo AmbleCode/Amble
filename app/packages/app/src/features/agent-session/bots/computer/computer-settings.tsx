@@ -459,16 +459,16 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
     };
   }, [t, binding, host, selectedWorkspace, catalog]);
   return (
-    <View style={styles.section} testID="song-computer-panel">
+    <View style={styles.section} testID="bot-computer-panel">
       {!dot ? (
         <Text style={styles.muted}>{t(S.selectBot)}</Text>
       ) : (
         <>
-          <Text style={styles.muted} testID="song-computer-running-on">
+          <Text style={styles.muted} testID="bot-computer-running-on">
             {resolvedServerId ? t(S.runningOn, { name: displays.host.label }) : t(S.startChat)}
           </Text>
           {desktopServerId && (
-            <View style={styles.section} testID="song-computer-remote-desktop">
+            <View style={styles.section} testID="bot-computer-remote-desktop">
               <Button variant="secondary" onPress={chooseThisMac}>
                 {t(S.useThisMac)}
               </Button>
@@ -498,14 +498,14 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
               <Button variant="secondary" disabled={interaction.offline} onPress={handlers.refresh}>
                 {t(S.refresh)}
               </Button>
-              <Text style={styles.muted} testID="song-computer-workspace">
+              <Text style={styles.muted} testID="bot-computer-workspace">
                 {t(S.workspace, {
                   name: selectedWorkspace
                     ? `${selectedWorkspace.projectName} · ${selectedWorkspace.name}`
                     : t(S.workspaceAuto),
                 })}
               </Text>
-              <Text style={styles.muted} testID="song-computer-browser">
+              <Text style={styles.muted} testID="bot-computer-browser">
                 {t(S.browser, {
                   name: displays.source.label,
                 })}

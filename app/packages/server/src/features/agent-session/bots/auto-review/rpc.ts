@@ -1,9 +1,9 @@
 import {
-  SongComputerAutoReviewRequestSchema,
-  type SongComputerAutoReviewRequest,
-  type SongComputerAutoReviewResult,
-  type SongComputerLegacyAutoReviewResult,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerAutoReviewRequestSchema,
+  type BotComputerAutoReviewRequest,
+  type BotComputerAutoReviewResult,
+  type BotComputerLegacyAutoReviewResult,
+} from "@getpaseo/protocol/bot-computer";
 import { BotsAutoReviewError } from "./contracts.js";
 import type { BotsAutoReviewService } from "./service.js";
 
@@ -47,11 +47,11 @@ function isLegacyRequest(raw: unknown): boolean {
 /** What one non-legacy action does, and the optional reading or replay to return. */
 async function applyAction(
   service: BotsAutoReviewService,
-  request: SongComputerAutoReviewRequest,
+  request: BotComputerAutoReviewRequest,
 ): Promise<{
-  outcome: SongComputerAutoReviewResult["outcome"];
-  reading: SongComputerAutoReviewResult["reading"];
-  replay: SongComputerAutoReviewResult["replay"];
+  outcome: BotComputerAutoReviewResult["outcome"];
+  reading: BotComputerAutoReviewResult["reading"];
+  replay: BotComputerAutoReviewResult["replay"];
 }> {
   switch (request.action) {
     case "autoreview_enable": {
@@ -88,7 +88,7 @@ async function applyAction(
   }
 }
 
-function legacyOutcome(action: SongComputerAutoReviewRequest["action"]) {
+function legacyOutcome(action: BotComputerAutoReviewRequest["action"]) {
   if (action === "autoreview_disable") return "disabled" as const;
   if (action === "autoreview_kill") return "killed" as const;
   return "read" as const;
@@ -99,9 +99,9 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
     // oxlint-disable-next-line complexity -- the Owner gate twice, the legacy shape and one action dispatch.
     async execute(
       access: BotsAutoReviewRpcAccess,
-      raw: SongComputerAutoReviewRequest,
+      raw: BotComputerAutoReviewRequest,
       signal?: AbortSignal,
-    ): Promise<SongComputerAutoReviewResult | SongComputerLegacyAutoReviewResult> {
+    ): Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult> {
       if (
         signal?.aborted ||
         access.actor !== "owner" ||
@@ -109,7 +109,7 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
         !(await access.authorize())
       )
         return fail("SONG_COMPUTER_DENIED");
-      const parsed = SongComputerAutoReviewRequestSchema.safeParse(raw);
+      const parsed = BotComputerAutoReviewRequestSchema.safeParse(raw);
       if (!parsed.success) return fail("BOT_AUTOREVIEW_INVALID");
       const request = parsed.data;
       if (request.serverId !== ports.serverId) return fail("SONG_COMPUTER_DENIED");
@@ -134,7 +134,7 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
             shadow: null,
             used: null,
             recent: [],
-          } satisfies SongComputerLegacyAutoReviewResult;
+          } satisfies BotComputerLegacyAutoReviewResult;
         }
         const answer = await applyAction(ports.service, request);
         const status = await ports.service.status();

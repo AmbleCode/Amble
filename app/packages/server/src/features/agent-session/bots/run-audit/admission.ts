@@ -1,8 +1,8 @@
-import { SongRunAuditSessionRequestSchema } from "@getpaseo/protocol/song-run-audit";
+import { BotRunAuditSessionRequestSchema } from "@getpaseo/protocol/bot-run-audit";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 /** Request frames larger than this are invalid; a query is a handful of small filters. */
-export const SONG_RUN_AUDIT_MAX_REQUEST_BYTES = 4096;
+export const BOT_RUN_AUDIT_MAX_REQUEST_BYTES = 4096;
 
 /** Raw-frame gate: owner authority precedes payload validation and diagnostic projection. */
 export function rejectBotsRunAuditFrame(
@@ -13,8 +13,8 @@ export function rejectBotsRunAuditFrame(
   let code: "SONG_RUN_AUDIT_DENIED" | "SONG_RUN_AUDIT_INVALID";
   if (!ports.ownerAllowed()) code = "SONG_RUN_AUDIT_DENIED";
   else if (
-    Buffer.byteLength(JSON.stringify(raw.message)) > SONG_RUN_AUDIT_MAX_REQUEST_BYTES ||
-    !SongRunAuditSessionRequestSchema.safeParse(raw.message).success
+    Buffer.byteLength(JSON.stringify(raw.message)) > BOT_RUN_AUDIT_MAX_REQUEST_BYTES ||
+    !BotRunAuditSessionRequestSchema.safeParse(raw.message).success
   )
     code = "SONG_RUN_AUDIT_INVALID";
   else return false;

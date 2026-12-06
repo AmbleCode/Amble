@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { TaskQueueStore } from "../../../../server/agent/multitask-team/task-queue-store.js";
 import type { StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import { claudeProjectDir } from "../../../../server/agent/providers/claude/project-dir.js";
-import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/song-bot-directory.js";
+import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/bot-directory.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import {
   agentsAtWork,
@@ -26,7 +26,7 @@ let current: string;
 
 beforeEach(async () => {
   home = await realpath(await mkdtemp(path.join(tmpdir(), "bot-folder-host-")));
-  earlier = path.join(home, "song", "Chords", NAME);
+  earlier = path.join(home, "bot", "Chords", NAME);
   current = path.join(home, "Bots", NAME);
   await mkdir(earlier, { recursive: true });
 });
@@ -127,7 +127,7 @@ describe("the earlier folder moved Bots still depend on", () => {
         [NAME]: { state, direction: "forward", copied: {}, updatedAt: "2026-11-29T00:00:00Z" },
       },
     });
-  const root = () => path.join(home, "song", "Chords");
+  const root = () => path.join(home, "bot", "Chords");
 
   test("is made again when someone removed it", async () => {
     await journalSays("moved");

@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { BotsService, rejectBotsFrame, type BotsState } from "./index.js";
 import { createBotsSessionHandler, botsSessionFeatureFlags } from "../session/index.js";
 
-function document(name = "Researcher"): SongBotDocument {
+function document(name = "Researcher"): BotDocument {
   return {
     version: 1,
     bots: [
@@ -279,7 +279,7 @@ test("session advertises only current Owner capability and drops a revoked reply
     emit,
   });
   expect(
-    botsSessionFeatureFlags({ allowsSongPages: () => false, allowsSongCapability: handler.allows })
+    botsSessionFeatureFlags({ allowsBotPages: () => false, allowsBotCapability: handler.allows })
       .songBotSync,
   ).toBe(true);
   f.load.mockImplementationOnce(async () => {

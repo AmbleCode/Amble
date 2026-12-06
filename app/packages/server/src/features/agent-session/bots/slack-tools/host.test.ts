@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SongConnectionTarget } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
 import { BotsPagesService, registerBotsPageToolsInScope } from "../pages/index.js";
 import { BotsKnowledgeService, registerBotsKnowledgeToolsInScope } from "../knowledge/index.js";
 import {
@@ -45,7 +45,7 @@ async function fixture() {
   let pageDisk: unknown = null,
     knowledgeDisk: unknown = null,
     connectionsDisk: unknown = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   const pages = new BotsPagesService({
     agentCeiling: async (id) => (await host?.pagesCeiling(id)) ?? null,
     persistence: {

@@ -113,7 +113,7 @@ async function show(
                   <ReducedMotionConfig mode={ReduceMotion.Always} />
                   <ComposerPurposeProvider purpose="assistant">
                     <WorkspaceComposerEditingSessionsProvider
-                      workspaceKey={`song:${draftId}`}
+                      workspaceKey={`bot:${draftId}`}
                       tabIds={[draftId]}
                     >
                       <ComposerEditingScope tabId={draftId} targetKey={draftId}>
@@ -172,7 +172,7 @@ test("a Bot chat sends its approved request, with the schedule shown", async () 
   await vi.waitFor(() => expect(composerHostEdges.dispatch).toHaveBeenCalled());
   expect(composerHostEdges.dispatch.mock.calls[0]?.[0]).toMatchObject({
     agent: {
-      song: {
+      bot: {
         draftId: "bot-draft",
         dotId: "researcher",
         spaceIds: ["space"],
@@ -215,7 +215,7 @@ test("a Bot set to Off on another device stays off, and is sent that way", async
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await vi.waitFor(() => expect(composerHostEdges.dispatch).toHaveBeenCalled());
   expect(composerHostEdges.dispatch.mock.calls[0]?.[0]).toMatchObject({
-    agent: { song: { runSchedule: { type: "off" } } },
+    agent: { bot: { runSchedule: { type: "off" } } },
   });
 });
 
@@ -307,7 +307,7 @@ test("a draft that belongs to no Bot is still sent as an ordinary chat", async (
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Hello");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await vi.waitFor(() => expect(composerHostEdges.dispatch).toHaveBeenCalled());
-  expect(composerHostEdges.dispatch.mock.calls[0]?.[0]?.agent?.song).toBeUndefined();
+  expect(composerHostEdges.dispatch.mock.calls[0]?.[0]?.agent?.bot).toBeUndefined();
 });
 
 test("changing the Bot's settings unticks an unsent draft and sends the new settings", async () => {
@@ -333,7 +333,7 @@ test("changing the Bot's settings unticks an unsent draft and sends the new sett
   await send.click();
   await vi.waitFor(() => expect(composerHostEdges.dispatch).toHaveBeenCalled());
   expect(composerHostEdges.dispatch.mock.calls[0]?.[0]).toMatchObject({
-    agent: { song: { draftId: "composer-draft", policy: { learning: true, memory: false } } },
+    agent: { bot: { draftId: "composer-draft", policy: { learning: true, memory: false } } },
   });
 });
 

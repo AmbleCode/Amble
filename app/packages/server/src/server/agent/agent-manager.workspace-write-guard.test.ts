@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { AgentManager } from "./agent-manager.js";
 import { HOST_METADATA_WRITE_DENIED } from "../file-explorer/host-metadata-policy.js";
 
 const botLabels = {
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId: "dot",
     name: "Bot",

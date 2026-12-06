@@ -37,7 +37,7 @@ export interface BotsGroundedResearchPorts {
 export class BotsResearchError extends Error {
   constructor(readonly code: string) {
     super(code);
-    this.name = "SongResearchError";
+    this.name = "BotResearchError";
   }
 }
 /** Bounded one-shot research composition. No listener, scheduler, provider SDK, credentials or orchestration state. */

@@ -4,11 +4,7 @@
  * ordinary chat.
  */
 import { afterEach, expect, test, vi } from "vitest";
-import type {
-  SongBotDocument,
-  SongBotsRequest,
-  SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+import type { BotDocument, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
 import { emptyDotsData, type DotsData } from "../model";
 import { createDotsRepository, DOTS_STORAGE_KEY } from "../repository";
 import { createHostSyncController, type HostSyncCache } from "../host-sync/controller";
@@ -33,14 +29,14 @@ function memory() {
 
 function computer() {
   let state = { type: "document" as const, generation: 1, document: emptyHostDocument() };
-  return async (input: SongBotsRequest): Promise<SongBotsResult> => {
+  return async (input: BotsRequest): Promise<BotsResult> => {
     if (input.action === "save") {
       if (input.expectedGeneration !== state.generation)
         return { type: "conflict", generation: state.generation };
       state = {
         type: "document",
         generation: state.generation + 1,
-        document: structuredClone(input.document) as SongBotDocument,
+        document: structuredClone(input.document) as BotDocument,
       };
     }
     return structuredClone(state);

@@ -44,8 +44,8 @@ function fixture() {
   let current = true;
   const effects: string[] = [];
   const ports: BotsLearningDraftPorts = {
-    saveSong: vi.fn(async () => {
-      effects.push("song");
+    saveBot: vi.fn(async () => {
+      effects.push("bot");
     }),
     createId: () => "learning-draft",
     prepareCreation: vi.fn(async () => {
@@ -84,7 +84,7 @@ it("prepares an independent unsent model choice with minimum first-send learning
       f.ports,
     ),
   ).toBe("learning-draft");
-  expect(f.effects).toEqual(["song", "creation", "policy", "draft", "record", "open"]);
+  expect(f.effects).toEqual(["bot", "creation", "policy", "draft", "record", "open"]);
   expect(f.ports.savePolicy).toHaveBeenCalledWith({
     version: 1,
     draftId: "learning-draft",
@@ -118,7 +118,7 @@ it("a failed immutable checkpoint never writes/opens a draft or changes the sour
 });
 it("late target changes stop preparation before downstream writes or navigation", async () => {
   const f = fixture();
-  f.ports.saveSong = vi.fn(async () => {
+  f.ports.saveBot = vi.fn(async () => {
     f.stale();
   });
   await expect(
@@ -147,6 +147,6 @@ it("does not fabricate a workspace or grant access when the exact source target/
   await expect(
     prepareBotsLearningDraft({ data: g.data, target: g.target, task: "Distill" }, g.ports),
   ).rejects.toThrow("SONG_CREATION_HOST_LINK_REQUIRED");
-  expect(f.ports.saveSong).not.toHaveBeenCalled();
-  expect(g.ports.saveSong).not.toHaveBeenCalled();
+  expect(f.ports.saveBot).not.toHaveBeenCalled();
+  expect(g.ports.saveBot).not.toHaveBeenCalled();
 });

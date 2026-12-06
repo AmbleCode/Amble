@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -39,7 +39,7 @@ export function BotsTeachSection({
 }: {
   /** The Bot taught; its recorded steps (ADR-0182), if any, are offered below. */
   dotId?: string;
-  snapshot: SongKnowledgeSnapshot | null;
+  snapshot: BotKnowledgeSnapshot | null;
   addContext?: (text: string) => Promise<void>;
   /** Durable Owner-only lessons (ADR-0162). Absent on a host without `songTeachDrafts`. */
   teach?: TeachLessonPort;

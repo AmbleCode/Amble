@@ -281,11 +281,11 @@ test("caller-owned reviewed draft survives form remount and still requires Previ
   const model = openSetupImport(port);
   const close = vi.spyOn(model, "close");
   model.selectProject(PROJECTS[0]!);
-  model.change("source", "Music reviewed proposal and exact digest");
-  model.change("namespace", "song-reviewed");
+  model.change("source", "Bot reviewed proposal and exact digest");
+  model.change("namespace", "bot-reviewed");
   model.change("text", "# Reviewed definition\nPreserve the person's edited draft.");
   const props = {
-    scopeKey: "song-review",
+    scopeKey: "bot-review",
     computerName: "Selected computer",
     projects: PROJECTS,
     port,
@@ -308,7 +308,7 @@ test("caller-owned reviewed draft survives form remount and still requires Previ
   fireEvent.click(second.getByTestId("setup-import-apply"));
   await waitFor(() =>
     expect(port.apply).toHaveBeenCalledWith(
-      expect.objectContaining({ projectId: "project", namespace: "song-reviewed" }),
+      expect.objectContaining({ projectId: "project", namespace: "bot-reviewed" }),
       "a".repeat(64),
       false,
     ),

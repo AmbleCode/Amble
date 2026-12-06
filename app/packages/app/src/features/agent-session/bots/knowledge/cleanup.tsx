@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { SongKnowledgeCleanupPreview } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeCleanupPreview } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import type { BotsKnowledgeModel, BotsKnowledgeTarget } from "./model";
@@ -24,7 +24,7 @@ export function BotsKnowledgeCleanup({
   notify(message: string): void;
 }) {
   const { t } = useTranslation();
-  const [preview, setPreview] = useState<SongKnowledgeCleanupPreview | null>(null);
+  const [preview, setPreview] = useState<BotKnowledgeCleanupPreview | null>(null);
   const [details, setDetails] = useState(false);
   const total = preview
     ? preview.memories.length + preview.proposals.length + preview.captures.length

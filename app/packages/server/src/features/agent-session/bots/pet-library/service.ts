@@ -1,21 +1,21 @@
 import {
-  SONG_PET_MAX_PETS,
-  SONG_PET_MAX_SHEET_BYTES,
-  SongPetEntrySchema,
-  SongPetsRequestSchema,
-  SongPetsResultSchema,
-  type SongPetEntry,
-  type SongPetsError as SongPetsErrorCode,
-  type SongPetsResult,
-} from "@getpaseo/protocol/song-pets";
+  BOT_PET_MAX_PETS,
+  BOT_PET_MAX_SHEET_BYTES,
+  BotPetEntrySchema,
+  BotPetsRequestSchema,
+  BotPetsResultSchema,
+  type BotPetEntry,
+  type BotPetsError as BotPetsErrorCode,
+  type BotPetsResult,
+} from "@getpaseo/protocol/bot-pets";
 import { decodeBase64, isSheetGrid, readSheetSize, sheetRevision } from "./sheet.js";
 
 /** Bounds one request: a full sheet in base64 plus its small envelope. */
-export const SONG_PETS_MAX_REQUEST_BYTES = Math.ceil(SONG_PET_MAX_SHEET_BYTES / 3) * 4 + 4096;
+export const BOT_PETS_MAX_REQUEST_BYTES = Math.ceil(BOT_PET_MAX_SHEET_BYTES / 3) * 4 + 4096;
 
 export class BotsPetsError extends Error {
-  readonly code: SongPetsErrorCode;
-  constructor(code: SongPetsErrorCode) {
+  readonly code: BotPetsErrorCode;
+  constructor(code: BotPetsErrorCode) {
     super(code);
     this.code = code;
   }
@@ -28,9 +28,9 @@ export interface BotsPetsAccess {
 
 /** Where sheets live. Implementations never accept a path from a client; they key on a validated id. */
 export interface BotsPetsStore {
-  list(): Promise<SongPetEntry[]>;
-  read(id: string): Promise<{ pet: SongPetEntry; bytes: Buffer } | null>;
-  write(pet: SongPetEntry, bytes: Buffer, assertCurrent: () => void): Promise<void>;
+  list(): Promise<BotPetEntry[]>;
+  read(id: string): Promise<{ pet: BotPetEntry; bytes: Buffer } | null>;
+  write(pet: BotPetEntry, bytes: Buffer, assertCurrent: () => void): Promise<void>;
   remove(id: string): Promise<boolean>;
 }
 
@@ -60,7 +60,7 @@ export class BotsPetsService {
     access: BotsPetsAccess | null,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongPetsResult> {
+  ): Promise<BotPetsResult> {
     const assertCurrent = () => {
       let allowed = false;
       try {
@@ -76,7 +76,7 @@ export class BotsPetsService {
     } catch (error) {
       return Promise.reject(error);
     }
-    const run = this.tail.then(async (): Promise<SongPetsResult> => {
+    const run = this.tail.then(async (): Promise<BotPetsResult> => {
       assertCurrent();
       try {
         return await this.handle(input, assertCurrent);
@@ -89,21 +89,21 @@ export class BotsPetsService {
     return run;
   }
 
-  private async handle(input: unknown, assertCurrent: () => void): Promise<SongPetsResult> {
+  private async handle(input: unknown, assertCurrent: () => void): Promise<BotPetsResult> {
     let bytes: number;
     try {
       bytes = Buffer.byteLength(JSON.stringify(input));
     } catch {
       throw new BotsPetsError("SONG_PETS_INVALID");
     }
-    if (bytes > SONG_PETS_MAX_REQUEST_BYTES) throw new BotsPetsError("SONG_PETS_LIMIT");
-    const parsed = SongPetsRequestSchema.safeParse(input);
+    if (bytes > BOT_PETS_MAX_REQUEST_BYTES) throw new BotsPetsError("SONG_PETS_LIMIT");
+    const parsed = BotPetsRequestSchema.safeParse(input);
     if (!parsed.success) throw new BotsPetsError("SONG_PETS_INVALID");
     const request = parsed.data;
     if (request.action === "list") {
       const pets = (await this.store.list()).sort((a, b) => a.createdAt - b.createdAt);
       assertCurrent();
-      return SongPetsResultSchema.parse({ type: "list", pets });
+      return BotPetsResultSchema.parse({ type: "list", pets });
     }
     if (request.action === "get") {
       const found = await this.store.read(request.id);
@@ -112,7 +112,7 @@ export class BotsPetsService {
       // A sheet that no longer matches its recorded revision is damaged, never served.
       if (sheetRevision(found.bytes) !== found.pet.revision)
         throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
-      return SongPetsResultSchema.parse({
+      return BotPetsResultSchema.parse({
         type: "pet",
         pet: found.pet,
         data: found.bytes.toString("base64"),
@@ -122,11 +122,11 @@ export class BotsPetsService {
       await this.store.remove(request.id);
       assertCurrent();
       this.changed();
-      return SongPetsResultSchema.parse({ type: "removed", id: request.id });
+      return BotPetsResultSchema.parse({ type: "removed", id: request.id });
     }
     const sheet = decodeBase64(request.data);
     if (!sheet || sheet.length === 0) throw new BotsPetsError("SONG_PETS_INVALID");
-    if (sheet.length > SONG_PET_MAX_SHEET_BYTES) throw new BotsPetsError("SONG_PETS_LIMIT");
+    if (sheet.length > BOT_PET_MAX_SHEET_BYTES) throw new BotsPetsError("SONG_PETS_LIMIT");
     // The bytes must be the image they claim, at the size they claim, laid out as a sheet.
     const size = readSheetSize(sheet, request.mime);
     if (
@@ -138,9 +138,9 @@ export class BotsPetsService {
       throw new BotsPetsError("SONG_PETS_INVALID");
     const existing = await this.store.list();
     assertCurrent();
-    if (existing.length >= SONG_PET_MAX_PETS && !existing.some((pet) => pet.id === request.id))
+    if (existing.length >= BOT_PET_MAX_PETS && !existing.some((pet) => pet.id === request.id))
       throw new BotsPetsError("SONG_PETS_LIMIT");
-    const pet = SongPetEntrySchema.parse({
+    const pet = BotPetEntrySchema.parse({
       id: request.id,
       name: request.name,
       mime: request.mime,
@@ -153,6 +153,6 @@ export class BotsPetsService {
     await this.store.write(pet, sheet, assertCurrent);
     assertCurrent();
     this.changed();
-    return SongPetsResultSchema.parse({ type: "saved", pet });
+    return BotPetsResultSchema.parse({ type: "saved", pet });
   }
 }

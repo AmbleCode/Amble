@@ -479,10 +479,10 @@ export class EngineeringWorkbench {
     if (!ctx.orchestrationSkills) throw new Error("SKILL_EFFECTIVENESS_UNAVAILABLE");
     const source = createAgentEngineeringLearningSources({
       agents: ctx.agentManager,
-      // Song learning and harness evaluation are not composed in this host; the sources report
+      // Bot learning and harness evaluation are not composed in this host; the sources report
       // no published versions or delivery metadata.
       skills: ctx.orchestrationSkills,
-      songAccess: async () => null,
+      botAccess: async () => null,
       authorizeAgent: (access, agentId) => this.engineeringAgentAllowed(access, agentId),
       agentIds: async (access) => {
         const workspaces = await ctx.workspaceRegistry.listAll();

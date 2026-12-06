@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import {
-  SongSkillFileDraftSchema,
-  type SongPublishedSkill,
-  type SongSkillFileDraft,
-  type SongSkillFile,
-} from "@getpaseo/protocol/song-learning";
+  BotSkillFileDraftSchema,
+  type BotPublishedSkill,
+  type BotSkillFileDraft,
+  type BotSkillFile,
+} from "@getpaseo/protocol/bot-learning";
 import { BotsLearningError } from "./contracts.js";
 
 function canonical(value: unknown): unknown {
@@ -25,7 +25,7 @@ export const learningHash = (value: unknown): string =>
 export const skillFileDigest = (content: string): string =>
   createHash("sha256").update(content, "utf8").digest("hex");
 type SkillBody = Pick<
-  SongPublishedSkill,
+  BotPublishedSkill,
   "dotId" | "proposalId" | "proposalDigest" | "name" | "content" | "files"
 >;
 export function publishedSkillDigest(skill: SkillBody): string {
@@ -43,14 +43,14 @@ export function publishedSkillDigest(skill: SkillBody): string {
 /** This is a bounded in-memory text bundle, never a filesystem read, archive extraction or installer. */
 export function publicationFiles(
   content: string,
-  companions: SongSkillFileDraft[] = [],
-): SongSkillFile[] {
+  companions: BotSkillFileDraft[] = [],
+): BotSkillFile[] {
   if (companions.length > 8) throw new BotsLearningError("SONG_LEARNING_LIMIT");
   const input = [{ path: "SKILL.md", content }, ...companions];
   const seen = new Set<string>();
   let bytes = 0;
   const files = input.map((raw) => {
-    const parsed = SongSkillFileDraftSchema.safeParse(raw);
+    const parsed = BotSkillFileDraftSchema.safeParse(raw);
     if (!parsed.success) throw new BotsLearningError("SONG_LEARNING_INVALID");
     const key = parsed.data.path.toLowerCase();
     if (

@@ -242,7 +242,7 @@ const ChordsRunReflectionSchema = z
   .strict();
 
 // ADR-0319: Bot working-file checkpoints. Default OFF; absence reads as off. Written only through
-// the owner-only song.bot-checkpoints RPC.
+// the owner-only bot.bot-checkpoints RPC.
 const BotCheckpointsSchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -481,7 +481,7 @@ export const PersistedConfigSchema = z
         autoArchiveAfterMerge: z.boolean().optional(),
         ownerLan: OwnerLanConfigSchema.optional(),
         // COMPAT(songRunReflection): host-owned; written only by the owner-only
-        // song.run-reflection RPC, never by the paired-client config patch.
+        // bot.run-reflection RPC, never by the paired-client config patch.
         chordsRunReflection: ChordsRunReflectionSchema.optional(),
         // COMPAT(botCheckpoints, botCurator, ADR-0319): host-owned, owner-RPC-only settings.
         botCheckpoints: BotCheckpointsSchema.optional(),

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongSkillFilePathSchema } from "@getpaseo/protocol/song-learning";
+import { BotSkillFilePathSchema } from "@getpaseo/protocol/bot-learning";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import { BotsLearningError } from "./contracts.js";
@@ -29,7 +29,7 @@ export function registerBotsLearningToolsInScope(
       ? z.strictObject({
           snapshot_id: z.string().min(1).max(120),
           skill_name: z.string().min(1).max(120),
-          path: SongSkillFilePathSchema,
+          path: BotSkillFilePathSchema,
         })
       : z.strictObject({
           snapshot_id: z.string().min(1).max(120),

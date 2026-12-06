@@ -55,7 +55,7 @@ The pane footer's **Open Bot computer settings** opens that sidebar at Computer 
 the old `?panel=computer&specialist=..&conversation=..` links open the conversation and then the same section. The
 old-to-new map is `docs/implementation/bots-computer-fold-20261122.md`.
 
-Selection writes device metadata only. Opening saves Song first, verifies the
+Selection writes device metadata only. Opening saves Bot first, verifies the
 exact live client and saved target after awaits, and rereads the source or active
 workspace directory. Hidden/dismissed/reselected targets cannot consume replies.
 There are no timers or background requests. Reopening retains the saved selection;
@@ -80,26 +80,26 @@ No provider starts, OS input, app launch, terminal creation, account setup or
 credential collection occurs when selecting or opening a destination.
 
 `BotsComputerAutomationPanel` is a separate explicit host permission review for
-an existing exact Song conversation, host, workspace and selected nonprivate Amble
+an existing exact Bot conversation, host, workspace and selected nonprivate Amble
 browser tab. Refreshing or saving the destination never grants automation.
 Grant/revoke require current owner authority and exact expected revision. The
 host's browser-tools preference, canonical workspace membership and native browser
 owner remain authoritative.
 
-The host `song-computer-actions` module composes existing browser automation for
+The host `bot-computer-actions` module composes existing browser automation for
 navigate/read/snapshot/screenshot/click/type/key/scroll. Inputs require a one-use,
 30-second snapshot receipt tied to the exact grant, specialist binding and durable
 pause/resume revision. Before input, a fresh native snapshot must match the
 original page identity/content; native element fingerprints still run. Revoked,
 changed, missing or disconnected sources fail closed. Raw browser tools cannot
-bypass current Song membership even when a Song grant is missing or revoked.
+bypass current Bot membership even when a Bot grant is missing or revoked.
 
 The bounded redacted computer journal stores actor/action/status/time and opaque
 target IDs only. Canonical file/shell observations retain their existing history
 and authority; this journal does not execute them. `BotsComputerActionCard` renders
 canonical browser action state, snapshots and actual screenshot results, with an
 injected Open computer action. It creates no polling stream or viewer authority.
-The October 19 [implementation record](../../../../../../../docs/implementation/song-parity-computer-20261019.md)
+The October 19 [implementation record](../../../../../../../docs/implementation/bot-parity-computer-20261019.md)
 records source tests, shared integration and remaining native/live boundaries.
 
 **Browser help card (2026-12-03).** A Bot's `request_browser_help` card prints the
@@ -143,7 +143,7 @@ always in the pane footer. Copy is in `i18n/resources/bots-computer-pane.ts`
 (keys in `computer-pane-keys.ts`). The old-to-new map is `docs/implementation/bots-computer-pane-20261120.md`.
 
 **Header button (2026-11-21).** `open-agent-browser.ts` never opens the computer settings. The
-header's monitor button (`song-header-computer`) appears only while the Bot has a browser (`findAgentBrowser`: a
+header's monitor button (`bot-header-computer`) appears only while the Bot has a browser (`findAgentBrowser`: a
 saved one, or one open in its chat's workspace), a terminal (`useBotTerminal`), a live view (the Bot has a chat and the
 host advertises `songLiveBrowser`, on this computer or in Amble Cloud) or a cloud desktop (the Bot runs in Amble Cloud and
 the host advertises `botCloudDesktop`), and opens the Computer pane. The live view makes the Screen tab available, so a

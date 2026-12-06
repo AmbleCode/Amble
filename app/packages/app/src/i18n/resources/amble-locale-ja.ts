@@ -75,7 +75,7 @@ export const jaLocalePorted = {
     englishDetails:
       "詳細ガイドは現在英語で提供されています。既存の翻訳済み回答も引き続き利用できます。",
     categories: {
-      song: "BotsとSpaces",
+      bot: "BotsとSpaces",
       start: "はじめに",
       connections: "コンピュータとアクセス",
       projects: "プロジェクトとワークスペース",
@@ -87,7 +87,7 @@ export const jaLocalePorted = {
       recovery: "トラブルシューティングとサポート",
     },
     articles: {
-      song: {
+      bot: {
         title: "Start a Bot specialist conversation",
         text: "Bots are Amble's always-on agents: give a task to an agent and it splits up the work and handles it automatically in the background. The Bots page is also Amble's specialist and document view. A specialist keeps its identity, instructions and authorized references separate from the task you type.",
         steps: [
@@ -99,7 +99,7 @@ export const jaLocalePorted = {
         recovery:
           "If the selected model, computer or grant is unavailable, follow its setup or access guidance. Switching specialists preserves drafts and does not stop work already running on the host.",
       },
-      "song-settings": {
+      "bot-settings": {
         title: "Configure a specialist and its tools",
         text: "Specialist settings define guidance and preferred destinations. Device preferences are not host permissions, and choosing a model does not run it.",
         steps: [
@@ -122,7 +122,7 @@ export const jaLocalePorted = {
         recovery:
           "If saving fails, keep the editor open and use its retry, export or conflict recovery. A visible local page is not proof that a computer has received it.",
       },
-      "song-pages": {
+      "bot-pages": {
         title: "Link a Space and share a page",
         text: "Linking a Space creates empty Space metadata on the selected computer. Only an explicit Share transfers a page; local drafts and computer versions can then differ.",
         steps: [
@@ -134,7 +134,7 @@ export const jaLocalePorted = {
         recovery:
           "Refresh preserves dirty local drafts. An offline or denied read is not evidence that a shared page was deleted. Reconnect or ask the owner, then inspect current versions before overwriting.",
       },
-      "song-knowledge": {
+      "bot-knowledge": {
         title: "Review memories and learning proposals",
         text: "Bots' Memories & research utility shows authorized knowledge for the selected conversation. Memories and learning preferences are ceilings; the host owns actual access and execution.",
         steps: [
@@ -146,7 +146,7 @@ export const jaLocalePorted = {
         recovery:
           "For stale revisions, access loss or an uncertain write, preserve the draft and inspect current host state before retrying. Enabling learning later does not retroactively enroll earlier conversation history.",
       },
-      "song-research": {
+      "bot-research": {
         title: "Run or prepare Bots research",
         text: "Research keeps the question, cited source records, limitations and actual outcome with the selected conversation. Opening Research starts no model, search service or monitoring.",
         steps: [

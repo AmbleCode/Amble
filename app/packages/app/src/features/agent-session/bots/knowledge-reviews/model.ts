@@ -1,5 +1,5 @@
 import type { DaemonClient, FetchWorkspacesEntry } from "@getpaseo/client/internal/daemon-client";
-import type { SongLearningProposal, SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotLearningProposal, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsKnowledgeTarget } from "../knowledge";
 
 export type BotsReviewClient = Pick<
@@ -95,8 +95,8 @@ export async function resolveBotsReviewScope<C extends BotsReviewClient>(
 
 export function assertBotsReviewedMemory(
   target: BotsKnowledgeTarget,
-  selected: SongSpecialistMemory,
-  current: SongSpecialistMemory | undefined,
+  selected: BotSpecialistMemory,
+  current: BotSpecialistMemory | undefined,
 ) {
   if (
     !current ||
@@ -112,8 +112,8 @@ export function assertBotsReviewedMemory(
 }
 export function assertBotsReviewedSkill(
   target: BotsKnowledgeTarget,
-  selected: SongLearningProposal,
-  current: SongLearningProposal | undefined,
+  selected: BotLearningProposal,
+  current: BotLearningProposal | undefined,
 ) {
   if (
     !current ||
@@ -130,7 +130,7 @@ export function assertBotsReviewedSkill(
 }
 
 export function botsSkillNamespace(title: string) {
-  return `song-${
+  return `bot-${
     title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")

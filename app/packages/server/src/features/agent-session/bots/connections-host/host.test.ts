@@ -25,7 +25,7 @@ function fixture() {
     ],
   }));
   const host = createBotsConnectionsHost({
-    directory: "/unused-song-test-directory",
+    directory: "/unused-bot-test-directory",
     pages: { execute } as unknown as Pick<BotsPagesService, "execute">,
     authorizeAgent: async (id) => allowed && id === "agent",
     agentScope: async () => ({ ...scope }),

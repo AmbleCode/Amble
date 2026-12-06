@@ -5,7 +5,7 @@ record.** The only thing it can do is skip one Owner preview prompt for one `nav
 
 - `service.ts`: `tryAutoAllow` (seven gates, then an audit append before it takes effect), the streak, the limits (counted from the
   verified chain), and the Owner operations `enable`, `disable`, `killAll`, `status`.
-- `signoff.ts`: reads `<paseoHome>/song/autoreview-shadow/act-signoff.json`. Amble never writes it.
+- `signoff.ts`: reads `<paseoHome>/bot/autoreview-shadow/act-signoff.json`. Amble never writes it.
 - `store.ts`: `settings.json`, read fresh on every decision.
 - `rpc.ts`: Owner-only request on `song.computer.request` (`autoreview_*`). No agent tool exists.
 - The seam is `computer-actions/service.ts` `holdForApproval`: anything but `true` from the decider asks the Owner as before.

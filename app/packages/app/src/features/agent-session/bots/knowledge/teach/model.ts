@@ -1,4 +1,4 @@
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { botToolRef } from "../../bot-tool-names";
 import { looksLikeSecret } from "../../check-ins/model";
 
@@ -56,7 +56,7 @@ export type TeachAvailability =
   | { ready: false; reason: "loading" | "research_off" | "learning_off" | "not_enrolled" };
 
 /** Teaching needs the Bot's research records (to save it) and enrolled learning (to propose). */
-export function teachAvailability(snapshot: SongKnowledgeSnapshot | null): TeachAvailability {
+export function teachAvailability(snapshot: BotKnowledgeSnapshot | null): TeachAvailability {
   const binding = snapshot?.binding;
   if (!snapshot) return { ready: false, reason: "loading" };
   if (!binding?.policy.research) return { ready: false, reason: "research_off" };

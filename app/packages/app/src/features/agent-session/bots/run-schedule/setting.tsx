@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { Button } from "@/components/ui/button";
 import { useHostFeature } from "@/runtime/host-features";
 import { RunScheduleField } from "./field";
@@ -17,9 +17,9 @@ export function BotRunScheduleSetting({ dotId, serverId }: { dotId: string; serv
   const supported = useHostFeature(serverId, "songChatCreation") === true;
   const saved = useBotRunSchedule(supported ? dotId : undefined, serverId);
   // What the person is editing, which may not be savable yet.
-  const [edit, setEdit] = useState<{ dotId: string; value: SongRunSchedule } | null>(null);
+  const [edit, setEdit] = useState<{ dotId: string; value: BotRunSchedule } | null>(null);
   const change = useCallback(
-    (value: SongRunSchedule) => {
+    (value: BotRunSchedule) => {
       setEdit({ dotId, value });
       if (!runScheduleProblem(value)) void rememberBotRunSchedule(dotId, value).catch(ignore);
     },

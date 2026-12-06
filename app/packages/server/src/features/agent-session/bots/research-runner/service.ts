@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import {
-  SongResearchRequestSchema,
-  SongResearchResultSchema,
-  type SongResearchRequest,
-  type SongResearchResult,
-  type SongResearchTarget,
-  type SongResearchStatus,
-  type SongResearchStamp,
-} from "@getpaseo/protocol/song-research";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+  BotResearchRequestSchema,
+  BotResearchResultSchema,
+  type BotResearchRequest,
+  type BotResearchResult,
+  type BotResearchTarget,
+  type BotResearchStatus,
+  type BotResearchStamp,
+} from "@getpaseo/protocol/bot-research";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { readParallelResearch } from "../../../../integrations/parallel/index.js";
 import { publicPageWait } from "../../../../integrations/public-pages/index.js";
 import {
@@ -18,15 +18,15 @@ import {
 } from "./contracts.js";
 import { groundBotsResearch } from "./ground.js";
 
-type Run = Extract<SongResearchRequest, { action: "run" }>;
+type Run = Extract<BotResearchRequest, { action: "run" }>;
 interface Active {
   ownerId: string;
-  target: SongResearchTarget;
+  target: BotResearchTarget;
   digest: string;
   controller: AbortController;
-  promise: Promise<SongResearchResult>;
+  promise: Promise<BotResearchResult>;
 }
-const targetKey = (target: SongResearchTarget) =>
+const targetKey = (target: BotResearchTarget) =>
   JSON.stringify([target.serverId, target.agentId, target.dotId, target.workspaceId]);
 function fail(code: string): never {
   throw new BotsResearchRunnerError(code);
@@ -48,9 +48,9 @@ export class BotsResearchRunner {
   }
   private async snapshot(
     access: BotsResearchAccess,
-    target: SongResearchTarget,
+    target: BotResearchTarget,
     signal?: AbortSignal,
-  ): Promise<SongKnowledgeSnapshot> {
+  ): Promise<BotKnowledgeSnapshot> {
     await this.authorize(access, signal);
     if (target.serverId !== this.ports.serverId) fail("SONG_RESEARCH_DENIED");
     const scope = await wait(this.ports.agentScope(target.agentId), signal);
@@ -71,9 +71,9 @@ export class BotsResearchRunner {
   }
   private async status(
     access: BotsResearchAccess,
-    target: SongResearchTarget,
+    target: BotResearchTarget,
     signal?: AbortSignal,
-  ): Promise<SongResearchStatus> {
+  ): Promise<BotResearchStatus> {
     const snapshot = await this.snapshot(access, target, signal);
     const configuration = await wait(this.ports.configuration(), signal);
     await this.authorize(access, signal);
@@ -102,14 +102,14 @@ export class BotsResearchRunner {
     access: BotsResearchAccess,
     raw: unknown,
     signal?: AbortSignal,
-  ): Promise<SongResearchResult> {
+  ): Promise<BotResearchResult> {
     // Do not parse caller input or resolve a configured external service before owner admission.
     await this.authorize(access, signal);
-    const parsed = SongResearchRequestSchema.safeParse(raw);
+    const parsed = BotResearchRequestSchema.safeParse(raw);
     if (!parsed.success) fail("SONG_RESEARCH_INVALID");
     const request = parsed.data;
     if (request.action === "status")
-      return SongResearchResultSchema.parse(await this.status(access, request, signal));
+      return BotResearchResultSchema.parse(await this.status(access, request, signal));
     if (request.action === "cancel") {
       await this.snapshot(access, request, signal);
       const active = this.running.get(request.runId);
@@ -205,7 +205,7 @@ export class BotsResearchRunner {
   private assertSynchronous(
     access: BotsResearchAccess,
     signal: AbortSignal,
-    stamp: SongResearchStamp,
+    stamp: BotResearchStamp,
   ) {
     if (this.disposed || signal.aborted) fail("SONG_RESEARCH_CANCELLED");
     if (!access.current()) fail("SONG_RESEARCH_DENIED");
@@ -216,7 +216,7 @@ export class BotsResearchRunner {
     access: BotsResearchAccess,
     request: Run,
     signal: AbortSignal,
-  ): Promise<SongResearchResult> {
+  ): Promise<BotResearchResult> {
     const lease = await this.ports.beginOperation(request.agentId, signal);
     const combined = AbortSignal.any([signal, lease.signal]);
     const sync = () => this.assertSynchronous(access, combined, request.stamp);
@@ -294,7 +294,7 @@ export class BotsResearchRunner {
       );
       await authorized();
       if (saved.type !== "capture") fail("SONG_RESEARCH_UNAVAILABLE");
-      return SongResearchResultSchema.parse({
+      return BotResearchResultSchema.parse({
         type: "completed",
         runId: request.runId,
         provider: request.provider,

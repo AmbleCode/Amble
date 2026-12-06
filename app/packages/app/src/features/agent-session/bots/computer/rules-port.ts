@@ -1,8 +1,8 @@
 import type {
-  SongComputerPolicyRequest,
-  SongComputerPolicyResult,
-  SongComputerTarget,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerPolicyRequest,
+  BotComputerPolicyResult,
+  BotComputerTarget,
+} from "@getpaseo/protocol/bot-computer";
 import type {
   BotComputerRulesPort,
   RulesCheckResult,
@@ -34,10 +34,10 @@ function failure(error: unknown): Error {
  * validates, authorizes (Owner only), saves or prepares the Owner approval, and evaluates.
  */
 export function createBotComputerRulesPort(
-  target: SongComputerTarget,
-  request: (request: SongComputerPolicyRequest) => Promise<SongComputerPolicyResult>,
+  target: BotComputerTarget,
+  request: (request: BotComputerPolicyRequest) => Promise<BotComputerPolicyResult>,
 ): BotComputerRulesPort {
-  const send = async (body: SongComputerPolicyRequest) => {
+  const send = async (body: BotComputerPolicyRequest) => {
     try {
       const result = await request(body);
       if (result.type !== "song_computer_policy") throw new Error("SONG_COMPUTER_UNAVAILABLE");
@@ -58,7 +58,7 @@ export function createBotComputerRulesPort(
         action: "policy_write",
         ...target,
         expectedRevision,
-        policy: policy as Extract<SongComputerPolicyRequest, { action: "policy_write" }>["policy"],
+        policy: policy as Extract<BotComputerPolicyRequest, { action: "policy_write" }>["policy"],
       });
       if (result.outcome === "saved" && result.policy)
         return { status: "saved", policy: result.policy as RulesPolicy };
@@ -77,7 +77,7 @@ export function createBotComputerRulesPort(
         ...(input.policy
           ? {
               policy: input.policy as Extract<
-                SongComputerPolicyRequest,
+                BotComputerPolicyRequest,
                 { action: "policy_check" }
               >["policy"],
             }
@@ -96,7 +96,7 @@ export function createBotComputerRulesPort(
         ...(input.policy
           ? {
               policy: input.policy as Extract<
-                SongComputerPolicyRequest,
+                BotComputerPolicyRequest,
                 { action: "policy_what_if" }
               >["policy"],
             }

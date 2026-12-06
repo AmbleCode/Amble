@@ -1194,7 +1194,7 @@ async function assemblePaseoDaemon({
     readSettings: () => daemonConfigStore.getComputerUse(),
     saveSettings: (settings) => daemonConfigStore.saveComputerUse(settings),
     emitAccessEvent: () => emitAppAccessEvent,
-    isSongManaged: () => isBotsManagedAgent,
+    isBotManaged: () => isBotsManagedAgent,
     isBotSwitchedOn: (agentId) => botComputerAccess.allows(agentId),
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
     logger,
@@ -2871,7 +2871,7 @@ async function assemblePaseoDaemon({
     skillAuthoring: () => skillAuthoringService,
   });
   shareBotChats.bind(isBotChat);
-  // Composition has installed Song admission, the wake observer and the Chords schedule guard.
+  // Composition has installed Bot admission, the wake observer and the Chords schedule guard.
   await scheduleService.start();
   await autoRestart.service
     .recover()
@@ -3360,7 +3360,7 @@ async function assemblePaseoDaemon({
     // ADR-0086: a Cloud Bot never waits on a native permission prompt.
     agentManager.setCloudBotPermissionPolicy(async (agentId) => {
       try {
-        return (await botsRuntime.isSongAgent(agentId)) ? "deny" : "allow";
+        return (await botsRuntime.isBotAgent(agentId)) ? "deny" : "allow";
       } catch {
         return "allow";
       }
@@ -3578,14 +3578,14 @@ async function assemblePaseoDaemon({
     songConnections: botsConnectionsHost.tools,
     songResponsibilities: botsResponsibilitiesReady.tools,
     // Also the Bot terminal lock: a Bot's terminal input is refused while a person holds the computer.
-    assertSongResponsibilityToolDispatch: async (agentId, name, input) => {
+    assertBotResponsibilityToolDispatch: async (agentId, name, input) => {
       await botsLiveBrowser.assertTerminalInput(agentId, name);
       await assertBotsResponsibilityToolDispatch(botsResponsibilitiesReady, agentId, name, input);
     },
-    songComputer: botsComputerHost.tools,
+    botComputer: botsComputerHost.tools,
     songLearning: botsLearningTools,
     songRuntime: botsRuntime,
-    songAgentSetups: {
+    botAgentSetups: {
       service: botsAgentSetups,
       authorize: authorizeBotsAgentSetup,
       // A paused or unavailable owner runtime throws its own code before any setup claim.
@@ -4247,8 +4247,8 @@ async function assemblePaseoDaemon({
             void senderSchedules.resume();
             await a2aService?.start();
             await slackAgentService?.start();
-            wsServer.setSongPages(botsPagesHost);
-            wsServer.setSongCapabilities({
+            wsServer.setBotPages(botsPagesHost);
+            wsServer.setBotCapabilities({
               ...botsCapabilities,
               agUi: agUiHost,
               ...eventTriggerCapability(scheduleWebhooks, scheduleService),
@@ -4634,10 +4634,10 @@ async function assemblePaseoDaemon({
       // Every existing enrolled Bots agent gets the default hourly schedule once. The sidecar
       // marker means a schedule the owner deleted or paused is never recreated. Never blocks startup.
       void startAlwaysOnBackfill({
-        directory: path.join(config.paseoHome, "song", "schedule-guard"),
+        directory: path.join(config.paseoHome, "bot", "schedule-guard"),
         scheduleService,
         listAgents: () => agentStorage.listAll(),
-        isEnrolled: (agentId) => botsRuntime.isSongAgent(agentId),
+        isEnrolled: (agentId) => botsRuntime.isBotAgent(agentId),
         chosen: (dotId) => botsRunSchedules.chosen(dotId),
         assertRuntimeRunning: () => botsRuntime.assertOwnerRunning("owner"),
         log: (entry, message) => logger.info(entry, message),

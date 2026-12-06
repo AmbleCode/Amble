@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   AUTOREVIEW_LIMIT_PER_DAY_MAX,
   AUTOREVIEW_LIMIT_PER_HOUR_MAX,
-} from "@getpaseo/protocol/song-computer";
+} from "@getpaseo/protocol/bot-computer";
 import type { ComputerActionKind, ComputerPolicy } from "../computer-policy/evaluator.js";
 
 /**

@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
-import type { SongKnowledgeResult } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
 import { createPersonFactsModel, personFactsFailure } from "./model";
 
-type Fact = Extract<SongKnowledgeResult, { type: "person-facts" }>["facts"][number];
+type Fact = Extract<BotKnowledgeResult, { type: "person-facts" }>["facts"][number];
 const fact = (id: string, text = "Likes metric.", enabled = true, revision = "r1"): Fact => ({
   id,
   text,
@@ -10,9 +10,9 @@ const fact = (id: string, text = "Likes metric.", enabled = true, revision = "r1
   revision,
   source: "owner",
 });
-const list = (facts: Fact[]): SongKnowledgeResult => ({ type: "person-facts", facts, limit: 40 });
+const list = (facts: Fact[]): BotKnowledgeResult => ({ type: "person-facts", facts, limit: 40 });
 
-function setup(handler: (request: unknown) => Promise<SongKnowledgeResult>) {
+function setup(handler: (request: unknown) => Promise<BotKnowledgeResult>) {
   const request = vi.fn(handler);
   let current = true;
   const model = createPersonFactsModel(
@@ -112,7 +112,7 @@ describe("shared person-level facts model", () => {
   });
 
   test("an answer after the connection changed is dropped", async () => {
-    let finish!: (value: SongKnowledgeResult) => void;
+    let finish!: (value: BotKnowledgeResult) => void;
     const h = setup(() => new Promise((resolve) => (finish = resolve)));
     const pending = h.model.load();
     h.drop();
@@ -122,7 +122,7 @@ describe("shared person-level facts model", () => {
   });
 
   test("one request at a time; a disposed model is re-armed by load", async () => {
-    let finish!: (value: SongKnowledgeResult) => void;
+    let finish!: (value: BotKnowledgeResult) => void;
     const h = setup(() => new Promise((resolve) => (finish = resolve)));
     const first = h.model.load();
     expect(await h.model.save({ text: "second", enabled: true })).toBe(false);

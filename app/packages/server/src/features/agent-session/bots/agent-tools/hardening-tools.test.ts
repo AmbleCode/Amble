@@ -2,14 +2,14 @@ import { expect, test, vi } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { createChordsBotHardening } from "./hardening.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
 const label = (dotId: string) => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,

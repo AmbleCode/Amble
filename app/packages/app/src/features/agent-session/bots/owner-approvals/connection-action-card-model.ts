@@ -1,8 +1,5 @@
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type {
-  SongConnectionAction,
-  SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+import type { BotConnectionAction, BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
 
 /**
  * A connection action the Bot prepared and the host is holding for the Owner (ADR-0108, ADR-0160).
@@ -12,13 +9,13 @@ import type {
 export interface HeldConnectionAction {
   actionId: string;
   digest: string;
-  target: SongConnectionTarget;
+  target: BotConnectionTarget;
   /** From the tool result; used only to tell "expired" from "answered elsewhere". */
   expiresAt: number;
 }
 
 export type ConnectionAnswer = "once" | "conversation" | "always";
-export type ConnectionActionKind = NonNullable<SongConnectionAction["kind"]>;
+export type ConnectionActionKind = NonNullable<BotConnectionAction["kind"]>;
 
 const ID = /^[A-Za-z0-9_.:-]{1,120}$/;
 const DIGEST = /^[a-f0-9]{64}$/;
@@ -96,7 +93,7 @@ export type ConnectionCardState =
   /** The host could not be asked. No buttons are offered. */
   | { kind: "offline" }
   | { kind: "failed"; code: string }
-  | { kind: "pending"; action: SongConnectionAction; answers: readonly ConnectionAnswer[] }
+  | { kind: "pending"; action: BotConnectionAction; answers: readonly ConnectionAnswer[] }
   /** This card's own answer, and what came of the run. */
   | { kind: "allowed"; answer: ConnectionAnswer; outcome: "done" | "unknown" | "failed" }
   | { kind: "denied" }
@@ -105,7 +102,7 @@ export type ConnectionCardState =
   | { kind: "settled"; outcome: "done" | "unknown" | "other" };
 
 /** What the host's record says came of an approved run. */
-export function outcomeOf(action: SongConnectionAction): "done" | "unknown" | "failed" {
+export function outcomeOf(action: BotConnectionAction): "done" | "unknown" | "failed" {
   if (action.status === "result") return action.result?.isError ? "failed" : "done";
   if (action.status === "unknown" || action.code) return "unknown";
   return "done";
@@ -118,7 +115,7 @@ export function outcomeOf(action: SongConnectionAction): "done" | "unknown" | "f
  * enforces the same rule; the card only avoids drawing a button that would be refused.
  */
 export function offeredAnswers(
-  action: Pick<SongConnectionAction, "answers">,
+  action: Pick<BotConnectionAction, "answers">,
 ): readonly ConnectionAnswer[] {
   if (!action.answers || action.answers.length === 0) return ["once"];
   const offered = new Set<ConnectionAnswer>(action.answers);
@@ -128,10 +125,10 @@ export function offeredAnswers(
 
 export function resolveConnectionCardState(input: {
   /** The host's current record, or null before the first read. */
-  action: SongConnectionAction | null;
+  action: BotConnectionAction | null;
   readError: string | null;
   /** What this card's own answer returned, if it was used. */
-  decided: { answer: ConnectionAnswer | "deny"; action: SongConnectionAction | null } | null;
+  decided: { answer: ConnectionAnswer | "deny"; action: BotConnectionAction | null } | null;
   now: number;
 }): ConnectionCardState {
   const { action, readError, decided, now } = input;

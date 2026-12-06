@@ -78,7 +78,7 @@ export function createBotsCreationCheckpoints(
           lifecycle: input.lifecycle,
         });
         // Keep the exact known result while saving. The observer only acknowledges
-        // once the complete canonical binding is actually committed in Song storage.
+        // once the complete canonical binding is actually committed in Bot storage.
         receipts.rememberKnown(receipt);
         await receipts.save(receipt);
         return "saved";
@@ -91,7 +91,7 @@ export function createBotsCreationCheckpoints(
           }
           return "pending";
         }
-        // Ordinary creation has no Song persistence prerequisite.
+        // Ordinary creation has no Bot persistence prerequisite.
         return "untracked";
       }
     },

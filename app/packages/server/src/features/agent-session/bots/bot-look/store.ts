@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import { SONG_BOT_LOOK_MAX_LENGTH } from "@getpaseo/protocol/song-bots";
+import { BOT_LOOK_MAX_LENGTH } from "@getpaseo/protocol/bots";
 import { BotLookError } from "./service.js";
 
 const MAX_BYTES = 1024;
 
 /**
- * The global Bot look on one computer, at `<paseoHome>/song/bots/look.json`. Writes are atomic
+ * The global Bot look on one computer, at `<paseoHome>/bot/bots/look.json`. Writes are atomic
  * (temporary file, fsync, rename) and only a current Owner request can publish. A missing,
  * unreadable, corrupt or oversized file reads as "no look chosen" instead of failing: the stored
  * value is one small word, so there is nothing to repair and the device cache still draws.
@@ -54,7 +54,7 @@ export class FileBotLookStore {
         const record = parsed as { version?: unknown; look?: unknown };
         if (record.version !== 1 || typeof record.look !== "string") return null;
         const look = record.look;
-        return look.length >= 1 && look.length <= SONG_BOT_LOOK_MAX_LENGTH ? look : null;
+        return look.length >= 1 && look.length <= BOT_LOOK_MAX_LENGTH ? look : null;
       } finally {
         await handle.close();
       }
@@ -65,7 +65,7 @@ export class FileBotLookStore {
   }
 
   async save(look: string, assertCurrent: () => void): Promise<void> {
-    if (look.length < 1 || look.length > SONG_BOT_LOOK_MAX_LENGTH)
+    if (look.length < 1 || look.length > BOT_LOOK_MAX_LENGTH)
       throw new BotLookError("SONG_BOTS_INVALID");
     const bytes = JSON.stringify({ version: 1, look });
     await this.checkDirectory(true);

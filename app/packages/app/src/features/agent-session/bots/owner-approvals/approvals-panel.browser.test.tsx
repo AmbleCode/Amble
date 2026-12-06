@@ -2,10 +2,10 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import type {
-  SongOwnerApprovalRow,
-  SongOwnerApprovalsRequest,
-  SongOwnerApprovalsResult,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalRow,
+  BotOwnerApprovalsRequest,
+  BotOwnerApprovalsResult,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import { OwnerApprovalsPanel, type OwnerApprovalPorts } from "./approvals-panel";
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -36,7 +36,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-const row: SongOwnerApprovalRow = {
+const row: BotOwnerApprovalRow = {
   id: "a1",
   kind: "resume_runtime",
   targetBotId: null,
@@ -55,14 +55,11 @@ function makePorts(request: OwnerApprovalPorts["request"]): OwnerApprovalPorts {
   return { supported: (id) => id === "new", request };
 }
 
-async function mount(rows: SongOwnerApprovalRow[]) {
+async function mount(rows: BotOwnerApprovalRow[]) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   let pending = rows;
   const request = vi.fn(
-    async (
-      _hostId: string,
-      query: SongOwnerApprovalsRequest,
-    ): Promise<SongOwnerApprovalsResult> => {
+    async (_hostId: string, query: BotOwnerApprovalsRequest): Promise<BotOwnerApprovalsResult> => {
       if (query.action === "decide") {
         pending = pending.filter((entry) => entry.id !== query.approvalId);
         return {
@@ -112,7 +109,7 @@ test("skips hosts that are offline or lack owner approvals and renders nothing w
 
 test("offered answers: Allow once and Deny first, the standing allows under More choices", async () => {
   const { container, request } = await mount([
-    { ...row, answers: ["once", "conversation", "always"] } as SongOwnerApprovalRow,
+    { ...row, answers: ["once", "conversation", "always"] } as BotOwnerApprovalRow,
   ]);
   const ids = () =>
     [...container.querySelectorAll('[data-testid^="owner-approval-answer-"]')]

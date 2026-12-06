@@ -3,44 +3,41 @@ import type {
   BotsSpecialistsAccess,
   BotsAccountSpecialistsService,
 } from "../specialists/index.js";
-import { SongSpecialistsErrorSchema } from "@getpaseo/protocol/song-specialists";
-import { downgradeHostBrowserSources, downgradeMascots } from "@getpaseo/protocol/song-bots";
+import { BotSpecialistsErrorSchema } from "@getpaseo/protocol/bot-specialists";
+import { downgradeHostBrowserSources, downgradeMascots } from "@getpaseo/protocol/bots";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import {
-  isSongBotAccessRequest,
-  type SongBotAccessRequest,
-  type SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  isBotAccessRequest,
+  type BotAccessRequest,
+  type BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import type {
-  SongResponsibilitiesRequest,
-  SongResponsibilitiesResult,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequest,
+  BotResponsibilitiesResult,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { BotsPagesAccess } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { PersonMemory } from "../person-memory/index.js";
 import type {
-  SongKnowledgeAnyRequest,
-  SongKnowledgeRequest,
-  SongPersonMemoryRequest,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeAnyRequest,
+  BotKnowledgeRequest,
+  BotPersonMemoryRequest,
+} from "@getpaseo/protocol/bot-knowledge";
 import type { BotsWorkflowsService } from "../workflows/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
 import type { BotsLearningService } from "../learning/index.js";
 import type { BotsComputerService } from "../computer-actions/index.js";
 import type { BotsComputerPolicyRpc } from "../computer-policy/index.js";
 import {
-  isSongComputerAutoReviewRequest,
-  isSongComputerPolicyRequest,
-} from "@getpaseo/protocol/song-computer";
+  isBotComputerAutoReviewRequest,
+  isBotComputerPolicyRequest,
+} from "@getpaseo/protocol/bot-computer";
 import type { BotsAutoReviewRpc } from "../auto-review/rpc.js";
 import type { BotsLiveBrowserHost } from "../live-browser/index.js";
 import { randomUUID } from "node:crypto";
-import type { SongResearchRequest, SongResearchResult } from "@getpaseo/protocol/song-research";
-import type {
-  SongSlackToolsRequest,
-  SongSlackToolsResult,
-} from "@getpaseo/protocol/song-slack-tools";
+import type { BotResearchRequest, BotResearchResult } from "@getpaseo/protocol/bot-research";
+import type { BotSlackToolsRequest, BotSlackToolsResult } from "@getpaseo/protocol/bot-slack-tools";
 export { deliverBotsCallEnded } from "./delivery.js";
 export { botsSessionFeatureFlags } from "./features.js";
 import { legacyBotsConnectionsResult } from "./connections-compat.js";
@@ -64,7 +61,7 @@ export interface BotsSessionServices {
       access: { actor: string; current(): boolean },
       input: unknown,
       signal?: AbortSignal,
-    ): Promise<import("@getpaseo/protocol/song-bots").SongBotsResult>;
+    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
   };
   /** COMPAT(songChatCreation): each Bot's run schedule on this computer. */
   botRunSchedules?: {
@@ -72,7 +69,7 @@ export interface BotsSessionServices {
       access: { actor: string; current(): boolean },
       input: unknown,
       signal?: AbortSignal,
-    ): Promise<import("@getpaseo/protocol/song-bots").SongBotsResult>;
+    ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
   };
   /** COMPAT(songPetLibrary): the owner's library of imported Bot sprite sheets. */
   pets?: import("../pet-library/index.js").BotsPetsService;
@@ -80,8 +77,8 @@ export interface BotsSessionServices {
   tracking?: {
     execute(
       access: { actor: "owner" | "agent"; current(): boolean },
-      request: import("@getpaseo/protocol/song-tracking").SongTrackingRequest,
-    ): Promise<import("@getpaseo/protocol/song-tracking").SongTrackingResult>;
+      request: import("@getpaseo/protocol/bot-tracking").BotTrackingRequest,
+    ): Promise<import("@getpaseo/protocol/bot-tracking").BotTrackingResult>;
   };
   /**
    * COMPAT(agUiProviders, ADR-0183): the Owner's AG-UI agent endpoints; present only when mounted;
@@ -100,8 +97,8 @@ export interface BotsSessionServices {
   roomTranscript?: {
     read(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-room-transcript").SongRoomTranscriptRequest,
-    ): Promise<import("@getpaseo/protocol/song-room-transcript").SongRoomTranscriptResult>;
+      request: import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptRequest,
+    ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult>;
   };
   /**
    * COMPAT(eventTriggers, ADR-0184): the Owner's event triggers; present only when mounted; drives the
@@ -116,44 +113,44 @@ export interface BotsSessionServices {
   runAudit?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-run-audit").SongRunAuditRequest,
-    ): Promise<import("@getpaseo/protocol/song-run-audit").SongRunAuditResult>;
+      request: import("@getpaseo/protocol/bot-run-audit").BotRunAuditRequest,
+    ): Promise<import("@getpaseo/protocol/bot-run-audit").BotRunAuditResult>;
   };
   /** COMPAT(botCheckpoints, ADR-0319): owner-only Bot working-file checkpoints. */
   botCheckpoints?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-bot-checkpoints").BotCheckpointsRequest,
-    ): Promise<import("@getpaseo/protocol/song-bot-checkpoints").BotCheckpointsResult>;
+      request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
+    ): Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult>;
   };
   /** COMPAT(botMemorySource, ADR-0349): owner-only memory from one connected app per Bot. */
   memorySource?: {
     execute(
       session: { authorize(): Promise<boolean> },
-      request: import("@getpaseo/protocol/song-bot-memory-source").SongBotMemorySourceRequest,
-    ): Promise<import("@getpaseo/protocol/song-bot-memory-source").SongBotMemorySourceResult>;
+      request: import("@getpaseo/protocol/bot-memory-source").BotMemorySourceRequest,
+    ): Promise<import("@getpaseo/protocol/bot-memory-source").BotMemorySourceResult>;
   };
   /** COMPAT(botCurator, ADR-0319): owner-only deterministic skill curator. */
   botCurator?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-bot-curator").BotCuratorRequest,
-    ): Promise<import("@getpaseo/protocol/song-bot-curator").BotCuratorResult>;
+      request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
+    ): Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult>;
   };
   /** COMPAT(songBotImport, ADR-0319): owner-only Bot package preview. */
   botImport?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-bot-import").BotImportRequest,
-    ): Promise<import("@getpaseo/protocol/song-bot-import").BotImportResult>;
+      request: import("@getpaseo/protocol/bot-import").BotImportRequest,
+    ): Promise<import("@getpaseo/protocol/bot-import").BotImportResult>;
   };
   /** ADR-0108: owner-session approval of agent-prepared Chords changes. */
   ownerApprovals?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-owner-approvals").SongOwnerApprovalsRequest,
+      request: import("@getpaseo/protocol/bot-owner-approvals").BotOwnerApprovalsRequest,
       options?: { approvalAnswers?: boolean },
-    ): Promise<import("@getpaseo/protocol/song-owner-approvals").SongOwnerApprovalsResult>;
+    ): Promise<import("@getpaseo/protocol/bot-owner-approvals").BotOwnerApprovalsResult>;
   };
   /**
    * COMPAT(songChordsMemory): present only when the Chords Memory mount is built with a working
@@ -163,27 +160,27 @@ export interface BotsSessionServices {
     readonly kind: "bot-memory";
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-chords-memory").SongChordsMemoryRequest,
-    ): Promise<import("@getpaseo/protocol/song-chords-memory").SongChordsMemoryResult>;
+      request: import("@getpaseo/protocol/bot-chords-memory").BotChordsMemoryRequest,
+    ): Promise<import("@getpaseo/protocol/bot-chords-memory").BotChordsMemoryResult>;
   };
   /** COMPAT(songRunReflection): present only when the reflection service is mounted; drives the flag. */
   runReflection?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-run-reflection").SongRunReflectionRequest,
-    ): Promise<import("@getpaseo/protocol/song-run-reflection").SongRunReflectionResult>;
+      request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
+    ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult>;
   };
   specialists?: BotsSpecialistsService;
   responsibilities?: {
     execute(
       access: BotsOwnerAccess,
-      request: SongResponsibilitiesRequest,
+      request: BotResponsibilitiesRequest,
       signal?: AbortSignal,
-    ): Promise<SongResponsibilitiesResult>;
+    ): Promise<BotResponsibilitiesResult>;
     assertDelivery(
       access: BotsOwnerAccess,
-      request: SongResponsibilitiesRequest,
-      result: SongResponsibilitiesResult,
+      request: BotResponsibilitiesRequest,
+      result: BotResponsibilitiesResult,
       signal?: AbortSignal,
     ): Promise<() => void>;
   };
@@ -211,31 +208,31 @@ export interface BotsSessionServices {
   botDesktop?: {
     execute(
       access: { ownerAllowed(): boolean },
-      request: import("@getpaseo/protocol/song-bot-desktop").SongBotDesktopRequest,
-    ): Promise<import("@getpaseo/protocol/song-bot-desktop").SongBotDesktopResult>;
+      request: import("@getpaseo/protocol/bot-desktop").BotDesktopRequest,
+    ): Promise<import("@getpaseo/protocol/bot-desktop").BotDesktopResult>;
   };
   /** Same host, present only while an owner-device channel exists; drives the advertised flag. */
   liveBrowserChannel?: BotsLiveBrowserHost;
   slackTools?: {
     execute(
       access: BotsOwnerAccess,
-      request: SongSlackToolsRequest,
+      request: BotSlackToolsRequest,
       signal?: AbortSignal,
-    ): Promise<SongSlackToolsResult>;
+    ): Promise<BotSlackToolsResult>;
   };
   research?: {
     execute(
       access: BotsOwnerAccess,
-      request: SongResearchRequest,
+      request: BotResearchRequest,
       signal?: AbortSignal,
-    ): Promise<SongResearchResult>;
+    ): Promise<BotResearchResult>;
   };
   creation?: {
-    reserve(access: BotsConnectionsReservationAccess, target: SongConnectionTarget): Promise<void>;
+    reserve(access: BotsConnectionsReservationAccess, target: BotConnectionTarget): Promise<void>;
     admit(
       access: BotsOwnerAccess,
-      target: SongConnectionTarget,
-      intent: SongCreationIntent,
+      target: BotConnectionTarget,
+      intent: BotCreationIntent,
       signal?: AbortSignal,
     ): Promise<void>;
   };
@@ -244,8 +241,8 @@ export type BotsSessionFeature = keyof BotsSessionServices;
 
 const PERSON_ACTIONS = new Set(["person_list", "person_save", "person_delete"]);
 const isPersonMemoryRequest = (
-  request: SongKnowledgeAnyRequest,
-): request is SongPersonMemoryRequest =>
+  request: BotKnowledgeAnyRequest,
+): request is BotPersonMemoryRequest =>
   PERSON_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
@@ -397,8 +394,7 @@ export function createBotsSessionHandler(ports: {
     if (!allows("connections")) return Promise.reject(new Error("SONG_CONNECTIONS_DENIED"));
     const request = message.request;
     // COMPAT(songBotAccess, ADR-0360): computer-wide Bot settings, answered by the same owner.
-    if (isSongBotAccessRequest(request))
-      return dispatchBotAccess(message.requestId, request, signal);
+    if (isBotAccessRequest(request)) return dispatchBotAccess(message.requestId, request, signal);
     if (
       (["capture_monitor_source", "set_resource", "prepare_resource"].includes(request.action) ||
         (request.action === "prepare_action" && request.effectSequence !== undefined)) &&
@@ -447,11 +443,7 @@ export function createBotsSessionHandler(ports: {
         return undefined;
       });
   }
-  function dispatchBotAccess(
-    requestId: string,
-    request: SongBotAccessRequest,
-    signal: AbortSignal,
-  ) {
+  function dispatchBotAccess(requestId: string, request: BotAccessRequest, signal: AbortSignal) {
     return guarded(
       "connections",
       "SONG_CONNECTIONS",
@@ -463,7 +455,7 @@ export function createBotsSessionHandler(ports: {
         }),
     );
   }
-  function projectResponsibilityResult(ready: { result: SongResponsibilitiesResult } | null) {
+  function projectResponsibilityResult(ready: { result: BotResponsibilitiesResult } | null) {
     if (!ready) return null;
     if (ports.supports?.("songSourceRules")) return ready.result;
     return legacyBotsResponsibilityResult(ready.result);
@@ -514,7 +506,7 @@ export function createBotsSessionHandler(ports: {
         }),
     );
   }
-  const songHandler = {
+  const botHandler = {
     allows,
     access,
     dispatch(message: SessionInboundMessage): Promise<void> | undefined {
@@ -658,7 +650,7 @@ export function createBotsSessionHandler(ports: {
                 requestId: message.requestId,
                 result,
                 error: error as
-                  | import("@getpaseo/protocol/song-bot-checkpoints").BotCheckpointsError
+                  | import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsError
                   | null,
               },
             }),
@@ -679,7 +671,7 @@ export function createBotsSessionHandler(ports: {
                 requestId: message.requestId,
                 result,
                 error: error as
-                  | import("@getpaseo/protocol/song-bot-memory-source").SongBotMemorySourceError
+                  | import("@getpaseo/protocol/bot-memory-source").BotMemorySourceError
                   | null,
               },
             }),
@@ -767,7 +759,7 @@ export function createBotsSessionHandler(ports: {
               payload: {
                 requestId: message.requestId,
                 result,
-                error: error ? SongSpecialistsErrorSchema.parse(error) : null,
+                error: error ? BotSpecialistsErrorSchema.parse(error) : null,
               },
             }),
         );
@@ -786,7 +778,7 @@ export function createBotsSessionHandler(ports: {
             return undefined;
           },
           (error: unknown) => {
-            const code = SongSpecialistsErrorSchema.safeParse(
+            const code = BotSpecialistsErrorSchema.safeParse(
               error instanceof Error ? error.message : null,
             );
             if (!signal.aborted && caller.current())
@@ -881,10 +873,7 @@ export function createBotsSessionHandler(ports: {
               payload: { requestId: message.requestId, result, error },
             }),
         );
-      if (
-        message.type === "song.computer.request" &&
-        isSongComputerPolicyRequest(message.request)
-      ) {
+      if (message.type === "song.computer.request" && isBotComputerPolicyRequest(message.request)) {
         const request = message.request;
         return guarded(
           "computerPolicy",
@@ -899,7 +888,7 @@ export function createBotsSessionHandler(ports: {
       }
       if (
         message.type === "song.computer.request" &&
-        isSongComputerAutoReviewRequest(message.request)
+        isBotComputerAutoReviewRequest(message.request)
       ) {
         const request = message.request;
         return guarded(
@@ -972,7 +961,7 @@ export function createBotsSessionHandler(ports: {
       }
       if (message.type === "song.knowledge.request") {
         if (!allows("knowledge")) return Promise.reject(new Error("SONG_KNOWLEDGE_DENIED"));
-        const knowledgeRequest = message.request as SongKnowledgeRequest;
+        const knowledgeRequest = message.request as BotKnowledgeRequest;
         return ports.services!.knowledge!.execute(access(), knowledgeRequest, signal).then(
           (result) => {
             if (!signal.aborted && allows("knowledge"))
@@ -1012,13 +1001,13 @@ export function createBotsSessionHandler(ports: {
     },
   };
   return {
-    ...songHandler,
+    ...botHandler,
     /** Stops forwarding host events when the session ends. */
     dispose: () => stopPetsChanged?.(),
     dispatch: (message: SessionInboundMessage) =>
       dispatchAgUi(message) ??
       dispatchRoomTranscript(message) ??
       dispatchEventTriggers(message) ??
-      songHandler.dispatch(message),
+      botHandler.dispatch(message),
   };
 }

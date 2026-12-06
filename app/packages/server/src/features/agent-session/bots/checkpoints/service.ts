@@ -6,7 +6,7 @@ import {
   BOT_CHECKPOINT_LIMITS,
   type BotCheckpointSummary,
   type BotCheckpointTrigger,
-} from "@getpaseo/protocol/song-bot-checkpoints";
+} from "@getpaseo/protocol/bot-checkpoints";
 import {
   BotCheckpointsError,
   type BotCheckpointChange,

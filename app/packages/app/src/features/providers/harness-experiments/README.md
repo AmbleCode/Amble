@@ -18,7 +18,7 @@ link renders Overview. Saved experiment and device-local values are retained, so
 a test build keeps the person's earlier choices.
 
 > Experiments page. Bots and the Manager view are part of the app (owner decision 2026-11-15)
-> and have no Experiments or Add-ons switch; saved `songEnabled` and `managerViewEnabled`
+> and have no Experiments or Add-ons switch; saved `botEnabled` and `managerViewEnabled`
 > values are retained and ignored. The Manager section is gone (no switches remain; saved
 > `managerTaskModeEnabled` is retained and ignored). The adaptive-workflow section keeps the existing host and
 > project directory owners for scope. Only the visible selected host acquires

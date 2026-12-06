@@ -1,9 +1,9 @@
 import { z } from "zod";
 import {
-  SongResponsibilityCreateRequestSchema,
-  SongResponsibilityReportSchema,
-  SongResponsibilityRequestIdSchema,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilityCreateRequestSchema,
+  BotResponsibilityReportSchema,
+  BotResponsibilityRequestIdSchema,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsResponsibilityError, type BotsResponsibilityAccess } from "./contracts.js";
 import type { BotsResponsibilitiesService } from "./service.js";
@@ -34,7 +34,7 @@ export function registerBotsResponsibilityToolsInScope(
   if ((!caller && !scope.agentSchemas) || scope.voiceOnly || !port) return;
   const id = z.string().min(1).max(160);
   const revision = z.number().int().safe().positive();
-  const common = { id, requestId: SongResponsibilityRequestIdSchema, expectedRevision: revision };
+  const common = { id, requestId: BotResponsibilityRequestIdSchema, expectedRevision: revision };
   const definitions = [
     {
       name: "list_bot_responsibilities",
@@ -45,7 +45,7 @@ export function registerBotsResponsibilityToolsInScope(
     },
     {
       name: "create_bot_responsibility",
-      schema: SongResponsibilityCreateRequestSchema.omit({
+      schema: BotResponsibilityCreateRequestSchema.omit({
         action: true,
         target: true,
         sourceRule: true,
@@ -63,7 +63,7 @@ export function registerBotsResponsibilityToolsInScope(
     },
     {
       name: "report_bot_responsibility",
-      schema: z.strictObject({ ...common, report: SongResponsibilityReportSchema }),
+      schema: z.strictObject({ ...common, report: BotResponsibilityReportSchema }),
       description:
         "Checkpoint actual progress in this host-observed current wake. Quiet keeps history without attention. Final requires complete source coverage and evidence. Needs input, unavailable and unknown stop automatic follow-up; never describe incomplete coverage as success.",
       kind: "report",
@@ -96,7 +96,7 @@ export function registerBotsResponsibilityToolsInScope(
           else if (definition.kind === "report")
             result = await port.service.report(
               access,
-              z.strictObject({ ...common, report: SongResponsibilityReportSchema }).parse(raw),
+              z.strictObject({ ...common, report: BotResponsibilityReportSchema }).parse(raw),
             );
           else if (definition.kind === "next")
             result = await port.service.requestNextWake(

@@ -4,11 +4,11 @@
  */
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import { SongBotMemorySourceResultSchema } from "@getpaseo/protocol/song-bot-memory-source";
+import { BotMemorySourceResultSchema } from "@getpaseo/protocol/bot-memory-source";
 import type {
-  SongConnectionMonitorSource,
-  SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionMonitorSource,
+  BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   type BotsConnectionsAccess,
@@ -24,7 +24,7 @@ import {
   type MemorySourcePorts,
 } from "./index.js";
 
-const target: SongConnectionTarget = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
+const target: BotConnectionTarget = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const connections: BotsConnectionsService[] = [];
 const memories: BotsMemorySourceService[] = [];
 afterEach(async () => {
@@ -46,7 +46,7 @@ const TOOLS = [
 async function fixture(options: { audit?: BotsRunAuditWriter } = {}) {
   let now = 1_000_000;
   let state: BotsConnectionsState | null = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   let botLive = true;
   let memoryOn = true;
   let qualified = true;
@@ -182,8 +182,8 @@ async function fixture(options: { audit?: BotsRunAuditWriter } = {}) {
   let ownerNow = true;
   const session = { authorize: async () => ownerNow };
   const execute = async (request: Parameters<BotsMemorySourceService["execute"]>[1]) =>
-    SongBotMemorySourceResultSchema.parse(await memory.execute(session, request)).source;
-  const set = (source: SongConnectionMonitorSource) =>
+    BotMemorySourceResultSchema.parse(await memory.execute(session, request)).source;
+  const set = (source: BotConnectionMonitorSource) =>
     execute({ action: "set", agentId: "agent", source });
   return {
     service,

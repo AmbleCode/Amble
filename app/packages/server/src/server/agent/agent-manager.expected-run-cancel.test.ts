@@ -512,21 +512,21 @@ test("revocation while awaiting settlement blocks forced cancellation and permis
   expect(f.observed.filter((event) => event.type === "turn_canceled")).toEqual([]);
 });
 
-test("Music runtime admission denies a provider start and preserves canonical failure", async () => {
+test("Bot runtime admission denies a provider start and preserves canonical failure", async () => {
   const f = await fixture();
   const startTurn = vi.spyOn(f.session, "startTurn");
-  f.manager.setSongTurnAdmission({
+  f.manager.setBotTurnAdmission({
     prepare: async () => {
       throw new Error("SONG_RUNTIME_PAUSED");
     },
     assertRunning: async () => {},
   });
-  await expect(f.start("song-paused")).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.start("bot-paused")).rejects.toThrow("SONG_RUNTIME_PAUSED");
   expect(startTurn).not.toHaveBeenCalled();
-  expect(f.manager.getSongRunIdentity(f.agent.id)).toBeNull();
+  expect(f.manager.getBotRunIdentity(f.agent.id)).toBeNull();
 });
 
-test("Music preparation receives exact run lifetime and its returned prompt reaches the provider", async () => {
+test("Bot preparation receives exact run lifetime and its returned prompt reaches the provider", async () => {
   const f = await fixture();
   const startTurn = vi.spyOn(f.session, "startTurn");
   let settled = false;
@@ -546,21 +546,21 @@ test("Music preparation receives exact run lifetime and its returned prompt reac
       return `${prompt}\nReviewed source context`;
     },
   );
-  f.manager.setSongTurnAdmission({ prepare, assertRunning: async () => {} });
-  await f.start("song-context");
+  f.manager.setBotTurnAdmission({ prepare, assertRunning: async () => {} });
+  await f.start("bot-context");
   expect(startTurn.mock.calls[0]?.[0]).toContain("Reviewed source context");
-  expect(f.manager.getSongRunIdentity(f.agent.id)?.runToken).toBe(prepare.mock.calls[0]?.[1]);
+  expect(f.manager.getBotRunIdentity(f.agent.id)?.runToken).toBe(prepare.mock.calls[0]?.[1]);
   expect(settled).toBe(false);
   await f.complete();
   await vi.waitFor(() => expect(settled).toBe(true));
 });
 
-test("Music preparation cannot start after its exact pending run has been displaced", async () => {
+test("Bot preparation cannot start after its exact pending run has been displaced", async () => {
   const f = await fixture();
   const entered = gate();
   const release = gate();
   const startTurn = vi.spyOn(f.session, "startTurn");
-  f.manager.setSongTurnAdmission({
+  f.manager.setBotTurnAdmission({
     prepare: async (_id, _token, prompt) => {
       entered.resolve();
       await release.promise;
@@ -568,7 +568,7 @@ test("Music preparation cannot start after its exact pending run has been displa
     },
     assertRunning: async () => {},
   });
-  const start = f.start("song-pending");
+  const start = f.start("bot-pending");
   const denied = expect(start).rejects.toThrow("SONG_RUNTIME_CANCELLED");
   await entered.promise;
   f.internal.runs.clearAgentRun(f.agent.id);
@@ -577,11 +577,11 @@ test("Music preparation cannot start after its exact pending run has been displa
   expect(startTurn).not.toHaveBeenCalled();
 });
 
-test("Music pause checks every steer before provider dispatch", async () => {
+test("Bot pause checks every steer before provider dispatch", async () => {
   const f = await fixture();
-  await f.start("song-original");
+  await f.start("bot-original");
   const steer = vi.spyOn(f.session, "steerActiveTurn");
-  f.manager.setSongTurnAdmission({
+  f.manager.setBotTurnAdmission({
     prepare: async (_id, _token, prompt) => prompt,
     assertRunning: async () => {
       throw new Error("SONG_RUNTIME_PAUSED");
@@ -596,18 +596,18 @@ test("Music pause checks every steer before provider dispatch", async () => {
   );
 });
 
-test("a delayed Music token cancellation cannot interrupt a replacement run", async () => {
+test("a delayed Bot token cancellation cannot interrupt a replacement run", async () => {
   const f = await fixture();
-  await f.start("song-old");
-  const old = f.manager.getSongRunIdentity(f.agent.id)!;
+  await f.start("bot-old");
+  const old = f.manager.getBotRunIdentity(f.agent.id)!;
   await f.complete();
-  await f.start("song-new");
-  expect(await f.manager.cancelSongRunIfCurrent(f.agent.id, old.runToken)).toEqual({
+  await f.start("bot-new");
+  expect(await f.manager.cancelBotRunIfCurrent(f.agent.id, old.runToken)).toEqual({
     status: "not_current",
   });
   expect(f.interrupt).not.toHaveBeenCalled();
-  const current = f.manager.getSongRunIdentity(f.agent.id)!;
-  expect(await f.manager.cancelSongRunIfCurrent(f.agent.id, current.runToken)).toEqual({
+  const current = f.manager.getBotRunIdentity(f.agent.id)!;
+  expect(await f.manager.cancelBotRunIfCurrent(f.agent.id, current.runToken)).toEqual({
     status: "settled",
   });
   expect(f.interrupt).toHaveBeenCalledOnce();

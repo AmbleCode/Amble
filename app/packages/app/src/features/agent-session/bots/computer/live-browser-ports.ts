@@ -1,10 +1,10 @@
 import type {
-  SongLiveBrowserRequest,
-  SongLiveBrowserResult,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserRequest,
+  BotLiveBrowserResult,
+} from "@getpaseo/protocol/bot-live-browser";
 import type { LiveBrowserPorts, TeachRecorderStop } from "./live-browser";
 
-const toUpdate = (result: SongLiveBrowserResult) => ({
+const toUpdate = (result: BotLiveBrowserResult) => ({
   frame: result.frame,
   paused: result.paused === "secret",
 });
@@ -19,7 +19,7 @@ function unavailable(): never {
 /** Builds view ports over a request function bound to one host and one bot. */
 export function createLiveBrowserPorts(
   botId: string,
-  rawRequest: (request: SongLiveBrowserRequest) => Promise<SongLiveBrowserResult>,
+  rawRequest: (request: BotLiveBrowserRequest) => Promise<BotLiveBrowserResult>,
   /** COMPAT(songTeachRecorder): true only for a host that advertises it; otherwise the actions are never sent. */
   recorderSupported = false,
   /** COMPAT(songLiveBrowserHelpCancel): true only for a host that can end a waiting request. */
@@ -28,7 +28,7 @@ export function createLiveBrowserPorts(
   // ADR-0167: the generation of the state this view last showed, sent with hand-back so a stale view
   // cannot end a newer hold. Hosts without the feature never send one, so nothing is sent.
   let seenGeneration: number | undefined;
-  const request = (req: SongLiveBrowserRequest) =>
+  const request = (req: BotLiveBrowserRequest) =>
     rawRequest(req).then((result) => {
       seenGeneration = result.state.generation;
       return result;

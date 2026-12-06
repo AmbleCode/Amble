@@ -13,7 +13,7 @@ function connection(allows: (feature: string) => boolean) {
     isDeveloperSession: false,
     getPermissions: () => [],
     allowsPermission: () => false,
-    allowsSongCapability: allows,
+    allowsBotCapability: allows,
     wantsSourceEvent: () => true,
     publish: (message: Published) => published.push(message),
   });
@@ -35,7 +35,7 @@ function server(entries: { session: unknown; sockets: Set<unknown> }[]) {
 
 // The host advertises the live screen only while a browser host is registered. A window that
 // registers after hello must therefore trigger a fresh server_info, and leaving must retract it.
-test("a registration after hello broadcasts songLiveBrowser true, leaving broadcasts false", () => {
+test("a registration after hello broadcasts botLiveBrowser true, leaving broadcasts false", () => {
   let registered = false;
   const owner = connection((feature) => feature === "liveBrowserChannel" && registered);
   const viewer = connection(() => false); // a peer without the capability

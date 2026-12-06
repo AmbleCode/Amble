@@ -30,25 +30,25 @@ import { botsSchemaHash, BotsStandingError, type BotsStandingScope } from "./sta
 import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import {
-  SongConnectionEnrollmentSchema,
-  SongConnectionTargetSchema,
-  SongConnectionsRequestSchema,
-  SongBotAccessRequestSchema,
-  type SongBotAccessRequest,
-  type SongBotAccessResult,
-  type SongBotAccessSnapshot,
-  type SongBotConnectionMode,
-  SongConnectionMonitorSourceSchema,
-  type SongConnectionAction,
-  type SongConnectionBinding,
-  type SongConnectionEnrollment,
-  type SongConnectionSnapshot,
-  type SongConnectionTarget,
-  type SongConnectionsRequest,
-  type SongConnectionsResult,
-  type SongConnectionMonitorSource,
-  type SongConnectionMonitorOperation,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionEnrollmentSchema,
+  BotConnectionTargetSchema,
+  BotConnectionsRequestSchema,
+  BotAccessRequestSchema,
+  type BotAccessRequest,
+  type BotAccessResult,
+  type BotAccessSnapshot,
+  type BotConnectionMode,
+  BotConnectionMonitorSourceSchema,
+  type BotConnectionAction,
+  type BotConnectionBinding,
+  type BotConnectionEnrollment,
+  type BotConnectionSnapshot,
+  type BotConnectionTarget,
+  type BotConnectionsRequest,
+  type BotConnectionsResult,
+  type BotConnectionMonitorSource,
+  type BotConnectionMonitorOperation,
+} from "@getpaseo/protocol/bot-connections";
 import {
   assertBotsToolArguments,
   callBotsHttpTool,
@@ -58,7 +58,7 @@ import {
   discoverBotsHttpSources,
   readBotsHttpResource,
   botsMcpCapabilities,
-} from "../../../../integrations/song-mcp/index.js";
+} from "../../../../integrations/bot-mcp/index.js";
 import {
   BotsConnectionsError,
   BotsConnectionsStateSchema,
@@ -90,10 +90,10 @@ const validateArguments = (schema: string, args: Record<string, unknown>) => {
     );
   }
 };
-const sameTarget = (a: SongConnectionTarget, b: SongConnectionTarget) =>
+const sameTarget = (a: BotConnectionTarget, b: BotConnectionTarget) =>
   a.agentId === b.agentId && a.dotId === b.dotId && a.workspaceId === b.workspaceId;
 const hash = (input: unknown) => createHash("sha256").update(botsJson(input, 100000)).digest("hex");
-const frozen = (row: SongConnectionAction) => ({
+const frozen = (row: BotConnectionAction) => ({
   id: row.id,
   sequence: row.sequence,
   target: row.target,
@@ -123,7 +123,7 @@ const summary = ({
   status,
   createdAt,
   expiresAt,
-}: SongConnectionAction) => ({
+}: BotConnectionAction) => ({
   id,
   sequence,
   digest,
@@ -267,7 +267,7 @@ function discoveredCatalogResources(
 function monitorReceiptGuard(state: BotsConnectionsState) {
   const floors = new Map(state.monitorCursors.map((cursor) => [cursor.id, cursor.nextSequence]));
   const seen = new Set<string>();
-  return (action: SongConnectionAction) => {
+  return (action: BotConnectionAction) => {
     if (!action.monitorEffect) return;
     const key = JSON.stringify([
       action.monitorEffect.responsibilityId,
@@ -283,7 +283,7 @@ function monitorReceiptGuard(state: BotsConnectionsState) {
 }
 function monitorEffectFor(
   monitor: BotsConnectionMonitorContext | undefined,
-  source: SongConnectionMonitorSource | undefined,
+  source: BotConnectionMonitorSource | undefined,
   sequence: number | undefined,
 ) {
   const effect =
@@ -301,11 +301,11 @@ function monitorEffectFor(
   return effect;
 }
 interface ValidatedMonitorSource {
-  source: SongConnectionMonitorSource;
+  source: BotConnectionMonitorSource;
   context: BotsConnectionMonitorContext;
 }
 type ConnectionSettingsRequest = Extract<
-  SongConnectionsRequest,
+  BotConnectionsRequest,
   {
     action:
       | "set_global"
@@ -316,7 +316,7 @@ type ConnectionSettingsRequest = Extract<
       | "set_resource";
   }
 >;
-function isSettingsRequest(request: SongConnectionsRequest): request is ConnectionSettingsRequest {
+function isSettingsRequest(request: BotConnectionsRequest): request is ConnectionSettingsRequest {
   return [
     "set_global",
     "set_specialist",
@@ -391,7 +391,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async target(
     access: BotsConnectionsAccess,
-    target: SongConnectionTarget,
+    target: BotConnectionTarget,
     signal?: AbortSignal,
   ) {
     await this.check(access, signal);
@@ -416,7 +416,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async historicalOwner(
     access: BotsConnectionsAccess,
-    target: SongConnectionTarget,
+    target: BotConnectionTarget,
     signal?: AbortSignal,
   ) {
     await this.check(access, signal);
@@ -427,7 +427,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async inactive(
     access: BotsConnectionsAccess,
-    target: SongConnectionTarget,
+    target: BotConnectionTarget,
     signal?: AbortSignal,
   ) {
     await this.historicalOwner(access, target, signal);
@@ -624,7 +624,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     state.nextBindingRevision = revision + 1;
     return revision;
   }
-  private dropBinding(state: BotsConnectionsState, binding: SongConnectionBinding) {
+  private dropBinding(state: BotsConnectionsState, binding: BotConnectionBinding) {
     this.cancel([binding.agentId]);
     state.bindings = state.bindings.filter((row) => row !== binding);
     for (const row of state.actions.filter((entry) => sameTarget(entry.target, binding))) {
@@ -649,7 +649,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       state.retiredRanges.some((range) => sequence >= range.start && sequence <= range.end)
     );
   }
-  private action(state: BotsConnectionsState, target: SongConnectionTarget, id: string) {
+  private action(state: BotsConnectionsState, target: BotConnectionTarget, id: string) {
     const parts = id.split(".");
     const sequence = Number(parts[1]);
     if (
@@ -664,7 +664,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (!action || !sameTarget(action.target, target)) fail("SONG_CONNECTIONS_DENIED");
     return action;
   }
-  private caller(access: BotsConnectionsAccess, row: SongConnectionAction) {
+  private caller(access: BotsConnectionsAccess, row: BotConnectionAction) {
     if (access.actor === "agent" && row.requestedBy !== access.callerId)
       fail("SONG_CONNECTIONS_DENIED");
   }
@@ -680,7 +680,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       .digest("hex");
     return { config, revision };
   }
-  private catalog(state: BotsConnectionsState, target: SongConnectionTarget, serverName: string) {
+  private catalog(state: BotsConnectionsState, target: BotConnectionTarget, serverName: string) {
     const catalog = state.catalogs.find(
       (row) => row.dotId === target.dotId && row.serverName === serverName,
     );
@@ -689,14 +689,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private sourceSeal(
     state: BotsConnectionsState,
-    source: Omit<SongConnectionMonitorSource, "seal">,
+    source: Omit<BotConnectionMonitorSource, "seal">,
   ) {
     return createHmac("sha256", state.secret).update(botsJson(source, 100000)).digest("hex");
   }
   private async assertSource(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
     signal?: AbortSignal,
   ) {
     const binding = await this.usable(access, state, source.target, signal);
@@ -705,7 +705,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async assertPrelaunchSource(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
   ) {
     await this.connectionGrant(access, state, source.target);
     if (!(await this.ports.prelaunchMcpQualified?.(source.target.agentId)))
@@ -720,14 +720,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
    */
   async assertOwnerReadSource(
     access: BotsConnectionsAccess,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
     signal?: AbortSignal,
   ): Promise<McpServerConfig> {
     this.owner(access);
     return this.serial(async () => {
       await this.check(access, signal);
       if (access.monitor) fail("SONG_CONNECTIONS_INVALID");
-      const parsed = SongConnectionMonitorSourceSchema.safeParse(source);
+      const parsed = BotConnectionMonitorSourceSchema.safeParse(source);
       if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
       const state = await this.load(access.ownerId);
       await this.assertPrelaunchSource(access, state, parsed.data);
@@ -745,7 +745,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
    */
   private assertUnattendedRead(
     state: BotsConnectionsState,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
   ): void {
     if (source.operation.kind === "resource") return;
     const { name } = source.operation;
@@ -758,7 +758,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** ADR-0349: one mediated read of a reviewed operation, rechecked before and after the call. */
   async readOwnerSource(
     access: BotsConnectionsAccess,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
     signal?: AbortSignal,
   ): Promise<{ text: string; isError: boolean; truncated: boolean }> {
     const combined = AbortSignal.any([AbortSignal.timeout(30000), ...(signal ? [signal] : [])]);
@@ -803,11 +803,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async assertSourceGrant(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    source: SongConnectionMonitorSource,
-    binding: SongConnectionBinding,
+    source: BotConnectionMonitorSource,
+    binding: BotConnectionBinding,
     signal?: AbortSignal,
   ) {
-    const { seal, ...body } = SongConnectionMonitorSourceSchema.parse(source);
+    const { seal, ...body } = BotConnectionMonitorSourceSchema.parse(source);
     if (seal !== this.sourceSeal(state, body)) fail("SONG_CONNECTIONS_DENIED");
     if (source.expiresAt <= this.now()) fail("SONG_CONNECTIONS_EXPIRED");
     await this.assertServerAllowed(access.ownerId, source.serverName);
@@ -845,9 +845,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async monitorSource(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    target: SongConnectionTarget,
+    target: BotConnectionTarget,
     serverName: string,
-    operation: SongConnectionMonitorOperation,
+    operation: BotConnectionMonitorOperation,
     signal?: AbortSignal,
   ) {
     const context = access.monitor;
@@ -867,7 +867,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** Authenticated owner review. The returned seal contains no credentials. */
   async captureMonitorSource(
     access: BotsConnectionsAccess,
-    input: Extract<SongConnectionsRequest, { action: "capture_monitor_source" }>,
+    input: Extract<BotConnectionsRequest, { action: "capture_monitor_source" }>,
   ) {
     const result = await this.execute(access, input);
     if (result.type !== "monitor-source") fail("SONG_CONNECTIONS_INVALID");
@@ -875,7 +875,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private sourceGuard(
     state: Pick<BotsConnectionsState, "secret">,
-    sources: SongConnectionMonitorSource[],
+    sources: BotConnectionMonitorSource[],
     generation: symbol,
     registryRevision: string,
     assertCurrent: () => void,
@@ -909,7 +909,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** Owner-only prelaunch capability. Never exposed through model/RPC requests or a bypass flag. */
   async validatePrelaunchMonitorSources(
     access: BotsConnectionsAccess,
-    sources: SongConnectionMonitorSource[],
+    sources: BotConnectionMonitorSource[],
     assertCurrent: () => void = () => {},
   ): Promise<BotsConnectionMonitorSourceGuard> {
     this.owner(access);
@@ -921,7 +921,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       const state = await this.load(access.ownerId);
       const generation = this.metadataGeneration;
       const registryRevision = this.ports.registrySnapshot().revision;
-      const reviewed = sources.map((source) => SongConnectionMonitorSourceSchema.parse(source));
+      const reviewed = sources.map((source) => BotConnectionMonitorSourceSchema.parse(source));
       const guard = this.sourceGuard(state, reviewed, generation, registryRevision, assertCurrent);
       for (const source of reviewed) {
         await this.assertPrelaunchSource(access, state, source);
@@ -935,7 +935,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** Current-session validation; actual execution retains its fresh native-session proof. */
   async validateMonitorSources(
     access: BotsConnectionsAccess,
-    sources: SongConnectionMonitorSource[],
+    sources: BotConnectionMonitorSource[],
     assertCurrent: () => void = () => {},
   ) {
     this.owner(access);
@@ -967,7 +967,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   async prepareMonitorRead(
     access: BotsConnectionsAccess,
     context: BotsConnectionMonitorContext,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
     effectSequence: number,
   ) {
     if (context.rule) fail("SONG_CONNECTIONS_DENIED");
@@ -1423,7 +1423,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async connectionGrant(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    target: SongConnectionTarget,
+    target: BotConnectionTarget,
     signal?: AbortSignal,
   ) {
     const page = await this.target(access, target, signal);
@@ -1450,7 +1450,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async usable(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    target: SongConnectionTarget,
+    target: BotConnectionTarget,
     signal?: AbortSignal,
   ) {
     const binding = await this.connectionGrant(access, state, target, signal);
@@ -1462,7 +1462,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async exact(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     signal?: AbortSignal,
   ) {
     const binding = await this.usable(access, state, row.target, signal);
@@ -1501,7 +1501,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async exactMonitor(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     signal?: AbortSignal,
   ): Promise<ValidatedMonitorSource | undefined> {
     let monitored = access;
@@ -1536,7 +1536,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private assertRuleAssignmentCurrent(
     state: BotsConnectionsState,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     monitored: BotsConnectionsAccess,
   ) {
     const assigned = this.ruleAssignment(state, row);
@@ -1547,7 +1547,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         fail("SONG_CONNECTIONS_EXPIRED");
     } else if (assigned) fail("SONG_CONNECTIONS_DENIED");
   }
-  private ruleAssignment(state: BotsConnectionsState, row: SongConnectionAction) {
+  private ruleAssignment(state: BotsConnectionsState, row: BotConnectionAction) {
     for (const check of state.ruleChecks) {
       const assignment = check.assignments.find((entry) => entry.actionId === row.id);
       if (assignment) return { check, assignment };
@@ -1606,11 +1606,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     access: BotsConnectionsAccess,
     raw: unknown,
     signal?: AbortSignal,
-  ): Promise<SongBotAccessResult> {
+  ): Promise<BotAccessResult> {
     await this.check(access, signal);
     this.owner(access);
     if (access.monitor) fail("SONG_CONNECTIONS_DENIED");
-    const parsed = SongBotAccessRequestSchema.safeParse(raw);
+    const parsed = BotAccessRequestSchema.safeParse(raw);
     if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
     const request = parsed.data;
     return this.serial(async () => {
@@ -1635,7 +1635,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       policy.revision,
     ]);
   }
-  private accessView(state: BotsConnectionsState, policy: BotsAccessPolicy): SongBotAccessSnapshot {
+  private accessView(state: BotsConnectionsState, policy: BotsAccessPolicy): BotAccessSnapshot {
     const registry = this.ports.registrySnapshot();
     const on = (asks: boolean) => (asks ? ("ask" as const) : ("allowed" as const));
     const dotIds = new Set([
@@ -1672,7 +1672,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     ownerId: string,
     state: BotsConnectionsState,
     policy: BotsAccessPolicy,
-    request: Exclude<SongBotAccessRequest, { action: "access_read" }>,
+    request: Exclude<BotAccessRequest, { action: "access_read" }>,
   ): Promise<BotsAccessPolicy> {
     switch (request.action) {
       case "access_set_host":
@@ -1695,7 +1695,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     ownerId: string,
     state: BotsConnectionsState,
     policy: BotsAccessPolicy,
-    mode: SongBotConnectionMode,
+    mode: BotConnectionMode,
   ) {
     let next = policy;
     if (mode === "ask" && !next.askEveryTime)
@@ -1715,7 +1715,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     ownerId: string,
     state: BotsConnectionsState,
     policy: BotsAccessPolicy,
-    request: Extract<SongBotAccessRequest, { action: "access_set_host_server" }>,
+    request: Extract<BotAccessRequest, { action: "access_set_host_server" }>,
   ) {
     const others = policy.blockedServers.filter((name) => name !== request.serverName);
     const blocked = others.length !== policy.blockedServers.length;
@@ -1733,7 +1733,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async applyBotServer(
     ownerId: string,
     state: BotsConnectionsState,
-    request: Extract<SongBotAccessRequest, { action: "access_set_bot_server" }>,
+    request: Extract<BotAccessRequest, { action: "access_set_bot_server" }>,
   ) {
     const catalog = state.catalogs.find(
       (row) => row.dotId === request.dotId && row.serverName === request.serverName,
@@ -1749,7 +1749,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     ownerId: string,
     state: BotsConnectionsState,
     policy: BotsAccessPolicy,
-    request: Extract<SongBotAccessRequest, { action: "access_set_bot" }>,
+    request: Extract<BotAccessRequest, { action: "access_set_bot" }>,
   ) {
     const { dotId, mode } = request;
     this.requireSettledCleanup(state, dotId);
@@ -1779,7 +1779,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (ownerId !== "owner") fail("SONG_CONNECTIONS_DENIED");
     return !!(await this.ports.persistence.loadReservation(ownerId, agentId));
   }
-  async agentTarget(access: BotsConnectionsAccess): Promise<SongConnectionTarget> {
+  async agentTarget(access: BotsConnectionsAccess): Promise<BotConnectionTarget> {
     await this.check(access);
     if (access.actor !== "agent" || !access.agentId) fail("SONG_CONNECTIONS_DENIED");
     const binding = await this.ports.getBinding(access.ownerId, access.agentId);
@@ -1792,7 +1792,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     await this.target(access, target);
     return target;
   }
-  async reserveManagedAgent(access: BotsConnectionsReservationAccess, raw: SongConnectionTarget) {
+  async reserveManagedAgent(access: BotsConnectionsReservationAccess, raw: BotConnectionTarget) {
     return this.serial(async () => {
       if (
         !access ||
@@ -1803,7 +1803,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         typeof access.authorizePreparedWorkspace !== "function"
       )
         fail("SONG_CONNECTIONS_DENIED");
-      const target = SongConnectionTargetSchema.parse(raw);
+      const target = BotConnectionTargetSchema.parse(raw);
       const check = async () => {
         if (
           this.disposed ||
@@ -1825,12 +1825,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   async enrollManagedAgent(
     access: BotsConnectionsAccess,
-    raw: SongConnectionEnrollment,
+    raw: BotConnectionEnrollment,
     signal?: AbortSignal,
-  ): Promise<SongConnectionBinding> {
+  ): Promise<BotConnectionBinding> {
     return this.serial(async () => {
       this.owner(access);
-      const enrollment = SongConnectionEnrollmentSchema.parse(raw);
+      const enrollment = BotConnectionEnrollmentSchema.parse(raw);
       const current = await this.target(access, enrollment, signal);
       const reserved = await this.ports.persistence.loadReservation(
         access.ownerId,
@@ -1915,8 +1915,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async snapshot(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    target: SongConnectionTarget,
-  ): Promise<SongConnectionSnapshot> {
+    target: BotConnectionTarget,
+  ): Promise<BotConnectionSnapshot> {
     const page = await this.target(access, target);
     const registry = this.ports.registrySnapshot();
     const policy = await this.accessPolicy(access.ownerId);
@@ -1977,11 +1977,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     access: BotsConnectionsAccess,
     raw: unknown,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     await this.check(access, signal);
     access = await this.monitorAccess(access);
     await this.check(access, signal);
-    const parsed = SongConnectionsRequestSchema.safeParse(raw);
+    const parsed = BotConnectionsRequestSchema.safeParse(raw);
     if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
     const request = parsed.data;
     const dispatched = await this.dispatch(access, request, signal);
@@ -1992,8 +1992,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** Monitored action output returns a retained guard; invoke it at actual output after every await. */
   async assertDelivery(
     access: BotsConnectionsAccess,
-    request: SongConnectionsRequest,
-    result: SongConnectionsResult,
+    request: BotConnectionsRequest,
+    result: BotConnectionsResult,
     signal?: AbortSignal,
   ): Promise<void | BotsConnectionMonitorSourceGuard> {
     await this.check(access, signal);
@@ -2052,8 +2052,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async assertCleanupDelivery(
     access: BotsConnectionsAccess,
-    request: Extract<SongConnectionsRequest, { action: "recover_binding" | "cleanup_binding" }>,
-    result: SongConnectionsResult,
+    request: Extract<BotConnectionsRequest, { action: "recover_binding" | "cleanup_binding" }>,
+    result: BotConnectionsResult,
     signal?: AbortSignal,
   ): Promise<void> {
     const state = await this.load(access.ownerId);
@@ -2086,8 +2086,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async assertDataDelivery(
     access: BotsConnectionsAccess,
-    request: SongConnectionsRequest,
-    result: SongConnectionsResult,
+    request: BotConnectionsRequest,
+    result: BotConnectionsResult,
     signal?: AbortSignal,
   ): Promise<void | BotsConnectionMonitorSourceGuard> {
     const state = await this.load(access.ownerId);
@@ -2133,7 +2133,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private actionSourceGuard(
     state: BotsConnectionsState,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     monitor: ValidatedMonitorSource | undefined,
     generation: symbol,
     registryRevision: string,
@@ -2166,7 +2166,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async validateActionSource(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     signal?: AbortSignal,
   ) {
     const generation = this.metadataGeneration;
@@ -2178,16 +2178,16 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async dispatch(
     access: BotsConnectionsAccess,
-    request: SongConnectionsRequest,
+    request: BotConnectionsRequest,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     if (request.action === "refresh_catalog") return this.refresh(access, request, signal);
     if (
       request.action === "run_action" ||
       (request.action === "decide_action" && request.decision === "approve")
     )
       return this.run(access, request, signal);
-    return this.serial<SongConnectionsResult>(async () => {
+    return this.serial<BotConnectionsResult>(async () => {
       if (
         request.action === "retire_actions" ||
         request.action === "list_history" ||
@@ -2204,10 +2204,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
 
   private async dispatchStored(
     access: BotsConnectionsAccess,
-    request: SongConnectionsRequest,
+    request: BotConnectionsRequest,
     state: BotsConnectionsState,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     if (request.action === "list_history")
       return {
         type: "history",
@@ -2267,7 +2267,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     state: BotsConnectionsState,
     request: ConnectionSettingsRequest,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     switch (request.action) {
       case "set_global":
       case "set_specialist":
@@ -2290,9 +2290,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async captureSource(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "capture_monitor_source" }>,
+    request: Extract<BotConnectionsRequest, { action: "capture_monitor_source" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     await this.usable(access, state, request.target, signal);
     const catalog = this.catalog(state, request.target, request.serverName);
     const binding = state.bindings.find((row) => row.agentId === request.target.agentId)!;
@@ -2325,7 +2325,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       scope: "exact-operation" as const,
       expiresAt: request.expiresAt,
     };
-    const source: SongConnectionMonitorSource = { ...body, seal: this.sourceSeal(state, body) };
+    const source: BotConnectionMonitorSource = { ...body, seal: this.sourceSeal(state, body) };
     await this.assertSource(access, state, source, signal);
     return { type: "monitor-source", source };
   }
@@ -2333,9 +2333,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async recoverBinding(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "recover_binding" }>,
+    request: Extract<BotConnectionsRequest, { action: "recover_binding" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     const recovery = state.cleanupRecoveries.find((row) => sameTarget(row.binding, request.target));
     if (recovery) {
       this.restoreCleanup(state, recovery);
@@ -2364,9 +2364,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async cleanupBinding(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "cleanup_binding" }>,
+    request: Extract<BotConnectionsRequest, { action: "cleanup_binding" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     this.requireSettledCleanup(state, request.target.dotId);
     const binding = state.bindings.find((row) => sameTarget(row, request.target));
     if (
@@ -2406,7 +2406,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async setPolicy(
     _access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "set_global" | "set_specialist" }>,
+    request: Extract<BotConnectionsRequest, { action: "set_global" | "set_specialist" }>,
     _signal?: AbortSignal,
   ): Promise<void> {
     let policy:
@@ -2439,7 +2439,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async rebindAgent(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "rebind_agent" }>,
+    request: Extract<BotConnectionsRequest, { action: "rebind_agent" }>,
     signal?: AbortSignal,
   ): Promise<void> {
     const binding = state.bindings.find((row) => sameTarget(row, request.target));
@@ -2469,9 +2469,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async removeBinding(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "remove_binding" }>,
+    request: Extract<BotConnectionsRequest, { action: "remove_binding" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     this.requireSettledCleanup(state, request.target.dotId);
     const binding = state.bindings.find((row) => row.agentId === request.target.agentId);
     if (
@@ -2489,9 +2489,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async readCatalog(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "read_catalog" | "describe_tool" }>,
+    request: Extract<BotConnectionsRequest, { action: "read_catalog" | "describe_tool" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     await this.usable(access, state, request.target, signal);
     const catalog = this.catalog(state, request.target, request.serverName);
     if (this.config(state, request.serverName).revision !== catalog.configRevision)
@@ -2565,10 +2565,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async setCatalogPolicy(
     _access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<
-      SongConnectionsRequest,
-      { action: "set_server" | "set_tool" | "set_resource" }
-    >,
+    request: Extract<BotConnectionsRequest, { action: "set_server" | "set_tool" | "set_resource" }>,
     _signal?: AbortSignal,
   ): Promise<void> {
     const catalog = this.catalog(state, request.target, request.serverName);
@@ -2599,7 +2596,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
 
   private preparationInput(
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
+    request: Extract<BotConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
     asks: boolean,
   ) {
     const catalog = this.catalog(state, request.target, request.serverName);
@@ -2632,15 +2629,15 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private claimMonitorSequence(
     state: BotsConnectionsState,
     access: BotsConnectionsAccess,
-    request: Pick<SongConnectionAction, "target" | "serverName">,
+    request: Pick<BotConnectionAction, "target" | "serverName">,
     input: {
       toolName: string;
       resourceUri: string | undefined;
       args: Record<string, unknown>;
       configRevision: string;
-      monitorEffect: NonNullable<SongConnectionAction["monitorEffect"]>;
+      monitorEffect: NonNullable<BotConnectionAction["monitorEffect"]>;
     },
-  ): SongConnectionAction | undefined {
+  ): BotConnectionAction | undefined {
     const { toolName, resourceUri, args, configRevision, monitorEffect } = input;
     const previous = state.actions.find(
       (row) =>
@@ -2695,9 +2692,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async prepareAction(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
+    request: Extract<BotConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     if (access.monitor?.rule) fail("SONG_CONNECTIONS_DENIED");
     const before = state.nextSequence;
     const result = await this.prepareStoredAction(access, state, request, signal);
@@ -2711,9 +2708,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async prepareStoredAction(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
+    request: Extract<BotConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     const binding = await this.usable(access, state, request.target, signal);
     await this.assertServerAllowed(access.ownerId, request.serverName);
     const { catalog, selected, resourceUri, toolName, tool, requiresApproval, args } =
@@ -2771,7 +2768,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       fail("SONG_CONNECTIONS_LIMIT");
     const sequence = state.nextSequence++;
     const createdAt = this.now();
-    const action: SongConnectionAction = {
+    const action: BotConnectionAction = {
       id: `${state.epoch}.${sequence}`,
       sequence,
       digest: "0".repeat(64),
@@ -2812,8 +2809,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
    */
   private async standingView(
     access: BotsConnectionsAccess,
-    target: SongConnectionTarget,
-  ): Promise<{ standing?: SongConnectionSnapshot["standing"] }> {
+    target: BotConnectionTarget,
+  ): Promise<{ standing?: BotConnectionSnapshot["standing"] }> {
     const standing = this.ports.standing;
     if (!standing || access.actor !== "owner" || access.monitor) return {};
     try {
@@ -2830,7 +2827,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** Turn one standing answer off. Owner only (checked by the caller); a tightening, so audit is best effort. */
   private async revokeStanding(
     access: BotsConnectionsAccess,
-    request: Extract<SongConnectionsRequest, { action: "revoke_standing" }>,
+    request: Extract<BotConnectionsRequest, { action: "revoke_standing" }>,
   ): Promise<void> {
     this.owner(access);
     const standing = this.ports.standing;
@@ -2856,7 +2853,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     }
   }
 
-  private standingKey(row: SongConnectionAction) {
+  private standingKey(row: BotConnectionAction) {
     return {
       agentId: row.target.agentId,
       dotId: row.target.dotId,
@@ -2868,12 +2865,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
 
   /** The kind of a stored action, from its tool name. A resource read is never a held action. */
-  private kindOf(row: Pick<SongConnectionAction, "toolName" | "resourceUri">): BotsActionKind {
+  private kindOf(row: Pick<BotConnectionAction, "toolName" | "resourceUri">): BotsActionKind {
     return row.resourceUri ? "other" : classifyBotsActionKind(row.toolName);
   }
 
   /** The standing answer that covers this exact action right now, or null. Fails closed. */
-  private async standingScope(row: SongConnectionAction): Promise<BotsStandingScope | null> {
+  private async standingScope(row: BotConnectionAction): Promise<BotsStandingScope | null> {
     const standing = this.ports.standing;
     if (!standing || !standingAllowed(this.kindOf(row))) return null;
     // ADR-0360: under "ask every time" an earlier answer waits until the setting is turned off.
@@ -2882,7 +2879,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
 
   /** Display fields for a client that advertised `songApprovalAnswers`; never stored. */
-  private async annotate(result: SongConnectionsResult): Promise<SongConnectionsResult> {
+  private async annotate(result: BotConnectionsResult): Promise<BotConnectionsResult> {
     if (result.type !== "action") return result;
     const row = result.action;
     const kind = this.kindOf(row);
@@ -2916,9 +2913,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async readAction(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "read_action" | "decide_action" }>,
+    request: Extract<BotConnectionsRequest, { action: "read_action" | "decide_action" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     const action = this.action(state, request.target, request.actionId);
     this.caller(access, action);
     if (request.action === "decide_action") {
@@ -2950,7 +2947,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     return { type: "action", action };
   }
 
-  private compactActions(state: BotsConnectionsState, removable: SongConnectionAction[]) {
+  private compactActions(state: BotsConnectionsState, removable: BotConnectionAction[]) {
     const sequences = new Set(removable.map((row) => row.sequence));
     state.actions = state.actions.filter((row) => !sequences.has(row.sequence));
     const ranges = [
@@ -2971,9 +2968,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async retireActions(
     access: BotsConnectionsAccess,
     state: BotsConnectionsState,
-    request: Extract<SongConnectionsRequest, { action: "retire_actions" }>,
+    request: Extract<BotConnectionsRequest, { action: "retire_actions" }>,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     const removable = state.actions.filter(
       (row) => sameTarget(row.target, request.target) && row.sequence <= request.throughSequence,
     );
@@ -2994,11 +2991,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async refresh(
     access: BotsConnectionsAccess,
     request: Extract<
-      import("@getpaseo/protocol/song-connections").SongConnectionsRequest,
+      import("@getpaseo/protocol/bot-connections").BotConnectionsRequest,
       { action: "refresh_catalog" }
     >,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     this.owner(access);
     const initial = await this.serial(async () => {
       await this.target(access, request.target, signal);
@@ -3120,7 +3117,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
    */
   private auditBinding(
     access: BotsConnectionsAccess,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     request: { action: "run_action" | "decide_action" },
     answer: "once" | BotsStandingScope,
   ): BotsRunBinding {
@@ -3151,7 +3148,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
    */
   private async reviewAsk(
     access: BotsConnectionsAccess,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     state: BotsConnectionsState,
   ): Promise<"approve" | "deny" | "ask"> {
     const reviewer = this.ports.reviewer;
@@ -3192,7 +3189,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     }
   }
   /** Record the Owner allowing a reviewer denial, and answer whether this was one. */
-  private async noteOwnerAllowed(row: SongConnectionAction): Promise<boolean> {
+  private async noteOwnerAllowed(row: BotConnectionAction): Promise<boolean> {
     const denied = row.reviewerDenied;
     if (!denied) return false;
     delete row.reviewerDenied;
@@ -3209,7 +3206,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   // oxlint-disable-next-line complexity -- one admission path: gate, reviewer, Owner answer, room and audit.
   private async admit(
     access: BotsConnectionsAccess,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     request: { action: "run_action" | "decide_action"; answer?: "once" | BotsStandingScope },
     state: BotsConnectionsState,
   ): Promise<string | null> {
@@ -3267,7 +3264,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
 
   private async keepAnswer(
     answer: BotsStandingScope,
-    row: SongConnectionAction,
+    row: BotConnectionAction,
     auditRunId: string | null,
   ) {
     try {
@@ -3293,11 +3290,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   private async run(
     access: BotsConnectionsAccess,
     request: Extract<
-      import("@getpaseo/protocol/song-connections").SongConnectionsRequest,
+      import("@getpaseo/protocol/bot-connections").BotConnectionsRequest,
       { action: "run_action" | "decide_action" }
     >,
     signal?: AbortSignal,
-  ): Promise<SongConnectionsResult> {
+  ): Promise<BotConnectionsResult> {
     if (request.action === "decide_action") this.owner(access);
     const prepared = await this.serial(async () => {
       await this.target(access, request.target, signal);

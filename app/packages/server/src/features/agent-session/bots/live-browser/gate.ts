@@ -79,7 +79,7 @@ function describe(error: unknown): string {
 
 function refuse(input: BrowserToolsExecuteInput, message: string) {
   return browserToolsFailure({
-    requestId: input.requestId ?? "song-live-browser-denied",
+    requestId: input.requestId ?? "bot-live-browser-denied",
     code: "browser_denied",
     message,
   });

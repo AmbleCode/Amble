@@ -38,7 +38,7 @@ const metroTest = base.extend({
 /** The computer's Bots document, or null when this host does not sync Bots. */
 async function readBotsDocument(client: SeedDaemonClient) {
   try {
-    const result = await client.songBots({ action: "get" });
+    const result = await client.bots({ action: "get" });
     return result.type === "document" ? result : null;
   } catch (error) {
     if (error instanceof Error && error.message === "SONG_BOTS_UNAVAILABLE") return null;
@@ -135,7 +135,7 @@ const daemonTest = metroTest.extend<
       if (!before) return;
       const after = await readBotsDocument(e2eWorkerClient);
       if (!after || after.generation === before.generation) return;
-      const restored = await e2eWorkerClient.songBots({
+      const restored = await e2eWorkerClient.bots({
         action: "save",
         expectedGeneration: after.generation,
         document: before.document,

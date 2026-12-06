@@ -4,15 +4,12 @@
  * service's own prepare and run (its approvals apply), and the browser read is the Bot's own
  * granted browser through `computer-actions` (its grant, policy, live-browser gate and journal apply).
  */
+import type { BotComputerAction, BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
 import type {
-  SongComputerAction,
-  SongComputerActionResult,
-} from "@getpaseo/protocol/song-computer";
-import type {
-  SongConnectionsRequest,
-  SongConnectionsResult,
-  SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsRequest,
+  BotConnectionsResult,
+  BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import type { BotsRunInitiator } from "../run-audit/index.js";
 import type { RouteAttempt } from "./access.js";
 
@@ -32,9 +29,9 @@ export interface BrowserRoutePorts<Resolved> {
   resolve(agentId: string): Promise<Resolved | null>;
   action(
     resolved: Resolved,
-    action: SongComputerAction,
+    action: BotComputerAction,
     signal: AbortSignal,
-  ): Promise<SongComputerActionResult>;
+  ): Promise<BotComputerActionResult>;
 }
 
 /** Codes that are a wait on someone else, so they do not count against the Tracking. */
@@ -74,9 +71,9 @@ export function createBrowserRoute<Resolved>(ports: BrowserRoutePorts<Resolved>)
 }
 
 export interface ConnectionRoutePorts {
-  execute(request: SongConnectionsRequest, signal: AbortSignal): Promise<SongConnectionsResult>;
+  execute(request: BotConnectionsRequest, signal: AbortSignal): Promise<BotConnectionsResult>;
   /** The Bot's connection target (agent, Dot, workspace), or null when it has none. */
-  target(agentId: string): Promise<SongConnectionTarget | null>;
+  target(agentId: string): Promise<BotConnectionTarget | null>;
 }
 
 interface ConnectionServer {
@@ -89,7 +86,7 @@ interface ConnectionServer {
 /** One connection's own prepare and run for the page. Null means this connection does not cover it. */
 async function readThroughServer(
   ports: ConnectionRoutePorts,
-  target: SongConnectionTarget,
+  target: BotConnectionTarget,
   server: ConnectionServer,
   url: string,
   signal: AbortSignal,

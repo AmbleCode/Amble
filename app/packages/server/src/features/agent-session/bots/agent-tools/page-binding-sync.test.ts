@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   BotsPagesService,
@@ -21,7 +21,7 @@ const PAGE_CHAT = "agent-researcher-page-chat";
 const OTHER = "agent-writer";
 
 const descriptor = (dotId: string, name: string) => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name,
@@ -39,7 +39,7 @@ const bot = (id: string, name: string) => ({
 });
 
 /** `space-notes` is held by no computer, as `manage_bots_space` creates it. */
-function initialDocument(): SongBotDocument {
+function initialDocument(): BotDocument {
   return {
     version: 1,
     bots: [bot("dot-researcher", "Researcher"), bot("dot-writer", "Writer")],
@@ -63,7 +63,7 @@ async function fixture() {
   let current = initialDocument();
   const assignments = {
     read: async () => ({ generation, document: structuredClone(current) }),
-    write: async (expected: number, next: SongBotDocument) => {
+    write: async (expected: number, next: BotDocument) => {
       if (expected !== generation) return { type: "conflict" as const, generation };
       generation += 1;
       current = structuredClone(next);

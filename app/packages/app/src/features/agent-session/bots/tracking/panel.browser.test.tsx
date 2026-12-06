@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type {
-  SongTracking,
-  SongTrackingRequest,
-  SongTrackingResult,
-} from "@getpaseo/protocol/song-tracking";
+  BotTracking,
+  BotTrackingRequest,
+  BotTrackingResult,
+} from "@getpaseo/protocol/bot-tracking";
 import { botsTrackingResources } from "@/i18n/resources/bots-tracking";
 import { TrackingPanel } from "./panel";
 import { useTrackings } from "./use-trackings";
@@ -28,12 +28,12 @@ const BOT = "11111111-1111-4111-8111-111111111111";
 const EN = botsTrackingResources.en;
 
 const host = vi.hoisted(() => ({
-  trackings: [] as SongTracking[],
-  calls: [] as SongTrackingRequest[],
+  trackings: [] as BotTracking[],
+  calls: [] as BotTrackingRequest[],
   fail: null as string | null,
 }));
 
-const tracking = (patch: Partial<SongTracking> = {}): SongTracking => ({
+const tracking = (patch: Partial<BotTracking> = {}): BotTracking => ({
   id: "t1",
   botId: BOT,
   title: "Fare watch",
@@ -52,7 +52,7 @@ const tracking = (patch: Partial<SongTracking> = {}): SongTracking => ({
 });
 
 const client = {
-  async songTracking(request: SongTrackingRequest): Promise<SongTrackingResult> {
+  async songTracking(request: BotTrackingRequest): Promise<BotTrackingResult> {
     host.calls.push(request);
     if (host.fail) throw new Error(host.fail);
     if (request.action === "list") return { type: "list", trackings: host.trackings };
@@ -111,7 +111,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
-async function mount(width: number, trackings: SongTracking[] = []) {
+async function mount(width: number, trackings: BotTracking[] = []) {
   host.trackings = trackings;
   host.calls.length = 0;
   host.fail = null;

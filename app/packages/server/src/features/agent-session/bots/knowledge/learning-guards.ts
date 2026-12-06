@@ -1,4 +1,4 @@
-import type { SongResearchCapture } from "@getpaseo/protocol/song-knowledge";
+import type { BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
 import { maskCredentials } from "../run-audit/redact.js";
 
 /**
@@ -59,8 +59,8 @@ const clip = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max).trimEnd()}...` : value;
 
 /** Credential-masked, length-bounded copy for the analyst. Stored captures and digests are untouched. */
-export function boundEvidence(captures: SongResearchCapture[]): {
-  captures: SongResearchCapture[];
+export function boundEvidence(captures: BotResearchCapture[]): {
+  captures: BotResearchCapture[];
   truncated: boolean;
 } {
   let truncated = false;
@@ -69,11 +69,11 @@ export function boundEvidence(captures: SongResearchCapture[]): {
     if (masked.length > max) truncated = true;
     return clip(masked, max);
   };
-  const out: SongResearchCapture[] = [];
+  const out: BotResearchCapture[] = [];
   let bytes = 0;
   for (const capture of captures.slice(-LEARNING_EVIDENCE_MAX_CAPTURES)) {
     if (capture.draft.sources.length > LEARNING_EVIDENCE_MAX_SOURCES) truncated = true;
-    const next: SongResearchCapture = {
+    const next: BotResearchCapture = {
       ...capture,
       draft: {
         ...capture.draft,

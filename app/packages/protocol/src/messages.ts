@@ -328,113 +328,101 @@ import {
 } from "./owner-account-transfer.js";
 import { ProviderKeysRequestSchema, ProviderKeysResponseSchema } from "./provider-keys.js";
 import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
-import { SongPagesSessionRequestSchema, SongPagesSessionResponseSchema } from "./song-pages.js";
-import { SongBotsSessionRequestSchema, SongBotsSessionResponseSchema } from "./song-bots.js";
+import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
+import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
 import {
-  SongPetsChangedMessageSchema,
-  SongPetsSessionRequestSchema,
-  SongPetsSessionResponseSchema,
-} from "./song-pets.js";
+  BotPetsChangedMessageSchema,
+  BotPetsSessionRequestSchema,
+  BotPetsSessionResponseSchema,
+} from "./bot-pets.js";
 import {
-  SongTrackingSessionRequestSchema,
-  SongTrackingSessionResponseSchema,
-} from "./song-tracking.js";
+  BotTrackingSessionRequestSchema,
+  BotTrackingSessionResponseSchema,
+} from "./bot-tracking.js";
 import {
   AgUiProvidersSessionRequestSchema,
   AgUiProvidersSessionResponseSchema,
 } from "./ag-ui-providers.js";
 import {
-  SongRoomTranscriptSessionRequestSchema,
-  SongRoomTranscriptSessionResponseSchema,
-} from "./song-room-transcript.js";
+  BotRoomTranscriptSessionRequestSchema,
+  BotRoomTranscriptSessionResponseSchema,
+} from "./bot-room-transcript.js";
 import {
   EventTriggersSessionRequestSchema,
   EventTriggersSessionResponseSchema,
 } from "./event-triggers.js";
 import {
-  SongRunAuditSessionRequestSchema,
-  SongRunAuditSessionResponseSchema,
-} from "./song-run-audit.js";
+  BotRunAuditSessionRequestSchema,
+  BotRunAuditSessionResponseSchema,
+} from "./bot-run-audit.js";
 // COMPAT(botCheckpoints, ADR-0319): additive owner-only Bot working-file checkpoints.
 import {
   BotCheckpointsSessionRequestSchema,
   BotCheckpointsSessionResponseSchema,
-} from "./song-bot-checkpoints.js";
+} from "./bot-checkpoints.js";
 import {
-  SongBotMemorySourceSessionRequestSchema,
-  SongBotMemorySourceSessionResponseSchema,
-} from "./song-bot-memory-source.js";
+  BotMemorySourceSessionRequestSchema,
+  BotMemorySourceSessionResponseSchema,
+} from "./bot-memory-source.js";
 // COMPAT(botCurator, ADR-0319): additive owner-only deterministic Bot skill curator.
-import {
-  BotCuratorSessionRequestSchema,
-  BotCuratorSessionResponseSchema,
-} from "./song-bot-curator.js";
+import { BotCuratorSessionRequestSchema, BotCuratorSessionResponseSchema } from "./bot-curator.js";
 // COMPAT(songBotImport, ADR-0319): additive owner-only Bot package preview.
+import { BotImportSessionRequestSchema, BotImportSessionResponseSchema } from "./bot-import.js";
 import {
-  BotImportSessionRequestSchema,
-  BotImportSessionResponseSchema,
-} from "./song-bot-import.js";
+  BotSpecialistsSessionRequestSchema,
+  BotSpecialistsSessionResponseSchema,
+  BotAccountSpecialistsSessionRequestSchema,
+  BotAccountSpecialistsSessionResponseSchema,
+} from "./bot-specialists.js";
 import {
-  SongSpecialistsSessionRequestSchema,
-  SongSpecialistsSessionResponseSchema,
-  SongAccountSpecialistsSessionRequestSchema,
-  SongAccountSpecialistsSessionResponseSchema,
-} from "./song-specialists.js";
+  BotKnowledgeSessionRequestSchema,
+  BotKnowledgeSessionResponseSchema,
+} from "./bot-knowledge.js";
+import { BotWorkflowsCallRequestSchema, BotWorkflowsCallResponseSchema } from "./bot-workflows.js";
 import {
-  SongKnowledgeSessionRequestSchema,
-  SongKnowledgeSessionResponseSchema,
-} from "./song-knowledge.js";
+  BotConnectionsSessionRequestSchema,
+  BotConnectionsSessionResponseSchema,
+} from "./bot-connections.js";
+import { BotCreationIntentSchema } from "./bot-creation.js";
 import {
-  SongWorkflowsCallRequestSchema,
-  SongWorkflowsCallResponseSchema,
-} from "./song-workflows.js";
-import {
-  SongConnectionsSessionRequestSchema,
-  SongConnectionsSessionResponseSchema,
-} from "./song-connections.js";
-import { SongCreationIntentSchema } from "./song-creation.js";
-import {
-  SongResponsibilitiesSessionRequestSchema,
-  SongResponsibilitiesSessionResponseSchema,
-} from "./song-responsibilities.js";
+  BotResponsibilitiesSessionRequestSchema,
+  BotResponsibilitiesSessionResponseSchema,
+} from "./bot-responsibilities.js";
 
 import {
-  SongRuntimeCallRequestSchema,
-  SongRuntimeCallResponseSchema,
-  SongRuntimeCallEndedSchema,
-} from "./song-runtime.js";
+  BotRuntimeCallRequestSchema,
+  BotRuntimeCallResponseSchema,
+  BotRuntimeCallEndedSchema,
+} from "./bot-runtime.js";
 import {
-  SongLearningSessionRequestSchema,
-  SongLearningSessionResponseSchema,
-} from "./song-learning.js";
-import { SongComputerCallRequestSchema, SongComputerCallResponseSchema } from "./song-computer.js";
+  BotLearningSessionRequestSchema,
+  BotLearningSessionResponseSchema,
+} from "./bot-learning.js";
+import { BotComputerCallRequestSchema, BotComputerCallResponseSchema } from "./bot-computer.js";
 import {
-  SongLiveBrowserCallRequestSchema,
-  SongLiveBrowserCallResponseSchema,
-} from "./song-live-browser.js";
+  BotLiveBrowserCallRequestSchema,
+  BotLiveBrowserCallResponseSchema,
+} from "./bot-live-browser.js";
+import { BotDesktopCallRequestSchema, BotDesktopCallResponseSchema } from "./bot-desktop.js";
 import {
-  SongBotDesktopCallRequestSchema,
-  SongBotDesktopCallResponseSchema,
-} from "./song-bot-desktop.js";
-import {
-  SongOwnerApprovalsCallRequestSchema,
-  SongOwnerApprovalsCallResponseSchema,
-} from "./song-owner-approvals.js";
+  BotOwnerApprovalsCallRequestSchema,
+  BotOwnerApprovalsCallResponseSchema,
+} from "./bot-owner-approvals.js";
 // COMPAT(songChordsMemory): additive Chords bot Memory owner review messages.
 import {
-  SongChordsMemoryCallRequestSchema,
-  SongChordsMemoryCallResponseSchema,
-} from "./song-chords-memory.js";
+  BotChordsMemoryCallRequestSchema,
+  BotChordsMemoryCallResponseSchema,
+} from "./bot-chords-memory.js";
 // COMPAT(songRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
 import {
-  SongRunReflectionCallRequestSchema,
-  SongRunReflectionCallResponseSchema,
-} from "./song-run-reflection.js";
-import { SongResearchCallRequestSchema, SongResearchCallResponseSchema } from "./song-research.js";
+  BotRunReflectionCallRequestSchema,
+  BotRunReflectionCallResponseSchema,
+} from "./bot-run-reflection.js";
+import { BotResearchCallRequestSchema, BotResearchCallResponseSchema } from "./bot-research.js";
 import {
-  SongSlackToolsCallRequestSchema,
-  SongSlackToolsCallResponseSchema,
-} from "./song-slack-tools.js";
+  BotSlackToolsCallRequestSchema,
+  BotSlackToolsCallResponseSchema,
+} from "./bot-slack-tools.js";
 import {
   LocalModelInspectRequestSchema,
   LocalModelInspectResponseSchema,
@@ -3278,8 +3266,8 @@ export type CreateAgentWorktreeTarget = z.infer<typeof CreateAgentWorktreeTarget
 export const CreateAgentRequestMessageSchema = z.object({
   /** Applies to the initial prompt only, independently of reasoning effort. */
   reasoningSummary: z.enum(["auto", "none"]).optional(),
-  /** Explicit owner-reviewed Song intent; absent preserves ordinary creation. */
-  song: SongCreationIntentSchema.optional(),
+  /** Explicit owner-reviewed Bot intent; absent preserves ordinary creation. */
+  song: BotCreationIntentSchema.optional(),
   type: z.literal("create_agent_request"),
   confirmRemoteAgent: z.boolean().optional(),
   // A newer target host checks its own orchestration policy for this explicit
@@ -5430,34 +5418,34 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   OwnerAccountTransferRequestSchema,
   ProviderKeysRequestSchema,
   ProviderPoolRequestSchema,
-  SongPagesSessionRequestSchema,
-  SongBotsSessionRequestSchema,
-  SongPetsSessionRequestSchema,
-  SongTrackingSessionRequestSchema,
+  BotPagesSessionRequestSchema,
+  BotsSessionRequestSchema,
+  BotPetsSessionRequestSchema,
+  BotTrackingSessionRequestSchema,
   AgUiProvidersSessionRequestSchema,
-  SongRoomTranscriptSessionRequestSchema,
+  BotRoomTranscriptSessionRequestSchema,
   EventTriggersSessionRequestSchema,
-  SongRunAuditSessionRequestSchema,
+  BotRunAuditSessionRequestSchema,
   BotCheckpointsSessionRequestSchema, // COMPAT(botCheckpoints, ADR-0319)
-  SongBotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
+  BotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionRequestSchema, // COMPAT(botCurator, ADR-0319)
   BotImportSessionRequestSchema, // COMPAT(songBotImport, ADR-0319)
-  SongSpecialistsSessionRequestSchema,
-  SongKnowledgeSessionRequestSchema,
-  SongAccountSpecialistsSessionRequestSchema,
-  SongWorkflowsCallRequestSchema,
-  SongRuntimeCallRequestSchema,
-  SongLearningSessionRequestSchema,
-  SongComputerCallRequestSchema,
-  SongLiveBrowserCallRequestSchema,
-  SongBotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
-  SongOwnerApprovalsCallRequestSchema,
-  SongChordsMemoryCallRequestSchema,
-  SongRunReflectionCallRequestSchema, // COMPAT(songRunReflection)
-  SongResearchCallRequestSchema,
-  SongSlackToolsCallRequestSchema,
-  SongConnectionsSessionRequestSchema,
-  SongResponsibilitiesSessionRequestSchema,
+  BotSpecialistsSessionRequestSchema,
+  BotKnowledgeSessionRequestSchema,
+  BotAccountSpecialistsSessionRequestSchema,
+  BotWorkflowsCallRequestSchema,
+  BotRuntimeCallRequestSchema,
+  BotLearningSessionRequestSchema,
+  BotComputerCallRequestSchema,
+  BotLiveBrowserCallRequestSchema,
+  BotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
+  BotOwnerApprovalsCallRequestSchema,
+  BotChordsMemoryCallRequestSchema,
+  BotRunReflectionCallRequestSchema, // COMPAT(songRunReflection)
+  BotResearchCallRequestSchema,
+  BotSlackToolsCallRequestSchema,
+  BotConnectionsSessionRequestSchema,
+  BotResponsibilitiesSessionRequestSchema,
   PromptRefinementCancelSchema,
   PromptRefinementRequestSchema,
   AmbleRoutingUsageGetRequestSchema,
@@ -6241,8 +6229,8 @@ export const ServerInfoStatusPayloadSchema = z
         // Absent/false peers receive no new RPC. Keep omission through 2027-10-18
         // and while the supported previous-host floor still requires it.
         scheduleRunCancellation: z.boolean().optional(),
-        // COMPAT(songPages): optional owner-scoped Song page store and exact agent grants.
-        // Missing peers keep device-only pages; they receive no Song RPC.
+        // COMPAT(songPages): optional owner-scoped Bot page store and exact agent grants.
+        // Missing peers keep device-only pages; they receive no Bot RPC.
         songPages: z.boolean().optional(),
         // COMPAT(songBotSync): owner-only metadata sync; absent hosts retain local data through 2027-10-31.
         songBotSync: z.boolean().optional(),
@@ -6312,7 +6300,7 @@ export const ServerInfoStatusPayloadSchema = z
         songHostBrowser: z.boolean().optional(),
         songSpecialists: z.boolean().optional(),
         songAccountSpecialists: z.boolean().optional(),
-        // COMPAT(Song): absent peers receive no new capability RPC or creation intent.
+        // COMPAT(Bot): absent peers receive no new capability RPC or creation intent.
         songKnowledge: z.boolean().optional(),
         songWorkflows: z.boolean().optional(),
         songConnections: z.boolean().optional(),
@@ -6328,10 +6316,10 @@ export const ServerInfoStatusPayloadSchema = z
         botRunTarget: z.boolean().optional(),
         songCreation: z.boolean().optional(),
         // COMPAT(songChatCreation, ADR-0360): added in v0.2.3. The host connects a new Bot chat named
-        // by `song` before its first prompt and creates its chosen run schedule. Hosts that advertise
-        // only `songCreation` drop `song`, so clients send it only with this flag.
+        // by `bot` before its first prompt and creates its chosen run schedule. Hosts that advertise
+        // only `songCreation` drop `bot`, so clients send it only with this flag.
         songChatCreation: z.boolean().optional(),
-        // COMPAT(Song parity): never send these RPCs without the peer's individual flag.
+        // COMPAT(Bot parity): never send these RPCs without the peer's individual flag.
         songRuntime: z.boolean().optional(),
         songLearning: z.boolean().optional(),
         songComputerActions: z.boolean().optional(),
@@ -11002,36 +10990,36 @@ type SessionOutboundMessageOptions = [
   typeof OwnerAccountTransferResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
-  typeof SongPagesSessionResponseSchema,
-  typeof SongBotsSessionResponseSchema,
-  typeof SongPetsSessionResponseSchema,
-  typeof SongPetsChangedMessageSchema,
-  typeof SongTrackingSessionResponseSchema,
+  typeof BotPagesSessionResponseSchema,
+  typeof BotsSessionResponseSchema,
+  typeof BotPetsSessionResponseSchema,
+  typeof BotPetsChangedMessageSchema,
+  typeof BotTrackingSessionResponseSchema,
   typeof AgUiProvidersSessionResponseSchema,
-  typeof SongRoomTranscriptSessionResponseSchema,
+  typeof BotRoomTranscriptSessionResponseSchema,
   typeof EventTriggersSessionResponseSchema,
-  typeof SongRunAuditSessionResponseSchema,
+  typeof BotRunAuditSessionResponseSchema,
   typeof BotCheckpointsSessionResponseSchema,
-  typeof SongBotMemorySourceSessionResponseSchema,
+  typeof BotMemorySourceSessionResponseSchema,
   typeof BotCuratorSessionResponseSchema,
   typeof BotImportSessionResponseSchema,
-  typeof SongSpecialistsSessionResponseSchema,
-  typeof SongKnowledgeSessionResponseSchema,
-  typeof SongAccountSpecialistsSessionResponseSchema,
-  typeof SongWorkflowsCallResponseSchema,
-  typeof SongRuntimeCallResponseSchema,
-  typeof SongRuntimeCallEndedSchema,
-  typeof SongLearningSessionResponseSchema,
-  typeof SongComputerCallResponseSchema,
-  typeof SongLiveBrowserCallResponseSchema,
-  typeof SongBotDesktopCallResponseSchema,
-  typeof SongOwnerApprovalsCallResponseSchema,
-  typeof SongChordsMemoryCallResponseSchema,
-  typeof SongRunReflectionCallResponseSchema,
-  typeof SongResearchCallResponseSchema,
-  typeof SongSlackToolsCallResponseSchema,
-  typeof SongConnectionsSessionResponseSchema,
-  typeof SongResponsibilitiesSessionResponseSchema,
+  typeof BotSpecialistsSessionResponseSchema,
+  typeof BotKnowledgeSessionResponseSchema,
+  typeof BotAccountSpecialistsSessionResponseSchema,
+  typeof BotWorkflowsCallResponseSchema,
+  typeof BotRuntimeCallResponseSchema,
+  typeof BotRuntimeCallEndedSchema,
+  typeof BotLearningSessionResponseSchema,
+  typeof BotComputerCallResponseSchema,
+  typeof BotLiveBrowserCallResponseSchema,
+  typeof BotDesktopCallResponseSchema,
+  typeof BotOwnerApprovalsCallResponseSchema,
+  typeof BotChordsMemoryCallResponseSchema,
+  typeof BotRunReflectionCallResponseSchema,
+  typeof BotResearchCallResponseSchema,
+  typeof BotSlackToolsCallResponseSchema,
+  typeof BotConnectionsSessionResponseSchema,
+  typeof BotResponsibilitiesSessionResponseSchema,
   typeof PromptRefinementResponseSchema,
   typeof AmbleRoutingUsageGetResponseSchema,
   typeof AmbleRoutingListSaveResponseSchema,
@@ -11642,36 +11630,36 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   OwnerAccountTransferResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
-  SongPagesSessionResponseSchema,
-  SongBotsSessionResponseSchema,
-  SongPetsSessionResponseSchema,
-  SongPetsChangedMessageSchema,
-  SongTrackingSessionResponseSchema,
+  BotPagesSessionResponseSchema,
+  BotsSessionResponseSchema,
+  BotPetsSessionResponseSchema,
+  BotPetsChangedMessageSchema,
+  BotTrackingSessionResponseSchema,
   AgUiProvidersSessionResponseSchema,
-  SongRoomTranscriptSessionResponseSchema,
+  BotRoomTranscriptSessionResponseSchema,
   EventTriggersSessionResponseSchema,
-  SongRunAuditSessionResponseSchema,
+  BotRunAuditSessionResponseSchema,
   BotCheckpointsSessionResponseSchema, // COMPAT(botCheckpoints, ADR-0319)
-  SongBotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
+  BotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionResponseSchema, // COMPAT(botCurator, ADR-0319)
   BotImportSessionResponseSchema, // COMPAT(songBotImport, ADR-0319)
-  SongSpecialistsSessionResponseSchema,
-  SongKnowledgeSessionResponseSchema,
-  SongAccountSpecialistsSessionResponseSchema,
-  SongWorkflowsCallResponseSchema,
-  SongRuntimeCallResponseSchema,
-  SongRuntimeCallEndedSchema,
-  SongLearningSessionResponseSchema,
-  SongComputerCallResponseSchema,
-  SongLiveBrowserCallResponseSchema,
-  SongBotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
-  SongOwnerApprovalsCallResponseSchema,
-  SongChordsMemoryCallResponseSchema,
-  SongRunReflectionCallResponseSchema, // COMPAT(songRunReflection)
-  SongResearchCallResponseSchema,
-  SongSlackToolsCallResponseSchema,
-  SongConnectionsSessionResponseSchema,
-  SongResponsibilitiesSessionResponseSchema,
+  BotSpecialistsSessionResponseSchema,
+  BotKnowledgeSessionResponseSchema,
+  BotAccountSpecialistsSessionResponseSchema,
+  BotWorkflowsCallResponseSchema,
+  BotRuntimeCallResponseSchema,
+  BotRuntimeCallEndedSchema,
+  BotLearningSessionResponseSchema,
+  BotComputerCallResponseSchema,
+  BotLiveBrowserCallResponseSchema,
+  BotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
+  BotOwnerApprovalsCallResponseSchema,
+  BotChordsMemoryCallResponseSchema,
+  BotRunReflectionCallResponseSchema, // COMPAT(songRunReflection)
+  BotResearchCallResponseSchema,
+  BotSlackToolsCallResponseSchema,
+  BotConnectionsSessionResponseSchema,
+  BotResponsibilitiesSessionResponseSchema,
   PromptRefinementResponseSchema,
   AmbleRoutingUsageGetResponseSchema,
   AmbleRoutingListSaveResponseSchema,

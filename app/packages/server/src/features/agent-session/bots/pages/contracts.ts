@@ -1,14 +1,14 @@
 import { z } from "zod";
 import {
-  SongAgentBindingSchema,
-  SongPageSchema,
-  SongPageReceiptSchema,
-  SongPageReviewSchema,
-  SongSpaceSchema,
-  type SongPageReview,
-  type SongPageSource,
-  type SongAgentBinding,
-} from "@getpaseo/protocol/song-pages";
+  BotAgentBindingSchema,
+  BotPageSchema,
+  BotPageReceiptSchema,
+  BotPageReviewSchema,
+  BotsSpaceSchema,
+  type BotPageReview,
+  type BotPageSource,
+  type BotAgentBinding,
+} from "@getpaseo/protocol/bot-pages";
 
 /** Supplied by authenticated host composition, never by a tool or RPC argument. */
 export interface BotsPagesAccess {
@@ -30,7 +30,7 @@ export interface BotsPagesPorts {
   /** Host-private frozen channel scope; null only for an ordinary agent. */
   agentCeiling?(
     agentId: string,
-  ): Promise<Pick<SongAgentBinding, "dotId" | "spaceIds" | "defaultSpaceId" | "mode"> | null>;
+  ): Promise<Pick<BotAgentBinding, "dotId" | "spaceIds" | "defaultSpaceId" | "mode"> | null>;
   persistence: BotsPagesPersistence;
   readConversation?(
     access: BotsPagesAccess,
@@ -40,7 +40,7 @@ export interface BotsPagesPorts {
   now?: () => number;
   newId?: () => string;
   /** Optional projection through the existing canonical attention owner; never a second decision writer. */
-  onReviewWaiting?(agentId: string, review: SongPageReview): (() => void) | void;
+  onReviewWaiting?(agentId: string, review: BotPageReview): (() => void) | void;
   /** Synchronous token fence before binding persistence. Must not do IO or reenter Pages. */
   onBindingInvalidated?(agentId: string): void;
   /** Runs after the metadata lane releases; may cancel work that reenters this service. */
@@ -49,23 +49,23 @@ export interface BotsPagesPorts {
 
 export const BotsPagesStateSchema = z.strictObject({
   version: z.literal(1),
-  spaces: z.array(SongSpaceSchema).max(64),
-  pages: z.array(SongPageSchema).max(256),
-  bindings: z.array(SongAgentBindingSchema).max(512),
-  reviews: z.array(SongPageReviewSchema).max(128),
-  receipts: z.array(SongPageReceiptSchema).max(512),
+  spaces: z.array(BotsSpaceSchema).max(64),
+  pages: z.array(BotPageSchema).max(256),
+  bindings: z.array(BotAgentBindingSchema).max(512),
+  reviews: z.array(BotPageReviewSchema).max(128),
+  receipts: z.array(BotPageReceiptSchema).max(512),
 });
 export type BotsPagesState = z.infer<typeof BotsPagesStateSchema>;
-export type BotsPageReceipt = z.infer<typeof SongPageReceiptSchema>;
+export type BotsPageReceipt = z.infer<typeof BotPageReceiptSchema>;
 /** Durable exact-ID lookups; never enumerate the whole lifetime archive. One service owns writes. */
 export interface BotsPagesArchive {
   receipt(ownerId: string, requestId: string): Promise<BotsPageReceipt | null>;
-  review(ownerId: string, reviewId: string): Promise<SongPageReview | null>;
-  reviewRequest(ownerId: string, requestId: string): Promise<SongPageReview | null>;
+  review(ownerId: string, reviewId: string): Promise<BotPageReview | null>;
+  reviewRequest(ownerId: string, requestId: string): Promise<BotPageReview | null>;
   putReceipt(ownerId: string, receipt: BotsPageReceipt): Promise<void>;
-  putReview(ownerId: string, review: SongPageReview): Promise<void>;
+  putReview(ownerId: string, review: BotPageReview): Promise<void>;
   pageUsed(ownerId: string, pageId: string): Promise<boolean>;
-  rememberPage(ownerId: string, pageId: string, source?: SongPageSource | null): Promise<void>;
+  rememberPage(ownerId: string, pageId: string, source?: BotPageSource | null): Promise<void>;
   bindingRevision(ownerId: string, agentId: string): Promise<number>;
   rememberBindingRevision(ownerId: string, agentId: string, revision: number): Promise<void>;
 }
@@ -89,7 +89,7 @@ export type BotsPagesFailure =
 export class BotsPagesError extends Error {
   constructor(readonly code: BotsPagesFailure) {
     super(code);
-    this.name = "SongPagesError";
+    this.name = "BotPagesError";
   }
 }
 

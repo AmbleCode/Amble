@@ -1,4 +1,4 @@
-import type { SongSpecialistsRequest } from "@getpaseo/protocol/song-specialists";
+import type { BotSpecialistsRequest } from "@getpaseo/protocol/bot-specialists";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
@@ -17,7 +17,7 @@ function sharingClient(serverId: string) {
 }
 export async function requestSharedBotsSpecialists(
   serverId: string,
-  request: SongSpecialistsRequest,
+  request: BotSpecialistsRequest,
 ) {
   const client = sharingClient(serverId);
   const result = await client.songSpecialists(request);

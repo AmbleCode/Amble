@@ -157,7 +157,7 @@ function fixture() {
     manager: {
       getAgent: vi.fn(() => ({ ...state })),
       getCurrentForegroundRun: vi.fn(() => foreground),
-      getSongRunIdentity: vi.fn(() => native),
+      getBotRunIdentity: vi.fn(() => native),
       getTaskBudget: vi.fn(() => ({ ...budget })),
       fetchTimeline: vi.fn(() => structuredClone(page)),
       subscribe: vi.fn((listener) => {

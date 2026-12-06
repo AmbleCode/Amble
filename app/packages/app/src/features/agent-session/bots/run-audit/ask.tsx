@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { SongRunAuditAnswer } from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditAnswer } from "@getpaseo/protocol/bot-run-audit";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -95,7 +95,7 @@ function AskForm({
   onAnswer,
 }: {
   client: RunAuditClient;
-  onAnswer(answer: SongRunAuditAnswer): void;
+  onAnswer(answer: BotRunAuditAnswer): void;
 }) {
   const tx = useAskText();
   const { models, choice, choose, retry } = useAskModels(client, true);
@@ -215,7 +215,7 @@ function AskForm({
 }
 
 /** What the rows show for the last question, and what the log cannot answer. */
-function AnswerNote({ answer, onClear }: { answer: SongRunAuditAnswer; onClear(): void }) {
+function AnswerNote({ answer, onClear }: { answer: BotRunAuditAnswer; onClear(): void }) {
   const tx = useAskText();
   const { t } = useTranslation();
   const applies = answerApplies(answer);
@@ -255,8 +255,8 @@ export function AskActivityLog({
   onAnswer,
 }: {
   client: RunAuditClient;
-  answer: SongRunAuditAnswer | null;
-  onAnswer(answer: SongRunAuditAnswer | null): void;
+  answer: BotRunAuditAnswer | null;
+  onAnswer(answer: BotRunAuditAnswer | null): void;
 }) {
   const tx = useAskText();
   const [open, setOpen] = useState(false);

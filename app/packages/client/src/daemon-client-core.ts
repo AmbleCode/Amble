@@ -248,7 +248,7 @@ import type {
   BrowserAutomationExecuteResponse,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 // Kept out of the static graph: the CLI's thin commands and the lean host client must start
 // without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
@@ -648,7 +648,7 @@ export interface AgentAttentionRequiredNotification {
 type AgentConfigOverrides = Partial<Omit<AgentSessionConfig, "provider" | "cwd">>;
 
 export interface CreateAgentRequestOptions extends AgentConfigOverrides {
-  song?: SongCreationIntent;
+  bot?: BotCreationIntent;
   reasoningSummary?: "auto" | "none";
   agentId?: string;
   onEvent?: (snapshot: CreationSnapshot) => void;
@@ -4027,7 +4027,7 @@ export class DaemonClientCore extends AmbleClientHost {
         "Legacy git/worktreeName agent placement was removed. Use createWorkspace({ source, agent, idempotencyKey }) or create a workspace first and pass workspaceId.",
       );
     }
-    this.requireSongCreation(options.song);
+    this.requireBotCreation(options.bot);
     if (options.taskMode === "manager") this.requireManagerCreation();
     if (options.background !== undefined) this.requireBackgroundCreation(options);
     if (options.metadata !== undefined) this.requireEntityMetadata();
@@ -4120,20 +4120,20 @@ export class DaemonClientCore extends AmbleClientHost {
     return status.agent;
   }
   /** COMPAT(songChatCreation): older hosts advertise `songCreation` but start an ordinary chat. */
-  private requireSongCreation(song: SongCreationIntent | undefined): void {
-    if (song && this.lastServerInfoMessage?.features?.songChatCreation !== true)
+  private requireBotCreation(bot: BotCreationIntent | undefined): void {
+    if (bot && this.lastServerInfoMessage?.features?.songChatCreation !== true)
       throw new Error("SONG_CREATION_UNAVAILABLE");
   }
 
   /** Optional first-turn payload: only sent when the caller actually supplied it. */
   private createAgentContentFields(options: CreateAgentRequestOptions): Record<string, unknown> {
-    this.requireSongCreation(options.song);
+    this.requireBotCreation(options.bot);
     return {
       ...(this.lastServerInfoMessage?.features?.agentReasoningSummary === true &&
       options.reasoningSummary !== undefined
         ? { reasoningSummary: options.reasoningSummary }
         : {}),
-      ...(options.song ? { song: options.song } : {}),
+      ...(options.bot ? { song: options.bot } : {}),
       ...(options.taskMode ? { taskMode: options.taskMode } : {}),
       ...(options.env ? { env: options.env } : {}),
       ...(options.initialPrompt ? { initialPrompt: options.initialPrompt } : {}),
@@ -6365,7 +6365,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   /** The host must support everything the request asks for; nothing is sent otherwise. */
   private assertWorkspaceCreateSupported(input: CreateWorkspaceRequestOptions): void {
-    this.requireSongCreation(input.agent?.song);
+    this.requireBotCreation(input.agent?.bot);
     if (input.agent?.taskMode === "manager") this.requireManagerCreation();
     if (input.background !== undefined || input.callerAgentId) this.requireBackgroundWorkspaces();
     if (input.agent?.background !== undefined)

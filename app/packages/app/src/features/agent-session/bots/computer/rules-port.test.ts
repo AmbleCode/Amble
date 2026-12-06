@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
-  SongComputerPolicyRequest,
-  SongComputerPolicyResult,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerPolicyRequest,
+  BotComputerPolicyResult,
+} from "@getpaseo/protocol/bot-computer";
 import { RULES_UNSUPPORTED, createBotComputerRulesPort } from "./rules-port";
 import { checkAddress } from "./rules-model";
 
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "/work" };
-const result = (patch: Partial<SongComputerPolicyResult>): SongComputerPolicyResult => ({
+const result = (patch: Partial<BotComputerPolicyResult>): BotComputerPolicyResult => ({
   type: "song_computer_policy",
   target,
   outcome: "read",
@@ -18,9 +18,7 @@ const policy = {
   rules: [{ effect: "deny" as const, kinds: ["navigate" as const], pattern: "evil.com" }],
 };
 
-function portWith(
-  reply: (request: SongComputerPolicyRequest) => Promise<SongComputerPolicyResult>,
-) {
+function portWith(reply: (request: BotComputerPolicyRequest) => Promise<BotComputerPolicyResult>) {
   const request = vi.fn(reply);
   return { request, port: createBotComputerRulesPort(target, request) };
 }

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import type { SongAgentDescriptor } from "@getpaseo/protocol/song-creation";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   applyChordsBotAssignment,
@@ -88,7 +88,7 @@ export interface BotsAgentToolsPort {
   assertRuntimeReady(): Promise<void>;
   launch(
     input: BotsAgentSetupInput,
-    descriptor: SongAgentDescriptor,
+    descriptor: BotAgentDescriptor,
     onCreated: Parameters<BotsAgentSetupPorts["launch"]>[2],
     signal?: AbortSignal,
   ): Promise<void>;
@@ -100,7 +100,7 @@ export interface BotsAgentToolsPort {
   publish: BotsAgentSetupPorts["publish"];
   schedule?: BotsAgentSetupPorts["schedule"];
   candidates(): Promise<{ workspaceId?: string; agents: Candidate[] }>;
-  /** Host-owned Chords definitions and project/Space assignments from `song.bots`. */
+  /** Host-owned Chords definitions and project/Space assignments from `bot.bots`. */
   assignments?: BotAssignmentStore;
   /** Real removal only: delete the removed Bot's schedules. Never called for archive/pause. */
   removeBotSchedules?(dotId: string): Promise<{ deleted: number }>;
@@ -161,7 +161,7 @@ export function registerBotsAgentToolsInScope(
   async function resolveBot(callerAgentId: string, agentId: string) {
     const { agents } = await port!.candidates();
     const target = agents.find((agent) => agent.agentId === agentId && !agent.archived);
-    const descriptor = target ? readSongAgentDescriptor(target.labels) : null;
+    const descriptor = target ? readBotAgentDescriptor(target.labels) : null;
     if (!target || !descriptor) throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_FOUND");
     if (!(await port!.authorize(callerAgentId, agentId)))
       throw new Error("SONG_AGENT_SETUP_DENIED");
@@ -171,7 +171,7 @@ export function registerBotsAgentToolsInScope(
   async function applyPageAccess(change: {
     agentId: string;
     dotId: string;
-    document: SongBotDocument;
+    document: BotDocument;
     revoked: string[] | undefined;
     /** A Bot's grant of a Space it created. It reaches this conversation and links no Space. */
     granted: string[];
@@ -181,19 +181,14 @@ export function registerBotsAgentToolsInScope(
     if (granted.length)
       await port!.syncPages?.grant({ agentId, dotId, document, spaceIds: granted });
   }
-  function grantSummary(
-    bot: string,
-    names: string[],
-    document: SongBotDocument,
-    spaceIds: string[],
-  ) {
+  function grantSummary(bot: string, names: string[], document: BotDocument, spaceIds: string[]) {
     const notice = port!.syncPages?.notice(document, spaceIds) ?? "";
     return `Let ${bot} use ${names.join(", ")}${notice}`;
   }
   async function writeAssignment(
     callerAgentId: string,
     agentId: string,
-    mutate: (document: SongBotDocument) => SongBotDocument,
+    mutate: (document: BotDocument) => BotDocument,
   ) {
     const store = assignmentStore();
     for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -256,12 +251,12 @@ export function registerBotsAgentToolsInScope(
       const source = caller();
       if (!(await port.authorize(source))) throw new Error("SONG_AGENT_SETUP_DENIED");
       const { agents } = await port.candidates();
-      const songs = [];
+      const bots = [];
       for (const agent of agents) {
-        const descriptor = readSongAgentDescriptor(agent.labels);
+        const descriptor = readBotAgentDescriptor(agent.labels);
         if (!descriptor || agent.archived) continue;
         if (!(await port.authorize(source, agent.agentId))) continue;
-        songs.push({
+        bots.push({
           ...descriptor,
           agentId: agent.agentId,
           workspaceId: agent.workspaceId ?? null,
@@ -272,7 +267,7 @@ export function registerBotsAgentToolsInScope(
         });
       }
       if (!(await port.authorize(source))) throw new Error("SONG_AGENT_SETUP_DENIED");
-      return { content: [], structuredContent: { agents: songs } };
+      return { content: [], structuredContent: { agents: bots } };
     },
   );
   /** A project Coordinator is a Bot caller: it never holds owner authority over Bots, Spaces or runtime. */
@@ -286,7 +281,7 @@ export function registerBotsAgentToolsInScope(
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId && !agent.archived);
     if (!self) throw new Error("SONG_AGENT_SETUP_DENIED");
-    if (!readSongAgentDescriptor(self.labels) && !(await isCoordinator(callerAgentId)))
+    if (!readBotAgentDescriptor(self.labels) && !(await isCoordinator(callerAgentId)))
       throw new Error("SONG_AGENT_SETUP_DENIED");
     return callerAgentId;
   }
@@ -436,7 +431,7 @@ export function registerBotsAgentToolsInScope(
     if (!(await port!.authorize(callerAgentId))) throw new Error("SONG_AGENT_SETUP_DENIED");
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId);
-    if (!self || readSongAgentDescriptor(self.labels) || (await isCoordinator(callerAgentId)))
+    if (!self || readBotAgentDescriptor(self.labels) || (await isCoordinator(callerAgentId)))
       throw new Error("SONG_AGENT_SETUP_DENIED");
     return callerAgentId;
   }
@@ -447,7 +442,7 @@ export function registerBotsAgentToolsInScope(
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId && !agent.archived);
     if (!self) throw new Error("SONG_AGENT_SETUP_DENIED");
-    const descriptor = readSongAgentDescriptor(self.labels);
+    const descriptor = readBotAgentDescriptor(self.labels);
     const coordinator = descriptor ? null : await port!.coordinator?.identify(callerAgentId);
     if (coordinator) {
       const row = (await port!.assignments?.read())?.document.bots.find(
@@ -473,7 +468,7 @@ export function registerBotsAgentToolsInScope(
     const { agents } = await port!.candidates();
     const rows: ChordsProjectMemberRow[] = [];
     for (const agent of agents) {
-      const descriptor = readSongAgentDescriptor(agent.labels);
+      const descriptor = readBotAgentDescriptor(agent.labels);
       if (!descriptor || agent.archived) continue;
       if (!(await port!.authorize(callerAgentId, agent.agentId))) continue;
       rows.push({
@@ -529,7 +524,7 @@ export function registerBotsAgentToolsInScope(
     async () => {
       const source = caller();
       if (!(await port.authorize(source))) throw new Error("SONG_AGENT_SETUP_DENIED");
-      let document: SongBotDocument | null = null;
+      let document: BotDocument | null = null;
       let generation = 0;
       let assignmentStatus: "ready" | "unavailable" = "unavailable";
       try {
@@ -543,7 +538,7 @@ export function registerBotsAgentToolsInScope(
       const { agents } = await port.candidates();
       const bots = [];
       for (const agent of agents) {
-        const descriptor = readSongAgentDescriptor(agent.labels);
+        const descriptor = readBotAgentDescriptor(agent.labels);
         if (!descriptor || agent.archived) continue;
         if (!(await port.authorize(source, agent.agentId))) continue;
         bots.push({
@@ -603,7 +598,7 @@ export function registerBotsAgentToolsInScope(
         ownGrants = input.authorizeSpaceIds ?? [];
       }
       const { dotId, target } = await resolveBot(source, input.agentId);
-      const descriptor = readSongAgentDescriptor(target.labels);
+      const descriptor = readBotAgentDescriptor(target.labels);
       const seed = descriptor
         ? {
             id: descriptor.dotId,
@@ -730,7 +725,7 @@ export function registerBotsAgentToolsInScope(
             throw error;
           }
         }
-        const descriptor = readSongAgentDescriptor(target.labels);
+        const descriptor = readBotAgentDescriptor(target.labels);
         const seed = descriptor
           ? { id: descriptor.dotId, name: descriptor.name, instructions: descriptor.instructions }
           : null;
@@ -801,7 +796,7 @@ export function registerBotsAgentToolsInScope(
       const dotId = parsed.data.botId!;
       const { agents } = await port!.candidates();
       const live = agents.some(
-        (agent) => !agent.archived && readSongAgentDescriptor(agent.labels)?.dotId === dotId,
+        (agent) => !agent.archived && readBotAgentDescriptor(agent.labels)?.dotId === dotId,
       );
       if (live) throw new ChordsBotAssignmentError("CHORDS_BOT_STILL_ACTIVE");
       await requireSyncedBot(dotId);

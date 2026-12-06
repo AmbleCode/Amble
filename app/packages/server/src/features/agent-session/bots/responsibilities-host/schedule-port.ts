@@ -26,7 +26,7 @@ export interface ScheduleRunCancellationResult {
 }
 
 /**
- * The schedule operations Song responsibilities need. The base ScheduleService supplies list, inspect
+ * The schedule operations Bot responsibilities need. The base ScheduleService supplies list, inspect
  * and pause; the host composition adds the reserved-wake, admission and run-cancellation seams.
  */
 export type ResponsibilityScheduleService = Pick<ScheduleService, "list" | "inspect" | "pause"> & {

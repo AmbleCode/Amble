@@ -3,12 +3,12 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongConnectionCatalog,
-  SongConnectionSnapshot,
-  SongConnectionStandingEntry,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionCatalog,
+  BotConnectionSnapshot,
+  BotConnectionStandingEntry,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { botsStandingResources } from "../../../../i18n/resources/bots-standing";
 import { BotsConnectionsPanel, type BotsConnectionsPanelPorts } from "./panel";
 import { emptyDotsData } from "../model";
@@ -62,7 +62,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 const target = { agentId: "agent", dotId: "dot", workspaceId: "workspace" };
-const entry = (patch: Partial<SongConnectionStandingEntry>): SongConnectionStandingEntry => ({
+const entry = (patch: Partial<BotConnectionStandingEntry>): BotConnectionStandingEntry => ({
   id: "s1",
   scope: "always",
   serverName: "mail",
@@ -75,11 +75,11 @@ const entry = (patch: Partial<SongConnectionStandingEntry>): SongConnectionStand
 });
 
 function fixture(
-  initial: SongConnectionStandingEntry[] | "unavailable" | "unsupported",
-  turnOff?: (request: SongConnectionsRequest) => Promise<void>,
+  initial: BotConnectionStandingEntry[] | "unavailable" | "unsupported",
+  turnOff?: (request: BotConnectionsRequest) => Promise<void>,
 ) {
   let entries = Array.isArray(initial) ? initial : [];
-  const catalog: SongConnectionCatalog = {
+  const catalog: BotConnectionCatalog = {
     serverName: "mail",
     revision: 1,
     configRevision: "b".repeat(64),
@@ -97,7 +97,7 @@ function fixture(
       },
     ],
   };
-  const snapshot = (): SongConnectionSnapshot => ({
+  const snapshot = (): BotConnectionSnapshot => ({
     target,
     binding: { ...target, pageBindingRevision: 1, revision: 1, managed: true },
     currentPageBindingRevision: 1,
@@ -124,9 +124,9 @@ function fixture(
         ? { standing: { entries: [], unavailable: true } }
         : { standing: { entries } }),
   });
-  const requests: SongConnectionsRequest[] = [];
+  const requests: BotConnectionsRequest[] = [];
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       requests.push(input);
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_catalog") return { type: "catalog", catalog };

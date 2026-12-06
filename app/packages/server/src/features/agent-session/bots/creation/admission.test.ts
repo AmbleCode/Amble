@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import {
   BotsPagesService,
   type BotsPagesAccess,
@@ -8,7 +8,7 @@ import {
 import { BotsKnowledgeService, type BotsKnowledgeState } from "../knowledge/index.js";
 import { createBotsInitialAdmission } from "./index.js";
 
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft-one",
   dotId: "dot-one",
   spaceIds: ["space-one"],

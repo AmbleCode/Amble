@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { AGENT_GOAL_METADATA_KEY, readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
@@ -694,7 +694,7 @@ test.each([
             ...(state === "open" ? { "paseo.open-agent-tab.client": "true" } : {}),
             ...(state === "bot"
               ? {
-                  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+                  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
                     version: 1,
                     dotId: "bot-dot",
                     name: "Background Bot",
@@ -760,7 +760,7 @@ test("host finished-child cleanup retains an agent started by a bot", async () =
     workspaceId: h.agent.workspaceId,
     labels: {
       "paseo.parent-agent-id": h.agent.id,
-      [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
         dotId: "bot-dot",
         name: "Background Bot",

@@ -73,8 +73,8 @@ describe("Teach draft store", () => {
     });
     const opened = await drafts.get("owner-1", "bot-1", saved.id);
     expect(JSON.stringify(opened)).not.toMatch(/hunter2|password-value/);
-    const files = await readdir(path.join(home, "song", "teach", "drafts"));
-    const raw = await readFile(path.join(home, "song", "teach", "drafts", files[0]!), "utf8");
+    const files = await readdir(path.join(home, "bot", "teach", "drafts"));
+    const raw = await readFile(path.join(home, "bot", "teach", "drafts", files[0]!), "utf8");
     expect(raw).not.toContain("hello");
     expect(raw).not.toContain("hunter2");
     expect(raw).not.toContain("isTrusted");
@@ -94,7 +94,7 @@ describe("Teach draft store", () => {
       truncated: false,
       reason: "stopped",
     });
-    const file = path.join(home, "song", "teach", "drafts", `${saved.id}.json`);
+    const file = path.join(home, "bot", "teach", "drafts", `${saved.id}.json`);
     const raw = await readFile(file, "utf8");
     expect(raw).toContain('"entered":true');
     expect(raw).not.toMatch(/Lisbon|Large|hunter2/);
@@ -103,7 +103,7 @@ describe("Teach draft store", () => {
 
   it("rewrites an older draft on read and removes the value and its echoes", async () => {
     const { store: drafts, home } = await store();
-    const dir = path.join(home, "song", "teach", "drafts");
+    const dir = path.join(home, "bot", "teach", "drafts");
     await mkdir(dir, { recursive: true });
     const id = "a".repeat(24);
     const at = Date.now();

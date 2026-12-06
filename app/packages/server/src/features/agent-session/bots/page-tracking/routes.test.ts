@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { SongComputerAction } from "@getpaseo/protocol/song-computer";
-import type { SongConnectionsRequest } from "@getpaseo/protocol/song-connections";
+import type { BotComputerAction } from "@getpaseo/protocol/bot-computer";
+import type { BotConnectionsRequest } from "@getpaseo/protocol/bot-connections";
 import { readTrackedPage } from "./access.js";
 import {
   createBrowserRoute,
@@ -29,7 +29,7 @@ describe("normalizeSnapshot", () => {
 
 describe("browser route (the Bot's own granted browser, view only)", () => {
   const route = (
-    action: (a: SongComputerAction) => Promise<unknown>,
+    action: (a: BotComputerAction) => Promise<unknown>,
     resolved: object | null = { access: "a" },
   ) =>
     createBrowserRoute({
@@ -126,7 +126,7 @@ describe("connection route (existing connection read path)", () => {
     type: "action" as const,
     action: { id: "a1", digest: "d".repeat(64), status, ...extra },
   });
-  function route(responses: (r: SongConnectionsRequest) => unknown, seen: string[] = []) {
+  function route(responses: (r: BotConnectionsRequest) => unknown, seen: string[] = []) {
     return createConnectionRoute({
       target: async () => target,
       execute: async (request) => {
@@ -167,9 +167,9 @@ describe("connection route (existing connection read path)", () => {
   });
   test("no covering connection means no access (a different address or a disabled resource)", async () => {
     for (const responses of [
-      (r: SongConnectionsRequest) =>
+      (r: BotConnectionsRequest) =>
         r.action === "snapshot" ? snapshot(1) : catalog("https://other.example.org/x"),
-      (r: SongConnectionsRequest) => (r.action === "snapshot" ? snapshot(1) : catalog(URL_, false)),
+      (r: BotConnectionsRequest) => (r.action === "snapshot" ? snapshot(1) : catalog(URL_, false)),
       () => snapshot(0, false),
     ])
       expect(await route(responses)("bot-1", URL_, signal)).toEqual({ kind: "none" });

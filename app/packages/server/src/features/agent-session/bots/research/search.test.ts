@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { registerBotsResearchToolsInScope, type BotsResearchToolPort } from "./index.js";
-import { callBotsParallelReadTool } from "../../../../integrations/song-mcp/index.js";
+import { callBotsParallelReadTool } from "../../../../integrations/bot-mcp/index.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 
 afterEach(() => vi.unstubAllGlobals());

@@ -58,7 +58,7 @@ interface Props {
   children: ReactNode;
 }
 function pushBotsRoute(route: string) {
-  const url = new URL(route, "https://song.invalid");
+  const url = new URL(route, "https://bot.invalid");
   if (url.pathname !== "/dots") throw Error("DOTS_LINK_UNAVAILABLE");
   router.push({ pathname: "/dots", params: Object.fromEntries(url.searchParams) });
 }
@@ -122,7 +122,7 @@ export function BotsTimelineToolRow(props: Props) {
     </>
   );
 }
-/** Ordinary rows never load Song. Canonical details and MCP presentation retain their owners. */
+/** Ordinary rows never load Bot. Canonical details and MCP presentation retain their owners. */
 function BotsTimelineGatedRow(props: Props) {
   if (
     props.readOnly ||
@@ -275,7 +275,7 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
         />
       )}
       {page && props.status === "completed" && (
-        <View style={styles.section} testID="song-saved-page-card">
+        <View style={styles.section} testID="bot-saved-page-card">
           <Text style={styles.text}>
             {page.title || t(page.deleted ? "Page deleted" : "Saved page")} · {t("Revision")}{" "}
             {page.revision}

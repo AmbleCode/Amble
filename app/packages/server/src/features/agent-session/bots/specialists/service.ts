@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import {
-  SongSpecialistsRequestSchema,
-  type SharedSongSpecialist,
-  type SongSpecialistsRequest,
-  type SongSpecialistsResult,
-} from "@getpaseo/protocol/song-specialists";
+  BotSpecialistsRequestSchema,
+  type SharedBotSpecialist,
+  type BotSpecialistsRequest,
+  type BotSpecialistsResult,
+} from "@getpaseo/protocol/bot-specialists";
 import {
   BotsSpecialistsError,
   BotsSpecialistsStateSchema,
@@ -13,7 +13,7 @@ import {
   type BotsSpecialistsState,
 } from "./contracts.js";
 
-type Mutation = Extract<SongSpecialistsRequest, { action: "publish" | "unpublish" }>;
+type Mutation = Extract<BotSpecialistsRequest, { action: "publish" | "unpublish" }>;
 
 /** One host metadata writer. Sharing text never creates a runtime or grants tools. */
 export class BotsSpecialistsService {
@@ -69,7 +69,7 @@ export class BotsSpecialistsService {
     access: BotsSpecialistsAccess,
     state: BotsSpecialistsState,
     request: Mutation,
-  ): Promise<SharedSongSpecialist[]> {
+  ): Promise<SharedBotSpecialist[]> {
     const digest = createHash("sha256").update(JSON.stringify(request)).digest("hex");
     const receipt = state.receipts.find((row) => row.requestId === request.requestId);
     if (receipt) {
@@ -95,8 +95,8 @@ export class BotsSpecialistsService {
     }
     return [next];
   }
-  private async visible(access: BotsSpecialistsAccess, records: SharedSongSpecialist[]) {
-    const visible: SharedSongSpecialist[] = [];
+  private async visible(access: BotsSpecialistsAccess, records: SharedBotSpecialist[]) {
+    const visible: SharedBotSpecialist[] = [];
     for (const row of records) {
       // COMPAT(developerRole): stored `minimumRole: "developer"` rows stay parseable but are
       // visible to the Owner only.
@@ -107,10 +107,10 @@ export class BotsSpecialistsService {
   }
   async execute(
     access: BotsSpecialistsAccess,
-    input: SongSpecialistsRequest,
-  ): Promise<SongSpecialistsResult> {
+    input: BotSpecialistsRequest,
+  ): Promise<BotSpecialistsResult> {
     this.assertCurrent(access);
-    const parsed = SongSpecialistsRequestSchema.safeParse(input);
+    const parsed = BotSpecialistsRequestSchema.safeParse(input);
     if (!parsed.success) throw new BotsSpecialistsError("SONG_SPECIALISTS_INVALID");
     const request = parsed.data;
     if (access.role !== "owner" && request.action !== "list" && request.action !== "read")

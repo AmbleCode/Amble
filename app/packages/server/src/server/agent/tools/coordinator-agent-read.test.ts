@@ -23,7 +23,7 @@ function fixture(callerAgentId: string, coordinatorScope?: ReadonlySet<string> |
     agentStorage: { get: async () => null },
     providerSnapshotManager: {},
     logger: createTestLogger(),
-    songAgentSetups: {
+    botAgentSetups: {
       service: {},
       authorize: async () => true,
       ...(coordinatorScope !== undefined

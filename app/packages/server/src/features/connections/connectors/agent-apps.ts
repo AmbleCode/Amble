@@ -23,7 +23,7 @@ export interface ConnectorAgentManagerView {
   ): { provider: AgentProvider; config: { remoteInference?: boolean } } | null;
   isManagerCoordinator(agentId: string): boolean;
   isRemoteModelProvider(provider: AgentProvider): boolean;
-  isSongNativeMcpSuppressed(agentId: string): Promise<boolean>;
+  isBotNativeMcpSuppressed(agentId: string): Promise<boolean>;
 }
 
 export function connectorAgentLaunchPort(
@@ -37,7 +37,7 @@ export function connectorAgentLaunchPort(
       if (agent.config.remoteInference === true) return true;
       if (manager.isManagerCoordinator(agentId)) return true;
       if (manager.isRemoteModelProvider(agent.provider)) return true;
-      return manager.isSongNativeMcpSuppressed(agentId);
+      return manager.isBotNativeMcpSuppressed(agentId);
     },
   };
 }

@@ -3,10 +3,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
-  SongConnectionMonitorSource,
-  SongConnectionTarget,
-  SongConnectionContentResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionMonitorSource,
+  BotConnectionTarget,
+  BotConnectionContentResult,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   BotsConnectionsError,
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 async function fixture(resourcesOnly = false) {
   let state: BotsConnectionsState | null = null;
-  let reservation: SongConnectionTarget | null = null;
+  let reservation: BotConnectionTarget | null = null;
   let current: BotsConnectionMonitorContext | null = null;
   let allowed = true;
   let now = Date.now();
@@ -143,7 +143,7 @@ async function fixture(resourcesOnly = false) {
     if (result.type !== "monitor-source") throw new Error("source");
     return result.source;
   };
-  const context = (sources: SongConnectionMonitorSource[]) => {
+  const context = (sources: BotConnectionMonitorSource[]) => {
     const next: BotsConnectionMonitorContext = {
       responsibilityId: "responsibility",
       revision: 1,
@@ -159,7 +159,7 @@ async function fixture(resourcesOnly = false) {
     current = next;
     return next;
   };
-  const prepare = async (source: SongConnectionMonitorSource, sequence: number) => {
+  const prepare = async (source: BotConnectionMonitorSource, sequence: number) => {
     const result = await service.prepareMonitorRead(agent, current!, source, sequence);
     if (result.type !== "action") throw new Error("action");
     return result.action;
@@ -432,7 +432,7 @@ it("retains Unknown through repeated collection and service recreation with no r
   expect(f.getState().actions[0]!.status).toBe("unknown");
   expect(f.call).toHaveBeenCalledOnce();
 });
-const ineligibleRuleResults: Array<[string, SongConnectionContentResult]> = [
+const ineligibleRuleResults: Array<[string, BotConnectionContentResult]> = [
   ["error", { text: "failed", isError: true, truncated: false }],
   ["truncated", { text: "some", isError: false, truncated: true }],
   ["incomplete", { text: "some", isError: false, truncated: false, incomplete: true }],

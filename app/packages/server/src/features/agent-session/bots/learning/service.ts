@@ -1,18 +1,15 @@
 import { randomUUID } from "node:crypto";
 import {
-  SongLearningRequestSchema,
-  SongLearningResultSchema,
-  type SongLearningRequest,
-  type SongLearningResult,
-  type SongSkillDeliverySnapshot,
-  type SongLearningConfiguration,
-  type SongPublishedSkill,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningRequestSchema,
+  BotLearningResultSchema,
+  type BotLearningRequest,
+  type BotLearningResult,
+  type BotSkillDeliverySnapshot,
+  type BotLearningConfiguration,
+  type BotPublishedSkill,
+} from "@getpaseo/protocol/bot-learning";
 import type { BotsKnowledgeAccess } from "../knowledge/index.js";
-import type {
-  SongKnowledgeBinding,
-  SongKnowledgeSnapshot,
-} from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeBinding, BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import {
   BotsLearningError,
   BotsLearningStateSchema,
@@ -29,9 +26,9 @@ import {
 function fail(code: BotsLearningFailure): never {
   throw new BotsLearningError(code);
 }
-const identity = (binding: SongKnowledgeBinding) =>
+const identity = (binding: BotKnowledgeBinding) =>
   JSON.stringify([binding.agentId, binding.dotId, binding.revision, binding.pageBindingRevision]);
-const snapshotDigest = (snapshot: Omit<SongSkillDeliverySnapshot, "digest">) => hash(snapshot);
+const snapshotDigest = (snapshot: Omit<BotSkillDeliverySnapshot, "digest">) => hash(snapshot);
 
 /** Reviewed metadata and immutable delivery only. Agents, models, schedules and filesystem retain their owners. */
 export class BotsLearningService {
@@ -43,7 +40,7 @@ export class BotsLearningService {
     access: BotsKnowledgeAccess,
     agentId: string,
     signal?: AbortSignal,
-  ): Promise<SongKnowledgeSnapshot & { binding: SongKnowledgeBinding }> {
+  ): Promise<BotKnowledgeSnapshot & { binding: BotKnowledgeBinding }> {
     if (signal?.aborted) fail("SONG_LEARNING_CANCELLED");
     if (!(await access.authorize()) || (access.actor === "agent" && access.agentId !== agentId))
       fail("SONG_LEARNING_DENIED");
@@ -71,7 +68,7 @@ export class BotsLearningService {
       fail(signal?.aborted ? "SONG_LEARNING_CANCELLED" : "SONG_LEARNING_DENIED");
     }
     if (signal?.aborted) fail("SONG_LEARNING_CANCELLED");
-    return result.snapshot as SongKnowledgeSnapshot & { binding: SongKnowledgeBinding };
+    return result.snapshot as BotKnowledgeSnapshot & { binding: BotKnowledgeBinding };
   }
 
   private async load(ownerId: string): Promise<BotsLearningState> {
@@ -126,11 +123,11 @@ export class BotsLearningService {
     access: BotsKnowledgeAccess,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongLearningResult> {
+  ): Promise<BotLearningResult> {
     const operation = this.tail.then(async () => {
       // Authenticate before parsing or reading persisted evidence.
       if (!access || !(await access.authorize())) fail("SONG_LEARNING_DENIED");
-      const parsed = SongLearningRequestSchema.safeParse(input);
+      const parsed = BotLearningRequestSchema.safeParse(input);
       if (!parsed.success) fail("SONG_LEARNING_INVALID");
       const request = parsed.data;
       const knowledge = await this.authorize(access, request.agentId, signal);
@@ -142,7 +139,7 @@ export class BotsLearningService {
       };
       const state = await this.load(access.ownerId);
       await current();
-      const commit = async (result: SongLearningResult) => {
+      const commit = async (result: BotLearningResult) => {
         await current();
         const clean = BotsLearningStateSchema.safeParse(state);
         if (!clean.success || Buffer.byteLength(JSON.stringify(state)) > 16 * 1024 * 1024)
@@ -150,17 +147,17 @@ export class BotsLearningService {
         this.publicationGeneration = Symbol();
         await this.ports.persistence.save(access.ownerId, clean.data);
         await current();
-        return SongLearningResultSchema.parse(result);
+        return BotLearningResultSchema.parse(result);
       };
       const result = await this.apply(state, access, request, knowledge, current, commit);
       await current();
-      return SongLearningResultSchema.parse(result);
+      return BotLearningResultSchema.parse(result);
     });
     this.tail = operation.catch(() => undefined);
     return operation;
   }
 
-  private configuration(state: BotsLearningState, dotId: string): SongLearningConfiguration {
+  private configuration(state: BotsLearningState, dotId: string): BotLearningConfiguration {
     return (
       state.configurations.find((row) => row.dotId === dotId) ?? {
         dotId,
@@ -178,11 +175,11 @@ export class BotsLearningService {
   private async apply(
     state: BotsLearningState,
     access: BotsKnowledgeAccess,
-    request: SongLearningRequest,
-    knowledge: SongKnowledgeSnapshot & { binding: SongKnowledgeBinding },
-    current: () => Promise<SongKnowledgeSnapshot & { binding: SongKnowledgeBinding }>,
-    commit: (result: SongLearningResult) => Promise<SongLearningResult>,
-  ): Promise<SongLearningResult> {
+    request: BotLearningRequest,
+    knowledge: BotKnowledgeSnapshot & { binding: BotKnowledgeBinding },
+    current: () => Promise<BotKnowledgeSnapshot & { binding: BotKnowledgeBinding }>,
+    commit: (result: BotLearningResult) => Promise<BotLearningResult>,
+  ): Promise<BotLearningResult> {
     const binding = knowledge.binding;
     if (request.action === "status") {
       this.owner(access);
@@ -243,10 +240,10 @@ export class BotsLearningService {
   private async publish(
     state: BotsLearningState,
     access: BotsKnowledgeAccess,
-    request: Extract<SongLearningRequest, { action: "publish" | "preview_publication" }>,
-    knowledge: SongKnowledgeSnapshot & { binding: SongKnowledgeBinding },
-    commit: (result: SongLearningResult) => Promise<SongLearningResult>,
-  ): Promise<SongLearningResult> {
+    request: Extract<BotLearningRequest, { action: "publish" | "preview_publication" }>,
+    knowledge: BotKnowledgeSnapshot & { binding: BotKnowledgeBinding },
+    commit: (result: BotLearningResult) => Promise<BotLearningResult>,
+  ): Promise<BotLearningResult> {
     const binding = knowledge.binding;
     this.owner(access);
     if (!binding.policy.learning) fail("SONG_LEARNING_DENIED");
@@ -302,9 +299,9 @@ export class BotsLearningService {
 
   private readDelivery(
     state: BotsLearningState,
-    request: Extract<SongLearningRequest, { action: "load_skill" | "read_skill_file" }>,
-    binding: SongKnowledgeBinding,
-  ): SongLearningResult {
+    request: Extract<BotLearningRequest, { action: "load_skill" | "read_skill_file" }>,
+    binding: BotKnowledgeBinding,
+  ): BotLearningResult {
     if (!binding.policy.skillDelivery) fail("SONG_LEARNING_DENIED");
     const snapshot = state.snapshots.find(
       (row) =>
@@ -346,11 +343,11 @@ export class BotsLearningService {
   private async configure(
     state: BotsLearningState,
     access: BotsKnowledgeAccess,
-    request: Extract<SongLearningRequest, { action: "configure" }>,
-    binding: SongKnowledgeBinding,
+    request: Extract<BotLearningRequest, { action: "configure" }>,
+    binding: BotKnowledgeBinding,
     current: () => Promise<unknown>,
-    commit: (result: SongLearningResult) => Promise<SongLearningResult>,
-  ): Promise<SongLearningResult> {
+    commit: (result: BotLearningResult) => Promise<BotLearningResult>,
+  ): Promise<BotLearningResult> {
     this.owner(access);
     const previous = this.configuration(state, binding.dotId);
     if (request.expectedRevision !== previous.revision) fail("SONG_LEARNING_CONFLICT");
@@ -413,7 +410,7 @@ export class BotsLearningService {
     access: BotsKnowledgeAccess,
     agentId: string,
     skillId: string,
-  ): Promise<{ skill: SongPublishedSkill; current(): boolean } | null> {
+  ): Promise<{ skill: BotPublishedSkill; current(): boolean } | null> {
     const generation = this.publicationGeneration;
     const skill = await this.readPublishedVersion(access, agentId, skillId);
     if (!skill || generation !== this.publicationGeneration) return null;

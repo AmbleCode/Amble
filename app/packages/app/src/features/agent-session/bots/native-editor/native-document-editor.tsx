@@ -199,7 +199,7 @@ function NativeEditorView({
     <WebView
       ref={webview}
       source={html}
-      testID="song-native-document-editor"
+      testID="bot-native-document-editor"
       style={webviewStyle}
       // Match all origins so blocked URLs reach our deny callback, never the OS-link fallback.
       originWhitelist={editorOrigins}

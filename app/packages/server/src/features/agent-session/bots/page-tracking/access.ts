@@ -13,7 +13,7 @@
  * This module holds no secret and no network code: every route is an injected port owned by the
  * existing reader, connections and browser features.
  */
-import type { SongTrackingRoute } from "@getpaseo/protocol/song-tracking";
+import type { BotTrackingRoute } from "@getpaseo/protocol/bot-tracking";
 import { looksLikeLoginWall } from "./condition.js";
 
 export interface RoutePage {
@@ -36,8 +36,8 @@ export interface AccessPorts {
 }
 
 export type TrackedRead =
-  | { kind: "text"; route: SongTrackingRoute; page: RoutePage }
-  | { kind: "needs_sign_in"; route: SongTrackingRoute | null }
+  | { kind: "text"; route: BotTrackingRoute; page: RoutePage }
+  | { kind: "needs_sign_in"; route: BotTrackingRoute | null }
   | { kind: "error"; code: string; counts: boolean };
 
 /** Public failures that mean "this page needs something more", not "the host refused". */
@@ -70,7 +70,7 @@ export async function readTrackedPage(
       if (!ESCALATE.has(publicCode)) return { kind: "error", code: publicCode, counts: true };
     }
   }
-  const routes: Array<[SongTrackingRoute, AccessPorts["readConnection"]]> = [
+  const routes: Array<[BotTrackingRoute, AccessPorts["readConnection"]]> = [
     ["connection", ports.readConnection],
     ["browser", ports.readBrowser],
   ];

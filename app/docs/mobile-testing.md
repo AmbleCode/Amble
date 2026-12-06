@@ -388,7 +388,7 @@ Verify these distinct outcomes:
 - Dictation continues when another media owner takes permanent, temporary, or ducking focus.
 - Disabling microphone access pauses audio delivery without discarding the dictation. Enabling
   access resumes it. Starting dictation while access is disabled waits for the same recovery.
-- Returning from music controls resumes dictation without pausing music again. Cancelling a
+- Returning from bot controls resumes dictation without pausing bot again. Cancelling a
   backgrounded recording must prevent the lifecycle callback from restarting it.
 - Two-way voice still stops coherently on focus loss. Keep the incoming-call check below: it
   exercises denied focus during lifecycle resume, beyond an ordinary media takeover.
@@ -409,9 +409,9 @@ This fix requires a rebuilt native app. An OTA update on an older binary retains
 ### Releasing the audio session when idle
 
 Amble must not hold the OS audio session once it is neither capturing nor playing, or the user's
-background music stays paused. On iOS this is not just a "while recording" problem: the
+background bot stays paused. On iOS this is not just a "while recording" problem: the
 `.playAndRecord`/`.voiceChat` category is non-mixing and survives backgrounding, and iOS re-asserts
-it every time the app returns to the foreground — so one dictation turn kills music for the life of
+it every time the app returns to the foreground — so one dictation turn kills bot for the life of
 the process, on every open, until the app is force-quit. Android holds
 `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE` with the same effect. It must also reset
 `MODE_IN_COMMUNICATION` and clear the selected communication device; abandoning focus alone can
@@ -423,8 +423,8 @@ also releases on `OnAppEntersBackground`. The native side re-guards on `isRecord
 `speechPlayer.isPlaying`, because the native engine is a singleton shared by multiple JS engine
 wrappers (voice provider + dictation) and only it knows the true state.
 
-This cannot be validated by a JS test — verify on a device: play music through Bluetooth earbuds,
-open Amble, use dictation once, stop, and confirm the music resumes at full quality; then
+This cannot be validated by a JS test — verify on a device: play bot through Bluetooth earbuds,
+open Amble, use dictation once, stop, and confirm the bot resumes at full quality; then
 background/foreground the app and confirm it keeps playing at full quality.
 
 ## Unistyles + Reanimated

@@ -69,7 +69,7 @@ export const TEACH_RECORDING_DIAGNOSTIC_CODES = {
 export const BOTS_PROJECT_DIAGNOSTIC_CODES = {
   NAME_FAILED: "BOTS_PROJECT_NAME_FAILED",
   FOLDER_IN_USE: "BOTS_FOLDER_IN_USE",
-  /** A Bot folder stayed in `song/Chords` this start; the Bot keeps working there. */
+  /** A Bot folder stayed in `bot/Chords` this start; the Bot keeps working there. */
   FOLDER_KEPT: "BOTS_FOLDER_KEPT",
   FOLDER_MOVE_FAILED: "BOTS_FOLDER_MOVE_FAILED",
 } as const;

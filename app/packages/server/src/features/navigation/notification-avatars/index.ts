@@ -4,7 +4,7 @@
 // Modified by Amble: Conduit's push names the bot by its `profile`; here the host names a Bot by its
 // id (`profile`) and display name (`botName`) on the push it already sends. No picture and no URL is
 // ever in the payload: each device shows the still copy it keeps itself, as Conduit's app does.
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 
 /** Push `data` keys a device reads to find the Bot's picture it keeps. */
 export const NOTIFICATION_SENDER_PROFILE_KEY = "profile";
@@ -23,7 +23,7 @@ export interface NotificationSender {
 export function notificationSender(
   labels: Record<string, string> | undefined,
 ): NotificationSender | null {
-  const descriptor = readSongAgentDescriptor(labels);
+  const descriptor = readBotAgentDescriptor(labels);
   if (!descriptor) return null;
   const profile = descriptor.dotId.trim();
   const botName = descriptor.name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH).trim();

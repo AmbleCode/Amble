@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongConnectionAction,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionAction,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { ConnectionActionCard, type ConnectionCardPorts } from "./connection-action-card";
 import type { HeldConnectionAction } from "./connection-action-card-model";
@@ -57,7 +57,7 @@ translate.t = (key, params) => {
 const digest = "a".repeat(64);
 const target = { agentId: "agent", dotId: "dot", workspaceId: "/work" };
 const held: HeldConnectionAction = { actionId: "epoch.1", digest, target, expiresAt: 10_000_000 };
-const pending = (patch: Partial<SongConnectionAction> = {}): SongConnectionAction =>
+const pending = (patch: Partial<BotConnectionAction> = {}): BotConnectionAction =>
   ({
     id: "epoch.1",
     sequence: 1,
@@ -84,14 +84,14 @@ const pending = (patch: Partial<SongConnectionAction> = {}): SongConnectionActio
     kind: "send",
     answers: ["once", "conversation", "always"],
     ...patch,
-  }) as SongConnectionAction;
+  }) as BotConnectionAction;
 
 function fakePorts(options: {
-  read?: () => Promise<SongConnectionsResult>;
-  decide?: (request: SongConnectionsRequest) => Promise<SongConnectionsResult>;
+  read?: () => Promise<BotConnectionsResult>;
+  decide?: (request: BotConnectionsRequest) => Promise<BotConnectionsResult>;
   now?: number;
 }) {
-  const requests: SongConnectionsRequest[] = [];
+  const requests: BotConnectionsRequest[] = [];
   const ports: ConnectionCardPorts = {
     request: vi.fn<ConnectionCardPorts["request"]>(async (_serverId, request) => {
       requests.push(request);

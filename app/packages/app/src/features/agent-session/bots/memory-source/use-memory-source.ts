@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
-  SongBotMemorySourceRequest,
-  SongBotMemorySourceResult,
-  SongBotMemorySourceView,
-} from "@getpaseo/protocol/song-bot-memory-source";
+  BotMemorySourceRequest,
+  BotMemorySourceResult,
+  BotMemorySourceView,
+} from "@getpaseo/protocol/bot-memory-source";
 import type {
-  SongConnectionCatalog,
-  SongConnectionMonitorOperation,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionCatalog,
+  BotConnectionMonitorOperation,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { saveFailure, type MemorySourceSaveFailure } from "./model";
 
 export interface BotAppMemoryTarget {
@@ -21,17 +21,14 @@ export interface BotAppMemoryTarget {
 
 export interface BotAppMemoryPorts {
   supports(serverId: string): boolean;
-  request(
-    serverId: string,
-    request: SongBotMemorySourceRequest,
-  ): Promise<SongBotMemorySourceResult>;
+  request(serverId: string, request: BotMemorySourceRequest): Promise<BotMemorySourceResult>;
   /** The existing connections owner, which reviews and seals the exact operation. */
-  connections(serverId: string, request: SongConnectionsRequest): Promise<SongConnectionsResult>;
+  connections(serverId: string, request: BotConnectionsRequest): Promise<BotConnectionsResult>;
 }
 
 type Loaded =
   | { status: "loading" | "failed" }
-  | { status: "ready"; source: SongBotMemorySourceView | null };
+  | { status: "ready"; source: BotMemorySourceView | null };
 
 /**
  * One Bot conversation's app memory. The caller keys the component by target, so a late answer
@@ -75,7 +72,7 @@ export function useBotAppMemory(
   /** One change at a time; a failure keeps what is shown. */
   const change = useCallback(
     async (
-      work: () => Promise<SongBotMemorySourceResult>,
+      work: () => Promise<BotMemorySourceResult>,
       failed: (error: unknown) => MemorySourceSaveFailure | "actionFailed",
     ): Promise<boolean> => {
       if (working.current) return false;
@@ -99,11 +96,7 @@ export function useBotAppMemory(
   );
 
   const save = useCallback(
-    (
-      catalog: SongConnectionCatalog,
-      operation: SongConnectionMonitorOperation,
-      expiresAt: number,
-    ) =>
+    (catalog: BotConnectionCatalog, operation: BotConnectionMonitorOperation, expiresAt: number) =>
       change(async () => {
         const reviewed = await latest.current.connections(serverId, {
           action: "capture_monitor_source",

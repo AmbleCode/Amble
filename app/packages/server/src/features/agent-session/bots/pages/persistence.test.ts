@@ -10,7 +10,7 @@ afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
 });
 
-describe("Music host metadata persistence", () => {
+describe("Bot host metadata persistence", () => {
   it("persists isolated hashed owners and restores links/reviews across service recreation", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "amble-song-pages-"));
     directories.push(directory);

@@ -3,10 +3,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongRunAuditEntry as BotsRunAuditEntry,
-  SongRunAuditRequest,
-  SongRunAuditResult,
-} from "@getpaseo/protocol/song-run-audit";
+  BotRunAuditEntry as BotsRunAuditEntry,
+  BotRunAuditRequest,
+  BotRunAuditResult,
+} from "@getpaseo/protocol/bot-run-audit";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { ASK_MODEL_KEY } from "./ask";
@@ -64,7 +64,7 @@ const entry = (seq: number, patch: Partial<BotsRunAuditEntry> = {}): BotsRunAudi
   detail: null,
   ...patch,
 });
-const entries = (list: BotsRunAuditEntry[], next: number | null = null): SongRunAuditResult => ({
+const entries = (list: BotsRunAuditEntry[], next: number | null = null): BotRunAuditResult => ({
   type: "entries",
   entries: list,
   nextBeforeSeq: next,
@@ -72,7 +72,7 @@ const entries = (list: BotsRunAuditEntry[], next: number | null = null): SongRun
 
 let root: Root;
 let container: HTMLDivElement;
-const botsRunAudit = vi.fn<(request: SongRunAuditRequest) => Promise<SongRunAuditResult>>();
+const botsRunAudit = vi.fn<(request: BotRunAuditRequest) => Promise<BotRunAuditResult>>();
 const client = { songRunAudit: botsRunAudit };
 async function show() {
   await act(async () => root.render(<RunAuditPanel client={client} />));
@@ -137,7 +137,7 @@ test("Load more appends older rows using beforeSeq", async () => {
 });
 
 test("a late response for an old filter does not replace the newer list", async () => {
-  let release: (value: SongRunAuditResult) => void = () => undefined;
+  let release: (value: BotRunAuditResult) => void = () => undefined;
   botsRunAudit
     .mockImplementationOnce(() => new Promise((resolve) => (release = resolve)))
     .mockResolvedValueOnce(entries([entry(7)]));
@@ -202,7 +202,7 @@ test("Export CSV downloads the host's csv as chords-activity-log.csv", async () 
 });
 
 const choice = { provider: "claude", model: "model-a", label: "Claude · Model A" };
-const answering = (answer: SongRunAuditResult) => async (request: SongRunAuditRequest) => {
+const answering = (answer: BotRunAuditResult) => async (request: BotRunAuditRequest) => {
   if (request.action === "ask_models") return { type: "models" as const, models: [choice] };
   if (request.action === "ask") return answer;
   return entries([entry(1)]);

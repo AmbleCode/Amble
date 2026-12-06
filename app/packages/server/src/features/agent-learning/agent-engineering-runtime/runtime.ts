@@ -201,7 +201,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       if (target.goalId) return goal.id === target.goalId && goal.status !== "complete";
       if (goal.id && goal.status !== "complete") return false;
       const foreground = ports.manager.getCurrentForegroundRun(current.id);
-      const run = ports.manager.getSongRunIdentity(current.id);
+      const run = ports.manager.getBotRunIdentity(current.id);
       if (foreground) return foreground.clientMessageId === target.scope.runId;
       if (run) return run.runToken === target.nativeRunToken;
       return (
@@ -329,7 +329,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       const waiting = latest.pendingPermissions.size > 0;
       const running =
         latest.lifecycle === "running" &&
-        (latest.activeTurnId !== null || !!ports.manager.getSongRunIdentity(latest.id));
+        (latest.activeTurnId !== null || !!ports.manager.getBotRunIdentity(latest.id));
       return {
         scope,
         source: { ...(sourceAtRun(target, run) ?? run.source) },

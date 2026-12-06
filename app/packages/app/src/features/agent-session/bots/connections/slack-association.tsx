@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { SlackAgentConnectionStatus } from "@getpaseo/protocol/slack-agent";
 import type {
-  SongSlackBinding,
-  SongWorkflowsRequest,
-  SongWorkflowsResult,
-} from "@getpaseo/protocol/song-workflows";
+  BotSlackBinding,
+  BotWorkflowsRequest,
+  BotWorkflowsResult,
+} from "@getpaseo/protocol/bot-workflows";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -17,12 +17,12 @@ import { styles } from "../styles";
 import { BotsSlackToolsReview } from "../slack-tools";
 
 interface BotsWorkflowsClient {
-  songWorkflows(request: SongWorkflowsRequest): Promise<SongWorkflowsResult>;
+  songWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult>;
 }
 function supportsClient(value: unknown): value is BotsWorkflowsClient {
   return !!value && typeof Reflect.get(value as object, "songWorkflows") === "function";
 }
-type Loaded = SongWorkflowsResult & { connections: SlackAgentConnectionStatus[] };
+type Loaded = BotWorkflowsResult & { connections: SlackAgentConnectionStatus[] };
 
 function useBotsSlackAssociation({
   serverId,
@@ -185,7 +185,7 @@ function useBotsSlackAssociation({
     [operate, dot, selected, enabled, uncertain, selectedRecovery, client, sameContext, binding],
   );
   const pause = useCallback(
-    (value: SongSlackBinding) =>
+    (value: BotSlackBinding) =>
       void operate(async () => {
         const host = client();
         try {
@@ -244,7 +244,7 @@ function useBotsSlackAssociation({
     [operate, client, sameContext, dot],
   );
   const selectedDisplay = useMemo(() => (selected ? { label: selected.label } : null), [selected]);
-  const toolSaved = useCallback((value: SongSlackBinding) => {
+  const toolSaved = useCallback((value: BotSlackBinding) => {
     setLoaded((old) =>
       old
         ? {
@@ -304,7 +304,7 @@ export function BotsSlackAssociation(props: Parameters<typeof useBotsSlackAssoci
       </Text>
     );
   return (
-    <View style={styles.item} testID="song-slack-association">
+    <View style={styles.item} testID="bot-slack-association">
       <Text style={styles.title}>Slack specialist</Text>
       <Text style={styles.muted}>
         Share the specialist name and instructions with an already approved channel. Slack keeps its
@@ -502,7 +502,7 @@ function SlackBindingRow({
   entry,
   state,
 }: {
-  entry: SongSlackBinding;
+  entry: BotSlackBinding;
   state: SlackAssociationState;
 }) {
   const { loaded, busy, uncertain, pause, recover, size } = state;
@@ -550,7 +550,7 @@ function SlackRecoveryRow({
   entry,
   state,
 }: {
-  entry: NonNullable<SongWorkflowsResult["recovery"]>[number];
+  entry: NonNullable<BotWorkflowsResult["recovery"]>[number];
   state: SlackAssociationState;
 }) {
   const { busy, uncertain, recover, size } = state;

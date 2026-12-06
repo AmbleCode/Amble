@@ -96,7 +96,7 @@ export function BotsRuntimeControls({
   const disabled =
     !visible || snapshot.busy || !snapshot.ready || snapshot.storageError || !snapshot.hosts.length;
   return (
-    <View style={styles.root} testID="song-runtime-controls">
+    <View style={styles.root} testID="bot-runtime-controls">
       <Text style={styles.title}>{t("Bots activity")}</Text>
       <Text style={styles.muted}>
         {t("Pause turns, calls, tools and scheduled work. Interrupted work is kept for review.")}

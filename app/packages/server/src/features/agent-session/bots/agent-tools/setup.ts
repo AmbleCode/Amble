@@ -1,9 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import {
-  SongAgentDescriptorSchema,
-  type SongAgentDescriptor,
-} from "@getpaseo/protocol/song-creation";
+import { BotAgentDescriptorSchema, type BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { validateScheduleCadence } from "../../../../server/schedule/cron.js";
 
 const id = z
@@ -105,7 +102,7 @@ export const BotsAgentSetupReceiptSchema = z.strictObject({
   key: z.string().regex(/^[a-f0-9]{64}$/),
   digest: z.string().regex(/^[a-f0-9]{64}$/),
   callerAgentId: id,
-  descriptor: SongAgentDescriptorSchema,
+  descriptor: BotAgentDescriptorSchema,
   state: z.enum(["preparing", "created", "started", "needs_attention"]),
   agentId: id.optional(),
   workspaceId: z.string().min(1).optional(),
@@ -144,11 +141,11 @@ export interface BotsAgentSetupPorts {
   assertRuntimeReady(): Promise<void>;
   launch(
     input: BotsAgentSetupInput,
-    descriptor: SongAgentDescriptor,
+    descriptor: BotAgentDescriptor,
     onCreated: (target: { agentId: string; workspaceId: string }) => Promise<void>,
   ): Promise<void>;
   enroll(target: { agentId: string; workspaceId: string }, dotId: string): Promise<void>;
-  publish(agentId: string, descriptor: SongAgentDescriptor): Promise<void>;
+  publish(agentId: string, descriptor: BotAgentDescriptor): Promise<void>;
   schedule?(
     agentId: string,
     input: NonNullable<BotsAgentSetupInput["schedule"]>,
@@ -268,7 +265,7 @@ export class BotsAgentSetupService {
       state: "preparing",
       descriptor: {
         version: 1,
-        dotId: `song-${key.slice(0, 48)}`,
+        dotId: `bot-${key.slice(0, 48)}`,
         name: input.title,
         instructions: input.instructions,
         createdAt: this.now(),

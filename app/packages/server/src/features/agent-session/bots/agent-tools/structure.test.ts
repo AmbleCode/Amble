@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotAssignmentStore } from "./management.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { applyChordsProjectChange, applyChordsSpaceChange } from "./structure.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
-const baseDocument: SongBotDocument = {
+const baseDocument: BotDocument = {
   version: 1,
   bots: [{ id: "dot-a", name: "A", instructions: "", spaceId: null }],
   spaces: [{ id: "space-1", name: "Research", description: "" }],
@@ -87,7 +87,7 @@ const bot = {
   status: "idle",
   provider: "codex",
   labels: {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId: "dot-a",
       name: "A",
@@ -98,7 +98,7 @@ const bot = {
 };
 const owner = { agentId: "owner-agent", status: "idle", provider: "claude", labels: {} };
 
-function toolsFor(callerAgentId: string, inputDocument: SongBotDocument = baseDocument) {
+function toolsFor(callerAgentId: string, inputDocument: BotDocument = baseDocument) {
   let generation = 1;
   let document = structuredClone(inputDocument);
   let creators: Record<string, string> = {};
@@ -297,7 +297,7 @@ describe("Chords structure tools", () => {
     expect(() =>
       applyChordsSpaceChange(baseDocument, { action: "delete", spaceId: "nope" }),
     ).toThrow("CHORDS_BOT_SPACE_NOT_FOUND");
-    const bound: SongBotDocument = {
+    const bound: BotDocument = {
       ...baseDocument,
       spaces: [
         {
@@ -332,7 +332,7 @@ describe("Chords structure tools", () => {
   });
 
   it("adopts a canonical bot into the document when adding it to a project", async () => {
-    const document: SongBotDocument = {
+    const document: BotDocument = {
       version: 1,
       bots: [],
       spaces: [],

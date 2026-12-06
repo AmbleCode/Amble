@@ -22,7 +22,7 @@ function fixture() {
       barrier = structuredClone(value);
     }),
   } satisfies BotsRuntimePersistence;
-  const isSongAgent = vi.fn(async (_owner: string, id: string) => id === "song-agent");
+  const isBotAgent = vi.fn(async (_owner: string, id: string) => id === "bot-agent");
   const activeOperations = vi.fn(
     async () =>
       [] as Array<{ id: string; kind: "turn"; stop(): Promise<"stopped" | "not_current"> }>,
@@ -30,7 +30,7 @@ function fixture() {
   let sequence = 0;
   const ports = {
     persistence,
-    isSongAgent,
+    isBotAgent,
     activeOperations,
     now: () => 100,
     newId: () => `lease-${++sequence}`,
@@ -61,7 +61,7 @@ test("durable pause survives host recreation and resume does not replay work", a
     durability: "confirmed",
   });
   const restarted = new BotsRuntimeService(f.ports);
-  await expect(restarted.assertAgentAllowed("song-agent")).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(restarted.assertAgentAllowed("bot-agent")).rejects.toThrow("SONG_RUNTIME_PAUSED");
   await expect(restarted.assertAgentAllowed("ordinary-agent")).resolves.toBeUndefined();
   expect(
     await restarted.execute(owner, {
@@ -72,7 +72,7 @@ test("durable pause survives host recreation and resume does not replay work", a
     }),
   ).toMatchObject({ paused: false, revision: 2, durability: "confirmed" });
   await expect(
-    new BotsRuntimeService(f.ports).assertAgentAllowed("song-agent"),
+    new BotsRuntimeService(f.ports).assertAgentAllowed("bot-agent"),
   ).resolves.toBeUndefined();
   expect(f.ports.activeOperations).toHaveBeenCalledTimes(1);
 });
@@ -86,7 +86,7 @@ test("pause fence inhibits after restart even when mutable state replacement fai
   });
   expect(f.disk()).toBeNull();
   expect(f.barrier()?.revision).toBe(1);
-  await expect(new BotsRuntimeService(f.ports).assertAgentAllowed("song-agent")).rejects.toThrow(
+  await expect(new BotsRuntimeService(f.ports).assertAgentAllowed("bot-agent")).rejects.toThrow(
     "SONG_RUNTIME_PAUSED",
   );
 });
@@ -99,7 +99,7 @@ test("failed pause persistence remains blocked and truthfully unconfirmed; retry
     revision: 1,
     durability: "unconfirmed",
   });
-  await expect(f.service.assertAgentAllowed("song-agent")).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.service.assertAgentAllowed("bot-agent")).rejects.toThrow("SONG_RUNTIME_PAUSED");
   expect(await f.service.execute(owner, pause)).toMatchObject({
     paused: true,
     revision: 1,
@@ -120,7 +120,7 @@ test("failed resume rejects and leaves the durable pause unchanged; retry writes
     expectedRevision: 1,
   };
   await expect(f.service.execute(owner, resume)).rejects.toMatchObject({
-    name: "SongRuntimeError",
+    name: "BotRuntimeError",
     code: "SONG_RUNTIME_UNAVAILABLE",
   });
   expect(f.disk()).toMatchObject({ paused: true, revision: 1, requestId: "pause-1" });
@@ -129,7 +129,7 @@ test("failed resume rejects and leaves the durable pause unchanged; retry writes
     revision: 1,
     durability: "unconfirmed",
   });
-  await expect(f.service.assertAgentAllowed("song-agent")).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.service.assertAgentAllowed("bot-agent")).rejects.toThrow("SONG_RUNTIME_PAUSED");
   expect(await f.service.execute(owner, resume)).toMatchObject({
     paused: false,
     revision: 2,
@@ -175,9 +175,9 @@ test("stale writes and changed duplicate intent cannot undo a pause", async () =
   expect(f.disk()?.paused).toBe(true);
 });
 
-test("all exact Music operations abort and report stopping until their owners settle", async () => {
+test("all exact Bot operations abort and report stopping until their owners settle", async () => {
   const f = fixture();
-  const lease = await f.service.beginAgentOperation("song-agent", "call");
+  const lease = await f.service.beginAgentOperation("bot-agent", "call");
   const other = await f.service.beginAgentOperation("ordinary-agent", "call");
   const result = await f.service.execute(owner, pause);
   expect(lease.signal.aborted).toBe(true);
@@ -193,13 +193,13 @@ test("all exact Music operations abort and report stopping until their owners se
 test("pause closes admission while membership lookup is pending", async () => {
   const f = fixture();
   let resolve!: (value: boolean) => void;
-  f.ports.isSongAgent.mockImplementationOnce(
+  f.ports.isBotAgent.mockImplementationOnce(
     () =>
       new Promise((done) => {
         resolve = done;
       }),
   );
-  const admission = f.service.beginAgentOperation("song-agent", "tool");
+  const admission = f.service.beginAgentOperation("bot-agent", "tool");
   await vi.waitFor(() => expect(resolve).toBeTypeOf("function"));
   await f.service.execute(owner, pause);
   resolve(true);
@@ -249,17 +249,17 @@ test("disposed admission cannot create more work and revokes owned leases", asyn
   const lease = await f.service.beginOwnerOperation("owner", "learning");
   f.service.dispose();
   expect(lease.signal.aborted).toBe(true);
-  await expect(f.service.beginAgentOperation("song-agent", "turn")).rejects.toThrow(
+  await expect(f.service.beginAgentOperation("bot-agent", "turn")).rejects.toThrow(
     "SONG_RUNTIME_UNAVAILABLE",
   );
 });
 
-test("ordinary Music chats enroll durably without linked Spaces or optional capabilities", async () => {
+test("ordinary Bot chats enroll durably without linked Spaces or optional capabilities", async () => {
   const f = fixture();
-  await f.service.enrollAgent(owner, "plain-song-chat", "researcher");
+  await f.service.enrollAgent(owner, "plain-bot-chat", "researcher");
   await f.service.execute(owner, pause);
   const restarted = new BotsRuntimeService(f.ports);
-  await expect(restarted.assertAgentAllowed("plain-song-chat")).rejects.toThrow(
+  await expect(restarted.assertAgentAllowed("plain-bot-chat")).rejects.toThrow(
     "SONG_RUNTIME_PAUSED",
   );
   await expect(restarted.assertAgentAllowed("ordinary-chat")).resolves.toBeUndefined();
@@ -275,8 +275,8 @@ test("enrollment cannot nominate another principal's agent or reassign a special
     ),
   ).rejects.toThrow("SONG_RUNTIME_DENIED");
   expect(f.persistence.save).not.toHaveBeenCalled();
-  await f.service.enrollAgent(owner, "plain-song-chat", "researcher");
-  await expect(f.service.enrollAgent(owner, "plain-song-chat", "scout")).rejects.toThrow(
+  await f.service.enrollAgent(owner, "plain-bot-chat", "researcher");
+  await expect(f.service.enrollAgent(owner, "plain-bot-chat", "scout")).rejects.toThrow(
     "SONG_RUNTIME_CONFLICT",
   );
 });
@@ -291,13 +291,13 @@ test("revoked enrollment does not leave an in-memory or durable member", async (
       "researcher",
     ),
   ).rejects.toThrow("SONG_RUNTIME_DENIED");
-  expect(await f.service.isSongAgent("private-agent")).toBe(false);
+  expect(await f.service.isBotAgent("private-agent")).toBe(false);
   expect(f.persistence.save).not.toHaveBeenCalled();
 });
 
 test("native cleanup failure cannot be acknowledged as stopped by lease release", async () => {
   const f = fixture();
-  const lease = await f.service.beginAgentOperation("song-agent", "call");
+  const lease = await f.service.beginAgentOperation("bot-agent", "call");
   await f.service.execute(owner, pause);
   lease.release("failed");
   expect((await f.service.execute(owner, { action: "status" })).cleanup).toEqual([

@@ -1,29 +1,29 @@
 import { expect, test, vi } from "vitest";
 import { z } from "zod";
 import {
-  SongConnectionActionSchema,
-  SongConnectionCatalogSchema,
-  SongConnectionContentResultSchema,
-  SongConnectionSnapshotSchema,
-  type SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionActionSchema,
+  BotConnectionCatalogSchema,
+  BotConnectionContentResultSchema,
+  BotConnectionSnapshotSchema,
+  type BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { createBotsSessionHandler, type BotsSessionServices } from "./index.js";
 
 // The previous receiver uses strict objects, including these nested V1 shapes.
-const oldContent = SongConnectionContentResultSchema.omit({ incomplete: true, contentKinds: true });
-const oldAction = SongConnectionActionSchema.omit({
+const oldContent = BotConnectionContentResultSchema.omit({ incomplete: true, contentKinds: true });
+const oldAction = BotConnectionActionSchema.omit({
   resourceUri: true,
   monitorEffect: true,
   kind: true,
   answers: true,
   standing: true,
 }).extend({ result: oldContent.nullable() });
-const oldCatalog = SongConnectionCatalogSchema.omit({ resources: true });
-const oldServer = SongConnectionSnapshotSchema.shape.servers.element.omit({
+const oldCatalog = BotConnectionCatalogSchema.omit({ resources: true });
+const oldServer = BotConnectionSnapshotSchema.shape.servers.element.omit({
   resourceCount: true,
   capabilities: true,
 });
-const oldSnapshot = SongConnectionSnapshotSchema.extend({ servers: z.array(oldServer).max(128) });
+const oldSnapshot = BotConnectionSnapshotSchema.extend({ servers: z.array(oldServer).max(128) });
 const target = { dotId: "dot", agentId: "agent", workspaceId: "workspace" };
 const digest = "a".repeat(64);
 
@@ -39,7 +39,7 @@ const catalog = {
     tools: [],
     resources: [{ uri: "mail://inbox", name: "Inbox", enabled: true }],
   },
-} satisfies SongConnectionsResult;
+} satisfies BotConnectionsResult;
 const snapshot = {
   type: "snapshot",
   snapshot: {
@@ -77,7 +77,7 @@ const snapshot = {
     actions: [],
     retiredThrough: 0,
   },
-} satisfies SongConnectionsResult;
+} satisfies BotConnectionsResult;
 const action = {
   type: "action",
   action: {
@@ -118,7 +118,7 @@ const action = {
     },
     code: null,
   },
-} satisfies SongConnectionsResult;
+} satisfies BotConnectionsResult;
 
 test.each([catalog, snapshot, action])(
   "strict previous Connections receiver accepts projected $type responses",
@@ -142,7 +142,7 @@ test.each([catalog, snapshot, action])(
     });
     expect(execute).toHaveBeenCalledOnce();
     expect(assertDelivery).toHaveBeenCalledOnce();
-    const outgoing = emit.mock.calls[0]![0].payload.result as SongConnectionsResult;
+    const outgoing = emit.mock.calls[0]![0].payload.result as BotConnectionsResult;
     if (outgoing.type === "catalog") {
       expect(oldCatalog.parse(outgoing.catalog).tools).toEqual(
         result.type === "catalog" ? result.catalog.tools : [],
@@ -225,10 +225,10 @@ const held = {
     kind: "send",
     answers: ["once", "conversation", "always"],
   },
-} as unknown as SongConnectionsResult;
+} as unknown as BotConnectionsResult;
 
 function handlerFor(options: {
-  result?: SongConnectionsResult;
+  result?: BotConnectionsResult;
   owner?: boolean;
   approvalAnswers: boolean;
   execute?: ReturnType<typeof vi.fn>;
@@ -263,10 +263,10 @@ const decide = (answer?: "once" | "conversation" | "always") =>
     },
   }) as const;
 
-test("a client without songApprovalAnswers receives a held action without the new fields", async () => {
+test("a client without botApprovalAnswers receives a held action without the new fields", async () => {
   const emit = vi.fn();
   await handlerFor({ approvalAnswers: false, emit }).dispatch(decide());
-  const outgoing = emit.mock.calls[0]![0].payload.result as SongConnectionsResult;
+  const outgoing = emit.mock.calls[0]![0].payload.result as BotConnectionsResult;
   if (outgoing.type !== "action") throw new Error("not an action");
   for (const key of ["kind", "answers", "standing"])
     expect(outgoing.action).not.toHaveProperty(key);
@@ -274,10 +274,10 @@ test("a client without songApprovalAnswers receives a held action without the ne
   expect(parsed.error?.issues).toBeUndefined();
 });
 
-test("a client with songApprovalAnswers receives kind and answers", async () => {
+test("a client with botApprovalAnswers receives kind and answers", async () => {
   const emit = vi.fn();
   await handlerFor({ approvalAnswers: true, emit }).dispatch(decide());
-  const outgoing = emit.mock.calls[0]![0].payload.result as SongConnectionsResult;
+  const outgoing = emit.mock.calls[0]![0].payload.result as BotConnectionsResult;
   if (outgoing.type !== "action") throw new Error("not an action");
   expect(outgoing.action).toMatchObject({
     kind: "send",
@@ -285,7 +285,7 @@ test("a client with songApprovalAnswers receives kind and answers", async () => 
   });
 });
 
-test("an answer from a client that did not advertise songApprovalAnswers is refused unexecuted", async () => {
+test("an answer from a client that did not advertise botApprovalAnswers is refused unexecuted", async () => {
   const execute = vi.fn();
   await expect(
     handlerFor({ approvalAnswers: false, execute }).dispatch(decide("always")),
@@ -327,7 +327,7 @@ const standingSnapshot = {
       ],
     },
   },
-} as unknown as SongConnectionsResult;
+} as unknown as BotConnectionsResult;
 const revoke = {
   type: "song.connections.request",
   requestId: "request",
@@ -339,18 +339,18 @@ const snapshotRequest = {
   request: { action: "snapshot", target },
 } as const;
 
-test("standing answers reach only a client that advertised songApprovalAnswers", async () => {
+test("standing answers reach only a client that advertised botApprovalAnswers", async () => {
   const capable = vi.fn();
   await handlerFor({ approvalAnswers: true, result: standingSnapshot, emit: capable }).dispatch(
     snapshotRequest,
   );
-  const withIt = capable.mock.calls[0]![0].payload.result as SongConnectionsResult;
+  const withIt = capable.mock.calls[0]![0].payload.result as BotConnectionsResult;
   expect(withIt.type === "snapshot" && withIt.snapshot.standing?.entries).toHaveLength(1);
   const older = vi.fn();
   await handlerFor({ approvalAnswers: false, result: standingSnapshot, emit: older }).dispatch(
     snapshotRequest,
   );
-  const without = older.mock.calls[0]![0].payload.result as SongConnectionsResult;
+  const without = older.mock.calls[0]![0].payload.result as BotConnectionsResult;
   expect(without.type === "snapshot" && without.snapshot).not.toHaveProperty("standing");
 });
 

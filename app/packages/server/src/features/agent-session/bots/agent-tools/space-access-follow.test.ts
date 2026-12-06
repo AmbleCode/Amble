@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { AgentSubscriber } from "../../../../server/agent/agent-manager.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
@@ -53,7 +53,7 @@ const held = (id: string, serverId = "host") => ({
   hostBinding: { serverId, spaceId: id },
 });
 
-function initialDocument(): SongBotDocument {
+function initialDocument(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -78,7 +78,7 @@ function initialDocument(): SongBotDocument {
   };
 }
 
-async function fixture(initial: SongBotDocument = initialDocument()) {
+async function fixture(initial: BotDocument = initialDocument()) {
   let document = initial;
   const agents = [JETT, JETT_SECOND, COORDINATOR, COORDINATOR_SECOND, WRITER, STRANGER, IMPOSTER];
   const scopes = new Map<string, BotsAgentScope>(
@@ -165,12 +165,12 @@ async function fixture(initial: SongBotDocument = initialDocument()) {
     return result.type === "bindings" ? result.bindings : [];
   };
   const bound = async () => (await bindings()).map((row) => row.agentId).sort();
-  const ownerSaves = async (change: (doc: SongBotDocument) => SongBotDocument) => {
+  const ownerSaves = async (change: (doc: BotDocument) => BotDocument) => {
     const previous = document;
     document = change(structuredClone(document));
     await follow.afterOwnerSave(previous, document);
   };
-  const withAccess = (dotId: string, spaceIds: string[]) => (doc: SongBotDocument) => ({
+  const withAccess = (dotId: string, spaceIds: string[]) => (doc: BotDocument) => ({
     ...doc,
     bots: doc.bots.map((row) => (row.id === dotId ? bot(dotId, spaceIds) : row)),
   });
@@ -357,11 +357,11 @@ test("removing a Bot removes its conversations' page access", async () => {
 
 // A person-made chat is what ties an unenrolled conversation to its Bot, so changing that chat is
 // a revocation too: the conversation stops being that Bot's and keeps none of its Spaces.
-const withoutChat = (agentId: string) => (doc: SongBotDocument) => ({
+const withoutChat = (agentId: string) => (doc: BotDocument) => ({
   ...doc,
   chats: doc.chats.filter((row) => row.agentId !== agentId),
 });
-const chatMovedTo = (agentId: string, dotId: string) => (doc: SongBotDocument) => ({
+const chatMovedTo = (agentId: string, dotId: string) => (doc: BotDocument) => ({
   ...doc,
   chats: doc.chats.map((row) => (row.agentId === agentId ? { ...row, dotId } : row)),
 });

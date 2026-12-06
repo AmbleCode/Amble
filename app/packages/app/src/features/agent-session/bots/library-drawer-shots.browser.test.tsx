@@ -137,7 +137,7 @@ const toggle = () => page.getByRole("button", { name: "Toggle Bots navigation", 
 test("shots: current desktop column 1440", async () => {
   const cleanup = await mount(1440, false);
   try {
-    await expect.element(page.getByTestId("song-navigation")).toBeVisible();
+    await expect.element(page.getByTestId("bot-navigation")).toBeVisible();
     await page.screenshot({ path: `${OUT}/1-current-desktop-1440.png` });
   } finally {
     await cleanup();
@@ -148,12 +148,12 @@ test("shots: prototype drawer closed/open desktop 1440", async () => {
   try {
     await page.screenshot({ path: `${OUT}/2-drawer-closed-desktop-1440.png` });
     await toggle().click();
-    await expect.element(page.getByTestId("song-navigation")).toBeVisible();
+    await expect.element(page.getByTestId("bot-navigation")).toBeVisible();
     await page.screenshot({ path: `${OUT}/3-drawer-open-desktop-1440.png` });
     await page
       .getByRole("button", { name: "Close Bots navigation", exact: true })
       .click({ force: true, position: { x: 900, y: 300 } });
-    await expect.element(page.getByTestId("song-navigation")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-navigation")).not.toBeInTheDocument();
   } finally {
     await cleanup();
   }
@@ -164,7 +164,7 @@ test("shots: current compact 390 closed/open (existing sheet)", async () => {
     await page.screenshot({ path: `${OUT}/4-current-compact-390-closed.png` });
     await toggle().click();
     // A phone has no navigation sheet: the menu button shows the Bots overview instead.
-    await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
+    await expect.element(page.getByTestId("bots-overview")).toBeVisible();
     await page.screenshot({ path: `${OUT}/5-current-compact-390-open.png` });
   } finally {
     await cleanup();
@@ -173,7 +173,7 @@ test("shots: current compact 390 closed/open (existing sheet)", async () => {
 test("shots: narrow desktop retains its navigation column at 1000", async () => {
   const cleanup = await mount(1000, false);
   try {
-    await expect.element(page.getByTestId("song-navigation")).toBeVisible();
+    await expect.element(page.getByTestId("bot-navigation")).toBeVisible();
     await expect.element(toggle()).not.toBeInTheDocument();
     await page.screenshot({ path: `${OUT}/6-current-desktop-1000-column.png` });
   } finally {

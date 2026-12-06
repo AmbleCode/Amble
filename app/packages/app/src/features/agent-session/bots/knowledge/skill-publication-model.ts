@@ -1,23 +1,23 @@
 import { z } from "zod";
 import {
-  SongSkillFileDraftSchema,
-  SongSkillPublicationPreviewSchema,
-  type SongLearningRequest,
-  type SongLearningResult,
-  type SongSkillPublicationPreview,
-  type SongPublishedSkill,
-} from "@getpaseo/protocol/song-learning";
+  BotSkillFileDraftSchema,
+  BotSkillPublicationPreviewSchema,
+  type BotLearningRequest,
+  type BotLearningResult,
+  type BotSkillPublicationPreview,
+  type BotPublishedSkill,
+} from "@getpaseo/protocol/bot-learning";
 
 export interface BotsSkillPublicationPorts {
-  request(input: SongLearningRequest): Promise<SongLearningResult>;
+  request(input: BotLearningRequest): Promise<BotLearningResult>;
   isCurrent(): boolean;
 }
 export interface BotsSkillPublicationState {
   draft: string;
-  preview: SongSkillPublicationPreview | null;
+  preview: BotSkillPublicationPreview | null;
   busy: boolean;
   error: string | null;
-  published: SongPublishedSkill | null;
+  published: BotPublishedSkill | null;
 }
 /** Owner-authored text companions remain a draft until the exact host preview is explicitly published. */
 export function createBotsSkillPublication(
@@ -61,11 +61,11 @@ export function createBotsSkillPublication(
       update({ busy: true, error: null, preview: null });
       try {
         if (state.draft.length > 256 * 1024) throw Error("SONG_LEARNING_LIMIT");
-        const files = z.array(SongSkillFileDraftSchema).max(8).parse(JSON.parse(state.draft));
+        const files = z.array(BotSkillFileDraftSchema).max(8).parse(JSON.parse(state.draft));
         const result = await ports.request({ action: "preview_publication", ...base, files });
         if (token !== sequence || !ports.isCurrent()) return;
         if (result.type !== "publication-preview") throw Error("SONG_LEARNING_UNAVAILABLE");
-        const preview = SongSkillPublicationPreviewSchema.parse(result.preview);
+        const preview = BotSkillPublicationPreviewSchema.parse(result.preview);
         if (
           preview.proposalId !== source.proposalId ||
           preview.proposalDigest !== source.proposalDigest
@@ -78,7 +78,7 @@ export function createBotsSkillPublication(
         if (token === sequence) update({ busy: false });
       }
     },
-    async publish(expected: SongSkillPublicationPreview): Promise<SongPublishedSkill | null> {
+    async publish(expected: BotSkillPublicationPreview): Promise<BotPublishedSkill | null> {
       if (state.busy || state.published || state.preview !== expected || !ports.isCurrent())
         return null;
       const token = ++sequence;

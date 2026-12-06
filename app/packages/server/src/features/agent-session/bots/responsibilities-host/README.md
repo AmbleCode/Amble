@@ -1,8 +1,8 @@
-# Song responsibility host composition
+# Bot responsibility host composition
 
-Public entry: `index.ts`. Async `createSongResponsibilitiesHost` takes the existing
+Public entry: `index.ts`. Async `createBotResponsibilitiesHost` takes the existing
 agent storage/manager, restart authority (workspace/project/current principal and
-model owners), page service, Song runtime, Connections, scheduler and injected
+model owners), page service, Bot runtime, Connections, scheduler and injected
 canonical delivery. It starts no listener, provider, timer, external call or second
 continuation loop. The default store is the responsibility feature's private atomic
 persistence; tests may inject its existing persistence port.
@@ -92,7 +92,7 @@ notifications. It excludes this wake's own foreground reservation. Queues and
 goals retain their owning lifecycle, and private owner reads retain their existing
 authority. The scheduler/manager separately defer automatic system notifications
 during a protected run while preserving explicit user steering.
-This adapter wraps a responsibility lease with the existing Song runtime lease:
+This adapter wraps a responsibility lease with the existing Bot runtime lease:
 pause aborts the synchronous initialization/dispatch fence; async current checks
 repeat both owners. Failed prelease claims call `observeFailedWake`; deferral and
 release keep their canonical owners. Delivery is injected and creates no prompt.
@@ -135,7 +135,7 @@ The first current coordinator run passed legacy active-window characterization
 but timed out in the three due-wake integration cases. The fixture now retains
 bounded failure-stage diagnostics and drains/cancels tracked real work before
 removing its temp stores. Corrected integration execution remains pending; see
-`output/song-opendots-20261020/parity-validation.md`. Other tests' prior evidence
+`output/bot-opendots-20261020/parity-validation.md`. Other tests' prior evidence
 does not qualify these failed cases.
 
 `placement.test.ts` composes actual file-backed registries with a held atomic

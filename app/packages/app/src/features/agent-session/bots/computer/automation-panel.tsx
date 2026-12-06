@@ -3,10 +3,10 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
-  SongComputerRequest,
-  SongComputerStatus,
-  SongComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerRequest,
+  BotComputerStatus,
+  BotComputerTarget as BotsComputerTarget,
+} from "@getpaseo/protocol/bot-computer";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useRetainedPanelActive } from "@/components/retained-panel";
@@ -16,15 +16,15 @@ import { botsComputerSettingsKeys } from "./computer-pane-keys";
 
 export interface BotsComputerAutomationPorts {
   supports(serverId: string): boolean;
-  request(serverId: string, request: SongComputerRequest): Promise<SongComputerStatus>;
+  request(serverId: string, request: BotComputerRequest): Promise<BotComputerStatus>;
 }
 function buildRequest(
   target: BotsComputerTarget,
   action: "status" | "grant" | "revoke",
   browserId: string | null,
-  status: SongComputerStatus | null,
+  status: BotComputerStatus | null,
   hostBrowser: boolean,
-): SongComputerRequest | null {
+): BotComputerRequest | null {
   if (action === "status") return { ...target, action };
   if (!status) return null;
   // COMPAT(songHostBrowser): the host opens and grants its own headless tab; no browserId exists.
@@ -67,7 +67,7 @@ export function BotsComputerAutomationPanel({
   const epoch = latest.current.epoch;
   const pendingRef = useRef<{ token: symbol; epoch: number } | null>(null);
   const [pending, setPending] = useState<{ identity: string; epoch: number } | null>(null);
-  const [result, setResult] = useState<{ identity: string; status: SongComputerStatus } | null>(
+  const [result, setResult] = useState<{ identity: string; status: BotComputerStatus } | null>(
     null,
   );
   const [failure, setFailure] = useState<{ identity: string; code: string } | null>(null);
@@ -118,7 +118,7 @@ export function BotsComputerAutomationPanel({
   const disabled = !active || pending?.epoch === epoch;
   const supported = !!target && ports.supports(target.serverId);
   return (
-    <View style={styles.section} testID="song-computer-automation">
+    <View style={styles.section} testID="bot-computer-automation">
       <Text style={styles.title}>{t("Browser automation")}</Text>
       {!target && (
         <Text style={styles.muted}>
@@ -156,7 +156,7 @@ export function BotsComputerAutomationPanel({
           {failure?.identity === identity && (
             <Text style={styles.error} accessibilityRole="alert">
               {failure.code === "SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE"
-                ? t("musicBots.hostBrowserUnavailable", {
+                ? t("bots.hostBrowserUnavailable", {
                     defaultValue:
                       "The browser on this computer could not start. Retry, or check that the computer is running and has its browser installed.",
                   })
@@ -180,7 +180,7 @@ function BrowserPermission({
   onGrant,
   onRevoke,
 }: {
-  status: SongComputerStatus;
+  status: BotComputerStatus;
   browserId: string | null;
   hostBrowser: boolean;
   disabled: boolean;
@@ -206,7 +206,7 @@ function BrowserPermission({
       )}
       {hostBrowser && (
         <Text style={styles.muted}>
-          {t("musicBots.hostBrowserHint", {
+          {t("bots.hostBrowserHint", {
             defaultValue:
               "This specialist uses the browser on its own computer. Allowing it opens a browser tab there.",
           })}
@@ -223,7 +223,7 @@ function BrowserPermission({
           onPress={onGrant}
         >
           {hostBrowser
-            ? t("musicBots.hostBrowserAllow", {
+            ? t("bots.hostBrowserAllow", {
                 defaultValue: "Allow automation of this computer’s browser",
               })
             : t("Allow automation of selected tab")}
@@ -238,7 +238,7 @@ function BrowserPermission({
   );
 }
 
-function ComputerJournal({ journal }: { journal: SongComputerStatus["journal"] }) {
+function ComputerJournal({ journal }: { journal: BotComputerStatus["journal"] }) {
   const { t } = useTranslation();
   return (
     <>
@@ -251,7 +251,7 @@ function ComputerJournal({ journal }: { journal: SongComputerStatus["journal"] }
       {!journal.length ? (
         <Text style={styles.muted}>{t("No computer actions recorded for this conversation.")}</Text>
       ) : (
-        <ScrollView style={journalStyles.scroll} testID="song-computer-journal" nestedScrollEnabled>
+        <ScrollView style={journalStyles.scroll} testID="bot-computer-journal" nestedScrollEnabled>
           <View style={styles.section}>
             {journal.toReversed().map((entry) => (
               <View key={entry.id} style={styles.section}>

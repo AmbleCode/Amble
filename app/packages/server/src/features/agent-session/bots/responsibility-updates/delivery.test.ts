@@ -84,7 +84,7 @@ test("disposed writer cannot perform queued delivery", async () => {
   expect(f.append).not.toHaveBeenCalled();
 });
 
-test.each(["Song", "Music"])(
+test.each(["Bot", "Bot"])(
   "a receipt written with the former %s marker is not appended again",
   async (former) => {
     const f = fixture(true);

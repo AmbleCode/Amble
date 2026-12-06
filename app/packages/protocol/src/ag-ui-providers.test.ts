@@ -89,7 +89,7 @@ describe("AG-UI provider management messages (ADR-0183)", () => {
     expect(capable.features?.agUiProviders).toBe(true);
   });
 
-  it("changes no earlier message: the song.tracking request still parses as before", () => {
+  it("changes no earlier message: the bot.tracking request still parses as before", () => {
     expect(
       SessionInboundMessageSchema.safeParse({
         type: "song.tracking.request",

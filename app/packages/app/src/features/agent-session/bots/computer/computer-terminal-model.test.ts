@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type {
-  SongLiveBrowserResult,
-  SongLiveControlState,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserResult,
+  BotLiveControlState,
+} from "@getpaseo/protocol/bot-live-browser";
 import {
   computerTerminalModel,
   pickBotTerminal,
@@ -10,7 +10,7 @@ import {
 } from "./computer-terminal-model";
 import { botsComputerPaneKeys as K } from "./computer-pane-keys";
 
-const idle: SongLiveControlState = {
+const idle: BotLiveControlState = {
   botId: "b",
   holder: "bot",
   heldBy: null,
@@ -19,9 +19,9 @@ const idle: SongLiveControlState = {
   recoveryRequired: false,
 };
 const result = (
-  state: Partial<SongLiveControlState>,
-  extra: Partial<SongLiveBrowserResult> = {},
-): SongLiveBrowserResult => ({
+  state: Partial<BotLiveControlState>,
+  extra: Partial<BotLiveBrowserResult> = {},
+): BotLiveBrowserResult => ({
   state: { ...idle, ...state },
   heldByYou: false,
   interactive: true,

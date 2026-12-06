@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 // The combobox pulls @floating-ui/react-native, which requires the native react-native entry.
 vi.mock("@/components/ui/combobox", () => ({ Combobox: () => null, ComboboxItem: () => null }));
 import type {
-  SongKnowledgeResult,
-  SongKnowledgeSnapshot,
-  SongResearchCapture,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeResult,
+  BotKnowledgeSnapshot,
+  BotResearchCapture,
+} from "@getpaseo/protocol/bot-knowledge";
 import {
   createBotsKnowledgeModel,
   researchCaptureMarkdown,
@@ -31,7 +31,7 @@ const origin = {
   createdAt: 100,
   method: "agent-reported" as const,
 };
-const snapshot = (): SongKnowledgeSnapshot => ({
+const snapshot = (): BotKnowledgeSnapshot => ({
   generation: 0,
   binding: null,
   latestCapture: null,
@@ -50,7 +50,7 @@ function deferred<T>() {
 describe("Bots knowledge client state", () => {
   it("retains an uncertain exact mutation and only retries those arguments without an automatic send", async () => {
     const request = vi.fn(
-      async (_serverId: string, input: { action: string }): Promise<SongKnowledgeResult> => {
+      async (_serverId: string, input: { action: string }): Promise<BotKnowledgeResult> => {
         if (input.action === "save_memory") throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
         return { type: "snapshot", snapshot: snapshot() };
       },
@@ -76,7 +76,7 @@ describe("Bots knowledge client state", () => {
   });
 
   it("discards late old-scope data and returns no context after closing or changing selection", async () => {
-    const wait = deferred<SongKnowledgeResult>();
+    const wait = deferred<BotKnowledgeResult>();
     let current = true;
     const model = createBotsKnowledgeModel(target, {
       request: async () => wait.promise,
@@ -88,7 +88,7 @@ describe("Bots knowledge client state", () => {
     wait.resolve({ type: "snapshot", snapshot: snapshot() });
     await pending;
     expect(model.getSnapshot().snapshot).toBeNull();
-    const context = deferred<SongKnowledgeResult>();
+    const context = deferred<BotKnowledgeResult>();
     current = true;
     const other = createBotsKnowledgeModel(target, {
       request: async () => context.promise,
@@ -106,7 +106,7 @@ describe("Bots knowledge client state", () => {
       async (
         _server: string,
         input: { action: string; generation?: number },
-      ): Promise<SongKnowledgeResult> => {
+      ): Promise<BotKnowledgeResult> => {
         if (input.action === "snapshot")
           return { type: "snapshot", snapshot: { ...snapshot(), generation } };
         throw new Error(
@@ -146,7 +146,7 @@ describe("Bots knowledge client state", () => {
 
   it("checks exact canonical identity and refuses a foreign returned specialist binding", async () => {
     const request = vi.fn(
-      async (): Promise<SongKnowledgeResult> => ({
+      async (): Promise<BotKnowledgeResult> => ({
         type: "snapshot",
         snapshot: {
           ...snapshot(),
@@ -170,7 +170,7 @@ describe("Bots knowledge client state", () => {
   });
 
   it("exports actual query, status, provenance, brief, sources and limitations", () => {
-    const capture: SongResearchCapture = {
+    const capture: BotResearchCapture = {
       id: "c",
       requestId: "r",
       digest: "a".repeat(64),

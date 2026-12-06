@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
-import type { SongRuntimeRequest, SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import { createBotsRuntimeModel, BotsRuntimePreflightError, type BotsRuntimeHost } from "./model";
 
-const running = (): SongRuntimeResult => ({
+const running = (): BotRuntimeResult => ({
   paused: false,
   revision: 0,
   updatedAt: 0,
@@ -18,14 +18,14 @@ const host: BotsRuntimeHost = {
 function fixture(raw: unknown = null) {
   let disk = raw;
   let sequence = 0;
-  const state = new Map<string, SongRuntimeResult>();
+  const state = new Map<string, BotRuntimeResult>();
   const storage = {
     load: vi.fn(async () => structuredClone(disk)),
     save: vi.fn(async (value: unknown) => {
       disk = structuredClone(value);
     }),
   };
-  const request = vi.fn(async (id: string, query: SongRuntimeRequest) => {
+  const request = vi.fn(async (id: string, query: BotRuntimeRequest) => {
     const current = state.get(id) ?? running();
     if (query.action === "set_paused") {
       const next = { ...current, paused: query.paused, revision: current.revision + 1 };
@@ -111,7 +111,7 @@ test("lost response retains the exact mutation identity for retry", async () => 
 });
 
 test("a rejected resume keeps the last confirmed state and reports its code", async () => {
-  const loaded: SongRuntimeResult = {
+  const loaded: BotRuntimeResult = {
     paused: true,
     revision: 3,
     updatedAt: 1_700_000_000_000,
@@ -159,11 +159,11 @@ test("a linked-conversation preflight failure is reported before the pause is se
 
 test("an in-flight change ignores a duplicate click", async () => {
   const f = fixture();
-  let release!: (result: SongRuntimeResult) => void;
+  let release!: (result: BotRuntimeResult) => void;
   const ordinary = f.request.getMockImplementation()!;
   f.request.mockImplementation(async (id, request) => {
     if (request.action === "set_paused")
-      return await new Promise<SongRuntimeResult>((resolve) => {
+      return await new Promise<BotRuntimeResult>((resolve) => {
         release = resolve;
       });
     return ordinary(id, request);
@@ -180,7 +180,7 @@ test("an in-flight change ignores a duplicate click", async () => {
 
 test("late results from a removed host cannot overwrite a new scope", async () => {
   const f = fixture();
-  let resolve!: (result: SongRuntimeResult) => void;
+  let resolve!: (result: BotRuntimeResult) => void;
   f.request.mockImplementationOnce(
     () =>
       new Promise((done) => {

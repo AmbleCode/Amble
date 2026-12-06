@@ -115,9 +115,9 @@ export async function createBotsAgentSetups(
   paseoHome: string,
   diagnose: (code: PublishedBotsDiagnostic) => void,
 ) {
-  const receipts = new FileBotsAgentSetupPersistence(path.join(paseoHome, "song", "agent-setups"));
+  const receipts = new FileBotsAgentSetupPersistence(path.join(paseoHome, "bot", "agent-setups"));
   const published = new PublishedBotsStore(
-    path.join(paseoHome, "song", "published-bots.json"),
+    path.join(paseoHome, "bot", "published-bots.json"),
     () => receipts.list(),
     diagnose,
   );

@@ -52,7 +52,7 @@ function computer(
     generation: 0,
     document: emptyHostDocument(),
   }));
-  const client = options.noMethod ? {} : { songBots: botsBots };
+  const client = options.noMethod ? {} : { bots: botsBots };
   fixture.hosts.push({ serverId: id });
   fixture.runtimes[id] = { client, connectionEpoch: 1, online: options.online ?? true };
   fixture.sessions[id] = {

@@ -3,7 +3,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import { SongComputerActionResultSchema } from "@getpaseo/protocol/song-computer";
+import { BotComputerActionResultSchema } from "@getpaseo/protocol/bot-computer";
 import { Button } from "@/components/ui/button";
 import { styles } from "../styles";
 import { botsComputerActionLabel } from "./labels";
@@ -12,7 +12,7 @@ import { BotsLiveBrowserView, type LiveBrowserPorts } from "./live-browser";
 export type BotsComputerCardStatus = "executing" | "running" | "completed" | "failed" | "canceled";
 export type BotsCredentialHandoffAnswer = "did" | "decline";
 export function isBotsComputerTool(toolName: string): boolean {
-  return /(?:^|__|[.:/])(?:music_browser|computer)_(?:navigate|read|snapshot|screenshot|click|type|key|scroll)$/.test(
+  return /(?:^|__|[.:/])(?:bot_browser|computer)_(?:navigate|read|snapshot|screenshot|click|type|key|scroll)$/.test(
     toolName,
   );
 }
@@ -41,7 +41,7 @@ export function botsComputerCardModel(
 ) {
   if (!isBotsComputerTool(toolName)) return null;
   const output = detail?.type === "unknown" ? unwrap(detail.output) : null;
-  const result = SongComputerActionResultSchema.safeParse(output);
+  const result = BotComputerActionResultSchema.safeParse(output);
   let state = "Completed";
   if (status === "running" || status === "executing") state = "Working";
   else if (status === "canceled") state = "Interrupted";
@@ -57,7 +57,7 @@ export function botsComputerCardModel(
     action: toolName
       .split(/__|[:/.]/)
       .pop()!
-      .replace(/^(?:music_browser|computer)_/, ""),
+      .replace(/^(?:bot_browser|computer)_/, ""),
     result: result.success ? result.data : null,
   };
 }
@@ -206,7 +206,7 @@ export function BotsComputerActionCard({
   const openComputer = openBrowser ? undefined : onOpenComputer;
   if (handoff)
     return (
-      <View style={styles.section} testID="song-credential-handoff-card">
+      <View style={styles.section} testID="bot-credential-handoff-card">
         <Text style={styles.text}>{t("botsHandoffCard.eyebrow")}</Text>
         <Text style={styles.text}>
           {handoff.host
@@ -215,7 +215,7 @@ export function BotsComputerActionCard({
         </Text>
         <Text style={styles.muted}>{t("botsHandoffCard.body")}</Text>
         {handoffSent ? (
-          <Text style={styles.muted} testID="song-credential-handoff-sent">
+          <Text style={styles.muted} testID="bot-credential-handoff-sent">
             {t("botsHandoffCard.sent")}
           </Text>
         ) : (
@@ -224,7 +224,7 @@ export function BotsComputerActionCard({
               variant="default"
               disabled={handoffBusy || !onHandoffAnswer}
               onPress={() => void answerHandoff("did")}
-              testID="song-credential-handoff-did"
+              testID="bot-credential-handoff-did"
             >
               {t("botsHandoffCard.did")}
             </Button>
@@ -232,7 +232,7 @@ export function BotsComputerActionCard({
               variant="outline"
               disabled={handoffBusy || !onHandoffAnswer}
               onPress={() => void answerHandoff("decline")}
-              testID="song-credential-handoff-decline"
+              testID="bot-credential-handoff-decline"
             >
               {t("botsHandoffCard.decline")}
             </Button>
@@ -246,19 +246,19 @@ export function BotsComputerActionCard({
       </View>
     );
   return (
-    <View style={styles.section} testID="song-computer-action-card">
+    <View style={styles.section} testID="bot-computer-action-card">
       <Text style={styles.text}>
         {help
           ? t(helpLabel(status, outcome))
           : `${t("Computer")} · ${t(botsComputerActionLabel(model!.action))} · ${t(model!.state)}`}
       </Text>
       {help && !!reason && (
-        <Text style={styles.muted} testID="song-browser-help-reason">
+        <Text style={styles.muted} testID="bot-browser-help-reason">
           {reason}
         </Text>
       )}
       {help && ((helpOpen && !live) || status === "failed") && (
-        <Text style={styles.muted} testID="song-browser-help-unavailable">
+        <Text style={styles.muted} testID="bot-browser-help-unavailable">
           {t(
             "Live browser control is unavailable on this device. Open the Bot's computer to check it.",
           )}

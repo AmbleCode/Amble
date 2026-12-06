@@ -1,8 +1,8 @@
 import type {
-  SongOwnerApprovalRow,
-  SongOwnerApprovalsRequest,
-  SongOwnerApprovalsResult,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalRow,
+  BotOwnerApprovalsRequest,
+  BotOwnerApprovalsResult,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import { OwnerApprovalError, type OwnerApprovalService } from "./service.js";
 
 /**
@@ -14,9 +14,9 @@ import { OwnerApprovalError, type OwnerApprovalService } from "./service.js";
  * without it gets the existing Approve/Decline card and its answer is refused unexecuted.
  */
 export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
-  async function list(capable: boolean): Promise<SongOwnerApprovalRow[]> {
+  async function list(capable: boolean): Promise<BotOwnerApprovalRow[]> {
     const wire = (record: Awaited<ReturnType<OwnerApprovalService["listPending"]>>[number]) => {
-      const row: SongOwnerApprovalRow = {
+      const row: BotOwnerApprovalRow = {
         id: record.id,
         // COMPAT(botComputerPolicy): the host-internal preview kind keeps the existing wire value.
         kind:
@@ -39,9 +39,9 @@ export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
   }
   async function run(
     access: { ownerAllowed(): boolean },
-    request: SongOwnerApprovalsRequest,
+    request: BotOwnerApprovalsRequest,
     approvalAnswers: boolean,
-  ): Promise<SongOwnerApprovalsResult> {
+  ): Promise<BotOwnerApprovalsResult> {
     if (!access.ownerAllowed()) throw new OwnerApprovalError("OWNER_APPROVAL_DENIED");
     if (request.action === "list") return { approvals: await list(approvalAnswers), outcome: null };
     if (request.answer !== undefined && !approvalAnswers)
@@ -55,9 +55,9 @@ export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
   return {
     async execute(
       access: { ownerAllowed(): boolean },
-      request: SongOwnerApprovalsRequest,
+      request: BotOwnerApprovalsRequest,
       options?: { approvalAnswers?: boolean },
-    ): Promise<SongOwnerApprovalsResult> {
+    ): Promise<BotOwnerApprovalsResult> {
       try {
         return await run(access, request, options?.approvalAnswers === true);
       } catch (error) {

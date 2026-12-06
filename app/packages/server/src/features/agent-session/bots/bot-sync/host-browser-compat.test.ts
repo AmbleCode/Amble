@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { SongBotDocumentSchema, downgradeHostBrowserSources } from "@getpaseo/protocol/song-bots";
+import { BotDocumentSchema, downgradeHostBrowserSources } from "@getpaseo/protocol/bots";
 
 // COMPAT(songHostBrowser): the computer-source union as older peers parse it (no host-browser).
 const legacySource = z.discriminatedUnion("kind", [
@@ -46,11 +46,11 @@ const document = {
 
 describe("host-browser source downgrade for older peers", () => {
   it("an older consumer rejects the raw document but parses the downgraded one", () => {
-    expect(SongBotDocumentSchema.safeParse(document).success).toBe(true);
+    expect(BotDocumentSchema.safeParse(document).success).toBe(true);
     expect(LegacyDocument.safeParse(document).success).toBe(false);
     const downgraded = downgradeHostBrowserSources(document);
     expect(LegacyDocument.safeParse(downgraded).success).toBe(true);
-    expect(SongBotDocumentSchema.safeParse(downgraded).success).toBe(true);
+    expect(BotDocumentSchema.safeParse(downgraded).success).toBe(true);
     expect(downgraded.bots[0]?.computerBinding.source).toBeNull();
     expect(downgraded.bots[1]).toBe(document.bots[1]);
   });

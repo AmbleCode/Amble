@@ -1,11 +1,11 @@
 import {
-  SONG_TRACKING_MAX_CONTAINS,
-  SONG_TRACKING_MAX_TITLE,
-  SONG_TRACKING_MAX_URL,
-  SONG_TRACKING_MIN_INTERVAL_MINUTES,
-  type SongTracking,
-  type SongTrackingInput,
-} from "@getpaseo/protocol/song-tracking";
+  BOT_TRACKING_MAX_CONTAINS,
+  BOT_TRACKING_MAX_TITLE,
+  BOT_TRACKING_MAX_URL,
+  BOT_TRACKING_MIN_INTERVAL_MINUTES,
+  type BotTracking,
+  type BotTrackingInput,
+} from "@getpaseo/protocol/bot-tracking";
 
 /** The Owner picks the interval. None is preselected; the shortest is the 15-minute floor. */
 export const INTERVAL_CHOICES = [15, 30, 60, 360, 1440, 10080] as const;
@@ -48,7 +48,7 @@ export function parsePrice(text: string): number | null {
 
 export function isHttpsUrl(text: string): boolean {
   const value = text.trim();
-  if (value.length === 0 || value.length > SONG_TRACKING_MAX_URL) return false;
+  if (value.length === 0 || value.length > BOT_TRACKING_MAX_URL) return false;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && url.hostname.length > 0 && !url.username && !url.password;
@@ -59,23 +59,23 @@ export function isHttpsUrl(text: string): boolean {
 
 export function draftError(draft: TrackingDraft): DraftError | null {
   const title = draft.title.trim();
-  if (title.length === 0 || title.length > SONG_TRACKING_MAX_TITLE) return "errTitle";
+  if (title.length === 0 || title.length > BOT_TRACKING_MAX_TITLE) return "errTitle";
   if (!isHttpsUrl(draft.url)) return "errUrl";
   if (draft.condition === null) return "errCondition";
   if (draft.condition === "contains") {
     const text = draft.contains.trim();
-    if (text.length === 0 || text.length > SONG_TRACKING_MAX_CONTAINS) return "errContains";
+    if (text.length === 0 || text.length > BOT_TRACKING_MAX_CONTAINS) return "errContains";
   }
   if (draft.condition === "price" && parsePrice(draft.price) === null) return "errPrice";
-  if (draft.intervalMinutes === null || draft.intervalMinutes < SONG_TRACKING_MIN_INTERVAL_MINUTES)
+  if (draft.intervalMinutes === null || draft.intervalMinutes < BOT_TRACKING_MIN_INTERVAL_MINUTES)
     return "errInterval";
   return null;
 }
 
 /** Null until the draft is valid, so nothing invalid is ever sent. */
-export function draftToInput(botId: string, draft: TrackingDraft): SongTrackingInput | null {
+export function draftToInput(botId: string, draft: TrackingDraft): BotTrackingInput | null {
   if (draftError(draft) !== null || draft.intervalMinutes === null) return null;
-  let condition: SongTrackingInput["condition"] = { kind: "change" };
+  let condition: BotTrackingInput["condition"] = { kind: "change" };
   if (draft.condition === "contains") condition = { kind: "contains", text: draft.contains.trim() };
   if (draft.condition === "price") {
     const below = parsePrice(draft.price);
@@ -111,7 +111,7 @@ export function classifyTrackingError(error: unknown): TrackingFailure {
 
 /** The standing label key: checking wins over needs-sign-in, which wins over paused or active. */
 export function trackingStateKey(
-  tracking: Pick<SongTracking, "status" | "checking" | "needsSignIn">,
+  tracking: Pick<BotTracking, "status" | "checking" | "needsSignIn">,
 ): "stateChecking" | "needsSignIn" | "statePaused" | "stateActive" {
   if (tracking.checking) return "stateChecking";
   if (tracking.needsSignIn) return "needsSignIn";

@@ -156,7 +156,7 @@ import {
   isOpenAgentTabLabel,
   PARENT_AGENT_ID_LABEL,
 } from "@getpaseo/protocol/agent-labels";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   BotsNativeMcpAuthority,
   assertBotsNativeMcpClient,
@@ -1400,7 +1400,7 @@ export type AgentMessageAuthority = (
   actor?: OwnerConnectionActor,
 ) => Promise<void>;
 
-/** Host composition owns Song membership, durable pause and prompt preparation. */
+/** Host composition owns Bot membership, durable pause and prompt preparation. */
 const TURN_ENDED_TIMELINE_LIMIT = 500;
 
 export interface BotsTurnAdmission {
@@ -1629,7 +1629,7 @@ export class AgentManager {
     }
   >();
   private runEvidenceAdmission: RunEvidenceAdmissionPort | null = null;
-  private songTurnAdmission: BotsTurnAdmission | null = null;
+  private botTurnAdmission: BotsTurnAdmission | null = null;
   private agentMessageAuthority?: AgentMessageAuthority;
   private readonly nativeReviewClaims = new NativeReviewClaims();
   private readonly subscribers = new Set<SubscriptionRecord>();
@@ -1692,12 +1692,12 @@ export class AgentManager {
   private readonly pluginSessions: PluginSessionsRuntime | undefined;
   private paseoToolsEnabled = true;
   private hostMcpServers: McpServerRegistry = {};
-  private songNativeMcp: BotsNativeMcpAuthority | null = null;
+  private botNativeMcp: BotsNativeMcpAuthority | null = null;
   private workspaceShare: WorkspaceShareAuthority | null = null;
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
   >();
-  private songSlackToolProfileAuthority: (agentId: string) => Promise<boolean> = async () => false;
+  private botSlackToolProfileAuthority: (agentId: string) => Promise<boolean> = async () => false;
   private paseoToolCatalogFactory: PaseoToolCatalogFactory | null = null;
   private hasActiveVoiceTools: (agentId: string) => boolean = () => false;
   private readonly paseoToolPolicies = new Map<string, ProviderPaseoToolsPolicy | undefined>();
@@ -2208,42 +2208,40 @@ export class AgentManager {
   }
 
   /** Host composition supplies durable reservation authority before native creation. */
-  setSongNativeMcpAuthority(isManaged: (agentId: string) => Promise<boolean>): void {
-    this.songNativeMcp = new BotsNativeMcpAuthority(isManaged, (id) =>
-      this.songSlackToolProfileAuthority(id),
+  setBotNativeMcpAuthority(isManaged: (agentId: string) => Promise<boolean>): void {
+    this.botNativeMcp = new BotsNativeMcpAuthority(isManaged, (id) =>
+      this.botSlackToolProfileAuthority(id),
     );
   }
 
-  setSongSlackToolProfileAuthority(isManaged: (agentId: string) => Promise<boolean>): void {
-    this.songSlackToolProfileAuthority = isManaged;
+  setBotSlackToolProfileAuthority(isManaged: (agentId: string) => Promise<boolean>): void {
+    this.botSlackToolProfileAuthority = isManaged;
   }
 
-  async isSongSlackToolProfileVerified(agentId: string): Promise<boolean> {
-    const authority = this.songNativeMcp;
+  async isBotSlackToolProfileVerified(agentId: string): Promise<boolean> {
+    const authority = this.botNativeMcp;
     const session = this.agents.get(agentId)?.session;
     return (
       !!authority &&
       (await authority.isSlackVerified(agentId, session)) &&
-      this.songNativeMcp === authority &&
+      this.botNativeMcp === authority &&
       this.agents.get(agentId)?.session === session
     );
   }
 
   /** No old/replaced session can borrow proof; current authority/config are checked each time. */
-  async isSongNativeMcpSuppressed(agentId: string): Promise<boolean> {
-    const authority = this.songNativeMcp;
+  async isBotNativeMcpSuppressed(agentId: string): Promise<boolean> {
+    const authority = this.botNativeMcp;
     const session = this.agents.get(agentId)?.session;
     if (!authority || !session) return false;
     const suppressed = await authority.isSuppressed(agentId, session);
     return (
-      suppressed &&
-      this.songNativeMcp === authority &&
-      this.agents.get(agentId)?.session === session
+      suppressed && this.botNativeMcp === authority && this.agents.get(agentId)?.session === session
     );
   }
 
   /** Prospective adapter policy only. This never substitutes for live session attestation. */
-  isSongNativeMcpProviderQualified(provider: AgentProvider): boolean {
+  isBotNativeMcpProviderQualified(provider: AgentProvider): boolean {
     try {
       assertBotsNativeMcpClient(this.requireClient(provider));
       return true;
@@ -2606,15 +2604,15 @@ export class AgentManager {
   }
 
   /** Inert snapshot for trusted runtime cleanup; never resumes or fabricates a run. */
-  getSongRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null {
+  getBotRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null {
     const run = this.runs.getRun(agentId);
     if (!run || run.settled) return null;
     return { runToken: run.token, turnId: this.runs.getTurnId(agentId) };
   }
 
-  /** Host composition owns Song membership, durable pause and prompt preparation. */
-  setSongTurnAdmission(admission: BotsTurnAdmission): void {
-    this.songTurnAdmission = admission;
+  /** Host composition owns Bot membership, durable pause and prompt preparation. */
+  setBotTurnAdmission(admission: BotsTurnAdmission): void {
+    this.botTurnAdmission = admission;
   }
 
   setRunEvidenceAdmission(admission: RunEvidenceAdmissionPort): void {
@@ -2628,7 +2626,7 @@ export class AgentManager {
   ): RunEvidenceSource | null {
     const agent = this.agents.get(scope.agentId);
     if (!agent?.session || agent.workspaceId !== scope.workspaceId || agent.internal) return null;
-    const native = this.getSongRunIdentity(scope.agentId);
+    const native = this.getBotRunIdentity(scope.agentId);
     if (
       native &&
       (native.runToken !== binding.nativeRunToken || native.turnId !== binding.nativeTurnId)
@@ -2662,7 +2660,7 @@ export class AgentManager {
       session: agent.session,
     });
     if (!binding) return null;
-    const native = this.getSongRunIdentity(scope.agentId);
+    const native = this.getBotRunIdentity(scope.agentId);
     if (
       native &&
       (native.runToken !== binding.nativeRunToken || native.turnId !== binding.nativeTurnId)
@@ -5418,7 +5416,7 @@ export class AgentManager {
         (this.registry ? (await this.registry.get(current))?.labels : undefined);
       // The caller itself has no record: it cannot be shown to be an ordinary agent, so guard it.
       if (!labels) return depth === 0;
-      if (readSongAgentDescriptor(labels)) return true;
+      if (readBotAgentDescriptor(labels)) return true;
       current = getParentAgentIdFromLabels(labels);
     }
     return false;
@@ -6269,7 +6267,7 @@ export class AgentManager {
   }
 
   /** Ordered responsibility outboxes use one durable last-delivery fence per record. */
-  async raiseSongResponsibilityAttention(
+  async raiseBotResponsibilityAttention(
     agentId: string,
     input: {
       responsibilityId: string;
@@ -6731,7 +6729,7 @@ export class AgentManager {
     options?: AgentPromptSubmissionOptions,
     onAccepted?: () => void,
   ): Promise<boolean> {
-    // Stopping commands must stay reachable while cloud or Music admission is closed.
+    // Stopping commands must stay reachable while cloud or Bot admission is closed.
     const message = typeof prompt === "string" ? parseAgentMessage(prompt) : null;
     const command = parseManagedGoalCommand(message?.source ? message.text : prompt);
     const stopping = Boolean(command && ["pause", "clear", "usage"].includes(command.kind));
@@ -6752,7 +6750,7 @@ export class AgentManager {
     stopping = false,
     onAccepted?: () => void,
   ): Promise<boolean> {
-    if (!stopping) await this.songTurnAdmission?.assertRunning(agentId);
+    if (!stopping) await this.botTurnAdmission?.assertRunning(agentId);
     options?.assertCanRun?.();
     this.assertManagerPromptAdmitted(agentId, options);
     // Image bytes must pass host validation and consent; a side-effect command never carries them.
@@ -7080,7 +7078,7 @@ export class AgentManager {
   }
 
   /**
-   * The host admission fences around the provider's startTurn: Song prompt preparation, the
+   * The host admission fences around the provider's startTurn: Bot prompt preparation, the
    * authorization rechecks the host stamped on the run, and run-evidence capture.
    */
   private startAdmittedProviderTurn(
@@ -7094,7 +7092,7 @@ export class AgentManager {
       Boolean(options?.resolveHarnessExperiment) ||
       Boolean(this.runEvidenceAdmission) ||
       Boolean(this.authorizeManagedGoal) ||
-      (Boolean(this.songTurnAdmission) && !options?.nativeReview);
+      (Boolean(this.botTurnAdmission) && !options?.nativeReview);
     // Both are recorded for every foreground turn, host-admitted or not: the Multitask team that
     // this turn's workers join, and the origin its delegated managed work is attributed to.
     if (options?.taskMode === "multitask" && !options.multitaskWorkerFollowup) {
@@ -7124,10 +7122,10 @@ export class AgentManager {
       const goalPrompt = options?.nativeReview
         ? prompt
         : this.managedGoals.prepare(params.agentId, pendingRun.token, prompt, options);
-      // A native review is an operation on the inspected runtime, never a Song prompt.
+      // A native review is an operation on the inspected runtime, never a Bot prompt.
       const turnPrompt = options?.nativeReview
         ? prompt
-        : await this.prepareSongForegroundPrompt(params, goalPrompt);
+        : await this.prepareBotForegroundPrompt(params, goalPrompt);
       const goalMode = this.managedGoals.requestMode(params.agentId, pendingRun.token);
       let admittedOptions = providerOptions;
       if (goalMode) admittedOptions = { ...admittedOptions, taskMode: goalMode };
@@ -7282,11 +7280,11 @@ export class AgentManager {
     }
   }
 
-  private async prepareSongForegroundPrompt(
+  private async prepareBotForegroundPrompt(
     params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
     prompt: AgentPromptInput,
   ): Promise<AgentPromptInput> {
-    if (!this.songTurnAdmission) return prompt;
+    if (!this.botTurnAdmission) return prompt;
     const { agent, agentId, pendingRun, options } = params;
     const session = agent.session;
     const isCurrent = () =>
@@ -7294,7 +7292,7 @@ export class AgentManager {
       this.agents.get(agentId) === agent &&
       agent.session === session &&
       this.runs.getPendingRun(agentId) === pendingRun;
-    const prepared = await this.songTurnAdmission.prepare(
+    const prepared = await this.botTurnAdmission.prepare(
       agentId,
       pendingRun.token,
       prompt,
@@ -8078,7 +8076,7 @@ export class AgentManager {
     options?.assertCanRun?.();
     await options?.assertAdmissionCurrent?.();
     this.assertSteerAdmissionOwnsTurn(agent, expectedTurnId);
-    await this.songTurnAdmission?.assertRunning(agent.id);
+    await this.botTurnAdmission?.assertRunning(agent.id);
     this.assertSteerAdmissionOwnsTurn(agent, expectedTurnId);
     options?.assertCanRun?.();
     this.cloudRuntimeAdmissionGuard?.();
@@ -8513,8 +8511,8 @@ export class AgentManager {
     });
   }
 
-  /** Trusted Song runtime cancellation is tied to the observed canonical run. */
-  cancelSongRunIfCurrent(
+  /** Trusted Bot runtime cancellation is tied to the observed canonical run. */
+  cancelBotRunIfCurrent(
     agentId: string,
     runToken: string,
   ): Promise<AgentRunCancellationResult | { status: "not_current" }> {
@@ -9918,7 +9916,7 @@ export class AgentManager {
     launchContext: AgentLaunchContext = {},
   ): Promise<void> {
     try {
-      if (this.songNativeMcp && !(await this.songNativeMcp.register(session, launchConfig)))
+      if (this.botNativeMcp && !(await this.botNativeMcp.register(session, launchConfig)))
         throw new Error("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
     } catch (error) {
       await this.closeUnregisteredSession(session);
@@ -11901,7 +11899,7 @@ export class AgentManager {
   ): void {
     // A Bot owns its own conversation and Activity. Even when it carries a creator's parent
     // label for lineage, its completion must reach the Bot's workspace, not the creator's.
-    if (isDelegatedAgent(agent) && !readSongAgentDescriptor(agent.labels)) {
+    if (isDelegatedAgent(agent) && !readBotAgentDescriptor(agent.labels)) {
       return;
     }
 
@@ -12192,9 +12190,9 @@ export class AgentManager {
         : { enabled: false };
     const remoteModel = this.isRemoteModelProvider(storedConfig.provider);
     const managerConfig = this.mergeSessionMcpConfig(projectConfig, remoteModel);
-    // A Song-managed agent gets only the Amble gateway: saved, host and plugin servers are dropped.
-    const botsLaunch = this.songNativeMcp
-      ? await this.songNativeMcp.prepare(agentId, managerConfig)
+    // A Bot-managed agent gets only the Amble gateway: saved, host and plugin servers are dropped.
+    const botsLaunch = this.botNativeMcp
+      ? await this.botNativeMcp.prepare(agentId, managerConfig)
       : { managed: false, slackProfile: false, config: managerConfig };
     const generalEnabled = this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
     const launchConfig = this.applyDaemonAppendSystemPrompt(
@@ -12210,12 +12208,7 @@ export class AgentManager {
       }),
     );
     const mcpProjection = projectMcpServers(launchConfig.mcpServers);
-    this.songNativeMcp?.remember(
-      agentId,
-      launchConfig,
-      botsLaunch.managed,
-      botsLaunch.slackProfile,
-    );
+    this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);
     if (botsLaunch.managed) {
       if (!mcpProjection.runtimeServers.amble)
         throw new Error("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
@@ -12258,8 +12251,8 @@ export class AgentManager {
         : withHostMcpServers({ config: current, servers: this.hostMcpServers });
     // The common path makes no additional asynchronous profile lookup.
     const mergedExternal = projectMcpServers(merged.mcpServers).externalServers;
-    if (!(mergedExternal.amble || mergedExternal.lyre) || !this.songNativeMcp) return;
-    if ((await this.songNativeMcp.prepare(agentId, merged)).managed)
+    if (!(mergedExternal.amble || mergedExternal.lyre) || !this.botNativeMcp) return;
+    if ((await this.botNativeMcp.prepare(agentId, merged)).managed)
       throw new Error("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
   }
 
@@ -12439,8 +12432,8 @@ export class AgentManager {
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
   ): AgentSessionConfig {
-    this.songNativeMcp?.configureContext(launchConfig, launchContext);
-    // A Song-managed launch is already the exact filtered gateway config: no host or plugin servers.
+    this.botNativeMcp?.configureContext(launchConfig, launchContext);
+    // A Bot-managed launch is already the exact filtered gateway config: no host or plugin servers.
     if (launchContext.mcpIsolation === "amble-only") return launchConfig;
     const savedServerNames = new Set(
       Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}),

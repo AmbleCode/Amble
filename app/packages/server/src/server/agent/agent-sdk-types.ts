@@ -1019,7 +1019,7 @@ export interface AgentSession {
   setGoalMode?(input: AgentGoalModeChange, assertCanChange: () => Promise<void>): Promise<void>;
   /** Rechecks the adapter current final native options. Capability flags are not this proof. */
   verifyNativeMcpIsolation?(isolation: "amble-only"): Promise<boolean>;
-  verifySongSlackToolProfile?(): Promise<boolean>;
+  verifyBotSlackToolProfile?(): Promise<boolean>;
   /** Persist the session's current handle immediately after an interactive resume. */
   readonly persistenceUpdatedOnResume?: boolean;
   usageSession?(): AgentUsageSession | null;

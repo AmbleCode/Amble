@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { SongOwnerApprovalRow } from "@getpaseo/protocol/song-owner-approvals";
+import type { BotOwnerApprovalRow } from "@getpaseo/protocol/bot-owner-approvals";
 import {
   deriveOwnerApprovalIntent,
   ownerApprovalNeedsPolling,
@@ -19,7 +19,7 @@ const AWAITING = {
   expiresAt: 2_000,
 };
 
-function row(overrides: Partial<SongOwnerApprovalRow> = {}): SongOwnerApprovalRow {
+function row(overrides: Partial<BotOwnerApprovalRow> = {}): BotOwnerApprovalRow {
   return {
     id: AWAITING.approvalId,
     kind: "grant_space",

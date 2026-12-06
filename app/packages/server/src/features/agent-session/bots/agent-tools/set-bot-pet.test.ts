@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPetsError } from "../pet-library/index.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -9,7 +9,7 @@ function descriptor(dotId: string, name: string) {
   return { version: 1 as const, dotId, name, instructions: `You are ${name}`, createdAt: 1 };
 }
 
-function document(): SongBotDocument {
+function document(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -24,12 +24,12 @@ function document(): SongBotDocument {
 
 const LIBRARY = [{ id: "yoimiya", name: "Yoimiya" }];
 
-function fixture(options: { libraryDown?: boolean; document?: SongBotDocument } = {}) {
+function fixture(options: { libraryDown?: boolean; document?: BotDocument } = {}) {
   let generation = 0;
   let current = options.document ?? document();
   const store = {
     read: vi.fn(async () => ({ generation, document: structuredClone(current) })),
-    write: vi.fn(async (expected: number, next: SongBotDocument) => {
+    write: vi.fn(async (expected: number, next: BotDocument) => {
       if (expected !== generation) return { type: "conflict" as const, generation };
       generation += 1;
       current = structuredClone(next);
@@ -67,7 +67,7 @@ function fixture(options: { libraryDown?: boolean; document?: SongBotDocument } 
           ["agent-b", "dot-b", "B"],
         ].map(([agentId, dotId, name]) => ({
           agentId,
-          labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor(dotId, name)) },
+          labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor(dotId, name)) },
           title: name,
           status: "idle",
           provider: "codex",

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  SONG_REVIEW_WAIT_TIMEOUT_MS,
+  BOT_REVIEW_WAIT_TIMEOUT_MS,
   BotsPagesService,
   type BotsPagesAccess,
   type BotsPagesPorts,
@@ -72,7 +72,7 @@ async function fixture(extra: Partial<BotsPagesPorts> = {}) {
   return { service, owner, agent, review, decide, barrier, persistence, records, waiting, release };
 }
 
-describe("actual bounded Music review wait", () => {
+describe("actual bounded Bot review wait", () => {
   it.each(["approve", "decline"] as const)(
     "keeps the tool promise unsettled until exact owner %s, without holding the metadata lane",
     async (decision) => {
@@ -131,7 +131,7 @@ describe("actual bounded Music review wait", () => {
       .waitForReview(f.agent, f.review.id, f.review.digest, controller.signal)
       .catch((error: unknown) => error);
     await f.barrier();
-    await vi.advanceTimersByTimeAsync(SONG_REVIEW_WAIT_TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(BOT_REVIEW_WAIT_TIMEOUT_MS);
     expect(await pending).toMatchObject({
       code: "SONG_PAGES_REVIEW_TIMEOUT",
       reviewId: f.review.id,
@@ -157,7 +157,7 @@ describe("actual bounded Music review wait", () => {
     };
     await expect(f.decide("approve")).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
     f.persistence.save = save;
-    await vi.advanceTimersByTimeAsync(SONG_REVIEW_WAIT_TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(BOT_REVIEW_WAIT_TIMEOUT_MS);
     expect((await pending).decision).toBe("approved");
     const pages = await f.service.execute(f.owner, { action: "list_pages", spaceId: "space" });
     expect(pages.type === "pages" && pages.pages).toHaveLength(1);

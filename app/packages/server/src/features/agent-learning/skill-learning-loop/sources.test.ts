@@ -132,7 +132,7 @@ describe("existing learning source owners", () => {
     expect(await result.current()).toBe(true);
     expect(owners.gitHistory.assertResponseCurrent).toHaveBeenCalledTimes(1);
   });
-  it("uses only Song's exact configured canonical learner and the owner's cheaper-model selection", async () => {
+  it("uses only Bot's exact configured canonical learner and the owner's cheaper-model selection", async () => {
     const { access } = fixture();
     const validateCheaperChoice = vi.fn(async () => false);
     const validate = createBotsLearnerValidator({

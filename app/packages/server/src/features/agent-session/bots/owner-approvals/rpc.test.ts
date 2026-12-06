@@ -24,7 +24,7 @@ const prepare = (service: OwnerApprovalService) =>
     stamp: "s",
   });
 
-describe("song owner approvals rpc", () => {
+describe("bot owner approvals rpc", () => {
   it("lists pending rows without the preparing agent id or stamp", async () => {
     const { service, rpc } = setup();
     await prepare(service);

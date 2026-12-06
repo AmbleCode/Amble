@@ -49,9 +49,9 @@ interface ActiveTurn {
 
 /** Canonical turn ownership, durable pause and immutable learned-skill delivery meet here. */
 export function createBotsTurnAdmission<Prompt>(ports: {
-  runtime: Pick<BotsRuntimeService, "isSongAgent" | "beginAgentOperation" | "assertAgentAllowed">;
+  runtime: Pick<BotsRuntimeService, "isBotAgent" | "beginAgentOperation" | "assertAgentAllowed">;
   knowledge: BotsKnowledgeToolPort;
-  /** Host-only lookup. Ordinary Song membership never implies knowledge tool access. */
+  /** Host-only lookup. Ordinary Bot membership never implies knowledge tool access. */
   deliveryEnabled(agentId: string): Promise<boolean>;
   learning: Pick<BotsLearningService, "prepareTurn">;
   appendContext(prompt: Prompt, context: string): Prompt;
@@ -74,7 +74,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
     async prepare(agentId, token, prompt, settled, isCurrent) {
       active.get(agentId)?.retire();
       if (disposed) throw new Error("SONG_RUNTIME_UNAVAILABLE");
-      if (!(await ports.runtime.isSongAgent(agentId))) return prompt;
+      if (!(await ports.runtime.isBotAgent(agentId))) return prompt;
       const lease = await ports.runtime.beginAgentOperation(agentId, "turn");
       const abort = () => {
         if (isCurrent())

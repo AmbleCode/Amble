@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { SongPageReview, SongPageSource } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview, BotPageSource } from "@getpaseo/protocol/bot-pages";
 import { FileBotsPagesPersistence, BotsPagesService, type BotsPagesAccess } from "./index.js";
 import { BotsArchiveFiles } from "./archive-files.js";
 import type { BotsPagesState } from "./contracts.js";
@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const keyHash = (value: string) => createHash("sha256").update(value).digest("hex");
-const source: SongPageSource = {
+const source: BotPageSource = {
   agentId: "agent",
   kind: "agent",
   dotId: "dot",
@@ -24,7 +24,7 @@ const source: SongPageSource = {
 function closedReview(
   index: number,
   decision: "pending" | "declined" | "approved" = "declined",
-): SongPageReview {
+): BotPageReview {
   const draft = {
     spaceId: "space",
     title: `Review ${index}`,
@@ -97,7 +97,7 @@ async function fixture(overrides: Partial<BotsPagesState> = {}) {
   return { directory, persistence, state, owner, agent, service, propose };
 }
 
-describe("no-wire immutable Music archive", () => {
+describe("no-wire immutable Bot archive", () => {
   it("offloads a closed review before capacity commit and keeps exact get/retry/source/digest reachable", async () => {
     const reviews = Array.from({ length: 128 }, (_, index) => closedReview(index));
     const f = await fixture({ reviews });

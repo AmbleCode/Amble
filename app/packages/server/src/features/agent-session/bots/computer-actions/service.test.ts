@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { BotsComputerTarget } from "@getpaseo/protocol/song-computer";
+import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
 import { BotsComputerService } from "./service.js";
 import { createBotsComputerBrowserGuard } from "./guard.js";
 import type { BotsComputerAccess, BotsComputerPorts, BotsComputerState } from "./contracts.js";
@@ -156,7 +156,7 @@ function fixture(options: { audit?: BotsComputerPorts["audit"] } = {}) {
     },
   };
 }
-describe("Music specialist browser authority", () => {
+describe("Bot specialist browser authority", () => {
   it("selection without explicit grant cannot execute", async () => {
     const f = fixture();
     await expect(f.snapshot()).rejects.toThrow("SONG_COMPUTER_DENIED");
@@ -486,17 +486,17 @@ describe("raw browser tool bypass fence", () => {
     };
     const guard = createBotsComputerBrowserGuard(broker, async () => true);
     await guard.execute({
-      agentId: "song-agent",
+      agentId: "bot-agent",
       command: { command: "list_view_targets", args: {} },
     });
     await guard.execute({
-      agentId: "song-agent",
+      agentId: "bot-agent",
       command: { command: "focus_view", args: { targetId: "view" } },
     });
     expect(broker.execute).toHaveBeenCalledTimes(2);
     expect(
       await guard.execute({
-        agentId: "song-agent",
+        agentId: "bot-agent",
         command: {
           command: "focus_view",
           args: { targetId: "view", url: "https://example.test/" },
@@ -505,12 +505,12 @@ describe("raw browser tool bypass fence", () => {
     ).toMatchObject({ ok: false, error: { code: "browser_denied" } });
     expect(broker.execute).toHaveBeenCalledTimes(2);
   });
-  it("blocks every enrolled Music agent whether its automation grant is absent, enabled or revoked", async () => {
+  it("blocks every enrolled Bot agent whether its automation grant is absent, enabled or revoked", async () => {
     const broker = { execute: vi.fn() };
-    const guard = createBotsComputerBrowserGuard(broker, async (id) => id === "song-agent");
+    const guard = createBotsComputerBrowserGuard(broker, async (id) => id === "bot-agent");
     for (const _grant of [null, true, false]) {
       const result = await guard.execute({
-        agentId: "song-agent",
+        agentId: "bot-agent",
         command: { command: "list_tabs", args: {} },
       });
       expect(result).toMatchObject({ ok: false, error: { code: "browser_denied" } });

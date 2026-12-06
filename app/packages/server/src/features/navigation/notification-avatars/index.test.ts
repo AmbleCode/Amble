@@ -1,4 +1,4 @@
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { describe, expect, test } from "vitest";
 import {
   notificationSender,
@@ -8,7 +8,7 @@ import {
 
 function botLabels(descriptor: Record<string, unknown>): Record<string, string> {
   return {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId: "dot-1",
       name: "Mira",
@@ -33,7 +33,7 @@ describe("notification sender", () => {
   test("an ordinary agent, or a malformed descriptor, has no sender", () => {
     expect(notificationSender(undefined)).toBeNull();
     expect(notificationSender({ other: "x" })).toBeNull();
-    expect(notificationSender({ [SONG_AGENT_DESCRIPTOR_LABEL]: "{not json" })).toBeNull();
+    expect(notificationSender({ [BOT_AGENT_DESCRIPTOR_LABEL]: "{not json" })).toBeNull();
   });
 
   test("the name is put on one line and bounded", () => {

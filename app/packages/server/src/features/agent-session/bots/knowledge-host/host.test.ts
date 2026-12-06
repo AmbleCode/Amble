@@ -27,7 +27,7 @@ function fixture() {
   };
   const pages = { execute: vi.fn() } as unknown as BotsPagesService;
   const host = createBotsKnowledgeHost({
-    directory: "unused-song-test-no-io",
+    directory: "unused-bot-test-no-io",
     pages,
     authorizeAgent: async (agentId) => allowed && agentId === "agent-one",
     readThreadStamp: async () => ({ epoch: "epoch", sequence: 0 }),

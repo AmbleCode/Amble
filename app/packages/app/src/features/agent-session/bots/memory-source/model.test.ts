@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongConnectionCatalog } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionCatalog } from "@getpaseo/protocol/bot-connections";
 import {
   captureOperation,
   eligibleOperations,
@@ -13,7 +13,7 @@ function tool(name: string, readOnlyHint: boolean, enabled: boolean, requiresApp
   return { name, title: "", description: "", readOnlyHint, enabled, requiresApproval };
 }
 
-const catalog: SongConnectionCatalog = {
+const catalog: BotConnectionCatalog = {
   serverName: "mail",
   revision: 3,
   configRevision: "a".repeat(64),

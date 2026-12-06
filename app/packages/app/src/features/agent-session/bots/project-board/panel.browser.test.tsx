@@ -254,14 +254,14 @@ test("Project settings keep assignments, Spaces, drafts and removal after the ro
       .element(page.getByRole("textbox", { name: "Bots project name", exact: true }))
       .toBeVisible();
     await expect.element(page.getByText("Org chart", { exact: true })).toBeVisible();
-    await expect.element(page.getByTestId("song-project-org-coordinator")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-org-coordinator")).toBeVisible();
     await click("Add bots");
-    await expect.element(page.getByTestId("song-project-picker-bot-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-picker-bot-writer")).toBeVisible();
     await expect.element(page.getByText("Keep instructions", { exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "Writer", exact: true }).click();
     await page.getByRole("checkbox", { name: "Researcher", exact: true }).click();
     await click("Done");
-    await expect.element(page.getByTestId("song-project-org-bot-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-org-bot-writer")).toBeVisible();
     await click("Bot actions: Writer");
     await page.getByRole("menuitem", { name: "Edit Writer role", exact: true }).click();
     expect(editDot).toHaveBeenCalledWith("writer");

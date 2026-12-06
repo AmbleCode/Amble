@@ -1,4 +1,4 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 
 /**
  * Bots belong to one computer, as workspaces do. Only that computer adds, changes or removes a row
@@ -6,8 +6,8 @@ import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
  * computer is ignored: it is neither shown over the owner's nor deleted.
  */
 export type Collection = "bots" | "spaces" | "projects" | "chats";
-type Row = SongBotDocument[Collection][number];
-type Bot = SongBotDocument["bots"][number];
+type Row = BotDocument[Collection][number];
+type Bot = BotDocument["bots"][number];
 
 const botHome = (bot: Bot | undefined): string | null =>
   bot?.computerBinding?.serverId ??
@@ -16,25 +16,25 @@ const botHome = (bot: Bot | undefined): string | null =>
   null;
 
 /** The computer a row itself names, or null when it names none. */
-export function homeOf(collection: Collection, row: Row, document: SongBotDocument): string | null {
+export function homeOf(collection: Collection, row: Row, document: BotDocument): string | null {
   const homeOfBot = (id: string | undefined) => botHome(document.bots.find((bot) => bot.id === id));
   if (collection === "bots") return botHome(row as Bot);
   if (collection === "chats") {
-    const chat = row as SongBotDocument["chats"][number];
+    const chat = row as BotDocument["chats"][number];
     return chat.serverId ?? homeOfBot(chat.dotId);
   }
   if (collection === "spaces") {
-    const space = row as SongBotDocument["spaces"][number];
+    const space = row as BotDocument["spaces"][number];
     const user = document.bots.find(
       (bot) => bot.spaceId === space.id || bot.authorizedSpaceIds?.includes(space.id),
     );
     return space.hostBinding?.serverId ?? botHome(user);
   }
-  const project = row as SongBotDocument["projects"][number];
+  const project = row as BotDocument["projects"][number];
   return project.dotIds.map(homeOfBot).find((home) => home !== null) ?? null;
 }
 
-export type Owns = (collection: Collection, row: Row, document: SongBotDocument) => boolean;
+export type Owns = (collection: Collection, row: Row, document: BotDocument) => boolean;
 
 /**
  * `computers` are the saved computers that keep Bots for this device. `claims` remembers who spoke

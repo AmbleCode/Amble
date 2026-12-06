@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsAgentSetupService } from "../agent-tools/setup.js";
@@ -14,7 +14,7 @@ import {
 } from "./index.js";
 
 const label = (dotId: string, instructions = "x") => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,
@@ -37,7 +37,7 @@ function chat(draftId: string, dotId: string, agentId: string, workspaceId: stri
   };
 }
 
-function document(): SongBotDocument {
+function document(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -99,7 +99,7 @@ function document(): SongBotDocument {
       chat("c4", "coordinator-project-gone", "orphan-coord", "ws-chats"),
       chat("c5", "dot-writer", "agent-writer", "ws"),
     ],
-  } as unknown as SongBotDocument;
+  } as unknown as BotDocument;
 }
 
 const agents: TeamAgent[] = [

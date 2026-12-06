@@ -297,7 +297,7 @@ export async function engineeringHostFixture(
       createAgent: () => providerWake("createAgent"),
       hydrateTimelineFromProvider: () => providerWake("hydrateTimelineFromProvider"),
       readCommittedTimeline: timeline,
-      getSongRunIdentity: () => null,
+      getBotRunIdentity: () => null,
       getAgentBackgroundWorkSummary: () => undefined,
       effectiveOptionsFor: (_provider: string, own: unknown) => own ?? {},
     },

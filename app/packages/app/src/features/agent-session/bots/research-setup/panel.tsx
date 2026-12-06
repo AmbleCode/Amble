@@ -4,11 +4,11 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type {
-  SongResearchRequest,
-  SongResearchResult,
-  SongResearchStatus,
-  SongResearchTarget,
-} from "@getpaseo/protocol/song-research";
+  BotResearchRequest,
+  BotResearchResult,
+  BotResearchStatus,
+  BotResearchTarget,
+} from "@getpaseo/protocol/bot-research";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
@@ -16,13 +16,13 @@ import { Switch } from "@/components/ui/switch";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { prepareBotsResearchRun } from "./model";
-import type { SongResearchCapture } from "@getpaseo/protocol/song-knowledge";
+import type { BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
 
 export interface BotsResearchSetupPorts {
   supports(serverId: string): boolean;
-  request(serverId: string, request: SongResearchRequest): Promise<SongResearchResult>;
+  request(serverId: string, request: BotResearchRequest): Promise<BotResearchResult>;
   createId(): string;
-  manageSearchService(target: SongResearchTarget): void;
+  manageSearchService(target: BotResearchTarget): void;
 }
 const codeOf = (error: unknown) =>
   error instanceof Error && /^SONG_(?:RESEARCH|RUNTIME|KNOWLEDGE)_[A-Z_]+$/.test(error.message)
@@ -36,7 +36,7 @@ export function BotsResearchSetup({
   active = true,
   onCaptured,
 }: {
-  target: SongResearchTarget;
+  target: BotResearchTarget;
   ports: BotsResearchSetupPorts;
   active?: boolean;
   onCaptured?(): void;
@@ -67,13 +67,13 @@ function ResearchForm({
   active,
   onCaptured,
 }: {
-  target: SongResearchTarget;
+  target: BotResearchTarget;
   ports: BotsResearchSetupPorts;
   active: boolean;
   onCaptured?(): void;
 }) {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<SongResearchStatus | null>(null);
+  const [status, setStatus] = useState<BotResearchStatus | null>(null);
   const [providerModel, setProviderModel] = useState<string | null>(null);
   const [searchServer, setSearchServer] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
@@ -83,7 +83,7 @@ function ResearchForm({
   const [pending, setPending] = useState<"status" | "run" | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [completed, setCompleted] = useState<Extract<
-    SongResearchResult,
+    BotResearchResult,
     { type: "completed" }
   > | null>(null);
   const current = useRef({ active, epoch: 0 });
@@ -145,7 +145,7 @@ function ResearchForm({
       pendingEpoch.current === current.current.epoch
     )
       return;
-    let request: Extract<SongResearchRequest, { action: "run" }>;
+    let request: Extract<BotResearchRequest, { action: "run" }>;
     try {
       request = prepareBotsResearchRun({
         status,
@@ -215,7 +215,7 @@ function ResearchForm({
     queries.trim(),
   ].every(Boolean);
   return (
-    <View style={styles.root} testID="song-research-setup">
+    <View style={styles.root} testID="bot-research-setup">
       <Text style={styles.title}>{t("Research model and search")}</Text>
       <Text style={styles.muted}>
         {t(
@@ -320,7 +320,7 @@ function ResearchSelectors({
   onServer,
   disabled,
 }: {
-  status: SongResearchStatus;
+  status: BotResearchStatus;
   providerModel: string | null;
   searchServer: string | null;
   onModel(value: string): void;
@@ -372,7 +372,7 @@ function ResearchSelectors({
         emptyText={t("No configured model supports independent research on this computer.")}
         disabled={disabled}
         searchable
-        triggerTestID="song-research-model"
+        triggerTestID="bot-research-model"
       />
       <SelectField
         label={t("Parallel search service")}
@@ -383,12 +383,12 @@ function ResearchSelectors({
         placeholder={t("Choose a configured search service")}
         emptyText={t("Add Parallel Search MCP in this computer’s Tools settings.")}
         disabled={disabled}
-        triggerTestID="song-research-server"
+        triggerTestID="bot-research-server"
       />
     </>
   );
 }
-function ResearchResult({ capture }: { capture: SongResearchCapture }) {
+function ResearchResult({ capture }: { capture: BotResearchCapture }) {
   return (
     <View style={styles.result}>
       <Text style={styles.title}>{capture.draft.title}</Text>
@@ -408,7 +408,7 @@ function ResearchSource({
   source,
   citation,
 }: {
-  source: SongResearchCapture["draft"]["sources"][number];
+  source: BotResearchCapture["draft"]["sources"][number];
   citation: number;
 }) {
   const open = useCallback(() => {

@@ -119,7 +119,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
   if (stopped && view.kind === "unavailable" && view.reason === "NO_RUNTIME")
     body = L.desktop.stopped;
   return (
-    <View style={styles.card} testID="song-cloud-desktop">
+    <View style={styles.card} testID="bot-cloud-desktop">
       <Text style={styles.label} accessibilityRole="header">
         {t(D.title)}
       </Text>
@@ -135,7 +135,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
         <Text
           style={styles.status}
           accessibilityLiveRegion="polite"
-          testID="song-cloud-desktop-state"
+          testID="bot-cloud-desktop-state"
         >
           {t(body)}
         </Text>

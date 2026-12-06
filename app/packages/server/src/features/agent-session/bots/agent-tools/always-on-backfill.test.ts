@@ -10,7 +10,7 @@ import {
   type AlwaysOnCandidate,
   startAlwaysOnBackfill,
 } from "./always-on-backfill.js";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -129,7 +129,7 @@ test.each([
       directory,
       scheduleService: { list: async () => [], createOrReplace },
       listAgents: async () => [
-        { id: "agent", labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) } },
+        { id: "agent", labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) } },
       ],
       isEnrolled: async () => true,
       assertRuntimeRunning: async () => {},

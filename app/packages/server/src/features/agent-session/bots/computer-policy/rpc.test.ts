@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SongComputerPolicyRequest } from "@getpaseo/protocol/song-computer";
-import { SongComputerCallRequestSchema } from "@getpaseo/protocol/song-computer";
+import type { BotComputerPolicyRequest } from "@getpaseo/protocol/bot-computer";
+import { BotComputerCallRequestSchema } from "@getpaseo/protocol/bot-computer";
 import { createBotsSessionHandler, type BotsSessionServices } from "../session/index.js";
 import { evaluateComputerChain, parseComputerPolicy, type ComputerPolicy } from "./evaluator.js";
 import { ComputerPolicyStoreError } from "./store.js";
@@ -69,22 +69,22 @@ function fixture(
   };
   return { rpc, store, prepare, saved, owner };
 }
-const read = (): SongComputerPolicyRequest => ({ action: "policy_read", ...target });
+const read = (): BotComputerPolicyRequest => ({ action: "policy_read", ...target });
 const write = (
-  policy: Extract<SongComputerPolicyRequest, { action: "policy_write" }>["policy"],
+  policy: Extract<BotComputerPolicyRequest, { action: "policy_write" }>["policy"],
   expectedRevision = 0,
-): SongComputerPolicyRequest => ({ action: "policy_write", ...target, expectedRevision, policy });
+): BotComputerPolicyRequest => ({ action: "policy_write", ...target, expectedRevision, policy });
 const check = (
   url: string,
-  extra: Partial<Extract<SongComputerPolicyRequest, { action: "policy_check" }>> = {},
-): SongComputerPolicyRequest => ({
+  extra: Partial<Extract<BotComputerPolicyRequest, { action: "policy_check" }>> = {},
+): BotComputerPolicyRequest => ({
   action: "policy_check",
   ...target,
   kind: "navigate",
   url,
   ...extra,
 });
-const whatIf = (url: string): SongComputerPolicyRequest => ({
+const whatIf = (url: string): BotComputerPolicyRequest => ({
   action: "policy_what_if",
   ...target,
   step: "navigate",
@@ -376,21 +376,21 @@ describe("wire and session", () => {
   it("the wire accepts the policy actions and keeps the old grant requests", () => {
     for (const request of [read(), write({ rules: [] }), check("https://a.com/")])
       expect(
-        SongComputerCallRequestSchema.safeParse({
+        BotComputerCallRequestSchema.safeParse({
           type: "song.computer.request",
           requestId: "r1",
           request,
         }).success,
       ).toBe(true);
     expect(
-      SongComputerCallRequestSchema.safeParse({
+      BotComputerCallRequestSchema.safeParse({
         type: "song.computer.request",
         requestId: "r1",
         request: { action: "status", ...target },
       }).success,
     ).toBe(true);
     expect(
-      SongComputerCallRequestSchema.safeParse({
+      BotComputerCallRequestSchema.safeParse({
         type: "song.computer.request",
         requestId: "r1",
         request: { ...read(), policy: {} },
@@ -410,7 +410,7 @@ describe("wire and session", () => {
     });
     return { session, emit };
   };
-  const message = (request: SongComputerPolicyRequest) =>
+  const message = (request: BotComputerPolicyRequest) =>
     ({ type: "song.computer.request", requestId: "r1", request }) as const;
 
   it("a Viewer never reaches the rules: the service is not called", async () => {

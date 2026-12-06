@@ -134,18 +134,18 @@ test("Bot settings shows a flat chat list and run frequency, not Backups or Acti
         />,
       ),
     );
-    await expect.element(page.getByTestId("song-settings-chats")).toBeVisible();
+    await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
     await expect.element(page.getByText("feat/cloud-environments", { exact: true })).toBeVisible();
-    expect(page.getByTestId("song-settings-schedules").query()).toBeNull();
-    expect(page.getByTestId("song-settings-backups").query()).toBeNull();
+    expect(page.getByTestId("bot-settings-schedules").query()).toBeNull();
+    expect(page.getByTestId("bot-settings-backups").query()).toBeNull();
     await expect
-      .element(page.getByTestId("song-settings-run-frequency-trigger"))
+      .element(page.getByTestId("bot-settings-run-frequency-trigger"))
       .toHaveTextContent("Every 30 minutes");
 
     await page.getByTestId("bot-chat-archive-current").click();
     expect(actions.archiveChat).toHaveBeenCalledWith(current);
 
-    await page.getByTestId("song-settings-toggle-archived").click();
+    await page.getByTestId("bot-settings-toggle-archived").click();
     await expect.element(page.getByTestId("bot-chat-row-older")).toBeVisible();
   } finally {
     await act(async () => root.unmount());
@@ -189,9 +189,9 @@ test("a check-in on the same chat does not turn Run frequency into Manage schedu
       ),
     );
     await expect
-      .element(page.getByTestId("song-settings-run-frequency-trigger"))
+      .element(page.getByTestId("bot-settings-run-frequency-trigger"))
       .toHaveTextContent("Every 30 minutes");
-    expect(page.getByTestId("song-settings-manage-schedules").query()).toBeNull();
+    expect(page.getByTestId("bot-settings-manage-schedules").query()).toBeNull();
     await expect.element(page.getByTestId("bot-check-in-checkin")).toBeVisible();
     // The unreadable run history is said plainly, never shown as "nothing ran".
     await expect.element(page.getByText("The run history could not be read.")).toBeVisible();

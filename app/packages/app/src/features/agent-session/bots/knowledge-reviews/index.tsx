@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text } from "react-native";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import type { SongLearningProposal, SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotLearningProposal, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import {
@@ -120,7 +120,7 @@ export function useBotsKnowledgeReviews({
   const currentRecord = async (
     target: BotsKnowledgeTarget,
     kind: "memory" | "skill",
-    source: SongSpecialistMemory | SongLearningProposal,
+    source: BotSpecialistMemory | BotLearningProposal,
   ) => {
     if (!allowed(target)) throw new Error("SONG_KNOWLEDGE_DENIED");
     const result = await requestBotsKnowledge(target.serverId, {
@@ -138,14 +138,14 @@ export function useBotsKnowledgeReviews({
       if (!policy.memory) throw new Error("SONG_KNOWLEDGE_DENIED");
       assertBotsReviewedMemory(
         target,
-        source as SongSpecialistMemory,
+        source as BotSpecialistMemory,
         result.snapshot.memories.find((item) => item.id === source.id),
       );
     } else {
       if (!policy.learning || !policy.skillDelivery) throw new Error("SONG_KNOWLEDGE_DENIED");
       assertBotsReviewedSkill(
         target,
-        source as SongLearningProposal,
+        source as BotLearningProposal,
         result.snapshot.proposals.find((item) => item.id === source.id),
       );
     }
@@ -153,7 +153,7 @@ export function useBotsKnowledgeReviews({
   const prepare = async (
     target: BotsKnowledgeTarget,
     kind: "memory" | "skill",
-    source: SongSpecialistMemory | SongLearningProposal,
+    source: BotSpecialistMemory | BotLearningProposal,
   ) => {
     const request = ++lifetime.generation;
     await currentRecord(target, kind, source);
@@ -161,8 +161,8 @@ export function useBotsKnowledgeReviews({
     if (request !== lifetime.generation) throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
     const identity =
       kind === "memory"
-        ? (source as SongSpecialistMemory).revision
-        : (source as SongLearningProposal).digest;
+        ? (source as BotSpecialistMemory).revision
+        : (source as BotLearningProposal).digest;
     const key = JSON.stringify([target, scope.projectId, scope.cwd, kind, source.id, identity]);
     // Every filesystem operation re-resolves the canonical target, not the previous picker selection.
     const guard = async () => {
@@ -242,7 +242,7 @@ export function useBotsKnowledgeReviews({
       // Keep this same scoped proxy on reconnect; it refuses a replaced client until explicit reopening.
       const staging: BotsMemoryStaging = {
         pending: true,
-        memory: source as SongSpecialistMemory,
+        memory: source as BotSpecialistMemory,
         model,
       };
       review = {
@@ -284,9 +284,9 @@ export function useBotsKnowledgeReviews({
       model.change("namespace", botsSkillNamespace(source.title));
       model.change(
         "source",
-        `Bots reviewed proposal ${source.id}; digest ${(source as SongLearningProposal).digest}; conversation ${target.agentId}`,
+        `Bots reviewed proposal ${source.id}; digest ${(source as BotLearningProposal).digest}; conversation ${target.agentId}`,
       );
-      model.change("text", (source as SongLearningProposal).content);
+      model.change("text", (source as BotLearningProposal).content);
       review = { key, target: { ...target }, kind, scope, label: source.title, model, port };
       retained.set(key, review);
       setReviews([...retained.values()]);
@@ -310,9 +310,9 @@ export function useBotsKnowledgeReviews({
     );
   });
   return {
-    reviewProjectMemory: (target: BotsKnowledgeTarget, memory: SongSpecialistMemory) =>
+    reviewProjectMemory: (target: BotsKnowledgeTarget, memory: BotSpecialistMemory) =>
       prepare(target, "memory", memory),
-    prepareNewSkill: (target: BotsKnowledgeTarget, proposal: SongLearningProposal) =>
+    prepareNewSkill: (target: BotsKnowledgeTarget, proposal: BotLearningProposal) =>
       prepare(target, "skill", proposal),
     sheets,
   };

@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, Clock, LoaderCircle, PauseCircle } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import type {
-  SongResponsibility,
-  SongResponsibilityControl,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibility,
+  BotResponsibilityControl,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { Theme } from "@/styles/theme";
 import { styles } from "./styles";
 
-const statusLabel: Record<SongResponsibility["status"], string> = {
+const statusLabel: Record<BotResponsibility["status"], string> = {
   waiting: "Waiting",
   working: "Working",
   paused: "Paused",
@@ -32,7 +32,7 @@ const iconProps = (theme: Theme) => ({
   size: theme.iconSize.sm,
 });
 
-export function TaskStatus({ status }: { status: SongResponsibilityControl["status"] }) {
+export function TaskStatus({ status }: { status: BotResponsibilityControl["status"] }) {
   const { t } = useTranslation();
   const Icon = icons[status];
   return (
@@ -53,7 +53,7 @@ export const taskGroupLabels = {
 } as const;
 
 /** Only private records prove a next check exists. A restricted waiting control is not a schedule. */
-export function taskGroup(control: SongResponsibilityControl, record?: SongResponsibility) {
+export function taskGroup(control: BotResponsibilityControl, record?: BotResponsibility) {
   if (["blocked", "unavailable", "recovery_required"].includes(control.status)) return "attention";
   if (control.status === "working") return "active";
   if (control.desiredState === "complete" || control.status === "complete") return "complete";

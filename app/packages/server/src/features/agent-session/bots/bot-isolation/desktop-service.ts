@@ -1,7 +1,4 @@
-import type {
-  SongBotDesktopRequest,
-  SongBotDesktopResult,
-} from "@getpaseo/protocol/song-bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
 import type { BotDesktopSessionPort } from "./desktop-session.js";
 
 export class BotDesktopDeniedError extends Error {
@@ -19,8 +16,8 @@ export function createBotDesktopService(port: BotDesktopSessionPort) {
   return {
     async execute(
       access: { ownerAllowed(): boolean },
-      request: SongBotDesktopRequest,
-    ): Promise<SongBotDesktopResult> {
+      request: BotDesktopRequest,
+    ): Promise<BotDesktopResult> {
       if (!access.ownerAllowed()) throw new BotDesktopDeniedError();
       switch (request.action) {
         case "ensure": {
@@ -58,7 +55,7 @@ export function createBotDesktopService(port: BotDesktopSessionPort) {
 
 function toWire(
   status: Awaited<ReturnType<BotDesktopSessionPort["status"]>>,
-): Extract<SongBotDesktopResult, { kind: "status" }>["status"] {
+): Extract<BotDesktopResult, { kind: "status" }>["status"] {
   if (status.state === "running") return { state: "running", sessionId: status.sessionId };
   if (status.state === "starting") return { state: "starting" };
   return {

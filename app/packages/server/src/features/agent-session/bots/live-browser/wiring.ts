@@ -65,7 +65,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
   const grantActive = async (botId: string) => (await deps.grant(botId))?.active === true;
   const control = new LiveBrowserControl({
     audit: deps.audit,
-    store: new FileHoldStore(path.join(deps.paseoHome, "song", "live-browser", "holds.json")),
+    store: new FileHoldStore(path.join(deps.paseoHome, "bot", "live-browser", "holds.json")),
     grantActive: (botId) => grantActive(botId).catch(() => false),
   });
   // Watches the one broker both `browser_*` tools and Bot computer actions use, so the view can
@@ -81,9 +81,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
       return current ? { browserId: current.browserId, workspaceId: current.workspaceId } : null;
     },
   });
-  const frames = new FileLiveFrameStore(
-    path.join(deps.paseoHome, "song", "live-browser", "frames"),
-  );
+  const frames = new FileLiveFrameStore(path.join(deps.paseoHome, "bot", "live-browser", "frames"));
   const recordFrame = createLiveFrameRecorder({
     store: frames,
     capture: (botId) => channel.screenshot(botId),
@@ -137,7 +135,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     control,
     session,
     host,
-    /** Wrap the broker given to the Song computer service so human control refuses bot actions. */
+    /** Wrap the broker given to the Bot computer service so human control refuses bot actions. */
     gate: (broker: Pick<BrowserToolsBroker, "execute">) =>
       createLiveBrowserControlGate(
         broker,

@@ -49,7 +49,7 @@ function setup(
   return { service, state, cloudRuntime, containerRuntime, provisioned };
 }
 
-describe("song bot placement", () => {
+describe("bot bot placement", () => {
   it("prefers the Amble Cloud computer by default", async () => {
     const { service, provisioned } = setup();
     const result = await service.ensure({ botId: "a" });
@@ -266,7 +266,7 @@ describe("sanitizeBotEnv", () => {
   });
 });
 
-describe("song bot placement hardening", () => {
+describe("bot bot placement hardening", () => {
   it("does not reuse a running isolated bot once its entitlement has ended", async () => {
     const entitled = { value: true };
     const { service, state, cloudRuntime, provisioned } = setup({

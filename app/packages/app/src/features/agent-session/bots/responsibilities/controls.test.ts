@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type {
-  SongResponsibilitiesRequest,
-  SongResponsibilitiesResult,
-  SongResponsibilityControlReceipt,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequest,
+  BotResponsibilitiesResult,
+  BotResponsibilityControlReceipt,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { createResponsibilityModel } from "./model";
 import { responsibilityIntentDigest } from "./draft";
 import { control, fixture, fill, ready, record, selection, snapshotResult } from "./test-fixture";
@@ -25,9 +25,9 @@ function make() {
   return f;
 }
 function receipt(
-  request: SongResponsibilitiesRequest,
-  patch: Partial<SongResponsibilityControlReceipt> = {},
-): SongResponsibilityControlReceipt {
+  request: BotResponsibilitiesRequest,
+  patch: Partial<BotResponsibilityControlReceipt> = {},
+): BotResponsibilityControlReceipt {
   if (request.action !== "pause" && request.action !== "complete")
     throw new Error("Expected control intent");
   return {
@@ -106,7 +106,7 @@ it.each(["pause", "complete"] as const)(
     const f = make();
     await ready(f);
     const base = f.execute.getMockImplementation()!;
-    let original: SongResponsibilitiesRequest | undefined;
+    let original: BotResponsibilitiesRequest | undefined;
     f.execute.mockImplementation(async (input) => {
       if (input.action === action) {
         original = input;
@@ -161,7 +161,7 @@ it("retains prepared cleanup through reload and confirms only an explicit commit
   const f = make();
   await ready(f);
   const base = f.execute.getMockImplementation()!;
-  let original: SongResponsibilitiesRequest | undefined;
+  let original: BotResponsibilitiesRequest | undefined;
   let committed = false;
   f.execute.mockImplementation(async (input) => {
     if (input.action === "complete") {
@@ -219,12 +219,12 @@ it("clears previously admitted private data when admin authorization is denied d
   const first = record({ id: "first" });
   const second = record({ id: "second" });
   let deny!: (error: Error) => void;
-  f.execute.mockImplementation(async (input): Promise<SongResponsibilitiesResult> => {
+  f.execute.mockImplementation(async (input): Promise<BotResponsibilitiesResult> => {
     if (input.action === "control_snapshot")
       return { type: "controls", controls: [control(first), control(second)], nextRequestId: "1" };
     if (input.action === "snapshot" && input.recordId === first.id)
       return { type: "snapshot", records: [first], nextRequestId: "1" };
-    return new Promise<SongResponsibilitiesResult>((_resolve, reject) => {
+    return new Promise<BotResponsibilitiesResult>((_resolve, reject) => {
       deny = reject;
     });
   });
@@ -285,8 +285,8 @@ it("retains an uncertain control journal without recovering private data when re
 it("does not accept an outgoing redacted receipt after the owner context is revoked", async () => {
   const f = make();
   await ready(f);
-  let finish!: (result: SongResponsibilitiesResult) => void;
-  let request!: SongResponsibilitiesRequest;
+  let finish!: (result: BotResponsibilitiesResult) => void;
+  let request!: BotResponsibilitiesRequest;
   f.execute.mockImplementation((input) => {
     request = input;
     return new Promise((resolve) => {

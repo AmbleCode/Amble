@@ -1,16 +1,16 @@
 import { vi } from "vitest";
 import type {
-  SongResponsibilitiesRequest,
-  SongResponsibilitiesResult,
-  SongResponsibility,
-  SongResponsibilityControl,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequest,
+  BotResponsibilitiesResult,
+  BotResponsibility,
+  BotResponsibilityControl,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type {
-  SongConnectionMonitorSource,
-  SongConnectionSnapshot,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionMonitorSource,
+  BotConnectionSnapshot,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { createResponsibilityDraftStore } from "./storage";
 import { createResponsibilityModel, type ResponsibilityPorts } from "./model";
 import type { ResponsibilitySelection } from "./draft";
@@ -37,7 +37,7 @@ export const connectionTarget = {
 export const clockNow = Date.parse("2026-10-20T10:00:00Z");
 export const nextWakeAt = "2026-10-21T10:00:00Z";
 export const expiresAt = "2026-10-22T10:00:00Z";
-export const source: SongConnectionMonitorSource = {
+export const source: BotConnectionMonitorSource = {
   target: connectionTarget,
   serverName: "mail",
   pageBindingRevision: 1,
@@ -51,7 +51,7 @@ export const source: SongConnectionMonitorSource = {
   expiresAt: Date.parse(expiresAt),
   seal: "b".repeat(64),
 };
-export function record(patch: Partial<SongResponsibility> = {}): SongResponsibility {
+export function record(patch: Partial<BotResponsibility> = {}): BotResponsibility {
   return {
     id: "responsibility-one",
     target,
@@ -79,9 +79,9 @@ export function record(patch: Partial<SongResponsibility> = {}): SongResponsibil
   };
 }
 export function control(
-  value: SongResponsibility,
-  code: SongResponsibilityControl["code"] = null,
-): SongResponsibilityControl {
+  value: BotResponsibility,
+  code: BotResponsibilityControl["code"] = null,
+): BotResponsibilityControl {
   return {
     id: value.id,
     target: value.target,
@@ -92,10 +92,10 @@ export function control(
   };
 }
 export function snapshotResult(
-  input: SongResponsibilitiesRequest,
-  records: SongResponsibility[],
+  input: BotResponsibilitiesRequest,
+  records: BotResponsibility[],
   nextRequestId = "1",
-): SongResponsibilitiesResult | null {
+): BotResponsibilitiesResult | null {
   if (input.action === "control_snapshot")
     return { type: "controls", controls: records.map((value) => control(value)), nextRequestId };
   if (input.action === "snapshot")
@@ -106,7 +106,7 @@ export function snapshotResult(
     };
   return null;
 }
-export function connectionsSnapshot(): SongConnectionSnapshot {
+export function connectionsSnapshot(): BotConnectionSnapshot {
   return {
     target: connectionTarget,
     binding: { ...connectionTarget, pageBindingRevision: 1, revision: 1, managed: true },
@@ -142,7 +142,7 @@ export function connectionsSnapshot(): SongConnectionSnapshot {
     ],
   };
 }
-export function fixture(initialRecords: SongResponsibility[] = []) {
+export function fixture(initialRecords: BotResponsibility[] = []) {
   const values = new Map<string, string>();
   const storage = {
     getItem: vi.fn(async (key: string) => values.get(key) ?? null),
@@ -153,7 +153,7 @@ export function fixture(initialRecords: SongResponsibility[] = []) {
   let current = true;
   let authority = "initial-owner";
   const execute = vi.fn(
-    async (input: SongResponsibilitiesRequest): Promise<SongResponsibilitiesResult> => {
+    async (input: BotResponsibilitiesRequest): Promise<BotResponsibilitiesResult> => {
       const snapshot = snapshotResult(input, initialRecords);
       if (snapshot) return snapshot;
       if (input.action === "recover")
@@ -161,56 +161,54 @@ export function fixture(initialRecords: SongResponsibility[] = []) {
       return { type: "responsibility", record: record({ revision: 2 }), nextRequestId: "2" };
     },
   );
-  const connections = vi.fn(
-    async (input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
-      if (input.action === "snapshot") return { type: "snapshot", snapshot: connectionsSnapshot() };
-      if (input.action === "read_catalog")
-        return {
-          type: "catalog",
-          catalog: {
-            serverName: "mail",
-            revision: 2,
-            configRevision: "a".repeat(64),
-            enabled: true,
-            partial: false,
-            observedAt: clockNow,
-            tools: [
-              {
-                name: "lookup",
-                title: "Look up mail",
-                description: "Untrusted server description",
-                enabled: true,
-                requiresApproval: true,
-                readOnlyHint: true,
-              },
-            ],
-            resources: [],
-          },
-        };
-      if (input.action === "describe_tool")
-        return {
-          type: "tool",
-          tool: {
-            name: "lookup",
-            title: "Look up mail",
-            description: "",
-            enabled: true,
-            requiresApproval: true,
-            readOnlyHint: true,
-          },
-          catalogRevision: 2,
+  const connections = vi.fn(async (input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
+    if (input.action === "snapshot") return { type: "snapshot", snapshot: connectionsSnapshot() };
+    if (input.action === "read_catalog")
+      return {
+        type: "catalog",
+        catalog: {
+          serverName: "mail",
+          revision: 2,
           configRevision: "a".repeat(64),
-          inputSchema:
-            '{"type":"object","properties":{"folder":{"type":"string"}},"required":["folder"]}',
-        };
-      if (input.action === "capture_monitor_source")
-        return {
-          type: "monitor-source",
-          source: { ...source, operation: input.operation, expiresAt: input.expiresAt },
-        };
-      throw new Error("SONG_CONNECTIONS_DENIED");
-    },
-  );
+          enabled: true,
+          partial: false,
+          observedAt: clockNow,
+          tools: [
+            {
+              name: "lookup",
+              title: "Look up mail",
+              description: "Untrusted server description",
+              enabled: true,
+              requiresApproval: true,
+              readOnlyHint: true,
+            },
+          ],
+          resources: [],
+        },
+      };
+    if (input.action === "describe_tool")
+      return {
+        type: "tool",
+        tool: {
+          name: "lookup",
+          title: "Look up mail",
+          description: "",
+          enabled: true,
+          requiresApproval: true,
+          readOnlyHint: true,
+        },
+        catalogRevision: 2,
+        configRevision: "a".repeat(64),
+        inputSchema:
+          '{"type":"object","properties":{"folder":{"type":"string"}},"required":["folder"]}',
+      };
+    if (input.action === "capture_monitor_source")
+      return {
+        type: "monitor-source",
+        source: { ...source, operation: input.operation, expiresAt: input.expiresAt },
+      };
+    throw new Error("SONG_CONNECTIONS_DENIED");
+  });
   const ports: ResponsibilityPorts = {
     execute,
     connections,

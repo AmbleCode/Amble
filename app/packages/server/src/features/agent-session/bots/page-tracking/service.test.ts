@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { SongTrackingInput } from "@getpaseo/protocol/song-tracking";
+import type { BotTrackingInput } from "@getpaseo/protocol/bot-tracking";
 import type { RouteAttempt } from "./access.js";
 import {
   BotsTrackingService,
@@ -9,7 +9,7 @@ import {
 import type { TrackingState, TrackingStore } from "./store.js";
 
 const owner = { actor: "owner" as const, current: () => true };
-const input = (extra: Partial<SongTrackingInput> = {}): SongTrackingInput => ({
+const input = (extra: Partial<BotTrackingInput> = {}): BotTrackingInput => ({
   botId: "bot-1",
   title: "Stock",
   url: "https://shop.example.org/item",
@@ -122,7 +122,7 @@ const codeOf = (promise: Promise<unknown>) =>
     (error: Error) => error.message,
   );
 const publicError = (code: string) => Object.assign(new Error(code), { code });
-async function create(h: Harness, extra: Partial<SongTrackingInput> = {}) {
+async function create(h: Harness, extra: Partial<BotTrackingInput> = {}) {
   const result = await h.service.execute(owner, { action: "create", tracking: input(extra) });
   if (result.type !== "tracking") throw new Error("expected tracking");
   return result.tracking;

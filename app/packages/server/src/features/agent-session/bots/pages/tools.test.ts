@@ -52,7 +52,7 @@ async function fixture() {
   return { service, owner, agent, port, tools, register, call };
 }
 
-describe("Music page tools in the existing Amble catalog", () => {
+describe("Bot page tools in the existing Amble catalog", () => {
   it("registers only canonical agent scope, with no owner approval/grant/export tool", async () => {
     const f = await fixture();
     registerBotsPageToolsInScope({}, f.port, f.register);

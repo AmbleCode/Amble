@@ -41,7 +41,7 @@ export function BotStatusSection({
   ] as const;
 
   return (
-    <SettingsSection title={t("Status")} testID="song-settings-status">
+    <SettingsSection title={t("Status")} testID="bot-settings-status">
       <PaneRows>
         {pause ? (
           <SettingsRow
@@ -52,7 +52,7 @@ export function BotStatusSection({
                 : t("Works on its goals, routines, hand-offs and follow-ups for you.")
             }
             error={pause.failure ?? undefined}
-            testID="song-settings-active"
+            testID="bot-settings-active"
           >
             <Switch
               accessibilityLabel={t("Active")}
@@ -71,7 +71,7 @@ export function BotStatusSection({
             disabled={notifications.pending}
             hint={t("Sidebar badges always show.")}
             error={notifications.failure ?? undefined}
-            testID="song-settings-notifications"
+            testID="bot-settings-notifications"
           />
         ) : null}
         {activity ? (
@@ -86,7 +86,7 @@ export function BotStatusSection({
               .filter(Boolean)
               .join(" · ")}
             onPress={activity.open}
-            testID="song-settings-activity"
+            testID="bot-settings-activity"
           />
         ) : null}
       </PaneRows>

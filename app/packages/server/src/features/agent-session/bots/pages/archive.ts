@@ -1,19 +1,19 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
-  SongPageReceiptSchema,
-  SongPageReviewSchema,
-  SongPageSourceSchema,
-  type SongPageReview,
-  type SongPageSource,
-} from "@getpaseo/protocol/song-pages";
+  BotPageReceiptSchema,
+  BotPageReviewSchema,
+  BotPageSourceSchema,
+  type BotPageReview,
+  type BotPageSource,
+} from "@getpaseo/protocol/bot-pages";
 import { BotsArchiveFiles } from "./archive-files.js";
 import { BotsPagesError, type BotsPageReceipt, type BotsPagesArchive } from "./contracts.js";
 
 const id = z.string().min(1).max(120);
 const reference = z.strictObject({ requestId: id, reviewId: id });
 const pageFence = z.strictObject({ pageId: id });
-const pageSource = z.strictObject({ pageId: id, source: SongPageSourceSchema.nullable() });
+const pageSource = z.strictObject({ pageId: id, source: BotPageSourceSchema.nullable() });
 const bindingFence = z.strictObject({
   agentId: id,
   revision: z.number().int().safe().nonnegative(),
@@ -37,7 +37,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
   async receipt(ownerId: string, requestId: string) {
     const raw = await this.files.read(this.key(ownerId, "receipts", requestId));
     if (raw === null) return null;
-    const parsed = SongPageReceiptSchema.safeParse(raw);
+    const parsed = BotPageReceiptSchema.safeParse(raw);
     if (!parsed.success || parsed.data.requestId !== requestId)
       throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
     return parsed.data;
@@ -46,7 +46,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
   async review(ownerId: string, reviewId: string) {
     const raw = await this.files.read(this.key(ownerId, "reviews", reviewId));
     if (raw === null) return null;
-    const parsed = SongPageReviewSchema.safeParse(raw);
+    const parsed = BotPageReviewSchema.safeParse(raw);
     if (!parsed.success || parsed.data.id !== reviewId || parsed.data.decision === "pending")
       throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
     return parsed.data;
@@ -68,14 +68,14 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
     await this.rememberPage(ownerId, receipt.pageId);
     await this.files.write(
       this.key(ownerId, "receipts", receipt.requestId),
-      SongPageReceiptSchema.parse({ ...receipt, deleted: receipt.kind === "deleted" }),
+      BotPageReceiptSchema.parse({ ...receipt, deleted: receipt.kind === "deleted" }),
     );
   }
 
-  async putReview(ownerId: string, review: SongPageReview) {
+  async putReview(ownerId: string, review: BotPageReview) {
     if (review.decision === "pending") throw new BotsPagesError("SONG_PAGES_INVALID");
     if (review.pageId) await this.rememberPage(ownerId, review.pageId, review.source);
-    const value = SongPageReviewSchema.parse({ ...review, deleted: false });
+    const value = BotPageReviewSchema.parse({ ...review, deleted: false });
     await this.files.write(this.key(ownerId, "reviews", review.id), value);
     await this.files.write(this.key(ownerId, "review-requests", review.requestId), {
       requestId: review.requestId,
@@ -91,7 +91,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
       throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
     return true;
   }
-  async rememberPage(ownerId: string, pageId: string, source?: SongPageSource | null) {
+  async rememberPage(ownerId: string, pageId: string, source?: BotPageSource | null) {
     await this.files.write(this.key(ownerId, "pages", pageId), { pageId });
     if (source !== undefined)
       await this.files.write(

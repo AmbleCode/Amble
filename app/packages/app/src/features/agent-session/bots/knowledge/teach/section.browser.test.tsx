@@ -3,7 +3,7 @@ import React, { act, useCallback, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { BotsTeachSection } from "./section";
 import { TEACH_CAPTURE_MARKER, TEACH_TEXT_MAX } from "./model";
 
@@ -75,7 +75,7 @@ const snapshot = (
     archive: [],
     memories: [],
     proposals: [],
-  }) as unknown as SongKnowledgeSnapshot;
+  }) as unknown as BotKnowledgeSnapshot;
 
 const mounted: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -84,7 +84,7 @@ afterEach(async () => {
 });
 
 interface Props {
-  snapshot: SongKnowledgeSnapshot | null;
+  snapshot: BotKnowledgeSnapshot | null;
   addContext: ((text: string) => Promise<void>) | undefined;
   disabled: boolean;
 }

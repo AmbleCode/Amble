@@ -3,7 +3,7 @@ import {
   GENERATIVE_RESULT_SHOWN,
   type GenerativeResultEnvelope,
   type GenerativeResultTool,
-} from "@getpaseo/protocol/song-generative-results";
+} from "@getpaseo/protocol/bot-generative-results";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 
 /**

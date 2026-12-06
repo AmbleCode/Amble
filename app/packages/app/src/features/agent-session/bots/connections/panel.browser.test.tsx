@@ -3,12 +3,12 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongConnectionAction,
-  SongConnectionCatalog,
-  SongConnectionSnapshot,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionAction,
+  BotConnectionCatalog,
+  BotConnectionSnapshot,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { BotsConnectionsPanel, type BotsConnectionsPanelPorts } from "./panel";
 import { emptyDotsData } from "../model";
 import { RetainedPanelActivity } from "@/components/retained-panel";
@@ -76,7 +76,7 @@ vi.mock("react-native-unistyles", async () => {
 
 function policyFixture(suppressed: boolean, resources = false) {
   const target = { agentId: "agent", dotId: "dot", workspaceId: "workspace" };
-  let catalog: SongConnectionCatalog = {
+  let catalog: BotConnectionCatalog = {
     serverName: "mail",
     revision: 1,
     configRevision: "b".repeat(64),
@@ -97,7 +97,7 @@ function policyFixture(suppressed: boolean, resources = false) {
       ? { resources: [{ uri: "mail://reviewed/inbox", name: "Reviewed inbox", enabled: false }] }
       : {}),
   };
-  const snapshot = (): SongConnectionSnapshot => ({
+  const snapshot = (): BotConnectionSnapshot => ({
     target,
     binding: { ...target, pageBindingRevision: 1, revision: 1, managed: true },
     currentPageBindingRevision: 1,
@@ -136,7 +136,7 @@ function policyFixture(suppressed: boolean, resources = false) {
     ],
   });
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_catalog" && suppressed) return { type: "catalog", catalog };
       if (input.action === "set_tool" && suppressed) {
@@ -331,7 +331,7 @@ function retentionFixture() {
   const data = { ...f.data, chats: [chatA, chatB] };
   const createdAt = Date.now();
   let unknown = false;
-  const savedAction = (target: SongConnectionAction["target"]): SongConnectionAction => ({
+  const savedAction = (target: BotConnectionAction["target"]): BotConnectionAction => ({
     id: `${target.agentId}-action`,
     sequence: 1,
     digest: "a".repeat(64),
@@ -356,7 +356,7 @@ function retentionFixture() {
     code: unknown ? "SONG_CONNECTIONS_UNKNOWN" : null,
   });
   const request = vi.fn(
-    async (server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       expect(server).toBe(input.target.agentId === chatA.agentId ? chatA.serverId : chatB.serverId);
       if (input.action === "snapshot") {
         const {
@@ -547,7 +547,7 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
         .map(([, input]) => input),
     ).toEqual([original]);
     f.markUnknown();
-    const replacementRequest = vi.fn((server: string, input: SongConnectionsRequest) =>
+    const replacementRequest = vi.fn((server: string, input: BotConnectionsRequest) =>
       f.request(server, input),
     );
     ports = panelPorts(
@@ -779,7 +779,7 @@ test("a fresh revoked conversation can review metadata and clear its exact grant
   const target = { agentId: f.chat.agentId, workspaceId: f.chat.workspaceId, dotId: f.dot.id };
   let removed = false;
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "recover_binding")
         return {
           type: "binding-recovery",
@@ -877,7 +877,7 @@ test.each([
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     await page.viewport(width, 1000);
     const target = { agentId: "agent", dotId: "dot", workspaceId: "workspace" };
-    let action: SongConnectionAction = {
+    let action: BotConnectionAction = {
       id: "reviewed-action",
       sequence: 1,
       digest: "a".repeat(64),
@@ -901,7 +901,7 @@ test.each([
       result: null,
       code: null,
     };
-    const snapshot = (): SongConnectionSnapshot => ({
+    const snapshot = (): BotConnectionSnapshot => ({
       target,
       binding: { ...target, pageBindingRevision: 1, revision: 1, managed: true },
       currentPageBindingRevision: 1,
@@ -925,7 +925,7 @@ test.each([
     });
     let effects = 0;
     const request = vi.fn(
-      async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+      async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
         if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
         if (input.action === "read_action") return { type: "action", action };
         if (input.action === "list_history")
@@ -1009,7 +1009,7 @@ test.each([
       );
       expect(container.scrollWidth).toBeLessThanOrEqual(width);
       await page.screenshot({
-        path: `../../../../../../../../output/song-connections-20261018/action-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-connections-20261018/action-${width}-${mode}.png`,
         element: container,
       });
     } finally {

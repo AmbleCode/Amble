@@ -1,11 +1,11 @@
 import {
-  SongResearchRequestSchema,
-  type SongResearchRequest,
-  type SongResearchStatus,
-} from "@getpaseo/protocol/song-research";
+  BotResearchRequestSchema,
+  type BotResearchRequest,
+  type BotResearchStatus,
+} from "@getpaseo/protocol/bot-research";
 
 export function prepareBotsResearchRun(input: {
-  status: SongResearchStatus;
+  status: BotResearchStatus;
   runId: string;
   provider: string;
   model: string;
@@ -14,8 +14,8 @@ export function prepareBotsResearchRun(input: {
   queries: string;
   urls: string;
   includeMemories: boolean;
-}): Extract<SongResearchRequest, { action: "run" }> {
-  const parsed = SongResearchRequestSchema.safeParse({
+}): Extract<BotResearchRequest, { action: "run" }> {
+  const parsed = BotResearchRequestSchema.safeParse({
     ...input.status.target,
     action: "run",
     runId: input.runId,

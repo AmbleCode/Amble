@@ -4,10 +4,10 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import type {
-  SongComputerRequest,
-  SongComputerStatus,
-  SongComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerRequest,
+  BotComputerStatus,
+  BotComputerTarget as BotsComputerTarget,
+} from "@getpaseo/protocol/bot-computer";
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerActionCard, botsComputerCardModel } from "./timeline-card";
 
@@ -48,9 +48,9 @@ const target: BotsComputerTarget = {
   workspaceId: "workspace",
 };
 const makePorts = (
-  request: (serverId: string, request: SongComputerRequest) => Promise<SongComputerStatus>,
+  request: (serverId: string, request: BotComputerRequest) => Promise<BotComputerStatus>,
 ) => ({ supports: () => true, request });
-const snapshot = (enabled = false): SongComputerStatus => ({
+const snapshot = (enabled = false): BotComputerStatus => ({
   target,
   grant: enabled
     ? { ...target, browserId, revision: 1, bindingRevision: 1, enabled, updatedAt: 1000 }
@@ -67,7 +67,7 @@ test.each([1440, 390])(
     const root = createRoot(container);
     const open = vi.fn();
     const request = vi.fn(
-      async (_serverId: string, input: SongComputerRequest): Promise<SongComputerStatus> => {
+      async (_serverId: string, input: BotComputerRequest): Promise<BotComputerStatus> => {
         if (input.action === "grant")
           return {
             ...snapshot(true),
@@ -119,7 +119,7 @@ test.each([1440, 390])(
           page.getByText("Browser automation permitted for this conversation", { exact: true }),
         )
         .toBeVisible();
-      const journal = container.querySelector('[data-testid="song-computer-journal"]')!;
+      const journal = container.querySelector('[data-testid="bot-computer-journal"]')!;
       expect(journal.scrollHeight).toBeGreaterThan(journal.clientHeight);
       journal.scrollTop = journal.scrollHeight;
       expect(journal.scrollTop).toBeGreaterThan(0);
@@ -142,8 +142,8 @@ test.each([1440, 390])(
   },
 );
 test("hidden retained permission reads cannot grant a reopened target", async () => {
-  let resolve!: (value: SongComputerStatus) => void;
-  const old = new Promise<SongComputerStatus>((done) => {
+  let resolve!: (value: BotComputerStatus) => void;
+  const old = new Promise<BotComputerStatus>((done) => {
     resolve = done;
   });
   const request = vi
@@ -206,7 +206,7 @@ test("host-browser source grants through grant_host_browser, revokes by exact re
   const root = createRoot(container);
   let fail = true;
   const request = vi.fn(
-    async (_serverId: string, input: SongComputerRequest): Promise<SongComputerStatus> => {
+    async (_serverId: string, input: BotComputerRequest): Promise<BotComputerStatus> => {
       if (input.action === "grant_host_browser") {
         if (fail) throw new Error("SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE");
         return snapshot(true);
@@ -229,7 +229,7 @@ test("host-browser source grants through grant_host_browser, revokes by exact re
       .getByRole("button", { name: "Refresh browser permission and activity", exact: true })
       .click();
     const allow = page.getByRole("button", {
-      name: "musicBots.hostBrowserAllow",
+      name: "bots.hostBrowserAllow",
       exact: true,
     });
     await allow.click();
@@ -240,7 +240,7 @@ test("host-browser source grants through grant_host_browser, revokes by exact re
     });
     // The mocked translator returns keys, so the key proves the specific message was chosen.
     await expect
-      .element(page.getByText("musicBots.hostBrowserUnavailable", { exact: false }))
+      .element(page.getByText("bots.hostBrowserUnavailable", { exact: false }))
       .toBeVisible();
     fail = false;
     await allow.click();

@@ -11,15 +11,15 @@ import {
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
-  SongKnowledgePolicy,
-  SongKnowledgeRequest,
-  SongKnowledgeResult,
-  SongKnowledgeSkill,
-  SongLearningProposal,
-  SongResearchCapture,
-  SongSpecialistMemory,
-} from "@getpaseo/protocol/song-knowledge";
-import type { SongTeachDraft, SongTeachDraftSummary } from "@getpaseo/protocol/song-live-browser";
+  BotKnowledgePolicy,
+  BotKnowledgeRequest,
+  BotKnowledgeResult,
+  BotKnowledgeSkill,
+  BotLearningProposal,
+  BotResearchCapture,
+  BotSpecialistMemory,
+} from "@getpaseo/protocol/bot-knowledge";
+import type { BotTeachDraft, BotTeachDraftSummary } from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
@@ -57,7 +57,7 @@ import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export interface BotsKnowledgePanelPorts {
-  request(serverId: string, request: SongKnowledgeRequest): Promise<SongKnowledgeResult>;
+  request(serverId: string, request: BotKnowledgeRequest): Promise<BotKnowledgeResult>;
   supports(serverId: string): boolean;
   createId(): string;
   confirm(input: {
@@ -73,26 +73,26 @@ export interface BotsKnowledgePanelPorts {
   /** COMPAT(songTeachDrafts, ADR-0162): Owner-only recorded lessons. Absent on a host without the flag. */
   teachLessons?: {
     supported(serverId: string): boolean;
-    list(target: BotsKnowledgeTarget): Promise<SongTeachDraftSummary[]>;
-    get(target: BotsKnowledgeTarget, draftId: string): Promise<SongTeachDraft>;
+    list(target: BotsKnowledgeTarget): Promise<BotTeachDraftSummary[]>;
+    get(target: BotsKnowledgeTarget, draftId: string): Promise<BotTeachDraft>;
     delete(target: BotsKnowledgeTarget, draftId: string): Promise<void>;
   };
-  onPolicySaved?(target: BotsKnowledgeTarget, policy: SongKnowledgePolicy): void;
+  onPolicySaved?(target: BotsKnowledgeTarget, policy: BotKnowledgePolicy): void;
   /** Re-resolve current memory revision and this exact canonical target's approved project before staging. */
-  reviewProjectMemory?(target: BotsKnowledgeTarget, memory: SongSpecialistMemory): Promise<void>;
+  reviewProjectMemory?(target: BotsKnowledgeTarget, memory: BotSpecialistMemory): Promise<void>;
   /**
    * Prepares a new, empty conversation for this Bot with learning on, through the existing start
    * composer. Never sends. Returns "policy-off" when the Bot's own learning permission is off.
    */
   startLearningConversation?(target: BotsKnowledgeTarget, dot: Dot): Promise<StartLearningResult>;
   /** Open the real reviewed project setup-import owner. This prepares a draft, not an applied-skill receipt. */
-  prepareNewSkill?(target: BotsKnowledgeTarget, proposal: SongLearningProposal): Promise<void>;
+  prepareNewSkill?(target: BotsKnowledgeTarget, proposal: BotLearningProposal): Promise<void>;
   /** Legacy exact-scope callers only. A conversation picker must prefer reviewProjectMemory. */
   projectMemory?: ProjectMemoryModel;
   learning?: BotsLearningPanelPorts;
   renderResearch?(target: BotsKnowledgeTarget, active: boolean, onCaptured: () => void): ReactNode;
 }
-const disabledPolicy: SongKnowledgePolicy = {
+const disabledPolicy: BotKnowledgePolicy = {
   research: false,
   memory: false,
   learning: false,
@@ -235,7 +235,7 @@ export function BotsKnowledgePanel({
   );
 }
 
-function accessSummary(policy: SongKnowledgePolicy, loaded: boolean) {
+function accessSummary(policy: BotKnowledgePolicy, loaded: boolean) {
   const enabled = Object.values(policy).filter(Boolean).length;
   return { enabled, open: !loaded || enabled === 0 };
 }
@@ -281,7 +281,7 @@ function KnowledgeContent({
   const policy = binding?.policy ?? disabledPolicy;
   const disabled = !active || state.busy || !!state.pending;
   const changePolicy = useCallback(
-    async (key: keyof SongKnowledgePolicy, value: boolean) => {
+    async (key: keyof BotKnowledgePolicy, value: boolean) => {
       const next = { ...policy, [key]: value };
       if (
         value &&
@@ -421,7 +421,7 @@ function KnowledgeContent({
         title={t("Access & permissions")}
         description={t("{{count}} of 4 enabled", { count: access.enabled })}
         defaultOpen={access.open}
-        testID="song-knowledge-access"
+        testID="bot-knowledge-access"
       >
         <View style={styles.accessBody}>
           {(
@@ -527,11 +527,11 @@ function CapabilitySwitch({
   disabled,
   onChange,
 }: {
-  capability: keyof SongKnowledgePolicy;
+  capability: keyof BotKnowledgePolicy;
   label: string;
   value: boolean;
   disabled: boolean;
-  onChange(key: keyof SongKnowledgePolicy, value: boolean): Promise<void>;
+  onChange(key: keyof BotKnowledgePolicy, value: boolean): Promise<void>;
 }) {
   const change = useCallback(
     (next: boolean) => {
@@ -708,7 +708,7 @@ function ResearchSection({
       .finally(() => setPreparing(false));
   }, [task, queries, urls, ports, target, dot, notify, t]);
   const renderCapture = useCallback(
-    (capture: SongResearchCapture, defaultOpen: boolean) => (
+    (capture: BotResearchCapture, defaultOpen: boolean) => (
       <ResearchCaptureCard
         key={capture.id}
         capture={capture}
@@ -809,10 +809,10 @@ function ResearchSaved({
   renderCapture,
 }: {
   state: BotsKnowledgeModelState;
-  shown: SongResearchCapture[];
+  shown: BotResearchCapture[];
   archiveQuery: string;
   onArchiveQuery(value: string): void;
-  renderCapture(capture: SongResearchCapture, defaultOpen: boolean): ReactNode;
+  renderCapture(capture: BotResearchCapture, defaultOpen: boolean): ReactNode;
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
@@ -867,7 +867,7 @@ function ResearchCaptureCard({
   disabled,
   notify,
   defaultOpen,
-}: Omit<SectionProps, "ports"> & { capture: SongResearchCapture; defaultOpen: boolean }) {
+}: Omit<SectionProps, "ports"> & { capture: BotResearchCapture; defaultOpen: boolean }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const [open, setOpen] = useState(defaultOpen);
@@ -953,7 +953,7 @@ function ResearchSource({
   number,
   notify,
 }: {
-  source: SongResearchCapture["draft"]["sources"][number];
+  source: BotResearchCapture["draft"]["sources"][number];
   number: number;
   notify(message: string): void;
 }) {
@@ -1070,7 +1070,7 @@ function useMemoryConflict({
   const dismiss = useCallback(() => setConflict(null), []);
   return { conflict, current, keepMine, saveAsNew, dismiss };
 }
-function filterMemories(memories: SongSpecialistMemory[], filter: string) {
+function filterMemories(memories: BotSpecialistMemory[], filter: string) {
   const needle = filter.trim().toLocaleLowerCase();
   return needle
     ? memories.filter((row) => `${row.title} ${row.text}`.toLocaleLowerCase().includes(needle))
@@ -1114,7 +1114,7 @@ function MemoriesSection({
       ? ports.projectMemory
       : undefined;
   const edit = useCallback(
-    (memory: SongSpecialistMemory) =>
+    (memory: BotSpecialistMemory) =>
       setDraft({
         id: memory.id,
         title: memory.title,
@@ -1153,7 +1153,7 @@ function MemoriesSection({
     [ports],
   );
   const reviewMemory = useCallback(
-    async (memory: SongSpecialistMemory) => {
+    async (memory: BotSpecialistMemory) => {
       setProjectBusy(true);
       try {
         const result = await reviewBotsProjectMemory(target, memory, ports);
@@ -1293,10 +1293,10 @@ function MemoryCard({
   canReview,
   canRecall,
 }: SectionProps & {
-  memory: SongSpecialistMemory;
+  memory: BotSpecialistMemory;
   bot: string;
-  onEdit(memory: SongSpecialistMemory): void;
-  onReview(memory: SongSpecialistMemory): Promise<void>;
+  onEdit(memory: BotSpecialistMemory): void;
+  onReview(memory: BotSpecialistMemory): Promise<void>;
   projectBusy: boolean;
   canReview: boolean;
   canRecall: boolean;
@@ -1429,8 +1429,8 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
-  const [selected, setSelected] = useState<SongLearningProposal | null>(null);
-  const [skills, setSkills] = useState<SongKnowledgeSkill[]>([]);
+  const [selected, setSelected] = useState<BotLearningProposal | null>(null);
+  const [skills, setSkills] = useState<BotKnowledgeSkill[]>([]);
   const skillSelection = useMemo(
     () =>
       createBotsSkillSelection({
@@ -1447,7 +1447,7 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
       }),
     [model, target.agentId],
   );
-  const [evidence, setEvidence] = useState<Record<string, SongResearchCapture>>({});
+  const [evidence, setEvidence] = useState<Record<string, BotResearchCapture>>({});
   const [proposalKind, setProposalKind] = useState<"memory" | "skill">("memory");
   const [preparing, setPreparing] = useState(false);
   const [preparingNewSkill, setPreparingNewSkill] = useState(false);
@@ -1509,7 +1509,7 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
     [model, target.agentId],
   );
   const reviewDestination = useCallback(
-    async (proposal: SongLearningProposal) => {
+    async (proposal: BotLearningProposal) => {
       const result = await model.execute({ action: "list_skills", agentId: target.agentId });
       if (result?.type === "skills") {
         skillSelection.reset();
@@ -1520,7 +1520,7 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
     [model, target.agentId, skillSelection],
   );
   const prepareNew = useCallback(
-    async (proposal: SongLearningProposal) => {
+    async (proposal: BotLearningProposal) => {
       setPreparingNewSkill(true);
       try {
         await ports.prepareNewSkill?.(
@@ -1629,11 +1629,11 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
   );
 }
 interface ProposalProps extends SectionProps {
-  proposal: SongLearningProposal;
-  evidence: Record<string, SongResearchCapture>;
+  proposal: BotLearningProposal;
+  evidence: Record<string, BotResearchCapture>;
   readEvidence(id: string): Promise<void>;
-  onReviewDestination(proposal: SongLearningProposal): Promise<void>;
-  onPrepareNew(proposal: SongLearningProposal): Promise<void>;
+  onReviewDestination(proposal: BotLearningProposal): Promise<void>;
+  onPrepareNew(proposal: BotLearningProposal): Promise<void>;
   preparingNewSkill: boolean;
   canDeliver: boolean;
 }
@@ -1822,12 +1822,12 @@ function DecisionButtons({
     </>
   );
 }
-function decisionLabel(decision: SongLearningProposal["decision"], k: BotsKnowledgeText) {
+function decisionLabel(decision: BotLearningProposal["decision"], k: BotsKnowledgeText) {
   if (decision === "pending") return k("decisionPending");
   if (decision === "approved") return k("decisionApproved");
   return k("decisionRejected");
 }
-function ApprovalConsequence({ kind }: { kind: SongLearningProposal["kind"] }) {
+function ApprovalConsequence({ kind }: { kind: BotLearningProposal["kind"] }) {
   const k = useBotsKnowledgeText();
   return (
     <Text style={styles.muted}>
@@ -1842,7 +1842,7 @@ function ProposalEvidence({
   onRead,
 }: {
   id: string;
-  capture?: SongResearchCapture;
+  capture?: BotResearchCapture;
   disabled: boolean;
   onRead(id: string): Promise<void>;
 }) {
@@ -1896,8 +1896,8 @@ function SkillDestination({
   canDeliver,
   onApplied,
 }: {
-  selected: SongLearningProposal;
-  skills: SongKnowledgeSkill[];
+  selected: BotLearningProposal;
+  skills: BotKnowledgeSkill[];
   selection: ReturnType<typeof createBotsSkillSelection>;
   target: BotsKnowledgeTarget;
   model: BotsKnowledgeModel;

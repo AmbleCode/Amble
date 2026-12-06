@@ -28,7 +28,7 @@ import { DEFAULT_USAGE_PREFERENCES, type UsagePreferences } from "@/usage/prefer
 const fixture = vi.hoisted(() => ({
   settings: {
     managerViewEnabled: false,
-    songEnabled: true,
+    botEnabled: true,
     sidebarNavItems: [] as SidebarNavPreference[],
     sidebarFooterItems: [] as SidebarNavPreference[],
     usage: {
@@ -272,7 +272,7 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   fixture.settings = {
     managerViewEnabled: false,
-    songEnabled: true,
+    botEnabled: true,
     sidebarNavItems: [],
     sidebarFooterItems: [],
     usage: { ...DEFAULT_USAGE_PREFERENCES },

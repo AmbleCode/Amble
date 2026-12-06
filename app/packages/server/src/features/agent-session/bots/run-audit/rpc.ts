@@ -1,8 +1,8 @@
-import type { SongRunAuditRequest, SongRunAuditResult } from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditRequest, BotRunAuditResult } from "@getpaseo/protocol/bot-run-audit";
 import type { BotsRunAuditAsk } from "./ask.js";
 import { auditEntriesToCsv } from "./csv.js";
 import {
-  SONG_RUN_AUDIT_QUERY_MAX_LIMIT,
+  BOT_RUN_AUDIT_QUERY_MAX_LIMIT,
   BotsRunAuditError,
   type BotsRunAuditAccess,
 } from "./contracts.js";
@@ -13,11 +13,11 @@ export function createBotsRunAuditRpc(audit: BotsRunAuditService, asking?: BotsR
   return {
     async execute(
       access: BotsRunAuditAccess,
-      request: SongRunAuditRequest,
-    ): Promise<SongRunAuditResult> {
+      request: BotRunAuditRequest,
+    ): Promise<BotRunAuditResult> {
       if (request.action === "query") {
         const entries = await audit.query(access, request.query);
-        const limit = request.query.limit ?? SONG_RUN_AUDIT_QUERY_MAX_LIMIT;
+        const limit = request.query.limit ?? BOT_RUN_AUDIT_QUERY_MAX_LIMIT;
         // A full page may have more behind it; a short page is the end.
         const last = entries[entries.length - 1];
         return {

@@ -31,12 +31,12 @@ function fixture() {
   const agents = {
     getAgent: () => ({ ...record }),
     readCommittedTimeline,
-    getSongRunIdentity: () => null,
-  } satisfies Pick<AgentManager, "getAgent" | "readCommittedTimeline" | "getSongRunIdentity">;
+    getBotRunIdentity: () => null,
+  } satisfies Pick<AgentManager, "getAgent" | "readCommittedTimeline" | "getBotRunIdentity">;
   const ports: AgentEngineeringLearningSourcesPorts = {
     agents,
     skills: { readCatalogConfiguration: async () => null },
-    songAccess: async () => null,
+    botAccess: async () => null,
     authorizeAgent: async () => allowed,
     agentIds: async () => ["agent"],
     catalogProject: async () => ({
@@ -122,7 +122,7 @@ test("evaluation profiles come from exact immutable publication bytes, including
     },
     readRunDeliveryMetadata: async () => [],
   };
-  f.ports.songAccess = async () => ({
+  f.ports.botAccess = async () => ({
     ownerId: "owner",
     actor: "owner",
     authorize: async () => true,
@@ -200,12 +200,12 @@ test("exact canonical run snapshot plus successful same-turn tool access establi
     taskCategory: null,
     elapsedMs: null,
   });
-  f.ports.songAccess = async () => ({
+  f.ports.botAccess = async () => ({
     ownerId: "owner",
     actor: "owner",
     authorize: async () => true,
   });
-  f.ports.agents.getSongRunIdentity = () => ({
+  f.ports.agents.getBotRunIdentity = () => ({
     runToken: "canonical-token",
     turnId: "native-turn",
   });
@@ -250,7 +250,7 @@ test("exact canonical run snapshot plus successful same-turn tool access establi
     taskCategory: null,
     elapsedMs: null,
   });
-  f.ports.agents.getSongRunIdentity = () => null;
+  f.ports.agents.getBotRunIdentity = () => null;
   f.readCommittedTimeline.mockResolvedValue({ epoch: "epoch", sequence: 2, rows: [row, tool] });
   expect((await f.service.readRun(f.access, "request"))?.skills[0]).toMatchObject({
     selected: true,

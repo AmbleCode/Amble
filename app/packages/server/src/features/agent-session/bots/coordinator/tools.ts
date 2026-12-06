@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
@@ -21,8 +21,8 @@ type Register = (
 
 /** What the Coordinator tools need from the host. Registration adds no authority. */
 export interface CoordinatorToolsPort {
-  /** The owner's Bots document (host-owned `song.bots`). */
-  readDocument(): Promise<Pick<SongBotDocument, "bots" | "projects" | "spaces" | "chats">>;
+  /** The owner's Bots document (host-owned `bot.bots`). */
+  readDocument(): Promise<Pick<BotDocument, "bots" | "projects" | "spaces" | "chats">>;
   /** Every stored agent with its labels and live status. */
   agents(): Promise<readonly TeamAgent[]>;
   /** Stored schedules, for the roster's cadence and next run. Absent: the roster lists none. */
@@ -130,7 +130,7 @@ export async function coordinatorAgentScope(
   );
   const ids = new Set<string>();
   for (const agent of await port.agents()) {
-    const dotId = readSongAgentDescriptor(agent.labels)?.dotId;
+    const dotId = readBotAgentDescriptor(agent.labels)?.dotId;
     if (!agent.archived && dotId && members.has(dotId)) ids.add(agent.agentId);
   }
   return ids;

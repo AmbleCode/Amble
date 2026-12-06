@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { SessionOutboundMessage } from "../../../../server/messages.js";
 import { redactBotsAgentDiscovery } from "./redaction.js";
 
 const agent = {
   id: "agent",
-  labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: "private-specialist-definition", purpose: "retain" },
+  labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: "private-specialist-definition", purpose: "retain" },
 };
 test.each([
   { type: "fetch_agents_response", payload: { entries: [{ agent }] } },
@@ -30,7 +30,7 @@ test.each([
     const filtered = redactBotsAgentDiscovery(raw as unknown as SessionOutboundMessage);
     expect(JSON.stringify(filtered)).not.toContain("private-specialist-definition");
     expect(JSON.stringify(filtered)).toContain('"purpose":"retain"');
-    expect(agent.labels[SONG_AGENT_DESCRIPTOR_LABEL]).toBe("private-specialist-definition");
+    expect(agent.labels[BOT_AGENT_DESCRIPTOR_LABEL]).toBe("private-specialist-definition");
     if (JSON.stringify(raw).includes("Retain canonical chat"))
       expect(JSON.stringify(filtered)).toContain("Retain canonical chat");
   },

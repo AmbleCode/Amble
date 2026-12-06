@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   downgradeLiveBrowserGeneration,
   downgradeLiveBrowserRequest,
-  SongLiveBrowserRequestSchema,
-  SongLiveBrowserResultSchema,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserRequestSchema,
+  BotLiveBrowserResultSchema,
+} from "@getpaseo/protocol/bot-live-browser";
 import {
   BotsLiveBrowserHost,
   LiveBrowserControl,
@@ -54,10 +54,10 @@ describe("generation on the wire", () => {
     const s = setup();
     const withCap = await s.call(access("dev-1", true), { action: "state" });
     expect(withCap.state.generation).toBe(0);
-    expect(SongLiveBrowserResultSchema.safeParse(withCap).success).toBe(true);
+    expect(BotLiveBrowserResultSchema.safeParse(withCap).success).toBe(true);
     const without = await s.call(access("dev-1", false), { action: "state" });
     expect("generation" in without.state).toBe(false);
-    expect(SongLiveBrowserResultSchema.safeParse(without).success).toBe(true);
+    expect(BotLiveBrowserResultSchema.safeParse(without).success).toBe(true);
   });
 
   it("rises on every change of holder and not on a no-op", async () => {
@@ -82,15 +82,15 @@ describe("generation on the wire", () => {
 
   it("validates expectedGeneration", () => {
     const ok = { action: "release", botId: "b" };
-    expect(SongLiveBrowserRequestSchema.safeParse(ok).success).toBe(true);
-    expect(SongLiveBrowserRequestSchema.safeParse({ ...ok, expectedGeneration: 2 }).success).toBe(
+    expect(BotLiveBrowserRequestSchema.safeParse(ok).success).toBe(true);
+    expect(BotLiveBrowserRequestSchema.safeParse({ ...ok, expectedGeneration: 2 }).success).toBe(
       true,
     );
     for (const bad of [-1, 1.5, "2", null])
       expect(
-        SongLiveBrowserRequestSchema.safeParse({ ...ok, expectedGeneration: bad }).success,
+        BotLiveBrowserRequestSchema.safeParse({ ...ok, expectedGeneration: bad }).success,
       ).toBe(false);
-    expect(SongLiveBrowserRequestSchema.safeParse({ ...ok, extra: 1 }).success).toBe(false);
+    expect(BotLiveBrowserRequestSchema.safeParse({ ...ok, extra: 1 }).success).toBe(false);
   });
 });
 

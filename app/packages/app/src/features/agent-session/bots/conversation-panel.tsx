@@ -103,7 +103,7 @@ function BotsConversationBody(props: BotsConversationPanelProps & { tabId: strin
         styles.conversation,
         !(selection.workspaceId && selection.target) && styles.conversationDraft,
       ]}
-      testID="song-conversation"
+      testID="bot-conversation"
     >
       {selection.workspaceId && selection.target ? (
         <BotsWorkspaceConversation
@@ -151,7 +151,7 @@ export function BotsConversationPanel(props: BotsConversationPanelProps) {
           />
           <RetainedPanelActivity active={active}>
             <WorkspaceComposerEditingSessionsProvider
-              workspaceKey={`song:${selection.draftId}`}
+              workspaceKey={`bot:${selection.draftId}`}
               tabIds={tabIds}
             >
               <ComposerEditingScope
@@ -200,7 +200,7 @@ function BotsWorkspaceConversation({
   const interactive = active && inheritedActive;
   const instanceId = useId();
   const timelineSourceId = JSON.stringify([
-    "song-conversation",
+    "bot-conversation",
     selection.serverId,
     workspaceId,
     selection.dotId,
@@ -390,7 +390,7 @@ function BotsWorkspaceConversation({
       {showBrowser && !compact ? (
         <TreeRail width={railWidth} onWidthChange={takeover ? ignoreRailResize : setSplitWidth}>
           {chatView}
-          <View style={styles.conversationBrowserSide} testID="song-conversation-browser">
+          <View style={styles.conversationBrowserSide} testID="bot-conversation-browser">
             {browserView}
           </View>
         </TreeRail>
@@ -398,7 +398,7 @@ function BotsWorkspaceConversation({
         <View style={styles.conversationBodyStacked}>
           {chatView}
           {showBrowser && (
-            <View style={styles.conversationBrowser} testID="song-conversation-browser">
+            <View style={styles.conversationBrowser} testID="bot-conversation-browser">
               {browserView}
             </View>
           )}

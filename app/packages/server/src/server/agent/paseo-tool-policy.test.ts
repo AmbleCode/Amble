@@ -34,7 +34,7 @@ describe("Paseo tool policy", () => {
     ).toBe(true);
   });
 
-  test("desktop denylists use the new names without disabling Music browser tools", () => {
+  test("desktop denylists use the new names without disabling Bot browser tools", () => {
     const policy = {
       enabled: true,
       disabledTools: ["desktop_click", "desktop_scroll", "desktop_request_app_access"],

@@ -4,12 +4,12 @@ import path from "node:path";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
 import {
-  SONG_LIVE_RECORD_MAX_STEPS,
-  SongLiveBrowserRequestSchema,
-  SongLiveBrowserResultSchema,
+  BOT_LIVE_RECORD_MAX_STEPS,
+  BotLiveBrowserRequestSchema,
+  BotLiveBrowserResultSchema,
   downgradeLiveBrowserRecording,
-  type SongTeachDraft,
-} from "@getpaseo/protocol/song-live-browser";
+  type BotTeachDraft,
+} from "@getpaseo/protocol/bot-live-browser";
 import { collectorSource, parseCollectorBatch } from "./collector.js";
 import {
   buildStep,
@@ -454,7 +454,7 @@ function rig(
   };
 }
 function memoryDrafts(): TeachDraftStore {
-  interface Row extends SongTeachDraft {
+  interface Row extends BotTeachDraft {
     ownerId: string;
   }
   const rows = new Map<string, Row>();
@@ -686,7 +686,7 @@ describe("recorder service", () => {
   });
 
   it("bounds the recording: steps, bytes and time, and says it was cut", async () => {
-    const many = Array.from({ length: SONG_LIVE_RECORD_MAX_STEPS + 40 }, (_, i) =>
+    const many = Array.from({ length: BOT_LIVE_RECORD_MAX_STEPS + 40 }, (_, i) =>
       click(`Button ${i}`),
     );
     const r = rig({
@@ -695,7 +695,7 @@ describe("recorder service", () => {
     await r.recorder.start(owner(), "c", "bot-1");
     await r.tick();
     const done = await r.recorder.stop(owner(), "bot-1");
-    expect(done.steps.length).toBeLessThanOrEqual(SONG_LIVE_RECORD_MAX_STEPS);
+    expect(done.steps.length).toBeLessThanOrEqual(BOT_LIVE_RECORD_MAX_STEPS);
     expect(done.truncated).toBe(true);
     expect(JSON.stringify(done.steps).length).toBeLessThanOrEqual(24 * 1024);
     const clock = { at: 0 };
@@ -836,7 +836,7 @@ describe("host dispatch", () => {
     expect(result).not.toHaveProperty("recording");
     expect(result).not.toHaveProperty("recorded");
     const started = await h.request(owner(), { action: "record_start", botId: "bot-1" }, "s");
-    expect(SongLiveBrowserResultSchema.parse(started).recording).toMatchObject({ active: true });
+    expect(BotLiveBrowserResultSchema.parse(started).recording).toMatchObject({ active: true });
     const again = await h.request(old, { action: "state", botId: "bot-1" }, "s");
     expect(again).not.toHaveProperty("recording");
     const stopped = await h.request(owner(), { action: "record_stop", botId: "bot-1" }, "s");
@@ -887,7 +887,7 @@ describe("host dispatch", () => {
   });
 
   it("downgrade projection removes the keys an older peer rejects", () => {
-    const result = SongLiveBrowserResultSchema.parse({
+    const result = BotLiveBrowserResultSchema.parse({
       state: {
         botId: "b",
         holder: "human",
@@ -909,10 +909,10 @@ describe("host dispatch", () => {
 
   it("the request schema accepts the two new actions and rejects extra fields", () => {
     expect(
-      SongLiveBrowserRequestSchema.safeParse({ action: "record_start", botId: "b" }).success,
+      BotLiveBrowserRequestSchema.safeParse({ action: "record_start", botId: "b" }).success,
     ).toBe(true);
     expect(
-      SongLiveBrowserRequestSchema.safeParse({ action: "record_stop", botId: "b", steps: [] })
+      BotLiveBrowserRequestSchema.safeParse({ action: "record_stop", botId: "b", steps: [] })
         .success,
     ).toBe(false);
   });
@@ -1006,7 +1006,7 @@ describe("lesson step shape", () => {
   });
 
   it("projects the v1 step list for a client that predates the lesson model", async () => {
-    const { downgradeRecordedSteps } = await import("@getpaseo/protocol/song-live-browser");
+    const { downgradeRecordedSteps } = await import("@getpaseo/protocol/bot-live-browser");
     expect(
       downgradeRecordedSteps([
         { kind: "scroll", value: "down:600" },

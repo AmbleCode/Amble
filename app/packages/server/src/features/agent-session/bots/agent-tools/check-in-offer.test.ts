@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { assertBotsResponsibilityToolDispatch } from "../responsibilities/tool-dispatch.js";
 import {
@@ -24,7 +24,7 @@ const port = {
       { agentId: "owner", labels: {}, status: "idle", provider: "claude" },
       {
         agentId: "agent-a",
-        labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) },
+        labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) },
         status: "idle",
         provider: "codex",
       },

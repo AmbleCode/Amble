@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { BotsComputerTarget } from "@getpaseo/protocol/song-computer";
+import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
 import { BotsComputerService } from "./service.js";
 import { BotsComputerError } from "./contracts.js";
 import type {

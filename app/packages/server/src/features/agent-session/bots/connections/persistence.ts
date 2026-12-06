@@ -3,9 +3,9 @@ import { constants, renameSync } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import {
-  SongConnectionTargetSchema,
-  type SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionTargetSchema,
+  type BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsError,
   type BotsConnectionsPersistence,
@@ -111,7 +111,7 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
     }
     if (guardedFailure) throw guardedFailure.error;
   }
-  async loadReservation(ownerId: string, agentId: string): Promise<SongConnectionTarget | null> {
+  async loadReservation(ownerId: string, agentId: string): Promise<BotConnectionTarget | null> {
     const target = this.reservationFile(ownerId, agentId);
     if (!(await this.directoryExists(false))) return null;
     try {
@@ -128,7 +128,7 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
           size += read.bytesRead;
         }
         if (size > 16384) throw new Error("invalid reservation");
-        const parsed = SongConnectionTargetSchema.parse(
+        const parsed = BotConnectionTargetSchema.parse(
           JSON.parse(bytes.subarray(0, size).toString("utf8")),
         );
         if (parsed.agentId !== agentId) throw new Error("invalid reservation");
@@ -141,8 +141,8 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
       throw new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
     }
   }
-  async reserve(ownerId: string, target: SongConnectionTarget) {
-    const parsed = SongConnectionTargetSchema.parse(target);
+  async reserve(ownerId: string, target: BotConnectionTarget) {
+    const parsed = BotConnectionTargetSchema.parse(target);
     const existing = await this.loadReservation(ownerId, target.agentId);
     if (existing) {
       if (JSON.stringify(existing) !== JSON.stringify(parsed))

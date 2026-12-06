@@ -3,16 +3,16 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongOwnerApprovalRow,
-  SongOwnerApprovalsRequest,
-  SongOwnerApprovalsResult,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalRow,
+  BotOwnerApprovalsRequest,
+  BotOwnerApprovalsResult,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { OwnerApprovalCard } from "./approval-card";
 
 const host = vi.hoisted(() => ({
-  rows: [] as SongOwnerApprovalRow[],
-  requests: [] as SongOwnerApprovalsRequest[],
+  rows: [] as BotOwnerApprovalRow[],
+  requests: [] as BotOwnerApprovalsRequest[],
   outcome: "approved" as "approved" | "declined",
   refuse: false,
 }));
@@ -20,14 +20,14 @@ vi.mock("../host-capabilities", () => ({
   supportsBotsOwnerApprovals: () => true,
   requestBotsOwnerApprovals: async (
     _serverId: string,
-    request: SongOwnerApprovalsRequest,
-  ): Promise<SongOwnerApprovalsResult> => {
+    request: BotOwnerApprovalsRequest,
+  ): Promise<BotOwnerApprovalsResult> => {
     host.requests.push(request);
     if (request.action === "decide") {
       if (host.refuse) throw new Error("SONG_OWNER_APPROVAL_DENIED");
-      return { outcome: host.outcome, approvals: [] } as unknown as SongOwnerApprovalsResult;
+      return { outcome: host.outcome, approvals: [] } as unknown as BotOwnerApprovalsResult;
     }
-    return { approvals: host.rows } as unknown as SongOwnerApprovalsResult;
+    return { approvals: host.rows } as unknown as BotOwnerApprovalsResult;
   },
 }));
 vi.mock("@/runtime/host-runtime", () => ({
@@ -72,7 +72,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-const row = (patch: Partial<SongOwnerApprovalRow> = {}): SongOwnerApprovalRow =>
+const row = (patch: Partial<BotOwnerApprovalRow> = {}): BotOwnerApprovalRow =>
   ({
     id: "ap1",
     kind: "assign_bot",
@@ -82,7 +82,7 @@ const row = (patch: Partial<SongOwnerApprovalRow> = {}): SongOwnerApprovalRow =>
     expiresAt: Date.now() + 3_600_000,
     answers: ["once", "conversation", "always"],
     ...patch,
-  }) as SongOwnerApprovalRow;
+  }) as BotOwnerApprovalRow;
 
 const REQUEST = { approvalId: "ap1", expiresAt: Date.now() + 3_600_000 };
 

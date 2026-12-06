@@ -56,7 +56,7 @@ for (const width of [1100, 390]) {
     await act(async () => root.render(<DotSettings {...buildProps()} />));
     try {
       await act(async () => {
-        await page.getByTestId("song-settings-spaces-toggle").click();
+        await page.getByTestId("bot-settings-spaces-toggle").click();
       });
       const notice = page.getByText("SONG_PAGES_SPACE_NOT_LINKED", { exact: false });
       await expect.element(notice).toBeVisible();

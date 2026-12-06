@@ -1,11 +1,11 @@
 import {
-  SongLiveBrowserRequestSchema,
+  BotLiveBrowserRequestSchema,
   downgradeRecorded,
-  type SongLiveBrowserRequest,
-  type SongLiveBrowserResult,
-  type SongTeachDraft,
-  type SongTeachDraftSummary,
-} from "@getpaseo/protocol/song-live-browser";
+  type BotLiveBrowserRequest,
+  type BotLiveBrowserResult,
+  type BotTeachDraft,
+  type BotTeachDraftSummary,
+} from "@getpaseo/protocol/bot-live-browser";
 import { LiveBrowserError, type LiveBrowserAccess, type LiveFrame } from "./contracts.js";
 import type { LiveFrameStore } from "./frames.js";
 import type { LiveBrowserControl } from "./control.js";
@@ -40,9 +40,9 @@ export class BotsLiveBrowserHost {
     access: LiveBrowserAccess,
     raw: unknown,
     sessionId: string,
-  ): Promise<SongLiveBrowserResult> {
+  ): Promise<BotLiveBrowserResult> {
     if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
-    const parsed = SongLiveBrowserRequestSchema.safeParse(raw);
+    const parsed = BotLiveBrowserRequestSchema.safeParse(raw);
     if (!parsed.success) throw new LiveBrowserError("SONG_LIVE_INVALID");
     const req = parsed.data;
     return req.action === "preview"
@@ -52,16 +52,16 @@ export class BotsLiveBrowserHost {
 
   private async apply(
     access: LiveBrowserAccess,
-    req: Exclude<SongLiveBrowserRequest, { action: "preview" }>,
+    req: Exclude<BotLiveBrowserRequest, { action: "preview" }>,
     sessionId: string,
-  ): Promise<SongLiveBrowserResult> {
+  ): Promise<BotLiveBrowserResult> {
     const { session, control } = this.ports;
     const ref = { botId: req.botId };
     let frame: LiveFrame | null = null;
     let paused: "secret" | null = null;
     let stopped: TeachStopResult | undefined;
-    let teachDrafts: SongTeachDraftSummary[] | undefined;
-    let teachDraft: SongTeachDraft | undefined;
+    let teachDrafts: BotTeachDraftSummary[] | undefined;
+    let teachDraft: BotTeachDraft | undefined;
     switch (req.action) {
       case "state":
         break;
@@ -138,10 +138,7 @@ export class BotsLiveBrowserHost {
    * The tab an agent (`botId` carries its id) is driving, with one frame (ADR-0362). No computer
    * grant: the agent drove this tab itself. Nothing while a person holds the browser.
    */
-  private async preview(
-    access: LiveBrowserAccess,
-    agentId: string,
-  ): Promise<SongLiveBrowserResult> {
+  private async preview(access: LiveBrowserAccess, agentId: string): Promise<BotLiveBrowserResult> {
     const { session, activity } = this.ports;
     if (!activity) throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
     const held = () => session.state(access, { botId: agentId }).holder === "human";
@@ -182,13 +179,13 @@ export class BotsLiveBrowserHost {
     access: LiveBrowserAccess,
     action: "list",
     botId: string,
-  ): Promise<SongTeachDraftSummary[]>;
+  ): Promise<BotTeachDraftSummary[]>;
   private async teach(
     access: LiveBrowserAccess,
     action: "get",
     botId: string,
     draftId: string,
-  ): Promise<SongTeachDraft>;
+  ): Promise<BotTeachDraft>;
   private async teach(
     access: LiveBrowserAccess,
     action: "delete",
@@ -200,7 +197,7 @@ export class BotsLiveBrowserHost {
     action: "list" | "get" | "delete",
     botId: string,
     draftId?: string,
-  ): Promise<SongTeachDraftSummary[] | SongTeachDraft | void> {
+  ): Promise<BotTeachDraftSummary[] | BotTeachDraft | void> {
     const recorder = this.ports.recorder;
     if (!recorder || access.supportsDrafts?.() !== true)
       throw new LiveBrowserError("SONG_LIVE_INVALID");
@@ -220,7 +217,7 @@ export class BotsLiveBrowserHost {
     access: LiveBrowserAccess,
     botId: string,
     stopped: TeachStopResult | undefined,
-  ): Pick<SongLiveBrowserResult, "recording" | "recorded" | "teachDraftSummary"> {
+  ): Pick<BotLiveBrowserResult, "recording" | "recorded" | "teachDraftSummary"> {
     const recorder = this.ports.recorder;
     if (!recorder || access.supportsRecorder?.() !== true) return {};
     const recording = recorder.state(botId, access.principalId);

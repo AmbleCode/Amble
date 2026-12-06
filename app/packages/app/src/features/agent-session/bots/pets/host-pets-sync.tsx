@@ -15,7 +15,7 @@ function HostPetLibrary({ serverId }: { serverId: string }) {
     isHostRuntimeConnected(runtime) &&
     info?.permissions?.includes("daemon.manage") === true &&
     info.features?.songPetLibrary === true &&
-    typeof client.songPets === "function";
+    typeof client.botPets === "function";
   const epoch = runtime?.connectionEpoch;
   useEffect(() => {
     if (!usable || !client) return undefined;

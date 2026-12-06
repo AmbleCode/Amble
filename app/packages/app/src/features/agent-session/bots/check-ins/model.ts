@@ -197,7 +197,7 @@ export function classifyCheckInError(error: unknown): { kind: CheckInFailure; co
   let text = "";
   if (error instanceof Error) text = error.message;
   else if (typeof error === "string") text = error;
-  const code = /\b(?:SCHEDULE|SONG)_[A-Z_]+\b/.exec(text)?.[0] ?? "CHECK_IN_UNAVAILABLE";
+  const code = /\b(?:SCHEDULE|BOT)_[A-Z_]+\b/.exec(text)?.[0] ?? "CHECK_IN_UNAVAILABLE";
   if (code.endsWith("TARGET_BUSY") || code.endsWith("RUN_IN_PROGRESS"))
     return { kind: "busy", code };
   if (code === "SONG_RUNTIME_PAUSED") return { kind: "paused", code };

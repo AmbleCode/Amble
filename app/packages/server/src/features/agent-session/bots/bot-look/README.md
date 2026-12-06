@@ -1,6 +1,6 @@
 # The computer's Bot look
 
-One host-owned value, `pet` or `orb`, at `<paseoHome>/song/bots/look.json`. It is the global look
+One host-owned value, `pet` or `orb`, at `<paseoHome>/bot/bots/look.json`. It is the global look
 for every Bot drawn for this computer, so every device paired with the computer shows the same one.
 The per-Bot choice stays in the Bots document (`Dot.mascot`); this service never reads or writes
 that document.

@@ -1,19 +1,19 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
-  SongComputerActionSchema,
-  SongComputerRequestSchema,
-  SongComputerStatusSchema,
-  SongComputerJournalEntrySchema,
-  SongComputerTargetSchema,
-  type SongComputerAction,
-  type SongComputerActionResult,
-  type SongComputerGrant,
-  type SongComputerHostBrowserStatus,
-  type SongComputerJournalEntry,
-  type SongComputerRequest,
-  type SongComputerStatus,
-  type SongComputerTarget as BotsComputerTarget,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerActionSchema,
+  BotComputerRequestSchema,
+  BotComputerStatusSchema,
+  BotComputerJournalEntrySchema,
+  BotComputerTargetSchema,
+  type BotComputerAction,
+  type BotComputerActionResult,
+  type BotComputerGrant,
+  type BotComputerHostBrowserStatus,
+  type BotComputerJournalEntry,
+  type BotComputerRequest,
+  type BotComputerStatus,
+  type BotComputerTarget as BotsComputerTarget,
+} from "@getpaseo/protocol/bot-computer";
 import {
   BrowserAutomationResultSchema,
   type BrowserAutomationCommand,
@@ -45,7 +45,7 @@ function fail(code: string, detail?: Readonly<Record<string, unknown>>): never {
   throw new BotsComputerError(code, detail);
 }
 /** COMPAT(botComputerPolicy): browser action -> the policy kind it is judged as; null = observation. */
-function policyKind(action: SongComputerAction): ComputerActionKind | null {
+function policyKind(action: BotComputerAction): ComputerActionKind | null {
   if (action.action === "navigate") return "navigate";
   if (action.action === "click" || action.action === "type" || action.action === "key")
     return "interact";
@@ -104,7 +104,7 @@ const hostOf = (url: string | null | undefined): string | null => {
     return null;
   }
 };
-/** Explicit Song grants layer on top of the existing workspace/browser owner. */
+/** Explicit Bot grants layer on top of the existing workspace/browser owner. */
 export class BotsComputerService {
   private tail: Promise<unknown> = Promise.resolve();
   private readonly snapshots = new Map<string, Snapshot>();
@@ -215,7 +215,7 @@ export class BotsComputerService {
   private async grant(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    expected?: SongComputerGrant,
+    expected?: BotComputerGrant,
     signal?: AbortSignal,
   ) {
     const scope = await this.check(access, target, signal);
@@ -251,7 +251,7 @@ export class BotsComputerService {
     access: BotsComputerAccess,
     target: BotsComputerTarget,
     scope: BotsComputerScope,
-    previous: SongComputerGrant | undefined,
+    previous: BotComputerGrant | undefined,
     signal?: AbortSignal,
   ): Promise<{ browserId: string; fresh: boolean }> {
     const port = this.ports.hostBrowser;
@@ -287,10 +287,10 @@ export class BotsComputerService {
   }
   /** A tab this feature opened that the saved grants no longer use; foreign tabs never qualify. */
   private releasableHostTab(
-    action: SongComputerRequest["action"],
-    previous: SongComputerGrant | undefined,
-    grant: SongComputerGrant,
-    grants: SongComputerGrant[],
+    action: BotComputerRequest["action"],
+    previous: BotComputerGrant | undefined,
+    grant: BotComputerGrant,
+    grants: BotComputerGrant[],
   ): string | undefined {
     if (!previous || !this.hostTabs.has(previous.browserId)) return undefined;
     const others = grants.filter((item) => item.agentId !== grant.agentId);
@@ -311,25 +311,25 @@ export class BotsComputerService {
   }
   async request(
     access: BotsComputerAccess,
-    raw: Extract<SongComputerRequest, { action: "host_browser_status" }>,
+    raw: Extract<BotComputerRequest, { action: "host_browser_status" }>,
     signal?: AbortSignal,
-  ): Promise<SongComputerHostBrowserStatus>;
+  ): Promise<BotComputerHostBrowserStatus>;
   async request(
     access: BotsComputerAccess,
-    raw: Exclude<SongComputerRequest, { action: "host_browser_status" }>,
+    raw: Exclude<BotComputerRequest, { action: "host_browser_status" }>,
     signal?: AbortSignal,
-  ): Promise<SongComputerStatus>;
+  ): Promise<BotComputerStatus>;
   async request(
     access: BotsComputerAccess,
-    raw: SongComputerRequest,
+    raw: BotComputerRequest,
     signal?: AbortSignal,
-  ): Promise<SongComputerStatus | SongComputerHostBrowserStatus>;
+  ): Promise<BotComputerStatus | BotComputerHostBrowserStatus>;
   async request(
     access: BotsComputerAccess,
-    raw: SongComputerRequest,
+    raw: BotComputerRequest,
     signal?: AbortSignal,
-  ): Promise<SongComputerStatus | SongComputerHostBrowserStatus> {
-    const parsed = SongComputerRequestSchema.safeParse(raw);
+  ): Promise<BotComputerStatus | BotComputerHostBrowserStatus> {
+    const parsed = BotComputerRequestSchema.safeParse(raw);
     if (!parsed.success) fail("SONG_COMPUTER_INVALID");
     const request = parsed.data;
     if (access.actor !== "owner") fail("SONG_COMPUTER_DENIED");
@@ -372,7 +372,7 @@ export class BotsComputerService {
         const granting = request.action === "grant" || request.action === "grant_host_browser";
         if (!previous && state.grants.length >= 512) fail("SONG_COMPUTER_LIMIT");
         this.operations.get(this.key(access.ownerId, request.agentId))?.abort();
-        const grant: SongComputerGrant = {
+        const grant: BotComputerGrant = {
           serverId: request.serverId,
           agentId: request.agentId,
           dotId: request.dotId,
@@ -385,7 +385,7 @@ export class BotsComputerService {
         };
         state.grants = [...state.grants.filter((item) => item.agentId !== request.agentId), grant];
         const now = this.now();
-        const ownerEntry: SongComputerJournalEntry = {
+        const ownerEntry: BotComputerJournalEntry = {
           serverId: request.serverId,
           agentId: request.agentId,
           dotId: request.dotId,
@@ -405,7 +405,7 @@ export class BotsComputerService {
         superseded = this.releasableHostTab(request.action, previous, grant, state.grants);
       }
       const currentScope = await this.check(access, request, signal);
-      return SongComputerStatusSchema.parse({
+      return BotComputerStatusSchema.parse({
         target: {
           serverId: request.serverId,
           agentId: request.agentId,
@@ -431,7 +431,7 @@ export class BotsComputerService {
     return status;
   }
   private displayGrant(
-    grants: SongComputerGrant[],
+    grants: BotComputerGrant[],
     target: BotsComputerTarget,
     bindingRevision: number,
   ) {
@@ -447,14 +447,14 @@ export class BotsComputerService {
         grant.serverId === target.serverId,
     };
   }
-  private async record(ownerId: string, entry: SongComputerJournalEntry) {
+  private async record(ownerId: string, entry: BotComputerJournalEntry) {
     return this.serial(async () => {
       const state = await this.state(ownerId);
       state.journal = [...state.journal.filter((item) => item.id !== entry.id), entry].slice(-200);
       await this.ports.persistence.save(ownerId, state);
     });
   }
-  private command(action: SongComputerAction, browserId: string): BrowserAutomationCommand {
+  private command(action: BotComputerAction, browserId: string): BrowserAutomationCommand {
     if (action.action === "read" || action.action === "snapshot")
       return { command: "snapshot", args: { browserId } };
     if (action.action === "type")
@@ -475,8 +475,8 @@ export class BotsComputerService {
   private async freshInput(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
-    grant: SongComputerGrant,
+    action: BotComputerAction,
+    grant: BotComputerGrant,
     signal: AbortSignal,
     runtimeRevision: number,
   ) {
@@ -672,8 +672,8 @@ export class BotsComputerService {
   private async enforceRequest(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
-    grant: SongComputerGrant,
+    action: BotComputerAction,
+    grant: BotComputerGrant,
     policy: ComputerPolicy,
     signal: AbortSignal,
   ) {
@@ -700,7 +700,7 @@ export class BotsComputerService {
   private async approvalGate(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
+    action: BotComputerAction,
     kind: ComputerActionKind,
     url: string | null,
     policy: ComputerPolicy,
@@ -737,7 +737,7 @@ export class BotsComputerService {
   private businessKind(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
+    action: BotComputerAction,
     url: string | null,
   ): BotsActionKind {
     if (action.action !== "click" && action.action !== "type") return "other";
@@ -825,7 +825,7 @@ export class BotsComputerService {
   private async reviewOutcome(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
+    action: BotComputerAction,
     described: ReturnType<typeof describeComputerAction>,
     business: BotsActionKind,
     digest: string,
@@ -878,7 +878,7 @@ export class BotsComputerService {
   private async holdForApproval(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
+    action: BotComputerAction,
     kind: ComputerActionKind,
     url: string | null,
     policy: ComputerPolicy,
@@ -952,8 +952,8 @@ export class BotsComputerService {
   private async enforceResult(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
-    grant: SongComputerGrant,
+    action: BotComputerAction,
+    grant: BotComputerGrant,
     policy: ComputerPolicy,
     result: BrowserAutomationResult,
     signal: AbortSignal,
@@ -987,7 +987,7 @@ export class BotsComputerService {
         never ? BOT_APPROVAL_DIAGNOSTIC_CODES.NEVER_ALLOWED : undefined,
       );
   }
-  private failedEntry(entry: SongComputerJournalEntry, error: unknown, interrupted: boolean) {
+  private failedEntry(entry: BotComputerJournalEntry, error: unknown, interrupted: boolean) {
     const paused =
       error instanceof Error && /^SONG_RUNTIME_(?:PAUSED|CANCELLED)$/.test(error.message);
     entry.status = paused || interrupted ? "interrupted" : "failed";
@@ -999,7 +999,7 @@ export class BotsComputerService {
   private async auditStart(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    action: SongComputerAction,
+    action: BotComputerAction,
   ): Promise<string | null> {
     if (!this.ports.audit || !policyKind(action)) return null;
     try {
@@ -1019,11 +1019,11 @@ export class BotsComputerService {
   async action(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
-    raw: SongComputerAction,
+    raw: BotComputerAction,
     signal?: AbortSignal,
-  ): Promise<SongComputerActionResult> {
-    if (!SongComputerTargetSchema.safeParse(target).success) fail("SONG_COMPUTER_INVALID");
-    const parsed = SongComputerActionSchema.safeParse(raw);
+  ): Promise<BotComputerActionResult> {
+    if (!BotComputerTargetSchema.safeParse(target).success) fail("SONG_COMPUTER_INVALID");
+    const parsed = BotComputerActionSchema.safeParse(raw);
     if (!parsed.success) fail("SONG_COMPUTER_INVALID");
     const action = parsed.data;
     const grant = await this.grant(access, target, undefined, signal);
@@ -1032,7 +1032,7 @@ export class BotsComputerService {
     this.busy.add(key);
     const controller = new AbortController();
     this.operations.set(key, controller);
-    const entry: SongComputerJournalEntry = {
+    const entry: BotComputerJournalEntry = {
       ...target,
       id: this.newId(),
       action: action.action,
@@ -1118,7 +1118,7 @@ export class BotsComputerService {
     event: {
       callId: string;
       action: "files_read" | "files_write" | "files_list" | "shell";
-      status: SongComputerJournalEntry["status"];
+      status: BotComputerJournalEntry["status"];
       at: number;
     },
   ) {
@@ -1132,7 +1132,7 @@ export class BotsComputerService {
       const previous = state.journal.find((entry) => entry.id === id);
       // Replayed or delayed running events cannot resurrect a terminal action.
       if (previous && (event.at < previous.updatedAt || previous.status !== "working")) return;
-      const parsed = SongComputerJournalEntrySchema.safeParse({
+      const parsed = BotComputerJournalEntrySchema.safeParse({
         ...target,
         id,
         actor: "agent",

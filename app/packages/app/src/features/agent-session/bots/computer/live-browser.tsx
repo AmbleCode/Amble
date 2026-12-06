@@ -10,11 +10,11 @@ import {
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
-  SongLiveBrowserResult,
-  SongLiveFrame,
-  SongLiveRecorded,
-  SongTeachDraftSummary,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserResult,
+  BotLiveFrame,
+  BotLiveRecorded,
+  BotTeachDraftSummary,
+} from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
 import { botsComputerLiveKeys } from "./computer-pane-keys";
@@ -52,13 +52,13 @@ const LIVE_KEYBOARD_KEYS = [
 
 /** `frame` is null while capture is paused because a secret field has focus. */
 export interface LiveFrameUpdate {
-  frame: SongLiveFrame | null;
+  frame: BotLiveFrame | null;
   paused: boolean;
 }
 
 /** Injected by the screen that owns the host connection; this view holds no credentials. */
 export interface LiveBrowserPorts {
-  state(): Promise<SongLiveBrowserResult>;
+  state(): Promise<BotLiveBrowserResult>;
   screenshot(signal: AbortSignal): Promise<LiveFrameUpdate>;
   take(): Promise<void>;
   /** COMPAT(songLiveBrowserHelpCancel): the host can end a waiting request without take-over. */
@@ -79,8 +79,8 @@ export interface LiveBrowserPorts {
 
 /** COMPAT(songTeachDrafts, ADR-0162): `draft` is absent on a host that keeps no recorded lessons. */
 export interface TeachRecorderStop {
-  recorded: SongLiveRecorded;
-  draft?: SongTeachDraftSummary;
+  recorded: BotLiveRecorded;
+  draft?: BotTeachDraftSummary;
 }
 
 const STATUS: Record<LiveViewKind, string> = {
@@ -122,8 +122,8 @@ export function useLiveBrowser({
   watchScreen?: boolean;
 }) {
   const { t } = useTranslation();
-  const [result, setResult] = useState<SongLiveBrowserResult | null>(null);
-  const [frame, setFrame] = useState<SongLiveFrame | null>(null);
+  const [result, setResult] = useState<BotLiveBrowserResult | null>(null);
+  const [frame, setFrame] = useState<BotLiveFrame | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [frameErrorCode, setFrameErrorCode] = useState<string | null>(null);
@@ -336,7 +336,7 @@ export function BotsLiveBrowserView({
   const state = result?.state ?? null;
   if (!state || !model) {
     return (
-      <View style={styles.section} testID="song-live-browser">
+      <View style={styles.section} testID="bot-live-browser">
         <Text style={styles.muted}>{error ?? t("Loading browser view")}</Text>
       </View>
     );
@@ -347,7 +347,7 @@ export function BotsLiveBrowserView({
   // tab would be a different page, so the view says what it cannot show and offers no take-over.
   const otherBrowser = (live.errorCode ?? live.frameErrorCode) === "SONG_LIVE_OTHER_WORKSPACE";
   return (
-    <View style={styles.section} testID="song-live-browser">
+    <View style={styles.section} testID="bot-live-browser">
       <View style={styles.between}>
         <Text style={styles.text} accessibilityRole="header">
           {t(otherBrowser ? "A different browser" : STATUS[model.kind])}
@@ -370,7 +370,7 @@ export function BotsLiveBrowserView({
       </View>
       <LiveNotes result={result} reason={showReason ? reason : ""} />
       {otherBrowser && (
-        <Text style={styles.muted} testID="song-live-browser-other">
+        <Text style={styles.muted} testID="bot-live-browser-other">
           {t("The Bot is using a browser this view cannot show.")}
         </Text>
       )}
@@ -391,7 +391,7 @@ export function BotsLiveBrowserView({
   );
 }
 
-function LiveNotes({ result, reason }: { result: SongLiveBrowserResult | null; reason: string }) {
+function LiveNotes({ result, reason }: { result: BotLiveBrowserResult | null; reason: string }) {
   const { t } = useTranslation();
   if (!result) return null;
   return (
@@ -452,7 +452,7 @@ export function LivePage({
   compact,
   send,
 }: {
-  frame: SongLiveFrame | null;
+  frame: BotLiveFrame | null;
   paused: boolean;
   /** Screenshots keep failing and none has arrived: say so instead of waiting. */
   unavailable?: boolean;
@@ -519,7 +519,7 @@ export function LivePage({
   // The stage keeps a real height so the footer and the Bot chip never collapse onto it.
   if (!frame)
     return (
-      <View style={cardStyles.placeholder} testID="song-live-browser-placeholder">
+      <View style={cardStyles.placeholder} testID="bot-live-browser-placeholder">
         <Text style={styles.muted}>
           {unavailable ? t("Browser view is unavailable.") : t("Waiting for the first frame")}
         </Text>

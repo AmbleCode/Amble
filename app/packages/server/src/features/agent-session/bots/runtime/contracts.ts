@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { SongRuntimeCleanup, SongRuntimeOperationKind } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeCleanup, BotRuntimeOperationKind } from "@getpaseo/protocol/bot-runtime";
 
 export type BotsRuntimeCode =
   | "SONG_RUNTIME_DENIED"
@@ -12,7 +12,7 @@ export type BotsRuntimeCode =
 export class BotsRuntimeError extends Error {
   constructor(readonly code: BotsRuntimeCode) {
     super(code);
-    this.name = "SongRuntimeError";
+    this.name = "BotRuntimeError";
   }
 }
 const revision = z.number().int().safe().nonnegative();
@@ -56,15 +56,15 @@ export interface BotsRuntimeAccess {
 }
 export interface BotsRuntimeActiveOperation {
   id: string;
-  kind: SongRuntimeOperationKind;
+  kind: BotRuntimeOperationKind;
   /** Must capture an exact run/call identity; never stop an unobserved replacement. */
   stop(): Promise<"stopped" | "not_current">;
 }
 export interface BotsRuntimePorts {
   persistence: BotsRuntimePersistence;
   /** Trusted current host binding, including previously enrolled managed Slack agents. */
-  isSongAgent(ownerId: string, agentId: string): Promise<boolean>;
-  /** Snapshot only this owner's Song operations. No unrelated agent-wide stop. */
+  isBotAgent(ownerId: string, agentId: string): Promise<boolean>;
+  /** Snapshot only this owner's Bot operations. No unrelated agent-wide stop. */
   activeOperations?(ownerId: string): Promise<BotsRuntimeActiveOperation[]>;
   now?(): number;
   newId?(): string;
@@ -77,4 +77,4 @@ export interface BotsRuntimeLease {
   assertCurrent(): Promise<void>;
   release(outcome?: "stopped" | "failed"): void;
 }
-export type { SongRuntimeCleanup };
+export type { BotRuntimeCleanup };

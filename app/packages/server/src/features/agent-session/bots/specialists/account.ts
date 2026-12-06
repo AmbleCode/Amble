@@ -1,6 +1,6 @@
 import { BotsSpecialistsError, type BotsSpecialistsPersistence } from "./contracts.js";
 import { BotsSpecialistsService } from "./service.js";
-import type { SongSpecialistsRequest } from "@getpaseo/protocol/song-specialists";
+import type { BotSpecialistsRequest } from "@getpaseo/protocol/bot-specialists";
 
 export interface BotsAccountAccess {
   callerId: string;
@@ -23,7 +23,7 @@ export class BotsAccountSpecialistsService {
     return !!userId && this.ports.allowsCaller(callerId, userId);
   }
 
-  async execute(access: BotsAccountAccess, userId: string, request: SongSpecialistsRequest) {
+  async execute(access: BotsAccountAccess, userId: string, request: BotSpecialistsRequest) {
     const current = () =>
       access.current() &&
       this.ports.ownerAccountId() === userId &&

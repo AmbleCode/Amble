@@ -64,7 +64,7 @@ function fixture(options: { bound?: boolean; recorded?: string } = {}) {
     },
   };
 }
-describe("Music computer host composition", () => {
+describe("Bot computer host composition", () => {
   it("projects canonical file/shell status without arguments, paths or output", () => {
     const event = canonicalComputerObservation(
       "agent",
@@ -119,7 +119,7 @@ describe("Music computer host composition", () => {
     f.host.service.dispose();
     f.pages.dispose();
   });
-  it("revoked Music callers never fall through to unrestricted raw browser tools", async () => {
+  it("revoked Bot callers never fall through to unrestricted raw browser tools", async () => {
     const f = fixture();
     f.revoke();
     expect(await f.host.tools.resolve("agent")).toBeNull();

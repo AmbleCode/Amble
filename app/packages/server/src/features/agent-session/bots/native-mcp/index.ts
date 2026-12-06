@@ -94,7 +94,7 @@ export class BotsNativeMcpAuthority {
     if (
       !(slack ? await this.isSlackProfile(agentId) : await this.isManaged(agentId)) ||
       !(slack
-        ? await session.verifySongSlackToolProfile?.()
+        ? await session.verifyBotSlackToolProfile?.()
         : await session.verifyNativeMcpIsolation?.("amble-only"))
     )
       return false;
@@ -109,7 +109,7 @@ export class BotsNativeMcpAuthority {
     if (!(launch.slack ? await this.isSlackProfile(agentId) : await this.isManaged(agentId)))
       return false;
     const verified = launch.slack
-      ? await session.verifySongSlackToolProfile?.()
+      ? await session.verifyBotSlackToolProfile?.()
       : await session.verifyNativeMcpIsolation?.("amble-only");
     return (
       verified === true &&

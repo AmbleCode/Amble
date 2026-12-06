@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { redactBotsSecrets } from "../../../integrations/song-mcp/validation.js";
+import { redactBotsSecrets } from "../../../integrations/bot-mcp/validation.js";
 import { mcpConfigSecrets } from "../../safety/mcp-network-admission/index.js";
 import { offerCheckIn } from "./agent-tools/check-in-offer.js";
 import {

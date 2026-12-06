@@ -78,7 +78,7 @@ test("busy work defers and only the manager-observed schedule identity admits cu
     f.runtime.dispose();
   }
 });
-test("existing Music pause aborts native initialization synchronously and disposal leaves due work deferred", async () => {
+test("existing Bot pause aborts native initialization synchronously and disposal leaves due work deferred", async () => {
   const f = fixture(),
     host = await f.create();
   try {

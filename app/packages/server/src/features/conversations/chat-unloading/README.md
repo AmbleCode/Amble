@@ -11,7 +11,7 @@ release (default on, ten minutes), grace and visible-chat memory-pressure opt-in
 `unload_agent` delegates to the same safe release. Retained caller identity and
 current Owner/Developer grants authorize the target project; unbound native schemas
 cannot execute. Only the authenticated top-level MCP request composition sets the
-owner endpoint flag. Voice/Manager/Song/provider catalogs retain their owners.
+owner endpoint flag. Voice/Manager/Bot/provider catalogs retain their owners.
 
 Idle unloading (`idleChatUnloadAfterMinutes`, default 2, 0 is Off) extends the same release to
 visible chats: any chat, hidden or visible, that stays idle for the chosen time is released

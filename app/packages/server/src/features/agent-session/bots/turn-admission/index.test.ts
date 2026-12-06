@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "./index.js";
 import { BotsPagesService } from "../pages/index.js";
 import { BotsKnowledgeService } from "../knowledge/index.js";
-import type { SongSkillDeliverySnapshot } from "@getpaseo/protocol/song-learning";
+import type { BotSkillDeliverySnapshot } from "@getpaseo/protocol/bot-learning";
 
 const deferred = () => {
   let finish!: () => void;
@@ -17,7 +17,7 @@ const access = {
   agentId: "agent",
   authorize: async () => true,
 };
-const skillSnapshot = (id: string): SongSkillDeliverySnapshot => ({
+const skillSnapshot = (id: string): BotSkillDeliverySnapshot => ({
   id,
   agentId: "agent",
   dotId: "dot",
@@ -52,7 +52,7 @@ function fixture() {
   const stopIfCurrent = vi.fn(async () => undefined);
   const ports = {
     runtime: {
-      isSongAgent: vi.fn(async () => true),
+      isBotAgent: vi.fn(async () => true),
       assertAgentAllowed: vi.fn(async () => undefined),
       beginAgentOperation: vi.fn(async () => ({
         signal: abort.signal,
@@ -81,7 +81,7 @@ function fixture() {
     stopIfCurrent,
   };
 }
-test("ordinary Music identity with zero Spaces starts without expanding denied knowledge tools", async () => {
+test("ordinary Bot identity with zero Spaces starts without expanding denied knowledge tools", async () => {
   let pageState: unknown = null;
   let knowledgeState: unknown = null;
   const pages = new BotsPagesService({
@@ -152,7 +152,7 @@ test("legacy enrolled chats without a page binding skip optional delivery", asyn
 });
 test("non-Music turns retain their original prompt and lifecycle", async () => {
   const f = fixture();
-  f.ports.runtime.isSongAgent.mockResolvedValue(false);
+  f.ports.runtime.isBotAgent.mockResolvedValue(false);
   expect(
     await f.admission.prepare("agent", "run", "original", deferred().promise, () => true),
   ).toBe("original");

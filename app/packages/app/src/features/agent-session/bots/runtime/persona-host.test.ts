@@ -42,7 +42,7 @@ vi.mock("../device-store", () => ({
     subscribe: () => () => {},
   },
 }));
-vi.mock("../host-capabilities", () => ({ requestSongRuntime: vi.fn() }));
+vi.mock("../host-capabilities", () => ({ requestBotRuntime: vi.fn() }));
 
 afterEach(() => {
   useSessionStore.getState().clearSession("host");

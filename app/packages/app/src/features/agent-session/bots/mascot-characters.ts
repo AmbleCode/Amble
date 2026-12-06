@@ -10,14 +10,14 @@ import officeCoral from "../../../../assets/dots/office-coral.png";
 import officeSky from "../../../../assets/dots/office-sky.png";
 import officeSlate from "../../../../assets/dots/office-slate.png";
 import officeLime from "../../../../assets/dots/office-lime.png";
-import musicRose from "../../../../assets/dots/music-rose.png";
-import musicTeal from "../../../../assets/dots/music-teal.png";
-import musicButter from "../../../../assets/dots/music-butter.png";
-import musicLilac from "../../../../assets/dots/music-lilac.png";
-import musicCoral from "../../../../assets/dots/music-coral.png";
-import musicSky from "../../../../assets/dots/music-sky.png";
-import musicSlate from "../../../../assets/dots/music-slate.png";
-import musicLime from "../../../../assets/dots/music-lime.png";
+import botRose from "../../../../assets/dots/bot-rose.png";
+import botTeal from "../../../../assets/dots/bot-teal.png";
+import botButter from "../../../../assets/dots/bot-butter.png";
+import botLilac from "../../../../assets/dots/bot-lilac.png";
+import musicCoral from "../../../../assets/dots/bot-coral.png";
+import botSky from "../../../../assets/dots/bot-sky.png";
+import botSlate from "../../../../assets/dots/bot-slate.png";
+import botLime from "../../../../assets/dots/bot-lime.png";
 import makerSky from "../../../../assets/dots/maker-sky.png";
 import photoTeal from "../../../../assets/dots/photo-teal.png";
 import designLilac from "../../../../assets/dots/design-lilac.png";
@@ -50,14 +50,14 @@ const retainedCommonCharacters = [
   officeSky,
   officeSlate,
   officeLime,
-  musicRose,
-  musicTeal,
-  musicButter,
-  musicLilac,
+  botRose,
+  botTeal,
+  botButter,
+  botLilac,
   musicCoral,
-  musicSky,
-  musicSlate,
-  musicLime,
+  botSky,
+  botSlate,
+  botLime,
   makerSky,
   photoTeal,
   designLilac,

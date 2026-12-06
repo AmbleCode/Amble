@@ -7,12 +7,12 @@
  */
 import { randomUUID } from "node:crypto";
 import {
-  SongBotMemorySourceRequestSchema,
-  type SongBotMemorySourceRequest,
-  type SongBotMemorySourceResult,
-  type SongBotMemorySourceView,
-} from "@getpaseo/protocol/song-bot-memory-source";
-import type { SongConnectionMonitorSource } from "@getpaseo/protocol/song-connections";
+  BotMemorySourceRequestSchema,
+  type BotMemorySourceRequest,
+  type BotMemorySourceResult,
+  type BotMemorySourceView,
+} from "@getpaseo/protocol/bot-memory-source";
+import type { BotConnectionMonitorSource } from "@getpaseo/protocol/bot-connections";
 import type { BotsConnectionsAccess } from "../connections/contracts.js";
 import {
   BotsMemorySourceError,
@@ -43,7 +43,7 @@ const errorCode = (error: unknown): string =>
     ? (error as { code: string }).code
     : "unknown";
 
-const operationName = (source: SongConnectionMonitorSource) =>
+const operationName = (source: BotConnectionMonitorSource) =>
   source.operation.kind === "tool" ? source.operation.name : source.operation.uri;
 
 export type MemorySourceRead =
@@ -67,10 +67,10 @@ export class BotsMemorySourceService {
   /** Owner session only: `authorize` is the session's own live Owner check. */
   async execute(
     session: { authorize(): Promise<boolean> },
-    request: SongBotMemorySourceRequest,
-  ): Promise<SongBotMemorySourceResult> {
+    request: BotMemorySourceRequest,
+  ): Promise<BotMemorySourceResult> {
     await this.owner(session);
-    const parsed = SongBotMemorySourceRequestSchema.safeParse(request);
+    const parsed = BotMemorySourceRequestSchema.safeParse(request);
     if (!parsed.success) throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_INVALID");
     const input = parsed.data;
     if (input.action === "set") await this.set(session, input.agentId, input.source);
@@ -184,7 +184,7 @@ export class BotsMemorySourceService {
   private async set(
     session: { authorize(): Promise<boolean> },
     agentId: string,
-    source: SongConnectionMonitorSource,
+    source: BotConnectionMonitorSource,
   ): Promise<void> {
     if (source.target.agentId !== agentId)
       throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_INVALID");
@@ -309,7 +309,7 @@ export class BotsMemorySourceService {
     );
   }
 
-  private async view(agentId: string): Promise<SongBotMemorySourceView | null> {
+  private async view(agentId: string): Promise<BotMemorySourceView | null> {
     const record = await this.find(agentId);
     if (!record) return null;
     const off = record.status !== "needs_review" && !(await this.allowed(agentId));

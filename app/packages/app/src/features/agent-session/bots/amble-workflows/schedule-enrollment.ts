@@ -1,9 +1,9 @@
-import type { SongRuntimeRequest, SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import type { BotsConversationTarget, BotsTargetClient } from "./target";
 
 interface BotsScheduleClient extends BotsTargetClient {
   getLastServerInfoMessage?(): { features?: { songRuntime?: boolean } } | null;
-  songRuntime?(request: SongRuntimeRequest): Promise<SongRuntimeResult>;
+  songRuntime?(request: BotRuntimeRequest): Promise<BotRuntimeResult>;
 }
 
 /** Register the original conversation before an explicit scheduling action. */

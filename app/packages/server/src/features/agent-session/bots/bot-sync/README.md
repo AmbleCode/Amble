@@ -1,7 +1,7 @@
-# Music bot synchronization
+# Bot bot synchronization
 
 One host-owned `BotsService` serializes an atomic document at
-`<paseoHome>/song/bots/bots.json`. The file contains definitions, project and Space
+`<paseoHome>/bot/bots/bots.json`. The file contains definitions, project and Space
 assignment metadata, and exact conversation links. It contains no conversation
 history, composer text, page content, credentials or runtime permission grants.
 Saved provider, profile and computer selections are preferences, never authority.
@@ -36,7 +36,7 @@ Only a current Owner session can advertise or use `songBotSync`. WebSocket
 admission checks authority before parsing, Session checks it on execution and
 egress, and the service checks before parsing, after disk reads and before the
 atomic publish. Developers, app-only viewers and ordinary agent tools receive
-none of it. The separate Chords bot tools in `../song-agent-tools`
+none of it. The separate Chords bot tools in `../bot-agent-tools`
 (`list_bot_assignments`, `assign_bot`, `remove_bot`) are the only agent
 path: a current full-owner Chords caller may read or mutate this same document,
 rechecked before each read and write, and only for existing bots, Projects and

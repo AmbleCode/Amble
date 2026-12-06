@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { OwnerApprovalService } from "../owner-approvals/index.js";
 import { BotsAgentSetupService } from "./setup.js";
@@ -15,7 +15,7 @@ const descriptor = {
   createdAt: 1,
 };
 
-function document(): SongBotDocument {
+function document(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -44,13 +44,13 @@ function document(): SongBotDocument {
   };
 }
 
-function fixture(overrides: { document?: SongBotDocument; conflictOnce?: boolean } = {}) {
+function fixture(overrides: { document?: BotDocument; conflictOnce?: boolean } = {}) {
   let generation = 0;
   let current = overrides.document ?? document();
   let conflicts = overrides.conflictOnce ? 1 : 0;
   const store = {
     read: vi.fn(async () => ({ generation, document: structuredClone(current) })),
-    write: vi.fn(async (expected: number, next: SongBotDocument) => {
+    write: vi.fn(async (expected: number, next: BotDocument) => {
       if (conflicts > 0) {
         conflicts -= 1;
         generation += 1;
@@ -77,7 +77,7 @@ function fixture(overrides: { document?: SongBotDocument; conflictOnce?: boolean
         { agentId: "parent", labels: {}, status: "idle", provider: "claude" },
         {
           agentId: "agent-researcher",
-          labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) },
+          labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) },
           title: "Researcher",
           status: "idle",
           provider: "codex",
@@ -347,7 +347,7 @@ test("remove_bot drops Chords references but leaves the canonical agent alone", 
   expect(f.port.removeBotSchedules).toHaveBeenCalledWith("dot-researcher");
   expect(f.store.write).toHaveBeenCalledOnce();
   expect(f.port.enroll).not.toHaveBeenCalled();
-  const saved = (f.store.write.mock.calls[0]?.[1] ?? null) as SongBotDocument | null;
+  const saved = (f.store.write.mock.calls[0]?.[1] ?? null) as BotDocument | null;
   expect(saved).toMatchObject({
     bots: [],
     chats: [],
@@ -368,7 +368,7 @@ test("remove_bot by botId removes a leftover row but refuses one a live agent ba
   ).rejects.toThrow("CHORDS_BOT_ASSIGNMENT_INVALID");
   const result = await remove.handler({ botId: "dot-orphan" }, {});
   expect(result.structuredContent).toMatchObject({ removed: true, dotId: "dot-orphan" });
-  const saved = (f.store.write.mock.calls[0]?.[1] ?? null) as SongBotDocument | null;
+  const saved = (f.store.write.mock.calls[0]?.[1] ?? null) as BotDocument | null;
   expect(saved?.bots.map((bot) => bot.id)).toEqual(["dot-researcher"]);
 });
 

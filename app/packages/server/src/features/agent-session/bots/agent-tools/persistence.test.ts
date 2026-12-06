@@ -16,7 +16,7 @@ const receipt: BotsAgentSetupReceipt = {
   workspaceId: "workspace",
   descriptor: {
     version: 1,
-    dotId: "song",
+    dotId: "bot",
     name: "Researcher",
     instructions: "Research",
     createdAt: 1,

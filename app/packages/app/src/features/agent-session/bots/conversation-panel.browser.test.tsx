@@ -54,7 +54,7 @@ vi.mock("./computer", () => ({
   createLiveBrowserPorts: () => ({}),
   getBotCloudDesktopPort: () => ({}),
   BotsComputerPane: ({ onClose }: { onClose?: () => void }) => (
-    <div data-testid="song-live-browser">
+    <div data-testid="bot-live-browser">
       live browser
       <button type="button" aria-label="Close computer view" onClick={onClose} />
     </div>
@@ -280,7 +280,7 @@ test("Bots registers only the current visible chat and releases its exact host s
     await act(async () => root.render(<Fixture />));
     expect(container.querySelector('[data-composer-purpose="assistant"]')).toBeTruthy();
     const sourceId = observed.timeline.replaceVisibleAgentIds.mock.lastCall![0];
-    expect(JSON.parse(sourceId)[0]).toBe("song-conversation");
+    expect(JSON.parse(sourceId)[0]).toBe("bot-conversation");
     expect(observed.timeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, ["first"]);
     expect(observed.prepareTimeline).toHaveBeenLastCalledWith("host", "first");
 
@@ -516,8 +516,8 @@ test("the bot browser opens inside its own chat and closes from the view", async
   const root = createRoot(container);
   try {
     await act(async () => root.render(<Fixture />));
-    expect(container.querySelector('[data-testid="song-conversation-browser"]')).toBeTruthy();
-    expect(container.querySelector('[data-testid="song-live-browser"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="bot-conversation-browser"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="bot-live-browser"]')).toBeTruthy();
     await page.getByRole("button", { name: "Close computer view", exact: true }).click();
     expect(closeBrowser).toHaveBeenCalledOnce();
   } finally {

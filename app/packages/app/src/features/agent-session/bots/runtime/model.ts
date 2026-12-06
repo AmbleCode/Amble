@@ -1,4 +1,4 @@
-import type { SongRuntimeRequest, SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 
 export interface BotsRuntimeHost {
   hostId: string;
@@ -8,7 +8,7 @@ export interface BotsRuntimeHost {
 }
 export interface BotsRuntimeHostState extends BotsRuntimeHost {
   status: "unknown" | "loading" | "confirmed" | "pending" | "unsupported" | "failed";
-  result: SongRuntimeResult | null;
+  result: BotRuntimeResult | null;
   error: string | null;
   /** Step that produced `error`; "enroll" aborted before set_paused was sent. */
   failure: "enroll" | "request" | null;
@@ -25,7 +25,7 @@ interface SavedIntent {
   pending: PendingChange[];
 }
 export interface BotsRuntimeModelPorts {
-  request(hostId: string, request: SongRuntimeRequest): Promise<SongRuntimeResult>;
+  request(hostId: string, request: BotRuntimeRequest): Promise<BotRuntimeResult>;
   storage: { load(): unknown | Promise<unknown>; save(value: SavedIntent): void | Promise<void> };
   newId(): string;
 }
@@ -73,7 +73,7 @@ function readIntent(raw: unknown): SavedIntent {
 export class BotsRuntimePreflightError extends Error {
   constructor(readonly code: string) {
     super(code);
-    this.name = "SongRuntimePreflightError";
+    this.name = "BotRuntimePreflightError";
   }
 }
 

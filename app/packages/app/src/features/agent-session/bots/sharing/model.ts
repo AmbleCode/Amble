@@ -1,8 +1,8 @@
 import type {
-  SongSpecialistsRequest,
-  SongSpecialistsResult,
-  SharedSongSpecialist,
-} from "@getpaseo/protocol/song-specialists";
+  BotSpecialistsRequest,
+  BotSpecialistsResult,
+  SharedBotSpecialist,
+} from "@getpaseo/protocol/bot-specialists";
 import { emptyBotsPolicy, type Dot, type DotsData } from "../model";
 
 export interface BotsSharingHost {
@@ -12,9 +12,9 @@ export interface BotsSharingHost {
   supported?: boolean;
 }
 export interface BotsSharingPorts {
-  request(serverId: string, request: SongSpecialistsRequest): Promise<SongSpecialistsResult>;
+  request(serverId: string, request: BotSpecialistsRequest): Promise<BotSpecialistsResult>;
   projects(serverId: string): Promise<Array<{ id: string; name: string }>>;
-  add(record: SharedSongSpecialist): Promise<void>;
+  add(record: SharedBotSpecialist): Promise<void>;
   createId(): string;
   confirm(input: {
     title: string;
@@ -26,12 +26,12 @@ export interface BotsSharingPorts {
 
 export function sharingMutation(input: {
   dot: Pick<Dot, "id" | "name" | "instructions">;
-  record: SharedSongSpecialist | null;
+  record: SharedBotSpecialist | null;
   stop: boolean;
   audience: "owner" | "developer";
   projectId: string;
   requestId: string;
-}): SongSpecialistsRequest {
+}): BotSpecialistsRequest {
   const common = {
     id: input.dot.id,
     requestId: input.requestId,
@@ -82,7 +82,7 @@ export function sharingStatus(busy: boolean, shared: boolean, canManage: boolean
 /** Explicit private snapshot: no tool, model, Space, chat or connected-app authority transfers. */
 export function addSharedBotsCopy(
   data: DotsData,
-  source: SharedSongSpecialist,
+  source: SharedBotSpecialist,
   id: string,
 ): DotsData {
   if (!source.shared || data.dots.length >= 64 || data.dots.some((row) => row.id === id))

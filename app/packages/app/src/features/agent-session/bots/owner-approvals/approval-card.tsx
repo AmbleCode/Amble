@@ -4,9 +4,9 @@ import { ShieldCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type {
-  SongOwnerApprovalAnswer,
-  SongOwnerApprovalRow,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalAnswer,
+  BotOwnerApprovalRow,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup, type ApprovalAnswer } from "./answer-group";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -34,9 +34,9 @@ const expiryFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 const SHARED_READ_MS = 3_000;
 const sharedReads = new Map<
   string,
-  { at: number; read: Promise<readonly SongOwnerApprovalRow[]> }
+  { at: number; read: Promise<readonly BotOwnerApprovalRow[]> }
 >();
-function readApprovals(serverId: string): Promise<readonly SongOwnerApprovalRow[]> {
+function readApprovals(serverId: string): Promise<readonly BotOwnerApprovalRow[]> {
   const cached = sharedReads.get(serverId);
   if (cached && Date.now() - cached.at < SHARED_READ_MS) return cached.read;
   const read = requestBotsOwnerApprovals(serverId, { action: "list" }).then(
@@ -76,10 +76,10 @@ export function OwnerApprovalCard({
   active?: boolean;
 }): ReactElement | null {
   const { t } = useTranslation();
-  const [rows, setRows] = useState<readonly SongOwnerApprovalRow[] | null>(null);
+  const [rows, setRows] = useState<readonly BotOwnerApprovalRow[] | null>(null);
   const [readFailed, setReadFailed] = useState(false);
   const [decided, setDecided] = useState<"approved" | "declined" | null>(null);
-  const [answerChoice, setAnswerChoice] = useState<SongOwnerApprovalAnswer | null>(null);
+  const [answerChoice, setAnswerChoice] = useState<BotOwnerApprovalAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [asked, setAsked] = useState<"idle" | "sending" | "sent">("idle");
@@ -125,7 +125,7 @@ export function OwnerApprovalCard({
   }, [polling, refresh]);
 
   const decide = useCallback(
-    async (decision: "approve" | "decline", answer?: SongOwnerApprovalAnswer) => {
+    async (decision: "approve" | "decline", answer?: BotOwnerApprovalAnswer) => {
       if (!pendingId) return;
       setBusy(true);
       setError(null);

@@ -1,4 +1,4 @@
-import type { SongLiveBrowserResult } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveBrowserResult } from "@getpaseo/protocol/bot-live-browser";
 import { liveViewModel, type LiveViewAction } from "./live-browser-model";
 
 import { botsComputerPaneKeys as K } from "./computer-pane-keys";
@@ -43,7 +43,7 @@ export interface ComputerScreenInput {
   hostOnline: boolean;
   /** Host advertises `songLiveBrowser`. */
   supported: boolean;
-  result: SongLiveBrowserResult | null;
+  result: BotLiveBrowserResult | null;
   errorCode: string | null;
   /** A refresh or request failed (the code may be unknown). */
   failed: boolean;

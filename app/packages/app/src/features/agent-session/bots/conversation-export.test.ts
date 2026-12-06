@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vitest";
-import type { SongPageReview } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
 import {
   createBotsConversationExport,
   botsExportDestinations,
-  SONG_EXPORT_FAILED,
+  BOT_EXPORT_FAILED,
 } from "./conversation-export";
 
 const chat: DotChat = {
@@ -17,7 +17,7 @@ const chat: DotChat = {
   workspaceId: "workspace",
   agentId: "agent",
 };
-const review: SongPageReview = {
+const review: BotPageReview = {
   id: "review",
   requestId: "request",
   digest: "a".repeat(64),
@@ -100,7 +100,7 @@ test("eligible destinations preserve authorization and exact computer scope, def
 });
 test("opening and selection do not dispatch; pending survives close/reopen and blocks duplicates", async () => {
   const f = fixture();
-  const result = deferred<SongPageReview>();
+  const result = deferred<BotPageReview>();
   f.ports.exportConversation.mockImplementation(() => result.promise);
   f.model.open(chat);
   expect(f.ports.exportConversation).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ test("opening and selection do not dispatch; pending survives close/reopen and b
 });
 test("late completion belongs only to its originating conversation", async () => {
   const f = fixture();
-  const result = deferred<SongPageReview>();
+  const result = deferred<BotPageReview>();
   f.ports.exportConversation.mockImplementation(() => result.promise);
   f.model.open(chat);
   const pending = f.model.prepare(chat);
@@ -143,9 +143,9 @@ test("revocation before dispatch prevents export; a changed Space binding cannot
   saved.resolve();
   await pending;
   expect(f.ports.exportConversation).not.toHaveBeenCalled();
-  expect(f.model.view(chat).form?.error).toBe(SONG_EXPORT_FAILED);
+  expect(f.model.view(chat).form?.error).toBe(BOT_EXPORT_FAILED);
   const second = fixture();
-  const result = deferred<SongPageReview>();
+  const result = deferred<BotPageReview>();
   second.ports.exportConversation.mockImplementation(() => result.promise);
   second.model.open(chat);
   const sending = second.model.prepare(chat);
@@ -173,7 +173,7 @@ test.each(["source", "space", "kind"])(
     await f.model.prepare(chat);
     expect(f.model.view(chat).form).toMatchObject({
       phase: "uncertain",
-      error: SONG_EXPORT_FAILED,
+      error: BOT_EXPORT_FAILED,
     });
   },
 );

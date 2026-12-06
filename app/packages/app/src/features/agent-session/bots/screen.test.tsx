@@ -34,7 +34,7 @@ vi.mock("@/components/retained-panel", () => ({
   RetainedPanelActivity: () => null,
   useRetainedPanelActive: () => true,
 }));
-vi.mock("./host-pages", () => ({ requestSongPages: vi.fn(), supportsSongPages: vi.fn() }));
+vi.mock("./host-pages", () => ({ requestBotPages: vi.fn(), supportsBotPages: vi.fn() }));
 vi.mock("./host-capabilities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./host-capabilities")>()),
   requestBotsKnowledge: vi.fn(),
@@ -47,10 +47,10 @@ vi.mock("./host-capabilities", async (importOriginal) => ({
   supportsBotsResearch: vi.fn(),
 }));
 vi.mock("./draft-policy", () => ({
-  makeSongDraftPolicy: vi.fn(),
-  saveSongDraftPolicy: vi.fn(),
+  makeBotDraftPolicy: vi.fn(),
+  saveBotDraftPolicy: vi.fn(),
 }));
-vi.mock("./creation-receipts", () => ({ prepareSongCreationDraft: vi.fn() }));
+vi.mock("./creation-receipts", () => ({ prepareBotCreationDraft: vi.fn() }));
 vi.mock("./knowledge", () => ({ BotsKnowledgePanel: () => null }));
 vi.mock("./utility-pages/activity-page", () => ({ BotsActivityPage: () => null }));
 vi.mock("./connections", () => ({ BotsConnectionsPanel: () => null }));
@@ -61,31 +61,31 @@ vi.mock("./computer", () => ({
 vi.mock("./runtime-settings", () => ({ BotsRuntimeSettings: () => null }));
 vi.mock("./persona/index", () => ({ BotsDotPersona: () => null }));
 vi.mock("./research-setup", () => ({ BotsResearchSetup: () => null }));
-vi.mock("./learning-setup", () => ({ useSongLearningSetup: vi.fn() }));
-vi.mock("./learning-draft", () => ({ prepareSongLearningDraft: vi.fn() }));
+vi.mock("./learning-setup", () => ({ useBotLearningSetup: vi.fn() }));
+vi.mock("./learning-draft", () => ({ prepareBotLearningDraft: vi.fn() }));
 vi.mock("./restore", () => ({ BotsRestorePanel: () => null }));
-vi.mock("./page-sync", () => ({ flushSongPageBeforeLeaving: vi.fn() }));
-vi.mock("./knowledge-reviews", () => ({ useSongKnowledgeReviews: vi.fn() }));
+vi.mock("./page-sync", () => ({ flushBotPageBeforeLeaving: vi.fn() }));
+vi.mock("./knowledge-reviews", () => ({ useBotKnowledgeReviews: vi.fn() }));
 vi.mock("./device-store", () => ({ dotsRepository: {} }));
 vi.mock("./handoff", () => ({ prepareDotChat: vi.fn() }));
 vi.mock("./conversation", () => ({
-  continueSongPageConversation: vi.fn(),
-  hasSongComposerTarget: vi.fn(),
-  hasSongConversationReference: vi.fn(),
+  continueBotPageConversation: vi.fn(),
+  hasBotComposerTarget: vi.fn(),
+  hasBotConversationReference: vi.fn(),
   openDotConversation: vi.fn(),
-  openSongSourceConversation: vi.fn(),
-  stageSongConversationContext: vi.fn(),
+  openBotSourceConversation: vi.fn(),
+  stageBotConversationContext: vi.fn(),
 }));
 vi.mock("./model", () => ({
-  buildSongPageLink: vi.fn(),
-  effectiveSongPolicy: vi.fn(),
-  readSongLocation: vi.fn(),
-  selectSongLocation: vi.fn(),
+  buildBotPageLink: vi.fn(),
+  effectiveBotPolicy: vi.fn(),
+  readBotLocation: vi.fn(),
+  selectBotLocation: vi.fn(),
 }));
 vi.mock("./model-picker", () => ({ BotsModelPicker: () => null }));
 vi.mock("./model-selection", () => ({
-  selectSongModel: vi.fn(),
-  songModelSelectionKey: vi.fn(),
+  selectBotModel: vi.fn(),
+  botModelSelectionKey: vi.fn(),
 }));
 vi.mock("./actions", () => ({
   createPageActions: vi.fn(),

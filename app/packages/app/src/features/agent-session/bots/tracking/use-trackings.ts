@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
-  SongTracking,
-  SongTrackingInput,
-  SongTrackingRequest,
-  SongTrackingResult,
-} from "@getpaseo/protocol/song-tracking";
+  BotTracking,
+  BotTrackingInput,
+  BotTrackingRequest,
+  BotTrackingResult,
+} from "@getpaseo/protocol/bot-tracking";
 import { classifyTrackingError, type TrackingFailure } from "./model";
 
 export interface TrackingClient {
-  songTracking(request: SongTrackingRequest): Promise<SongTrackingResult>;
+  songTracking(request: BotTrackingRequest): Promise<BotTrackingResult>;
 }
 
 export type TrackingPhase = "loading" | "ready" | "unavailable" | "denied" | "error";
@@ -19,18 +19,18 @@ function failedPhase(kind: TrackingFailure): TrackingPhase {
   if (kind === "unavailable") return "unavailable";
   return kind === "errDenied" ? "denied" : "error";
 }
-const without = (id: string) => (list: SongTracking[]) => list.filter((entry) => entry.id !== id);
+const without = (id: string) => (list: BotTracking[]) => list.filter((entry) => entry.id !== id);
 
 export interface TrackingsModel {
   phase: TrackingPhase;
-  trackings: SongTracking[];
+  trackings: BotTracking[];
   /** The Tracking an action is running for, or "create". Only one runs at a time. */
   pending: string | null;
   failure: TrackingFailure | null;
   /** Set when a sign-in help request was raised (requested) or could not be (unavailable). */
   signIn: { id: string; status: "requested" | "unavailable" } | null;
   refresh(): void;
-  create(input: SongTrackingInput): Promise<boolean>;
+  create(input: BotTrackingInput): Promise<boolean>;
   setStatus(id: string, status: "paused" | "active"): Promise<void>;
   check(id: string): Promise<void>;
   remove(id: string): Promise<void>;
@@ -39,7 +39,7 @@ export interface TrackingsModel {
 
 export function useTrackings(client: TrackingClient, botId: string): TrackingsModel {
   const [phase, setPhase] = useState<TrackingPhase>("loading");
-  const [trackings, setTrackings] = useState<SongTracking[]>([]);
+  const [trackings, setTrackings] = useState<BotTracking[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<TrackingFailure | null>(null);
   const [signIn, setSignIn] = useState<TrackingsModel["signIn"]>(null);
@@ -82,7 +82,7 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
     };
   }, [load]);
 
-  const replace = useCallback((next: SongTracking) => {
+  const replace = useCallback((next: BotTracking) => {
     setTrackings((current) =>
       current.some((entry) => entry.id === next.id)
         ? current.map((entry) => (entry.id === next.id ? next : entry))
@@ -109,7 +109,7 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
   }, []);
 
   const create = useCallback(
-    (input: SongTrackingInput) =>
+    (input: BotTrackingInput) =>
       run("create", async () => {
         const result = await client.songTracking({ action: "create", tracking: input });
         if (result.type !== "tracking") throw new Error("SONG_TRACKING_UNAVAILABLE");

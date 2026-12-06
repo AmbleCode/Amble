@@ -1,9 +1,9 @@
 import {
-  SongComputerPolicyRequestSchema,
-  type SongComputerPolicy,
-  type SongComputerPolicyRequest,
-  type SongComputerPolicyResult,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerPolicyRequestSchema,
+  type BotComputerPolicy,
+  type BotComputerPolicyRequest,
+  type BotComputerPolicyResult,
+} from "@getpaseo/protocol/bot-computer";
 import type { BotsComputerRefusal } from "../computer-actions/contracts.js";
 import type { BotsRunAuditWriter } from "../run-audit/contracts.js";
 import { evaluateComputerChain, parseComputerPolicy, type ComputerPolicy } from "./evaluator.js";
@@ -60,7 +60,7 @@ export interface BotsComputerPolicyRpcPorts {
   protectedLoopbackPorts?: readonly number[];
 }
 
-const toWire = (policy: ComputerPolicy | null): SongComputerPolicy | null =>
+const toWire = (policy: ComputerPolicy | null): BotComputerPolicy | null =>
   policy
     ? {
         revision: policy.revision,
@@ -102,7 +102,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
   ];
   async function validate(
     access: BotsComputerPolicyRpcAccess,
-    request: SongComputerPolicyRequest,
+    request: BotComputerPolicyRequest,
     signal?: AbortSignal,
   ) {
     if (access.actor !== "owner" || access.ownerId !== "owner") refuse("not_owner");
@@ -130,9 +130,9 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
 
   async function run(
     access: BotsComputerPolicyRpcAccess,
-    request: SongComputerPolicyRequest,
+    request: BotComputerPolicyRequest,
     signal?: AbortSignal,
-  ): Promise<SongComputerPolicyResult> {
+  ): Promise<BotComputerPolicyResult> {
     await validate(access, request, signal);
     const { serverId, agentId, dotId, workspaceId } = request;
     const target = { serverId, agentId, dotId, workspaceId };
@@ -297,10 +297,10 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
   return {
     async execute(
       access: BotsComputerPolicyRpcAccess,
-      raw: SongComputerPolicyRequest,
+      raw: BotComputerPolicyRequest,
       signal?: AbortSignal,
-    ): Promise<SongComputerPolicyResult> {
-      const parsed = SongComputerPolicyRequestSchema.safeParse(raw);
+    ): Promise<BotComputerPolicyResult> {
+      const parsed = BotComputerPolicyRequestSchema.safeParse(raw);
       if (!parsed.success) {
         ports.diagnose?.({ code: "SONG_COMPUTER_INVALID", reason: "invalid_request" });
         return fail("SONG_COMPUTER_INVALID");

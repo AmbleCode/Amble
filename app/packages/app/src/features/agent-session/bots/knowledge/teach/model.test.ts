@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import {
   TEACH_CAPTURE_MARKER,
   TEACH_PROPOSAL_MAX,
@@ -34,7 +34,7 @@ const snapshot = (
     archive: [],
     memories: [],
     proposals: [],
-  }) as unknown as SongKnowledgeSnapshot;
+  }) as unknown as BotKnowledgeSnapshot;
 
 describe("Teach a Bot draft", () => {
   it("keeps the capture marker the host guards on", () => {

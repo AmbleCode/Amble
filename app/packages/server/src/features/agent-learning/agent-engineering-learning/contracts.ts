@@ -55,7 +55,7 @@ export interface AgentEngineeringLearningPorts {
     sourceRevision: string;
     resultRevision: string;
   } | null>;
-  /** Immutable Song publication or an actually retained catalog revision; no invented history. */
+  /** Immutable Bot publication or an actually retained catalog revision; no invented history. */
   readPublication(
     access: LearningProjectAccess,
     skill: SkillVersion,

@@ -45,7 +45,7 @@ search and write refuses existing files. Remote terminals belong to that agent.
 Inspect the actual schema before transferring a command between providers.
 
 Manager replaces the ordinary tool catalog with its restricted nine-action set.
-Reviewed Music Slack has its own 21-name ceiling, which excludes browser computer
+Reviewed Bot Slack has its own 21-name ceiling, which excludes browser computer
 actions, shell/orchestration, `review_space_page` and `read_bot_learning_evidence`.
 Being named in the built-in union does not make a tool available to these roles.
 OpenCode's conditional `amble_structured_output` submits a requested structured
@@ -54,7 +54,7 @@ answer; it is not an action or service integration.
 Provider-native tools and installed external MCP servers have live catalogs that
 cannot be exhaustively listed in a static skill. Trusted plugin hooks may configure
 MCP servers; they do not imply a generic plugin `registerTool` API. Discover the
-current provider schemas or, for Music connections, the explicit connection catalog.
+current provider schemas or, for Bot connections, the explicit connection catalog.
 Saved server metadata is not a list of callable tools. Settings > Tools has a
 reviewed connection/schema diagnostic flow when supported; a probe contacts the
 service and is not a prerequisite to answering ordinary product questions.
@@ -246,9 +246,9 @@ Catalog-only Extensions are distinct from executable Plugins. Optional experimen
 are not automatically enabled. Use **amble-help** for setup and troubleshooting and
 **amble-plugin** for actual trusted-plugin work when those skills are available.
 
-## External service links and Music tools
+## External service links and Bot tools
 
-When asked to set up a Music background assistant, call `create_bot` with
+When asked to set up a Bot background assistant, call `create_bot` with
 its title, reusable instructions, first task and a stable `requestId`. It accepts
 the ordinary creation model/provider, workspace, settings, labels and completion
 notification options. An optional requested cron schedule targets that same
@@ -256,7 +256,7 @@ canonical agent. Do not invent a cadence. Retry the same request unchanged to
 recover its receipt; incomplete/unknown outcomes must not replay the task.
 `list_bots` finds existing specialists in the current workspace. Their
 ordinary `agentId` uses `update_agent`, `send_agent_prompt`, `get_agent_status`,
-`get_agent_activity`, `cancel_agent`, `kill_agent` and `archive_agent`. Music shows
+`get_agent_activity`, `cancel_agent`, `kill_agent` and `archive_agent`. Bot shows
 the created specialist and its exact conversation through the authorized directory.
 Setup requires a full-owner agent; developer/app-only callers and managed native
 connection callers cannot use it to widen their authority. Local background work
@@ -268,7 +268,7 @@ approval owners. Metadata is not a permission grant.
 Linear/GitHub issues or pull requests and Notion pages when exposed. It provides
 bounded context, not blanket authority to send messages or change services.
 
-Music tools appear only in their admitted context. Use live discovery and the
+Bot tools appear only in their admitted context. Use live discovery and the
 existing grants rather than assuming ordinary agents have specialist access:
 
 - Connections: list enabled servers/tools, describe the exact schema, prepare the

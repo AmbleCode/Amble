@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { GenerativeResult } from "@getpaseo/protocol/song-generative-results";
+import type { GenerativeResult } from "@getpaseo/protocol/bot-generative-results";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { dotsRepository } from "../device-store";

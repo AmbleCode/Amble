@@ -1,13 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
-  SongPagesRequestSchema,
-  SongPagesResultSchema,
-  type SongPage,
-  type SongPageSource,
-  type SongPagesRequest,
-  type SongPagesResult,
-  type SongPageReview,
-} from "@getpaseo/protocol/song-pages";
+  BotPagesRequestSchema,
+  BotPagesResultSchema,
+  type BotPage,
+  type BotPageSource,
+  type BotPagesRequest,
+  type BotPagesResult,
+  type BotPageReview,
+} from "@getpaseo/protocol/bot-pages";
 import {
   BotsPagesError,
   BotsPagesStateSchema,
@@ -30,7 +30,7 @@ const emptyState = (): BotsPagesState => ({
   reviews: [],
   receipts: [],
 });
-const pageResult = (value: SongPagesResult, changed = false) => ({ result: value, changed });
+const pageResult = (value: BotPagesResult, changed = false) => ({ result: value, changed });
 
 function conversationText(messages: ReadonlyArray<{ role: string; text: string }>): string {
   if (messages.length > 10000) fail("SONG_PAGES_LIMIT");
@@ -210,7 +210,7 @@ export class BotsPagesService {
       fail("SONG_PAGES_INVALID");
   }
 
-  private source(state: BotsPagesState, access: BotsPagesAccess): SongPageSource | null {
+  private source(state: BotsPagesState, access: BotsPagesAccess): BotPageSource | null {
     if (access.actor !== "agent") return null;
     const binding = state.bindings.find((row) => row.agentId === access.agentId);
     if (!binding) fail("SONG_PAGES_DENIED");
@@ -249,8 +249,8 @@ export class BotsPagesService {
   private proposalRetry(
     state: BotsPagesState,
     access: BotsPagesAccess,
-    review: SongPageReview,
-    draft: SongPageReview["draft"],
+    review: BotPageReview,
+    draft: BotPageReview["draft"],
   ) {
     if (access.actor === "agent") {
       const binding = state.bindings.find((row) => row.agentId === access.agentId);
@@ -287,7 +287,7 @@ export class BotsPagesService {
     access: BotsPagesAccess,
     key: string,
     byRequest = false,
-  ): Promise<SongPageReview | null> {
+  ): Promise<BotPageReview | null> {
     const archive = this.ports.persistence.archive;
     const review =
       state.reviews.find((row) => (byRequest ? row.requestId === key : row.id === key)) ??
@@ -363,7 +363,7 @@ export class BotsPagesService {
     reviewId: string,
     expectedDigest: string,
     signal?: AbortSignal,
-  ): Promise<SongPageReview> {
+  ): Promise<BotPageReview> {
     return this.reviewWaits.wait({
       ownerId: access?.ownerId ?? "",
       agentId: access?.agentId,
@@ -413,19 +413,19 @@ export class BotsPagesService {
     access: BotsPagesAccess | null,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongPagesResult> {
+  ): Promise<BotPagesResult> {
     let admission: ResponseAdmission | undefined;
     const operation = this.serial(async () => {
       try {
         const current = await this.check(access, signal);
-        const parsed = SongPagesRequestSchema.safeParse(input);
+        const parsed = BotPagesRequestSchema.safeParse(input);
         if (!parsed.success) fail("SONG_PAGES_INVALID");
         const request = parsed.data;
         const state = await this.load(current, signal);
         admission = this.admitResponse(state, current);
         const { result, changed } = await this.apply(state, current, request, signal);
         await this.check(current, signal);
-        const response = SongPagesResultSchema.parse(result);
+        const response = BotPagesResultSchema.parse(result);
         if (changed) {
           const bounded = BotsPagesStateSchema.safeParse(state);
           if (!bounded.success || Buffer.byteLength(JSON.stringify(state)) > 64 * 1024 * 1024)
@@ -463,7 +463,7 @@ export class BotsPagesService {
             await this.ports.onBindingChanged?.(response.binding.agentId);
           await this.check(access, signal);
           // No await after this comparison: host authority can remain valid while
-          // a different owner request replaces this exact Song binding.
+          // a different owner request replaces this exact Bot binding.
           if (admission && admission.currentRevision !== admission.revision)
             fail("SONG_PAGES_DENIED");
           return response;
@@ -480,10 +480,10 @@ export class BotsPagesService {
   private async bindAgent(
     state: BotsPagesState,
     access: BotsPagesAccess,
-    request: Extract<SongPagesRequest, { action: "bind_agent" }>,
+    request: Extract<BotPagesRequest, { action: "bind_agent" }>,
     signal?: AbortSignal,
-  ): Promise<{ result: SongPagesResult; changed: boolean }> {
-    const result = (value: SongPagesResult, changed = false) => ({ result: value, changed });
+  ): Promise<{ result: BotPagesResult; changed: boolean }> {
+    const result = (value: BotPagesResult, changed = false) => ({ result: value, changed });
     await this.checkAgent(access, request.agentId, signal);
     this.validateBinding(state, request);
     const existing = state.bindings.find((row) => row.agentId === request.agentId);
@@ -510,9 +510,9 @@ export class BotsPagesService {
   private async mutatePage(
     state: BotsPagesState,
     access: BotsPagesAccess,
-    request: Extract<SongPagesRequest, { action: "create_page" | "edit_page" | "delete_page" }>,
-  ): Promise<{ result: SongPagesResult; changed: boolean }> {
-    const result = (value: SongPagesResult, changed = false) => ({ result: value, changed });
+    request: Extract<BotPagesRequest, { action: "create_page" | "edit_page" | "delete_page" }>,
+  ): Promise<{ result: BotPagesResult; changed: boolean }> {
+    const result = (value: BotPagesResult, changed = false) => ({ result: value, changed });
     this.space(state, access, request.spaceId, true);
     if (request.action === "delete_page") this.owner(access);
     const requestDigest = digest(request);
@@ -522,7 +522,7 @@ export class BotsPagesService {
       return result({ type: "receipt", receipt: old });
     }
     if (state.receipts.length >= 512) await this.makeRoom(state, access, "receipts");
-    let page: SongPage;
+    let page: BotPage;
     if (request.action === "create_page") {
       if (state.pages.length >= 256) fail("SONG_PAGES_LIMIT");
       const pageId = request.pageId ?? this.newId();
@@ -587,12 +587,12 @@ export class BotsPagesService {
   private async proposePage(
     state: BotsPagesState,
     access: BotsPagesAccess,
-    request: Extract<SongPagesRequest, { action: "propose_page" | "export_conversation" }>,
+    request: Extract<BotPagesRequest, { action: "propose_page" | "export_conversation" }>,
     signal?: AbortSignal,
-  ): Promise<{ result: SongPagesResult; changed: boolean }> {
-    const result = (value: SongPagesResult, changed = false) => ({ result: value, changed });
+  ): Promise<{ result: BotPagesResult; changed: boolean }> {
+    const result = (value: BotPagesResult, changed = false) => ({ result: value, changed });
     this.space(state, access, request.spaceId, true);
-    let source: SongPageSource | null = null;
+    let source: BotPageSource | null = null;
     let text: string;
     if (request.action === "export_conversation") {
       await this.checkAgent(access, request.agentId, signal);
@@ -655,10 +655,10 @@ export class BotsPagesService {
   private async decideReview(
     state: BotsPagesState,
     access: BotsPagesAccess,
-    request: Extract<SongPagesRequest, { action: "get_review" | "decide_review" }>,
+    request: Extract<BotPagesRequest, { action: "get_review" | "decide_review" }>,
     signal?: AbortSignal,
-  ): Promise<{ result: SongPagesResult; changed: boolean }> {
-    const result = (value: SongPagesResult, changed = false) => ({ result: value, changed });
+  ): Promise<{ result: BotPagesResult; changed: boolean }> {
+    const result = (value: BotPagesResult, changed = false) => ({ result: value, changed });
     const review = await this.review(state, access, request.reviewId);
     if (!review || (access.actor === "agent" && review.source?.agentId !== access.agentId))
       fail("SONG_PAGES_NOT_FOUND");
@@ -714,9 +714,9 @@ export class BotsPagesService {
   private async apply(
     state: BotsPagesState,
     access: BotsPagesAccess,
-    request: SongPagesRequest,
+    request: BotPagesRequest,
     signal?: AbortSignal,
-  ): Promise<{ result: SongPagesResult; changed: boolean }> {
+  ): Promise<{ result: BotPagesResult; changed: boolean }> {
     switch (request.action) {
       case "link_space": {
         this.owner(access);

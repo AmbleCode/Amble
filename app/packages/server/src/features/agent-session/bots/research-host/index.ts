@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ProviderSnapshotManager } from "../../../../server/agent/provider-snapshot-manager.js";
 import type { DaemonConfigStore } from "../../../../server/daemon-config-store.js";
-import { callBotsParallelReadTool } from "../../../../integrations/song-mcp/index.js";
+import { callBotsParallelReadTool } from "../../../../integrations/bot-mcp/index.js";
 import { createConfiguredSourceWorker } from "../../../models/remote-models/index.js";
 import type { BotsResearchRunnerPorts } from "../research-runner/index.js";
 

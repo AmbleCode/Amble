@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import {
-  SongConnectionsResultSchema,
-  type SongConnectionAction,
-  type SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsResultSchema,
+  type BotConnectionAction,
+  type BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   filterBotsManagedMcpServers,
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 function fixture() {
   let state: unknown = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   let authorized = true;
   let suppressed = true;
   let pageRevision = 1;
@@ -165,7 +165,7 @@ function fixture() {
     if (result.type !== "action") throw new Error("not action");
     return result.action;
   }
-  const approve = (action: SongConnectionAction) =>
+  const approve = (action: BotConnectionAction) =>
     run({
       action: "decide_action",
       actionId: action.id,
@@ -243,7 +243,7 @@ function memoryStanding() {
 }
 const decideWith = (
   f: ReturnType<typeof fixture>,
-  action: SongConnectionAction,
+  action: BotConnectionAction,
   answer?: "once" | "conversation" | "always",
   access = f.owner,
 ) =>
@@ -257,15 +257,15 @@ const decideWith = (
     },
     access,
   );
-const runAction = (f: ReturnType<typeof fixture>, action: SongConnectionAction) =>
+const runAction = (f: ReturnType<typeof fixture>, action: BotConnectionAction) =>
   f.run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, f.agent);
-const read = async (f: ReturnType<typeof fixture>, action: SongConnectionAction) => {
+const read = async (f: ReturnType<typeof fixture>, action: BotConnectionAction) => {
   const result = await f.run({ action: "read_action", actionId: action.id }, f.agent);
   if (result.type !== "action") throw new Error("not action");
   return result.action;
 };
 
-describe("Music connection authority and immutable actions", () => {
+describe("Bot connection authority and immutable actions", () => {
   it("reserves exact prelaunch scope without granting data; unrelated agents remain unchanged", async () => {
     const f = fixture();
     await f.reserve();
@@ -376,7 +376,7 @@ describe("Music connection authority and immutable actions", () => {
     const f = fixture();
     await f.ready();
     const result = await f.run({ action: "snapshot" });
-    expect(SongConnectionsResultSchema.safeParse(result).success).toBe(true);
+    expect(BotConnectionsResultSchema.safeParse(result).success).toBe(true);
     expect(JSON.stringify(result)).not.toContain("HOST_ONLY_SECRET");
     expect(f.discover.mock.calls[0]?.[0]).toEqual(f.registry.mail);
     await expect(
@@ -819,7 +819,7 @@ describe("Music connection authority and immutable actions", () => {
     await expect(f.run({ action: "snapshot" })).rejects.toThrow("SONG_CONNECTIONS_DENIED");
     expect(await f.run({ action: "list_history" })).toEqual({ type: "history", actions: [] });
     const recovery = await f.run({ action: "recover_binding" });
-    expect(SongConnectionsResultSchema.safeParse(recovery).success).toBe(true);
+    expect(BotConnectionsResultSchema.safeParse(recovery).success).toBe(true);
     expect(recovery).toEqual({
       type: "binding-recovery",
       target,

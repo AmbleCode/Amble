@@ -5,7 +5,7 @@ import type { BotsDraftPolicy } from "./draft-policy";
 import type { BotsKnowledgeTarget } from "./knowledge";
 
 export interface BotsLearningDraftPorts {
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   createId(): string;
   savePolicy(value: BotsDraftPolicy): Promise<void>;
   prepareCreation(draftId: string, dotId: string): Promise<void>;
@@ -59,7 +59,7 @@ export async function prepareBotsLearningDraft(
     { dot: independent, task },
     {
       createId: ports.createId,
-      saveSong: () => step(ports.saveSong),
+      saveBot: () => step(ports.saveBot),
       preparePolicy: async (draftId) => {
         await step(() => ports.prepareCreation(draftId, dot.id));
         const snapshot: BotsDraftPolicy = {

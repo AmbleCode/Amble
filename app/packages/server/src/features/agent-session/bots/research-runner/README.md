@@ -1,6 +1,6 @@
-# Dedicated Song research
+# Dedicated Bot research
 
-`BotsResearchRunner.request` composes current Song knowledge/page authority,
+`BotsResearchRunner.request` composes current Bot knowledge/page authority,
 the runtime's bounded operation lease, the registered read-only Parallel MCP
 broker and `remote-models.completeSourceInference`. It does not create a provider,
 credential store, tool-capable agent, scheduler or orchestration runtime.

@@ -1,4 +1,4 @@
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { describe, expect, it } from "vitest";
 import {
   NotificationAvatars,
@@ -55,7 +55,7 @@ describe("notification sender", () => {
 
   it("reads a Bot from its agent's descriptor label and ignores other agents", () => {
     const labels = {
-      [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
         dotId: "dot-1",
         name: "Mira",

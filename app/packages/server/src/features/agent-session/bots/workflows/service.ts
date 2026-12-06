@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import {
-  SongSlackToolsRequestSchema,
-  type SongSlackToolsResult,
-  type SongSlackToolGrant,
-} from "@getpaseo/protocol/song-slack-tools";
+  BotSlackToolsRequestSchema,
+  type BotSlackToolsResult,
+  type BotSlackToolGrant,
+} from "@getpaseo/protocol/bot-slack-tools";
 import {
-  SongWorkflowsRequestSchema,
-  type SongWorkflowsResult,
-  type SongWorkflowsRequest,
-} from "@getpaseo/protocol/song-workflows";
+  BotWorkflowsRequestSchema,
+  type BotWorkflowsResult,
+  type BotWorkflowsRequest,
+} from "@getpaseo/protocol/bot-workflows";
 import {
   SlackHostError,
   type SlackAgentConnectionConfig,
@@ -19,7 +19,7 @@ import {
   type SlackChatPreparation,
 } from "../../../chat-agents/slack-agent/index.js";
 import {
-  MAX_SONG_SLACK_ENROLLMENTS,
+  MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsError,
   BotsWorkflowsStateSchema,
   type BotsWorkflowsAccess,
@@ -197,7 +197,7 @@ export class BotsWorkflowsService {
     await this.ports.persistence.save(state);
   }
   /** Current host enrollment; a label, project or caller-supplied agent ID is insufficient. */
-  async isSongAgent(ownerId: string, agentId: string): Promise<boolean> {
+  async isBotAgent(ownerId: string, agentId: string): Promise<boolean> {
     return this.serial(async () => {
       const state = await this.load();
       const enrollment = state.enrollments.find((entry) => entry.agentId === agentId);
@@ -233,7 +233,7 @@ export class BotsWorkflowsService {
     )
       this.toolPorts?.invalidateAgent(agentId);
   }
-  private capacity(): NonNullable<SongWorkflowsResult["capacity"]> {
+  private capacity(): NonNullable<BotWorkflowsResult["capacity"]> {
     const saved = new Set([
       ...this.state.reservations.map((entry) => entry.creationId),
       ...this.state.enrollments.flatMap((entry) => (entry.creationId ? [entry.creationId] : [])),
@@ -242,14 +242,14 @@ export class BotsWorkflowsService {
     return {
       used: this.state.enrollments.length,
       reserved: this.state.reservations.length + extra,
-      limit: MAX_SONG_SLACK_ENROLLMENTS,
+      limit: MAX_BOT_SLACK_ENROLLMENTS,
     };
   }
-  private result(ownerId: string): SongWorkflowsResult {
+  private result(ownerId: string): BotWorkflowsResult {
     const bindings = this.state.bindings
       .filter((binding) => binding.ownerId === ownerId)
       .map(({ ownerId: _ownerId, toolGrant: _grant, ...binding }) => binding);
-    const recovery: NonNullable<SongWorkflowsResult["recovery"]> = [];
+    const recovery: NonNullable<BotWorkflowsResult["recovery"]> = [];
     for (const [scope, barrier] of this.uncertainChanges)
       if (barrier.binding.ownerId === ownerId) {
         const saved = this.state.bindings.find(
@@ -287,7 +287,7 @@ export class BotsWorkflowsService {
   private validateChangeScope(
     current: BotsWorkflowsAccess,
     state: BotsWorkflowsState,
-    request: Exclude<SongWorkflowsRequest, { action: "list_slack" }>,
+    request: Exclude<BotWorkflowsRequest, { action: "list_slack" }>,
     scope: string,
   ) {
     const barrier = this.uncertainChanges.get(scope);
@@ -318,7 +318,7 @@ export class BotsWorkflowsService {
   }
 
   private async validateSlackGrant(
-    request: Exclude<SongWorkflowsRequest, { action: "list_slack" }>,
+    request: Exclude<BotWorkflowsRequest, { action: "list_slack" }>,
     recovery: boolean,
   ) {
     const connection = (await this.ports.listSlackConnections()).find(
@@ -407,17 +407,17 @@ export class BotsWorkflowsService {
     );
   }
 
-  execute(access: BotsWorkflowsAccess | null, input: unknown): Promise<SongWorkflowsResult> {
+  execute(access: BotsWorkflowsAccess | null, input: unknown): Promise<BotWorkflowsResult> {
     return this.change(access, input);
   }
   private change(
     access: BotsWorkflowsAccess | null,
     input: unknown,
-    toolGrant?: SongSlackToolGrant,
-  ): Promise<SongWorkflowsResult> {
+    toolGrant?: BotSlackToolGrant,
+  ): Promise<BotWorkflowsResult> {
     return this.serial(async () => {
       const current = await this.check(access);
-      const parsed = SongWorkflowsRequestSchema.safeParse(input);
+      const parsed = BotWorkflowsRequestSchema.safeParse(input);
       if (!parsed.success) throw new BotsWorkflowsError("SONG_WORKFLOWS_INVALID");
       const request = parsed.data;
       const state = await this.load();
@@ -485,9 +485,9 @@ export class BotsWorkflowsService {
     access: BotsWorkflowsAccess | null,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongSlackToolsResult> {
+  ): Promise<BotSlackToolsResult> {
     const current = await this.check(access);
-    const parsed = SongSlackToolsRequestSchema.safeParse(input);
+    const parsed = BotSlackToolsRequestSchema.safeParse(input);
     if (!parsed.success) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_INVALID");
     const request = parsed.data;
     if (signal?.aborted) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_CANCELLED");
@@ -535,7 +535,7 @@ export class BotsWorkflowsService {
       if (signal?.aborted) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_CANCELLED");
       const { ownerId: _owner, toolGrant: grant, ...publicBinding } = binding ?? {};
       return {
-        binding: binding ? (publicBinding as SongSlackToolsResult["binding"]) : null,
+        binding: binding ? (publicBinding as BotSlackToolsResult["binding"]) : null,
         grant: grant ?? null,
         models,
         available,
@@ -729,7 +729,7 @@ export class BotsWorkflowsService {
         )
           throw new SlackHostError("SONG_WORKFLOWS_SLACK_CREATION_UNKNOWN");
         const capacity = this.capacity();
-        if (capacity.used + capacity.reserved >= MAX_SONG_SLACK_ENROLLMENTS)
+        if (capacity.used + capacity.reserved >= MAX_BOT_SLACK_ENROLLMENTS)
           throw new SlackHostError("SONG_WORKFLOWS_SLACK_CAPACITY");
         const reservation: Reservation = {
           creationId: id,

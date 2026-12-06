@@ -189,7 +189,7 @@ test("service receives host-derived owner and caller authority, never a request 
   );
 });
 test.each(["revoke", "abort"])(
-  "drops outgoing Music data after %s during service work",
+  "drops outgoing Bot data after %s during service work",
   async (ending) => {
     const f = fixture();
     let finish!: (value: Awaited<ReturnType<typeof f.execute>>) => void;
@@ -455,8 +455,8 @@ test("run reflection setting is owner-only and the flag is true only while it is
   const unmounted = make({} as unknown as BotsSessionServices);
   const flag = (handler: ReturnType<typeof make>) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => false,
-      allowsSongCapability: handler.allows,
+      allowsBotPages: () => false,
+      allowsBotCapability: handler.allows,
     }).songRunReflection;
   expect(flag(mounted)).toBe(true);
   expect(flag(unmounted)).toBe(false);
@@ -768,11 +768,11 @@ test("Tracking: the service refuses an agent access and a typed error reaches th
   });
 });
 
-test("the songTracking flag is on only for an Owner session that has the service", () => {
+test("the botTracking flag is on only for an Owner session that has the service", () => {
   const flags = (owner: boolean, mounted: boolean) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => owner,
-      allowsSongCapability: (feature) => owner && (feature !== "tracking" || mounted),
+      allowsBotPages: () => owner,
+      allowsBotCapability: (feature) => owner && (feature !== "tracking" || mounted),
     }).songTracking;
   expect(flags(true, true)).toBe(true);
   expect(flags(true, false)).toBe(false);
@@ -880,8 +880,8 @@ test("AG-UI endpoints: a host error reaches the Owner as its code only, and anyt
 test("the agUiProviders flag is on only for an Owner session that has the service", () => {
   const flags = (owner: boolean, mounted: boolean) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => owner,
-      allowsSongCapability: (feature) => owner && (feature !== "agUi" || mounted),
+      allowsBotPages: () => owner,
+      allowsBotCapability: (feature) => owner && (feature !== "agUi" || mounted),
     }).agUiProviders;
   expect(flags(true, true)).toBe(true);
   expect(flags(true, false)).toBe(false);
@@ -952,8 +952,8 @@ test("event triggers: a host error reaches the Owner as its code only, and a sec
 test("the eventTriggers flag is on only for an Owner session that has the service", () => {
   const flags = (owner: boolean, mounted: boolean) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => owner,
-      allowsSongCapability: (feature) => owner && (feature !== "eventTriggers" || mounted),
+      allowsBotPages: () => owner,
+      allowsBotCapability: (feature) => owner && (feature !== "eventTriggers" || mounted),
     }).eventTriggers;
   expect(flags(true, true)).toBe(true);
   expect(flags(true, false)).toBe(false);
@@ -963,8 +963,8 @@ test("the eventTriggers flag is on only for an Owner session that has the servic
 test("bot run target is advertised only when a Cloud placement can actually run", () => {
   const flags = (services: Record<string, unknown>) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => false,
-      allowsSongCapability: (feature) => feature in services,
+      allowsBotPages: () => false,
+      allowsBotCapability: (feature) => feature in services,
       supports: () => true,
     });
   expect(flags({ runtime: {}, botCloudRun: { available: true } }).botRunTarget).toBe(true);

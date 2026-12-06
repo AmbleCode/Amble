@@ -1,8 +1,5 @@
 import { Text, View } from "react-native";
-import type {
-  SongKnowledgeSnapshot,
-  SongSpecialistMemory,
-} from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { styles } from "./styles";
 import { useBotsKnowledgeText } from "./strings";
@@ -16,7 +13,7 @@ export function MemoryConsent({
   disabled,
   onTurnOn,
 }: {
-  snapshot: SongKnowledgeSnapshot | null;
+  snapshot: BotKnowledgeSnapshot | null;
   disabled: boolean;
   onTurnOn(): void;
 }) {
@@ -55,7 +52,7 @@ export function MemoryConflict({
 }: {
   action: "save_memory" | "delete_memory";
   /** The memory as it is saved now, or null when it no longer exists. */
-  current: SongSpecialistMemory | null;
+  current: BotSpecialistMemory | null;
   /** The form currently holds this memory, so its text can be kept or saved as a new one. */
   ownsDraft: boolean;
   busy: boolean;

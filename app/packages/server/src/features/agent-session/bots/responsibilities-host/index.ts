@@ -1,9 +1,9 @@
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type {
-  SongResponsibilitiesRequest,
-  SongResponsibilitiesResult,
-  SongResponsibilityTarget,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequest,
+  BotResponsibilitiesResult,
+  BotResponsibilityTarget,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import { scheduleRunClientMessageId } from "../../../../server/schedule/live-run-cancellation.js";
@@ -45,8 +45,8 @@ export interface BotsResponsibilitiesHostPorts {
   diagnostic?(code: "SONG_RESPONSIBILITY_RECOVERY_UNAVAILABLE"): void;
 }
 const sameSourceTarget = (
-  a: Pick<SongResponsibilityTarget, "agentId" | "workspaceId" | "dotId">,
-  b: SongResponsibilityTarget,
+  a: Pick<BotResponsibilityTarget, "agentId" | "workspaceId" | "dotId">,
+  b: BotResponsibilityTarget,
 ) => a.agentId === b.agentId && a.workspaceId === b.workspaceId && a.dotId === b.dotId;
 const retainedGoal = (record: Pick<StoredAgentRecord, "managedGoal"> | null) =>
   !!record?.managedGoal && record.managedGoal.goal.status !== "complete";
@@ -434,15 +434,12 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   return {
     service,
     tools,
-    execute: (
-      access: BotsOwnerAccess,
-      request: SongResponsibilitiesRequest,
-      signal?: AbortSignal,
-    ) => service.execute(adapt(access, signal), request),
+    execute: (access: BotsOwnerAccess, request: BotResponsibilitiesRequest, signal?: AbortSignal) =>
+      service.execute(adapt(access, signal), request),
     assertDelivery: (
       access: BotsOwnerAccess,
-      request: SongResponsibilitiesRequest,
-      result: SongResponsibilitiesResult,
+      request: BotResponsibilitiesRequest,
+      result: BotResponsibilitiesResult,
       signal?: AbortSignal,
     ) => service.assertDelivery(adapt(access, signal), request, result, signal),
     async monitorContext(agentId: string) {

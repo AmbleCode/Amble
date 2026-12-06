@@ -105,7 +105,7 @@ test("destroying dictation while voice is capturing keeps the native engine", as
 });
 
 // Review on #9051: with voice holding the engine, destroying an active dictation engine must
-// still hand back the idle OS audio session so background music resumes (#2866).
+// still hand back the idle OS audio session so background bot resumes (#2866).
 test("destroying active dictation releases the idle audio session while voice keeps the engine", async () => {
   const fake = fakeTwoWayAudio();
   const voiceEngine = createNativeAudioEngine(deps(fake.native), recordingCallbacks);

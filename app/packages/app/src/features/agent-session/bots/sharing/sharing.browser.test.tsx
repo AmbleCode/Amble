@@ -4,9 +4,9 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SharedSongSpecialist,
-  SongSpecialistsRequest,
-} from "@getpaseo/protocol/song-specialists";
+  SharedBotSpecialist,
+  BotSpecialistsRequest,
+} from "@getpaseo/protocol/bot-specialists";
 import { DotsWorkspace } from "../workspace";
 import { createDotsRepository } from "../repository";
 import { emptyDotsData } from "../model";
@@ -153,10 +153,10 @@ test.each([
       tasks: { researcher: "Preserve my unfinished request" },
     }));
     await repository.flush();
-    let shared: SharedSongSpecialist | null = null;
+    let shared: SharedBotSpecialist | null = null;
     let canManage = true;
     const confirm = vi.fn(async () => true);
-    const request = vi.fn(async (_serverId: string, value: SongSpecialistsRequest) => {
+    const request = vi.fn(async (_serverId: string, value: BotSpecialistsRequest) => {
       if (value.action === "publish")
         shared = {
           id: value.id,
@@ -246,7 +246,7 @@ test.each([
       await act(async () => root.render(<Fixture />));
       // The Bots overview's row menu holds Edit settings; the sidebar's roster menu does not.
       await page
-        .getByTestId("song-bots-overview")
+        .getByTestId("bots-overview")
         .getByRole("button", { name: "More actions for Amble Community Researcher", exact: true })
         .click();
       await page
@@ -274,7 +274,7 @@ test.each([
         )
         .toBeVisible();
       await page.screenshot({
-        path: `../../../../../../../../output/song-account-default-20261023/explicit-settings-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-account-default-20261023/explicit-settings-${width}-${mode}.png`,
       });
       await click("Stop sharing");
       await expect.poll(() => shared?.shared).toBe(false);
@@ -292,7 +292,7 @@ test.each([
         )
         .toBeVisible();
       await page.screenshot({
-        path: `../../../../../../../../output/song-account-default-20261023/explicit-library-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-account-default-20261023/explicit-library-${width}-${mode}.png`,
       });
       canManage = false;
       await click("Add shared specialist: Amble Community Researcher");
@@ -319,7 +319,7 @@ test.each([
 test("source access is rechecked after confirmation; a revoked definition cannot be added", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(390, 900);
-  const record: SharedSongSpecialist = {
+  const record: SharedBotSpecialist = {
     id: "source",
     name: "Shared researcher",
     instructions: "Draft only.",
@@ -375,7 +375,7 @@ test("source access is rechecked after confirmation; a revoked definition cannot
 test("shared bots from every computer stay in one list without device labels", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(390, 900);
-  const shared = (id: string, name: string): SharedSongSpecialist => ({
+  const shared = (id: string, name: string): SharedBotSpecialist => ({
     id,
     name,
     instructions: "",
@@ -384,7 +384,7 @@ test("shared bots from every computer stay in one list without device labels", a
     revision: 1,
     shared: true,
   });
-  const recordsByHost: Record<string, SharedSongSpecialist[]> = {
+  const recordsByHost: Record<string, SharedBotSpecialist[]> = {
     laptop: [shared("one", "Laptop researcher")],
     mac: [shared("two", "Mac reviewer")],
   };

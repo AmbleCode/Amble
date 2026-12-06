@@ -41,7 +41,7 @@ export type EngineeringRuntimeManager = Pick<AgentManager, "getAgent" | "subscri
   getCurrentForegroundRun(
     agentId: string,
   ): Readonly<{ clientMessageId: string; turnId: string | null }> | null;
-  getSongRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null;
+  getBotRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null;
   getTaskBudget(agentId: string): TaskBudgetSnapshot;
   readRunEvidenceAdmissionBinding?(
     scope: RunEvidenceScope,

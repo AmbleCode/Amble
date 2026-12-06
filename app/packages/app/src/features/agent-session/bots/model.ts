@@ -146,8 +146,8 @@ export const DotChatSchema = z.strictObject({
   /** Device-local archive mirror. The host archive is authoritative; this keeps selection off it. */
   archivedAt: timestamp.optional(),
 });
-export const SONG_REMOVED_DOTS_LIMIT = 32;
-export const SONG_KEPT_DOTS_LIMIT = 64;
+export const BOT_REMOVED_DOTS_LIMIT = 32;
+export const BOT_KEPT_DOTS_LIMIT = 64;
 export const DotsDataSchema = z.strictObject({
   version: z.literal(1),
   spaces: z.array(SpaceSchema).max(64),
@@ -168,7 +168,7 @@ export const DotsDataSchema = z.strictObject({
   messageOrder: z.array(z.string().min(3).max(140)).max(128).optional(),
   chats: z.array(DotChatSchema).max(512).default([]),
   /** Receipts prevent a removed device copy from being silently imported again. */
-  hostSongImports: z.array(z.string().min(1).max(512)).max(512).optional(),
+  hostBotImports: z.array(z.string().min(1).max(512)).max(512).optional(),
   /**
    * Device-local: the computer a person moved a Bot to from its settings, and when. It wins until a
    * chat is created after that time (see `resolveDotComputerServerId`), so it never sticks over a chat
@@ -179,10 +179,10 @@ export const DotsDataSchema = z.strictObject({
   /** Bots removed on this device, newest first, so Memories & research can restore them. */
   removedDots: z
     .array(z.strictObject({ dot: DotSchema, removedAt: timestamp }))
-    .max(SONG_REMOVED_DOTS_LIMIT)
+    .max(BOT_REMOVED_DOTS_LIMIT)
     .optional(),
   /** Device-local: Bots the person restored, newest first. Automatic cleanup leaves them alone. */
-  keptDotIds: z.array(id).max(SONG_KEPT_DOTS_LIMIT).optional(),
+  keptDotIds: z.array(id).max(BOT_KEPT_DOTS_LIMIT).optional(),
 });
 export type Dot = z.infer<typeof DotSchema>;
 export type BotsProject = z.infer<typeof BotsProjectSchema>;
@@ -218,7 +218,7 @@ export type BotsComputerBinding = z.infer<typeof BotsComputerBindingSchema>;
 export type BotsComputerSource = z.infer<typeof BotsComputerSourceSchema>;
 export type BotsProvenance = z.infer<typeof BotsProvenanceSchema>;
 
-export const SONG_CAPABILITIES = ["research", "memory", "connectedApps", "learning"] as const;
+export const BOT_CAPABILITIES = ["research", "memory", "connectedApps", "learning"] as const;
 export function emptyBotsPolicy(): BotsCapabilityPolicy {
   return { research: false, memory: false, connectedApps: false, learning: false };
 }
@@ -235,7 +235,7 @@ export function effectiveBotsPolicy(
   dot: Dot,
 ): BotsCapabilityPolicy {
   const policy = emptyBotsPolicy();
-  for (const key of SONG_CAPABILITIES)
+  for (const key of BOT_CAPABILITIES)
     policy[key] = data.policy?.[key] === true && dot.policy?.[key] === true;
   return policy;
 }
@@ -428,7 +428,7 @@ export function readBotsLocation(href: string): BotsLocation | null {
         spaceId: id.parse(decodeURIComponent(legacy[1])),
         ...(legacy[2] ? { pageId: id.parse(decodeURIComponent(legacy[2])) } : {}),
       };
-    const url = new URL(href, "https://song.invalid");
+    const url = new URL(href, "https://bot.invalid");
     if (url.pathname !== "/dots") return null;
     const spaceId = url.searchParams.get("space");
     const pageId = url.searchParams.get("page");
@@ -499,7 +499,7 @@ const KEPT_SCALARS = [
   "layout",
   "sort",
   "messageOrder",
-  "hostSongImports",
+  "hostBotImports",
   "runsOn",
   "policy",
   "removedDots",

@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { SongWorkflowsResultSchema } from "@getpaseo/protocol/song-workflows";
-import type { SongSlackToolGrant } from "@getpaseo/protocol/song-slack-tools";
+import { BotWorkflowsResultSchema } from "@getpaseo/protocol/bot-workflows";
+import type { BotSlackToolGrant } from "@getpaseo/protocol/bot-slack-tools";
 import { BotsWorkflowsService } from "./service.js";
 import {
-  MAX_SONG_SLACK_ENROLLMENTS,
+  MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsStateSchema,
   type BotsSlackRetirement,
   type BotsWorkflowsState,
@@ -46,7 +46,7 @@ const job: SlackInboundJob = {
   expiresAt: "2099-01-01T00:00:00.000Z",
 };
 const owner = { ownerId: "owner", authorize: async () => true };
-const toolGrant: SongSlackToolGrant = {
+const toolGrant: BotSlackToolGrant = {
   model: "claude-sonnet-4-6",
   spaceIds: ["space"],
   defaultSpaceId: "space",
@@ -97,7 +97,7 @@ test("channel tool RPC denies before parse/read and does not extend older strict
   expect(f.persistence.load).not.toHaveBeenCalled();
   await f.service.executeTools(owner, f.request);
   const legacy = await f.service.execute(owner, { action: "list_slack" });
-  expect(SongWorkflowsResultSchema.safeParse(legacy).success).toBe(true);
+  expect(BotWorkflowsResultSchema.safeParse(legacy).success).toBe(true);
   expect(legacy.bindings[0]).not.toHaveProperty("toolGrant");
   expect(
     (
@@ -294,7 +294,7 @@ function runtimeFixture() {
   };
 }
 
-test("global Music pause blocks mapped Slack creation while ordinary channels keep their owner", async () => {
+test("global Bot pause blocks mapped Slack creation while ordinary channels keep their owner", async () => {
   const runtime = runtimeFixture();
   const f = fixture(runtime.ports);
   await f.service.execute(owner, bind);
@@ -320,8 +320,8 @@ test("global pause aborts only the enrolled Slack job and suppresses its late re
   const execution = f.service.wrapSlackExecution(f.base);
   const signal = new AbortController().signal;
   const conversation = await execution.create(connection, job, "creation", signal);
-  expect(await f.service.isSongAgent("owner", conversation.agentId)).toBe(true);
-  expect(await f.service.isSongAgent("another-owner", conversation.agentId)).toBe(false);
+  expect(await f.service.isBotAgent("owner", conversation.agentId)).toBe(true);
+  expect(await f.service.isBotAgent("another-owner", conversation.agentId)).toBe(false);
   let finish!: () => void;
   let runningSignal: AbortSignal | undefined;
   vi.mocked(f.base.run).mockImplementationOnce(
@@ -604,7 +604,7 @@ test("full enrollment capacity denies before the canonical owner can create an a
   const f = fixture();
   await f.service.execute(owner, bind);
   const state = f.disk()!;
-  state.enrollments = Array.from({ length: MAX_SONG_SLACK_ENROLLMENTS }, (_, index) => ({
+  state.enrollments = Array.from({ length: MAX_BOT_SLACK_ENROLLMENTS }, (_, index) => ({
     agentId: `agent-${index}`,
     connectionId: "connection",
     channelId: "CHAN",
@@ -623,7 +623,7 @@ test("concurrent creations reserve the last slot once and coalesce the same crea
   const f = fixture();
   await f.service.execute(owner, bind);
   const state = f.disk()!;
-  state.enrollments = Array.from({ length: MAX_SONG_SLACK_ENROLLMENTS - 1 }, (_, index) => ({
+  state.enrollments = Array.from({ length: MAX_BOT_SLACK_ENROLLMENTS - 1 }, (_, index) => ({
     agentId: `old-${index}`,
     connectionId: "connection",
     channelId: "CHAN",
@@ -657,7 +657,7 @@ test("concurrent creations reserve the last slot once and coalesce the same crea
   expect(f.base.create).toHaveBeenCalledTimes(1);
   finish({ agentId: "last-agent", workspaceId: "workspace" });
   expect(await first).toEqual(await same);
-  expect(f.disk()?.enrollments).toHaveLength(MAX_SONG_SLACK_ENROLLMENTS);
+  expect(f.disk()?.enrollments).toHaveLength(MAX_BOT_SLACK_ENROLLMENTS);
   expect(f.disk()?.reservations).toHaveLength(0);
 });
 

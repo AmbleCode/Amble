@@ -6,7 +6,7 @@ export default defineConfig({
   ...base,
   cacheDir: path.resolve(
     __dirname,
-    "../../../../../../../../output/song-specialist-sharing-20261023/vite-cache",
+    "../../../../../../../../output/bot-specialist-sharing-20261023/vite-cache",
   ),
   optimizeDeps: {
     ...base.optimizeDeps,

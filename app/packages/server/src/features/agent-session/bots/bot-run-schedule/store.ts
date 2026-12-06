@@ -3,16 +3,16 @@ import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { SongBotRunScheduleSchema } from "@getpaseo/protocol/song-bots";
+import { BotRunScheduleSettingsSchema } from "@getpaseo/protocol/bots";
 import type { BotRunSchedulePersistence, BotRunSchedules } from "./service.js";
 
 const MAX_BYTES = 128 * 1024;
 const FileSchema = z.strictObject({
   version: z.literal(1),
-  schedules: z.record(z.string().min(1).max(120), SongBotRunScheduleSchema),
+  schedules: z.record(z.string().min(1).max(120), BotRunScheduleSettingsSchema),
 });
 
-/** Each Bot's run schedule on one computer, at `<paseoHome>/song/bots/run-schedules.json`. */
+/** Each Bot's run schedule on one computer, at `<paseoHome>/bot/bots/run-schedules.json`. */
 export class FileBotRunScheduleStore implements BotRunSchedulePersistence {
   constructor(private readonly directory: string) {}
 

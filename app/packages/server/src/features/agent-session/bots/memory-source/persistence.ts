@@ -11,7 +11,7 @@ const FILE_NAME = "sources.json";
 /** 32 sources of at most 4 KiB of text plus their sealed operations. */
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
-/** Host-owned file under <paseoHome>/song/memory-sources. A single service owns writes. */
+/** Host-owned file under <paseoHome>/bot/memory-sources. A single service owns writes. */
 export class FileMemorySourcePersistence implements MemorySourcePersistence {
   constructor(private readonly directory: string) {}
 

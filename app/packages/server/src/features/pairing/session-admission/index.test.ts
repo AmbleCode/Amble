@@ -7,7 +7,7 @@ function authority(overrides: Partial<PreparseSessionAuthority> = {}): PreparseS
     allowsOwnerAccountTransfer: () => true,
     allowsHarnessExperiments: () => true,
     allowsSidebarSync: () => true,
-    allowsSongCapability: () => true,
+    allowsBotCapability: () => true,
     ...overrides,
   };
 }
@@ -81,7 +81,7 @@ test.each([
     },
   };
   for (const hasAuthority of [true, false]) {
-    const { run, emitted } = setup({ allowsSongCapability: () => false }, hasAuthority);
+    const { run, emitted } = setup({ allowsBotCapability: () => false }, hasAuthority);
     expect(run({ type: "session", message })).toBe(true);
     expect(emitted).toEqual([
       { type: "rpc_error", payload: { requestId: "b1", requestType: type, code, error: code } },

@@ -1,12 +1,12 @@
-# Song knowledge
+# Bot knowledge
 
 Public entry: `index.ts`. The host composes one `BotsKnowledgeService` and one
 atomic metadata writer. `resolveBinding` reads the current canonical agent's
-host-owned Song page binding; caller-supplied dot IDs never grant access.
+host-owned Bot page binding; caller-supplied dot IDs never grant access.
 Administrative calls require `daemon.manage` through the host adapter. Agent
 tools require the current full-owner principal or an explicitly reviewed private
 Slack channel target with current exact native launch proof, exact canonical
-caller and current Song binding. The scoped channel authorizer does not promote
+caller and current Bot binding. The scoped channel authorizer does not promote
 its principal to Owner. Developer and App-only grants do not gain these APIs.
 
 The optional host-private `agentCeiling` port freezes channel Dot, exact Spaces
@@ -15,7 +15,7 @@ an owner expanding a generic policy while a tool waits cannot widen that channel
 Owner review, learning decisions and publication remain owner-only.
 
 `bind_policy` is an explicit owner operation with revision checks. It controls
-only Song-supplied records/tools/context; provider-native permissions remain with
+only Bot-supplied records/tools/context; provider-native permissions remain with
 their existing Amble owners. A page-grant revision change invalidates the agent's
 policy until owner reapproval. Policy and canonical identity are checked before
 storage and after asynchronous work, including outgoing responses.

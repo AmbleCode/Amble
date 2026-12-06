@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type {
-  SongLiveRecordedStep,
-  SongLiveRecordingSchema,
-  SongLiveRecordedSchema,
-  SongTeachDraft,
-  SongTeachDraftSummary,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveRecordedStep,
+  BotLiveRecordingSchema,
+  BotLiveRecordedSchema,
+  BotTeachDraft,
+  BotTeachDraftSummary,
+} from "@getpaseo/protocol/bot-live-browser";
 import type { z } from "zod";
 import { LiveBrowserError, type LiveBrowserAccess } from "../live-browser/contracts.js";
 import type { LiveBrowserControlState } from "../live-browser/contracts.js";
@@ -24,13 +24,13 @@ import {
   type RawEvent,
 } from "./redaction.js";
 
-export type Recording = z.infer<typeof SongLiveRecordingSchema>;
-export type Recorded = z.infer<typeof SongLiveRecordedSchema>;
+export type Recording = z.infer<typeof BotLiveRecordingSchema>;
+export type Recorded = z.infer<typeof BotLiveRecordedSchema>;
 type EndReason = Recorded["reason"];
 
 /** What `record_stop` returns: the v1-safe recording plus the Owner-only draft summary, when kept. */
 export interface TeachStopResult extends Recorded {
-  draft: SongTeachDraftSummary | null;
+  draft: BotTeachDraftSummary | null;
 }
 
 export const RECORD_POLL_MS = 400;
@@ -58,7 +58,7 @@ interface Session {
   connection: string;
   nonce: string;
   startedAt: number;
-  steps: SongLiveRecordedStep[];
+  steps: BotLiveRecordedStep[];
   truncated: boolean;
   lastUrl: string | null;
   authOrigin: string | null;
@@ -75,7 +75,7 @@ interface Session {
 interface Finished {
   principalId: string;
   recorded: Recorded;
-  draft: SongTeachDraftSummary | null;
+  draft: BotTeachDraftSummary | null;
   draftError: string | null;
   expiresAt: number;
 }
@@ -174,7 +174,7 @@ export class TeachRecorder {
   }
 
   /** Owner-only drafts. The live-browser dispatcher has already checked `ownerAllowed()`. */
-  async listDrafts(access: LiveBrowserAccess, botId: string): Promise<SongTeachDraftSummary[]> {
+  async listDrafts(access: LiveBrowserAccess, botId: string): Promise<BotTeachDraftSummary[]> {
     if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
     const drafts = this.ports.drafts;
     if (!drafts) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
@@ -189,11 +189,11 @@ export class TeachRecorder {
     access: LiveBrowserAccess,
     botId: string,
     draftId: string,
-  ): Promise<SongTeachDraft> {
+  ): Promise<BotTeachDraft> {
     if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
     const drafts = this.ports.drafts;
     if (!drafts) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
-    let draft: SongTeachDraft | null;
+    let draft: BotTeachDraft | null;
     try {
       draft = await drafts.get(access.principalId, botId, draftId);
     } catch {
@@ -305,7 +305,7 @@ export class TeachRecorder {
     const auth = url ? isAuthPage(url.path, batch.hasPassword) : batch.hasPassword;
     if (batch.dropped > 0) session.truncated = true;
     if (batch.hidden === true) session.leftTab = true;
-    const add = (step: SongLiveRecordedStep | null) => {
+    const add = (step: BotLiveRecordedStep | null) => {
       if (!step) return;
       const previous = session.steps[session.steps.length - 1];
       if (
@@ -393,7 +393,7 @@ export class TeachRecorder {
       truncated: session.truncated,
       reason,
     };
-    let draft: SongTeachDraftSummary | null = null;
+    let draft: BotTeachDraftSummary | null = null;
     let draftError: string | null = null;
     if (this.ports.drafts) {
       try {

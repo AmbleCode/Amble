@@ -37,7 +37,7 @@ export function ProjectSettingsToggle({ open, toggle }: { open: boolean; toggle(
           accessibilityLabel={label}
           accessibilityState={open ? EXPANDED : COLLAPSED}
           onPress={toggle}
-          testID="song-project-settings-toggle"
+          testID="bot-project-settings-toggle"
         >
           {compact ? undefined : t("Project settings")}
         </Button>
@@ -115,7 +115,7 @@ export function ProjectSidebar({
         label={t("Pages")}
         value={count === 1 ? t("1 page") : t("{{count}} pages", { count })}
         onPress={showPages}
-        testID="song-project-pages-row"
+        testID="bot-project-pages-row"
       />
     ),
     [count, showPages, t],
@@ -134,8 +134,8 @@ export function ProjectSidebar({
     <SettingsSidebarShell
       title={t("Project settings")}
       closeLabel={t("Close project settings")}
-      testID="song-project-sidebar"
-      closeTestID="song-project-sidebar-close"
+      testID="bot-project-sidebar"
+      closeTestID="bot-project-sidebar-close"
       close={close}
     >
       <BotsProjectSettings
@@ -147,7 +147,7 @@ export function ProjectSidebar({
       />
       <RoomItems data={data} project={project} />
       {chats ? (
-        <View testID="song-project-chats">
+        <View testID="bot-project-chats">
           <Text style={styles.chatsTitle} accessibilityRole="header">
             {t("Chats")}
           </Text>

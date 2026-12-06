@@ -2,7 +2,7 @@ import {
   BotCuratorRequestSchema,
   type BotCuratorRequest,
   type BotCuratorResult,
-} from "@getpaseo/protocol/song-bot-curator";
+} from "@getpaseo/protocol/bot-curator";
 import { BotCuratorError } from "./contracts.js";
 import type { BotsCuratorService } from "./service.js";
 

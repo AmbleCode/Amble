@@ -3,12 +3,12 @@ import { Text, View } from "react-native";
 import { RefreshCw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import type { SharedSongSpecialist } from "@getpaseo/protocol/song-specialists";
+import type { SharedBotSpecialist } from "@getpaseo/protocol/bot-specialists";
 import { styles } from "../styles";
 import { botsSharingError, type BotsSharingHost, type BotsSharingPorts } from "./model";
 
 interface HostRecords {
-  records: readonly SharedSongSpecialist[];
+  records: readonly SharedBotSpecialist[];
   notice: string;
 }
 
@@ -20,10 +20,10 @@ function SharedDefinitionRow({
   add,
 }: {
   host: BotsSharingHost;
-  record: SharedSongSpecialist;
+  record: SharedBotSpecialist;
   busy: boolean;
   ambiguous: boolean;
-  add(host: BotsSharingHost, record: SharedSongSpecialist): Promise<void>;
+  add(host: BotsSharingHost, record: SharedBotSpecialist): Promise<void>;
 }) {
   const { t } = useTranslation();
   const onPress = useCallback(() => {
@@ -119,7 +119,7 @@ export function BotsSharedSpecialists({
     return invalidate;
   }, [active, refresh, invalidate]);
   const add = useCallback(
-    async (host: BotsSharingHost, record: SharedSongSpecialist) => {
+    async (host: BotsSharingHost, record: SharedBotSpecialist) => {
       if (!visible.current || busy) return;
       const token = ++generation.current;
       setBusy(true);

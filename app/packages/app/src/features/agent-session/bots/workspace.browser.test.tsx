@@ -28,7 +28,7 @@ function MotionlessWorkspace(props: React.ComponentProps<typeof DotsWorkspace>) 
 }
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 /** The Bots overview's own row menus; the sidebar list has a separate roster menu per Bot. */
-const overview = () => page.getByTestId("song-bots-overview");
+const overview = () => page.getByTestId("bots-overview");
 const retainedFormHeader = { title: "Retained form" };
 
 function noWorkspaceAction() {}
@@ -152,7 +152,7 @@ test.each([
       await expect.element(page.getByRole("textbox", { name: "Bot name" })).toHaveValue("");
       expect(repository.getSnapshot().data.dots).toHaveLength(2);
       await page.getByRole("textbox", { name: "Bot name" }).fill("Analyst");
-      await page.getByTestId("song-create-bot-submit").click();
+      await page.getByTestId("bot-create-bot-submit").click();
       await vi.waitFor(() => expect(repository.getSnapshot().data.dots).toHaveLength(3));
       expect(repository.getSnapshot().data.dots[2]).toMatchObject({
         id: "created",
@@ -257,13 +257,13 @@ test("footer items open as popups over the work, not pages", async () => {
     await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
     // Each footer item opens as a popup with a Close button, never a page.
     await page.getByRole("button", { name: "Scheduled & activity", exact: true }).click();
-    await expect.element(page.getByTestId("song-activity-page")).toBeVisible();
-    await expect.element(page.getByTestId("song-activity-bot-writer")).toBeVisible();
-    await expect.element(page.getByTestId("song-board")).toBeVisible();
+    await expect.element(page.getByTestId("bot-activity-page")).toBeVisible();
+    await expect.element(page.getByTestId("bot-activity-bot-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-board")).toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
-    await expect.element(page.getByTestId("song-activity-page")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-activity-page")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Memories & research", exact: true }).click();
-    await expect.element(page.getByTestId("song-memories-page")).toBeVisible();
+    await expect.element(page.getByTestId("bot-memories-page")).toBeVisible();
     await expect.element(page.getByText("Tone of voice")).toBeVisible();
     expect(loadMemories).toHaveBeenCalledWith("host", "agent");
     await expect
@@ -272,12 +272,12 @@ test("footer items open as popups over the work, not pages", async () => {
       )
       .toBeVisible();
     // Opening a memory closes the popup first, so the Bot's memories open in plain view.
-    await page.getByTestId("song-memory-m1").click();
+    await page.getByTestId("bot-memory-m1").click();
     expect(knowledgeFor).toHaveBeenCalledWith("writer");
     knowledgeFor.mockClear();
-    await expect.element(page.getByTestId("song-memories-page")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-memories-page")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Bots settings", exact: true }).click();
-    await expect.element(page.getByTestId("song-utility-settings")).toBeVisible();
+    await expect.element(page.getByTestId("bot-utility-settings")).toBeVisible();
     await expect.element(page.getByText("Defaults for all bots")).toBeVisible();
     // Backup lives in the Advanced drawer, not on the page itself.
     await expect.element(page.getByTestId("chords-settings-advanced")).toBeVisible();
@@ -287,7 +287,7 @@ test("footer items open as popups over the work, not pages", async () => {
     expect(schedulesFor).not.toHaveBeenCalled();
     expect(knowledgeFor).not.toHaveBeenCalled();
     await page.getByRole("button", { name: "Close", exact: true }).click();
-    await expect.element(page.getByTestId("song-utility-settings")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-utility-settings")).not.toBeInTheDocument();
   } finally {
     await act(async () => root.unmount());
     container.remove();
@@ -361,13 +361,13 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
   try {
     await act(async () => root.render(<Fixture />));
     // No bot is open on the overview, so there is nothing to configure yet.
-    await expect.element(page.getByTestId("song-bot-settings-toggle")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-settings-toggle")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
     const toggle = page.getByRole("button", { name: "Open bot settings", exact: true });
     // Icon only: no visible text label.
     expect(toggle.element().textContent).toBe("");
     await toggle.click();
-    await expect.element(page.getByTestId("song-bot-settings-pane")).toBeVisible();
+    await expect.element(page.getByTestId("bot-settings-pane")).toBeVisible();
     await expect
       .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
       .toHaveValue("Writer");
@@ -375,11 +375,11 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
     for (const group of ["What it works on", "Permissions"])
       await expect.element(page.getByRole("heading", { name: group, exact: true })).toBeVisible();
     // Memories & research is one row that opens the combined panel.
-    await page.getByTestId("song-settings-memories-open").click();
+    await page.getByTestId("bot-settings-memories-open").click();
     expect(memoriesFor).toHaveBeenCalledWith("writer");
     // The removed Activity and Backups sections leave no drawer behind without a chat.
-    expect(page.getByTestId("song-settings-schedules").query()).toBeNull();
-    expect(page.getByTestId("song-settings-backups").query()).toBeNull();
+    expect(page.getByTestId("bot-settings-schedules").query()).toBeNull();
+    expect(page.getByTestId("bot-settings-backups").query()).toBeNull();
     // The bar keeps a models row; the composer offers model choice beside it.
     await expect
       .element(page.getByRole("heading", { name: "Model", exact: true }))
@@ -387,25 +387,25 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
     await expect.element(page.getByText("Models & profiles", { exact: true })).toBeVisible();
     // The palette button opens a scrollable menu attached to it with every icon; picking saves.
     await page.getByRole("button", { name: "Change icon", exact: true }).click();
-    await expect.element(page.getByTestId("song-icon-automatic")).toBeVisible();
-    const tiles = [...document.querySelectorAll<HTMLElement>('[data-testid^="song-icon-"]')].filter(
-      (node) => /^song-icon-(?!automatic|picker|choices)/.test(node.dataset.testid ?? ""),
+    await expect.element(page.getByTestId("bot-icon-automatic")).toBeVisible();
+    const tiles = [...document.querySelectorAll<HTMLElement>('[data-testid^="bot-icon-"]')].filter(
+      (node) => /^bot-icon-(?!automatic|picker|choices)/.test(node.dataset.testid ?? ""),
     );
     expect(tiles).toHaveLength(MASCOT_CHOICES.length);
     expect(MASCOT_CHOICES.length).toBeGreaterThanOrEqual(32);
-    const penguin = page.getByTestId("song-icon-creature-penguin");
+    const penguin = page.getByTestId("bot-icon-creature-penguin");
     await penguin.element().scrollIntoView();
     await penguin.click();
     await vi.waitFor(() =>
       expect(repository.getSnapshot().data.dots[0].mascot).toBe("creature-penguin"),
     );
     await page.getByRole("button", { name: "Change icon", exact: true }).click();
-    await page.getByTestId("song-icon-automatic").click();
+    await page.getByTestId("bot-icon-automatic").click();
     await vi.waitFor(() => expect(repository.getSnapshot().data.dots[0].mascot).toBeUndefined());
     // The main sidebar stays; no per-bot sidebar replaces it.
-    await expect.element(page.getByTestId("song-board")).toBeVisible();
+    await expect.element(page.getByTestId("bot-board")).toBeVisible();
     await page.getByRole("button", { name: "Close bot settings", exact: true }).first().click();
-    await expect.element(page.getByTestId("song-bot-settings-pane")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-settings-pane")).not.toBeInTheDocument();
     await vi.waitFor(() => expect(settingsDot).toHaveBeenLastCalledWith(null));
   } finally {
     await act(async () => root.unmount());
@@ -591,10 +591,10 @@ test.each([
     );
     await vi.waitFor(() => expect(reconcileSpace).toHaveBeenCalledOnce());
     await expect
-      .element(page.getByTestId("song-page-sync-status"))
+      .element(page.getByTestId("bot-page-sync-status"))
       .toHaveTextContent("1 page conflicts");
     await expect
-      .element(page.getByTestId("song-page-sync-status"))
+      .element(page.getByTestId("bot-page-sync-status"))
       .toHaveTextContent("missing on the computer");
     expect(repository.getSnapshot().data.pages[0].content).toBe("Unshared device draft");
     await act(async () =>
@@ -618,13 +618,13 @@ test.each([
       .element(page.getByRole("button", { name: "Refresh pages", exact: true }))
       .toBeDisabled();
     await page.screenshot({
-      path: `../../../../../../../output/song-parity-team-20261019/page-source-${width}-${mode}.png`,
+      path: `../../../../../../../output/bot-parity-team-20261019/page-source-${width}-${mode}.png`,
     });
   } catch (error) {
     // Evidence, not the verdict: a page already out of time cannot hide the real failure.
     await page
       .screenshot({
-        path: `../../../../../../../output/song-parity-team-20261019/conflict-consumer-${width}-${mode}-failure.png`,
+        path: `../../../../../../../output/bot-parity-team-20261019/conflict-consumer-${width}-${mode}-failure.png`,
       })
       .catch(() => undefined);
     throw error;
@@ -790,7 +790,7 @@ test.each([
         .click();
       await page.getByRole("menuitem", { name: "Edit Researcher settings", exact: true }).click();
       expect(document.querySelector("[data-catalog-active]")).toBeNull();
-      await page.getByTestId("song-settings-models-toggle").click();
+      await page.getByTestId("bot-settings-models-toggle").click();
       await expect
         .poll(() =>
           document.querySelector("[data-catalog-active]")?.getAttribute("data-catalog-active"),
@@ -799,19 +799,19 @@ test.each([
       await page
         .getByRole("textbox", { name: "Retained catalog draft" })
         .fill("Preserve this draft through collapse");
-      await page.getByTestId("song-settings-models-toggle").click();
+      await page.getByTestId("bot-settings-models-toggle").click();
       await expect
         .poll(() =>
           document.querySelector("[data-catalog-active]")?.getAttribute("data-catalog-active"),
         )
         .toBe("false");
-      await page.getByTestId("song-settings-models-toggle").click();
+      await page.getByTestId("bot-settings-models-toggle").click();
       await expect
         .element(page.getByRole("textbox", { name: "Retained catalog draft" }))
         .toHaveValue("Preserve this draft through collapse");
-      await page.getByTestId("song-settings-models-toggle").click();
+      await page.getByTestId("bot-settings-models-toggle").click();
       await page.screenshot({
-        path: `../../../../../../../output/song-discovery-20261022/settings-${width}-${mode}.png`,
+        path: `../../../../../../../output/bot-discovery-20261022/settings-${width}-${mode}.png`,
       });
       await page.getByRole("button", { name: "Done", exact: true }).click();
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
@@ -928,15 +928,15 @@ test.each([
       // Control geometry: md is 32 for a fine pointer (44 on touch), see control-geometry.ts.
       expect(deleteControl.getBoundingClientRect().width).toBeGreaterThanOrEqual(32);
       expect(deleteControl.getBoundingClientRect().height).toBeGreaterThanOrEqual(32);
-      await page.getByTestId("song-settings-spaces-toggle").click();
+      await page.getByTestId("bot-settings-spaces-toggle").click();
       await page.getByRole("switch", { name: "Allow Space: Notes", exact: true }).click();
-      await page.getByTestId("song-settings-spaces-toggle").click();
+      await page.getByTestId("bot-settings-spaces-toggle").click();
       await expect
-        .element(page.getByTestId("song-settings-spaces-toggle"))
+        .element(page.getByTestId("bot-settings-spaces-toggle"))
         .toHaveAttribute("aria-expanded", "false");
       await act(async () => rejectAccess(Error("private access detail")));
       await expect
-        .element(page.getByTestId("song-settings-spaces-toggle"))
+        .element(page.getByTestId("bot-settings-spaces-toggle"))
         .toHaveAttribute("aria-expanded", "true");
       await expect
         .element(
@@ -958,7 +958,7 @@ test.each([
       expect(document.body.textContent).not.toContain("private delete detail");
       expect(document.body.textContent).not.toContain("private access detail");
       await page.screenshot({
-        path: `../../../../../../../output/song-discovery-20261022/settings-error-${width}-${mode}.png`,
+        path: `../../../../../../../output/bot-discovery-20261022/settings-error-${width}-${mode}.png`,
       });
       let completeDelete!: () => void;
       const deleting = new Promise<void>((resolve) => {
@@ -1303,7 +1303,7 @@ test.each([
     };
     const openNavigation = async () => {
       if (width < 900) await click("Toggle Bots navigation");
-      const navigation = document.querySelector('[data-testid="song-navigation-footer"]')!;
+      const navigation = document.querySelector('[data-testid="bot-navigation-footer"]')!;
       const choices = [...navigation.querySelectorAll('[role="button"], button')];
       const labels = choices.map((entry) => entry.getAttribute("aria-label"));
       expect(labels).not.toContain("More Bots tools");
@@ -1315,13 +1315,13 @@ test.each([
       }
       expect(
         document.querySelector(
-          width < 900 ? '[data-testid="song-bots-overview"]' : '[data-testid="song-navigation"]',
+          width < 900 ? '[data-testid="bots-overview"]' : '[data-testid="bot-navigation"]',
         )?.textContent,
       ).toContain(width < 900 ? "Your Bots" : "Messages");
       if (width >= 900)
-        expect(
-          document.querySelector('[data-testid="song-navigation"]')?.textContent,
-        ).not.toContain("SPACES");
+        expect(document.querySelector('[data-testid="bot-navigation"]')?.textContent).not.toContain(
+          "SPACES",
+        );
     };
     // The footer icons open their destinations directly; there is no group sheet.
     const openGroup = async (_label: string) => openNavigation();
@@ -1390,7 +1390,7 @@ test.each([
       await click("New page chat");
       expect(prepareChat).toHaveBeenCalledTimes(2);
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/document-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/document-${width}-${mode}.png`,
         element: container,
       });
       await click("All pages");
@@ -1399,7 +1399,7 @@ test.each([
       await click("Clear search");
       await click("List");
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/library-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/library-${width}-${mode}.png`,
         element: container,
       });
       await click("Open page: Supporting evidence");
@@ -1421,7 +1421,7 @@ test.each([
       ).not.toContain("**");
       await click("Redo");
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/visual-editor-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/visual-editor-${width}-${mode}.png`,
         element: container,
       });
       expect(container.querySelectorAll("svg").length).toBeGreaterThan(2);
@@ -1431,14 +1431,14 @@ test.each([
       expect(repository.getSnapshot().data.pages).toHaveLength(2);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/spaces-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/spaces-${width}-${mode}.png`,
         element: container,
       });
       await openNavigation();
       if (width < 900) await click("Toggle Bots navigation");
       else await click("Messages overview");
       await click("Open bot: Research and writing specialist");
-      expect(container.querySelector('[data-testid="song-current-title"]')?.textContent).toBe(
+      expect(container.querySelector('[data-testid="bot-current-title"]')?.textContent).toBe(
         "Research and writing specialist",
       );
       // Prompt suggestions and "Continue recent conversation" are no longer offered.
@@ -1463,7 +1463,7 @@ test.each([
         .getByRole("textbox", { name: "Specialist instructions", exact: true })
         .fill("Keep citations with the brief.");
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/settings-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/settings-${width}-${mode}.png`,
       });
       await click("Delete bot");
       expect(repository.getSnapshot().data.dots).toHaveLength(1);
@@ -1475,7 +1475,7 @@ test.each([
       ).toBe("Make a plan I can follow");
       await openGroup("More");
       await click("Memories & research");
-      await expect.element(page.getByTestId("song-memories-page")).toBeVisible();
+      await expect.element(page.getByTestId("bot-memories-page")).toBeVisible();
       expect(knowledge).not.toHaveBeenCalled();
       await click("Close");
       // The bottom list has no Tools entries; they live in settings.
@@ -1495,7 +1495,7 @@ test.each([
       await click("Close");
       await openGroup("Activity");
       await click("Scheduled & activity");
-      await expect.element(page.getByTestId("song-activity-page")).toBeVisible();
+      await expect.element(page.getByTestId("bot-activity-page")).toBeVisible();
       expect(schedules).not.toHaveBeenCalled();
       await click("Close");
       await openGroup("Activity");
@@ -1521,7 +1521,7 @@ test.each([
         ).toBe("Make a plan I can follow");
       }
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/dots-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/dots-${width}-${mode}.png`,
         element: container,
       });
       await repository.flush();
@@ -1576,7 +1576,7 @@ test.each([
       await click("Copy all Bots data");
       expect(copyBackup).toHaveBeenCalledOnce();
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/conflict-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/conflict-${width}-${mode}.png`,
       });
       await click("Load saved version");
       expect(repository.getSnapshot().data.query).toBe("Other window");
@@ -1585,7 +1585,7 @@ test.each([
         await repository.flush();
       });
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/empty-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/empty-${width}-${mode}.png`,
         element: container,
       });
       await click("New bot");
@@ -1594,7 +1594,7 @@ test.each([
         .element(page.getByRole("textbox", { name: "Bot name", exact: true }))
         .toHaveValue("");
       await page.getByRole("textbox", { name: "Bot name" }).fill("New Bot");
-      await page.getByTestId("song-create-bot-submit").click();
+      await page.getByTestId("bot-create-bot-submit").click();
       await vi.waitFor(() => expect(repository.getSnapshot().data.dots).toHaveLength(1));
       expect(repository.getSnapshot().data.dots[0]).toMatchObject({
         name: "New Bot",
@@ -1687,27 +1687,27 @@ test.each([1440, 390] as const)(
     const root = createRoot(container);
     let introFrames = 0;
     const observer = new MutationObserver(() => {
-      if (container.querySelector('[data-testid="song-conversation-landing"]')) introFrames += 1;
+      if (container.querySelector('[data-testid="bot-conversation-landing"]')) introFrames += 1;
     });
     observer.observe(container, { childList: true, subtree: true });
     try {
       // Known workspace: neutral state first, then the conversation, never the intro.
       await act(async () => root.render(<Fixture restoring opened={false} />));
-      await expect.element(page.getByTestId("song-restoring")).toBeVisible();
-      expect(container.querySelector('[data-testid="song-conversation-landing"]')).toBeNull();
+      await expect.element(page.getByTestId("bot-restoring")).toBeVisible();
+      expect(container.querySelector('[data-testid="bot-conversation-landing"]')).toBeNull();
       await page.screenshot({
-        path: `../../../../../../../output/music-agent-flash-20261029/restoring-${width}.png`,
+        path: `../../../../../../../output/bot-agent-flash-20261029/restoring-${width}.png`,
       });
       await act(async () => root.render(<Fixture restoring={false} opened />));
       await expect.element(page.getByTestId("saved-conversation")).toBeVisible();
-      expect(container.querySelector('[data-testid="song-restoring"]')).toBeNull();
+      expect(container.querySelector('[data-testid="bot-restoring"]')).toBeNull();
       expect(introFrames).toBe(0);
       // Confirmed empty specialist (or settled failed restore): the intro is shown.
       await act(async () => root.render(<Fixture restoring={false} opened={false} />));
-      await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
-      expect(container.querySelector('[data-testid="song-restoring"]')).toBeNull();
+      await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
+      expect(container.querySelector('[data-testid="bot-restoring"]')).toBeNull();
       await page.screenshot({
-        path: `../../../../../../../output/music-agent-flash-20261029/intro-${width}.png`,
+        path: `../../../../../../../output/bot-agent-flash-20261029/intro-${width}.png`,
       });
     } finally {
       observer.disconnect();
@@ -1814,7 +1814,7 @@ test.each([
     const root = createRoot(container);
     const navigate = async (label: string) => {
       if (width < 900) {
-        if (!page.getByTestId("song-bots-overview").query())
+        if (!page.getByTestId("bots-overview").query())
           await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
         if (label === "Messages overview") return;
       }
@@ -1822,11 +1822,11 @@ test.each([
     };
     try {
       await act(async () => root.render(<Fixture />));
-      await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
-      await expect.element(page.getByTestId("song-conversation-landing")).not.toBeInTheDocument();
+      await expect.element(page.getByTestId("bots-overview")).toBeVisible();
+      await expect.element(page.getByTestId("bot-conversation-landing")).not.toBeInTheDocument();
       const rows = [
         ...container.querySelectorAll<HTMLElement>(
-          '[data-testid^="song-bot-"]:not([data-testid^="song-bot-facts-"]):not([data-testid^="song-bot-settings-"]):not([data-testid^="song-bot-selector"])',
+          '[data-testid^="bot-"]:not([data-testid^="bot-facts-"]):not([data-testid^="bot-settings-"]):not([data-testid^="bot-selector"])',
         ),
       ];
       expect(rows).toHaveLength(3);
@@ -1856,7 +1856,7 @@ test.each([
           expect(overlaps).toBe(false);
         }
       await page.screenshot({
-        path: `../../../../../../../output/music-bots-20261031/bots-${width}-${mode}.png`,
+        path: `../../../../../../../output/bots-20261031/bots-${width}-${mode}.png`,
       });
       await overview()
         .getByRole("button", { name: "More actions for Market researcher", exact: true })
@@ -1877,7 +1877,7 @@ test.each([
       await userEvent.keyboard("{Escape}");
       await page.getByRole("button", { name: "Open bot: Market researcher", exact: true }).click();
       expect(selectSpecialist).toHaveBeenCalledExactlyOnceWith("researcher");
-      await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
+      await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
       if (width >= 900) {
         // A new project asks first and makes its own Space; this person says yes.
@@ -1894,10 +1894,7 @@ test.each([
       if (width < 900)
         await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
       await page.getByRole("button", { name: "Bots settings", exact: true }).click();
-      await page
-        .getByTestId("song-utility-settings")
-        .getByRole("button", { name: "Close" })
-        .click();
+      await page.getByTestId("bot-utility-settings").getByRole("button", { name: "Close" }).click();
       await navigate("Messages overview");
       expect(repository.getSnapshot().data.chats).toEqual(before.chats);
       expect(repository.getSnapshot().data.dots).toEqual(before.dots);
@@ -1988,7 +1985,7 @@ test("overview retains conversation drafts, pauses its owner and yields to exter
       .getByRole("textbox", { name: "Canonical conversation draft" })
       .fill("Retain this in-progress draft");
     await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-    await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
+    await expect.element(page.getByTestId("bots-overview")).toBeVisible();
     expect(
       container
         .querySelector('[data-testid="retained-overview-conversation"]')

@@ -1,13 +1,13 @@
 import {
-  SongBotsRequestSchema,
-  SongBotsResultSchema,
-  type SongBotRunSchedule,
-  type SongBotsRequest,
-  type SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+  BotsRequestSchema,
+  BotsResultSchema,
+  type BotRunScheduleSettings,
+  type BotsRequest,
+  type BotsResult,
+} from "@getpaseo/protocol/bots";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 
-export type BotRunSchedules = Record<string, SongBotRunSchedule>;
+export type BotRunSchedules = Record<string, BotRunScheduleSettings>;
 
 export interface BotRunSchedulePersistence {
   /** Empty when nothing was ever saved. Throws when a saved file cannot be read. */
@@ -33,7 +33,7 @@ export class BotRunScheduleError extends Error {
 }
 
 const LIMIT = 256;
-type Request = Extract<SongBotsRequest, { action: "run_schedule" | "set_run_schedule" }>;
+type Request = Extract<BotsRequest, { action: "run_schedule" | "set_run_schedule" }>;
 
 /**
  * The Owner-only service for each Bot's run schedule on this computer. Only the `run_schedule` and
@@ -45,7 +45,7 @@ export class BotRunScheduleService {
   constructor(private readonly persistence: BotRunSchedulePersistence) {}
 
   /** The host's own read, for creating a chat's schedule when the request names none. */
-  async chosen(botId: string): Promise<SongRunSchedule | undefined> {
+  async chosen(botId: string): Promise<BotRunSchedule | undefined> {
     await this.tail;
     try {
       return (await this.persistence.load())[botId]?.runSchedule;
@@ -61,7 +61,7 @@ export class BotRunScheduleService {
     access: BotRunScheduleAccess | null,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongBotsResult> {
+  ): Promise<BotsResult> {
     const assertCurrent = () => {
       let allowed = false;
       try {
@@ -77,10 +77,10 @@ export class BotRunScheduleService {
     } catch (error) {
       return Promise.reject(error);
     }
-    const run = this.tail.then(async (): Promise<SongBotsResult> => {
+    const run = this.tail.then(async (): Promise<BotsResult> => {
       assertCurrent();
       try {
-        const parsed = SongBotsRequestSchema.safeParse(input);
+        const parsed = BotsRequestSchema.safeParse(input);
         if (
           !parsed.success ||
           (parsed.data.action !== "run_schedule" && parsed.data.action !== "set_run_schedule")
@@ -100,7 +100,7 @@ export class BotRunScheduleService {
           await this.persistence.save({ ...schedules, [request.botId]: saved }, assertCurrent);
           assertCurrent();
         }
-        return SongBotsResultSchema.parse({ type: "run_schedule", botId: request.botId, saved });
+        return BotsResultSchema.parse({ type: "run_schedule", botId: request.botId, saved });
       } catch (error) {
         if (error instanceof BotRunScheduleError) throw error;
         throw new BotRunScheduleError("SONG_BOTS_UNAVAILABLE");

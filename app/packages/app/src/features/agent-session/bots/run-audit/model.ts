@@ -1,4 +1,4 @@
-import type { SongRunAuditEntry as BotsRunAuditEntry } from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditEntry as BotsRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 
 export type RunAuditKind = BotsRunAuditEntry["initiator"]["kind"];
 

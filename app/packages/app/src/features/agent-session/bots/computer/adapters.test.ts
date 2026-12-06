@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/constants/platform", () => ({ getIsElectron: () => state.electron }));
 // These cases cover native tabs only; the host-browser choice has its own suite.
-vi.mock("../host-capabilities", () => ({ supportsSongHostBrowser: () => false }));
+vi.mock("../host-capabilities", () => ({ supportsBotHostBrowser: () => false }));
 vi.mock("@/desktop/browser/store", () => ({
   useBrowserStore: {
     persist: { hasHydrated: () => state.browserHydrated },

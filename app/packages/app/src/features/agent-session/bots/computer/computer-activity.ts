@@ -54,7 +54,7 @@ const BROWSER_ACTIONS = new Set([
   "resize",
   "logs",
 ]);
-const BROWSER_TOOL = /(?:^|__|[.:/])(?:music_browser|computer|browser)_([a-z_]+)$/;
+const BROWSER_TOOL = /(?:^|__|[.:/])(?:bot_browser|computer|browser)_([a-z_]+)$/;
 const HELP_TOOL = /(?:^|__|[.:/])request_browser_help$/;
 
 const L = botsComputerPaneKeys.activity.label;

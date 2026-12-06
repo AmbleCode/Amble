@@ -1,12 +1,9 @@
 import { expect, it, vi } from "vitest";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
-import type { SongComputerActionResult } from "@getpaseo/protocol/song-computer";
-import {
-  hideMusicBrowserToolsFromOrdinaryAgent,
-  registerBotsComputerToolsInScope,
-} from "./tools.js";
+import type { BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
+import { hideBotBrowserToolsFromOrdinaryAgent, registerBotsComputerToolsInScope } from "./tools.js";
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
-const output: SongComputerActionResult = {
+const output: BotComputerActionResult = {
   type: "song_computer_action",
   entry: {
     ...target,
@@ -108,9 +105,9 @@ function catalogOf(...names: string[]) {
   return { tools, getTool: (name: string) => tools.get(name), executeTool };
 }
 const portFor = (isSpecialist: () => Promise<boolean>) => ({ isSpecialist }) as never;
-it("hides the Music browser tools, and refuses them, for an agent that is not a Music specialist", async () => {
+it("hides the Bot browser tools, and refuses them, for an agent that is not a Bot specialist", async () => {
   const catalog = catalogOf("music_browser_snapshot", "desktop_click", "list_agents");
-  const visible = await hideMusicBrowserToolsFromOrdinaryAgent(
+  const visible = await hideBotBrowserToolsFromOrdinaryAgent(
     catalog,
     portFor(async () => false),
     "ordinary",
@@ -123,7 +120,7 @@ it("hides the Music browser tools, and refuses them, for an agent that is not a 
   await visible.executeTool("desktop_click", {});
   expect(catalog.executeTool).toHaveBeenCalledTimes(1);
 });
-it("keeps the Music browser tools for a Music specialist, the schema manifest and unreadable membership", async () => {
+it("keeps the Bot browser tools for a Bot specialist, the schema manifest and unreadable membership", async () => {
   const catalog = catalogOf("music_browser_snapshot", "desktop_click");
   for (const [port, caller] of [
     [portFor(async () => true), "specialist"],
@@ -131,5 +128,5 @@ it("keeps the Music browser tools for a Music specialist, the schema manifest an
     [portFor(async () => Promise.reject(new Error("pages unavailable"))), "unknown"],
     [undefined, "no-port"],
   ] as const)
-    expect(await hideMusicBrowserToolsFromOrdinaryAgent(catalog, port, caller)).toBe(catalog);
+    expect(await hideBotBrowserToolsFromOrdinaryAgent(catalog, port, caller)).toBe(catalog);
 });

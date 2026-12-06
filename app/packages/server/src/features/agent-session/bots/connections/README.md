@@ -1,14 +1,14 @@
-# Song-mediated MCP connections
+# Bot-mediated MCP connections
 
 `index.ts` exports `BotsConnectionsService`, `FileBotsConnectionsPersistence`,
-`registerSongConnectionToolsInScope`, and the injected authority/registry ports.
+`registerBotConnectionToolsInScope`, and the injected authority/registry ports.
 The feature composes the existing host MCP registry and MCP SDK; it never accepts
 an endpoint/credential in an owner or agent request and never starts stdio tools.
 
-Root owns native-provider launch enforcement. A persistent Song name, prompt,
+Root owns native-provider launch enforcement. A persistent Bot name, prompt,
 profile or client preference is never authority. Reserve a host-minted UUID with
 the distinct trusted prelaunch access, then use `isManaged` for a drop-only filter
-BEFORE injecting the reserved Amble gateway. `filterSongManagedMcpServers` removes
+BEFORE injecting the reserved Amble gateway. `filterBotManagedMcpServers` removes
 all supplied entries for managed IDs and returns the original map for normal IDs.
 After actual canonical creation/page binding, enroll the matching reservation.
 Every call additionally requires `nativeMcpSuppressed` to attest the current
@@ -73,7 +73,7 @@ This initial implementation supports a bounded Draft-07 structural subset;
 references, regex/format and unsupported/newer-draft keywords are excluded, not
 silently weakened. No schema reference is fetched.
 
-`integrations/song-mcp` uses the existing Streamable HTTP SDK with at most ONE
+`integrations/bot-mcp` uses the existing Streamable HTTP SDK with at most ONE
 `tools/call` POST, no reconnect/write retry, no redirects, OAuth or resumable SSE.
 It accepts registered HTTP configurations only and returns bounded text after
 credential redaction. The service preserves non-text omission/truncation status.
@@ -153,7 +153,7 @@ kinds `pay`, `delete`, `send`, `share` and `post` cannot be silenced by Ask-firs
 answer is the Owner's own answer to the ask.
 Standing answers (`standing.ts`) are kept only for `delete`, `send` and `post`, bound to the Bot, server, tool, server
 configuration revision and input-schema hash. `pay`, `share` and `credential_change` tools always ask, whatever
-Ask-first says. Conversation answers are in memory; "always" is in `<paseoHome>/song/connections-standing/standing.json`.
+Ask-first says. Conversation answers are in memory; "always" is in `<paseoHome>/bot/connections-standing/standing.json`.
 Changing a tool in Bots Connections ends its standing answers. Connection runs write a run-audit row first (optional
 `audit` port); the row names the answer. `kind`, `answers` and `standing` are computed on read, never stored, and are
 projected away for a client that did not advertise `song_approval_answers_v1`.

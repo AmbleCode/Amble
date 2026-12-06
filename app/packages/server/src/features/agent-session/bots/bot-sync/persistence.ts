@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import { SONG_BOTS_MAX_BYTES, BotsError, type BotsPersistence, type BotsState } from "./service.js";
+import { BOTS_MAX_BYTES, BotsError, type BotsPersistence, type BotsState } from "./service.js";
 
 /** A daemon metadata sidecar, never a path supplied by a client. Single service owns writes. */
 export class FileBotsPersistence implements BotsPersistence {
@@ -26,12 +26,12 @@ export class FileBotsPersistence implements BotsPersistence {
     const target = path.join(this.directory, "bots.json");
     try {
       const stat = await lstat(target);
-      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > SONG_BOTS_MAX_BYTES)
+      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > BOTS_MAX_BYTES)
         throw new BotsError("SONG_BOTS_UNAVAILABLE");
       const handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const current = await handle.stat();
-        if (!current.isFile() || current.size > SONG_BOTS_MAX_BYTES)
+        if (!current.isFile() || current.size > BOTS_MAX_BYTES)
           throw new BotsError("SONG_BOTS_UNAVAILABLE");
         const bytes = Buffer.alloc(current.size + 1);
         let offset = 0;
@@ -55,7 +55,7 @@ export class FileBotsPersistence implements BotsPersistence {
 
   async save(state: BotsState, assertCurrent: () => void): Promise<void> {
     const bytes = JSON.stringify(state);
-    if (Buffer.byteLength(bytes) > SONG_BOTS_MAX_BYTES) throw new BotsError("SONG_BOTS_LIMIT");
+    if (Buffer.byteLength(bytes) > BOTS_MAX_BYTES) throw new BotsError("SONG_BOTS_LIMIT");
     await this.checkDirectory(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);
     try {

@@ -9,7 +9,7 @@ import type {
   PersistedProjectRecord,
   PersistedWorkspaceRecord,
 } from "../../../../server/workspace-registry.js";
-import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/song-bot-directory.js";
+import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/bot-directory.js";
 import { builtInProviderOf, cannotResumeElsewhere } from "./host.js";
 import { fileJournalStore } from "./journal.js";
 import { Interrupted, MOVE_BACK_REQUEST, moveBotFolders, type MovePorts } from "./move.js";
@@ -24,7 +24,7 @@ let current: string;
 
 beforeEach(async () => {
   home = await realpath(await mkdtemp(path.join(tmpdir(), "bot-folder-move-")));
-  earlier = path.join(home, "song", "Chords", NAME);
+  earlier = path.join(home, "bot", "Chords", NAME);
   current = path.join(home, "Bots", NAME);
   await mkdir(path.join(earlier, "notes"), { recursive: true });
   await writeFile(path.join(earlier, "notes", "today.md"), "what the Bot wrote\n");
@@ -109,7 +109,7 @@ function responsibilityState(executionPlacement: string) {
 function world(options: { provider?: string; lastStatus?: string; creator?: string } = {}): World {
   const project = {
     projectId: "bots",
-    rootPath: path.join(home, "song", "Chords"),
+    rootPath: path.join(home, "bot", "Chords"),
   } as PersistedProjectRecord;
   const workspaces = [
     { workspaceId: "workspace", projectId: "bots", cwd: earlier } as PersistedWorkspaceRecord,
@@ -205,7 +205,7 @@ const run = (ports: MovePorts, extra: Partial<Parameters<typeof moveBotFolders>[
 const expectedDigest = (w: World, folder: string) =>
   placementDigest({
     workspace: { ...w.workspaces[0]!, cwd: folder },
-    project: { projectId: "bots", rootPath: path.join(home, "song", "Chords") } as never,
+    project: { projectId: "bots", rootPath: path.join(home, "bot", "Chords") } as never,
     record: w.agents[0]!,
     workspaceCwd: folder,
     executionCwd: folder,
@@ -232,7 +232,7 @@ describe("moving Bot folders to <home>/Bots", () => {
     const authority = w.responsibilities.get("owner")!.records[0].authority;
     expect(authority.executionPlacement).toBe(expectedDigest(w, current));
     expect(authority.executionPlacement).not.toBe(before);
-    const audit = (await readFile(path.join(home, "song", "bot-folders", "audit.jsonl"), "utf8"))
+    const audit = (await readFile(path.join(home, "bot", "bot-folders", "audit.jsonl"), "utf8"))
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line));
@@ -323,12 +323,12 @@ describe("moving Bot folders to <home>/Bots", () => {
     const w = world();
     await run(w.ports);
     await writeFile(path.join(current, "plan.txt"), "newer plan\n");
-    await writeFile(path.join(home, "song", "bot-folders", MOVE_BACK_REQUEST), "");
+    await writeFile(path.join(home, "bot", "bot-folders", MOVE_BACK_REQUEST), "");
 
     expect(await run(w.ports)).toEqual([{ folder: NAME, state: "moved_back" }]);
     expect(w.agents[0]!.cwd).toBe(earlier);
     expect(await readFile(path.join(earlier, "plan.txt"), "utf8")).toBe("newer plan\n");
-    expect(existsSync(path.join(home, "song", "bot-folders", MOVE_BACK_REQUEST))).toBe(false);
+    expect(existsSync(path.join(home, "bot", "bot-folders", MOVE_BACK_REQUEST))).toBe(false);
     expect(w.responsibilities.get("owner")!.records[0].authority.executionPlacement).toBe(
       expectedDigest(w, earlier),
     );
@@ -345,7 +345,7 @@ function contentsOf(file: string, directory = home): string[] {
 }
 
 const journalState = async () => (await fileJournalStore(home).load()).bots[NAME]!.state;
-const requestPath = () => path.join(home, "song", "bot-folders", MOVE_BACK_REQUEST);
+const requestPath = () => path.join(home, "bot", "bot-folders", MOVE_BACK_REQUEST);
 
 /** A moved Bot that then removed one file and changed another, with a move-back asked for. */
 async function movedThenAskedBack(): Promise<World> {

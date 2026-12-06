@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { SongBotDocumentSchema, type SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BotDocumentSchema, type BotDocument } from "@getpaseo/protocol/bots";
 
 /** Generation-bound access to the host-owned Chords document. */
 export interface BotAssignmentStore {
-  read(): Promise<{ generation: number; document: SongBotDocument }>;
+  read(): Promise<{ generation: number; document: BotDocument }>;
   write(
     expectedGeneration: number,
-    document: SongBotDocument,
+    document: BotDocument,
   ): Promise<
-    | { type: "saved"; generation: number; document: SongBotDocument }
+    | { type: "saved"; generation: number; document: BotDocument }
     | { type: "conflict"; generation: number }
   >;
 }
@@ -66,34 +66,34 @@ function unique(values: readonly string[]) {
   return [...new Set(values)];
 }
 
-function requireBot(document: SongBotDocument, dotId: string) {
+function requireBot(document: BotDocument, dotId: string) {
   const bot = document.bots.find((row) => row.id === dotId);
   if (!bot) throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_SYNCED");
   return bot;
 }
 
-function requireProjects(document: SongBotDocument, projectIds: readonly string[]) {
+function requireProjects(document: BotDocument, projectIds: readonly string[]) {
   const known = new Set(document.projects.map((project) => project.id));
   for (const projectId of projectIds) {
     if (!known.has(projectId)) throw new ChordsBotAssignmentError("CHORDS_BOT_PROJECT_NOT_FOUND");
   }
 }
 
-function requireSpaces(document: SongBotDocument, spaceIds: readonly string[]) {
+function requireSpaces(document: BotDocument, spaceIds: readonly string[]) {
   const known = new Set(document.spaces.map((space) => space.id));
   for (const spaceId of spaceIds) {
     if (!known.has(spaceId)) throw new ChordsBotAssignmentError("CHORDS_BOT_SPACE_NOT_FOUND");
   }
 }
 
-function parse(document: SongBotDocument): SongBotDocument {
-  const parsed = SongBotDocumentSchema.safeParse(document);
+function parse(document: BotDocument): BotDocument {
+  const parsed = BotDocumentSchema.safeParse(document);
   if (!parsed.success) throw new ChordsBotAssignmentError("CHORDS_BOT_ASSIGNMENT_INVALID");
   return parsed.data;
 }
 
 function resolveSpaceAssignment(
-  bot: SongBotDocument["bots"][number],
+  bot: BotDocument["bots"][number],
   input: ChordsBotAssignmentInput,
   grant: readonly string[],
   revoke: readonly string[],
@@ -123,10 +123,10 @@ function resolveSpaceAssignment(
  * the host Chords document; this never creates projects, Spaces or bots.
  */
 export function applyChordsBotAssignment(
-  document: SongBotDocument,
+  document: BotDocument,
   dotId: string,
   input: ChordsBotAssignmentInput,
-): SongBotDocument {
+): BotDocument {
   const bot = requireBot(document, dotId);
   const add = unique(input.addProjectIds ?? []);
   const remove = unique(input.removeProjectIds ?? []);
@@ -167,10 +167,7 @@ export interface ChordsBotRowSeed {
  * client sync; adding the row here makes it immediately assignable. An existing row is never
  * overwritten, because the device/host document keeps its own saved text.
  */
-export function ensureChordsBotRow(
-  document: SongBotDocument,
-  seed: ChordsBotRowSeed,
-): SongBotDocument {
+export function ensureChordsBotRow(document: BotDocument, seed: ChordsBotRowSeed): BotDocument {
   if (document.bots.some((bot) => bot.id === seed.id)) return document;
   return parse({
     ...document,
@@ -188,10 +185,7 @@ export function ensureChordsBotRow(
 }
 
 /** Remove one bot from Chords while retaining its canonical agent conversation and history. */
-export function removeChordsBotFromDocument(
-  document: SongBotDocument,
-  dotId: string,
-): SongBotDocument {
+export function removeChordsBotFromDocument(document: BotDocument, dotId: string): BotDocument {
   requireBot(document, dotId);
   return parse({
     ...document,
@@ -213,10 +207,10 @@ export const BOT_LIBRARY_PET_PREFIX = "mypet:";
  * in the owner's library. `null` clears the choice; nothing else on the row is touched.
  */
 export function applyChordsBotMascot(
-  document: SongBotDocument,
+  document: BotDocument,
   dotId: string,
   petId: string | null,
-): SongBotDocument {
+): BotDocument {
   requireBot(document, dotId);
   const bots = document.bots.map((row) => {
     if (row.id !== dotId) return row;
@@ -238,7 +232,7 @@ export interface ChordsBotAssignmentRow {
 
 /** Read-only projection for one bot id; never grants access to the referenced rows. */
 export function chordsBotAssignmentRow(
-  document: SongBotDocument | null,
+  document: BotDocument | null,
   dotId: string,
 ): ChordsBotAssignmentRow {
   const bot = document?.bots.find((row) => row.id === dotId);

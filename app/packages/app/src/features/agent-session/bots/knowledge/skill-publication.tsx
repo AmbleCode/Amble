@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { SongLearningProposal } from "@getpaseo/protocol/song-knowledge";
+import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -35,7 +35,7 @@ export function BotsSkillPublication({
   disabled,
   notify,
 }: {
-  proposal: SongLearningProposal;
+  proposal: BotLearningProposal;
   target: BotsKnowledgeTarget;
   disabled: boolean;
   ports: {

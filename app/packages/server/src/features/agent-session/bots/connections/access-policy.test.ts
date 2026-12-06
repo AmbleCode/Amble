@@ -4,13 +4,13 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import {
-  SongBotAccessResultSchema,
-  SongConnectionsSessionRequestSchema,
-  SongConnectionsSessionResponseSchema,
-  type SongBotAccessSnapshot,
-  type SongConnectionAction,
-  type SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotAccessResultSchema,
+  BotConnectionsSessionRequestSchema,
+  BotConnectionsSessionResponseSchema,
+  type BotAccessSnapshot,
+  type BotConnectionAction,
+  type BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   FileBotsAccessPolicyPersistence,
@@ -32,7 +32,7 @@ afterEach(async () => {
 function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}) {
   let state: unknown = null;
   let policy: unknown = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   let authorized = true;
   const registry: Record<string, McpServerConfig> = {
     mail: {
@@ -126,9 +126,9 @@ function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}
   };
   const run = (request: Record<string, unknown>, access = owner) =>
     service.execute(access, { ...request, target });
-  async function read(): Promise<SongBotAccessSnapshot> {
+  async function read(): Promise<BotAccessSnapshot> {
     const result = await service.botAccess(owner, { action: "access_read" });
-    return SongBotAccessResultSchema.parse(result).access;
+    return BotAccessResultSchema.parse(result).access;
   }
   async function change(request: Record<string, unknown>) {
     const result = await service.botAccess(owner, {
@@ -203,9 +203,9 @@ function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}
     if (result.type !== "action") throw new Error("not action");
     return result.action;
   }
-  const runAction = (action: SongConnectionAction) =>
+  const runAction = (action: BotConnectionAction) =>
     run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, agent);
-  const approve = (action: SongConnectionAction, answer?: "once" | "always") =>
+  const approve = (action: BotConnectionAction, answer?: "once" | "always") =>
     run({
       action: "decide_action",
       actionId: action.id,
@@ -540,21 +540,21 @@ describe("Bot connection settings for a computer", () => {
   });
 
   it("rides the existing connections messages without changing them", () => {
-    const request = SongConnectionsSessionRequestSchema.parse({
+    const request = BotConnectionsSessionRequestSchema.parse({
       type: "song.connections.request",
       requestId: "r1",
       request: { action: "access_read" },
     });
     expect(request.request).toEqual({ action: "access_read" });
     expect(
-      SongConnectionsSessionRequestSchema.safeParse({
+      BotConnectionsSessionRequestSchema.safeParse({
         type: "song.connections.request",
         requestId: "r2",
         request: { action: "snapshot", target },
       }).success,
     ).toBe(true);
     expect(
-      SongConnectionsSessionResponseSchema.safeParse({
+      BotConnectionsSessionResponseSchema.safeParse({
         type: "song.connections.response",
         payload: {
           requestId: "r1",

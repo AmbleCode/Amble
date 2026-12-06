@@ -1,4 +1,4 @@
-import type { SongPagesRequest, SongPagesResult } from "@getpaseo/protocol/song-pages";
+import type { BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
@@ -15,8 +15,8 @@ export function supportsBotsPages(serverId: string): boolean {
 /** Keep every operation on the explicitly chosen computer through its existing client. */
 export async function requestBotsPages(
   serverId: string,
-  request: SongPagesRequest,
-): Promise<SongPagesResult> {
+  request: BotPagesRequest,
+): Promise<BotPagesResult> {
   if (!supportsBotsPages(serverId)) throw new Error("SONG_PAGES_UNAVAILABLE");
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);

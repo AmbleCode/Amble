@@ -33,7 +33,7 @@ test("working motion stops on pause and keeps the exact mascot identity", () => 
   expect(motion.repeat).toHaveBeenCalledOnce();
   view.rerender(<BotsPersonaMascot dotId="researcher" state="paused" small active />);
   expect(view.getByText("researcher")).toBeTruthy();
-  expect(view.getByTestId("song-persona-mascot").style.opacity).toBe("0.65");
+  expect(view.getByTestId("bot-persona-mascot").style.opacity).toBe("0.65");
   expect(motion.repeat).toHaveBeenCalledOnce();
   expect(motion.cancel.mock.calls.length).toBeGreaterThan(1);
   view.unmount();

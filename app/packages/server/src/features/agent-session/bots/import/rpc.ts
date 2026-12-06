@@ -2,7 +2,7 @@ import {
   BotImportRequestSchema,
   type BotImportRequest,
   type BotImportResult,
-} from "@getpaseo/protocol/song-bot-import";
+} from "@getpaseo/protocol/bot-import";
 import { BotImportError } from "./service.js";
 import type { BotsImportService } from "./service.js";
 

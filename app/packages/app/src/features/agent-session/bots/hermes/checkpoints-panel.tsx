@@ -5,7 +5,7 @@ import type {
   BotCheckpointChange,
   BotCheckpointSettings,
   BotCheckpointSummary,
-} from "@getpaseo/protocol/song-bot-checkpoints";
+} from "@getpaseo/protocol/bot-checkpoints";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
@@ -16,14 +16,14 @@ import { PanelNote, PanelRow } from "./panel-shell";
 
 export interface BotsHermesClient {
   songBotCheckpoints: (
-    request: import("@getpaseo/protocol/song-bot-checkpoints").BotCheckpointsRequest,
-  ) => Promise<import("@getpaseo/protocol/song-bot-checkpoints").BotCheckpointsResult>;
+    request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
+  ) => Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult>;
   songBotCurator: (
-    request: import("@getpaseo/protocol/song-bot-curator").BotCuratorRequest,
-  ) => Promise<import("@getpaseo/protocol/song-bot-curator").BotCuratorResult>;
+    request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
+  ) => Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult>;
   songBotImport: (
-    request: import("@getpaseo/protocol/song-bot-import").BotImportRequest,
-  ) => Promise<import("@getpaseo/protocol/song-bot-import").BotImportResult>;
+    request: import("@getpaseo/protocol/bot-import").BotImportRequest,
+  ) => Promise<import("@getpaseo/protocol/bot-import").BotImportResult>;
 }
 
 export interface CheckpointBotChoice {

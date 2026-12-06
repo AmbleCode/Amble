@@ -23,11 +23,11 @@ vi.mock("expo-router", () => {
   };
 });
 import type {
-  SongLearningRequest,
-  SongLearningResult,
-  SongSkillPublicationPreview,
-} from "@getpaseo/protocol/song-learning";
-import type { SongLearningProposal } from "@getpaseo/protocol/song-knowledge";
+  BotLearningRequest,
+  BotLearningResult,
+  BotSkillPublicationPreview,
+} from "@getpaseo/protocol/bot-learning";
+import type { BotLearningProposal } from "@getpaseo/protocol/bot-knowledge";
 import { BotsSkillPublication } from "./skill-publication";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
@@ -72,7 +72,7 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-const proposal: SongLearningProposal = {
+const proposal: BotLearningProposal = {
   id: "proposal",
   requestId: "request",
   digest: "a".repeat(64),
@@ -94,7 +94,7 @@ const proposal: SongLearningProposal = {
   memoryId: null,
   appliedSkill: null,
 };
-const reviewed: SongSkillPublicationPreview = {
+const reviewed: BotSkillPublicationPreview = {
   proposalId: proposal.id,
   proposalDigest: proposal.digest,
   name: proposal.title,
@@ -127,7 +127,7 @@ test.each([
     await page.viewport(width, 900);
     let fail = true;
     const request = vi.fn(
-      async (_server: string, input: SongLearningRequest): Promise<SongLearningResult> => {
+      async (_server: string, input: BotLearningRequest): Promise<BotLearningResult> => {
         if (input.action === "preview_publication")
           return { type: "publication-preview", preview: reviewed };
         if (fail) throw Error("offline diagnostic content must not leak");

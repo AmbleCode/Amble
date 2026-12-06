@@ -1270,7 +1270,7 @@ describe("ScheduleService", () => {
     },
   );
 
-  test("a Music wake retains its model, sends completion attention and never replaces a foreground turn", async () => {
+  test("a Bot wake retains its model, sends completion attention and never replaces a foreground turn", async () => {
     const attention = vi.fn();
     const manager = new AgentManager({
       logger: createTestLogger(),
@@ -1293,7 +1293,7 @@ describe("ScheduleService", () => {
       providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
       now: () => now,
     });
-    service.setSongAdmission(async () => "run");
+    service.setBotAdmission(async () => "run");
     const schedule = await service.create({
       prompt: "Check for updates",
       cadence: { type: "every", everyMs: 60_000 },

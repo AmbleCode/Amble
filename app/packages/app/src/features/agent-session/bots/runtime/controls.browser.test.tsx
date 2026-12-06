@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { SongRuntimeRequest, SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import { BotsRuntimeControls, formatRuntimeUpdatedAt } from "./controls";
 import { createBotsRuntimeModel } from "./model";
 
@@ -56,14 +56,14 @@ test.each([
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.dark = dark;
   await page.viewport(width, 780);
-  let result: SongRuntimeResult = {
+  let result: BotRuntimeResult = {
     paused: false,
     revision: 0,
     updatedAt: 0,
     durability: "confirmed",
     cleanup: [],
   };
-  const request = vi.fn(async (_hostId: string, query: SongRuntimeRequest) => {
+  const request = vi.fn(async (_hostId: string, query: BotRuntimeRequest) => {
     if (query.action === "set_paused")
       result = { ...result, paused: query.paused, revision: result.revision + 1 };
     return result;
@@ -117,14 +117,14 @@ test.each([
 test("a rejected resume is announced and keeps the confirmed paused state", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1024, 800);
-  const loaded: SongRuntimeResult = {
+  const loaded: BotRuntimeResult = {
     paused: true,
     revision: 4,
     updatedAt: 1_700_000_000_000,
     durability: "confirmed",
     cleanup: [],
   };
-  const request = vi.fn(async (_hostId: string, query: SongRuntimeRequest) => {
+  const request = vi.fn(async (_hostId: string, query: BotRuntimeRequest) => {
     if (query.action === "set_paused") throw new Error("SONG_RUNTIME_DENIED");
     return loaded;
   });
@@ -160,21 +160,21 @@ test("a rejected resume is announced and keeps the confirmed paused state", asyn
 test("displayed revision and updatedAt come from the acknowledged state", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1024, 800);
-  const loaded: SongRuntimeResult = {
+  const loaded: BotRuntimeResult = {
     paused: true,
     revision: 7,
     updatedAt: 1_690_000_000_000,
     durability: "confirmed",
     cleanup: [],
   };
-  const resumed: SongRuntimeResult = {
+  const resumed: BotRuntimeResult = {
     paused: false,
     revision: 8,
     updatedAt: 1_695_000_000_000,
     durability: "confirmed",
     cleanup: [],
   };
-  const request = vi.fn(async (_hostId: string, query: SongRuntimeRequest) =>
+  const request = vi.fn(async (_hostId: string, query: BotRuntimeRequest) =>
     query.action === "set_paused" ? resumed : loaded,
   );
   let id = 0;
@@ -206,17 +206,17 @@ test("displayed revision and updatedAt come from the acknowledged state", async 
 test("a change in flight disables pause and resume", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1024, 800);
-  const loaded: SongRuntimeResult = {
+  const loaded: BotRuntimeResult = {
     paused: true,
     revision: 2,
     updatedAt: 1_690_000_000_000,
     durability: "confirmed",
     cleanup: [],
   };
-  let release!: (result: SongRuntimeResult) => void;
-  const request = vi.fn(async (_hostId: string, query: SongRuntimeRequest) => {
+  let release!: (result: BotRuntimeResult) => void;
+  const request = vi.fn(async (_hostId: string, query: BotRuntimeRequest) => {
     if (query.action === "set_paused")
-      return await new Promise<SongRuntimeResult>((resolve) => {
+      return await new Promise<BotRuntimeResult>((resolve) => {
         release = resolve;
       });
     return loaded;

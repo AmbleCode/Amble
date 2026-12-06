@@ -9,10 +9,10 @@ import {
 } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { hostDisplayName } from "@/types/host-connection";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { styles } from "../styles";
 
-/** Demand the existing authorized directory only while Music is visible. */
+/** Demand the existing authorized directory only while Bot is visible. */
 export function BotsHostDirectory({ active }: { active: boolean }) {
   const hosts = useHosts();
   const { t } = useTranslation();
@@ -68,8 +68,7 @@ function HostDirectory({
   else if (runtime?.agentDirectoryStatus !== "ready") message = "Loading Bots conversations…";
   else {
     const found = [...(session?.agents.values() ?? [])].some(
-      (agent) =>
-        !!agent.workspaceId && !agent.archivedAt && !!readSongAgentDescriptor(agent.labels),
+      (agent) => !!agent.workspaceId && !agent.archivedAt && !!readBotAgentDescriptor(agent.labels),
     );
     if (found || info.features?.songBotSync === true) return null;
     message =

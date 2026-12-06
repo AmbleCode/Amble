@@ -154,7 +154,7 @@ export function createFileChordsScheduleGuardStore(directory: string): ChordsSch
 }
 
 export interface ChordsScheduleGuardOptions {
-  /** Membership owner (`BotsRuntimeService.isSongAgent`). Unreadable = not a Chords agent. */
+  /** Membership owner (`BotsRuntimeService.isBotAgent`). Unreadable = not a Chords agent. */
   isChordsAgent(agentId: string): Promise<boolean>;
   store: ChordsScheduleGuardStore;
   /** Visible notice in the bot's own conversation (first failure, auto-pause). */
@@ -400,7 +400,7 @@ export function createChordsScheduleGuard(
           await options
             .notify(
               schedule.target.agentId,
-              "A scheduled run did not start because the run audit could not be written. Check the host's disk space and the song/audit folder.",
+              "A scheduled run did not start because the run audit could not be written. Check the host's disk space and the bot/audit folder.",
             )
             .catch(() => undefined);
         }

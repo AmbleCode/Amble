@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongConnectionsRequestSchema } from "@getpaseo/protocol/song-connections";
+import { BotConnectionsRequestSchema } from "@getpaseo/protocol/bot-connections";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsConnectionsError, type BotsConnectionsAccess } from "./contracts.js";
 import type { BotsConnectionsService } from "./service.js";
@@ -152,7 +152,7 @@ export function registerBotsConnectionToolsInScope(
           )
             throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
           const target = await port.service.agentTarget(access);
-          const request = SongConnectionsRequestSchema.parse({
+          const request = BotConnectionsRequestSchema.parse({
             ...input.data,
             action: definition.action,
             target,

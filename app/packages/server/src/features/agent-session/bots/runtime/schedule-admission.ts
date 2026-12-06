@@ -1,15 +1,15 @@
 import type { BotsRuntimeService } from "./service.js";
 import type { BotsUsageHold } from "./usage-hold.js";
 
-/** The scheduler owns due cursors; Song only decides whether a wake can start. */
+/** The scheduler owns due cursors; Bot only decides whether a wake can start. */
 export function createBotsScheduleAdmission(ports: {
-  runtime: Pick<BotsRuntimeService, "isSongAgent" | "assertAgentAllowed">;
+  runtime: Pick<BotsRuntimeService, "isBotAgent" | "assertAgentAllowed">;
   isBusy(agentId: string): boolean;
   /** A provider out of usage defers like a pause: the cursor and run budget are kept. */
   usageHold?: Pick<BotsUsageHold, "isHeld">;
 }) {
   return async (agentId: string): Promise<"run" | "defer" | "ordinary"> => {
-    if (!(await ports.runtime.isSongAgent(agentId))) return "ordinary";
+    if (!(await ports.runtime.isBotAgent(agentId))) return "ordinary";
     try {
       await ports.runtime.assertAgentAllowed(agentId);
     } catch (error) {

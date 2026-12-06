@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { describe, expect, test, vi } from "vitest";
 import {
-  canonicalSongResponsibilityRequest,
-  SongResponsibilityControlSchema,
-  SongResponsibilityControlReceiptSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilityReport,
-} from "@getpaseo/protocol/song-responsibilities";
+  canonicalBotResponsibilityRequest,
+  BotResponsibilityControlSchema,
+  BotResponsibilityControlReceiptSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilityReport,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { BotsResponsibilitiesService } from "./service.js";
 import {
   BotsResponsibilityError as Fault,
@@ -138,7 +138,7 @@ function fixture() {
     },
   };
   let service = new BotsResponsibilitiesService(ports);
-  const create: Extract<SongResponsibilitiesRequest, { action: "create" }> = {
+  const create: Extract<BotResponsibilitiesRequest, { action: "create" }> = {
     action: "create",
     requestId: "1",
     target,
@@ -235,9 +235,9 @@ test("due preflight defers without waiting for an owner pause holding the runtim
 });
 
 const report = (
-  kind: SongResponsibilityReport["kind"] = "quiet",
+  kind: BotResponsibilityReport["kind"] = "quiet",
   summary = "Unchanged",
-): SongResponsibilityReport => ({
+): BotResponsibilityReport => ({
   kind,
   summary,
   progress: "Checked",
@@ -270,10 +270,10 @@ const reviewedSource = () => ({
   expiresAt: now + 86400000,
   seal: "b".repeat(64),
 });
-const requestDigest = (request: SongResponsibilitiesRequest) =>
-  createHash("sha256").update(canonicalSongResponsibilityRequest(request)).digest("hex");
+const requestDigest = (request: BotResponsibilitiesRequest) =>
+  createHash("sha256").update(canonicalBotResponsibilityRequest(request)).digest("hex");
 
-describe("durable Music responsibility admission", () => {
+describe("durable Bot responsibility admission", () => {
   test("definite capacity rejection before write does not poison unrelated owner reads", async () => {
     const f = fixture(),
       save = f.ports.persistence.save;
@@ -327,7 +327,7 @@ describe("durable Music responsibility admission", () => {
     f.ports.persistence.save = save;
     f.restart();
     const expectedDigest = createHash("sha256")
-      .update(canonicalSongResponsibilityRequest(request))
+      .update(canonicalBotResponsibilityRequest(request))
       .digest("hex");
     expect(
       await f.service.execute(f.owner, {
@@ -410,7 +410,7 @@ describe("durable Music responsibility admission", () => {
     const f = fixture();
     await f.save();
     const expectedDigest = createHash("sha256")
-      .update(canonicalSongResponsibilityRequest(f.create))
+      .update(canonicalBotResponsibilityRequest(f.create))
       .digest("hex");
     expect(
       await f.service.execute(f.owner, {
@@ -679,7 +679,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
     expect(JSON.stringify(controls)).not.toContain("private-");
     if (controls.type !== "controls") throw new Error("result");
     expect(
-      SongResponsibilityControlSchema.safeParse({
+      BotResponsibilityControlSchema.safeParse({
         ...controls.controls[0],
         objective: "private",
       }).success,
@@ -732,7 +732,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
         },
         nextRequestId: "3",
       });
-      expect(SongResponsibilityControlReceiptSchema.safeParse({ ...receipt, record }).success).toBe(
+      expect(BotResponsibilityControlReceiptSchema.safeParse({ ...receipt, record }).success).toBe(
         false,
       );
       f.restart();

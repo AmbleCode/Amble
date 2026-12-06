@@ -25,7 +25,7 @@ import {
 } from "./test-fixture";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { responsibilityIntentDigest } from "./draft";
-import type { SongResponsibilitiesRequest } from "@getpaseo/protocol/song-responsibilities";
+import type { BotResponsibilitiesRequest } from "@getpaseo/protocol/bot-responsibilities";
 
 const appearance = vi.hoisted(() => ({ mode: "light", compact: false }));
 vi.mock("react-native-unistyles", async () => {
@@ -540,7 +540,7 @@ test("shows restricted controls beside valid private details without exposing re
   expect(mounted.container.textContent).not.toContain(denied.name);
   expect(mounted.container.textContent).not.toContain(denied.objective);
   const restricted = mounted.container.querySelector(
-    '[data-testid="song-responsibility-restricted-restricted-id"]',
+    '[data-testid="bot-responsibility-restricted-restricted-id"]',
   )!;
   expect(restricted.textContent).toContain(denied.id);
   expect(restricted.querySelectorAll('[role="button"]')).toHaveLength(1);
@@ -572,7 +572,7 @@ test("reopens a restricted unknown control, keeps prepared cleanup unresolved, a
     progress: "PRIVATE_PROGRESS",
   });
   const f = fixture();
-  let original!: Extract<SongResponsibilitiesRequest, { action: "pause" }>;
+  let original!: Extract<BotResponsibilitiesRequest, { action: "pause" }>;
   let committed = false;
   f.execute.mockImplementation(async (input) => {
     if (input.action === "control_snapshot")

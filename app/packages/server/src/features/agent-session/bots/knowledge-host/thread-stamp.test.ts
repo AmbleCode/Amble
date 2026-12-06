@@ -6,7 +6,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../../server/agent/agent-storage.js";
 import { createTestAgentClients } from "../../../../server/test-utils/fake-agent-client.js";
@@ -19,7 +19,7 @@ import {
 } from "../pages/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "./index.js";
 
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft-one",
   dotId: "dot-one",
   spaceIds: ["space-one"],
@@ -68,7 +68,7 @@ async function fixture() {
     description: "",
   });
   const knowledge = createBotsKnowledgeHost({
-    directory: join(home, "song", "knowledge"),
+    directory: join(home, "bot", "knowledge"),
     pages,
     authorizeAgent: async (id) => id === agent.id,
     readThreadStamp,

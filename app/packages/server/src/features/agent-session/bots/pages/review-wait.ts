@@ -1,7 +1,7 @@
-import type { SongPageReview } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
 import { BotsPagesError, BotsPagesReviewWaitError } from "./contracts.js";
 
-export const SONG_REVIEW_WAIT_TIMEOUT_MS = 30000;
+export const BOT_REVIEW_WAIT_TIMEOUT_MS = 30000;
 interface WaitEntry {
   ownerId: string;
   reviewId: string;
@@ -21,9 +21,9 @@ export class BotsReviewWaits {
     reviewId: string;
     digest: string;
     signal?: AbortSignal;
-    probe(): Promise<SongPageReview>;
-    onWaiting?(review: SongPageReview): (() => void) | void;
-  }): Promise<SongPageReview> {
+    probe(): Promise<BotPageReview>;
+    onWaiting?(review: BotPageReview): (() => void) | void;
+  }): Promise<BotPageReview> {
     const error = (code: ConstructorParameters<typeof BotsPagesReviewWaitError>[0]) =>
       new BotsPagesReviewWaitError(code, input.reviewId, input.digest);
     if (this.closed || input.signal?.aborted) return Promise.reject(error("SONG_PAGES_CANCELLED"));
@@ -38,7 +38,7 @@ export class BotsReviewWaits {
       let again = false;
       let projected = false;
       let release: (() => void) | undefined;
-      const finish = (review: SongPageReview | null, cause?: unknown) => {
+      const finish = (review: BotPageReview | null, cause?: unknown) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
@@ -54,7 +54,7 @@ export class BotsReviewWaits {
         else resolve(review!);
       };
       const abort = () => finish(null, error("SONG_PAGES_CANCELLED"));
-      const project = (review: SongPageReview) => {
+      const project = (review: BotPageReview) => {
         if (projected) return;
         projected = true;
         const cleanup = input.onWaiting?.(review);
@@ -113,10 +113,10 @@ export class BotsReviewWaits {
       this.entries.add(entry);
       // Recover an unknown committed decision just before the hard deadline.
       // A blocked read/metadata lane cannot extend the provider tool lifetime.
-      const recoveryTimer = setTimeout(refresh, SONG_REVIEW_WAIT_TIMEOUT_MS - 250);
+      const recoveryTimer = setTimeout(refresh, BOT_REVIEW_WAIT_TIMEOUT_MS - 250);
       const timer = setTimeout(
         () => finish(null, error("SONG_PAGES_REVIEW_TIMEOUT")),
-        SONG_REVIEW_WAIT_TIMEOUT_MS,
+        BOT_REVIEW_WAIT_TIMEOUT_MS,
       );
       timer.unref?.();
       recoveryTimer.unref?.();

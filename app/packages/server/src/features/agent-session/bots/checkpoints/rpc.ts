@@ -3,7 +3,7 @@ import {
   type BotCheckpointSummary,
   type BotCheckpointsRequest,
   type BotCheckpointsResult,
-} from "@getpaseo/protocol/song-bot-checkpoints";
+} from "@getpaseo/protocol/bot-checkpoints";
 import { BotCheckpointsError } from "./contracts.js";
 import type { BotsCheckpointsService } from "./service.js";
 

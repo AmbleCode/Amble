@@ -7,7 +7,7 @@ import {
   type FileTransferDenial,
 } from "../features/file-previews/file-transfer/index.js";
 import { parseAmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   AmbleRoutingCreationError,
   createAmbleRoutingSession,
@@ -1102,7 +1102,7 @@ export interface SessionOptions {
     service: import("../features/agent-session/bots/pages/index.js").BotsPagesService;
     authorizeAgent(agentId: string): Promise<boolean>;
   };
-  songCapabilities?: BotsSessionServices;
+  botCapabilities?: BotsSessionServices;
   workspaceManagement?: import("../features/workspaces/workspace-management/index.js").WorkspaceManagementHost;
   connectedCliAgents?: import("../features/providers/connected-cli-agents/index.js").ConnectedCliAgentService;
   /** OAuth client credentials for Connections; loaded from the home directory when omitted. */
@@ -2067,9 +2067,9 @@ export class Session {
   private workspaceManagementSession?: ReturnType<typeof createWorkspaceManagementSession>;
   private readonly songPages: SessionOptions["songPages"];
   private readonly scheduleService: SessionOptions["scheduleService"];
-  private readonly songCapabilities: SessionOptions["songCapabilities"];
+  private readonly botCapabilities: SessionOptions["botCapabilities"];
   private readonly botsCreation: ReturnType<typeof createBotsCreationStep>;
-  private readonly songSession: ReturnType<typeof createBotsSessionHandler>;
+  private readonly botSession: ReturnType<typeof createBotsSessionHandler>;
   private readonly harnessExperimentSession: HarnessExperimentSession;
   private readonly harnessExperiments?: SessionOptions["harnessExperiments"];
   /** Aborted whenever authority changes, so a held experiment binding stops being current. */
@@ -2769,19 +2769,19 @@ export class Session {
     });
     this.songPages = options.songPages;
     this.scheduleService = options.scheduleService;
-    this.songCapabilities = options.songCapabilities;
+    this.botCapabilities = options.botCapabilities;
     this.botsCreation = createBotsCreationStep({
-      services: () => this.songCapabilities?.creation,
-      allowed: () => this.allowsSongCapability("creation") && this.allowsSongPages(),
-      access: () => this.songSession.access(),
+      services: () => this.botCapabilities?.creation,
+      allowed: () => this.allowsBotCapability("creation") && this.allowsBotPages(),
+      access: () => this.botSession.access(),
       callerId: () => this.principalId ?? "local-owner",
       signal: () => this.delivery.requestSignal,
       workspaceReady: async (id) => (await this.workspaceRegistry.get(id)) !== null,
       discard: async (id) => void (await this.archiveAgentForClose(id)),
       logger: this.sessionLogger,
     });
-    this.songSession = createBotsSessionHandler({
-      services: this.songCapabilities,
+    this.botSession = createBotsSessionHandler({
+      services: this.botCapabilities,
       supports: (feature) => this.supports(CLIENT_CAPS[feature]),
       ownerAllowed: () =>
         (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer(),
@@ -4880,9 +4880,9 @@ export class Session {
     source?: object,
   ): Promise<void> | undefined {
     if (msg.type === "workspace.setup.subscribe.request") return this.subscribeWorkspaceSetup(msg);
-    const botsPages = this.dispatchSongPagesMessage(msg);
+    const botsPages = this.dispatchBotPagesMessage(msg);
     if (botsPages) return botsPages;
-    const botsSession = this.songSession.dispatch(msg);
+    const botsSession = this.botSession.dispatch(msg);
     if (botsSession) return botsSession;
     const harness = this.harnessExperimentSession.dispatch(msg);
     if (harness) return harness;
@@ -5474,11 +5474,11 @@ export class Session {
     })();
   }
 
-  public allowsSongCapability(feature: BotsSessionFeature): boolean {
-    return this.songSession.allows(feature);
+  public allowsBotCapability(feature: BotsSessionFeature): boolean {
+    return this.botSession.allows(feature);
   }
 
-  public allowsSongPages(): boolean {
+  public allowsBotPages(): boolean {
     return (
       !!this.songPages &&
       (!this.isRemote || !!this.principalId) &&
@@ -5486,12 +5486,12 @@ export class Session {
     );
   }
 
-  private dispatchSongPagesMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+  private dispatchBotPagesMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     if (msg.type !== "song.pages.request") return undefined;
     const signal = this.delivery.requestSignal;
     const service = this.songPages;
-    const allowed = async () => !signal.aborted && this.allowsSongPages();
-    if (!service || !this.allowsSongPages()) return Promise.reject(new Error("SONG_PAGES_DENIED"));
+    const allowed = async () => !signal.aborted && this.allowsBotPages();
+    if (!service || !this.allowsBotPages()) return Promise.reject(new Error("SONG_PAGES_DENIED"));
     return service.service
       .execute(
         {
@@ -5504,7 +5504,7 @@ export class Session {
         signal,
       )
       .then((result) => {
-        if (!signal.aborted && this.allowsSongPages())
+        if (!signal.aborted && this.allowsBotPages())
           this.emit({
             type: "song.pages.response",
             payload: { requestId: msg.requestId, result },
@@ -8261,7 +8261,7 @@ export class Session {
       this.agentManager.getAgent(agentId) ?? (await this.agentStorage.get(agentId));
 
     // Deleting a Bot's canonical agent is a real removal. Archive and pause never reach this path.
-    if (knownAgent && readSongAgentDescriptor(knownAgent.labels)?.dotId) {
+    if (knownAgent && readBotAgentDescriptor(knownAgent.labels)?.dotId) {
       try {
         await this.scheduleService.deleteForAgent(agentId);
       } catch {
@@ -15833,7 +15833,7 @@ export class Session {
   private async cleanupSessionOwners(): Promise<void> {
     this.sessionLogger.trace({}, "agent.session.lifecycle.cleanup");
     this.isCleanedUp = true;
-    this.songSession.dispose();
+    this.botSession.dispose();
     this.imageValidation.abort();
     this.disposeRewindScope();
     this.reconcileAppIdleActors();

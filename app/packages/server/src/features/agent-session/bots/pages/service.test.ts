@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BotsPagesService, type BotsPagesAccess, type BotsPagesPersistence } from "./index.js";
-import type { SongPagesResult } from "@getpaseo/protocol/song-pages";
+import type { BotPagesResult } from "@getpaseo/protocol/bot-pages";
 
 function fixture(extra: Partial<ConstructorParameters<typeof BotsPagesService>[0]> = {}) {
   const stores = new Map<string, unknown>();
@@ -75,12 +75,12 @@ function fixture(extra: Partial<ConstructorParameters<typeof BotsPagesService>[0
     );
   return { service, stores, persistence, owner, agent, run, link, bind, create, propose };
 }
-function as<T extends SongPagesResult["type"]>(
-  result: SongPagesResult,
+function as<T extends BotPagesResult["type"]>(
+  result: BotPagesResult,
   type: T,
-): Extract<SongPagesResult, { type: T }> {
+): Extract<BotPagesResult, { type: T }> {
   expect(result.type).toBe(type);
-  return result as Extract<SongPagesResult, { type: T }>;
+  return result as Extract<BotPagesResult, { type: T }>;
 }
 function gate() {
   let release!: () => void;
@@ -90,7 +90,7 @@ function gate() {
   return { promise, release };
 }
 
-describe("Music opt-in host pages", () => {
+describe("Bot opt-in host pages", () => {
   it("links an empty Space without importing device pages or granting agents; isolates owners", async () => {
     const f = fixture();
     await f.link();

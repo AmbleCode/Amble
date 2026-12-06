@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BotsComputerBindingSchema, BotsComputerSourceSchema } from "../model";
-import { SongBotSchema } from "@getpaseo/protocol/song-bots";
+import { BotSchema } from "@getpaseo/protocol/bots";
 import { selectBotsHostBrowser } from "./sources";
 import { createBotsComputerActions, type BotsComputerPorts } from "./controller";
 
@@ -33,8 +33,8 @@ describe("host-browser source", () => {
       spaceId: null,
       computerBinding: { serverId: "h", workspaceId, source: { kind: "host-browser" } },
     });
-    expect(SongBotSchema.safeParse(bot("w")).success).toBe(true);
-    expect(SongBotSchema.safeParse(bot(null)).success).toBe(false);
+    expect(BotSchema.safeParse(bot("w")).success).toBe(true);
+    expect(BotSchema.safeParse(bot(null)).success).toBe(false);
   });
 
   it("is offered only when the host advertises the capability", () => {

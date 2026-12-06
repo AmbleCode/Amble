@@ -1,7 +1,7 @@
-# Song responsibilities UI
+# Bot responsibilities UI
 
 Public entry: `index.ts`. No runtime, provider, listener, timer or credential owner
-is constructed here. Root owns the Song sheet, transport and feature negotiation.
+is constructed here. Root owns the Bot sheet, transport and feature negotiation.
 
 `BotsResponsibilitiesPanel` takes `target`, `labels`, `ports`, `online`, `supported`,
 `sourcesSupported`, `active?` and `onClose`. Target is exactly
@@ -14,7 +14,7 @@ Inherited retained-panel activity also gates all reads and actions.
 
 Inject `ResponsibilityPorts`:
 
-- `execute(request)` returns typed `SongResponsibilitiesResult` through the current
+- `execute(request)` returns typed `BotResponsibilitiesResult` through the current
   authenticated, capability-gated client method. No new RPC goes to an older peer.
 - `connections(request)` uses the existing exact-conversation Connections owner.
   `sourcesSupported` requires the negotiated source-v1 feature and client method.
@@ -107,7 +107,7 @@ source operations. The first complete observation establishes a quiet baseline;
 unchanged snapshots stay quiet, and changed snapshots admit the saved reaction.
 These are periodic snapshots, not a live event stream. Existing model permissions
 and costs apply; there is no monetary spending cap or zero-inference guarantee.
-The execution computer must stay online; closing Song differs from powering it off.
+The execution computer must stay online; closing Bot differs from powering it off.
 
 Policy fields use the same device journal and immutable review as other edits.
 Older drafts default to the existing single-check presentation. An unsupported
@@ -131,7 +131,7 @@ shared controls and light/dark theme tokens at desktop, 390px and 320px with fak
 transports. They establish a component seam, not live-source acceptance.
 
 Executable checks are queued under the coordinator's shared-machine HOLD. Attempts,
-commands and unresolved checks live in `output/song-opendots-20261020/ui-validation.md`.
+commands and unresolved checks live in `output/bot-opendots-20261020/ui-validation.md`.
 The restricted-lifecycle delta is recorded in `ui-controls-validation.md` beside it.
 Coordinator owns the central ledger, protocol producer, semantic app/Desktop types,
 architecture, integrated authenticated browser and previous-peer checks. Installed/

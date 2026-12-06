@@ -1,0 +1,317 @@
+import { z } from "zod";
+
+const id = z.string().min(1).max(120);
+const revision = z.number().int().safe().nonnegative();
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const title = z.string().trim().min(1).max(160);
+export const BotKnowledgePolicySchema = z.strictObject({
+  research: z.boolean(),
+  memory: z.boolean(),
+  learning: z.boolean(),
+  skillDelivery: z.boolean(),
+});
+export const BotEnrollmentSchema = z.strictObject({
+  id,
+  enabled: z.boolean(),
+  createdAt: revision,
+  epoch: z.string().min(1).max(160).nullable(),
+  sequence: revision.nullable(),
+});
+export const BotKnowledgeBindingSchema = z.strictObject({
+  agentId: id,
+  dotId: id,
+  revision,
+  pageBindingRevision: revision,
+  policy: BotKnowledgePolicySchema,
+  enrollment: BotEnrollmentSchema,
+});
+export const BotKnowledgeOriginSchema = z.strictObject({
+  agentId: id,
+  dotId: id,
+  bindingRevision: revision,
+  pageBindingRevision: revision,
+  enrollmentId: id,
+  createdAt: revision,
+  method: z.enum(["agent-reported", "explicit-save"]),
+});
+/** Inert source references. These are never fetched by the metadata service. */
+export const BotResearchSourceSchema = z.strictObject({
+  title,
+  url: z
+    .string()
+    .max(4096)
+    .url()
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
+      } catch {
+        return false;
+      }
+    }),
+  excerpt: z.string().max(4000),
+});
+export const BotResearchDraftSchema = z
+  .strictObject({
+    title,
+    query: z.string().trim().min(1).max(4000),
+    brief: z.string().max(24000),
+    sources: z.array(BotResearchSourceSchema).max(16),
+    status: z.enum(["complete", "partial", "failed", "cancelled"]),
+    limitations: z.array(z.string().max(1000)).max(12),
+    errorCode: z
+      .enum(["SEARCH_UNAVAILABLE", "SOURCE_DENIED", "SOURCE_FAILED", "CANCELLED"])
+      .nullable(),
+  })
+  .superRefine((draft, ctx) => {
+    if (
+      draft.status === "complete" &&
+      (!draft.brief.trim() || !draft.sources.length || draft.errorCode)
+    )
+      ctx.addIssue({ code: "custom", message: "A complete capture requires a brief and sources" });
+    if (draft.status === "failed" && !draft.errorCode)
+      ctx.addIssue({ code: "custom", message: "A failed capture requires a diagnostic" });
+  });
+export const BotResearchCaptureSchema = z.strictObject({
+  id,
+  requestId: id,
+  digest,
+  draft: BotResearchDraftSchema,
+  origin: BotKnowledgeOriginSchema,
+  archived: z.boolean(),
+  learningEligible: z.boolean(),
+});
+export const BotSpecialistMemorySchema = z.strictObject({
+  id,
+  title,
+  text: z.string().trim().min(1).max(4000),
+  revision,
+  enabled: z.boolean(),
+  deleted: z.boolean(),
+  origin: BotKnowledgeOriginSchema,
+  updatedAt: revision,
+});
+export const BotLearningProposalSchema = z.strictObject({
+  id,
+  requestId: id,
+  digest,
+  kind: z.enum(["memory", "skill"]),
+  title,
+  content: z.string().trim().min(1).max(24000),
+  captureIds: z.array(id).min(1).max(12),
+  origin: BotKnowledgeOriginSchema,
+  decision: z.enum(["pending", "approved", "declined"]),
+  decidedAt: revision.nullable(),
+  memoryId: id.nullable(),
+  appliedSkill: z
+    .strictObject({ id: z.string().min(1).max(150), projectId: id.nullable(), revision: digest })
+    .nullable(),
+});
+export const BotKnowledgeCleanupReceiptSchema = z.strictObject({
+  previousGeneration: revision,
+  generation: revision,
+  digest,
+  removedMemories: revision,
+  removedProposals: revision,
+  removedCaptures: revision,
+});
+export const BotKnowledgeCleanupPreviewSchema = z.strictObject({
+  generation: revision,
+  digest,
+  memories: z.array(BotSpecialistMemorySchema).max(128),
+  proposals: z.array(BotLearningProposalSchema).max(128),
+  captures: z.array(BotResearchCaptureSchema).max(256),
+  retainedPending: revision,
+  retainedUnappliedSkills: revision,
+});
+export const BotKnowledgeSnapshotSchema = z.strictObject({
+  generation: revision,
+  binding: BotKnowledgeBindingSchema.nullable(),
+  latestCapture: BotResearchCaptureSchema.nullable(),
+  archive: z.array(BotResearchCaptureSchema).max(64),
+  memories: z.array(BotSpecialistMemorySchema).max(128),
+  proposals: z.array(BotLearningProposalSchema).max(128),
+});
+export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("snapshot"), agentId: id }),
+  z.strictObject({
+    action: z.literal("bind_policy"),
+    agentId: id,
+    expectedRevision: revision,
+    policy: BotKnowledgePolicySchema,
+  }),
+  z.strictObject({
+    action: z.literal("record_research"),
+    agentId: id,
+    generation: revision.optional(),
+    requestId: id,
+    draft: BotResearchDraftSchema,
+  }),
+  z.strictObject({ action: z.literal("read_capture"), agentId: id, captureId: id }),
+  z.strictObject({
+    action: z.literal("archive_capture"),
+    agentId: id,
+    captureId: id,
+    archived: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal("save_memory"),
+    agentId: id,
+    generation: revision.optional(),
+    memoryId: id,
+    expectedRevision: revision,
+    title,
+    text: z.string().trim().min(1).max(4000),
+    enabled: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal("delete_memory"),
+    agentId: id,
+    memoryId: id,
+    expectedRevision: revision,
+  }),
+  z.strictObject({
+    action: z.literal("propose_learning"),
+    agentId: id,
+    generation: revision.optional(),
+    requestId: id,
+    kind: z.enum(["memory", "skill"]),
+    title,
+    content: z.string().trim().min(1).max(24000),
+    captureIds: z.array(id).min(1).max(12),
+  }),
+  z.strictObject({
+    action: z.literal("decide_proposal"),
+    agentId: id,
+    proposalId: id,
+    expectedDigest: digest,
+    decision: z.enum(["approve", "decline"]),
+  }),
+  z.strictObject({ action: z.literal("list_skills"), agentId: id }),
+  z.strictObject({
+    action: z.literal("read_skill"),
+    agentId: id,
+    skillId: z.string().min(1).max(150),
+    projectId: id.optional(),
+  }),
+  z.strictObject({
+    action: z.literal("apply_skill"),
+    agentId: id,
+    proposalId: id,
+    expectedDigest: digest,
+    skillId: z.string().min(1).max(150),
+    projectId: id.optional(),
+    expectedRevision: digest,
+  }),
+  z.strictObject({
+    action: z.literal("recall_memories"),
+    agentId: id,
+    /** Exact ids. Either this or `query` (not both) selects what is recalled. */
+    memoryIds: z.array(id).max(40).optional(),
+    /** Keyword recall over this Bot's own enabled memories, best match first. */
+    query: z.string().trim().min(1).max(256).optional(),
+    limit: z.number().int().min(1).max(20).optional(),
+  }),
+  z.strictObject({ action: z.literal("preview_cleanup"), agentId: id }),
+  z.strictObject({
+    action: z.literal("cleanup_closed_records"),
+    agentId: id,
+    expectedGeneration: revision,
+    expectedDigest: digest,
+  }),
+]);
+/**
+ * Shared person-level facts (Owner-only, never exposed to Viewers or to an agent directly). They
+ * ride the existing `song.knowledge.request` transport; a host that predates them rejects the
+ * unknown actions and the app reports the feature as unavailable.
+ */
+export const BotPersonFactSchema = z.strictObject({
+  id,
+  text: z.string().trim().min(1).max(4000),
+  /** False while the Owner has paused it: no Bot is given it. */
+  enabled: z.boolean(),
+  revision: z.string().min(1).max(200),
+  source: z.enum(["owner", "bot"]),
+});
+export const BotPersonMemoryRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("person_list") }),
+  z.strictObject({
+    action: z.literal("person_save"),
+    factId: id,
+    /** Null creates the fact; otherwise the revision the Owner was shown. */
+    expectedRevision: z.string().min(1).max(200).nullable(),
+    text: z.string().trim().min(1).max(4000),
+    enabled: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal("person_delete"),
+    factId: id,
+    expectedRevision: z.string().min(1).max(200),
+  }),
+]);
+export const BotKnowledgeSkillSchema = z.strictObject({
+  id: z.string().min(1).max(150),
+  projectId: id.optional(),
+  name: z.string().max(100),
+  revision: digest,
+});
+export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
+  z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
+  z.strictObject({ type: z.literal("capture"), capture: BotResearchCaptureSchema }),
+  z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
+  z.strictObject({ type: z.literal("proposal"), proposal: BotLearningProposalSchema }),
+  z.strictObject({ type: z.literal("skills"), skills: z.array(BotKnowledgeSkillSchema).max(256) }),
+  z.strictObject({
+    type: z.literal("skill"),
+    skill: BotKnowledgeSkillSchema.extend({ content: z.string().max(128 * 1024) }),
+  }),
+  z.strictObject({ type: z.literal("context"), text: z.string().max(180000) }),
+  z.strictObject({
+    type: z.literal("cleanup-preview"),
+    preview: BotKnowledgeCleanupPreviewSchema,
+  }),
+  z.strictObject({
+    type: z.literal("cleanup-receipt"),
+    receipt: BotKnowledgeCleanupReceiptSchema,
+  }),
+  z.strictObject({
+    type: z.literal("person-facts"),
+    facts: z.array(BotPersonFactSchema).max(40),
+    limit: z.number().int().positive().max(40),
+  }),
+]);
+/** Everything `song.knowledge.request` accepts: Bot-scoped knowledge and person-level facts. */
+export const BotKnowledgeAnyRequestSchema = z.discriminatedUnion("action", [
+  ...BotKnowledgeRequestSchema.options,
+  ...BotPersonMemoryRequestSchema.options,
+]);
+export const BotKnowledgeSessionRequestSchema = z.strictObject({
+  type: z.literal("song.knowledge.request"),
+  requestId: z.string().min(1).max(200),
+  request: BotKnowledgeAnyRequestSchema,
+});
+export const BotKnowledgeSessionResponseSchema = z.strictObject({
+  type: z.literal("song.knowledge.response"),
+  payload: z.strictObject({
+    requestId: z.string().min(1).max(200),
+    result: BotKnowledgeResultSchema.nullable(),
+    error: z.string().max(160).nullable(),
+  }),
+});
+export type BotKnowledgePolicy = z.infer<typeof BotKnowledgePolicySchema>;
+export type BotKnowledgeBinding = z.infer<typeof BotKnowledgeBindingSchema>;
+export type BotKnowledgeOrigin = z.infer<typeof BotKnowledgeOriginSchema>;
+export type BotResearchDraft = z.infer<typeof BotResearchDraftSchema>;
+export type BotResearchCapture = z.infer<typeof BotResearchCaptureSchema>;
+export type BotSpecialistMemory = z.infer<typeof BotSpecialistMemorySchema>;
+export type BotLearningProposal = z.infer<typeof BotLearningProposalSchema>;
+export type BotKnowledgeSnapshot = z.infer<typeof BotKnowledgeSnapshotSchema>;
+export type BotKnowledgeRequest = z.infer<typeof BotKnowledgeRequestSchema>;
+export type BotPersonFact = z.infer<typeof BotPersonFactSchema>;
+export type BotPersonMemoryRequest = z.infer<typeof BotPersonMemoryRequestSchema>;
+export type BotKnowledgeAnyRequest = z.infer<typeof BotKnowledgeAnyRequestSchema>;
+export type BotKnowledgeResult = z.infer<typeof BotKnowledgeResultSchema>;
+export type BotKnowledgeSkill = z.infer<typeof BotKnowledgeSkillSchema>;
+export type BotKnowledgeCleanupPreview = z.infer<typeof BotKnowledgeCleanupPreviewSchema>;
+export type BotKnowledgeCleanupReceipt = z.infer<typeof BotKnowledgeCleanupReceiptSchema>;

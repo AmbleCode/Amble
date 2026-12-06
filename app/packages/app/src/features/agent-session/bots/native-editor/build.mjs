@@ -58,8 +58,8 @@ const formatted = execFileSync(
 if (process.argv.includes("--check")) {
   if ((await readFile(destination, "utf8")) !== formatted)
     throw new Error("SONG_EDITOR_BUNDLE_STALE");
-  console.log(`Verified Song editor (${Buffer.byteLength(script)} bytes)`);
+  console.log(`Verified Bot editor (${Buffer.byteLength(script)} bytes)`);
 } else {
   await writeFile(destination, formatted);
-  console.log(`Wrote Song editor (${Buffer.byteLength(script)} bytes)`);
+  console.log(`Wrote Bot editor (${Buffer.byteLength(script)} bytes)`);
 }

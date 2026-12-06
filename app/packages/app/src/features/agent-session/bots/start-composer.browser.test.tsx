@@ -80,7 +80,7 @@ function DiagnosticComposerFixture() {
       prepareChat={diagnosticNoop}
       getSnapshot={diagnosticGetSnapshot}
       change={diagnosticChange}
-      saveSong={diagnosticSaveBots}
+      saveBot={diagnosticSaveBots}
       onDestination={diagnosticNoop}
       isCurrent={diagnosticIsCurrent}
       onChangeText={diagnosticNoop}
@@ -139,7 +139,7 @@ test.each([
           prepareChat={prepare}
           getSnapshot={() => snapshot}
           change={() => true}
-          saveSong={async () => {}}
+          saveBot={async () => {}}
           onDestination={vi.fn()}
           isCurrent={() => true}
           onChangeText={vi.fn()}
@@ -170,7 +170,7 @@ test.each([
       await page.getByRole("button", { name: "Open specialist settings", exact: true }).click();
       expect(open).toHaveBeenCalledExactlyOnceWith(group);
       await expect
-        .element(page.getByTestId(`song-settings-${group}-toggle`))
+        .element(page.getByTestId(`bot-settings-${group}-toggle`))
         .toHaveAttribute("aria-expanded", "true");
       if (group === "models")
         await expect
@@ -257,7 +257,7 @@ test("a Bot with a bound host writes that host into the chat link on send", asyn
           prepareChat={boundNoop}
           getSnapshot={boundGetSnapshot}
           change={boundChange}
-          saveSong={boundSave}
+          saveBot={boundSave}
           onDestination={boundNoop}
           isCurrent={boundIsCurrent}
           onChangeText={boundNoop}

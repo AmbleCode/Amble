@@ -1,8 +1,8 @@
 import type {
-  SongSlackToolGrant,
-  SongSlackToolsRequest,
-  SongSlackToolsResult,
-} from "@getpaseo/protocol/song-slack-tools";
+  BotSlackToolGrant,
+  BotSlackToolsRequest,
+  BotSlackToolsResult,
+} from "@getpaseo/protocol/bot-slack-tools";
 import type { BotsPagesService } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { BotsConnectionsService } from "../connections/index.js";
@@ -16,9 +16,9 @@ import type {
   BotsSlackToolGrantPorts,
   BotsSlackToolContext,
 } from "../workflows/index.js";
-import { SONG_SLACK_TOOL_NAMES } from "./profile.js";
+import { BOT_SLACK_TOOL_NAMES } from "./profile.js";
 export {
-  SONG_SLACK_TOOL_NAMES,
+  BOT_SLACK_TOOL_NAMES,
   applyBotsSlackToolProfile,
   verifyBotsSlackToolProfile,
 } from "./profile.js";
@@ -91,7 +91,7 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
   const ownerAccess = (context: BotsSlackToolContext, signal?: AbortSignal) => ({
     ownerId: context.binding.ownerId,
     actor: "owner" as const,
-    callerId: `song-slack-${context.target.creationId}`,
+    callerId: `bot-slack-${context.target.creationId}`,
     authorize: async () => !signal?.aborted && (await sameContext(context)),
     authorizeAgent: async (agentId: string) =>
       agentId === context.target.agentId && !signal?.aborted && (await baseAuthorize(context)),
@@ -156,7 +156,7 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
   };
   const validate = async (
     access: BotsWorkflowsAccess,
-    grant: SongSlackToolGrant,
+    grant: BotSlackToolGrant,
     signal?: AbortSignal,
   ) => {
     if (signal?.aborted || !(await access.authorize()) || access.ownerId !== "owner")
@@ -248,7 +248,7 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
       ports.workflows.authorizeToolChat(connection, job, conversation),
   };
   const toolWithinGrant = (context: BotsSlackToolContext, name: string, input: unknown) => {
-    if (!SONG_SLACK_TOOL_NAMES.has(name)) return false;
+    if (!BOT_SLACK_TOOL_NAMES.has(name)) return false;
     if (
       ["create_space_page", "edit_space_page"].includes(name) &&
       context.grant.pageMode !== "write"
@@ -312,9 +312,9 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
     },
     execute: (
       access: BotsWorkflowsAccess,
-      request: SongSlackToolsRequest,
+      request: BotSlackToolsRequest,
       signal?: AbortSignal,
-    ): Promise<SongSlackToolsResult> => ports.workflows.executeTools(access, request, signal),
+    ): Promise<BotSlackToolsResult> => ports.workflows.executeTools(access, request, signal),
     async authorizeScopedAgent(scope: BotsAgentScope) {
       try {
         const context = await ports.workflows.getToolTarget(scope.agentId);

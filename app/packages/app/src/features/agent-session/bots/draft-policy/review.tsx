@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
-import type { SongCreationIntent, SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent, BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { botsCreationForHost, isIdentityOnlyBotsDraft, type BotsDraftPolicy } from "./model";
 import { createBotsSendReviews, type BotsSendReview } from "./review-repository";
 
@@ -59,7 +59,7 @@ function CreationPolicySwitch({
   label: string;
   value: BotsSendReview;
   disabled: boolean;
-  onChange(intent: SongCreationIntent): void;
+  onChange(intent: BotCreationIntent): void;
 }) {
   const change = useCallback(
     (enabled: boolean) =>
@@ -101,8 +101,8 @@ function resolveReviewValue(input: {
   serverId: string;
   provider: string | null;
   identityOnly: boolean;
-  initial: SongCreationIntent | null;
-  runSchedule: SongRunSchedule | undefined;
+  initial: BotCreationIntent | null;
+  runSchedule: BotRunSchedule | undefined;
 }) {
   let value = input.state.key === input.key ? input.state.value : null;
   if (!value && input.initial && input.snapshot)
@@ -140,10 +140,10 @@ export function useBotsCreationReview(
   available: boolean,
   provider: string | null,
   /** The run schedule shown for this chat; absent when the host cannot create one. */
-  runSchedule?: SongRunSchedule,
+  runSchedule?: BotRunSchedule,
 ) {
   const identityOnly = !!originalSnapshot && isIdentityOnlyBotsDraft(originalSnapshot);
-  // Previous hosts keep ordinary Song chat without receiving a new unsupported RPC.
+  // Previous hosts keep ordinary Bot chat without receiving a new unsupported RPC.
   const snapshot = identityOnly && !available ? null : originalSnapshot;
   const snapshotText = JSON.stringify(snapshot);
   const key = JSON.stringify([snapshotText, serverId]);
@@ -248,7 +248,7 @@ export function useBotsCreationReview(
     [key],
   );
   const update = useCallback(
-    (intent: SongCreationIntent) => {
+    (intent: BotCreationIntent) => {
       if (!value || value.locked || !ready) return;
       void persist({ ...value, provider, intent, approved: null }).catch(() => undefined);
     },
@@ -259,7 +259,7 @@ export function useBotsCreationReview(
     if (value) void persist(value).catch(() => undefined);
   }, [value, persist]);
   const changePageMode = useCallback(
-    (pageMode: SongCreationIntent["pageMode"]) => {
+    (pageMode: BotCreationIntent["pageMode"]) => {
       if (value) update({ ...value.intent, pageMode });
     },
     [value, update],
@@ -340,8 +340,8 @@ interface CreationReviewPresentationProps {
   signature: string;
   retryLoad(): void;
   retrySave(): void;
-  update(intent: SongCreationIntent): void;
-  changePageMode(mode: SongCreationIntent["pageMode"]): void;
+  update(intent: BotCreationIntent): void;
+  changePageMode(mode: BotCreationIntent["pageMode"]): void;
   changeManagedConnections(enabled: boolean): void;
   changeApproval(approved: boolean): void;
 }

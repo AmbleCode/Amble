@@ -1,5 +1,5 @@
 /** Who started a Chords bot run. Bound by the host at run creation; a bot cannot relabel it. */
-export const SONG_RUN_INITIATOR_KINDS = [
+export const BOT_RUN_INITIATOR_KINDS = [
   "person",
   "schedule",
   "responsibility",
@@ -9,10 +9,10 @@ export const SONG_RUN_INITIATOR_KINDS = [
   "agent",
   "webhook",
 ] as const;
-export type BotsRunInitiatorKind = (typeof SONG_RUN_INITIATOR_KINDS)[number];
+export type BotsRunInitiatorKind = (typeof BOT_RUN_INITIATOR_KINDS)[number];
 
 /** Kinds that start work with no person watching. */
-export const SONG_RUN_UNATTENDED_KINDS: readonly BotsRunInitiatorKind[] = [
+export const BOT_RUN_UNATTENDED_KINDS: readonly BotsRunInitiatorKind[] = [
   "schedule",
   "responsibility",
   "handoff",
@@ -23,10 +23,10 @@ export const SONG_RUN_UNATTENDED_KINDS: readonly BotsRunInitiatorKind[] = [
 
 export type BotsRunAuditPhase = "started" | "failed";
 
-export const SONG_RUN_AUDIT_MAX_ENTRIES = 5000;
-export const SONG_RUN_AUDIT_MAX_BYTES = 4 * 1024 * 1024;
-export const SONG_RUN_AUDIT_MAX_FIELD = 300;
-export const SONG_RUN_AUDIT_QUERY_MAX_LIMIT = 500;
+export const BOT_RUN_AUDIT_MAX_ENTRIES = 5000;
+export const BOT_RUN_AUDIT_MAX_BYTES = 4 * 1024 * 1024;
+export const BOT_RUN_AUDIT_MAX_FIELD = 300;
+export const BOT_RUN_AUDIT_QUERY_MAX_LIMIT = 500;
 
 export interface BotsRunInitiator {
   kind: BotsRunInitiatorKind;
@@ -100,6 +100,6 @@ export type BotsRunAuditErrorCode =
 export class BotsRunAuditError extends Error {
   constructor(readonly code: BotsRunAuditErrorCode) {
     super(code);
-    this.name = "SongRunAuditError";
+    this.name = "BotRunAuditError";
   }
 }

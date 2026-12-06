@@ -1,6 +1,6 @@
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // NEEDS VALIDATION: composition/browser execution remains under the coordinator's HOLD.
-// Real Song responsibility UI/model; only host/session/device/confirmation boundaries are faked.
+// Real Bot responsibility UI/model; only host/session/device/confirmation boundaries are faked.
 // This covers production composition behavior rather than repeating the form model's unit tests.
 import React, { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -8,10 +8,10 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongResponsibilitiesRequest,
-  SongResponsibilitiesResult,
-  SongResponsibility,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequest,
+  BotResponsibilitiesResult,
+  BotResponsibility,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { DotChat } from "./model";
 import type { BotsExactStopOptions, BotsExactStopResult } from "./amble-workflows";
 import { BotsResponsibilityManagement } from "./responsibility-composition";
@@ -36,7 +36,7 @@ interface Client {
     >
   >;
   songResponsibilities: ReturnType<
-    typeof vi.fn<(input: SongResponsibilitiesRequest) => Promise<SongResponsibilitiesResult>>
+    typeof vi.fn<(input: BotResponsibilitiesRequest) => Promise<BotResponsibilitiesResult>>
   >;
   getLastServerInfoMessage(): { features: Features };
 }
@@ -195,10 +195,10 @@ function host(chat: DotChat, model: string, supported = true) {
   };
   let nextRequestId = 1;
   let loseCreateResponse = false;
-  const records: SongResponsibility[] = [];
+  const records: BotResponsibility[] = [];
   const fetchAgent = vi.fn(async (_input: { agentId: string; timeout: number }) => ({ agent }));
   const botsResponsibilities = vi.fn(
-    async (input: SongResponsibilitiesRequest): Promise<SongResponsibilitiesResult> => {
+    async (input: BotResponsibilitiesRequest): Promise<BotResponsibilitiesResult> => {
       if (input.action === "control_snapshot")
         return {
           type: "controls",
@@ -226,7 +226,7 @@ function host(chat: DotChat, model: string, supported = true) {
           nextRequestId: String(nextRequestId),
         };
       if (input.action !== "create") throw new Error("Unexpected mutation in composition fixture");
-      const record: SongResponsibility = {
+      const record: BotResponsibility = {
         id: `${chat.serverId}-responsibility`,
         target: input.target,
         provider: input.expectedProvider,
@@ -398,9 +398,9 @@ test.each([360, 1200])(
       );
     await page.getByRole("button", { name: "Refresh tasks", exact: true }).click();
     await expect.element(page.getByText("Needs attention · 1", { exact: true })).toBeVisible();
-    const ids = [
-      ...mounted.container.querySelectorAll('[data-testid^="song-responsibility-"]'),
-    ].map((node) => node.getAttribute("data-testid"));
+    const ids = [...mounted.container.querySelectorAll('[data-testid^="bot-responsibility-"]')].map(
+      (node) => node.getAttribute("data-testid"),
+    );
     expect(ids.filter((id) => id !== "song-responsibility-form")).toEqual([
       "song-responsibility-attention",
       "song-responsibility-running",
@@ -410,7 +410,7 @@ test.each([360, 1200])(
     ]);
     await expect.element(input).toHaveValue("Retain this unsaved task");
     await page
-      .getByTestId("song-responsibility-scheduled")
+      .getByTestId("bot-responsibility-scheduled")
       .getByRole("button", { name: "Task details", exact: true })
       .click();
     await expect
@@ -421,7 +421,7 @@ test.each([360, 1200])(
       )
       .toBeVisible();
     await page
-      .getByTestId("song-responsibility-scheduled")
+      .getByTestId("bot-responsibility-scheduled")
       .getByRole("button", { name: "Hide task details", exact: true })
       .click();
     await page.getByRole("button", { name: "Task options", exact: true }).click();

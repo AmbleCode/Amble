@@ -10,7 +10,7 @@ function fixture(enabled = true, supported = true, disabledTools: string[] = [])
   vi.spyOn(logger, "child").mockReturnValue(logger);
   const error = vi.spyOn(logger, "error");
   const desktopCall = vi.fn();
-  const songAction = vi.fn();
+  const botAction = vi.fn();
   const options = {
     callerAgentId: "agent",
     agentManager: {
@@ -21,8 +21,8 @@ function fixture(enabled = true, supported = true, disabledTools: string[] = [])
     providerSnapshotManager: {},
     logger,
     paseoToolPolicy: { enabled: true, disabledTools },
-    songComputer: {
-      service: { action: songAction },
+    botComputer: {
+      service: { action: botAction },
       resolve: async () => null,
       isSpecialist: async () => true,
     },
@@ -32,10 +32,10 @@ function fixture(enabled = true, supported = true, disabledTools: string[] = [])
       call: desktopCall,
     },
   } as unknown as PaseoToolHostDependencies;
-  return { build: () => createPaseoToolCatalog(options), options, error, desktopCall, songAction };
+  return { build: () => createPaseoToolCatalog(options), options, error, desktopCall, botAction };
 }
 
-test("the combined Music and desktop catalog never registers a tool name twice", () => {
+test("the combined Bot and desktop catalog never registers a tool name twice", () => {
   vi.stubEnv("NODE_ENV", "production");
   const registered: string[] = [];
   const originalSet = Map.prototype.set;
@@ -57,7 +57,7 @@ test("the combined Music and desktop catalog never registers a tool name twice",
   }
 });
 
-test("Music clicks and desktop clicks retain distinct handlers in the combined catalog", async () => {
+test("Bot clicks and desktop clicks retain distinct handlers in the combined catalog", async () => {
   const f = fixture();
   f.desktopCall.mockResolvedValue({ content: [{ type: "text", text: "desktop result" }] });
   const catalog = f.build();
@@ -75,10 +75,10 @@ test("Music clicks and desktop clicks retain distinct handlers in the combined c
     app: "Notepad",
     element_index: 1,
   });
-  expect(f.songAction).not.toHaveBeenCalled();
+  expect(f.botAction).not.toHaveBeenCalled();
 });
 
-test("provider desktop denylist entries preserve the separate Music browser tools", () => {
+test("provider desktop denylist entries preserve the separate Bot browser tools", () => {
   const catalog = fixture(true, true, [
     "desktop_click",
     "desktop_scroll",
@@ -164,7 +164,7 @@ test.each([
   [false, true],
   [true, false],
 ])(
-  "disabled/unsupported desktop control preserves Music denial guidance (enabled=%s supported=%s)",
+  "disabled/unsupported desktop control preserves Bot denial guidance (enabled=%s supported=%s)",
   async (enabled, supported) => {
     const f = fixture(enabled, supported);
     const result = await f.build().executeTool("music_browser_snapshot", {});
@@ -176,7 +176,7 @@ test.each([
       },
     });
     expect(f.desktopCall).not.toHaveBeenCalled();
-    expect(f.songAction).not.toHaveBeenCalled();
+    expect(f.botAction).not.toHaveBeenCalled();
   },
 );
 
@@ -208,7 +208,7 @@ test("with no mode variable set a duplicate logs once per name and keeps the fir
       }),
       expect.any(String),
     );
-    // The rest of the catalog survives and the first (Music) handler is still the one registered.
+    // The rest of the catalog survives and the first (Bot) handler is still the one registered.
     expect(catalog.getTool("music_browser_click")).toBeDefined();
     await expect(catalog.executeTool("music_browser_snapshot", {})).resolves.toMatchObject({
       structuredContent: { code: "SONG_COMPUTER_DENIED" },

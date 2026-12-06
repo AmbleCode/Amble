@@ -816,7 +816,7 @@ export class VoiceAssistantWebSocketServer {
   /** Lent-model limits are removed with the principal's last permission. */
   private modelLending: { removePrincipal(principalId: string): void } | undefined;
   private songPages: SessionOptions["songPages"];
-  private songCapabilities: BotsSessionServices | undefined;
+  private botCapabilities: BotsSessionServices | undefined;
   private slackAgent: SessionOptions["slackAgent"];
   private skillProposals: SessionOptions["skillProposals"];
   private channelAgent: SessionOptions["channelAgent"];
@@ -1745,7 +1745,7 @@ export class VoiceAssistantWebSocketServer {
    */
   private hostAddonsFeature(): { hostAddons: HostAddonId[] } {
     const addons: HostAddonId[] = [];
-    if (this.songCapabilities?.bots) addons.push(HOST_ADDONS.bots);
+    if (this.botCapabilities?.bots) addons.push(HOST_ADDONS.bots);
     const nativeDesktop =
       this.streamControlPlane !== undefined &&
       this.streamControlPlane !== null &&
@@ -2020,11 +2020,11 @@ export class VoiceAssistantWebSocketServer {
     this.a2a = service;
   }
 
-  public setSongCapabilities(services: BotsSessionServices): void {
-    this.songCapabilities = services;
+  public setBotCapabilities(services: BotsSessionServices): void {
+    this.botCapabilities = services;
   }
 
-  public setSongPages(service: NonNullable<SessionOptions["songPages"]>): void {
+  public setBotPages(service: NonNullable<SessionOptions["songPages"]>): void {
     this.songPages = service;
   }
 
@@ -2908,7 +2908,7 @@ export class VoiceAssistantWebSocketServer {
       credentialPool: this.credentialPool,
       harnessExperiments: this.harnessExperiments,
       songPages: this.songPages,
-      songCapabilities: this.songCapabilities,
+      botCapabilities: this.botCapabilities,
       slackAgent: this.slackAgent,
       skillProposals: this.skillProposals,
       channelAgent: this.channelAgent,
@@ -3504,7 +3504,7 @@ export class VoiceAssistantWebSocketServer {
         crossHostAgentSafeSend: true,
         multitaskUnlimitedConcurrency: true,
         notificationPreferences: true,
-        // The Bots/Music capability flags. Without them clients treat this computer as "Update
+        // The Bots/Bot capability flags. Without them clients treat this computer as "Update
         // Amble for Bots sync" and hide pets, specialists, connections and the rest.
         ...botsSessionFeatureFlags(session),
         ...remoteModelHostFeatures(this.providerSnapshotManager),

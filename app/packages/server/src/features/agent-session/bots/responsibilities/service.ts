@@ -11,16 +11,16 @@ import {
 } from "./source-rules.js";
 import { controlSummary, isPrivateAccessDenial, cleanupAction } from "./controls.js";
 import {
-  SongResponsibilitiesRequestSchema,
-  SongResponsibilityReportSchema,
-  SongResponsibilityRequestIdSchema,
-  canonicalSongResponsibilityRequest,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilitiesResult,
-  type SongResponsibility,
-  type SongResponsibilityControl,
-  type SongResponsibilityControlReceipt,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequestSchema,
+  BotResponsibilityReportSchema,
+  BotResponsibilityRequestIdSchema,
+  canonicalBotResponsibilityRequest,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilitiesResult,
+  type BotResponsibility,
+  type BotResponsibilityControl,
+  type BotResponsibilityControlReceipt,
+} from "@getpaseo/protocol/bot-responsibilities";
 import {
   BotsResponsibilityError as Fault,
   BotsResponsibilityAuthoritySchema,
@@ -38,16 +38,16 @@ import {
 } from "./contracts.js";
 
 function returnedRecords(
-  result: SongResponsibilitiesResult | BotsSourceRuleCheckResult,
-): SongResponsibility[] {
+  result: BotResponsibilitiesResult | BotsSourceRuleCheckResult,
+): BotResponsibility[] {
   if (result.type === "snapshot") return result.records;
   return "record" in result && result.record ? [result.record] : [];
 }
 type ReadRequest = Extract<
-  SongResponsibilitiesRequest,
+  BotResponsibilitiesRequest,
   { action: "snapshot" | "recover" | "control_snapshot" }
 >;
-type MutationRequest = Exclude<SongResponsibilitiesRequest, ReadRequest>;
+type MutationRequest = Exclude<BotResponsibilitiesRequest, ReadRequest>;
 const empty = (): BotsResponsibilityState => ({
   version: 1,
   requestHighWater: 0,
@@ -263,7 +263,7 @@ export class BotsResponsibilitiesService {
     this.tokens.set(this.key(ownerId, id), {});
     this.active.delete(this.key(ownerId, id));
   }
-  /** Invoke synchronously when existing principal, page, source or Song authority revokes. */
+  /** Invoke synchronously when existing principal, page, source or Bot authority revokes. */
   invalidateAgent(agentId: string) {
     for (const [ownerId, state] of this.states)
       for (const record of state.records)
@@ -370,7 +370,7 @@ export class BotsResponsibilitiesService {
   private result(
     state: BotsResponsibilityState,
     record: StoredResponsibility,
-  ): SongResponsibilitiesResult {
+  ): BotResponsibilitiesResult {
     return {
       type: "responsibility",
       record: publicRecord(record),
@@ -419,9 +419,9 @@ export class BotsResponsibilitiesService {
   async execute(
     access: BotsResponsibilityAccess | null,
     raw: unknown,
-  ): Promise<SongResponsibilitiesResult> {
+  ): Promise<BotResponsibilitiesResult> {
     const current = await this.authorize(access, true); // private reads gate before parsing/loading
-    const parsed = SongResponsibilitiesRequestSchema.safeParse(raw);
+    const parsed = BotResponsibilitiesRequestSchema.safeParse(raw);
     if (!parsed.success) throw new Fault("SONG_RESPONSIBILITY_INVALID");
     const request = parsed.data;
     if ("target" in request && request.target.serverId !== this.ports.serverId)
@@ -448,9 +448,9 @@ export class BotsResponsibilitiesService {
   }
   private async finishOwnerResult(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
-    result: SongResponsibilitiesResult,
-  ): Promise<SongResponsibilitiesResult> {
+    request: BotResponsibilitiesRequest,
+    result: BotResponsibilitiesResult,
+  ): Promise<BotResponsibilitiesResult> {
     try {
       await this.assertDelivery(access, request, result);
       return result;
@@ -466,21 +466,21 @@ export class BotsResponsibilitiesService {
   }
   private async controlReceipt(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
-  ): Promise<SongResponsibilityControlReceipt | null> {
+    request: BotResponsibilitiesRequest,
+  ): Promise<BotResponsibilityControlReceipt | null> {
     return this.controlReceiptFromState(access, request, await this.load(access.ownerId));
   }
   private controlReceiptFromState(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
+    request: BotResponsibilitiesRequest,
     state: BotsResponsibilityState,
-  ): SongResponsibilityControlReceipt | null {
+  ): BotResponsibilityControlReceipt | null {
     if (request.action !== "recover" && request.action !== "pause" && request.action !== "complete")
       return null;
     const digest =
       request.action === "recover"
         ? request.expectedDigest
-        : hash(canonicalSongResponsibilityRequest(request));
+        : hash(canonicalBotResponsibilityRequest(request));
     const receipt = this.receipt(state, request.requestId, digest, access);
     if (!receipt?.controlAction) return null;
     if (request.action !== "recover" && receipt.controlAction !== request.action)
@@ -502,8 +502,8 @@ export class BotsResponsibilitiesService {
     access: BotsResponsibilityAccess,
     state: BotsResponsibilityState,
     request: Extract<ReadRequest, { action: "control_snapshot" }>,
-  ): Promise<SongResponsibilitiesResult> {
-    const controls: SongResponsibilityControl[] = [];
+  ): Promise<BotResponsibilitiesResult> {
+    const controls: BotResponsibilityControl[] = [];
     for (const record of state.records.filter(
       (r) => canonical(r.target) === canonical(request.target),
     )) {
@@ -527,7 +527,7 @@ export class BotsResponsibilitiesService {
     access: BotsResponsibilityAccess,
     state: BotsResponsibilityState,
     request: ReadRequest,
-  ): Promise<SongResponsibilitiesResult> {
+  ): Promise<BotResponsibilitiesResult> {
     if (request.action === "control_snapshot") return this.controls(access, state, request);
     if (request.action === "snapshot") {
       const target = await this.ports.resolveAuthority(access, request.target);
@@ -565,7 +565,7 @@ export class BotsResponsibilitiesService {
   private async createRecord(
     access: BotsResponsibilityAccess,
     state: BotsResponsibilityState,
-    request: Extract<SongResponsibilitiesRequest, { action: "create" }>,
+    request: Extract<BotResponsibilitiesRequest, { action: "create" }>,
   ) {
     if (state.records.length >= 128) throw new Fault("SONG_RESPONSIBILITY_LIMIT");
     if (request.sourceRule && access.sourceRulesSupported !== true)
@@ -717,9 +717,9 @@ export class BotsResponsibilitiesService {
   }
   private async executeSerial(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
+    request: BotResponsibilitiesRequest,
     self = false,
-  ): Promise<SongResponsibilitiesResult> {
+  ): Promise<BotResponsibilitiesResult> {
     let state = structuredClone(await this.load(access.ownerId));
     await this.authorize(access, !self);
     if (
@@ -728,7 +728,7 @@ export class BotsResponsibilitiesService {
       request.action === "control_snapshot"
     )
       return this.readRequest(access, state, request);
-    const digest = hash(canonicalSongResponsibilityRequest(request));
+    const digest = hash(canonicalBotResponsibilityRequest(request));
     let receipt = this.receipt(state, request.requestId, digest, access);
     if (receipt?.status === "committed")
       return this.result(state, this.record(state, receipt.recordId));
@@ -789,8 +789,8 @@ export class BotsResponsibilitiesService {
   /** Adapter invokes the returned fence at its final synchronous disclosure boundary. */
   async assertDelivery(
     access: BotsResponsibilityAccess | null,
-    request: SongResponsibilitiesRequest,
-    result: SongResponsibilitiesResult,
+    request: BotResponsibilitiesRequest,
+    result: BotResponsibilitiesResult,
     signal?: AbortSignal,
   ): Promise<() => void> {
     if (signal?.aborted) throw new Fault("SONG_RESPONSIBILITY_DENIED");
@@ -809,8 +809,8 @@ export class BotsResponsibilitiesService {
   }
   private async assertPrivateRecord(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
-    record: SongResponsibility,
+    request: BotResponsibilitiesRequest,
+    record: BotResponsibility,
   ) {
     const stored = this.record(await this.load(access.ownerId), record.id);
     let authorityCheck: () => void;
@@ -846,8 +846,8 @@ export class BotsResponsibilitiesService {
   }
   private async assertControlDelivery(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
-    result: Extract<SongResponsibilitiesResult, { type: "controls" | "control_receipt" }>,
+    request: BotResponsibilitiesRequest,
+    result: Extract<BotResponsibilitiesResult, { type: "controls" | "control_receipt" }>,
   ) {
     await this.load(access.ownerId);
     const check = () => this.assertCurrentControls(access, request, result);
@@ -856,8 +856,8 @@ export class BotsResponsibilitiesService {
   }
   private assertCurrentControls(
     access: BotsResponsibilityAccess,
-    request: SongResponsibilitiesRequest,
-    result: Extract<SongResponsibilitiesResult, { type: "controls" | "control_receipt" }>,
+    request: BotResponsibilitiesRequest,
+    result: Extract<BotResponsibilitiesResult, { type: "controls" | "control_receipt" }>,
   ) {
     const state = this.cached(access.ownerId);
     if (result.type === "control_receipt") {
@@ -1176,8 +1176,8 @@ export class BotsResponsibilitiesService {
       Object.keys(input).some(
         (key) => !["id", "expectedRevision", "requestId", "report"].includes(key),
       ) ||
-      !SongResponsibilityRequestIdSchema.safeParse(input.requestId).success ||
-      !SongResponsibilityReportSchema.safeParse(input.report).success
+      !BotResponsibilityRequestIdSchema.safeParse(input.requestId).success ||
+      !BotResponsibilityReportSchema.safeParse(input.report).success
     )
       return false;
     const runId = this.ports.currentRun(agentId)?.runId;
@@ -1211,14 +1211,14 @@ export class BotsResponsibilitiesService {
   async executeSelf(
     access: BotsResponsibilityAccess | null,
     raw: unknown,
-  ): Promise<SongResponsibilitiesResult> {
+  ): Promise<BotResponsibilitiesResult> {
     const current = await this.authorize(access);
     if (current.actor !== "agent" || !current.agentId)
       throw new Fault("SONG_RESPONSIBILITY_DENIED");
     const target = await this.ports.targetForAgent(current.agentId);
     if (!target || target.agentId !== current.agentId || target.serverId !== this.ports.serverId)
       throw new Fault("SONG_RESPONSIBILITY_DENIED");
-    const parsed = SongResponsibilitiesRequestSchema.safeParse({
+    const parsed = BotResponsibilitiesRequestSchema.safeParse({
       ...(raw as object),
       target,
     });
@@ -1242,7 +1242,7 @@ export class BotsResponsibilitiesService {
   }
   async assertSelfDelivery(
     access: BotsResponsibilityAccess | null,
-    delivery: SongResponsibilitiesResult | BotsSourceRuleCheckResult,
+    delivery: BotResponsibilitiesResult | BotsSourceRuleCheckResult,
   ): Promise<() => void> {
     const current = await this.authorize(access);
     if (current.actor !== "agent" || !current.agentId)
@@ -1328,7 +1328,7 @@ export class BotsResponsibilitiesService {
       throw new Fault("SONG_RESPONSIBILITY_STALE");
     return { record, checkpoint, context };
   }
-  private retainReportOutput(ownerId: string, id: string, result: SongResponsibilitiesResult) {
+  private retainReportOutput(ownerId: string, id: string, result: BotResponsibilitiesResult) {
     const record = this.record(this.cached(ownerId), id),
       wake = record.activeWake;
     const key = this.key(ownerId, id),
@@ -1574,7 +1574,7 @@ export class BotsResponsibilitiesService {
     if (current.actor !== "agent" || !current.agentId)
       throw new Fault("SONG_RESPONSIBILITY_DENIED");
     if (
-      !SongResponsibilityRequestIdSchema.safeParse(input.requestId).success ||
+      !BotResponsibilityRequestIdSchema.safeParse(input.requestId).success ||
       !Number.isFinite(Date.parse(input.nextWakeAt))
     )
       throw new Fault("SONG_RESPONSIBILITY_INVALID");
@@ -1755,9 +1755,9 @@ export class BotsResponsibilitiesService {
     const current = await this.authorize(access);
     if (current.actor !== "agent" || !current.agentId)
       throw new Fault("SONG_RESPONSIBILITY_DENIED");
-    if (!SongResponsibilityRequestIdSchema.safeParse(request.requestId).success)
+    if (!BotResponsibilityRequestIdSchema.safeParse(request.requestId).success)
       throw new Fault("SONG_RESPONSIBILITY_INVALID");
-    const parsed = SongResponsibilityReportSchema.safeParse(request.report);
+    const parsed = BotResponsibilityReportSchema.safeParse(request.report);
     if (!parsed.success) throw new Fault("SONG_RESPONSIBILITY_INVALID");
     const report = parsed.data;
     // A lost final-report acknowledgement remains replayable by the same observed run.

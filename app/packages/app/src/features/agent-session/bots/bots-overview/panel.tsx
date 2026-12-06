@@ -156,14 +156,14 @@ export function BotsOverview({
     [data.dots, setSchedulePaused, t],
   );
   return (
-    <View style={[styles.botsOverview, hubStyles.column]} testID="song-bots-overview">
+    <View style={[styles.botsOverview, hubStyles.column]} testID="bots-overview">
       <View style={styles.between}>
         <View style={hubStyles.headerText}>
           <Text accessibilityRole="header" style={styles.overviewTitle}>
             {t("Bots")}
           </Text>
           {bots.length > 0 && (
-            <Text style={hubStyles.subtitle} testID="song-hub-subtitle">
+            <Text style={hubStyles.subtitle} testID="bot-hub-subtitle">
               {hubSubtitle(t, needs, working)}
             </Text>
           )}
@@ -174,7 +174,7 @@ export function BotsOverview({
           onPress={newDot}
           disabled={atLimit}
         >
-          {t("musicBots.newBot", { defaultValue: "New bot" })}
+          {t("bots.newBot", { defaultValue: "New bot" })}
         </Button>
       </View>
       {atLimit && (
@@ -210,7 +210,7 @@ export function BotsOverview({
           headingActions={headingActions}
         />
       ) : (
-        <View style={rosterStyles.empty} testID="song-roster-empty">
+        <View style={rosterStyles.empty} testID="bot-roster-empty">
           <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
           <Text style={[styles.text, rosterStyles.centered]}>
             {t("Your bots will appear here.")}
@@ -227,7 +227,7 @@ export function BotsOverview({
           accessibilityState={hiddenState}
           onPress={toggleHidden}
           style={rosterStyles.hiddenRow}
-          testID="song-roster-hidden"
+          testID="bot-roster-hidden"
         >
           <Text style={styles.muted}>
             {showHidden ? t("Hide hidden bots") : t("Hidden ({{count}})", { count: hiddenCount })}

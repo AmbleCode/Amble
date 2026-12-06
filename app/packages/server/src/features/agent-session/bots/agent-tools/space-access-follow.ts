@@ -1,4 +1,4 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { AgentSubscriber } from "../../../../server/agent/agent-manager.js";
 import type { PageBindingSync } from "./page-binding-sync.js";
 
@@ -18,7 +18,7 @@ import type { PageBindingSync } from "./page-binding-sync.js";
 export interface SpaceAccessFollowPorts {
   serverId: string;
   sync: Pick<PageBindingSync, "grant" | "revoke">;
-  document(): Promise<SongBotDocument>;
+  document(): Promise<BotDocument>;
   /** This computer's runtime enrollment of Bot conversations. */
   enrollments(): Promise<ReadonlyArray<{ agentId: string; dotId: string }>>;
   /** True for a saved, unarchived conversation with no run a binding change would cancel. */
@@ -30,11 +30,11 @@ export interface SpaceAccessFollowPorts {
 /** `draftId` prefix of chats the app copied from agent labels (app `agent-discovery/reconcile.ts`). */
 const LABEL_IMPORT_PREFIX = "host-song-";
 
-const authorizedOf = (bot: SongBotDocument["bots"][number]) =>
+const authorizedOf = (bot: BotDocument["bots"][number]) =>
   bot.authorizedSpaceIds ?? (bot.spaceId ? [bot.spaceId] : []);
 
 /** Chats the person made for a Bot on this computer; label imports are not among them. */
-const madeChats = (document: SongBotDocument, serverId: string) =>
+const madeChats = (document: BotDocument, serverId: string) =>
   document.chats.flatMap((chat) =>
     chat.agentId && chat.serverId === serverId && !chat.draftId.startsWith(LABEL_IMPORT_PREFIX)
       ? [{ agentId: chat.agentId, dotId: chat.dotId }]
@@ -44,16 +44,16 @@ const madeChats = (document: SongBotDocument, serverId: string) =>
 /**
  * Which Bot each conversation is, for granting access: this computer's runtime enrollment, or else a
  * chat the person made for that Bot here. Agent labels are never read, because labels never
- * establish grants (protocol `song-creation.ts`) and agent tools can set them.
+ * establish grants (protocol `bot-creation.ts`) and agent tools can set them.
  */
-async function botConversations(ports: SpaceAccessFollowPorts, document: SongBotDocument) {
+async function botConversations(ports: SpaceAccessFollowPorts, document: BotDocument) {
   const rows = [...madeChats(document, ports.serverId), ...(await ports.enrollments())];
   // Enrollment comes last, so it wins over a saved chat that names another Bot.
   return new Map(rows.map((row) => [row.agentId, row.dotId]));
 }
 
 /** What a Bot's conversations may be given; a save that leaves it unchanged adds nothing. */
-function grantKey(document: SongBotDocument, serverId: string, dotId: string): string {
+function grantKey(document: BotDocument, serverId: string, dotId: string): string {
   const bot = document.bots.find((row) => row.id === dotId);
   if (!bot) return "";
   const spaces = authorizedOf(bot)
@@ -68,7 +68,7 @@ function grantKey(document: SongBotDocument, serverId: string, dotId: string): s
   return JSON.stringify([spaces, chats]);
 }
 
-function mergeSpaces(previous: SongBotDocument, next: SongBotDocument) {
+function mergeSpaces(previous: BotDocument, next: BotDocument) {
   const ids = new Set(next.spaces.map((space) => space.id));
   return [...next.spaces, ...previous.spaces.filter((space) => !ids.has(space.id))];
 }
@@ -96,7 +96,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
   };
 
   /** The authorized Spaces this computer holds; the rest are explained in the host log. */
-  const heldSpaces = (document: SongBotDocument, agentId: string, dotId: string) => {
+  const heldSpaces = (document: BotDocument, agentId: string, dotId: string) => {
     const bot = document.bots.find((row) => row.id === dotId);
     return (bot ? authorizedOf(bot) : []).filter((spaceId) => {
       const space = document.spaces.find((row) => row.id === spaceId);
@@ -108,7 +108,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
     });
   };
 
-  const addOne = async (document: SongBotDocument, agentId: string, dotId: string) => {
+  const addOne = async (document: BotDocument, agentId: string, dotId: string) => {
     try {
       const spaceIds = heldSpaces(document, agentId, dotId);
       // A busy conversation gets them when its turn ends.
@@ -131,7 +131,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
   };
 
   const removeOne = async (
-    document: SongBotDocument,
+    document: BotDocument,
     dotId: string,
     spaceIds: string[] | "all",
     agentIds?: string[],
@@ -160,9 +160,9 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
    * as (agent, Bot) pairs because one agent can have rows for several Bots.
    */
   const removeUnlinkedChats = async (
-    document: SongBotDocument,
-    previous: SongBotDocument,
-    next: SongBotDocument,
+    document: BotDocument,
+    previous: BotDocument,
+    next: BotDocument,
   ) => {
     const pair = (row: { agentId: string; dotId: string }) =>
       JSON.stringify([row.agentId, row.dotId]);
@@ -176,7 +176,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
     for (const [dotId, agentIds] of byBot) await removeOne(document, dotId, "all", agentIds);
   };
 
-  const remove = async (previous: SongBotDocument, next: SongBotDocument) => {
+  const remove = async (previous: BotDocument, next: BotDocument) => {
     // `previous` names the computer's id for a Space the new document dropped.
     const document = { ...next, spaces: mergeSpaces(previous, next) };
     for (const before of previous.bots) {
@@ -193,11 +193,10 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
     follow: (agentId: string) => serial(() => add((candidate) => candidate === agentId)),
     /** Host start: conversations whose grant predates this host or was missed while it was off. */
     followAll: () => serial(() => add(() => true)),
-    afterOwnerSave: (previous: SongBotDocument, next: SongBotDocument) =>
+    afterOwnerSave: (previous: BotDocument, next: BotDocument) =>
       serial(async () => {
         await remove(previous, next);
-        const key = (document: SongBotDocument, id: string) =>
-          grantKey(document, ports.serverId, id);
+        const key = (document: BotDocument, id: string) => grantKey(document, ports.serverId, id);
         const changed = new Set(
           next.bots.map((bot) => bot.id).filter((id) => key(previous, id) !== key(next, id)),
         );

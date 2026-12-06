@@ -28,9 +28,9 @@ const owner = {
 
 test("actual private pause state and enrollment survive service recreation", async () => {
   const f = await fixture();
-  const ports = { persistence: f.persistence, isSongAgent: async () => false };
+  const ports = { persistence: f.persistence, isBotAgent: async () => false };
   const service = new BotsRuntimeService(ports);
-  await service.enrollAgent(owner, "plain-song-chat", "researcher");
+  await service.enrollAgent(owner, "plain-bot-chat", "researcher");
   await service.execute(owner, {
     action: "set_paused",
     paused: true,
@@ -38,12 +38,12 @@ test("actual private pause state and enrollment survive service recreation", asy
     requestId: "pause",
   });
   const restarted = new BotsRuntimeService(ports);
-  await expect(restarted.assertAgentAllowed("plain-song-chat")).rejects.toThrow(
+  await expect(restarted.assertAgentAllowed("plain-bot-chat")).rejects.toThrow(
     "SONG_RUNTIME_PAUSED",
   );
   await expect(restarted.assertAgentAllowed("ordinary-chat")).resolves.toBeUndefined();
   expect(JSON.parse(await readFile(f.file("state"), "utf8")).agents).toEqual([
-    { agentId: "plain-song-chat", dotId: "researcher" },
+    { agentId: "plain-bot-chat", dotId: "researcher" },
   ]);
 });
 
@@ -52,7 +52,7 @@ test("resume returns the persisted revision and timestamp, and the state file ag
   let clock = 500;
   const ports = {
     persistence: f.persistence,
-    isSongAgent: async () => false,
+    isBotAgent: async () => false,
     now: () => clock,
   };
   const service = new BotsRuntimeService(ports);

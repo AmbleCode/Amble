@@ -1,4 +1,4 @@
-import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 import { stageBotsMemoryInProjectBrief } from "../knowledge";
 
@@ -23,7 +23,7 @@ export async function runBotsReviewOperation<C, T>(
 
 export interface BotsMemoryStaging {
   pending: boolean;
-  memory: SongSpecialistMemory;
+  memory: BotSpecialistMemory;
   model: ProjectMemoryModel;
 }
 /** Failed/hidden initial loads retain the selected source until a later explicit reopen. */

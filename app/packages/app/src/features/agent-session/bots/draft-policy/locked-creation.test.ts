@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { createLockedBotsCreationLoader } from "./locked-creation";
 import { createBotsDraftPolicyRepository } from "./repository";
 import { createBotsSendReviews } from "./review-repository";
@@ -17,7 +17,7 @@ function memory() {
     },
   };
 }
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft",
   dotId: "dot",
   spaceIds: ["space"],

@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import {
-  SongRuntimeRequestSchema,
-  type SongRuntimeResult,
-  type SongRuntimeOperationKind,
-  type SongRuntimeRequest,
-} from "@getpaseo/protocol/song-runtime";
+  BotRuntimeRequestSchema,
+  type BotRuntimeResult,
+  type BotRuntimeOperationKind,
+  type BotRuntimeRequest,
+} from "@getpaseo/protocol/bot-runtime";
 import {
   BotsRuntimeError,
   BotsRuntimeFenceSchema,
   BotsRuntimeStateSchema,
   type BotsRuntimeAccess,
-  type SongRuntimeCleanup,
+  type BotRuntimeCleanup,
   type BotsRuntimeLease,
   type BotsRuntimePorts,
   type BotsRuntimeState,
@@ -18,13 +18,13 @@ import {
 
 interface OwnerState {
   value: BotsRuntimeState;
-  durability: SongRuntimeResult["durability"];
-  cleanup: Map<string, SongRuntimeCleanup>;
+  durability: BotRuntimeResult["durability"];
+  cleanup: Map<string, BotRuntimeCleanup>;
 }
 interface ActiveLease {
   ownerId: string;
   id: string;
-  kind: SongRuntimeOperationKind;
+  kind: BotRuntimeOperationKind;
   controller: AbortController;
 }
 const empty = (): BotsRuntimeState => ({
@@ -101,7 +101,7 @@ export class BotsRuntimeService {
     if (signal?.aborted) throw new BotsRuntimeError("SONG_RUNTIME_CANCELLED");
     return access;
   }
-  private result(state: OwnerState): SongRuntimeResult {
+  private result(state: OwnerState): BotRuntimeResult {
     return {
       paused: state.value.paused,
       revision: state.value.revision,
@@ -115,7 +115,7 @@ export class BotsRuntimeService {
     };
   }
 
-  private rememberCleanup(state: OwnerState, row: SongRuntimeCleanup) {
+  private rememberCleanup(state: OwnerState, row: BotRuntimeCleanup) {
     if (state.cleanup.has(row.id) || state.cleanup.size < 2047) state.cleanup.set(row.id, row);
     else
       state.cleanup.set("runtime-cleanup", {
@@ -140,7 +140,7 @@ export class BotsRuntimeService {
         // Prefixes are assigned by host composition, not public request arguments.
         if (!/^[A-Za-z0-9_.:-]{1,160}$/.test(operation.id))
           throw new BotsRuntimeError("SONG_RUNTIME_INVALID");
-        const row: SongRuntimeCleanup = {
+        const row: BotRuntimeCleanup = {
           id: operation.id,
           kind: operation.kind,
           outcome: "stopping",
@@ -170,9 +170,9 @@ export class BotsRuntimeService {
   private async enroll(
     current: BotsRuntimeAccess,
     state: OwnerState,
-    request: Extract<SongRuntimeRequest, { action: "enroll_agent" }>,
+    request: Extract<BotRuntimeRequest, { action: "enroll_agent" }>,
     signal?: AbortSignal,
-  ): Promise<SongRuntimeResult> {
+  ): Promise<BotRuntimeResult> {
     if (!(await current.authorizeAgent?.(request.agentId)))
       throw new BotsRuntimeError("SONG_RUNTIME_DENIED");
     const existing = state.value.agents.find((row) => row.agentId === request.agentId);
@@ -205,9 +205,9 @@ export class BotsRuntimeService {
     access: BotsRuntimeAccess | null,
     raw: unknown,
     signal?: AbortSignal,
-  ): Promise<SongRuntimeResult> {
+  ): Promise<BotRuntimeResult> {
     const current = await this.authorize(access, signal);
-    const parsed = SongRuntimeRequestSchema.safeParse(raw);
+    const parsed = BotRuntimeRequestSchema.safeParse(raw);
     if (!parsed.success) throw new BotsRuntimeError("SONG_RUNTIME_INVALID");
     return this.serial(current.ownerId, async () => {
       await this.authorize(current, signal);
@@ -282,15 +282,15 @@ export class BotsRuntimeService {
 
   async assertAgentAllowed(agentId: string, ownerId = "owner"): Promise<void> {
     if (this.disposed) throw new BotsRuntimeError("SONG_RUNTIME_UNAVAILABLE");
-    if (!(await this.isSongAgent(agentId, ownerId))) return;
+    if (!(await this.isBotAgent(agentId, ownerId))) return;
     await this.assertOwnerRunning(ownerId);
   }
 
-  async isSongAgent(agentId: string, ownerId = "owner"): Promise<boolean> {
+  async isBotAgent(agentId: string, ownerId = "owner"): Promise<boolean> {
     const state = await this.load(ownerId);
     return (
       state.value.agents.some((row) => row.agentId === agentId) ||
-      this.ports.isSongAgent(ownerId, agentId)
+      this.ports.isBotAgent(ownerId, agentId)
     );
   }
 
@@ -304,11 +304,11 @@ export class BotsRuntimeService {
     access: BotsRuntimeAccess,
     agentId: string,
     dotId: string,
-  ): Promise<SongRuntimeResult> {
+  ): Promise<BotRuntimeResult> {
     return this.execute(access, { action: "enroll_agent", agentId, dotId });
   }
 
-  /** Trusted mapped owners use this before a Song conversation exists. */
+  /** Trusted mapped owners use this before a Bot conversation exists. */
   async assertOwnerRunning(ownerId = "owner"): Promise<void> {
     if (this.disposed) throw new BotsRuntimeError("SONG_RUNTIME_UNAVAILABLE");
     const state = await this.load(ownerId);
@@ -324,12 +324,12 @@ export class BotsRuntimeService {
 
   async beginAgentOperation(
     agentId: string,
-    kind: SongRuntimeOperationKind,
+    kind: BotRuntimeOperationKind,
     signal?: AbortSignal,
     ownerId = "owner",
   ): Promise<BotsRuntimeLease> {
     await this.assertAgentAllowed(agentId, ownerId);
-    const song = await this.isSongAgent(agentId, ownerId);
+    const bot = await this.isBotAgent(agentId, ownerId);
     const revision = (await this.load(ownerId)).value.revision;
     const controller = new AbortController();
     const combined = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
@@ -340,7 +340,7 @@ export class BotsRuntimeService {
       controller,
     };
     if (combined.aborted) throw new BotsRuntimeError("SONG_RUNTIME_CANCELLED");
-    if (song) {
+    if (bot) {
       if (this.leases.size >= 1024) throw new BotsRuntimeError("SONG_RUNTIME_LIMIT");
       this.leases.add(lease);
       // The membership await must not let pause slip between admission and
@@ -360,7 +360,7 @@ export class BotsRuntimeService {
       assertCurrent: async () => {
         if (released || combined.aborted) throw new BotsRuntimeError("SONG_RUNTIME_CANCELLED");
         await this.assertAgentAllowed(agentId, ownerId);
-        if (song && (await this.load(ownerId)).value.revision !== revision)
+        if (bot && (await this.load(ownerId)).value.revision !== revision)
           throw new BotsRuntimeError("SONG_RUNTIME_CANCELLED");
         if (released || combined.aborted) throw new BotsRuntimeError("SONG_RUNTIME_CANCELLED");
       },
@@ -375,7 +375,7 @@ export class BotsRuntimeService {
   /** Trusted mapped workflow admission before its canonical agent exists. */
   async beginOwnerOperation(
     ownerId: string,
-    kind: SongRuntimeOperationKind,
+    kind: BotRuntimeOperationKind,
     signal?: AbortSignal,
   ): Promise<BotsRuntimeLease> {
     await this.assertOwnerRunning(ownerId);

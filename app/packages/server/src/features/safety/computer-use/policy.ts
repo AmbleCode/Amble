@@ -3,7 +3,7 @@ import { isAppAllowlisted, type ComputerUseSettings } from "./settings.js";
 
 /**
  * The nine tools Open Computer Use exposes, in Amble's desktop_* namespace.
- * Music specialists retain the established computer_* browser tools; these
+ * Bot specialists retain the established computer_* browser tools; these
  * names must stay disjoint. Provider policy denylists use the exact desktop_* names.
  */
 export const COMPUTER_USE_TOOL_NAMES = [

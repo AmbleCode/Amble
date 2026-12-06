@@ -1,13 +1,13 @@
 import { z } from "zod";
 import {
-  SongKnowledgeBindingSchema,
-  SongResearchCaptureSchema,
-  SongSpecialistMemorySchema,
-  SongLearningProposalSchema,
-  SongKnowledgeCleanupReceiptSchema,
-  type SongKnowledgeSkill,
-  type SongKnowledgePolicy,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeBindingSchema,
+  BotResearchCaptureSchema,
+  BotSpecialistMemorySchema,
+  BotLearningProposalSchema,
+  BotKnowledgeCleanupReceiptSchema,
+  type BotKnowledgeSkill,
+  type BotKnowledgePolicy,
+} from "@getpaseo/protocol/bot-knowledge";
 
 /** Created by authenticated host composition, never from request or tool data. */
 export interface BotsKnowledgeAccess {
@@ -25,12 +25,12 @@ export interface BotsKnowledgePageBinding {
 }
 export const BotsKnowledgeStateSchema = z.strictObject({
   generation: z.number().int().safe().nonnegative().default(0),
-  lastCleanup: SongKnowledgeCleanupReceiptSchema.nullable().default(null),
+  lastCleanup: BotKnowledgeCleanupReceiptSchema.nullable().default(null),
   version: z.literal(1),
-  bindings: z.array(SongKnowledgeBindingSchema).max(512),
-  captures: z.array(SongResearchCaptureSchema).max(256),
-  memories: z.array(SongSpecialistMemorySchema).max(128),
-  proposals: z.array(SongLearningProposalSchema).max(128),
+  bindings: z.array(BotKnowledgeBindingSchema).max(512),
+  captures: z.array(BotResearchCaptureSchema).max(256),
+  memories: z.array(BotSpecialistMemorySchema).max(128),
+  proposals: z.array(BotLearningProposalSchema).max(128),
 });
 export type BotsKnowledgeState = z.infer<typeof BotsKnowledgeStateSchema>;
 export interface BotsKnowledgePersistence {
@@ -40,13 +40,13 @@ export interface BotsKnowledgePersistence {
 }
 export interface BotsKnowledgeSkills {
   /** Implement through the existing skills catalog and its current project authorization. */
-  list(access: BotsKnowledgeAccess, agentId: string): Promise<SongKnowledgeSkill[]>;
+  list(access: BotsKnowledgeAccess, agentId: string): Promise<BotKnowledgeSkill[]>;
   read(
     access: BotsKnowledgeAccess,
     agentId: string,
     id: string,
     projectId?: string,
-  ): Promise<(SongKnowledgeSkill & { content: string; editable: boolean }) | null>;
+  ): Promise<(BotKnowledgeSkill & { content: string; editable: boolean }) | null>;
   save(
     access: BotsKnowledgeAccess,
     agentId: string,
@@ -60,7 +60,7 @@ export interface BotsKnowledgePorts {
   /** Host-private frozen channel policy; null never grants private-channel authority. */
   agentCeiling?(
     agentId: string,
-  ): Promise<{ dotId: string; spaceIds: string[]; policy: SongKnowledgePolicy } | null>;
+  ): Promise<{ dotId: string; spaceIds: string[]; policy: BotKnowledgePolicy } | null>;
   persistence: BotsKnowledgePersistence;
   /** Trusted runtime owner synchronously retires in-flight work before policy/generation changes. */
   invalidateAgent?(agentId: string): void;
@@ -110,6 +110,6 @@ export class BotsKnowledgeError extends Error {
     readonly reason?: BotsKnowledgeLimitReason,
   ) {
     super(code);
-    this.name = "SongKnowledgeError";
+    this.name = "BotKnowledgeError";
   }
 }

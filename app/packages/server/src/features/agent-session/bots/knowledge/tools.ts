@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongResearchDraftSchema } from "@getpaseo/protocol/song-knowledge";
+import { BotResearchDraftSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import type { BotsKnowledgeService } from "./service.js";
@@ -35,7 +35,7 @@ export function registerBotsKnowledgeToolsInScope(
     {
       name: "record_bot_research",
       action: "record_research",
-      schema: z.strictObject({ generation, requestId: id, draft: SongResearchDraftSchema }),
+      schema: z.strictObject({ generation, requestId: id, draft: BotResearchDraftSchema }),
       description:
         "Save research actually performed using your available permitted tools. Supply the real query, brief, sources with title/URL/excerpt, limitations and complete/partial/failed/cancelled outcome. This tool only records your reported evidence; it does not search, fetch pages or verify claims. Reuse requestId unchanged after an uncertain result. Never invent citations.",
     },

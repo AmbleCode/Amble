@@ -39,7 +39,7 @@ vi.mock("@/runtime/host-runtime", () => {
     },
     sendAgentMessage: composerHostEdges.dispatch,
     createWorkspace: composerHostEdges.dispatch,
-    songBots: async (request: { action: string; botId: string; saved?: unknown }) => {
+    bots: async (request: { action: string; botId: string; saved?: unknown }) => {
       if (composerHostEdges.schedules.get(request.botId) === "unreadable")
         throw new Error("SONG_BOTS_UNAVAILABLE");
       if (request.action === "set_run_schedule")

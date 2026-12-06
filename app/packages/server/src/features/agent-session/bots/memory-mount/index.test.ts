@@ -378,10 +378,10 @@ describe("Chords Memory mount", () => {
   });
 });
 
-describe("older-peer behavior (COMPAT songChordsMemory)", () => {
+describe("older-peer behavior (COMPAT botChordsMemory)", () => {
   const session = (chordsMemory: boolean) => ({
-    allowsSongPages: () => false,
-    allowsSongCapability: (feature: string) => feature === "chordsMemory" && chordsMemory,
+    allowsBotPages: () => false,
+    allowsBotCapability: (feature: string) => feature === "chordsMemory" && chordsMemory,
   });
   test("flag is true only when the mount exists", () => {
     expect(botsSessionFeatureFlags(session(true) as never).songChordsMemory).toBe(true);

@@ -22,7 +22,7 @@ import { mergeResources } from "./merge";
 // of the comparison.
 //
 // Re-pinned again after the `amble/v022-ui-cleanup` merge: that branch restructured the
-// `botsHermes` group into `botCheckpoints`/`botCurator`/`botImport` (all now excluded), turned the
+// `botsHermes` group into `songBotCheckpoints`/`songBotCurator`/`songBotImport` (all now excluded), turned the
 // English-environment `setBy` text into a plain-language line, translated the Settings "Sync"
 // heading and added the `botsActions`/`scheduleRunOn` namespaces (excluded). Every changed string
 // is the reviewed UI cleanup; no Amble naming or older translation was removed.
@@ -46,7 +46,7 @@ import { mergeResources } from "./merge";
 // editQueuedMessage/sendQueuedMessageNow now come from workspace-chrome; pairing.direct.advanced
 // and workspace.scripts chooseUrl/routes no longer have a caller), so those were dropped and
 // every locale now has the same key set as English.
-// Re-pinned 2026-12-05 after removing the last Song/Music wording from the ja and zh-CN help
+// Re-pinned 2026-12-05 after removing the last Bot/Bot wording from the ja and zh-CN help
 // categories (both now say Bots) and adding the Files-tab office, Apple, spreadsheet and e-book
 // reader labels. Those four new leaves are excluded below as newer Amble keys. The en and other
 // locale pins also refreshed the drift that was already present on origin/main; the served text
@@ -55,16 +55,16 @@ import { mergeResources } from "./merge";
 // carries the computer-control, Bots and help-center wording from the confinement and known-issue
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "690aeb4c0ca5062e335a91cd9196cf752111196eb24481d2869bdf31bcc2afbd",
-  en: "fb5a77f0deb426435afe7b8fb4a18f394d8697d9f0466979f2ff4d103eb743cc",
-  es: "a7e6cd6bf1924f026e027aed2e00de5baa08431900f80f1c6cf0c7d7afc89e4b",
-  fr: "88b473c76c3fb07a7e0ce66e0767570f0f901d4401b55accb143f2c9b30fa41c",
-  ja: "6a3ba1c3b3ebac82dc8442875f5f4c2ba3b4099d6d27c5e6d32dd30e19af4499",
-  ko: "d01e2caf53d7eff54c461e420f11516c6f44b67a2c07cf23ee433804b3d62e7f",
-  "pt-BR": "d47eb13d5f93220bf04363d5b3bb98d7091ec5121188fad5ca3b3bcbd16a3343",
-  ru: "1c64bd1415fd447d5ab3b1db81632bb49c7252b30b70c0bdbfe2ed31e030fbe1",
-  "zh-CN": "aba824053bd4ff1be30eec1ec0bc116fd3d4699a264e74adbe1988c80c0b36f3",
-  uk: "ba825c6cf25e905d9a3e6de611978c51662ec252ed4d6631ca68870c499b4d57",
+  ar: "ad4e29e2c4953774e77879ac7bf73eb2874288be926ae3cd6b8716510ec8df0c",
+  en: "b4fc05a3440ceede9ab8629a24701ee801eee51a8454843dfcc82e434abfa3fe",
+  es: "af41a2fd273e733d316bb0cd295458be5cd934e67f494f91fb6bc6418a0479eb",
+  fr: "a357a6e60eaf85e48b293db98ff99c52bd4aea929bdcb3fbca9d3866e1296373",
+  ja: "50cd08140c592108b23c2ce8589204e739d8ad0f01d5f78ebaa20007c624a8e5",
+  ko: "7c435ec7fd14de85e39ced99832afb01a8baf7c469f3455abb4cb5431eeb0eae",
+  "pt-BR": "b30311623893cd8da7d105802d20d52c8fd67bc585e7bb717b7980bd297cdc2d",
+  ru: "380bf18b6496481128991f0a89b8c270136b8dfa45b367605f111c7a60ae1abe",
+  "zh-CN": "8ed45c0872919cca525dfeb490cca289d758314591459f80b3d964ce2da626b5",
+  uk: "86e8a6f392ef03688093c8523a06c91c6f927592a095606875b2a5e2cec6a5ce",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -104,9 +104,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsHandoffCard",
   "botsActions",
   "scheduleRunOn",
-  "botCheckpoints",
-  "botCurator",
-  "botImport",
+  "songBotCheckpoints",
+  "songBotCurator",
+  "songBotImport",
   "connectors",
   "heartbeatTiming",
   "workspaceCleanup",

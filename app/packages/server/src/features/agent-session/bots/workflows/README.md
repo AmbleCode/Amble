@@ -1,4 +1,4 @@
-# Song host workflow associations
+# Bot host workflow associations
 
 Public entry: `index.ts`. `BotsWorkflowsService` decorates an injected
 `SlackExecution`; it constructs no provider, broker, project or agent manager.
@@ -11,7 +11,7 @@ The service checks existing enabled Slack connection/channel grants and admits
 only the qualified tool-free Claude general-chat profile for an association.
 An optional negotiated `songSlackTools` review separately freezes a qualified
 model and explicit page/knowledge/connected ceilings for future private threads.
-The public `song-slack-tools` adapter composes these owners. Older strict replies
+The public `bot-slack-tools` adapter composes these owners. Older strict replies
 and ordinary text-only binding retain their original shape.
 
 `wrapSlackExecution(base)` preserves normal unmapped Slack behavior. A mapped
@@ -59,5 +59,5 @@ decorator's active jobs; the Slack service keeps its own lifetime).
 
 Focused tests use `vitest.config.ts`, one worker and the normal built protocol.
 No source aliases or substitute producer artifacts qualify this feature.
-The [handoff](../../../../../../docs/implementation/song-workflows-completion-20261018.md)
+The [handoff](../../../../../../docs/implementation/bot-workflows-completion-20261018.md)
 records pending validation and live-service limits.

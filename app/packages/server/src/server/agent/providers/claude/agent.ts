@@ -2694,7 +2694,7 @@ class ClaudeAgentSession implements AgentSession {
       Object.values(options.agents ?? {}).every((agent) => !agent.mcpServers?.length)
     );
   }
-  async verifySongSlackToolProfile(): Promise<boolean> {
+  async verifyBotSlackToolProfile(): Promise<boolean> {
     if (!this.songSlackTools || this.mcpIsolation !== "amble-only" || this.closed) return false;
     const options = await this.buildOptions(this.currentMode);
     return !this.closed && verifyBotsSlackToolProfile(options);

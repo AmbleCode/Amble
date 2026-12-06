@@ -183,7 +183,7 @@ async function renderPane(
 
 async function positionOf(label: string) {
   // The identity block is a header on the pane background without a section title.
-  const element = label.startsWith("song-")
+  const element = label.startsWith("bot-")
     ? page.getByTestId(label).element()
     : page.getByText(label, { exact: true }).element();
   return element.getBoundingClientRect().top;
@@ -193,7 +193,7 @@ test("the form leads with who it is, then permissions and capabilities", async (
   await renderPane(actions());
   // Identity reads as a header: no "This Bot" title and no card around Name, Title and instructions.
   expect(page.getByText("This Bot", { exact: true }).query()).toBeNull();
-  const order = ["song-settings-identity", "Permissions", "Where it runs", "What it works on"];
+  const order = ["bot-settings-identity", "Permissions", "Where it runs", "What it works on"];
   const tops = await Promise.all(order.map(positionOf));
   for (let index = 1; index < tops.length; index += 1)
     expect(tops[index]!).toBeGreaterThan(tops[index - 1]!);
@@ -204,12 +204,12 @@ test("the form leads with who it is, then permissions and capabilities", async (
 
 test("closed rows sit on the pane background; the permission switches keep their card", async () => {
   await renderPane(actions());
-  for (const id of ["song-settings-voice", "song-settings-appearance", "song-settings-manage"]) {
+  for (const id of ["bot-settings-voice", "bot-settings-appearance", "bot-settings-manage"]) {
     const style = getComputedStyle(page.getByTestId(id).element());
     expect(style.borderTopWidth).toBe("0px");
     expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
   }
-  const section = page.getByTestId("song-settings-permissions").element();
+  const section = page.getByTestId("bot-settings-permissions").element();
   let node: Element | null = page.getByText("Public research", { exact: true }).element();
   let boxed = false;
   while (node && node !== section) {
@@ -222,8 +222,8 @@ test("closed rows sit on the pane background; the permission switches keep their
 test("voice is one closed row that names its state", async () => {
   await renderPane(actions());
   expect(page.getByText("Read answers aloud", { exact: true }).query()).toBeNull();
-  await expect.element(page.getByTestId("song-settings-voice")).toBeVisible();
-  await act(async () => page.getByTestId("song-settings-voice-toggle").click());
+  await expect.element(page.getByTestId("bot-settings-voice")).toBeVisible();
+  await act(async () => page.getByTestId("bot-settings-voice-toggle").click());
   await expect.element(page.getByText("Read answers aloud", { exact: true })).toBeVisible();
 });
 
@@ -240,7 +240,7 @@ test("Title edits the stored identity field", async () => {
 
 test("Manage pins and hides this Bot on this device", async () => {
   await renderPane(actions());
-  await act(async () => page.getByTestId("song-settings-manage-toggle").click());
+  await act(async () => page.getByTestId("bot-settings-manage-toggle").click());
   await act(async () => page.getByRole("switch", { name: "Pinned", exact: true }).click());
   expect(useBotsRosterPreferences.getState().pinned.bot).toBe(true);
   await act(async () => page.getByRole("switch", { name: "Hidden", exact: true }).click());
@@ -250,7 +250,7 @@ test("Manage pins and hides this Bot on this device", async () => {
 test("Duplicate adds a copy with no host-owned settings", async () => {
   const pane = actions();
   await renderPane(pane);
-  await act(async () => page.getByTestId("song-settings-manage-toggle").click());
+  await act(async () => page.getByTestId("bot-settings-manage-toggle").click());
   await act(async () => page.getByRole("button", { name: "Duplicate", exact: true }).click());
   const updater = (pane.change as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0] as (
     current: DotsData,
@@ -263,7 +263,7 @@ test("Duplicate adds a copy with no host-owned settings", async () => {
 
 test("status rows stay absent until the computer advertises them", async () => {
   await renderPane(actions());
-  expect(page.getByTestId("song-settings-status").query()).toBeNull();
+  expect(page.getByTestId("bot-settings-status").query()).toBeNull();
   expect(page.getByText("Notifications", { exact: true }).query()).toBeNull();
 });
 
@@ -280,7 +280,7 @@ for (const mode of ["dark", "light"] as const) {
         // Tall enough to show every section, so the evidence shows the rows below the fold too.
         { width, mode, height: 2000, placement: width >= 900 ? "bar" : "sheet" },
       );
-      await expect.element(page.getByTestId("song-settings-identity")).toBeVisible();
+      await expect.element(page.getByTestId("bot-settings-identity")).toBeVisible();
       await page.screenshot({
         path: `${REDESIGN_EVIDENCE}/bot-settings-${width}-${mode}.png`,
         fullPage: true,

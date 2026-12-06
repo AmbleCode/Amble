@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { SongKnowledgeResult } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
 import { BotsMemoriesPage } from "../utility-pages/memories-page";
 import { emptyDotsData, readDotsData } from "../model";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "./panel";
@@ -80,7 +80,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 vi.mock("../mascot", () => ({ DotMascot: () => <span /> }));
 
-type Fact = Extract<SongKnowledgeResult, { type: "person-facts" }>["facts"][number];
+type Fact = Extract<BotKnowledgeResult, { type: "person-facts" }>["facts"][number];
 const mounted: Array<() => Promise<void>> = [];
 afterEach(async () => {
   while (mounted.length) await mounted.pop()!();
@@ -97,7 +97,7 @@ function host(initial: Fact[] = [], behavior: { deny?: boolean; fail?: boolean }
   let facts = [...initial];
   let counter = 0;
   const requests: unknown[] = [];
-  const list = (): SongKnowledgeResult => ({ type: "person-facts", facts, limit: 40 });
+  const list = (): BotKnowledgeResult => ({ type: "person-facts", facts, limit: 40 });
   const port: BotsPersonFactsPort = {
     supported: () => true,
     request: async (_serverId, request) => {

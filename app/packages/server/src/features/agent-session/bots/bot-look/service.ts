@@ -1,9 +1,9 @@
 import {
-  SongBotsRequestSchema,
-  SongBotsResultSchema,
-  type SongBotsRequest,
-  type SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+  BotsRequestSchema,
+  BotsResultSchema,
+  type BotsRequest,
+  type BotsResult,
+} from "@getpaseo/protocol/bots";
 
 export interface BotLookPersistence {
   load(): Promise<string | null>;
@@ -33,11 +33,7 @@ export class BotLookService {
   private tail: Promise<unknown> = Promise.resolve();
   constructor(private readonly persistence: BotLookPersistence) {}
 
-  execute(
-    access: BotLookAccess | null,
-    input: unknown,
-    signal?: AbortSignal,
-  ): Promise<SongBotsResult> {
+  execute(access: BotLookAccess | null, input: unknown, signal?: AbortSignal): Promise<BotsResult> {
     const assertCurrent = () => {
       let allowed = false;
       try {
@@ -53,22 +49,22 @@ export class BotLookService {
     } catch (error) {
       return Promise.reject(error);
     }
-    const run = this.tail.then(async (): Promise<SongBotsResult> => {
+    const run = this.tail.then(async (): Promise<BotsResult> => {
       assertCurrent();
       try {
-        const parsed = SongBotsRequestSchema.safeParse(input);
+        const parsed = BotsRequestSchema.safeParse(input);
         if (!parsed.success || (parsed.data.action !== "look" && parsed.data.action !== "set_look"))
           throw new BotLookError("SONG_BOTS_INVALID");
-        const request = parsed.data as Extract<SongBotsRequest, { action: "look" | "set_look" }>;
+        const request = parsed.data as Extract<BotsRequest, { action: "look" | "set_look" }>;
         if (request.action === "look") {
           const look = await this.persistence.load();
           assertCurrent();
-          return SongBotsResultSchema.parse({ type: "look", look });
+          return BotsResultSchema.parse({ type: "look", look });
         }
         assertCurrent();
         await this.persistence.save(request.look, assertCurrent);
         assertCurrent();
-        return SongBotsResultSchema.parse({ type: "look", look: request.look });
+        return BotsResultSchema.parse({ type: "look", look: request.look });
       } catch (error) {
         if (error instanceof BotLookError) throw error;
         throw new BotLookError("SONG_BOTS_UNAVAILABLE");

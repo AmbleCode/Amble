@@ -55,8 +55,8 @@ for (const mode of ["light", "dark"] as const) {
       try {
         // An older test stopped at the switch alone; the pane now keeps the three voice controls
         // behind one closed row, so the same switch is one press away.
-        await act(async () => page.getByTestId("song-settings-voice-toggle").click());
-        const row = page.getByTestId("song-settings-read-aloud");
+        await act(async () => page.getByTestId("bot-settings-voice-toggle").click());
+        const row = page.getByTestId("bot-settings-read-aloud");
         await expect.element(row).toBeVisible();
         await expect.element(page.getByText("Read answers aloud")).toBeVisible();
         await row.element().scrollIntoView();

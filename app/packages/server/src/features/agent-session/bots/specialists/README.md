@@ -1,4 +1,4 @@
-# Shared Song specialist definitions
+# Shared Bot specialist definitions
 
 The account-default follow-up exposes a separate optional account RPC through
 `BotsAccountSpecialistsService`. Bootstrap injects the bound host account, live
@@ -6,7 +6,7 @@ account-enrolled Owner check and fixed per-account persistence. The expected use
 ID in a request never establishes identity. Manual Owner pairings, Developers,
 Viewers and other accounts cannot retrieve or mutate this account catalog.
 Its records never enter the older explicit-sharing responses. See the
-[account-default record](../../../../../../docs/implementation/song-account-default-20261023.md).
+[account-default record](../../../../../../docs/implementation/bot-account-default-20261023.md).
 
 Public entry: `index.ts`. One injected service/persistence owns the selected
 computer's explicit shared name/instructions catalog. Nothing is published by

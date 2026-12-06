@@ -1,9 +1,9 @@
 import type {
-  SongComputerAutoReviewRequest,
-  SongComputerAutoReviewResult,
-  SongComputerLegacyAutoReviewResult,
-  SongComputerTarget,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerAutoReviewRequest,
+  BotComputerAutoReviewResult,
+  BotComputerLegacyAutoReviewResult,
+  BotComputerTarget,
+} from "@getpaseo/protocol/bot-computer";
 
 /**
  * The Owner's auto-review setting (ADR-0160 Part B). Pure transport: the host decides everything
@@ -11,11 +11,11 @@ import type {
  * This only asks and shows the answer. An older host rejects the actions, which hides the control.
  */
 export type AutoReviewStatus = Pick<
-  SongComputerAutoReviewResult,
+  BotComputerAutoReviewResult,
   "mode" | "enabled" | "setting" | "models" | "guidance" | "chainOk" | "recent"
 > & {
-  reading: SongComputerAutoReviewResult["reading"];
-  replay: SongComputerAutoReviewResult["replay"];
+  reading: BotComputerAutoReviewResult["reading"];
+  replay: BotComputerAutoReviewResult["replay"];
 };
 export interface BotAutoReviewPort {
   load(): Promise<AutoReviewStatus>;
@@ -49,12 +49,12 @@ function failure(error: unknown): Error {
 }
 
 export function createBotAutoReviewPort(
-  target: SongComputerTarget,
+  target: BotComputerTarget,
   request: (
-    request: SongComputerAutoReviewRequest,
-  ) => Promise<SongComputerAutoReviewResult | SongComputerLegacyAutoReviewResult>,
+    request: BotComputerAutoReviewRequest,
+  ) => Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult>,
 ): BotAutoReviewPort {
-  const send = async (body: SongComputerAutoReviewRequest): Promise<AutoReviewStatus> => {
+  const send = async (body: BotComputerAutoReviewRequest): Promise<AutoReviewStatus> => {
     try {
       const result = await request(body);
       if (result.type !== "song_computer_autoreview") throw new Error("SONG_COMPUTER_UNAVAILABLE");

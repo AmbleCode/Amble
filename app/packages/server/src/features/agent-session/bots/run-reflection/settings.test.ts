@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { SongRunReflectionRequestSchema } from "@getpaseo/protocol/song-run-reflection";
+import { BotRunReflectionRequestSchema } from "@getpaseo/protocol/bot-run-reflection";
 import { DEFAULT_RUN_REFLECTION_CONFIG } from "./contracts.js";
 import {
   createBotsRunReflectionRpc,
@@ -47,7 +47,7 @@ describe("run reflection owner setting", () => {
 
   it("rejects a non-owner before parsing the payload or touching the store", async () => {
     const { rpc, write } = fixture();
-    const parse = vi.spyOn(SongRunReflectionRequestSchema, "safeParse");
+    const parse = vi.spyOn(BotRunReflectionRequestSchema, "safeParse");
     await expect(
       rpc.execute({ ownerAllowed: () => false }, { action: "set", enabled: true }),
     ).rejects.toThrow("SONG_RUN_REFLECTION_DENIED");

@@ -11,15 +11,15 @@ import type { BotsAccessPolicyPersistence } from "./access-policy.js";
 import type { BotsStandingAnswers } from "./standing.js";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import {
-  SongConnectionActionSchema,
-  SongConnectionBindingSchema,
-  SongConnectionCatalogSchema,
-  SongConnectionToolSchema,
-  type SongConnectionTarget,
-  type SongConnectionMonitorSource,
-  type SongConnectionContentResult,
-  type SongConnectionMonitorEffect,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionActionSchema,
+  BotConnectionBindingSchema,
+  BotConnectionCatalogSchema,
+  BotConnectionToolSchema,
+  type BotConnectionTarget,
+  type BotConnectionMonitorSource,
+  type BotConnectionContentResult,
+  type BotConnectionMonitorEffect,
+} from "@getpaseo/protocol/bot-connections";
 
 export type BotsConnectionsCode =
   | "SONG_CONNECTIONS_DENIED"
@@ -37,7 +37,7 @@ export type BotsConnectionsCode =
 export class BotsConnectionsError extends Error {
   constructor(readonly code: BotsConnectionsCode) {
     super(code);
-    this.name = "SongConnectionsError";
+    this.name = "BotConnectionsError";
   }
 }
 export interface BotsConnectionsAccess {
@@ -55,7 +55,7 @@ export interface BotsConnectionMonitorContext {
   revision: number;
   wakeId: string;
   expiresAt: number;
-  sources: SongConnectionMonitorSource[];
+  sources: BotConnectionMonitorSource[];
   /** Rechecks current responsibility revision, active canonical run and original authority. */
   authorize(): Promise<boolean>;
   /** Retained original/run/token/budget fence only; never an earlier source-write generation. */
@@ -66,7 +66,7 @@ export interface BotsConnectionMonitorContext {
 export interface BotsConnectionMonitorEffectState {
   nextSequence: number;
   receipts: Array<{
-    effect: SongConnectionMonitorEffect;
+    effect: BotConnectionMonitorEffect;
     actionId: string;
     digest: string;
     status: string;
@@ -90,7 +90,7 @@ export interface BotsConnectionRuleGateway {
 export interface BotsConnectionsPrelaunchPort {
   validatePrelaunchMonitorSources(
     access: BotsConnectionsAccess,
-    sources: SongConnectionMonitorSource[],
+    sources: BotConnectionMonitorSource[],
     /** Immutable base fence only: it must never invoke this returned source guard. */
     assertCurrent?: () => void,
   ): Promise<BotsConnectionMonitorSourceGuard>;
@@ -101,15 +101,15 @@ export interface BotsConnectionsReservationAccess {
   callerId: string;
   actor: "owner";
   authorize(): Promise<boolean>;
-  authorizePreparedWorkspace(target: SongConnectionTarget): Promise<boolean>;
+  authorizePreparedWorkspace(target: BotConnectionTarget): Promise<boolean>;
 }
 const revision = z.number().int().safe().nonnegative();
 const policy = z.strictObject({ enabled: z.boolean(), revision });
-export const StoredCatalogSchema = SongConnectionCatalogSchema.extend({
+export const StoredCatalogSchema = BotConnectionCatalogSchema.extend({
   dotId: z.string().min(1).max(120),
   tools: z
     .array(
-      SongConnectionToolSchema.extend({
+      BotConnectionToolSchema.extend({
         inputSchema: z.string().max(32768),
         approvalReviewed: z.boolean().optional(),
       }),
@@ -117,7 +117,7 @@ export const StoredCatalogSchema = SongConnectionCatalogSchema.extend({
     .max(128),
 });
 const CleanupRecoverySchema = z.strictObject({
-  binding: SongConnectionBindingSchema,
+  binding: BotConnectionBindingSchema,
   restoreRevision: revision,
   catalogs: z.array(StoredCatalogSchema).max(64),
   specialist: policy.extend({ dotId: z.string().min(1).max(120) }).nullable(),
@@ -132,9 +132,9 @@ export const BotsConnectionsStateSchema = z.strictObject({
   retiredRanges: z.array(z.strictObject({ start: revision, end: revision })).max(257),
   global: policy,
   specialists: z.array(policy.extend({ dotId: z.string().min(1).max(120) })).max(64),
-  bindings: z.array(SongConnectionBindingSchema).max(512),
+  bindings: z.array(BotConnectionBindingSchema).max(512),
   catalogs: z.array(StoredCatalogSchema).max(64),
-  actions: z.array(SongConnectionActionSchema).max(256),
+  actions: z.array(BotConnectionActionSchema).max(256),
   cleanupRecoveries: z.array(CleanupRecoverySchema).max(16).default([]),
   /** Permanent monotonic replay fences. IDs are never recycled on compaction. */
   monitorCursors: z
@@ -155,9 +155,9 @@ export interface BotsConnectionsPersistence {
   load(ownerId: string): Promise<unknown | null>;
   /** If supplied, invoke the retained synchronous check at actual atomic commit with no await after it. */
   save(ownerId: string, state: BotsConnectionsState, assertCurrent?: () => void): Promise<void>;
-  loadReservation(ownerId: string, agentId: string): Promise<SongConnectionTarget | null>;
+  loadReservation(ownerId: string, agentId: string): Promise<BotConnectionTarget | null>;
   /** Immutable, exact scope. Existing bytes must match; never replace or delete a reservation. */
-  reserve(ownerId: string, target: SongConnectionTarget): Promise<void>;
+  reserve(ownerId: string, target: BotConnectionTarget): Promise<void>;
 }
 export interface BotsConnectionsPorts {
   /** null only for an ordinary turn. A recognized missing/revoked wake MUST throw/deny. */
@@ -187,7 +187,7 @@ export interface BotsConnectionsPorts {
   getBinding(
     ownerId: string,
     agentId: string,
-  ): Promise<(SongConnectionTarget & { revision: number; spaceIds: string[] }) | null>;
+  ): Promise<(BotConnectionTarget & { revision: number; spaceIds: string[] }) | null>;
   /** Attests the *current* provider launch has no external native MCP bypass. */
   nativeMcpSuppressed(agentId: string): boolean | Promise<boolean>;
   /** Host-only original provider/managed launch qualification. No active session is required.
@@ -218,12 +218,12 @@ export interface BotsConnectionsPorts {
     check: () => void,
     signal: AbortSignal,
     authorize?: () => Promise<void | BotsConnectionMonitorSourceGuard>,
-  ) => Promise<SongConnectionContentResult>;
+  ) => Promise<BotConnectionContentResult>;
   readResource?: (
     config: McpServerConfig,
     uri: string,
     check: () => void,
     signal: AbortSignal,
     authorize?: () => Promise<void | BotsConnectionMonitorSourceGuard>,
-  ) => Promise<SongConnectionContentResult>;
+  ) => Promise<BotConnectionContentResult>;
 }

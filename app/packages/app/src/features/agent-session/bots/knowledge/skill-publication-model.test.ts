@@ -1,11 +1,11 @@
 import { expect, it, vi } from "vitest";
 import type {
-  SongLearningRequest,
-  SongLearningResult,
-  SongSkillPublicationPreview,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningRequest,
+  BotLearningResult,
+  BotSkillPublicationPreview,
+} from "@getpaseo/protocol/bot-learning";
 import { createBotsSkillPublication } from "./skill-publication-model";
-const preview: SongSkillPublicationPreview = {
+const preview: BotSkillPublicationPreview = {
   proposalId: "proposal",
   proposalDigest: "a".repeat(64),
   name: "Reviewed skill",
@@ -18,7 +18,7 @@ const preview: SongSkillPublicationPreview = {
 function fixture() {
   let current = true;
   let fail = false;
-  const request = vi.fn(async (input: SongLearningRequest): Promise<SongLearningResult> => {
+  const request = vi.fn(async (input: BotLearningRequest): Promise<BotLearningResult> => {
     if (fail) throw Error("connection detail must not leak");
     if (input.action === "preview_publication") return { type: "publication-preview", preview };
     return {

@@ -1,9 +1,9 @@
 import {
-  SongKnowledgeResultSchema,
-  type SongKnowledgeAnyRequest,
-  type SongKnowledgeResult,
-  type SongPersonFact,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeResultSchema,
+  type BotKnowledgeAnyRequest,
+  type BotKnowledgeResult,
+  type BotPersonFact,
+} from "@getpaseo/protocol/bot-knowledge";
 
 /**
  * Shared person-level facts, as the Memory page lists them: facts the Owner adds are shared with all
@@ -16,7 +16,7 @@ export type PersonFactsFailure = "conflict" | "limit" | "invalid" | "denied" | "
 
 export interface PersonFactsState {
   status: PersonFactsStatus;
-  facts: SongPersonFact[];
+  facts: BotPersonFact[];
   limit: number;
   busy: boolean;
   /** Set by a failed add, edit, pause or forget; the list stays as it was. */
@@ -24,7 +24,7 @@ export interface PersonFactsState {
 }
 
 export interface PersonFactsClient {
-  request(request: SongKnowledgeAnyRequest): Promise<SongKnowledgeResult>;
+  request(request: BotKnowledgeAnyRequest): Promise<BotKnowledgeResult>;
   /** False once the connection or the host changed; late answers are then dropped. */
   isCurrent(): boolean;
 }
@@ -54,13 +54,13 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
     listeners.forEach((listener) => listener());
   };
   const live = () => active && client.isCurrent();
-  const apply = (result: SongKnowledgeResult) => {
-    const parsed = SongKnowledgeResultSchema.parse(result);
+  const apply = (result: BotKnowledgeResult) => {
+    const parsed = BotKnowledgeResultSchema.parse(result);
     if (parsed.type !== "person-facts") throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
     publish({ status: "ready", facts: parsed.facts, limit: parsed.limit, failure: null });
   };
   /** Runs one request; a failure keeps the list and reports why. */
-  const run = async (request: SongKnowledgeAnyRequest, initial: boolean) => {
+  const run = async (request: BotKnowledgeAnyRequest, initial: boolean) => {
     if (!active || state.busy) return false;
     publish({ busy: true, failure: null, ...(initial ? { status: "loading" as const } : {}) });
     try {
@@ -82,7 +82,7 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
     }
   };
   /** A write that lost to a change made elsewhere re-reads the list, then says so. */
-  const write = async (request: SongKnowledgeAnyRequest) => {
+  const write = async (request: BotKnowledgeAnyRequest) => {
     const ok = await run(request, false);
     if (!ok && state.failure === "conflict") {
       await run({ action: "person_list" }, false);
@@ -105,7 +105,7 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
       return run({ action: "person_list" }, true);
     },
     /** `fact` absent adds a new one. Editing and pausing pass the revision the person was shown. */
-    save(input: { text: string; enabled: boolean; fact?: SongPersonFact }) {
+    save(input: { text: string; enabled: boolean; fact?: BotPersonFact }) {
       const text = input.text.trim();
       if (!text) return Promise.resolve(false);
       return write({
@@ -116,7 +116,7 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
         enabled: input.enabled,
       });
     },
-    remove: (fact: SongPersonFact) =>
+    remove: (fact: BotPersonFact) =>
       write({ action: "person_delete", factId: fact.id, expectedRevision: fact.revision }),
     dismissFailure: () => publish({ failure: null }),
     dispose() {

@@ -569,8 +569,8 @@ test("a retry with the same requestId creates exactly one schedule", async () =>
 test("default minute offsets are deterministic, within 0-59 and pass the cadence floor", () => {
   const minutes = new Set<number>();
   for (let i = 0; i < 200; i++) {
-    const { cron } = defaultAlwaysOnSchedule(`song-${i}`);
-    expect(defaultAlwaysOnSchedule(`song-${i}`).cron).toBe(cron);
+    const { cron } = defaultAlwaysOnSchedule(`bot-${i}`);
+    expect(defaultAlwaysOnSchedule(`bot-${i}`).cron).toBe(cron);
     const minute = Number(cron.split(" ")[0]);
     expect(Number.isInteger(minute) && minute >= 0 && minute <= 59).toBe(true);
     expect(cron).toBe(`${minute} * * * *`);

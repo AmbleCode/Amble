@@ -17,15 +17,15 @@
  */
 import { randomUUID } from "node:crypto";
 import {
-  SONG_TRACKING_MAX_PER_BOT,
-  SONG_TRACKING_MAX_TOTAL,
-  SongTrackingRequestSchema,
-  type SongTracking,
-  type SongTrackingCheckResult,
-  type SongTrackingInput,
-  type SongTrackingOutcome,
-  type SongTrackingResult,
-} from "@getpaseo/protocol/song-tracking";
+  BOT_TRACKING_MAX_PER_BOT,
+  BOT_TRACKING_MAX_TOTAL,
+  BotTrackingRequestSchema,
+  type BotTracking,
+  type BotTrackingCheckResult,
+  type BotTrackingInput,
+  type BotTrackingOutcome,
+  type BotTrackingResult,
+} from "@getpaseo/protocol/bot-tracking";
 import { isPublicPageAddress, publicPageUrl } from "../../../../integrations/public-pages/index.js";
 import type { BotsRunBinding, BotsRunInitiator } from "../run-audit/index.js";
 import { maskCredentials } from "../run-audit/redact.js";
@@ -158,7 +158,7 @@ export class BotsTrackingService {
     return run;
   }
 
-  private view(record: TrackingRecord): SongTracking {
+  private view(record: TrackingRecord): BotTracking {
     return {
       id: record.id,
       botId: record.botId,
@@ -179,9 +179,9 @@ export class BotsTrackingService {
 
   // -- Owner requests --------------------------------------------------------------------------
 
-  async execute(access: TrackingOwnerAccess, raw: unknown): Promise<SongTrackingResult> {
+  async execute(access: TrackingOwnerAccess, raw: unknown): Promise<BotTrackingResult> {
     if (access.actor !== "owner" || !access.current()) fail("SONG_TRACKING_DENIED");
-    const parsed = SongTrackingRequestSchema.safeParse(raw);
+    const parsed = BotTrackingRequestSchema.safeParse(raw);
     if (!parsed.success) fail("SONG_TRACKING_INVALID");
     const request = parsed.data!;
     const assertOwner = () => {
@@ -259,13 +259,13 @@ export class BotsTrackingService {
     }
   }
 
-  private async create(input: SongTrackingInput, assertOwner: () => void): Promise<SongTracking> {
+  private async create(input: BotTrackingInput, assertOwner: () => void): Promise<BotTracking> {
     const url = trackingUrl(input.url);
     if (!(await this.ports.authorizeBot(input.botId))) fail("SONG_TRACKING_DENIED");
     assertOwner();
     const record = await this.mutate((records) => {
-      if (records.length >= SONG_TRACKING_MAX_TOTAL) fail("SONG_TRACKING_LIMIT");
-      if (records.filter((row) => row.botId === input.botId).length >= SONG_TRACKING_MAX_PER_BOT)
+      if (records.length >= BOT_TRACKING_MAX_TOTAL) fail("SONG_TRACKING_LIMIT");
+      if (records.filter((row) => row.botId === input.botId).length >= BOT_TRACKING_MAX_PER_BOT)
         fail("SONG_TRACKING_LIMIT");
       const row: TrackingRecord = {
         id: this.newId(),
@@ -369,7 +369,7 @@ export class BotsTrackingService {
   }
 
   /** Applies one outcome to the CURRENT record, so an Owner change during the read is kept. */
-  private async commit(id: string, read: TrackedRead): Promise<SongTrackingCheckResult | null> {
+  private async commit(id: string, read: TrackedRead): Promise<BotTrackingCheckResult | null> {
     return this.mutate((records) => {
       const row = records.find((item) => item.id === id);
       // Removed during the check: nothing to record.
@@ -378,12 +378,12 @@ export class BotsTrackingService {
       row.revision += 1;
       row.checks += 1;
       const next = () => (row.status === "active" ? at + row.intervalMinutes * 60_000 : null);
-      let outcome: SongTrackingOutcome;
+      let outcome: BotTrackingOutcome;
       let code: string | null = null;
       let summary = "";
       let notified = false;
       let truncated = false;
-      let route: SongTrackingCheckResult["route"] = null;
+      let route: BotTrackingCheckResult["route"] = null;
       if (read.kind === "text") {
         const decision = decideCheck(
           row.condition,

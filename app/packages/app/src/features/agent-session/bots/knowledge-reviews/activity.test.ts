@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 
 // The combobox pulls @floating-ui/react-native, which requires the native react-native entry.
 vi.mock("@/components/ui/combobox", () => ({ Combobox: () => null, ComboboxItem: () => null }));
-import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 import { finishBotsMemoryStaging, runBotsReviewOperation } from "./activity";
 
@@ -54,7 +54,7 @@ const memory = {
   text: "Keep the original decision",
   revision: 2,
   origin: { dotId: "dot", agentId: "agent", createdAt: 1 },
-} as SongSpecialistMemory;
+} as BotSpecialistMemory;
 function fixture() {
   let state = {
     active: true,

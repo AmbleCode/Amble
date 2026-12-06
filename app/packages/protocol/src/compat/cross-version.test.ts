@@ -101,7 +101,7 @@ describe("current -> previous release", () => {
     // features.songLiveBrowserHelpCancel (bots/timeline/row.tsx:174), so a 0.2.3 host never
     // receives the newer `cancel` action; the rest of this request is already older syntax.
     "song.live-browser.request":
-      "COMPAT(songLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
+      "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
   };
   const GATED_OUTBOUND = {
     // COMPAT(timelineProviderSwitches): session.ts supportsTimelineItem drops provider_switch

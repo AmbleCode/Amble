@@ -1,7 +1,7 @@
 // Adapted from Hermes Conduit (MIT, Copyright (c) 2026 kaishi00), NotificationAvatars.sender in
 // Shared/Notifications/NotificationAvatars.swift at 7fd8c2127faad08ed6efb3f93be9543e0aa0e358.
 // Modified by Amble: reads the Bot from a push's data or from an agent's Bot descriptor label.
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { profileKey } from "./notification-avatars";
 
 /** Who a notification is from, as the platform shows it: the Bot, with its face. */
@@ -30,7 +30,7 @@ export function senderOfNotificationData(
 export function senderOfAgentLabels(
   labels: Record<string, string> | undefined,
 ): NotificationSender | null {
-  const descriptor = readSongAgentDescriptor(labels);
+  const descriptor = readBotAgentDescriptor(labels);
   if (!descriptor) return null;
   const name = oneLine(descriptor.name);
   if (!profileKey(descriptor.dotId) || !name) return null;

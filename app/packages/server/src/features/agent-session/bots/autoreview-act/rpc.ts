@@ -1,8 +1,8 @@
 import {
-  SongComputerAutoReviewRequestSchema,
-  type SongComputerAutoReviewRequest,
-  type SongComputerLegacyAutoReviewResult,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerAutoReviewRequestSchema,
+  type BotComputerAutoReviewRequest,
+  type BotComputerLegacyAutoReviewResult,
+} from "@getpaseo/protocol/bot-computer";
 import { BotsAutoReviewActError } from "./contracts.js";
 import type { BotsAutoReviewAct } from "./service.js";
 
@@ -38,9 +38,9 @@ export function createBotsAutoReviewActRpc(ports: BotsAutoReviewActRpcPorts) {
   return {
     async execute(
       access: BotsAutoReviewActRpcAccess,
-      raw: SongComputerAutoReviewRequest,
+      raw: BotComputerAutoReviewRequest,
       signal?: AbortSignal,
-    ): Promise<SongComputerLegacyAutoReviewResult> {
+    ): Promise<BotComputerLegacyAutoReviewResult> {
       if (
         signal?.aborted ||
         access.actor !== "owner" ||
@@ -48,7 +48,7 @@ export function createBotsAutoReviewActRpc(ports: BotsAutoReviewActRpcPorts) {
         !(await access.authorize())
       )
         return fail("SONG_COMPUTER_DENIED");
-      const parsed = SongComputerAutoReviewRequestSchema.safeParse(raw);
+      const parsed = BotComputerAutoReviewRequestSchema.safeParse(raw);
       if (!parsed.success) return fail("SONG_COMPUTER_INVALID");
       const request = parsed.data;
       if (request.serverId !== ports.serverId) return fail("SONG_COMPUTER_DENIED");

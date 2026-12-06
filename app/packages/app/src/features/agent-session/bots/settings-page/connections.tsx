@@ -2,10 +2,7 @@ import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type {
-  SongBotAccessSnapshot,
-  SongBotConnectionMode,
-} from "@getpaseo/protocol/song-connections";
+import type { BotAccessSnapshot, BotConnectionMode } from "@getpaseo/protocol/bot-connections";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -29,10 +26,10 @@ function ModeOption({
   onSelect,
   testID,
 }: {
-  mode: SongBotConnectionMode;
+  mode: BotConnectionMode;
   label: string;
   selected: boolean;
-  onSelect(mode: SongBotConnectionMode): void;
+  onSelect(mode: BotConnectionMode): void;
   testID: string;
 }) {
   const select = useCallback(() => onSelect(mode), [mode, onSelect]);
@@ -50,15 +47,15 @@ export function ConnectionModeControl({
   onChange,
   testID,
 }: {
-  value: SongBotConnectionMode;
+  value: BotConnectionMode;
   disabled: boolean;
-  onChange(mode: SongBotConnectionMode): void;
+  onChange(mode: BotConnectionMode): void;
   testID: string;
 }) {
   const { t } = useTranslation();
   const selectedLabel = t(MODES.find(([mode]) => mode === value)![1]);
   const choose = useCallback(
-    (mode: SongBotConnectionMode) => {
+    (mode: BotConnectionMode) => {
       if (mode !== value) onChange(mode);
     },
     [value, onChange],
@@ -146,7 +143,7 @@ function HostConnectionRow({
   disabled,
   model,
 }: {
-  connection: SongBotAccessSnapshot["connections"][number];
+  connection: BotAccessSnapshot["connections"][number];
   disabled: boolean;
   model: BotAccessModel;
 }) {
@@ -185,7 +182,7 @@ export function BotConnectionsSection({
 }) {
   const { t } = useTranslation();
   const setMode = useCallback(
-    (mode: SongBotConnectionMode) => void model.change({ action: "access_set_host", mode }),
+    (mode: BotConnectionMode) => void model.change({ action: "access_set_host", mode }),
     [model],
   );
   const access = availability === "ready" ? state.access : null;

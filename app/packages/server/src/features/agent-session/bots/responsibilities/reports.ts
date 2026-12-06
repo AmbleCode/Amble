@@ -1,4 +1,4 @@
-import type { SongResponsibilityReport } from "@getpaseo/protocol/song-responsibilities";
+import type { BotResponsibilityReport } from "@getpaseo/protocol/bot-responsibilities";
 import {
   BotsResponsibilityError as Fault,
   type StoredResponsibility,
@@ -21,7 +21,7 @@ export function reserveOutboxSlot(state: BotsResponsibilityState) {
   state.outbox.splice(index, 1);
 }
 
-export function validateCoverageReport(report: SongResponsibilityReport) {
+export function validateCoverageReport(report: BotResponsibilityReport) {
   if (report.kind === "final" && (!report.coverage?.complete || !report.coverage.evidence.length))
     throw new Fault("SONG_RESPONSIBILITY_INVALID");
   if (report.coverage?.complete && !report.coverage.evidence.length)
@@ -36,7 +36,7 @@ export function applyReport(
   record: StoredResponsibility,
   context: BotsResponsibilityWakeContext,
   requestId: string,
-  report: SongResponsibilityReport,
+  report: BotResponsibilityReport,
   now: number,
 ) {
   const admittedReport = {

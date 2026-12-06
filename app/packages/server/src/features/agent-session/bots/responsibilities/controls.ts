@@ -1,7 +1,7 @@
 import type {
-  SongResponsibilityControl,
-  SongResponsibilitiesRequest,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilityControl,
+  BotResponsibilitiesRequest,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { BotsResponsibilityError, type StoredResponsibility } from "./contracts.js";
 
 /** Only known access denials qualify. Storage, integrity and unknown effects never do. */
@@ -35,7 +35,7 @@ export function isPrivateAccessDenial(
 export function controlSummary(
   record: StoredResponsibility,
   restricted: boolean,
-): SongResponsibilityControl {
+): BotResponsibilityControl {
   return {
     id: record.id,
     target: { ...record.target },
@@ -46,6 +46,6 @@ export function controlSummary(
   };
 }
 
-export function cleanupAction(request: SongResponsibilitiesRequest) {
+export function cleanupAction(request: BotResponsibilitiesRequest) {
   return request.action === "pause" || request.action === "complete" ? request.action : undefined;
 }

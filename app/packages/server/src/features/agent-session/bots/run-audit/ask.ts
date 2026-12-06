@@ -10,7 +10,7 @@
 import { z } from "zod";
 import {
   BotsRunAuditError,
-  SONG_RUN_INITIATOR_KINDS,
+  BOT_RUN_INITIATOR_KINDS,
   type BotsRunAuditAccess,
   type BotsRunInitiatorKind,
 } from "./contracts.js";
@@ -80,7 +80,7 @@ const ReplySchema = z.strictObject({
   filters: z
     .strictObject({
       bot: z.string().max(20).nullish(),
-      kind: z.enum(SONG_RUN_INITIATOR_KINDS).nullish(),
+      kind: z.enum(BOT_RUN_INITIATOR_KINDS).nullish(),
       unattended: z.boolean().nullish(),
       phase: z.enum(["started", "failed"]).nullish(),
       since: Instant.nullish(),

@@ -6,8 +6,8 @@
  * Matched by folder, as the managed Chats project is: the app builds a project from its background
  * workspaces even when the computer leaves it out of the project list.
  */
-const EARLIER_HOME = /\/song\/Chords(\/bot-[0-9a-f]{40})?$/;
-const BOT_FOLDER = /\/(Bots|song\/Chords)\/bot-[0-9a-f]{40}$/;
+const EARLIER_HOME = /\/bot\/Chords(\/bot-[0-9a-f]{40})?$/;
+const BOT_FOLDER = /\/(Bots|bot\/Chords)\/bot-[0-9a-f]{40}$/;
 
 const normalize = (path: string) => path.replaceAll("\\", "/").replace(/\/+$/, "");
 

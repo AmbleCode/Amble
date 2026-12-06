@@ -3,7 +3,7 @@ import {
   BotImportPackageSchema,
   type BotImportDraft,
   type BotImportResult,
-} from "@getpaseo/protocol/song-bot-import";
+} from "@getpaseo/protocol/bot-import";
 
 export type BotImportErrorCode =
   | "SONG_BOT_IMPORT_DENIED"

@@ -17,7 +17,7 @@ import {
   ChordsContributionRegistry,
   ChordsTheme,
 } from "./extensions/index";
-import { BotsSettingsContent } from "./song-settings";
+import { BotsSettingsContent } from "./bot-settings";
 import { PageDocument, SpaceLibrary } from "./space-workspace";
 import type { DotsAccess } from "./access-policy";
 import React, {
@@ -37,7 +37,7 @@ import { Specialists, type DotsWorkspaceActions } from "./dot-home";
 import { createDotsRepository } from "./repository";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
 import { botsRestoreKey } from "./startup-view";
-import { useBotsRestoring } from "./use-song-restoring";
+import { useBotsRestoring } from "./use-bot-restoring";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 const OUT = "../../../../../../../output/chords-uiux-20261105";
@@ -244,7 +244,7 @@ async function mount(
           prepareChat={prepareChat}
           getSnapshot={repository.getSnapshot}
           change={repository.change}
-          saveSong={async () => {
+          saveBot={async () => {
             await repository.flush();
           }}
           onDestination={noop}
@@ -336,7 +336,7 @@ test.each([
           expect(newBot.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
         }
         // Park the pointer on neutral chrome so captures do not inherit a prior row hover.
-        await page.getByTestId("song-current-title").hover();
+        await page.getByTestId("bot-current-title").hover();
         await page.screenshot({ path: `${OUT}/after-${state}-${width}-${mode}.png` });
         if (width === 390 && state === "empty") {
           await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
@@ -349,9 +349,9 @@ test.each([
               exact: true,
             })
             .click();
-          await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
+          await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
           await expect
-            .element(page.getByTestId("song-current-title"))
+            .element(page.getByTestId("bot-current-title"))
             .toHaveTextContent(state === "unnamed" ? "Unnamed bot" : longName);
           expect(fixture.container.scrollWidth).toBeLessThanOrEqual(width);
           await expect.element(page.getByTestId("library-chat-composer")).toBeVisible();
@@ -361,11 +361,11 @@ test.each([
           await expect
             .element(page.getByTestId("library-chat-composer"))
             .not.toHaveTextContent("Select model");
-          await page.getByTestId("song-current-title").hover();
+          await page.getByTestId("bot-current-title").hover();
           await page.screenshot({ path: `${OUT}/after-landing-${state}-${width}-${mode}.png` });
           if (width === 390) {
             await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-            await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
+            await expect.element(page.getByTestId("bots-overview")).toBeVisible();
             await expectCompactFooter();
             await page.screenshot({
               path: `${OUT}/after-navigation-${state}-${width}-${mode}.png`,
@@ -600,7 +600,7 @@ test.each([
       await expect
         .element(page.getByTestId("library-chat-composer"))
         .not.toHaveTextContent("Select model");
-      await page.getByTestId("song-current-title").hover();
+      await page.getByTestId("bot-current-title").hover();
       await page.screenshot({ path: `${OUT}/after-landing-plugin-${width}-${mode}.png` });
     } finally {
       await fixture.cleanup();
@@ -943,7 +943,7 @@ test("the first Send from a Bot with no chats creates its chat and keeps the com
   // The neutral "Opening conversation…" state replaces the composer; it must never appear.
   let restoringShown = false;
   const watch = new MutationObserver(() => {
-    if (fixture.container.querySelector('[data-testid="song-restoring"]')) restoringShown = true;
+    if (fixture.container.querySelector('[data-testid="bot-restoring"]')) restoringShown = true;
   });
   watch.observe(fixture.container, { childList: true, subtree: true });
   try {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { dotsRepository } from "../device-store";
 import type { DotsData } from "../model";
 
-/** `serverId:agentId` of every Music conversation saved on this device. */
+/** `serverId:agentId` of every Bot conversation saved on this device. */
 export function botsScheduleAgentKeys(data: DotsData): ReadonlySet<string> {
   const keys = new Set<string>();
   for (const chat of data.chats) {
@@ -12,8 +12,8 @@ export function botsScheduleAgentKeys(data: DotsData): ReadonlySet<string> {
 }
 
 /**
- * Music assistants own their schedules inside the Music tab. The general Schedules list uses
- * this to leave them out. Unreadable Music data yields an empty set, so nothing is hidden.
+ * Bot assistants own their schedules inside the Bot tab. The general Schedules list uses
+ * this to leave them out. Unreadable Bot data yields an empty set, so nothing is hidden.
  */
 export function useBotsScheduleAgentKeys(): ReadonlySet<string> {
   const snapshot = useSyncExternalStore(
@@ -30,7 +30,7 @@ export function useBotsScheduleAgentKeys(): ReadonlySet<string> {
   );
 }
 
-/** Drops schedules that target a Music conversation; other schedules keep their order. */
+/** Drops schedules that target a Bot conversation; other schedules keep their order. */
 export function withoutBotsSchedules<
   T extends { serverId: string; target: { type: string; agentId?: string } },
 >(schedules: readonly T[], botsAgentKeys: ReadonlySet<string>): T[] {

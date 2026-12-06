@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RoomTranscriptEntry } from "@getpaseo/protocol/song-room-transcript";
+import type { RoomTranscriptEntry } from "@getpaseo/protocol/bot-room-transcript";
 import { emptyDotsData, type DotsData } from "../model";
 import {
   appendOlder,

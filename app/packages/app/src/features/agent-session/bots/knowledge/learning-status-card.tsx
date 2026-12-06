@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { learningStatusView } from "./learning-status";
 import { styles } from "./styles";
@@ -18,7 +18,7 @@ export function LearningStatusCard({
   start,
   notify,
 }: {
-  snapshot: SongKnowledgeSnapshot | null;
+  snapshot: BotKnowledgeSnapshot | null;
   error: string | null;
   /** Prepares an empty conversation for this Bot. Never sends anything. */
   start?: () => Promise<StartLearningResult>;

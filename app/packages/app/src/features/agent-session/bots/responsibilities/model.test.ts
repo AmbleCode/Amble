@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import {
-  canonicalSongResponsibilityRequest,
-  type SongResponsibilitiesResult,
-} from "@getpaseo/protocol/song-responsibilities";
+  canonicalBotResponsibilityRequest,
+  type BotResponsibilitiesResult,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { createResponsibilityModel, ResponsibilityNotAdmittedError } from "./model";
 import { responsibilityIntentDigest } from "./draft";
 import {
@@ -90,7 +90,7 @@ it("persists immutable canonical request identity and exact model before host di
     const saved = JSON.parse([...f.values.values()][0]);
     expect(saved.pending.request).toEqual(input);
     expect(saved.pending.digest).toBe(
-      createHash("sha256").update(canonicalSongResponsibilityRequest(input)).digest("hex"),
+      createHash("sha256").update(canonicalBotResponsibilityRequest(input)).digest("hex"),
     );
     expect(input).toMatchObject({
       action: "create",
@@ -180,7 +180,7 @@ it("keeps retired uncertain requests blocked for manual inspection", async () =>
   f.execute.mockRejectedValueOnce(new Error("unknown"));
   await f.model.submitReview();
   f.execute.mockImplementation(
-    async (input): Promise<SongResponsibilitiesResult> =>
+    async (input): Promise<BotResponsibilitiesResult> =>
       input.action === "control_snapshot"
         ? { type: "controls", controls: [], nextRequestId: "999" }
         : { type: "recovery", status: "retired", record: null, nextRequestId: "999" },
@@ -254,7 +254,7 @@ it("drops same-route old confirmation after hide and reopen", async () => {
 
 it("drops late snapshots and rejects foreign canonical response targets", async () => {
   const f = make();
-  let finish!: (value: SongResponsibilitiesResult) => void;
+  let finish!: (value: BotResponsibilitiesResult) => void;
   f.execute.mockImplementation(
     () =>
       new Promise((resolve) => {
@@ -404,7 +404,7 @@ it("matches the host canonical digest independent of JSON argument key order", (
     budget: record().budget,
   };
   expect(responsibilityIntentDigest(intent)).toBe(
-    createHash("sha256").update(canonicalSongResponsibilityRequest(intent)).digest("hex"),
+    createHash("sha256").update(canonicalBotResponsibilityRequest(intent)).digest("hex"),
   );
 });
 

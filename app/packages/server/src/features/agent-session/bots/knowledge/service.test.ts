@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
-  SongKnowledgePolicy,
-  SongKnowledgeResult,
-  SongResearchDraft,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgePolicy,
+  BotKnowledgeResult,
+  BotResearchDraft,
+} from "@getpaseo/protocol/bot-knowledge";
 import {
   BotsKnowledgeService,
   type BotsKnowledgeAccess,
@@ -11,13 +11,13 @@ import {
   type BotsKnowledgeState,
 } from "./index.js";
 
-const enabled: SongKnowledgePolicy = {
+const enabled: BotKnowledgePolicy = {
   research: true,
   memory: true,
   learning: true,
   skillDelivery: true,
 };
-const draft: SongResearchDraft = {
+const draft: BotResearchDraft = {
   title: "Evidence brief",
   query: "Compare documented behavior",
   brief: "Evidence with limits.",
@@ -32,12 +32,12 @@ const draft: SongResearchDraft = {
   limitations: ["Reported by agent; no independent browser verification"],
   errorCode: null,
 };
-function result<T extends SongKnowledgeResult["type"]>(
-  value: SongKnowledgeResult,
+function result<T extends BotKnowledgeResult["type"]>(
+  value: BotKnowledgeResult,
   type: T,
-): Extract<SongKnowledgeResult, { type: T }> {
+): Extract<BotKnowledgeResult, { type: T }> {
   expect(value.type).toBe(type);
-  return value as Extract<SongKnowledgeResult, { type: T }>;
+  return value as Extract<BotKnowledgeResult, { type: T }>;
 }
 function fixture(overrides: Partial<BotsKnowledgePorts> = {}) {
   const stores = new Map<string, unknown>();
@@ -145,7 +145,7 @@ function fixture(overrides: Partial<BotsKnowledgePorts> = {}) {
   };
 }
 
-describe("Music host research and reviewed learning", () => {
+describe("Bot host research and reviewed learning", () => {
   it("retires every same-Dot agent before memory creation/edit/toggle/delete writes while excluding other Dots and exact retries", async () => {
     const invalidateAgent = vi.fn();
     const f = fixture({ invalidateAgent });
@@ -363,7 +363,7 @@ describe("Music host research and reviewed learning", () => {
       { ...draft, sources: [{ ...draft.sources[0], url: "https://user:secret@example.com" }] },
       { ...draft, status: "failed", errorCode: null },
     ])
-      await expect(f.capture("invalid", changed as SongResearchDraft)).rejects.toThrow(
+      await expect(f.capture("invalid", changed as BotResearchDraft)).rejects.toThrow(
         "SONG_KNOWLEDGE_INVALID",
       );
     const failed = result(

@@ -66,7 +66,7 @@ export async function validateBotsConversationTarget<T extends BotsTargetClient>
   return client;
 }
 
-/** Fixed safe messages: provider diagnostics never leak into Song chrome. */
+/** Fixed safe messages: provider diagnostics never leak into Bot chrome. */
 export function botsWorkflowError(error: unknown): string {
   const code =
     error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)

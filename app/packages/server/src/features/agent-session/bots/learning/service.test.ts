@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { learningHash, publishedSkillDigest, publicationFiles } from "./bundle.js";
 import type {
-  SongLearningRequest,
-  SongLearningResult,
-  SongLearningModel,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningRequest,
+  BotLearningResult,
+  BotLearningModel,
+} from "@getpaseo/protocol/bot-learning";
 import {
   BotsKnowledgeService,
   type BotsKnowledgeAccess,
@@ -61,7 +61,7 @@ function fixture() {
     }),
   };
   const validateLearningAgent = vi.fn(
-    async (_access: BotsKnowledgeAccess, agentId: string, model: SongLearningModel) =>
+    async (_access: BotsKnowledgeAccess, agentId: string, model: BotLearningModel) =>
       agentId === "learner" && model.provider === "mock" && model.model === "learning",
   );
   const readSchedule = vi.fn(async (_access: BotsKnowledgeAccess, id: string, agentId: string) =>
@@ -81,7 +81,7 @@ function fixture() {
     newId: () => `learning-${++serial}`,
     now: () => 200,
   });
-  const run = (request: SongLearningRequest | unknown, access = owner, signal?: AbortSignal) =>
+  const run = (request: BotLearningRequest | unknown, access = owner, signal?: AbortSignal) =>
     service.execute(access, request, signal);
   const policy = { research: true, memory: true, learning: true, skillDelivery: true };
   const bind = (patch = {}, expectedRevision = 0, agentId = "agent") =>
@@ -132,9 +132,9 @@ function fixture() {
     const p = await proposal();
     return run({ action: "publish", agentId: "agent", proposalId: p.id, expectedDigest: p.digest });
   };
-  const result = <T extends SongLearningResult["type"]>(value: SongLearningResult, type: T) => {
+  const result = <T extends BotLearningResult["type"]>(value: BotLearningResult, type: T) => {
     expect(value.type).toBe(type);
-    return value as Extract<SongLearningResult, { type: T }>;
+    return value as Extract<BotLearningResult, { type: T }>;
   };
   return {
     service,
@@ -169,7 +169,7 @@ function fixture() {
   };
 }
 
-describe("Music reviewed publication and snapshot delivery", () => {
+describe("Bot reviewed publication and snapshot delivery", () => {
   it("invalidates publication mutation proofs before a deferred withdrawal commit completes", async () => {
     const f = fixture();
     await f.bind();

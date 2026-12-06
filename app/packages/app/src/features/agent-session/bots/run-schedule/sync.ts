@@ -1,23 +1,19 @@
-import type {
-  SongBotRunSchedule,
-  SongBotsRequest,
-  SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunScheduleSettings, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { DEFAULT_RUN_SCHEDULE } from "./model";
 import type { BotRunSchedules } from "./store";
 
 /** One computer's saved Bot run schedules. */
 export interface RunScheduleHost {
-  read(dotId: string): Promise<SongBotRunSchedule | null>;
-  write(dotId: string, saved: SongBotRunSchedule): Promise<void>;
+  read(dotId: string): Promise<BotRunScheduleSettings | null>;
+  write(dotId: string, saved: BotRunScheduleSettings): Promise<void>;
 }
 
 export function runScheduleHost(client: {
-  songBots(request: SongBotsRequest): Promise<SongBotsResult>;
+  bots(request: BotsRequest): Promise<BotsResult>;
 }): RunScheduleHost {
-  const ask = async (request: SongBotsRequest) => {
-    const result = await client.songBots(request);
+  const ask = async (request: BotsRequest) => {
+    const result = await client.bots(request);
     if (result.type !== "run_schedule") throw new Error("SONG_RUN_SCHEDULE_UNAVAILABLE");
     return result.saved;
   };
@@ -38,7 +34,7 @@ export async function resolveBotRunSchedule(input: {
   dotId: string;
   local: Pick<BotRunSchedules, "load" | "save">;
   host: RunScheduleHost;
-}): Promise<SongRunSchedule> {
+}): Promise<BotRunSchedule> {
   const { dotId, local, host } = input;
   const mine = await local.load(dotId);
   const theirs = await host.read(dotId);
@@ -55,7 +51,7 @@ export async function resolveBotRunSchedule(input: {
 /** Saves a choice here and on every connected computer that keeps them. */
 export async function saveBotRunSchedule(input: {
   dotId: string;
-  runSchedule: SongRunSchedule;
+  runSchedule: BotRunSchedule;
   local: Pick<BotRunSchedules, "choose">;
   hosts: readonly RunScheduleHost[];
 }): Promise<void> {

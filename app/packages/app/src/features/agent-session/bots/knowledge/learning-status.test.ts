@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { learningStatusView, ENROLLMENT_UNAVAILABLE_CODE } from "./learning-status";
 
 function snapshot(
   policy: { learning: boolean },
   enrollment: { enabled: boolean; epoch: string | null; sequence: number | null },
-): SongKnowledgeSnapshot {
+): BotKnowledgeSnapshot {
   return {
     generation: 0,
     binding: {
@@ -20,7 +20,7 @@ function snapshot(
     archive: [],
     memories: [],
     proposals: [],
-  } as SongKnowledgeSnapshot;
+  } as BotKnowledgeSnapshot;
 }
 
 describe("learning status", () => {

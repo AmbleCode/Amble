@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
-import type { SongConnectionContentResult } from "@getpaseo/protocol/song-connections";
-import { botsJson } from "../../../../integrations/song-mcp/index.js";
+import type { BotConnectionContentResult } from "@getpaseo/protocol/bot-connections";
+import { botsJson } from "../../../../integrations/bot-mcp/index.js";
 
 const id = z.string().min(1).max(120);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -60,7 +60,7 @@ export interface BotsConnectionRuleObservation {
   actionId: string;
   effectSequence: number;
   fingerprint: string;
-  result: SongConnectionContentResult;
+  result: BotConnectionContentResult;
   assertCurrent(): void;
 }
 export interface BotsConnectionRuleCheckResult {
@@ -107,8 +107,8 @@ export const RuleAcknowledgementSchema = z.strictObject({
 });
 /** Only complete bounded snapshots qualify; conservatively exclude every redacted snapshot. */
 export function ruleResultEligible(
-  result: SongConnectionContentResult | null,
-): result is SongConnectionContentResult {
+  result: BotConnectionContentResult | null,
+): result is BotConnectionContentResult {
   return (
     !!result &&
     !result.isError &&
@@ -119,7 +119,7 @@ export function ruleResultEligible(
     (result.contentKinds ?? []).every((kind) => kind === "text" || kind === "structured")
   );
 }
-export function ruleResultFingerprint(secret: string, result: SongConnectionContentResult) {
+export function ruleResultFingerprint(secret: string, result: BotConnectionContentResult) {
   return createHmac("sha256", secret)
     .update("amble-song-source-snapshot-v1\0")
     .update(

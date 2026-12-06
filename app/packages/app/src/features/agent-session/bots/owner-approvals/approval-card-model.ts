@@ -1,5 +1,5 @@
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
-import type { SongOwnerApprovalRow } from "@getpaseo/protocol/song-owner-approvals";
+import type { BotOwnerApprovalRow } from "@getpaseo/protocol/bot-owner-approvals";
 
 /**
  * Like the schedule card, an approval card is keyed by the tool that was called and its input, and
@@ -17,7 +17,7 @@ export interface OwnerApprovalIntent {
   /** The Bot the change is for, or null for a change to Bots as a whole. */
   targetBotId: string | null;
   /** Request kinds this tool can prepare; null accepts any kind for the target. */
-  kinds: ReadonlyArray<SongOwnerApprovalRow["kind"]> | null;
+  kinds: ReadonlyArray<BotOwnerApprovalRow["kind"]> | null;
 }
 
 const APPROVAL_ID = /^[A-Za-z0-9_.:-]{1,120}$/;
@@ -134,7 +134,7 @@ export type OwnerApprovalCardState =
   | { kind: "checking" }
   /** The host could not be asked (offline, older host, not the owner). No buttons are offered. */
   | { kind: "unavailable" }
-  | { kind: "pending"; row: SongOwnerApprovalRow }
+  | { kind: "pending"; row: BotOwnerApprovalRow }
   | { kind: "approved" }
   | { kind: "declined" }
   | { kind: "expired" }
@@ -143,14 +143,14 @@ export type OwnerApprovalCardState =
 
 /** The pending request a call refers to: by id when it named one, else the newest match by intent. */
 function matchRow(
-  rows: readonly SongOwnerApprovalRow[],
+  rows: readonly BotOwnerApprovalRow[],
   request: OwnerApprovalRequest | null,
   intent: OwnerApprovalIntent | null,
   now: number,
-): SongOwnerApprovalRow | null {
+): BotOwnerApprovalRow | null {
   if (request) return rows.find((row) => row.id === request.approvalId) ?? null;
   if (!intent) return null;
-  let best: SongOwnerApprovalRow | null = null;
+  let best: BotOwnerApprovalRow | null = null;
   for (const row of rows) {
     if (row.expiresAt <= now || row.targetBotId !== intent.targetBotId) continue;
     if (intent.kinds && !intent.kinds.includes(row.kind)) continue;
@@ -163,7 +163,7 @@ export function resolveOwnerApprovalState(input: {
   request: OwnerApprovalRequest | null;
   intent: OwnerApprovalIntent | null;
   /** The host's pending approvals, or null before the first read. */
-  rows: readonly SongOwnerApprovalRow[] | null;
+  rows: readonly BotOwnerApprovalRow[] | null;
   readFailed: boolean;
   /** What this card's own Approve or Decline returned, if it was used. */
   decided: "approved" | "declined" | null;

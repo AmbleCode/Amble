@@ -11,8 +11,8 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { BotLookPicker } from "./bot-look-picker";
 import { Switch } from "@/components/ui/switch";
-import { SONG_CAPABILITIES, type Dot, type BotsCapabilityPolicy } from "./model";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import { BOT_CAPABILITIES, type Dot, type BotsCapabilityPolicy } from "./model";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { useHostFeature } from "@/runtime/host-features";
 import { DEFAULT_RUN_SCHEDULE, RunScheduleField } from "./run-schedule";
 
@@ -31,7 +31,7 @@ export interface CreateBotSpace {
 export type CreateBotValues = Pick<Dot, "name" | "instructions"> &
   Partial<Pick<Dot, "computerBinding" | "mascot" | "spaceId" | "policy">> & {
     /** Present only when the chosen computer can create it. */
-    runSchedule?: SongRunSchedule;
+    runSchedule?: BotRunSchedule;
   };
 
 export interface CreateBotHost {
@@ -72,7 +72,7 @@ export function CreateBotSheet({
       defaultPolicy ?? { research: false, memory: false, connectedApps: false, learning: false },
   );
   const [mascot, setMascot] = useState<string | undefined>(undefined);
-  const [runSchedule, setRunSchedule] = useState<SongRunSchedule>(DEFAULT_RUN_SCHEDULE);
+  const [runSchedule, setRunSchedule] = useState<BotRunSchedule>(DEFAULT_RUN_SCHEDULE);
   const [scheduleProblem, setScheduleProblem] = useState<string | null>(null);
   const canSchedule = useHostFeature(serverId, "songChatCreation") === true;
   const scheduleNeedsUpdate = useHostOutdatedFor(serverId, "songChatCreation", "daemon.manage");
@@ -129,7 +129,7 @@ export function CreateBotSheet({
         <Button variant="outline" onPress={onClose}>
           {t("Cancel")}
         </Button>
-        <Button disabled={!canCreate} onPress={submit} testID="song-create-bot-submit">
+        <Button disabled={!canCreate} onPress={submit} testID="bot-create-bot-submit">
           {t("Create")}
         </Button>
       </View>
@@ -141,25 +141,25 @@ export function CreateBotSheet({
       visible={visible}
       onClose={onClose}
       header={{ title: t("New bot") }}
-      testID="song-create-bot"
+      testID="bot-create-bot"
       footer={footer}
     >
       <View style={styles.form}>
         <BotLookPicker dotId="new-bot-preview" choice={mascot} onChange={setMascot} />
-        <Field label={t("Name")} hint={nameHint} testID="song-create-bot-name-field">
+        <Field label={t("Name")} hint={nameHint} testID="bot-create-bot-name-field">
           <FormTextInput
             accessibilityLabel={t("Bot name")}
             initialValue={name}
             autoFocus={!compact}
             maxLength={160}
             onChangeText={setName}
-            testID="song-create-bot-name"
+            testID="bot-create-bot-name"
           />
         </Field>
         <Field
           label={t("Role and instructions")}
           hint={t("Optional. You can change this later.")}
-          testID="song-create-bot-instructions-field"
+          testID="bot-create-bot-instructions-field"
         >
           <FormTextInput
             accessibilityLabel={t("What should this bot do?")}
@@ -168,7 +168,7 @@ export function CreateBotSheet({
             multiline
             style={styles.instructions}
             onChangeText={setInstructions}
-            testID="song-create-bot-instructions"
+            testID="bot-create-bot-instructions"
           />
         </Field>
         {options.length > 0 && (
@@ -212,9 +212,9 @@ export function CreateBotSheet({
         <SettingsDisclosureRow
           title={t("Advanced")}
           description={t("Permissions")}
-          testID="song-create-bot-advanced"
+          testID="bot-create-bot-advanced"
         >
-          {SONG_CAPABILITIES.map((key) => (
+          {BOT_CAPABILITIES.map((key) => (
             <View key={key} style={styles.permission}>
               <Text style={styles.permissionLabel}>{t(capabilityLabels[key])}</Text>
               <Switch

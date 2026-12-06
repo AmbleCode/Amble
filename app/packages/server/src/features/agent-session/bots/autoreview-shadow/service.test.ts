@@ -335,7 +335,7 @@ describe("hidden by default", () => {
     };
     const files = [
       path.join(root, "packages/protocol/src/messages.ts"),
-      path.join(root, "packages/protocol/src/song-computer.ts"),
+      path.join(root, "packages/protocol/src/bot-computer.ts"),
       path.join(root, "packages/protocol/src/client-capabilities.ts"),
       ...(await walk(path.join(root, "packages/app/src/features/agent-session/bots"))),
     ];

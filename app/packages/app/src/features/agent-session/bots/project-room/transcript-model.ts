@@ -1,7 +1,7 @@
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-} from "@getpaseo/protocol/song-room-transcript";
+} from "@getpaseo/protocol/bot-room-transcript";
 import type { BotsProject, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 

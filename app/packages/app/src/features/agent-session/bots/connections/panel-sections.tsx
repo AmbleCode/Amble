@@ -1,10 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type {
-  SongConnectionAction,
-  SongConnectionCatalog,
-} from "@getpaseo/protocol/song-connections";
+import type { BotConnectionAction, BotConnectionCatalog } from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
@@ -380,8 +377,8 @@ function ConnectionResource({
   catalog,
   resource,
 }: SectionProps & {
-  catalog: SongConnectionCatalog;
-  resource: NonNullable<SongConnectionCatalog["resources"]>[number];
+  catalog: BotConnectionCatalog;
+  resource: NonNullable<BotConnectionCatalog["resources"]>[number];
 }) {
   const { t } = useTranslation();
   const { model, scope, confirm, disabled, enabled } = view;
@@ -455,8 +452,8 @@ function ConnectionTool({
   catalog,
   tool,
 }: SectionProps & {
-  catalog: SongConnectionCatalog;
-  tool: SongConnectionCatalog["tools"][number];
+  catalog: BotConnectionCatalog;
+  tool: BotConnectionCatalog["tools"][number];
 }) {
   const { t } = useTranslation();
   const { model, scope, confirm, disabled, enabled } = view;
@@ -582,7 +579,7 @@ export function ConnectionAction({ view }: SectionProps) {
   return action ? <ConnectionActionReview view={view} action={action} /> : null;
 }
 
-function ConnectionActionReview({ view, action }: SectionProps & { action: SongConnectionAction }) {
+function ConnectionActionReview({ view, action }: SectionProps & { action: BotConnectionAction }) {
   const { t } = useTranslation();
   const {
     active,
@@ -684,7 +681,7 @@ function ConnectionActionReview({ view, action }: SectionProps & { action: SongC
   );
 }
 
-function ConnectionActionResult({ action }: { action: SongConnectionAction }) {
+function ConnectionActionResult({ action }: { action: BotConnectionAction }) {
   const { t } = useTranslation();
   return (
     <>

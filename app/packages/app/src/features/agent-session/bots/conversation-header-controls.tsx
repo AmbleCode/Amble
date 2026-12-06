@@ -217,7 +217,7 @@ export function BotsConversationHeaderControls({
   if (inCall) callTooltip = t("End the live call");
   else if (reason) callTooltip = t(reason);
   return (
-    <View style={styles.group} testID="song-header-controls">
+    <View style={styles.group} testID="bot-header-controls">
       <Button
         size="sm"
         variant="ghost"
@@ -225,7 +225,7 @@ export function BotsConversationHeaderControls({
         onPress={newTask}
         disabled={!interactive}
         accessibilityLabel={t("New task")}
-        testID="song-header-new-task"
+        testID="bot-header-new-task"
       >
         {compact ? null : t("Task")}
       </Button>
@@ -235,7 +235,7 @@ export function BotsConversationHeaderControls({
           tooltip={t("See all tasks with this bot")}
           onPress={showChats}
           disabled={!interactive}
-          testID="song-header-tasks"
+          testID="bot-header-tasks"
         >
           <ChatsIcon />
         </ToolbarButton>
@@ -246,7 +246,7 @@ export function BotsConversationHeaderControls({
           tooltip={tx(t, "viewTranscript")}
           onPress={showTranscript}
           disabled={!interactive}
-          testID="song-header-transcript"
+          testID="bot-header-transcript"
         >
           <TranscriptIcon />
         </ToolbarButton>
@@ -257,12 +257,12 @@ export function BotsConversationHeaderControls({
           tooltip={callTooltip}
           onPress={toggleCall}
           disabled={!interactive || (!inCall && reason !== null)}
-          testID="song-header-call"
+          testID="bot-header-call"
         >
           {inCall ? <EndCallIcon /> : <CallIcon />}
         </ToolbarButton>
         {inCall ? (
-          <View pointerEvents="none" style={styles.liveDot} testID="song-header-call-live" />
+          <View pointerEvents="none" style={styles.liveDot} testID="bot-header-call-live" />
         ) : null}
       </View>
       {showComputerButton ? (
@@ -275,7 +275,7 @@ export function BotsConversationHeaderControls({
           }
           onPress={openComputer}
           disabled={!interactive}
-          testID="song-header-computer"
+          testID="bot-header-computer"
         >
           <ComputerIcon />
         </ToolbarButton>

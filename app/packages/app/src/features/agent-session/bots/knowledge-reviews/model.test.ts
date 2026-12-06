@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SongLearningProposal, SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotLearningProposal, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import {
   assertBotsReviewedMemory,
   assertBotsReviewedSkill,
@@ -24,7 +24,7 @@ const origin = {
   createdAt: 100,
   method: "agent-reported" as const,
 };
-const memory: SongSpecialistMemory = {
+const memory: BotSpecialistMemory = {
   id: "memory",
   title: "Decision",
   text: "Keep exact scope.",
@@ -34,7 +34,7 @@ const memory: SongSpecialistMemory = {
   origin,
   updatedAt: 100,
 };
-const skill: SongLearningProposal = {
+const skill: BotLearningProposal = {
   id: "proposal",
   requestId: "request",
   digest: "a".repeat(64),
@@ -188,6 +188,6 @@ describe("Bots reviewed record identity", () => {
       expect(() => assertBotsReviewedSkill(target, skill, changed)).toThrow(
         "SONG_KNOWLEDGE_REVIEW_CHANGED",
       );
-    expect(botsSkillNamespace("Long / unsafe title")).toBe("song-long-unsafe-title");
+    expect(botsSkillNamespace("Long / unsafe title")).toBe("bot-long-unsafe-title");
   });
 });

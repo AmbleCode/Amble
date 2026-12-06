@@ -11,16 +11,16 @@ import {
   normalizeForDedupe,
 } from "./learning-guards.js";
 import {
-  SongKnowledgeRequestSchema,
-  SongKnowledgeResultSchema,
-  type SongKnowledgeBinding,
-  type SongKnowledgeOrigin,
-  type SongKnowledgeRequest,
-  type SongKnowledgeResult,
-  type SongLearningProposal,
-  type SongResearchCapture,
-  type SongKnowledgeCleanupPreview,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeRequestSchema,
+  BotKnowledgeResultSchema,
+  type BotKnowledgeBinding,
+  type BotKnowledgeOrigin,
+  type BotKnowledgeRequest,
+  type BotKnowledgeResult,
+  type BotLearningProposal,
+  type BotResearchCapture,
+  type BotKnowledgeCleanupPreview,
+} from "@getpaseo/protocol/bot-knowledge";
 import {
   BotsKnowledgeError,
   BotsKnowledgeStateSchema,
@@ -58,12 +58,12 @@ const empty = (): BotsKnowledgeState => ({
 interface KnowledgeOperationContext {
   state: BotsKnowledgeState;
   access: BotsKnowledgeAccess;
-  binding: SongKnowledgeBinding | undefined;
+  binding: BotKnowledgeBinding | undefined;
   pageBinding: { dotId: string; revision: number; spaceIds: string[] };
   currentScope(): Promise<void>;
-  commit(result: SongKnowledgeResult): Promise<SongKnowledgeResult>;
-  own<T extends { origin: SongKnowledgeOrigin }>(row: T | undefined): T;
-  bound(): SongKnowledgeBinding;
+  commit(result: BotKnowledgeResult): Promise<BotKnowledgeResult>;
+  own<T extends { origin: BotKnowledgeOrigin }>(row: T | undefined): T;
+  bound(): BotKnowledgeBinding;
 }
 
 /** Host metadata only. Research execution, canonical chat and skills retain their Amble owners. */
@@ -82,7 +82,7 @@ export class BotsKnowledgeService {
   async assertCurrentBinding(
     access: BotsKnowledgeAccess,
     agentId: string,
-    expected: SongKnowledgeBinding,
+    expected: BotKnowledgeBinding,
     signal?: AbortSignal,
   ) {
     const page = await this.scope(access, agentId, signal);
@@ -134,7 +134,7 @@ export class BotsKnowledgeService {
     return binding;
   }
 
-  private origin(access: BotsKnowledgeAccess, binding: SongKnowledgeBinding): SongKnowledgeOrigin {
+  private origin(access: BotsKnowledgeAccess, binding: BotKnowledgeBinding): BotKnowledgeOrigin {
     return {
       agentId: binding.agentId,
       dotId: binding.dotId,
@@ -147,7 +147,7 @@ export class BotsKnowledgeService {
   }
 
   private requirePolicy(
-    binding: SongKnowledgeBinding | undefined,
+    binding: BotKnowledgeBinding | undefined,
     policy: "research" | "memory" | "learning" | "skillDelivery",
   ) {
     if (!binding?.policy[policy]) fail("SONG_KNOWLEDGE_DENIED");
@@ -210,7 +210,7 @@ export class BotsKnowledgeService {
     await this.check(access, signal);
   }
 
-  private cleanupPreview(state: BotsKnowledgeState): SongKnowledgeCleanupPreview {
+  private cleanupPreview(state: BotsKnowledgeState): BotKnowledgeCleanupPreview {
     const memories = state.memories.filter((row) => row.deleted);
     // An approved, unapplied skill can have an uncertain external catalog write. Keep its identity.
     const proposals = state.proposals.filter(
@@ -247,11 +247,11 @@ export class BotsKnowledgeService {
     access: BotsKnowledgeAccess | null,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongKnowledgeResult> {
+  ): Promise<BotKnowledgeResult> {
     const operation = this.tail.then(async () => {
       try {
         const current = await this.check(access, signal);
-        const parsed = SongKnowledgeRequestSchema.safeParse(input);
+        const parsed = BotKnowledgeRequestSchema.safeParse(input);
         if (!parsed.success) fail("SONG_KNOWLEDGE_INVALID");
         const request = parsed.data;
         const pageBinding = await this.scope(current, request.agentId, signal);
@@ -275,7 +275,7 @@ export class BotsKnowledgeService {
         )
           fail("SONG_KNOWLEDGE_DENIED");
         await this.check(current, signal);
-        return SongKnowledgeResultSchema.parse(result);
+        return BotKnowledgeResultSchema.parse(result);
       } catch (error) {
         if (error instanceof BotsKnowledgeError) throw error;
         return fail("SONG_KNOWLEDGE_UNAVAILABLE");
@@ -287,8 +287,8 @@ export class BotsKnowledgeService {
 
   private async operationBindPolicy(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "bind_policy" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "bind_policy" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, binding, pageBinding, currentScope, commit } = context;
     this.owner(access);
     if (
@@ -306,7 +306,7 @@ export class BotsKnowledgeService {
     // An existing canonical conversation's enrollment is immutable, including an explicit opt-out.
     const stamp = await this.enrollmentStamp(access, binding, request);
     await currentScope();
-    const next: SongKnowledgeBinding = {
+    const next: BotKnowledgeBinding = {
       agentId: request.agentId,
       dotId: pageBinding.dotId,
       pageBindingRevision: pageBinding.revision,
@@ -327,8 +327,8 @@ export class BotsKnowledgeService {
    */
   private async enrollmentStamp(
     access: BotsKnowledgeAccess,
-    binding: SongKnowledgeBinding | undefined,
-    request: Extract<SongKnowledgeRequest, { action: "bind_policy" }>,
+    binding: BotKnowledgeBinding | undefined,
+    request: Extract<BotKnowledgeRequest, { action: "bind_policy" }>,
   ): Promise<{ epoch: string; sequence: number } | null> {
     if (binding) return null;
     if (!this.ports.readThreadStamp) {
@@ -339,10 +339,10 @@ export class BotsKnowledgeService {
   }
 
   private policyEnrollment(
-    binding: SongKnowledgeBinding | undefined,
+    binding: BotKnowledgeBinding | undefined,
     learning: boolean,
     stamp: { epoch: string; sequence: number } | null,
-  ): SongKnowledgeBinding["enrollment"] {
+  ): BotKnowledgeBinding["enrollment"] {
     return (
       binding?.enrollment ?? {
         id: this.newId(),
@@ -356,8 +356,8 @@ export class BotsKnowledgeService {
 
   private async operationSnapshot(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "snapshot" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "snapshot" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, binding, pageBinding, bound } = context;
     if (access.actor === "agent") bound();
     const captures = state.captures.filter(
@@ -390,8 +390,8 @@ export class BotsKnowledgeService {
 
   private async operationRecordResearch(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "record_research" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "record_research" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit, bound } = context;
     const approved = this.requirePolicy(bound(), "research");
     if ((request.generation ?? 0) !== state.generation) fail("SONG_KNOWLEDGE_RETIRED");
@@ -410,7 +410,7 @@ export class BotsKnowledgeService {
     }
     const origin = this.origin(access, approved);
     const learningEligible = approved.enrollment.enabled && approved.policy.learning;
-    const capture: SongResearchCapture = {
+    const capture: BotResearchCapture = {
       id: this.newId(),
       requestId: request.requestId,
       draft: request.draft,
@@ -427,8 +427,8 @@ export class BotsKnowledgeService {
 
   private async operationArchiveCapture(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "archive_capture" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "archive_capture" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit, own } = context;
     this.owner(access);
     const capture = own(state.captures.find((row) => row.id === request.captureId));
@@ -444,8 +444,8 @@ export class BotsKnowledgeService {
 
   private async operationReadCapture(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "read_capture" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "read_capture" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, own, bound } = context;
     const capture = own(state.captures.find((row) => row.id === request.captureId));
     if (access.actor === "agent") {
@@ -458,8 +458,8 @@ export class BotsKnowledgeService {
 
   private async operationSaveMemory(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "save_memory" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "save_memory" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit, own, bound } = context;
     this.owner(access);
     const approved = this.requirePolicy(bound(), "memory");
@@ -497,7 +497,7 @@ export class BotsKnowledgeService {
   private async enforceCeiling(
     access: BotsKnowledgeAccess,
     agentId: string,
-    binding: SongKnowledgeBinding | undefined,
+    binding: BotKnowledgeBinding | undefined,
     pageBinding: { dotId: string; spaceIds: readonly string[] },
   ): Promise<void> {
     if (access.actor !== "agent") return;
@@ -525,8 +525,8 @@ export class BotsKnowledgeService {
 
   private async operationDeleteMemory(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "delete_memory" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "delete_memory" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit, own } = context;
     this.owner(access);
     const memory = own(state.memories.find((row) => row.id === request.memoryId));
@@ -543,8 +543,8 @@ export class BotsKnowledgeService {
 
   private async operationProposeLearning(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "propose_learning" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "propose_learning" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit, bound } = context;
     const approved = this.requirePolicy(bound(), "learning");
     if ((request.generation ?? 0) !== state.generation) fail("SONG_KNOWLEDGE_RETIRED");
@@ -612,7 +612,7 @@ ${row.content}`) === key,
       captureIds: request.captureIds,
       origin,
     };
-    const proposal: SongLearningProposal = {
+    const proposal: BotLearningProposal = {
       ...draft,
       id: this.newId(),
       requestId: request.requestId,
@@ -629,8 +629,8 @@ ${row.content}`) === key,
 
   private async validateLearningCaptures(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "propose_learning" }>,
-    approved: SongKnowledgeBinding,
+    request: Extract<BotKnowledgeRequest, { action: "propose_learning" }>,
+    approved: BotKnowledgeBinding,
   ) {
     const { state, access, own } = context;
     for (const captureId of request.captureIds) {
@@ -683,7 +683,7 @@ ${row.content}`) === key,
       );
       const approved = this.requirePolicy(binding, "learning");
       if (!approved.enrollment.enabled) fail("SONG_KNOWLEDGE_NOT_ENROLLED");
-      const captures: SongResearchCapture[] = [];
+      const captures: BotResearchCapture[] = [];
       for (const capture of state.captures) {
         if (
           capture.origin.dotId !== page.dotId ||
@@ -750,8 +750,8 @@ ${row.content}`) === key,
 
   private async operationDecideProposal(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "decide_proposal" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "decide_proposal" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit, own, bound } = context;
     this.owner(access);
     const proposal = own(state.proposals.find((row) => row.id === request.proposalId));
@@ -788,8 +788,8 @@ ${row.content}`) === key,
 
   private async operationListSkills(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "list_skills" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "list_skills" }>,
+  ): Promise<BotKnowledgeResult> {
     const { access, currentScope } = context;
     this.owner(access);
     if (!this.ports.skills) fail("SONG_KNOWLEDGE_SKILLS_UNAVAILABLE");
@@ -800,8 +800,8 @@ ${row.content}`) === key,
 
   private async operationReadSkill(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "read_skill" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "read_skill" }>,
+  ): Promise<BotKnowledgeResult> {
     const { access, currentScope } = context;
     this.owner(access);
     if (!this.ports.skills) fail("SONG_KNOWLEDGE_SKILLS_UNAVAILABLE");
@@ -819,8 +819,8 @@ ${row.content}`) === key,
 
   private async operationApplySkill(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "apply_skill" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "apply_skill" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, currentScope, commit, own, bound } = context;
     this.owner(access);
     const approved = this.requirePolicy(bound(), "skillDelivery");
@@ -881,8 +881,8 @@ ${row.content}`) === key,
 
   private async operationRecallMemories(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "recall_memories" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "recall_memories" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, own, bound, pageBinding } = context;
     this.requirePolicy(bound(), "memory");
     // Exactly one way to select: explicit ids, or a keyword query over this Bot's own memories.
@@ -918,8 +918,8 @@ ${row.content}`) === key,
 
   private async operationPreviewCleanup(
     context: KnowledgeOperationContext,
-    _request: Extract<SongKnowledgeRequest, { action: "preview_cleanup" }>,
-  ): Promise<SongKnowledgeResult> {
+    _request: Extract<BotKnowledgeRequest, { action: "preview_cleanup" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access } = context;
     this.owner(access);
     return { type: "cleanup-preview", preview: this.cleanupPreview(state) };
@@ -927,8 +927,8 @@ ${row.content}`) === key,
 
   private async operationCleanupClosedRecords(
     context: KnowledgeOperationContext,
-    request: Extract<SongKnowledgeRequest, { action: "cleanup_closed_records" }>,
-  ): Promise<SongKnowledgeResult> {
+    request: Extract<BotKnowledgeRequest, { action: "cleanup_closed_records" }>,
+  ): Promise<BotKnowledgeResult> {
     const { state, access, commit } = context;
     this.owner(access);
     if (
@@ -965,22 +965,22 @@ ${row.content}`) === key,
   private async apply(
     state: BotsKnowledgeState,
     access: BotsKnowledgeAccess,
-    request: SongKnowledgeRequest,
-    binding: SongKnowledgeBinding | undefined,
+    request: BotKnowledgeRequest,
+    binding: BotKnowledgeBinding | undefined,
     pageBinding: { dotId: string; revision: number; spaceIds: string[] },
     signal?: AbortSignal,
-  ): Promise<SongKnowledgeResult> {
+  ): Promise<BotKnowledgeResult> {
     const currentScope = async () => {
       const fresh = await this.scope(access, request.agentId, signal);
       if (fresh.dotId !== pageBinding.dotId || fresh.revision !== pageBinding.revision)
         fail("SONG_KNOWLEDGE_DENIED");
     };
-    const commit = async (result: SongKnowledgeResult): Promise<SongKnowledgeResult> => {
+    const commit = async (result: BotKnowledgeResult): Promise<BotKnowledgeResult> => {
       await currentScope();
       await this.save(access, state, signal);
       return result;
     };
-    const own = <T extends { origin: SongKnowledgeOrigin }>(row: T | undefined): T => {
+    const own = <T extends { origin: BotKnowledgeOrigin }>(row: T | undefined): T => {
       if (!row || row.origin.dotId !== pageBinding.dotId) fail("SONG_KNOWLEDGE_NOT_FOUND");
       return row;
     };

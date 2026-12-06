@@ -280,7 +280,7 @@ test.each(scenarios)(
     };
     try {
       await act(async () => root.render(<Fixture visible />));
-      const retained = document.querySelector('[data-testid="song-computer-panel"]');
+      const retained = document.querySelector('[data-testid="bot-computer-panel"]');
       expect(retained).not.toBeNull();
       await (operation === "refresh" ? refreshButton() : openButton()).click();
       await oldEntered.promise;
@@ -289,14 +289,14 @@ test.each(scenarios)(
       expect(clientA.listStreamApps).not.toHaveBeenCalled();
       expect(clientB.getDesktopStatus).not.toHaveBeenCalled();
       await act(async () => root.render(<Fixture visible={false} />));
-      expect(document.querySelector('[data-testid="song-computer-panel"]')).toBe(retained);
+      expect(document.querySelector('[data-testid="bot-computer-panel"]')).toBe(retained);
       expect(document.querySelector('[role="dialog"]')).toBeNull();
       const hiddenCounts = readCounts();
       if (selection === "host-switch") dot = { ...dot, computerBinding: bindingFor("host-b") };
       await act(async () => root.render(<Fixture visible={false} />));
       expect(readCounts()).toEqual(hiddenCounts);
       await act(async () => root.render(<Fixture visible />));
-      expect(document.querySelector('[data-testid="song-computer-panel"]')).toBe(retained);
+      expect(document.querySelector('[data-testid="bot-computer-panel"]')).toBe(retained);
       expect(readCounts()).toEqual(hiddenCounts); // No automatic replay on reopen or host change.
       const selectedHost = selection === "host-switch" ? "host-b" : "host-a";
 

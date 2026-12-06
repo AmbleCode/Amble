@@ -637,7 +637,7 @@ test("a published runtime pause fences private output after a child tool lease r
   let value: unknown = null,
     fence: unknown = null;
   const runtime = new BotsRuntimeService({
-    isSongAgent: async () => true,
+    isBotAgent: async () => true,
     persistence: {
       load: async () => value,
       save: async (_owner, state) => {

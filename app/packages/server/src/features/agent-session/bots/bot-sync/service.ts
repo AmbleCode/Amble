@@ -1,28 +1,25 @@
 import { z } from "zod";
 import {
-  SongBotDocumentSchema,
-  SongBotsRequestSchema,
-  SongBotsResultSchema,
-  type SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+  BotDocumentSchema,
+  BotsRequestSchema,
+  BotsResultSchema,
+  type BotsResult,
+} from "@getpaseo/protocol/bots";
 import {
   ChordsBotAssignmentError,
   removeChordsBotFromDocument,
 } from "../agent-tools/management.js";
 
-export const SONG_BOTS_MAX_BYTES = 4 * 1024 * 1024;
+export const BOTS_MAX_BYTES = 4 * 1024 * 1024;
 /** This service owns the document pair only; the global look has its own service and action. */
-export type BotsDocumentResult = Extract<
-  SongBotsResult,
-  { type: "document" | "conflict" | "removed" }
->;
+export type BotsDocumentResult = Extract<BotsResult, { type: "document" | "conflict" | "removed" }>;
 /** Real removal hook: delete the removed Bot's schedules before the document change is saved. */
 export interface BotsScheduleRemovalPort {
   deleteForDot(dotId: string): Promise<{ deleted: number }>;
 }
 export const BotsStateSchema = z.strictObject({
   generation: z.number().int().safe().nonnegative(),
-  document: SongBotDocumentSchema,
+  document: BotDocumentSchema,
 });
 export type BotsState = z.infer<typeof BotsStateSchema>;
 export interface BotsPersistence {
@@ -98,8 +95,8 @@ export class BotsService {
         } catch {
           throw new BotsError("SONG_BOTS_INVALID");
         }
-        if (bytes > SONG_BOTS_MAX_BYTES) throw new BotsError("SONG_BOTS_LIMIT");
-        const parsed = SongBotsRequestSchema.safeParse(input);
+        if (bytes > BOTS_MAX_BYTES) throw new BotsError("SONG_BOTS_LIMIT");
+        const parsed = BotsRequestSchema.safeParse(input);
         if (!parsed.success) throw new BotsError("SONG_BOTS_INVALID");
         const raw = await this.persistence.load();
         assertCurrent();
@@ -119,7 +116,7 @@ export class BotsService {
           if (state.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("SONG_BOTS_LIMIT");
           const previous = state;
           state = { generation: state.generation + 1, document: request.document };
-          if (Buffer.byteLength(JSON.stringify(state)) > SONG_BOTS_MAX_BYTES)
+          if (Buffer.byteLength(JSON.stringify(state)) > BOTS_MAX_BYTES)
             throw new BotsError("SONG_BOTS_LIMIT");
           assertCurrent();
           await this.persistence.save(state, assertCurrent);
@@ -148,19 +145,19 @@ export class BotsService {
           assertCurrent();
           const previous = state;
           state = { generation: state.generation + 1, document };
-          if (Buffer.byteLength(JSON.stringify(state)) > SONG_BOTS_MAX_BYTES)
+          if (Buffer.byteLength(JSON.stringify(state)) > BOTS_MAX_BYTES)
             throw new BotsError("SONG_BOTS_LIMIT");
           await this.persistence.save(state, assertCurrent);
           changed = { previous, next: state };
           assertCurrent();
-          return SongBotsResultSchema.parse({
+          return BotsResultSchema.parse({
             type: "removed",
             ...state,
             deletedSchedules,
           }) as BotsDocumentResult;
         }
         // Strict projection prevents extra persisted keys (credentials or runtime state) escaping.
-        return SongBotsResultSchema.parse({
+        return BotsResultSchema.parse({
           type: "document",
           ...state,
         }) as BotsDocumentResult;

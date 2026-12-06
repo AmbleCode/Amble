@@ -840,7 +840,7 @@ test("project.list.request leaves out Bots storage, and it cannot be renamed or 
       updatedAt: "2026-08-12T08:00:00.000Z",
     });
   const paseoHome = path.resolve("/amble-home");
-  const bots = project("bots-storage", path.join(paseoHome, "song", "Chords"));
+  const bots = project("bots-storage", path.join(paseoHome, "bot", "Chords"));
   const own = project("own-project", path.resolve("/repo/own"));
   const session = createSessionForWorkspaceTests({
     paseoHome,

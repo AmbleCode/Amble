@@ -1,20 +1,20 @@
 import { z } from "zod";
 import {
-  SongResponsibilitiesRequestSchema,
-  SongResponsibilitiesResultSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilitiesResult,
-  type SongResponsibility,
-  type SongResponsibilityControl,
-  type SongResponsibilityControlReceipt,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequestSchema,
+  BotResponsibilitiesResultSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilitiesResult,
+  type BotResponsibility,
+  type BotResponsibilityControl,
+  type BotResponsibilityControlReceipt,
+} from "@getpaseo/protocol/bot-responsibilities";
 import {
-  SongConnectionsResultSchema,
-  type SongConnectionCatalog,
-  type SongConnectionSnapshot,
-  type SongConnectionsRequest,
-  type SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsResultSchema,
+  type BotConnectionCatalog,
+  type BotConnectionSnapshot,
+  type BotConnectionsRequest,
+  type BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import {
   ResponsibilityFormSchema,
   ResponsibilitySelectionSchema,
@@ -31,11 +31,11 @@ import {
 import type { ResponsibilityDraftStore } from "./storage";
 
 type Mutation = Exclude<
-  SongResponsibilitiesRequest,
+  BotResponsibilitiesRequest,
   { action: "snapshot" | "control_snapshot" | "recover" }
 >;
 const PendingSchema = z.strictObject({
-  request: SongResponsibilitiesRequestSchema,
+  request: BotResponsibilitiesRequestSchema,
   digest: z.string().regex(/^[a-f0-9]{64}$/),
 });
 const JournalSchema = z.strictObject({
@@ -62,8 +62,8 @@ const JournalSchema = z.strictObject({
 type Journal = z.infer<typeof JournalSchema>;
 
 export interface ResponsibilityPorts {
-  execute(request: SongResponsibilitiesRequest): Promise<SongResponsibilitiesResult>;
-  connections(request: SongConnectionsRequest): Promise<SongConnectionsResult>;
+  execute(request: BotResponsibilitiesRequest): Promise<BotResponsibilitiesResult>;
+  connections(request: BotConnectionsRequest): Promise<BotConnectionsResult>;
   drafts: ResponsibilityDraftStore;
   /** Includes current canonical selection, online/capability gates and owner authorization. */
   isCurrent(): boolean;
@@ -72,7 +72,7 @@ export interface ResponsibilityPorts {
   sourceRulesSupported?(): boolean;
   confirm(input: { title: string; message: string; confirmLabel: string }): Promise<boolean>;
   now?(): number;
-  exactStop?(selection: ResponsibilitySelection, record: SongResponsibility): Promise<void>;
+  exactStop?(selection: ResponsibilitySelection, record: BotResponsibility): Promise<void>;
   openConversation?(selection: ResponsibilitySelection): Promise<void>;
   openConnections?(selection: ResponsibilitySelection): void | Promise<void>;
   openSchedules?(selection: ResponsibilitySelection): void | Promise<void>;
@@ -91,16 +91,16 @@ export interface ResponsibilityState {
   notice: string | null;
   form: ResponsibilityForm;
   editor: Journal["editor"];
-  records: SongResponsibility[];
-  controls: SongResponsibilityControl[];
+  records: BotResponsibility[];
+  controls: BotResponsibilityControl[];
   controlsReady: boolean;
   privateErrors: Record<string, string>;
   nextRequestId: string | null;
   pending: Journal["pending"];
   recovery: "not_found" | "prepared" | "committed" | "retired" | null;
   review: Mutation | null;
-  connections: SongConnectionSnapshot | null;
-  catalog: SongConnectionCatalog | null;
+  connections: BotConnectionSnapshot | null;
+  catalog: BotConnectionCatalog | null;
   toolSchema: {
     name: string;
     inputSchema: string;
@@ -225,7 +225,7 @@ export function createResponsibilityModel(
   const retain = () => {
     void persist().catch(() => undefined);
   };
-  function assertRecord(record: Pick<SongResponsibility, "id" | "target">, expectedId?: string) {
+  function assertRecord(record: Pick<BotResponsibility, "id" | "target">, expectedId?: string) {
     if (
       record.target.dotId !== target.dotId ||
       record.target.serverId !== target.serverId ||
@@ -235,8 +235,8 @@ export function createResponsibilityModel(
       throw new Error("SONG_RESPONSIBILITY_DENIED");
     if (expectedId && record.id !== expectedId) throw new Error("SONG_RESPONSIBILITY_DENIED");
   }
-  const readResult = (raw: SongResponsibilitiesResult, expectedId?: string) => {
-    const result = SongResponsibilitiesResultSchema.parse(raw);
+  const readResult = (raw: BotResponsibilitiesResult, expectedId?: string) => {
+    const result = BotResponsibilitiesResultSchema.parse(raw);
     if (result.type === "snapshot")
       result.records.forEach((record) => assertRecord(record, expectedId));
     else if (result.type === "controls") {
@@ -247,7 +247,7 @@ export function createResponsibilityModel(
     else if (result.record) assertRecord(result.record, expectedId);
     return result;
   };
-  const controlFor = (record: SongResponsibility): SongResponsibilityControl => ({
+  const controlFor = (record: BotResponsibility): BotResponsibilityControl => ({
     id: record.id,
     target: record.target,
     revision: record.revision,
@@ -264,7 +264,7 @@ export function createResponsibilityModel(
       privateErrors: {},
       review: null,
     });
-  const applyControl = (control: SongResponsibilityControl) => {
+  const applyControl = (control: BotResponsibilityControl) => {
     const existing = state.controls.find((entry) => entry.id === control.id);
     const latest = existing && existing.revision > control.revision ? existing : control;
     publish({
@@ -273,7 +273,7 @@ export function createResponsibilityModel(
       records: state.records.filter((entry) => entry.id !== control.id),
     });
   };
-  const applyRecord = (record: SongResponsibility) => {
+  const applyRecord = (record: BotResponsibility) => {
     const existing = state.controls.find((entry) => entry.id === record.id);
     if (existing && existing.revision > record.revision) return;
     const privateErrors = { ...state.privateErrors };
@@ -400,7 +400,7 @@ export function createResponsibilityModel(
     }
   }
   function acceptControlReceipt(
-    result: SongResponsibilityControlReceipt,
+    result: BotResponsibilityControlReceipt,
     pending: NonNullable<Journal["pending"]>,
   ) {
     const request = pending.request;
@@ -613,7 +613,7 @@ export function createResponsibilityModel(
             requestId: state.nextRequestId,
             ...fields,
           };
-    const parsed = SongResponsibilitiesRequestSchema.safeParse(intent);
+    const parsed = BotResponsibilitiesRequestSchema.safeParse(intent);
     if (
       !parsed.success ||
       parsed.data.action === "snapshot" ||
@@ -627,8 +627,8 @@ export function createResponsibilityModel(
   }
   function stateChangeReview(
     action: "pause" | "resume" | "complete",
-    record: SongResponsibility | undefined,
-    control: SongResponsibilityControl,
+    record: BotResponsibility | undefined,
+    control: BotResponsibilityControl,
   ) {
     let label = "Complete";
     if (action === "pause") label = "Pause";
@@ -655,7 +655,7 @@ export function createResponsibilityModel(
     const control = state.controls.find((entry) => entry.id === id);
     if (!control || (!record && action === "resume")) return;
     const token = stamp();
-    const request = SongResponsibilitiesRequestSchema.safeParse({
+    const request = BotResponsibilitiesRequestSchema.safeParse({
       action,
       id,
       expectedRevision: control.revision,
@@ -691,7 +691,7 @@ export function createResponsibilityModel(
     const token = stamp();
     publish({ busy: true, error: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({ action: "snapshot", target: connectionTarget }),
       );
       if (!current(token)) return;
@@ -715,7 +715,7 @@ export function createResponsibilityModel(
     const token = stamp();
     publish({ busy: true, error: null, catalog: null, toolSchema: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({ action: "read_catalog", target: connectionTarget, serverName }),
       );
       if (!current(token)) return;
@@ -735,7 +735,7 @@ export function createResponsibilityModel(
     const token = stamp();
     publish({ busy: true, error: null, toolSchema: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({
           action: "describe_tool",
           target: connectionTarget,
@@ -766,10 +766,10 @@ export function createResponsibilityModel(
     }
   }
   function captureSourceReady(
-    server: SongConnectionSnapshot["servers"][number] | undefined,
-    catalog: SongConnectionCatalog,
-  ): server is SongConnectionSnapshot["servers"][number] & {
-    capabilities: NonNullable<SongConnectionSnapshot["servers"][number]["capabilities"]>;
+    server: BotConnectionSnapshot["servers"][number] | undefined,
+    catalog: BotConnectionCatalog,
+  ): server is BotConnectionSnapshot["servers"][number] & {
+    capabilities: NonNullable<BotConnectionSnapshot["servers"][number]["capabilities"]>;
   } {
     return !(
       !server?.capabilities ||
@@ -785,13 +785,13 @@ export function createResponsibilityModel(
     );
   }
   function readCaptureOperation(
-    server: SongConnectionSnapshot["servers"][number] & {
-      capabilities: NonNullable<SongConnectionSnapshot["servers"][number]["capabilities"]>;
+    server: BotConnectionSnapshot["servers"][number] & {
+      capabilities: NonNullable<BotConnectionSnapshot["servers"][number]["capabilities"]>;
     },
-    catalog: SongConnectionCatalog,
+    catalog: BotConnectionCatalog,
   ) {
     let operation: Extract<
-      SongConnectionsRequest,
+      BotConnectionsRequest,
       { action: "capture_monitor_source" }
     >["operation"];
     try {
@@ -830,11 +830,11 @@ export function createResponsibilityModel(
     }
   }
   function assertCapturedSource(
-    result: SongConnectionsResult,
-    catalog: SongConnectionCatalog,
-    operation: Extract<SongConnectionsRequest, { action: "capture_monitor_source" }>["operation"],
+    result: BotConnectionsResult,
+    catalog: BotConnectionCatalog,
+    operation: Extract<BotConnectionsRequest, { action: "capture_monitor_source" }>["operation"],
     expiresAt: number,
-  ): asserts result is Extract<SongConnectionsResult, { type: "monitor-source" }> {
+  ): asserts result is Extract<BotConnectionsResult, { type: "monitor-source" }> {
     if (
       result.type !== "monitor-source" ||
       result.source.serverName !== catalog.serverName ||
@@ -866,7 +866,7 @@ export function createResponsibilityModel(
     if (!operation) return;
     publish({ busy: true, error: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({
           action: "capture_monitor_source",
           target: connectionTarget,

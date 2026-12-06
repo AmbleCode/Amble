@@ -89,7 +89,7 @@ describe("requests reach a host that advertises the flag", () => {
     });
   }
 
-  it("songRoomTranscript refuses an invalid request before sending", async () => {
+  it("botRoomTranscript refuses an invalid request before sending", async () => {
     const { self, send } = fakeClient({ songRoomTranscript: true });
     await expect(
       proto.songRoomTranscript.call(self, { action: "read", projectId: "" }),
@@ -97,7 +97,7 @@ describe("requests reach a host that advertises the flag", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("songRoomTranscript treats an empty answer as unavailable", async () => {
+  it("botRoomTranscript treats an empty answer as unavailable", async () => {
     const { self } = fakeClient({ songRoomTranscript: true }, { error: null, result: null });
     await expect(proto.songRoomTranscript.call(self, TRANSCRIPT_REQUEST)).rejects.toThrow(
       "SONG_ROOM_TRANSCRIPT_UNAVAILABLE",

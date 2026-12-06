@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type {
-  SongConnectionAction,
-  SongConnectionSnapshot,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionAction,
+  BotConnectionSnapshot,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { createBotsConnectionsModel } from "./model";
 const scope = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const target = { ...scope, serverId: "computer" };
@@ -13,7 +13,7 @@ afterEach(() => {
   for (const model of models.splice(0)) model.setActive(false);
   vi.useRealTimers();
 });
-function snapshot(): SongConnectionSnapshot {
+function snapshot(): BotConnectionSnapshot {
   return {
     target: scope,
     binding: { ...scope, pageBindingRevision: 1, revision: 1, managed: true },
@@ -26,7 +26,7 @@ function snapshot(): SongConnectionSnapshot {
     retiredThrough: 0,
   };
 }
-function action(): SongConnectionAction {
+function action(): BotConnectionAction {
   return {
     id: "action",
     sequence: 1,
@@ -53,7 +53,7 @@ function action(): SongConnectionAction {
   };
 }
 async function ready(
-  request: (serverId: string, request: SongConnectionsRequest) => Promise<SongConnectionsResult>,
+  request: (serverId: string, request: BotConnectionsRequest) => Promise<BotConnectionsResult>,
 ) {
   const model = createBotsConnectionsModel(target, { request, isCurrent: () => true });
   models.push(model);
@@ -69,7 +69,7 @@ it("rejects a response for another canonical workspace and retains no leaked rec
   expect(model.getSnapshot()).toMatchObject({ snapshot: null, error: "SONG_CONNECTIONS_DENIED" });
 });
 it("drops late responses after leaving the exact target", async () => {
-  let finish!: (result: SongConnectionsResult) => void;
+  let finish!: (result: BotConnectionsResult) => void;
   const model = createBotsConnectionsModel(target, {
     request: () =>
       new Promise((resolve) => {
@@ -89,7 +89,7 @@ it("recovers a completed action after lost approval response without another exe
   const saved = action();
   let done = false;
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "decide_action") {
         done = true;
@@ -134,7 +134,7 @@ it("recovers a completed action after lost approval response without another exe
 it("keeps Unknown terminal and clears pending recovery without replay", async () => {
   const saved = action();
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_action")
         return {
@@ -164,7 +164,7 @@ it("keeps Unknown terminal and clears pending recovery without replay", async ()
 it("rejects an action ID substituted by an adapter and sends no arguments during approval", async () => {
   const saved = action();
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> =>
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> =>
       input.action === "snapshot"
         ? { type: "snapshot", snapshot: snapshot() }
         : { type: "action", action: { ...saved, id: "substituted" } },
@@ -191,7 +191,7 @@ it("loads nothing before activation and pauses polling, selections and actions w
   vi.useFakeTimers();
   const saved = action();
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_action") return { type: "action", action: saved };
       throw new Error("unexpected request");
@@ -238,7 +238,7 @@ it("refuses new loads and actions when the exact host goes offline even before i
   vi.useFakeTimers();
   let online = true;
   const request = vi.fn(
-    async (): Promise<SongConnectionsResult> => ({
+    async (): Promise<BotConnectionsResult> => ({
       type: "snapshot",
       snapshot: snapshot(),
     }),
@@ -268,9 +268,9 @@ it("refuses new loads and actions when the exact host goes offline even before i
 it("retains the exact in-flight decision while hidden and recovers a late saved result without replay", async () => {
   vi.useFakeTimers();
   let stored = action();
-  let finish!: (value: SongConnectionsResult) => void;
+  let finish!: (value: BotConnectionsResult) => void;
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_action") return { type: "action", action: stored };
       if (input.action === "decide_action")
@@ -321,7 +321,7 @@ it("recovers an exact pending ID without a previous action response before a sta
   const saved = action();
   let stale = false;
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_catalog" && !stale)
         return {
@@ -381,7 +381,7 @@ it("recovers an exact pending ID without a previous action response before a sta
 
 it("recovers and clears a fresh revoked target with exact metadata revisions despite denied snapshot access", async () => {
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "recover_binding")
         return {
           type: "binding-recovery",
@@ -419,7 +419,7 @@ it("recovers and clears a fresh revoked target with exact metadata revisions des
 it("rejects foreign cleanup metadata and does not retry a cleanup after a regrant denial", async () => {
   let foreign = true;
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       if (input.action === "recover_binding")
         return {
           type: "binding-recovery",

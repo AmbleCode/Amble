@@ -93,7 +93,7 @@ import { prepareBotsLearningDraft } from "./learning-draft";
 import type { BotsKnowledgeTarget } from "./knowledge";
 import { BotsRestorePanel } from "./restore";
 import { flushBotsPageBeforeLeaving } from "./page-sync";
-import { useBotsRestoring } from "./use-song-restoring";
+import { useBotsRestoring } from "./use-bot-restoring";
 import { botsRestoreKey } from "./startup-view";
 import { useBotsKnowledgeReviews } from "./knowledge-reviews";
 import { RetainedPanel } from "@/components/retained-panel";
@@ -651,7 +651,7 @@ function DotsScreenContent() {
           hasTarget: (value) => hasBotsComposerTarget(repository.getSnapshot().data, value),
           getClient: (serverId) => runtime.getClient(serverId),
           isConnected: (serverId) => isHostRuntimeConnected(runtime.getSnapshot(serverId)),
-          saveSong: saveBots,
+          saveBot: saveBots,
           hydrate: async (value) => {
             await useDraftStore
               .getState()
@@ -733,7 +733,7 @@ function DotsScreenContent() {
             { chat, ...continuation },
             {
               ...ops,
-              saveSong: saveBots,
+              saveBot: saveBots,
               stage: async ({ serverId, agentId, text }) => {
                 const draftKey = buildDraftStoreKey({ serverId, agentId });
                 await useDraftStore.getState().hydrateDraftInput({ draftKey });
@@ -1175,7 +1175,7 @@ function DotsScreenContent() {
           page={page}
           getSnapshot={repository.getSnapshot}
           change={repository.change}
-          saveSong={saveBots}
+          saveBot={saveBots}
           isCurrent={startComposerIsCurrent}
           onDestination={receiveStartDestination}
           textRequest={composerTextRequest?.dotId === dot.id ? composerTextRequest : undefined}
@@ -1209,7 +1209,7 @@ function DotsScreenContent() {
           },
           {
             createId: () => composer?.draftId ?? generateDraftId(),
-            saveSong: saveBots,
+            saveBot: saveBots,
             preparePolicy: async (draftId) => {
               await prepareBotsCreationDraft(draftId, dot.id);
               const intent = makeBotsDraftPolicy(selected, dot, draftId);
@@ -1834,7 +1834,7 @@ function DotsScreenContent() {
                     setActivePanel={setActivePanel}
                     openPanel={openPanel}
                     addContext={addContext}
-                    saveSong={saveBots}
+                    saveBot={saveBots}
                     say={say}
                     knowledgeReviews={knowledgeReviews}
                     startNewConversation={startNewConversation}
@@ -1916,7 +1916,7 @@ interface RetainedBotsPanelProps {
     text: string,
     marker?: string,
   ): ReturnType<typeof stageBotsConversationContext>;
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   say(message: string): void;
   knowledgeReviews: ReturnType<typeof useBotsKnowledgeReviews>;
   /** Shows the Bot's empty start composer. Sends nothing. */
@@ -1930,7 +1930,7 @@ function RetainedBotsPanel({
   setActivePanel,
   openPanel,
   addContext,
-  saveSong: saveBots,
+  saveBot: saveBots,
   say,
   knowledgeReviews,
   startNewConversation,
@@ -1962,7 +1962,7 @@ function RetainedBotsPanel({
       await prepareBotsLearningDraft(
         { data: repository.getSnapshot().data, target, task },
         {
-          saveSong: saveBots,
+          saveBot: saveBots,
           createId: generateDraftId,
           prepareCreation: prepareBotsCreationDraft,
           savePolicy: saveBotsDraftPolicy,
@@ -2172,7 +2172,7 @@ function RetainedBotsPanel({
               result: fresh.action.result,
             },
           )}`,
-          `[song-connection-receipt:${fresh.action.id}:${fresh.action.digest}]`,
+          `[bot-connection-receipt:${fresh.action.id}:${fresh.action.digest}]`,
         );
         say(
           "Tool receipt added to the existing unsent conversation draft. Open the conversation to review and send.",
@@ -2273,7 +2273,7 @@ function RetainedBotsPanel({
           title={header.title}
           onBack={close}
           fill={panel.kind === "call"}
-          testID={`song-panel-${panel.kind}`}
+          testID={`bot-panel-${panel.kind}`}
         >
           {content}
         </BotsPageFrame>

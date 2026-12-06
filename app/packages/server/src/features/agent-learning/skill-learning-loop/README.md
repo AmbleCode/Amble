@@ -41,7 +41,7 @@ sensitive-file exclusions. The research adapter retains Web Access, network,
 redirect and body-limit checks. An exact finished turn additionally requires the
 canonical run owner's completion/message binding check.
 
-`createSongLearnerValidator` composes Song learning's configured independent
+`createBotLearnerValidator` composes Bot learning's configured independent
 canonical learner and current agent/model owner. Refine must validate the owner's
 explicitly chosen cheaper provider/model; this module selects no fallback.
 `assertDisclosureConsent` resolves current owner consent over exact source
@@ -96,7 +96,7 @@ earlier pending proposals if a later queue operation fails; nothing is approved.
 | ------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
 | Git-derived skill evidence            | `/learn` Git selection → existing analyze + freshness proof               | `sources.test.ts`                           |
 | Exact selected-message evidence       | `/learn`, `/refine` → agent-engineering-learning reader                   | `sources.test.ts`                           |
-| Song configurable independent learner | injected current learner validation; no model/config duplication          | `service.test.ts`; live composition pending |
+| Bot configurable independent learner  | injected current learner validation; no model/config duplication          | `service.test.ts`; live composition pending |
 | Reviewed skill creation/publication   | pending `submitSkillProposal`; authoring owns approval/trust/install      | `service.test.ts`                           |
 | Memory learning/removal               | refine and Journey → pending `submitMemoryProposal`; Memory owner applies | `service.test.ts`, `journey.test.ts`        |
 | Canonical schedules                   | opt-in Curator schedule/run validation; scheduler owns execution          | `curator.test.ts`                           |

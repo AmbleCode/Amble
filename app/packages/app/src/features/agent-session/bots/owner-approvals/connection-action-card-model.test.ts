@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongConnectionAction } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionAction } from "@getpaseo/protocol/bot-connections";
 import {
   connectionCardNeedsPolling,
   offeredAnswers,
@@ -35,7 +35,7 @@ const baseAction = {
   decidedBy: null,
   result: null,
   code: null,
-} as SongConnectionAction;
+} as BotConnectionAction;
 const held: HeldConnectionAction = {
   actionId: "epoch.1",
   digest,
@@ -110,7 +110,7 @@ describe("offeredAnswers", () => {
 
 describe("resolveConnectionCardState", () => {
   const input = {
-    action: baseAction as SongConnectionAction | null,
+    action: baseAction as BotConnectionAction | null,
     readError: null as string | null,
     decided: null as never,
     now: 5_000,
