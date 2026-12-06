@@ -72,6 +72,10 @@ import {
   supportsVideoThumbnails,
 } from "../features/remote-desktop/video-thumbnails/index.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
+import {
+  createSubmittedCheck,
+  sharedQueueMessageId,
+} from "../features/queueing/shared-queue/submitted.js";
 import { sendPromptToAgent } from "./agent/agent-prompt.js";
 import { buildAgentPrompt } from "./agent/prompt-attachments.js";
 import { getCachedHostMachineKind } from "./host-machine-kind.js";
@@ -1162,7 +1166,7 @@ export class VoiceAssistantWebSocketServer {
       async (entry, notificationSource, payload) => {
         const agent = this.agentManager.getAgent(entry.agentId);
         if (!agent || agent.lifecycle !== "idle") return false;
-        const messageId = `shared:${entry.sourceId}:${entry.id}`;
+        const messageId = sharedQueueMessageId(entry);
         const queueAdmission = await prepareSharedQueueManagerPrompt({
           agentId: entry.agentId,
           messageId,
@@ -1215,6 +1219,15 @@ export class VoiceAssistantWebSocketServer {
             "Shared queue state was preserved for recovery",
           ),
       ),
+      createSubmittedCheck(async (agentId) => {
+        await loadAgentHistory(agentId, {
+          agentManager,
+          agentStorage,
+          logger: this.logger,
+          purpose: "history",
+        });
+        return agentManager.getTimeline(agentId);
+      }),
     );
     void this.sharedQueueStaging
       .initialize(this.sharedQueue.stagedPayloadKeys())
