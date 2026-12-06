@@ -105,3 +105,8 @@ test('safe release diagnostics expose fixed phase/error classes only', () => {
     cause: 'UNCLASSIFIED',
   });
 });
+
+test('the CLI bin entry is committed executable, so installing dependencies leaves the frozen source clean', () => {
+  const entry = spawnSync('git', ['ls-files', '-s', 'app/packages/cli/bin/paseo'], { encoding: 'utf8' });
+  assert.match(entry.stdout, /^100755 /);
+});
