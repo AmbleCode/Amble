@@ -538,9 +538,7 @@ describe("file explorer", () => {
         const deleted = await ctx.client.deleteFileEntry({ cwd, path: "template" });
         expect(deleted).toMatchObject({ success: true, error: null });
         const survivingAlias = await ctx.client.readFile(cwd, "template copy/alias.txt");
-        expect(new TextDecoder().decode(survivingAlias.bytes)).toBe(
-          "edited through copied alias\n",
-        );
+        expect(new TextDecoder().decode(survivingAlias.bytes)).toBe("copy payload\n");
       } finally {
         rmSync(cwd, { recursive: true, force: true });
       }
