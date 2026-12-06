@@ -1,6 +1,7 @@
 import pino from "pino";
 import { describe, expect, it, vi } from "vitest";
 import type { AppAccessEvent } from "./access-requests.js";
+import { ComputerControlState } from "./control.js";
 import { ComputerUseError } from "./errors.js";
 import type { OcuTransport } from "./ocu-transport.js";
 import { ComputerUseService } from "./service.js";
@@ -89,6 +90,19 @@ async function codeOf(run: Promise<unknown>): Promise<string> {
   }
   throw new Error("expected a refusal");
 }
+
+describe("the host grant", () => {
+  it("stops an action authorized just before a Stop landed", () => {
+    const state = new ComputerControlState(() => 0);
+    const other = state.begin("other-agent", "TextEdit");
+    const authorizedAt = state.stopLevel("agent-1");
+    expect(state.stop("other-agent")).toEqual(["other-agent"]);
+    const action = state.begin("agent-1", "TextEdit", authorizedAt);
+    expect(action.stopped()).toBe(true);
+    action.end();
+    other.end();
+  });
+});
 
 describe("computer control", () => {
   it("counts an agent as controlling for a minute after it acted", async () => {

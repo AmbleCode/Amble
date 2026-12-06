@@ -121,6 +121,9 @@ every grant with the sessions.
 
 - A process that can run commands can start the helper directly, edit the allowlist file, or drive
   Windows another way. The `desktop_*` tools refuse it; the operating system does not.
+- Identity is the Windows process name, not a path, signature or publisher. An executable that
+  copies an approved app's name is that same identity to the helper; the allowlist is a list of
+  applications the owner trusts, not an attestation of the binary.
 - The grant is host-wide, because "this agent's copy" was exactly the gap: an agent could reach the
   desktop through a path the stopped line did not own. Other agents using this computer therefore
   also have to be allowed again after a Stop.

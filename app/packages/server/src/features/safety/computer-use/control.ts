@@ -54,9 +54,18 @@ export class ComputerControlState {
     for (const id of startedBy) if (id !== agentId) entry.startedBy.add(id);
   }
 
-  begin(agentId: string, app: string): ComputerControlAction {
+  /**
+   * Start an action. `authorizedAt` is the Stop level the caller checked before asking to act;
+   * passing it closes the gap where a Stop lands between that check and this call, because the
+   * action is still measured against the level the person had already answered.
+   */
+  begin(
+    agentId: string,
+    app: string,
+    authorizedAt: number = this.stopLevel(agentId),
+  ): ComputerControlAction {
     const entry = this.entry(agentId);
-    const level = this.stopLevel(agentId);
+    const level = authorizedAt;
     entry.app = app;
     entry.begunAt = level;
     entry.lastActionAt = this.now();

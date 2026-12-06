@@ -204,6 +204,7 @@ export class ComputerUseService {
     let callInput = input;
     let controlApp: string | null = null;
     let controlPid: number | null = null;
+    let authorizedAt = 0;
 
     if (decision.app) {
       this.assertNotOwned(decision.app);
@@ -233,12 +234,16 @@ export class ComputerUseService {
         await this.closeSession(callerAgentId);
         throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
       }
+      // The level checked above; a Stop landing before `begin` still stops this action.
+      authorizedAt = this.control.stopLevel(callerAgentId);
       controlApp = target.app;
       controlPid = target.pid;
       callInput = target.input;
     }
 
-    const action = controlApp ? this.control.begin(callerAgentId, controlApp) : null;
+    const action = controlApp
+      ? this.control.begin(callerAgentId, controlApp, authorizedAt)
+      : null;
     let result: unknown;
     try {
       result = await this.callHelper(callerAgentId, decision.ocuTool, callInput, action);
