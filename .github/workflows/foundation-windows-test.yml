@@ -376,7 +376,7 @@ jobs:
           '@
 
       - name: Upload successful private test artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: experimental-windows-x64-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE_ROOT }}\test-artifacts\*
@@ -385,7 +385,7 @@ jobs:
 
       - name: Upload per-stage diagnostic and provenance evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-test-evidence-x64-${{ github.sha }}-${{ github.run_attempt }}
           path: |
@@ -443,7 +443,7 @@ jobs:
 
       - name: Preserve bounded installed qualification evidence
         if: always() && env.WIN_QUAL_ROOT != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-installed-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
