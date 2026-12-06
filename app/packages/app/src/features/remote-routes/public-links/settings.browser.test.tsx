@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { i18n } from "@/i18n/i18next";
 import { PublicLinkControls } from "./settings";
 
 const fixture = vi.hoisted(() => ({
@@ -262,6 +263,8 @@ test.each([320, 900])(
 
 test("a not-mounted host explains the real configuration reason", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  // The real English catalog, so the not-mounted copy reads as a person sees it.
+  await i18n.changeLanguage("en");
   fixture.request.mockReset().mockResolvedValue({
     services: [],
     previouslyPublic: [],
