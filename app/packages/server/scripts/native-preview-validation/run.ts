@@ -183,19 +183,22 @@ async function main(): Promise<void> {
         stages.push({ stage, status: "pass", ms: Date.now() - began, ...out.result });
         return out.value;
       } catch (error) {
-        stages.push({
-          stage,
-          status: "fail",
-          ms: Date.now() - began,
-          error: [
-            error instanceof Error ? error.message : String(error),
-            daemonLog.length > logStart
-              ? `daemon log: ${daemonLog.slice(logStart).slice(-3).join(" | ")}`
-              : "",
-          ]
-            .filter(Boolean)
-            .join("; "),
-        });
+        const causes = daemonLog.slice(logStart);
+        // The wire code stays generic; the daemon log names the precise refusal.
+        const refusal = /NATIVE_IOS_SELECTION_AMBIGUOUS|NATIVE_PREVIEW_UNAVAILABLE/u.exec(
+          causes.join(" "),
+        )?.[0];
+        const text = [
+          error instanceof Error ? error.message : String(error),
+          causes.length > 0 ? `daemon log: ${causes.slice(-3).join(" | ")}` : "",
+        ]
+          .filter(Boolean)
+          .join("; ");
+        stages.push(
+          refusal
+            ? { stage, status: "refused", ms: Date.now() - began, detail: text }
+            : { stage, status: "fail", ms: Date.now() - began, error: text },
+        );
         return undefined;
       } finally {
         await writeResults(false);
