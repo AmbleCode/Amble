@@ -125,6 +125,15 @@ describe("current -> previous release", () => {
     // 0.2.3 never sends; it always takes the final response array instead.
     "usage.list_reports.update":
       "COMPAT(usageReportStreaming): session/usage/usage-session.ts emits only for msg.stream === true",
+    // COMPAT(usageNotFetched): the response schema accepts `not_fetched` for an unrefreshed manual
+    // source, but UsageSession.reportForPeer sends it only to a peer that advertises
+    // CLIENT_CAPS.usageNotFetched; every other peer gets `unavailable`.
+    "usage.list_reports.response":
+      "COMPAT(usageNotFetched): session/usage/usage-session.ts reportForPeer downgrades not_fetched without the capability",
+    // `MANAGER_REVIEW_UNAVAILABLE` only answers a Manager request. 0.2.3 hosts never advertised the
+    // Manager capability, so no 0.2.3 client can make one and none receives the new code.
+    "manager.response":
+      "COMPAT(managerReviewUnavailable): sent only in answer to a Manager request, which 0.2.3 clients cannot make",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.

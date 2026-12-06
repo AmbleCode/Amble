@@ -498,6 +498,49 @@ test("the reset provider sees revocation/session cleanup while initializing", as
   expect(emitted[0].type).toBe("rpc_error");
 });
 
+test.each([
+  { peer: "a 0.2.3 peer without the capability", supports: undefined, status: "unavailable" },
+  { peer: "a peer that denies the capability", supports: false, status: "unavailable" },
+  { peer: "a current peer that advertises it", supports: true, status: "not_fetched" },
+])("an unrefreshed manual source reaches $peer as $status", async ({ supports, status }) => {
+  const emitted: SessionOutboundMessage[] = [];
+  const usage = new UsageSession({
+    emit: (message) => emitted.push(message),
+    ...(supports === undefined ? {} : { supportsNotFetched: () => supports }),
+    listAgents: () => [],
+    getAgent: () => null,
+    runtime: {
+      async listUsageReports() {
+        return [
+          {
+            id: "manual:account",
+            sourceId: "manual",
+            sourceLabel: "Manual",
+            account: {},
+            fetchedAt: "2026-01-01T00:00:00.000Z",
+            refresh: "manual" as const,
+            report: { status: "not_fetched" as const },
+          },
+          reportEntry("fixture:available"),
+        ];
+      },
+      async listLegacyUsage() {
+        return { fetchedAt: "2026-01-01T00:00:00.000Z", providers: [] };
+      },
+    },
+    logger: pino({ level: "silent" }),
+  });
+  await usage.handleListReports({ type: "usage.list_reports.request", requestId: "manual" });
+  const response = emitted[0] as Extract<
+    SessionOutboundMessage,
+    { type: "usage.list_reports.response" }
+  >;
+  const byId = new Map(response.payload.reports.map((entry) => [entry.id, entry.report]));
+  expect(byId.get("manual:account")).toMatchObject({ status, windows: [] });
+  // A report with a real outcome is never rewritten.
+  expect(byId.get("fixture:available")).toMatchObject({ status: "available" });
+});
+
 test("serializes unavailable usage with windows for previous clients", async () => {
   const emitted: SessionOutboundMessage[] = [];
   const usage = new UsageSession({

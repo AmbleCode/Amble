@@ -6,7 +6,7 @@ import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protoc
 import { UsageResetError } from "../../usage-resets/index.js";
 import type pino from "pino";
 import { isDeepStrictEqual } from "node:util";
-import type { ProviderUsage, UsageReportEntry } from "@getpaseo/protocol/messages";
+import type { ProviderUsage, UsageReportEntry, UsageReportWire } from "@getpaseo/protocol/messages";
 import { toUsageReportWire } from "@getpaseo/protocol/messages";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import { ReadCache } from "../read-cache.js";
@@ -58,6 +58,11 @@ export interface UsageSessionOptions {
     listLegacyUsage(): Promise<{ fetchedAt: string; providers: ProviderUsage[] }>;
   };
   isEnabled?: () => boolean;
+  /**
+   * COMPAT(usageNotFetched): whether the peer accepts `not_fetched` in a list response. A peer
+   * that does not say so (0.2.3 and earlier) gets `unavailable`, which its strict status enum parses.
+   */
+  supportsNotFetched?: () => boolean;
   logger: pino.Logger;
 }
 
@@ -179,7 +184,7 @@ export class UsageSession {
           requestId: msg.requestId,
           reports: scopedReports.map((entry) =>
             Object.assign({}, entry, {
-              report: toUsageReportWire(entry.report),
+              report: this.reportForPeer(toUsageReportWire(entry.report)),
             }),
           ),
         },
@@ -189,6 +194,12 @@ export class UsageSession {
       this.emitError(msg, error, "usage_list_reports_failed");
       observeRequestPhase(this.options.markPhase, "serialize");
     }
+  }
+
+  private reportForPeer(report: UsageReportWire): UsageReportWire {
+    if (report.status !== "not_fetched" || this.options.supportsNotFetched?.() === true)
+      return report;
+    return { ...report, status: "unavailable", error: "" };
   }
 
   private hasSessionScope(agentId: string | undefined): boolean {

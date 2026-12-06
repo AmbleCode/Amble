@@ -115,6 +115,10 @@ export const CLIENT_CAPS = {
   // The daemon omits provider_switch timeline items for older clients whose strict union rejects them.
   timelineProviderSwitches: "timeline_provider_switches",
   workspaceSetupObservation: "workspace_setup_observation",
+  // COMPAT(usageNotFetched): added in 0.2.4. A usage list response reports a manual source nobody has
+  // refreshed as `not_fetched`; 0.2.3 clients validate the status strictly and reject the value, so
+  // the host sends them `unavailable` instead. Remove once the supported client floor is >= 0.2.4.
+  usageNotFetched: "usage_not_fetched_v1",
   // COMPAT(workspaceCleanupOriginReasons): added 2026-11-26, remove after 2027-05-26
   // once the supported client floor accepts `bot-run` and `automation-run` reasons.
   // Older clients validate cleanup reasons strictly and reject the new values.

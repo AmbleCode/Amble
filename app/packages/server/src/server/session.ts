@@ -2725,6 +2725,7 @@ export class Session {
     this.usageSession = new UsageSession({
       markPhase: (phase) => observeRequestPhase(this.delivery.requestTimings, phase),
       isEnabled: () => daemonConfigStore.get().usage?.enabled !== false,
+      supportsNotFetched: () => this.supports(CLIENT_CAPS.usageNotFetched),
       canManage: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
       listSavedUsage: usageRuntime
         ? (usageOptions) =>

@@ -181,6 +181,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.pluginTimelineItems]: true,
   [CLIENT_CAPS.pluginRequirementCapabilities]: true,
   [CLIENT_CAPS.timelineProviderSwitches]: true,
+  [CLIENT_CAPS.usageNotFetched]: true,
   [CLIENT_CAPS.workspaceSetupBlocked]: true,
   [CLIENT_CAPS.workspaceSetupObservation]: true,
   [CLIENT_CAPS.workspaceCleanupOriginReasons]: true,
