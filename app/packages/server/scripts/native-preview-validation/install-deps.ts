@@ -4,7 +4,10 @@ import type { ValidationProject } from "../../src/features/app-development/nativ
 import type { HarnessCommand } from "../../src/features/app-development/native-app-preview/validation/fetch-project.js";
 
 function nodeTool(name: "npm" | "corepack" | "pnpm"): string {
-  const modules = path.join(path.dirname(process.execPath), "node_modules");
+  const bin = path.dirname(process.execPath);
+  // Windows keeps npm beside node.exe; Unix archives keep it under ../lib.
+  const beside = path.join(bin, "node_modules");
+  const modules = existsSync(beside) ? beside : path.join(bin, "..", "lib", "node_modules");
   if (name === "npm") return path.join(modules, "npm", "bin", "npm-cli.js");
   if (name === "corepack") return path.join(modules, "corepack", "dist", "corepack.js");
   return path.join(modules, "corepack", "dist", "pnpm.js");
