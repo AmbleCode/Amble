@@ -119,6 +119,32 @@ class ReleaseTests(unittest.TestCase):
                 self.denied("held or incompatible")
                 self.product[field] = []
 
+    def withhold(self, catalog_status):
+        held = copy.deepcopy(self.product)
+        held.update({"id": "held-extension", "compatibilityGaps": ["unresolved"]})
+        self.plan["products"].append(held)
+        self.inputs["products"].append(copy.deepcopy(held))
+        self.plan["inputSha256"] = delivery.digest(delivery.canonical(self.inputs))
+        self.accepted["inputSha256"] = self.plan["inputSha256"]
+        self.audit.stop()
+        self.audit = patch.object(delivery, "audit", side_effect=lambda *_: ({
+            "products": [copy.deepcopy(self.product), copy.deepcopy(held)],
+            "hostInputs": [], "noticeInputs": []}, {}))
+        self.audit.start()
+        (self.root / release.CATALOG).write_text(json.dumps([
+            self.product, {**held, "status": catalog_status}]))
+        (self.root / "scripts/built-extension-delivery/inventory.json").write_text(json.dumps({
+            "withheldFromRelease": [{"id": "held-extension", "releaseVersion": "0.1.8", "reason": "Owner decision"}]}))
+        self.save()
+
+    def test_withheld_held_product_needs_no_download_or_acceptance(self):
+        self.withhold("held")
+        self.check()
+
+    def test_withheld_product_must_be_shown_as_held(self):
+        self.withhold("available")
+        self.denied("shown as held")
+
     def test_stale_source_and_host_policy_are_denied(self):
         self.plan["products"] = [copy.deepcopy(self.product)]
         self.product["sourceDigest"] = "changed source"
