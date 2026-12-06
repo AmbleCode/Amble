@@ -437,7 +437,7 @@ import {
   type CliConfigOverrides,
 } from "./config.js";
 import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
-import { BrowserToolsBroker } from "./browser-tools/broker.js";
+import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
@@ -1106,6 +1106,7 @@ async function assemblePaseoDaemon({
   let browserHostAnnounceTimer: NodeJS.Timeout | null = null;
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
+    maxTabsPerWorkspace: DEFAULT_MAX_TABS_PER_WORKSPACE,
     onAvailabilityChanged: () => {
       if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
       browserHostAnnounceTimer = setTimeout(() => {

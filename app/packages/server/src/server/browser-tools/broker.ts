@@ -8,6 +8,7 @@ import {
   type BrowserAutomationExecuteRequest,
   type BrowserAutomationExecuteResponse,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import { BrowserToolsDiagnostics, type BrowserToolsDiagnosticsSnapshot } from "./diagnostics.js";
 import {
   browserToolsFailure,
   type BrowserHostTarget,
@@ -96,9 +97,18 @@ export interface BrowserToolsBrokerOptions {
    * second of two hosts, so a reconnecting window that replaces itself never announces anything.
    */
   onAvailabilityChanged?: (available: boolean) => void;
+  /**
+   * Most tabs a workspace may have open before an agent is refused another one. The daemon passes
+   * `DEFAULT_MAX_TABS_PER_WORKSPACE`; omitted or 0 means no limit. Checked
+   * against the host's own list of that workspace's tabs, so tabs a person closed do not count.
+   */
+  maxTabsPerWorkspace?: number;
 }
 
 const DEFAULT_BROWSER_TOOLS_TIMEOUT_MS = 15_000;
+export const DEFAULT_MAX_TABS_PER_WORKSPACE = 8;
+/** Tabs whose host left, remembered so the agent is told why rather than "not found". */
+const MAX_STRANDED_TABS = 512;
 
 function isWorkflowCommand(command: BrowserAutomationCommandName): boolean {
   return (
@@ -117,6 +127,10 @@ export class BrowserToolsBroker {
   private readonly clients = new Map<string, RegisteredBrowserHost>();
   private readonly pending = new Map<string, PendingBrowserToolsRequest>();
   private readonly browserHostByBrowserId = new Map<string, string>();
+  /** browserId -> the host that owned it when that host disconnected. Bounded; oldest dropped. */
+  private readonly strandedTabs = new Map<string, string>();
+  private readonly diagnostics = new BrowserToolsDiagnostics();
+  private readonly maxTabsPerWorkspace: number;
   private readonly hostIdKey = randomBytes(32);
   // Routing state is keyed by the stable browserHostId, never by a connection's own id.
   private readonly viewHostByTargetId = new Map<string, string>();
@@ -134,6 +148,12 @@ export class BrowserToolsBroker {
     this.resolveWorkflowAccess = options.resolveWorkflowAccess;
     this.preferredHostKind = options.preferredHostKind;
     this.onAvailabilityChanged = options.onAvailabilityChanged;
+    this.maxTabsPerWorkspace = options.maxTabsPerWorkspace ?? 0;
+  }
+
+  /** Redacted counts and recent failures: command names, outcome codes and durations only. */
+  public getDiagnostics(): BrowserToolsDiagnosticsSnapshot {
+    return this.diagnostics.snapshot();
   }
 
   public registerClient(client: BrowserHostClient): () => void {
@@ -156,6 +176,12 @@ export class BrowserToolsBroker {
       registeredAt,
       supportedCommands,
     });
+    // The same window reconnecting still owns the tabs it had; it answers for any it has lost.
+    for (const [tabId, owner] of this.strandedTabs) {
+      if (owner !== browserHostId) continue;
+      this.strandedTabs.delete(tabId);
+      this.browserHostByBrowserId.set(tabId, browserHostId);
+    }
     if (!wasAvailable) this.notifyAvailability(true);
     return () => this.unregisterHost(browserHostId, registeredAt);
   }
@@ -174,6 +200,11 @@ export class BrowserToolsBroker {
       return;
     }
     this.clients.delete(browserHostId);
+    for (const [tabId, owner] of this.browserHostByBrowserId) {
+      if (owner !== browserHostId) continue;
+      this.browserHostByBrowserId.delete(tabId);
+      this.rememberStranded(tabId, browserHostId);
+    }
     for (const [key, owner] of this.workflowHostByTargetId) {
       if (owner.browserHostId === browserHostId) this.workflowHostByTargetId.delete(key);
     }
@@ -197,6 +228,16 @@ export class BrowserToolsBroker {
     if (announce && this.clients.size === 0) this.notifyAvailability(false);
   }
 
+  private rememberStranded(tabId: string, browserHostId: string): void {
+    this.strandedTabs.delete(tabId);
+    this.strandedTabs.set(tabId, browserHostId);
+    while (this.strandedTabs.size > MAX_STRANDED_TABS) {
+      const oldest = this.strandedTabs.keys().next().value;
+      if (oldest === undefined) break;
+      this.strandedTabs.delete(oldest);
+    }
+  }
+
   public getPendingRequestCount(): number {
     return this.pending.size;
   }
@@ -217,6 +258,42 @@ export class BrowserToolsBroker {
   }
 
   public async execute(input: BrowserToolsExecuteInput): Promise<BrowserToolsResponsePayload> {
+    const startedAt = Date.now();
+    const payload = await this.executeCommand(input);
+    this.diagnostics.record({
+      command: input.command.command,
+      outcome: payload.ok ? "ok" : payload.error.code,
+      startedAt,
+    });
+    return payload;
+  }
+
+  private executeFocusView(
+    request: BrowserAutomationExecuteRequest,
+    targetId: string,
+    timeoutMs: number | undefined,
+  ): Promise<BrowserToolsResponsePayload> | BrowserToolsResponsePayload {
+    const requestId = request.requestId;
+    const browserHostId = this.viewHostByTargetId.get(targetId);
+    const host = browserHostId ? this.clients.get(browserHostId) : undefined;
+    if (!host)
+      return browserToolsFailure({
+        requestId,
+        code: "browser_tab_not_found",
+        message: "This view is no longer available. Call list_view_targets again.",
+      });
+    const unsupported = this.unsupportedCommandFailure({
+      host,
+      commandName: "focus_view",
+      requestId,
+    });
+    if (unsupported) return unsupported;
+    return this.sendRequest({ host, request, timeoutMs: timeoutMs ?? this.defaultTimeoutMs });
+  }
+
+  private async executeCommand(
+    input: BrowserToolsExecuteInput,
+  ): Promise<BrowserToolsResponsePayload> {
     const requestId = input.requestId ?? this.createRequestId();
 
     const request = BrowserAutomationExecuteRequestSchema.safeParse({
@@ -244,25 +321,11 @@ export class BrowserToolsBroker {
     }
 
     if (request.data.command.command === "focus_view") {
-      const browserHostId = this.viewHostByTargetId.get(request.data.command.args.targetId);
-      const host = browserHostId ? this.clients.get(browserHostId) : undefined;
-      if (!host)
-        return browserToolsFailure({
-          requestId,
-          code: "browser_tab_not_found",
-          message: "This view is no longer available. Call list_view_targets again.",
-        });
-      const unsupported = this.unsupportedCommandFailure({
-        host,
-        commandName: "focus_view",
-        requestId,
-      });
-      if (unsupported) return unsupported;
-      return this.sendRequest({
-        host,
-        request: request.data,
-        timeoutMs: input.timeoutMs ?? this.defaultTimeoutMs,
-      });
+      return this.executeFocusView(
+        request.data,
+        request.data.command.args.targetId,
+        input.timeoutMs,
+      );
     }
 
     if (request.data.command.command === "list_tabs") {
@@ -286,10 +349,58 @@ export class BrowserToolsBroker {
       return unsupported;
     }
 
+    const timeoutMs = input.timeoutMs ?? this.defaultTimeoutMs;
+    if (request.data.command.command === "new_tab" && this.maxTabsPerWorkspace > 0) {
+      const refused = await this.refuseTabOverLimit(host.value, request.data, timeoutMs);
+      if (refused) return refused;
+    }
+
     return this.sendRequest({
       host: host.value,
       request: request.data,
-      timeoutMs: input.timeoutMs ?? this.defaultTimeoutMs,
+      timeoutMs,
+    });
+  }
+
+  /**
+   * Refuses another tab when the workspace already has the limit open. The count comes from the
+   * host's own list, so a tab a person closed frees its place at once. An unreadable list does not
+   * block the agent: the host enforces its own cap.
+   */
+  private async refuseTabOverLimit(
+    host: RegisteredBrowserHost,
+    request: BrowserAutomationExecuteRequest,
+    timeoutMs: number,
+  ): Promise<BrowserToolsResponsePayload | null> {
+    const workspaceId = request.workspaceId;
+    if (
+      this.maxTabsPerWorkspace <= 0 ||
+      !workspaceId ||
+      !host.supportedCommands.has("list_tabs") ||
+      isViewOnlyHost(host)
+    ) {
+      return null;
+    }
+    const listing = await this.sendRequest({
+      host,
+      request: {
+        ...request,
+        requestId: `${request.requestId}:limit`,
+        command: { command: "list_tabs", args: {} },
+      },
+      rememberAffinity: false,
+      timeoutMs,
+    });
+    if (!listing.ok || listing.result.command !== "list_tabs") return null;
+    // A host that already lists only this workspace's tabs may leave the id off each tab.
+    const open = listing.result.tabs.filter(
+      (tab) => tab.workspaceId === undefined || tab.workspaceId === workspaceId,
+    ).length;
+    if (open < this.maxTabsPerWorkspace) return null;
+    return browserToolsFailure({
+      requestId: request.requestId,
+      code: "browser_denied",
+      message: `This workspace already has ${open} browser tabs open (limit ${this.maxTabsPerWorkspace}). Close one with browser_close_tab before opening another.`,
     });
   }
 
@@ -715,6 +826,9 @@ export class BrowserToolsBroker {
   }
 
   private selectHostForTab(browserId: string, requestId: string): HostSelection {
+    if (this.strandedTabs.has(browserId)) {
+      return { ok: false, payload: this.strandedBrowserTabFailure({ requestId, browserId }) };
+    }
     const browserHostId = this.browserHostByBrowserId.get(browserId);
     if (browserHostId) {
       const host = this.clients.get(browserHostId);
