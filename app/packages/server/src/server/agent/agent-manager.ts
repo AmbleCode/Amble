@@ -11574,13 +11574,12 @@ export class AgentManager {
     const images = inlineImages?.map((image, index) => {
       const uploaded = options?.uploadedImages?.[index];
       return uploaded
-        ? {
-            ...image,
+        ? Object.assign({}, image, {
             id: uploaded.id,
             fileName: uploaded.fileName,
             size: uploaded.size,
             path: uploaded.path,
-          }
+          })
         : image;
     });
     // Prompt blocks carry exactly the attachment shapes a user row records.

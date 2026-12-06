@@ -382,7 +382,7 @@ export class CloudProjectSync {
     this.closed = true;
     await Promise.allSettled([...this.runners.values()].map((runner) => this.stopRunner(runner)));
     // A tick that revoked its own runner is no longer in `runners` but may still be writing.
-    await Promise.allSettled([...this.ticks]);
+    await Promise.allSettled(this.ticks);
   }
 
   private runnerFor(workspaceId: string, cloudComputerId?: string): Runner | undefined {

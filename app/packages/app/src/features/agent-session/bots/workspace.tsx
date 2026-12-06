@@ -1041,9 +1041,9 @@ function BotLookFrame({
   mention,
   children,
 }: {
-  look: ComponentProps<typeof HostBotLookProvider>;
-  preference: ComponentProps<typeof LookPreferenceProvider>;
-  mention: ComponentProps<typeof BotMentionProvider>;
+  look: Omit<ComponentProps<typeof HostBotLookProvider>, "children">;
+  preference: Omit<ComponentProps<typeof LookPreferenceProvider>, "children">;
+  mention: Omit<ComponentProps<typeof BotMentionProvider>, "children">;
   children: ReactNode;
 }) {
   return (

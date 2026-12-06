@@ -619,6 +619,24 @@ async function archiveTargetRecords(
   return { archivedAgents, archivedWorkspaceIds };
 }
 
+function directoryWithoutOwnership(
+  dependencies: ArchiveDependencies,
+  request: { requestId: string },
+  backing: ArchiveTarget["backing"],
+): { removedDirectory: boolean; directoryLeftBehind?: { path: string; reason: string } } {
+  // Missing ownership proof for a worktree-backed directory: the record
+  // still archives, but the directory is left in place and surfaced.
+  // Never delete an unproven directory.
+  if (!backing?.expectsPaseoOwnership) return { removedDirectory: false };
+  const reason =
+    "no ownership proof (not under the Amble worktrees root, no paseo/worktree.json marker, no registry record)";
+  dependencies.sessionLogger?.warn(
+    { targetPath: backing.path, requestId: request.requestId },
+    `Worktree directory left in place during archive: ${reason}`,
+  );
+  return { removedDirectory: false, directoryLeftBehind: { path: backing.path, reason } };
+}
+
 async function maybeRemoveDirectory(
   dependencies: ArchiveDependencies,
   request: { requestId: string; force: boolean; checkpoint: () => void },
@@ -630,24 +648,8 @@ async function maybeRemoveDirectory(
   directoryLeftBehind?: { path: string; reason: string };
 }> {
   const backing = target.backing;
-  if (!backing?.isPaseoOwnedWorktree) {
-    // Missing ownership proof for a worktree-backed directory: the record
-    // still archives, but the directory is left in place and surfaced.
-    // Never delete an unproven directory.
-    if (backing?.expectsPaseoOwnership) {
-      const reason =
-        "no ownership proof (not under the Amble worktrees root, no paseo/worktree.json marker, no registry record)";
-      dependencies.sessionLogger?.warn(
-        { targetPath: backing.path, requestId: request.requestId },
-        `Worktree directory left in place during archive: ${reason}`,
-      );
-      return {
-        removedDirectory: false,
-        directoryLeftBehind: { path: backing.path, reason },
-      };
-    }
-    return { removedDirectory: false };
-  }
+  if (!backing?.isPaseoOwnedWorktree)
+    return directoryWithoutOwnership(dependencies, request, backing);
 
   const identityIsCurrent = createWorktreeIdentityGuard(backing, validatedGitDir, () =>
     // Git errors can contain untrusted paths from a changed marker. Retain only

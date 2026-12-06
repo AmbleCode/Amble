@@ -68,7 +68,6 @@ import { openServiceUrl } from "@/utils/open-service-url";
 import { isElectronRuntime } from "@/desktop/host";
 import {
   resolveWorkspaceScriptLink,
-  stripUrlProtocol,
   type WorkspaceScriptLinkTarget,
 } from "@/utils/workspace-script-links";
 import type { Theme } from "@/styles/theme";

@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 854,
+  "total": 852,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -472,9 +472,6 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/features/conversations/recent-prompts/picker.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/conversations/session-bundles/export-panel.tsx": {
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/cross-host/cross-host-orchestration/agent-permission-response.test.ts": {
@@ -1335,9 +1332,6 @@
     },
     "packages/server/src/server/peer/consent-persistence.ts": {
       "paseo(no-sync-io)": 6
-    },
-    "packages/server/src/server/persistence-hooks.ts": {
-      "eslint(complexity)": 1
     },
     "packages/server/src/server/pid-lock.ts": {
       "paseo(no-sync-io)": 1

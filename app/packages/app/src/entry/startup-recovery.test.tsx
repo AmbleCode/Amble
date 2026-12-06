@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import React, { act } from "react";
+import React, { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -16,12 +16,11 @@ vi.mock("react-native", async () => {
       children,
       onLayout,
       testID,
-    }: ReactModule.PropsWithChildren<{ onLayout?: () => void; testID?: string }>) => {
+    }: PropsWithChildren<{ onLayout?: () => void; testID?: string }>) => {
       ReactModule.useEffect(() => onLayout?.(), [onLayout]);
       return ReactModule.createElement("div", { "data-testid": testID }, children);
     },
-    Text: ({ children }: ReactModule.PropsWithChildren) =>
-      ReactModule.createElement("span", null, children),
+    Text: ({ children }: PropsWithChildren) => ReactModule.createElement("span", null, children),
   };
 });
 

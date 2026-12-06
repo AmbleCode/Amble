@@ -446,23 +446,22 @@ function probedWindow() {
     analyser: null,
     context: null,
   };
-  class ProbedContext {
-    readonly kind = "probed";
-    constructor() {
-      const real = new AudioContext();
-      const analyser = real.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.connect(real.destination);
-      probe.analyser = analyser;
-      probe.context = real;
-      return new Proxy(real, {
-        get(target, key) {
-          if (key === "destination") return analyser;
-          const value = Reflect.get(target, key, target);
-          return typeof value === "function" ? value.bind(target) : value;
-        },
-      });
-    }
+  // A constructor that hands back a proxy of a real context, so `new AudioContext()` in the code
+  // under test routes its destination through the analyser.
+  function ProbedContext() {
+    const real = new AudioContext();
+    const analyser = real.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.connect(real.destination);
+    probe.analyser = analyser;
+    probe.context = real;
+    return new Proxy(real, {
+      get(target, key) {
+        if (key === "destination") return analyser;
+        const value = Reflect.get(target, key, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
   }
   const browser = new Proxy(window, {
     get(target, key) {

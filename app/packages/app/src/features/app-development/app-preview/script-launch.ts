@@ -8,6 +8,7 @@ import { getIsElectron } from "@/constants/platform";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 import { resolveWorkspaceScriptLink } from "@/utils/workspace-script-links";
+import { requirePreviewUrl } from "./preview-url";
 import { useToast } from "@/contexts/toast-context";
 import { openStartingStudioPreview } from "./starting-preview";
 import { startProjectPreview } from "./startup";
@@ -102,9 +103,7 @@ export function useScriptPreviewLaunch({
           },
         });
         if (!preview || !isActive()) return;
-        const link = resolveWorkspaceScriptLink({ script: preview, activeConnection })?.url;
-        if (!link)
-          throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
+        const link = requirePreviewUrl({ script: preview, activeConnection });
         if (opening) opening.complete({ url: link, remoteTarget });
         else onOpenUrlInBrowserTab?.(link, preview.scriptName);
       } catch (error) {

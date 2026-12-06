@@ -349,6 +349,7 @@ afterEach(async () => {
 });
 
 interface PanelProps {
+  context: "workspace";
   workspaceId: string;
   host: typeof host;
   theme: ReturnType<typeof toPluginTheme>;
@@ -377,6 +378,7 @@ async function mount(
       <QueryClientProvider client={client}>
         <div style={{ flex: 1, display: "flex", background: theme.colors.surface0 }}>
           <Panel
+            context="workspace"
             workspaceId="ws-1"
             host={host}
             theme={theme}

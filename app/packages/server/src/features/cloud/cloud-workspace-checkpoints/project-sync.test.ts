@@ -576,9 +576,10 @@ describe("durable grant replacement and background return authority", () => {
     // The tick removed its runner from the engine before releasing the grant.
     expect(f.engine.status(f.target).state).toBe("off");
     let closed = false;
-    const closing = f.engine.close().then(() => {
+    const closing = (async () => {
+      await f.engine.close();
       closed = true;
-    });
+    })();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(closed).toBe(false);
     finishRelease();

@@ -13,7 +13,7 @@ import {
 } from "@/runtime/host-runtime";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import { listPreviewServices, selectPreviewService } from "@/utils/preview-service-selection";
-import { resolveWorkspaceScriptLink } from "@/utils/workspace-script-links";
+import { requirePreviewUrl } from "./preview-url";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 import { usePreviewDefaultScript, usePreviewDefaultScriptHydrated } from "./default-script";
@@ -230,11 +230,10 @@ function usePreviewStartModel({
         setPhase("idle");
         return;
       }
-      const link = resolveWorkspaceScriptLink({
+      const link = requirePreviewUrl({
         script: preview,
         activeConnection: snapshot?.activeConnection ?? null,
-      })?.url;
-      if (!link) throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
+      });
       // The preview is up: leave the busy state before handing off, so the panel never
       // keeps saying "Starting preview…" if the parent keeps it mounted.
       pending.current = false;

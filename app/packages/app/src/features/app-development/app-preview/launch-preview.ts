@@ -5,6 +5,7 @@ import { selectPreviewService } from "@/utils/preview-service-selection";
 import { resolveWorkspaceScriptLink } from "@/utils/workspace-script-links";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 import { openStudioPreview } from "./open-preview";
+import { requirePreviewUrl } from "./preview-url";
 import { revealPreviewTerminal } from "./terminal-placement";
 import { openStartingStudioPreview } from "./starting-preview";
 import {
@@ -95,13 +96,7 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
       },
     });
     if (!preview || !input.isActive()) return;
-    const link = resolveWorkspaceScriptLink({
-      script: preview,
-      activeConnection: input.activeConnection,
-    })?.url;
-    if (!link) {
-      throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
-    }
+    const link = requirePreviewUrl({ script: preview, activeConnection: input.activeConnection });
     if (opening) {
       opening.complete({ url: link, remoteTarget });
       return;
@@ -111,15 +106,7 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
       url: link,
       isCompact: input.isCompact,
       ...(input.alwaysNew ? { alwaysNew: true } : {}),
-      ...(!input.isLocalStudioHost || Platform.OS !== "web" || !getIsElectron()
-        ? {
-            remoteTarget: {
-              serverId: input.serverId,
-              workspaceId: input.workspaceId,
-              scriptName: script.scriptName,
-            },
-          }
-        : {}),
+      ...(remoteTarget ? { remoteTarget } : {}),
     });
   } finally {
     opening?.dispose();

@@ -56,13 +56,12 @@ function finishLegacyAcceptedInput<TAttachment>(
   input.clearDraft("sent");
 }
 
-async function tryQueueRunningSubmission<TAttachment>(
+async function queueRunningSubmission<TAttachment>(
   input: AgentInputSubmitActionInput<TAttachment>,
   message: string,
   attachments: TAttachment[],
   shouldClearOnSubmit: boolean,
-): Promise<AgentInputSubmitResult | null> {
-  if (!input.isAgentRunning || input.forceSend) return null;
+): Promise<AgentInputSubmitResult> {
   const queuedRevision = input.getDraftRevision?.() ?? null;
   try {
     if ((await input.queueMessage({ message, attachments })) === false) return "noop";
@@ -96,13 +95,10 @@ export async function submitAgentInput<TAttachment>(
     return "noop";
   }
 
-  const queued = await tryQueueRunningSubmission(
-    input,
-    trimmedMessage,
-    attachments,
-    shouldClearOnSubmit,
-  );
-  if (queued) return queued;
+  // Only a running agent queues, and only that branch waits: a direct send starts synchronously.
+  if (input.isAgentRunning && !input.forceSend) {
+    return queueRunningSubmission(input, trimmedMessage, attachments, shouldClearOnSubmit);
+  }
 
   // Clear immediately so the submitted timeline row and composer state stay in sync.
   if (clearBeforeAcceptance) {

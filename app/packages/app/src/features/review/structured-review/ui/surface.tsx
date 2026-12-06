@@ -48,6 +48,7 @@ function suggestionState(
     rangeValid,
     endLineInput: suggestion?.endLineInput ?? "",
     status,
+    tooLong,
     canSave,
   };
 }
@@ -75,10 +76,8 @@ export function ReplacementSuggestionSheet({
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
-  const { suggestion, artifact, rangeValid, endLineInput, status, canSave } = suggestionState(
-    editor,
-    snapshot,
-  );
+  const { suggestion, artifact, rangeValid, endLineInput, status, tooLong, canSave } =
+    suggestionState(editor, snapshot);
   const size = compact ? "md" : "sm";
   const footer = useMemo(
     () => (
@@ -99,7 +98,7 @@ export function ReplacementSuggestionSheet({
     ),
     [size, onCancel, onSave, canSave, t],
   );
-  if (!enabled || !suggestion) return null;
+  if (!enabled || !suggestion || !artifact || !editor) return null;
   return (
     <AdaptiveModalSheet
       visible
