@@ -190,7 +190,7 @@ describe("launch", () => {
         status: "fail",
         ms: 1234,
         error:
-          'code ANDROID_BUILD_FAILED; diagnostics: Unresolved reference. (app/src/Main.kt:12); daemon log: Native preview failed {"reason":"gradle exited 1"}',
+          'code ANDROID_BUILD_FAILED; diagnostics: Unresolved reference. (app/src/Main.kt:12); steps: build=failed; daemon log: Native preview failed {"reason":"gradle exited 1"}',
       },
     ]);
   });
@@ -230,7 +230,7 @@ describe("launch", () => {
         status: "refused",
         ms: 80000,
         detail:
-          "code ANDROID_BUILD_FAILED; diagnostics: A required Android SDK platform is not installed.",
+          "code ANDROID_BUILD_FAILED; diagnostics: A required Android SDK platform is not installed.; steps: build=failed",
       },
     ]);
   });
