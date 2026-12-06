@@ -1174,7 +1174,7 @@ test.each(["macos", "windows"])(
       await expect
         .element(
           page.getByText(
-            "On the Windows computer, install Amble for all users and approve virtual display setup once, then refresh.",
+            "Open Amble on the Windows computer itself and choose Set up virtual screens there, then refresh.",
           ),
         )
         .toBeVisible();

@@ -83,6 +83,7 @@ vi.mock("@/features/remote-routes/remote-access/client/store.native", () => ({
     current().nativeRecord = record;
   },
   forgetOwnerRecord: async () => {},
+  saveOwnerAccountRelayRoute: async () => false,
   saveOwnerLanOffer: async (record: EnrollmentRecord, offer: OwnerLanOffer | null) => {
     expect(record.credential).toBe(current().credential);
     current().nativeRecord = { ...current().nativeRecord, lanOffer: offer ?? undefined };
