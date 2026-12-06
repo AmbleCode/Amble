@@ -19,6 +19,7 @@ import {
 import { useSessionStore } from "@/stores/session-store";
 import { resolveBotsSurfaceServerId } from "../computer";
 import { dotsRepository as repository } from "../device-store";
+import { ChordsExtensionEnvironment, ChordsTheme } from "../extensions/index";
 import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { PetLibraryHosts } from "../pets";
@@ -155,24 +156,40 @@ export function NextBotsScreen() {
       .catch(() => leavePreviewForSession())
       .finally(() => appRouter.setParams({ ui: undefined }));
   }, []);
+  const showBotsSettings = useCallback(() => appRouter.push("/settings/bots"), []);
+  // Extension slots (`chords-v1`) and their theme work here as they do in the current layout.
+  const themeScope = useMemo(
+    () => ({
+      access: "allowed" as const,
+      visible,
+      serverId: lookHost,
+      selection: {},
+    }),
+    [lookHost, visible],
+  );
   const openInCurrent = useCallback((botId?: string) => {
     leavePreviewForSession();
     appRouter.setParams({ ui: undefined, ...(botId ? { specialist: botId } : {}) });
   }, []);
   return (
-    <HostBotLookProvider host={lookHost} active={visible}>
-      <PetLibraryHosts />
-      <SharedScreenTheme>
-        <BotsFrame
-          data={snapshot.data}
-          hostId={serverId}
-          loading={loading}
-          hosts={createHosts}
-          linkedBotId={linkedBot}
-          turnOff={turnOff}
-          openInCurrent={openInCurrent}
-        />
-      </SharedScreenTheme>
-    </HostBotLookProvider>
+    <ChordsExtensionEnvironment access="allowed" visible={visible}>
+      <ChordsTheme scope={themeScope}>
+        <HostBotLookProvider host={lookHost} active={visible}>
+          <PetLibraryHosts />
+          <SharedScreenTheme>
+            <BotsFrame
+              data={snapshot.data}
+              hostId={serverId}
+              loading={loading}
+              hosts={createHosts}
+              linkedBotId={linkedBot}
+              turnOff={turnOff}
+              openInCurrent={openInCurrent}
+              showBotsSettings={showBotsSettings}
+            />
+          </SharedScreenTheme>
+        </HostBotLookProvider>
+      </ChordsTheme>
+    </ChordsExtensionEnvironment>
   );
 }

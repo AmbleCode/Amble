@@ -41,6 +41,7 @@ import { MascotStatusProvider } from "../mascot-status";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
+import { AmbleTools } from "./amble-tools";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { resolveChatRoute, type ChatRoute } from "./chat-route";
@@ -97,6 +98,8 @@ export interface BotsFrameProps {
   turnOff(): void;
   /** Shows the current layout for this app session, opening `botId` there. */
   openInCurrent(botId?: string): void;
+  /** Opens Bots settings (the computer's Bots page in Settings). */
+  showBotsSettings?(): void;
 }
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
@@ -165,6 +168,8 @@ interface ColumnProps {
   openChats?: () => void;
   /** Home's message box, which leads the Bots tab on a phone. */
   message?: ReactNode;
+  /** Amble's own tools: Scheduled & activity, Memories & research, a call, Bots settings. */
+  tools?: ReactNode;
 }
 
 /** The Bots column: the list of Bots, with the way back to the current layout at its foot. */
@@ -179,6 +184,7 @@ function BotsColumn({
   openHome,
   openChats,
   message,
+  tools,
 }: ColumnProps & {
   /** On a phone the column is the whole Bots tab. */
   full: boolean;
@@ -221,6 +227,7 @@ function BotsColumn({
             {t("Chats")}
           </Button>
         ) : null}
+        {tools}
         <HiddenBots enabled={Boolean(hostId)} notify={notify} />
         <Button variant="ghost" size="sm" onPress={turnOff} testID="bots-next-turn-off">
           {t("Turn off the new layout")}
@@ -443,6 +450,7 @@ function FrameBody({
   linkedBotId,
   turnOff,
   openInCurrent,
+  showBotsSettings,
   rosterNotice,
 }: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useTranslation();
@@ -738,7 +746,19 @@ function FrameBody({
     () => <NeedsYouScreen hostId={hostId} loading={loading} params={homeParams} />,
     [homeParams, hostId, loading],
   );
+  const showMemory = useCallback((id: string) => showUpkeep("memory", id), [showUpkeep]);
+  const tools = showBotsSettings ? (
+    <AmbleTools
+      data={data}
+      botId={dot?.id ?? null}
+      showBot={showBot}
+      showMemory={showMemory}
+      showBotsSettings={showBotsSettings}
+      openInCurrent={toCurrent}
+    />
+  ) : null;
   const column: ColumnProps = {
+    tools,
     hostId,
     loading,
     atLimit: data.dots.length >= BOT_LIMIT,

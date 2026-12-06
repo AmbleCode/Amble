@@ -289,6 +289,24 @@ describe("the new Bots layout", () => {
     });
   }
 
+  for (const width of [1440, 390]) {
+    it(`${width}px: Amble tools sit at the column's foot once Bots settings can be opened`, async () => {
+      await mount({ data: saved({ selectedDotId: "writer" }) }, width);
+      expect(testId("bots-next-open-amble-tools")).toBeNull();
+      await cleanup?.();
+      cleanup = null;
+      const showBotsSettings = vi.fn();
+      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
+      expect(testId("bots-next-column")!.contains(testId("bots-next-open-amble-tools"))).toBe(true);
+      // The list is a bottom sheet on a phone, which the test runner does not draw; the wide
+      // window's list is.
+      if (width < 600) return;
+      await page.getByTestId("bots-next-open-amble-tools").click();
+      await page.getByTestId("bots-next-amble-tool-settings").click();
+      expect(showBotsSettings).toHaveBeenCalledTimes(1);
+    });
+  }
+
   it("says when no computer that keeps Bots is connected", async () => {
     await mount({}, 1440);
     await expect

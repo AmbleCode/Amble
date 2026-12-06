@@ -1,0 +1,170 @@
+// What Amble adds to Bots, kept in the new layout: Scheduled & activity, Memories & research, a
+// live call with the shown Bot, and the way to Bots settings (runtime pause, where Bots run,
+// sharing). They open from one button at the Bots column's foot. Each is the page the current
+// layout shows, mounted on the same reads; nothing here asks a computer for anything new, grants
+// anything or writes anything of its own.
+import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { Button } from "@/components/ui/button";
+import { restoreDot } from "../actions";
+import { BotsCallPanel } from "../call-panel";
+import { dotsRepository } from "../device-store";
+import type { DotsData } from "../model";
+import { BotsUtilityPage } from "../utility-pages";
+import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "../utility-pages/ports";
+import type { DotsWorkspaceActions } from "../dot-home";
+
+export type AmbleTool = "activity" | "memories" | "call";
+
+/** The rows of the list, in order; the call row only shows with a Bot in view. */
+export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings" | "current")[] {
+  return hasBot
+    ? ["activity", "memories", "call", "settings", "current"]
+    : ["activity", "memories", "settings", "current"];
+}
+
+export interface AmbleToolsProps {
+  data: DotsData;
+  /** The Bot the chat shows, for the call. */
+  botId: string | null;
+  /** Shows a Bot's chat, from a row of Scheduled & activity or Memories & research. */
+  showBot(id: string): void;
+  /** A Bot's own memory place, from a row of Memories & research. */
+  showMemory(id: string): void;
+  /** Bots settings: the computer's Bots page in Settings. */
+  showBotsSettings(): void;
+  /** Spaces, pages and the other surfaces that stay in the current layout for now. */
+  openInCurrent(): void;
+}
+
+/** Scheduled & activity and Memories & research read nothing from the workspace's actions. */
+const NO_ACTIONS = {} as DotsWorkspaceActions;
+
+export function AmbleTools({
+  data,
+  botId,
+  showBot,
+  showMemory,
+  showBotsSettings,
+  openInCurrent,
+}: AmbleToolsProps) {
+  const { t } = useTranslation();
+  const [menu, setMenu] = useState(false);
+  const [tool, setTool] = useState<AmbleTool | null>(null);
+  const dot = botId ? (data.dots.find((row) => row.id === botId) ?? null) : null;
+  const openMenu = useCallback(() => setMenu(true), []);
+  const closeMenu = useCallback(() => setMenu(false), []);
+  const closeTool = useCallback(() => setTool(null), []);
+  const choose = useCallback(
+    (next: AmbleTool) => () => {
+      setMenu(false);
+      setTool(next);
+    },
+    [],
+  );
+  const leaveTo = useCallback(
+    (go: () => void) => () => {
+      setMenu(false);
+      go();
+    },
+    [],
+  );
+  const openBot = useCallback(
+    (id: string) => {
+      setTool(null);
+      showBot(id);
+    },
+    [showBot],
+  );
+  const openMemories = useCallback(
+    (id: string) => {
+      setTool(null);
+      showMemory(id);
+    },
+    [showMemory],
+  );
+  const restoreBot = useCallback((id: string) => {
+    dotsRepository.change((current) => restoreDot(current, id));
+  }, []);
+  const header = useMemo(() => ({ title: t("Amble tools") }), [t]);
+  const callHeader = useMemo(() => ({ title: t("Live call") }), [t]);
+  const labels: Record<AmbleTool | "settings" | "current", string> = {
+    activity: t("Scheduled & activity"),
+    memories: t("Memories & research"),
+    call: dot ? t("Call {{name}}", { name: dot.name || t("Specialist") }) : t("Live call"),
+    settings: t("Bots settings, runtime and sharing"),
+    current: t("Spaces, pages and more in the current layout"),
+  };
+  const run = (row: AmbleTool | "settings" | "current") => {
+    if (row === "settings") return leaveTo(showBotsSettings);
+    if (row === "current") return leaveTo(openInCurrent);
+    return choose(row);
+  };
+  return (
+    <>
+      <Button variant="ghost" size="sm" onPress={openMenu} testID="bots-next-open-amble-tools">
+        {t("Amble tools")}
+      </Button>
+      {menu ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={closeMenu}
+          header={header}
+          desktopMaxWidth={480}
+          snapPoints={SNAP_POINTS}
+          testID="bots-next-amble-tools"
+        >
+          <View style={styles.list}>
+            {ambleToolRows(Boolean(dot)).map((row) => (
+              <Button
+                key={row}
+                variant="ghost"
+                onPress={run(row)}
+                testID={`bots-next-amble-tool-${row}`}
+              >
+                {labels[row]}
+              </Button>
+            ))}
+          </View>
+        </AdaptiveModalSheet>
+      ) : null}
+      {tool === "activity" || tool === "memories" ? (
+        <BotsUtilityPage
+          kind={tool}
+          data={data}
+          actions={NO_ACTIONS}
+          active
+          back={closeTool}
+          openBot={openBot}
+          restoreBot={restoreBot}
+          openMemories={openMemories}
+          loadSchedules={loadBotsSchedules}
+          loadMemories={loadBotsMemories}
+          personFacts={PERSON_FACTS_PORT}
+        />
+      ) : null}
+      {tool === "call" ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={closeTool}
+          header={callHeader}
+          desktopMaxWidth={560}
+          desktopHeight="85%"
+          snapPoints={SNAP_POINTS}
+          testID="bots-next-amble-call"
+        >
+          <BotsCallPanel dot={dot} onClose={closeTool} />
+        </AdaptiveModalSheet>
+      ) : null}
+    </>
+  );
+}
+
+const SNAP_POINTS = ["85%"];
+
+const styles = StyleSheet.create((theme) => ({
+  list: { width: "100%", alignItems: "stretch", gap: theme.spacing[1] },
+}));

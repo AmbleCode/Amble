@@ -151,6 +151,7 @@ import { exportDotPage } from "./export";
 import { DotsWorkspace, type BotsHeaderContent, type BotsConversationControls } from "./workspace";
 import type { BotsScopedFooterActions } from "./footer-scope";
 import { BotsActivityPage } from "./utility-pages/activity-page";
+import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "./utility-pages/ports";
 import { createBotsConversationExport } from "./conversation-export";
 import { BotsConversationExportControl } from "./conversation-export-control";
 import { BotsConversationPanel, type BotsConversationSelection } from "./conversation-panel";
@@ -169,9 +170,6 @@ import type { DotsSnapshot } from "./repository";
 import type { DotsWorkspaceActions, SpecialistSettingsGroup } from "./dot-home";
 import { styles } from "./styles";
 import { useMobileHeaderActions } from "./mobile-header-actions";
-
-/** Shared person-level facts ride the host's knowledge connection (Owner session only). */
-const PERSON_FACTS_PORT = { supported: supportsBotsKnowledge, request: requestBotsKnowledge };
 
 function BotsHeader({ navigation, breadcrumb, status }: BotsHeaderContent) {
   const mobile = useIsCompactFormFactor();
@@ -961,15 +959,7 @@ function DotsScreenContent() {
         }),
       loadSchedules: loadBotsSchedules,
       personFacts: PERSON_FACTS_PORT,
-      loadMemories: async (serverId, agentId) => {
-        if (!supportsBotsKnowledge(serverId)) return null;
-        try {
-          const result = await requestBotsKnowledge(serverId, { action: "snapshot", agentId });
-          return result.type === "snapshot" ? result.snapshot.memories : null;
-        } catch {
-          return null;
-        }
-      },
+      loadMemories: loadBotsMemories,
       renderRuntimeControls: () => (
         <BotsRuntimeSettings data={snapshot.data} hosts={runtimeHosts} />
       ),
@@ -1815,14 +1805,6 @@ function ManagedBotsConversationExportControl({
 }) {
   const manageSpaces = useCallback(() => controls.editDot(dotId, "spaces"), [controls, dotId]);
   return <BotsConversationExportControl {...props} manageSpaces={manageSpaces} />;
-}
-
-/** Reads one computer's schedules for Scheduled & activity; null when it cannot answer. */
-async function loadBotsSchedules(serverId: string) {
-  const store = getHostRuntimeStore();
-  if (!isHostRuntimeConnected(store.getSnapshot(serverId))) return null;
-  const result = await store.getClient(serverId)?.scheduleList();
-  return result && !result.error ? result.schedules : null;
 }
 
 function knowledgeTab(kind: BotsPanelKind): "research" | "memories" | "learning" {
