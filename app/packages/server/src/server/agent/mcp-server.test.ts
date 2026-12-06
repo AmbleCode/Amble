@@ -8140,6 +8140,37 @@ describe("provider MCP tools", () => {
     });
   });
 
+  it("list_models returns each model's cost tier, retirement time and replacement", async () => {
+    const { agentManager, agentStorage } = createTestDeps();
+    const provStub = createProviderSnapshotManagerStub();
+    provStub.listRegisteredProviderIds.mockReturnValue(["claude"]);
+    provStub.listModels.mockResolvedValue([
+      {
+        provider: "claude",
+        id: "old",
+        label: "Old",
+        costTier: "high",
+        retiresAt: "2026-12-31T00:00:00.000Z",
+        replacement: "new",
+      },
+      { provider: "claude", id: "new", label: "New" },
+    ]);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: provStub.manager,
+      logger,
+    });
+    const response = await registeredTool(server, "list_models").handler({ provider: "claude" });
+    const models = response.structuredContent.models as Array<Record<string, unknown>>;
+    expect(models.find((model) => model.id === "old")).toMatchObject({
+      costTier: "high",
+      retiresAt: "2026-12-31T00:00:00.000Z",
+      replacement: "new",
+    });
+    expect(models.find((model) => model.id === "new")).not.toHaveProperty("costTier");
+  });
+
   it("rejects disabled providers without fetching models", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const provStub = createProviderSnapshotManagerStub();

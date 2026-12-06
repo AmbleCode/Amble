@@ -54,6 +54,12 @@ export const AgentModelSchema = z
     metadata: z.record(z.string(), z.unknown()).nullish(),
     thinkingOptions: z.array(AgentSelectOptionSchema).nullish(),
     defaultThinkingOptionId: z.string().nullish(),
+    /** Relative price of a turn: "low", "standard" or "high". Absent when the provider did not say. */
+    costTier: z.string().nullish(),
+    /** ISO time after which the provider stops serving the model. */
+    retiresAt: z.string().nullish(),
+    /** Model id on the same provider that takes over at retirement. */
+    replacement: z.string().nullish(),
   })
   .passthrough();
 

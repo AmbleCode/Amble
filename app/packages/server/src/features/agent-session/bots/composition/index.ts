@@ -117,6 +117,7 @@ import { createChordsMemoryBinding } from "../memory-binding/index.js";
 import {
   createFileReflectionLedger,
   createRunReflectionMount,
+  createUpkeepModelPort,
   createBotsRunReflectionRpc,
   type ReflectionMount,
   type ReflectionTurnSignal,
@@ -1664,6 +1665,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           if (result.disposition !== "turn_started")
             throw new Error("SONG_RUN_REFLECTION_TURN_NOT_STARTED");
         },
+        // The Bot's own `lyre.upkeep.model`, for this one turn; its chosen model is put back after.
+        useUpkeepModel: createUpkeepModelPort({
+          getAgent: (agentId) => agentManager.getAgent(agentId),
+          listModels: (provider) => providerSnapshotManager.listModels({ provider, wait: false }),
+          setModel: (agentId, model) => agentManager.setAgentModel(agentId, model),
+        }),
         ledger: createFileReflectionLedger({
           directory: path.join(config.paseoHome, "song", "run-reflection"),
           diagnostic: (code) => logger.warn({ code }, "Chords run reflection ledger"),
