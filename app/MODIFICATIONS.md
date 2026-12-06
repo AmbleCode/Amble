@@ -422,6 +422,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/submit.ts`
 - `packages/app/src/composer/task-list/index.tsx`
 - `packages/app/src/composer/text-source.ts`
+- `packages/app/src/composer/tracks-panel.browser.test.tsx`
 - `packages/app/src/composer/tracks.tsx`
 - `packages/app/src/composer/types.ts`
 - `packages/app/src/constants/build-profile.ts`
