@@ -144,11 +144,13 @@ function parseRules(css: string): { rules: Rule[]; variables: Map<string, string
     index = cursor;
     if (head.startsWith("@")) continue;
     const declarations = parseDeclarations(body);
+    const collectRootVariables = () => {
+      for (const [name, value] of declarations)
+        if (name.startsWith("--")) variables.set(name, value);
+    };
     for (const selector of head.split(",").map((item) => item.trim())) {
-      if (selector === ":root" || selector === "html" || selector === "body" || selector === "*") {
-        for (const [name, value] of declarations)
-          if (name.startsWith("--")) variables.set(name, value);
-      }
+      if (selector === ":root" || selector === "html" || selector === "body" || selector === "*")
+        collectRootVariables();
       const match = /^([a-z][a-z0-9-]*)?((?:[.#][\w-]+)*)$/iu.exec(selector);
       if (!match || (!match[1] && !match[2])) continue;
       const parts = [...match[2].matchAll(/([.#])([\w-]+)/gu)];

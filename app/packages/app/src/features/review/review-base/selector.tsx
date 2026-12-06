@@ -123,19 +123,20 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
     ],
     [copy, props.defaultBaseRef, rows],
   );
+  const onSelect = props.onSelect;
   const select = useCallback(
     (ref: string) => {
-      if (ref === DEFAULT_OPTION) props.onSelect(null);
+      if (ref === DEFAULT_OPTION) onSelect(null);
       else if (
         readable &&
         !query.isFetching &&
         !query.isError &&
         rows.some((row) => row.ref === ref)
       ) {
-        props.onSelect(ref);
+        onSelect(ref);
       }
     },
-    [readable, query.isFetching, query.isError, rows],
+    [onSelect, readable, query.isFetching, query.isError, rows],
   );
   const label = props.selected
     ? reviewBaseLabel(props.selected)
