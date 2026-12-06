@@ -888,6 +888,11 @@ export default function contribute(server) {
     mcpEnabled: false,
     pluginsEnabled: false,
     agentClients: { opencode: openCodeClient },
+    providerOverrides: {
+      // The fixture runtime replaces the CLI; point the provider's installation probe at a
+      // binary every runner has so the provider reports ready on CI too.
+      opencode: { command: [process.execPath, "--version"] },
+    },
     builtinPlugins: new BuiltinPluginLoader(plugins, [
       "codex-usage-source",
       "opencode-go-usage-source",
