@@ -380,10 +380,13 @@ describe("fail open and silent, and disposable", () => {
       ).not.toThrow();
   });
 
-  it("observing returns synchronously with nothing to await", () => {
+  it("observing returns synchronously with nothing to await", async () => {
     const shadow = createBotsAutoReviewShadow({ enabled: true, directory: dir });
     const returned: unknown = shadow.observer!.observeComputerAction(observation());
     expect(returned).toBeUndefined();
+    // The observation is written in the background; let it finish so the directory is not
+    // being written while the test's cleanup removes it.
+    await shadow.dispose();
   });
 
   it("after dispose it accepts nothing and leaves no timer, listener or open handle behind", async () => {
