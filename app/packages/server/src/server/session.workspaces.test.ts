@@ -6432,9 +6432,11 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
       paths: ["draft.txt"],
       statusCheckFailed: false,
     });
-    expect(typeof (refusal?.payload.archiveRefusal as { fingerprint?: unknown }).fingerprint).toBe(
-      "string",
-    );
+    expect(typeof refusal?.payload.archiveRefusal).toBe("object");
+    const refusalPayload = refusal?.payload.archiveRefusal as
+      | { fingerprint?: unknown }
+      | undefined;
+    expect(typeof refusalPayload?.fingerprint).toBe("string");
     expect(readFileSync(draftPath, "utf8")).toBe("keep this work");
 
     emitted.length = 0;
@@ -6443,8 +6445,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
       workspaceId,
       requestId: "req-dirty-confirmed",
       confirmDiscardUncommittedChanges: true,
-      uncommittedChangesFingerprint: (refusal?.payload.archiveRefusal as { fingerprint: string })
-        .fingerprint,
+      uncommittedChangesFingerprint: refusalPayload?.fingerprint as string,
     });
 
     expect(workspace.archivedAt).toBeTruthy();

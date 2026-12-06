@@ -519,6 +519,23 @@ function holdSessionCleanup(session: (typeof sessionMock.instances)[number]): {
   return { finish };
 }
 
+function isPairedHubStatusRequest(message: unknown): boolean {
+  if (!message || typeof message !== "object") return false;
+  const request = message as { type?: unknown; requestId?: unknown };
+  return (
+    request.type === "hub.management.daemon.get_status.request" &&
+    request.requestId === "paired-hub-status"
+  );
+}
+
+async function waitForPairedHubStatus(session: { handleMessage: { mock: { calls: unknown[][] } } }) {
+  await vi.waitFor(() => {
+    expect(
+      session.handleMessage.mock.calls.some(([message]) => isPairedHubStatusRequest(message)),
+    ).toBe(true);
+  });
+}
+
 describe("relay external socket reconnect behavior", () => {
   test("closes only a hello socket when post-admission setup throws", async () => {
     const server = createServer();
@@ -648,16 +665,7 @@ describe("relay external socket reconnect behavior", () => {
         }),
       );
 
-      await vi.waitFor(() =>
-        expect(
-          session.handleMessage.mock.calls.some(
-            ([message]) =>
-              (message as { type?: string; requestId?: string }).type ===
-                "hub.management.daemon.get_status.request" &&
-              (message as { requestId?: string }).requestId === "paired-hub-status",
-          ),
-        ).toBe(true),
-      );
+      await waitForPairedHubStatus(session);
     } finally {
       await server.close();
     }
