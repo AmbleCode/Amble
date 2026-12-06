@@ -2608,7 +2608,6 @@ f8e9bb352c010b7ad0f88482709253f6b1b4aad69ec613119244fc5174da3bf2  app/packages/a
 4ab157998a37b69310355225eb2e3201d8fe4bcba6e826d15dbacca7a287170e  app/packages/app/src/types/use-sync-external-store-with-selector.d.ts
 941645300afb2a4636df0ed1ed8adef797e2f059e3235366abb745896bbb9a0c  app/packages/app/src/types/xterm-addon-ligatures.d.ts
 c8b93326338e5ce4cc1e845df18df0640ba35351b2af647bb70975ed3bcc31ff  app/packages/app/src/usage/balance-bar.tsx
-6d075d9b95d81d6f06c29b3ba513da7c606194853b072bff412e573f400276ca  app/packages/app/src/usage/bars.browser.test.tsx
 fc9e3c924f84a6fd110d44f1dabcc0f4ce395dc82d5253af31c1661170cd8c8f  app/packages/app/src/usage/cards.test.ts
 8e4bdff1c7330f1b4b3f64f53e80cbbd07c5532c57808389f258e70acc7fbed5  app/packages/app/src/usage/controls.tsx
 df7cbd1514f8ba537bd7e92c27f99633908641cef2f5a18221a7deb2a1a217b7  app/packages/app/src/usage/copy.test.ts

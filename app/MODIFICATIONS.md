@@ -861,6 +861,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/types/stream.test.ts`
 - `packages/app/src/types/stream.ts`
 - `packages/app/src/usage/agent-usage.tsx`
+- `packages/app/src/usage/bars.browser.test.tsx`
 - `packages/app/src/usage/card.tsx`
 - `packages/app/src/usage/copy.ts`
 - `packages/app/src/usage/host-usage-section.tsx`
