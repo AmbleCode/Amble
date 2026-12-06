@@ -4,6 +4,7 @@ import { SettingsCard, SettingsSwitch } from "@/components/settings";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAppSettings } from "@/hooks/use-settings";
+import { COMPARE_IMPLEMENTATIONS_ENTRY_ENABLED } from "./availability";
 
 export function ComparisonExperimentsSection() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export function ComparisonExperimentsSection() {
     },
     [updateSettings],
   );
+  if (!COMPARE_IMPLEMENTATIONS_ENTRY_ENABLED) return null;
   return (
     <SettingsSection title={t("compareImplementations.title")} trailing={experimentalBadge}>
       <SettingsCard>
