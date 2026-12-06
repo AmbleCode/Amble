@@ -7,6 +7,7 @@ import {
 } from "./access-requests.js";
 import {
   isOwnedDesktopAppName,
+  normalizeDesktopAppName,
   parseRunningDesktopApps,
   readOcuText,
   resolveDesktopAppTarget,
@@ -202,6 +203,7 @@ export class ComputerUseService {
     let decision = decideComputerUseCall(settings, name, input);
     let callInput = input;
     let controlApp: string | null = null;
+    let controlPid: number | null = null;
 
     if (decision.app) {
       this.assertNotOwned(decision.app);
@@ -232,6 +234,7 @@ export class ComputerUseService {
         throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
       }
       controlApp = target.app;
+      controlPid = target.pid;
       callInput = target.input;
     }
 
@@ -245,6 +248,9 @@ export class ComputerUseService {
 
     if (decision.ocuTool === "list_apps") {
       return withAllowlistNote(result, settings.appAllowlist);
+    }
+    if (controlApp && controlPid !== null) {
+      assertResultIdentity(result, controlApp, controlPid);
     }
     this.logger.info(
       { tool: decision.ocuTool, app: controlApp, agentId: callerAgentId },
@@ -299,8 +305,8 @@ export class ComputerUseService {
     callerAgentId: string,
     app: string,
     input: unknown,
-  ): Promise<{ app: string; input: unknown }> {
-    if (this.platform !== "win32") return { app, input };
+  ): Promise<{ app: string; input: unknown; pid: number | null }> {
+    if (this.platform !== "win32") return { app, input, pid: null };
     const running = await this.listRunningApps(callerAgentId);
     if (!running) {
       throw new ComputerUseError(
@@ -314,7 +320,11 @@ export class ComputerUseService {
       owned: this.ownedIdentity(),
     });
     if (!target.ok) throw desktopTargetError(target.reason, app);
-    return { app: target.name, input: { ...normalizeArguments(input), app: String(target.pid) } };
+    return {
+      app: target.name,
+      input: { ...normalizeArguments(input), app: String(target.pid) },
+      pid: target.pid,
+    };
   }
 
   /** The running applications as the helper lists them, or null when the answer is unusable. */
@@ -524,6 +534,32 @@ export class ComputerUseService {
   private now(): number {
     return this.dependencies.now?.() ?? Date.now();
   }
+}
+
+const RESULT_IDENTITY = /^App=(.*) \(pid (\d+)\)$/m;
+
+/**
+ * The helper answers an app query with `App=<name> (pid N)`. The pid is what Amble pinned, but a
+ * process that exited between the running-app list and the call makes the helper fall through to
+ * its window-title path. Refuse a result that names a different process instead of handing it to
+ * the model, even though the action itself also carries `expected_pid`.
+ */
+function assertResultIdentity(raw: unknown, app: string, pid: number): void {
+  // An error result is a failure; its message is safe and the caller may act on it.
+  const text = readOcuText(raw);
+  if (text === null) return;
+  const match = RESULT_IDENTITY.exec(text);
+  if (
+    match &&
+    Number(match[2]) === pid &&
+    normalizeDesktopAppName(match[1] ?? "") === normalizeDesktopAppName(app)
+  ) {
+    return;
+  }
+  throw new ComputerUseError(
+    "COMPUTER_USE_APP_IDENTITY_UNAVAILABLE",
+    `The application changed while the action was being sent, so the result was refused. Call desktop_get_app_state again.`,
+  );
 }
 
 function desktopTargetError(reason: DesktopAppRefusal, requested: string): ComputerUseError {

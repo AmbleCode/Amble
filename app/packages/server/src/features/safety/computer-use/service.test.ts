@@ -15,7 +15,7 @@ interface FakeTransport extends OcuTransport {
 
 function createHarness(
   initial: ComputerUseSettings,
-  options: { platform?: NodeJS.Platform; running?: string } = {},
+  options: { platform?: NodeJS.Platform; running?: string; actionResult?: string } = {},
 ) {
   let settings = initial;
   let created = 0;
@@ -39,6 +39,14 @@ function createHarness(
           transport.calls.push({ name, args });
           if (name === "list_apps") {
             return { content: [{ type: "text", text: options.running ?? "Finder" }] };
+          }
+          if (options.actionResult) {
+            return { content: [{ type: "text", text: options.actionResult }] };
+          }
+          if (options.platform === "win32") {
+            return {
+              content: [{ type: "text", text: `App=Notepad (pid 48172)\n${name} ok` }],
+            };
           }
           return { content: [{ type: "text", text: `${name} ok` }] };
         },
@@ -173,6 +181,20 @@ describe("ComputerUseService", () => {
       { name: "list_apps", args: {} },
       { name: "click", args: { app: "48172", element_index: 4 } },
     ]);
+  });
+
+  it("refuses a Windows result that names a different process", async () => {
+    const harness = createHarness(
+      { enabled: true, appAllowlist: ["Notepad"] },
+      {
+        platform: "win32",
+        running: "Notepad -- Notepad [running, pid=48172, window=formats.ts - Notepad]",
+        actionResult: "App=Amble (pid 16636)\nWindow: \"Notepad — Amble\"",
+      },
+    );
+    expect(
+      await codeOf(() => harness.service.call("agent-1", "desktop_get_app_state", { app: "Notepad" })),
+    ).toBe("COMPUTER_USE_APP_IDENTITY_UNAVAILABLE");
   });
 
   it("refuses a Windows name that only matches a window title", async () => {
