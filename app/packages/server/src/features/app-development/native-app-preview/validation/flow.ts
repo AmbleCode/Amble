@@ -255,6 +255,11 @@ export function launchStages(outcome: LaunchOutcome, daemonLog: string[]): Stage
   const text = [
     `code ${outcome.failureCode}`,
     diagnostics ? `diagnostics: ${diagnostics}` : "",
+    timelineSteps(outcome.state).length > 0
+      ? `steps: ${timelineSteps(outcome.state)
+          .map((step) => `${step.step}=${step.status}`)
+          .join(",")}`
+      : "",
     daemonLog.length > 0 ? `daemon log: ${daemonLog.slice(-4).join(" | ")}` : "",
   ]
     .filter(Boolean)
