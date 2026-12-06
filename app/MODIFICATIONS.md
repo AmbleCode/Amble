@@ -485,6 +485,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/devices/ways-to-connect.tsx`
 - `packages/app/src/diagnostics/app-diagnostic-report.test.ts`
 - `packages/app/src/diagnostics/app-diagnostic-report.ts`
+- `packages/app/src/e2e-metro-readiness.test.ts`
 - `packages/app/src/entry/entry-bootstrap.test.ts`
 - `packages/app/src/entry/run-startup.test.ts`
 - `packages/app/src/entry/run-startup.ts`

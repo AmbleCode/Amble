@@ -144,12 +144,7 @@ function buildExternalProcessEnv(
       delete sanitized[key];
     }
   }
-  // NODE_ENV is required by Expo's global process types and is always present on a real
-  // Node process; a synthesized base (tests, staging) still gets a defined value.
-  return {
-    ...sanitized,
-    NODE_ENV: sanitized.NODE_ENV ?? process.env.NODE_ENV ?? "production",
-  } as ExternalProcessEnv;
+  return sanitized as ExternalProcessEnv;
 }
 
 export function createPaseoInternalEnv(baseEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {

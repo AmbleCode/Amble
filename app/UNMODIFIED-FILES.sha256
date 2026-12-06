@@ -1597,7 +1597,6 @@ a1cb924c3730b24a29abbcc38cfaf80b61c8cc352abc581a6daa4f16a23834aa  app/packages/a
 a2f8e04b68b910b98dae23f34f89d6ab2e75631b7e4bed75a5153dabdeaea00c  app/packages/app/src/diagnostics/store.ts
 769d1fd40709d7ae36b8609ad4f5d08a4714cfe10ec8db30b1008459a93d5bd0  app/packages/app/src/dictation/dictation-stream-sender.test.ts
 d7db58808157f585fa78d8ee1f220d257708bcda585939b065752f0109621c9c  app/packages/app/src/dictation/dictation-stream-sender.ts
-d0ecaae50d2bdc22114666120cef1327a558992c21be430a22eeb87d9503ac23  app/packages/app/src/e2e-metro-readiness.test.ts
 3d9868fbe5044e62aa052a4797dcc1e7749f4796de8190447e04f4b5760a5a6c  app/packages/app/src/fdroid/expo-camera.tsx
 a84cada31e7e3a005b4f6975f2700c14dd68b2297b7da76e15d53b8c818ad69f  app/packages/app/src/file-explorer/directory-listings.test.ts
 27ad0c794d5e9f50649613dd2e22515c73e28d6195dd29687246168b3ab83e40  app/packages/app/src/file-explorer/directory-listings.ts

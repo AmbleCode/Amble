@@ -256,11 +256,9 @@ test("all built products remain visible when the community registry is unavailab
     expect(view.container.textContent).toContain("marimo Notebooks");
     expect(view.container.textContent).not.toContain("Amble Teams");
     await view.click("View details: marimo Notebooks");
-    await view.click("View release downloads");
-    expect(openExternalUrl).toHaveBeenCalledWith(
-      "https://github.com/AmbleCode/amble-releases/releases",
-    );
-    expect(view.container.textContent).toContain("Download not published");
+    // The marimo product is held until installed acceptance (built-catalog.json, acdb9273), so it
+    // names the hold instead of offering a release download.
+    expect(view.container.textContent).toContain("Distribution on hold");
   } finally {
     client.close();
     await view.close();

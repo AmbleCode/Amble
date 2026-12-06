@@ -1190,6 +1190,7 @@ test("advertises client capabilities in hello", async () => {
       terminal_reflowable_snapshot: true,
       timeline_notifications: true,
       timeline_provider_switches: true,
+      usage_not_fetched_v1: true,
       plugin_timeline_items: true,
       plugin_requirement_capabilities: true,
       plugin_binary_payloads: true,

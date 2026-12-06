@@ -1943,8 +1943,9 @@ export class ProviderSnapshotManager {
     }
     const saved = await this.savedCatalogRecord({ ...options, key, definition, client, initial });
     // Only the latest key resolution for this target may bind it to a catalogue.
-    this.bindResolvedCatalogKey({ provider, binding, currentBinding, key });
-    binding.failure = undefined;
+    if (!this.bindResolvedCatalogKey({ binding, currentBinding, key })) {
+      return currentBinding()?.promise;
+    }
     const catalog = this.bindCatalog(key, provider, saved);
     this.publishTargets([snapshotCwd]);
     // A read that asked for no refresh is answered by a ready catalogue while it reloads.
@@ -2078,17 +2079,17 @@ export class ProviderSnapshotManager {
 
   /** Binds a resolved key, unless a newer resolution has replaced this binding. */
   private bindResolvedCatalogKey(input: {
-    provider: AgentProvider;
     binding: CatalogBinding;
     currentBinding: () => CatalogBinding | undefined;
     key: string;
-  }): void {
+  }): boolean {
     const { binding, currentBinding, key } = input;
-    if (currentBinding() !== binding) return;
+    if (currentBinding() !== binding) return false;
     binding.refresh = undefined;
     binding.retryError = undefined;
     binding.key = key;
     binding.failure = undefined;
+    return true;
   }
 
   // refreshProvider publishes its own failures, so an unawaited load cannot reject unseen.
