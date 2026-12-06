@@ -1281,7 +1281,16 @@ while (!existsSync(${JSON.stringify(releaseTeardownMarker)})) {
     const uncommittedFile = path.join(worktreePath, "uncommitted.txt");
     await writeFile(uncommittedFile, "keep-me");
 
-    const archivePromise = client1.archiveWorkspace(workspaceId);
+    const refusal = await client1.archiveWorkspace(workspaceId);
+    expect(refusal.archiveRefusal).toMatchObject({
+      code: "WORKSPACE_ARCHIVE_UNCOMMITTED_CHANGES",
+      count: 1,
+      paths: ["uncommitted.txt"],
+    });
+    const archivePromise = client1.archiveWorkspace(workspaceId, undefined, {
+      confirmDiscardUncommittedChanges: true,
+      uncommittedChangesFingerprint: refusal.archiveRefusal!.fingerprint!,
+    });
     await expect
       .poll(
         () =>
