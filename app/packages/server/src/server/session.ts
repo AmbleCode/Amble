@@ -34,7 +34,10 @@ import {
   runGitRepositoryMutation,
   type GitToolsPorts,
 } from "../features/workspaces/git-tools/index.js";
-import { OWNER_CONNECTION_ACTOR } from "../features/agent-session/agent-mode-guard/index.js";
+import {
+  AgentModeEscalationError,
+  OWNER_CONNECTION_ACTOR,
+} from "../features/agent-session/agent-mode-guard/index.js";
 import type { ManagedVoiceRuntime } from "../features/voice/managed-voice/index.js";
 import { managerSessionPrincipal } from "../features/manager-suite/manager-host/index.js";
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
@@ -14440,6 +14443,15 @@ export class Session {
       // opt-in is off, before building a prompt or touching a provider.
       this.admitLockedHostPrompt();
       await this.assertRemoteMessageAllowed(agentId);
+      // A prompt from an agent on another computer cannot change a mode here. The prompt and
+      // its requested mode stay atomic, so refuse the request now; dispatching it would drop
+      // the message later, after the sender had already received a queued receipt. The same
+      // applies to any agent-originated session prompt, which carries no mode actor.
+      if (msg.sessionMode && msg.sourceAgentId)
+        throw new AgentModeEscalationError(
+          msg.sessionMode,
+          "the agent that sent it runs on another computer, and a mode change on this computer must come from the person",
+        );
       const { prompt, uploadedImages } = await resolveAgentPrompt({
         paseoHome: this.paseoHome,
         text: msg.text,
