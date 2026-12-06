@@ -102,8 +102,10 @@ async function main(): Promise<void> {
   const logger = {
     level: "warn",
     warn: (fields: unknown, message?: string) =>
+      /native/iu.test(message ?? "") &&
       daemonLog.push(`${message ?? ""} ${JSON.stringify(fields).slice(0, 400)}`.trim()),
     error: (fields: unknown, message?: string) =>
+      /native/iu.test(message ?? "") &&
       daemonLog.push(`ERROR ${message ?? ""} ${JSON.stringify(fields).slice(0, 400)}`.trim()),
     info: () => undefined,
     debug: () => undefined,

@@ -224,6 +224,12 @@ export async function launchAndWait(
 }
 
 /** Converts a launch outcome into matrix stages, marking the failing stage with exact text. */
+/** Fixed build messages that mean the machine, not the project, lacks something the person can install. */
+const ENVIRONMENT_MESSAGES = new Set<string>([
+  "A required Android SDK platform is not installed.",
+  "Android SDK licences have not been accepted.",
+]);
+
 export function launchStages(outcome: LaunchOutcome, daemonLog: string[]): StageResult[] {
   const stages = [...outcome.stages];
   if (!outcome.failureCode) return stages;
@@ -241,7 +247,9 @@ export function launchStages(outcome: LaunchOutcome, daemonLog: string[]): Stage
     (failedStep ? TIMELINE_STAGE[failedStep.step] : undefined) ??
     (running ? TIMELINE_STAGE[running.step] : undefined) ??
     "build";
-  const refused = isRefusalCode(outcome.failureCode);
+  const refused =
+    isRefusalCode(outcome.failureCode) ||
+    (outcome.state?.buildDiagnostics?.issues ?? []).some((issue) => ENVIRONMENT_MESSAGES.has(issue.message));
   const existing = stages.findIndex((entry) => entry.stage === stage);
   const failed: StageResult = {
     stage,
