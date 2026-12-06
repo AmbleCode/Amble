@@ -4,6 +4,8 @@ import {
   staticGradleModules,
   isBundledExpoApplication,
   parseVersionCatalogPlugins,
+  parseVersionCatalogVersions,
+  staticCompileSdk,
 } from "./gradle-static.js";
 const MAX_BYTES = 256 * 1024;
 export interface AndroidSelectionFilesystem {
@@ -31,6 +33,8 @@ export interface AndroidSelection {
   modulePath: string;
   variantName: string;
   applicationId: string | null;
+  /** The platform the module declares as a literal or plain catalog version; null when unknown. */
+  compileSdk?: number;
   bundleJavaScript?: boolean;
 }
 export interface AndroidSelectionInventory {
@@ -59,6 +63,7 @@ async function inspectModule(
   module: string,
   expo: boolean,
   catalogPlugins: ReadonlyMap<string, string>,
+  catalogVersions: ReadonlyMap<string, string>,
 ): Promise<AndroidSelection[] | AndroidSelectionDiagnosticCode> {
   const modulePath = path.join(canonical, module.slice(1).split(":").join(path.sep));
   const moduleCanonical = await fs.realpath(modulePath).catch(() => null);
@@ -74,9 +79,11 @@ async function inspectModule(
   if (!build) return "ANDROID_SELECTION_MODULE_UNREADABLE";
   const parsed = staticAndroidApplication(build, { catalogPlugins });
   if (!parsed.application) return "ANDROID_SELECTION_NOT_APPLICATION";
+  const compileSdk = staticCompileSdk(build, catalogVersions);
   const base = {
     projectPath: path.relative(root, canonical) || ".",
     modulePath: path.relative(root, moduleCanonical),
+    ...(compileSdk ? { compileSdk } : {}),
   };
   if (expo && module === ":app" && isBundledExpoApplication(build))
     return [
@@ -132,9 +139,9 @@ export async function inspectAndroidSelections(
       diagnostics.push({ code: "ANDROID_SELECTION_UNSUPPORTED_SETTINGS" });
       continue;
     }
-    const catalogPlugins = parseVersionCatalogPlugins(
-      (await read(fs, path.join(canonical, "gradle", "libs.versions.toml"))) ?? "",
-    );
+    const catalog = (await read(fs, path.join(canonical, "gradle", "libs.versions.toml"))) ?? "";
+    const catalogPlugins = parseVersionCatalogPlugins(catalog);
+    const catalogVersions = parseVersionCatalogVersions(catalog);
     for (const module of modules) {
       const result = await inspectModule(
         fs,
@@ -143,6 +150,7 @@ export async function inspectAndroidSelections(
         module,
         input.expo === true,
         catalogPlugins,
+        catalogVersions,
       );
       if (typeof result === "string") diagnostics.push({ code: result });
       else selections.push(...result);

@@ -334,3 +334,36 @@ val x = alias(computed())`,
     expect(result.diagnostics).toEqual([{ code: "ANDROID_SELECTION_DYNAMIC_CONFIGURATION" }]);
   });
 });
+
+describe("compileSdk", () => {
+  test("is carried to the selection from a literal or the version catalog", async () => {
+    const { root, filesystem } = fixture({
+      "settings.gradle.kts": 'include(":app")',
+      "gradle/libs.versions.toml": [
+        "[versions]",
+        'compileSdk = "35"',
+        "[plugins]",
+        'android-application = { id = "com.android.application", version = "8.9.0" }',
+      ].join("\n"),
+      "app/build.gradle.kts": `plugins { alias(libs.plugins.android.application) }
+android {
+  compileSdk = libs.versions.compileSdk.get().toInt()
+  defaultConfig { applicationId = "com.example.app" }
+}`,
+    });
+    const inventory = await inspectAndroidSelections({ projectDirectory: root, filesystem });
+    expect(inventory.selections.map((entry) => entry.compileSdk)).toEqual([35]);
+  });
+
+  test("is left out when the build file does not state it plainly", async () => {
+    const { root, filesystem } = fixture({
+      "settings.gradle.kts": 'include(":app")',
+      "app/build.gradle.kts": `plugins { id("com.android.application") }
+android { compileSdk = findProperty("sdk").toString().toInt()
+  defaultConfig { applicationId = "com.example.app" } }`,
+    });
+    const inventory = await inspectAndroidSelections({ projectDirectory: root, filesystem });
+    expect(inventory.selections).toHaveLength(1);
+    expect(inventory.selections[0]).not.toHaveProperty("compileSdk");
+  });
+});

@@ -426,6 +426,97 @@ export function staticAndroidApplication(
   };
 }
 
+/** `[versions]` entries of a version catalog whose value is a plain string, keyed by dotted name. */
+export function parseVersionCatalogVersions(source: string): Map<string, string> {
+  const versions = new Map<string, string>();
+  let inVersions = false;
+  for (const raw of source.split(/\r?\n/u)) {
+    const line = raw.trim();
+    if (line.startsWith("[")) {
+      inVersions = line === "[versions]";
+      continue;
+    }
+    if (!inVersions || line === "" || line.startsWith("#")) continue;
+    const entry = /^([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*"([^"]{1,64})"\s*(?:#.*)?$/u.exec(line);
+    if (entry) versions.set(entry[1]!.replace(/[-_]/gu, "."), entry[2]!);
+  }
+  return versions;
+}
+
+function digitsAt(tokens: Token[], start: number): number | null {
+  let value = "";
+  let index = start;
+  while (tokens[index]?.kind === "symbol" && /^[0-9]$/u.test(tokens[index]!.value)) {
+    value += tokens[index]!.value;
+    index++;
+  }
+  const number = Number(value);
+  return value !== "" && value.length <= 3 && Number.isSafeInteger(number) && number > 0
+    ? number
+    : null;
+}
+
+/**
+ * The compileSdk a module declares as a literal or as a plain version-catalog string, read without
+ * running Gradle. Anything computed, conditional or unresolved returns null so the caller falls back
+ * to the platform the toolchain already provides.
+ */
+export function staticCompileSdk(
+  source: string,
+  catalogVersions?: ReadonlyMap<string, string>,
+): number | null {
+  const tokens = tokenizeGradle(source);
+  if (!tokens) return null;
+  const found = new Set<number>();
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index];
+    if (
+      token?.kind !== "word" ||
+      (token.value !== "compileSdk" && token.value !== "compileSdkVersion")
+    )
+      continue;
+    let cursor = index + 1;
+    if (tokens[cursor]?.value === "=" || tokens[cursor]?.value === "(") cursor++;
+    const direct = digitsAt(tokens, cursor);
+    if (direct !== null) {
+      found.add(direct);
+      continue;
+    }
+    // compileSdk { version = release(36) }
+    if (tokens[index + 1]?.value === "{") {
+      const release = tokens.findIndex(
+        (entry, offset) =>
+          offset > index &&
+          offset < index + 12 &&
+          entry.kind === "word" &&
+          entry.value === "release" &&
+          tokens[offset + 1]?.value === "(",
+      );
+      const inner = release >= 0 ? digitsAt(tokens, release + 2) : null;
+      if (inner !== null) found.add(inner);
+      continue;
+    }
+    // compileSdk = libs.versions.<name>.get().toInt()
+    const words: string[] = [];
+    let next = cursor;
+    while (tokens[next]?.kind === "word" || tokens[next]?.value === ".") {
+      if (tokens[next]!.kind === "word") words.push(tokens[next]!.value);
+      next++;
+      // Empty call parentheses, as in `.get().toInt()`.
+      if (tokens[next]?.value === "(" && tokens[next + 1]?.value === ")") next += 2;
+    }
+    const [catalog, section, ...name] = words;
+    const tail = name.slice(-2);
+    const converted = tail[0] === "get" && ["toInt", "toInteger"].includes(tail[1] ?? "");
+    if (catalog && section === "versions" && converted) {
+      const value = catalogVersions?.get(name.slice(0, -2).join(".").replace(/[-_]/gu, "."));
+      const number = value && /^\d{1,3}$/u.test(value) ? Number(value) : null;
+      if (number) found.add(number);
+    }
+  }
+  return found.size === 1 ? [...found][0]! : null;
+}
+
 export function isBundledExpoApplication(source: string): boolean {
   const tokens = tokenizeGradle(source);
   if (!tokens || !applicationPlugin(tokens)) return false;

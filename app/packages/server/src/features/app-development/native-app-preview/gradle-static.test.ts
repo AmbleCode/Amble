@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import {
   parseVersionCatalogPlugins,
+  parseVersionCatalogVersions,
+  staticCompileSdk,
   staticAndroidApplication,
   staticGradleModules,
   tokenizeGradle,
@@ -62,4 +64,31 @@ test("reads single-line version catalog plugin entries by their generated access
     ["kotlin.android", "org.jetbrains.kotlin.android"],
     ["short.form", "com.example.short"],
   ]);
+});
+
+test("compileSdk is read from literals and plain catalog versions without running Gradle", () => {
+  const versions = parseVersionCatalogVersions(
+    '[versions]\ncompileSdk = "35"\nmin-sdk = "21"\nagp = "8.9.0" # tool\n\n[libraries]\nx = "a:b:1"\n',
+  );
+  expect(versions.get("compileSdk")).toBe("35");
+  expect(versions.get("min.sdk")).toBe("21");
+  expect(versions.has("x")).toBe(false);
+  expect(staticCompileSdk("android { compileSdk = 34 }")).toBe(34);
+  expect(staticCompileSdk("android { compileSdkVersion 33 }")).toBe(33);
+  expect(staticCompileSdk("android { compileSdk(35) }")).toBe(35);
+  expect(staticCompileSdk("android { compileSdk { version = release(36) } }")).toBe(36);
+  expect(
+    staticCompileSdk("android { compileSdk = libs.versions.compileSdk.get().toInt() }", versions),
+  ).toBe(35);
+});
+
+test("a computed, missing or conflicting compileSdk is unknown rather than guessed", () => {
+  const versions = new Map([["compileSdk", "35"]]);
+  expect(staticCompileSdk("android { compileSdk = project.property('x') }")).toBeNull();
+  expect(staticCompileSdk("android { }")).toBeNull();
+  expect(
+    staticCompileSdk("android { compileSdk = libs.versions.other.get().toInt() }", versions),
+  ).toBeNull();
+  expect(staticCompileSdk("android { compileSdk = 34 }\nandroid { compileSdk = 35 }")).toBeNull();
+  expect(staticCompileSdk("android { compileSdk = 99999 }")).toBeNull();
 });
