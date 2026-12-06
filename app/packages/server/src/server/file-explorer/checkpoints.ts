@@ -162,7 +162,9 @@ export class FileCheckpoints {
               "before-save",
               input.authorizeWrite,
             );
-          } catch {
+          } catch (error) {
+            // A refused target (for example a symlink) is a denial, not a storage fault.
+            if (error instanceof Error && error.message === "FILE_CHECKPOINT_DENIED") throw error;
             throw new Error("FILE_CHECKPOINT_STORAGE_FAILED");
           }
         }
