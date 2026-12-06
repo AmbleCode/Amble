@@ -54,6 +54,7 @@ const files = [
   "next/needs-you.browser.test.tsx",
   "next/routines.browser.test.tsx",
   "next/upkeep.browser.test.tsx",
+  "next/apps.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,

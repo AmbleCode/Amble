@@ -22,6 +22,9 @@ export const SEAM_CLIENT_METHODS = [
   // their own panels, never by a shared screen.
   "songResponsibilities",
   "songTracking",
+  // Read only here (`access_read`): which connections a computer has and which each Bot has on.
+  // Changing them stays in Amble's own connection settings, which ask the host themselves.
+  "songBotAccess",
   "scheduleList",
   "scheduleInspect",
   "scheduleCreate",

@@ -50,7 +50,14 @@ export type FrameRoute =
 export const ROUTINE_VIEWS = new Set<SharedView>(["routines", "routine", "routine-form"]);
 
 /** The shared screens that make up the Memory and Skills places. */
-export const UPKEEP_VIEWS = new Set<SharedView>(["memory", "skills", "skill", "skill-form"]);
+export const UPKEEP_VIEWS = new Set<SharedView>([
+  "memory",
+  "skills",
+  "skill",
+  "skill-form",
+  "connections",
+  "plugins",
+]);
 
 /** Whether Memory, Skills, a skill or the skill form is the top of the shared stack. */
 export function upkeepIsOpen(stack: readonly SharedLocation[]): boolean {

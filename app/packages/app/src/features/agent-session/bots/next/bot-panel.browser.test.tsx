@@ -323,8 +323,10 @@ describe("the Bot panel in the new layout", () => {
     expect(props.reveal).toHaveBeenLastCalledWith("computer");
     await page.getByTestId("bots-next-bot-thing-approvals").click();
     expect(props.reveal).toHaveBeenLastCalledWith("computer");
+    // Apps is its own place: what the Bot can use, beside its chat.
     await page.getByTestId("bots-next-bot-thing-apps").click();
-    expect(props.reveal).toHaveBeenLastCalledWith("capabilities");
+    expect(props.showUpkeep).toHaveBeenLastCalledWith("plugins", "writer");
+    expect(props.reveal).toHaveBeenLastCalledWith("computer");
     await page.getByTestId("bots-next-bot-thing-conversations").click();
     expect(props.reveal).toHaveBeenLastCalledWith("conversations");
     expect(props.openInCurrent).not.toHaveBeenCalled();
@@ -332,7 +334,7 @@ describe("the Bot panel in the new layout", () => {
     await page.getByTestId("bots-next-bot-thing-routines").click();
     expect(props.showRoutines).toHaveBeenLastCalledWith("writer");
     expect(props.reveal).toHaveBeenLastCalledWith("conversations");
-    expect(props.reveal).toHaveBeenCalledTimes(4);
+    expect(props.reveal).toHaveBeenCalledTimes(3);
     expect(props.openInCurrent).not.toHaveBeenCalled();
     // Memory is its own place too.
     await page.getByTestId("bots-next-bot-thing-memory").click();

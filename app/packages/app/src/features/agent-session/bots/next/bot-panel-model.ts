@@ -27,8 +27,8 @@ export const BOT_THINGS: readonly BotThing[] = [
   "activity",
 ];
 
-/** The two things that open the Memory and Skills places. */
-export type UpkeepThing = "memory" | "skills";
+/** The things that open their own place beside the chat: Memory, Skills and Apps. */
+export type UpkeepThing = "memory" | "skills" | "plugins";
 
 /**
  * Where a thing is set: a group of the long form below, the routines place (every routine the Bot
@@ -75,7 +75,7 @@ export function botPanelRows(input: { dot: Dot; chats: readonly DotChat[] }): Bo
         : null,
     apps: {
       thing: "apps",
-      target: { kind: "group", group: "capabilities" },
+      target: { kind: "upkeep", place: "plugins" },
       on: dot.policy?.connectedApps === true,
     },
     computer: { thing: "computer", target: { kind: "group", group: "computer" } },

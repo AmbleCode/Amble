@@ -36,7 +36,7 @@ describe("the Bot panel's eight things", () => {
     const rows = botPanelRows({ dot, chats: [chat({ serverId: null, agentId: null })] });
     expect(rows.map((row) => row.thing)).toEqual(["apps", "computer", "approvals"]);
     expect(rows.find((row) => row.thing === "apps")).toMatchObject({
-      target: { kind: "group", group: "capabilities" },
+      target: { kind: "upkeep", place: "plugins" },
       on: false,
     });
   });

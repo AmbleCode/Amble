@@ -5,6 +5,8 @@ import { queryClient } from "@/data/query-client";
 
 export { queryClient };
 import type { QueryKey } from "@tanstack/react-query";
+import type { DirectoryAppEntry } from "../upstream/base/mobile/src/api/generated/model";
+import { notAvailable } from "./errors";
 import { principal } from "./principal";
 
 type Listener = () => void;
@@ -60,11 +62,19 @@ export async function loadDestinations(_botId: string): Promise<never[]> {
 }
 
 // The app directory: Amble connects apps as host connections, so there is no directory to browse.
-export async function searchDirectory(_term: string): Promise<never[]> {
+export async function searchDirectory(_term: string): Promise<DirectoryAppEntry[]> {
   return [];
 }
 export async function directoryPage(_search: string, _cursor?: string) {
-  return { entries: [] as never[], nextCursor: null, total: 0 };
+  return { entries: [] as DirectoryAppEntry[], nextCursor: null, total: 0 };
+}
+/** Nothing in the directory can be pressed: there is none, and apps are added in Amble's settings. */
+export async function pressDirectory(
+  _entry: DirectoryAppEntry,
+  _mode: "connect" | "request",
+  _returnTo?: string,
+): Promise<never> {
+  throw notAvailable("Adding an app from a directory");
 }
 export async function requestedApps(): Promise<Set<string>> {
   return new Set();

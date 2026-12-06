@@ -74,7 +74,14 @@ describe("the new Bots layout", () => {
       kind: "upkeep",
     });
     expect(frameRoute([at("bots"), at("skills"), at("skill-form")])).toEqual({ kind: "upkeep" });
-    expect(UPKEEP_VIEWS).toEqual(new Set(["memory", "skills", "skill", "skill-form"]));
+    // Apps (what one Bot can use) and the computer's connections list are in the same place.
+    expect(frameRoute([at("bots"), at("plugins", { botId: "writer" })])).toEqual({
+      kind: "upkeep",
+    });
+    expect(frameRoute([at("bots"), at("plugins"), at("connections")])).toEqual({ kind: "upkeep" });
+    expect(UPKEEP_VIEWS).toEqual(
+      new Set(["memory", "skills", "skill", "skill-form", "connections", "plugins"]),
+    );
     expect(upkeepIsOpen([at("bots"), at("skills"), at("skill")])).toBe(true);
     expect(upkeepIsOpen([at("bots"), at("routines")])).toBe(false);
     expect(upkeepIsOpen([at("bots")])).toBe(false);

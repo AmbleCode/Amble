@@ -442,7 +442,7 @@ describe("the new Bots layout", () => {
 
   it("says so when a shared screen asks for a place the layout does not show yet", async () => {
     await mount({}, 1440);
-    await act(async () => router.push("/connections"));
+    await act(async () => router.push("/rules"));
     await expect
       .element(page.getByText("This part is not in the new layout yet.").first())
       .toBeVisible();

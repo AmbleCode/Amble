@@ -2,6 +2,10 @@
 // offer, and one skill, as shared screens over the host's Bot knowledge (`seams/api/memory.ts` and
 // `seams/api/skills.ts`).
 //
+// Apps (what one Bot can use) and Connections (the computer's own list) are read here too: a
+// connection is added, switched on and answered for in Amble's connection settings, never from a
+// shared screen, so this place only shows them and points to where they are changed.
+//
 // Memory is read, added, switched off and deleted here, for one Bot at a time; deleting asks
 // first, as it always has. A skill is only read here. It changes when a Bot proposes one and the
 // person decides in the learning review, so "New skill" lands on a note that says so and opens
@@ -14,11 +18,12 @@ import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/data/query-client";
+import { BotsSlackAssociation } from "../connections/slack-association";
 import { BotsCuratorSection } from "../hermes";
 import { EmptyState, Text } from "../kit/components";
 import { router, SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
 import { botsColor } from "../kit/tokens";
-import type { DotsData } from "../model";
+import type { Dot, DotsData } from "../model";
 import { scopeMemoriesTo } from "../seams/api/memory";
 import { SHARED_SCREENS } from "./screens";
 
@@ -131,6 +136,67 @@ function SkillsFooter({
   );
 }
 
+/**
+ * Below Apps: the computer's connections list, the Bot's Slack channel association, and the ways
+ * to the places where connections are changed (the Bot's own settings, and the current layout's
+ * tool review with each tool's Enabled and Ask first switches).
+ */
+function AppsFooter({
+  data,
+  bot,
+  openInCurrent,
+  showSettings,
+}: {
+  data: DotsData;
+  bot: Dot | null;
+  openInCurrent(botId?: string): void;
+  showSettings(botId: string): void;
+}) {
+  const { t } = useTranslation();
+  const listConnections = useCallback(() => router.navigate({ pathname: "/connections" }), []);
+  const settings = useCallback(() => bot && showSettings(bot.id), [bot, showSettings]);
+  const tools = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
+  const serverId = bot?.computerBinding?.serverId ?? null;
+  return (
+    <ScrollView style={styles.upkeep} testID="bots-next-apps-footer">
+      <View style={styles.footerRow}>
+        <Button variant="ghost" size="sm" onPress={listConnections} testID="bots-next-apps-list">
+          {t("Connections on this computer")}
+        </Button>
+        {bot ? (
+          <Button variant="ghost" size="sm" onPress={settings} testID="bots-next-apps-settings">
+            {t("Change what this Bot may use")}
+          </Button>
+        ) : null}
+        <Button variant="ghost" size="sm" onPress={tools} testID="bots-next-apps-tools">
+          {t("Review each tool in the current layout")}
+        </Button>
+      </View>
+      {bot && serverId ? (
+        <BotsSlackAssociation
+          key={`${serverId}:${bot.id}`}
+          serverId={serverId}
+          data={data}
+          dot={bot}
+        />
+      ) : null}
+    </ScrollView>
+  );
+}
+
+/** Below the computer's connections list: the way back to the Bot's Apps. */
+function ConnectionsFooter() {
+  const { t } = useTranslation();
+  const back = useCallback(() => router.back(), []);
+  return (
+    <View style={styles.footerRow}>
+      <Button variant="ghost" size="sm" onPress={back} testID="bots-next-connections-back">
+        {t("Back")}
+      </Button>
+    </View>
+  );
+}
+
 export interface UpkeepPlaceProps {
   /** The shared stack; its top is Memory, Skills, a skill, or the skill form. */
   stack: readonly SharedLocation[];
@@ -139,9 +205,18 @@ export interface UpkeepPlaceProps {
   /** The Bot shown beside the place, which Memory is about unless a Bot was named. */
   botId: string | null;
   openInCurrent(botId?: string): void;
+  /** Opens the Bot's settings where its connections are chosen. */
+  showSettings(botId: string): void;
 }
 
-export function UpkeepPlace({ stack, data, hostId, botId, openInCurrent }: UpkeepPlaceProps) {
+export function UpkeepPlace({
+  stack,
+  data,
+  hostId,
+  botId,
+  openInCurrent,
+  showSettings,
+}: UpkeepPlaceProps) {
   const { t } = useTranslation();
   const top = stack.at(-1) ?? SKILLS;
   const forBot = top.params.botId ?? botId;
@@ -172,6 +247,9 @@ export function UpkeepPlace({ stack, data, hostId, botId, openInCurrent }: Upkee
   let heading = t("Skills");
   if (top.view === "memory")
     heading = bot?.name ? t("{{name}}'s memory", { name: bot.name }) : t("Memory");
+  if (top.view === "plugins")
+    heading = bot?.name ? t("{{name}}'s apps", { name: bot.name }) : t("Apps");
+  if (top.view === "connections") heading = t("Connections");
   return (
     <View style={styles.place} testID="bots-next-upkeep-place">
       <View style={styles.heading}>
@@ -182,6 +260,21 @@ export function UpkeepPlace({ stack, data, hostId, botId, openInCurrent }: Upkee
       <View style={styles.fill}>{body}</View>
       {top.view === "skills" ? (
         <SkillsFooter hostId={hostId} botId={forBot} openInCurrent={openInCurrent} />
+      ) : null}
+      {top.view === "plugins" ? (
+        <View style={styles.footer}>
+          <AppsFooter
+            data={data}
+            bot={bot}
+            openInCurrent={openInCurrent}
+            showSettings={showSettings}
+          />
+        </View>
+      ) : null}
+      {top.view === "connections" ? (
+        <View style={styles.footer}>
+          <ConnectionsFooter />
+        </View>
       ) : null}
       {top.view === "memory" ? (
         <View style={styles.footer}>

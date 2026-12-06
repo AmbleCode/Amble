@@ -1,5 +1,6 @@
-// Apps a Bot can use. Amble's apps are the host's connections; they are read here with the
-// Connections screens. Until then the lists are empty and there is no app directory to browse.
+// Apps a Bot can use. Amble's apps are the host's connections (its registered tool servers). They
+// are listed here as the host reports them and never changed: a connection is added, switched and
+// removed in Amble's own connection settings, which the host checks, and there is no app directory.
 import type {
   App,
   AppDirectoryPage,
@@ -9,6 +10,28 @@ import type {
   ListAppsParams,
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { ApiError, declined } from "../errors";
+import { readBotAccess } from "./shared";
+
+/** One of the computer's connections, as Connections lists it. */
+export interface HostApp {
+  id: string;
+  title: string;
+  /** The computer has it switched on and can run it. */
+  on: boolean;
+}
+
+/** The bound computer's connections; none when it has none or will not say. */
+export async function listHostApps(): Promise<HostApp[]> {
+  const access = await readBotAccess();
+  if (!access) return [];
+  return access.connections
+    .map((connection) => ({
+      id: connection.name,
+      title: connection.name,
+      on: connection.allowed && connection.supported,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
 
 export async function listApps(
   _organizationId: string,
@@ -40,7 +63,9 @@ export async function getAppSetup(_organizationId: string): Promise<AppSetup> {
 }
 
 // Apps are added and removed as connections in Amble's Connections settings, never from here.
-export const createApp = declined("Adding an app from this screen");
+export async function createApp(..._args: unknown[]): Promise<App> {
+  return declined("Adding an app from this screen")();
+}
 export const replaceApp = declined("Changing an app from this screen");
 export const updateApp = declined("Changing an app from this screen");
 export const deleteApp = declined("Removing an app from this screen");

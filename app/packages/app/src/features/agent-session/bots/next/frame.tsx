@@ -604,6 +604,14 @@ function FrameBody({
     },
     [size],
   );
+  // Apps: the Bot's own settings, where its connections are chosen. The place gives way to them.
+  const showAppSettings = useCallback(
+    (id: string) => {
+      leaveRoutines();
+      showBotPanel(id, "capabilities");
+    },
+    [leaveRoutines, showBotPanel],
+  );
   const revealInPanel = useCallback((group: SpecialistSettingsGroup) => {
     panelSequence.current += 1;
     const key = panelSequence.current;
@@ -727,6 +735,7 @@ function FrameBody({
       hostId={hostId}
       botId={dot?.id ?? null}
       openInCurrent={openInCurrent}
+      showSettings={showAppSettings}
     />
   );
   // Beside the chat: the shown Bot's panel, while no Home covers the chat.
