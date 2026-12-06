@@ -15,6 +15,12 @@ export interface WorktreeArchiveBacking {
   mainRepoRoot: string | null;
   /** Active workspaces nested inside this one; their files are not this archive's to discard. */
   nestedWorkspacePaths?: readonly string[];
+  /**
+   * A worktree manager plugin owns this worktree's removal. That path has its own clean
+   * check (`assertCleanWorktree` when not forced), so dirtiness is refused there with the
+   * directory retained instead of turning the whole archive into a refusal.
+   */
+  worktreeManagerPluginId?: string | null;
 }
 
 /** The owner's confirmation to discard uncommitted changes, bound to a status fingerprint. */
@@ -96,6 +102,10 @@ export async function assertWorktreeArchiveSafe(
     paths.push(entryPath);
   }
   if (paths.length === 0) return gitDir;
+  // The worktree manager plugin removes through its own path, where a non-forced removal
+  // already refuses a dirty worktree and keeps the directory. Refusing the archive here
+  // instead would block the plugin's kept-work outcome the caller expects.
+  if (backing.worktreeManagerPluginId) return gitDir;
 
   const fingerprint = createHash("sha256").update(output).digest("hex");
   if (
