@@ -8,6 +8,7 @@ import { startFirstBootLicenseCheck } from "../features/plugin-inventory/curated
 import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
+import { resolveModelRetirement } from "@getpaseo/protocol/model-retirement";
 import { applyMcpRegistryWrite } from "../features/mcp/mcp-servers/index.js";
 import {
   createCodeIntelligenceAccessResolver,
@@ -2551,6 +2552,11 @@ async function assemblePaseoDaemon({
     continuationAttachment: (schedule, scheduledFor) =>
       autoRestart.service.continuationAttachment(schedule, scheduledFor),
     resolveReset: (input) => usageResets.resolve(input),
+    resolveModelRetirement: async (provider, model) =>
+      resolveModelRetirement(
+        await providerSnapshotManager.listModels({ provider, wait: false }),
+        model,
+      ),
   });
   const autoRestart = createAutoRestart({
     home: config.paseoHome,

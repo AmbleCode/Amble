@@ -1375,6 +1375,46 @@ describe("ScheduleService", () => {
     expect(storedAgent?.title).toBe("Audit flaky checkout flow");
   });
 
+  test("a run whose saved model retired starts on the replacement and leaves the schedule as saved", async () => {
+    const manager = new AgentManager({
+      logger: createTestLogger(),
+      clients: createTestAgentClients(),
+      registry: agentStorage,
+    });
+    const createAgent = vi.spyOn(manager, "createAgent");
+    const resolveModelRetirement = vi.fn(async (_provider: string, model: string) =>
+      model === "old-model"
+        ? { from: "old-model", to: "new-model", retiresAt: "2026-11-01T00:00:00.000Z" }
+        : null,
+    );
+    const service = createScheduleService({
+      paseoHome: tempDir,
+      logger: createTestLogger(),
+      agentManager: manager,
+      agentStorage,
+      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+      now: () => now,
+      resolveModelRetirement,
+    });
+    const created = await service.create({
+      prompt: "Check the build",
+      cadence: { type: "cron", expression: "0 9 * * *" },
+      target: {
+        type: "new-agent",
+        config: { provider: "claude", cwd: tempDir, model: "old-model" },
+      },
+    });
+    await service.runOnce(created.id);
+    await service.runOnce(created.id);
+    expect(createAgent.mock.calls.map(([config]) => config.model)).toEqual([
+      "new-model",
+      "new-model",
+    ]);
+    expect(resolveModelRetirement).toHaveBeenCalledWith("claude", "old-model");
+    const saved = await service.inspect(created.id);
+    expect(saved.target).toMatchObject({ config: { model: "old-model" } });
+  });
+
   test("persists both modes and applies the saved task intent and provider mode on every new run", async () => {
     const manager = new AgentManager({
       logger: createTestLogger(),

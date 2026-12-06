@@ -35,6 +35,7 @@ export type {
 };
 import { formatSystemNotificationPrompt } from "../agent/agent-messages/index.js";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { ModelRetirement } from "@getpaseo/protocol/model-retirement";
 import { randomUUID } from "node:crypto";
 import { buildTaskModePrompt, parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { stat } from "node:fs/promises";
@@ -522,6 +523,11 @@ export interface ScheduleServiceOptions {
     connectionId: string;
     agentId: string;
   }) => Promise<ResolvedUsageReset | null>;
+  /**
+   * Answers whether a saved model has retired and what replaces it, from the provider catalogue.
+   * A run whose saved model retired starts on the replacement instead of failing. Read-only.
+   */
+  resolveModelRetirement?: (provider: string, model: string) => Promise<ModelRetirement | null>;
   /** COMPAT(botRunTarget): per-run placement owner. Absent keeps every run on this computer. */
   runTarget?: BotRunTargetService;
 }
@@ -592,6 +598,8 @@ export class ScheduleService {
   private readonly agentManager: ScheduleAgentManager;
   private readonly agentStorage: AgentStorage;
   private readonly createAgent: BoundCreateAgentCommand;
+  private readonly resolveModelRetirement: ScheduleServiceOptions["resolveModelRetirement"];
+  private readonly announcedRetirements = new Set<string>();
   private readonly createDirectoryWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<PersistedWorkspaceRecord>;
@@ -626,6 +634,7 @@ export class ScheduleService {
     );
     this.agentStorage = options.agentStorage;
     this.createAgent = options.createAgent;
+    this.resolveModelRetirement = options.resolveModelRetirement;
     this.createDirectoryWorkspace = options.createDirectoryWorkspace;
     this.createPaseoWorktreeWorkspace = options.createPaseoWorktreeWorkspace;
     this.archiveWorkspace = options.archiveWorkspace;
@@ -2199,7 +2208,11 @@ ${options.eventContext}`,
         workspaceId: workspace.workspaceId,
         agentId: null,
       });
-      const runConfig = { ...config, cwd: workspace.cwd };
+      const runConfig = {
+        ...config,
+        cwd: workspace.cwd,
+        ...(await this.retiredModelOverride(schedule.id, config)),
+      };
       const created = await this.createAgent({
         kind: "mcp",
         // Authority was checked against the creator's ceiling just above.
@@ -2296,6 +2309,33 @@ ${options.eventContext}`,
         return (await this.createPaseoWorktreeWorkspace({ cwd: config.cwd, firstAgentContext }))
           .workspace;
     }
+  }
+
+  /**
+   * A saved model that has retired runs on its replacement. The saved schedule is left as written;
+   * the host says so once per schedule and model so the log is not repeated every run.
+   */
+  private async retiredModelOverride(
+    scheduleId: string,
+    config: Extract<ScheduleTarget, { type: "new-agent" }>["config"],
+  ): Promise<{ model?: string }> {
+    if (!config.model || !this.resolveModelRetirement) return {};
+    let retirement: ModelRetirement | null = null;
+    try {
+      retirement = await this.resolveModelRetirement(config.provider, config.model);
+    } catch {
+      return {};
+    }
+    if (!retirement?.to) return {};
+    const key = `${scheduleId}:${retirement.from}`;
+    if (!this.announcedRetirements.has(key)) {
+      this.announcedRetirements.add(key);
+      this.logger.info(
+        { scheduleId, from: retirement.from, to: retirement.to, retiresAt: retirement.retiresAt },
+        "Schedule model retired; running on its replacement",
+      );
+    }
+    return { model: retirement.to };
   }
 
   private async assertNewAgentCwdDirectory(cwd: string): Promise<void> {

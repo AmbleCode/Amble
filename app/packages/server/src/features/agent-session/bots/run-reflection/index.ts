@@ -14,6 +14,7 @@ export type {
   ReflectionTimelineRow,
   ReflectionTurnSignal,
 } from "./mount.js";
+export { createUpkeepModelPort } from "./upkeep.js";
 export { createFileReflectionLedger } from "./ledger-file.js";
 export {
   createBotsRunReflectionRpc,
