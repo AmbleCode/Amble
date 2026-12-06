@@ -35,6 +35,11 @@ export interface ComputerUseRouteDependencies {
   bots: BotComputerAccess;
   /** The Bots that need that switch, with their names. */
   listBotChoices: (switchedOn: readonly string[]) => Promise<BotComputerChoice[]>;
+  /**
+   * Called after a Bot is switched off, so a card it left open is withdrawn instead of staying
+   * answerable. The next request from that Bot is refused before it reaches the prompt.
+   */
+  onBotSwitchedOff?: (agentId: string) => void;
 }
 
 /**
@@ -88,7 +93,10 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
     }
     void dependencies.bots
       .set(parsed.data.agentId, parsed.data.enabled)
-      .then((botAgentIds) => sendBots(res, botAgentIds))
+      .then((botAgentIds) => {
+        if (!parsed.data.enabled) dependencies.onBotSwitchedOff?.(parsed.data.agentId);
+        return sendBots(res, botAgentIds);
+      })
       .catch(() => res.status(500).json({ code: COMPUTER_USE_BOT_SAVE_FAILED }));
   });
   router.post("/", (req, res) => {

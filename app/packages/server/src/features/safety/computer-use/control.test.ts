@@ -17,7 +17,9 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function createHarness(options: { startup?: Promise<void> } = {}) {
+function createHarness(
+  options: { startup?: Promise<void>; hasPromptSurface?: () => boolean } = {},
+) {
   const settings: ComputerUseSettings = { enabled: true, appAllowlist: ["TextEdit"] };
   let time = 1_000_000;
   const calls: string[] = [];
@@ -28,7 +30,9 @@ function createHarness(options: { startup?: Promise<void> } = {}) {
     readSettings: () => settings,
     saveSettings: (next) => Object.assign(settings, next),
     emitAccessEvent: (_agentId, event) => events.push(event),
+    ...(options.hasPromptSurface ? { hasPromptSurface: options.hasPromptSurface } : {}),
     logger: pino({ level: "silent" }),
+    platform: "linux",
     now: () => time,
     resolveSupport: () => ({ supported: true }),
     resolveLaunch: () => ({ command: "ocu", args: ["mcp"] }),
@@ -177,13 +181,26 @@ describe("computer control", () => {
     expect(harness.events.at(-1)).toMatchObject({ type: "resolved", state: "denied" });
   });
 
-  it("leaves other agents alone", async () => {
+  it("revokes the host grant for a detached agent and a caller on another computer", async () => {
+    const harness = createHarness({ hasPromptSurface: () => false });
+    await harness.click("agent-1");
+    await harness.service.stopControl("agent-1");
+    await expect(codeOf(harness.click("detached-agent"))).resolves.toBe("COMPUTER_USE_STOPPED");
+    await expect(codeOf(harness.click("remote-caller"))).resolves.toBe("COMPUTER_USE_STOPPED");
+    expect(harness.calls).toEqual(["click"]);
+  });
+
+  it("does not leave another agent acting after Stop, and lets the Owner allow one app again", async () => {
     const harness = createHarness();
     await harness.click("agent-1");
     await harness.click("agent-2");
     await harness.service.stopControl("agent-1");
-    await expect(harness.click("agent-2")).resolves.toBeDefined();
-    expect(harness.events).toEqual([]);
+    expect(harness.closed()).toBe(2);
+    const next = harness.click("agent-2");
+    await vi.waitFor(() => expect(harness.events).toHaveLength(1));
+    expect(harness.events[0]).toMatchObject({ type: "requested", agentId: "agent-2" });
+    expect(harness.answer(true)).toBe(true);
+    await expect(next).resolves.toMatchObject({ content: [{ text: "click ok" }] });
   });
 });
 

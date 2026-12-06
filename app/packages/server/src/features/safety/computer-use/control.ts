@@ -2,8 +2,11 @@
 // counts as controlling while it acted in the last minute, Stop ends what it is about to do, and
 // its next action asks the person again.
 //
-// Amble's own rules on top: a Stop covers the agents the stopped one started, at any depth, and
-// each agent is let continue one application at a time.
+// Amble's own rules on top: Stop revokes the host grant for every agent on this computer, not
+// only the agent whose line was pressed. An agent the stopped one never started, a detached
+// agent, or a caller on another computer can otherwise keep acting through the same desktop; a
+// grant that outlives the person's Stop is not a stop. Each agent is let continue one application
+// at a time.
 import { normalizeAppName } from "./settings.js";
 
 export const COMPUTER_CONTROL_ACTIVE_MS = 60_000;
@@ -36,6 +39,12 @@ export class ComputerControlState {
   private readonly agents = new Map<string, Entry>();
   /** Stops are numbered, so an allowance answers the Stops before it and none after. */
   private stops = 0;
+  /**
+   * The newest Stop on this host. It applies to every agent, including one the stopped agent
+   * never started and one that first acts afterwards: Stop revokes the host grant, not one
+   * caller's copy of it.
+   */
+  private hostStoppedAt = 0;
 
   constructor(private readonly now: () => number) {}
 
@@ -72,12 +81,17 @@ export class ComputerControlState {
     return this.now() - entry.lastActionAt < COMPUTER_CONTROL_ACTIVE_MS ? entry.app : null;
   }
 
-  /** The newest Stop covering this agent: its own or one above it. 0 when there is none. */
+  /**
+   * The newest Stop covering this agent: a Stop on this host, its own, or one above it. 0 when
+   * there is none. The host Stop is read even for an agent first seen after it, so a detached or
+   * remote caller cannot inherit the grant that Stop revoked.
+   */
   stopLevel(agentId: string): number {
     const entry = this.agents.get(agentId);
-    if (!entry) return 0;
-    let level = entry.stoppedAt;
-    for (const id of entry.startedBy) level = Math.max(level, this.agents.get(id)?.stoppedAt ?? 0);
+    let level = Math.max(this.hostStoppedAt, entry?.stoppedAt ?? 0);
+    for (const id of entry?.startedBy ?? []) {
+      level = Math.max(level, this.agents.get(id)?.stoppedAt ?? 0);
+    }
     return level;
   }
 
@@ -88,16 +102,19 @@ export class ComputerControlState {
   }
 
   /**
-   * The agents a Stop on this one covers, itself included. Empty when neither it nor an agent it
-   * started has acted here, so there is nothing to stop.
+   * Revoke the host grant. Every agent's later action is refused until an Owner allows that
+   * application again, and the returned ids name what had been controlling so the caller can
+   * end their sessions. Empty when nothing on this host has acted, so there is nothing to stop.
    */
   stop(agentId: string): string[] {
-    const covered = [...this.agents].filter(
-      ([id, entry]) => id === agentId || entry.startedBy.has(agentId),
+    const active = [...this.agents].filter(
+      ([, entry]) => entry.app !== null || entry.inFlight > 0 || entry.stoppedAt > 0,
     );
-    if (!covered.some(([, entry]) => entry.app !== null || entry.stoppedAt > 0)) return [];
-    this.entry(agentId).stoppedAt = ++this.stops;
-    return [...new Set([agentId, ...covered.map(([id]) => id)])];
+    if (active.length === 0) return [];
+    const level = ++this.stops;
+    this.hostStoppedAt = level;
+    this.entry(agentId).stoppedAt = level;
+    return [...new Set([agentId, ...active.map(([id]) => id)])];
   }
 
   /**

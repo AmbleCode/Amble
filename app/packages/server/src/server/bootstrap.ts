@@ -1596,6 +1596,7 @@ export async function createPaseoDaemon(
           isRefusedBot: (agentId) => isBotsManagedAgent(agentId),
           switchedOn,
         }),
+      onBotSwitchedOff: (agentId) => computerUse.withdrawAgentAccess(agentId),
       saveSettings: (settings) => daemonConfigStore.saveComputerUse(settings),
     }),
   );

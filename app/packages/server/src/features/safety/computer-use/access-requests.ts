@@ -40,7 +40,11 @@ export type AppAccessUnavailableReason =
   | "disabled"
   | "list_full"
   | "request_pending"
-  | "no_prompt_surface";
+  | "no_prompt_surface"
+  /** Amble's own windows and processes, which no Allow can make controllable. */
+  | "protected_app"
+  /** A window title, not a running application the helper can be pinned to. */
+  | "not_an_application";
 
 export type AppAccessResult =
   | { status: "already_allowed" | "allowed" | "denied" | "expired"; app: string }
@@ -177,6 +181,18 @@ export class ComputerUseAppAccessRequests {
       if (entry.agentId !== agentId) continue;
       this.take(id);
       this.emitResolved(agentId, id, entry.app, "denied");
+      entry.resolve({ status: "denied", app: entry.app });
+    }
+  }
+
+  /**
+   * Drops every request in flight. Stop revokes the host grant, so a card left open from before
+   * the Stop must not be answerable afterwards for any agent.
+   */
+  disposeAll(): void {
+    for (const [id, entry] of this.pending) {
+      this.take(id);
+      this.emitResolved(entry.agentId, id, entry.app, "denied");
       entry.resolve({ status: "denied", app: entry.app });
     }
   }

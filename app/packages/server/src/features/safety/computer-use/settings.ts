@@ -20,9 +20,17 @@ export const DEFAULT_COMPUTER_USE_SETTINGS: ComputerUseSettings = {
 export const MAX_ALLOWED_APPS = 50;
 export const MAX_APP_NAME_LENGTH = 200;
 
-/** Case- and whitespace-insensitive key for comparing app names across platforms. */
+/**
+ * Case-, whitespace- and `.exe`-insensitive key for comparing app names across platforms. The
+ * Windows helper accepts "Notepad.exe" for "Notepad"; the allowlist and the Stop allowance must
+ * treat both as the same application or an Owner's Allow would not cover the retry.
+ */
 export function normalizeAppName(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
+  return value
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\.exe$/, "");
 }
 
 /**
@@ -40,7 +48,7 @@ export function normalizeComputerUseSettings(
     if (typeof entry !== "string") continue;
     const trimmed = entry.trim().replace(/\s+/g, " ");
     if (!trimmed || trimmed.length > MAX_APP_NAME_LENGTH) continue;
-    const key = trimmed.toLowerCase();
+    const key = normalizeAppName(trimmed);
     if (seen.has(key)) continue;
     seen.add(key);
     appAllowlist.push(trimmed);
