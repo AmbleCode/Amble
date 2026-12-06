@@ -51,3 +51,41 @@ Output: `matrix.json` and `matrix.md` in the evidence directory, plus the captur
 - Builds run only through the preview's own build confinement. Nothing is signed.
 - Gradle and CocoaPods caches live in the owner's home, which the preview's allowlist exposes to
   builds by design. The harness does not widen that.
+
+## Release check
+
+`projects.json` marks a small, pinned set with `releaseCheck: true`, one or two per kind of
+project, and records the outcome each is expected to give on each platform. Run it with:
+
+```
+node --import tsx scripts/native-preview-validation/run.ts \
+  --root <throwaway root> --out <evidence directory> --check
+```
+
+`--check` runs only the marked projects (or the ids named by `--projects`), writes
+`release-check.md` and `release-check.json` beside the matrix, and exits 1 when any result is worse
+than expected. A result is `as-expected`, `improved` (it went further or turned a failure into a
+refusal or a pass; update the expectation on purpose), `regressed` (the run fails) or
+`no-expectation` (not yet observed, never a pass). Ranking is passes over refused over fails; at
+the same rank, stopping later is better. Nothing is waived and no result is relabelled to fit.
+
+| Kind | Project | Pinned commit | Licence | Platforms | Expected today |
+| --- | --- | --- | --- | --- | --- |
+| Android native | android/architecture-samples | `ee66e1526b84` | Apache-2.0 | android | refused at detect: compileSdk 35 not installed until the person accepts the licence |
+| Android monorepo | android/compose-samples (JetNews) | `78dcce9a6eec` | Apache-2.0 | android | refused at detect: same reason |
+| Android conventions | android/nowinandroid | `2982e63cb691` | Apache-2.0 | android | refused at detect: convention plugins are not read |
+| React Native / Expo | expo/examples (stickersmash) | `32b35603121a` | MIT | android, ios | fails at install-deps: upstream peer-dependency conflict |
+| Flutter | flutter/gallery | `d12640d4b08e` | BSD-3-Clause | android, ios | refused at detect: no Flutter SDK is provided |
+| iOS SwiftUI | nalexn/clean-architecture-swiftui | `9eca97b8cfff` | MIT | ios | none recorded yet |
+| iOS with packages | pointfreeco/swift-composable-architecture (CaseStudies) | `bf66bd83f316` | MIT | ios | none recorded yet |
+| iOS workspace | SDWebImage/SDWebImage | `c3ad5e1a9bf5` | MIT | ios | refused at detect: several Xcode projects in one folder |
+
+The two iOS rows without an expectation reach the simulator (boot passes) but have not had a
+stable run on the Mac: the Mac ran out of disk during the runs. They report `no-expectation`
+until a clean run records what they do, and they must be given an expectation before a release
+relies on this check. The React Native / Expo row has no passing project yet; the Expo example
+fails to install and the React Native Paper example is not in the set until its build failure is
+read.
+
+After an owner accepts the Android SDK licence for platform 35 in Amble's setup, the two Android
+rows are expected to move past detect; that result is `improved` and the expectation then changes.

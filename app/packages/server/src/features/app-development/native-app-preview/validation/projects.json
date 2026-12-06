@@ -13,7 +13,20 @@
       "platforms": ["android", "ios"],
       "categories": ["expo-managed", "js-install-required"],
       "install": "node",
-      "why": "Managed Expo app with no android/ios folders. Exercises passive Expo detection and the explicit project-preparation action."
+      "why": "Managed Expo app with no android/ios folders. Exercises passive Expo detection and the explicit project-preparation action.",
+      "expected": {
+        "android": {
+          "outcome": "fails",
+          "stage": "install-deps",
+          "reason": "npm cannot resolve react-native-reanimated peer dependencies; upstream project issue."
+        },
+        "ios": {
+          "outcome": "fails",
+          "stage": "install-deps",
+          "reason": "npm cannot resolve react-native-reanimated peer dependencies; upstream project issue."
+        }
+      },
+      "releaseCheck": true
     },
     {
       "id": "rn-community-template",
@@ -36,7 +49,8 @@
       "subdir": ".",
       "platforms": ["ios"],
       "categories": ["swift-xcodeproj", "swiftui"],
-      "why": "Plain native Swift app with one .xcodeproj, SwiftUI, no workspace and no Pods."
+      "why": "Plain native Swift app with one .xcodeproj, SwiftUI, no workspace and no Pods.",
+      "releaseCheck": true
     },
     {
       "id": "tca-examples",
@@ -52,7 +66,8 @@
         "multiple-shared-schemes",
         "swift-package-dependencies"
       ],
-      "why": "SwiftUI app whose project exposes several shared schemes and resolves Swift Package dependencies at build time."
+      "why": "SwiftUI app whose project exposes several shared schemes and resolves Swift Package dependencies at build time.",
+      "releaseCheck": true
     },
     {
       "id": "sdwebimage-workspace",
@@ -63,7 +78,15 @@
       "subdir": ".",
       "platforms": ["ios"],
       "categories": ["swift-xcworkspace", "cocoapods", "multiple-shared-schemes"],
-      "why": "An .xcworkspace next to a Podfile with many shared schemes for several platforms. Exercises workspace preference, scheme selection and the not-prepared-Pods refusal."
+      "why": "An .xcworkspace next to a Podfile with many shared schemes for several platforms. Exercises workspace preference, scheme selection and the not-prepared-Pods refusal.",
+      "expected": {
+        "ios": {
+          "outcome": "refused",
+          "stage": "detect",
+          "reason": "Several Xcode projects share the folder, so the target is ambiguous."
+        }
+      },
+      "releaseCheck": true
     },
     {
       "id": "nowinandroid",
@@ -74,7 +97,15 @@
       "subdir": ".",
       "platforms": ["android"],
       "categories": ["android-multi-module", "kotlin", "gradle", "product-flavors"],
-      "why": "Large multi-module Kotlin/Compose app with demo and prod flavors. Exercises module and variant selection (demoDebug)."
+      "why": "Large multi-module Kotlin/Compose app with demo and prod flavors. Exercises module and variant selection (demoDebug).",
+      "expected": {
+        "android": {
+          "outcome": "refused",
+          "stage": "detect",
+          "reason": "Convention plugins are not read, so the application module is not found."
+        }
+      },
+      "releaseCheck": true
     },
     {
       "id": "architecture-samples",
@@ -85,7 +116,15 @@
       "subdir": ".",
       "platforms": ["android"],
       "categories": ["android-single-module", "kotlin", "gradle"],
-      "why": "Small Kotlin Android app with a single :app module; the baseline Gradle case."
+      "why": "Small Kotlin Android app with a single :app module; the baseline Gradle case.",
+      "expected": {
+        "android": {
+          "outcome": "refused",
+          "stage": "detect",
+          "reason": "compileSdk 35 is not installed; Amble offers it after the person accepts the Android SDK licence."
+        }
+      },
+      "releaseCheck": true
     },
     {
       "id": "compose-samples-monorepo",
@@ -97,7 +136,15 @@
       "pinNote": "Pinned to a commit with compileSdk 35 and stable dependencies, so Amble must install Android platform 35 after the person accepts the licence.",
       "platforms": ["android"],
       "categories": ["monorepo", "kotlin", "gradle"],
-      "why": "One app inside a repository of independent apps. Exercises a workspace rooted at a subdirectory of a monorepo."
+      "why": "One app inside a repository of independent apps. Exercises a workspace rooted at a subdirectory of a monorepo.",
+      "expected": {
+        "android": {
+          "outcome": "refused",
+          "stage": "detect",
+          "reason": "compileSdk 35 is not installed; Amble offers it after the person accepts the Android SDK licence."
+        }
+      },
+      "releaseCheck": true
     },
     {
       "id": "flutter-gallery",
@@ -108,7 +155,20 @@
       "subdir": ".",
       "platforms": ["android", "ios"],
       "categories": ["flutter"],
-      "why": "Flutter application with android/ and ios/ folders. Exercises the opt-in Flutter driver and its SDK readiness refusals."
+      "why": "Flutter application with android/ and ios/ folders. Exercises the opt-in Flutter driver and its SDK readiness refusals.",
+      "expected": {
+        "android": {
+          "outcome": "refused",
+          "stage": "detect",
+          "reason": "No Flutter SDK is provided on the host."
+        },
+        "ios": {
+          "outcome": "refused",
+          "stage": "detect",
+          "reason": "No Flutter SDK is provided on the host."
+        }
+      },
+      "releaseCheck": true
     },
     {
       "id": "react-native-paper-monorepo",

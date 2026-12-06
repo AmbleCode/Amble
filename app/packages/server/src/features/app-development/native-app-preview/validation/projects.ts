@@ -1,7 +1,20 @@
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
+import { VALIDATION_STAGES } from "./matrix.js";
 
 const ALLOWED_LICENSES = ["MIT", "Apache-2.0", "BSD-3-Clause", "BSD-2-Clause", "ISC"] as const;
+
+const ExpectedSchema = z
+  .object({
+    outcome: z.enum(["passes", "refused", "fails"]),
+    stage: z.enum(VALIDATION_STAGES).optional(),
+    reason: z.string().min(10),
+  })
+  .strict()
+  .refine(
+    (value) => value.outcome === "passes" || value.stage !== undefined,
+    "a stop needs its stage",
+  );
 
 const ProjectSchema = z
   .object({
@@ -21,6 +34,13 @@ const ProjectSchema = z
     categories: z.array(z.string().min(1)).min(1),
     install: z.enum(["node", "yarn-workspace-root"]).optional(),
     pinNote: z.string().min(10).optional(),
+    /** The outcome the release check expects per platform; absent until it has been observed. */
+    expected: z
+      .object({ android: ExpectedSchema.optional(), ios: ExpectedSchema.optional() })
+      .strict()
+      .optional(),
+    /** Part of the permanent release check (a small, stable, pinned set). */
+    releaseCheck: z.boolean().optional(),
     why: z.string().min(10),
   })
   .strict();

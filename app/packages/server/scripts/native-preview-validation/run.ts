@@ -7,7 +7,11 @@
  *
  *   node --import tsx scripts/native-preview-validation/run.ts \
  *     --root <throwaway root> --out <evidence directory> [--platform android|ios] \
- *     [--projects id,id] [--wait-minutes 40]
+ *     [--projects id,id] [--wait-minutes 40] [--check]
+ *
+ * --check is the release check: it runs the pinned release-check projects, compares each result
+ * with the outcome recorded in the manifest, writes release-check.md and release-check.json, and
+ * exits 1 when any result is worse than expected. Better results are reported, never hidden.
  *
  * Everything downloaded is untrusted: it is built only through the preview's own confined
  * build, with the preview's explicit tool environment.
@@ -35,6 +39,7 @@ interface Options {
   projects?: string[];
   waitMinutes: number;
   keepClones: boolean;
+  check: boolean;
 }
 
 function parseArguments(argv: string[]): Options {
@@ -44,7 +49,7 @@ function parseArguments(argv: string[]): Options {
     const arg = argv[index];
     if (!arg.startsWith("--")) throw new Error(`Unexpected argument ${arg}`);
     const name = arg.slice(2);
-    if (name === "keep-clones") flags.add(name);
+    if (name === "keep-clones" || name === "check") flags.add(name);
     else values.set(name, argv[++index] ?? "");
   }
   const root = values.get("root");
@@ -61,6 +66,7 @@ function parseArguments(argv: string[]): Options {
     ...(values.get("projects") ? { projects: values.get("projects")!.split(",") } : {}),
     waitMinutes: Number(values.get("wait-minutes") ?? "40"),
     keepClones: flags.has("keep-clones"),
+    check: flags.has("check"),
   };
 }
 
@@ -88,7 +94,10 @@ async function main(): Promise<void> {
   const { desktopDaemonListen } = await import("../../src/server/desktop-daemon-listen.js");
 
   const manifest = await loadManifest(MANIFEST);
-  const projects = selectProjects(manifest, { ids: options.projects, platform: options.platform });
+  const projects = selectProjects(manifest, {
+    ids: options.projects,
+    platform: options.platform,
+  }).filter((project) => !options.check || options.projects || project.releaseCheck);
   const platform = (project: (typeof projects)[number]): "android" | "ios" =>
     options.platform ?? (project.platforms.includes("android") ? "android" : "ios");
 
@@ -358,6 +367,41 @@ async function main(): Promise<void> {
   await client.close();
   await daemon.close();
   if (!options.keepClones) await rm(cloneRoot, { recursive: true, force: true });
+  if (options.check) await finishCheck(options.out, projects, runs);
+}
+
+async function finishCheck(
+  out: string,
+  projects: Array<{ id: string; expected?: Partial<Record<"android" | "ios", unknown>> }>,
+  runs: Array<{ projectId: string; platform: "android" | "ios" }>,
+): Promise<void> {
+  const { compareToExpected, checkFailed, renderCheck } =
+    await import("../../src/features/app-development/native-app-preview/validation/release-check.js");
+  const results = (runs as Parameters<typeof compareToExpected>[0][]).map((run) =>
+    compareToExpected(
+      run,
+      projects.find((project) => project.id === run.projectId)?.expected?.[run.platform] as
+        | Parameters<typeof compareToExpected>[1]
+        | undefined,
+    ),
+  );
+  await writeFile(
+    path.join(out, "release-check.json"),
+    `${JSON.stringify(results, null, 2)}
+`,
+  );
+  await writeFile(
+    path.join(out, "release-check.md"),
+    `${renderCheck(results)}
+`,
+  );
+  process.stderr.write(`${renderCheck(results)}
+`);
+  if (checkFailed(results)) {
+    process.stderr.write("release check: REGRESSED\n");
+    process.exit(1);
+  }
+  process.stderr.write("release check: no regression\n");
 }
 
 main().catch((error) => {
