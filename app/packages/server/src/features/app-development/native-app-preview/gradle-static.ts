@@ -65,13 +65,28 @@ export function tokenizeGradle(source: string): Token[] | undefined {
   }
   return tokens;
 }
+/** `alias(libs.plugins.<name>)` names a version-catalog plugin, not a computed value. */
+function pluginAliasReference(tokens: Token[], index: number): number | undefined {
+  if (tokens[index]?.value !== "alias" || tokens[index + 1]?.value !== "(") return undefined;
+  const names: string[] = [];
+  let cursor = index + 2;
+  for (; cursor < tokens.length; cursor++) {
+    const token = tokens[cursor]!;
+    if (token.kind === "word") names.push(token.value);
+    else if (!(token.kind === "symbol" && token.value === ".")) break;
+  }
+  if (tokens[cursor]?.value !== ")" || names[0] !== "libs" || names[1] !== "plugins")
+    return undefined;
+  return names.length > 2 ? cursor : undefined;
+}
 const unsupported = (tokens: Token[]) =>
   tokens.some(
-    (token) =>
+    (token, index) =>
       token.kind === "word" &&
       ["if", "when", "for", "while", "each", "projectDir", "alias", "includeBuild"].includes(
         token.value,
-      ),
+      ) &&
+      !(token.value === "alias" && pluginAliasReference(tokens, index) !== undefined),
   );
 
 function includeAt(tokens: Token[], start: number, result: Set<string>): number | undefined {
@@ -139,6 +154,50 @@ export function staticGradleModules(
   return result.size ? [...result] : undefined;
 }
 
+/**
+ * Plugin ids declared in a version catalog's [plugins] table, keyed by the accessor path Gradle
+ * generates (`android-application` becomes `android.application`). Only single-line entries are
+ * read; anything else is left out, so an alias the parser cannot resolve stays unsupported.
+ */
+export function parseVersionCatalogPlugins(source: string): Map<string, string> {
+  const plugins = new Map<string, string>();
+  let inPlugins = false;
+  for (const raw of source.split(/\r?\n/u)) {
+    const line = raw.trim();
+    if (line.startsWith("[")) {
+      inPlugins = line === "[plugins]";
+      continue;
+    }
+    if (!inPlugins || line === "" || line.startsWith("#")) continue;
+    const entry = /^([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(.+)$/u.exec(line);
+    if (!entry) continue;
+    const value = entry[2]!.trim();
+    const table = /^\{[^}]*\bid\s*=\s*"([^"]+)"[^}]*\}$/u.exec(value);
+    const short = /^"([^":]+):[^"]*"$/u.exec(value);
+    const id = table?.[1] ?? short?.[1];
+    if (id) plugins.set(entry[1]!.replace(/[-_]/gu, "."), id);
+  }
+  return plugins;
+}
+
+function catalogAliasPlugin(
+  tokens: Token[],
+  index: number,
+  depth: number,
+  pluginsDepth: number | undefined,
+  catalog: ReadonlyMap<string, string> | undefined,
+): boolean {
+  if (!catalog || pluginsDepth === undefined || depth !== pluginsDepth) return false;
+  const end = pluginAliasReference(tokens, index);
+  if (end === undefined) return false;
+  if (tokens[end + 1]?.value === "apply" && tokens[end + 2]?.value === "false") return false;
+  const names = tokens
+    .slice(index + 2, end)
+    .filter((token) => token.kind === "word")
+    .map((token) => token.value)
+    .slice(2);
+  return catalog.get(names.join(".")) === "com.android.application";
+}
 function blockPlugin(
   tokens: Token[],
   index: number,
@@ -161,7 +220,7 @@ function appliedPlugin(tokens: Token[], index: number, depth: number): boolean {
   const value = tokens[index + 3];
   return value?.kind === "string" && value.value === "com.android.application";
 }
-function applicationPlugin(tokens: Token[]): boolean {
+function applicationPlugin(tokens: Token[], catalog?: ReadonlyMap<string, string>): boolean {
   let depth = 0;
   let pluginsDepth: number | undefined;
   for (let index = 0; index < tokens.length; index++) {
@@ -177,7 +236,11 @@ function applicationPlugin(tokens: Token[]): boolean {
     if (token.kind !== "word") continue;
     if (token.value === "plugins" && tokens[index + 1]?.value === "{" && depth === 0)
       pluginsDepth = depth + 1;
-    if (blockPlugin(tokens, index, depth, pluginsDepth) || appliedPlugin(tokens, index, depth))
+    if (
+      blockPlugin(tokens, index, depth, pluginsDepth) ||
+      appliedPlugin(tokens, index, depth) ||
+      catalogAliasPlugin(tokens, index, depth, pluginsDepth, catalog)
+    )
       return true;
   }
   return false;
@@ -318,7 +381,10 @@ function applicationIds(tokens: Token[]): {
   return { dynamic, applicationId, variants: parsed.variants };
 }
 
-export function staticAndroidApplication(source: string): {
+export function staticAndroidApplication(
+  source: string,
+  options?: { catalogPlugins?: ReadonlyMap<string, string> },
+): {
   application: boolean;
   dynamic: boolean;
   applicationId: string | null;
@@ -328,7 +394,7 @@ export function staticAndroidApplication(source: string): {
   if (!tokens) return { application: false, dynamic: true, applicationId: null, variants: [] };
   const ids = applicationIds(tokens);
   return {
-    application: applicationPlugin(tokens),
+    application: applicationPlugin(tokens, options?.catalogPlugins),
     dynamic: ids.dynamic,
     applicationId: ids.applicationId,
     variants: ids.variants,
