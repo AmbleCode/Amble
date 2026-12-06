@@ -13,6 +13,8 @@ import type { BotsScopedFooterActions } from "./footer-scope";
 const appearance = vi.hoisted(() => ({ mode: "dark" }));
 function noop() {}
 const manageConnections = vi.fn();
+// Confirmation answers no unless a test says yes.
+const confirmAction = vi.fn(async (_input: unknown) => false);
 const conversationArea = <div style={{ padding: 24, flex: 1 }}>Conversation area</div>;
 const chat = (draftId: string, dotId: string, title: string, createdAt: number) => ({
   draftId,
@@ -125,7 +127,7 @@ async function mount(
         {
           change: repository.change,
           createId: () => "created",
-          confirm: async () => false,
+          confirm: (input) => confirmAction(input),
           prepareChat: noop,
           schedules: noop,
           knowledge: noop,
@@ -399,7 +401,12 @@ test("plus menu adds a bot or a project", async () => {
   try {
     await page.getByTestId("song-board-add").click();
     await shot("6-add-menu");
+    // A new project asks first, since it also makes its own Space; this person says yes.
+    confirmAction.mockResolvedValueOnce(true);
     await page.getByTestId("song-board-new-project").click();
+    expect(confirmAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ confirmLabel: "Create project" }),
+    );
     await expect.element(page.getByText("Project settings")).toBeVisible();
     await shot("7-new-project");
   } finally {
