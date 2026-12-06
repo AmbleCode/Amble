@@ -2557,7 +2557,6 @@ ec5619ec777b55e940ebedefcafae31c5e29b5b94a9eb1325efe134c5ff6137c  app/packages/a
 3fa19baf284b7e09829f68edc4dbdc106502d36d99286ed4b7632d3277b19048  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts
 3fed01653ba06ad7546d8c2cbfd41265f5d94177f418f3cec5e548aaa2c0f2e7  app/packages/app/src/test/agent-queue-daemon.ts
 417dd028b03d118d5b74d60bcae677b7ba6c255b7d1c960c3de7fe83918ce745  app/packages/app/src/test/seed-session.ts
-38fe8bc1d75ea7cdab955dfe0721733cba9e211e4acf49d48f2adec8f3543d41  app/packages/app/src/test/sync-host.ts
 0e97ac0c038611e7b6d2ad640d594e5726191919db0359a09f987dc08b29d213  app/packages/app/src/test/window-local-storage.ts
 b5f97bd5b5c7d4dc8d418f953227330606aef01c3282dfb8fcfd149c8c3cc110  app/packages/app/src/timeline/fetch-agent-timeline-once.test.ts
 32bea9919fb182d175e84e221c834a52c6d5bb8547251d22539088d207463328  app/packages/app/src/timeline/fetch-agent-timeline-once.ts

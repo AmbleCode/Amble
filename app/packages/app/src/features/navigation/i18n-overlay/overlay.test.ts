@@ -51,16 +51,19 @@ import { mergeResources } from "./merge";
 // reader labels. Those four new leaves are excluded below as newer Amble keys. The en and other
 // locale pins also refreshed the drift that was already present on origin/main; the served text
 // differs only by the reviewed additions and the two category labels above.
+// Re-pinned 2026-12-06 on the merged 0.2.4 tree for en, ja and zh-CN: the served text now also
+// carries the computer-control, Bots and help-center wording from the confinement and known-issue
+// areas, on top of the reviewed changes above. Every other locale kept its pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "690aeb4c0ca5062e335a91cd9196cf752111196eb24481d2869bdf31bcc2afbd",
-  en: "8bde2e4237fe87b9176bf6e30a4283c28c9cf9b1a7c7f6c083cffcea807c2a95",
+  en: "fb5a77f0deb426435afe7b8fb4a18f394d8697d9f0466979f2ff4d103eb743cc",
   es: "a7e6cd6bf1924f026e027aed2e00de5baa08431900f80f1c6cf0c7d7afc89e4b",
   fr: "88b473c76c3fb07a7e0ce66e0767570f0f901d4401b55accb143f2c9b30fa41c",
-  ja: "c6eb2bb3b7fa506d73688ab48cff72361021340ba47f5143d4c368238d29a4ee",
+  ja: "6a3ba1c3b3ebac82dc8442875f5f4c2ba3b4099d6d27c5e6d32dd30e19af4499",
   ko: "d01e2caf53d7eff54c461e420f11516c6f44b67a2c07cf23ee433804b3d62e7f",
   "pt-BR": "d47eb13d5f93220bf04363d5b3bb98d7091ec5121188fad5ca3b3bcbd16a3343",
   ru: "1c64bd1415fd447d5ab3b1db81632bb49c7252b30b70c0bdbfe2ed31e030fbe1",
-  "zh-CN": "b93f917e329dc3ac860726997ad741e0d77b4e61fcc3721b14f31eab2a7c700f",
+  "zh-CN": "aba824053bd4ff1be30eec1ec0bc116fd3d4699a264e74adbe1988c80c0b36f3",
   uk: "ba825c6cf25e905d9a3e6de611978c51662ec252ed4d6631ca68870c499b4d57",
 };
 

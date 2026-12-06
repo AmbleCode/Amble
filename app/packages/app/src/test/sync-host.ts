@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { leanProtocolCodec } from "@getpaseo/client/internal/daemon-protocol-codec-lean";
 import type { SyncTestHost } from "../../../server/src/server/sync/test-utils/host";
