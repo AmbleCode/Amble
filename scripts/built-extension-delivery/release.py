@@ -9,7 +9,7 @@ import urllib.request
 
 import delivery
 
-CATALOG = "app/packages/app/src/features/extensions/built-catalog.json"
+CATALOG = "app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json"
 REPOSITORY = "AmbleCode/amble-releases"
 CHECKS = {"sourceChecks", "installedHost", "viewingClient", "independentReview", "externalRequirements"}
 

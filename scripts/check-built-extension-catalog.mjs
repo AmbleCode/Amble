@@ -6,47 +6,15 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const catalogPath = 'app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json';
 const catalog = JSON.parse(readFileSync(path.join(root, catalogPath), 'utf8'));
-const authorRecipes = new Set(
-  [
-    'agent-configuration',
-    'agent-tools',
-    'buttons',
-    'catppuccin',
-    'chords-quick-actions',
-    'composer-controls',
-    'deepseek-harness',
-    'diff-watch',
-    'hosts',
-    'inline-thinking',
-    'lifecycle-actions',
-    'lifecycle-logger',
-    'linear',
-    'local-plugin',
-    'markdown-panel',
-    'media-stream',
-    'modal-ui',
-    'new-workspace-issues',
-    'pdf-panel',
-    'provider-acp-transformer',
-    'provider-direct',
-    'settings',
-    'sidebar-views',
-    'timeline-items',
-    'translations',
-    'workspace-row-badges',
-    'worktree-placement',
-    'worktrunk',
-  ].map((name) => `plugin-examples/${name}`),
+// One list: the delivery inventory owns which directories are author recipes and which products
+// are withdrawn, so this check cannot drift from it.
+const inventory = JSON.parse(
+  readFileSync(path.join(root, 'scripts/built-extension-delivery/inventory.json'), 'utf8'),
 );
+const inventoryPath = (directory) => directory.replace(/^app\//u, '');
+const authorRecipes = new Set(inventory.authorRecipes.map(inventoryPath));
 // Retired products: source stays in the repository but they are no longer catalogued or packaged.
-// Keep in step with `withdrawn` in scripts/built-extension-delivery/inventory.json.
-const withdrawn = new Set([
-  'extensions/amble-context',
-  'plugin-examples/git-insights',
-  'plugin-examples/research-mlflow',
-  'plugin-examples/research-perspective',
-  'plugin-examples/whisper-dictation',
-]);
+const withdrawn = new Set(inventory.withdrawn.map((item) => inventoryPath(item.directory)));
 const fail = (message) => {
   throw new Error(`EXTENSION_CATALOG_INVALID: ${message}`);
 };
@@ -145,7 +113,11 @@ for (const parent of ['extensions', 'plugin-examples']) {
     if (!directory.isDirectory()) continue;
     const relative = `${parent}/${directory.name}`;
     const source = path.join(root, 'app', relative);
-    if (!existsSync(path.join(source, 'paseo-plugin.json'))) continue;
+    // Products carry amble-plugin.json; older recipes still carry paseo-plugin.json.
+    const manifestName = ['amble-plugin.json', 'paseo-plugin.json'].find((name) =>
+      existsSync(path.join(source, name)),
+    );
+    if (!manifestName) continue;
     if (authorRecipes.has(relative)) {
       recipeCount++;
       continue;
@@ -158,7 +130,7 @@ for (const parent of ['extensions', 'plugin-examples']) {
     if (!entry) fail(`Unlisted product or unclassified author recipe: ${relative}`);
     checkAgentOperations(entry, source);
     checkDemo(entry);
-    const manifest = JSON.parse(readFileSync(path.join(source, 'paseo-plugin.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(path.join(source, manifestName), 'utf8'));
     if (entry.demo?.images) {
       const fromManifest = manifest.demo && {
         ...manifest.demo,
@@ -215,7 +187,7 @@ for (const parent of ['extensions', 'plugin-examples']) {
   }
 }
 if (productCount !== products.size || recipeCount !== authorRecipes.size)
-  fail('Catalogue or author recipe source is missing.');
+  fail(`Catalogue or author recipe source is missing. ${productCount}/${products.size} ${recipeCount}/${authorRecipes.size}`);
 console.log(
   JSON.stringify({
     result: 'PASS',
