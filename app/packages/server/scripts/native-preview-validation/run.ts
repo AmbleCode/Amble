@@ -69,7 +69,9 @@ async function main(): Promise<void> {
   const removed = scrubProcessEnvironment(process.env);
   const leaked = forbiddenEnvironmentNames(harnessChildEnvironment(process.env));
   if (leaked.length > 0) throw new Error(`Child environment still has: ${leaked.join(", ")}`);
-  process.stderr.write(`harness: removed ${removed.length} environment variables from this process\n`);
+  process.stderr.write(
+    `harness: removed ${removed.length} environment variables from this process\n`,
+  );
 
   const [{ loadManifest, selectProjects }, { renderMatrix, completeStages }, flow, fetchModule] =
     await Promise.all([
@@ -95,7 +97,9 @@ async function main(): Promise<void> {
   const scratch = path.join(options.root, "scratch");
   const hooks = path.join(options.root, "no-hooks");
   const daemonHomeRoot = path.join(options.root, "daemon-home");
-  await Promise.all([cloneRoot, scratch, hooks, daemonHomeRoot].map((dir) => mkdir(dir, { recursive: true })));
+  await Promise.all(
+    [cloneRoot, scratch, hooks, daemonHomeRoot].map((dir) => mkdir(dir, { recursive: true })),
+  );
   const childEnvironment = harnessChildEnvironment(process.env);
 
   const daemonLog: string[] = [];
@@ -133,10 +137,14 @@ async function main(): Promise<void> {
   const ipcPath = desktopDaemonListen(daemon.paseoHome);
 
   const startedAt = new Date().toISOString();
-  const runs: import("../../src/features/app-development/native-app-preview/validation/matrix.js").ProjectRun[] = [];
+  const runs: import("../../src/features/app-development/native-app-preview/validation/matrix.js").ProjectRun[] =
+    [];
   let harnessCommit: string | undefined;
   try {
-    harnessCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: here, encoding: "utf8" }).trim();
+    harnessCommit = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: here,
+      encoding: "utf8",
+    }).trim();
   } catch {
     harnessCommit = undefined;
   }
@@ -154,18 +162,24 @@ async function main(): Promise<void> {
 
   for (const project of projects) {
     const targetPlatform = platform(project);
-    const stages: import("../../src/features/app-development/native-app-preview/validation/matrix.js").StageResult[] = [];
+    const stages: import("../../src/features/app-development/native-app-preview/validation/matrix.js").StageResult[] =
+      [];
     const run = { projectId: project.id, platform: targetPlatform, commit: project.sha, stages };
     runs.push(run);
     const record = async <T>(
       stage: import("../../src/features/app-development/native-app-preview/validation/matrix.js").ValidationStage,
-      work: () => Promise<{ value?: T; result?: Partial<import("../../src/features/app-development/native-app-preview/validation/matrix.js").StageResult> } | void>,
+      work: () => Promise<{
+        value?: T;
+        result?: Partial<
+          import("../../src/features/app-development/native-app-preview/validation/matrix.js").StageResult
+        >;
+      } | void>,
     ): Promise<T | undefined> => {
       const began = Date.now();
       process.stderr.write(`[${project.id}] ${stage}...\n`);
       try {
         const out = (await work()) ?? {};
-        stages.push({ stage, status: "pass", ms: Date.now() - began, ...(out.result ?? {}) });
+        stages.push({ stage, status: "pass", ms: Date.now() - began, ...out.result });
         return out.value;
       } catch (error) {
         stages.push({
@@ -194,18 +208,28 @@ async function main(): Promise<void> {
     });
     if (!cloned) continue;
 
-    const install = dependencyInstallCommand({ project, cloneRoot: clone, scratchDirectory: scratch });
+    const install = dependencyInstallCommand({
+      project,
+      cloneRoot: clone,
+      scratchDirectory: scratch,
+    });
     if (install) {
       const ok = await record("install-deps", async () => {
         const result = await runHarnessProcess(install, childEnvironment, 30 * 60_000);
         if (result.code !== 0) {
-          throw new Error(`dependency install exited ${result.code}: ${(result.stderr || result.stdout).slice(-600)}`);
+          throw new Error(
+            `dependency install exited ${result.code}: ${(result.stderr || result.stdout).slice(-600)}`,
+          );
         }
         return { value: true };
       });
       if (!ok) continue;
     } else {
-      stages.push({ stage: "install-deps", status: "not-applicable", detail: "the project needs no JavaScript install" });
+      stages.push({
+        stage: "install-deps",
+        status: "not-applicable",
+        detail: "the project needs no JavaScript install",
+      });
     }
 
     const projectDirectory = project.subdir === "." ? clone : path.join(clone, project.subdir);
@@ -219,29 +243,45 @@ async function main(): Promise<void> {
         (requirement) => requirement.status === "missing" || requirement.status === "unsupported",
       );
       const forPlatform = inventory.targets.filter((target) => target.platform === targetPlatform);
-      if (forPlatform.length === 0 || blocked.some((requirement) => requirement.id.includes(targetPlatform))) {
+      if (
+        forPlatform.length === 0 ||
+        blocked.some((requirement) => requirement.id.includes(targetPlatform))
+      ) {
         return {
           value: { id: opened.workspace.id, inventory },
           result: {
             status: "refused" as const,
             detail: [
               forPlatform.length === 0 ? `no ${targetPlatform} target found` : "",
-              ...blocked.map((requirement) => `${requirement.label}: ${requirement.status} - ${requirement.detail}`),
+              ...blocked.map(
+                (requirement) =>
+                  `${requirement.label}: ${requirement.status} - ${requirement.detail}`,
+              ),
             ]
               .filter(Boolean)
               .join("; "),
-            data: { targets: inventory.targets.map((target) => target.id), requirements: inventory.requirements },
+            data: {
+              targets: inventory.targets.map((target) => target.id),
+              requirements: inventory.requirements,
+            },
           },
         };
       }
       return {
         value: { id: opened.workspace.id, inventory },
-        result: { detail: `${forPlatform.length} ${targetPlatform} target(s)`, data: { targets: forPlatform } },
+        result: {
+          detail: `${forPlatform.length} ${targetPlatform} target(s)`,
+          data: { targets: forPlatform },
+        },
       };
     });
     if (!workspace || stages.at(-1)?.status !== "pass") continue;
 
-    const choice = flow.chooseSelection(workspace.inventory.targets, targetPlatform, path.basename(projectDirectory));
+    const choice = flow.chooseSelection(
+      workspace.inventory.targets,
+      targetPlatform,
+      path.basename(projectDirectory),
+    );
     stages.push(
       choice.selection
         ? { stage: "select", status: "pass", detail: JSON.stringify(choice.selection) }
@@ -258,7 +298,10 @@ async function main(): Promise<void> {
       includeFlutter: project.categories.includes("flutter"),
       waitMs: options.waitMinutes * 60_000,
       pollMs: 2000,
-      onPhase: (phase) => process.stderr.write(`[${project.id}] phase ${phase} +${Math.round((Date.now() - launchBegan) / 1000)}s\n`),
+      onPhase: (phase) =>
+        process.stderr.write(
+          `[${project.id}] phase ${phase} +${Math.round((Date.now() - launchBegan) / 1000)}s\n`,
+        ),
     });
     stages.push(...flow.launchStages(outcome, daemonLog));
     await writeResults(false);
@@ -273,20 +316,30 @@ async function main(): Promise<void> {
       });
       try {
         const began = Date.now();
-        const png = await channel.capture({ width: channel.viewport.width, height: channel.viewport.height });
+        const png = await channel.capture({
+          width: channel.viewport.width,
+          height: channel.viewport.height,
+        });
         const stats = await frameStats(png);
         if (!isNonBlank(stats)) {
           throw new Error(`the first frame is blank: ${JSON.stringify(stats)}`);
         }
         const file = path.join(options.out, `${project.id}-first-frame.png`);
         await writeFile(file, png);
-        return { result: { detail: `${stats.width}x${stats.height}, ${stats.distinctLuma} luma levels, first capture ${Date.now() - began} ms`, data: { ...stats, file } } };
+        return {
+          result: {
+            detail: `${stats.width}x${stats.height}, ${stats.distinctLuma} luma levels, first capture ${Date.now() - began} ms`,
+            data: { ...stats, file },
+          },
+        };
       } finally {
         channel.close();
       }
     });
 
-    await client.nativePreview.control({ workspaceId: workspace.id, action: { kind: "stop" } }).catch(() => undefined);
+    await client.nativePreview
+      .control({ workspaceId: workspace.id, action: { kind: "stop" } })
+      .catch(() => undefined);
     completeStages(stages);
   }
 
@@ -297,6 +350,8 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-  process.stderr.write(`harness failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
+  process.stderr.write(
+    `harness failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+  );
   process.exit(1);
 });

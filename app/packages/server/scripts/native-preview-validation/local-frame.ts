@@ -29,7 +29,9 @@ export function readLocalOffer(socketPath: string): Promise<PreviewOffer> {
         }
       });
     });
-    request.setTimeout(3000, () => request.destroy(new Error("PREVIEW_LOCAL_IDENTITY_UNAVAILABLE")));
+    request.setTimeout(3000, () =>
+      request.destroy(new Error("PREVIEW_LOCAL_IDENTITY_UNAVAILABLE")),
+    );
     request.on("error", reject);
   });
 }
@@ -59,26 +61,36 @@ export function openLocalNativeTransport(
   socket.on("close", (code) => {
     for (const listener of closes) listener(code);
   });
+  const transport: NativeSimulatorTransport = {
+    send: (data) =>
+      new Promise<void>((done, fail) =>
+        socket.send(data, (error) => {
+          if (error) fail(error);
+          else done();
+        }),
+      ),
+    close: () => socket.close(),
+    message: (listener) => {
+      messages.add(listener);
+      return () => messages.delete(listener);
+    },
+    closed: (listener) => {
+      closes.add(listener);
+      return () => closes.delete(listener);
+    },
+  };
   return new Promise((resolve, reject) => {
-    socket.once("open", () =>
-      resolve({
-        send: (data) =>
-          new Promise<void>((done, fail) =>
-            socket.send(data, (error) => (error ? fail(error) : done())),
-          ),
-        close: () => socket.close(),
-        message: (listener) => {
-          messages.add(listener);
-          return () => messages.delete(listener);
-        },
-        closed: (listener) => {
-          closes.add(listener);
-          return () => closes.delete(listener);
-        },
-      }),
-    );
-    socket.on("error", reject);
-    socket.once("close", () => reject(new Error("PREVIEW_DISCONNECTED")));
+    let opened = false;
+    socket.once("open", () => {
+      opened = true;
+      resolve(transport);
+    });
+    socket.once("error", (error) => {
+      if (!opened) reject(error);
+    });
+    socket.once("close", () => {
+      if (!opened) reject(new Error("PREVIEW_DISCONNECTED"));
+    });
   });
 }
 

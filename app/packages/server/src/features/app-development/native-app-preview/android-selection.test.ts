@@ -202,11 +202,11 @@ describe("inspectAndroidSelections", () => {
 
   const catalog = [
     "[versions]",
-    "agp = \"8.8.0\"",
+    'agp = "8.8.0"',
     "[plugins]",
-    "android-application = { id = \"com.android.application\", version.ref = \"agp\" }",
-    "kotlin-android = { id = \"org.jetbrains.kotlin.android\", version = \"2.0.0\" }",
-    "legacy-short = \"com.example.legacy:1.0\"",
+    'android-application = { id = "com.android.application", version.ref = "agp" }',
+    'kotlin-android = { id = "org.jetbrains.kotlin.android", version = "2.0.0" }',
+    'legacy-short = "com.example.legacy:1.0"',
   ].join("\n");
 
   test("resolves a version catalog plugin alias to the Android application plugin", async () => {
@@ -247,7 +247,10 @@ android { defaultConfig { applicationId = "com.example.cat" } }`,
   });
 
   test("keeps an alias the catalog cannot resolve, or another catalog name, unsupported", async () => {
-    for (const plugin of ["alias(libs.plugins.missing.entry)", "alias(other.plugins.android.application)"]) {
+    for (const plugin of [
+      "alias(libs.plugins.missing.entry)",
+      "alias(other.plugins.android.application)",
+    ]) {
       const { root, filesystem } = fixture({
         "settings.gradle.kts": settings,
         "gradle/libs.versions.toml": catalog,
@@ -279,9 +282,9 @@ val x = alias(computed())`,
     expect(androidSelectionRefusal([{ code: "ANDROID_SELECTION_NOT_APPLICATION" }])).toContain(
       "gradle/libs.versions.toml",
     );
-    expect(androidSelectionRefusal([{ code: "ANDROID_SELECTION_DYNAMIC_CONFIGURATION" }])).toContain(
-      "conditions, loops or computed application ids",
-    );
+    expect(
+      androidSelectionRefusal([{ code: "ANDROID_SELECTION_DYNAMIC_CONFIGURATION" }]),
+    ).toContain("conditions, loops or computed application ids");
     expect(androidSelectionRefusal([])).toBe(
       "Amble found no Android application module it can select safely.",
     );
@@ -302,15 +305,22 @@ val x = alias(computed())`,
       "}",
     ].join("\n");
     const header = [
-      "plugins { id(\"com.android.application\") }",
+      'plugins { id("com.android.application") }',
       'android { defaultConfig { applicationId = "com.example.signed" }',
     ].join("\n");
     const { root, filesystem } = fixture({
       "settings.gradle.kts": settings,
       "app/build.gradle.kts": `${header}\n${signing}\n}`,
     });
-    expect((await inspectAndroidSelections({ projectDirectory: root, filesystem })).selections).toEqual([
-      { projectPath: ".", modulePath: "app", variantName: "debug", applicationId: "com.example.signed" },
+    expect(
+      (await inspectAndroidSelections({ projectDirectory: root, filesystem })).selections,
+    ).toEqual([
+      {
+        projectPath: ".",
+        modulePath: "app",
+        variantName: "debug",
+        applicationId: "com.example.signed",
+      },
     ]);
     const dynamic = fixture({
       "settings.gradle.kts": settings,

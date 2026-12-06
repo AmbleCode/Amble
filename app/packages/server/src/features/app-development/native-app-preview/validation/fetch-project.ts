@@ -94,7 +94,10 @@ export async function fetchPinnedProject(input: {
     const result = await input.run(command);
     if (result.code !== 0) {
       throw new Error(
-        `git ${command.args.filter((arg) => !arg.startsWith("core.") && arg !== "-c").slice(0, 4).join(" ")} failed (${result.code}): ${result.stderr.trim().slice(0, 500)}`,
+        `git ${command.args
+          .filter((arg) => !arg.startsWith("core.") && arg !== "-c")
+          .slice(0, 4)
+          .join(" ")} failed (${result.code}): ${result.stderr.trim().slice(0, 500)}`,
       );
     }
     head = result.stdout.trim();

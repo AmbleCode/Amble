@@ -99,9 +99,8 @@ describe("validation project manifest", () => {
     const manifest = parseManifest(await readFile(path.join(here, "projects.json"), "utf8"));
     const android = selectProjects(manifest, { platform: "android" });
     expect(android.every((project) => project.platforms.includes("android"))).toBe(true);
-    expect(selectProjects(manifest, { ids: ["nowinandroid"] }).map((p) => p.id)).toEqual([
-      "nowinandroid",
-    ]);
+    const first = manifest.projects[0]!.id;
+    expect(selectProjects(manifest, { ids: [first] }).map((p) => p.id)).toEqual([first]);
     expect(() => selectProjects(manifest, { ids: ["nope"] })).toThrow("Unknown project id: nope");
   });
 });

@@ -52,7 +52,7 @@ test("reads single-line version catalog plugin entries by their generated access
       'android-application = { id = "com.android.application", version.ref = "agp" }',
       'kotlin_android = { version = "2.0.0", id = "org.jetbrains.kotlin.android" }',
       'short-form = "com.example.short:1.0"',
-      'multi-line = {',
+      "multi-line = {",
       '  id = "ignored.multi.line"',
       "}",
     ].join("\n"),
