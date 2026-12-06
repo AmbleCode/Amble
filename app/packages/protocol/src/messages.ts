@@ -10138,8 +10138,16 @@ export const UsageListReportsUpdateMessageSchema = z.object({
 // COMPAT(usageReportProblems): previous modern peers require windows for every
 // status and omit structured problems. Keep the wire additive through 2027-03-30.
 // Internal plugin/UI reports remain discriminated via UsageReportSchema above.
+// `not_fetched` is additive: a manual source nobody has refreshed yet. It is a wire
+// value only (sources never return it) and 0.2.3 reports never carry it.
+export const UsageReportWireStatusSchema = z.enum([
+  "available",
+  "unavailable",
+  "error",
+  "not_fetched",
+]);
 export const UsageReportWireSchema = z.object({
-  status: ProviderUsageStatusSchema,
+  status: UsageReportWireStatusSchema,
   planLabel: z.string().optional(),
   windows: z.array(ProviderUsageWindowSchema),
   balances: z.array(ProviderUsageBalanceSchema).optional(),
@@ -10174,7 +10182,14 @@ function usageWindowForPreviousClient(window: ProviderUsageWindow): ProviderUsag
 }
 
 /** Normalize a previous modern host without weakening the internal status union. */
-export function normalizeUsageReportWire(report: UsageReportWire): UsageReport {
+export function normalizeUsageReportWire(report: UsageReportWire & { status: "not_fetched" }): {
+  status: "not_fetched";
+};
+export function normalizeUsageReportWire(report: UsageReportWire): UsageReport;
+export function normalizeUsageReportWire(
+  report: UsageReportWire,
+): UsageReport | { status: "not_fetched" } {
+  if (report.status === "not_fetched") return { status: "not_fetched" };
   if (report.status === "error") return { status: "error", error: report.error ?? "" };
   if (report.status === "unavailable")
     return {
@@ -10200,7 +10215,10 @@ function usageProblemForPreviousClient(problem: UsageProblem): string {
 }
 
 /** Keep previous modern clients readable while sending additive typed problems. */
-export function toUsageReportWire(report: UsageReport): UsageReportWire {
+export function toUsageReportWire(
+  report: UsageReport | { status: "not_fetched" },
+): UsageReportWire {
+  if (report.status === "not_fetched") return { status: "not_fetched", windows: [] };
   if (report.status === "available")
     return {
       ...report,

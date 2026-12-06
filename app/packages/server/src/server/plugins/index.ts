@@ -123,6 +123,8 @@ interface PluginServiceDependencies {
   foundationVersion?: string;
   usageResets?: UsageResetProvider;
   usageAgents?: AgentUsageLookup;
+  /** Registry clock, so tests can advance past the forced-refresh throttle without waiting. */
+  usageNow?: () => number;
   tunnelManager?: TunnelManager;
   settingsDirectory?: string;
   runtime?: PluginRuntimePort;
@@ -197,7 +199,7 @@ export class PluginService {
     this.foundationVersion = dependencies.foundationVersion ?? daemonVersion;
     this.migratedFeatures = dependencies.migratedFeatures ?? MIGRATED_FEATURES;
     this.usageSources = new UsageSourceRegistry(
-      Date.now,
+      dependencies.usageNow ?? Date.now,
       300_000,
       this.logger,
       dependencies.usageAgents,
@@ -1234,49 +1236,47 @@ export class PluginService {
       }
     }
     const registrations = await Promise.all(
-      metadata.map(
-        async (provider): Promise<ProviderRegistration> => ({
-          id: provider.id,
-          label: provider.label,
-          description: provider.description,
-          docsUrl: provider.docsUrl,
-          command: provider.command,
-          launchWrap: provider.launchWrap,
-          requiresConfiguration: provider.requiresConfiguration,
-          catalogRefresh: provider.catalogRefresh,
-          status: provider.hasStatus
-            ? (request) => {
-                if (!this.runtime.getProviderStatus)
-                  throw new Error("Plugin runtime cannot resolve provider status");
-                return this.runtime.getProviderStatus(pluginId, provider.id, request);
-              }
-            : undefined,
-          getCatalogCacheKey: provider.hasCatalogCacheKey
-            ? (options) => {
-                if (!this.runtime.getProviderCatalogCacheKey)
-                  throw new Error("Plugin runtime cannot resolve catalogue keys");
-                return this.runtime.getProviderCatalogCacheKey(pluginId, provider.id, options);
-              }
-            : undefined,
-          installation: provider.installation
-            ? this.providerInstallation(pluginId, provider.id, provider.installation)
-            : undefined,
-          icon: provider.iconPath
-            ? await readPluginProviderIcon(pluginDirectory, provider.iconPath)
-            : undefined,
-          connect: (request) => this.runtime.connectProvider(pluginId, provider.id, request),
-          derive: provider.derive
-            ? {
-                from: provider.derive.from as DerivableAdapter,
-                resolve: () => {
-                  if (!this.runtime.resolveProviderDerivation)
-                    throw new Error("Plugin runtime cannot resolve provider derivations");
-                  return this.runtime.resolveProviderDerivation(pluginId, provider.id);
-                },
-              }
-            : undefined,
-        }),
-      ),
+      metadata.map(async (provider): Promise<ProviderRegistration> => ({
+        id: provider.id,
+        label: provider.label,
+        description: provider.description,
+        docsUrl: provider.docsUrl,
+        command: provider.command,
+        launchWrap: provider.launchWrap,
+        requiresConfiguration: provider.requiresConfiguration,
+        catalogRefresh: provider.catalogRefresh,
+        status: provider.hasStatus
+          ? (request) => {
+              if (!this.runtime.getProviderStatus)
+                throw new Error("Plugin runtime cannot resolve provider status");
+              return this.runtime.getProviderStatus(pluginId, provider.id, request);
+            }
+          : undefined,
+        getCatalogCacheKey: provider.hasCatalogCacheKey
+          ? (options) => {
+              if (!this.runtime.getProviderCatalogCacheKey)
+                throw new Error("Plugin runtime cannot resolve catalogue keys");
+              return this.runtime.getProviderCatalogCacheKey(pluginId, provider.id, options);
+            }
+          : undefined,
+        installation: provider.installation
+          ? this.providerInstallation(pluginId, provider.id, provider.installation)
+          : undefined,
+        icon: provider.iconPath
+          ? await readPluginProviderIcon(pluginDirectory, provider.iconPath)
+          : undefined,
+        connect: (request) => this.runtime.connectProvider(pluginId, provider.id, request),
+        derive: provider.derive
+          ? {
+              from: provider.derive.from as DerivableAdapter,
+              resolve: () => {
+                if (!this.runtime.resolveProviderDerivation)
+                  throw new Error("Plugin runtime cannot resolve provider derivations");
+                return this.runtime.resolveProviderDerivation(pluginId, provider.id);
+              },
+            }
+          : undefined,
+      })),
     );
     const ids = registrations.map((provider) => provider.id);
     const delegated = this.publishLegacyDelegates(pluginId);

@@ -794,6 +794,8 @@ export interface PaseoDaemonDependencies {
    * connect to /mcp/agents as one of its agents. Production leaves it unset and gets a random one.
    */
   agentMcpAuthToken?: string;
+  /** Test hosts can move the plugin usage registry's clock without waiting for the throttle. */
+  usageSourcesNow?: () => number;
   builtinPlugins?: BuiltinPluginLoader;
   bundledAddons?: BundledAddonLoader;
   lazyTerminalWorker?: boolean;
@@ -1125,6 +1127,7 @@ async function assemblePaseoDaemon({
       isProviderActive: (provider, options) =>
         providerSnapshotManager.isProviderActiveForUsage(provider, options),
     },
+    usageNow: dependencies.usageSourcesNow,
     managedSources: new ManagedPluginSources(config.paseoHome, {
       registries: config.pluginRegistries,
       defaultUrl: config.pluginRegistryUrl,

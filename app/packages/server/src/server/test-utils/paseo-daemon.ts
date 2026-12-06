@@ -44,6 +44,8 @@ interface TestPaseoDaemonOptions {
   daemonStatusRpcCapability?: boolean;
   relayConfigCapability?: boolean;
   agentClients?: Partial<Record<AgentProvider, AgentClient>>;
+  /** Moves the plugin usage registry's clock; tests advance past the forced-refresh throttle. */
+  usageSourcesNow?: () => number;
   providerOverrides?: PaseoDaemonConfig["providerOverrides"];
   providerCatalogRefreshTimeoutMs?: PaseoDaemonConfig["providerCatalogRefreshTimeoutMs"];
   paseoHomeRoot?: string;
@@ -126,6 +128,7 @@ export async function createTestPaseoDaemon(
     const agentMcpAuthToken = randomUUID();
     const daemon = await createPaseoDaemon(config, logger, {
       agentMcpAuthToken,
+      usageSourcesNow: options.usageSourcesNow,
       getTailscaleNetwork: options.getTailscaleNetwork,
       allowExtraListeners: options.allowExtraListeners,
       builtinPlugins: options.builtinPlugins ?? new BuiltinPluginLoader(undefined, []),

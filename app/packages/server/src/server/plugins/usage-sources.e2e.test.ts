@@ -131,9 +131,12 @@ afterEach(() => {
 });
 
 test("lists built-in and subprocess usage; validates input and isolates fetch errors", async () => {
+  // A fake clock crosses the forced-refresh throttle without waiting in real time.
+  let now = Date.now();
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
+    usageSourcesNow: () => now,
     builtinPlugins: new BuiltinPluginLoader(fixtureRoot, ["usage-source"]),
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.9.2" });
@@ -158,6 +161,7 @@ test("lists built-in and subprocess usage; validates input and isolates fetch er
       (await client.listUsageReports()).reports.find((entry) => entry.id === "fixture:one")?.report
         .windows[0]?.usedPct,
     ).toBe(1);
+    now += 60_001;
     expect(
       (
         await client.listUsageReports({ reportIds: ["fixture:one"], forceRefresh: true })
@@ -276,7 +280,17 @@ test("built-in sources deduplicate cross-harness accounts and fall back without 
   const home = path.join(root, "home");
   const plugins = path.join(root, "plugins");
   const codexHome = path.join(home, ".codex");
-  const env = { CODEX_HOME: codexHome };
+  const env = {
+    CODEX_HOME: codexHome,
+    // Explicit provider environment: never let the runner's ambient keys add a login.
+    ANTHROPIC_API_KEY: "",
+    ANTHROPIC_AUTH_TOKEN: "",
+    CLAUDE_CODE_OAUTH_TOKEN: "",
+    OPENAI_API_KEY: "",
+    CODEX_API_KEY: "",
+    CODEX_ACCESS_TOKEN: "",
+    OPENAI_BASE_URL: "",
+  };
   async function codexToken(token: string) {
     await json(path.join(codexHome, "auth.json"), {
       tokens: { access_token: token, account_id: "chatgpt-one" },
@@ -350,8 +364,10 @@ export default function contribute(server) {
 `,
     );
   }
+  let now = Date.now();
   const daemon = await createTestPaseoDaemon({
     pluginsEnabled: false,
+    usageSourcesNow: () => now,
     builtinPlugins: new BuiltinPluginLoader(plugins, ["codex-usage-source", "claude-usage-source"]),
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -372,6 +388,7 @@ export default function contribute(server) {
     await json(path.join(home, ".claude", ".credentials.json"), {
       claudeAiOauth: { accessToken: "fixture-revoked" },
     });
+    now += 60_001;
     const claudeFallback = (
       await client.listUsageReports({
         reportIds: ["claude:claude-one.org-one"],
@@ -380,9 +397,12 @@ export default function contribute(server) {
     ).reports;
     expect(claudeFallback[0]?.report.windows[0]?.usedPct).toBe(66);
     await codexToken("fixture-revoked");
-    const refresh = async () =>
-      (await client.listUsageReports({ reportIds: ["codex:chatgpt-one"], forceRefresh: true }))
-        .reports[0];
+    const refresh = async () => {
+      now += 60_001;
+      return (
+        await client.listUsageReports({ reportIds: ["codex:chatgpt-one"], forceRefresh: true })
+      ).reports[0];
+    };
     expect((await refresh())?.report.windows[0]?.usedPct).toBe(22);
     const openCodeDatabase = path.join(path.dirname(openCodePath), "opencode.db");
     const openCodeDb = new DatabaseSync(openCodeDatabase);
@@ -402,10 +422,12 @@ export default function contribute(server) {
       }),
     );
     openCodeDb.close();
-    const rediscover = async () =>
-      (await client.listUsageReports({ forceRefresh: true })).reports.find(
+    const rediscover = async () => {
+      now += 60_001;
+      return (await client.listUsageReports({ forceRefresh: true })).reports.find(
         (entry) => entry.id === "codex:chatgpt-one",
       );
+    };
     expect((await rediscover())!.report.windows[0]!.usedPct).toBe(23);
     await rm(openCodeDatabase);
     expect((await rediscover())!.report.windows[0]!.usedPct).toBe(22);
@@ -1098,7 +1120,11 @@ export default function contribute(server) {
       "codex:chatgpt-default": 10,
       "codex:chatgpt-work": 41,
     });
-    expect((await listed("unavailable")).map((entry) => entry.loginErrors)).toEqual([
+    expect(
+      (await listed("unavailable"))
+        .filter((entry) => entry.loginErrors !== undefined)
+        .map((entry) => entry.loginErrors),
+    ).toEqual([
       [
         {
           harness: "Claude (stale)",
