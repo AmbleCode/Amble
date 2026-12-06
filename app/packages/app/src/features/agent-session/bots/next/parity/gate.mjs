@@ -1,0 +1,204 @@
+// The parity gate for the new Bots layout. `rows.json` lists every behaviour the current layout has
+// (R1 to R92), says whether the new layout covers it, and names the tests that prove it. This module
+// checks that list against the files on disk and decides whether parity is reached. It is plain
+// JavaScript so a script can run it without a build step, and the unit test imports it too.
+//
+// Rules the gate enforces (it never edits a row and never infers a status):
+// - every row id is present exactly once, so no row can be dropped;
+// - every cited test and mount file exists, and every mount really contains what the row says;
+// - a row is "covered" only with a basis: "new-side" needs a test that lives with the new layout,
+//   "shared-owner" needs a proof that the new layout mounts the owner, "layout-independent" needs
+//   neither because nothing about the layout touches the behaviour;
+// - a row that is not "covered" must say what is missing;
+// - parity is reached only when every row is covered and every precondition is met.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+export const STATUSES = ["covered", "partial", "not-covered"];
+export const BASES = ["new-side", "shared-owner", "layout-independent"];
+
+/** Test locations that count as "the new layout's own tests" for a `new-side` row. */
+const NEW_SIDE_PREFIXES = ["bots:next/", "bots:kit/", "bots:seams/", "e2e:bots-next-"];
+
+/** R1 to R92 with R16 split in two, as the plan lists them. */
+export function expectedRowIds() {
+  const ids = [];
+  for (let number = 1; number <= 92; number += 1) {
+    if (number === 16) ids.push("R16a", "R16b");
+    else ids.push(`R${number}`);
+  }
+  return ids;
+}
+
+export function loadManifest(path) {
+  return JSON.parse(readFileSync(path, "utf8"));
+}
+
+function split(manifest, spec) {
+  const colon = spec.indexOf(":");
+  const root = manifest.roots[spec.slice(0, colon)];
+  if (colon < 1 || root === undefined) return null;
+  return `${root}${spec.slice(colon + 1)}`;
+}
+
+/** The absolute path a spec names; a `*` in the last segment matches any file name there. */
+export function resolveSpec(manifest, repoRoot, spec) {
+  const relative = split(manifest, spec);
+  if (relative === null) return null;
+  const full = join(repoRoot, relative);
+  if (!full.includes("*")) return existsSync(full) ? full : null;
+  const folder = dirname(full);
+  if (!existsSync(folder)) return null;
+  const pattern = new RegExp(
+    `^${full
+      .slice(folder.length + 1)
+      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*/g, ".*")}$`,
+  );
+  const found = readdirSync(folder).find((name) => pattern.test(name));
+  return found === undefined ? null : join(folder, found);
+}
+
+function checkMounts(manifest, repoRoot, row, errors) {
+  for (const mount of row.mounts ?? []) {
+    const file = resolveSpec(manifest, repoRoot, mount.file);
+    if (file === null) errors.push(`${row.id}: mounted file not found: ${mount.file}`);
+    else if (!readFileSync(file, "utf8").includes(mount.has))
+      errors.push(`${row.id}: ${mount.file} does not contain "${mount.has}"`);
+  }
+}
+
+function checkBasis(row, errors) {
+  if (!BASES.includes(row.basis)) {
+    errors.push(`${row.id}: a covered row needs a basis (${BASES.join(", ")})`);
+    return;
+  }
+  const ownTest = row.tests.some((t) => NEW_SIDE_PREFIXES.some((p) => t.startsWith(p)));
+  if (row.basis === "new-side" && !ownTest)
+    errors.push(`${row.id}: new-side needs a test under ${NEW_SIDE_PREFIXES.join(" or ")}`);
+  if (row.basis === "shared-owner" && (row.mounts ?? []).length === 0)
+    errors.push(`${row.id}: shared-owner needs a mount proof`);
+}
+
+function checkRow(manifest, repoRoot, row, errors) {
+  const where = row.id;
+  if (!STATUSES.includes(row.status)) errors.push(`${where}: unknown status "${row.status}"`);
+  if (typeof row.title !== "string" || row.title === "") errors.push(`${where}: no title`);
+  if (!Array.isArray(row.tests) || row.tests.length === 0) {
+    errors.push(`${where}: cites no test`);
+    return;
+  }
+  for (const spec of row.tests) {
+    if (resolveSpec(manifest, repoRoot, spec) === null)
+      errors.push(`${where}: test not found: ${spec}`);
+  }
+  const missing = typeof row.missing === "string" ? row.missing.trim() : "";
+  if (row.status === "covered" && missing !== "")
+    errors.push(`${where}: a covered row cannot list what is missing`);
+  if (row.status !== "covered" && missing === "")
+    errors.push(`${where}: ${row.status} needs a statement of what is missing`);
+  checkMounts(manifest, repoRoot, row, errors);
+  if (row.status === "covered") checkBasis(row, errors);
+}
+
+/** Every problem with the manifest itself (not parity): missing rows, missing files, bad claims. */
+export function validate(manifest, repoRoot) {
+  const errors = [];
+  const ids = manifest.rows.map((row) => row.id);
+  for (const id of expectedRowIds()) {
+    if (!ids.includes(id)) errors.push(`${id}: row is missing`);
+  }
+  for (const id of new Set(ids)) {
+    if (ids.filter((other) => other === id).length > 1) errors.push(`${id}: listed twice`);
+    if (!expectedRowIds().includes(id)) errors.push(`${id}: not a plan row`);
+  }
+  for (const row of manifest.rows) checkRow(manifest, repoRoot, row, errors);
+  for (const pre of manifest.preconditions) {
+    const missing = typeof pre.missing === "string" ? pre.missing.trim() : "";
+    if (pre.met && missing !== "") errors.push(`${pre.id}: a met precondition lists a gap`);
+    if (!pre.met && missing === "") errors.push(`${pre.id}: an open precondition needs its gap`);
+    for (const spec of pre.evidence) {
+      if (resolveSpec(manifest, repoRoot, spec) === null)
+        errors.push(`${pre.id}: evidence not found: ${spec}`);
+    }
+  }
+  return errors;
+}
+
+export function summarize(manifest) {
+  const counts = { covered: 0, partial: 0, "not-covered": 0 };
+  const basis = { "new-side": 0, "shared-owner": 0, "layout-independent": 0 };
+  for (const row of manifest.rows) {
+    if (row.status in counts) counts[row.status] += 1;
+    if (row.status === "covered" && row.basis in basis) basis[row.basis] += 1;
+  }
+  const openPreconditions = manifest.preconditions.filter((pre) => !pre.met);
+  return {
+    total: manifest.rows.length,
+    counts,
+    basis,
+    blockingRows: manifest.rows.filter((row) => row.status !== "covered").map((row) => row.id),
+    openPreconditions: openPreconditions.map((pre) => pre.id),
+    reached: counts.partial === 0 && counts["not-covered"] === 0 && openPreconditions.length === 0,
+  };
+}
+
+function cell(text) {
+  return String(text).replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+}
+
+/** The human report, generated from the manifest and the check; never edited by hand. */
+export function renderReport(manifest, errors, date) {
+  const sum = summarize(manifest);
+  const lines = [
+    "# New Bots layout: parity report",
+    "",
+    `Generated ${date} by the parity gate (\`npm run bots:parity\`). Do not edit by hand: change \`rows.json\` and run it again.`,
+    "",
+    `**Verdict: ${sum.reached ? "parity reached" : "NOT at parity"}.**`,
+    "",
+    `- Rows: ${sum.total}. Covered ${sum.counts.covered}, partially covered ${sum.counts.partial}, not covered ${sum.counts["not-covered"]}.`,
+    `- Covered rows by evidence: ${sum.basis["new-side"]} proven by the new layout's own tests, ${sum.basis["shared-owner"]} by a shared owner the new layout mounts, ${sum.basis["layout-independent"]} layout independent.`,
+    `- Open preconditions: ${sum.openPreconditions.length === 0 ? "none" : sum.openPreconditions.join(", ")}.`,
+    `- Manifest problems: ${errors.length}.`,
+    "",
+    "## What this gate checks, and what it does not",
+    "",
+    "It checks that all 93 plan rows are listed, that every cited test and mount file exists, that a row marked covered names a basis and a proof, and that a row that is not covered says what is missing. It does not run any test. A passing run of the cited tests is the owner's CI result, and no full-suite result with the switch on exists yet.",
+    "",
+    "## Preconditions",
+    "",
+    "| # | Condition | Met | What is missing |",
+    "| --- | --- | --- | --- |",
+    ...manifest.preconditions.map(
+      (pre) =>
+        `| ${pre.id} | ${cell(pre.title)} | ${pre.met ? "yes" : "no"} | ${cell(pre.missing || "-")} |`,
+    ),
+    "",
+  ];
+  if (errors.length > 0) {
+    lines.push("## Manifest problems", "", ...errors.map((error) => `- ${error}`), "");
+  }
+  lines.push(
+    `## Blocking rows (${sum.blockingRows.length})`,
+    "",
+    "| Row | Behaviour | Status | What is missing |",
+    "| --- | --- | --- | --- |",
+    ...manifest.rows
+      .filter((row) => row.status !== "covered")
+      .map((row) => `| ${row.id} | ${cell(row.title)} | ${row.status} | ${cell(row.missing)} |`),
+    "",
+    "## Every row",
+    "",
+    "| Row | Behaviour | Status | Evidence | Tests cited | Caveat |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...manifest.rows.map((row) => {
+      const evidence = row.status === "covered" ? row.basis : "none";
+      const caveat = row.caveat ?? (row.status === "covered" ? "" : row.missing);
+      const tests = row.tests.map((spec) => `\`${spec}\``).join("<br>");
+      return `| ${row.id} | ${cell(row.title)} | ${row.status} | ${evidence} | ${tests} | ${cell(caveat)} |`;
+    }),
+    "",
+  );
+  return lines.join("\n");
+}

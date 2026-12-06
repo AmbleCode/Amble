@@ -1,0 +1,1105 @@
+{
+  "roots": {
+    "bots": "packages/app/src/features/agent-session/bots/",
+    "app": "packages/app/src/",
+    "server": "packages/server/src/",
+    "e2e": "packages/app/e2e/browser/"
+  },
+  "preconditions": [
+    {
+      "id": "P1",
+      "title": "The tests-first slices landed, so every row cites a real test",
+      "met": true,
+      "evidence": [
+        "bots:bots-overview/team-chats-model.test.ts",
+        "bots:deep-links.test.ts",
+        "bots:capability-controls.test.tsx",
+        "bots:hermes/panels.browser.test.tsx",
+        "e2e:bots-main-paths.spec.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "P2",
+      "title": "The security review of approval answers and host writes is closed",
+      "met": false,
+      "evidence": [],
+      "missing": "Approval answers and Bot writes were reviewed and their fixes landed, but later slices added things the review never covered: scoped memory writes, the Bot activity Stop, team-chat reads, routine Run now, and the screens that show connections. The host-side questions the review left to the owner (the person claim on an answer, cancel without a per-agent check) are still open. The security review is not closed."
+    },
+    {
+      "id": "P3",
+      "title": "Every existing Bots test passes with the layout switch off and, where it drives a shared owner, on",
+      "met": false,
+      "evidence": [],
+      "missing": "Full suites run on GitHub Actions, and the last recorded runs were red for the reasons in the status file (server, protocol, client, desktop, i18n pins, legal assets). This gate does not run tests; it only checks that the tests it cites exist. No full-suite result with the switch on exists."
+    },
+    {
+      "id": "P4",
+      "title": "The end-to-end specs pass with the switch on and off",
+      "met": false,
+      "evidence": ["e2e:bots-main-paths.spec.ts", "e2e:bots-next-needs-you.spec.ts"],
+      "missing": "The main-paths spec has only run with the switch off. The switch-on spec covers Needs you and Home only. The older conversation spec still fails on stale selectors before it reaches Send. First Send, schedule Pause/Run now and the phone swipe have no switch-on run."
+    },
+    {
+      "id": "P5",
+      "title": "The owner's open questions about the new layout are answered",
+      "met": false,
+      "evidence": [],
+      "missing": "Open questions are recorded in the status file under S16, S18, S19, S20, S21 and S22 (optional title on New Bot, switches the layout refuses, one or two computer buttons, cancelling a chat from Activity, group chat creation, read marks, translations read by speakers, left-over English in host messages)."
+    }
+  ],
+  "rows": [
+    {
+      "id": "R1",
+      "title": "Roster: pets, order, drag reorder, row menu",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/bots-list.browser.test.tsx",
+        "bots:roster-menu/roster-menu.browser.test.tsx",
+        "bots:bots-overview/roster-model.test.ts"
+      ],
+      "missing": "Drag to reorder is not in the new list (the order set in the current layout is kept). The row menu's Pause/Resume schedule and Projects items are not asserted under the new frame."
+    },
+    {
+      "id": "R2",
+      "title": "64-Bot limit message, empty roster, New Bot",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": ["bots:next/bots-list.browser.test.tsx"],
+      "missing": ""
+    },
+    {
+      "id": "R3",
+      "title": "Search chat titles across Bots",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chats.browser.test.tsx",
+        "bots:next/frame.browser.test.tsx",
+        "bots:chat-search.test.ts"
+      ],
+      "missing": "The new Chats list searches through the shared screen's own field by Bot or team name. The device chat-title search is not used and no new-layout test searches chat titles."
+    },
+    {
+      "id": "R4",
+      "title": "Status dot and quiet activity icon",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/bot-status.test.ts",
+        "bots:next/bots-list.browser.test.tsx",
+        "bots:bots-overview/row-facts-model.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R5",
+      "title": "Home message box, Bot selector, @Name, nothing auto-picked, Continue",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/frame.browser.test.tsx",
+        "bots:bots-overview/home-start.browser.test.tsx",
+        "e2e:bots-next-needs-you.spec.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R6",
+      "title": "Needs you answered in place with host checks",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/needs-you.browser.test.tsx",
+        "bots:seams/seams.test.ts",
+        "bots:bots-overview/waiting-model.test.ts",
+        "e2e:bots-next-needs-you.spec.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R7",
+      "title": "Team chats row with the Coordinator in its subtitle and Needs you",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chats.browser.test.tsx",
+        "bots:bots-overview/team-chats-model.test.ts",
+        "bots:seams/room-id.test.ts"
+      ],
+      "missing": "Team chats are listed only in the Chats list. They are not a card on Home, and what a team is waiting on is not counted on its row."
+    },
+    {
+      "id": "R8",
+      "title": "Footer tools row; scope follows the open Bot, room or Coordinator",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:next/amble-tools.browser.test.tsx", "bots:next/frame.browser.test.tsx"],
+      "missing": "The tools open from one button and a sheet at the column foot. The scope rule (footer-scope) is not used and not tested in the new layout."
+    },
+    {
+      "id": "R9",
+      "title": "Canonical composer, first Send, Send disabled until named",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chat.browser.test.tsx",
+        "bots:start-composer.browser.test.tsx",
+        "bots:bot-chat-send.browser.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R10",
+      "title": "Drafts per Bot survive switches and restore",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chat.browser.test.tsx",
+        "bots:composer-draft.test.ts",
+        "bots:use-*-restoring.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R11",
+      "title": "Exact chat recovery from the host creation record",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": ["bots:next/chat.browser.test.tsx", "bots:creation-receipts/host-recovery.test.ts"],
+      "missing": ""
+    },
+    {
+      "id": "R12",
+      "title": "Chat header controls and export",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chat.browser.test.tsx",
+        "bots:conversation-header-controls.browser.test.tsx",
+        "bots:conversation-export-control.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "The header and export tests mount the shared owner; the new chat test checks the header buttons only."
+    },
+    {
+      "id": "R13",
+      "title": "Conversation panel selection, pane, focus and activity",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chat.browser.test.tsx",
+        "bots:conversation.test.ts",
+        "bots:conversation-panel.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "The panel's own browser test hangs on the development machine, so pane and focus are checked only on CI. The new chat test mocks the panel and checks the selection handed to it."
+    },
+    {
+      "id": "R14",
+      "title": "Chats list: archive, delete, show archived",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:bot-dock/settings-pane.browser.test.tsx",
+        "bots:chat-archive.test.ts",
+        "bots:chat-deletion.test.ts",
+        "bots:next/bot-panel.browser.test.tsx"
+      ],
+      "missing": "Archive and delete are reached through ports built for the new Bot panel. No test drives archive, delete or show archived there."
+    },
+    {
+      "id": "R15",
+      "title": "Compact swipe to Bot settings; one phone header button and Main menu",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:next/frame.browser.test.tsx", "bots:settings-swipe/index.test.tsx"],
+      "missing": "The phone swipe from the right edge and the one-button Main menu belong to the current layout. The new phone layout uses tabs and the chat header's settings button."
+    },
+    {
+      "id": "R16a",
+      "title": "Page to chat draft hand-off",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:handoff.test.ts", "bots:next/chat.browser.test.tsx"],
+      "missing": "The hand-off logic is shared and the new chat uses it, but a page, where a hand-off starts, cannot be opened in the new layout."
+    },
+    {
+      "id": "R16b",
+      "title": "@Name mentions",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:mentions/parse.test.ts",
+        "bots:next/frame.browser.test.tsx",
+        "e2e:bots-next-needs-you.spec.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R17",
+      "title": "Four answers, two under More choices, host refusal, keyboard path",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/needs-you.browser.test.tsx",
+        "bots:owner-approvals/approval-card-model.test.ts",
+        "bots:owner-approvals/approval-card.browser.test.tsx"
+      ],
+      "missing": "Needs you offers only the answers the host lists (Allow once and Deny, wider ones when listed), not four answers with two under More choices. The new screen's keyboard path is not tested. The in-chat card is the shared one."
+    },
+    {
+      "id": "R18",
+      "title": "Connection action cards (prepare, decide)",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:owner-approvals/connection-action-card-model.test.ts",
+        "bots:owner-approvals/connection-action-card.browser.test.tsx"
+      ],
+      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "missing": "",
+      "caveat": "The card lives in the shared chat panel. No test drives it under the new frame."
+    },
+    {
+      "id": "R19",
+      "title": "Computer rules, what-if, standing allows",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:computer/rules-editor.browser.test.tsx",
+        "bots:computer/rules-model.test.ts",
+        "bots:connections/standing-model.test.ts"
+      ],
+      "mounts": [
+        { "file": "bots:next/bot-settings-ports.tsx", "has": "computer/settings-host" },
+        { "file": "bots:computer/computer-settings.tsx", "has": "rules-editor" }
+      ],
+      "missing": "",
+      "caveat": "Reached through the Bot panel's Computer group. No test drives it under the new frame."
+    },
+    {
+      "id": "R20",
+      "title": "Auto-review controls",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:computer/auto-review.browser.test.tsx",
+        "bots:computer/autoreview-model.test.ts"
+      ],
+      "mounts": [
+        { "file": "bots:next/bot-settings-ports.tsx", "has": "computer/settings-host" },
+        { "file": "bots:computer/computer-settings.tsx", "has": "auto-review" }
+      ],
+      "missing": "",
+      "caveat": "Reached through the Bot panel's Computer group. No test drives it under the new frame."
+    },
+    {
+      "id": "R21",
+      "title": "Every Bot settings group, autosave, drafts, Done and Delete",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/bot-panel.browser.test.tsx",
+        "bots:read-aloud-settings.browser.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R22",
+      "title": "Delete guard and host revocation",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/bot-panel.browser.test.tsx",
+        "bots:actions.test.ts",
+        "bots:seams/writes.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R23",
+      "title": "Model and profile choice and readiness",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": ["bots:model-selection.test.ts", "bots:model-readiness.test.ts"],
+      "mounts": [{ "file": "bots:next/bot-settings-ports.tsx", "has": "../model-picker" }],
+      "missing": "",
+      "caveat": "The picker is the shared one, mounted through the Bot panel's form."
+    },
+    {
+      "id": "R24",
+      "title": "Capability ceilings",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": ["bots:capability-controls.test.tsx", "bots:model.test.ts"],
+      "mounts": [{ "file": "bots:next/bot-panel.tsx", "has": "../dot-home" }],
+      "missing": "",
+      "caveat": "Part of the shared long form the Bot panel mounts."
+    },
+    {
+      "id": "R25",
+      "title": "Look and pet chooser",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/bots-list.browser.test.tsx",
+        "bots:mascot-pick.test.ts",
+        "bots:pets/pet-gallery.browser.test.tsx"
+      ],
+      "missing": "Change pet in a Bot's menu opens the current layout. The chooser inside the settings form is the shared one and is not tested under the new frame."
+    },
+    {
+      "id": "R26",
+      "title": "Coordinator settings in project rooms",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:next/chats.browser.test.tsx", "bots:project-room/coordinator.test.ts"],
+      "missing": "Opening a team chat selects its Coordinator, whose settings are the ordinary Bot panel. Project settings and the room header are not tested under the new frame."
+    },
+    {
+      "id": "R27",
+      "title": "Bots settings: Connections, defaults, backup and restore, Scheduled and activity, Advanced",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/amble-tools.browser.test.tsx",
+        "bots:utility-pages/activity-model.test.ts",
+        "bots:utility-pages/schedule-controls.browser.test.tsx"
+      ],
+      "missing": "Backup and restore, the Backups and Routing link, the Connections defaults panel, and the Advanced rows (Clear chat links, computer Space import) are not in the new layout."
+    },
+    {
+      "id": "R28",
+      "title": "Schedule rows: Pause/Resume, Run now, Edit, Delete; enroll first",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/routines.browser.test.tsx",
+        "bots:utility-pages/schedule-controls.browser.test.tsx",
+        "bots:seams/routine-list.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R29",
+      "title": "Uncertain outcome lock until Inspect runs",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": ["bots:seams/routine-list.test.ts", "bots:next/routines.browser.test.tsx"],
+      "missing": ""
+    },
+    {
+      "id": "R30",
+      "title": "Run on this computer or Amble Cloud",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/routines.browser.test.tsx",
+        "app:components/schedules/schedule-form-sheet.browser.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R31",
+      "title": "Heartbeat run frequency",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:bot-dock/run-frequency.test.ts",
+        "bots:run-schedule/model.test.ts",
+        "bots:create-bot-schedule.browser.test.tsx"
+      ],
+      "missing": "New Bot in the new layout no longer offers a run schedule choice. Run frequency is only in the Bot panel's chats group, which no test drives under the new frame."
+    },
+    {
+      "id": "R32",
+      "title": "Responsibilities and source rules",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:seams/routine-list.test.ts",
+        "bots:next/routines.browser.test.tsx",
+        "bots:responsibilities/source-rules.test.ts"
+      ],
+      "missing": "Responsibilities show as read-only rows. Setting one up and editing source rules stay in the current layout."
+    },
+    {
+      "id": "R33",
+      "title": "Check-in offers never send; dismissals",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:check-ins/offer-model.test.ts",
+        "bots:check-ins/model.test.ts",
+        "bots:seams/seams.test.ts"
+      ],
+      "missing": "Check-in items for Needs you are stubbed empty and Start and Hide are refused. Check-ins appear as schedule rows. The settings-pane check-ins section is shared and untested under the new frame."
+    },
+    {
+      "id": "R34",
+      "title": "Tracked pages (contains, price, change; sign-in)",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:tracking/model.test.ts", "bots:seams/routine-list.test.ts"],
+      "missing": "Tracked pages are listed read-only. Creating or editing one is not in the new layout."
+    },
+    {
+      "id": "R35",
+      "title": "Global Schedules screen excludes Bot schedules",
+      "status": "covered",
+      "basis": "layout-independent",
+      "tests": ["bots:schedule-agents/index.test.ts"],
+      "missing": ""
+    },
+    {
+      "id": "R36",
+      "title": "New Bot: unnamed, no grants, naming first, closing keeps the Bot",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": ["bots:next/bots-list.browser.test.tsx", "bots:seams/writes.test.ts"],
+      "missing": "",
+      "caveat": "The copied screen still requires a title before Create, which the plan wanted optional."
+    },
+    {
+      "id": "R37",
+      "title": "Starter tour fills the draft",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:starter-tour/starter-tour.browser.test.tsx",
+        "bots:starter-tour/model.test.ts"
+      ],
+      "missing": "The new layout does not mount the starter tour."
+    },
+    {
+      "id": "R38",
+      "title": "Import preview creates nothing",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:hermes/panels.browser.test.tsx",
+        "bots:next/bot-panel.browser.test.tsx",
+        "server:features/agent-session/bots/import/service.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R39",
+      "title": "Memories and research",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/upkeep.browser.test.tsx",
+        "bots:knowledge/panel.browser.test.tsx",
+        "bots:knowledge/model.test.ts"
+      ],
+      "missing": "Memory per Bot (list, add, delete) is in the new layout. The research rows and the Memories and research panel's research tabs are not."
+    },
+    {
+      "id": "R40",
+      "title": "Person memory",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:person-memory/panel.browser.test.tsx", "bots:person-memory/model.test.ts"],
+      "missing": "The person memory panel is not mounted in the new layout."
+    },
+    {
+      "id": "R41",
+      "title": "Learning proposals review; skill delivery",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:knowledge-reviews/model.test.ts", "bots:learning-draft.test.ts"],
+      "missing": "The learning review stays in the current layout. The Skills screen only offers a button to it."
+    },
+    {
+      "id": "R42",
+      "title": "Curator panel; checkpoint restore (two steps)",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:hermes/panels.browser.test.tsx",
+        "bots:next/upkeep.browser.test.tsx",
+        "bots:next/bot-panel.browser.test.tsx",
+        "server:features/agent-session/bots/checkpoints/service.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R43",
+      "title": "Memory source per Bot",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:memory-source/section.browser.test.tsx", "bots:memory-source/model.test.ts"],
+      "missing": "The memory source section is not mounted in the new layout."
+    },
+    {
+      "id": "R44",
+      "title": "Connections catalog and presets",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:connections/catalog-model.test.ts",
+        "bots:connections/presets.browser.test.tsx"
+      ],
+      "missing": "The catalog and presets are not in the new layout. The connections list there is read only."
+    },
+    {
+      "id": "R45",
+      "title": "Per-tool Enabled and Ask first",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:connections/panel.browser.test.tsx", "bots:connections/model.test.ts"],
+      "missing": "The per-tool connections panel is not mounted. A button opens the current layout."
+    },
+    {
+      "id": "R46",
+      "title": "Slack association",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/apps.browser.test.tsx",
+        "bots:connections/slack-association.browser.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R47",
+      "title": "Slack tools review",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:slack-tools/review.browser.test.tsx", "bots:slack-tools/model.test.ts"],
+      "missing": "The Slack tools review stays in the current layout."
+    },
+    {
+      "id": "R48",
+      "title": "Computer pane: watch, take control, terminal, hidden pane stops polling",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chat.browser.test.tsx",
+        "bots:computer/computer-pane.browser.test.tsx",
+        "bots:computer/controller.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R49",
+      "title": "Cloud desktop, live browser, credential hand-off",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:computer/cloud-desktop.browser.test.tsx",
+        "bots:computer/live-browser.browser.test.tsx",
+        "bots:computer/credential-handoff-card.browser.test.tsx",
+        "server:features/browser-access/site-logins/code.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../computer" }],
+      "missing": "",
+      "caveat": "Not run against a live Bot browser or cloud desktop under the new layout."
+    },
+    {
+      "id": "R50",
+      "title": "Run audit, CSV, ask",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": ["bots:next/activity.browser.test.tsx", "bots:run-audit/panel.browser.test.tsx"],
+      "missing": ""
+    },
+    {
+      "id": "R51",
+      "title": "Task overview",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:task-overview/index.browser.test.tsx", "bots:tasks-reveal.browser.test.tsx"],
+      "missing": "The task overview is a panel of the current layout. The new Activity place lists running chats and schedules, with no task list."
+    },
+    {
+      "id": "R52",
+      "title": "Notification tap opens the Bot chat",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/frame-model.test.ts",
+        "bots:next/frame.browser.test.tsx",
+        "bots:notification-route/index.test.ts"
+      ],
+      "missing": "The frame handles the Bot and request links. No test goes from a notification route to the opened Bot in the new layout."
+    },
+    {
+      "id": "R53",
+      "title": "Project rooms, Coordinator, room transcript",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/chats.browser.test.tsx",
+        "bots:project-room/transcript-model.test.ts",
+        "bots:project-room/room-transcript.browser.test.tsx"
+      ],
+      "missing": "Opening a team chat is tested. The room transcript and room items are not tested under the new frame."
+    },
+    {
+      "id": "R54",
+      "title": "Board list and headings",
+      "status": "not-covered",
+      "basis": "",
+      "tests": ["bots:board-list-model.test.ts", "bots:project-headings/model.test.ts"],
+      "missing": "The project board and headings are not in the new layout."
+    },
+    {
+      "id": "R55",
+      "title": "Agent discovery links",
+      "status": "covered",
+      "basis": "layout-independent",
+      "tests": ["bots:agent-discovery/observer.test.ts", "bots:agent-discovery/reconcile.test.ts"],
+      "mounts": [{ "file": "bots:runtime.tsx", "has": "agent-discovery" }],
+      "missing": ""
+    },
+    {
+      "id": "R56",
+      "title": "Spaces library, pages, page chats, Save to Space, page sync",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:space-link-notice.browser.test.tsx",
+        "bots:page-chat-link.test.ts",
+        "bots:host-pages/index.test.ts"
+      ],
+      "missing": "The Spaces library and pages are not in the new layout. A button opens the current layout."
+    },
+    {
+      "id": "R57",
+      "title": "Document editor and page frame",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:document-editor.browser.test.tsx",
+        "bots:native-editor/document.browser.test.tsx"
+      ],
+      "missing": "The editor and page frame are reached only from a page, which the new layout cannot open."
+    },
+    {
+      "id": "R58",
+      "title": "Pets and pinned pet windows",
+      "status": "covered",
+      "basis": "layout-independent",
+      "tests": ["bots:pinned-pet-windows.browser.test.tsx", "bots:pets/pet-behavior.test.ts"],
+      "mounts": [{ "file": "bots:next/entry.tsx", "has": "../pets" }],
+      "missing": ""
+    },
+    {
+      "id": "R59",
+      "title": "Call panel and read aloud",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/amble-tools.browser.test.tsx",
+        "bots:call-panel.browser.test.tsx",
+        "bots:call-turns.test.ts",
+        "bots:read-aloud-settings.browser.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R60",
+      "title": "Extension slots (chords-v1)",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:extensions/registry.test.ts",
+        "bots:extensions/evaluation.test.ts",
+        "bots:extensions/slot.browser.test.tsx"
+      ],
+      "missing": "The new layout provides the extension environment and theme, but no slot is drawn in it and no test mounts one there."
+    },
+    {
+      "id": "R61",
+      "title": "Access gate before device data loads",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:access.test.tsx", "bots:screen.test.tsx"],
+      "missing": "The gate comes first in the screen's code, but no test proves the new layout is not loaded before access is checked."
+    },
+    {
+      "id": "R62",
+      "title": "Host sync, chat sync and page sync notices",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:host-sync/controller.test.ts",
+        "bots:chat-sync/controller.test.ts",
+        "bots:page-sync/controller.test.ts"
+      ],
+      "missing": "Host sync and the page sync status are mounted only by the current layout's workspace. With the new layout on, the Bots list is not synced between computers and no sync notice appears."
+    },
+    {
+      "id": "R63",
+      "title": "Teach recorder",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:teach-recorder/controls.browser.test.tsx",
+        "bots:teach-recorder/review.browser.test.tsx"
+      ],
+      "missing": "The teach recorder is not in the new layout."
+    },
+    {
+      "id": "R64",
+      "title": "Deep links /dots?... and the startup view",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:next/frame-model.test.ts",
+        "bots:next/switch.test.ts",
+        "bots:deep-links.test.ts",
+        "bots:startup-view.test.ts"
+      ],
+      "missing": "The new layout opens a Bot (specialist) and a named view. The page and settings deep links are not handled by it."
+    },
+    {
+      "id": "R65",
+      "title": "End-to-end journeys (conversation, first Send, Needs you, schedule, phone swipe)",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["e2e:bots-main-paths.spec.ts", "e2e:bots-next-needs-you.spec.ts"],
+      "missing": "The main-paths spec has only run with the switch off. Switch-on specs cover Needs you and Home only. First Send, schedule Pause/Run now, the phone swipe and the older conversation spec have no switch-on run."
+    },
+    {
+      "id": "R66",
+      "title": "Server Bots suites and the Bots tool tests outside them",
+      "status": "partial",
+      "basis": "layout-independent",
+      "tests": [
+        "server:features/agent-session/bots/memory-binding/index.test.ts",
+        "server:server/agent/tools/legacy-bot-tool-names.test.ts",
+        "server:server/agent/providers/opencode/native-manifest-conditional-tools.test.ts",
+        "server:features/browser-access/site-logins/code.test.ts",
+        "server:server/agent/tools/cross-host-tools.test.ts"
+      ],
+      "missing": "These suites are layout independent but this gate does not run them, and the last recorded CI runs of the server suites were red (see the status file's green-up table)."
+    },
+    {
+      "id": "R67",
+      "title": "Draft policy: first-prompt review, checkpointed intent, locked creation, two devices",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:draft-policy/locked-creation.test.ts",
+        "bots:draft-policy/model.test.ts",
+        "bots:draft-policy/two-devices.test.ts",
+        "bots:draft-policy/review.browser.test.tsx"
+      ],
+      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../draft-policy" }],
+      "missing": ""
+    },
+    {
+      "id": "R68",
+      "title": "Quick actions and template suggestions fill the draft and never submit",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:uiux.browser.test.tsx",
+        "bots:start-composer.browser.test.tsx",
+        "bots:next/chat.browser.test.tsx"
+      ],
+      "missing": "The cited behaviour tests drive the current layout's workspace. No test shows quick actions or template suggestions in the new layout."
+    },
+    {
+      "id": "R69",
+      "title": "Source page URL row: invalid URL blocks Send, draft kept when named",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:composer-source.test.ts",
+        "bots:uiux.browser.test.tsx",
+        "bots:next/chat.browser.test.tsx"
+      ],
+      "missing": "The Source row is mounted in the new chat but the invalid-URL block is tested only under the current layout."
+    },
+    {
+      "id": "R70",
+      "title": "Secret and passphrase masking",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:seams/routine-list.test.ts",
+        "bots:check-ins/passphrase.test.ts",
+        "server:features/agent-session/bots/passphrase-secrets.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R71",
+      "title": "Generative result cards for show_* tools",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:generative-results/cards.browser.test.tsx",
+        "bots:generative-results/model.test.ts",
+        "app:tool-calls/detail-level/grouping.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "missing": "",
+      "caveat": "Cards live in the shared chat panel. No test drives them under the new frame."
+    },
+    {
+      "id": "R72",
+      "title": "Timeline tool rows: saved-page cards, computer links, offer rows",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:timeline/model.test.ts",
+        "bots:timeline/row.browser.test.tsx",
+        "bots:timeline/offer-row.browser.test.tsx",
+        "bots:computer/timeline-card.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "missing": "",
+      "caveat": "Rows live in the shared chat panel. No test drives them under the new frame."
+    },
+    {
+      "id": "R73",
+      "title": "In-chat persona follows exact turn state",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:runtime/persona-model.test.ts",
+        "bots:runtime/persona-host.test.ts",
+        "bots:runtime/persona-mascot.test.tsx"
+      ],
+      "mounts": [{ "file": "bots:next/frame.tsx", "has": "../mascot-status" }],
+      "missing": ""
+    },
+    {
+      "id": "R74",
+      "title": "Bot-to-Bot hand-off shows in the receiving Bot's chat",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:handoff-to-bot.test.ts",
+        "server:features/agent-session/bots/agent-tools/hardening-tools.test.ts",
+        "server:server/agent/tools/legacy-bot-tool-names.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "missing": ""
+    },
+    {
+      "id": "R75",
+      "title": "Archived leftovers; removed Bots restorable",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:agent-discovery/archived.test.ts",
+        "bots:agent-discovery/archived-observer.test.ts",
+        "bots:restore/panel.browser.test.tsx",
+        "bots:next/amble-tools.browser.test.tsx"
+      ],
+      "mounts": [
+        { "file": "bots:runtime.tsx", "has": "agent-discovery" },
+        { "file": "bots:next/amble-tools.tsx", "has": "restore" }
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R76",
+      "title": "Export one Bot from the roster menu",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": ["bots:roster-menu/export-bot.test.ts"],
+      "mounts": [
+        { "file": "bots:next/bot-tiles.tsx", "has": "../roster-menu" },
+        { "file": "bots:roster-menu/use-roster-actions.ts", "has": "exportBot" }
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R77",
+      "title": "Row facts: next run, paused, host-reported stop, cost",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:next/bot-status.test.ts", "bots:bots-overview/row-facts-model.test.ts"],
+      "missing": "A tile shows a status line and dot. The next run, paused state, host-reported stop and reported cost are not on it (per-Bot pause is not built)."
+    },
+    {
+      "id": "R78",
+      "title": "Project headings: fold, order, edit a Bot's projects",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:project-headings/model.test.ts",
+        "bots:project-headings/folded-store.test.ts"
+      ],
+      "missing": "Project headings and their fold state are not in the new layout."
+    },
+    {
+      "id": "R79",
+      "title": "Schedule enrollment, cancellation and exact stop",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:amble-workflows/schedule-enrollment.test.ts",
+        "bots:amble-workflows/schedule-cancellation.test.ts",
+        "bots:amble-workflows/exact-stop.test.ts",
+        "bots:amble-workflows/target.test.ts",
+        "bots:seams/routine-list.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R80",
+      "title": "Bot event triggers (webhook, GitHub) from the check-ins section",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["app:features/events-and-schedules/event-triggers/editor.browser.test.tsx"],
+      "missing": "The check-ins section is mounted inside the Bot panel's chats group, but no test drives the trigger editor there."
+    },
+    {
+      "id": "R81",
+      "title": "Bots runtime pause and resume",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:runtime/controls.browser.test.tsx",
+        "bots:runtime/model.test.ts",
+        "bots:next/amble-tools.browser.test.tsx",
+        "server:features/agent-session/bots/runtime/service.test.ts",
+        "server:features/agent-session/bots/agent-tools/control-tools.test.ts"
+      ],
+      "mounts": [
+        { "file": "bots:next/entry.tsx", "has": "/settings/bots" },
+        { "file": "bots:settings-page/page.tsx", "has": "runtime" }
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R82",
+      "title": "Bots home folder hidden from Projects",
+      "status": "covered",
+      "basis": "layout-independent",
+      "tests": [
+        "bots:home-project/model.test.ts",
+        "bots:home-project/use-without-bots-home.test.tsx"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R83",
+      "title": "Calls a Bot asks for; Ring setting; Answer, Decline, expiry",
+      "status": "covered",
+      "basis": "layout-independent",
+      "tests": [
+        "bots:phone-calls/incoming-setting.test.tsx",
+        "bots:phone-calls/incoming-host.test.tsx",
+        "bots:phone-calls/model.test.ts",
+        "bots:next/amble-tools.browser.test.tsx",
+        "server:features/agent-session/bots/call-request/service.test.ts"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "R84",
+      "title": "Computer destination: binding, auto-select, resolve, adapters",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:computer/resolve-computer.test.ts",
+        "bots:computer/auto-select.test.ts",
+        "bots:computer/adapters.test.ts",
+        "bots:browser-policy/index.test.ts",
+        "bots:next/host-binding.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/host-binding.ts", "has": "resolve-computer" }],
+      "missing": ""
+    },
+    {
+      "id": "R85",
+      "title": "Bot isolation and the Settings > Bots isolation switch",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "app:features/conversations/context-handoff/context-handoff.browser.test.tsx",
+        "server:features/agent-session/bots/bot-isolation-setting/index.test.ts",
+        "server:features/agent-session/bots/bot-isolation/service.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/entry.tsx", "has": "/settings/bots" }],
+      "missing": ""
+    },
+    {
+      "id": "R86",
+      "title": "Settings > Bots page: Owner only, update notice, overrides, revision-checked saves",
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "bots:settings-page/model.test.ts",
+        "bots:settings-page/page.browser.test.tsx",
+        "app:screens/settings/bots-page-access.test.tsx",
+        "app:screens/settings/bots-destination.test.ts"
+      ],
+      "mounts": [{ "file": "bots:next/entry.tsx", "has": "/settings/bots" }],
+      "missing": ""
+    },
+    {
+      "id": "R87",
+      "title": "Sharing across Owner computers",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": ["bots:sharing/model.test.ts", "bots:sharing/sharing.browser.test.tsx"],
+      "missing": "No layout in this tree mounts the sharing screens (the current layout does not either), so the new layout cannot reach them and the tests cover only the screens on their own. The owner should say whether this row belongs to the gate."
+    },
+    {
+      "id": "R88",
+      "title": "Saved-data repository: load before edits, failed writes retried, mended references",
+      "status": "covered",
+      "basis": "layout-independent",
+      "tests": ["bots:repository.test.ts", "bots:recover.test.ts"],
+      "missing": ""
+    },
+    {
+      "id": "R89",
+      "title": "Product wording and locales",
+      "status": "covered",
+      "basis": "new-side",
+      "tests": ["bots:kit/strings/strings.test.ts", "app:i18n/bots-autoreview-resources.test.ts"],
+      "missing": "",
+      "caveat": "The translations were written by the model and have not been read by speakers of each language."
+    },
+    {
+      "id": "R90",
+      "title": "Teach a Bot, learn from chats, skill publication, knowledge cleanup",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:knowledge/teach/section.browser.test.tsx",
+        "bots:knowledge/learn-from-chats.browser.test.tsx",
+        "bots:knowledge/skill-publication.browser.test.tsx",
+        "bots:knowledge/cleanup.browser.test.tsx"
+      ],
+      "missing": "Teaching, learning from chats, skill publication and knowledge cleanup are inside the Memories and research panel, which is not mounted in the new layout."
+    },
+    {
+      "id": "R91",
+      "title": "Pets: overlay, command center, packs, import, host pet store",
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:pets/pet-gallery.browser.test.tsx",
+        "bots:pets/overlay/pet-overlay.browser.test.tsx",
+        "bots:pinned-pet-windows.browser.test.tsx",
+        "bots:next/bots-list.browser.test.tsx"
+      ],
+      "missing": "The overlay and pinned windows are app level. The gallery and import are reached from Change pet, which opens the current layout."
+    },
+    {
+      "id": "R92",
+      "title": "Coordinator project tracker page renders in the room editor",
+      "status": "not-covered",
+      "basis": "",
+      "tests": [
+        "bots:upstream/editor/tracker-page.test.ts",
+        "server:features/agent-session/bots/coordinator/tracker.test.ts"
+      ],
+      "missing": "The room editor is reached only from a page, which the new layout cannot open."
+    }
+  ]
+}
