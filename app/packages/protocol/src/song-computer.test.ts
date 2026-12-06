@@ -173,20 +173,20 @@ describe("computer rules requests (ADR-0173)", () => {
 describe("auto-review actions (ADR-0160 Part B)", () => {
   const enable = {
     action: "autoreview_enable",
-    ...target,
+    ...baseTarget,
     provider: "claude",
     model: "claude-sonnet-4",
     acknowledgement: "I understand.",
   };
   it("are their own request type: the rules schema and the grant schema never accept them", () => {
     for (const request of [
-      { action: "autoreview_read", ...target },
+      { action: "autoreview_read", ...baseTarget },
       enable,
-      { action: "autoreview_disable", ...target },
-      { action: "autoreview_kill", ...target },
-      { action: "autoreview_guidance_check", ...target, text: "Ask before money." },
-      { action: "autoreview_guidance_save", ...target, text: "Ask before money." },
-      { action: "autoreview_replay", ...target, limit: 5 },
+      { action: "autoreview_disable", ...baseTarget },
+      { action: "autoreview_kill", ...baseTarget },
+      { action: "autoreview_guidance_check", ...baseTarget, text: "Ask before money." },
+      { action: "autoreview_guidance_save", ...baseTarget, text: "Ask before money." },
+      { action: "autoreview_replay", ...baseTarget, limit: 5 },
     ]) {
       expect(SongComputerAutoReviewRequestSchema.safeParse(request).success).toBe(true);
       expect(isSongComputerAutoReviewRequest(request)).toBe(true);
@@ -200,7 +200,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
     expect(
       SongComputerAutoReviewRequestSchema.safeParse({
         action: "autoreview_enable",
-        ...target,
+        ...baseTarget,
         maxPerHour: 5,
         maxPerDay: 20,
       }).success,
@@ -208,7 +208,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
     expect(
       SongComputerAutoReviewRequestSchema.safeParse({
         action: "autoreview_enable",
-        ...target,
+        ...baseTarget,
         provider: "claude",
         model: "m",
       }).success,
@@ -219,7 +219,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
       { ...enable, maxPerDay: AUTOREVIEW_LIMIT_PER_DAY_MAX + 1 },
       { ...enable, maxPerHour: 1.5 },
       { ...enable, extra: true },
-      { action: "autoreview_replay", ...target, limit: 51 },
+      { action: "autoreview_replay", ...baseTarget, limit: 51 },
     ])
       expect(SongComputerAutoReviewRequestSchema.safeParse(bad).success).toBe(false);
   });
@@ -227,7 +227,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
   it("the result is manual by default and carries the setting, models, guidance and decisions", () => {
     const result = {
       type: "song_computer_autoreview",
-      target,
+      target: baseTarget,
       outcome: "read",
       mode: "manual",
       enabled: false,
@@ -267,7 +267,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
       SongComputerCallRequestSchema.safeParse({
         type: "song.computer.request",
         requestId: "r1",
-        request: { action: "autoreview_read", ...target },
+        request: { action: "autoreview_read", ...baseTarget },
       }).success,
     ).toBe(true);
   });
@@ -275,7 +275,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
   it("the legacy result is exactly what a previous-release client parses", () => {
     const legacy = {
       type: "song_computer_autoreview",
-      target,
+      target: baseTarget,
       outcome: "read",
       signedOff: false,
       setting: null,
