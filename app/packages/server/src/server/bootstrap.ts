@@ -348,7 +348,7 @@ export async function fanOutReconciledWorkspaceUpdates(input: {
   );
 }
 
-import { VoiceAssistantWebSocketServer, isDaemonOriginAllowed } from "./websocket-server.js";
+import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { WorkspaceSetupRuntime } from "./workspace-setup-runtime.js";
 import { createWorkspaceLabelService } from "./workspace-labels/index.js";
 import { createChangeRequestRouter } from "../services/change-request-router.js";
@@ -392,6 +392,7 @@ import {
   type WorkspaceArchiveContext,
 } from "./workspace-registry.js";
 import { CheckoutDiffManager } from "./checkout-diff-manager.js";
+import { createCorsMiddleware } from "./cors-policy.js";
 import { ScheduleService } from "./schedule/service.js";
 import { DaemonConfigStore, type MutableDaemonConfig } from "./daemon-config-store.js";
 import { createOrchestrationSkills, resolveCatalogProject } from "./orchestration-skills/index.js";
@@ -1253,7 +1254,7 @@ export async function createPaseoDaemon(
     next();
   });
 
-  // CORS - allow same-origin + configured origins
+  // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
     // Packaged desktop renderers use the custom paseo:// protocol scheme.
     "paseo://app",
@@ -1274,20 +1275,7 @@ export async function createPaseoDaemon(
     }
   });
 
-  app.use((req, res, next) => {
-    const origin = req.headers.origin;
-    if (origin && isDaemonOriginAllowed(origin, req.headers.host ?? null, allowedOrigins)) {
-      res.setHeader("Access-Control-Allow-Origin", origin);
-      res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-      res.setHeader("Access-Control-Allow-Credentials", "true");
-    }
-    if (req.method === "OPTIONS") {
-      res.status(204).end();
-      return;
-    }
-    next();
-  });
+  app.use(createCorsMiddleware(allowedOrigins));
 
   const handleTerminalActivityRequest = createTerminalActivityRouteHandler(terminalManager);
 
