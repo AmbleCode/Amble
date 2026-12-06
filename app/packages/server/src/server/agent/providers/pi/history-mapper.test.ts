@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildAgentForkContextAttachment } from "../../activity-curator.js";
 import { readPiTranscript } from "./transcript.js";
 import { describe, expect, test } from "vitest";
@@ -6,6 +7,7 @@ import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamPiHistory, type PiCapturedUserMessageEntry } from "./history-mapper.js";
 import type { PiAgentMessage } from "./rpc-types.js";
 import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { reloadProviderHistory } from "../../test-utils/provider-history-reload.js";
 
 isolatePaseoHome();
 
@@ -297,6 +299,37 @@ test("replayed Pi images keep their position before the following reply", async 
       event.item?.type === "assistant_message" ? event.item.text : event.item?.type,
     ),
   ).toEqual(["tool_call", expect.stringContaining("![Image]("), "Image read complete."]);
+});
+
+test("reload picks up a new turn from the transcript", async () => {
+  const records: unknown[] = [{ type: "session", version: 3, id: "session" }];
+  const addTurn = (n: number) => {
+    const parentId = n === 1 ? null : `a${n - 1}`;
+    records.push(
+      { type: "message", id: `u${n}`, parentId, message: { role: "user", content: `q${n}` } },
+      {
+        type: "message",
+        id: `a${n}`,
+        parentId: `u${n}`,
+        message: { role: "assistant", content: [{ type: "text", text: `a${n}` }] },
+      },
+    );
+  };
+  const replay = async () => {
+    const transcript = readPiTranscript(records.map((row) => JSON.stringify(row)).join("\n"));
+    return collectHistory(transcript.messages, transcript.userEntries);
+  };
+  addTurn(1);
+  addTurn(2);
+  const before = await replay();
+  addTurn(3);
+
+  const reload = await reloadProviderHistory(before, await replay());
+
+  expect(reload.result).toBe("appended");
+  expect(
+    reload.items.flatMap((item) => (item.type === "user_message" ? [item.messageId] : [])),
+  ).toEqual(["u1", "u2", "u3"]);
 });
 
 test("replays both sides of compaction with native IDs and isolates rewound branches", async () => {

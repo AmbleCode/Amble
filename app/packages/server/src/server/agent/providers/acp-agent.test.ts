@@ -63,6 +63,7 @@ import type {
   ProviderRefreshContext,
 } from "../agent-sdk-types.js";
 import { buildProviderRegistry } from "../provider-registry.js";
+import { reloadProviderHistory } from "../test-utils/provider-history-reload.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { buildStringCommandShellInvocation } from "../../../utils/string-command-shell.js";
 import { asInternals } from "../../test-utils/class-mocks.js";
@@ -5294,6 +5295,54 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
     ]);
   });
 
+  test("reload picks up a new turn when the agent replays prompts without message ids", async () => {
+    const replayOf = async (turns: ReadonlyArray<readonly [string, string]>) => {
+      let session!: ACPAgentSession;
+      const loadSession = async () => {
+        for (const [question, answer] of turns) {
+          await session.sessionUpdate({
+            sessionId: "session-1",
+            update: {
+              sessionUpdate: "user_message_chunk",
+              content: { type: "text", text: question },
+            } as SessionUpdate,
+          });
+          await session.sessionUpdate({
+            sessionId: "session-1",
+            update: {
+              sessionUpdate: "agent_message_chunk",
+              content: { type: "text", text: answer },
+            } as SessionUpdate,
+          });
+        }
+        return { sessionId: "session-1", modes: null, models: null, configOptions: [] };
+      };
+      ({ session } = makeTestSession({
+        capabilities: { loadSession: true },
+        handle: { sessionId: "session-1", provider: "test-acp" },
+        loadSession,
+      }));
+      await session.initializeResumedSession();
+      const history: AgentStreamEvent[] = [];
+      for await (const event of session.streamHistory()) history.push(event);
+      return history;
+    };
+    const before = [
+      ["first", "one"],
+      ["second", "two"],
+    ] as const;
+
+    const reload = await reloadProviderHistory(
+      await replayOf(before),
+      await replayOf([...before, ["third", "three"]]),
+    );
+
+    expect(reload.result).toBe("appended");
+    expect(
+      reload.items.flatMap((item) => (item.type === "user_message" ? [item.messageId] : [])),
+    ).toEqual(["session-1:prompt:0", "session-1:prompt:1", "session-1:prompt:2"]);
+  });
+
   test("coalesces an ID-less text and image user message during loadSession replay", async () => {
     let session!: ACPAgentSession;
     const loadSession = async () => {
@@ -5342,7 +5391,8 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
       {
         type: "timeline",
         provider: session.provider,
-        item: { type: "user_message", text: "hey[image]" },
+        // Named by its place in the replay so provider-history sync can match it.
+        item: { type: "user_message", text: "hey[image]", messageId: "session-1:prompt:0" },
       },
       {
         type: "timeline",
