@@ -15518,7 +15518,17 @@ export class Session {
       this.emitEventToOwner(subscription, projected, notified);
       delivered.add(subscription.owner.source);
     }
-    // COMPAT(ownedSubscriptions): added in v0.8.0, remove implicit event delivery after 2027-03-09.
+    this.emitImplicitEvent(message, event, delivered, onlySource);
+    return true;
+  }
+
+  // COMPAT(ownedSubscriptions): added in v0.8.0, remove implicit event delivery after 2027-03-09.
+  private emitImplicitEvent(
+    message: SessionOutboundMessage,
+    event: SessionEventSubscription,
+    delivered: ReadonlySet<object>,
+    onlySource?: object,
+  ): void {
     if (this.onMessageToSource && this.clientSources.size > 0) {
       for (const source of this.clientSources.keys()) {
         if (
@@ -15536,7 +15546,6 @@ export class Session {
       const projected = this.hubExecutionEventForSource(message);
       if (projected) this.onMessage(projected);
     }
-    return true;
   }
 
   // COMPAT(timelineProviderSwitches): a hub peer without the capability parses the timeline union
