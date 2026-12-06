@@ -1511,6 +1511,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/create-agent-mode.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/empty-project-persists.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/filesystem.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-diff-bottleneck.local.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-operations.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/models.e2e.test.ts`
@@ -1571,6 +1572,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/persistence-hooks.ts`
 - `packages/server/src/server/pid-lock.test.ts`
 - `packages/server/src/server/pid-lock.ts`
+- `packages/server/src/server/plugins/agent-configuration.e2e.test.ts`
 - `packages/server/src/server/plugins/agent-tools.e2e.test.ts`
 - `packages/server/src/server/plugins/agent-tools.ts`
 - `packages/server/src/server/plugins/builtin/index.test.ts`

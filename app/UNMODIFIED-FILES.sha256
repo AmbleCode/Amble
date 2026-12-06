@@ -4920,7 +4920,6 @@ d9205d1fe0e74b5ac4353f2d436124869acab9f9cb635d15b1a80099f25b2ec9  app/packages/s
 e7615d6aba2b455f56e7692c1102650a04a5e5420889440adb287469ccbefd32  app/packages/server/src/server/daemon-e2e/creation-status.e2e.test.ts
 0ebf8267fcc1aa1db85f6420ddf64f55e7bbffed25758f5620bd741db91b47b5  app/packages/server/src/server/daemon-e2e/daemon-restart-resume.e2e.test.ts
 7a17adbd997344f4b303102044cf9244ab5c8d9194eb249ea3e27d3510776a5e  app/packages/server/src/server/daemon-e2e/file-download.e2e.test.ts
-035cff7d241f83df4fdc0b4007833ca27143ace5966a847fefeb95bc67643700  app/packages/server/src/server/daemon-e2e/filesystem.e2e.test.ts
 65ec46602300a5e4a1f4a7459620a890f16ea10ddc7bb6d3f1101f2b2b76eff1  app/packages/server/src/server/daemon-e2e/fork-background-work.e2e.test.ts
 d096ae7c932b27d9264fb9b0c9632d569547e1c8d9791a1c43e1fc75782970d0  app/packages/server/src/server/daemon-e2e/fx-fixture.cjs
 2fd280dbf39a17e200d7d0a14b1bbeb1effcf4bd89f43e913d3749974b4bcc92  app/packages/server/src/server/daemon-e2e/goose-fixture.cjs
@@ -5075,7 +5074,6 @@ d035f0d6727884bc20b8ec3b77fea5091e35eca2000e89fc969a2f698a090d47  app/packages/s
 ed96c9530d6584d0265798a3e9a4493989ad32e0faf9cad1a7fdba41278fa2af  app/packages/server/src/server/path-utils.ts
 c3cdde2070dcece0df0e0c03c9cf99ffcf58054c91ca0f58f6c4e1eb8b67498c  app/packages/server/src/server/persisted-config-edit.test.ts
 0fb4d142269edc90fb626b41e39f346a34266bdb76fe4fe0d22e4b9f12c6a988  app/packages/server/src/server/persistence-hooks.test.ts
-d2961e3866ab66943e35cc18724f2d5e8ed759ec816fccb291d8e1672df9a0f3  app/packages/server/src/server/plugins/agent-configuration.e2e.test.ts
 34c576a9549e00f773ea8251c4d5b4817afeafa536ff96d2f2792b86c4cc93e8  app/packages/server/src/server/plugins/agent-tools.test.ts
 5f4e15771ae428148c8e08ccdb3b9ba0bbd1de2712c441002dc616dbec4460e6  app/packages/server/src/server/plugins/closed-provider-session.e2e.test.ts
 9cdc246a79834f538caee2c2c15f91cd1b97db900e895ec47edcd92b26e41ffe  app/packages/server/src/server/plugins/compiler-esbuild.ts
