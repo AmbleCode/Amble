@@ -32,8 +32,7 @@ function walk(dir: string, out: string[] = []): string[] {
 // Imports and comments are exempt; everything else a person can read is guarded.
 function isExempt(line: string): boolean {
   return (
-    /^\s*(\/\/|\*|\/\*)/.test(line) ||
-    /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line)
+    /^\s*(\/\/|\*|\/\*)/.test(line) || /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line)
   );
 }
 

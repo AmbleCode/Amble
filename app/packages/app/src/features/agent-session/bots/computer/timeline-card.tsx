@@ -1,4 +1,7 @@
-import { BOT_BROWSER_TOOL_NAME_PATTERN, botsWireNamesDeep } from "@getpaseo/protocol/bots-compat-aliases";
+import {
+  BOT_BROWSER_TOOL_NAME_PATTERN,
+  botsWireNamesDeep,
+} from "@getpaseo/protocol/bots-compat-aliases";
 import { Image, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useCallback, useMemo, useState } from "react";
@@ -42,7 +45,8 @@ export function botsComputerCardModel(
 ) {
   if (!isBotsComputerTool(toolName)) return null;
   // COMPAT(botsWireNames): a saved timeline holds the result as an older host wrote it.
-  const output = detail?.type === "unknown" ? botsWireNamesDeep(unwrap(detail.output), "current") : null;
+  const output =
+    detail?.type === "unknown" ? botsWireNamesDeep(unwrap(detail.output), "current") : null;
   const result = BotComputerActionResultSchema.safeParse(output);
   let state = "Completed";
   if (status === "running" || status === "executing") state = "Working";
@@ -50,8 +54,7 @@ export function botsComputerCardModel(
   else if (status === "failed") state = "Needs attention";
   if (status === "completed" && output && typeof output === "object" && "code" in output) {
     const code = String(output.code);
-    if (code === "BOT_COMPUTER_PAUSED" || code === "BOT_COMPUTER_CANCELLED")
-      state = "Interrupted";
+    if (code === "BOT_COMPUTER_PAUSED" || code === "BOT_COMPUTER_CANCELLED") state = "Interrupted";
     else if (/^BOT_COMPUTER_[A-Z_]+$/.test(code)) state = "Needs attention";
   }
   return {
