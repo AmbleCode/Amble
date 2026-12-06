@@ -233,7 +233,7 @@ test("a bounded warning flood cannot crowd the final compiler error out of the i
 test("Gradle's missing SDK platform and unaccepted licence lines become fixed messages without the platform or path", async () => {
   const f = fixture();
   f.push(
-    "* What went wrong:\nCould not determine the dependencies of task ':app:compileDebugJavaWithJavac'.\n> Failed to find target with hash string 'android-35' in: C:\Users\Someone\Android\Sdk\n",
+    "* What went wrong:\nCould not determine the dependencies of task ':app:compileDebugJavaWithJavac'.\n> Failed to find target with hash string 'android-35' in: C:/Users/Someone/Android/Sdk\n",
     "stderr",
   );
   f.push(

@@ -42,7 +42,15 @@ export function dependencyInstallCommand(input: {
   const lock = existsSync(path.join(base, "package-lock.json"));
   return {
     command: process.execPath,
-    args: [nodeTool("npm"), lock ? "ci" : "install", "--ignore-scripts", "--no-audit", "--no-fund", "--prefix", base],
+    args: [
+      nodeTool("npm"),
+      lock ? "ci" : "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--prefix",
+      base,
+    ],
     cwd: input.scratchDirectory,
   };
 }

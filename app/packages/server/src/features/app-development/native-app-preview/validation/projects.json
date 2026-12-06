@@ -46,7 +46,12 @@
       "license": "MIT",
       "subdir": "Examples/CaseStudies",
       "platforms": ["ios"],
-      "categories": ["swift-xcodeproj", "swiftui", "multiple-shared-schemes", "swift-package-dependencies"],
+      "categories": [
+        "swift-xcodeproj",
+        "swiftui",
+        "multiple-shared-schemes",
+        "swift-package-dependencies"
+      ],
       "why": "SwiftUI app whose project exposes several shared schemes and resolves Swift Package dependencies at build time."
     },
     {
@@ -119,9 +124,21 @@
     }
   ],
   "skipped": [
-    { "url": "https://github.com/kudoleh/iOS-Clean-Architecture-MVVM", "reason": "The repository publishes no licence, so there is no grant to clone and build it for testing." },
-    { "url": "https://github.com/flutter/samples", "reason": "GitHub reports no single SPDX licence (NOASSERTION); flutter/gallery covers Flutter." },
-    { "url": "https://github.com/rnystrom/GitHawk", "reason": "Archived, and its pinned toolchain no longer builds on current Xcode; it would test the project, not Amble." },
-    { "url": "https://github.com/Dimillian/IceCubesApp", "reason": "AGPL-3.0 and very large; the shared-scheme case is covered by an MIT project instead." }
+    {
+      "url": "https://github.com/kudoleh/iOS-Clean-Architecture-MVVM",
+      "reason": "The repository publishes no licence, so there is no grant to clone and build it for testing."
+    },
+    {
+      "url": "https://github.com/flutter/samples",
+      "reason": "GitHub reports no single SPDX licence (NOASSERTION); flutter/gallery covers Flutter."
+    },
+    {
+      "url": "https://github.com/rnystrom/GitHawk",
+      "reason": "Archived, and its pinned toolchain no longer builds on current Xcode; it would test the project, not Amble."
+    },
+    {
+      "url": "https://github.com/Dimillian/IceCubesApp",
+      "reason": "AGPL-3.0 and very large; the shared-scheme case is covered by an MIT project instead."
+    }
   ]
 }

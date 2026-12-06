@@ -12,7 +12,9 @@ type ControlResult = NativePreviewControlResponse["payload"]["result"];
 /** The one daemon API surface the flow uses: the same control RPC the app calls. */
 export interface NativePreviewControlClient {
   nativePreview: {
-    control(input: ControlInput): Promise<{ result: ControlResult } | NativePreviewControlResponse["payload"]>;
+    control(
+      input: ControlInput,
+    ): Promise<{ result: ControlResult } | NativePreviewControlResponse["payload"]>;
   };
 }
 
@@ -52,7 +54,11 @@ export async function inspectProject(
   const result = resultOf(
     await client.nativePreview.control({
       workspaceId,
-      action: { kind: "inspect", includeProjectSetup: true, includeFlutter: options.includeFlutter },
+      action: {
+        kind: "inspect",
+        includeProjectSetup: true,
+        includeFlutter: options.includeFlutter,
+      },
     }),
   );
   if (!result.ok || !result.inventory) {
@@ -138,7 +144,9 @@ export function stagesFromTimeline(state: NativePreviewState | undefined): Stage
               ? "not-applicable"
               : "not-reached",
       ...(step.durationMs === undefined ? {} : { ms: step.durationMs }),
-      ...(step.status === "skipped" ? { detail: `skipped by the preview: ${step.reason ?? "no reason recorded"}` } : {}),
+      ...(step.status === "skipped"
+        ? { detail: `skipped by the preview: ${step.reason ?? "no reason recorded"}` }
+        : {}),
     });
   }
   return out;
@@ -154,6 +162,16 @@ function issueText(state: NativePreviewState | undefined): string {
         `${issue.message}${issue.location ? ` (${issue.location.path}${issue.location.line ? `:${issue.location.line}` : ""})` : ""}`,
     )
     .join("; ");
+}
+
+function startAction(input: { selection: Selection; includeFlutter: boolean }) {
+  return {
+    kind: "start" as const,
+    targetId: input.selection.targetId,
+    ...(input.selection.variant ? { variant: input.selection.variant } : {}),
+    ...(input.selection.scheme ? { scheme: input.selection.scheme } : {}),
+    ...(input.includeFlutter ? { includeFlutter: true } : {}),
+  };
 }
 
 export async function launchAndWait(
@@ -180,13 +198,7 @@ export async function launchAndWait(
   const started = resultOf(
     await client.nativePreview.control({
       ...common,
-      action: {
-        kind: "start",
-        targetId: input.selection.targetId,
-        ...(input.selection.variant ? { variant: input.selection.variant } : {}),
-        ...(input.selection.scheme ? { scheme: input.selection.scheme } : {}),
-        ...(input.includeFlutter ? { includeFlutter: true } : {}),
-      },
+      action: startAction(input),
     }),
   );
   if (!started.ok) {
@@ -207,7 +219,11 @@ export async function launchAndWait(
       return { stages: stagesFromTimeline(state), state };
     }
     if (state && (state.phase === "failed" || state.phase === "stopped")) {
-      return { stages: stagesFromTimeline(state), state, failureCode: state.code ?? "NATIVE_PREVIEW_FAILED" };
+      return {
+        stages: stagesFromTimeline(state),
+        state,
+        failureCode: state.code ?? "NATIVE_PREVIEW_FAILED",
+      };
     }
     if (now() >= deadline) {
       return {
@@ -217,7 +233,9 @@ export async function launchAndWait(
       };
     }
     await sleep(input.pollMs);
-    const polled = resultOf(await client.nativePreview.control({ ...common, action: { kind: "status" } }));
+    const polled = resultOf(
+      await client.nativePreview.control({ ...common, action: { kind: "status" } }),
+    );
     if (!polled.ok) return { stages: stagesFromTimeline(state), failureCode: polled.code };
     state = polled.state ?? state;
   }
@@ -249,7 +267,9 @@ export function launchStages(outcome: LaunchOutcome, daemonLog: string[]): Stage
     "build";
   const refused =
     isRefusalCode(outcome.failureCode) ||
-    (outcome.state?.buildDiagnostics?.issues ?? []).some((issue) => ENVIRONMENT_MESSAGES.has(issue.message));
+    (outcome.state?.buildDiagnostics?.issues ?? []).some((issue) =>
+      ENVIRONMENT_MESSAGES.has(issue.message),
+    );
   const existing = stages.findIndex((entry) => entry.stage === stage);
   const failed: StageResult = {
     stage,

@@ -32,13 +32,9 @@ describe("pinned project fetch", () => {
       destination: "/work/clone",
       emptyHooksDirectory: "/work/no-hooks",
     });
-    expect(commands.map((command) => command.args.find((arg) => arg === "fetch" || arg === "checkout" || arg === "init" || arg === "rev-parse" || arg === "remote"))).toEqual([
-      "init",
-      "remote",
-      "fetch",
-      "checkout",
-      "rev-parse",
-    ]);
+    const verbs = new Set(["fetch", "checkout", "init", "rev-parse", "remote"]);
+    const verbOf = (command: { args: string[] }) => command.args.find((arg) => verbs.has(arg));
+    expect(commands.map(verbOf)).toEqual(["init", "remote", "fetch", "checkout", "rev-parse"]);
     for (const command of commands) {
       expect(command.args).toContain("core.hooksPath=/work/no-hooks");
       expect(command.args).toContain("submodule.recurse=false");

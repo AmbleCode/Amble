@@ -306,7 +306,10 @@ export function createSystemAndroidPreviewDriver(options: {
           id: "android-application-selection",
           label: "Android application target",
           status: "unsupported",
-          detail: `ANDROID_INVALID_INPUT · ${androidSelectionRefusal(inventory.diagnostics)}`.slice(0, 512),
+          detail: `ANDROID_INVALID_INPUT · ${androidSelectionRefusal(inventory.diagnostics)}`.slice(
+            0,
+            512,
+          ),
         });
       if (watch) for (const item of requirements) item.platform = "android";
       const watches = watch?.watches ?? [];

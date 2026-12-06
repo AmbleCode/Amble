@@ -85,11 +85,8 @@ describe("selection", () => {
       variant: "demoDebug",
     });
     expect(
-      chooseSelection(
-        [{ ...targets[0], variants: ["debug", "demoDebug"] }],
-        "android",
-        "app",
-      ).selection?.variant,
+      chooseSelection([{ ...targets[0], variants: ["debug", "demoDebug"] }], "android", "app")
+        .selection?.variant,
     ).toBe("debug");
   });
 
@@ -131,7 +128,9 @@ describe("timeline stages", () => {
 
   it("reports a step the preview skipped as not applicable with its reason", () => {
     expect(
-      stagesFromTimeline(state("launched", [{ step: "build", status: "skipped", reason: "already-ready" }])),
+      stagesFromTimeline(
+        state("launched", [{ step: "build", status: "skipped", reason: "already-ready" }]),
+      ),
     ).toEqual([
       { stage: "build", status: "not-applicable", detail: "skipped by the preview: already-ready" },
     ]);
@@ -143,7 +142,10 @@ describe("launch", () => {
     const { client, calls } = scripted([
       { ok: true, state: state("building") },
       { ok: true, state: state("booting") },
-      { ok: true, state: state("launched", [{ step: "build", status: "succeeded", durationMs: 10 }]) },
+      {
+        ok: true,
+        state: state("launched", [{ step: "build", status: "succeeded", durationMs: 10 }]),
+      },
     ]);
     const phases: string[] = [];
     const outcome = await launchAndWait(client, {
@@ -162,29 +164,25 @@ describe("launch", () => {
   });
 
   it("returns the preview's failure code and marks the failing build stage with exact text", () => {
-    const failed = state(
-      "failed",
-      [{ step: "build", status: "failed", durationMs: 1234 }],
-      {
-        code: "ANDROID_BUILD_FAILED",
-        buildDiagnostics: {
-          stage: "compiling",
-          completedUnits: 3,
-          sequence: 1,
-          truncated: false,
-          issues: [
-            {
-              severity: "error",
-              message: "Unresolved reference.",
-              location: { path: "app/src/Main.kt", line: 12 },
-            },
-          ],
-        },
+    const failed = state("failed", [{ step: "build", status: "failed", durationMs: 1234 }], {
+      code: "ANDROID_BUILD_FAILED",
+      buildDiagnostics: {
+        stage: "compiling",
+        completedUnits: 3,
+        sequence: 1,
+        truncated: false,
+        issues: [
+          {
+            severity: "error",
+            message: "Unresolved reference.",
+            location: { path: "app/src/Main.kt", line: 12 },
+          },
+        ],
       },
-    );
+    });
     const stages = launchStages(
       { stages: stagesFromTimeline(failed), state: failed, failureCode: "ANDROID_BUILD_FAILED" },
-      ["Native preview failed {\"reason\":\"gradle exited 1\"}"],
+      ['Native preview failed {"reason":"gradle exited 1"}'],
     );
     expect(stages).toEqual([
       {
@@ -209,7 +207,7 @@ describe("launch", () => {
     ]);
   });
 
-it("reports a missing SDK platform as a refusal naming the preview's fixed message", () => {
+  it("reports a missing SDK platform as a refusal naming the preview's fixed message", () => {
     const failed = state("failed", [{ step: "build", status: "failed", durationMs: 80000 }], {
       code: "ANDROID_BUILD_FAILED",
       buildDiagnostics: {
@@ -217,7 +215,9 @@ it("reports a missing SDK platform as a refusal naming the preview's fixed messa
         completedUnits: 0,
         sequence: 1,
         truncated: false,
-        issues: [{ severity: "error", message: "A required Android SDK platform is not installed." }],
+        issues: [
+          { severity: "error", message: "A required Android SDK platform is not installed." },
+        ],
       },
     });
     const stages = launchStages(

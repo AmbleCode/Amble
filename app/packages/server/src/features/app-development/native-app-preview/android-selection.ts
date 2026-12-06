@@ -157,19 +157,21 @@ const REFUSAL_BY_CODE: Record<AndroidSelectionDiagnosticCode, string> = {
   ANDROID_SELECTION_NO_SETTINGS:
     "This folder has no settings.gradle or settings.gradle.kts, so Amble cannot tell which modules it contains.",
   ANDROID_SELECTION_UNSUPPORTED_SETTINGS:
-    "The settings file uses Gradle features Amble does not run just to preview (for example includeBuild, project directory mapping or computed includes). Amble previews projects that list their modules with include(\":app\").",
+    'The settings file uses Gradle features Amble does not run just to preview (for example includeBuild, project directory mapping or computed includes). Amble previews projects that list their modules with include(":app").',
   ANDROID_SELECTION_PATH_ESCAPE:
     "A module in this project points outside the project folder, which Amble does not follow.",
   ANDROID_SELECTION_MODULE_UNREADABLE:
     "A module listed in the settings file has no readable build.gradle or build.gradle.kts.",
   ANDROID_SELECTION_NOT_APPLICATION:
-    "No listed module applies the Android application plugin in a form Amble can read: id(\"com.android.application\"), apply plugin, or a plugin alias from gradle/libs.versions.toml. Custom convention plugins are not read.",
+    'No listed module applies the Android application plugin in a form Amble can read: id("com.android.application"), apply plugin, or a plugin alias from gradle/libs.versions.toml. Custom convention plugins are not read.',
   ANDROID_SELECTION_DYNAMIC_CONFIGURATION:
     "The app module computes its configuration with conditions, loops or computed application ids, which Amble does not run just to preview.",
 };
 
 /** One user-worded reason covering every module that was considered and not selectable. */
-export function androidSelectionRefusal(diagnostics: readonly AndroidSelectionDiagnostic[]): string {
+export function androidSelectionRefusal(
+  diagnostics: readonly AndroidSelectionDiagnostic[],
+): string {
   const codes = [...new Set(diagnostics.map((diagnostic) => diagnostic.code))];
   const reasons = codes.map((code) => REFUSAL_BY_CODE[code]);
   return reasons.length > 0
