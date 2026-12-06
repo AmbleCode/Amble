@@ -33,7 +33,9 @@ import {
 import { spendBotDeleteConfirmation, type BotDeleteConfirmation } from "../person";
 import { principal } from "../principal";
 import { orderBots } from "../order";
+import { routineOwnerOf } from "../routine-rows";
 import { readRoster, writeRoster, type Roster } from "../storage";
+import { listRoutines } from "./routines";
 import {
   botNotFound,
   changeBotsDocument,
@@ -149,7 +151,34 @@ export async function getBotActivity(_organizationId: string, botId: string): Pr
       cancellable: false,
     });
   }
-  return { inProgress, scheduled: [], onDemand: [], completed: [] };
+  return { inProgress, scheduled: await scheduledRoutines(botId), onDemand: [], completed: [] };
+}
+
+/**
+ * The Bot's routines, lined up under Activity's Recurring. Only schedules are listed: a goal or a
+ * tracked page has its own owner and place. A computer that cannot list schedules shows none, and
+ * never hides what is running.
+ */
+async function scheduledRoutines(botId: string): Promise<BotActivityItem[]> {
+  try {
+    const { routines } = await listRoutines("", { botId });
+    return routines
+      .filter((routine) => routineOwnerOf(routine.id) === "schedule")
+      .map((routine) => ({
+        id: `routine:${routine.id}`,
+        kind: "routine" as const,
+        title: routine.title || routine.instruction,
+        detail: routine.schedule,
+        status: routine.enabled ? "scheduled" : "paused",
+        at: routine.nextRunAt || routine.createdAt,
+        channelId: null,
+        needsYou: false,
+        stoppable: false,
+        cancellable: false,
+      }));
+  } catch {
+    return [];
+  }
 }
 
 /** Hand-off between Bots is set where the Coordinator is, not per Bot here. */

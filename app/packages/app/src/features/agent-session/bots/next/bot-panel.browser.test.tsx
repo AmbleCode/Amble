@@ -341,8 +341,8 @@ describe("the Bot panel in the new layout", () => {
     expect(props.showUpkeep).toHaveBeenLastCalledWith("memory", "writer");
     expect(props.openInCurrent).not.toHaveBeenCalled();
     await page.getByTestId("bots-next-bot-thing-activity").click();
-    expect(props.openInCurrent).toHaveBeenCalledTimes(1);
-    expect(props.openInCurrent).toHaveBeenLastCalledWith("writer");
+    expect(props.showUpkeep).toHaveBeenLastCalledWith("bot-activity", "writer");
+    expect(props.openInCurrent).not.toHaveBeenCalled();
   });
 
   it("ends with checkpoints for this Bot's chat and the import preview, on its computer", async () => {

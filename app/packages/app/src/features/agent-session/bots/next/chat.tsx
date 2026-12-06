@@ -3,7 +3,7 @@
 // chat. Before a chat is sent, that is the same start composer the current layout uses; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
-import { ArrowLeft, Monitor, PanelRight, Plus } from "lucide-react-native";
+import { ArrowLeft, Monitor, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -24,6 +24,13 @@ import {
 import { buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
 import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
+import {
+  agentBrowserPorts,
+  botsBrowserAvailable,
+  deviceBrowserFor,
+  useBotsBrowserView,
+} from "../computer/browser-view";
+import { findAgentBrowser, openAgentBrowser } from "../computer";
 import { BotsConversationPanel, type BotsConversationSelection } from "../conversation-panel";
 import { BotFace, Text } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
@@ -45,6 +52,7 @@ import type { FrameWidth } from "./frame-model";
 
 const BACK = buttonGlyph(ArrowLeft);
 const ComputerIcon = buttonGlyph(Monitor);
+const WatchIcon = buttonGlyph(MonitorPlay);
 const SettingsIcon = buttonGlyph(PanelRight);
 
 /** As many Bots as one device holds. */
@@ -87,6 +95,41 @@ function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
 
 function botName(dot: Dot, fallback: string): string {
   return dot.name.trim() || fallback;
+}
+
+const WATCH_STATES = { open: { expanded: true }, closed: { expanded: false } } as const;
+
+/**
+ * The Bot's computer beside its chat: whether the pane is open, whether the Bot has a browser to
+ * show, and the toggle. It needs a chat that has started; the pane says what is missing.
+ */
+function useWatchComputer(data: DotsData, dot: Dot, selection: BotsConversationSelection | null) {
+  const view = useBotsBrowserView(selection);
+  const started = selection?.target?.kind === "agent";
+  const found = selection
+    ? findAgentBrowser(dot.id, agentBrowserPorts(dot.id, selection.draftId)) !== null
+    : false;
+  const hasBrowser = botsBrowserAvailable(data, dot.id, selection?.target ?? null) || found;
+  const toggle = useCallback(() => {
+    if (!selection || selection.target?.kind !== "agent") return;
+    if (view.open) {
+      view.close();
+      return;
+    }
+    openAgentBrowser(
+      dot.id,
+      { ...agentBrowserPorts(dot.id, selection.draftId), showBrowser: () => view.toggle(dot.id) },
+      true,
+    );
+  }, [dot.id, selection, view]);
+  return {
+    open: view.open,
+    close: view.close,
+    started,
+    hasBrowser,
+    toggle,
+    state: view.open ? WATCH_STATES.open : WATCH_STATES.closed,
+  };
 }
 
 /** The Bot's newest chat the canonical agent panel can open, when its computer knows the workspace. */
@@ -313,6 +356,13 @@ export function BotsChat({
     [dot.id, showBotPanel],
   );
   const openComputer = useCallback(() => showBotPanel(dot.id, "computer"), [dot.id, showBotPanel]);
+  // Watch: the Bot's computer (its screen, terminal and what it did) beside this chat, as the
+  // current layout shows it.
+  const watch = useWatchComputer(data, dot, selection);
+  const openComputerSettings = useCallback(
+    () => showBotPanel(dot.id, "computer"),
+    [dot.id, showBotPanel],
+  );
   const togglePanel = useCallback(() => showBotPanel(dot.id), [dot.id, showBotPanel]);
   const panelState = useMemo(() => ({ expanded: panelOpen }), [panelOpen]);
   const newChat = useCallback(() => setSelection(null), []);
@@ -386,6 +436,17 @@ export function BotsChat({
           >
             {size === "compact" ? null : t("New chat")}
           </Button>
+          {watch.started ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={WatchIcon}
+              onPress={watch.toggle}
+              accessibilityLabel={watch.open ? t("Hide computer view") : t("Watch computer")}
+              accessibilityState={watch.state}
+              testID="bots-next-chat-watch"
+            />
+          ) : null}
           <Button
             size="sm"
             variant="ghost"
@@ -417,6 +478,11 @@ export function BotsChat({
           botName={dot.name}
           readAloud={dot.readAloud === true}
           voice={dot.voice}
+          browserOpen={watch.open}
+          deviceBrowser={deviceBrowserFor(dot)}
+          hasBrowser={watch.hasBrowser}
+          onCloseBrowser={watch.close}
+          onOpenComputerSettings={openComputerSettings}
         />
       ) : (
         <View style={styles.fill}>

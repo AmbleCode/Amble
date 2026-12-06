@@ -80,8 +80,32 @@ describe("the new Bots layout", () => {
     });
     expect(frameRoute([at("bots"), at("plugins"), at("connections")])).toEqual({ kind: "upkeep" });
     expect(UPKEEP_VIEWS).toEqual(
-      new Set(["memory", "skills", "skill", "skill-form", "connections", "plugins"]),
+      new Set([
+        "memory",
+        "skills",
+        "skill",
+        "skill-form",
+        "connections",
+        "plugins",
+        "bot-activity",
+      ]),
     );
+    // A Bot's Activity is in the same place; a row of it opens one of that Bot's chats.
+    expect(frameRoute([at("bots"), at("bot-activity", { botId: "writer" })])).toEqual({
+      kind: "upkeep",
+    });
+    expect(
+      frameRoute([
+        at("bots"),
+        at("bot-activity", { botId: "writer" }),
+        at("conversation", { channelId: "agent-1", agentId: "writer" }),
+      ]),
+    ).toEqual({ kind: "open-chat", botId: "writer", channelId: "agent-1" });
+    // A conversation with no Bot or no chat named has nowhere to open.
+    expect(frameRoute([at("bots"), at("conversation", { channelId: "agent-1" })])).toEqual({
+      kind: "not-here",
+      view: "conversation",
+    });
     expect(upkeepIsOpen([at("bots"), at("skills"), at("skill")])).toBe(true);
     expect(upkeepIsOpen([at("bots"), at("routines")])).toBe(false);
     expect(upkeepIsOpen([at("bots")])).toBe(false);

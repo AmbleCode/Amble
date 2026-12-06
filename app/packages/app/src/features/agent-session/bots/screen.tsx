@@ -58,7 +58,6 @@ import {
   supportsBotsConnections,
   requestBotsAppMemory,
   supportsBotsAppMemory,
-  supportsBotsLiveBrowser,
   requestBotsTeachDraft,
   supportsBotsTeachDrafts,
   requestBotsResearch,
@@ -80,9 +79,14 @@ import {
   botsDeviceBrowsers,
   openAgentBrowser,
   findAgentBrowser,
-  type OpenAgentBrowserPorts,
 } from "./computer";
 import { autoBindOnChatStart } from "./computer/auto-select";
+import {
+  agentBrowserPorts,
+  botsBrowserAvailable,
+  deviceBrowserFor,
+  useBotsBrowserView,
+} from "./computer/browser-view";
 import { BotsRuntimeSettings } from "./runtime-settings";
 import { BotsDotPersona } from "./persona/index";
 import { BotsResearchSetup } from "./research-setup";
@@ -203,53 +207,10 @@ function botsConversationKey(value: { selection: { draftId: string } } | null | 
   return value?.selection.draftId ?? null;
 }
 
-function botsBrowserAvailable(
-  data: DotsSnapshot["data"],
-  dotId: string,
-  target: BotsConversationSelection["target"],
-): boolean {
-  const binding = data.dots.find((row) => row.id === dotId)?.computerBinding;
-  const source = binding?.source;
-  return Boolean(
-    target?.kind === "agent" &&
-    binding?.workspaceId &&
-    (source?.kind === "device-browser" ||
-      (source?.kind === "host-browser" && supportsBotsLiveBrowser(binding.serverId))),
-  );
-}
-
-function deviceBrowserFor(
-  dot: DotsSnapshot["data"]["dots"][number] | undefined,
-): { browserId: string; serverId: string; workspaceId: string } | undefined {
-  const binding = dot?.computerBinding;
-  if (!binding?.workspaceId || binding.source?.kind !== "device-browser") return undefined;
-  return {
-    browserId: binding.source.browserId,
-    serverId: binding.serverId,
-    workspaceId: binding.workspaceId,
-  };
-}
-
 function botsSelection(
   value: { selection: { dotId: string; draftId: string } } | null | undefined,
 ) {
   return value?.selection ?? null;
-}
-
-/** Opens the bot's browser beside its own chat; it never takes the person to the workspace. */
-function useBotsBrowserView(selection: { dotId: string; draftId: string } | null) {
-  const [browserDotId, setBrowserDotId] = useState<string | null>(null);
-  useEffect(() => {
-    setBrowserDotId(null);
-  }, [selection?.draftId]);
-  const toggle = useCallback((dotId: string) => {
-    // Always a side panel in this chat: the live view where the host has one, otherwise the
-    // workspace's browser itself. Opening it never navigates away from the Bots tab. Callers only
-    // offer it when the bot has a browser or a terminal.
-    setBrowserDotId((current) => (current === dotId ? null : dotId));
-  }, []);
-  const close = useCallback(() => setBrowserDotId(null), []);
-  return { open: browserDotId === selection?.dotId, toggle, close };
 }
 
 export function DotsScreen() {
@@ -1688,24 +1649,6 @@ function DotsScreenContent() {
           />
         ) : undefined;
       const hasBrowser = botsBrowserAvailable(snapshot.data, selection.dotId, target);
-      // Lookups read the latest saved data, so a click never acts on a stale render.
-      const agentBrowserPorts = (
-        dotId: string,
-        draftId: string,
-      ): Omit<OpenAgentBrowserPorts, "showBrowser"> => {
-        const data = () => repository.getSnapshot().data;
-        const dot = () => data().dots.find((row) => row.id === dotId);
-        return {
-          savedBinding: () => dot()?.computerBinding ?? null,
-          runningServerId: () =>
-            resolveDotComputerServerId(dot() ?? null, data().chats, data().runsOn),
-          chatWorkspaceId: () =>
-            data().chats.find((row) => row.draftId === draftId)?.workspaceId ?? null,
-          browsers: botsDeviceBrowsers,
-          saveBinding: (binding) =>
-            repository.change((current) => setComputerBinding(current, dotId, binding)),
-        };
-      };
       const browserOpen = botsBrowser.open;
       const agentBrowserFound =
         findAgentBrowser(selection.dotId, agentBrowserPorts(selection.dotId, selection.draftId)) !==

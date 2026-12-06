@@ -43,6 +43,8 @@ export type FrameRoute =
   | { kind: "routines" }
   /** What a Bot remembers, the skills Bots offer, one skill, or the note where a skill changes. */
   | { kind: "upkeep" }
+  /** A chat a shared screen opened: the Bot it belongs to and the chat's agent. */
+  | { kind: "open-chat"; botId: string; channelId: string }
   | { kind: "needs-you"; requestId: string | null }
   | { kind: "not-here"; view: SharedView };
 
@@ -57,6 +59,7 @@ export const UPKEEP_VIEWS = new Set<SharedView>([
   "skill-form",
   "connections",
   "plugins",
+  "bot-activity",
 ]);
 
 /** Whether Memory, Skills, a skill or the skill form is the top of the shared stack. */
@@ -101,6 +104,8 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
   if (top.view === "bot-setup" && top.params.botId)
     return { kind: "bot-panel", botId: top.params.botId };
+  if (top.view === "conversation" && top.params.agentId && top.params.channelId)
+    return { kind: "open-chat", botId: top.params.agentId, channelId: top.params.channelId };
   if (top.view === "new-bot") return { kind: "new-bot" };
   if (ROUTINE_VIEWS.has(top.view)) return { kind: "routines" };
   if (UPKEEP_VIEWS.has(top.view)) return { kind: "upkeep" };

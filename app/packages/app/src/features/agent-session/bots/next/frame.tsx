@@ -461,10 +461,16 @@ function FrameBody({
     null,
   );
   const chatRequestSequence = useRef(0);
+  const nextChatKey = useCallback(() => {
+    chatRequestSequence.current += 1;
+    return `chat:${chatRequestSequence.current}`;
+  }, []);
   /** The chat each Bot's place shows, so the panel's chat list and computer follow it. */
   const [shownDrafts, setShownDrafts] = useState<Readonly<Record<string, string | null>>>({});
   const dotCount = useRef(data.dots.length);
   dotCount.current = data.dots.length;
+  const dataRef = useRef(data);
+  dataRef.current = data;
   useEffect(() => {
     if (linkedBotId) {
       setBotId(linkedBotId);
@@ -518,6 +524,25 @@ function FrameBody({
       return;
     }
     sharedNavigation.reset(stack[0]);
+    if (route.kind === "open-chat") {
+      // A row of a Bot's Activity opened one of its chats: show that Bot with that chat.
+      const chat = dataRef.current.chats.find(
+        (row) => row.dotId === route.botId && row.agentId === route.channelId,
+      );
+      if (!dataRef.current.dots.some((row) => row.id === route.botId)) {
+        setNotice(t("This part is not in the new layout yet."));
+        return;
+      }
+      setBotId(route.botId);
+      setChatPushed(true);
+      setHome(null);
+      setNotice("");
+      if (chat) {
+        setChatRequest({ dotId: route.botId, key: nextChatKey(), action: "open", chat });
+        setPanel(null);
+      }
+      return;
+    }
     if (opensBot(route)) {
       setBotId(route.botId);
       setChatPushed(true);
@@ -530,7 +555,7 @@ function FrameBody({
     } else {
       setNotice(t("This part is not in the new layout yet."));
     }
-  }, [size, stack, t]);
+  }, [nextChatKey, size, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
   const shownId = botId ?? (size === "compact" ? null : data.selectedDotId);
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
@@ -616,10 +641,6 @@ function FrameBody({
     panelSequence.current += 1;
     const key = panelSequence.current;
     setPanel((current) => (current ? { ...current, group, key } : current));
-  }, []);
-  const nextChatKey = useCallback(() => {
-    chatRequestSequence.current += 1;
-    return `chat:${chatRequestSequence.current}`;
   }, []);
   // The panel's chat list opens a chat in the Bot's place; on a phone that is back over the panel.
   const openChatHere = useCallback(

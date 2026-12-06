@@ -71,13 +71,13 @@ describe("the Bot panel's eight things", () => {
     // Routines are their own place: schedules, check-ins, responsibilities and tracked pages in
     // one list (they used to sit with the chats list in the form).
     expect(rows[1]!.target).toEqual({ kind: "routines" });
-    // Memory is its own place; Activity is not in the new layout yet: it opens the current one.
+    // Memory and Activity are their own places.
     expect(rows[2]!.target).toEqual({ kind: "upkeep", place: "memory" });
     expect(rows[3]).toMatchObject({ thing: "apps", on: true });
     expect(rows[4]!.target).toEqual({ kind: "group", group: "computer" });
     // Approvals are the computer's rules and auto-review, in the Computer part.
     expect(rows[5]!.target).toEqual({ kind: "group", group: "computer" });
-    expect(rows[6]!.target).toEqual({ kind: "current" });
+    expect(rows[6]!.target).toEqual({ kind: "upkeep", place: "bot-activity" });
   });
 
   it("counts learning as remembering", () => {

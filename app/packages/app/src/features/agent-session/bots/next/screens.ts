@@ -2,6 +2,7 @@
 // yet shows its own empty state.
 import type { ComponentType } from "react";
 import type { SharedView } from "../kit/compat/expo-router/locations";
+import BotActivity from "../upstream/base/mobile/app/bot-activity";
 import Connections from "../upstream/base/mobile/app/connections";
 import Bots from "../upstream/base/mobile/app/(tabs)/(bots)/bots";
 import Memory from "../upstream/base/mobile/app/memory";
@@ -32,4 +33,7 @@ export const SHARED_SCREENS: Partial<Record<SharedView, ComponentType>> = {
   // computer reports them; they are added and switched in Amble's connection settings (see `upkeep.tsx`).
   connections: Connections,
   plugins: Plugins,
+  // What one Bot is doing, has lined up and has finished. A row opens its chat or its routine; work
+  // handed to another Bot can be stopped from it (see `upkeep.tsx`).
+  "bot-activity": BotActivity,
 };

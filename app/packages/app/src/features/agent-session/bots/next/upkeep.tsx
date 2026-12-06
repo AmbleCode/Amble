@@ -6,6 +6,9 @@
 // connection is added, switched on and answered for in Amble's connection settings, never from a
 // shared screen, so this place only shows them and points to where they are changed.
 //
+// Activity is the Bot's own list of what it is doing, has lined up and has finished; it stops work
+// only through the seams' existing, guarded stop of a hand-off.
+//
 // Memory is read, added, switched off and deleted here, for one Bot at a time; deleting asks
 // first, as it always has. A skill is only read here. It changes when a Bot proposes one and the
 // person decides in the learning review, so "New skill" lands on a note that says so and opens
@@ -13,12 +16,14 @@
 // shows only for the Owner on a computer that offers it.
 import { BookOpen } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/data/query-client";
 import { BotsSlackAssociation } from "../connections/slack-association";
+import { RunAuditSection } from "../run-audit";
 import { BotsCuratorSection } from "../hermes";
 import { EmptyState, Text } from "../kit/components";
 import { router, SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
@@ -184,6 +189,33 @@ function AppsFooter({
   );
 }
 
+/**
+ * Below Activity: the run audit (the Owner's record of what a Bot did, with CSV and Ask) for the
+ * Bot's computer, which draws nothing unless that computer keeps it and this person owns it; and
+ * the way to the rest of the activity (scheduled work and what every Bot did) where it still lives.
+ */
+function ActivityFooter({
+  bot,
+  openInCurrent,
+}: {
+  bot: Dot | null;
+  openInCurrent(botId?: string): void;
+}) {
+  const { t } = useTranslation();
+  const everything = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
+  const serverId = bot?.computerBinding?.serverId ?? null;
+  return (
+    <ScrollView style={styles.upkeep} testID="bots-next-activity-footer">
+      <View style={styles.footerRow}>
+        <Button variant="ghost" size="sm" onPress={everything} testID="bots-next-activity-all">
+          {t("Scheduled and all activity in the current layout")}
+        </Button>
+      </View>
+      {serverId ? <RunAuditSection key={serverId} serverId={serverId} /> : null}
+    </ScrollView>
+  );
+}
+
 /** Below the computer's connections list: the way back to the Bot's Apps. */
 function ConnectionsFooter() {
   const { t } = useTranslation();
@@ -195,6 +227,23 @@ function ConnectionsFooter() {
       </Button>
     </View>
   );
+}
+
+/** The place's heading: what it is and, where it is about one Bot, whose. */
+function placeHeading(t: TFunction, view: SharedLocation["view"], bot: Dot | null): string {
+  const name = bot?.name;
+  switch (view) {
+    case "memory":
+      return name ? t("{{name}}'s memory", { name }) : t("Memory");
+    case "plugins":
+      return name ? t("{{name}}'s apps", { name }) : t("Apps");
+    case "bot-activity":
+      return name ? t("{{name}}'s activity", { name }) : t("Activity");
+    case "connections":
+      return t("Connections");
+    default:
+      return t("Skills");
+  }
 }
 
 export interface UpkeepPlaceProps {
@@ -244,12 +293,7 @@ export function UpkeepPlace({
       </SharedScreen>
     );
   }
-  let heading = t("Skills");
-  if (top.view === "memory")
-    heading = bot?.name ? t("{{name}}'s memory", { name: bot.name }) : t("Memory");
-  if (top.view === "plugins")
-    heading = bot?.name ? t("{{name}}'s apps", { name: bot.name }) : t("Apps");
-  if (top.view === "connections") heading = t("Connections");
+  const heading = placeHeading(t, top.view, bot);
   return (
     <View style={styles.place} testID="bots-next-upkeep-place">
       <View style={styles.heading}>
@@ -269,6 +313,11 @@ export function UpkeepPlace({
             openInCurrent={openInCurrent}
             showSettings={showSettings}
           />
+        </View>
+      ) : null}
+      {top.view === "bot-activity" ? (
+        <View style={styles.footer}>
+          <ActivityFooter bot={bot} openInCurrent={openInCurrent} />
         </View>
       ) : null}
       {top.view === "connections" ? (

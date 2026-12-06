@@ -137,6 +137,8 @@ vi.mock("../conversation-panel", () => ({
       target: { kind: "agent"; agentId: string };
     }): void;
     onClose(): void;
+    browserOpen?: boolean;
+    onCloseBrowser?(): void;
   }) => {
     panel.dot = props.selection.dotId;
     panel.draftId = props.selection.draftId;
@@ -157,6 +159,12 @@ vi.mock("../conversation-panel", () => ({
       React.createElement("span", { "data-testid": "panel-server" }, panel.serverId),
       React.createElement("span", { "data-testid": "panel-workspace" }, panel.workspaceId ?? ""),
       React.createElement("span", { "data-testid": "panel-target" }, panel.target),
+      React.createElement("span", { "data-testid": "panel-computer" }, String(props.browserOpen)),
+      React.createElement(
+        "button",
+        { "data-testid": "panel-computer-close", type: "button", onClick: props.onCloseBrowser },
+        "Close computer",
+      ),
       React.createElement(
         "button",
         { "data-testid": "panel-retarget", type: "button", onClick: panel.retarget },
@@ -379,6 +387,43 @@ describe("a Bot's chat in the new layout", () => {
     await page.getByTestId("bots-next-chat-new").click();
     await expect.element(page.getByTestId("start-composer")).toBeVisible();
     expect(testId("conversation-panel")).toBeNull();
+  });
+
+  it("shows the Bot's computer beside its chat, and hides it again, once a chat has started", async () => {
+    await mount({
+      data: device({
+        chats: [
+          {
+            draftId: "writer-chat",
+            dotId: "writer",
+            pageId: null,
+            title: "Writer",
+            createdAt: 1,
+            serverId: "host",
+            workspaceId: "workspace",
+            agentId: "agent-1",
+          },
+        ],
+      }),
+    });
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("false");
+    await page.getByTestId("bots-next-chat-watch").click();
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("true");
+    await expect
+      .element(page.getByTestId("bots-next-chat-watch"))
+      .toHaveAttribute("aria-expanded", "true");
+    // The pane's own close hides it; the header button toggles it too.
+    await page.getByTestId("panel-computer-close").click();
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("false");
+    await page.getByTestId("bots-next-chat-watch").click();
+    await page.getByTestId("bots-next-chat-watch").click();
+    await expect.element(page.getByTestId("panel-computer")).toHaveTextContent("false");
+  });
+
+  it("offers no computer view before a chat has started", async () => {
+    await mount({});
+    await expect.element(page.getByTestId("start-composer")).toBeVisible();
+    expect(testId("bots-next-chat-watch")).toBeNull();
   });
 
   it("R13 hands the panel the exact conversation, follows its retarget and closes back to the composer", async () => {

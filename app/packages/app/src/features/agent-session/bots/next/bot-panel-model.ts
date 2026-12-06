@@ -27,8 +27,8 @@ export const BOT_THINGS: readonly BotThing[] = [
   "activity",
 ];
 
-/** The things that open their own place beside the chat: Memory, Skills and Apps. */
-export type UpkeepThing = "memory" | "skills" | "plugins";
+/** The things that open their own place beside the chat: Memory, Skills, Apps and Activity. */
+export type UpkeepThing = "memory" | "skills" | "plugins" | "bot-activity";
 
 /**
  * Where a thing is set: a group of the long form below, the routines place (every routine the Bot
@@ -80,7 +80,9 @@ export function botPanelRows(input: { dot: Dot; chats: readonly DotChat[] }): Bo
     },
     computer: { thing: "computer", target: { kind: "group", group: "computer" } },
     approvals: { thing: "approvals", target: { kind: "group", group: "computer" } },
-    activity: sent ? { thing: "activity", target: { kind: "current" } } : null,
+    activity: sent
+      ? { thing: "activity", target: { kind: "upkeep", place: "bot-activity" } }
+      : null,
   };
   return BOT_THINGS.flatMap((thing) => {
     const row = rows[thing];

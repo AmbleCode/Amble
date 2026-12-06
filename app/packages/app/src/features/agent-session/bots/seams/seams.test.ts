@@ -398,7 +398,39 @@ describe("Bots", () => {
         channelId: AGENT_A,
       }),
     ]);
+    // Its schedule is lined up under Recurring; another Bot's is not listed.
+    expect(activity.scheduled).toEqual([
+      expect.objectContaining({
+        id: "routine:s1",
+        kind: "routine",
+        status: "scheduled",
+        channelId: null,
+        stoppable: false,
+        cancellable: false,
+      }),
+    ]);
+    expect(
+      (await getBotActivity("", "scout")).scheduled.map((item) => [item.id, item.status]),
+    ).toEqual([["routine:s2", "paused"]]);
+  });
+
+  it("keep what is running when the computer cannot list schedules", async () => {
+    const { client } = fakeHost();
+    bindSeamHost({
+      serverId: "host",
+      client: {
+        ...client,
+        scheduleList: async () => {
+          throw new Error("offline");
+        },
+      } as unknown as SeamClient,
+      agents: () => [
+        { id: AGENT_A, title: "Notes", running: true, updatedAt: 3_000, lastMessage: null },
+      ],
+    });
+    const activity = await getBotActivity("", "writer");
     expect(activity.scheduled).toEqual([]);
+    expect(activity.inProgress).toHaveLength(1);
   });
 
   it("answer the same through the shared client's names", () => {
