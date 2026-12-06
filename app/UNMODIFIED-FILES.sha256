@@ -1008,7 +1008,6 @@ b6548757074259fca08435dadf00d31eb536fd73343f38568cc9496877f9a21f  app/packages/a
 2c4099537e131eba542e1a9748ae9383ad882665646f6c0a83c7a5a7ad0399ec  app/packages/app/src/components/assistant-message-render-limit.web.ts
 0a4a6250b03c33593a444616193e26f13bb54487bfe5195375b440c0ec0d6581  app/packages/app/src/components/assistant-turn-footer-label.test.ts
 017547dc4b3a78a01a31bea338788538cca8f4f3870a37250ba60d668f2f8b48  app/packages/app/src/components/assistant-turn-footer-label.ts
-ea9d47968e4c33e968f12776bb0da84693d12a4b8f3e82f2e1f98875c0ba088f  app/packages/app/src/components/attachment-lightbox.browser.test.tsx
 0ec9b9ed67d1fc937cd226f3c0ed6264095898e6c7b722cfcc3e8d35a91212a2  app/packages/app/src/components/attachment-lightbox.test.tsx
 0bcb13f2475cbbd3a6b02f23e12b255dca26c73e7d99752e398257d7361a3441  app/packages/app/src/components/code-insets.ts
 5f85e16581988ffa9166858bdfcd565dbc4a2c60e5f47634b3fe2d48663558e1  app/packages/app/src/components/connection-failure-copy.test.ts

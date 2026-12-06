@@ -15,6 +15,8 @@ import {
 import { EditingTextInput } from "@/components/ui/text-input";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { useSessionStore } from "@/stores/session-store";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { WindowLayoutProvider } from "@/window-layout";
 import { QueueMessage } from "./message";
 import { AttachmentFrame, AttachmentLabel } from "@/components/attachment-pill";
 import { useSharedQueueStore, updateSharedQueue } from "./store";
@@ -770,16 +772,19 @@ async function mountFixture(
   const render = (serverId = "host", agentId = "agent") =>
     act(async () =>
       root.render(
-        <>
-          <PendingQueue
-            serverId={serverId}
-            agentId={agentId}
-            local={noLocalItems}
-            renderLocalActions={noLocalActions}
-            onEditShared={onEditShared}
-          />
-          {hostPill ? <HostQueueToggle serverId={serverId} agentId={agentId} /> : null}
-        </>,
+        // The app root mounts both; the image lightbox reads the window's safe area.
+        <SafeAreaProvider>
+          <WindowLayoutProvider>
+            <PendingQueue
+              serverId={serverId}
+              agentId={agentId}
+              local={noLocalItems}
+              renderLocalActions={noLocalActions}
+              onEditShared={onEditShared}
+            />
+            {hostPill ? <HostQueueToggle serverId={serverId} agentId={agentId} /> : null}
+          </WindowLayoutProvider>
+        </SafeAreaProvider>,
       ),
     );
   await render();

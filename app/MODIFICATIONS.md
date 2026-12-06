@@ -248,6 +248,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/app-diagnostic-host.tsx`
 - `packages/app/src/components/app-diagnostic-sheet.tsx`
 - `packages/app/src/components/assistant-fork-menu.tsx`
+- `packages/app/src/components/attachment-lightbox.browser.test.tsx`
 - `packages/app/src/components/attachment-lightbox.tsx`
 - `packages/app/src/components/attachment-pill.tsx`
 - `packages/app/src/components/branch-switcher.tsx`
