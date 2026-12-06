@@ -191,7 +191,7 @@ export const Minimize = StubIcon;
 export const Minimize2 = StubIcon;
 export const MonitorPlay: LucideIcon = () => null;
 export const MonitorSmartphone = StubIcon;
-export const Bot2 = StubIcon;
+export const Music2 = StubIcon;
 export const OctagonX = StubIcon;
 export const Pause = StubIcon;
 export const PauseCircle = StubIcon;

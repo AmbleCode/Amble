@@ -232,14 +232,14 @@ test("dragging an edge trims, and the start edge is a single batch", async () =>
   const session = serve();
   await mount();
   const pps = measurePps("Clip clip.mp4", 10);
-  // Audio clip: 8 s of a 30 s bot. Drag its end 1 s later.
+  // Audio clip: 8 s of a 30 s song. Drag its end 1 s later.
   await act(async () => {
-    await page.getByRole("button", { name: "Clip bot.mp3" }).click();
+    await page.getByRole("button", { name: "Clip song.mp3" }).click();
   });
   await settle(200);
-  const end = byLabel("Trim end of bot.mp3");
+  const end = byLabel("Trim end of song.mp3");
   const endBox = end.getBoundingClientRect();
-  await dragBy("Trim end of bot.mp3", { x: endBox.width / 2, y: endBox.height / 2 }, 1 * pps);
+  await dragBy("Trim end of song.mp3", { x: endBox.width / 2, y: endBox.height / 2 }, 1 * pps);
   expect(session.operations).toHaveLength(1);
   expect(session.operations[0]).toMatchObject({ type: "trim_clip", clipId: "a1", inPoint: 0 });
   const duration = (session.operations[0] as { duration: number }).duration;

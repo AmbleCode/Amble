@@ -154,9 +154,9 @@ export function createNativeAudioEngine(
 
   /**
    * Release the OS audio session as soon as we are neither capturing nor playing.
-   * Holding it keeps the user's background bot paused — on iOS the non-mixing
+   * Holding it keeps the user's background music paused — on iOS the non-mixing
    * `.playAndRecord` category survives backgrounding and is re-asserted on every
-   * foreground, so an unreleased session means their bot never comes back.
+   * foreground, so an unreleased session means their music never comes back.
    */
   function releaseSessionIfIdle(): void {
     if (!refs.initialized || refs.destroyed) {

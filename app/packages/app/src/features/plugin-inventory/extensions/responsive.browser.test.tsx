@@ -334,10 +334,10 @@ test("Video editor asks an upright touch phone to rotate and keeps typed text", 
   await resize(LANDSCAPE);
   expect(container!.textContent).not.toContain("Turn your phone sideways");
   const search = page.getByRole("textbox", { name: "Search media" });
-  await search.fill("bot");
+  await search.fill("song");
   await resize(PORTRAIT);
   await resize({ width: 844, height: 340 });
-  await expect.element(search).toHaveValue("bot");
+  await expect.element(search).toHaveValue("song");
   await resize(PORTRAIT);
   await press("Continue upright");
   expect(container!.textContent).not.toContain("Turn your phone sideways");

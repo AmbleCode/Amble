@@ -373,12 +373,12 @@ test("offline mix: EQ, compressor, reverb and delay change the signal", async ()
   ).toBeLessThan(0.005);
 });
 
-test("offline mix: ducking lowers the bot only while the chosen voice track plays", async () => {
-  files.set("bot", wav(TONE(8, 220, 0.4)));
+test("offline mix: ducking lowers the music only while the chosen voice track plays", async () => {
+  files.set("music", wav(TONE(8, 220, 0.4)));
   files.set("voice", wav(TONE(2, 880, 0.2)));
-  const assets = [audioAsset("bot", 8), audioAsset("voice", 2)];
+  const assets = [audioAsset("music", 8), audioAsset("voice", 2)];
   const document = documentOf(assets, [
-    clip("m", "bot", "A1", 0, 8, {
+    clip("m", "music", "A1", 0, 8, {
       audio: {
         duck: { enabled: true, amount: 0.75, attack: 0.1, release: 0.2, sourceTrackId: "A2" },
       },
@@ -386,23 +386,23 @@ test("offline mix: ducking lowers the bot only while the chosen voice track play
     clip("v", "voice", "A2", 3, 2),
   ]);
   const { left, rate } = await mix(document);
-  const botBefore = peak(left, rate, 1, 2);
+  const musicBefore = peak(left, rate, 1, 2);
   const duringVoice = peak(left, rate, 3.3, 4.7);
   const noDuck = await mix(
-    documentOf(assets, [clip("m", "bot", "A1", 0, 8), clip("v", "voice", "A2", 3, 2)]),
+    documentOf(assets, [clip("m", "music", "A1", 0, 8), clip("v", "voice", "A2", 3, 2)]),
   );
-  const botRms = (data: Float32Array, from: number, to: number) => rms(data, rate, from, to);
-  // Before and after the voice the bot is untouched.
-  expect(botRms(left, 1, 2)).toBeCloseTo(botRms(noDuck.left, 1, 2), 2);
-  expect(botRms(left, 6, 7)).toBeCloseTo(botRms(noDuck.left, 6, 7), 2);
-  expect(botBefore).toBeGreaterThan(0.35);
-  // During the voice the bot alone drops to 25 % (the voice adds 0.2 on top).
-  const ducked = botRms(left, 3.4, 4.6);
-  const undamped = botRms(noDuck.left, 3.4, 4.6);
+  const musicRms = (data: Float32Array, from: number, to: number) => rms(data, rate, from, to);
+  // Before and after the voice the music is untouched.
+  expect(musicRms(left, 1, 2)).toBeCloseTo(musicRms(noDuck.left, 1, 2), 2);
+  expect(musicRms(left, 6, 7)).toBeCloseTo(musicRms(noDuck.left, 6, 7), 2);
+  expect(musicBefore).toBeGreaterThan(0.35);
+  // During the voice the music alone drops to 25 % (the voice adds 0.2 on top).
+  const ducked = musicRms(left, 3.4, 4.6);
+  const undamped = musicRms(noDuck.left, 3.4, 4.6);
   expect(ducked).toBeLessThan(undamped * 0.7);
   expect(duringVoice).toBeLessThan(0.4 * 0.25 + 0.2 + 0.05);
   // Release is smooth and complete a little after the voice ends.
-  expect(botRms(left, 5.4, 5.9)).toBeCloseTo(botRms(noDuck.left, 5.4, 5.9), 2);
+  expect(musicRms(left, 5.4, 5.9)).toBeCloseTo(musicRms(noDuck.left, 5.4, 5.9), 2);
 });
 
 test("offline mix: a range renders only that window", async () => {
@@ -654,7 +654,7 @@ async function fillNumber(label: string, value: string) {
 
 async function openAudioTab() {
   await act(async () => {
-    await page.getByRole("button", { name: "Clip bot.wav", exact: true }).first().click();
+    await page.getByRole("button", { name: "Clip music.wav", exact: true }).first().click();
   });
   await settle();
   await act(async () => {
@@ -665,7 +665,7 @@ async function openAudioTab() {
 
 function populated(): EditorDocument {
   files.set(
-    "bot",
+    "music",
     wav([
       { seconds: 1, freq: 220, amp: 0.1 },
       { seconds: 1, freq: 220, amp: 0.8 },
@@ -675,8 +675,8 @@ function populated(): EditorDocument {
   );
   files.set("voice", wav(TONE(3, 880, 0.3)));
   return documentOf(
-    [audioAsset("bot", 6), audioAsset("voice", 3)],
-    [clip("c1", "bot", "A1", 0, 6), clip("c2", "voice", "A2", 1.5, 3)],
+    [audioAsset("music", 6), audioAsset("voice", 3)],
+    [clip("c1", "music", "A1", 0, 6), clip("c2", "voice", "A2", 1.5, 3)],
   );
 }
 
@@ -684,7 +684,7 @@ test("the timeline draws a waveform on audio clips, from the real file", async (
   installHost(populated());
   const errors = await mount();
   expect(errors).toEqual([]);
-  const clipBlock = byLabel("Clip bot.wav")!;
+  const clipBlock = byLabel("Clip music.wav")!;
   expect(clipBlock).not.toBeNull();
   const waveform = clipBlock.querySelector('[aria-label="Audio waveform"]') as HTMLElement | null;
   expect(waveform, "waveform element").not.toBeNull();

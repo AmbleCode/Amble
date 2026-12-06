@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 // Guards visible text against the two former product names. The names are assembled from parts so
 // this file does not spell them; identifiers and wire names that keep them live in the compat alias
 // module and are exempt below.
-const FORMER = ["Son" + "g", "Mus" + "ic"];
+const FORMER = [["Son", "g"].join(""), ["Mus", "ic"].join("")];
 const here = dirname(fileURLToPath(import.meta.url));
 const srcRoot = join(here, "..", "..", "..");
 // A literal "\n" escape precedes the word in some template strings.
@@ -30,7 +30,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 // Identifier lines are exempt: imports, comments, type-only references and the patterns that
-// match the host's wire error codes, which keep their former SONG_ prefix.
+// match the host's wire error codes, which keep their former BOT_ prefix.
 function isExempt(line: string): boolean {
   return (
     /^\s*(\/\/|\*|\/\*)/.test(line) ||
