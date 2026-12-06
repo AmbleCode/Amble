@@ -1,4 +1,4 @@
-// A Bot's chat in the new layout: the header (face, name, status, New chat, computer, settings),
+// A Bot's chat in the new layout: the header (face, name, status, New chat, computer, Bot panel),
 // the canonical start composer before a chat is sent, and the canonical agent panel once one is
 // linked. The composer and panel keep their own suites; these cases prove the frame supplies them
 // the Bot, its text request and the exact conversation, and that each header action stays here.
@@ -11,7 +11,7 @@ import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
-import { BotsChat } from "./chat";
+import { BotsChat, type BotsChatRequest } from "./chat";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 const start = vi.hoisted(() => ({ dot: "", text: "", disabled: false, calls: 0 }));
@@ -198,6 +198,7 @@ async function mount(input: {
   hostId?: string | null;
   textRequest?: { key: string; text: string };
   openInCurrent?: (botId?: string) => void;
+  chatRequest?: BotsChatRequest;
 }) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1440, 900);
@@ -208,28 +209,36 @@ async function mount(input: {
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const openInCurrent = input.openInCurrent ?? vi.fn();
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <SharedScreenTheme>
-          <BotsChat
-            data={input.data ?? device()}
-            dot={input.dot ?? writer}
-            hostId={input.hostId ?? null}
-            size="wide"
-            openInCurrent={openInCurrent}
-            textRequest={input.textRequest}
-          />
-        </SharedScreenTheme>
-      </QueryClientProvider>,
-    ),
+  const showBotPanel = vi.fn();
+  const onShownChat = vi.fn();
+  const onChatRequestApplied = vi.fn();
+  const render = (chatRequest?: BotsChatRequest) => (
+    <QueryClientProvider client={client}>
+      <ReducedMotionConfig mode={ReduceMotion.Always} />
+      <SharedScreenTheme>
+        <BotsChat
+          data={input.data ?? device()}
+          dot={input.dot ?? writer}
+          hostId={input.hostId ?? null}
+          size="wide"
+          openInCurrent={openInCurrent}
+          showBotPanel={showBotPanel}
+          chatRequest={chatRequest}
+          onChatRequestApplied={onChatRequestApplied}
+          onShownChat={onShownChat}
+          textRequest={input.textRequest}
+        />
+      </SharedScreenTheme>
+    </QueryClientProvider>
   );
+  await act(async () => root.render(render(input.chatRequest)));
   cleanup = async () => {
     await act(async () => root.unmount());
     container.remove();
   };
-  return { openInCurrent };
+  const request = async (chatRequest: BotsChatRequest) =>
+    act(async () => root.render(render(chatRequest)));
+  return { openInCurrent, showBotPanel, onShownChat, onChatRequestApplied, request };
 }
 
 function testId(id: string): HTMLElement | null {
@@ -341,7 +350,7 @@ describe("a Bot's chat in the new layout", () => {
   });
 
   it("R12 shows the Bot's face, name, status and actions; New chat returns to the composer", async () => {
-    const { openInCurrent } = await mount({
+    const { openInCurrent, showBotPanel } = await mount({
       data: device({
         chats: [
           {
@@ -359,10 +368,13 @@ describe("a Bot's chat in the new layout", () => {
     });
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(testId("bots-next-chat-status")).not.toBeNull();
+    // Computer opens this Bot's panel at its Computer settings; settings opens or closes the panel.
     await page.getByTestId("bots-next-chat-computer").click();
+    expect(showBotPanel).toHaveBeenLastCalledWith("writer", "computer");
     await page.getByTestId("bots-next-chat-settings").click();
-    expect(openInCurrent).toHaveBeenCalledTimes(2);
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
+    expect(showBotPanel).toHaveBeenLastCalledWith("writer");
+    expect(showBotPanel).toHaveBeenCalledTimes(2);
+    expect(openInCurrent).not.toHaveBeenCalled();
     // New chat closes the conversation and comes back to the same Bot's composer.
     await page.getByTestId("bots-next-chat-new").click();
     await expect.element(page.getByTestId("start-composer")).toBeVisible();
@@ -394,6 +406,51 @@ describe("a Bot's chat in the new layout", () => {
     await expect.element(page.getByTestId("conversation-panel")).toBeVisible();
     await page.getByTestId("panel-close").click();
     await expect.element(page.getByTestId("start-composer")).toBeVisible();
+  });
+
+  it("R14 opens the chat the Bot panel asks for, leaves one it removed, and reports the chat shown", async () => {
+    const older = {
+      draftId: "older",
+      dotId: "writer",
+      pageId: null,
+      title: "Older",
+      createdAt: 1,
+      serverId: "host",
+      workspaceId: "workspace",
+      agentId: "agent-1",
+    };
+    const { request, onShownChat, onChatRequestApplied } = await mount({
+      data: device({
+        chats: [
+          older,
+          {
+            draftId: "newer",
+            dotId: "writer",
+            pageId: null,
+            title: "Newer",
+            createdAt: 2,
+            serverId: "host",
+            workspaceId: "workspace",
+            agentId: "agent-2",
+          },
+        ],
+      }),
+    });
+    await expect.element(page.getByTestId("panel-draft")).toHaveTextContent("newer");
+    expect(onShownChat).toHaveBeenLastCalledWith("writer", "newer");
+    await request({ key: "k1", action: "open", chat: older });
+    await expect.element(page.getByTestId("panel-draft")).toHaveTextContent("older");
+    expect(onChatRequestApplied).toHaveBeenLastCalledWith("k1");
+    expect(onShownChat).toHaveBeenLastCalledWith("writer", "older");
+    // Another Bot's chat is never opened in this Bot's place.
+    await request({ key: "k2", action: "open", chat: { ...older, dotId: "scout" } });
+    await expect.element(page.getByTestId("panel-draft")).toHaveTextContent("older");
+    // Leaving a chat that is not shown changes nothing; leaving the shown one returns to the composer.
+    await request({ key: "k3", action: "leave", draftId: "newer" });
+    await expect.element(page.getByTestId("panel-draft")).toHaveTextContent("older");
+    await request({ key: "k4", action: "leave", draftId: "older" });
+    await expect.element(page.getByTestId("start-composer")).toBeVisible();
+    expect(onShownChat).toHaveBeenLastCalledWith("writer", null);
   });
 
   it("R9 sends a start composer's draft into the panel with that exact draft", async () => {

@@ -37,6 +37,7 @@ export type FrameRoute =
   | { kind: "stay" }
   | { kind: "tab"; view: SharedView }
   | { kind: "open-bot"; botId: string }
+  | { kind: "bot-panel"; botId: string }
   | { kind: "new-bot" }
   | { kind: "needs-you"; requestId: string | null }
   | { kind: "not-here"; view: SharedView };
@@ -47,7 +48,8 @@ const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
 
 /**
  * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
- * tabs; a Bot's page opens that Bot beside its chat; New Bot opens Amble's New Bot; Needs you
+ * tabs; a Bot's page opens that Bot beside its chat; a Bot's setup opens that Bot with its Bot
+ * panel (Amble's long settings form); New Bot opens Amble's New Bot; Needs you
  * (under any of its names) opens at the request it was asked for; anything the layout does not
  * show yet says so instead of drawing a dead screen.
  */
@@ -61,6 +63,8 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
     return { kind: "needs-you", requestId: top.params.requestId ?? null };
   }
   if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
+  if (top.view === "bot-setup" && top.params.botId)
+    return { kind: "bot-panel", botId: top.params.botId };
   if (top.view === "new-bot") return { kind: "new-bot" };
   return { kind: "not-here", view: top.view };
 }

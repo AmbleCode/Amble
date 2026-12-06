@@ -15,11 +15,12 @@ async function saveBots(): Promise<void> {
   if (repository.getSnapshot().status !== "saved") throw new Error("DOTS_SAVE_REQUIRED");
 }
 
-/** Delete bot as Bot settings runs it, for the Bot with `dotId`. */
-export async function deleteBotLikeSettings(dotId: string, notify: (message: string) => void) {
-  const dot = repository.getSnapshot().data.dots.find((row) => row.id === dotId);
-  if (!dot) throw new Error("DOTS_BOT_NOT_FOUND");
-  const actions = createPageActions({
+/**
+ * The page actions the current layout gives Bot settings (Space grants, Bot removal and the rest),
+ * over the device Bots store and each computer's own link. The Bot panel and Delete bot use these.
+ */
+export function framePageActions(notify: (message: string) => void) {
+  return createPageActions({
     getData: () => repository.getSnapshot().data,
     change: repository.change,
     save: saveBots,
@@ -34,7 +35,13 @@ export async function deleteBotLikeSettings(dotId: string, notify: (message: str
       return link.controller.removeBot(botId);
     },
   });
-  await actions.deleteSpecialist(dot);
+}
+
+/** Delete bot as Bot settings runs it, for the Bot with `dotId`. */
+export async function deleteBotLikeSettings(dotId: string, notify: (message: string) => void) {
+  const dot = repository.getSnapshot().data.dots.find((row) => row.id === dotId);
+  if (!dot) throw new Error("DOTS_BOT_NOT_FOUND");
+  await framePageActions(notify).deleteSpecialist(dot);
 }
 
 /** Both halves the seams need to let a shared screen delete a Bot: Amble's question, then removal. */

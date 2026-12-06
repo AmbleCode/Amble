@@ -1,12 +1,20 @@
 // The new Bots layout (`DESIGN.md` §2): on a wide window the Bots column, the chat and the right
-// pane side by side; between 600 and 1099 points the column and the chat; on a phone the tabs
-// Bots, Chats and Needs you, with a Bot's chat pushed over them. Shared screens fill the places
+// pane (the shown Bot's panel) side by side; between 600 and 1099 points the column and the chat;
+// on a phone the tabs Bots, Chats and Needs you, with a Bot's chat pushed over them. Shared screens fill the places
 // through `screens.ts`; the chat body itself stays Amble's composer and agent panel. Beside the
 // column, Home (the message box, then Needs you) takes the chat's place while no Bot is open, and
 // opens from the column's foot or a notification's link; on a phone the message box leads the Bots
-// tab and Needs you is its own tab.
-import { Bell, PanelRight } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+// tab and Needs you is its own tab. Without a right pane, the Bot panel takes the chat's place.
+import { ArrowLeft, Bell, PanelRight } from "lucide-react-native";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWindowDimensions, View } from "react-native";
@@ -17,6 +25,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
 import { generateDraftId } from "@/stores/draft-keys";
 import { EmptyState, Notice } from "../kit/components";
+import { buttonGlyph } from "../kit/components/icon";
 import {
   router,
   sharedNavigation,
@@ -34,18 +43,22 @@ import { MascotStatusProvider } from "../mascot-status";
 import { rememberBotRunSchedule } from "../run-schedule";
 import { KINDS, readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
-import { BotsChat } from "./chat";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { BotsHome, HomeMessage } from "./home";
 import { botsColor } from "../kit/tokens";
-import type { Dot, DotsData } from "../model";
+import type { SpecialistSettingsGroup } from "../dot-home";
+import type { Dot, DotChat, DotsData } from "../model";
+import { BotPanel } from "./bot-panel";
+import type { FrameSettingsHost } from "./bot-settings-ports";
+import { BotsChat, type BotsChatRequest } from "./chat";
 import {
   BOTS_COLUMN_WIDTH,
   FRAME_TABS,
   frameRoute,
   frameWidth,
   RIGHT_PANE_WIDTH,
+  type FrameRoute,
   type FrameWidth,
 } from "./frame-model";
 import { SHARED_SCREENS } from "./screens";
@@ -55,6 +68,8 @@ const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
 }));
 /** As many Bots as one device holds. */
 const BOT_LIMIT = 64;
+const BACK = buttonGlyph(ArrowLeft);
+const NO_HOSTS: readonly FrameSettingsHost[] = [];
 
 export interface BotsFrameProps {
   data: DotsData;
@@ -284,13 +299,67 @@ function HostNeedsYou({
   );
 }
 
-/** The right pane: one thing beside the chat at a time. */
-function RightPane() {
+/** The right pane: one thing beside the chat at a time, the Bot panel when it is open. */
+function RightPane({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <View style={styles.right} testID="bots-next-right">
-      <EmptyState icon={PanelRight} title={t("Nothing open beside the chat")} />
+      {children ?? <EmptyState icon={PanelRight} title={t("Nothing open beside the chat")} />}
     </View>
+  );
+}
+
+/** Back from the Bot panel to the chat, where the panel takes the chat's place. */
+function BackToChat({ onPress }: { onPress(): void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.back}>
+      <Button
+        size="sm"
+        variant="ghost"
+        leftIcon={BACK}
+        onPress={onPress}
+        testID="bots-next-bot-panel-back"
+      >
+        {t("Back to chat")}
+      </Button>
+    </View>
+  );
+}
+
+/** Whether a shared screen's route opens a Bot (its page, or its setup with the Bot panel). */
+function opensBot(
+  route: FrameRoute,
+): route is Extract<FrameRoute, { kind: "open-bot" | "bot-panel" }> {
+  return route.kind === "open-bot" || route.kind === "bot-panel";
+}
+
+/** The Bot panel for `dot` while it is open, else nothing. */
+function FrameBotPanel({
+  open,
+  hosts,
+  shownDraftId,
+  size,
+  ...rest
+}: Omit<
+  ComponentProps<typeof BotPanel>,
+  "hosts" | "shownDraftId" | "group" | "groupKey" | "compact"
+> & {
+  open: { group?: SpecialistSettingsGroup; key: number } | null;
+  hosts?: readonly FrameSettingsHost[];
+  shownDraftId?: string | null;
+  size: FrameWidth;
+}) {
+  if (!open) return null;
+  return (
+    <BotPanel
+      {...rest}
+      hosts={hosts ?? NO_HOSTS}
+      shownDraftId={shownDraftId ?? null}
+      group={open.group}
+      groupKey={open.key}
+      compact={size === "compact"}
+    />
   );
 }
 
@@ -377,6 +446,20 @@ function FrameBody({
     text: string;
   } | null>(null);
   const textRequestSequence = useRef(0);
+  /** The Bot panel: which Bot, the part of its settings asked for, and a key for each ask. */
+  const [panel, setPanel] = useState<{
+    dotId: string;
+    group?: SpecialistSettingsGroup;
+    key: number;
+  } | null>(null);
+  const panelSequence = useRef(0);
+  /** What the Bot panel asked the chat to show or leave. */
+  const [chatRequest, setChatRequest] = useState<(BotsChatRequest & { dotId: string }) | null>(
+    null,
+  );
+  const chatRequestSequence = useRef(0);
+  /** The chat each Bot's place shows, so the panel's chat list and computer follow it. */
+  const [shownDrafts, setShownDrafts] = useState<Readonly<Record<string, string | null>>>({});
   const [createSession, setCreateSession] = useState(0);
   const queries = useQueryClient();
   const dotCount = useRef(data.dots.length);
@@ -415,11 +498,15 @@ function FrameBody({
       return;
     }
     sharedNavigation.reset(stack[0]);
-    if (route.kind === "open-bot") {
+    if (opensBot(route)) {
       setBotId(route.botId);
       setChatPushed(true);
       setHome(null);
       setNotice("");
+      if (route.kind === "bot-panel") {
+        panelSequence.current += 1;
+        setPanel({ dotId: route.botId, key: panelSequence.current });
+      }
     } else if (route.kind === "new-bot") {
       if (dotCount.current >= BOT_LIMIT) {
         setNotice(t("Bot limit reached. Delete a bot before adding another."));
@@ -455,6 +542,46 @@ function FrameBody({
   }, []);
   const consumeTextRequest = useCallback((key: string) => {
     setTextRequest((current) => (current?.key === key ? null : current));
+  }, []);
+  // The chat header's settings button opens or closes the Bot panel; its computer button, and
+  // anything that asks for one part of the settings, opens the panel at that part.
+  const showBotPanel = useCallback((dotId: string, group?: SpecialistSettingsGroup) => {
+    panelSequence.current += 1;
+    const key = panelSequence.current;
+    setPanel((current) =>
+      !group && current?.dotId === dotId ? null : { dotId, ...(group ? { group } : {}), key },
+    );
+  }, []);
+  const closePanel = useCallback(() => setPanel(null), []);
+  const revealInPanel = useCallback((group: SpecialistSettingsGroup) => {
+    panelSequence.current += 1;
+    const key = panelSequence.current;
+    setPanel((current) => (current ? { ...current, group, key } : current));
+  }, []);
+  const nextChatKey = useCallback(() => {
+    chatRequestSequence.current += 1;
+    return `chat:${chatRequestSequence.current}`;
+  }, []);
+  // The panel's chat list opens a chat in the Bot's place; on a phone that is back over the panel.
+  const openChatHere = useCallback(
+    (chat: DotChat) => {
+      setChatRequest({ dotId: chat.dotId, key: nextChatKey(), action: "open", chat });
+      if (size !== "wide") setPanel(null);
+    },
+    [nextChatKey, size],
+  );
+  const leaveChat = useCallback(
+    (dotId: string, draftId: string) =>
+      setChatRequest({ dotId, key: nextChatKey(), action: "leave", draftId }),
+    [nextChatKey],
+  );
+  const consumeChatRequest = useCallback((key: string) => {
+    setChatRequest((current) => (current?.key === key ? null : current));
+  }, []);
+  const showShownChat = useCallback((dotId: string, draftId: string | null) => {
+    setShownDrafts((current) =>
+      current[dotId] === draftId ? current : { ...current, [dotId]: draftId },
+    );
   }, []);
   // New bot from Home's Bot selector goes where the list's own New Bot goes.
   const newBot = useCallback(() => router.push("/new-bot"), []);
@@ -511,6 +638,7 @@ function FrameBody({
     </View>
   ) : null;
 
+  const panelFor = (target: Dot) => (panel?.dotId === target.id ? panel : null);
   const chatPlace = (target: Dot, onBack?: () => void) => (
     <BotsChat
       key={target.id}
@@ -521,16 +649,53 @@ function FrameBody({
       size={size}
       onBack={onBack}
       openInCurrent={openInCurrent}
+      showBotPanel={showBotPanel}
+      panelOpen={Boolean(panelFor(target))}
+      chatRequest={chatRequest?.dotId === target.id ? chatRequest : undefined}
+      onChatRequestApplied={consumeChatRequest}
+      onShownChat={showShownChat}
       textRequest={textRequest?.dotId === target.id ? textRequest : undefined}
       onTextRequestApplied={consumeTextRequest}
     />
   );
+  // The shown Bot's panel: beside the chat on a wide window, else in its place with Back to chat.
+  const botPanel = (target: Dot, top?: ReactNode) => (
+    <FrameBotPanel
+      key={target.id}
+      open={panelFor(target)}
+      data={data}
+      dot={target}
+      hosts={hosts}
+      shownDraftId={shownDrafts[target.id]}
+      size={size}
+      reveal={revealInPanel}
+      close={closePanel}
+      openChat={openChatHere}
+      chatGone={leaveChat}
+      openInCurrent={openInCurrent}
+      notify={setNotice}
+      top={top}
+    />
+  );
+  const backToChat = <BackToChat onPress={closePanel} />;
+  // Beside the chat: the shown Bot's panel, while no Home covers the chat.
+  const besideChat = () => (dot && !home ? botPanel(dot) : null);
+  // Without a right pane the chat stays mounted under the panel, so its drafts and caret are kept.
+  const chatWithPanel = (target: Dot, onBack?: () => void) => {
+    const shown = size !== "wide" && panelFor(target) ? botPanel(target, backToChat) : null;
+    return (
+      <>
+        <View style={shown ? styles.hidden : styles.fill}>{chatPlace(target, onBack)}</View>
+        {shown}
+      </>
+    );
+  };
 
   if (size === "compact") {
     if (chatPushed && dot) {
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
-          {chatPlace(dot, back)}
+          {chatWithPanel(dot, back)}
         </View>
       );
     }
@@ -563,9 +728,9 @@ function FrameBody({
             needsYou={homeNeedsYou}
           />
         ) : (
-          chatPlace(dot)
+          <View style={styles.place}>{chatWithPanel(dot)}</View>
         )}
-        {size === "wide" ? <RightPane /> : null}
+        {size === "wide" ? <RightPane>{besideChat()}</RightPane> : null}
       </View>
       {sheet}
     </View>
@@ -586,7 +751,11 @@ export function BotsFrame(props: BotsFrameProps) {
   const [notice, setNotice] = useState("");
   const loading = props.loading ?? false;
   useReadAgainWhenListed(loading);
-  const edit = useCallback((id: string) => props.openInCurrent(id), [props]);
+  // Edit settings opens the Bot with its Bot panel, through the shared router as a Bot's setup.
+  const edit = useCallback(
+    (id: string) => router.push({ pathname: "/bot-setup", params: { botId: id } }),
+    [],
+  );
   // The menu's Open goes where a tile's own press goes: through the shared router.
   const open = useCallback(
     (id: string) => router.push({ pathname: "/bot", params: { botId: id } }),
@@ -632,6 +801,15 @@ const styles = StyleSheet.create((theme) => ({
     borderTopColor: botsColor(theme, "border"),
   },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
+  place: { flex: 1, minWidth: 0, minHeight: 0 },
+  hidden: { display: "none" },
+  back: {
+    alignItems: "flex-start",
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+    borderBottomWidth: theme.borderWidth[1],
+    borderBottomColor: botsColor(theme, "border"),
+  },
   message: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
   right: {
     width: RIGHT_PANE_WIDTH,

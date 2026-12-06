@@ -50,6 +50,7 @@ const files = [
   "next/frame.browser.test.tsx",
   "next/bots-list.browser.test.tsx",
   "next/chat.browser.test.tsx",
+  "next/bot-panel.browser.test.tsx",
   "next/needs-you.browser.test.tsx",
 ];
 export default defineConfig({

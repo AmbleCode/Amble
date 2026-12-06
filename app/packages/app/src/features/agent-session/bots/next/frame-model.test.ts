@@ -35,6 +35,15 @@ describe("the new Bots layout", () => {
       botId: "writer",
     });
     expect(frameRoute([at("bots"), at("new-bot")])).toEqual({ kind: "new-bot" });
+    // A Bot's setup is its Bot panel; with no Bot named it is not a place.
+    expect(frameRoute([at("bots"), at("bot-setup", { botId: "writer" })])).toEqual({
+      kind: "bot-panel",
+      botId: "writer",
+    });
+    expect(frameRoute([at("bots"), at("bot-setup")])).toEqual({
+      kind: "not-here",
+      view: "bot-setup",
+    });
     expect(frameRoute([at("bots"), at("routines")])).toEqual({
       kind: "not-here",
       view: "routines",

@@ -1,5 +1,5 @@
 // A Bot's chat in the new Bots layout (`DESIGN.md` §2, §5): the chat's own header (the Bot's face,
-// name and what it is doing, then New chat, its computer and its settings), then Amble's canonical
+// name and what it is doing, then New chat, its computer and its Bot panel), then Amble's canonical
 // chat. Before a chat is sent, that is the same start composer the current layout uses; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
@@ -31,6 +31,7 @@ import { botsColor } from "../kit/tokens";
 import { chatToOpen } from "../bot-dock/data";
 import { validBotsSource } from "../composer-source";
 import { prepareDotChat } from "../handoff";
+import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData, Page } from "../model";
 import { BotsStartComposer } from "../start-composer";
 import { BotsComposerSource } from "../composer-source-row";
@@ -98,10 +99,14 @@ function savedChat(data: DotsData, dotId: string): DotChat | undefined {
 }
 
 function selectionOf(data: DotsData, dotId: string): BotsConversationSelection | null {
-  const chat = savedChat(data, dotId);
+  return selectionOfChat(savedChat(data, dotId));
+}
+
+/** The canonical panel's selection for `chat`, when it runs on a computer the app knows. */
+function selectionOfChat(chat: DotChat | undefined): BotsConversationSelection | null {
   if (!chat?.agentId || !chat.serverId || !chat.workspaceId) return null;
   return {
-    dotId,
+    dotId: chat.dotId,
     draftId: chat.draftId,
     serverId: chat.serverId,
     workspaceId: chat.workspaceId,
@@ -180,6 +185,10 @@ async function prepareFrameChat(dot: Dot, task: string, draftId: string): Promis
   );
 }
 
+export type BotsChatRequest =
+  | { key: string; action: "open"; chat: DotChat }
+  | { key: string; action: "leave"; draftId: string };
+
 export interface BotsChatProps {
   data: DotsData;
   /** The Bot whose chat fills this place. */
@@ -192,8 +201,17 @@ export interface BotsChatProps {
   loading?: boolean;
   /** Phones push a chat over the tabs; this goes back to the list. */
   onBack?(): void;
-  /** Opens the current layout, where the settings and computer panes still live. */
+  /** Opens the current layout at this Bot, where its workspace view still lives. */
   openInCurrent(botId?: string): void;
+  /** Opens the Bot panel for `dotId`, at one part of its settings when `group` is given. */
+  showBotPanel(dotId: string, group?: SpecialistSettingsGroup): void;
+  /** The Bot panel is open beside or in place of this chat. */
+  panelOpen?: boolean;
+  /** A chat the Bot panel asked to open, or to leave because it was archived or deleted. */
+  chatRequest?: BotsChatRequest;
+  onChatRequestApplied?(key: string): void;
+  /** The chat shown for `dotId` changed: its draft id, or null for the start composer. */
+  onShownChat?(dotId: string, draftId: string | null): void;
   /** Text Home asked to place in this Bot's composer, once, unsent. */
   textRequest?: { key: string; text: string };
   onTextRequestApplied?(key: string): void;
@@ -212,6 +230,11 @@ export function BotsChat({
   loading = false,
   onBack,
   openInCurrent,
+  showBotPanel,
+  panelOpen = false,
+  chatRequest,
+  onChatRequestApplied,
+  onShownChat,
   textRequest,
   onTextRequestApplied,
 }: BotsChatProps) {
@@ -224,6 +247,21 @@ export function BotsChat({
   useEffect(() => {
     if (textRequest) setSelection(null);
   }, [textRequest]);
+  // The Bot panel's chats list opens one of this Bot's chats here, or leaves one it removed.
+  useEffect(() => {
+    if (!chatRequest) return;
+    if (chatRequest.action === "open") {
+      const next = selectionOfChat(chatRequest.chat);
+      if (next && next.dotId === dot.id) setSelection(next);
+    } else {
+      setSelection((current) => (current?.draftId === chatRequest.draftId ? null : current));
+    }
+    onChatRequestApplied?.(chatRequest.key);
+  }, [chatRequest, dot.id, onChatRequestApplied]);
+  const shownDraftId = selection?.draftId ?? null;
+  useEffect(() => {
+    onShownChat?.(dot.id, shownDraftId);
+  }, [dot.id, onShownChat, shownDraftId]);
   const running = useRunningAgents();
   const waiting = useWaiting(Boolean(hostId) && !loading);
   const status = useMemo(() => {
@@ -270,7 +308,13 @@ export function BotsChat({
     },
     [],
   );
-  const openSettings = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
+  const openSettings = useCallback(
+    (group?: SpecialistSettingsGroup) => showBotPanel(dot.id, group),
+    [dot.id, showBotPanel],
+  );
+  const openComputer = useCallback(() => showBotPanel(dot.id, "computer"), [dot.id, showBotPanel]);
+  const togglePanel = useCallback(() => showBotPanel(dot.id), [dot.id, showBotPanel]);
+  const panelState = useMemo(() => ({ expanded: panelOpen }), [panelOpen]);
   const newChat = useCallback(() => setSelection(null), []);
   const receiveStartDestination = useCallback(
     (dotId: string, draftId: string, destination: NewWorkspaceConversationDestination) => {
@@ -346,7 +390,7 @@ export function BotsChat({
             size="sm"
             variant="ghost"
             leftIcon={ComputerIcon}
-            onPress={openCurrent}
+            onPress={openComputer}
             accessibilityLabel={t("Open computer")}
             testID="bots-next-chat-computer"
           />
@@ -354,8 +398,9 @@ export function BotsChat({
             size="sm"
             variant="ghost"
             leftIcon={SettingsIcon}
-            onPress={openCurrent}
+            onPress={togglePanel}
             accessibilityLabel={t("Bot settings")}
+            accessibilityState={panelState}
             testID="bots-next-chat-settings"
           />
         </View>

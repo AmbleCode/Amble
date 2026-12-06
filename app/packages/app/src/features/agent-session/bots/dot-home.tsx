@@ -260,6 +260,7 @@ export function DotSettings({
   initialGroupKey,
   placement = "sheet",
   tools,
+  lead,
 }: {
   dot: Dot;
   data: DotsData;
@@ -276,6 +277,8 @@ export function DotSettings({
   placement?: "sheet" | "bar" | "embedded";
   /** Opens the bot's own Memories and Scheduled panels, where the host provides them. */
   tools?: BotSettingsTools;
+  /** Shown first, above the Bot's look and name: the new layout's summary of what the Bot has. */
+  lead?: ReactNode;
 }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
@@ -563,6 +566,7 @@ export function DotSettings({
   const bar = placement === "bar";
   const content = (
     <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
+      {lead}
       {placement !== "embedded" && (
         <BotLookPicker dotId={dot.id} choice={dot.mascot} onChange={handlers.mascot} />
       )}

@@ -1,6 +1,7 @@
 // The new Bots layout at its three widths, light and dark: the Bots column, the chat and the right
 // pane on a wide window, the column and the chat in between, and the tabs on a phone. Home takes
-// the chat's place while no Bot is open; on a phone its message box leads the Bots tab.
+// the chat's place while no Bot is open; on a phone its message box leads the Bots tab. The Bot
+// panel opens in the right pane, or in the chat's place where there is none.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
@@ -91,11 +92,68 @@ vi.mock("../start-composer", () => ({
     ),
 }));
 vi.mock("../conversation-panel", () => ({
-  BotsConversationPanel: (props: { selection: { target: { kind: string } | null } }) =>
+  BotsConversationPanel: (props: {
+    selection: { draftId: string; target: { kind: string } | null };
+  }) =>
     React.createElement(
       "div",
       { "data-testid": "fake-conversation-panel" },
+      React.createElement("span", { "data-testid": "fake-panel-draft" }, props.selection.draftId),
       props.selection.target?.kind ?? "none",
+    ),
+}));
+// The Bot panel (Amble's long settings form) is proved by its own suite; here only where the frame
+// puts it, what it was opened at, and that its chat list reaches the chat beside it.
+vi.mock("./bot-panel", () => ({
+  BotPanel: (props: {
+    dot: { id: string };
+    group?: string;
+    shownDraftId: string | null;
+    top?: React.ReactNode;
+    close(): void;
+    openChat(chat: object): void;
+    chatGone(dotId: string, draftId: string): void;
+  }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-bot-panel" },
+      props.top,
+      React.createElement("span", { "data-testid": "fake-bot-panel-dot" }, props.dot.id),
+      React.createElement("span", { "data-testid": "fake-bot-panel-group" }, props.group ?? ""),
+      React.createElement("span", { "data-testid": "fake-bot-panel-shown" }, props.shownDraftId),
+      React.createElement(
+        "button",
+        { type: "button", "data-testid": "fake-bot-panel-close", onClick: props.close },
+        "Done",
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-testid": "fake-bot-panel-open-chat",
+          onClick: () =>
+            props.openChat({
+              draftId: "older",
+              dotId: "writer",
+              pageId: null,
+              title: "Older",
+              createdAt: 1,
+              serverId: "host",
+              workspaceId: "workspace",
+              agentId: "agent-1",
+            }),
+        },
+        "Open older",
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-testid": "fake-bot-panel-chat-gone",
+          onClick: () => props.chatGone("writer", "older"),
+        },
+        "Delete older",
+      ),
     ),
 }));
 
@@ -236,7 +294,7 @@ describe("the new Bots layout", () => {
       .toBeVisible();
   });
 
-  it("goes back to the current layout from the column's foot or a Bot's chat", async () => {
+  it("goes back to the current layout from the column's foot; a Bot's chat opens its panel here", async () => {
     const { turnOff, openInCurrent } = await mount(
       { data: saved({ selectedDotId: "writer" }), hostId: "desk" },
       1440,
@@ -246,9 +304,131 @@ describe("the new Bots layout", () => {
     ).toBeNull();
     await page.getByTestId("bots-next-turn-off").click();
     expect(turnOff).toHaveBeenCalledTimes(1);
-    // The chat's own header still opens where this Bot's settings live until that pane lands here.
+    // The chat's own header opens this Bot's panel in the right pane, not the current layout.
+    expect(testId("fake-bot-panel")).toBeNull();
     await page.getByTestId("bots-next-chat-settings").click();
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
+    expect(testId("bots-next-right")!.contains(testId("fake-bot-panel"))).toBe(true);
+    expect(testId("fake-bot-panel-dot")?.textContent).toBe("writer");
+    expect(testId("fake-bot-panel-group")?.textContent).toBe("");
+    expect(openInCurrent).not.toHaveBeenCalled();
+  });
+
+  it("1440px: settings opens and closes the Bot panel beside the chat; computer opens it at Computer", async () => {
+    const { openInCurrent } = await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
+    await expect.element(page.getByTestId("bots-next-right")).toBeVisible();
+    // Nothing is beside the chat until the panel is asked for.
+    expect(testId("bots-next-right")!.contains(testId("fake-bot-panel"))).toBe(false);
+    expect(testId("fake-bot-panel")).toBeNull();
+    const settings = page.getByTestId("bots-next-chat-settings");
+    await expect.element(settings).toHaveAttribute("aria-expanded", "false");
+    await settings.click();
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
+    await expect.element(settings).toHaveAttribute("aria-expanded", "true");
+    // The chat stays beside the panel.
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    await settings.click();
+    expect(testId("fake-bot-panel")).toBeNull();
+    await page.getByTestId("bots-next-chat-computer").click();
+    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    // Asking for Computer again keeps the panel open rather than closing it.
+    await page.getByTestId("bots-next-chat-computer").click();
+    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    await page.getByTestId("fake-bot-panel-close").click();
+    expect(testId("fake-bot-panel")).toBeNull();
+    expect(openInCurrent).not.toHaveBeenCalled();
+  });
+
+  it("800px: the Bot panel takes the chat's place, and Back to chat returns to the same chat", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 800);
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    await page.getByTestId("bots-next-chat-settings").click();
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
+    expect(testId("bots-next-right")).toBeNull();
+    // The chat is kept under the panel, not unmounted, so its draft and caret survive.
+    expect(testId("bots-next-chat")).not.toBeNull();
+    expect(testId("bots-next-chat")!.checkVisibility()).toBe(false);
+    await page.getByTestId("bots-next-bot-panel-back").click();
+    expect(testId("fake-bot-panel")).toBeNull();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+  });
+
+  it("390px: a pushed chat's settings open the Bot panel over it, with Back to chat", async () => {
+    await mount({ linkedBotId: "writer" }, 390);
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+    await page.getByTestId("bots-next-chat-computer").click();
+    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    expect(document.querySelector('[role="tablist"]')).toBeNull();
+    await page.getByTestId("bots-next-bot-panel-back").click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+  });
+
+  it("Edit settings and a Bot's setup link open that Bot with its panel", async () => {
+    await mount(
+      {
+        data: {
+          ...saved(),
+          dots: [
+            { id: "writer", name: "Writer", instructions: "", spaceId: null },
+            { id: "scout", name: "Scout", instructions: "", spaceId: null },
+          ],
+          selectedDotId: "writer",
+        },
+      },
+      1440,
+    );
+    await act(async () => router.push({ pathname: "/bot-setup", params: { botId: "scout" } }));
+    await expect.element(page.getByRole("heading", { name: "Scout" })).toBeVisible();
+    await expect.element(page.getByTestId("fake-bot-panel-dot")).toHaveTextContent("scout");
+    expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
+    // Another Bot's chat does not show this Bot's panel.
+    await act(async () => router.push({ pathname: "/bot", params: { botId: "writer" } }));
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+    expect(testId("fake-bot-panel")).toBeNull();
+  });
+
+  it("the panel's chat list opens a chat beside it and leaves one it deleted", async () => {
+    await mount(
+      {
+        data: saved({
+          selectedDotId: "writer",
+          chats: [
+            {
+              draftId: "newer",
+              dotId: "writer",
+              pageId: null,
+              title: "Newer",
+              createdAt: 2,
+              serverId: "host",
+              workspaceId: "workspace",
+              agentId: "agent-2",
+            },
+            {
+              draftId: "older",
+              dotId: "writer",
+              pageId: null,
+              title: "Older",
+              createdAt: 1,
+              serverId: "host",
+              workspaceId: "workspace",
+              agentId: "agent-1",
+            },
+          ],
+        }),
+      },
+      1440,
+    );
+    await expect.element(page.getByTestId("fake-panel-draft")).toHaveTextContent("newer");
+    await page.getByTestId("bots-next-chat-settings").click();
+    await expect.element(page.getByTestId("fake-bot-panel-shown")).toHaveTextContent("newer");
+    await page.getByTestId("fake-bot-panel-open-chat").click();
+    await expect.element(page.getByTestId("fake-panel-draft")).toHaveTextContent("older");
+    // The panel follows the chat shown, and stays open on a wide window.
+    await expect.element(page.getByTestId("fake-bot-panel-shown")).toHaveTextContent("older");
+    await page.getByTestId("fake-bot-panel-chat-gone").click();
+    await expect.element(page.getByTestId("fake-start-composer")).toBeVisible();
+    expect(testId("fake-conversation-panel")).toBeNull();
+    await expect.element(page.getByTestId("fake-bot-panel-shown")).toHaveTextContent("");
   });
 
   it("opens a Bot a shared screen asks for, pushed over the tabs on a phone", async () => {
