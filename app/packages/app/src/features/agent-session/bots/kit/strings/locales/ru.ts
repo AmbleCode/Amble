@@ -311,7 +311,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Connected apps off": "Подключённые приложения выключены",
   "Connections on this computer": "Подключения на этом компьютере",
   "Change what this Bot may use": "Изменить, что может использовать этот бот",
-  "Review each tool in the current layout": "Проверить каждый инструмент в текущем макете",
   "{{name}}'s apps": "Приложения: {{name}}",
 
   "Could not complete this action.": "Не удалось выполнить это действие.",
@@ -389,4 +388,6 @@ export const ru: Readonly<Record<Source, string>> = {
   Choose: "Выбрать",
   "Nothing to choose": "Выбирать нечего",
   "Load more": "Загрузить ещё",
+  "Review each tool": "Проверить каждый инструмент",
+  "{{name}}'s tools": "Инструменты: {{name}}",
 };

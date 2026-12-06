@@ -305,7 +305,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Connected apps off": "연결된 앱 꺼짐",
   "Connections on this computer": "이 컴퓨터의 연결",
   "Change what this Bot may use": "이 Bot이 사용할 수 있는 항목 변경",
-  "Review each tool in the current layout": "현재 레이아웃에서 각 도구 검토",
   "{{name}}'s apps": "{{name}}의 앱",
 
   "Could not complete this action.": "이 작업을 완료하지 못했습니다.",
@@ -380,4 +379,6 @@ export const ko: Readonly<Record<Source, string>> = {
   Choose: "선택",
   "Nothing to choose": "선택할 항목이 없습니다",
   "Load more": "더 보기",
+  "Review each tool": "각 도구 검토",
+  "{{name}}'s tools": "{{name}}의 도구",
 };

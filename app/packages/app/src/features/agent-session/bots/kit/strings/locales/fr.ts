@@ -315,7 +315,6 @@ export const fr: Readonly<Record<Source, string>> = {
   "Connected apps off": "Applis connectées désactivées",
   "Connections on this computer": "Connexions de cet ordinateur",
   "Change what this Bot may use": "Modifier ce que ce Bot peut utiliser",
-  "Review each tool in the current layout": "Examiner chaque outil dans la disposition actuelle",
   "{{name}}'s apps": "Applis de {{name}}",
 
   "Could not complete this action.": "Impossible de terminer cette action.",
@@ -394,4 +393,6 @@ export const fr: Readonly<Record<Source, string>> = {
   Choose: "Choisir",
   "Nothing to choose": "Rien à choisir",
   "Load more": "Charger plus",
+  "Review each tool": "Vérifier chaque outil",
+  "{{name}}'s tools": "Outils de {{name}}",
 };

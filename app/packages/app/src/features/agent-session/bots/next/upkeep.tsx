@@ -31,6 +31,7 @@ import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
 import { scopeMemoriesTo } from "../seams/api/memory";
 import { SHARED_SCREENS } from "./screens";
+import { ToolReview } from "./tool-review";
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
 /** The key the shared Memory screen reads its list under. */
@@ -143,24 +144,23 @@ function SkillsFooter({
 
 /**
  * Below Apps: the computer's connections list, the Bot's Slack channel association, and the ways
- * to the places where connections are changed (the Bot's own settings, and the current layout's
- * tool review with each tool's Enabled and Ask first switches).
+ * to the places where connections are changed (the Bot's own settings, and the tool review with
+ * each tool's Enabled and Ask first switches).
  */
 function AppsFooter({
   data,
   bot,
-  openInCurrent,
+  reviewTools,
   showSettings,
 }: {
   data: DotsData;
   bot: Dot | null;
-  openInCurrent(botId?: string): void;
+  reviewTools(): void;
   showSettings(botId: string): void;
 }) {
   const { t } = useBotsStrings();
   const listConnections = useCallback(() => router.navigate({ pathname: "/connections" }), []);
   const settings = useCallback(() => bot && showSettings(bot.id), [bot, showSettings]);
-  const tools = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
   const serverId = bot?.computerBinding?.serverId ?? null;
   return (
     <ScrollView style={styles.upkeep} testID="bots-next-apps-footer">
@@ -173,9 +173,11 @@ function AppsFooter({
             {t("Change what this Bot may use")}
           </Button>
         ) : null}
-        <Button variant="ghost" size="sm" onPress={tools} testID="bots-next-apps-tools">
-          {t("Review each tool in the current layout")}
-        </Button>
+        {bot ? (
+          <Button variant="ghost" size="sm" onPress={reviewTools} testID="bots-next-apps-tools">
+            {t("Review each tool")}
+          </Button>
+        ) : null}
       </View>
       {bot && serverId ? (
         <BotsSlackAssociation
@@ -246,6 +248,38 @@ function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): 
   }
 }
 
+/** The shared screen of the place, with the Memory list scoped to the Bot it is about. */
+function SharedBody({
+  top,
+  forBot,
+  openInCurrent,
+}: {
+  top: SharedLocation;
+  forBot: string | null;
+  openInCurrent(botId?: string): void;
+}) {
+  const Screen = SHARED_SCREENS[top.view];
+  if (top.view === "skill-form") {
+    return (
+      <SharedScreen location={top}>
+        <SkillChangesNote botId={forBot} openInCurrent={openInCurrent} />
+      </SharedScreen>
+    );
+  }
+  if (!Screen) return null;
+  const screen = (
+    <SharedScreen location={top}>
+      <Screen />
+    </SharedScreen>
+  );
+  if (top.view !== "memory") return screen;
+  return (
+    <ScopedMemory key={forBot ?? "all"} botId={forBot}>
+      {screen}
+    </ScopedMemory>
+  );
+}
+
 export interface UpkeepPlaceProps {
   /** The shared stack; its top is Memory, Skills, a skill, or the skill form. */
   stack: readonly SharedLocation[];
@@ -256,6 +290,8 @@ export interface UpkeepPlaceProps {
   openInCurrent(botId?: string): void;
   /** Opens the Bot's settings where its connections are chosen. */
   showSettings(botId: string): void;
+  /** Says something in the frame's notice row. */
+  notify(message: string): void;
 }
 
 export function UpkeepPlace({
@@ -265,35 +301,28 @@ export function UpkeepPlace({
   botId,
   openInCurrent,
   showSettings,
+  notify,
 }: UpkeepPlaceProps) {
   const { t } = useBotsStrings();
   const top = stack.at(-1) ?? SKILLS;
   const forBot = top.params.botId ?? botId;
   const bot = data.dots.find((dot) => dot.id === forBot) ?? null;
-  const Screen = SHARED_SCREENS[top.view];
-  let body: ReactNode = null;
-  if (top.view === "skill-form") {
-    body = (
-      <SharedScreen location={top}>
-        <SkillChangesNote botId={forBot} openInCurrent={openInCurrent} />
-      </SharedScreen>
+  // The Bot whose tools are being reviewed, while the Apps place shows that review instead.
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const reviewTools = useCallback(() => setReviewing(bot?.id ?? null), [bot?.id]);
+  const endReview = useCallback(() => setReviewing(null), []);
+  useEffect(() => {
+    if (top.view !== "plugins") setReviewing(null);
+  }, [top.view]);
+  const reviewOpen = top.view === "plugins" && bot !== null && reviewing === bot.id;
+  const body =
+    reviewOpen && bot ? (
+      <ToolReview data={data} bot={bot} close={endReview} notify={notify} />
+    ) : (
+      <SharedBody top={top} forBot={forBot} openInCurrent={openInCurrent} />
     );
-  } else if (Screen && top.view === "memory") {
-    body = (
-      <ScopedMemory key={forBot ?? "all"} botId={forBot}>
-        <SharedScreen location={top}>
-          <Screen />
-        </SharedScreen>
-      </ScopedMemory>
-    );
-  } else if (Screen) {
-    body = (
-      <SharedScreen location={top}>
-        <Screen />
-      </SharedScreen>
-    );
-  }
-  const heading = placeHeading(t, top.view, bot);
+  const heading =
+    reviewOpen && bot ? t("{{name}}'s tools", { name: bot.name }) : placeHeading(t, top.view, bot);
   return (
     <View style={styles.place} testID="bots-next-upkeep-place">
       <View style={styles.heading}>
@@ -305,14 +334,9 @@ export function UpkeepPlace({
       {top.view === "skills" ? (
         <SkillsFooter hostId={hostId} botId={forBot} openInCurrent={openInCurrent} />
       ) : null}
-      {top.view === "plugins" ? (
+      {top.view === "plugins" && !reviewOpen ? (
         <View style={styles.footer}>
-          <AppsFooter
-            data={data}
-            bot={bot}
-            openInCurrent={openInCurrent}
-            showSettings={showSettings}
-          />
+          <AppsFooter data={data} bot={bot} reviewTools={reviewTools} showSettings={showSettings} />
         </View>
       ) : null}
       {top.view === "bot-activity" ? (

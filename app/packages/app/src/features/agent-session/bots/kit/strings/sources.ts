@@ -277,7 +277,6 @@ export const SOURCES = [
   "Connected apps off",
   "Connections on this computer",
   "Change what this Bot may use",
-  "Review each tool in the current layout",
   "{{name}}'s apps",
 
   // Shared messages
@@ -346,6 +345,8 @@ export const SOURCES = [
   "Choose",
   "Nothing to choose",
   "Load more",
+  "Review each tool",
+  "{{name}}'s tools",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

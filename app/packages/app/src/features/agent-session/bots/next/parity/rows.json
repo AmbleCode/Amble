@@ -537,21 +537,26 @@
     {
       "id": "R44",
       "title": "Connections catalog and presets",
-      "status": "not-covered",
+      "status": "partial",
       "basis": "",
       "tests": [
         "bots:connections/catalog-model.test.ts",
-        "bots:connections/presets.browser.test.tsx"
+        "bots:connections/presets.browser.test.tsx",
+        "bots:next/tool-review.browser.test.tsx"
       ],
-      "missing": "The catalog and presets are not in the new layout. The connections list there is read only."
+      "missing": "Apps are added in the computer's Connections settings (the tool review has the button, the normal Amble flow). The catalog and presets sections exist in this tree but neither layout mounts them, so there is nothing to reach here until the owner decides whether they ship."
     },
     {
       "id": "R45",
       "title": "Per-tool Enabled and Ask first",
-      "status": "not-covered",
-      "basis": "",
-      "tests": ["bots:connections/panel.browser.test.tsx", "bots:connections/model.test.ts"],
-      "missing": "The per-tool connections panel is not mounted. A button opens the current layout."
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:connections/panel.browser.test.tsx",
+        "bots:connections/model.test.ts",
+        "bots:next/tool-review.browser.test.tsx"
+      ],
+      "missing": ""
     },
     {
       "id": "R46",
@@ -567,10 +572,15 @@
     {
       "id": "R47",
       "title": "Slack tools review",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": ["bots:slack-tools/review.browser.test.tsx", "bots:slack-tools/model.test.ts"],
-      "missing": "The Slack tools review stays in the current layout."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/upkeep.tsx", "has": "BotsSlackAssociation" },
+        { "file": "bots:connections/slack-association.tsx", "has": "BotsSlackToolsReview" }
+      ],
+      "caveat": "The review is part of the Slack association the Apps place mounts for the Bot's computer. No test drives it under the new frame; the association's own mounting is tested there."
     },
     {
       "id": "R48",

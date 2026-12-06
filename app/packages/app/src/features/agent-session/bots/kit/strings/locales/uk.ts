@@ -311,7 +311,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Connected apps off": "Підключені застосунки вимкнено",
   "Connections on this computer": "Підключення на цьому комп'ютері",
   "Change what this Bot may use": "Змінити, що може використовувати цей бот",
-  "Review each tool in the current layout": "Переглянути кожен інструмент у поточному макеті",
   "{{name}}'s apps": "Застосунки: {{name}}",
 
   "Could not complete this action.": "Не вдалося виконати цю дію.",
@@ -388,4 +387,6 @@ export const uk: Readonly<Record<Source, string>> = {
   Choose: "Вибрати",
   "Nothing to choose": "Нічого вибирати",
   "Load more": "Завантажити ще",
+  "Review each tool": "Переглянути кожен інструмент",
+  "{{name}}'s tools": "Інструменти: {{name}}",
 };

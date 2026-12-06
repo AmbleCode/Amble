@@ -842,6 +842,7 @@ function FrameBody({
       botId={dot?.id ?? null}
       openInCurrent={openInCurrent}
       showSettings={showAppSettings}
+      notify={setNotice}
     />
   );
   // Beside the chat: the shown Bot's panel, while no Home covers the chat.

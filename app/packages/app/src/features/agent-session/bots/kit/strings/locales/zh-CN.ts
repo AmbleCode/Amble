@@ -295,7 +295,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Connected apps off": "已连接的应用：关",
   "Connections on this computer": "此电脑上的连接",
   "Change what this Bot may use": "更改此 Bot 可使用的内容",
-  "Review each tool in the current layout": "在当前布局中逐个查看工具",
   "{{name}}'s apps": "{{name}} 的应用",
 
   "Could not complete this action.": "无法完成此操作。",
@@ -369,4 +368,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   Choose: "选择",
   "Nothing to choose": "没有可选择的内容",
   "Load more": "加载更多",
+  "Review each tool": "检查每个工具",
+  "{{name}}'s tools": "{{name}} 的工具",
 };

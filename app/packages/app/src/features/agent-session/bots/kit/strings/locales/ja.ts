@@ -308,7 +308,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Connected apps off": "接続済みアプリ: オフ",
   "Connections on this computer": "このコンピュータの接続",
   "Change what this Bot may use": "この Bot が使えるものを変更",
-  "Review each tool in the current layout": "現在のレイアウトで各ツールを確認",
   "{{name}}'s apps": "{{name}} のアプリ",
 
   "Could not complete this action.": "この操作を完了できませんでした。",
@@ -385,4 +384,6 @@ export const ja: Readonly<Record<Source, string>> = {
   Choose: "選択",
   "Nothing to choose": "選択できるものはありません",
   "Load more": "さらに読み込む",
+  "Review each tool": "各ツールを確認",
+  "{{name}}'s tools": "{{name}} のツール",
 };

@@ -381,10 +381,13 @@ describe("the Apps place", () => {
     await expect.element(page.getByTestId("fake-slack")).toHaveTextContent("host:writer");
   });
 
-  it("sends the review of each tool to the current layout", async () => {
+  it("opens the review of each tool in place instead of the current layout", async () => {
     await openApps();
     await page.getByTestId("bots-next-apps-tools").click();
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
+    await expect
+      .element(page.getByTestId("bots-next-upkeep-heading"))
+      .toHaveTextContent("Writer's tools");
+    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("opens the Bot's settings at its capabilities to change what it may use", async () => {

@@ -68,9 +68,6 @@ describe("the parity list", () => {
       "R40",
       "R41",
       "R43",
-      "R44",
-      "R45",
-      "R47",
       "R51",
       "R54",
       "R56",
@@ -81,6 +78,14 @@ describe("the parity list", () => {
       "R92",
     ];
     for (const id of stillOpen) expect(row(manifest, id).status, id).toBe("not-covered");
+  });
+
+  it("records the rows that slices moved: each is covered with a proof, or says what is missing", () => {
+    // Per-tool Enabled and Ask first (the tool review) and the Slack tools review.
+    for (const id of ["R45", "R47"]) expect(row(manifest, id).status, id).toBe("covered");
+    // The catalog and presets sections are mounted by neither layout: partial, with the reason.
+    expect(row(manifest, "R44").status).toBe("partial");
+    expect(row(manifest, "R44").missing).toContain("neither layout mounts");
   });
 
   it("counts the rows by status", () => {

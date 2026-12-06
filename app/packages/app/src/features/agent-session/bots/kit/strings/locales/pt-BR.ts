@@ -311,7 +311,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Connected apps off": "Apps conectados desativados",
   "Connections on this computer": "Conexões deste computador",
   "Change what this Bot may use": "Alterar o que este Bot pode usar",
-  "Review each tool in the current layout": "Revisar cada ferramenta no layout atual",
   "{{name}}'s apps": "Apps de {{name}}",
 
   "Could not complete this action.": "Não foi possível concluir esta ação.",
@@ -388,4 +387,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   Choose: "Escolher",
   "Nothing to choose": "Nada para escolher",
   "Load more": "Carregar mais",
+  "Review each tool": "Revisar cada ferramenta",
+  "{{name}}'s tools": "Ferramentas de {{name}}",
 };
