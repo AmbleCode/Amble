@@ -299,10 +299,6 @@ export const NativeBuildIssueMessageSchema = z.enum([
   "Linking failed because a symbol could not be resolved.",
   "A required library or framework could not be found.",
   "Build configuration could not be resolved.",
-  // Additive 2026-12-06. Diagnostics are opt-in per request, so a client that did not ask
-  // for them never receives these. Retain until 2027-12-06.
-  "A required Android SDK platform is not installed.",
-  "Android SDK licences have not been accepted.",
 ]);
 export const NativeBuildIssueSchema = z
   .object({

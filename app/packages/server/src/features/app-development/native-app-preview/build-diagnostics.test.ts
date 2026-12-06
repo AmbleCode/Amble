@@ -230,7 +230,7 @@ test("a bounded warning flood cannot crowd the final compiler error out of the i
   f.collector.dispose();
 });
 
-test("Gradle's missing SDK platform and unaccepted licence lines become fixed messages without the platform or path", async () => {
+test("Gradle's missing SDK platform and unaccepted licence lines become the existing configuration message without the platform or path", async () => {
   const f = fixture();
   f.push(
     "* What went wrong:\nCould not determine the dependencies of task ':app:compileDebugJavaWithJavac'.\n> Failed to find target with hash string 'android-35' in: C:/Users/Someone/Android/Sdk\n",
@@ -243,8 +243,7 @@ test("Gradle's missing SDK platform and unaccepted licence lines become fixed me
   await f.collector.finish();
   const state = f.collector.snapshot();
   expect(NativeBuildDiagnosticsSchema.parse(state).issues).toEqual([
-    { severity: "error", message: "A required Android SDK platform is not installed." },
-    { severity: "error", message: "Android SDK licences have not been accepted." },
+    { severity: "error", message: "Build configuration could not be resolved." },
   ]);
   expect(JSON.stringify(state)).not.toContain("android-35");
   const g = fixture();
@@ -254,7 +253,7 @@ test("Gradle's missing SDK platform and unaccepted licence lines become fixed me
   );
   await g.collector.finish();
   expect(g.collector.snapshot().issues).toEqual([
-    { severity: "error", message: "A required Android SDK platform is not installed." },
+    { severity: "error", message: "Build configuration could not be resolved." },
   ]);
   g.collector.dispose();
   expect(JSON.stringify(state)).not.toContain("Someone");
