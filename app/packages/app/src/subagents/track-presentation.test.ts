@@ -46,7 +46,7 @@ describe("buildSubagentPillPresentation", () => {
 
   it("counts the children that are working, not the fan-out", () => {
     expect(pill([row({ id: "a" }), row({ id: "b", status: "running" })])).toEqual({
-      segments: [{ bucket: "running", text: "1 working" }],
+      segments: [{ bucket: "running", text: "1 working", compactText: "1" }],
       accessibilityLabel: "1 working",
     });
   });
@@ -59,7 +59,7 @@ describe("buildSubagentPillPresentation", () => {
         row({ id: "c" }),
       ]),
     ).toEqual({
-      segments: [{ bucket: "running", text: "2 working" }],
+      segments: [{ bucket: "running", text: "2 working", compactText: "2" }],
       accessibilityLabel: "2 working",
     });
   });
@@ -73,8 +73,8 @@ describe("buildSubagentPillPresentation", () => {
       ]),
     ).toEqual({
       segments: [
-        { bucket: "failed", text: "2 failed" },
-        { bucket: "running", text: "1 working" },
+        { bucket: "failed", text: "2 failed", compactText: "2" },
+        { bucket: "running", text: "1 working", compactText: "1" },
       ],
       accessibilityLabel: "2 failed, 1 working",
     });

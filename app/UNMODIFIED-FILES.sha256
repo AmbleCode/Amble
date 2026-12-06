@@ -1468,7 +1468,6 @@ c549cdbec8487fe49a20d7e0b20024c296c6501edf33c800efc266ee052a0d1c  app/packages/a
 05138fd7541aad2f2632c123533c595506cd3d9b33de505b8024527bac0991c4  app/packages/app/src/composer/submission/model.ts
 798d461bbfa99fdf86f9206e7c3d90076955502dd65d7550311df7a904de5d8c  app/packages/app/src/composer/submission/writer.test.ts
 3c96fdebfeb98095543083fce2059bc1784f13e52ae482164fedd6ef3ff43a1c  app/packages/app/src/composer/submission/writer.ts
-8082d2acc7ffe38f87ca498794273f3d3de8734d1dc9dfc65663f95628422a46  app/packages/app/src/composer/tracks-panel.browser.test.tsx
 6fa01086fccc655a65b87c90e5f0b7353768ae124c642f73af83013245cdc44d  app/packages/app/src/composer/workspace-diff-stat.ts
 df322073a14680940176ec014678a6aa3890f69014fc5b53a3bd621b1c5d5a7c  app/packages/app/src/constants/platform.ts
 59c5bd4a8a91ead92e6add27a29c5d2b44b6b7638737fcf725bcc0368fc8d5df  app/packages/app/src/constants/theme.ts
