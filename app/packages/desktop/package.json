@@ -57,7 +57,7 @@
     "@types/yauzl": "^3.4.0",
     "electron": "44.11.6",
     "electron-builder": "26.18.0",
-    "esbuild": "0.27.3",
+    "esbuild": "0.28.2",
     "javascript-obfuscator": "5.9.0",
     "typescript": "5.9.3",
     "unzip-crx-3": "^0.2.0",
