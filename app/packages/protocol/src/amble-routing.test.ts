@@ -99,6 +99,48 @@ test("activeEntryId on the usage response is optional in both directions", () =>
   expect(parse({ ...base, activeEntryId: "e1" }).activeEntryId).toBe("e1");
 });
 
+test("the usage response carries per-connection readings additively", () => {
+  const parse = (payload: object) =>
+    AmbleRoutingUsageGetResponseSchema.parse({
+      type: "lyre.routing.usage.get.response",
+      payload: { requestId: "r", entries: [], error: null, ...payload },
+    }).payload;
+  expect(parse({}).connections).toBeUndefined();
+  expect(
+    parse({
+      connections: [
+        {
+          providerId: "codex",
+          usedPct: 87,
+          backAt: null,
+          runsOutAt: "2026-12-05T20:30:00.000Z",
+          observedAt: "2026-12-05T20:00:00.000Z",
+        },
+        {
+          providerId: "codex",
+          modelId: "gpt-5",
+          usedPct: 40,
+          backAt: "2026-12-05T21:40:00.000Z",
+        },
+      ],
+    }).connections,
+  ).toEqual([
+    {
+      providerId: "codex",
+      usedPct: 87,
+      backAt: null,
+      runsOutAt: "2026-12-05T20:30:00.000Z",
+      observedAt: "2026-12-05T20:00:00.000Z",
+    },
+    {
+      providerId: "codex",
+      modelId: "gpt-5",
+      usedPct: 40,
+      backAt: "2026-12-05T21:40:00.000Z",
+    },
+  ]);
+});
+
 test("the list diagnostic is optional and has the shape the UI reads", () => {
   const parse = (list: object) =>
     AmbleRoutingListGetResponseSchema.parse({

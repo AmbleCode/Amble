@@ -22,6 +22,22 @@ export interface UsageWindowReading {
   usedPct?: number | null;
   /** ISO time the window ends. */
   resetsAt?: string | null;
+  /** Full length of the window, when the provider reports it. */
+  durationSeconds?: number;
+  /** ISO time the provider itself forecasts the window runs out. */
+  runsOutAt?: string | null;
+}
+
+/** The fullest live window on a connection, for showing used, "runs out at" and "back at". */
+export interface LiveConnectionUsage {
+  window: string;
+  usedPct: number | null;
+  /** Epoch milliseconds the window ends. */
+  resetsAt: number;
+  /** Epoch milliseconds the window is forecast to run out, when that is before it resets. */
+  runsOutAt: number | null;
+  /** Epoch milliseconds of the reading. */
+  observedAt: number;
 }
 
 export interface UsageResetResolverOptions {
@@ -76,6 +92,9 @@ export function failureWindow(message: string): string | undefined {
 interface HeldWindow {
   resetsAt: number;
   usedPct?: number;
+  observedAt?: number;
+  durationSeconds?: number;
+  runsOutAt?: number;
 }
 
 /**
@@ -101,16 +120,52 @@ export class UsageResetResolver {
       const previous = held?.get(window.id);
       if (observed === undefined) {
         // Usage moved but the reading carries no end: keep the end already known.
-        if (previous && usedPct !== undefined) previous.usedPct = usedPct;
+        if (previous && usedPct !== undefined) {
+          previous.usedPct = usedPct;
+          previous.observedAt = this.now();
+        }
         continue;
       }
+      const duration = window.durationSeconds;
+      const runsOutAt = parseInstant(window.runsOutAt);
       held ??= new Map();
       held.set(window.id, {
         resetsAt: reconcileReset(this.current(previous)?.resetsAt, observed).resetsAt,
+        observedAt: this.now(),
         ...(usedPct !== undefined ? { usedPct } : {}),
+        ...(typeof duration === "number" && Number.isFinite(duration) && duration > 0
+          ? { durationSeconds: duration }
+          : {}),
+        ...(runsOutAt !== undefined ? { runsOutAt } : {}),
       });
     }
     if (held?.size) this.live.set(connectionId, held);
+  }
+
+  /**
+   * The fullest window a turn on this connection last reported, with a "runs out at" forecast.
+   * Read-only and synchronous: it answers from memory and never asks the usage source.
+   */
+  liveConnections(): string[] {
+    return [...this.live.keys()];
+  }
+
+  liveUsage(connectionId: string): LiveConnectionUsage | null {
+    const windows = [...(this.live.get(connectionId) ?? [])].flatMap(([id, window]) => {
+      const current = this.current(window);
+      return current ? [{ id, ...current }] : [];
+    });
+    const chosen = this.pick(windows, undefined);
+    const window = chosen ? windows.find((candidate) => candidate.id === chosen.window) : undefined;
+    if (!window) return null;
+    const observedAt = window.observedAt ?? this.now();
+    return {
+      window: window.id,
+      usedPct: window.usedPct ?? null,
+      resetsAt: window.resetsAt,
+      runsOutAt: forecastRunsOut(window, observedAt),
+      observedAt,
+    };
   }
 
   /** Null when none of the three readings has a believable time ahead. */
@@ -190,6 +245,29 @@ export class UsageResetResolver {
     const now = this.now();
     return at > now && at <= now + MAX_RESET_AHEAD_MS ? at : undefined;
   }
+}
+
+/**
+ * When a window runs out at its average pace so far, if that is before it resets. A provider's own
+ * forecast wins. Too early in the window, or with nothing used, there is no forecast.
+ */
+export function forecastRunsOut(
+  window: Pick<HeldWindow, "resetsAt" | "usedPct" | "durationSeconds" | "runsOutAt">,
+  observedAt: number,
+): number | null {
+  const used = window.usedPct;
+  if (used === undefined || used <= 0 || used >= 100) return null;
+  if (window.runsOutAt !== undefined)
+    return window.runsOutAt < window.resetsAt ? window.runsOutAt : null;
+  if (!window.durationSeconds) return null;
+  const duration = window.durationSeconds * 1_000;
+  const elapsed = observedAt - (window.resetsAt - duration);
+  // Wait for an initial sample without holding back multi-day forecasts for several hours.
+  const minimumElapsed = Math.max(60_000, Math.min(duration * 0.01, 3_600_000));
+  if (!Number.isFinite(elapsed) || elapsed < minimumElapsed || observedAt >= window.resetsAt)
+    return null;
+  if ((used / elapsed) * duration <= 100) return null;
+  return Math.round(observedAt + ((100 - used) / used) * elapsed);
 }
 
 function parseInstant(value: string | null | undefined): number | undefined {

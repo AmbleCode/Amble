@@ -1,6 +1,7 @@
 import {
   LYRE_ROUTING_PROVIDER_ID,
   ambleRoutingModelId,
+  type AmbleRoutingConnectionUsage,
   type AmbleRoutingEntry,
   type AmbleRoutingStrategy,
   AmbleRoutingHealth,
@@ -194,6 +195,40 @@ function connectionView(
   };
 }
 
+/** A model-only failure benches the entry's pinned model; anything else benches the connection. */
+function benchScope(
+  entry: AmbleRoutingEntry,
+  modelBench: boolean,
+): { scopeKey: string; scope?: { providerId: string; modelId: string } } {
+  if (!modelBench || !entry.modelId) return { scopeKey: entry.providerId };
+  return {
+    scopeKey: modelScopeKey(entry.providerId, entry.modelId),
+    scope: { providerId: entry.providerId, modelId: entry.modelId },
+  };
+}
+
+/** When a stored cooldown clears, else when a full live window resets; undefined when usable. */
+function backAtOf(
+  record: ConnectionUsageRecord | undefined,
+  live: LiveConnectionReading | null,
+  now: number,
+): number | undefined {
+  if (record?.resetsAt !== undefined && record.resetsAt > now) return record.resetsAt;
+  if (live && (live.usedPct ?? 0) >= 100 && live.resetsAt > now) return live.resetsAt;
+  return undefined;
+}
+
+function isoOrNull(at: number | undefined): string | null {
+  return at !== undefined ? new Date(at).toISOString() : null;
+}
+
+/** The share of the provider limit already used, when the provider reported both numbers. */
+function usedPercentOf(record: ConnectionUsageRecord | undefined): number | null {
+  if (!record || record.remaining === undefined || record.limit === undefined || record.limit <= 0)
+    return null;
+  return roundPct((1 - record.remaining / record.limit) * 100);
+}
+
 function usageView(
   entry: AmbleRoutingEntry,
   record: ConnectionUsageRecord | undefined,
@@ -209,6 +244,33 @@ function usageView(
     ...(record?.limit !== undefined ? { limit: record.limit } : {}),
     ...(record ? { observedAt: new Date(record.observedAt).toISOString() } : {}),
   };
+}
+
+/** The share a connection has used, when it is usable again, and when it is forecast to run out. */
+export interface ConnectionUsage {
+  usedPct: number | null;
+  backAt: string | null;
+  runsOutAt: string | null;
+}
+
+/** The fullest live window a turn reported on a connection. Times are epoch milliseconds. */
+export interface LiveConnectionReading {
+  usedPct: number | null;
+  resetsAt: number;
+  runsOutAt: number | null;
+  observedAt: number;
+}
+
+/** Reads the live windows the host already holds in memory; never fetches. */
+export interface LiveUsageReader {
+  connections(): string[];
+  read(connectionId: string): LiveConnectionReading | null;
+}
+
+function roundPct(value: number | null): number | null {
+  return value === null || !Number.isFinite(value)
+    ? null
+    : Math.round(Math.max(0, Math.min(100, value)));
 }
 
 /**
@@ -228,6 +290,7 @@ export class AmbleRoutingCoordinator {
   /** Which chats are routed. Decisions read this store, never chat labels. */
   readonly chats: RoutingChatStore;
   private accounts: RoutingAccounts | undefined;
+  private liveUsage: LiveUsageReader | undefined;
 
   constructor(private readonly options: CoordinatorOptions) {
     this.now = options.now ?? Date.now;
@@ -300,6 +363,82 @@ export class AmbleRoutingCoordinator {
         this.coolingUntil(entry.providerId, entry.modelId),
       ),
     );
+  }
+
+  /** Wired by the host: the live windows turns reported, read from memory without fetching. */
+  withLiveUsage(reader: LiveUsageReader): this {
+    this.liveUsage = reader;
+    return this;
+  }
+
+  /**
+   * What the host already knows about one saved connection: the share used, when a limit it
+   * reported clears, and when it is forecast to run out. Read-only; nothing contacts a provider.
+   */
+  connectionUsageFor(providerId: string): ConnectionUsage {
+    const record = this.options.usage
+      .snapshot()
+      .find((candidate) => candidate.connectionId === providerId);
+    const { usedPct, backAt, runsOutAt } = this.mergeUsage(
+      record,
+      this.liveUsage?.read(providerId) ?? null,
+    );
+    return { usedPct, backAt, runsOutAt };
+  }
+
+  /**
+   * Every connection and model reading the host holds, for the model picker and the Waiting list.
+   * Reference ids, percentages and times only; no label, key or provider output.
+   */
+  connectionUsage(): AmbleRoutingConnectionUsage[] {
+    const records = this.options.usage.snapshot();
+    const byConnection = new Map<string, ConnectionUsageRecord>();
+    const readings: AmbleRoutingConnectionUsage[] = [];
+    for (const record of records) {
+      if (record.modelId && record.providerId) {
+        const usage = this.mergeUsage(record, null);
+        if (usage.usedPct !== null || usage.backAt !== null)
+          readings.push({ providerId: record.providerId, modelId: record.modelId, ...usage });
+      } else if (!record.connectionId.includes("#m:")) {
+        byConnection.set(record.connectionId, record);
+      }
+    }
+    const ids = new Set([...byConnection.keys(), ...(this.liveUsage?.connections() ?? [])]);
+    for (const providerId of ids) {
+      const usage = this.mergeUsage(
+        byConnection.get(providerId),
+        this.liveUsage?.read(providerId) ?? null,
+      );
+      if (usage.usedPct !== null || usage.backAt !== null || usage.runsOutAt !== null)
+        readings.push({ providerId, ...usage });
+    }
+    return readings.sort(
+      (left, right) =>
+        left.providerId.localeCompare(right.providerId) ||
+        (left.modelId ?? "").localeCompare(right.modelId ?? ""),
+    );
+  }
+
+  /**
+   * A stored cooldown says when it is back; otherwise a live window that is full says so. The
+   * stored share wins over the live one, and a forecast is only shown while it is still usable.
+   */
+  private mergeUsage(
+    record: ConnectionUsageRecord | undefined,
+    live: LiveConnectionReading | null,
+  ): ConnectionUsage & { observedAt?: string } {
+    const now = this.now();
+    const back = backAtOf(record, live, now);
+    const forecast = live?.runsOutAt ?? undefined;
+    const runsOut =
+      back === undefined && forecast !== undefined && forecast > now ? forecast : undefined;
+    const observed = Math.max(record?.observedAt ?? 0, live?.observedAt ?? 0);
+    return {
+      usedPct: usedPercentOf(record) ?? roundPct(live?.usedPct ?? null),
+      backAt: isoOrNull(back),
+      runsOutAt: isoOrNull(runsOut),
+      ...(observed > 0 ? { observedAt: new Date(observed).toISOString() } : {}),
+    };
   }
 
   /**
@@ -505,10 +644,7 @@ export class AmbleRoutingCoordinator {
       // usable. Without a pinned model on the entry there is nothing narrower than the connection.
       const bench = recovery.action === "rotate" ? recovery.bench : undefined;
       const modelBench = blamesModelOnly(info, bench);
-      const scopeKey =
-        modelBench && current.modelId
-          ? modelScopeKey(current.providerId, current.modelId)
-          : current.providerId;
+      const { scopeKey, scope } = benchScope(current, modelBench);
       // A revoked or suspended grant and a plan without the model do not clear on a timer; hold
       // them for the longest bench the store keeps until the person signs in again or resets.
       const longBench = bench?.status === "dead" || bench?.reason === "entitlement";
@@ -522,6 +658,7 @@ export class AmbleRoutingCoordinator {
         ...(info.resetsAt !== undefined ? { reportedResetAt: info.resetsAt } : {}),
         ...(info.remaining !== undefined ? { remaining: info.remaining } : {}),
         ...(info.limit !== undefined ? { limit: info.limit } : {}),
+        ...(scope ? { scope } : {}),
       });
     }
     this.activity = {

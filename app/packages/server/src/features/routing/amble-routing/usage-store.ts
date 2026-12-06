@@ -12,6 +12,10 @@ const STREAK_TTL_MS = 24 * 3_600_000;
 
 const UsageRecord = z.object({
   connectionId: z.string().min(1).max(200),
+  /** The saved connection this record belongs to, for a model-scoped record too. */
+  providerId: z.string().min(1).max(200).optional(),
+  /** Present when the failure or reading belongs to one model on the connection. */
+  modelId: z.string().min(1).max(200).optional(),
   reason: z.enum(["usage", "rate", "authentication", "error"]).optional(),
   /** Epoch ms. Cooling down only while this is in the future. */
   resetsAt: z.number().optional(),
@@ -63,6 +67,8 @@ export interface UsageObservation {
   reportedResetAt?: number;
   remaining?: number;
   limit?: number;
+  /** Set when the record is about one model rather than the whole connection. */
+  scope?: { providerId: string; modelId: string };
 }
 
 export interface UsageStoreOptions {
@@ -256,7 +262,13 @@ export class RoutingUsageStore {
   }
 
   private set(connectionId: string, observation: UsageObservation): void {
-    const record: ConnectionUsageRecord = { connectionId, observedAt: this.now() };
+    const record: ConnectionUsageRecord = {
+      connectionId,
+      observedAt: this.now(),
+      ...(observation.scope
+        ? { providerId: observation.scope.providerId, modelId: observation.scope.modelId }
+        : {}),
+    };
     for (const key of ["reason", "resetsAt", "remaining", "limit"] as const) {
       if (observation[key] !== undefined) Object.assign(record, { [key]: observation[key] });
     }

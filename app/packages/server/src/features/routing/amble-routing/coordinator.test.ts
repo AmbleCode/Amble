@@ -7,7 +7,7 @@ import { RoutingChatStore } from "./chat-store.js";
 import { AmbleRoutingCoordinator } from "./coordinator.js";
 import { RoutingListStore } from "./list-store.js";
 import { createRoutingPolicy, type RoutingConnection } from "./policy.js";
-import { RoutingUsageStore } from "./usage-store.js";
+import { RoutingUsageStore, modelScopeKey } from "./usage-store.js";
 
 const connections: Record<string, RoutingConnection> = {
   "gpt-login": {
@@ -497,6 +497,111 @@ describe("snapshots", () => {
         observedAt: new Date(clock).toISOString(),
       },
       { entryId: "k3", providerId: "claude-key", status: "available" },
+    ]);
+  });
+
+  test("a connection's recorded share and back-at are readable for switch targets", () => {
+    const { usage, coordinator } = build();
+    usage.recordUsage("gpt-login", { remaining: 25, limit: 100 });
+    expect(coordinator.connectionUsageFor("gpt-login")).toEqual({
+      usedPct: 75,
+      backAt: null,
+      runsOutAt: null,
+    });
+    usage.recordFailure("gpt-login", {
+      reason: "usage",
+      resetsAt: clock + 60_000,
+      remaining: 5,
+      limit: 100,
+    });
+    expect(coordinator.connectionUsageFor("gpt-login")).toEqual({
+      usedPct: 95,
+      backAt: new Date(clock + 60_000).toISOString(),
+      runsOutAt: null,
+    });
+    expect(coordinator.connectionUsageFor("unknown")).toEqual({
+      usedPct: null,
+      backAt: null,
+      runsOutAt: null,
+    });
+  });
+
+  test("model-scoped readings keep the connection id and the model id", () => {
+    const { usage, coordinator } = build();
+    usage.recordFailure(modelScopeKey("gpt-login", "gpt-5"), {
+      reason: "usage",
+      resetsAt: clock + 60_000,
+      scope: { providerId: "gpt-login", modelId: "gpt-5" },
+    });
+    usage.recordUsage("gpt-login", { remaining: 40, limit: 100 });
+    expect(coordinator.connectionUsage()).toEqual([
+      {
+        providerId: "gpt-login",
+        usedPct: 60,
+        backAt: null,
+        runsOutAt: null,
+        observedAt: new Date(clock).toISOString(),
+      },
+      {
+        providerId: "gpt-login",
+        modelId: "gpt-5",
+        usedPct: null,
+        backAt: new Date(clock + 60_000).toISOString(),
+        runsOutAt: null,
+        observedAt: new Date(clock).toISOString(),
+      },
+    ]);
+  });
+
+  test("a live window adds the used share, a forecast, and back-at once it is full", () => {
+    const { usage, coordinator } = build();
+    const live = new Map([
+      [
+        "claude-login",
+        {
+          usedPct: 62.4,
+          resetsAt: clock + 3_600_000,
+          runsOutAt: clock + 1_800_000,
+          observedAt: clock,
+        },
+      ],
+    ]);
+    coordinator.withLiveUsage({
+      connections: () => [...live.keys()],
+      read: (id) => live.get(id) ?? null,
+    });
+    expect(coordinator.connectionUsageFor("claude-login")).toEqual({
+      usedPct: 62,
+      backAt: null,
+      runsOutAt: new Date(clock + 1_800_000).toISOString(),
+    });
+    live.set("claude-login", {
+      usedPct: 100,
+      resetsAt: clock + 3_600_000,
+      runsOutAt: null,
+      observedAt: clock,
+    });
+    expect(coordinator.connectionUsageFor("claude-login")).toEqual({
+      usedPct: 100,
+      backAt: new Date(clock + 3_600_000).toISOString(),
+      runsOutAt: null,
+    });
+    // A stored share wins over the live one; a stored cooldown hides the forecast.
+    usage.recordUsage("claude-login", { remaining: 10, limit: 100 });
+    live.set("claude-login", {
+      usedPct: 50,
+      resetsAt: clock + 3_600_000,
+      runsOutAt: clock + 600_000,
+      observedAt: clock,
+    });
+    expect(coordinator.connectionUsage()).toEqual([
+      {
+        providerId: "claude-login",
+        usedPct: 90,
+        backAt: null,
+        runsOutAt: new Date(clock + 600_000).toISOString(),
+        observedAt: new Date(clock).toISOString(),
+      },
     ]);
   });
 });
