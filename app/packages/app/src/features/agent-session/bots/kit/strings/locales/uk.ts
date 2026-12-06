@@ -316,7 +316,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Memories & research": "Пам'ять і дослідження",
   "Call {{name}}": "Зателефонувати: {{name}}",
   "Bots settings, runtime and sharing": "Налаштування ботів, виконання та спільний доступ",
-  "Spaces, pages and more in the current layout": "Простори, сторінки та інше в поточному макеті",
   "Open {{name}}": "Відкрити: {{name}}",
   Routines: "Рутини",
   Conversations: "Розмови",
@@ -388,4 +387,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Бот опановує навичку, пропонуючи її, а ви вирішуєте, прийняти чи відхилити. Пропозиції розглядаються разом із тим, чого навчився бот.",
   "{{name}}'s memories and research": "Пам’ять і дослідження: {{name}}",
+  Spaces: "Простори",
+  Space: "Простір",
+  "New Space": "Новий простір",
+  "More in the current layout": "Ще в поточному макеті",
 };

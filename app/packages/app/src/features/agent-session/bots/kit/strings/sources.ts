@@ -287,7 +287,6 @@ export const SOURCES = [
   "Memories & research",
   "Call {{name}}",
   "Bots settings, runtime and sharing",
-  "Spaces, pages and more in the current layout",
   "Open {{name}}",
   "Conversations",
   "Routines",
@@ -348,6 +347,10 @@ export const SOURCES = [
   "Review what this Bot learned",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.",
   "{{name}}'s memories and research",
+  "Spaces",
+  "Space",
+  "New Space",
+  "More in the current layout",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

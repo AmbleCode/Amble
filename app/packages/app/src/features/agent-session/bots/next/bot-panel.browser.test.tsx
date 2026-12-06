@@ -256,6 +256,11 @@ async function mount(
   return props;
 }
 
+/** A chat as the device store holds it now. */
+function storedChat(draftId: string): DotChat | undefined {
+  return (store.data as DotsData).chats.find((row) => row.draftId === draftId);
+}
+
 function testId(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -481,18 +486,12 @@ describe("the Bot panel in the new layout", () => {
     expect(owners.archiveChat.mock.calls[0]![0]).toMatchObject({ draftId: "chat-1" });
     await expect.poll(() => props.chatGone.mock.calls.length).toBe(1);
     expect(props.chatGone).toHaveBeenLastCalledWith("writer", "chat-1");
-    await expect
-      .poll(
-        () => (store.data as DotsData).chats.find((row) => row.draftId === "chat-1")?.archivedAt,
-      )
-      .toBeTruthy();
+    await expect.poll(() => storedChat("chat-1")?.archivedAt).toBeTruthy();
     await page.getByTestId("bot-chat-delete-chat-2").click();
     await expect.poll(() => owners.deleteChat.mock.calls.length).toBe(1);
     expect(owners.deleteChat.mock.calls[0]![0]).toMatchObject({ draftId: "chat-2" });
     expect(owners.deleteChat.mock.calls[0]![1]).toMatchObject({ confirm: owners.confirm });
-    await expect
-      .poll(() => (store.data as DotsData).chats.some((row) => row.draftId === "chat-2"))
-      .toBe(false);
+    await expect.poll(() => storedChat("chat-2")).toBeUndefined();
     expect(props.chatGone).toHaveBeenLastCalledWith("writer", "chat-2");
   });
 });

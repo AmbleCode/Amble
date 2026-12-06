@@ -222,8 +222,12 @@
       "title": "Page to chat draft hand-off",
       "status": "partial",
       "basis": "new-side",
-      "tests": ["bots:handoff.test.ts", "bots:next/chat.browser.test.tsx"],
-      "missing": "The hand-off logic is shared and the new chat uses it, but a page, where a hand-off starts, cannot be opened in the new layout."
+      "tests": [
+        "bots:handoff.test.ts",
+        "bots:next/chat.browser.test.tsx",
+        "bots:next/spaces.browser.test.tsx"
+      ],
+      "missing": "A page opens in the new layout and a chat made from it opens in its Bot's place, but starting a page chat (the draft hand-off) still happens in the current layout."
     },
     {
       "id": "R16b",
@@ -691,25 +695,28 @@
     {
       "id": "R56",
       "title": "Spaces library, pages, page chats, Save to Space, page sync",
-      "status": "not-covered",
-      "basis": "",
+      "status": "partial",
+      "basis": "new-side",
       "tests": [
         "bots:space-link-notice.browser.test.tsx",
         "bots:page-chat-link.test.ts",
-        "bots:host-pages/index.test.ts"
+        "bots:host-pages/index.test.ts",
+        "bots:next/spaces.browser.test.tsx"
       ],
-      "missing": "The Spaces library and pages are not in the new layout. A button opens the current layout."
+      "missing": "The library, pages, a new page, a new Space and page sync show in the new layout under Amble tools. Starting a page's chat still goes to the current layout; a page chat that exists opens in its Bot's place."
     },
     {
       "id": "R57",
       "title": "Document editor and page frame",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": [
         "bots:document-editor.browser.test.tsx",
         "bots:native-editor/document.browser.test.tsx"
       ],
-      "missing": "The editor and page frame are reached only from a page, which the new layout cannot open."
+      "missing": "",
+      "mounts": [{ "file": "bots:next/spaces-place.tsx", "has": "PageDocument" }],
+      "caveat": "The editor and page frame are Amble's page document, mounted by the Spaces place. The new-layout test opens a page but does not drive typing in the editor."
     },
     {
       "id": "R58",
@@ -1141,13 +1148,15 @@
     {
       "id": "R92",
       "title": "Coordinator project tracker page renders in the room editor",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": [
         "bots:upstream/editor/tracker-page.test.ts",
         "server:features/agent-session/bots/coordinator/tracker.test.ts"
       ],
-      "missing": "The room editor is reached only from a page, which the new layout cannot open."
+      "missing": "",
+      "mounts": [{ "file": "bots:next/spaces-place.tsx", "has": "PageDocument" }],
+      "caveat": "The tracker page renders in the same room editor the Spaces place mounts. The new-layout test does not open a tracker page."
     }
   ]
 }

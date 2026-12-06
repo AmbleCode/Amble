@@ -311,7 +311,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Memories & research": "기억 및 리서치",
   "Call {{name}}": "{{name}}에게 전화",
   "Bots settings, runtime and sharing": "Bot 설정, 실행 및 공유",
-  "Spaces, pages and more in the current layout": "현재 레이아웃에서 스페이스, 페이지 등 보기",
   "Open {{name}}": "{{name}} 열기",
   Routines: "루틴",
   Conversations: "대화",
@@ -381,4 +380,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토합니다.",
   "{{name}}'s memories and research": "{{name}}의 기억과 리서치",
+  Spaces: "스페이스",
+  Space: "스페이스",
+  "New Space": "새 스페이스",
+  "More in the current layout": "나머지는 현재 레이아웃에서",
 };

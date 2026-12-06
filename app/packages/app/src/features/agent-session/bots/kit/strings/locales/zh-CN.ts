@@ -302,7 +302,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Memories & research": "记忆与研究",
   "Call {{name}}": "呼叫 {{name}}",
   "Bots settings, runtime and sharing": "Bot 设置、运行和共享",
-  "Spaces, pages and more in the current layout": "在当前布局中查看空间、页面等",
   "Open {{name}}": "打开 {{name}}",
   Routines: "例行任务",
   Conversations: "对话",
@@ -371,4 +370,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot 通过提出技能来学习，由你决定批准或拒绝。提案会与 Bot 学到的内容一起审阅。",
   "{{name}}'s memories and research": "{{name}} 的记忆与研究",
+  Spaces: "空间",
+  Space: "空间",
+  "New Space": "新建空间",
+  "More in the current layout": "更多内容在当前布局中",
 };

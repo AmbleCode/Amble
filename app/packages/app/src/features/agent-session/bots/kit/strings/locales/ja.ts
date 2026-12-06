@@ -314,7 +314,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Memories & research": "記憶とリサーチ",
   "Call {{name}}": "{{name}} に電話",
   "Bots settings, runtime and sharing": "Bot の設定、実行、共有",
-  "Spaces, pages and more in the current layout": "現在のレイアウトでスペース、ページなどを表示",
   "Open {{name}}": "{{name}} を開く",
   Routines: "ルーティン",
   Conversations: "会話",
@@ -386,4 +385,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
   "{{name}}'s memories and research": "{{name}} の記憶とリサーチ",
+  Spaces: "スペース",
+  Space: "スペース",
+  "New Space": "新しいスペース",
+  "More in the current layout": "その他は現在のレイアウトで",
 };

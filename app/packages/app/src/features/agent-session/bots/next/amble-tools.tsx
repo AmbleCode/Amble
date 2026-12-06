@@ -12,18 +12,19 @@ import { Button } from "@/components/ui/button";
 import { restoreDot } from "../actions";
 import { BotsCallPanel } from "../call-panel";
 import { dotsRepository } from "../device-store";
-import type { DotsData } from "../model";
+import type { DotChat, DotsData } from "../model";
+import { SpacesPlace } from "./spaces-place";
 import { BotsUtilityPage } from "../utility-pages";
 import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "../utility-pages/ports";
 import type { DotsWorkspaceActions } from "../dot-home";
 
-export type AmbleTool = "activity" | "memories" | "call";
+export type AmbleTool = "activity" | "memories" | "spaces" | "call";
 
 /** The rows of the list, in order; the call row only shows with a Bot in view. */
 export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings" | "current")[] {
   return hasBot
-    ? ["activity", "memories", "call", "settings", "current"]
-    : ["activity", "memories", "settings", "current"];
+    ? ["activity", "memories", "spaces", "call", "settings", "current"]
+    : ["activity", "memories", "spaces", "settings", "current"];
 }
 
 export interface AmbleToolsProps {
@@ -36,8 +37,14 @@ export interface AmbleToolsProps {
   showMemory(id: string): void;
   /** Bots settings: the computer's Bots page in Settings. */
   showBotsSettings(): void;
-  /** Spaces, pages and the other surfaces that stay in the current layout for now. */
+  /** The surfaces that stay in the current layout for now. */
   openInCurrent(): void;
+  /** The computers Spaces can sync with. */
+  hosts: readonly { serverId: string; label: string; available?: boolean }[];
+  /** Shows a chat a page started in its Bot's place. */
+  openChat(chat: DotChat): void;
+  /** Says something in the frame's notice row. */
+  notify(message: string): void;
 }
 
 /** Scheduled & activity and Memories & research read nothing from the workspace's actions. */
@@ -50,6 +57,9 @@ export function AmbleTools({
   showMemory,
   showBotsSettings,
   openInCurrent,
+  hosts,
+  openChat,
+  notify,
 }: AmbleToolsProps) {
   const { t } = useBotsStrings();
   const [menu, setMenu] = useState(false);
@@ -91,12 +101,21 @@ export function AmbleTools({
   }, []);
   const header = useMemo(() => ({ title: t("Amble tools") }), [t]);
   const callHeader = useMemo(() => ({ title: t("Live call") }), [t]);
+  const spacesHeader = useMemo(() => ({ title: t("Spaces") }), [t]);
+  const openSpaceChat = useCallback(
+    (chat: DotChat) => {
+      setTool(null);
+      openChat(chat);
+    },
+    [openChat],
+  );
   const labels: Record<AmbleTool | "settings" | "current", string> = {
     activity: t("Scheduled & activity"),
     memories: t("Memories & research"),
     call: dot ? t("Call {{name}}", { name: dot.name || t("Specialist") }) : t("Live call"),
     settings: t("Bots settings, runtime and sharing"),
-    current: t("Spaces, pages and more in the current layout"),
+    spaces: t("Spaces"),
+    current: t("More in the current layout"),
   };
   const run = (row: AmbleTool | "settings" | "current") => {
     if (row === "settings") return leaveTo(showBotsSettings);
@@ -145,6 +164,26 @@ export function AmbleTools({
           loadMemories={loadBotsMemories}
           personFacts={PERSON_FACTS_PORT}
         />
+      ) : null}
+      {tool === "spaces" ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={closeTool}
+          header={spacesHeader}
+          desktopMaxWidth={960}
+          desktopHeight="90%"
+          snapPoints={SNAP_POINTS}
+          testID="bots-next-amble-spaces"
+        >
+          <SpacesPlace
+            data={data}
+            hosts={hosts}
+            notify={notify}
+            openChat={openSpaceChat}
+            openInCurrent={openInCurrent}
+            close={closeTool}
+          />
+        </AdaptiveModalSheet>
       ) : null}
       {tool === "call" ? (
         <AdaptiveModalSheet

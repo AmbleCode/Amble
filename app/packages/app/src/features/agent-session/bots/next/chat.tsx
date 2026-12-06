@@ -173,13 +173,18 @@ function startServerId(dot: Dot, hostId: string | null): string {
  * the model or profile intent, the instructions and the draft's text, then the Bot's held draft id.
  * Called before the composer accepts a Send; a throw leaves the composer saying why.
  */
-async function prepareFrameChat(dot: Dot, task: string, draftId: string): Promise<void> {
+export async function prepareFrameChat(
+  dot: Dot,
+  task: string,
+  draftId: string,
+  page: Page | null = null,
+): Promise<void> {
   if (dot.composerDraftId === draftId) {
     await repository.flush();
     return;
   }
   await prepareDotChat(
-    { dot, task, allowEmptyTask: true, allowUnnamedDot: true },
+    { dot, task, page, allowEmptyTask: true, allowUnnamedDot: true },
     {
       createId: () => draftId,
       saveSong: () => repository.flush(),

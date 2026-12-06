@@ -31,7 +31,11 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
+vi.mock("./spaces-place", () => ({
+  SpacesPlace: () => React.createElement("div", { "data-testid": "fake-spaces-place" }),
+}));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
+  AdaptiveTextInput: () => null,
   AdaptiveModalSheet: (props: {
     header: { title: string };
     testID?: string;
@@ -102,6 +106,9 @@ async function mount(botId: string | null) {
     showMemory: vi.fn(),
     showBotsSettings: vi.fn(),
     openInCurrent: vi.fn(),
+    hosts: [],
+    openChat: vi.fn(),
+    notify: vi.fn(),
   };
   await act(async () => root.render(<AmbleTools data={dataWith()} botId={botId} {...calls} />));
   cleanup = async () => {
@@ -113,8 +120,15 @@ async function mount(botId: string | null) {
 
 describe("Amble's tools in the new layout", () => {
   it("lists the call only while a Bot is in view", () => {
-    expect(ambleToolRows(true)).toEqual(["activity", "memories", "call", "settings", "current"]);
-    expect(ambleToolRows(false)).toEqual(["activity", "memories", "settings", "current"]);
+    expect(ambleToolRows(true)).toEqual([
+      "activity",
+      "memories",
+      "spaces",
+      "call",
+      "settings",
+      "current",
+    ]);
+    expect(ambleToolRows(false)).toEqual(["activity", "memories", "spaces", "settings", "current"]);
   });
 
   it("opens Scheduled & activity and Memories & research on the shared reads", async () => {
@@ -153,6 +167,14 @@ describe("Amble's tools in the new layout", () => {
     await mount(null);
     await page.getByTestId("bots-next-open-amble-tools").click();
     expect(document.querySelector('[data-testid="bots-next-amble-tool-call"]')).toBeNull();
+  });
+
+  it("opens Spaces in place, and not in the current layout", async () => {
+    const calls = await mount("writer");
+    await page.getByTestId("bots-next-open-amble-tools").click();
+    await page.getByTestId("bots-next-amble-tool-spaces").click();
+    await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
+    expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 
   it("sends Bots settings to the computer's Bots page and the rest to the current layout", async () => {

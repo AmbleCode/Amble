@@ -737,6 +737,17 @@ function FrameBody({
     },
     [leaveRoutines, nextChatKey],
   );
+  // A chat started from elsewhere (a page): its Bot's place, with that chat shown.
+  const openBotChat = useCallback(
+    (chat: DotChat) => {
+      leaveRoutines();
+      setBotId(chat.dotId);
+      setChatPushed(true);
+      setHome(null);
+      setChatRequest({ dotId: chat.dotId, key: nextChatKey(), action: "open", chat });
+    },
+    [leaveRoutines, nextChatKey],
+  );
   const consumeChatRequest = useCallback((key: string) => {
     setChatRequest((current) => (current?.key === key ? null : current));
   }, []);
@@ -768,6 +779,9 @@ function FrameBody({
       showMemory={showMemory}
       showBotsSettings={showBotsSettings}
       openInCurrent={toCurrent}
+      hosts={hosts ?? NO_HOSTS}
+      openChat={openBotChat}
+      notify={setNotice}
     />
   ) : null;
   const column: ColumnProps = {

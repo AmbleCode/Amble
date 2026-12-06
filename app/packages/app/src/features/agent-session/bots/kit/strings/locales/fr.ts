@@ -320,8 +320,6 @@ export const fr: Readonly<Record<Source, string>> = {
   "Memories & research": "Souvenirs et recherches",
   "Call {{name}}": "Appeler {{name}}",
   "Bots settings, runtime and sharing": "Réglages des Bots, exécution et partage",
-  "Spaces, pages and more in the current layout":
-    "Espaces, pages et plus dans la disposition actuelle",
   "Open {{name}}": "Ouvrir {{name}}",
   Routines: "Routines",
   Conversations: "Discussions",
@@ -394,4 +392,8 @@ export const fr: Readonly<Record<Source, string>> = {
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Un Bot apprend une compétence en la proposant, et c'est à vous de l'approuver ou de la refuser. Les propositions sont examinées avec ce que le Bot a appris.",
   "{{name}}'s memories and research": "Souvenirs et recherches de {{name}}",
+  Spaces: "Espaces",
+  Space: "Espace",
+  "New Space": "Nouvel espace",
+  "More in the current layout": "Plus dans la disposition actuelle",
 };

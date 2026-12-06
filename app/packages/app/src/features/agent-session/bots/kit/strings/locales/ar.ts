@@ -307,7 +307,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Memories & research": "الذكريات والبحث",
   "Call {{name}}": "اتصل بـ {{name}}",
   "Bots settings, runtime and sharing": "إعدادات Bots والتشغيل والمشاركة",
-  "Spaces, pages and more in the current layout": "المساحات والصفحات وغيرها في التخطيط الحالي",
   "Open {{name}}": "افتح {{name}}",
   Routines: "الروتينات",
   Conversations: "المحادثات",
@@ -377,4 +376,8 @@ export const ar: Readonly<Record<Source, string>> = {
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "يتعلّم Bot مهارة بأن يقترحها، وأنت من يوافق أو يرفض. تُراجَع الاقتراحات مع ما تعلّمه Bot.",
   "{{name}}'s memories and research": "ذكريات {{name}} وأبحاثه",
+  Spaces: "المساحات",
+  Space: "مساحة",
+  "New Space": "مساحة جديدة",
+  "More in the current layout": "المزيد في التخطيط الحالي",
 };
