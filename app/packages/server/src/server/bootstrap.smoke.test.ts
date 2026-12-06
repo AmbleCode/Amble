@@ -16,6 +16,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 
 import { createPaseoDaemon, parseListenString, type PaseoDaemonConfig } from "./bootstrap.js";
+import { hashDaemonPassword } from "./auth.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { loadConfig } from "./config.js";
 import {
@@ -74,6 +75,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switches Tailscale live and requires confirmation from the extra listener", async () => {
     let tailscaleAddress: string | null = null;
     const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -152,6 +154,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     async ({ nextAddress, nextState }) => {
       let tailscaleAddress: string | null = "100.127.255.254";
       const daemon = await createTestPaseoDaemon({
+        allowExtraListeners: true,
         relayEnabled: false,
         getTailscaleNetwork: () => ({
           addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -199,6 +202,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     if (!bound || typeof bound === "string") throw new Error("Expected TCP");
     const address = `127.0.0.2:${bound.port}`;
     const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
       relayEnabled: false,
       listenPort: bound.port,
       getTailscaleNetwork: () => ({ addresses: ["127.0.0.2"], otherAddresses: new Set() }),
@@ -234,6 +238,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const tailscaleIp = "127.0.0.2";
     const carrierNatIp = "100.127.255.254";
     const dependencies = {
+      allowExtraListeners: true,
       getTailscaleNetwork: () => ({
         addresses: [tailscaleIp],
         otherAddresses: new Set([carrierNatIp]),
@@ -313,7 +318,11 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
-    const daemon = await createTestPaseoDaemon({ relayEnabled: false, hostnames: [] });
+    const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
+      relayEnabled: false,
+      hostnames: [],
+    });
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const address = `127.0.0.2:${daemon.port}`;
     const configPath = path.join(daemon.paseoHome, "config.json");
@@ -359,6 +368,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switching Tailscale preserves unrelated live listeners and pending listen edits", async () => {
     const carrierNatIp = "100.127.255.254";
     const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: ["127.0.0.2"],
@@ -583,6 +593,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
           mcp: { enabled: false, injectIntoAgents: false },
           git: { maxProcessesPerSecond: 5, maxProcessConcurrency: 1 },
           relay: { ...initialPersisted.daemon.relay, enabled: true },
+          previewIdle: { localMinutes: 5, relayMinutes: 30 },
         },
         app: { baseUrl: "https://after.example.test" },
         agents: {
@@ -880,7 +891,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       });
       await vi.waitFor(() => {
         expect(scriptUpdates.at(-1)?.scripts[0]).toMatchObject({
-          proxyUrl: "https://live-demo.trycloudflare.com",
+          // The local proxy still serves the preview; the tunnel is its public link.
+          proxyUrl: expect.stringMatching(/^http:\/\/.+\.localhost:\d+$/),
           tunnel: {
             state: "ready",
             url: "https://live-demo.trycloudflare.com",
@@ -896,7 +908,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       emitTunnelEvent?.({ type: "reconnecting", reason: "network switch" });
       await vi.waitFor(() => {
         expect(scriptUpdates.at(-1)?.scripts[0]).toMatchObject({
-          proxyUrl: null,
+          proxyUrl: expect.stringMatching(/^http:\/\/.+\.localhost:\d+$/),
           tunnel: {
             state: "reconnecting",
             url: "https://live-demo.trycloudflare.com",
@@ -961,7 +973,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(paseoHomeRoot, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
     }
   });
 
@@ -1846,6 +1858,8 @@ test.each(["reject", "stall"] as const)(
         } as Query;
       },
     });
+    // The fixture replaces the SDK handshake; host discovery would probe for a real binary.
+    claude.isAvailable = async () => true;
     let armed = false;
     let peerRunning!: () => void;
     const peerReady = new Promise<void>((resolve) => {
@@ -1862,7 +1876,10 @@ test.each(["reject", "stall"] as const)(
         await never;
       },
     });
-    const handle = await createTestPaseoDaemon({ agentClients: { claude, codex: peers.codex } });
+    const handle = await createTestPaseoDaemon({
+      agentClients: { claude, codex: peers.codex },
+      providerOverrides: { claude: { enabled: true } },
+    });
     let stopped = false;
     let run: Promise<unknown> | undefined;
     let peerRun: Promise<unknown> | undefined;
@@ -1874,7 +1891,11 @@ test.each(["reject", "stall"] as const)(
       );
       run = handle.daemon.agentManager.runAgent(agent.id, "keep working").catch(() => undefined);
       await processReady;
-      expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running");
+      // The child can print ready from its spawn during create, before the asynchronous run
+      // has entered its turn, so observe the lifecycle transition rather than sampling it.
+      await vi.waitFor(() =>
+        expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running"),
+      );
       const peer = await handle.daemon.agentManager.createAgent(
         { provider: "codex", cwd: handle.paseoHome, modeId: "full-access" },
         undefined,
@@ -2032,6 +2053,14 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
   let childPid: number | null = null;
   try {
     await client.connect();
+    // Bundled plugin startup is backgrounded so the daemon is reachable first; the persisted
+    // plugin agent can only reopen after its provider is registered.
+    await expect
+      .poll(
+        async () => (await client.listPlugins()).find((plugin) => plugin.id === pluginId)?.status,
+        { timeout: 20_000 },
+      )
+      .toBe("running");
     const timelineRequest = client
       .fetchAgentTimeline(agentId, { direction: "tail", limit: 20 })
       .catch(() => "rejected");

@@ -67,7 +67,7 @@ if (mode === "calibration") {
     import("../agent-loading.js"),
     import("../../../test-utils/test-logger.js"),
     import("../timeline/index.js"),
-    import("../database/index.js"),
+    import("../../database/index.js"),
   ]);
   const { AgentTimeline, timelineSchema } = timelineModule;
   const { SqliteTimelineBackend } = await import("../timeline/internal/sqlite-backend.js");
@@ -234,7 +234,6 @@ if (mode === "calibration") {
       await ensureAgentLoaded(id, { agentManager: manager, agentStorage: storage, logger });
       await manager.archiveAgent(id);
     }
-    const afterArchive = await snapshot();
     const records = await storage.listAll();
     assert.equal(records.filter((record) => record.archivedAt).length, ids.length + 1);
     let savedTimelineRows = 0;
@@ -242,6 +241,12 @@ if (mode === "calibration") {
       for (const id of ids) savedTimelineRows += (await timeline.readRows({ agentId: id })).length;
       assert.equal(savedTimelineRows, ids.length * rowsPerAgent);
     }
+    // An archived chat keeps its history for reading without its provider; deleting it releases.
+    const archived = await snapshot();
+    for (const id of ids) await manager.deleteAgentState(id);
+    // Let deletion continuations settle before the collected sample that must show release.
+    await snapshot();
+    const afterArchive = await snapshot();
     process.stdout.write(
       JSON.stringify({
         mode,
@@ -252,6 +257,7 @@ if (mode === "calibration") {
         payloadBytesPerCycle,
         before,
         rounds,
+        archived,
         afterArchive,
         closedSessions,
         savedArchivedRecords: records.length,

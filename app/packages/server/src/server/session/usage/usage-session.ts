@@ -179,15 +179,7 @@ export class UsageSession {
           requestId: msg.requestId,
           reports: scopedReports.map((entry) =>
             Object.assign({}, entry, {
-              // The wire report predates `not_fetched` (a manual source nobody refreshed yet).
-              report:
-                entry.report.status === "not_fetched"
-                  ? {
-                      status: "unavailable" as const,
-                      windows: [],
-                      error: "Usage has not been fetched yet. Select Refresh to load it.",
-                    }
-                  : toUsageReportWire(entry.report),
+              report: toUsageReportWire(entry.report),
             }),
           ),
         },

@@ -26,7 +26,7 @@ test("Music create and resume enforce final SDK options without launching a prov
     cwd: process.cwd(),
     model: "claude-sonnet-4-6",
     mcpServers: {
-      lyre: { type: "http" as const, url: "http://localhost/approved" },
+      amble: { type: "http" as const, url: "http://localhost/mcp/agents?callerAgentId=new" },
       external: { type: "stdio" as const, command: "unapproved" },
     },
     providerOptions: {
@@ -51,7 +51,7 @@ test("Music create and resume enforce final SDK options without launching a prov
       };
       const options = await internal.buildOptions("default");
       expect(options.strictMcpConfig).toBe(true);
-      expect(Object.keys(options.mcpServers)).toEqual(["lyre"]);
+      expect(Object.keys(options.mcpServers)).toEqual(["amble"]);
       expect(options.agents.helper.mcpServers).toEqual([]);
       expect(options.extraArgs).toEqual({ verbose: null });
       expect(options.model).toBe(config.model);

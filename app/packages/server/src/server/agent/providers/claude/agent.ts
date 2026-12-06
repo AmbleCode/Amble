@@ -6792,6 +6792,7 @@ class ClaudeAgentSession implements AgentSession {
 
   // Observation-only, like the effort hooks: it never alters turn control.
   private readonly observeStopHook: HookCallback = async (input) => {
+    this.idleRuntimeState.observeHook(input);
     if (input.hook_event_name === "Stop") this.runtimeSafety.observeStop(input.session_crons);
     return {};
   };

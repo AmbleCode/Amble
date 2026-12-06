@@ -839,7 +839,11 @@ export class UsageSourceRegistry {
   ): boolean {
     const now = this.now();
     if (cached.retryAt !== undefined && now < cached.retryAt) return true;
-    if (!forceRefresh) return now - cached.at < this.freshFor(cacheKey, cached.entry);
+    if (!forceRefresh)
+      return (
+        now - cached.at <
+        this.freshFor(cacheKey, cached.entry, this.sources.get(cached.entry.sourceId))
+      );
     // A failure is never held against a forced refresh: the person may just have fixed it.
     return cached.entry.report.status === "available" && now - cached.at < this.forcedMinIntervalMs;
   }
@@ -932,7 +936,15 @@ export class UsageSourceRegistry {
   // Expired entries stay until their account goes: they answer while the next fetch runs.
   private writeCache(id: string, entry: UsageReportEntry, _source?: UsageSource): void {
     const at = this.now();
-    const wait = rateLimitWaitMs(entry.report);
+    // A source that gives an absolute `retryAt` owns the deadline; deriving a fresh
+    // relative wait from the same stale message would push it forward on every retry.
+    const declared =
+      entry.report.status === "error" && entry.report.retryAt !== undefined
+        ? Date.parse(entry.report.retryAt)
+        : Number.NaN;
+    const wait = Number.isNaN(declared)
+      ? rateLimitWaitMs(entry.report)
+      : Math.max(0, declared - at);
     this.cache.set(id, { at, entry, ...(wait === undefined ? {} : { retryAt: at + wait }) });
   }
 

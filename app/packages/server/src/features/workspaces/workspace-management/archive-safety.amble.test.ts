@@ -364,6 +364,45 @@ describe("archiveByScope worktree safety (Amble)", () => {
     expect(existsSync(worktree.worktreePath)).toBe(false);
   });
 
+  test("a manager-owned dirty worktree archives and leaves removal to the plugin", async () => {
+    const { tempDir, repoDir } = createGitRepo();
+    const paseoHome = path.join(tempDir, ".paseo");
+    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "manager-owned-dirty");
+    writeFileSync(path.join(worktree.worktreePath, "manager-state.txt"), "plugin marker");
+    const deps = createArchiveDeps({
+      paseoHome,
+      activeWorkspaces: [
+        {
+          workspaceId: "ws-manager-owned",
+          cwd: worktree.worktreePath,
+          kind: "worktree",
+          isPaseoOwnedWorktree: true,
+          worktreeRoot: worktree.worktreePath,
+          mainRepoRoot: repoDir,
+          worktreeManagerPluginId: "fixture-manager",
+        },
+      ],
+    });
+    deps.worktreeManagers = {
+      removeWorktree: vi.fn(async () => null),
+    };
+
+    const result = await archiveByScope(deps, {
+      scope: { kind: "workspace", workspaceId: "ws-manager-owned" },
+      requestId: "manager-owned-dirty",
+    });
+
+    assertArchiveResult(result, {
+      archivedWorkspaceIds: ["ws-manager-owned"],
+      removedDirectory: false,
+    });
+    expect(result.directoryLeftBehind?.path).toBe(worktree.worktreePath);
+    expect(existsSync(worktree.worktreePath)).toBe(true);
+    expect(readFileSync(path.join(worktree.worktreePath, "manager-state.txt"), "utf8")).toBe(
+      "plugin marker",
+    );
+  });
+
   test("tracked changes report relative paths and cap the displayed list at ten", async () => {
     const { tempDir, repoDir } = createGitRepo();
     const tracked = path.join(repoDir, "tracked.txt");

@@ -110,6 +110,10 @@ test("child/unknown thread outcomes never enter selected root evidence; old nati
 test("native resume captures optional fields with bounded native hook discovery", async () => {
   const { session, request, spawn } = fixture();
   Object.assign(session, { currentThreadId: "retained" });
+  // The resumed thread already carries the current Amble instruction snapshot.
+  (
+    session as unknown as { instructionSnapshot: { recordNewThread(id: string): void } }
+  ).instructionSnapshot.recordNewThread("retained");
   request.mockImplementation(async (method: string) => {
     if (method === "thread/loaded/list") return { data: [] };
     if (method === "hooks/list") return { data: [{ cwd: "/project", hooks: [] }] };

@@ -12,6 +12,7 @@ import {
   type ManagerExecutionReviewInput,
 } from "./contracts.js";
 import { inspectManagerReviewAgents, sameManagerReviewAgent } from "./identity.js";
+import { isAbortError } from "../abort-error.js";
 import { checkManagerReviewOutputs, checkManagerReviewSources } from "./outputs.js";
 import {
   managerReviewCurrent,
@@ -165,8 +166,12 @@ export class ManagerReviewService {
     this.pending.add(operation);
     try {
       return await operation;
-    } catch {
-      throw new ManagerReviewError();
+    } catch (error) {
+      // A superseded or canceled preparation is not a review verdict. Keep the
+      // cancellation intact so the caller can retry it, and keep every other cause on
+      // the refusal instead of collapsing it into an anonymous MANAGER_REVIEW_REQUIRED.
+      if (isAbortError(error)) throw error;
+      throw new ManagerReviewError(error);
     } finally {
       this.active.delete(controller);
       this.pending.delete(operation);

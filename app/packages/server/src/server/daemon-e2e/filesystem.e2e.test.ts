@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach, onTestFinished } from "vitest";
 import {
   mkdtempSync,
@@ -510,11 +511,29 @@ describe("file explorer", () => {
           expectedModifiedAt: copiedAlias.modifiedAt,
           expectedRevision: copiedAlias.revision,
         });
-        expect(aliasWrite.status).toBe("written");
+        // Owner decision: the write path never follows symlinks. The refusal is explicit.
+        expect(aliasWrite).toMatchObject({
+          status: "error",
+          error: "FILE_CHECKPOINT_DENIED",
+        });
         const original = await ctx.client.readFile(cwd, "template/data.txt");
         expect(new TextDecoder().decode(original.bytes)).toBe("original payload\n");
-        const editedCopy = await ctx.client.readFile(cwd, "template copy/data.txt");
-        expect(new TextDecoder().decode(editedCopy.bytes)).toBe("edited through copied alias\n");
+        const unchangedCopy = await ctx.client.readFile(cwd, "template copy/data.txt");
+        expect(new TextDecoder().decode(unchangedCopy.bytes)).toBe("copy payload\n");
+
+        // An ordinary in-workspace write still succeeds beside the refused symlink.
+        writeFileSync(path.join(cwd, "template copy", "ordinary.txt"), "before\n");
+        const ordinaryBefore = await ctx.client.readFile(cwd, "template copy/ordinary.txt");
+        const ordinaryWrite = await ctx.client.writeFile({
+          cwd,
+          path: "template copy/ordinary.txt",
+          content: "ordinary write\n",
+          expectedModifiedAt: ordinaryBefore.modifiedAt,
+          expectedRevision: ordinaryBefore.revision,
+        });
+        expect(ordinaryWrite.status).toBe("written");
+        const ordinary = await ctx.client.readFile(cwd, "template copy/ordinary.txt");
+        expect(new TextDecoder().decode(ordinary.bytes)).toBe("ordinary write\n");
 
         const deleted = await ctx.client.deleteFileEntry({ cwd, path: "template" });
         expect(deleted).toMatchObject({ success: true, error: null });

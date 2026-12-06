@@ -3948,6 +3948,9 @@ export class CodexAppServerAgentSession implements AgentSession {
   private stagedHistory: CodexThreadHistory | null = null;
   // Collects provider subagent events emitted while a thread history read rebuilds routes.
   private historySubagentEvents: AgentStreamEvent[] | null = null;
+  // A completion that lands while a child history is in flight must survive the rebuild.
+  private historyReadInFlight = false;
+  private liveSubAgentOutcomes = new Map<string, ToolCallTimelineItem["status"]>();
   // A resumed thread's earlier turns and sub-agents are known only after reading its history.
   private historyIndexed = true;
   private accountHistory: CodexAccountHistoryEntry[] = [];
@@ -5057,26 +5060,70 @@ export class CodexAppServerAgentSession implements AgentSession {
     });
     this.assertAccountRecoveryActive(recovery);
     const { timeline, subAgentRoutes } = history;
-    const children = await this.loadPersistedSubAgentHistories(
-      client,
-      subAgentRoutes,
-      fallbackClient,
-      recovery,
-    );
-    this.assertAccountRecoveryActive(recovery);
-    // All asynchronous reads finish before replacing any canonical history or
-    // child cache. Cancellation cannot expose a half-hydrated child graph.
+    // The parent read already names each child. Register those routes before the child
+    // histories load, so a completion that lands while one is still being read settles its
+    // card immediately instead of waiting for the slower read to finish.
+    this.historyReadInFlight = true;
+    this.liveSubAgentOutcomes.clear();
+    const providerSubagentEvents: AgentStreamEvent[] = [];
     this.subAgentCallsByCallId.clear();
     this.subAgentCallIdByChildThreadId.clear();
     this.subAgentTurnByChildThreadId.clear();
-    this.pendingSubAgentNotificationsByThreadId.clear();
-    const providerSubagentEvents: AgentStreamEvent[] = [];
-    this.historySubagentEvents = providerSubagentEvents;
-    try {
-      this.replayPersistedSubAgentHistories(children);
-    } finally {
-      this.historySubagentEvents = null;
+    for (const route of subAgentRoutes) {
+      const item = route.entry.item;
+      if (item.type !== "tool_call") continue;
+      this.registerSubAgentToolCall({
+        timelineItem: item,
+        rawItem: { agentThreadId: route.childThreadId },
+        childThreadIds: [route.childThreadId],
+        parentCallId: null,
+        parentSubagentId: null,
+        deferUpsert: true,
+      });
     }
+    try {
+      const children = await this.loadPersistedSubAgentHistories(
+        client,
+        subAgentRoutes,
+        fallbackClient,
+        recovery,
+      );
+      this.assertAccountRecoveryActive(recovery);
+      // All asynchronous reads finish before replacing any canonical history or
+      // child cache. Cancellation cannot expose a half-hydrated child graph.
+      this.subAgentCallsByCallId.clear();
+      this.subAgentCallIdByChildThreadId.clear();
+      this.subAgentTurnByChildThreadId.clear();
+      this.historySubagentEvents = providerSubagentEvents;
+      try {
+        this.replayPersistedSubAgentHistories(children);
+        // The stored child can still report an older status; the completion observed
+        // while its history was loading already won.
+        for (const [callId, status] of this.liveSubAgentOutcomes) {
+          this.emitSubAgentActivityUpdate(callId, status);
+        }
+        // A live completion can arrive while its child history is still being read.
+        // Its route exists only now, so replay the buffered notification instead of
+        // letting the completed child fall back to the older persisted status.
+        await this.replayPendingSubAgentNotifications(
+          children.map((child) => child.route.childThreadId),
+        );
+      } finally {
+        this.historySubagentEvents = null;
+      }
+    } finally {
+      this.historyReadInFlight = false;
+      this.liveSubAgentOutcomes.clear();
+    }
+    // The root timeline entry is the card clients already render; keep it with the settled state.
+    for (const route of subAgentRoutes) {
+      const item = route.entry.item;
+      if (item.type !== "tool_call") continue;
+      const state = this.subAgentCallsByCallId.get(item.callId);
+      if (state) route.entry.item = state.toolCall;
+    }
+    // Anything left names a thread this history did not register.
+    this.pendingSubAgentNotificationsByThreadId.clear();
     this.resetCodexUserMessageTurns();
     for (const entry of timeline) {
       if (entry.item.type === "tool_call" && entry.item.name === "request_user_input_async") {
@@ -8306,7 +8353,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       // a whole table only when a server name contains `.`, which Codex's
       // `path.split('.')` cannot address as a single segment.
       const hasDottedServerName = mcpEntries.some(([name]) => name.includes("."));
-      if (hasDottedServerName) {
+      // The Manager adapter rewrites the whole table, so it must receive one.
+      if (this.config.managerCoordinator || hasDottedServerName) {
         const mcpServers: Record<string, CodexMcpServerConfig> = {};
         for (const [name, serverConfig] of mcpEntries) {
           mcpServers[name] = toCodexMcpConfig(serverConfig);
@@ -8954,6 +9002,13 @@ export class CodexAppServerAgentSession implements AgentSession {
     // is re-sent only when its status or label changes.
     const cardChanged = !isDeepStrictEqual(nextToolCall, state.toolCall);
     state.toolCall = nextToolCall;
+    if (
+      this.historyReadInFlight &&
+      status !== undefined &&
+      isTerminalSubAgentStatus(resolvedStatus)
+    ) {
+      this.liveSubAgentOutcomes.set(callId, resolvedStatus);
+    }
     for (const childThreadId of state.childThreadIds) {
       this.emitProviderSubagentUpsert(childThreadId, state, resolvedStatus);
     }

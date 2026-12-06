@@ -288,7 +288,7 @@ test.each([undefined, "start", "steer"] as const)(
       expect(current.persistence?.nativeHandle).not.toBe(source.persistence?.nativeHandle);
       expect(current.labels[HANDOFF_NEXT]).toBeUndefined();
       expect(f.sessions).toHaveLength(2);
-      const history = f.manager.getTimeline(source.id);
+      const history = await f.manager.getTimeline(source.id);
       expect(history).toContainEqual(
         expect.objectContaining({ type: "user_message", text: "PRIVATE original instruction" }),
       );
@@ -336,7 +336,11 @@ async function begin(f: ReturnType<typeof fixture>) {
     successorId: f.reuseChat ? source.id : f.manager.getAgent(source.id)!.labels[HANDOFF_NEXT]!,
   };
 }
-function checkFreshHistory(f: ReturnType<typeof fixture>, sourceId: string, successorId: string) {
+async function checkFreshHistory(
+  f: ReturnType<typeof fixture>,
+  sourceId: string,
+  successorId: string,
+) {
   const source = f.manager.getAgent(sourceId)!;
   const successor = f.manager.getAgent(successorId)!;
   expect(f.sessions).toHaveLength(2);
@@ -351,12 +355,12 @@ function checkFreshHistory(f: ReturnType<typeof fixture>, sourceId: string, succ
   expect(successor.persistence?.nativeHandle).not.toBe(source.persistence?.nativeHandle);
   expect(successor.workspaceId).toBe(source.workspaceId);
   expect(successor.owner).toBeUndefined();
-  expect(f.manager.getTimeline(source.id)).toContainEqual(
+  expect(await f.manager.getTimeline(source.id)).toContainEqual(
     expect.objectContaining({ type: "user_message", text: "PRIVATE original instruction" }),
   );
-  const firstPrompt = f.manager
-    .getTimeline(successorId)
-    .find((item) => item.type === "user_message");
+  const firstPrompt = (await f.manager.getTimeline(successorId)).find(
+    (item) => item.type === "user_message",
+  );
   expect(firstPrompt).toMatchObject({ type: "user_message", taskMode: "plan" });
   if (firstPrompt?.type !== "user_message") throw new Error("Missing continuation prompt");
   expect(firstPrompt.text).toContain("Finish settings checks.");
@@ -373,7 +377,7 @@ test.each([undefined, "start", "steer"] as const)(
     try {
       const { source, successorId } = await begin(f);
       await vi.waitFor(() => expect(f.manager.getAgent(successorId)?.lifecycle).toBe("idle"));
-      checkFreshHistory(f, source.id, successorId);
+      await checkFreshHistory(f, source.id, successorId);
       if (sourceRace === "start")
         expect(f.controls.order.indexOf("source-terminal")).toBeLessThan(
           f.controls.order.indexOf("source-start-accepted"),
@@ -488,7 +492,7 @@ test("same chat can renew again at the next context limit", async () => {
     await vi.waitFor(() => expect(f.manager.getAgent(source.id)?.lifecycle).toBe("idle"));
     expect(f.manager.listAgents()).toHaveLength(1);
     expect(f.manager.getAgent(source.id)?.labels[HANDOFF_STATE]).toBe("continued_here");
-    expect(f.manager.getTimeline(source.id)).toContainEqual(
+    expect(await f.manager.getTimeline(source.id)).toContainEqual(
       expect.objectContaining({ text: "PRIVATE original instruction" }),
     );
   } finally {
@@ -531,9 +535,9 @@ test("admitted successor Stop and new input remain independent after predecessor
     await vi.waitFor(() => expect(f.sessions[1]!.hasActiveTurn).toBe(true));
     f.sessions[1]!.finish("Independent input completed.");
     expect((await run).finalText).toContain("Independent input completed.");
-    checkFreshHistory(f, source.id, successorId);
+    await checkFreshHistory(f, source.id, successorId);
     expect(f.manager.getAgent(source.id)?.labels.personal).toBe("new user label");
-    expect(f.manager.getTimeline(successorId)).toContainEqual(
+    expect(await f.manager.getTimeline(successorId)).toContainEqual(
       expect.objectContaining({ type: "user_message", text: "New independent input" }),
     );
   } finally {

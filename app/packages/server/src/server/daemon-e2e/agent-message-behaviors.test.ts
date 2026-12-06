@@ -36,17 +36,22 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
     logger: createTestLogger(),
   });
   await bridge.start();
+  const opencode = new OpenCodeV2AgentClient({
+    logger: createTestLogger(),
+    runtime: runtime.runtime,
+    bridge,
+    isOpenCodeAvailable: async () => true,
+  });
+  // The harness replaces the CLI; installation discovery would look for a real binary.
+  opencode.checkInstallation = async () => true;
   const daemon = await createTestPaseoDaemon({
     agentClients: {
       ...createTestAgentClients(),
-      opencode: new OpenCodeV2AgentClient({
-        logger: createTestLogger(),
-        runtime: runtime.runtime,
-        bridge,
-      }),
+      opencode,
     },
     paseoHomeRoot: path.join(root, "daemon"),
     staticDir: path.join(root, "static"),
+    providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,
   });
   const client = new DaemonClient({

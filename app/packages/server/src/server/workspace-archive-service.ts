@@ -36,6 +36,7 @@ import {
   assertArchiveEffect,
   assertWorktreeArchiveSafe,
   createWorktreeIdentityGuard,
+  DirtyWorktreeArchiveError,
   restorableAgentIds,
 } from "../features/workspaces/workspace-management/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
@@ -159,6 +160,8 @@ interface BackingDirectory {
   paseoWorktreesRoot: string | null;
   worktreeManagerPluginId: string | null;
   untrustedSource: UntrustedWorkspaceSource | null;
+  /** Active workspaces nested inside this one; their files are not this archive's to discard. */
+  nestedWorkspacePaths?: readonly string[];
 }
 
 interface ArchiveTarget {
@@ -222,9 +225,33 @@ async function archiveByScopeWithPriority(
     const targetWorkspaceIds = target.workspaceIds;
     const retainBackingDirectory = request.retainBackingDirectory === true;
 
-    const validatedGitDir = retainBackingDirectory
-      ? null
-      : await assertWorktreeArchiveSafe(target.backing, request);
+    let validatedGitDir: string | null;
+    try {
+      validatedGitDir = retainBackingDirectory
+        ? null
+        : await assertWorktreeArchiveSafe(target.backing, request);
+    } catch (error) {
+      // A worktree whose Git administration cannot be read still archives its records; only
+      // the directory decision changes. A workspace scope refuses outright so its record stays.
+      if (!(error instanceof DirtyWorktreeArchiveError) || !error.statusCheckFailed) throw error;
+      if (request.scope.kind !== "worktree") throw error;
+      if (request.force !== true) {
+        return {
+          archivedAgentIds: [],
+          archivedWorkspaceIds: [],
+          removedDirectory: false,
+          ...(target.backing
+            ? {
+                directoryLeftBehind: {
+                  path: target.backing.path,
+                  reason: "Git could not check the worktree for uncommitted changes.",
+                },
+              }
+            : {}),
+        };
+      }
+      validatedGitDir = null;
+    }
 
     await assertArchiveEffect(dependencies);
 
@@ -269,7 +296,11 @@ async function archiveByScopeWithPriority(
       if (target.backing !== null && !retainBackingDirectory) {
         const removal = await maybeRemoveDirectory(
           dependencies,
-          { requestId: request.requestId, force: request.force ?? false, checkpoint },
+          {
+            requestId: request.requestId,
+            force: request.force === true || request.confirmDiscardUncommittedChanges === true,
+            checkpoint,
+          },
           target,
           archivedWorkspaceIds,
           validatedGitDir,
@@ -383,9 +414,19 @@ async function resolveArchiveTarget(
         ...activeOnCheckout.map((workspace) => workspace.workspaceId),
       ]),
     );
+    // Archiving this workspace leaves its nested active workspaces in place; their files are
+    // not the outer archive's to discard.
+    const nestedWorkspacePaths = activeWorkspaces
+      .map((workspace) => workspace.worktreeRoot ?? workspace.cwd)
+      .filter(
+        (candidate) =>
+          resolve(candidate) !== resolve(backing.path) &&
+          isRealpathInsideRoot(backing.path, candidate),
+      );
     return {
       backing: {
         ...backing,
+        nestedWorkspacePaths,
         untrustedSource: firstUntrustedSource(
           isArchived ? null : backing.untrustedSource,
           activeOnCheckout,
@@ -616,7 +657,7 @@ async function maybeRemoveDirectory(
       "Worktree identity changed during archive; workspace archived and directory retained",
     ),
   );
-  if (!(await identityIsCurrent())) return { removedDirectory: false };
+  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
 
   const archivedWorkspaceIdSet = new Set(archivedWorkspaceIds);
   const teardownTargets = target.teardownTargets.filter((teardownTarget) =>
@@ -674,7 +715,9 @@ async function maybeRemoveDirectory(
   // Last chance to keep the directory. Teardown commands already ran, so a cancel here restores
   // a workspace whose teardown hooks fired; that beats deleting what the user asked to keep.
   request.checkpoint();
-  if (!(await identityIsCurrent())) return { removedDirectory: false };
+  // Without a validated identity there is nothing to compare; an explicit force already
+  // accepted a worktree whose Git administration is missing.
+  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
   try {
     await assertArchiveEffect(dependencies);
     await deletePaseoWorktree({

@@ -1392,6 +1392,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-snapshot-manager.ts`
 - `packages/server/src/server/agent/provider-subagents/store.ts`
 - `packages/server/src/server/agent/provider-switch-turn.ts`
+- `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.ts`
 - `packages/server/src/server/agent/providers/claude/agent.env.test.ts`
@@ -1410,6 +1411,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
+- `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.ts`
 - `packages/server/src/server/agent/providers/codex-history-lifecycle.real.e2e.test.ts`
@@ -1548,6 +1550,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/create-agent-mode.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/empty-project-persists.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/filesystem.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-diff-bottleneck.local.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-operations.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/models.e2e.test.ts`
@@ -1576,6 +1579,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
 - `packages/server/src/server/hub/relationship-controller.test.ts`
+- `packages/server/src/server/hub/relationship-remote.ts`
 - `packages/server/src/server/hub/test-utils/relationship-harness.ts`
 - `packages/server/src/server/listeners.ts`
 - `packages/server/src/server/local-credential.ts`
@@ -1594,6 +1598,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/orchestration-skills/internal/selection-store.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/selection-store.ts`
 - `packages/server/src/server/orchestration-skills/internal/sync.test.ts`
+- `packages/server/src/server/orchestration-skills/internal/transaction.ts`
 - `packages/server/src/server/pairing-offer.ts`
 - `packages/server/src/server/pairing-qr.test.ts`
 - `packages/server/src/server/paseo-env.ts`
@@ -1606,6 +1611,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/persistence-hooks.ts`
 - `packages/server/src/server/pid-lock.test.ts`
 - `packages/server/src/server/pid-lock.ts`
+- `packages/server/src/server/plugins/agent-configuration.e2e.test.ts`
 - `packages/server/src/server/plugins/agent-tools.e2e.test.ts`
 - `packages/server/src/server/plugins/agent-tools.ts`
 - `packages/server/src/server/plugins/builtin/index.test.ts`
@@ -1655,6 +1661,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/schedule/service.ts`
 - `packages/server/src/server/schedule/store.test.ts`
 - `packages/server/src/server/schedule/store.ts`
+- `packages/server/src/server/script-health-monitor.test.ts`
 - `packages/server/src/server/script-health-monitor.ts`
 - `packages/server/src/server/script-status-projection.test.ts`
 - `packages/server/src/server/script-status-projection.ts`
@@ -1729,7 +1736,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/tunnels/session.ts`
 - `packages/server/src/server/voice-config.ts`
 - `packages/server/src/server/websocket-server.browser-tools.test.ts`
+- `packages/server/src/server/websocket-server.notifications.test.ts`
 - `packages/server/src/server/websocket-server.relay-reconnect.test.ts`
+- `packages/server/src/server/websocket-server.terminal-notifications.test.ts`
 - `packages/server/src/server/websocket-server.ts`
 - `packages/server/src/server/websocket/encrypted-relay-socket.ts`
 - `packages/server/src/server/websocket/secure-relay-ingress.test.ts`
@@ -1778,6 +1787,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/terminal-worker-record.ts`
 - `packages/server/src/terminal/terminal.ts`
 - `packages/server/src/terminal/worker-terminal-manager.ts`
+- `packages/server/src/utils/checkout-git-rev-parse.test.ts`
 - `packages/server/src/utils/checkout-git.test.ts`
 - `packages/server/src/utils/checkout-git.ts`
 - `packages/server/src/utils/directory-suggestions.ts`

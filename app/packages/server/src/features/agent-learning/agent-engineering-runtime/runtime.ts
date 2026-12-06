@@ -633,6 +633,9 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
   };
   const onEvent = async (event: AgentManagerEvent) => {
     if (disposed) return;
+    // Events observed before a replacement belong to the retired timeline; their async
+    // continuations must not re-add evidence after it cleared the scope.
+    const generation = timelineGeneration;
     try {
       guard();
       if (event.type === "timeline_replacement" && event.agentId === ports.agentId) {
@@ -649,7 +652,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       if (!observedStream(stream)) return;
       const current = agent();
       const target = await eventTarget(current, stream);
-      if (!target) return;
+      if (!target || generation !== timelineGeneration) return;
       const run = remember(target),
         source = ports.observedSource?.() ?? UNKNOWN_SOURCE;
       progress.begin(target.scope, source);

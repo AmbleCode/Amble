@@ -121,8 +121,10 @@ interface PluginRuntimePort {
 
 interface PluginServiceDependencies {
   foundationVersion?: string;
-  codexUsageResets?: UsageResetProvider;
+  usageResets?: UsageResetProvider;
   usageAgents?: AgentUsageLookup;
+  /** Registry clock, so tests can advance past the forced-refresh throttle without waiting. */
+  usageNow?: () => number;
   tunnelManager?: TunnelManager;
   settingsDirectory?: string;
   runtime?: PluginRuntimePort;
@@ -197,7 +199,7 @@ export class PluginService {
     this.foundationVersion = dependencies.foundationVersion ?? daemonVersion;
     this.migratedFeatures = dependencies.migratedFeatures ?? MIGRATED_FEATURES;
     this.usageSources = new UsageSourceRegistry(
-      Date.now,
+      dependencies.usageNow ?? Date.now,
       300_000,
       this.logger,
       dependencies.usageAgents,
@@ -1160,7 +1162,7 @@ export class PluginService {
             pluginId === "codex-usage-source" &&
             this.builtinPluginIds.has(pluginId) &&
             source.id === "codex"
-              ? this.dependencies.codexUsageResets
+              ? this.dependencies.usageResets
               : undefined,
           label: source.label,
           icon: source.icon,

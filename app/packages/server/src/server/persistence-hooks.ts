@@ -2,6 +2,8 @@
 import type { AgentManager } from "./agent/agent-manager.js";
 import { stripInternalPaseoMcpServer } from "./agent/runtime-mcp-config.js";
 import { declareExternalMcpServers } from "../features/mcp/mcp-servers/index.js";
+import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
+import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import type {
   AgentPersistenceHandle,
   AgentProvider,
@@ -65,10 +67,33 @@ export function attachAgentStoragePersistence(
   return unsubscribe;
 }
 
+/**
+ * A persisted host-injected agent endpoint is not a saved user connection. Strip only the
+ * legacy names and the exact internal route; anything else stays subject to review.
+ */
+function stripLegacyInternalMcpServers(
+  servers: Record<string, McpServerConfig> | null | undefined,
+): Record<string, McpServerConfig> | undefined {
+  if (!servers) return undefined;
+  const next: Record<string, McpServerConfig> = { ...servers };
+  for (const [name, server] of Object.entries(next)) {
+    if (!isAmbleMcpServerName(name) || server.type !== "http") continue;
+    try {
+      const url = new URL(server.url);
+      if (url.pathname === "/mcp/agents" && url.searchParams.has("callerAgentId"))
+        delete next[name];
+    } catch {
+      // Malformed URLs stay for the review path to refuse.
+    }
+  }
+  return next;
+}
+
 export function buildConfigOverrides(record: StoredAgentRecord): Partial<AgentSessionConfig> {
   // The host stores explicit choices separately from opaque provider metadata.
   // This declaration never reads record.persistence or rewrites the saved data.
-  declareExternalMcpServers(record.config?.mcpServers ?? undefined);
+  const storedMcpServers = stripLegacyInternalMcpServers(record.config?.mcpServers);
+  declareExternalMcpServers(storedMcpServers);
   return stripInternalPaseoMcpServer({
     provider: record.provider,
     cwd: record.cwd,
@@ -81,7 +106,7 @@ export function buildConfigOverrides(record: StoredAgentRecord): Partial<AgentSe
     providerOptions: record.config?.providerOptions ?? undefined,
     toolPolicy: record.config?.toolPolicy ?? undefined,
     systemPrompt: record.config?.systemPrompt ?? undefined,
-    mcpServers: record.config?.mcpServers ?? undefined,
+    mcpServers: storedMcpServers,
     accountForkContext: record.config?.accountForkContext,
     remoteInference: record.config?.remoteInference === true ? true : undefined,
   });

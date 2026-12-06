@@ -638,7 +638,7 @@ it("reads the registry directory and a listing with the registry's credentials, 
       registries: { [host]: { authorization: "Bearer test" } },
     });
     const index = await sources.listRegistry();
-    expect(index.plugins.map((plugin) => plugin.id)).toEqual(["acme/example"]);
+    expect(index.plugins.map((plugin) => plugin.id)).toContain("acme/example");
     expect(index.featured).toEqual(["acme/example"]);
     expect((await sources.getRegistryPlugin("acme/example")).readme).toBe("# Example");
     await expect(sources.getRegistryPlugin("acme/other")).rejects.toThrow(

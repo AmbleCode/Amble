@@ -706,6 +706,7 @@ export function resolveConfigFromPersisted(
     serviceProxy: resolveServiceProxyConfig(env, persisted),
     webUi: resolveWebUiConfig(paseoHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
+    deprecatedConfigWarnings: resolveDeprecatedServiceProxyWarnings(env, persisted),
     openai,
     speech,
     voiceLlmProvider: voiceLlm.provider,
@@ -721,6 +722,28 @@ export function resolveConfigFromPersisted(
       startupPersisted: persisted,
     },
   };
+}
+
+/** Warnings for settings the daemon still parses but no longer honours. */
+function resolveDeprecatedServiceProxyWarnings(
+  env: NodeJS.ProcessEnv,
+  persisted: PersistedConfig,
+): string[] {
+  const warnings: string[] = [];
+  if (persisted.daemon?.serviceProxy !== undefined)
+    warnings.push(
+      "`daemon.serviceProxy` was removed in favor of tunnel providers and is now ignored.",
+    );
+  const envKeys = [
+    "PASEO_SERVICE_PROXY_ENABLED",
+    "PASEO_SERVICE_PROXY_LISTEN",
+    "PASEO_SERVICE_PROXY_PUBLIC_BASE_URL",
+  ].filter((key) => env[key] !== undefined);
+  if (envKeys.length > 0)
+    warnings.push(
+      `${envKeys.join(", ")} were removed in favor of tunnel providers and are now ignored.`,
+    );
+  return warnings;
 }
 
 export function resolveReloadableConfig(

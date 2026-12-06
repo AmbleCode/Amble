@@ -482,7 +482,7 @@ describe("skills controller", () => {
       ["amble", "paseo-loop"],
       ["amble", "paseo-loop"],
       ["paseo-loop"],
-      ["paseo", "paseo-loop"],
+      ["amble", "paseo-loop"],
     ]);
     expect(await readUserFile(readOnly.targets, "paseo-loop", "notes/mine.md")).toEqual([
       "hand written",
@@ -1206,7 +1206,7 @@ describe("skills controller", () => {
       ["amble", "amble-advisor", "paseo-chat", "paseo-loop"],
       ["amble", "amble-advisor", "paseo-chat", "paseo-loop"],
       ["paseo-chat"],
-      ["paseo", "paseo-advisor", "paseo-chat", "paseo-loop"],
+      ["amble", "amble-advisor", "paseo-chat", "paseo-loop"],
     ]);
   });
 
@@ -1256,10 +1256,10 @@ describe("skills controller", () => {
 
   it("rolls back earlier targets when writing to Antigravity fails", async () => {
     await mkdir(harness.targets.antigravityDir, { recursive: true });
-    const collision = path.join(harness.targets.antigravityDir, "paseo");
+    const collision = path.join(harness.targets.antigravityDir, "amble");
     await writeFile(collision, "keep this file");
 
-    await expect(harness.controller.save({ mode: "custom", skills: ["paseo"] })).rejects.toThrow();
+    await expect(harness.controller.save({ mode: "custom", skills: ["amble"] })).rejects.toThrow();
 
     expect(await readFile(collision, "utf8")).toBe("keep this file");
     expect(await installedEverywhere(harness.targets)).toEqual([[], [], [], []]);

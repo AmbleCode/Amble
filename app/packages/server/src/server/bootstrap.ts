@@ -484,7 +484,7 @@ import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js
 import { WorkspaceServiceHintStore } from "./workspace-service-hints.js";
 import { createWorkspaceScriptsService } from "./session/workspace-scripts/workspace-scripts-service.js";
 import { createSharedAppIdle } from "../features/preview-lifecycle/app-idle/index.js";
-import { createHostCodexUsageResets } from "./agent/providers/codex/index.js";
+import { createHostProviderUsageResets } from "./agent/providers/provider-usage-resets.js";
 import {
   assertWorkspaceAutomationAllowedForWorkspace,
   isCheckoutUntrusted,
@@ -796,11 +796,15 @@ export interface PaseoDaemonDependencies {
    * connect to /mcp/agents as one of its agents. Production leaves it unset and gets a random one.
    */
   agentMcpAuthToken?: string;
+  /** Test hosts can move the plugin usage registry's clock without waiting for the throttle. */
+  usageSourcesNow?: () => number;
   builtinPlugins?: BuiltinPluginLoader;
   bundledAddons?: BundledAddonLoader;
   lazyTerminalWorker?: boolean;
   speechService?: SpeechService;
   getTailscaleNetwork?: () => TailscaleNetwork;
+  /** Test hosts may exercise the shared extra-listener mechanics; production stays main-only. */
+  allowExtraListeners?: boolean;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
   hubRelationshipRetryPolicy?: HubRelationshipRetryPolicy;
@@ -1112,10 +1116,10 @@ async function assemblePaseoDaemon({
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
     tunnelManager,
-    codexUsageResets: createHostCodexUsageResets({
+    usageResets: createHostProviderUsageResets({
       logger,
-      started: config.agentProviderSettings?.codex,
-      saved: () => daemonConfigStore.get().providers?.codex,
+      started: config.agentProviderSettings,
+      saved: () => daemonConfigStore.get().providers,
     }),
     usageAgents: {
       hasAgent: (id) => agentManager.getAgent(id) !== null,
@@ -1125,6 +1129,7 @@ async function assemblePaseoDaemon({
       isProviderActive: (provider, options) =>
         providerSnapshotManager.isProviderActiveForUsage(provider, options),
     },
+    usageNow: dependencies.usageSourcesNow,
     managedSources: new ManagedPluginSources(config.paseoHome, {
       registries: config.pluginRegistries,
       defaultUrl: config.pluginRegistryUrl,
@@ -1301,7 +1306,11 @@ async function assemblePaseoDaemon({
         daemonConfigStore.restoreProviderIf(provider, activated, previous),
     },
   });
-  let serviceProxyListenTarget: ListenTarget | null = null;
+  // A dedicated service-proxy listener is a separate subsystem, not one of the daemon's
+  // extra listeners: it must start even when the main daemon stays on one endpoint.
+  let serviceProxyListenTarget: ListenTarget | null = config.serviceProxy?.standaloneListen
+    ? parseListenString(config.serviceProxy.standaloneListen)
+    : null;
   let scriptHealthMonitor!: ScriptHealthMonitor;
   const emitScriptStatus = createScriptStatusEmitter({
     sessions: () =>
@@ -1587,6 +1596,10 @@ async function assemblePaseoDaemon({
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
+  // Local preview aliases (`script--repo.localhost`) belong to the service proxy, not to the
+  // daemon API: route them before daemon bearer auth so a namespace miss is a proxy 404 and a
+  // registered service reaches its port without a daemon credential.
+  app.use(serviceProxy.middleware());
   const daemonAuth = { ...config.auth, localCredential: () => localCredential };
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
@@ -1784,7 +1797,7 @@ async function assemblePaseoDaemon({
     getTailscaleNetwork: dependencies.getTailscaleNetwork,
     // Amble: owners reach a computer over the network only through the paired LAN, overlay and
     // relay listeners. A raw TCP listener would expose HTTP routes to unauthenticated peers.
-    allowExtraListeners: false,
+    allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
 
@@ -4378,7 +4391,14 @@ async function assemblePaseoDaemon({
               waitForResume: (agentId) =>
                 restartRecovery.waitForResume(agentId, new AbortController().signal),
             });
-            void startPluginsInBackground({
+            // Provider discovery and restored agents depend on the plugin providers. Start the
+            // plugin load after the listener accepts clients, then wait so a client that connects
+            // after start sees the shipped catalogue complete.
+            await finishSubscriptions.start();
+            await changeRequestWatches.start();
+            await listeners.apply(config.listen);
+            wsServer.beginAcceptingConnections();
+            await startPluginsInBackground({
               start: () => pluginRuntime.start(),
               afterLoad: () => {
                 providerSnapshotManager.settlePluginProviders();
@@ -4386,10 +4406,6 @@ async function assemblePaseoDaemon({
               },
               logger,
             });
-            await finishSubscriptions.start();
-            await changeRequestWatches.start();
-            await listeners.apply(config.listen);
-            wsServer.beginAcceptingConnections();
             // Bind failures are surfaced in owner-LAN state instead of a silent
             // `active: false`. EACCES/EPERM/EADDRINUSE most often mean a host
             // firewall or another process is holding the port.

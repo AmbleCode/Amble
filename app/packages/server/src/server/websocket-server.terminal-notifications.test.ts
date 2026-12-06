@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -189,6 +190,7 @@ function createServer(
       })),
       dispose: vi.fn(),
     }),
+    undefined,
     undefined,
     undefined,
     undefined,

@@ -301,7 +301,7 @@ export class ContextHandoffService {
         this.cancel(attempt);
       if (!attempt) {
         this.recover(event.agent);
-        void this.reconcileSuggestion(event.agent);
+        this.enqueue(() => this.reconcileSuggestion(event.agent));
       }
       return;
     }
@@ -346,14 +346,17 @@ export class ContextHandoffService {
     if (stream.type !== "usage_updated" && stream.type !== "turn_completed") return;
     if (handoffDue(agent.lastUsage)) {
       if (stream.type === "usage_updated") this.clearSuggestion(agent);
-      void this.startAutomatic(agent, stream.type === "turn_completed");
+      this.enqueue(() => this.startAutomatic(agent, stream.type === "turn_completed"));
       return;
     }
-    if (stream.type === "turn_completed") void this.considerBoundary(agent, stream.turnId);
+    if (stream.type === "turn_completed")
+      this.enqueue(() => this.considerBoundary(agent, stream.turnId));
   }
 
   private async startAutomatic(agent: ManagedAgent, completed: boolean): Promise<void> {
     const history = await this.dependencies.manager.getTimeline(agent.id);
+    // Two due signals can arrive while the first is still preparing; only one handoff starts.
+    if (this.attempts.has(agent.id)) return;
     const lastUser = history.findLast((item) => item.type === "user_message");
     const next: Attempt = {
       source: agent,

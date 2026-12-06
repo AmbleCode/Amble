@@ -191,6 +191,7 @@ import {
   ensureAgentLoaded,
   ensureUnarchivedAgentLoaded,
   loadAgentHistory,
+  type LoadAgentHistoryDeps,
 } from "./agent/agent-loading.js";
 import {
   sendPromptToAgent,
@@ -509,6 +510,7 @@ import type { PushNotifications } from "./push/index.js";
 import {
   archivePersistedWorkspaceRecord,
   archiveWorkspaceContents,
+  DirtyWorktreeArchiveError,
   unarchiveWorkspaceAgents,
 } from "./workspace-archive-service.js";
 import { renameCurrentBranch as renameCurrentBranchDefault } from "../utils/checkout-git.js";
@@ -1318,6 +1320,20 @@ const pendingAgentRefreshes = new WeakMap<
   >
 >();
 
+/**
+ * Readies a parent agent for reading its provider children. Children are history: a stored
+ * parent, archived ones included, is read without resuming its provider. Internal agents stay
+ * unknown to clients.
+ */
+async function loadProviderSubagentParent(
+  parentAgentId: string,
+  deps: Omit<LoadAgentHistoryDeps, "purpose">,
+): Promise<void> {
+  const source = await loadAgentHistory(parentAgentId, { ...deps, purpose: "history" });
+  const internal = source.kind === "live" ? source.agent.internal : source.record.internal;
+  if (internal) throw new Error(`Unknown agent '${parentAgentId}'`);
+}
+
 export class Session {
   private readonly connectedHostSession: ConnectedHostSession | null;
   private readonly tunnelSession: TunnelSession | null;
@@ -1476,6 +1492,12 @@ export class Session {
       const definition =
         this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[provider];
       if (!definition) return false;
+      // A Hub execution owns the host run it was granted; the same exception the turn check makes.
+      if (
+        this.hubExecutionController !== null &&
+        this.authorization.allowsPermission("hub.execute")
+      )
+        return true;
       const policy = providerAccountSharingPolicy(provider, definition);
       if (policy === "local-only") return false;
       return policy === "lendable" || this.authorizeProviderSetup();
@@ -9945,7 +9967,9 @@ export class Session {
     if (existing) {
       await this.interruptAgentIfRunning(agentId);
       snapshot = await this.agentManager.reloadAgentSession(agentId, undefined, {
-        rehydrateFromDisk: true,
+        // Rehydrating wipes the owned rows and re-imports them silently under a new epoch.
+        // Kept history is reconciled below instead, which publishes what the provider added.
+        rehydrateFromDisk: !historyPresent,
         initializationAdmission,
       });
     } else {
@@ -13693,6 +13717,8 @@ export class Session {
             {
               scope: { kind: "workspace", workspaceId: existing.workspaceId },
               force: request.force,
+              confirmDiscardUncommittedChanges: request.confirmDiscardUncommittedChanges,
+              uncommittedChangesFingerprint: request.uncommittedChangesFingerprint,
               requestId: request.requestId,
               signal,
             },
@@ -13741,6 +13767,17 @@ export class Session {
           workspaceId: request.workspaceId,
           archivedAt: null,
           error: message,
+          ...(error instanceof DirtyWorktreeArchiveError
+            ? {
+                archiveRefusal: {
+                  code: "WORKSPACE_ARCHIVE_UNCOMMITTED_CHANGES" as const,
+                  count: error.count,
+                  paths: error.paths,
+                  fingerprint: error.fingerprint,
+                  statusCheckFailed: error.statusCheckFailed,
+                },
+              }
+            : {}),
         },
       });
     }
@@ -14392,10 +14429,9 @@ export class Session {
         });
         return;
       }
-      await ensureUnarchivedAgentLoaded(msg.parentAgentId, {
+      await loadProviderSubagentParent(msg.parentAgentId, {
         agentManager: this.agentManager,
         agentStorage: this.agentStorage,
-        purpose: "history",
         logger: this.sessionLogger,
       });
       const subagents = await this.agentManager.listProviderSubagents(msg.parentAgentId);
@@ -14626,11 +14662,10 @@ export class Session {
   ): Promise<void> {
     const direction: AgentTimelineFetchDirection = msg.direction ?? (msg.cursor ? "after" : "tail");
     try {
-      await ensureUnarchivedAgentLoaded(msg.parentAgentId, {
+      await loadProviderSubagentParent(msg.parentAgentId, {
         agentManager: this.agentManager,
         agentStorage: this.agentStorage,
         logger: this.sessionLogger,
-        purpose: "history",
       });
       const descriptor = await this.agentManager.getProviderSubagent(
         msg.parentAgentId,
@@ -15163,6 +15198,7 @@ export class Session {
             : {}),
           activeTurnBehavior: msg.sourceAgentId ? this.agentSenderBehavior(requested) : "queue",
           sessionMode: msg.sessionMode,
+          ...(msg.sessionMode && !msg.sourceAgentId ? { modeActor: OWNER_CONNECTION_ACTOR } : {}),
           clearPendingPermissions: false,
         });
         queuedReceipt = receipt;
@@ -15203,6 +15239,7 @@ export class Session {
             messageId: managerTurn.messageId,
             activeTurnBehavior: followup.activeTurnBehavior,
             sessionMode: msg.sessionMode,
+            ...(msg.sessionMode && !msg.sourceAgentId ? { modeActor: OWNER_CONNECTION_ACTOR } : {}),
             taskMode: followup.taskMode,
             clearPendingPermissions: followup.clearPendingPermissions,
             runOptions: {

@@ -163,9 +163,10 @@ describe("matchInstalledModel", () => {
 });
 
 describe("configuredRemoteProviders", () => {
-  test("prefers the managed provider, then remote bindings, ignoring disabled ones", () => {
+  test("reports bound remote providers and ignores disabled or unbound ones", () => {
     const suggestions = configuredRemoteProviders({
-      "amble-ai": { label: "Amble AI", enabled: true },
+      // COMPAT(ambleAiRemoved): the hosted managed provider was removed 2026-11-17.
+      "remote-managed": { label: "Amble managed", enabled: true },
       "remote-laptop": {
         extends: "remote",
         label: "Laptop",
@@ -179,7 +180,6 @@ describe("configuredRemoteProviders", () => {
       "local-abc": { extends: "opencode", enabled: true },
     });
     expect(suggestions).toEqual([
-      { providerId: "amble-ai", label: "Amble AI", kind: "managed" },
       { providerId: "remote-laptop", label: "Laptop", kind: "remote-model" },
     ]);
   });

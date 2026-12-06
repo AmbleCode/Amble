@@ -10,6 +10,8 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
+import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
+import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { createPaseoApi } from "@getpaseo/client";
 
 test("a plugin transforms workspace creation once across receipt replays and observes its committed lifecycle", async () => {
@@ -549,6 +551,13 @@ test("agent creation hooks change the provider and environment before the sessio
       `export default function contribute(server) { server.addHook("agent.open.before", async ({ request }) => ({ ...request, appendSystemPrompt: [...(request.appendSystemPrompt ?? []), ${JSON.stringify(prompt)}] })); return () => {}; }`,
     );
   await writePrompt("First plugin");
+  const composedPrompt = (...pluginPrompts: string[]) =>
+    [
+      "Saved instructions",
+      LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+      LYRE_CAPABILITY_INSTRUCTIONS,
+      ...pluginPrompts,
+    ].join("\n\n");
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
@@ -594,7 +603,7 @@ test("agent creation hooks change the provider and environment before the sessio
           hook: "provider.open",
           config: {
             env: { HOOK_CREATE: "created", HOOK_OPEN: "opened" },
-            systemPrompt: "Saved instructions\n\nFirst plugin\n\nPlugin instructions",
+            systemPrompt: composedPrompt("First plugin", "Plugin instructions"),
           },
         },
         {
@@ -611,9 +620,9 @@ test("agent creation hooks change the provider and environment before the sessio
       .filter((entry) => entry.message.startsWith('{"hook":"provider.open"'))
       .map((entry) => JSON.parse(entry.message).config.systemPrompt);
     expect(opens).toEqual([
-      "Saved instructions\n\nFirst plugin\n\nPlugin instructions",
-      "Saved instructions\n\nChanged plugin\n\nPlugin instructions",
-      "Saved instructions\n\nPlugin instructions",
+      composedPrompt("First plugin", "Plugin instructions"),
+      composedPrompt("Changed plugin", "Plugin instructions"),
+      composedPrompt("Plugin instructions"),
     ]);
     expect((await daemon.daemon.agentStorage.get(agent.id))?.config?.systemPrompt).toBe(
       "Saved instructions",
@@ -763,7 +772,16 @@ export default function contribute(server) {
       })
       .toContain(`script:script:${workspaceId}:terminal`);
 
-    await client.archiveWorkspace(workspaceId);
+    const archiveRefusal = await client.archiveWorkspace(workspaceId);
+    expect(archiveRefusal.archiveRefusal).toMatchObject({
+      code: "WORKSPACE_ARCHIVE_UNCOMMITTED_CHANGES",
+      count: 1,
+      paths: ["setup.txt"],
+    });
+    await client.archiveWorkspace(workspaceId, undefined, {
+      confirmDiscardUncommittedChanges: true,
+      uncommittedChangesFingerprint: archiveRefusal.archiveRefusal!.fingerprint!,
+    });
     await expect
       .poll(() => readFile(path.join(root, "teardown.txt"), "utf8").catch(() => ""), {
         timeout: 30_000,

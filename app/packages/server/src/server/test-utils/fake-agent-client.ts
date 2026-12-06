@@ -66,6 +66,7 @@ const TEST_MODES: AgentMode[] = [
   { id: "full-access", label: "Full access", description: "No prompts" },
   { id: "auto", label: "Auto", description: "Ask/allow based on policy" },
   { id: "always-ask", label: "Always Ask", description: "Always prompt" },
+  { id: "plan", label: "Plan", description: "Read-only planning" },
 ];
 
 interface Deferred<T> {

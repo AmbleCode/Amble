@@ -3243,6 +3243,8 @@ export class AgentManager {
       } finally {
         if (this.agents.get(id) !== original) {
           unloaded = true;
+          // The runtime is gone; a later turn starts a new projection rather than replaying these.
+          this.currentTurnRows.delete(id);
           this.logger.info({ agentId: id }, "agent.manager.idle_release.complete");
         }
       }
@@ -4620,6 +4622,8 @@ export class AgentManager {
       // Preserve existing labels and timeline during reload.
       handedToRegistration = true;
       const registered = this.registerSession(session, storedConfig, agentId, {
+        // Rehydrating already wiped the owned rows; import the provider's replay as the new epoch.
+        ...(rehydrateFromDisk ? { importMissingHistory: true } : {}),
         launchedOptions,
         labels: existing.labels,
         metadata: existing.metadata,
@@ -5206,6 +5210,7 @@ export class AgentManager {
       // A preceding reload or archive may already have closed the durable agent.
       if (this.agents.has(agentId)) await this.closeAgentRuntime(agentId);
       await this.evictClosedAgentTimeline(agentId);
+      this.currentTurnRows.delete(agentId);
     });
     this.inFlightAgentCloses.set(agentId, close);
     const clearClose = () => {
@@ -5578,6 +5583,7 @@ export class AgentManager {
     await this.closeAgentRuntime(agentId);
     await this.syncNativeArchiveState(stored.provider, stored.persistence, "archive");
     // The history and provider children stay: an archived chat reads them without its provider.
+    this.currentTurnRows.delete(agentId);
     this.paseoToolPolicies.delete(agentId);
 
     await this.cascadeArchiveChildren(archivedRecord);
@@ -6772,6 +6778,7 @@ export class AgentManager {
     this.touchUpdatedAt(agent);
     if (options?.clientMessageId) {
       await this.recordSubmittedPrompt(agent, prompt, options.clientMessageId, "accepted", {
+        taskMode: options.taskMode,
         uploadedImages: options.uploadedImages,
       });
       this.emitState(agent);
@@ -6995,6 +7002,7 @@ export class AgentManager {
               "rejected",
               {
                 messageId: options.clientMessageId,
+                taskMode: options.taskMode,
                 uploadedImages: options.uploadedImages,
               },
             );
@@ -7625,6 +7633,7 @@ export class AgentManager {
           {
             messageId: clientMessageId,
             turnId,
+            taskMode: options.taskMode,
             uploadedImages: options.uploadedImages,
             providerMessageId:
               stagedSubmittedPromptEcho?.item.type === "user_message"
@@ -7858,6 +7867,7 @@ export class AgentManager {
             expectedTurnId,
             admission.providerMessageId,
             options?.taskMode,
+            options?.uploadedImages,
           );
           await this.persistSnapshot(agent);
         }
@@ -8027,6 +8037,7 @@ export class AgentManager {
                 expectedTurnId,
                 admission.providerMessageId,
                 options?.taskMode,
+                options?.uploadedImages,
               );
             }
             return admission;
@@ -8256,6 +8267,7 @@ export class AgentManager {
     expectedTurnId: string,
     providerMessageId: string | undefined,
     taskMode?: PromptTaskMode,
+    uploadedImages?: readonly UploadedImage[],
   ): Promise<void> {
     if (!clientMessageId) {
       return;
@@ -8265,6 +8277,7 @@ export class AgentManager {
       taskMode,
       turnId: expectedTurnId,
       ...(providerMessageId ? { providerMessageId } : {}),
+      ...(uploadedImages?.length ? { uploadedImages } : {}),
     });
     this.emitState(agent);
   }
@@ -9239,6 +9252,8 @@ export class AgentManager {
     finishMultitaskTeam(this, agentId);
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
+    // A childless agent has no provider-subagent parent row to delete its root via.
+    await this.timeline.delete({ agentId });
   }
 
   notifyAgentRemoved(agent: Pick<StoredAgentRecord, "id" | "workspaceId" | "internal">): void {
@@ -9598,10 +9613,10 @@ export class AgentManager {
     },
   ): Promise<ManagedAgent> {
     let registered = false;
+    const resolvedAgentId = validateAgentId(agentId, "registerSession");
     try {
       this.assertAcceptingAgentRegistrations();
       const config = this.withOpenedOptions({ config: openedConfig, session });
-      const resolvedAgentId = validateAgentId(agentId, "registerSession");
       if (this.agents.has(resolvedAgentId)) {
         throw new Error(`Agent with id ${resolvedAgentId} already exists`);
       }
@@ -9665,7 +9680,6 @@ export class AgentManager {
       await this.activateRegisteredSession(managed);
       this.adoptRegisteredSession(session, config, resolvedAgentId, managed, options);
       this.idleRuntimeActivity.touch(resolvedAgentId);
-      registered = true;
       // The agent now runs this launch, so its plugin open describes the running session.
       this.pluginSessions?.sessionLaunched(resolvedAgentId);
       // Initialize previousStatus to track transitions
@@ -9698,9 +9712,29 @@ export class AgentManager {
       this.subscribeToSession(managed);
       await this.drainSessionEvents(managed.id);
       this.assertAgentRegistrationActive(managed);
+      registered = true;
       return { ...managed };
     } catch (error) {
       if (!registered) {
+        const partial = this.agents.get(resolvedAgentId);
+        if (partial?.session === session) {
+          // Inserted before its first save failed: retire the partial registration so a
+          // caller never observes an agent whose durable record does not exist.
+          partial.unsubscribeSession?.();
+          this.agents.delete(resolvedAgentId);
+          this.runtimeCleanupIdentities.delete(session);
+          this.previousStatuses.delete(resolvedAgentId);
+          if (this.acceptingAgentRegistrations) {
+            await this.timeline.delete({ agentId: resolvedAgentId }).catch(() => undefined);
+          } else {
+            // The shutdown barrier stopped this launch rather than the provider. The chat is
+            // already stored, so record how it ended instead of leaving it resumable from a
+            // session this daemon discards.
+            const interrupted = await this.prepareAgentForClosure(partial, "agent closed");
+            interrupted.restartRecovery = undefined;
+            await this.persistSnapshot(interrupted).catch(() => undefined);
+          }
+        }
         await this.closeUnregisteredSession(session);
       }
       throw error;
@@ -11524,8 +11558,20 @@ export class AgentManager {
       uploadedImages?: readonly UploadedImage[];
     },
   ): Promise<void> {
-    // The row shows the prompt's own inline images; staged uploads are validated separately.
-    const images = submittedPromptImages(prompt);
+    // The row shows the prompt's own inline images, with the uploaded file's identity when known.
+    const inlineImages = submittedPromptImages(prompt);
+    const images = inlineImages?.map((image, index) => {
+      const uploaded = options?.uploadedImages?.[index];
+      return uploaded
+        ? {
+            ...image,
+            id: uploaded.id,
+            fileName: uploaded.fileName,
+            size: uploaded.size,
+            path: uploaded.path,
+          }
+        : image;
+    });
     // Prompt blocks carry exactly the attachment shapes a user row records.
     const attachments = (
       typeof prompt === "string"

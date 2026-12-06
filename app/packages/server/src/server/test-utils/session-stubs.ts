@@ -43,6 +43,10 @@ export function asAgentManager(stub: {
     getRetiredInternalAgent: () => null,
     effectiveOptionsFor: (_provider: string, own?: Record<string, unknown>) => own ?? {},
     getAgentBackgroundWorkSummary: () => undefined,
+    // A stub manager has no persisted timeline unless a test stubs one, and no pending
+    // provider switch to reconcile before loading history.
+    hasStoredHistory: async () => false,
+    reconcilePendingProviderSwitch: async () => {},
     ...stub,
   });
 }

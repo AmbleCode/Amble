@@ -22,6 +22,7 @@ function fixture(delivery: Promise<void> = Promise.resolve()) {
   Object.assign(session, {
     unsubscribeSetupObservation: vi.fn(),
     songSession: { dispose: mark("bots") },
+    messageReactionsSession: { dispose: mark("reactions") },
     workspaceEnvironmentsSession: { dispose: mark("environments") },
     serviceConnections: { dispose: mark("connections") },
     agentAssistance: { dispose: mark("assistance") },

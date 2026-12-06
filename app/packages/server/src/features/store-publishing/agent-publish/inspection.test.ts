@@ -19,10 +19,14 @@ function environment(files: Record<string, string> = {}, existing: string[] = []
     stderr: "sensitive process output must stay local",
   }));
   const write = vi.fn();
+  const existsChecked: string[] = [];
   const env: StoreReleaseEnvironment = {
     run,
     readTextFile: (path) => files[path] ?? null,
-    exists: (path) => Object.hasOwn(files, path) || existing.includes(path),
+    exists: (path) => {
+      existsChecked.push(path);
+      return Object.hasOwn(files, path) || existing.includes(path);
+    },
     join: (...parts) => parts.join("/"),
     env: { ASC_API_KEY_PATH: "/private/asc-key" },
     platform: "win32",
@@ -37,7 +41,7 @@ function environment(files: Record<string, string> = {}, existing: string[] = []
       return "/temporary";
     },
   };
-  return { env, run, write };
+  return { env, run, write, existsChecked };
 }
 
 test("overview discovers real declared choices and curated IDs without exposing commands or secrets", async () => {
@@ -260,7 +264,7 @@ test("revocation during a version probe suppresses outgoing inspection data", as
 });
 
 test("mobile readiness retains the bundled fastlane executable and private GEM environment", async () => {
-  const { env, write } = environment({}, [
+  const { env, existsChecked, write } = environment({}, [
     "/bundle/bin/fastlane",
     "/bundle/bin/fastlane.bat",
     // The vendored copy is only used together with its vendored Ruby.
@@ -278,14 +282,11 @@ test("mobile readiness retains the bundled fastlane executable and private GEM e
     platform: "android",
     source: { choice: "current-tree" },
   });
-  expect(probes).toContainEqual({
-    command: expect.stringMatching(/^\/bundle\/bin\/fastlane(?:\.bat)?$/),
-    overlay: expect.objectContaining({
-      GEM_HOME: "/bundle/gems",
-      GEM_PATH: "/bundle/gems",
-      FASTLANE_SKIP_UPDATE_CHECK: "1",
-    }),
-  });
+  // The vendored copy is installed by its presence; starting Ruby only asks whether
+  // the file exists. The GEM/Ruby overlay reaches the upload command itself.
+  expect(existsChecked).toContainEqual(
+    expect.stringMatching(/^\/bundle\/bin\/fastlane(?:\.bat)?$/),
+  );
   expect(probes.some((probe) => probe.command === "fastlane")).toBe(false);
   expect(JSON.stringify(result)).not.toContain("/bundle");
   expect(write).not.toHaveBeenCalled();

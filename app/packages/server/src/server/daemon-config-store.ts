@@ -736,7 +736,7 @@ export class DaemonConfigStore {
   private readonly speechOwner: SpeechSettingsOwner | undefined;
   private listeners?: ReturnType<typeof createDaemonListeners>;
   private lastKnownPersisted: PersistedConfig;
-  private persistedRead: { signature: string; config: PersistedConfig } | undefined;
+  private persistedRead: { signature: string | null; config: PersistedConfig } | undefined;
 
   constructor(
     paseoHome: string,
@@ -795,11 +795,13 @@ export class DaemonConfigStore {
    */
   private readPersisted(): PersistedConfig {
     const signature = persistedFileSignature(this.paseoHome);
-    if (signature !== null && this.persistedRead?.signature === signature) {
+    if (this.persistedRead && this.persistedRead.signature === signature) {
       return this.persistedRead.config;
     }
     const config = loadPersistedConfig(this.paseoHome, this.logger);
-    this.persistedRead = signature === null ? undefined : { signature, config };
+    // The load itself can create or tighten the file, so the cached signature has to be
+    // taken afterwards; otherwise the next read looks changed and parses it again.
+    this.persistedRead = { signature: persistedFileSignature(this.paseoHome), config };
     return config;
   }
 
@@ -1291,6 +1293,8 @@ export class DaemonConfigStore {
       diffPaths(this.startupPersisted, persisted).filter((path) => {
         if (path === "daemon.listen" && listenChange) return false;
         if (path === "$schema" || path === "version") return false;
+        // A persisted migration marker consumed during startup, not a runtime policy.
+        if (pathBelongsTo(path, "agents.initialProviderChecksPending")) return false;
         if (RELOADABLE_PATHS.some((owner) => pathBelongsTo(path, owner))) return false;
         if (this.speechOwner && SPEECH_PERSISTED_PATHS.some((owner) => pathBelongsTo(path, owner)))
           return false;

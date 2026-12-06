@@ -94,6 +94,22 @@ export default function contribute() { void payload; return () => {}; }`,
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["large"]),
   });
+  // Bundled plugins compile in the background so a slow first start does not hold the daemon.
+  // Wait on a throwaway client: the measured client would otherwise cache the bundle early.
+  const warmup = new DaemonClient({
+    url: `ws://127.0.0.1:${daemon.port}/ws`,
+    appVersion: "0.9.2",
+  });
+  try {
+    await warmup.connect();
+    await expect
+      .poll(async () => (await warmup.getPluginCatalog()).map((plugin) => plugin.id), {
+        timeout: 30_000,
+      })
+      .toEqual(["large"]);
+  } finally {
+    await warmup.close();
+  }
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.9.2" });
   const responseBytes: number[] = [];
   const unsubscribe = client.subscribeRawMessages((message) => {

@@ -760,8 +760,10 @@ describe("ClaudeAgentSession persisted history load", () => {
       resolveBinary: async () => process.execPath,
       resolveVersion: async () => "2.1.220",
     });
+    client.isAvailable = async () => true;
     const manager = new AgentManager({
       clients: { claude: client },
+      providerDefinitions: { claude: { enabled: true } },
       logger: pino({ level: "silent" }),
       timeline,
     });
@@ -823,8 +825,11 @@ describe("ClaudeAgentSession persisted history load", () => {
         resolveBinary: async () => process.execPath,
         resolveVersion: async () => "2.1.220",
       });
+      // This test exercises transcript I/O, not host binary discovery.
+      client.isAvailable = async () => true;
       const manager = new AgentManager({
         clients: { claude: client },
+        providerDefinitions: { claude: { enabled: true } },
         logger: pino({ level: "silent" }),
         timeline,
       });

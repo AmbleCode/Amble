@@ -141,6 +141,7 @@ test.each([false, true])(
       songLearning: false,
       songComputerActions: ownerAllowed,
       songLiveBrowser: false,
+      songLiveBrowserHelpCancel: false,
       agentBrowserPreview: false,
       botLiveBrowserGeneration: false,
       songTeachRecorder: false,
