@@ -7,15 +7,15 @@ on:
   workflow_dispatch:
     inputs:
       browser_file:
-        description: 'Diagnostic: run one app browser test file alone (empty runs the matrix)'
+        description: "Diagnostic: run one app browser test file alone (empty runs the matrix)"
         required: false
-        default: ''
+        default: ""
       e2e_spec:
-        description: 'Diagnostic: run one end-to-end spec (path under app/packages/app) alone (empty runs the matrix)'
+        description: "Diagnostic: run one end-to-end spec (path under app/packages/app) alone (empty runs the matrix)"
         required: false
-        default: ''
+        default: ""
   push:
-    branches: ['release/**']
+    branches: ["release/**"]
 
 concurrency:
   # A diagnostic single-file or single-spec dispatch must not cancel the full run on the same branch.
@@ -26,13 +26,13 @@ permissions:
   contents: read
 
 env:
-  NPM_VERSION: '11.18.0'
+  NPM_VERSION: "11.18.0"
   # The browser project runs one file at a time, so one job cannot finish the suite inside the
   # 90-minute limit. Split it across jobs by file; every file still runs exactly once.
-  APP_BROWSER_SHARDS: '6'
+  APP_BROWSER_SHARDS: "6"
   # The Playwright end-to-end specs (app/packages/app/e2e/browser, project "browser") run in their
   # own jobs: each starts Metro once and one isolated daemon per Playwright worker.
-  APP_E2E_SHARDS: '6'
+  APP_E2E_SHARDS: "6"
 
 jobs:
   suite:
@@ -73,22 +73,33 @@ jobs:
         working-directory: app
     env:
       SUITE: ${{ matrix.suite }}
+      # A diagnostic dispatch runs in one job; the others skip every step instead of installing
+      # and building for nothing.
+      ACTIVE: >-
+        ${{ (!inputs.browser_file && !inputs.e2e_spec)
+        || (inputs.browser_file && matrix.suite == 'app-browser-1')
+        || (inputs.e2e_spec && matrix.suite == 'app-e2e-1') }}
       REPORTS: ${{ github.workspace }}/reports
-      CI: '1'
+      CI: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: env.ACTIVE == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: env.ACTIVE == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
       - name: Pin npm
+        if: env.ACTIVE == 'true'
         run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
       - name: Install
+        if: env.ACTIVE == 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Apply patches and prepare esbuild
+        if: env.ACTIVE == 'true'
         run: |
           set -euo pipefail
           npm run postinstall
@@ -96,26 +107,27 @@ jobs:
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
       - name: Build
+        if: env.ACTIVE == 'true'
         env:
-          NODE_OPTIONS: '--max-old-space-size=6144'
+          NODE_OPTIONS: "--max-old-space-size=6144"
         run: |
           set -euo pipefail
           npm run build:server
           npm run build:app-deps
       - name: Git identity for tests that commit
+        if: env.ACTIVE == 'true'
         run: |
           git config --global user.name 'Amble CI'
           git config --global user.email 'ci@example.invalid'
           git config --global init.defaultBranch main
       - name: Browser for browser-mode tests
-        if: startsWith(matrix.suite, 'app-browser') || startsWith(matrix.suite, 'app-e2e') || matrix.suite == 'vscode'
+        if: >-
+          env.ACTIVE == 'true' && (startsWith(matrix.suite, 'app-browser')
+          || startsWith(matrix.suite, 'app-e2e') || matrix.suite == 'vscode')
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Run suite
-        if: >-
-          ${{ (!inputs.browser_file && !inputs.e2e_spec)
-          || (inputs.browser_file && matrix.suite == 'app-browser-1')
-          || (inputs.e2e_spec && matrix.suite == 'app-e2e-1') }}
+        if: env.ACTIVE == 'true'
         shell: bash
         env:
           BROWSER_FILE: ${{ inputs.browser_file }}
@@ -201,7 +213,7 @@ jobs:
           esac
           exit "$failed"
       - name: Upload reports
-        if: always()
+        if: always() && env.ACTIVE == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-reports-${{ matrix.suite }}
