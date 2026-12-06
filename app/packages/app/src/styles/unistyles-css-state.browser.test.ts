@@ -44,6 +44,12 @@ function sheet() {
   return (document.getElementById("unistyles-web") as HTMLStyleElement).sheet!;
 }
 
+function classRules() {
+  return Array.from(sheet().cssRules).flatMap((rule) =>
+    rule instanceof CSSGroupingRule ? Array.from(rule.cssRules) : [rule],
+  );
+}
+
 describe("patched Unistyles CSS updates in a real browser", () => {
   beforeEach(() => {
     document.getElementById("unistyles-web")?.remove();
@@ -116,7 +122,9 @@ describe("patched Unistyles CSS updates in a real browser", () => {
     await page.viewport(700, 700);
     expect(snapshot(node).width).toBe(177);
     await page.viewport(390, 700);
-    expect(snapshot(node).width).toBe(159);
+    // Base rules sit in the first group, so a matching media rule still wins over a base class
+    // that was removed and added again.
+    expect(snapshot(node).width).toBe(91);
     const incremental = snapshot(node);
     rebuild(state);
     expect(snapshot(node)).toEqual(incremental);
@@ -240,7 +248,8 @@ describe("patched Unistyles CSS updates in a real browser", () => {
     registry.connect(first, hash);
     expect(await removing).toBe(false);
     expect(await registry.remove(first, hash)).toBe(true);
-    expect(sheet().cssRules).toHaveLength(0);
+    // Media groups stay in the sheet, empty, so later groups keep their order.
+    expect(classRules()).toHaveLength(0);
     expect(registry.add({ width: 77 }).existingHash).toBe(false);
     registry.getComputedStylesheet((() => ({ item: { width: 77 } })) as never);
     registry.reset();
