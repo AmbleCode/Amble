@@ -41,11 +41,22 @@ export type FrameRoute =
   | { kind: "new-bot" }
   /** The routines list, one routine, or the form that makes or changes one: shown in place. */
   | { kind: "routines" }
+  /** What a Bot remembers, the skills Bots offer, one skill, or the note where a skill changes. */
+  | { kind: "upkeep" }
   | { kind: "needs-you"; requestId: string | null }
   | { kind: "not-here"; view: SharedView };
 
 /** The shared screens that make up the routines place. */
 export const ROUTINE_VIEWS = new Set<SharedView>(["routines", "routine", "routine-form"]);
+
+/** The shared screens that make up the Memory and Skills places. */
+export const UPKEEP_VIEWS = new Set<SharedView>(["memory", "skills", "skill", "skill-form"]);
+
+/** Whether Memory, Skills, a skill or the skill form is the top of the shared stack. */
+export function upkeepIsOpen(stack: readonly SharedLocation[]): boolean {
+  const top = stack.at(-1);
+  return top !== undefined && UPKEEP_VIEWS.has(top.view);
+}
 
 /** Whether New Bot is the top of the shared stack: it stays there and the frame draws its place. */
 export function newBotIsOpen(stack: readonly SharedLocation[]): boolean {
@@ -66,7 +77,8 @@ const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
  * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
  * tabs; a Bot's page opens that Bot beside its chat; a Bot's setup opens that Bot with its Bot
  * panel (Amble's long settings form); New Bot stays on the stack and is drawn as its own place; the routines list, a routine
- * and its form stay on the stack and are drawn as the routines place; Needs you
+ * and its form stay on the stack and are drawn as the routines place; Memory, Skills and one skill
+ * stay on the stack and are drawn as the upkeep place; Needs you
  * (under any of its names) opens at the request it was asked for; anything the layout does not
  * show yet says so instead of drawing a dead screen.
  */
@@ -84,5 +96,6 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
     return { kind: "bot-panel", botId: top.params.botId };
   if (top.view === "new-bot") return { kind: "new-bot" };
   if (ROUTINE_VIEWS.has(top.view)) return { kind: "routines" };
+  if (UPKEEP_VIEWS.has(top.view)) return { kind: "upkeep" };
   return { kind: "not-here", view: top.view };
 }

@@ -54,6 +54,7 @@ import {
   frameRoute,
   newBotIsOpen,
   routinesAreOpen,
+  upkeepIsOpen,
   frameWidth,
   RIGHT_PANE_WIDTH,
   type FrameRoute,
@@ -63,6 +64,8 @@ import { leaveNewBot, startNewBot } from "./new-bot";
 import { NewBotPlace } from "./new-bot-place";
 import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
+import { UpkeepPlace } from "./upkeep";
+import type { UpkeepThing } from "./bot-panel-model";
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
   color: botsColor(theme, "muted-foreground"),
@@ -482,8 +485,9 @@ function FrameBody({
     // Any place but New Bot leaves the Bot it made as it is: a later New Bot makes another.
     if (route.kind !== "new-bot") leaveNewBot();
     if (route.kind === "stay") return;
-    // The routines list, a routine and its form stay on the stack: the place draws them.
-    if (route.kind === "routines") return;
+    // The routines list, a routine and its form stay on the stack: the place draws them. So do
+    // Memory, Skills, a skill and the skill note.
+    if (route.kind === "routines" || route.kind === "upkeep") return;
     // New Bot stays on the stack too. Opening it makes the unnamed Bot the screen names, unless the
     // device already holds as many Bots as it can.
     if (route.kind === "new-bot") {
@@ -537,7 +541,7 @@ function FrameBody({
   // shared stack. A Bot New Bot made and nobody named stays, as today's New Bot leaves it.
   const leaveRoutines = useCallback(() => {
     const { stack: shared } = sharedNavigation.getState();
-    if ((routinesAreOpen(shared) || newBotIsOpen(shared)) && shared[0]) {
+    if ((routinesAreOpen(shared) || upkeepIsOpen(shared) || newBotIsOpen(shared)) && shared[0]) {
       sharedNavigation.reset(shared[0]);
     }
     leaveNewBot();
@@ -588,6 +592,15 @@ function FrameBody({
     (id: string) => {
       if (size !== "wide") setPanel(null);
       router.navigate({ pathname: "/routines", params: { botId: id } });
+    },
+    [size],
+  );
+  // Memory and Skills: what a Bot remembers and the skills the Bots offer, drawn from the shared
+  // stack like routines. Beside the chat the Bot panel stays where it is.
+  const showUpkeep = useCallback(
+    (place: UpkeepThing, id: string) => {
+      if (size !== "wide") setPanel(null);
+      router.navigate({ pathname: `/${place}`, params: { botId: id } });
     },
     [size],
   );
@@ -687,12 +700,14 @@ function FrameBody({
       chatGone={leaveChat}
       openInCurrent={openInCurrent}
       showRoutines={showRoutines}
+      showUpkeep={showUpkeep}
       notify={setNotice}
       top={top}
     />
   );
   const backToChat = <BackToChat onPress={closePanel} />;
   const routinesOpen = routinesAreOpen(stack);
+  const upkeepOpen = upkeepIsOpen(stack);
   const newBotOpen = newBotIsOpen(stack);
   const newBotPlace = <NewBotPlace close={leaveRoutines} />;
   const routinesPlace = (
@@ -703,6 +718,15 @@ function FrameBody({
       botId={dot?.id ?? null}
       openInCurrent={openInCurrent}
       notify={setNotice}
+    />
+  );
+  const upkeepPlace = (
+    <UpkeepPlace
+      stack={stack}
+      data={data}
+      hostId={hostId}
+      botId={dot?.id ?? null}
+      openInCurrent={openInCurrent}
     />
   );
   // Beside the chat: the shown Bot's panel, while no Home covers the chat.
@@ -718,13 +742,16 @@ function FrameBody({
     );
   };
 
-  // A phone: the routines place, a pushed chat, or the tabs, in that order.
+  // A phone: the routines, Memory or Skills place, a pushed chat, or the tabs, in that order.
   const compactBody = () => {
-    if (routinesOpen || newBotOpen) {
+    if (routinesOpen || upkeepOpen || newBotOpen) {
+      let place = routinesPlace;
+      if (newBotOpen) place = newBotPlace;
+      else if (upkeepOpen) place = upkeepPlace;
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
           {noticeRow}
-          <View style={styles.fill}>{newBotOpen ? newBotPlace : routinesPlace}</View>
+          <View style={styles.fill}>{place}</View>
         </View>
       );
     }
@@ -748,6 +775,7 @@ function FrameBody({
   // Beside the column: the routines place, Home, or the Bot's chat takes the chat's place.
   const mainPlace = () => {
     if (newBotOpen) return <View style={styles.place}>{newBotPlace}</View>;
+    if (upkeepOpen) return <View style={styles.place}>{upkeepPlace}</View>;
     if (routinesOpen) return <View style={styles.place}>{routinesPlace}</View>;
     if (home || !dot) {
       return (

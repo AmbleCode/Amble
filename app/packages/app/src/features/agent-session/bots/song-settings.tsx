@@ -10,6 +10,7 @@ import type { DotsWorkspaceActions } from "./dot-home";
 import { BotLookChooser } from "./bot-look-chooser";
 import { resolveBotsSettingsServerId } from "./computer/resolve-computer";
 import { BotsHermesSection } from "./hermes";
+import { checkpointBotsOf } from "./hermes/checkpoint-bots";
 import type { DotsData } from "./model";
 import { BotsLayoutPreviewRow } from "./next/preview-setting";
 import { useChordsStyles } from "./styles";
@@ -78,21 +79,10 @@ export function BotsSettingsContent({
     () => resolveBotsSettingsServerId(data, actions.profileHostId, actions.hosts),
     [actions.hosts, actions.profileHostId, data],
   );
-  const checkpointBots = useMemo(() => {
-    if (!hermesServerId) return [];
-    const latest = new Map<string, { agentId: string; name: string; createdAt: number }>();
-    for (const chat of data.chats) {
-      if (!chat.agentId || chat.serverId !== hermesServerId) continue;
-      const current = latest.get(chat.dotId);
-      if (current && current.createdAt >= chat.createdAt) continue;
-      latest.set(chat.dotId, {
-        agentId: chat.agentId,
-        name: data.dots.find((dot) => dot.id === chat.dotId)?.name ?? chat.title,
-        createdAt: chat.createdAt,
-      });
-    }
-    return [...latest.values()].map(({ agentId, name }) => ({ agentId, name }));
-  }, [data.chats, data.dots, hermesServerId]);
+  const checkpointBots = useMemo(
+    () => checkpointBotsOf({ chats: data.chats, dots: data.dots }, hermesServerId),
+    [data.chats, data.dots, hermesServerId],
+  );
   return (
     <>
       <Text accessibilityRole="header" style={styles.title}>

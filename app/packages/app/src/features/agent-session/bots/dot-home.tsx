@@ -261,6 +261,7 @@ export function DotSettings({
   placement = "sheet",
   tools,
   lead,
+  trail,
 }: {
   dot: Dot;
   data: DotsData;
@@ -279,6 +280,8 @@ export function DotSettings({
   tools?: BotSettingsTools;
   /** Shown first, above the Bot's look and name: the new layout's summary of what the Bot has. */
   lead?: ReactNode;
+  /** Shown last, after every section of the form: the new layout's upkeep panels. */
+  trail?: ReactNode;
 }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
@@ -748,6 +751,7 @@ export function DotSettings({
         </View>
       ) : null}
       {!bar && computerRow}
+      {trail}
     </View>
   );
   if (placement === "embedded") return content;

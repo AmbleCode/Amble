@@ -18,13 +18,18 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { resolveDotComputerServerId } from "../computer/resolve-computer";
+import {
+  resolveBotsSettingsServerId,
+  resolveDotComputerServerId,
+} from "../computer/resolve-computer";
 import { DotSettings, type SpecialistSettingsGroup } from "../dot-home";
+import { BotsCheckpointsSection, BotsImportSection } from "../hermes";
+import { checkpointBotsOf } from "../hermes/checkpoint-bots";
 import type { KitIcon } from "../kit/components/icon";
 import { Row, Rows } from "../kit/components/rows";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotChat, DotsData } from "../model";
-import { botPanelRows, type BotThing, type BotThingRow } from "./bot-panel-model";
+import { botPanelRows, type BotThing, type BotThingRow, type UpkeepThing } from "./bot-panel-model";
 import { useFrameBotSettings, type FrameSettingsHost } from "./bot-settings-ports";
 
 const ICONS: Record<BotThing, KitIcon> = {
@@ -66,6 +71,10 @@ function summaryOf(t: TFunction, row: BotThingRow, computer: string): string {
       return row.chats === 1 ? t("1 chat") : t("{{count}} chats", { count: row.chats ?? 0 });
     case "routines":
       return t("Schedules, check-ins, responsibilities and tracked pages");
+    case "memory":
+      return t("What this Bot remembers");
+    case "skills":
+      return t("What this Bot knows how to do");
     case "apps":
       return row.on ? t("Connected apps on") : t("Connected apps off");
     case "computer":
@@ -85,6 +94,7 @@ function BotThingItem({
   reveal,
   openInCurrent,
   showRoutines,
+  showUpkeep,
 }: {
   row: BotThingRow;
   dotId: string;
@@ -92,14 +102,16 @@ function BotThingItem({
   reveal(group: SpecialistSettingsGroup): void;
   openInCurrent(botId?: string): void;
   showRoutines(botId: string): void;
+  showUpkeep(place: UpkeepThing, botId: string): void;
 }) {
   const { t } = useTranslation();
   const { target } = row;
   const press = useCallback(() => {
     if (target.kind === "group") reveal(target.group);
     else if (target.kind === "routines") showRoutines(dotId);
+    else if (target.kind === "upkeep") showUpkeep(target.place, dotId);
     else openInCurrent(dotId);
-  }, [dotId, openInCurrent, reveal, showRoutines, target]);
+  }, [dotId, openInCurrent, reveal, showRoutines, showUpkeep, target]);
   return (
     <Row
       icon={ICONS[row.thing]}
@@ -119,6 +131,7 @@ function BotThings({
   reveal,
   openInCurrent,
   showRoutines,
+  showUpkeep,
 }: {
   data: DotsData;
   dot: Dot;
@@ -126,6 +139,7 @@ function BotThings({
   reveal(group: SpecialistSettingsGroup): void;
   openInCurrent(botId?: string): void;
   showRoutines(botId: string): void;
+  showUpkeep(place: UpkeepThing, botId: string): void;
 }) {
   const { t } = useTranslation();
   const rows = useMemo(() => botPanelRows({ dot, chats: data.chats }), [data.chats, dot]);
@@ -144,6 +158,7 @@ function BotThings({
           reveal={reveal}
           openInCurrent={openInCurrent}
           showRoutines={showRoutines}
+          showUpkeep={showUpkeep}
         />
       ))}
     </Rows>
@@ -167,6 +182,8 @@ export interface BotPanelProps {
   openInCurrent(botId?: string): void;
   /** Opens the routines place: every routine the Bots start by themselves, in one list. */
   showRoutines(botId: string): void;
+  /** Opens the Memory or Skills place for a Bot. */
+  showUpkeep(place: UpkeepThing, botId: string): void;
   notify(message: string): void;
   /** On a phone the chats list in the form is drawn for a narrow screen. */
   compact: boolean;
@@ -187,6 +204,7 @@ export function BotPanel({
   chatGone,
   openInCurrent,
   showRoutines,
+  showUpkeep,
   notify,
   compact,
   top,
@@ -213,9 +231,33 @@ export function BotPanel({
         reveal={reveal}
         openInCurrent={openInCurrent}
         showRoutines={showRoutines}
+        showUpkeep={showUpkeep}
       />
     ),
-    [data, dot, hosts, openInCurrent, reveal, showRoutines],
+    [data, dot, hosts, openInCurrent, reveal, showRoutines, showUpkeep],
+  );
+  // Checkpoints and import sit last: they are upkeep of this one Bot's work, and show only for
+  // the Owner on a computer that offers them.
+  const upkeepServerId =
+    resolveDotComputerServerId(dot, data.chats, data.runsOn) ??
+    resolveBotsSettingsServerId(data, actions.profileHostId, actions.hosts);
+  const checkpointBots = useMemo(
+    () =>
+      checkpointBotsOf(
+        { chats: data.chats.filter((chat) => chat.dotId === dot.id), dots: data.dots },
+        upkeepServerId,
+      ),
+    [data.chats, data.dots, dot.id, upkeepServerId],
+  );
+  const trail = useMemo(
+    () =>
+      upkeepServerId ? (
+        <>
+          <BotsCheckpointsSection serverId={upkeepServerId} bots={checkpointBots} />
+          <BotsImportSection serverId={upkeepServerId} />
+        </>
+      ) : null,
+    [checkpointBots, upkeepServerId],
   );
   return (
     <View style={styles.root} testID="bots-next-bot-panel">
@@ -232,6 +274,7 @@ export function BotPanel({
           tools={tools}
           placement="bar"
           lead={lead}
+          trail={trail}
         />
       </View>
     </View>

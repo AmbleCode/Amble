@@ -3,9 +3,12 @@
 import type { ComponentType } from "react";
 import type { SharedView } from "../kit/compat/expo-router/locations";
 import Bots from "../upstream/base/mobile/app/(tabs)/(bots)/bots";
+import Memory from "../upstream/base/mobile/app/memory";
 import NewBot from "../upstream/base/mobile/app/new-bot";
 import Routine from "../upstream/base/mobile/app/routine";
 import Routines from "../upstream/base/mobile/app/routines";
+import Skill from "../upstream/base/mobile/app/skill";
+import Skills from "../upstream/base/mobile/app/skills";
 import Notifications from "../upstream/base/mobile/app/(tabs)/(notifications)/notifications";
 
 export const SHARED_SCREENS: Partial<Record<SharedView, ComponentType>> = {
@@ -18,4 +21,9 @@ export const SHARED_SCREENS: Partial<Record<SharedView, ComponentType>> = {
   // schedule form (see `routines.tsx`).
   routines: Routines,
   routine: Routine,
+  // What a Bot remembers, and the skills Bots offer, read here. A skill changes only when a Bot
+  // proposes it and the person decides, so there is no screen to write one (see `upkeep.tsx`).
+  memory: Memory,
+  skills: Skills,
+  skill: Skill,
 };

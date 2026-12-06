@@ -27,13 +27,17 @@ export const BOT_THINGS: readonly BotThing[] = [
   "activity",
 ];
 
+/** The two things that open the Memory and Skills places. */
+export type UpkeepThing = "memory" | "skills";
+
 /**
  * Where a thing is set: a group of the long form below, the routines place (every routine the Bot
- * starts by itself, in one list), or the current layout for now.
+ * starts by itself, in one list), the Memory or Skills place, or the current layout for now.
  */
 export type BotThingTarget =
   | { kind: "group"; group: SpecialistSettingsGroup }
   | { kind: "routines" }
+  | { kind: "upkeep"; place: UpkeepThing }
   | { kind: "current" };
 
 export interface BotThingRow {
@@ -48,7 +52,8 @@ export interface BotThingRow {
 /**
  * The rows for `dot`. Conversations, Routines and Activity need a chat sent on a computer (that is
  * where its chat list, schedules and check-ins are read); Memory needs the Bot to remember or
- * learn; Skills has no per-Bot setting in Amble yet, so it is not listed. Apps and Approvals are
+ * learn; Skills needs it to learn, since a Bot's skills change when it proposes one and the person
+ * decides. Apps and Approvals are
  * the Bot's capability switches and its computer's rules; Computer is always settable.
  */
 export function botPanelRows(input: { dot: Dot; chats: readonly DotChat[] }): BotThingRow[] {
@@ -61,8 +66,13 @@ export function botPanelRows(input: { dot: Dot; chats: readonly DotChat[] }): Bo
       ? { thing: "conversations", target: { kind: "group", group: "conversations" }, chats }
       : null,
     routines: sent ? { thing: "routines", target: { kind: "routines" } } : null,
-    memory: remembers ? { thing: "memory", target: { kind: "current" }, on: true } : null,
-    skills: null,
+    memory: remembers
+      ? { thing: "memory", target: { kind: "upkeep", place: "memory" }, on: true }
+      : null,
+    skills:
+      dot.policy?.learning === true
+        ? { thing: "skills", target: { kind: "upkeep", place: "skills" } }
+        : null,
     apps: {
       thing: "apps",
       target: { kind: "group", group: "capabilities" },

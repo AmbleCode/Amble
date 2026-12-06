@@ -116,6 +116,21 @@ vi.mock("../computer/settings-host", () => ({
       `${props.dot.id}:${props.chat?.draftId ?? "none"}`,
     ),
 }));
+// Checkpoints and import have their own suites; here, that the Bot panel mounts them for this Bot
+// and its computer, and nothing else of the upkeep panels.
+vi.mock("../hermes", () => ({
+  BotsCheckpointsSection: (props: {
+    serverId: string;
+    bots: { agentId: string; name: string }[];
+  }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-checkpoints" },
+      `${props.serverId}:${props.bots.map((bot) => `${bot.agentId}=${bot.name}`).join(",")}`,
+    ),
+  BotsImportSection: (props: { serverId: string }) =>
+    React.createElement("div", { "data-testid": "fake-import" }, props.serverId),
+}));
 // The device Bots store, in memory: every edit is one `change`.
 vi.mock("../device-store", () => ({
   dotsRepository: {
@@ -198,6 +213,7 @@ async function mount(
     chatGone: vi.fn(),
     openInCurrent: vi.fn(),
     showRoutines: vi.fn(),
+    showUpkeep: vi.fn(),
     notify: vi.fn(),
   };
   await act(async () =>
@@ -318,10 +334,38 @@ describe("the Bot panel in the new layout", () => {
     expect(props.reveal).toHaveBeenLastCalledWith("conversations");
     expect(props.reveal).toHaveBeenCalledTimes(4);
     expect(props.openInCurrent).not.toHaveBeenCalled();
+    // Memory is its own place too.
     await page.getByTestId("bots-next-bot-thing-memory").click();
-    expect(props.openInCurrent).toHaveBeenLastCalledWith("writer");
+    expect(props.showUpkeep).toHaveBeenLastCalledWith("memory", "writer");
+    expect(props.openInCurrent).not.toHaveBeenCalled();
     await page.getByTestId("bots-next-bot-thing-activity").click();
-    expect(props.openInCurrent).toHaveBeenCalledTimes(2);
+    expect(props.openInCurrent).toHaveBeenCalledTimes(1);
+    expect(props.openInCurrent).toHaveBeenLastCalledWith("writer");
+  });
+
+  it("ends with checkpoints for this Bot's chat and the import preview, on its computer", async () => {
+    await mount({
+      data: device({
+        chats: [
+          sentChat(),
+          sentChat({ draftId: "chat-2", createdAt: 2, agentId: "agent-2" }),
+          sentChat({ draftId: "other", dotId: "scout", agentId: "agent-scout" }),
+        ],
+      }),
+    });
+    const form = testId("song-bot-settings-pane")!;
+    // Only this Bot's newest chat is offered to checkpoint, never another Bot's.
+    await expect
+      .element(page.getByTestId("fake-checkpoints"))
+      .toHaveTextContent("host:agent-2=Writer");
+    await expect.element(page.getByTestId("fake-import")).toHaveTextContent("host");
+    expect(form.contains(testId("fake-checkpoints"))).toBe(true);
+    // After the form's own sections, not above them.
+    const order = [...form.querySelectorAll("[data-testid]")].map((node) =>
+      node.getAttribute("data-testid"),
+    );
+    expect(order.indexOf("fake-checkpoints")).toBeGreaterThan(order.indexOf("song-settings-chats"));
+    expect(order.indexOf("fake-import")).toBeGreaterThan(order.indexOf("fake-checkpoints"));
   });
 
   it("opened at Computer, shows the Bot's computer settings for the chat shown beside it", async () => {

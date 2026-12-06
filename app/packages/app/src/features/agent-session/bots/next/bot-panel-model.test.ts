@@ -71,8 +71,8 @@ describe("the Bot panel's eight things", () => {
     // Routines are their own place: schedules, check-ins, responsibilities and tracked pages in
     // one list (they used to sit with the chats list in the form).
     expect(rows[1]!.target).toEqual({ kind: "routines" });
-    // Memory and Activity are not in the new layout yet: they open the current one.
-    expect(rows[2]!.target).toEqual({ kind: "current" });
+    // Memory is its own place; Activity is not in the new layout yet: it opens the current one.
+    expect(rows[2]!.target).toEqual({ kind: "upkeep", place: "memory" });
     expect(rows[3]).toMatchObject({ thing: "apps", on: true });
     expect(rows[4]!.target).toEqual({ kind: "group", group: "computer" });
     // Approvals are the computer's rules and auto-review, in the Computer part.
@@ -89,5 +89,29 @@ describe("the Bot panel's eight things", () => {
       chats: [],
     });
     expect(rows.map((row) => row.thing)).toContain("memory");
+  });
+
+  it("lists Skills, as its own place, only for a Bot that learns", () => {
+    const withPolicy = (learning: boolean) =>
+      botPanelRows({
+        dot: {
+          ...dot,
+          policy: { research: false, memory: true, connectedApps: false, learning },
+        },
+        chats: [],
+      });
+    expect(withPolicy(false).map((row) => row.thing)).not.toContain("skills");
+    const learns = withPolicy(true);
+    expect(learns.map((row) => row.thing)).toEqual([
+      "memory",
+      "skills",
+      "apps",
+      "computer",
+      "approvals",
+    ]);
+    expect(learns.find((row) => row.thing === "skills")!.target).toEqual({
+      kind: "upkeep",
+      place: "skills",
+    });
   });
 });

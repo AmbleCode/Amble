@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { SharedLocation } from "../kit/compat/expo-router/locations";
-import { FRAME_TABS, frameRoute, frameWidth, newBotIsOpen, ROUTINE_VIEWS } from "./frame-model";
+import {
+  FRAME_TABS,
+  frameRoute,
+  frameWidth,
+  newBotIsOpen,
+  ROUTINE_VIEWS,
+  UPKEEP_VIEWS,
+  upkeepIsOpen,
+} from "./frame-model";
 
 const at = (view: SharedLocation["view"], params: Record<string, string> = {}): SharedLocation => ({
   view,
@@ -59,6 +67,17 @@ describe("the new Bots layout", () => {
       kind: "routines",
     });
     expect(ROUTINE_VIEWS).toEqual(new Set(["routines", "routine", "routine-form"]));
+    // Memory and Skills are a place too: the lists, one skill and the note where a skill changes.
+    expect(frameRoute([at("bots"), at("memory", { botId: "writer" })])).toEqual({ kind: "upkeep" });
+    expect(frameRoute([at("bots"), at("skills")])).toEqual({ kind: "upkeep" });
+    expect(frameRoute([at("bots"), at("skills"), at("skill", { slug: "recap" })])).toEqual({
+      kind: "upkeep",
+    });
+    expect(frameRoute([at("bots"), at("skills"), at("skill-form")])).toEqual({ kind: "upkeep" });
+    expect(UPKEEP_VIEWS).toEqual(new Set(["memory", "skills", "skill", "skill-form"]));
+    expect(upkeepIsOpen([at("bots"), at("skills"), at("skill")])).toBe(true);
+    expect(upkeepIsOpen([at("bots"), at("routines")])).toBe(false);
+    expect(upkeepIsOpen([at("bots")])).toBe(false);
     expect(frameRoute([at("bots"), at("bot")])).toEqual({ kind: "not-here", view: "bot" });
   });
 

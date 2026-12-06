@@ -223,7 +223,13 @@ interface FakeOptions {
   serverId?: string;
   /** The owner approvals the host lists, in place of the usual two. */
   approvals?: unknown[];
+  /** The features the host advertises, in place of the usual three. */
+  features?: Record<string, boolean>;
+  /** More Bots in the host's Bots document. */
+  bots?: Array<{ id: string; name: string; instructions: string; spaceId: null }>;
 }
+
+const DIGEST = "a".repeat(64);
 
 /** A fake host call whose answer a test replaces. */
 type Loose = ReturnType<typeof vi.fn<(request: { action: string }) => Promise<unknown>>>;
@@ -236,6 +242,7 @@ function fakeHost(options: FakeOptions = {}) {
   let generation = 4;
   let current = document();
   current.chats.push(...((options.chats ?? []) as typeof current.chats));
+  current.bots.push(...((options.bots ?? []) as typeof current.bots));
   const pending =
     options.pending ??
     (options.questions ?? []).map((question) => ({
@@ -252,7 +259,11 @@ function fakeHost(options: FakeOptions = {}) {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: options.permissions ?? ["daemon.manage", "automation.manage", "workspace.write"],
-      features: { songOwnerApprovals: true, songKnowledge: true, songRuntime: true },
+      features: options.features ?? {
+        songOwnerApprovals: true,
+        songKnowledge: true,
+        songRuntime: true,
+      },
     }),
     fetchAgent: vi.fn(
       record("fetchAgent", async (input: { agentId: string }) => ({
@@ -288,6 +299,31 @@ function fakeHost(options: FakeOptions = {}) {
     ),
     songKnowledge: vi.fn(
       record("songKnowledge", async (request: { action: string; agentId: string }) => {
+        if (request.action === "list_skills") {
+          return {
+            type: "skills",
+            skills:
+              request.agentId === AGENT_A
+                ? [
+                    { id: "weekly-recap", name: "Weekly recap", revision: DIGEST },
+                    { id: "shared", projectId: "p1", name: "Shared", revision: DIGEST },
+                  ]
+                : [{ id: "weekly-recap", name: "Weekly recap", revision: DIGEST }],
+          };
+        }
+        if (request.action === "read_skill") {
+          const read = request as unknown as { skillId: string; projectId?: string };
+          return {
+            type: "skill",
+            skill: {
+              id: read.skillId,
+              ...(read.projectId ? { projectId: read.projectId } : {}),
+              name: "Weekly recap",
+              revision: DIGEST,
+              content: "Summarise the week. Token sk-abcdefghijklmnopqrstuvwx1234567890.",
+            },
+          };
+        }
         if (request.action === "save_memory") {
           const saved = request as unknown as { memoryId: string; text: string; enabled: boolean };
           return {
@@ -410,7 +446,7 @@ function hasAction(request: unknown, action: string): boolean {
 
 /** Host requests that change something. Reads (`list`, `get`, `snapshot`, inspect) are left out. */
 function changes(sent: Sent): string[] {
-  const reads = new Set(["list", "get", "snapshot"]);
+  const reads = new Set(["list", "get", "snapshot", "list_skills", "read_skill"]);
   return sent
     .filter(([method, request]) => {
       if (["fetchAgent", "scheduleInspect", "scheduleList"].includes(method)) return false;
@@ -1304,6 +1340,185 @@ describe("memories", () => {
   });
 });
 
+describe("a memory added to one Bot", () => {
+  let clear: (() => void) | null = null;
+  afterEach(() => {
+    clear?.();
+    clear = null;
+  });
+  const savesOf = (sent: Sent) =>
+    sent.filter(([, request]) => hasAction(request, "save_memory")).map(([, request]) => request);
+
+  it("is an explicit save on the Bot's own agent, new at revision 0", async () => {
+    const { sent } = fakeHost();
+    clear = memory.scopeMemoriesTo("writer");
+    const added = await memory.createMemory("", "me", { content: "  Greet by name.\nThen ask.  " });
+    expect(added).toMatchObject({ content: "Greet by name.\nThen ask.", enabled: true });
+    const [request] = savesOf(sent) as Array<Record<string, unknown>>;
+    expect(request).toMatchObject({
+      action: "save_memory",
+      agentId: AGENT_A,
+      expectedRevision: 0,
+      title: "Greet by name.",
+      text: "Greet by name.\nThen ask.",
+      enabled: true,
+    });
+    expect(typeof request!.memoryId).toBe("string");
+    expect(savesOf(sent)).toHaveLength(1);
+  });
+
+  it("is refused with no Bot to keep it, an empty or too long text, an unknown or unstarted Bot", async () => {
+    const { sent } = fakeHost({
+      bots: [{ id: "idle", name: "Idle", instructions: "", spaceId: null }],
+    });
+    await expect(memory.createMemory("", "me", { content: "x" })).rejects.toMatchObject({
+      status: 501,
+    });
+    clear = memory.scopeMemoriesTo("writer");
+    await expect(memory.createMemory("", "me", { content: "   " })).rejects.toMatchObject({
+      status: 422,
+      code: "MEMORY_EMPTY",
+    });
+    await expect(
+      memory.createMemory("", "me", { content: "x".repeat(memory.MEMORY_MAX_CHARACTERS + 1) }),
+    ).rejects.toMatchObject({ status: 422, code: "MEMORY_TOO_LONG" });
+    clear();
+    clear = memory.scopeMemoriesTo("ghost");
+    await expect(memory.createMemory("", "me", { content: "x" })).rejects.toMatchObject({
+      status: 404,
+    });
+    clear();
+    clear = memory.scopeMemoriesTo("idle");
+    await expect(memory.createMemory("", "me", { content: "x" })).rejects.toMatchObject({
+      status: 409,
+      code: "MEMORY_BOT_NOT_STARTED",
+    });
+    expect(savesOf(sent)).toEqual([]);
+  });
+
+  it("is never made on a host without Bot knowledge", async () => {
+    const { sent } = fakeHost({ features: {} });
+    clear = memory.scopeMemoriesTo("writer");
+    await expect(memory.createMemory("", "me", { content: "x" })).rejects.toMatchObject({
+      status: 501,
+    });
+    expect(savesOf(sent)).toEqual([]);
+  });
+
+  it("is kept once: a retry after an unknown outcome sends the same memory id", async () => {
+    const { client } = fakeHost();
+    clear = memory.scopeMemoriesTo("writer");
+    const tried = () =>
+      (client.songKnowledge as unknown as Loose).mock.calls
+        .map(([request]) => request as unknown as { action: string; memoryId: string })
+        .filter((request) => request.action === "save_memory")
+        .map((request) => request.memoryId);
+    (client.songKnowledge as unknown as Loose).mockRejectedValueOnce(new Error("socket closed"));
+    await expect(memory.createMemory("", "me", { content: "Be kind." })).rejects.toMatchObject({
+      status: 409,
+      code: "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+    });
+    await memory.createMemory("", "me", { content: "Be kind." });
+    const [first, second] = tried();
+    expect(first).toBeTruthy();
+    expect(second).toBe(first);
+    // Once kept, the same words are a new memory.
+    await memory.createMemory("", "me", { content: "Be kind." });
+    expect(tried()[2]).not.toBe(first);
+  });
+
+  it("reads only the scoped Bot's memories", async () => {
+    fakeHost();
+    expect((await memory.listMemories("", "me")).memories.map((row) => row.id)).toEqual(["m-tone"]);
+    clear = memory.scopeMemoriesTo("scout");
+    expect((await memory.listMemories("", "me")).memories).toEqual([]);
+    clear();
+    clear = memory.scopeMemoriesTo("writer");
+    expect((await memory.listMemories("", "me")).memories.map((row) => row.id)).toEqual(["m-tone"]);
+    clear();
+    clear = null;
+    expect(memory.memoryScope()).toBeNull();
+  });
+
+  it("never shows a memory as waiting for a review the host has no way to give", async () => {
+    fakeHost();
+    const { memories } = await memory.listMemories("", "me");
+    expect(memories.every((row) => row.reviewState === "confirmed")).toBe(true);
+  });
+
+  it("is deleted only where it is kept, with no confirmation of its own to skip", async () => {
+    const { sent } = fakeHost();
+    // The shared screen asks the person first; the seam sends one delete for the id it was given.
+    await memory.deleteMemory("", "me", "m-tone");
+    expect(
+      sent.filter(([, request]) => hasAction(request, "delete_memory")).map(([, r]) => r),
+    ).toEqual([
+      { action: "delete_memory", agentId: AGENT_A, memoryId: "m-tone", expectedRevision: 3 },
+    ]);
+  });
+});
+
+describe("skills, read and never written", () => {
+  it("lists each skill once with the Bots that offer it, sorted by name", async () => {
+    const { sent } = fakeHost();
+    const { skills: listed, nextCursor } = await skills.listSkills("");
+    expect(nextCursor).toBeNull();
+    expect(listed.map((skill) => [skill.slug, skill.title, skill.botIds])).toEqual([
+      ["p1:shared", "Shared", ["writer"]],
+      ["weekly-recap", "Weekly recap", ["writer", "scout"]],
+    ]);
+    // Nobody may change one from here: no owner, so no edit or delete is offered.
+    expect(listed.every((skill) => skill.ownerId === null && !skill.usableOnYourBots)).toBe(true);
+    expect(changes(sent)).toEqual([]);
+  });
+
+  it("is empty with no computer and on a host without Bot knowledge", async () => {
+    bindSeamHost(null);
+    expect(await skills.listSkills("")).toEqual({ skills: [], nextCursor: null });
+    fakeHost({ features: {} });
+    expect(await skills.listSkills("")).toEqual({ skills: [], nextCursor: null });
+  });
+
+  it("reads one skill's words from the host, with credential-shaped text hidden", async () => {
+    const { sent } = fakeHost();
+    const skill = await skills.getSkill("", "p1:shared");
+    expect(skill.title).toBe("Shared");
+    expect(skill.instructions).toContain("Summarise the week.");
+    expect(skill.instructions).not.toContain("sk-abcdefghijklmnopqrstuvwx1234567890");
+    expect(
+      sent.filter(([, request]) => hasAction(request, "read_skill")).map(([, request]) => request),
+    ).toEqual([{ action: "read_skill", agentId: AGENT_A, skillId: "shared", projectId: "p1" }]);
+    await expect(skills.getSkill("", "nope")).rejects.toMatchObject({
+      status: 404,
+      code: "SKILL_NOT_FOUND",
+    });
+  });
+
+  it("keeps a Bot whose skills cannot be read from hiding another's", async () => {
+    const { client } = fakeHost();
+    (client.songKnowledge as unknown as Loose).mockRejectedValueOnce(
+      new Error("SONG_KNOWLEDGE_DENIED"),
+    );
+    const { skills: listed } = await skills.listSkills("");
+    expect(listed.map((skill) => skill.botIds)).toEqual([["scout"]]);
+  });
+
+  it("only ever asks the host to list or read skills, and refuses every write", async () => {
+    const source = readFileSync(path.join(HERE, "api", "skills.ts"), "utf8");
+    const actions = [...source.matchAll(/action:\s*"(\w+)"/g)].map((match) => match[1]);
+    expect([...new Set(actions)].sort()).toEqual(["list_skills", "read_skill"]);
+    const { sent } = fakeHost();
+    for (const write of [
+      () => skills.replaceSkill("", "s", {}),
+      () => skills.deleteSkill("", "s"),
+      () => skills.replaceSkillTeamGrants("", "s", {}),
+    ]) {
+      await expect(write()).rejects.toMatchObject({ status: 501 });
+    }
+    expect(sent).toEqual([]);
+  });
+});
+
 describe("conversations", () => {
   it("send a message to the chat's agent on its own computer", async () => {
     const { sent } = fakeHost();
@@ -1431,6 +1646,9 @@ describe("declined writes", () => {
       "offeredDecisions",
       "listApprovalsInChat",
       "cadenceSentence",
+      "scopeMemoriesTo",
+      "memoryScope",
+      "skillKey",
     ]);
     const untyped: string[] = [];
     for (const bound of [false, true]) {

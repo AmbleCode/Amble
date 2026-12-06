@@ -53,6 +53,7 @@ const files = [
   "next/bot-panel.browser.test.tsx",
   "next/needs-you.browser.test.tsx",
   "next/routines.browser.test.tsx",
+  "next/upkeep.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,
