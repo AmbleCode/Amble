@@ -6,6 +6,7 @@ import { queryClient } from "@/data/query-client";
 export { queryClient };
 import type { QueryKey } from "@tanstack/react-query";
 import type { DirectoryAppEntry } from "../upstream/base/mobile/src/api/generated/model";
+import { router } from "../kit/compat/expo-router";
 import { notAvailable } from "./errors";
 import { principal } from "./principal";
 
@@ -78,4 +79,70 @@ export async function pressDirectory(
 }
 export async function requestedApps(): Promise<Set<string>> {
   return new Set();
+}
+
+// Company sign-in: nobody is held out of a computer they own, and there is no company to link.
+export const HELD_OUT = "";
+export function heldOut(_signIn?: { required: boolean; met: boolean }): boolean {
+  return false;
+}
+export function linkButtons(
+  _providers: readonly unknown[],
+): { providerId: string; title: string }[] {
+  return [];
+}
+export async function companySignInTicket(_providerId?: string): Promise<never> {
+  throw notAvailable("Signing in through a company");
+}
+export async function linkCompanyAccount(..._args: unknown[]): Promise<never> {
+  throw notAvailable("Linking a company account");
+}
+export const onCompanyLinked: (listener: Listener) => () => void = none;
+
+/** Which Home the person sees: signed in is a connected computer, and nothing holds them out. */
+export type HomeView = "signed-out" | "in-no-organization" | "held-out" | "working";
+export function homeView(
+  signedIn: boolean,
+  _organizationsError?: string,
+  _companySignIn?: { required: boolean; met: boolean },
+): HomeView {
+  return signedIn ? "working" : "signed-out";
+}
+
+/** The frame shows the chat itself, so no conversation is on screen here. */
+export function shownConversation(): string | null {
+  return null;
+}
+
+/**
+ * Opening a conversation. One Bot opens that Bot's chat in the frame. A group of Bots is a project
+ * with its Coordinator in Amble, made in Amble's own screens, so it is refused here.
+ */
+export async function openConversationWith(
+  bot: string | string[],
+  _fromSheet = false,
+): Promise<void> {
+  const ids = typeof bot === "string" ? [bot] : bot;
+  const [only] = ids;
+  if (!only || ids.length !== 1) throw notAvailable("Starting a group chat from here");
+  router.push({ pathname: "/bot", params: { botId: only } });
+}
+/** The frame draws one conversation at a time itself: no pane of the list's own. */
+export function openInPane(_show: (channelId: string) => void): () => void {
+  return () => undefined;
+}
+
+/** The list never lays out two panes: the frame's columns are its own. */
+export const WIDE = Number.POSITIVE_INFINITY;
+export const READING = 640;
+export function sideRoom(width: number, least = 0): number {
+  return Math.max(least, Math.floor((width - READING) / 2));
+}
+export function useTopRoom(): number {
+  return 0;
+}
+
+/** The full conversation screen is never drawn (see `WIDE`). */
+export function Conversation(_props: { channelId?: string; inPane?: boolean }): null {
+  return null;
 }

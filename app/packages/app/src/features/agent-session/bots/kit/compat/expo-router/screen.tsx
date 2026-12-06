@@ -32,6 +32,13 @@ export interface ScreenOptions {
   headerSearchBarOptions?: {
     placeholder?: string;
     onChangeText?: (event: { nativeEvent: { text: string } }) => void;
+    /** Where a platform draws its search button, and its colors: the frame's header has its own. */
+    placement?: string;
+    headerIconColor?: string;
+    textColor?: string;
+    hintTextColor?: string;
+    onCancelButtonPress?: () => void;
+    onClose?: () => void;
   };
   headerLeft?: () => ReactNode;
   headerRight?: () => ReactNode;

@@ -1,6 +1,7 @@
 // The new Bots layout's rules: its widths, its compact tabs, and what happens when a shared screen
 // asks to go somewhere. Kept apart from the frame so each is a plain function.
 import type { SharedLocation, SharedView } from "../kit/compat/expo-router/locations";
+import { roomProjectOf } from "../seams/room-id";
 
 /** The three widths the frame lays out for (`DESIGN.md` §2). */
 export type FrameWidth = "wide" | "medium" | "compact";
@@ -45,6 +46,12 @@ export type FrameRoute =
   | { kind: "upkeep" }
   /** A chat a shared screen opened: the Bot it belongs to and the chat's agent. */
   | { kind: "open-chat"; botId: string; channelId: string }
+  /** A chat of the Chats list, named by its own id (a Bot's chat link): the frame finds its Bot. */
+  | { kind: "open-conversation"; channelId: string }
+  /** A project's team chat: the room, with its Coordinator. */
+  | { kind: "open-room"; projectId: string }
+  /** The Chats list's "New chat": which Bot to talk to, shown in place. */
+  | { kind: "new-chat" }
   | { kind: "needs-you"; requestId: string | null }
   | { kind: "not-here"; view: SharedView };
 
@@ -79,6 +86,11 @@ export function routinesAreOpen(stack: readonly SharedLocation[]): boolean {
   return top !== undefined && ROUTINE_VIEWS.has(top.view);
 }
 
+/** Whether New chat is the top of the shared stack: it stays there and the frame draws its place. */
+export function newChatIsOpen(stack: readonly SharedLocation[]): boolean {
+  return stack.at(-1)?.view === "new-conversation";
+}
+
 const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
 /** The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`. */
 const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
@@ -104,8 +116,13 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
   if (top.view === "bot-setup" && top.params.botId)
     return { kind: "bot-panel", botId: top.params.botId };
+  const roomId = top.view === "conversation" ? roomProjectOf(top.params.channelId ?? "") : null;
+  if (roomId) return { kind: "open-room", projectId: roomId };
   if (top.view === "conversation" && top.params.agentId && top.params.channelId)
     return { kind: "open-chat", botId: top.params.agentId, channelId: top.params.channelId };
+  if (top.view === "conversation" && top.params.channelId)
+    return { kind: "open-conversation", channelId: top.params.channelId };
+  if (top.view === "new-conversation") return { kind: "new-chat" };
   if (top.view === "new-bot") return { kind: "new-bot" };
   if (ROUTINE_VIEWS.has(top.view)) return { kind: "routines" };
   if (UPKEEP_VIEWS.has(top.view)) return { kind: "upkeep" };

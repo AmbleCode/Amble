@@ -6,6 +6,7 @@ import {
   answerKeyOf,
   chooseFrameHost,
   deviceBotOrder,
+  deviceRooms,
   seamAgentsOf,
   seamQuestionsOf,
 } from "./host-binding";
@@ -146,5 +147,59 @@ describe("the device's Bots order", () => {
     expect(order.slice(0, 3)).toEqual(["c", "a", "b"]);
     expect(order).toContain("d");
     expect(order).toHaveLength(4);
+  });
+});
+
+describe("team chats", () => {
+  it("list each project with its Coordinator first once it exists, and its newest chat's agent", () => {
+    const project = {
+      id: "p1",
+      name: " Launch ",
+      spaceId: null,
+      dotIds: ["writer", "scout", "gone"],
+    };
+    const base = data({
+      dots: [dot("writer"), dot("scout")],
+      projects: [project, { id: "p2", name: "", spaceId: null, dotIds: [] }],
+    });
+    // No Coordinator yet: the project is still listed, with only its Bots.
+    expect(deviceRooms(base)).toEqual([
+      {
+        id: "p1",
+        name: "Launch",
+        coordinatorId: "coordinator-p1",
+        botIds: ["writer", "scout"],
+        agentId: null,
+        createdAt: 0,
+      },
+      {
+        id: "p2",
+        name: "Project",
+        coordinatorId: "coordinator-p2",
+        botIds: [],
+        agentId: null,
+        createdAt: 0,
+      },
+    ]);
+    const coordinatorChat = (draftId: string, createdAt: number, agentId: string): DotChat => ({
+      ...chat("coordinator-p1", "host", createdAt),
+      draftId,
+      agentId,
+    });
+    const withCoordinator = data({
+      dots: [dot("writer"), dot("scout"), dot("coordinator-p1")],
+      projects: [project],
+      chats: [coordinatorChat("old", 1, "agent-old"), coordinatorChat("new", 5, "agent-new")],
+    });
+    expect(deviceRooms(withCoordinator)).toEqual([
+      {
+        id: "p1",
+        name: "Launch",
+        coordinatorId: "coordinator-p1",
+        botIds: ["coordinator-p1", "writer", "scout"],
+        agentId: "agent-new",
+        createdAt: 5,
+      },
+    ]);
   });
 });

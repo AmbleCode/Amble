@@ -193,6 +193,8 @@ describe("the class table", () => {
         unresolved.push(`${path.relative(BASE, file)}: ${token}`);
       }
       for (const name of source.match(/\bIcon[A-Z][A-Za-z0-9]*\b/g) ?? []) {
+        // `IconButton` is a kit component that starts with the same word, not an icon.
+        if (name === "IconButton") continue;
         if (/\bfrom\s+["'][^"']*icons["']/.test(source) && !(name in icons)) {
           missingIcons.push(`${path.relative(BASE, file)}: ${name}`);
         }

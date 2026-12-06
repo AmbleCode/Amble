@@ -1536,6 +1536,17 @@ describe("conversations", () => {
       conversations.createConversation("", { botIds: ["writer"] }),
     ).rejects.toMatchObject({ status: 501 });
   });
+
+  it("never send a message to a team chat from a list: it is refused and nothing is sent", async () => {
+    const { sent } = fakeHost();
+    await expect(
+      conversations.sendConversationMessage("", "room:p1", { id: "m", text: "Hi team" }),
+    ).rejects.toMatchObject({ status: 501 });
+    await expect(
+      conversations.addConversationMember("", "room:p1", { botId: "writer" }),
+    ).rejects.toMatchObject({ status: 501 });
+    expect(sent).toEqual([]);
+  });
 });
 
 describe("declined writes", () => {

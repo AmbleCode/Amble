@@ -35,12 +35,16 @@ import {
 } from "../kit/compat/expo-router";
 import { NativeTabs } from "../kit/compat/expo-router/native-tabs";
 import type { CreateBotHost } from "../create-bot";
+import { dotsRepository } from "../device-store";
 import { MascotChoiceProvider } from "../mascot-choice";
 import { MascotStatusProvider } from "../mascot-status";
+import { selectProjectCoordinator } from "../project-room/coordinator";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
+import { resolveChatRoute, type ChatRoute } from "./chat-route";
+import { ChatsPlace } from "./chats-place";
 import { BotsHome, HomeMessage } from "./home";
 import { botsColor } from "../kit/tokens";
 import type { SpecialistSettingsGroup } from "../dot-home";
@@ -53,6 +57,7 @@ import {
   FRAME_TABS,
   frameRoute,
   newBotIsOpen,
+  newChatIsOpen,
   routinesAreOpen,
   upkeepIsOpen,
   frameWidth,
@@ -156,6 +161,8 @@ interface ColumnProps {
   notify(message: string): void;
   /** Opens Home beside the column; on a phone the Bots tab is Home. */
   openHome?: () => void;
+  /** Opens the Chats list beside the column; on a phone Chats is a tab. */
+  openChats?: () => void;
   /** Home's message box, which leads the Bots tab on a phone. */
   message?: ReactNode;
 }
@@ -170,6 +177,7 @@ function BotsColumn({
   openInCurrent,
   notify,
   openHome,
+  openChats,
   message,
 }: ColumnProps & {
   /** On a phone the column is the whole Bots tab. */
@@ -207,6 +215,11 @@ function BotsColumn({
       <View style={styles.footer}>
         {openHome && !full ? (
           <HomeButton hostId={hostId} loading={loading} open={openHome} />
+        ) : null}
+        {openChats && !full ? (
+          <Button variant="ghost" size="sm" onPress={openChats} testID="bots-next-open-chats">
+            {t("Chats")}
+          </Button>
         ) : null}
         <HiddenBots enabled={Boolean(hostId)} notify={notify} />
         <Button variant="ghost" size="sm" onPress={turnOff} testID="bots-next-turn-off">
@@ -442,6 +455,8 @@ function FrameBody({
   const [notice, setNotice] = useState("");
   /** Home beside the column, and the request its Needs you opened at; null shows the Bot. */
   const [home, setHome] = useState<{ requestId: string | null } | null>(null);
+  /** The Chats list beside the column (a phone has it as a tab). */
+  const [chatsOpen, setChatsOpen] = useState(false);
   /** Text Home's Continue put in a Bot's chat, once, unsent. */
   const [textRequest, setTextRequest] = useState<{
     dotId: string;
@@ -485,6 +500,47 @@ function FrameBody({
       stop();
     };
   }, [t]);
+  // A row of the Chats list or of a Bot's Activity, carried out: that Bot's chat, or a team chat,
+  // which is the project's Coordinator's chat.
+  const showChatRoute = useCallback(
+    (route: ChatRoute) => {
+      // A team chat is the project's room, which is its Coordinator's chat: opening it makes the
+      // Coordinator the first time, as the current layout does, and adds nothing to the project
+      // and gives no grant.
+      const found = resolveChatRoute(route, dataRef.current, BOT_LIMIT);
+      if (found.kind !== "show") {
+        setNotice(
+          found.kind === "limit"
+            ? t("Bot limit reached. Delete a bot before adding another.")
+            : t("This part is not in the new layout yet."),
+        );
+        return;
+      }
+      const { makeCoordinatorFor } = found;
+      if (
+        makeCoordinatorFor &&
+        !dotsRepository.change((current) => selectProjectCoordinator(current, makeCoordinatorFor))
+      ) {
+        setNotice(t("The Bot could not be made. Try again."));
+        return;
+      }
+      setBotId(found.botId);
+      setChatPushed(true);
+      setHome(null);
+      setChatsOpen(false);
+      setNotice("");
+      if (found.chat) {
+        setChatRequest({
+          dotId: found.botId,
+          key: nextChatKey(),
+          action: "open",
+          chat: found.chat,
+        });
+        setPanel(null);
+      }
+    },
+    [nextChatKey, t],
+  );
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
@@ -494,6 +550,8 @@ function FrameBody({
     // The routines list, a routine and its form stay on the stack: the place draws them. So do
     // Memory, Skills, a skill and the skill note.
     if (route.kind === "routines" || route.kind === "upkeep") return;
+    // New chat stays on the stack too: the place draws the choice of whom to talk to.
+    if (route.kind === "new-chat") return;
     // New Bot stays on the stack too. Opening it makes the unnamed Bot the screen names, unless the
     // device already holds as many Bots as it can.
     if (route.kind === "new-bot") {
@@ -524,29 +582,19 @@ function FrameBody({
       return;
     }
     sharedNavigation.reset(stack[0]);
-    if (route.kind === "open-chat") {
-      // A row of a Bot's Activity opened one of its chats: show that Bot with that chat.
-      const chat = dataRef.current.chats.find(
-        (row) => row.dotId === route.botId && row.agentId === route.channelId,
-      );
-      if (!dataRef.current.dots.some((row) => row.id === route.botId)) {
-        setNotice(t("This part is not in the new layout yet."));
-        return;
-      }
-      setBotId(route.botId);
-      setChatPushed(true);
-      setHome(null);
-      setNotice("");
-      if (chat) {
-        setChatRequest({ dotId: route.botId, key: nextChatKey(), action: "open", chat });
-        setPanel(null);
-      }
+    if (
+      route.kind === "open-room" ||
+      route.kind === "open-conversation" ||
+      route.kind === "open-chat"
+    ) {
+      showChatRoute(route);
       return;
     }
     if (opensBot(route)) {
       setBotId(route.botId);
       setChatPushed(true);
       setHome(null);
+      setChatsOpen(false);
       setNotice("");
       if (route.kind === "bot-panel") {
         panelSequence.current += 1;
@@ -555,7 +603,7 @@ function FrameBody({
     } else {
       setNotice(t("This part is not in the new layout yet."));
     }
-  }, [nextChatKey, size, stack, t]);
+  }, [nextChatKey, showChatRoute, size, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
   const shownId = botId ?? (size === "compact" ? null : data.selectedDotId);
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
@@ -566,10 +614,17 @@ function FrameBody({
   // shared stack. A Bot New Bot made and nobody named stays, as today's New Bot leaves it.
   const leaveRoutines = useCallback(() => {
     const { stack: shared } = sharedNavigation.getState();
-    if ((routinesAreOpen(shared) || upkeepIsOpen(shared) || newBotIsOpen(shared)) && shared[0]) {
+    if (
+      (routinesAreOpen(shared) ||
+        upkeepIsOpen(shared) ||
+        newBotIsOpen(shared) ||
+        newChatIsOpen(shared)) &&
+      shared[0]
+    ) {
       sharedNavigation.reset(shared[0]);
     }
     leaveNewBot();
+    setChatsOpen(false);
   }, []);
   const showBot = useCallback(
     (id: string) => {
@@ -585,6 +640,12 @@ function FrameBody({
     setHome({ requestId: null });
   }, [leaveRoutines]);
   const closeHome = useCallback(() => setHome(null), []);
+  // The Chats list takes the chat's place beside the column; any other place closes it again.
+  const openChats = useCallback(() => {
+    leaveRoutines();
+    setHome(null);
+    setChatsOpen(true);
+  }, [leaveRoutines]);
   // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
   // nothing sent. The request is applied once, after the composer's draft has loaded.
   const continueTo = useCallback(
@@ -685,6 +746,7 @@ function FrameBody({
     openInCurrent: toCurrent,
     notify: setNotice,
     openHome,
+    openChats,
   };
   const shownNotice = notice || rosterNotice;
   const noticeRow = shownNotice ? (
@@ -739,6 +801,9 @@ function FrameBody({
   const upkeepOpen = upkeepIsOpen(stack);
   const newBotOpen = newBotIsOpen(stack);
   const newBotPlace = <NewBotPlace close={leaveRoutines} />;
+  const newChatOpen = newChatIsOpen(stack);
+  const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
+  const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
   const routinesPlace = (
     <RoutinesPlace
       stack={stack}
@@ -774,9 +839,10 @@ function FrameBody({
 
   // A phone: the routines, Memory or Skills place, a pushed chat, or the tabs, in that order.
   const compactBody = () => {
-    if (routinesOpen || upkeepOpen || newBotOpen) {
+    if (routinesOpen || upkeepOpen || newBotOpen || newChatOpen) {
       let place = routinesPlace;
-      if (newBotOpen) place = newBotPlace;
+      if (newChatOpen) place = newChatPlace;
+      else if (newBotOpen) place = newBotPlace;
       else if (upkeepOpen) place = upkeepPlace;
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
@@ -804,7 +870,9 @@ function FrameBody({
   };
   // Beside the column: the routines place, Home, or the Bot's chat takes the chat's place.
   const mainPlace = () => {
+    if (newChatOpen) return <View style={styles.place}>{newChatPlace}</View>;
     if (newBotOpen) return <View style={styles.place}>{newBotPlace}</View>;
+    if (chatsOpen) return <View style={styles.place}>{chatsPlace}</View>;
     if (upkeepOpen) return <View style={styles.place}>{upkeepPlace}</View>;
     if (routinesOpen) return <View style={styles.place}>{routinesPlace}</View>;
     if (home || !dot) {

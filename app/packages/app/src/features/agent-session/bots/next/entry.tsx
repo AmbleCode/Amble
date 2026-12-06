@@ -29,7 +29,13 @@ import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
 import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
 import { BotsFrame } from "./frame";
 import { nameStartedBot } from "./new-bot";
-import { chooseFrameHost, deviceBotOrder, seamAgentsOf, seamQuestionsOf } from "./host-binding";
+import {
+  chooseFrameHost,
+  deviceBotOrder,
+  deviceRooms,
+  seamAgentsOf,
+  seamQuestionsOf,
+} from "./host-binding";
 import { leavePreviewForSession, setDeviceBotsLayout } from "./switch";
 
 const ALL_KINDS = Object.keys(KINDS) as Kind[];
@@ -53,6 +59,7 @@ function useFrameHost(serverId: string | null) {
       questions: () =>
         seamQuestionsOf(session()?.pendingPermissions ?? new Map(), session()?.agents ?? new Map()),
       botOrder: () => deviceBotOrder(repository.getSnapshot().data),
+      rooms: () => deviceRooms(repository.getSnapshot().data),
       removeBot: frameBotRemoval(t, (message) => toast?.error(message)),
       confirmRoutineRun: confirmRoutineRun(t),
       nameNewBot: nameStartedBot,

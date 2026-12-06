@@ -54,7 +54,13 @@ import { listTeamBots } from "./api/team-bots";
 import { listTeams } from "./api/teams";
 import { authClient } from "./auth";
 import { ApiError } from "./errors";
-import { bindSeamHost, type SeamAgent, type SeamClient, type SeamQuestion } from "./host";
+import {
+  bindSeamHost,
+  type SeamAgent,
+  type SeamClient,
+  type SeamQuestion,
+  type SeamRoom,
+} from "./host";
 import { kindsForPush, liveOptions, POLL_MS } from "./live";
 import { orderBots } from "./order";
 import { principal } from "./principal";
@@ -134,6 +140,7 @@ interface FakeOptions {
   features?: Record<string, boolean>;
   agents?: SeamAgent[];
   questions?: SeamQuestion[];
+  rooms?: SeamRoom[];
   /** Approvals the host lists after the usual two. */
   moreApprovals?: Record<string, unknown>[];
 }
@@ -266,6 +273,7 @@ function fakeHost(options: FakeOptions = {}) {
     client: client as unknown as SeamClient,
     agents: () => options.agents ?? [],
     questions: () => options.questions ?? [],
+    ...(options.rooms ? { rooms: () => options.rooms ?? [] } : {}),
   });
   return { client, calls };
 }
@@ -457,6 +465,60 @@ describe("conversations", () => {
     expect((await listConversations("", { q: "launch" })).conversations).toHaveLength(1);
     expect((await getConversation("", "chat-2")).conversation).toMatchObject({ name: "Prices" });
     await expect(getConversation("", "missing")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("list a project's team chat beside the Bots' chats, read only", async () => {
+    const room: SeamRoom = {
+      id: "p1",
+      name: "Launch",
+      coordinatorId: "coordinator-p1",
+      botIds: ["coordinator-p1", "writer"],
+      agentId: AGENT_B,
+      createdAt: 3_000,
+    };
+    const { calls } = fakeHost({
+      rooms: [room],
+      agents: [
+        { id: AGENT_B, title: null, running: true, updatedAt: 9_000, lastMessage: "Handed off" },
+      ],
+    });
+    const all = await listConversations("");
+    const team = all.conversations.find((row) => row.id === "room:p1");
+    expect(team).toMatchObject({
+      name: "Launch",
+      botIds: ["coordinator-p1", "writer"],
+      lastMessage: "Handed off",
+      busy: true,
+      canRename: false,
+    });
+    // It is found by name, and under any of its Bots, and nowhere else.
+    expect(
+      (await listConversations("", { q: "launch" })).conversations.map((row) => row.id),
+    ).toContain("room:p1");
+    expect(
+      (await listConversations("", { botId: "writer" })).conversations.map((row) => row.id),
+    ).toContain("room:p1");
+    expect(
+      (await listConversations("", { botId: "scout" })).conversations.map((row) => row.id),
+    ).not.toContain("room:p1");
+    expect((await getConversation("", "room:p1")).conversation).toMatchObject({ name: "Launch" });
+    // The Coordinator's own chats are the team's: no Bot's chat is listed for it as well.
+    bindSeamHost(null);
+    fakeHost({ rooms: [{ ...room, coordinatorId: "writer" }] });
+    expect((await listConversations("")).conversations.map((row) => row.id)).toEqual([
+      "room:p1",
+      "chat-2",
+    ]);
+    bindSeamHost(null);
+    fakeHost({ rooms: [room] });
+    await expect(getConversation("", "room:other")).rejects.toMatchObject({ status: 404 });
+    // A host with no team chats lists none; reading sent no change.
+    expect(calls.filter((call) => !call.startsWith("songBots:get"))).toEqual([]);
+    bindSeamHost(null);
+    fakeHost();
+    expect((await listConversations("")).conversations.some((row) => row.id === "room:p1")).toBe(
+      false,
+    );
   });
 
   it("page with cursors", async () => {

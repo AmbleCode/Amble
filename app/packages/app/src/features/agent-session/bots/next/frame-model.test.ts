@@ -5,6 +5,7 @@ import {
   frameRoute,
   frameWidth,
   newBotIsOpen,
+  newChatIsOpen,
   ROUTINE_VIEWS,
   UPKEEP_VIEWS,
   upkeepIsOpen,
@@ -101,11 +102,27 @@ describe("the new Bots layout", () => {
         at("conversation", { channelId: "agent-1", agentId: "writer" }),
       ]),
     ).toEqual({ kind: "open-chat", botId: "writer", channelId: "agent-1" });
-    // A conversation with no Bot or no chat named has nowhere to open.
-    expect(frameRoute([at("bots"), at("conversation", { channelId: "agent-1" })])).toEqual({
+    // A conversation of the Chats list names only its own id: the frame finds the Bot.
+    expect(frameRoute([at("bots"), at("conversation", { channelId: "chat-1" })])).toEqual({
+      kind: "open-conversation",
+      channelId: "chat-1",
+    });
+    // A team chat is a project's room, never a Bot's chat.
+    expect(frameRoute([at("bots"), at("conversation", { channelId: "room:p1" })])).toEqual({
+      kind: "open-room",
+      projectId: "p1",
+    });
+    expect(
+      frameRoute([at("bots"), at("conversation", { channelId: "room:p1", agentId: "writer" })]),
+    ).toEqual({ kind: "open-room", projectId: "p1" });
+    // A conversation with no chat named has nowhere to open.
+    expect(frameRoute([at("bots"), at("conversation")])).toEqual({
       kind: "not-here",
       view: "conversation",
     });
+    expect(frameRoute([at("bots"), at("new-conversation")])).toEqual({ kind: "new-chat" });
+    expect(newChatIsOpen([at("bots"), at("new-conversation")])).toBe(true);
+    expect(newChatIsOpen([at("bots"), at("conversations")])).toBe(false);
     expect(upkeepIsOpen([at("bots"), at("skills"), at("skill")])).toBe(true);
     expect(upkeepIsOpen([at("bots"), at("routines")])).toBe(false);
     expect(upkeepIsOpen([at("bots")])).toBe(false);

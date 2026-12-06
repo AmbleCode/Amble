@@ -10,9 +10,10 @@ import type {
   SendConversationMessageRequest,
   SentConversationMessage,
 } from "../../upstream/base/mobile/src/api/generated/model";
-import { ApiError, declined } from "../errors";
-import { currentSeamHost, requireHost, sendToHost, type SeamAgent } from "../host";
+import { ApiError, declined, notAvailable } from "../errors";
+import { currentSeamHost, requireHost, sendToHost, type SeamAgent, type SeamRoom } from "../host";
 import { principal } from "../principal";
+import { roomConversationId, roomProjectOf } from "../room-id";
 import { chatAgentOnHost, page, readBotsDocument, type SongChat } from "./shared";
 
 function summaryOf(chat: SongChat, agent: SeamAgent | undefined): ConversationSummary {
@@ -38,6 +39,33 @@ function summaryOf(chat: SongChat, agent: SeamAgent | undefined): ConversationSu
   };
 }
 
+/** A project's team chat: the Coordinator routes and hands off, so it is one chat of the team. */
+function roomSummary(room: SeamRoom, agent: SeamAgent | undefined): ConversationSummary {
+  return {
+    id: roomConversationId(room.id),
+    name: room.name,
+    botIds: [...room.botIds],
+    threadId: room.agentId ?? roomConversationId(room.id),
+    active: true,
+    lastMessageAt: agent ? new Date(agent.updatedAt).toISOString() : null,
+    summary: null,
+    opening: null,
+    lastMessage: agent?.lastMessage ?? null,
+    lastMessageBotId: null,
+    createdAt: new Date(room.createdAt).toISOString(),
+    pinned: false,
+    lastReadAt: null,
+    canRename: false,
+    task: false,
+    work: [],
+    busy: agent?.running ?? false,
+  };
+}
+
+function roomsOnDevice(): readonly SeamRoom[] {
+  return currentSeamHost()?.rooms?.() ?? [];
+}
+
 function agentsById(): Map<string, SeamAgent> {
   return new Map((currentSeamHost()?.agents?.() ?? []).map((agent) => [agent.id, agent]));
 }
@@ -50,9 +78,17 @@ export async function listConversations(
   const { document } = await readBotsDocument();
   const agents = agentsById();
   const query = params?.q?.trim().toLowerCase();
-  const rows = document.chats
+  const rooms = roomsOnDevice();
+  // A project's Coordinator is reached through its team chat, so its own chats are not listed twice.
+  const coordinators = new Set(rooms.map((room) => room.coordinatorId));
+  const chatRows = document.chats
+    .filter((chat) => !coordinators.has(chat.dotId))
     .filter((chat) => !params?.botId || chat.dotId === params.botId)
-    .map((chat) => summaryOf(chat, chat.agentId ? agents.get(chat.agentId) : undefined))
+    .map((chat) => summaryOf(chat, chat.agentId ? agents.get(chat.agentId) : undefined));
+  const teamRows = rooms
+    .filter((room) => !params?.botId || room.botIds.includes(params.botId))
+    .map((room) => roomSummary(room, room.agentId ? agents.get(room.agentId) : undefined));
+  const rows = [...chatRows, ...teamRows]
     .filter((row) => !query || row.name.toLowerCase().includes(query))
     .sort((a, b) => (b.lastMessageAt ?? b.createdAt).localeCompare(a.lastMessageAt ?? a.createdAt));
   const { items, nextCursor } = page(rows, params);
@@ -63,6 +99,23 @@ export async function getConversation(
   _organizationId: string,
   conversationId: string,
 ): Promise<ConversationResponse> {
+  const projectId = roomProjectOf(conversationId);
+  if (projectId !== null) {
+    const room = roomsOnDevice().find((row) => row.id === projectId);
+    if (!room) throw new ApiError("This team chat is not there.", 404, "CONVERSATION_NOT_FOUND");
+    const summary = roomSummary(room, agentsById().get(room.agentId ?? ""));
+    return {
+      conversation: {
+        id: summary.id,
+        name: summary.name,
+        botIds: summary.botIds,
+        threadId: summary.threadId,
+        active: summary.active,
+        lastMessageAt: summary.lastMessageAt,
+        work: summary.work,
+      },
+    };
+  }
   const { document } = await readBotsDocument();
   const chat = document.chats.find((row) => row.draftId === conversationId);
   if (!chat) {
@@ -87,6 +140,10 @@ export async function sendConversationMessage(
   conversationId: string,
   request: SendConversationMessageRequest,
 ): Promise<SentConversationMessage> {
+  // A message to a team goes to its Coordinator from the team's own chat, never from a list.
+  if (roomProjectOf(conversationId) !== null) {
+    throw notAvailable("Sending a message to a team from this screen");
+  }
   const host = requireHost();
   const { document } = await readBotsDocument(host);
   const chat = document.chats.find(

@@ -5,8 +5,10 @@ import type { SharedView } from "../kit/compat/expo-router/locations";
 import BotActivity from "../upstream/base/mobile/app/bot-activity";
 import Connections from "../upstream/base/mobile/app/connections";
 import Bots from "../upstream/base/mobile/app/(tabs)/(bots)/bots";
+import Conversations from "../upstream/base/mobile/app/(tabs)/(conversations)/index";
 import Memory from "../upstream/base/mobile/app/memory";
 import NewBot from "../upstream/base/mobile/app/new-bot";
+import NewConversation from "../upstream/base/mobile/app/new-conversation";
 import Plugins from "../upstream/base/mobile/app/plugins";
 import Routine from "../upstream/base/mobile/app/routine";
 import Routines from "../upstream/base/mobile/app/routines";
@@ -18,6 +20,10 @@ export const SHARED_SCREENS: Partial<Record<SharedView, ComponentType>> = {
   bots: Bots,
   // New Bot: a name, what it does and how it should work, naming the Bot the frame started.
   "new-bot": NewBot,
+  // Chats: every chat a Bot has and every team chat (a project's room), newest first, and the
+  // choice of whom to talk to for a new one (see `chats.tsx`).
+  conversations: Conversations,
+  "new-conversation": NewConversation,
   // Needs you: what the person's Bots asked to do and asked them, answered in place.
   notifications: Notifications,
   // Every routine the Bots start by themselves, and one routine's page. Their form is Amble's own

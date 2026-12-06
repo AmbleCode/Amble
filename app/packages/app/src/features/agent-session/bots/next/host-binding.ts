@@ -6,7 +6,8 @@ import type { PendingPermission } from "@/types/shared";
 import { boardEntries } from "../board-list-model";
 import { resolveBotsSettingsServerId } from "../computer/resolve-computer";
 import type { DotsData } from "../model";
-import type { SeamAgent, SeamQuestion } from "../seams/host";
+import { projectCoordinatorId, projectSummary } from "../project-board/model";
+import type { SeamAgent, SeamQuestion, SeamRoom } from "../seams/host";
 
 export interface FrameHostCandidate {
   serverId: string;
@@ -110,4 +111,28 @@ export function deviceBotOrder(data: DotsData): string[] {
   const listed = boardEntries(data).flatMap((entry) => (entry.kind === "bot" ? [entry.id] : []));
   const seen = new Set(listed);
   return [...listed, ...data.dots.map((dot) => dot.id).filter((id) => !seen.has(id))];
+}
+
+/**
+ * The device's projects as team chats: each project's Bots with its Coordinator first (once the
+ * Coordinator exists), and the agent of the Coordinator's newest chat. Nothing is made here: a
+ * project with no Coordinator yet is listed all the same, and opening it makes one.
+ */
+export function deviceRooms(data: DotsData): SeamRoom[] {
+  return (data.projects ?? []).map((project) => {
+    const coordinatorId = projectCoordinatorId(project.id);
+    const hasCoordinator = data.dots.some((dot) => dot.id === coordinatorId);
+    const newest = data.chats
+      .filter((chat) => chat.dotId === coordinatorId)
+      .sort((a, b) => b.createdAt - a.createdAt)[0];
+    const members = projectSummary(data, project).members.map((dot) => dot.id);
+    return {
+      id: project.id,
+      name: project.name.trim() || "Project",
+      coordinatorId,
+      botIds: [...(hasCoordinator ? [coordinatorId] : []), ...members],
+      agentId: newest?.agentId ?? null,
+      createdAt: newest?.createdAt ?? 0,
+    };
+  });
 }

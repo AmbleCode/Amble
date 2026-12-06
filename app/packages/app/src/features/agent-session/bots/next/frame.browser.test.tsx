@@ -278,7 +278,9 @@ describe("the new Bots layout", () => {
       expect(column.contains(testId("song-home-start"))).toBe(true);
       expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
-      await expect.element(page.getByTestId("bots-next-chats-empty")).toBeVisible();
+      // The Chats tab is the shared Chats list (its search field), no longer a placeholder.
+      await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
+      expect(testId("bots-next-chats-empty")).toBeNull();
       await page.getByRole("tab", { name: "Needs you" }).click();
       // With no computer that keeps Bots, Needs you says so rather than asking one.
       await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();

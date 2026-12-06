@@ -18,8 +18,16 @@ import { botsColor } from "../tokens";
 export const READING_WIDTH = 720;
 
 /** A screen's ground: the panel color, filling the place it is shown in. */
-export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.screen, style]}>{children}</View>;
+export function Screen({
+  children,
+  className,
+  style,
+}: {
+  children: ReactNode;
+  className?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return <View style={[styles.screen, classStyleOf(className), style]}>{children}</View>;
 }
 
 /**

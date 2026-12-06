@@ -66,6 +66,23 @@ export interface SeamAgent {
 }
 
 /**
+ * A project's team chat (its room): the project, the Bots in it and the Coordinator's newest chat.
+ * Read from this device's projects; the seams only list it.
+ */
+export interface SeamRoom {
+  /** The project's id. */
+  id: string;
+  name: string;
+  /** The project's Coordinator's id: its own chats are the team's, not a Bot's to list. */
+  coordinatorId: string;
+  /** The Coordinator (when it exists) first, then the project's Bots, as the saved order has them. */
+  botIds: readonly string[];
+  /** The agent of the Coordinator's newest chat, when it has one on this computer. */
+  agentId: string | null;
+  createdAt: number;
+}
+
+/**
  * Amble's own Delete bot, as the frame binds it. Both halves are bound together, so a frame that
  * lets a shared screen delete a Bot also asks the person first, with Amble's own words.
  */
@@ -92,6 +109,8 @@ export interface SeamHost {
   questions?: () => readonly SeamQuestion[];
   /** Amble's Delete bot with its question; without it a shared screen cannot delete a Bot. */
   removeBot?: SeamBotRemoval;
+  /** This device's projects as team chats; without it no team chat is listed. */
+  rooms?: () => readonly SeamRoom[];
   /** This device's Bots order, first to last (the order a person dragged them into). */
   botOrder?: () => readonly string[];
   /**
@@ -145,6 +164,7 @@ export function bindSeamHost(host: SeamHost | null): void {
         ...(host.agents ? { agents: host.agents } : {}),
         ...(host.questions ? { questions: host.questions } : {}),
         ...(host.botOrder ? { botOrder: host.botOrder } : {}),
+        ...(host.rooms ? { rooms: host.rooms } : {}),
         ...(host.confirmRoutineRun ? { confirmRoutineRun: host.confirmRoutineRun } : {}),
         ...(host.nameNewBot ? { nameNewBot: host.nameNewBot } : {}),
         ...(host.removeBot
