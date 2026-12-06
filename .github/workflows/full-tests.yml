@@ -10,11 +10,16 @@ on:
         description: 'Diagnostic: run one app browser test file alone (empty runs the matrix)'
         required: false
         default: ''
+      e2e_spec:
+        description: 'Diagnostic: run one end-to-end spec (path under app/packages/app) alone (empty runs the matrix)'
+        required: false
+        default: ''
   push:
     branches: ['release/**']
 
 concurrency:
-  group: full-tests-${{ github.ref }}
+  # A diagnostic single-file or single-spec dispatch must not cancel the full run on the same branch.
+  group: full-tests-${{ github.ref }}-${{ inputs.browser_file }}-${{ inputs.e2e_spec }}
   cancel-in-progress: true
 
 permissions:
@@ -25,6 +30,9 @@ env:
   # The browser project runs one file at a time, so one job cannot finish the suite inside the
   # 90-minute limit. Split it across jobs by file; every file still runs exactly once.
   APP_BROWSER_SHARDS: '6'
+  # The Playwright end-to-end specs (app/packages/app/e2e/browser, project "browser") run in their
+  # own jobs: each starts Metro once and one isolated daemon per Playwright worker.
+  APP_E2E_SHARDS: '6'
 
 jobs:
   suite:
@@ -51,6 +59,12 @@ jobs:
           - app-browser-4
           - app-browser-5
           - app-browser-6
+          - app-e2e-1
+          - app-e2e-2
+          - app-e2e-3
+          - app-e2e-4
+          - app-e2e-5
+          - app-e2e-6
           - cli
           - desktop
           - vscode
@@ -94,14 +108,18 @@ jobs:
           git config --global user.email 'ci@example.invalid'
           git config --global init.defaultBranch main
       - name: Browser for browser-mode tests
-        if: startsWith(matrix.suite, 'app-browser') || matrix.suite == 'vscode'
+        if: startsWith(matrix.suite, 'app-browser') || startsWith(matrix.suite, 'app-e2e') || matrix.suite == 'vscode'
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Run suite
-        if: ${{ !inputs.browser_file || matrix.suite == 'app-browser-1' }}
+        if: >-
+          ${{ (!inputs.browser_file && !inputs.e2e_spec)
+          || (inputs.browser_file && matrix.suite == 'app-browser-1')
+          || (inputs.e2e_spec && matrix.suite == 'app-e2e-1') }}
         shell: bash
         env:
           BROWSER_FILE: ${{ inputs.browser_file }}
+          E2E_SPEC: ${{ inputs.e2e_spec }}
         run: |
           set -uo pipefail
           mkdir -p "$REPORTS"
@@ -158,6 +176,17 @@ jobs:
                   echo "::endgroup::"
                 done <<< "$files"
               fi ;;
+            app-e2e-*)
+              n=${SUITE##*-}
+              # Playwright's own sharding. Retries stay off: CI reports first-attempt results, so a
+              # flaky spec is a failure to fix, not a pass on the second try.
+              if [ -n "${E2E_SPEC:-}" ]; then
+                # Diagnostic: one spec alone, no shard.
+                selection=("$E2E_SPEC")
+              else
+                selection=(--shard="$n/$APP_E2E_SHARDS")
+              fi
+              (cd packages/app && PLAYWRIGHT_JSON_OUTPUT_NAME="$REPORTS/$SUITE.json"                 npx --no-install playwright test --project=browser "${selection[@]}"                 --retries=0 --reporter=list,json) || failed=1 ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
               (cd packages/cli && npm run test:local) || failed=1 ;;
@@ -178,4 +207,12 @@ jobs:
           name: test-reports-${{ matrix.suite }}
           path: ${{ github.workspace }}/reports/*.json
           if-no-files-found: warn
+          retention-days: 7
+      - name: Upload end-to-end failure artifacts
+        if: failure() && startsWith(matrix.suite, 'app-e2e')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-results-${{ matrix.suite }}
+          path: app/packages/app/test-results
+          if-no-files-found: ignore
           retention-days: 7
