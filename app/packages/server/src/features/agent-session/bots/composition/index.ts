@@ -669,7 +669,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         ? `${prompt}\n\n${context}`
         : [...prompt, { type: "text", text: context }],
     stopIfCurrent: (agentId, runToken) => agentManager.cancelSongRunIfCurrent(agentId, runToken),
-    diagnostic: (code) => logger.warn({ code }, "Song turn cleanup requires attention"),
+    diagnostic: (code) => logger.warn({ code }, "Bots turn cleanup requires attention"),
   });
   agentManager.setSongTurnAdmission(
     withReactionNotes(botsTurnAdmission.admission, input.messageReactions, (error, message) =>
@@ -1121,7 +1121,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           .catch(() =>
             logger.warn(
               { code: "SONG_COMPUTER_JOURNAL_UNAVAILABLE" },
-              "Song computer history could not be saved",
+              "Bots computer history could not be saved",
             ),
           );
     },
@@ -1229,7 +1229,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           .catch(() =>
             logger.warn(
               { code: "SONG_SLACK_TOOLS_STOP_FAILED" },
-              "Song Slack work requires attention",
+              "Bots Slack work requires attention",
             ),
           );
       void botsConnectionsHost.service
@@ -1237,7 +1237,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         .catch(() =>
           logger.warn(
             { code: "SONG_SLACK_TOOLS_CLEANUP_FAILED" },
-            "Song Slack work requires attention",
+            "Bots Slack work requires attention",
           ),
         );
     },
@@ -1286,7 +1286,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       },
     },
     delivery: botsResponsibilityDelivery.delivery,
-    diagnostic: (code) => logger.warn({ code }, "Song responsibility recovery is pending"),
+    diagnostic: (code) => logger.warn({ code }, "Bots responsibility recovery is pending"),
   });
   const botsResponsibilitiesReady = botsResponsibilitiesHost;
   // Only a real removal calls this; archive, pause, a missing sync row and an offline host do not.

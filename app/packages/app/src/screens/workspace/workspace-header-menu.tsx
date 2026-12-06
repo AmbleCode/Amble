@@ -45,6 +45,7 @@ import {
   type UseWorkspaceScriptsMenuPagesInput,
 } from "@/screens/workspace/scripts";
 import { usePluginWorkspaceMenu } from "@/plugins";
+import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -227,7 +228,16 @@ function workspaceHeaderMenuButtonStyle({
 /**
  * Wide layouts make tabs from the tab strip's `+` menu, so this one carries workspace actions only.
  */
-export function WorkspaceHeaderMenuDesktop(props: WorkspaceHeaderWorkspaceActions) {
+export interface WorkspaceHeaderMenuDesktopProps extends WorkspaceHeaderWorkspaceActions {
+  normalizedServerId: string;
+  normalizedWorkspaceId: string;
+}
+
+export function WorkspaceHeaderMenuDesktop({
+  normalizedServerId,
+  normalizedWorkspaceId,
+  ...props
+}: WorkspaceHeaderMenuDesktopProps) {
   const { t } = useTranslation();
   return (
     <DropdownMenu>
@@ -241,6 +251,7 @@ export function WorkspaceHeaderMenuDesktop(props: WorkspaceHeaderWorkspaceAction
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" width={220} testID="workspace-header-menu">
         <WorkspaceHeaderWorkspaceActionItems {...props} />
+        <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -405,6 +416,7 @@ export function WorkspaceHeaderMenuMobile({
           </DropdownMenuItem>
         ) : null}
         <WorkspaceHeaderWorkspaceActionItems {...workspaceActions} />
+        <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           testID="workspace-header-archive-workspace"

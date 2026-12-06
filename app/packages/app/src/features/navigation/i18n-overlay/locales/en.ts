@@ -465,6 +465,10 @@ export const enDelta = {
       filePanels: {
         builtin: {
           pdf: "PDF",
+          office: "Office document",
+          apple: "Apple document",
+          spreadsheet: "Spreadsheet",
+          ebook: "E-book",
         },
       },
     },

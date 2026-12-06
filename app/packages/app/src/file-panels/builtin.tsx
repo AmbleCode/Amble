@@ -6,6 +6,8 @@ import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
+import { FileReaderPane } from "@/features/file-previews/file-readers";
+import { SpreadsheetFilePane } from "@/features/file-previews/spreadsheet-preview";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
@@ -76,6 +78,26 @@ function PdfPanel({ params, workspaceId, host }: PluginFilePanelProps) {
   return <PdfFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />;
 }
 
+/** Office, Apple and EPUB readers share the bounded live-file pane and its reader chrome. */
+function DocumentReaderPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  return (
+    <FileReaderPane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />
+  );
+}
+
+/** Spreadsheets keep their own workbook reader, editing and Preview/Source owners. */
+function SpreadsheetPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  return (
+    <SpreadsheetFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />
+  );
+}
+
 function FilePanelError({ message }: { message: string }) {
   return (
     <View style={styles.centerState}>
@@ -89,6 +111,10 @@ const components = {
   "builtin:html": HtmlPanel,
   "builtin:image": ImagePanel,
   "builtin:pdf": PdfPanel,
+  "builtin:office": DocumentReaderPanel,
+  "builtin:apple": DocumentReaderPanel,
+  "builtin:ebook": DocumentReaderPanel,
+  "builtin:spreadsheet": SpreadsheetPanel,
   "builtin:source": SourcePanel,
 };
 

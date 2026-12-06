@@ -44,7 +44,7 @@ export const SongCreationIntentSchema = z
       context.addIssue({
         code: "custom",
         path: ["policy"],
-        message: "Link and authorize a Space before granting Song capabilities",
+        message: "Link and authorize a Space before granting Bots capabilities",
       });
   });
 export type SongCreationIntent = z.infer<typeof SongCreationIntentSchema>;

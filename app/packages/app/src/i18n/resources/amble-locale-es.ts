@@ -2428,6 +2428,10 @@ export const esLocalePorted = {
         option: "{{title}} — {{owner}}",
         builtin: {
           pdf: "PDF",
+          office: "Documento de Office",
+          apple: "Documento de Apple",
+          spreadsheet: "Hoja de cálculo",
+          ebook: "Libro electrónico",
           source: "Código fuente",
         },
       },

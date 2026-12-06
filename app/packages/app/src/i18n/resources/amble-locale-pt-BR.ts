@@ -2459,6 +2459,10 @@ export const ptBRLocalePorted = {
         option: "{{title}} — {{owner}}",
         builtin: {
           pdf: "PDF",
+          office: "Documento do Office",
+          apple: "Documento da Apple",
+          spreadsheet: "Planilha",
+          ebook: "E-book",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",

@@ -2924,6 +2924,10 @@ export const frLocalePorted = {
         option: "{{title}} — {{owner}}",
         builtin: {
           pdf: "PDF",
+          office: "Document Office",
+          apple: "Document Apple",
+          spreadsheet: "Feuille de calcul",
+          ebook: "Livre numérique",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",

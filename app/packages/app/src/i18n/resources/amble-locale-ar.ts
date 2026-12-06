@@ -3385,6 +3385,10 @@ export const arLocalePorted = {
         builtin: {
           image: "صورة",
           pdf: "PDF",
+          office: "مستند Office",
+          apple: "مستند Apple",
+          spreadsheet: "جدول بيانات",
+          ebook: "كتاب إلكتروني",
           source: "المصدر",
         },
       },
