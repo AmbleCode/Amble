@@ -78,7 +78,7 @@ export function createSafetyPreviewBridge(
       (async () => {
         if (!bridge.closeSharedConnection) return;
         const saved = await bridge.connections();
-        const results = await Promise.allSettled(
+        const closeResults = await Promise.allSettled(
           saved
             .filter(
               (entry) =>
@@ -87,7 +87,7 @@ export function createSafetyPreviewBridge(
             )
             .map((entry) => bridge.closeSharedConnection!(entry.connectionId)),
         );
-        if (results.some((result) => result.status === "rejected"))
+        if (closeResults.some((result) => result.status === "rejected"))
           throw new Error("PREVIEW_STOP_FAILED");
       })(),
       ...[...opened]
@@ -190,12 +190,15 @@ export function createSafetyPreviewBridge(
     },
     async connections() {
       return Promise.all(
-        (await bridge.connections()).map(async (saved) => ({
-          ...saved,
-          ...(saved.serverId && (await blocks.blocked(saved.serverId, saved.daemonPublicKeyB64))
-            ? { blocked: true as const, icon: null }
-            : {}),
-        })),
+        (await bridge.connections()).map(async (saved) =>
+          Object.assign(
+            {},
+            saved,
+            saved.serverId && (await blocks.blocked(saved.serverId, saved.daemonPublicKeyB64))
+              ? { blocked: true as const, icon: null }
+              : {},
+          ),
+        ),
       );
     },
     async enroll(input) {

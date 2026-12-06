@@ -61,10 +61,10 @@ export function hostedHtmlPolicy(
   const nonces = policies.flatMap((value) =>
     (scriptSource(value) ?? [])
       .map((source) => /^'nonce-([A-Za-z0-9+/_=-]+)'$/.exec(source)?.[1])
-      .filter((value): value is string => !!value),
+      .filter((nonceValue): nonceValue is string => !!nonceValue),
   );
-  const nonce = nonces.find((value) =>
-    policies.every((policy) => allowsRuntime(scriptSource(policy), value)),
+  const nonce = nonces.find((candidateNonce) =>
+    policies.every((policy) => allowsRuntime(scriptSource(policy), candidateNonce)),
   );
   if (!policies.every((policy) => allowsRuntime(scriptSource(policy), nonce)))
     throw new Error("PREVIEW_CLIENT_UNAVAILABLE");

@@ -405,7 +405,7 @@ export async function serveHostedWebSocket(
         .catch(() => finish());
     });
     const offClose = channel.closed(() => finish());
-    port.onmessage = ({ data }) => {
+    port.addEventListener("message", ({ data }) => {
       if (finished || !data || typeof data !== "object") return;
       if (data.type === "abort") {
         finish();
@@ -441,7 +441,7 @@ export async function serveHostedWebSocket(
         return;
       }
       queueWrite(frame(typeof data.data === "string" ? 1 : 2, payload), payload.length);
-    };
+    });
     port.start();
     queueWrite(encoder.encode(request));
     await done;

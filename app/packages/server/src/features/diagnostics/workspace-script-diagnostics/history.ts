@@ -172,7 +172,7 @@ export class WorkspaceScriptExecutionHistory {
       .toReversed()
       .map((id) => this.runs.get(id)?.summary)
       .filter((item): item is WorkspaceScriptExecutionSummary => !!item)
-      .map((item) => ({ ...item }));
+      .map((item) => Object.assign({}, item));
   }
 
   get(workspaceId: string, executionId: string): WorkspaceScriptExecutionDetail | null {

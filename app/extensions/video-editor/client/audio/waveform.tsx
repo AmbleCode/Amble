@@ -30,7 +30,7 @@ const listeners = new Set<() => void>();
 
 export function setWaveformSource(source: WaveformSource | null): void {
   current = source;
-  for (const listener of [...listeners]) listener();
+  for (const listener of listeners) listener();
 }
 
 /** The registered source (browser, URL resolver, assets), for other audio analysis in the panel. */

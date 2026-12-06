@@ -565,7 +565,7 @@ const shiftSubtitles = defineFeatureOperation(
     if (delta === 0 || cues.length === 0) return null;
     const next = cues.map((cue) => {
       if (ids && !ids.has(cue.id)) return cue;
-      return { ...cue, ...checkedTimes(cue.start + delta, cue.end + delta) };
+      return Object.assign({}, cue, checkedTimes(cue.start + delta, cue.end + delta));
     });
     return {
       document: withCues(document, next),

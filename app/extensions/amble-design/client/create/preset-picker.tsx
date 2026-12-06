@@ -215,7 +215,7 @@ export function PresetPicker({
           <Button
             label={previewing ? t("create.preset.hidePreview") : t("create.preset.preview")}
             accessibilityLabel={`${previewing ? t("create.preset.hidePreview") : t("create.preset.preview")} ${selected.name}`}
-            onPress={() => setPreviewing((open) => !open)}
+            onPress={() => setPreviewing((isOpen) => !isOpen)}
           />
           {previewing ? (
             <View style={{ alignSelf: "stretch" }}>

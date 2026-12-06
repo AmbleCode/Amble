@@ -230,8 +230,8 @@ export function BotsLearningSetup({
   const learningOn = learningReady && status?.schedule?.enabled === true;
   const toggleLearning = useCallback(
     async (next: boolean) => {
-      const scheduleId = status?.configuration.scheduleId;
-      if (!scheduleId || busy || !enabled.current || !ports.setScheduleEnabled) return;
+      const targetScheduleId = status?.configuration.scheduleId;
+      if (!targetScheduleId || busy || !enabled.current || !ports.setScheduleEnabled) return;
       if (
         next &&
         !(await confirm({
@@ -247,7 +247,7 @@ export function BotsLearningSetup({
       if (!enabled.current) return;
       setBusy(true);
       try {
-        await ports.setScheduleEnabled(target, scheduleId, next);
+        await ports.setScheduleEnabled(target, targetScheduleId, next);
         if (enabled.current) await refresh();
       } catch {
         if (enabled.current)

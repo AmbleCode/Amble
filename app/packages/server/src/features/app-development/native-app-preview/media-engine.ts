@@ -52,12 +52,12 @@ export class NativeMediaEngineBridge implements NativeMediaEngine {
       const requestId = randomBytes(16).toString("base64url");
       const ok = await new Promise<boolean>((resolve) => {
         let timer: ReturnType<typeof setTimeout>;
-        const finish = (ok: boolean) => {
+        const finish = (succeeded: boolean) => {
           clearTimeout(timer);
           cancellation.removeEventListener("abort", abort);
           signal.removeEventListener("abort", abort);
           this.pending.delete(requestId);
-          resolve(ok);
+          resolve(succeeded);
         };
         const abort = () => finish(false);
         timer = setTimeout(abort, 8000);
@@ -178,8 +178,8 @@ export class NativeMediaEngineBridge implements NativeMediaEngine {
     } satisfies Awaited<ReturnType<NativeMediaEngine["open"]>>;
   }
   private retire(): void {
-    for (const close of [...this.sources.values()]) close();
+    for (const close of this.sources.values()) close();
     this.send = null;
-    for (const pending of [...this.pending.values()]) pending.finish(false);
+    for (const pending of this.pending.values()) pending.finish(false);
   }
 }

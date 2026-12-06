@@ -682,8 +682,8 @@ function loadVideo(blob: Blob): Promise<HTMLVideoElement> {
     const video = document.createElement("video");
     video.muted = true;
     video.preload = "auto";
-    video.onloadedmetadata = () => resolve(video);
-    video.onerror = () => reject(new Error("video failed to load"));
+    video.addEventListener("loadedmetadata", () => resolve(video));
+    video.addEventListener("error", () => reject(new Error("video failed to load")));
     video.src = URL.createObjectURL(blob);
   });
 }
@@ -736,7 +736,7 @@ test("fast export: WebCodecs plus our muxer produce a seekable WebM of the right
   expect(video.duration).toBeGreaterThan(1.8);
   expect(video.duration).toBeLessThan(2.3);
   await new Promise<void>((resolve) => {
-    video.onseeked = () => resolve();
+    video.addEventListener("seeked", () => resolve());
     video.currentTime = 1.2;
   });
   expect(Math.abs(video.currentTime - 1.2)).toBeLessThan(0.2);

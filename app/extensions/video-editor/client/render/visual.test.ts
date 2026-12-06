@@ -762,7 +762,7 @@ describe("drawing", () => {
       ),
     ).toBe(true);
     expect(scratch.calls.some((call) => call.name === "createRadialGradient")).toBe(true);
-    const blit = calls.filter((call) => call.name === "drawImage").at(-1)!;
+    const blit = calls.findLast((call) => call.name === "drawImage")!;
     expect(blit.args[0]).toBe(scratch.canvas);
   });
 

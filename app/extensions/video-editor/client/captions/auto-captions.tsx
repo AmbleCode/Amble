@@ -285,7 +285,7 @@ export function AutoCaptions({ api }: { api: EditorApi }) {
           </>
         ) : null}
         {run.kind === "decoding" ? (
-          <Text style={styles.muted}>Reading the clip's audio...</Text>
+          <Text style={styles.muted}>Reading the clip&apos;s audio...</Text>
         ) : null}
         {run.kind === "recognising" ? (
           <>

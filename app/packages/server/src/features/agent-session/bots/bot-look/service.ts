@@ -16,8 +16,10 @@ export interface BotLookAccess {
 }
 
 export class BotLookError extends Error {
-  constructor(readonly code: "SONG_BOTS_DENIED" | "SONG_BOTS_INVALID" | "SONG_BOTS_UNAVAILABLE") {
+  readonly code: "SONG_BOTS_DENIED" | "SONG_BOTS_INVALID" | "SONG_BOTS_UNAVAILABLE";
+  constructor(code: "SONG_BOTS_DENIED" | "SONG_BOTS_INVALID" | "SONG_BOTS_UNAVAILABLE") {
     super(code);
+    this.code = code;
   }
 }
 

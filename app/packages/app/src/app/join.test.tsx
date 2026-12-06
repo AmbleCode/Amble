@@ -1,7 +1,9 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+
+void i18n;
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RelayLinkRoute from "@/app/join";
 import { clientPreviewInvitationLink } from "@/features/mobile-viewer/client-preview/invitation";

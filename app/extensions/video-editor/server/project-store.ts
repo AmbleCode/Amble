@@ -342,10 +342,11 @@ export class ProjectStore {
       jobs: project.jobs
         .slice(-8)
         .toReversed()
-        .map((job) => ({
-          ...job,
-          status: effectiveExportStatus(job, Number.isFinite(now) ? now : Date.now()),
-        })),
+        .map((job) =>
+          Object.assign({}, job, {
+            status: effectiveExportStatus(job, Number.isFinite(now) ? now : Date.now()),
+          }),
+        ),
       videoProjectId: videoId,
       limits: {
         assets: 100,

@@ -262,10 +262,11 @@ export function splitKeyframeTrack(
   if (rightKeep.length > 0 && !hasAtCut) {
     left.push({ t: roundTime(offset), value: boundaryValue, easing: "linear" });
   }
-  const right = rightKeep.map((frame) => ({
-    ...frame,
-    t: roundTime(Math.max(0, frame.t - offset)),
-  }));
+  const right = rightKeep.map((frame) =>
+    Object.assign({}, frame, {
+      t: roundTime(Math.max(0, frame.t - offset)),
+    }),
+  );
   if (leftKeep.length > 0 && !hasAtCut) {
     const cut = leftKeep[leftKeep.length - 1]!;
     const boundary: Keyframe = { t: 0, value: boundaryValue, easing: cut.easing };
@@ -494,11 +495,12 @@ const setClipKeyframes = defineFeatureOperation(
     const next: ClipKeyframes = {};
     for (const [path, frames] of Object.entries(operation.keyframes ?? {})) {
       const property = propertyFor(clip, path);
-      const checked = sortedKeyframes(frames).map((frame) => ({
-        ...frame,
-        t: checkTime(clip, frame.t),
-        value: checkValue(property, frame.value),
-      }));
+      const checked = sortedKeyframes(frames).map((frame) =>
+        Object.assign({}, frame, {
+          t: checkTime(clip, frame.t),
+          value: checkValue(property, frame.value),
+        }),
+      );
       next[path] = checked;
     }
     if (Object.keys(next).length > MAX_KEYFRAME_PROPERTIES) fail("VIDEO_EDITOR_KEYFRAME_LIMIT");

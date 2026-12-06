@@ -117,10 +117,9 @@ export async function assertNotHostMetadataPath(input: {
       const lexical = segmentsOf(absolute, windows);
       const resolved = segmentsOf(real, windows);
       const lexicalRoot = segmentsOf(path.resolve(input.root), windows);
-      const lexicalMetadata = HOST_METADATA_DIRECTORIES.map((name) => [
-        ...lexicalRoot,
-        comparable(name, windows),
-      ]);
+      const lexicalMetadata = HOST_METADATA_DIRECTORIES.map((name) =>
+        lexicalRoot.concat(comparable(name, windows)),
+      );
       if (
         protectedDirectories.some((directory) => isSameOrInside(directory, resolved)) ||
         lexicalMetadata.some((directory) => isSameOrInside(directory, lexical))

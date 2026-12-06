@@ -496,8 +496,8 @@ async function mount(width: number, mode: "light" | "dark", options: HarnessOpti
 
 async function openBot(name: string) {
   // The sidebar always lists the bots; the overview grid is only the first screen.
-  const row = page.getByRole("button", { name: `Open bot ${name}`, exact: true });
-  if (row.query()) await row.click();
+  const botRow = page.getByRole("button", { name: `Open bot ${name}`, exact: true });
+  if (botRow.query()) await botRow.click();
   else await page.getByRole("button", { name: `Open bot: ${name}`, exact: true }).click();
 }
 const toggle = () => page.getByTestId("bot-panel-toggle");

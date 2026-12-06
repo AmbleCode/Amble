@@ -248,24 +248,24 @@ function pathOf(element: HtmlElement): string {
   return parts.join(" > ").slice(0, 200) || element.tag;
 }
 
-function value(element: HtmlElement, name: string): string | null {
+function attributeValue(element: HtmlElement, name: string): string | null {
   const found = attribute(element, name);
   return found ? (found.value ?? "") : null;
 }
 
 function hasName(source: string, element: HtmlElement): boolean {
   if (
-    (value(element, "aria-label") ?? "").trim() ||
-    (value(element, "aria-labelledby") ?? "").trim()
+    (attributeValue(element, "aria-label") ?? "").trim() ||
+    (attributeValue(element, "aria-labelledby") ?? "").trim()
   )
     return true;
-  if ((value(element, "title") ?? "").trim()) return true;
+  if ((attributeValue(element, "title") ?? "").trim()) return true;
   if (textOf(source, element)) return true;
   return allElements(element).some(
     (child) =>
-      (child.tag === "img" && (value(child, "alt") ?? "").trim() !== "") ||
-      (child.tag === "svg" && Boolean((value(child, "aria-label") ?? "").trim())) ||
-      Boolean((value(child, "aria-label") ?? "").trim()),
+      (child.tag === "img" && (attributeValue(child, "alt") ?? "").trim() !== "") ||
+      (child.tag === "svg" && Boolean((attributeValue(child, "aria-label") ?? "").trim())) ||
+      Boolean((attributeValue(child, "aria-label") ?? "").trim()),
   );
 }
 
@@ -297,7 +297,7 @@ export function checkAccessibility(source: string): A11yReport {
 
   const html = elements.find((item) => item.tag === "html");
   const anchor = html ?? elements[0] ?? root;
-  if (html && !(value(html, "lang") ?? "").trim()) {
+  if (html && !(attributeValue(html, "lang") ?? "").trim()) {
     add(
       html,
       "error",
@@ -310,12 +310,12 @@ export function checkAccessibility(source: string): A11yReport {
     add(html, "warning", "document-title", "The page has no <title>.", "2.4.2");
   }
   const viewport = elements.find(
-    (item) => item.tag === "meta" && value(item, "name")?.toLowerCase() === "viewport",
+    (item) => item.tag === "meta" && attributeValue(item, "name")?.toLowerCase() === "viewport",
   );
   if (
     viewport &&
     /user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/iu.test(
-      value(viewport, "content") ?? "",
+      attributeValue(viewport, "content") ?? "",
     )
   ) {
     add(
@@ -331,21 +331,22 @@ export function checkAccessibility(source: string): A11yReport {
   const labelFor = new Set(
     elements
       .filter((item) => item.tag === "label")
-      .map((item) => value(item, "for") ?? "")
+      .map((item) => attributeValue(item, "for") ?? "")
       .filter(Boolean),
   );
   let lastHeading = 0;
   let h1Count = 0;
   for (const element of elements) {
-    const id = value(element, "id");
+    const id = attributeValue(element, "id");
     if (id) {
       if (ids.has(id))
         add(element, "error", "duplicate-id", `The id "${id}" is used more than once.`, "4.1.1");
       else ids.set(id, element);
     }
     const hidden =
-      value(element, "aria-hidden") === "true" || attribute(element, "hidden") !== undefined;
-    const tab = Number.parseInt(value(element, "tabindex") ?? "", 10);
+      attributeValue(element, "aria-hidden") === "true" ||
+      attribute(element, "hidden") !== undefined;
+    const tab = Number.parseInt(attributeValue(element, "tabindex") ?? "", 10);
     if (tab > 0)
       add(
         element,
@@ -356,11 +357,11 @@ export function checkAccessibility(source: string): A11yReport {
       );
 
     if (element.tag === "img" && !hidden) {
-      const alt = value(element, "alt");
+      const alt = attributeValue(element, "alt");
       if (
         alt === null &&
-        value(element, "role") !== "presentation" &&
-        value(element, "role") !== "none"
+        attributeValue(element, "role") !== "presentation" &&
+        attributeValue(element, "role") !== "none"
       ) {
         add(
           element,
@@ -383,13 +384,13 @@ export function checkAccessibility(source: string): A11yReport {
         element.tag === "textarea" ||
         (element.tag === "input" &&
           !["hidden", "submit", "button", "reset", "image"].includes(
-            (value(element, "type") ?? "text").toLowerCase(),
+            (attributeValue(element, "type") ?? "text").toLowerCase(),
           )))
     ) {
       const labelled =
-        (value(element, "aria-label") ?? "").trim() ||
-        (value(element, "aria-labelledby") ?? "").trim() ||
-        (value(element, "title") ?? "").trim() ||
+        (attributeValue(element, "aria-label") ?? "").trim() ||
+        (attributeValue(element, "aria-labelledby") ?? "").trim() ||
+        (attributeValue(element, "title") ?? "").trim() ||
         (id && labelFor.has(id)) ||
         (() => {
           for (let node = element.parent; node && !node.root; node = node.parent)
@@ -401,7 +402,7 @@ export function checkAccessibility(source: string): A11yReport {
     if (
       element.tag === "svg" &&
       !hidden &&
-      value(element, "role") === "img" &&
+      attributeValue(element, "role") === "img" &&
       !hasName(source, element)
     ) {
       add(
@@ -429,7 +430,7 @@ export function checkAccessibility(source: string): A11yReport {
       }
       lastHeading = level;
     }
-    if (element.tag === "iframe" && !(value(element, "title") ?? "").trim()) {
+    if (element.tag === "iframe" && !(attributeValue(element, "title") ?? "").trim()) {
       add(element, "warning", "frame-title", "The frame has no title.", "4.1.2");
     }
     if (
@@ -453,7 +454,7 @@ export function checkAccessibility(source: string): A11yReport {
   if (
     html &&
     elements.some((item) => item.tag === "body") &&
-    !elements.some((item) => item.tag === "main" || value(item, "role") === "main") &&
+    !elements.some((item) => item.tag === "main" || attributeValue(item, "role") === "main") &&
     elements.some((item) => LANDMARKS.has(item.tag) || /^h[1-6]$/u.test(item.tag))
   ) {
     add(
@@ -509,8 +510,10 @@ function checkContrast(
   const rulesFor = (element: HtmlElement): Rule[] => {
     let found = matching.get(element);
     if (!found) {
-      const classes = new Set((value(element, "class") ?? "").split(/\s+/u).filter(Boolean));
-      const id = value(element, "id");
+      const classes = new Set(
+        (attributeValue(element, "class") ?? "").split(/\s+/u).filter(Boolean),
+      );
+      const id = attributeValue(element, "id");
       found = rules
         .filter(
           (rule) =>
@@ -524,7 +527,7 @@ function checkContrast(
     return found;
   };
   const declared = (element: HtmlElement, property: string): string | null => {
-    const inline = parseDeclarations(value(element, "style") ?? "").get(property);
+    const inline = parseDeclarations(attributeValue(element, "style") ?? "").get(property);
     if (inline !== undefined) return resolveVariables(inline, variables);
     let result: string | null = null;
     for (const rule of rulesFor(element)) {
@@ -577,7 +580,10 @@ function checkContrast(
   let skipped = 0;
   for (const element of elements) {
     if (!TEXT_BLOCKS.has(element.tag)) continue;
-    if (value(element, "aria-hidden") === "true" || attribute(element, "hidden") !== undefined)
+    if (
+      attributeValue(element, "aria-hidden") === "true" ||
+      attribute(element, "hidden") !== undefined
+    )
       continue;
     if (!ownText(source, element)) continue;
     const foreground = inherited(element, "color");

@@ -549,11 +549,11 @@ async function signInWithOAuthProvider(provider: OAuthProvider) {
     // Both paths settle the same single waiter, so neither outcome is lost when
     // one arrives before the other.
     void WebBrowser.openAuthSessionAsync(authorizationUrl, NATIVE_OAUTH_REDIRECT_BASE).then(
-      (session) => {
-        if (session.type === "success") {
+      (authSession) => {
+        if (authSession.type === "success") {
           let stage: "parse" | "submit" = "parse";
           try {
-            const parsed = readNativeCallback(session.url, NATIVE_OAUTH_REDIRECT_BASE, state);
+            const parsed = readNativeCallback(authSession.url, NATIVE_OAUTH_REDIRECT_BASE, state);
             if (parsed.kind === "denied") {
               callback.cancel();
               return;
@@ -561,7 +561,7 @@ async function signInWithOAuthProvider(provider: OAuthProvider) {
             stage = "submit";
             submitOAuthCallback({ state, code: parsed.code });
           } catch (error) {
-            recordOAuthCallbackFailure("session", session.url, state, stage, error);
+            recordOAuthCallbackFailure("session", authSession.url, state, stage, error);
             callback.fail(
               error instanceof Error && error.message === "ACCOUNT_OAUTH_PROVIDER_FAILED"
                 ? "ACCOUNT_OAUTH_PROVIDER_FAILED"

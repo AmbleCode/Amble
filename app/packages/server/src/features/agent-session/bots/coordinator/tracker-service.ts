@@ -75,7 +75,7 @@ export function createProjectTracker(ports: TrackerPorts) {
     if (!access) throw SPACE_NEEDED("this conversation cannot use Space pages");
     try {
       const spaces = await ports.pages.service.execute(access, { action: "list_spaces" });
-      if (spaces.type !== "spaces" || !spaces.spaces.some((row) => row.id === spaceId))
+      if (spaces.type !== "spaces" || !spaces.spaces.some((pageRow) => pageRow.id === spaceId))
         throw SPACE_NEEDED("pages are not shared with this conversation");
     } catch (error) {
       pagesFailure(error);

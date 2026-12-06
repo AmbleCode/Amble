@@ -43,15 +43,16 @@ function fixture(options: { libraryDown?: boolean; document?: SongBotDocument } 
       expect(request.action).toBe("list");
       return {
         type: "list" as const,
-        pets: LIBRARY.map((pet) => ({
-          ...pet,
-          mime: "image/png" as const,
-          width: 1536,
-          height: 1872,
-          bytes: 10,
-          revision: "0".repeat(64),
-          createdAt: 1,
-        })),
+        pets: LIBRARY.map((pet) =>
+          Object.assign({}, pet, {
+            mime: "image/png" as const,
+            width: 1536,
+            height: 1872,
+            bytes: 10,
+            revision: "0".repeat(64),
+            createdAt: 1,
+          }),
+        ),
       };
     }),
   };

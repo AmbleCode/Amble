@@ -35,6 +35,8 @@ export interface DomImage {
   readonly complete: boolean;
   onload: (() => void) | null;
   onerror: (() => void) | null;
+  addEventListener(type: "load" | "error", listener: () => void, options?: unknown): void;
+  removeEventListener(type: "load" | "error", listener: () => void): void;
 }
 
 export interface DomImageData {
@@ -176,6 +178,8 @@ export interface DomInput {
   files: DomFileList | null;
   onchange: (() => void) | null;
   oncancel: (() => void) | null;
+  addEventListener(type: "change" | "cancel", listener: () => void, options?: unknown): void;
+  removeEventListener(type: "change" | "cancel", listener: () => void): void;
   click(): void;
   remove(): void;
 }
@@ -313,6 +317,17 @@ export interface DomMediaRecorder {
   ondataavailable: ((event: { data: DomBlob }) => void) | null;
   onstop: (() => void) | null;
   onerror: (() => void) | null;
+  addEventListener(
+    type: "dataavailable",
+    listener: (event: { data: DomBlob }) => void,
+    options?: unknown,
+  ): void;
+  addEventListener(type: "stop" | "error", listener: () => void, options?: unknown): void;
+  removeEventListener(
+    type: "dataavailable",
+    listener: (event: { data: DomBlob }) => void,
+  ): void;
+  removeEventListener(type: "stop" | "error", listener: () => void): void;
   start(timeslice?: number): void;
   stop(): void;
 }

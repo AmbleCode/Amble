@@ -4,7 +4,9 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Text, View } from "react-native";
 import { beforeEach, expect, test, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
+
+void i18n;
 import { page, userEvent } from "vitest/browser";
 import { ShareAppSheet, ShareAppButton, ShareAppDropdownItem, useShareAppSheet } from "./share-app";
 import {

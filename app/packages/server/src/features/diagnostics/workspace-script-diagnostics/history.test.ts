@@ -17,10 +17,10 @@ function terminal(id: string) {
       },
     } as unknown as TerminalSession,
     output(data: string) {
-      for (const listener of [...listeners]) listener({ type: "output", data });
+      for (const listener of listeners) listener({ type: "output", data });
     },
     ready() {
-      for (const listener of [...listeners]) listener({ type: "snapshotReady" });
+      for (const listener of listeners) listener({ type: "snapshotReady" });
     },
     get unsubscribed() {
       return unsubscribed;

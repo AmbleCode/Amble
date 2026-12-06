@@ -338,12 +338,13 @@ export function createConversationSearch<R extends RecordWithVisibility>(
       abortIfNeeded();
       if (!active()) break;
       if (!(await authorize(entry.agent.id)) || !active()) continue;
-      const match = matches.get(entry);
+      const candidateMatch = matches.get(entry);
       if (
-        match &&
-        ((match.valid && !match.valid()) || (match.validate && !(await match.validate())))
+        candidateMatch &&
+        ((candidateMatch.valid && !candidateMatch.valid()) ||
+          (candidateMatch.validate && !(await candidateMatch.validate())))
       ) {
-        if (match.metadata && active() && (await authorize(entry.agent.id)) && active())
+        if (candidateMatch.metadata && active() && (await authorize(entry.agent.id)) && active())
           entries.push({ ...entry, contentMatch: undefined });
       } else entries.push(entry);
     }

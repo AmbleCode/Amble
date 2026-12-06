@@ -127,9 +127,10 @@ export function buildOpenCodePermissionRules(
   if (!rules) return rules;
   const aliases = rules
     .filter((rule) => /^(?:paseo|lyre)_/.test(rule.permission))
-    .map((rule) => ({
-      ...rule,
-      permission: rule.permission.replace(/^(?:paseo|lyre)_/, "amble_"),
-    }));
+    .map((rule) =>
+      Object.assign({}, rule, {
+        permission: rule.permission.replace(/^(?:paseo|lyre)_/, "amble_"),
+      }),
+    );
   return aliases.length ? [...rules, ...aliases] : rules;
 }

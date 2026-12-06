@@ -205,8 +205,8 @@ export function CaptionsTool({ api }: ToolPanelProps) {
   return (
     <ScrollView contentContainerStyle={{ padding: 12, gap: 8 }}>
       <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>
-        Captions are burned into the preview and the export. Make them from a clip's speech below,
-        ask the workspace agent to add them, or import an SRT or WebVTT file.
+        Captions are burned into the preview and the export. Make them from a clip&apos;s speech
+        below, ask the workspace agent to add them, or import an SRT or WebVTT file.
       </Text>
 
       <AutoCaptions api={api} />

@@ -40,9 +40,9 @@ export function probeToolchainOnce<T extends { ok: boolean }>(
   const entry: CachedProbe = { expiresAt: Number.POSITIVE_INFINITY, result, settled: false };
   cache.set(key, entry);
   void result.then(
-    (result) => {
+    (probeResult) => {
       entry.settled = true;
-      entry.expiresAt = now() + (result.ok ? TOOL_FOUND_TTL_MS : TOOL_MISSING_TTL_MS);
+      entry.expiresAt = now() + (probeResult.ok ? TOOL_FOUND_TTL_MS : TOOL_MISSING_TTL_MS);
     },
     () => {
       entry.settled = true;

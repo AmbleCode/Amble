@@ -327,7 +327,7 @@ function install(options: { empty?: boolean; failList?: boolean; withComments?: 
     return {
       artifactId,
       revision: 4,
-      comments: options.withComments ? COMMENTS.map((item) => ({ ...item })) : [],
+      comments: options.withComments ? COMMENTS.map((item) => Object.assign({}, item)) : [],
     };
   };
 }

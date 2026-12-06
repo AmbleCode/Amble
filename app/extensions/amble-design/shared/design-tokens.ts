@@ -672,7 +672,7 @@ const TAILWIND_GROUPS: readonly { key: string; category: TokenCategory }[] = [
   { key: "boxShadow", category: "shadow" },
 ];
 
-function text(value: JsValue): string | null {
+function stringOf(value: JsValue): string | null {
   if (typeof value === "string") return value;
   if (typeof value === "number") return String(value);
   return null;
@@ -726,22 +726,22 @@ function extractTailwind(source: string, collector: Collector): void {
           continue;
         }
         if (group.category === "fontSize" && Array.isArray(item.value)) {
-          const size = text(item.value[0]);
+          const size = stringOf(item.value[0]);
           if (size) collector.add("fontSize", entryFor(item.name, size, "fontSize"));
           const detail = item.value[1];
           if (isObject(detail)) {
-            const lineHeight = text(detail.lineHeight);
+            const lineHeight = stringOf(detail.lineHeight);
             if (lineHeight)
               collector.add("lineHeight", entryFor(item.name, lineHeight, "lineHeight"));
-            const tracking = text(detail.letterSpacing);
+            const tracking = stringOf(detail.letterSpacing);
             if (tracking)
               collector.add("letterSpacing", entryFor(item.name, tracking, "letterSpacing"));
-          } else if (text(detail))
-            collector.add("lineHeight", entryFor(item.name, text(detail)!, "lineHeight"));
+          } else if (stringOf(detail))
+            collector.add("lineHeight", entryFor(item.name, stringOf(detail)!, "lineHeight"));
           continue;
         }
         if (Array.isArray(item.value)) {
-          const parts = item.value.map(text).filter((part): part is string => part !== null);
+          const parts = item.value.map(stringOf).filter((part): part is string => part !== null);
           if (parts.length > 0) {
             const joined = parts
               .map((part) => (/\s/u.test(part) && !/^["']/u.test(part) ? `"${part}"` : part))
@@ -750,7 +750,7 @@ function extractTailwind(source: string, collector: Collector): void {
           }
           continue;
         }
-        const value2 = text(item.value);
+        const value2 = stringOf(item.value);
         if (value2 === null) continue;
         collector.add(group.category, entryFor(item.name || "base", value2, group.category));
       }

@@ -79,14 +79,15 @@ export function boundEvidence(captures: SongResearchCapture[]): {
         ...capture.draft,
         query: bound(capture.draft.query, 1000),
         brief: bound(capture.draft.brief, LEARNING_EVIDENCE_MAX_BRIEF),
-        sources: capture.draft.sources.slice(0, LEARNING_EVIDENCE_MAX_SOURCES).map((source) => ({
-          ...source,
-          title: bound(source.title, 300),
-          excerpt:
-            typeof source.excerpt === "string"
-              ? bound(source.excerpt, LEARNING_EVIDENCE_MAX_EXCERPT)
-              : source.excerpt,
-        })),
+        sources: capture.draft.sources.slice(0, LEARNING_EVIDENCE_MAX_SOURCES).map((source) =>
+          Object.assign({}, source, {
+            title: bound(source.title, 300),
+            excerpt:
+              typeof source.excerpt === "string"
+                ? bound(source.excerpt, LEARNING_EVIDENCE_MAX_EXCERPT)
+                : source.excerpt,
+          }),
+        ),
         limitations: capture.draft.limitations.map((row) => bound(row, 1000)),
       },
     };

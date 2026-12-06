@@ -101,7 +101,7 @@ function listing(): Artifact[] {
   const free = store.artifacts.filter((item) => item.order === undefined);
   free.sort((left, right) => right.updatedAt - left.updatedAt);
   placed.sort((left, right) => (left.order as number) - (right.order as number));
-  return [...free, ...placed].map((item) => ({ ...item }));
+  return [...free, ...placed].map((item) => Object.assign({}, item));
 }
 
 function snapshot() {

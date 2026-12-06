@@ -523,19 +523,22 @@ export function recoverDotsData(value: unknown): DotsData | null {
     let spaceId = dot.spaceId !== null && spaceIds.has(dot.spaceId) ? dot.spaceId : null;
     let authorizedSpaceIds: string[] | undefined;
     if (dot.authorizedSpaceIds !== undefined) {
-      authorizedSpaceIds = [...new Set(dot.authorizedSpaceIds)].filter((id) => spaceIds.has(id));
+      authorizedSpaceIds = [...new Set(dot.authorizedSpaceIds)].filter((spaceIdCandidate) =>
+        spaceIds.has(spaceIdCandidate),
+      );
       if (spaceId !== null && !authorizedSpaceIds.includes(spaceId)) spaceId = null;
     }
     const { authorizedSpaceIds: _dropped, ...rest } = dot;
-    return { ...rest, spaceId, ...(authorizedSpaceIds ? { authorizedSpaceIds } : {}) };
+    return Object.assign({}, rest, { spaceId }, authorizedSpaceIds ? { authorizedSpaceIds } : {});
   });
   const dotIds = new Set(dots.map((dot) => dot.id));
 
-  const projects = salvageRows(raw.projects, BotsProjectSchema, 64).map((project) => ({
-    ...project,
-    spaceId: project.spaceId !== null && spaceIds.has(project.spaceId) ? project.spaceId : null,
-    dotIds: [...new Set(project.dotIds)].filter((id) => dotIds.has(id)),
-  }));
+  const projects = salvageRows(raw.projects, BotsProjectSchema, 64).map((project) =>
+    Object.assign({}, project, {
+      spaceId: project.spaceId !== null && spaceIds.has(project.spaceId) ? project.spaceId : null,
+      dotIds: [...new Set(project.dotIds)].filter((dotIdCandidate) => dotIds.has(dotIdCandidate)),
+    }),
+  );
 
   const pages = salvageRows(raw.pages, PageSchema, 256).filter((page) =>
     spaceIds.has(page.spaceId),
@@ -567,8 +570,8 @@ export function recoverDotsData(value: unknown): DotsData | null {
     const parsed = DotsDataSchema.shape[key].safeParse(raw[key]);
     if (parsed.success && parsed.data !== undefined) candidate[key] = parsed.data;
   }
-  const exists = (rows: ReadonlyArray<{ id: string }>, id: unknown) =>
-    typeof id === "string" && rows.some((row) => row.id === id);
+  const exists = (rows: ReadonlyArray<{ id: string }>, candidateId: unknown) =>
+    typeof candidateId === "string" && rows.some((row) => row.id === candidateId);
   if (!exists(spaces, candidate.selectedSpaceId)) candidate.selectedSpaceId = null;
   if (!exists(dots, candidate.selectedDotId)) candidate.selectedDotId = null;
   if (!exists(pages, candidate.selectedPageId)) candidate.selectedPageId = null;

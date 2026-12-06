@@ -32,16 +32,16 @@ function host(document = emptyHostDocument()) {
         throw new Error("SONG_BOTS_NOT_SYNCED");
       if (input.expectedGeneration !== state.generation)
         return { type: "conflict", generation: state.generation };
-      const document = {
+      const nextDocument = {
         ...structuredClone(state.document),
         bots: state.document.bots.filter((row) => row.id !== input.botId),
         chats: state.document.chats.filter((row) => row.dotId !== input.botId),
       };
-      state = { type: "document", generation: state.generation + 1, document };
+      state = { type: "document", generation: state.generation + 1, document: nextDocument };
       return {
         type: "removed",
         generation: state.generation,
-        document,
+        document: nextDocument,
         deletedSchedules: 1,
       };
     }

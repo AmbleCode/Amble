@@ -144,13 +144,13 @@ export async function startRecording(
     stopTracks();
     throw new Error(recordErrorCode(error), { cause: error });
   }
-  recorder.ondataavailable = (event) => {
+  recorder.addEventListener("dataavailable", (event) => {
     if (event.data.size > 0) chunks.push(event.data);
-  };
+  });
   let failed = false;
-  recorder.onerror = () => {
+  recorder.addEventListener("error", () => {
     failed = true;
-  };
+  });
 
   // Level meter. Optional: a missing AudioContext only means no meter.
   let audio: DomAudioContext | null = null;

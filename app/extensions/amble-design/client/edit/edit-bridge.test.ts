@@ -207,7 +207,9 @@ function bootRuntime() {
       String,
       Number,
       isFinite,
-      CustomEvent: class {},
+      CustomEvent: class {
+        type = "";
+      },
     }),
   );
   const send = (data: unknown) => {

@@ -68,11 +68,11 @@ vi.mock("@/plugins/registry", () => {
 });
 // The shared stub renders nothing; saved charts must paint real SVG nodes in Chromium.
 vi.mock("react-native-svg", async () => {
-  const { createElement } = await import("react");
+  const { createElement: createReactElement } = await import("react");
   const host =
     (tag: string) =>
     ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
-      createElement(tag, props, children);
+      createReactElement(tag, props, children);
   return {
     default: host("svg"),
     Svg: host("svg"),

@@ -2693,8 +2693,8 @@ export class Session {
     // sign-in). The plugin runtime resolves the reference; with no match the connection is listed as
     // unavailable rather than guessed.
     const usageRuntime = pluginRuntime && {
-      listUsageReports: (options: Parameters<typeof pluginRuntime.listUsageReports>[0]) =>
-        pluginRuntime.listUsageReports(options),
+      listUsageReports: (reportOptions: Parameters<typeof pluginRuntime.listUsageReports>[0]) =>
+        pluginRuntime.listUsageReports(reportOptions),
       listLegacyUsage: () => pluginRuntime.listLegacyUsage(),
       resolveUsageReference: async (
         reference: import("./agent/agent-sdk-types.js").UsageReference,
