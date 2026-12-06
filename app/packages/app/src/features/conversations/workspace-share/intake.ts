@@ -21,12 +21,6 @@ export function takePendingChat(): SavedSharedChat | null {
   return chat;
 }
 
-/** The way back to chats already joined. */
-export function useOpenSharedChats() {
-  const router = useRouter();
-  return useCallback(() => router.push("/shared-chat"), [router]);
-}
-
 /** Opens a chat joined from the Join a shared chat dialog in Add computer. */
 export function useOpenJoinedChat() {
   const router = useRouter();
