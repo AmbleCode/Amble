@@ -131,6 +131,9 @@ every grant with the sessions.
   application names and were not the reviewed issue.
 - Helper sessions are per agent and memory-only, so a second daemon on the same desktop is a second
   boundary; only one daemon owns this computer's computer-use switch.
+- A daemon started outside the desktop (for example a foreground CLI run) has no desktop pid, so
+  protection falls back to the product process name. A development Electron build whose process is
+  `electron` is only identified when the desktop launches the daemon and passes its pid.
 
 ## Bots (ADR-0398)
 
