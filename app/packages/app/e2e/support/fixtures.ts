@@ -35,8 +35,19 @@ const metroTest = base.extend({
   },
 });
 
+/** The computer's Bots document, or null when this host does not sync Bots. */
+async function readBotsDocument(client: SeedDaemonClient) {
+  try {
+    const result = await client.songBots({ action: "get" });
+    return result.type === "document" ? result : null;
+  } catch (error) {
+    if (error instanceof Error && error.message === "SONG_BOTS_UNAVAILABLE") return null;
+    throw error;
+  }
+}
+
 const daemonTest = metroTest.extend<
-  { projectOwnership: void },
+  { projectOwnership: void; botsDocumentOwnership: void },
   {
     e2eDaemonConfig: Record<string, unknown> | undefined;
     e2eDaemonEnvironment: Record<string, string>;
@@ -111,6 +122,26 @@ const daemonTest = metroTest.extend<
         const message = `Test leaked daemon project records: ${leaked.join(", ")}`;
         if (testInfo.status === testInfo.expectedStatus) throw new Error(message);
         await testInfo.attach("project-leaks", { body: message, contentType: "text/plain" });
+      }
+    },
+    { auto: true },
+  ],
+  // The worker's daemon outlives each test, and a fresh browser takes its Bots and chats from the
+  // computer. Put the computer's Bots document back so one test's chats never open in the next.
+  botsDocumentOwnership: [
+    async ({ e2eWorkerClient }, provide) => {
+      const before = await readBotsDocument(e2eWorkerClient);
+      await provide();
+      if (!before) return;
+      const after = await readBotsDocument(e2eWorkerClient);
+      if (!after || after.generation === before.generation) return;
+      const restored = await e2eWorkerClient.songBots({
+        action: "save",
+        expectedGeneration: after.generation,
+        document: before.document,
+      });
+      if (restored.type !== "document") {
+        throw new Error(`Could not restore the computer's Bots document: ${restored.type}`);
       }
     },
     { auto: true },
