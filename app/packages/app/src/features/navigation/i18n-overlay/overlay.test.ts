@@ -95,6 +95,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsHeadings",
   "replySpeed",
   "connectionUsage",
+  "modelCatalogue",
   "reactions",
   "computerControl",
   "agentBrowserPreview",
