@@ -2,6 +2,50 @@
 
 # Whole desktop
 
+## Docked key bar — 2026-12-06
+
+On phone and small-tablet widths, and on touch-first devices, the viewer docks the terminal's
+two-row key bar under the video whenever keyboard control is granted and the session is not view
+only. **Show keyboard tools** in Desktop options (Options > Interaction on a narrow web or
+Electron window) turns it off and on for that computer on this device; the choice is saved apart
+from the other viewing choices. On wide layouts with a mouse the bar stays an opt-in through the
+earlier "Show keyboard tools" choice, as before. The bar holds
+Esc, Tab, Ctrl, Up, Shift and a keyboard key above Alt, Paste, Left, Down, Right and
+Enter. It draws with the terminal's shared key bar component
+(`components/virtual-key-bar.tsx`) and starts from its row model
+(`terminal/runtime/terminal-virtual-keyboard.ts`), so both feel the same. Tablet widths use the
+terminal's single row.
+
+- **Same path as the sheet.** Every press goes through `createKeyboardToolsController`, bound to
+  the same admission (`keyboardToolsAdmitted`: connected, Control granted, desktop ready, same
+  session) as **Keyboard tools**. View only, a missing grant, a lost connection or a replaced
+  session leave every key disabled with the reason beside it, and send nothing. The bar is not
+  shown in full screen, so it never covers the video or the exit edges, and it sits in the page
+  flow below the video, never over its input area. No new input channel or write path exists.
+- **Sticky modifiers.** Ctrl, Alt, Shift and Meta apply to the next key only; the controller
+  consumes and releases them. A screen reader hears the modifier as selected, and a polite
+  region reads the pending chord.
+- **Meta.** The terminal has no Meta key and a remote desktop needs one, so the bar adds a
+  visible **Meta** key (the Windows key, or Command on a Mac) after Shift on the first row; below
+  360 px, or with large text, Meta and **More** move to a third row so no key is cramped.
+  A visible key was chosen over a long-press on Alt because long-press is not discoverable and is
+  awkward for screen readers.
+- **More.** The last key opens the existing **Keyboard tools** sheet for function keys, Home, End,
+  Delete, Backspace, Meta shortcuts, Select all, Copy and the rest. While the sheet is open the
+  bar is not drawn, so a half-chosen modifier is released and only one surface owns input.
+- **Paste.** Named "Paste on the computer": it sends the computer's paste shortcut so the
+  computer pastes its own clipboard, not this device's. The shortcut is Command+V when the host
+  is reported as macOS, Ctrl+V otherwise, or the modifiers already chosen (for example Meta). Moving the device's clipboard to the computer
+  stays the explicit **Send device clipboard** option.
+- **Keyboard key (phone).** Raises or lowers the system keyboard through the existing draft
+  field, whose text is still sent only by **Type**. The web viewer has no such field, so it omits
+  the key.
+- **Hardware keyboard.** After a bar key is sent, the web viewer returns focus to the video so
+  the hardware keyboard keeps its existing capture path; the bar and keyboard capture never both
+  send one press.
+
+Strings are in `i18n/resources/desktop-key-bar.ts` for every locale.
+
 ## Direct input — 2026-11-26
 
 When the host advertises `directInput`, a controlling viewer asks for it at open and

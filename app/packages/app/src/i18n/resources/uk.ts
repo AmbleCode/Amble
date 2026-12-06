@@ -22,6 +22,7 @@ import { replySpeedResources } from "./reply-speed";
 import { messageReactionsResources } from "./message-reactions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { desktopKeyBarResources } from "./desktop-key-bar";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -74,6 +75,7 @@ const ukBase = {
   extensionDemo: extensionDemoResources["uk"],
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
+  desktopKeyBar: desktopKeyBarResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
   multiAccountNotice: multiAccountNoticeResources["uk"],

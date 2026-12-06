@@ -218,6 +218,7 @@ export function RemoteDesktopScreen({
             title={title}
             source={activeForHost.source}
             panelInstanceId={panelInstanceId}
+            hostPlatform={host?.platform}
             onScreenChange={onScreenChange}
             onRouteChange={onRouteChange}
             onStop={stop}

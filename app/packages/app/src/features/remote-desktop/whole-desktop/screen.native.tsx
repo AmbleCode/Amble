@@ -186,6 +186,7 @@ export function RemoteDesktopScreen({
             title={title}
             source={source}
             embedded={embedded}
+            hostPlatform={host?.platform}
             onBack={backToWorkspace}
             backLabel={canReturnToDesktopAgent(serverId, returnTarget) ? "Return to Agent" : "Back"}
             switchScopeKey={JSON.stringify([serverId, returnTarget])}
