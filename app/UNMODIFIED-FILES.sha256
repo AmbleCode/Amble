@@ -4985,7 +4985,7 @@ c9fb852fdba927aecfa799b1a14f1e47113457be56c3524e3f452ecccc17de2a  app/packages/s
 4aab6a1e11de0702a57967f4ab6f300960b8aa20e834d6f6a106d37cc041bd0e  app/packages/server/src/server/daemon-e2e/persistence.e2e.test.ts
 9e0b5ebb114b448abd2a8f330eb56d19c99cb733b2e029b9e569c23f722187f7  app/packages/server/src/server/daemon-e2e/pi-autonomous-send.real.e2e.test.ts
 538b0de37fcc22842737abea2b52fa7a51befb609bd7133773e19457854cbd53  app/packages/server/src/server/daemon-e2e/pi-rewind.real.e2e.test.ts
-234de43f4259da8dba4ac3904bd4f079f29271532fb4b4128ba9f9e8b8d25ea6  app/packages/server/src/server/daemon-e2e/pi.real.e2e.test.ts
+2849b3dafb72fabb4a80e3ed29c808fa9b25d1fdba77e05bef0df7aef4c0581a  app/packages/server/src/server/daemon-e2e/pi.real.e2e.test.ts
 ed8177e8e65becf37c606491c31f9897823efa08f23eea42c5ec691e53b96793  app/packages/server/src/server/daemon-e2e/project-becomes-git.e2e.test.ts
 6016b3570f25d2e56c7a1c26ff698258760b786ffc936cc692e67673f3d8ecfb  app/packages/server/src/server/daemon-e2e/project-path-spaces.e2e.test.ts
 784d2cfb7253bbdf0068c867bb7446d2a26f9fb9dc7a33973ee3cbccea41b1ea  app/packages/server/src/server/daemon-e2e/real-provider-test-config.ts
