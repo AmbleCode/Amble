@@ -1324,6 +1324,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/scripts/supervisor-entrypoint.env.test.ts`
 - `packages/server/scripts/supervisor-entrypoint.ts`
 - `packages/server/scripts/supervisor-log-config.ts`
+- `packages/server/scripts/supervisor.readiness.test.ts`
+- `packages/server/scripts/supervisor.ts`
 - `packages/server/src/executable-resolution/executable-resolution.test.ts`
 - `packages/server/src/executable-resolution/executable-resolution.ts`
 - `packages/server/src/features/agent-session/agent-account-switch/coordinator.ts`

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fork, spawn, type ChildProcess } from "child_process";
 import path from "node:path";
 import {
