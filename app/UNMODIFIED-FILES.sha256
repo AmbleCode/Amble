@@ -294,6 +294,7 @@ db67a327379e3f56126f59acea003412861bb94439ff2f1ccce90b84f462e10b  app/packages/a
 9ec2a20a9d21e40d8834634af5c464222832359d573b3671efe07f3291e53505  app/packages/app/e2e/browser/workspace-switcher.spec.ts
 db49b9326dc3783b2c82d8d23eda3629e683b2ffab3992ef3fbc4f162379ddc6  app/packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
+081ad20a75ea750738735f35ba0a17ed6bf72733ae553e65a9f6f6da6df71bd1  app/packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts
 213d7817c0c8c265cdc06b97dbd4c6e4b6a437ead2fa159963160bf8d6e6495b  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
 9b68b6d30f121d7cadc74788cfa682b475716bd58e9a8b3a1bbe1703030119f7  app/packages/app/e2e/browser/worktree-archive.spec.ts
@@ -525,7 +526,8 @@ fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/a
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
 63cf8db69bc76db067dfb881a1b172804c7eb3be54765f7a99c94be06416a01a  app/packages/app/e2e/support/helpers/workspace-setup.ts
-69fb10143cb46c14836107ab3a6065ec2f6002eef993de0808af8a13205fa060  app/packages/app/e2e/support/helpers/workspace-tabs.ts
+1e0fee51a0563782c32424d471349d33d89bfd2a12b7d48718e38496e525b039  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
+3ad54a9ecaba4a51479c353ff279679c0d80eac43a8ee6099a1731be9522db25  app/packages/app/e2e/support/helpers/workspace-tabs.ts
 ba17ce9f6bea6add3177d51197cae8bfbbae90676a54146ab6d617cdd994b8cc  app/packages/app/e2e/support/helpers/workspace-ui.ts
 6f15eba4c70563cba1d666406dd0455be4ac56eb4b0e67b4c68efbb828a9f8e5  app/packages/app/e2e/support/recovery-app.tsx
 60af96746398b86cc79a51b45b37cbd202cac9596eb58950772f6c35a0b852a8  app/packages/app/eslint.config.js
@@ -2451,6 +2453,11 @@ d8c15bad4b6a5fb47a091faf0748b2ce4332eeb54a66206404923395ace18de4  app/packages/a
 3c646d07f51d3103f5b6fec9c215fbf5baa7bfe0f719d060380339984c058118  app/packages/app/src/screens/workspace/workspace-tab-model.ts
 fad014979a5a817636d716c2bced94ee4b4fe60003bdf82bd09323b53be5733f  app/packages/app/src/screens/workspace/workspace-tab-presentation.tsx
 772eff5e67a0e2418af8450d03e1c32bdd5432689c53328fea63e3fa25a799bc  app/packages/app/src/screens/workspace/workspace-tabs-types.ts
+0705415a9aca9917a2149258d4f76aa0224ce65f9d31d9f689fa5b93ed986cd0  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll-core.ts
+4ea0fe516a28856949a978c53fc9fa22671bfa9a918a2bd557dca141fa2c19ad  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll.browser.test.tsx
+94248393b3e4f2f8712840bd5ba004c5e22252fca0622abf18e3fdb789e6fc20  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll.native.ts
+40799740df9519970d4d4fb90bb0fbde5dc9b7bc76027c4f4dfa008146f89801  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll.ts
+410fa22aaeac6480f6d99f8bfbbe4722f6ecff266727c32ec4b88e3471bee405  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll.web.ts
 2d5b9df432898a56a6d8792115d208e8a2eb4ad960c400b2aa234135ff1f122b  app/packages/app/src/sidebar-nav/use-sidebar-nav-items.ts
 2de26f768af525af92d4bdcaa5cae30077549b5502d2aad9208e8bace576a38a  app/packages/app/src/sidebar-selection/index.ts
 bf6d6a85150ebc0bf9c127e45244eb8a9fbb3c5d993ae73ade471248a9cc3e3e  app/packages/app/src/sidebar-selection/internal/archive-selected.test.ts
