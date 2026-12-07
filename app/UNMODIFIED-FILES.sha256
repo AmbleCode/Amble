@@ -4638,7 +4638,7 @@ ea1bec1e01810efff02d8ecb1e2eefffec298d63a5e73d9ea32c55230b653ff0  app/packages/s
 aaefd5ddaa6344e1798254fd223e9ab1e46083b293c375ecd81dd71c51195447  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.test.ts
 fc897818de63b7d48d120fb61b16b0ccd288dc362a3cc4ab7cdf65ca43fc4514  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.ts
 bf5dc1655413674f40cf9547cc977e2456d3e90498886df5bfd0823742c05919  app/packages/server/src/server/agent/providers/jsonl-rpc-process.test.ts
-09bceff755edbc033c490404e6d632c927e5e5cb454da52926e854baaf9aec36  app/packages/server/src/server/agent/providers/jsonl-rpc-process.ts
+9f5d8c3a0df2c35758d2e878f6bc7539c50b12c014409848735be6ce2011b2b5  app/packages/server/src/server/agent/providers/jsonl-rpc-process.ts
 d03d769b3170ef71bce0829e4629da1465a795a7bd63e0c96f881666b9aa400e  app/packages/server/src/server/agent/providers/kimi-acp-agent.test.ts
 6a34dab2aa849dbf7d9462e73ec069f465436eaac18da06cbdb9aca105363ac8  app/packages/server/src/server/agent/providers/kimi-acp-agent.ts
 8ac9f63c1322d9d4f18cce624c4229f4af9474ed9bd89246a0e4c46b9ed0a48b  app/packages/server/src/server/agent/providers/message-content-stream.test.ts
@@ -4672,8 +4672,8 @@ b19e88b74c67285efd254f651873651ede55b1db127fb7dbaa5791ed97cec3a8  app/packages/s
 a52c717801b0f8a0fa40c3fcdc5e756b021adaa4b0c99f04f449edd8a31dad21  app/packages/server/src/server/agent/providers/omp/mcp-bridge.test.ts
 a8ee44d72014249a51b5338f1527923895214980c0964b05d18ed50edb26d61b  app/packages/server/src/server/agent/providers/omp/message-history.ts
 b63391e11b565ff336289043fc8673a1b79e01675b9b66f05b64df467af594dc  app/packages/server/src/server/agent/providers/omp/metrics.ts
-26fa4eb8c7801b7812e67417345c6b43b606f407aad930dd72a2665f7ad9747f  app/packages/server/src/server/agent/providers/omp/protocol-session.test.ts
-b34d06a2e8192140d1f909badd0067cd6feb528c212582b645f682a3d1cf2d16  app/packages/server/src/server/agent/providers/omp/protocol-session.ts
+7e3a18b5cc11fccafff9c81ab73868e1c474a87cb8237c1957d91dedcc62f10e  app/packages/server/src/server/agent/providers/omp/protocol-session.test.ts
+4c14460b41c24cacade06f5459bbbe77c44d013b3c52c240f4a7c76e6301c6f8  app/packages/server/src/server/agent/providers/omp/protocol-session.ts
 465aa1c22d9d4b38bda9e69e449437130b86fab81f0de90216d7c851af5da83f  app/packages/server/src/server/agent/providers/omp/question-ui.ts
 b326a730fe14768157aae5fefa6874b4a1b083b1dbbb6ad132ae0f997eef1832  app/packages/server/src/server/agent/providers/omp/rpc-ui-permission-mapper.test.ts
 a05f389336d7b735ba623cb506291f0f5c34085b0221489ee0d23f757c627486  app/packages/server/src/server/agent/providers/omp/rpc-ui-permission-mapper.ts
