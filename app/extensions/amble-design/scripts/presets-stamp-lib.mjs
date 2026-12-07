@@ -76,66 +76,19 @@ export async function stampPresets({ presetsDir, check = false, write = !check }
   const changes = [];
 
   for (const kind of PRESET_KINDS) {
-    const directory = path.join(presetsDir, kind);
-    const onDisk = sorted(
-      (await readdir(directory))
-        .filter((file) => file.endsWith(".json"))
-        .map((file) => file.slice(0, -5)),
-    );
-    const items = itemsByKind.get(kind) ?? [];
-    const entries = provenance[PROVENANCE_KEYS[kind]] ?? [];
-    const indexed = sorted(items.map((item) => item.id));
-    const recorded = sorted(entries.map((entry) => entry.id));
-
-    if (JSON.stringify(onDisk) !== JSON.stringify(indexed)) {
-      problems.push(`${kind}: files on disk and index.json disagree (${diff(onDisk, indexed)})`);
-      continue;
-    }
-    if (JSON.stringify(onDisk) !== JSON.stringify(recorded)) {
-      problems.push(
-        `${kind}: files on disk and provenance.json disagree (${diff(onDisk, recorded)})`,
-      );
-      continue;
-    }
-
-    for (const id of onDisk) {
-      const text = await readFile(path.join(directory, `${id}.json`), "utf8");
-      const doc = JSON.parse(text);
-      if (doc.schema !== PRESET_SCHEMA)
-        problems.push(`${kind}/${id}: schema is ${JSON.stringify(doc.schema)}`);
-      if (doc.id !== id) problems.push(`${kind}/${id}: id is ${JSON.stringify(doc.id)}`);
-      if (doc.kind !== kind) problems.push(`${kind}/${id}: kind is ${JSON.stringify(doc.kind)}`);
-
-      const item = items.find((candidate) => candidate.id === id);
-      for (const field of SHARED_FIELDS) {
-        if (JSON.stringify(item[field]) !== JSON.stringify(doc[field])) {
-          problems.push(
-            `${kind}/${id}: index ${field} is ${JSON.stringify(item[field])}, preset has ${JSON.stringify(doc[field])}`,
-          );
-        }
-      }
-
-      const bytes = Buffer.byteLength(text, "utf8");
-      const digest = sha256(text);
-      const entry = entries.find((candidate) => candidate.id === id);
-      if (entry.sha256 !== digest || entry.bytes !== bytes || item.bytes !== bytes) {
-        changes.push({ kind, id, from: entry.sha256.slice(0, 12), to: digest.slice(0, 12), bytes });
-        entry.sha256 = digest;
-        entry.bytes = bytes;
-        item.bytes = bytes;
-      }
-    }
+    await stampKind({
+      presetsDir,
+      kind,
+      items: itemsByKind.get(kind) ?? [],
+      entries: provenance[PROVENANCE_KEYS[kind]] ?? [],
+      problems,
+      changes,
+    });
   }
 
-  if (problems.length > 0) {
-    const error = new Error(`preset catalogue is inconsistent:\n  ${problems.join("\n  ")}`);
-    error.problems = problems;
-    throw error;
-  }
+  if (problems.length > 0) throw catalogueError(problems);
 
-  const counts = Object.fromEntries(
-    PRESET_KINDS.map((kind) => [kind, (itemsByKind.get(kind) ?? []).length]),
-  );
+  const counts = countKinds(itemsByKind);
   if (JSON.stringify(index.counts) !== JSON.stringify(counts)) {
     index.counts = counts;
     changes.push({
@@ -157,6 +110,83 @@ export async function stampPresets({ presetsDir, check = false, write = !check }
   }
 
   return { changes, counts, stale: stale || changes.length > 0, wrote: write && stale };
+}
+
+/** Check one kind's file set against its index and provenance records, then stamp each file. */
+async function stampKind({ presetsDir, kind, items, entries, problems, changes }) {
+  const directory = path.join(presetsDir, kind);
+  const onDisk = sorted(
+    (await readdir(directory))
+      .filter((file) => file.endsWith(".json"))
+      .map((file) => file.slice(0, -5)),
+  );
+  const indexed = sorted(items.map((item) => item.id));
+  if (JSON.stringify(onDisk) !== JSON.stringify(indexed)) {
+    problems.push(`${kind}: files on disk and index.json disagree (${diff(onDisk, indexed)})`);
+    return;
+  }
+  const recorded = sorted(entries.map((entry) => entry.id));
+  if (JSON.stringify(onDisk) !== JSON.stringify(recorded)) {
+    problems.push(
+      `${kind}: files on disk and provenance.json disagree (${diff(onDisk, recorded)})`,
+    );
+    return;
+  }
+  for (const id of onDisk) {
+    await stampEntry({
+      directory,
+      kind,
+      id,
+      item: items.find((candidate) => candidate.id === id),
+      entry: entries.find((candidate) => candidate.id === id),
+      problems,
+      changes,
+    });
+  }
+}
+
+/** Validate one preset document against its records and update its digest and size. */
+async function stampEntry({ directory, kind, id, item, entry, problems, changes }) {
+  const text = await readFile(path.join(directory, `${id}.json`), "utf8");
+  const doc = JSON.parse(text);
+  checkIdentity(doc, kind, id, problems);
+  checkMetadata(doc, kind, id, item, problems);
+
+  const bytes = Buffer.byteLength(text, "utf8");
+  const digest = sha256(text);
+  if (entry.sha256 === digest && entry.bytes === bytes && item.bytes === bytes) return;
+  changes.push({ kind, id, from: entry.sha256.slice(0, 12), to: digest.slice(0, 12), bytes });
+  entry.sha256 = digest;
+  entry.bytes = bytes;
+  item.bytes = bytes;
+}
+
+function checkIdentity(doc, kind, id, problems) {
+  if (doc.schema !== PRESET_SCHEMA)
+    problems.push(`${kind}/${id}: schema is ${JSON.stringify(doc.schema)}`);
+  if (doc.id !== id) problems.push(`${kind}/${id}: id is ${JSON.stringify(doc.id)}`);
+  if (doc.kind !== kind) problems.push(`${kind}/${id}: kind is ${JSON.stringify(doc.kind)}`);
+}
+
+function checkMetadata(doc, kind, id, item, problems) {
+  for (const field of SHARED_FIELDS) {
+    if (JSON.stringify(item[field]) === JSON.stringify(doc[field])) continue;
+    problems.push(
+      `${kind}/${id}: index ${field} is ${JSON.stringify(item[field])}, preset has ${JSON.stringify(doc[field])}`,
+    );
+  }
+}
+
+function countKinds(itemsByKind) {
+  return Object.fromEntries(
+    PRESET_KINDS.map((kind) => [kind, (itemsByKind.get(kind) ?? []).length]),
+  );
+}
+
+function catalogueError(problems) {
+  const error = new Error(`preset catalogue is inconsistent:\n  ${problems.join("\n  ")}`);
+  error.problems = problems;
+  return error;
 }
 
 function diff(a, b) {
