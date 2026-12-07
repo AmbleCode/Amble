@@ -86,6 +86,9 @@ jobs:
           npm run postinstall > "$EVIDENCE_ROOT/patches.log" 2>&1
           # The frozen-source check requires the locked source-map tooling, as the macOS and Windows lanes prepare it.
           npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false > "$EVIDENCE_ROOT/source-map-tooling.log" 2>&1
+          # Restore the pinned Markdown highlighting grammars, then require them to equal the committed inventory.
+          INIT_CWD="$STAGE/app/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs > "$EVIDENCE_ROOT/grammars.log" 2>&1
+          node ../scripts/verify-prepared-grammars.mjs "$STAGE" >> "$EVIDENCE_ROOT/grammars.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js

@@ -34,6 +34,7 @@ import {
   configureEngineeringBundler,
 } from './lib/foundation-android-candidate.mjs';
 import { auditAndroidPayload, auditManifestXml } from './audit-foundation-android-payload.mjs';
+import { verifyPreparedGrammars } from './lib/prepared-grammars.mjs';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const tooling = [
@@ -268,6 +269,8 @@ export function executeAndroidEngineering(
     : 'unsigned-engineering-diagnostic';
   onPhase('android-source-verification');
   const source = verifyFrozenSource(options);
+  // Code highlighting stays on: the restored grammars must be present and equal the committed inventory.
+  verifyPreparedGrammars(source.stage, { required: true });
   const evidence = resolve(options.evidence);
   options = {
     ...options,
