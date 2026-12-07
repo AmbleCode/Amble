@@ -392,4 +392,5 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "New Space": "Novo Espaço",
   "More in the current layout": "Mais no layout atual",
   Projects: "Projetos",
+  "This conversation is not on this device.": "Esta conversa não está neste dispositivo.",
 };

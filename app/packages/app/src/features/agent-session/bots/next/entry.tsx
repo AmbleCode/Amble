@@ -151,6 +151,14 @@ export function NextBotsScreen() {
     else sharedNavigation.reset();
   }, [link]);
   const linkedBot = link?.kind === "bots" && "dotId" in link.location ? link.location.dotId : null;
+  const linkedChat = useMemo(
+    () =>
+      typeof params.conversation === "string"
+        ? { draftId: params.conversation, panel: params.panel }
+        : null,
+    [params.conversation, params.panel],
+  );
+  const linkedPage = link?.kind === "bots" && "spaceId" in link.location ? link.location : null;
 
   const turnOff = useCallback(() => {
     void setDeviceBotsLayout("current")
@@ -185,6 +193,8 @@ export function NextBotsScreen() {
               loading={loading}
               hosts={createHosts}
               linkedBotId={linkedBot}
+              linkedPage={linkedPage}
+              linkedChat={linkedChat}
               turnOff={turnOff}
               openInCurrent={openInCurrent}
               showBotsSettings={showBotsSettings}

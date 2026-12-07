@@ -3,7 +3,7 @@
 // sharing). They open from one button at the Bots column's foot. Each is the page the current
 // layout shows, mounted on the same reads; nothing here asks a computer for anything new, grants
 // anything or writes anything of its own.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { restoreDot } from "../actions";
 import { BotsCallPanel } from "../call-panel";
 import { dotsRepository } from "../device-store";
-import type { DotChat, DotsData } from "../model";
+import { selectBotsLocation, type DotChat, type DotsData } from "../model";
 import { ProjectsPlace } from "./projects-place";
 import { SpacesPlace } from "./spaces-place";
 import { BotsUtilityPage } from "../utility-pages";
@@ -29,12 +29,10 @@ export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings"
 }
 
 /** A request to open one tool at a project, such as a project heading's settings. */
-export interface AmbleToolRequest {
-  tool: "projects";
-  projectId: string;
-  /** Changes with each request, so asking again for the same project opens it again. */
-  key: number;
-}
+export type AmbleToolRequest = { tool: "projects" | "spaces"; key: number } & (
+  | { tool: "projects"; projectId: string }
+  | { tool: "spaces"; spaceId: string; pageId?: string }
+);
 
 export interface AmbleToolsProps {
   data: DotsData;
@@ -82,15 +80,28 @@ export function AmbleTools({
   const { t } = useBotsStrings();
   const [menu, setMenu] = useState(false);
   const [tool, setTool] = useState<AmbleTool | null>(null);
+  const latestData = useRef(data);
+  latestData.current = data;
   const [settingsRequest, setSettingsRequest] = useState<string | null>(null);
   const requestKey = request?.key;
-  const requestedProject = request?.projectId;
+  const requestedProject = request?.tool === "projects" ? request.projectId : undefined;
+  const requestedSpace = request?.tool === "spaces" ? request.spaceId : undefined;
+  const requestedPage = request?.tool === "spaces" ? request.pageId : undefined;
   useEffect(() => {
-    if (requestKey === undefined || !requestedProject) return;
-    setMenu(false);
-    setSettingsRequest(requestedProject);
-    setTool("projects");
-  }, [requestKey, requestedProject]);
+    if (requestKey === undefined) return;
+    if (requestedProject) {
+      setMenu(false);
+      setSettingsRequest(requestedProject);
+      setTool("projects");
+    } else if (requestedSpace) {
+      // Only a Space or page this device holds opens; a link to anything else opens nothing.
+      const location = { spaceId: requestedSpace, pageId: requestedPage };
+      if (selectBotsLocation(latestData.current, location) === latestData.current) return;
+      dotsRepository.change((current) => selectBotsLocation(current, location));
+      setMenu(false);
+      setTool("spaces");
+    }
+  }, [requestKey, requestedProject, requestedSpace, requestedPage]);
   const settingsHandled = useCallback(() => setSettingsRequest(null), []);
   const dot = botId ? (data.dots.find((row) => row.id === botId) ?? null) : null;
   const openMenu = useCallback(() => setMenu(true), []);

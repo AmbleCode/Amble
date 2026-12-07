@@ -41,6 +41,7 @@ import { MascotStatusProvider } from "../mascot-status";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
+import { useLinkedChat, type LinkedChat } from "./linked-chat";
 import { AmbleTools, type AmbleToolRequest } from "./amble-tools";
 import { BotGroups } from "./bot-groups";
 import { BotTilesProvider } from "./bot-tiles";
@@ -93,6 +94,10 @@ export interface BotsFrameProps {
   loading?: boolean;
   /** A Bot a link opened (`/dots?specialist=`); on a phone its chat is pushed over the tabs. */
   linkedBotId: string | null;
+  /** A Space or page a link opened (`/dots?space=&page=`); it opens in the Spaces place. */
+  linkedPage?: { spaceId: string; pageId?: string } | null;
+  /** A chat a link names (`&conversation=`), shown with the Bot's computer when `panel` says so. */
+  linkedChat?: LinkedChat | null;
   /** The computers New Bot can put a Bot on. */
   hosts?: readonly CreateBotHost[];
   /** Turns the preview off on this device and shows the current layout. */
@@ -449,6 +454,8 @@ function FrameBody({
   loading = false,
   hosts,
   linkedBotId,
+  linkedPage,
+  linkedChat,
   turnOff,
   openInCurrent,
   showBotsSettings,
@@ -656,18 +663,9 @@ function FrameBody({
     setChatsOpen(true);
   }, [leaveRoutines]);
   // A project heading's menu: its team chat is in the Chats list; its settings are in the Projects
-  // place of Amble tools.
-  const [toolRequest, setToolRequest] = useState<AmbleToolRequest | null>(null);
+  // place of Amble tools, which a Space or page link opens at too.
+  const { toolRequest, editProject } = useToolRequests(linkedPage);
   const openTeamChat = useCallback(() => openChats(), [openChats]);
-  const editProject = useCallback(
-    (projectId: string) =>
-      setToolRequest((current) => ({
-        tool: "projects",
-        projectId,
-        key: (current?.key ?? 0) + 1,
-      })),
-    [],
-  );
   // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
   // nothing sent. The request is applied once, after the composer's draft has loaded.
   const continueTo = useCallback(
@@ -762,6 +760,14 @@ function FrameBody({
     },
     [leaveRoutines, nextChatKey],
   );
+  useLinkedChat({
+    botId: linkedBotId,
+    link: linkedChat,
+    dataRef,
+    openChat: openBotChat,
+    showBotPanel,
+    say: setNotice,
+  });
   const consumeChatRequest = useCallback((key: string) => {
     setChatRequest((current) => (current?.key === key ? null : current));
   }, []);
@@ -972,6 +978,32 @@ function FrameBody({
       {size === "compact" ? compactBody() : besideBody()}
     </BotGroups>
   );
+}
+
+/** What opens Amble tools at a place from outside its menu: a project heading, or a page link. */
+function useToolRequests(linkedPage: BotsFrameProps["linkedPage"]) {
+  const [toolRequest, setToolRequest] = useState<AmbleToolRequest | null>(null);
+  const linkedSpace = linkedPage?.spaceId;
+  const linkedPageId = linkedPage?.pageId;
+  useEffect(() => {
+    if (!linkedSpace) return;
+    setToolRequest((current) => ({
+      tool: "spaces",
+      spaceId: linkedSpace,
+      pageId: linkedPageId,
+      key: (current?.key ?? 0) + 1,
+    }));
+  }, [linkedSpace, linkedPageId]);
+  const editProject = useCallback(
+    (projectId: string) =>
+      setToolRequest((current) => ({
+        tool: "projects",
+        projectId,
+        key: (current?.key ?? 0) + 1,
+      })),
+    [],
+  );
+  return { toolRequest, editProject };
 }
 
 /** Once the host's first list arrives, what waits is read again from it, not kept from before. */

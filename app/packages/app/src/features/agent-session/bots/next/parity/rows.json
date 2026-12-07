@@ -659,14 +659,16 @@
     {
       "id": "R52",
       "title": "Notification tap opens the Bot chat",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/frame-model.test.ts",
         "bots:next/frame.browser.test.tsx",
-        "bots:notification-route/index.test.ts"
+        "bots:notification-route/index.test.ts",
+        "bots:next/linked-chat.browser.test.tsx"
       ],
-      "missing": "The frame handles the Bot and request links. No test goes from a notification route to the opened Bot in the new layout."
+      "missing": "",
+      "caveat": "A notification link opens the Bot, its named conversation and, when asked, its computer beside it; a conversation this device does not hold says so."
     },
     {
       "id": "R53",
@@ -808,15 +810,18 @@
     {
       "id": "R64",
       "title": "Deep links /dots?... and the startup view",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/frame-model.test.ts",
         "bots:next/switch.test.ts",
         "bots:deep-links.test.ts",
-        "bots:startup-view.test.ts"
+        "bots:startup-view.test.ts",
+        "bots:next/bots-list.browser.test.tsx",
+        "bots:next/amble-tools.browser.test.tsx"
       ],
-      "missing": "The new layout opens a Bot (specialist) and a named view. The page and settings deep links are not handled by it."
+      "missing": "",
+      "caveat": "A Bot link, a Space or page link (opens in the Spaces place; a Space or page this device does not hold opens nothing) and a named view are handled. /settings/bots links are the settings route, not a layout."
     },
     {
       "id": "R65",

@@ -392,4 +392,5 @@ export const uk: Readonly<Record<Source, string>> = {
   "New Space": "Новий простір",
   "More in the current layout": "Ще в поточному макеті",
   Projects: "Проєкти",
+  "This conversation is not on this device.": "Цієї розмови немає на цьому пристрої.",
 };

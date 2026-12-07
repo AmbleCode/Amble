@@ -381,4 +381,5 @@ export const ar: Readonly<Record<Source, string>> = {
   "New Space": "مساحة جديدة",
   "More in the current layout": "المزيد في التخطيط الحالي",
   Projects: "المشاريع",
+  "This conversation is not on this device.": "هذه المحادثة غير موجودة على هذا الجهاز.",
 };

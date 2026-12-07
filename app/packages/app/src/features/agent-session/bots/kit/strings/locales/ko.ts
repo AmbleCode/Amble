@@ -385,4 +385,5 @@ export const ko: Readonly<Record<Source, string>> = {
   "New Space": "새 스페이스",
   "More in the current layout": "나머지는 현재 레이아웃에서",
   Projects: "프로젝트",
+  "This conversation is not on this device.": "이 대화는 이 기기에 없습니다.",
 };

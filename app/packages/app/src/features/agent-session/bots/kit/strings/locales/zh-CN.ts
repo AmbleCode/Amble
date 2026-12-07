@@ -375,4 +375,5 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "New Space": "新建空间",
   "More in the current layout": "更多内容在当前布局中",
   Projects: "项目",
+  "This conversation is not on this device.": "此对话不在此设备上。",
 };

@@ -154,7 +154,15 @@ function device(patch: Partial<DotsData> = {}): DotsData {
   return { ...emptyDotsData(), dots: [dot("writer", "Writer"), dot("scout", "Scout")], ...patch };
 }
 
-async function mount(data: DotsData, width = 1440) {
+async function mount(
+  data: DotsData,
+  width = 1440,
+  link: {
+    page?: { spaceId: string; pageId?: string };
+    bot?: string;
+    chat?: { draftId: string; panel?: string };
+  } = {},
+) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = "light";
   await page.viewport(width, 900);
@@ -175,7 +183,9 @@ async function mount(data: DotsData, width = 1440) {
             <BotsFrame
               data={data}
               hostId="host"
-              linkedBotId={null}
+              linkedBotId={link.bot ?? null}
+              linkedPage={link.page}
+              linkedChat={link.chat}
               turnOff={NOTHING}
               openInCurrent={NOTHING}
               showBotsSettings={NOTHING}
@@ -411,5 +421,46 @@ describe("the Bots list under project headings", () => {
     await mount(device());
     expect(document.querySelector('[data-testid^="bots-heading-"]')).toBeNull();
     expect(tileNames()).toEqual(["Writer", "Scout"]);
+  });
+});
+
+describe("a page link in the new layout", () => {
+  it("opens the Space's page in the Spaces place, when this device holds it", async () => {
+    const space = { id: "notes", name: "Notes", description: "" };
+    const note = {
+      id: "plan",
+      spaceId: "notes",
+      parentId: null,
+      title: "Launch plan",
+      content: "Ship it.",
+      updatedAt: 2,
+      revision: 1,
+    };
+    dotsRepository.change((current) => ({
+      ...current,
+      ...device(),
+      spaces: [space],
+      pages: [note],
+    }));
+    await mount(device({ spaces: [space], pages: [note] } as Partial<DotsData>), 1440, {
+      page: { spaceId: "notes", pageId: "plan" },
+    });
+    await expect.element(page.getByTestId("bots-next-amble-spaces")).toBeVisible();
+    await expect.poll(() => dotsRepository.getSnapshot().data.selectedPageId).toBe("plan");
+  });
+
+  it("opens nothing for a Space this device does not hold", async () => {
+    await mount(device(), 1440, { page: { spaceId: "gone" } });
+    await expect.element(page.getByTestId("bots-next-open-amble-tools")).toBeVisible();
+    expect(document.querySelector('[data-testid="bots-next-amble-spaces"]')).toBeNull();
+    expect(dotsRepository.getSnapshot().data.selectedSpaceId).not.toBe("gone");
+  });
+});
+
+describe("a notification link in the new layout", () => {
+  it("says so when the conversation is not on this device", async () => {
+    await mount(device(), 1440, { bot: "writer", chat: { draftId: "gone", panel: "computer" } });
+    await expect.element(page.getByText("This conversation is not on this device.")).toBeVisible();
+    expect(document.querySelector('[data-testid="bots-next-bot-panel"]')).toBeNull();
   });
 });

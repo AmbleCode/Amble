@@ -6,9 +6,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { emptyDotsData, type DotsData } from "../model";
-import { AmbleTools, ambleToolRows } from "./amble-tools";
+import { AmbleTools, ambleToolRows, type AmbleToolRequest } from "./amble-tools";
 
 const seen = vi.hoisted(() => ({
+  selected: null as null | { space?: string | null; page?: string | null },
   utility: null as null | {
     kind: string;
     loadSchedules?: unknown;
@@ -75,7 +76,13 @@ vi.mock("../utility-pages/ports", () => ({
 vi.mock("../device-store", () => ({
   dotsRepository: {
     change: (update: (data: DotsData) => DotsData) => {
-      update(emptyDotsData());
+      // A device that holds the Space "notes" with its page "plan".
+      const next = update({
+        ...emptyDotsData(),
+        spaces: [{ id: "notes" }],
+        pages: [{ id: "plan", spaceId: "notes" }],
+      } as unknown as DotsData);
+      seen.selected = { space: next.selectedSpaceId, page: next.selectedPageId };
       seen.restored.push("changed");
       return true;
     },
@@ -89,6 +96,7 @@ afterEach(async () => {
   cleanup = null;
   seen.utility = null;
   seen.restored.length = 0;
+  seen.selected = null;
 });
 
 function dataWith(): DotsData {
@@ -96,10 +104,12 @@ function dataWith(): DotsData {
   return {
     ...base,
     dots: [{ ...base.dots[0], id: "writer", name: "Writer" } as DotsData["dots"][number]],
+    spaces: [{ id: "notes" } as DotsData["spaces"][number]],
+    pages: [{ id: "plan", spaceId: "notes" } as DotsData["pages"][number]],
   };
 }
 
-async function mount(botId: string | null) {
+async function mount(botId: string | null, request?: AmbleToolRequest) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   document.body.append(container);
@@ -115,7 +125,9 @@ async function mount(botId: string | null) {
     showBotPanel: vi.fn(),
     showRoutines: vi.fn(),
   };
-  await act(async () => root.render(<AmbleTools data={dataWith()} botId={botId} {...calls} />));
+  await act(async () =>
+    root.render(<AmbleTools data={dataWith()} botId={botId} request={request} {...calls} />),
+  );
   cleanup = async () => {
     await act(async () => root.unmount());
     container.remove();
@@ -188,6 +200,23 @@ describe("Amble's tools in the new layout", () => {
     await page.getByTestId("bots-next-amble-tool-spaces").click();
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
     expect(calls.openInCurrent).not.toHaveBeenCalled();
+  });
+
+  it("opens a Space and page a link names in the Spaces place, selecting them first", async () => {
+    await mount("writer", { tool: "spaces", spaceId: "notes", pageId: "plan", key: 1 });
+    await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
+    expect(seen.selected).toEqual({ space: "notes", page: "plan" });
+  });
+
+  it("opens no place for a Space link this device does not hold", async () => {
+    await mount("writer", { tool: "spaces", spaceId: "gone", key: 1 });
+    expect(document.querySelector('[data-testid="fake-spaces-place"]')).toBeNull();
+    expect(seen.selected).toBeNull();
+  });
+
+  it("opens the project a heading names in the Projects place", async () => {
+    await mount("writer", { tool: "projects", projectId: "launch", key: 1 });
+    await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
   });
 
   it("opens Projects in place, and not in the current layout", async () => {

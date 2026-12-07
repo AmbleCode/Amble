@@ -352,6 +352,7 @@ export const SOURCES = [
   "New Space",
   "More in the current layout",
   "Projects",
+  "This conversation is not on this device.",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];
