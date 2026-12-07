@@ -7247,10 +7247,6 @@ const ukBase = {
     openLink: "Відкрити посилання",
     copyLink: "Копіювати посилання",
   },
-  previewFeedback: {
-    select: "Вибрати для зміни",
-    cancel: "Скасувати вибір",
-  },
   library: {
     projectsHeading: "Проєкти",
     allComputers: "Усі комп’ютери",
