@@ -105,6 +105,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-file-panels.spec.ts`
 - `packages/app/e2e/browser/plugin-hosts.spec.ts`
 - `packages/app/e2e/browser/plugin-management.spec.ts`
+- `packages/app/e2e/browser/plugin-workspace-layout.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-panels.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
