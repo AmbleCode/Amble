@@ -5041,7 +5041,7 @@ faf4a6874e8e6788534ae1842a1759d399efad1e54b171992752f9cd80161bdd  app/packages/s
 12ebabedf7f61bb8b39f00fe0ca036256b891b72a54d5ad0f2086c3c31709435  app/packages/server/src/server/plugins/lifecycle-archive.e2e.test.ts
 cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/server/src/server/plugins/lifecycle.real.e2e.test.ts
 4681ac04b3a5deff84abca5efc0056bf88a30136d51770cc3e2028038f468865  app/packages/server/src/server/plugins/lifecycle/handlers.test.ts
-cb4566e9cd26d46bc7137dbc55398986858da33219a78f6304c29b03953f01ac  app/packages/server/src/server/plugins/managed-source.ts
+907dd5b2b0dc7d0a7a5d56a4f883bd3d888d0bdbb099bc5935069ee446fcec66  app/packages/server/src/server/plugins/managed-source.ts
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
 eabde9f8e2259f9ba8da03e1ef62af59e964196aefebf883a004353488775154  app/packages/server/src/server/plugins/notifications.test.ts
 636833166466d7d576b92da7c176ece3b832d2c8748c7cf8190026801062a782  app/packages/server/src/server/plugins/notifications.ts
