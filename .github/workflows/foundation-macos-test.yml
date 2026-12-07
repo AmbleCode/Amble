@@ -182,8 +182,12 @@ jobs:
         run: |
           set -euo pipefail
           ruby_version=$(node -p "require('./scripts/fastlane-toolchain.json').rubyVersion")
-          gem install --no-document ruby-build
-          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" ruby-build --keep "$ruby_version" "$RUNNER_TEMP/amble-ruby" -- --enable-load-relative
+          # ruby-build is not published as a gem; use the upstream source at one reviewed commit (tag v20261204.1).
+          ruby_build_commit=470bc8e88f3e2e17ec262ed0c4344f9097c10e76
+          git clone --quiet --no-checkout https://github.com/rbenv/ruby-build.git "$RUNNER_TEMP/ruby-build"
+          git -C "$RUNNER_TEMP/ruby-build" checkout --quiet "$ruby_build_commit"
+          test "$(git -C "$RUNNER_TEMP/ruby-build" rev-parse HEAD)" = "$ruby_build_commit"
+          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" "$RUNNER_TEMP/ruby-build/bin/ruby-build" --keep "$ruby_version" "$RUNNER_TEMP/amble-ruby" -- --enable-load-relative
           # Ruby installation omits these source notices; retain the exact built source texts.
           for notice in COPYING COPYING.ja BSDL LEGAL; do
             cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$RUNNER_TEMP/amble-ruby/$notice"
