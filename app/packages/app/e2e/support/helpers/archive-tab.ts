@@ -88,14 +88,13 @@ export async function createIdleAgent(
   client: IdleAgentSeedClient,
   input: { cwd: string; workspaceId: string; title: string },
 ): Promise<ArchiveTabAgent> {
+  // The shared e2e daemon does not install vendor CLIs; its development mock provider is the
+  // enabled provider every UI spec can rely on. Specs that exercise a real vendor agent set
+  // one up explicitly.
   return seedIdleAgent(client, input, {
-    provider: "opencode",
-    model: "opencode/gpt-5-nano",
-    // OpenCode has no "bypassPermissions" mode (that's Claude's). Use build with
-    // auto_accept for unattended full access — mode validation now rejects modes
-    // the provider doesn't define.
-    modeId: "build",
-    featureValues: { auto_accept: true },
+    provider: "mock",
+    model: "e2e-fast-stream",
+    modeId: "load-test",
   });
 }
 
