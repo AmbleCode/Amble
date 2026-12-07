@@ -56,6 +56,8 @@ interface Message {
   fingerprint?: string;
   beforeDispatch?: () => void;
   onDispatch?: (disposition: PromptDispatchDisposition) => void;
+  /** Queue in front of this waiting message. At the end when it already left. */
+  insertBeforeId?: string;
 }
 export interface AgentMessageReceipt {
   status: "queued";
@@ -1451,7 +1453,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       }
     },
     enqueue(message) {
-      return enqueueMessage(message);
+      return enqueueMessage(message, { insertBeforeId: message.insertBeforeId });
     },
     async sendDirect<Result extends PromptDispatchResult>(
       direct: DirectPrompt,

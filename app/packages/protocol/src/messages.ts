@@ -2851,6 +2851,8 @@ export const FetchAgentRequestMessageSchema = z.object({
 export const QueuedMessageDetailsSchema = z.object({
   /** Where the person queued it from, as that device names itself. */
   deviceName: z.string().max(64).optional(),
+  /** Queue it in front of this waiting message, such as where an edited one came from. */
+  insertBeforeId: z.string().optional(),
 });
 
 export const SendAgentMessageRequestSchema = z.object({

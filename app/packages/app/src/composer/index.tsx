@@ -158,6 +158,11 @@ import { isImmediateProviderCommand } from "./provider-commands";
 import type { RestoredQueuedMessage } from "@/composer/queue/actions";
 import { ComposerQueueTrack } from "@/composer/queue/track";
 import { queueFromComposer } from "@/features/queueing/host-queue/enqueue";
+import {
+  rememberEditPlace,
+  takeEditPlace,
+  useForgetEditPlace,
+} from "@/features/queueing/host-queue/edit-place";
 import { holdMessage } from "@/features/queueing/host-queue/hold";
 import { HeldQueueTrack } from "@/features/queueing/host-queue/track";
 import {
@@ -1492,6 +1497,7 @@ function ComposerContentImpl({
     onOpenWorkspaceAttachment,
   });
   const setSelectedAttachments = onChangeAttachments;
+  useForgetEditPlace(serverId, agentId, !userInput && selectedAttachments.length === 0);
   const checkoutStatusQuery = useCheckoutStatusQuery({ serverId, cwd });
   const supportsForgeSearch = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.forgeSearch === true,
@@ -2053,6 +2059,7 @@ function ComposerContentImpl({
       orchestration?: TaskModeOrchestrationHint,
     ) => {
       const targetAgentId = agentIdRef.current;
+      const insertBeforeId = takeEditPlace(serverId, targetAgentId);
       const isOnline = () =>
         getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus === "online";
       // Offline, readiness is unknown; the host checks again when the message reaches it.
@@ -2062,6 +2069,7 @@ function ComposerContentImpl({
         client,
         isOnline,
         agentId: targetAgentId,
+        insertBeforeId,
         text: appCommands.expand(text) ?? text,
         taskMode: submittedTaskMode,
         ...(orchestration ? { orchestration } : {}),
@@ -2074,6 +2082,10 @@ function ComposerContentImpl({
         onProviderSwitchQueued: () => {
           if (stagedSwitch) settleStagedProviderSwitch(serverId, targetAgentId, stagedSwitch);
         },
+      }).catch((error: unknown) => {
+        // The composer gets the message back, still headed for where it was edited from.
+        rememberEditPlace(serverId, targetAgentId, insertBeforeId);
+        throw error;
       });
       if (kept === "device") {
         void getHostRuntimeStore().held.flush({ serverId, agentId: targetAgentId });

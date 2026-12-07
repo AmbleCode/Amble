@@ -24,6 +24,7 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { SendBehavior } from "@/composer/input/state";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
+import { rememberEditPlace, rowAfter } from "@/features/queueing/host-queue/edit-place";
 import { QueuedImages } from "@/features/queueing/host-queue/images";
 import { useSessionStore } from "@/stores/session-store";
 import { ICON_SIZE } from "@/styles/theme";
@@ -90,11 +91,14 @@ export function ComposerQueueTrack({
       editQueuedMessage({
         model,
         messageId,
-        restore: onRestore,
+        restore: (message) => {
+          onRestore(message);
+          rememberEditPlace(serverId, agentId, rowAfter(view.rows, messageId));
+        },
         alreadySending: onAlreadySending,
       }).catch(onError);
     },
-    [model, onRestore, onAlreadySending, onError],
+    [agentId, model, onRestore, onAlreadySending, onError, serverId, view.rows],
   );
   const handleCancel = useCallback(
     (messageId: string) => {

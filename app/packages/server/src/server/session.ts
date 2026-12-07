@@ -15214,8 +15214,10 @@ export class Session {
         if (!msg.sourceAgentId) {
           await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
-          if (msg.messageId && msg.queuedMessage) {
-            await this.queuedDetails?.record(agentId, msg.messageId, msg.queuedMessage);
+          if (msg.messageId && msg.queuedMessage?.deviceName) {
+            await this.queuedDetails?.record(agentId, msg.messageId, {
+              deviceName: msg.queuedMessage.deviceName,
+            });
           }
         }
         const receipt = await this.agentMessages.enqueue({
@@ -15240,6 +15242,7 @@ export class Session {
           sessionMode: msg.sessionMode,
           ...(msg.sessionMode && !msg.sourceAgentId ? { modeActor: OWNER_CONNECTION_ACTOR } : {}),
           clearPendingPermissions: false,
+          ...(msg.sourceAgentId ? {} : { insertBeforeId: msg.queuedMessage?.insertBeforeId }),
         });
         queuedReceipt = receipt;
         void receipt.dispatched.catch((error) => {

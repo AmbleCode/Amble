@@ -19,9 +19,11 @@ export async function queueFromComposer(
     serverId: string;
     client: EnqueueComposerAgentMessageInput["client"] | null;
     isOnline: () => boolean;
+    /** Where an edited message goes back to. */
+    insertBeforeId?: string;
   },
 ): Promise<"host" | "device" | "nothing"> {
-  const { serverId, client, isOnline, ...message } = input;
+  const { serverId, client, isOnline, insertBeforeId, ...message } = input;
   if (!composerSubmissionText(message.text) && message.attachments.length === 0) return "nothing";
   const target: HeldTarget = { serverId, agentId: message.agentId };
   const taskMode = message.taskMode ?? "agent";
@@ -46,7 +48,10 @@ export async function queueFromComposer(
       ...message,
       client,
       messageId: id,
-      queuedMessage: { deviceName: await readDeviceName() },
+      queuedMessage: {
+        deviceName: await readDeviceName(),
+        ...(insertBeforeId ? { insertBeforeId } : {}),
+      },
     });
   } catch (error) {
     // The connection dropped under the send. The same id makes a later handover safe.

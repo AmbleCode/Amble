@@ -37,6 +37,15 @@ describe("queueFromComposer", () => {
     expect(readHeld(target)).toEqual([]);
   });
 
+  it("sends an edited message back to where it was", async () => {
+    await queueFromComposer({ ...base, insertBeforeId: "next" });
+    expect(enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queuedMessage: expect.objectContaining({ insertBeforeId: "next" }),
+      }),
+    );
+  });
+
   it.each([
     ["the app is offline", { isOnline: () => false }],
     ["there is no connection", { client: null }],

@@ -13,5 +13,6 @@ host holds.
   Other devices see the attachment count: the host queue serves no image bytes.
 - `device-label.ts`, `device-name.ts`: the name a queued message carries, shown on rows queued
   from another device.
+- `edit-place.ts`: an edited message queued again goes back where it was.
 - `pending.ts`: asks the host whether a chat still has a waiting message, so bulk archiving
   leaves it open.
