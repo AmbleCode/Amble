@@ -99,6 +99,25 @@ test("a replacement worker must independently reach ready", async () => {
   expect(result.events, result.output).toEqual(["test-endpoint", null, null]);
 });
 
+test("a worker that requests a restart before readiness is replaced", async () => {
+  const result = await runWorker(`
+    import { existsSync, writeFileSync } from "node:fs";
+    const marker = process.argv[1] + ".replacement";
+    if (existsSync(marker)) process.exit(1);
+    writeFileSync(marker, "started");
+    process.on("message", message => {
+      if (message.type === "paseo:graceful-shutdown") process.exit(0);
+    });
+    // The socket listens while the plugins and stores are still starting, so a client can ask
+    // for a restart before the worker reports readiness. The restart is still a restart.
+    process.send({ type: "paseo:restart", keepTerminals: true });
+  `);
+  expect(result.output).toContain("Restarting worker");
+  // The replacement fails to start on its own, so the supervisor still stops.
+  expect(result.code).toBe(1);
+  expect(result.events).toEqual([null, null]);
+});
+
 test("exit clears publication after an in-flight ready write", async () => {
   const result = await runWorker(
     `

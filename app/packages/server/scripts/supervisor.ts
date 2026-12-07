@@ -431,7 +431,12 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
         const exitDescriptor = describeExit(code, signal);
         writeLifecycleLog("Worker exited", { code, signal, exit: exitDescriptor });
 
-        if (lifecycleFailed || (!reachedReady && !shuttingDown)) {
+        // A restart the worker asked for is a planned exit even before the worker reported
+        // readiness: it was already serving the client that asked (the socket listens while
+        // plugins and stores finish starting), so the exit must respawn it. A start that fails
+        // on its own still ends the supervisor, which is what stops a crash loop.
+        const restartRequested = restarting;
+        if (lifecycleFailed || (!reachedReady && !shuttingDown && !restartRequested)) {
           log(`Worker exited before successful readiness (${exitDescriptor}). Supervisor exiting.`);
           exitSupervisor(1);
           return;
