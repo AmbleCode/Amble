@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 720,
+  "total": 719,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -388,9 +388,6 @@
     },
     "packages/app/src/features/routing/amble-routing/amble-routing-panel.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/features/store-publishing/store-publish/index.tsx": {
-      "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/store-publishing/store-publish/release-tools-model.ts": {
       "eslint(complexity)": 1
