@@ -23,10 +23,9 @@ describe("server_info.recoveredDatabase", () => {
     ).toEqual(notice);
   });
 
-  test("a previous release's strict view of the payload does not depend on the field", () => {
-    // Older clients parse with the same object schema minus this key; unknown top-level keys are
-    // stripped, so the rest of the payload is unchanged.
-    const parsed = ServerInfoStatusPayloadSchema.parse({ ...base, recoveredDatabase: notice });
+  test("an unknown top-level key is accepted, so an app without this field still parses", () => {
+    // A previous release meets `recoveredDatabase` exactly as this one meets a key it never heard of.
+    const parsed = ServerInfoStatusPayloadSchema.parse({ ...base, aLaterNotice: notice });
     expect(parsed.serverId).toBe("host");
     expect(parsed.status).toBe("server_info");
   });
