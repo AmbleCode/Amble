@@ -805,7 +805,7 @@ d30fe90a53ebbbbfda8ad238507b05a3f2001c8a750dfafc3e8088fa6bff5bd7  app/packages/a
 a70c95981829c6d7c01944b208703a79abbcfc393473a9f3da49d7d1b558de37  app/packages/app/src/agent-stream/turn-boundary.test.ts
 d0efe7d26363a788b73679dbd0560dca0459dd4467db8ba12d40341c9c655b53  app/packages/app/src/agent-stream/turn-boundary.ts
 25d0dc045360c7d3adaa127fe06434cc1cc52321aa599d3fb429592773bc14e6  app/packages/app/src/agent-stream/turn-collapse/model.test.ts
-3aa0e18cbadc35e6e3d1e009494006c7448c2341ab18c70596ee37e6faea7e0b  app/packages/app/src/agent-stream/turn-collapse/model.ts
+99c7539e0d17a8f179856957bd15e5cba556721024e21a1c7165fa36ee4a7392  app/packages/app/src/agent-stream/turn-collapse/model.ts
 a680a192e6cb8a38a38cafd8f515723c3633d808fb530d5f0d57199260f7e9a1  app/packages/app/src/agent-stream/turn-collapse/summary-line.tsx
 2de1e6a8e1730a383596f820bdf89708252b0166defa47be1c846c46deb3157b  app/packages/app/src/agent-stream/turn-footer.browser.test.tsx
 1d5e4dc3c1846bdd526933401f7674f9050c592e2155c8f17a2f6e4fad0d5ce3  app/packages/app/src/agent-stream/turn-membership.test.ts
