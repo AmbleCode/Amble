@@ -4862,6 +4862,7 @@ fb682d0f758cf99570ddb23bad6375e06354a8be9960babb05cdc7710c0a7d13  app/packages/s
 c7f868a0b329aeda0696302517f2d876b8d592e48d96a921638b785a37e25f22  app/packages/server/src/server/daemon-e2e/claude-thinking-memory.real.e2e.test.ts
 dd57a9ad55a5c33d4c5caade8b460e2c1a52f4d528f71dce0bf880cb2397664a  app/packages/server/src/server/daemon-e2e/cli-logs-follow.e2e.test.ts
 751e76a75374170fa98420007a9fd4bfd4cbc9f1229816e6158c2a34f1eefefb  app/packages/server/src/server/daemon-e2e/codex-auto-review.local.e2e.test.ts
+b027a63cf593d67c2f04bdc7b94b13dead41398cd62a66665253ff3a1c405b6c  app/packages/server/src/server/daemon-e2e/codex-catalog-version-timeout.real.e2e.test.ts
 74be8ae285d58b78aa91d1d7ead061db5ad592fe11376cb618c4d931e31258d6  app/packages/server/src/server/daemon-e2e/codex-custom-provider-archive.local.e2e.test.ts
 e1bcdabf49ba50e90d789acb1b62641d349cfbf1c1efb20b72de8f81486fb515  app/packages/server/src/server/daemon-e2e/codex-goal-mid-turn.real.e2e.test.ts
 c3ea964eb340daddf7c980e27387fe3bfc8088eb0b2480ecca76f0a14a43fc54  app/packages/server/src/server/daemon-e2e/codex-rewind.real.e2e.test.ts
