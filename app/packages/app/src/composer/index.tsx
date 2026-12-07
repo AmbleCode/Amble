@@ -156,7 +156,6 @@ import {
   assertManagerSubmission,
   useManagerConversationRole,
 } from "@/features/manager-suite/manager/project/composer/index";
-import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
 import { isImmediateProviderCommand } from "./provider-commands";
 import {
@@ -2119,59 +2118,11 @@ function ComposerContentImpl({
     [serverId, setQueuedMessages],
   );
 
-  // The mounted flag and the live target let a submission that outlives navigation consume
-  // only the draft it was started from.
-  const composerMounted = useRef(true);
-  useEffect(() => {
-    composerMounted.current = true;
-    return () => {
-      composerMounted.current = false;
-    };
-  }, []);
-  const submissionTargetRef = useRef({ serverId, agentId, workspaceId, textSource, attachments });
-  submissionTargetRef.current = { serverId, agentId, workspaceId, textSource, attachments };
-  const captureDraftAcceptance = useCallback(
-    (text: string, submitted: ComposerAttachment[]) => {
-      const isCurrent = () =>
-        composerMounted.current &&
-        submissionTargetRef.current.serverId === serverId &&
-        submissionTargetRef.current.agentId === agentId &&
-        submissionTargetRef.current.workspaceId === workspaceId &&
-        submissionTargetRef.current.textSource === textSource;
-      return captureAcceptedComposerDraft({
-        owner: textSource,
-        // The editor trims the dispatch payload, while persistence owns the raw draft.
-        // Capture that exact raw value only when it represents the submitted text.
-        text: (() => {
-          const liveText = messageInputRef.current?.getText() ?? textSource.getSnapshot();
-          return liveText.trim() === text.trim() ? liveText : text;
-        })(),
-        attachments: composerWorkspaceAttachment.userAttachmentsOnly(submitted),
-        isCurrent,
-        readCurrentText: () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
-        readCurrentAttachments: () => submissionTargetRef.current.attachments,
-        clearDraft,
-        replaceText: replaceUserInput,
-        setAttachments: setSelectedAttachments,
-      });
-    },
-    [
-      agentId,
-      clearDraft,
-      replaceUserInput,
-      serverId,
-      setSelectedAttachments,
-      textSource,
-      workspaceId,
-    ],
-  );
-
   const queueMessage = useCallback(
     (
       queuedMessage: string,
       queuedAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
-      draftText = queuedMessage,
     ) => {
       const result = queueComposerMessage({
         agentId,
@@ -2180,20 +2131,21 @@ function ComposerContentImpl({
         queue: queueWriter,
         taskMode: submittedTaskMode,
       });
-      if (!result.queued) return false;
+      if (!result.queued) return;
 
-      captureDraftAcceptance(draftText, queuedAttachments)();
+      replaceUserInput("");
+      setSelectedAttachments([]);
       resetSuppression();
       clearSentAttachments(queuedAttachments);
-      return true;
     },
     [
       agentId,
       appCommands,
-      captureDraftAcceptance,
       clearSentAttachments,
       queueWriter,
+      replaceUserInput,
       resetSuppression,
+      setSelectedAttachments,
     ],
   );
 
@@ -2205,7 +2157,6 @@ function ComposerContentImpl({
       run?: { taskMode: PromptTaskModeId; orchestration?: TaskModeOrchestrationHint },
       queueOnly = false,
     ) => {
-      const acceptDraft = captureDraftAcceptance(outgoingMessage, outgoingAttachments);
       if (sharedEditEntry) {
         if (outgoingAttachments.length) {
           setSendError(
@@ -2219,7 +2170,8 @@ function ComposerContentImpl({
           activeSendBehavior === "steer" ? "steer" : "interrupt",
         );
         if (accepted) {
-          acceptDraft();
+          replaceUserInput("");
+          clearDraft("sent");
           setSendError(null);
           onMessageSent?.();
         }
@@ -2235,23 +2187,21 @@ function ComposerContentImpl({
             ? false
             : isNativeControl(outgoingMessage, outgoingAttachments) || forceSend,
         submitBehavior,
-        // The draft is consumed only once the host accepts the send, and only for the
-        // conversation it was typed in, even if the person navigated away meanwhile.
-        preserveUntilAccepted: true,
-        acceptDraft: submitBehavior === "preserve-and-lock" ? undefined : acceptDraft,
-        isCurrent: () =>
-          composerMounted.current && submissionTargetRef.current.textSource === textSource,
         isAgentRunning,
         // Parent-managed submits are still valid submit paths even when the
         // transport is disconnected, because the parent decides the failure mode.
         canSubmit: Boolean(sendAgentMessageRef.current || onSubmitMessageRef.current),
-        queueMessage: ({ message: queuedText, attachments: queuedAttachments }) =>
-          queueMessage(queuedText, queuedAttachments, run?.taskMode, outgoingMessage),
-        submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
-          await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
+        queueMessage: async ({ message: queuedText, attachments: queuedAttachments }) => {
+          if (submitBehavior !== "preserve-and-lock") {
+            beginSubmit(queuedAttachments);
+          }
+          queueMessage(queuedText, queuedAttachments, run?.taskMode);
         },
-        onAccepted: () => {
-          if (submitBehavior !== "preserve-and-lock") beginSubmit(outgoingAttachments);
+        submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
+          if (submitBehavior !== "preserve-and-lock") {
+            beginSubmit(submitAttachments);
+          }
+          await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
         },
         clearDraft,
         getDraftRevision,
@@ -2275,10 +2225,9 @@ function ComposerContentImpl({
       activeSendBehavior,
       allowEmptySubmit,
       beginSubmit,
-      captureDraftAcceptance,
       clearDraft,
       completeSubmit,
-      textSource,
+      getDraftRevision,
       hasExternalContent,
       isAgentRunning,
       onMessageSent,
