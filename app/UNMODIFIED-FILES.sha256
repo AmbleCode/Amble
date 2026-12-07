@@ -230,7 +230,6 @@ a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/a
 94fb013b479d856d8f356f085c4adfce250b024cc9c058dcac3f340cb4f2ee7a  app/packages/app/e2e/browser/settings-i18n.spec.ts
 648bd13290c2729c9805bbee29f8b1a504928ff19b6a2e635fed82724372ebbd  app/packages/app/e2e/browser/settings-toggle-tab-regression.spec.ts
 9783e293146b42be8dc6db8cb8a5339b08332c1385671eb49a5388b49f4d7655  app/packages/app/e2e/browser/sidebar-context-menu.spec.ts
-7a32727f210183283877aef43c196241aa29a09ad19b054ae00e7b48bd3e61f4  app/packages/app/e2e/browser/sidebar-footer-overflow.spec.ts
 e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/app/e2e/browser/sidebar-host-filter-multi.spec.ts
 590719f8c3267109131444aae1776d1634124061beacfe8994f1ec626dd53a21  app/packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts
 98cba2872d0ce084a39b020671e945076ba6fa8f2ccf5592c914d28a809be861  app/packages/app/e2e/browser/sidebar-model-b.spec.ts

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { addProjectFlow } from "../support/helpers/add-project-flow";
 import { gotoAppShell } from "../support/helpers/app";
@@ -123,5 +124,19 @@ test.describe("Sidebar footer on a short, narrow phone", () => {
     await expect(addHost).toBeInViewport();
     await addHost.click();
     await expect(page.getByText("Add connection", { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("Sidebar footer menu on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("a page replaces the overflow menu instead of covering it", async ({ page }) => {
+    await gotoAppShell(page);
+    await openCompactSidebar(page);
+    await openFooterOverflow(page);
+    await chooseFooterOverflowAction(page, "Help and support");
+    await expect(page.getByRole("menuitem", { name: "What's new" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Usage" })).toHaveCount(0);
+    await expectFooterMenusInsideViewport(page);
   });
 });

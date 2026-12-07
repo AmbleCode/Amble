@@ -109,6 +109,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
 - `packages/app/e2e/browser/schedules-project-target.spec.ts`
 - `packages/app/e2e/browser/settings-navigation.spec.ts`
+- `packages/app/e2e/browser/sidebar-footer-overflow.spec.ts`
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
