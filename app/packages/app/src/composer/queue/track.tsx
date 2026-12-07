@@ -9,6 +9,7 @@ import {
   ArrowUp,
   Bot,
   GitPullRequest,
+  Monitor,
   Paperclip,
   Pause,
   Pencil,
@@ -38,6 +39,7 @@ const ThemedArrowRightLeft = withUnistyles(ArrowRightLeft);
 const ThemedArrowUp = withUnistyles(ArrowUp);
 const ThemedBot = withUnistyles(Bot);
 const ThemedGitPullRequest = withUnistyles(GitPullRequest);
+const ThemedMonitor = withUnistyles(Monitor);
 const ThemedPaperclip = withUnistyles(Paperclip);
 const ThemedPause = withUnistyles(Pause);
 const ThemedPencil = withUnistyles(Pencil);
@@ -191,7 +193,9 @@ function QueueRow({
         {row.label ? (
           <View style={styles.meta}>
             <LineIcon>
-              {row.icon === "change_request" ? (
+              {row.icon === "device" ? (
+                <ThemedMonitor size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+              ) : row.icon === "change_request" ? (
                 <ThemedGitPullRequest size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
               ) : (
                 <ThemedBot size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />

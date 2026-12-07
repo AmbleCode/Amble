@@ -151,6 +151,7 @@ import {
 } from "@/desktop/browser/automation/handler";
 import { schedulesQueryBaseKey } from "@/schedules/aggregated-schedules";
 import { createHeldDelivery, type HeldDelivery } from "@/features/queueing/host-queue/deliver";
+import { configureDeviceName } from "@/features/queueing/host-queue/device-name";
 import { createHeldPorts } from "@/features/queueing/host-queue/ports";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import {
@@ -2351,6 +2352,9 @@ export class HostRuntimeStore {
   private lastConnectionStatusByServer = new Map<string, HostRuntimeConnectionStatus>();
   private lastOnlineEpochByServer = new Map<string, number>();
   private connectionStatusStartedAtByServer = new Map<string, number>();
+  private readonly queueDeviceName = configureDeviceName((serverId) =>
+    this.getHosts().find((host) => host.serverId === serverId),
+  );
   private readonly heldMessages = createHeldDelivery(
     createHeldPorts({
       isOnline: (serverId) =>

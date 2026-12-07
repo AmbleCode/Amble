@@ -5,6 +5,7 @@ import {
 import { composerSubmissionText } from "@/composer/provider-commands";
 import { useSessionStore } from "@/stores/session-store";
 import { generateMessageId } from "@/types/stream";
+import { readDeviceName } from "./device-name";
 import { holdMessage, readHeld, type HeldTarget } from "./hold";
 import { hostCanKeep } from "./policy";
 import { rememberQueuedImages } from "./previews";
@@ -41,7 +42,12 @@ export async function queueFromComposer(
   }
   rememberQueuedImages(id, message.attachments);
   try {
-    await enqueueComposerAgentMessage({ ...message, client, messageId: id });
+    await enqueueComposerAgentMessage({
+      ...message,
+      client,
+      messageId: id,
+      queuedMessage: { deviceName: await readDeviceName() },
+    });
   } catch (error) {
     // The connection dropped under the send. The same id makes a later handover safe.
     if (!isOnline()) return hold();

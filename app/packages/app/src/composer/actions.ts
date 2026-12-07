@@ -76,6 +76,7 @@ export interface ComposerSendClient {
       /** Task intent for this request; a host without the field ignores it. */
       taskMode?: PromptTaskModeId;
       activeTurnBehavior?: AgentActiveTurnBehavior;
+      queuedMessage?: { deviceName?: string };
       images?: Array<{ data: string; mimeType: string }>;
       attachments: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
     },
@@ -462,7 +463,10 @@ export type EnqueueComposerAgentMessageInput = Omit<
   | "activeTurnId"
   | "onProviderSwitchCommitted"
   | "reasoningSummary"
->;
+> & {
+  /** Kept beside the message by a host with `queuedMessageDetails`. */
+  queuedMessage?: { deviceName?: string };
+};
 
 /**
  * Hands a message to the host's queue. The timeline gets no row until the host dispatches it;
@@ -522,6 +526,7 @@ export async function enqueueComposerAgentMessage(
       confirmRemoteAgent: true,
       // The ordinary mode needs no field; a host queue refuses the others it cannot keep.
       ...(taskMode !== "agent" ? { taskMode } : {}),
+      ...(input.queuedMessage ? { queuedMessage: input.queuedMessage } : {}),
     });
     optimistic?.commit();
   } catch (error) {

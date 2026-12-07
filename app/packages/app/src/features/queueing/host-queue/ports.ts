@@ -12,6 +12,7 @@ import {
 import { createMessageSubmissionWriter } from "@/composer/submission/writer";
 import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-store";
 import type { HeldPorts } from "./deliver";
+import { readDeviceName } from "./device-name";
 import { updateHeld, type HeldMessage, type HeldTarget } from "./hold";
 import { hostCanKeep } from "./policy";
 import { rememberQueuedImages } from "./previews";
@@ -78,6 +79,7 @@ export function createHeldPorts(owner: HeldPortsOwner): HeldPorts {
       await enqueueComposerAgentMessage({
         ...send,
         ...outgoing(target, message),
+        queuedMessage: { deviceName: await readDeviceName() },
         onProviderSwitchQueued: () => {
           if (send.stagedProviderSwitch) {
             settleStagedProviderSwitch(target.serverId, target.agentId, send.stagedProviderSwitch);

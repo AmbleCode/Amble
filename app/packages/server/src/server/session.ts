@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
+import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
 import {
   allowsFileTransfer as fileTransferAllowed,
   resolveFileTransferDenial,
@@ -923,6 +924,7 @@ export interface SessionOptions {
   agentStorage: AgentStorage;
   messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   agentMessages: AgentMessageDelivery;
+  queuedDetails?: QueuedMessageDetailsStore;
   agentQueue?: AgentQueueBackend;
   creationService: Pick<CreationService, "create" | "subscribe">;
   projectRegistry: ProjectRegistry;
@@ -2122,6 +2124,7 @@ export class Session {
   private readonly workspaceScripts: WorkspaceScriptsService;
   private readonly messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   private readonly agentMessages: AgentMessageDelivery;
+  private readonly queuedDetails: QueuedMessageDetailsStore | undefined;
   private readonly agentQueue: AgentQueueBackend;
   private readonly ownsAgentQueue: boolean;
   private readonly createAgentLifecycleDispatch: CreateAgentLifecycleDispatch;
@@ -2219,6 +2222,7 @@ export class Session {
     this.paseoHome = paseoHome;
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
+    this.queuedDetails = options.queuedDetails;
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
     this.creationService = options.creationService;
@@ -15210,6 +15214,9 @@ export class Session {
         if (!msg.sourceAgentId) {
           await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
+          if (msg.messageId && msg.queuedMessage) {
+            await this.queuedDetails?.record(agentId, msg.messageId, msg.queuedMessage);
+          }
         }
         const receipt = await this.agentMessages.enqueue({
           recipientId: agentId,

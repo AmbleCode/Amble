@@ -1693,6 +1693,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session.workspaces.test.ts`
 - `packages/server/src/server/session/agent-config/agent-config-session.test.ts`
 - `packages/server/src/server/session/agent-config/agent-config-session.ts`
+- `packages/server/src/server/session/agent-queue-source.ts`
 - `packages/server/src/server/session/checkout/checkout-session.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.test.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.ts`

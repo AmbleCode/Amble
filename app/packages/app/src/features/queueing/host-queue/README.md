@@ -11,5 +11,7 @@ host holds.
   is still on this device.
 - `previews.ts`, `images.tsx`: thumbnails on a queued row, from the images this device queued.
   Other devices see the attachment count: the host queue serves no image bytes.
+- `device-label.ts`, `device-name.ts`: the name a queued message carries, shown on rows queued
+  from another device.
 - `pending.ts`: asks the host whether a chat still has a waiting message, so bulk archiving
   leaves it open.

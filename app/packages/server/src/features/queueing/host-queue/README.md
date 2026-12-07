@@ -8,3 +8,4 @@ Amble adds around it, wired through small hook points; it never keeps a queue of
   when the conversation already shows it.
 - `task-mode.ts`: a person's queued message carries its task mode in its text. It is sent alone,
   with that mode as the turn's run option. Manager mode is refused: it needs the sender.
+- `details.ts`: the device a queued message came from, kept beside the queue.

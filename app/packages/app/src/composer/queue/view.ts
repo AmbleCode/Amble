@@ -3,11 +3,12 @@ import type { PaseoAgentQueueItem } from "@getpaseo/client";
 import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import type { TFunction } from "i18next";
 import type { AgentQueueSnapshot } from "@/agent-queue";
+import { otherDeviceName } from "@/features/queueing/host-queue/device-name";
 
 export interface QueueRowView {
   id: string;
-  icon: "agent" | "change_request" | null;
-  /** Who or what queued the message. Null for the user's own messages. */
+  icon: "agent" | "change_request" | "device" | null;
+  /** Who or what queued the message. Null for the user's own messages from this device. */
   label: string | null;
   preview: string;
   attachmentLabel: string | null;
@@ -57,7 +58,10 @@ function presentSender(
   const { sender } = item;
   if (sender.kind === "user") {
     // A task mode travels as framing in the text; the row shows what the person wrote.
-    return { icon: null, label: null, preview: parseTaskModePrompt(item.text).text };
+    const preview = parseTaskModePrompt(item.text).text;
+    const device = otherDeviceName(item.deviceName);
+    if (!device) return { icon: null, label: null, preview };
+    return { icon: "device", label: t("heldQueue.fromDevice", { device }), preview };
   }
   if (sender.kind === "change_request_update") {
     const isMergeRequest = sender.url.includes("/merge_requests/");

@@ -2847,6 +2847,12 @@ export const FetchAgentRequestMessageSchema = z.object({
   agentId: z.string(),
 });
 
+/** What the host queue keeps beside a queued message, for hosts with `queuedMessageDetails`. */
+export const QueuedMessageDetailsSchema = z.object({
+  /** Where the person queued it from, as that device names itself. */
+  deviceName: z.string().max(64).optional(),
+});
+
 export const SendAgentMessageRequestSchema = z.object({
   /** Per-turn summary request; clients send only to hosts advertising agentReasoningSummary. */
   reasoningSummary: z.enum(["auto", "none"]).optional(),
@@ -2865,6 +2871,8 @@ export const SendAgentMessageRequestSchema = z.object({
   activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
   /** Opt-in targeted collaboration; preserves pending input and never replaces a turn. */
   safeFollowup: z.literal(true).optional(),
+  // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+  queuedMessage: QueuedMessageDetailsSchema.optional(),
   images: z.array(ImageAttachmentSchema).optional(),
   imageReview: ImageReviewProofSchema.optional(),
   attachments: AgentAttachmentsSchema,
@@ -3575,6 +3583,8 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   state: z.enum(["queued", "dispatching"]),
   // The message moves the agent to this provider before it runs.
   providerSwitch: QueuedProviderSwitchSchema.optional(),
+  // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+  deviceName: z.string().optional(),
 });
 
 export type QueuedAgentMessagePayload = z.infer<typeof QueuedAgentMessagePayloadSchema>;

@@ -72,6 +72,10 @@ import {
   VideoThumbnailCache,
   supportsVideoThumbnails,
 } from "../features/remote-desktop/video-thumbnails/index.js";
+import {
+  createQueuedMessageDetails,
+  type QueuedMessageDetailsStore,
+} from "../features/queueing/host-queue/details.js";
 import { createQueueRetry } from "../features/queueing/host-queue/retry.js";
 import { queuedRunOptions } from "../features/queueing/host-queue/task-mode.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
@@ -805,6 +809,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly videoThumbnails: VideoThumbnailCache;
   readonly agentMessages: AgentMessageDelivery;
   private readonly queueRetry: ReturnType<typeof createQueueRetry>;
+  readonly queuedDetails: QueuedMessageDetailsStore;
   /** Synced agent queues. Callers evict an agent's partition when it is archived or deleted. */
   readonly agentQueue: AgentQueueBackend;
   private readonly creationService: CreationService;
@@ -1075,6 +1080,10 @@ export class VoiceAssistantWebSocketServer {
     });
     agentManager.onStop(queueRetry.stopped);
     this.queueRetry = queueRetry;
+    this.queuedDetails = createQueuedMessageDetails(
+      join(paseoHome, "queued-message-details.json"),
+      (err) => this.logger.warn({ err }, "Failed to keep queued message details"),
+    );
     this.agentMessages = createAgentMessageDelivery({
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
       paseoHome,
@@ -1172,6 +1181,7 @@ export class VoiceAssistantWebSocketServer {
     });
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
+      describe: (agentId, messageId) => this.queuedDetails.read(agentId, messageId),
       onError: (err, { agentId }) =>
         this.logger.error({ err, agentId }, "Failed to emit agent queue update"),
     });
@@ -2947,6 +2957,7 @@ export class VoiceAssistantWebSocketServer {
       agentStorage: this.agentStorage,
       messageReceipts: this.messageReceipts,
       agentMessages: this.agentMessages,
+      queuedDetails: this.queuedDetails,
       agentQueue: this.agentQueue,
       creationService: this.creationService,
       projectRegistry: this.projectRegistry,

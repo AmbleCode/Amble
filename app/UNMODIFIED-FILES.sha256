@@ -5084,7 +5084,6 @@ f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/s
 3cb628979cf07d69e7657e0ecda318efcfe1ce4a45bdece35294c41f7338b2e4  app/packages/server/src/server/session.lifecycle-boundary.test.ts
 d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/server/src/server/session.wait-for-finish.test.ts
 e03696369549fda44a76a4769d5c20e673b5d89e71c7b318236e32c59fa386af  app/packages/server/src/server/session.workspace-resolution-invariants.test.ts
-4a6cde3cf3f369c44160155b27ad9c089e0f728749e6e1c34e28d5b17f9e72dd  app/packages/server/src/server/session/agent-queue-source.ts
 57aa7eef48418ee0ef05e1591501f1d3120af0f1b63ebc7954b1d06c28039e9d  app/packages/server/src/server/session/agent-updates/agent-updates-service.test.ts
 3455449a254c74eb403ba48dc1f1159b569e90b86ce22c992365352f2d841432  app/packages/server/src/server/session/agent-updates/agent-updates-service.ts
 dce5ab89c84c8005a8ea17fcfec9aa5f64334db30be42d664271508287216be6  app/packages/server/src/server/session/checkout/checkout-session.test.ts
