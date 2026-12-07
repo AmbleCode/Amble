@@ -5404,7 +5404,7 @@ ca71509c01b426d60045f61560c5465f52df0c37e590879dc297f551997a3bae  app/packages/w
 e77d2c0f151a3b9b3c82a2cc4d52d9b9038c240b665c1b7d142def34a0d2be34  app/patches/@gorhom+bottom-sheet+5.2.14.patch
 ac354686e99cf350ddd6c04379c9978a0a573ab735eff478058213ce669bb714  app/patches/@gorhom+portal+1.0.14.patch
 1d0e366c8b0b74c30d1efd9ead1686b44b0431635b0156e5d6df5a27d5e21924  app/patches/@legendapp+list+3.7.1.patch
-2a44a3e7ebb3f17636a91716a28ae458edd8e7aa7f55c59ff99f01052b1d96d2  app/patches/@mattermost+react-native-paste-input+2.0.1.patch
+306527ea5044e8fb3fa051ffbc53f66f282e9a9c85265fb25770d5279801b50c  app/patches/@mattermost+react-native-paste-input+2.0.1.patch
 a52a31a2bb6271c3d6c3df29ad5f9f58814a4d10029dfe6d3d093ac0a5b13216  app/patches/@opencode-ai+sdk+1.14.46.patch
 fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/node-pty+1.2.0-beta.15.patch
 11099a53b685b54f14e061a4967d9b532c5b1e22e58c63d6759a109566e12b16  app/patches/react-dom+19.2.3.patch
@@ -5737,7 +5737,7 @@ fb62ce23b694383d99c57bd84925a100e2dfedc6d69f5132071f9fb3186dab03  app/scripts/np
 384eb3352a80e2c7c3756de15016fc8ac49e22c7a6158c13d727e3567d0aee14  app/scripts/oxlint/paseo-plugin.mjs
 38b900b2af4cdd86adfd097a9ef94df727b3b90d5c04eff7e9140f502002a150  app/scripts/oxlint/paseo-plugin.test.mjs
 9c387c7f8185251212840cddc983095b9150d370106038082c68cfb33fa0f8df  app/scripts/paseo-ios-simulator-service.sh
-3c06d7d09d2f9d2dd53b776774cc0cf8d21805e4a06fea4a009fa121dc04527f  app/scripts/postinstall-patches.test.mjs
+7d3c1a6e5c63a7df715e6f212fd3835364eafa54f4cad1a34e3a0358e872bf1c  app/scripts/postinstall-patches.test.mjs
 9c54d13f261c81cd1a6da7cc229358f685f73d04c4bae189daecabb872fb822e  app/scripts/precompress-assets.mjs
 4a943f7f06823be5495541a618d03f69c1ae919041ff28f0e6d05a08cf984678  app/scripts/precompress-assets.test.mjs
 ad2b4d5540cc0ea94f1ee927375ffb8604135c8e9a218f18f0e9c1f1c7782f42  app/scripts/publish-release-packages.mjs
