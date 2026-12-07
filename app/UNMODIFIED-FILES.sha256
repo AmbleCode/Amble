@@ -4725,6 +4725,8 @@ ab2188080c3117c372463145b6c63e08cfa3ce0cd720628d8b83ec80484f1a2f  app/packages/s
 7d5d63f99120de64b66d66cf7ffe2fb0534356426be6c2fedbb36e8ca9cbd310  app/packages/server/src/server/agent/providers/opencode/v2/mapping.ts
 91dd121cac8f47ed127a0c2acc5e24fd9a0c9b2fd3a8b14b0e0942d4ae1799bf  app/packages/server/src/server/agent/providers/opencode/v2/metrics.test.ts
 d2746b58eec0c200d306dee4baa9d4380f40379fb8a53d3ef202203b93ebe90c  app/packages/server/src/server/agent/providers/opencode/v2/metrics.ts
+93d8f9184b6d18d8733ec623a71eacce349fb65b65cfbeeacdbb882690c2d1d9  app/packages/server/src/server/agent/providers/opencode/v2/prompt-input.test.ts
+9bea8c34c90feb5d779ac4ab3557bc6e8e25a660672f02046cbe4d82b12c429b  app/packages/server/src/server/agent/providers/opencode/v2/prompt-input.ts
 a5604cab4cb2887da6648d2f4faaa366c92bd8238d06701bb9457f1ad18c1268  app/packages/server/src/server/agent/providers/opencode/v2/readiness.test.ts
 dbe8f5784fe92cb907af5d194c00c0750d808494e3a12456cb983ca7055b2e6b  app/packages/server/src/server/agent/providers/opencode/v2/state.mjs
 9b8dfaafca3f40aa37320dcf34dabb0143353e97c655d7c55bb7eacaebd35343  app/packages/server/src/server/agent/providers/opencode/v2/streaming.test.ts

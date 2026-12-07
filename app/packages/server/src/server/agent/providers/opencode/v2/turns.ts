@@ -15,12 +15,11 @@ import type {
 
 import { toDiagnosticErrorMessage } from "../../diagnostic-utils.js";
 
-import { renderPromptAttachmentAsText } from "../../../prompt-attachments.js";
-
 import { usageFromV2 } from "./mapping.js";
 import { latestTurnMetrics } from "./metrics.js";
 
 import { commands } from "./commands.js";
+import { prepareOpenCodePrompt } from "./prompt-input.js";
 
 import type { V2Api } from "./api.js";
 
@@ -238,7 +237,6 @@ export class SessionTurns {
     await this.stopping;
     if (this.options.signal.aborted) throw new Error("OpenCode session is closed");
     if (this.turn) throw new Error("OpenCode session already has an active turn");
-    const input = this.promptInput(prompt);
     let accept!: () => void;
     const submitted = new Promise<void>((resolve) => {
       accept = resolve;
@@ -246,15 +244,14 @@ export class SessionTurns {
     const output =
       options?.outputSchema === undefined ? undefined : structuredOutput(options.outputSchema);
     const turn = this.createTurn(submitted, false, output);
-    void this.submit(turn, input, accept, options, prompt);
+    void this.submit(turn, prompt, accept, options);
     return { turnId: turn.id };
   }
   private async submit(
     turn: Turn,
-    input: ReturnType<SessionTurns["promptInput"]>,
+    prompt: AgentPromptInput,
     accept: () => void,
     options?: AgentRunOptions,
-    prompt?: AgentPromptInput,
   ) {
     try {
       // Refresh baselineIdleTime before dispatch so an out-of-band turn completed while Amble
@@ -269,7 +266,7 @@ export class SessionTurns {
       } catch {
         // Keep the cached baselineIdleTime if the pre-dispatch read fails transiently.
       }
-      await this.options.prepareDispatch?.(prompt ?? input.text, options);
+      await this.options.prepareDispatch?.(prompt, options);
       const assertActive = () => {
         if (this.turn !== turn || this.options.signal.aborted || this.stopping)
           throw new Error("OpenCode turn was canceled before dispatch");
@@ -277,7 +274,7 @@ export class SessionTurns {
         options?.imageInputFiles?.assertActive();
       };
       assertActive();
-      await this.dispatch(input, options, turn.output, () => {
+      await this.dispatch(turn, prompt, options, turn.output, () => {
         assertActive();
       });
       if (this.turn !== turn) return;
@@ -489,60 +486,45 @@ export class SessionTurns {
       if (this.turn === turn) this.fail(new Error(toDiagnosticErrorMessage(error)));
     }
   }
+  private preparePrompt(prompt: AgentPromptInput) {
+    return prepareOpenCodePrompt(prompt, () => commands(this.options.client(), this.options.cwd));
+  }
   private async dispatch(
-    input: ReturnType<SessionTurns["promptInput"]>,
+    turn: Turn,
+    prompt: AgentPromptInput,
     options?: AgentRunOptions,
     output?: ReturnType<typeof structuredOutput>,
     commit?: () => void,
   ) {
-    const command = input.text.match(/^\/([^\s]+)(?:\s+([\s\S]*))?$/);
-    if (command?.[1] === "compact" || command?.[1] === "summarize") {
+    const prepared = await this.preparePrompt(prompt);
+    if (this.turn !== turn) return;
+    if (prepared.kind === "compact") {
       commit?.();
       await this.options.client().session.compact({ sessionID: this.options.id });
       return;
     }
-    const selected = command
-      ? (await commands(this.options.client(), this.options.cwd)).find(
-          (item) => item.name === command[1],
-        )
-      : undefined;
-    if (selected && selected.kind !== "skill") {
+    if (prepared.kind === "command") {
       commit?.();
       await this.options.client().session.command({
         sessionID: this.options.id,
-        name: selected.name,
-        text: command?.[2] ?? "",
-        files: input.files,
+        name: prepared.name,
+        text: prepared.text,
+        files: prepared.files,
+        ...(prepared.skills ? { skills: prepared.skills } : {}),
       });
       return;
     }
     commit?.();
     await this.options.client().session.prompt({
       sessionID: this.options.id,
-      ...input,
-      ...(selected?.kind === "skill"
-        ? {
-            skills: [{ id: selected.name }],
-            text: command?.[2] ?? `Use the ${selected.name} skill.`,
-          }
-        : {}),
+      text: prepared.text,
+      files: prepared.files,
+      ...(prepared.skills ? { skills: prepared.skills } : {}),
       metadata: {
         ...(options?.clientMessageId ? { paseoClientMessageId: options.clientMessageId } : {}),
         ...(output ? { paseoOutputSchema: output.schema } : {}),
       },
     });
-  }
-  private promptInput(prompt: AgentPromptInput) {
-    if (typeof prompt === "string") return { text: prompt, files: [] };
-    const text: string[] = [];
-    const files: Array<{ uri: string }> = [];
-    for (const part of prompt) {
-      if (part.type === "text") text.push(part.text);
-      else if (part.type === "image")
-        files.push({ uri: `data:${part.mimeType};base64,${part.data}` });
-      else text.push(renderPromptAttachmentAsText(part));
-    }
-    return { text: text.join("\n"), files };
   }
   async steerActiveTurn(
     prompt: AgentPromptInput,
@@ -550,6 +532,10 @@ export class SessionTurns {
   ): Promise<SteerResult> {
     if (this.turn?.id !== options.expectedTurnId || this.stopping) return { status: "unavailable" };
     const turn = this.turn;
+    const prepared = await this.preparePrompt(prompt);
+    // Commands (including compact/summarize) cannot be steered into a running turn; let
+    // AgentManager replace the turn so dispatch() executes them. Skills steer natively.
+    if (prepared.kind !== "prompt") return { status: "unavailable" };
     await this.options.prepareDispatch?.(prompt, options);
     if (this.turn !== turn || this.stopping || this.options.signal.aborted)
       return { status: "unavailable" };
@@ -557,7 +543,9 @@ export class SessionTurns {
     options.imageInputFiles?.assertActive();
     await this.options.client().session.prompt({
       sessionID: this.options.id,
-      ...this.promptInput(prompt),
+      text: prepared.text,
+      files: prepared.files,
+      ...(prepared.skills ? { skills: prepared.skills } : {}),
       delivery: "steer",
       metadata: options.clientMessageId
         ? { paseoClientMessageId: options.clientMessageId }
