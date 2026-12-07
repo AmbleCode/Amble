@@ -187,6 +187,11 @@ test('both mobile lanes install the locked Skia libraries before building', asyn
   }
 });
 
+test('the Linux packaged smoke is given the unpacked app folder, not the executable', () => {
+  const text = readFileSync(new URL('../.github/workflows/foundation-desktop-release.yml', import.meta.url), 'utf8');
+  assert.ok(text.includes('--app "packages/desktop/release/linux-unpacked"'));
+});
+
 test('desktop release lanes prepare their own packaging prerequisites', async () => {
   const { readFileSync } = await import('node:fs');
   const read = (name) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
