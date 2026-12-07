@@ -3,7 +3,7 @@
 // the current layout mounts), over the same device Bots store and the same guarded page actions, so
 // pages are created, saved, shared, synced between computers and exported exactly as before.
 import * as Clipboard from "expo-clipboard";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,12 @@ import { buildBotsPageLink, type DotChat, type DotsData, type Page, type Space }
 import { BotsPageSyncStatus } from "../page-sync-status";
 import { SpaceLibrary, SpaceSettings, PageDocument } from "../space-workspace";
 import { framePageActions } from "./bot-removal";
+import {
+  continuePageChat as continuePageChatWith,
+  pageChatFailure,
+  preparePageChat,
+  type PageChatFailure,
+} from "./page-chat";
 import { useChordsStyles } from "../styles";
 
 export interface SpacesPlaceProps {
@@ -28,10 +34,23 @@ export interface SpacesPlaceProps {
   notify(message: string): void;
   /** Shows a chat in its Bot's place beside the column. */
   openChat(chat: DotChat): void;
-  /** Opens the current layout at a Bot, for what is not in the new layout yet. */
-  openInCurrent(botId?: string): void;
   close(): void;
 }
+
+/** What a page chat that cannot start or continue tells the person; each is a kit phrase. */
+const PAGE_CHAT_WORDS = {
+  limit:
+    "The 512 saved chat links are full. Clear chat links in Bots settings to start another. Existing conversations stay in History.",
+  source: "Enter a complete http or https source URL. Your task is still here.",
+  "model-unavailable":
+    "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.",
+  "profile-unavailable":
+    "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.",
+  "host-link":
+    "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.",
+  failed: "Could not prepare the chat. Your task is still here. Resolve saving before retrying.",
+  stage: "Could not add the current page. Your task is still here. Resolve saving before retrying.",
+} as const satisfies Record<PageChatFailure | "stage", string>;
 
 const noComposer: NonNullable<DotsWorkspaceActions["renderComposer"]> = () => null;
 
@@ -92,14 +111,7 @@ function SpaceBody({
   );
 }
 
-export function SpacesPlace({
-  data,
-  hosts,
-  notify,
-  openChat,
-  openInCurrent,
-  close,
-}: SpacesPlaceProps) {
+export function SpacesPlace({ data, hosts, notify, openChat, close }: SpacesPlaceProps) {
   const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const [editing, setEditing] = useState<string | null>(null);
@@ -108,14 +120,47 @@ export function SpacesPlace({
   const page = data.pages.find(
     (entry) => entry.id === data.selectedPageId && entry.spaceId === space?.id,
   );
-  // Starting a page's chat prepares a draft with the page staged, model and profile checks and the
-  // chat link, which only the current layout does for now; a page chat that exists opens here.
+  // Starting a page's chat prepares a draft with the page staged, the Bot's request, model or profile
+  // intent and the chat's page link, then opens that chat in its Bot's place with nothing sent.
+  const preparing = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   const prepareChat = useCallback<DotsWorkspaceActions["prepareChat"]>(
-    (dot) => {
-      notify("Starting a page chat opens in the current layout for now.");
-      openInCurrent(dot.id);
+    async (dot, task, target) => {
+      if (preparing.current) return;
+      preparing.current = true;
+      try {
+        const result = await preparePageChat(dot, task, target);
+        if (result === "limit") notify(t(PAGE_CHAT_WORDS.limit));
+        else if (alive.current) openChat(result);
+      } catch (error) {
+        notify(t(PAGE_CHAT_WORDS[pageChatFailure(error)]));
+      } finally {
+        preparing.current = false;
+      }
     },
-    [notify, openInCurrent],
+    [notify, openChat, t],
+  );
+  // A page chat that exists: the page as it is now goes into that chat's unsent message first.
+  const continueChat = useCallback<NonNullable<DotsWorkspaceActions["continuePageChat"]>>(
+    async (chat, dot, target, task) => {
+      if (preparing.current) return;
+      preparing.current = true;
+      try {
+        await continuePageChatWith(chat, dot, target, task, () => alive.current);
+        if (alive.current) openChat(chat);
+      } catch {
+        notify(t(PAGE_CHAT_WORDS.stage));
+      } finally {
+        preparing.current = false;
+      }
+    },
+    [notify, openChat, t],
   );
   const actions = useMemo<DotsWorkspaceActions>(
     () => ({
@@ -143,9 +188,10 @@ export function SpacesPlace({
       },
       openChat,
       prepareChat,
+      continuePageChat: continueChat,
       renderComposer: noComposer,
     }),
-    [hosts, notify, openChat, prepareChat, statuses],
+    [continueChat, hosts, notify, openChat, prepareChat, statuses],
   );
   const syncTarget = useMemo(
     () =>

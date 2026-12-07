@@ -392,4 +392,10 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Open team chat {{name}}": "打开团队聊天 {{name}}",
   "Open team chat {{name}}, {{count}} waiting for you": "打开团队聊天 {{name}}，有 {{count}} 项在等你",
   "Untitled project": "未命名项目",
+  "Enter a complete http or https source URL. Your task is still here.": "请输入完整的 http 或 https 来源网址。你的任务仍保留在这里。",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "已保存的模型不可用。请连接其电脑，或在机器人设置中选择可用的模型。你的任务仍保留在这里。",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "已保存的配置文件不可用。请连接其电脑，或在机器人设置中选择可用的配置文件。你的任务仍保留在这里。",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "在准备带有可选功能的聊天之前，请先将已授权的空间关联到一台电脑。现有页面在明确共享之前保持私密。",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "无法准备聊天。你的任务仍保留在这里。请先解决保存问题再重试。",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "无法添加当前页面。你的任务仍保留在这里。请先解决保存问题再重试。",
 };

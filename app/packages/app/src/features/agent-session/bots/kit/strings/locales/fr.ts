@@ -413,4 +413,10 @@ export const fr: Readonly<Record<Source, string>> = {
   "Open team chat {{name}}": "Ouvrir la discussion de l'équipe {{name}}",
   "Open team chat {{name}}, {{count}} waiting for you": "Ouvrir la discussion de l'équipe {{name}}, {{count}} t'attendent",
   "Untitled project": "Projet sans titre",
+  "Enter a complete http or https source URL. Your task is still here.": "Saisissez une URL source complète en http ou https. Votre tâche est toujours là.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "Le modèle enregistré n’est pas disponible. Connectez son ordinateur ou choisissez un modèle disponible dans les réglages du bot. Votre tâche est toujours là.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "Le profil enregistré n’est pas disponible. Connectez son ordinateur ou choisissez un profil disponible dans les réglages du bot. Votre tâche est toujours là.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Associez un Espace autorisé à un ordinateur avant de préparer une discussion avec des capacités facultatives. Les pages existantes restent privées tant qu’elles ne sont pas partagées explicitement.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "Impossible de préparer la discussion. Votre tâche est toujours là. Réglez l’enregistrement avant de réessayer.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "Impossible d’ajouter la page actuelle. Votre tâche est toujours là. Réglez l’enregistrement avant de réessayer.",
 };

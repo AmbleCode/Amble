@@ -275,7 +275,6 @@ export function AmbleTools({
             hosts={hosts}
             notify={notify}
             openChat={openSpaceChat}
-            openInCurrent={openInCurrent}
             close={closeTool}
           />
         </AdaptiveModalSheet>

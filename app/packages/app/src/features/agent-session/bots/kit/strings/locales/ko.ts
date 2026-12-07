@@ -402,4 +402,10 @@ export const ko: Readonly<Record<Source, string>> = {
   "Open team chat {{name}}": "팀 채팅 {{name}} 열기",
   "Open team chat {{name}}, {{count}} waiting for you": "팀 채팅 {{name}} 열기, {{count}}건이 기다리고 있습니다",
   "Untitled project": "제목 없는 프로젝트",
+  "Enter a complete http or https source URL. Your task is still here.": "http 또는 https로 시작하는 전체 출처 URL을 입력하세요. 작업은 그대로 남아 있습니다.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "저장된 모델을 사용할 수 없습니다. 해당 컴퓨터를 연결하거나 봇 설정에서 사용 가능한 모델을 선택하세요. 작업은 그대로 남아 있습니다.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "저장된 프로필을 사용할 수 없습니다. 해당 컴퓨터를 연결하거나 봇 설정에서 사용 가능한 프로필을 선택하세요. 작업은 그대로 남아 있습니다.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "선택 기능이 있는 채팅을 준비하기 전에 승인된 스페이스를 컴퓨터에 연결하세요. 기존 페이지는 명시적으로 공유하기 전까지 비공개로 유지됩니다.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "채팅을 준비하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "현재 페이지를 추가하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
 };

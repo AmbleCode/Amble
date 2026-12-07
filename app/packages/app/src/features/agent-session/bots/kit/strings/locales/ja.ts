@@ -407,4 +407,10 @@ export const ja: Readonly<Record<Source, string>> = {
   "Open team chat {{name}}": "チームチャット {{name}} を開く",
   "Open team chat {{name}}, {{count}} waiting for you": "チームチャット {{name}} を開く、{{count}} 件があなたを待っています",
   "Untitled project": "無題のプロジェクト",
+  "Enter a complete http or https source URL. Your task is still here.": "http または https で始まる完全なソース URL を入力してください。タスクはそのまま残っています。",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "保存されているモデルは利用できません。そのコンピュータを接続するか、ボットの設定で利用できるモデルを選んでください。タスクはそのまま残っています。",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "保存されているプロファイルは利用できません。そのコンピュータを接続するか、ボットの設定で利用できるプロファイルを選んでください。タスクはそのまま残っています。",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "任意の機能を使うチャットを準備する前に、許可済みのスペースをコンピュータにリンクしてください。既存のページは、明示的に共有するまで非公開のままです。",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "チャットを準備できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "現在のページを追加できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
 };

@@ -409,4 +409,10 @@ export const uk: Readonly<Record<Source, string>> = {
   "Open team chat {{name}}": "Відкрити командний чат {{name}}",
   "Open team chat {{name}}, {{count}} waiting for you": "Відкрити командний чат {{name}}, на вас чекає: {{count}}",
   "Untitled project": "Проєкт без назви",
+  "Enter a complete http or https source URL. Your task is still here.": "Введіть повну URL-адресу джерела з http або https. Ваше завдання збережено.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "Збережена модель недоступна. Підключіть її комп’ютер або виберіть доступну модель у налаштуваннях бота. Ваше завдання збережено.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "Збережений профіль недоступний. Підключіть його комп’ютер або виберіть доступний профіль у налаштуваннях бота. Ваше завдання збережено.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Зв’яжіть дозволений простір із комп’ютером, перш ніж готувати чат із додатковими можливостями. Наявні сторінки залишаються приватними, доки ви явно не поділитеся ними.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "Не вдалося підготувати чат. Ваше завдання збережено. Усуньте проблему із збереженням і повторіть спробу.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "Не вдалося додати поточну сторінку. Ваше завдання збережено. Усуньте проблему із збереженням і повторіть спробу.",
 };

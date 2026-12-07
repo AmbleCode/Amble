@@ -169,6 +169,48 @@ function startServerId(dot: Dot, hostId: string | null): string {
   );
 }
 
+type FrameDraftSteps = Pick<
+  Parameters<typeof prepareDotChat>[1],
+  "preparePolicy" | "prepareModel" | "prepareProfile" | "saveDraft"
+>;
+
+/**
+ * The steps that make a Bot's draft ready, shared by the composer's and a page chat's preparation:
+ * the reviewed Bot request, the model or profile intent, and the draft's instructions and text.
+ */
+export function frameDraftSteps(dot: Dot): FrameDraftSteps {
+  return {
+    preparePolicy: async (id) => {
+      await prepareBotsCreationDraft(id, dot.id);
+      const intent = makeBotsDraftPolicy(repository.getSnapshot().data, dot, id);
+      if (intent) await saveBotsDraftPolicy(intent);
+    },
+    prepareModel: async (id, binding) => {
+      await saveAgentModelDraftIntent({ draftId: id, ...binding });
+    },
+    prepareProfile: async (id, binding) => {
+      const runtime = getHostRuntimeStore();
+      const client = runtime.getClient(binding.serverId);
+      if (!client || !isHostRuntimeConnected(runtime.getSnapshot(binding.serverId)))
+        throw new Error("DOTS_PROFILE_UNAVAILABLE");
+      const { config } = await client.getDaemonConfig();
+      const profile = config.agentProfiles?.find((entry) => entry.id === binding.profileId);
+      if (!profile) throw new Error("DOTS_PROFILE_UNAVAILABLE");
+      await saveAgentProfileDraftIntent({ draftId: id, serverId: binding.serverId, profile });
+    },
+    saveDraft: async ({ draftId: id, text, instructions }) => {
+      await saveBotsDraftContext(id, instructions);
+      const draftKey = buildNewWorkspaceDraftKey(id);
+      if (await useDraftStore.getState().hydrateDraftInput({ draftKey })) return;
+      useDraftStore.getState().saveDraftInput({
+        draftKey,
+        draft: { text, attachments: [] },
+      });
+      await flushDraftPersistStorage();
+    },
+  };
+}
+
 /**
  * Prepare the Bot's composer draft exactly as the current layout does: the reviewed Bot request,
  * the model or profile intent, the instructions and the draft's text, then the Bot's held draft id.
@@ -189,34 +231,7 @@ export async function prepareFrameChat(
     {
       createId: () => draftId,
       saveSong: () => repository.flush(),
-      preparePolicy: async (id) => {
-        await prepareBotsCreationDraft(id, dot.id);
-        const intent = makeBotsDraftPolicy(repository.getSnapshot().data, dot, id);
-        if (intent) await saveBotsDraftPolicy(intent);
-      },
-      prepareModel: async (id, binding) => {
-        await saveAgentModelDraftIntent({ draftId: id, ...binding });
-      },
-      prepareProfile: async (id, binding) => {
-        const runtime = getHostRuntimeStore();
-        const client = runtime.getClient(binding.serverId);
-        if (!client || !isHostRuntimeConnected(runtime.getSnapshot(binding.serverId)))
-          throw new Error("DOTS_PROFILE_UNAVAILABLE");
-        const { config } = await client.getDaemonConfig();
-        const profile = config.agentProfiles?.find((entry) => entry.id === binding.profileId);
-        if (!profile) throw new Error("DOTS_PROFILE_UNAVAILABLE");
-        await saveAgentProfileDraftIntent({ draftId: id, serverId: binding.serverId, profile });
-      },
-      saveDraft: async ({ draftId: id, text, instructions }) => {
-        await saveBotsDraftContext(id, instructions);
-        const draftKey = buildNewWorkspaceDraftKey(id);
-        if (await useDraftStore.getState().hydrateDraftInput({ draftKey })) return;
-        useDraftStore.getState().saveDraftInput({
-          draftKey,
-          draft: { text, attachments: [] },
-        });
-        await flushDraftPersistStorage();
-      },
+      ...frameDraftSteps(dot),
       recordDraft: async (id) => {
         if (
           !repository.change((current) => ({

@@ -230,14 +230,15 @@
     {
       "id": "R16a",
       "title": "Page to chat draft hand-off",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:handoff.test.ts",
         "bots:next/chat.browser.test.tsx",
         "bots:next/spaces.browser.test.tsx"
       ],
-      "missing": "A page opens in the new layout and a chat made from it opens in its Bot's place, but starting a page chat (the draft hand-off) still happens in the current layout."
+      "missing": "",
+      "caveat": "A new page chat uses the same draft steps as the new Bot chat's composer: the saved model or profile is checked when the chat is sent, not while it is prepared as the current layout's page chat does. The page's own button already refuses at the 512 chat limit."
     },
     {
       "id": "R16b",
@@ -746,7 +747,7 @@
     {
       "id": "R56",
       "title": "Spaces library, pages, page chats, Save to Space, page sync",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:space-link-notice.browser.test.tsx",
@@ -754,7 +755,8 @@
         "bots:host-pages/index.test.ts",
         "bots:next/spaces.browser.test.tsx"
       ],
-      "missing": "The library, pages, a new page, a new Space and page sync show in the new layout under Amble tools. Starting a page's chat still goes to the current layout; a page chat that exists opens in its Bot's place."
+      "missing": "",
+      "caveat": "Starting a page's chat, and continuing one with the page as it is now, happen in the new layout. The model-list wait before preparing a page chat is not reproduced (the check happens at Send)."
     },
     {
       "id": "R57",

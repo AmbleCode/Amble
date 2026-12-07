@@ -408,4 +408,10 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Open team chat {{name}}": "Abrir o chat da equipe {{name}}",
   "Open team chat {{name}}, {{count}} waiting for you": "Abrir o chat da equipe {{name}}, {{count}} esperando por você",
   "Untitled project": "Projeto sem título",
+  "Enter a complete http or https source URL. Your task is still here.": "Informe uma URL de origem completa com http ou https. Sua tarefa continua aqui.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "O modelo salvo não está disponível. Conecte o computador dele ou escolha um modelo disponível nas configurações do bot. Sua tarefa continua aqui.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "O perfil salvo não está disponível. Conecte o computador dele ou escolha um perfil disponível nas configurações do bot. Sua tarefa continua aqui.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Vincule um Espaço autorizado a um computador antes de preparar um chat com recursos opcionais. As páginas existentes continuam privadas até serem compartilhadas explicitamente.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "Não foi possível preparar o chat. Sua tarefa continua aqui. Resolva o salvamento antes de tentar de novo.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "Não foi possível adicionar a página atual. Sua tarefa continua aqui. Resolva o salvamento antes de tentar de novo.",
 };

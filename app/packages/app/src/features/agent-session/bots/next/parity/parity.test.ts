@@ -88,6 +88,7 @@ describe("the parity list", () => {
     for (const id of [
       "R14",
       "R15",
+      "R16a",
       "R17",
       "R7",
       "R25",
@@ -101,6 +102,7 @@ describe("the parity list", () => {
       "R43",
       "R45",
       "R47",
+      "R56",
       "R63",
       "R90",
       "R91",

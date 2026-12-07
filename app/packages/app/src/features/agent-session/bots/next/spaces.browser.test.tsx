@@ -7,10 +7,19 @@ import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { buildDraftStoreKey, buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
+import { useDraftStore } from "@/stores/draft-store";
 import { emptyDotsData, type DotsData } from "../model";
+import { preparePageChat } from "./page-chat";
 import { SpacesPlace } from "./spaces-place";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
+// The computer a linked page chat lives on: none until a test connects one.
+const host = vi.hoisted(() => ({
+  client: null as null | {
+    fetchAgent(input: { agentId: string }): Promise<{ agent: { id: string; workspaceId: string } }>;
+  },
+}));
 const store = vi.hoisted(() => ({
   data: null as unknown,
   snapshot: null as unknown,
@@ -81,10 +90,10 @@ vi.mock("react-i18next", () => ({
 // The run controls under the chats list have their own suites.
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({
-    getClient: () => null,
+    getClient: () => host.client,
     getSnapshot: () => ({}),
   }),
-  isHostRuntimeConnected: () => false,
+  isHostRuntimeConnected: () => host.client !== null,
   isHostRuntimeDirectoryLoading: () => false,
   shouldShowHostRuntimeConnectionWarning: () => false,
   hasConfiguredLocalDaemonOverride: () => false,
@@ -128,6 +137,7 @@ afterEach(async () => {
   await cleanup?.();
   cleanup = null;
   store.listeners.clear();
+  host.client = null;
   vi.unstubAllGlobals();
 });
 
@@ -156,11 +166,7 @@ function device(): DotsData {
   } as unknown as DotsData;
 }
 
-function Place(props: {
-  openChat(chat: unknown): void;
-  openInCurrent(botId?: string): void;
-  notify(message: string): void;
-}) {
+function Place(props: { openChat(chat: unknown): void; notify(message: string): void }) {
   const snapshot = useSyncExternalStore(
     (listener) => {
       store.listeners.add(listener);
@@ -175,7 +181,6 @@ function Place(props: {
       hosts={[]}
       notify={props.notify}
       openChat={props.openChat}
-      openInCurrent={props.openInCurrent}
       close={noClose}
     />
   );
@@ -186,7 +191,7 @@ async function mount() {
   await page.viewport(1200, 900);
   store.data = device();
   store.snapshot = null;
-  const calls = { openChat: vi.fn(), openInCurrent: vi.fn(), notify: vi.fn() };
+  const calls = { openChat: vi.fn(), notify: vi.fn() };
   const container = document.createElement("div");
   Object.assign(container.style, { height: "900px", width: "960px", display: "flex" });
   document.body.append(container);
@@ -231,25 +236,103 @@ describe("Spaces in the new layout", () => {
     await expect.poll(() => data().spaces.length).toBe(3);
   });
 
-  it("opens a page; a page chat that exists opens in its Bot's place, and a new one goes to the current layout", async () => {
-    const calls = await mount();
+  async function askPageChat() {
     await page.getByRole("button", { name: "Open page: Launch plan" }).click();
     await expect.poll(() => data().selectedPageId).toBe("p1");
     await page.getByRole("button", { name: "Chat about this page", exact: true }).click();
     await page.getByLabelText("Page question").fill("Summarise the plan");
     await page.getByRole("button", { name: "Prepare page chat" }).click();
-    expect(calls.openInCurrent).toHaveBeenCalledWith("writer");
-    expect(calls.notify).toHaveBeenCalledWith(
-      "Starting a page chat opens in the current layout for now.",
-    );
-    // With a chat already made from this page, Continue shows it in its Bot's place.
+  }
+
+  it("starts a page's chat here: the draft keeps the page and the question, the chat opens in its Bot's place, nothing is sent", async () => {
+    const calls = await mount();
+    await askPageChat();
+    await expect.poll(() => calls.openChat.mock.calls.length).toBe(1);
+    const chat = calls.openChat.mock.calls[0][0] as { draftId: string; dotId: string };
+    expect(chat).toMatchObject({
+      dotId: "writer",
+      pageId: "p1",
+      title: "Summarise the plan",
+      pageRevision: 1,
+      serverId: null,
+      agentId: null,
+    });
+    expect(data().chats).toHaveLength(1);
+    expect(
+      useDraftStore.getState().getDraftInput(buildNewWorkspaceDraftKey(chat.draftId))?.text,
+    ).toBe("Summarise the plan");
+    expect(calls.notify).not.toHaveBeenCalled();
+  });
+
+  it("at the chat limit the page says so and will not start one; the guard itself writes nothing", async () => {
+    const calls = await mount();
+    const full = Array.from({ length: 512 }, (_unused, index) => ({
+      draftId: `old-${index}`,
+      dotId: "writer",
+      pageId: null,
+      title: "",
+      createdAt: index,
+      serverId: null,
+      workspaceId: null,
+      agentId: null,
+    }));
+    store.data = { ...data(), chats: full };
+    store.snapshot = null;
+    notifyStore();
+    await page.getByRole("button", { name: "Open page: Launch plan" }).click();
+    await expect.poll(() => data().selectedPageId).toBe("p1");
+    await page.getByRole("button", { name: "Chat about this page", exact: true }).click();
+    await page.getByLabelText("Page question").fill("Summarise the plan");
+    await expect.element(page.getByRole("button", { name: "Prepare page chat" })).toBeDisabled();
+    const state = data();
+    const result = await preparePageChat(state.dots[0], "Summarise the plan", state.pages[0]);
+    expect(result).toBe("limit");
+    expect(data().chats).toHaveLength(512);
+    expect(calls.openChat).not.toHaveBeenCalled();
+  });
+
+  it("continues a page chat: a chat not yet sent just opens, a linked one gets the page added to its unsent message once", async () => {
+    const calls = await mount();
+    await page.getByRole("button", { name: "Open page: Launch plan" }).click();
+    await expect.poll(() => data().selectedPageId).toBe("p1");
     store.data = {
       ...data(),
       chats: [{ draftId: "page-chat", dotId: "writer", pageId: "p1", title: "Plan", createdAt: 3 }],
     };
     store.snapshot = null;
     notifyStore();
+    await page.getByRole("button", { name: "Chat about this page", exact: true }).click();
     await page.getByRole("button", { name: "Continue page chat" }).click();
+    await expect.poll(() => calls.openChat.mock.calls.length).toBe(1);
     expect(calls.openChat).toHaveBeenCalledWith(expect.objectContaining({ draftId: "page-chat" }));
+
+    host.client = {
+      fetchAgent: async ({ agentId }) => ({ agent: { id: agentId, workspaceId: "ws-1" } }),
+    };
+    store.data = {
+      ...data(),
+      chats: [
+        {
+          draftId: "page-chat",
+          dotId: "writer",
+          pageId: "p1",
+          title: "Plan",
+          createdAt: 3,
+          serverId: "host-1",
+          workspaceId: "ws-1",
+          agentId: "agent-1",
+        },
+      ],
+    };
+    store.snapshot = null;
+    notifyStore();
+    await page.getByRole("button", { name: "Continue page chat" }).click();
+    await expect.poll(() => calls.openChat.mock.calls.length).toBe(2);
+    const staged = () =>
+      useDraftStore
+        .getState()
+        .getDraftInput(buildDraftStoreKey({ serverId: "host-1", agentId: "agent-1" }))?.text ?? "";
+    expect(staged()).toContain("Ship it.");
+    expect(calls.notify).not.toHaveBeenCalled();
   });
 });

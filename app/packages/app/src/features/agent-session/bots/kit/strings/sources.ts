@@ -370,6 +370,12 @@ export const SOURCES = [
   "Open team chat {{name}}",
   "Open team chat {{name}}, {{count}} waiting for you",
   "Untitled project",
+  "Enter a complete http or https source URL. Your task is still here.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];
