@@ -4545,7 +4545,7 @@ d6c8ab842ecbde32a27a6e2a0d782a6c6ac109d5eb161bfb5783ef3fd9288c50  app/packages/s
 1008feca27ad390b63a8db5b38dc24307d0c7a251d34be04200b45a41303d923  app/packages/server/src/server/agent/providers/codex-plan-mode.real.e2e.test.ts
 2dca001e66abf7c27029d8e9052145a5220bf45eca86d7e6d2aa825dda205aa4  app/packages/server/src/server/agent/providers/codex/app-server-startup.test.ts
 6af526037db85e46abff76b0c64d997ffdfebfa292b76f5435470735fe0ae5a8  app/packages/server/src/server/agent/providers/codex/app-server-startup.ts
-076f22bbdd85d0bbc7c3526b57462f9e1cceb50eea48836b4a96e0d128a86071  app/packages/server/src/server/agent/providers/codex/app-server-transport.test.ts
+adfab47456f77a81fc72a2cce4fe9e351a733ee0f85bb110be2702897e6f8bd2  app/packages/server/src/server/agent/providers/codex/app-server-transport.test.ts
 337fbc82e2ca02587782e9514caebbf1c369ea044fb7632b646773e948b10982  app/packages/server/src/server/agent/providers/codex/async-questions.ts
 3767fbc352751937c187af788d1d8c8c1b9574d9763806f1dbf23968d738af91  app/packages/server/src/server/agent/providers/codex/background-inventory.ts
 7ee215b4da2e8764e058904d40e4da2acbe3847827fb84bf0d67cc36441bd0e0  app/packages/server/src/server/agent/providers/codex/collab-replay.test.ts
