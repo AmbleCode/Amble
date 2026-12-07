@@ -89,6 +89,8 @@ jobs:
           # Restore the pinned Markdown highlighting grammars, then require them to equal the committed inventory.
           INIT_CWD="$STAGE/app/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs > "$EVIDENCE_ROOT/grammars.log" 2>&1
           node ../scripts/verify-prepared-grammars.mjs "$STAGE" >> "$EVIDENCE_ROOT/grammars.log" 2>&1
+          # Skia's own install script copies its locked platform packages into libs; installs run with --ignore-scripts.
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE_ROOT/skia-libs.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js

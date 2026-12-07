@@ -168,3 +168,16 @@ test('the committed grammar inventory covers the grammars and the runtime, and n
   assert.ok(files.some((file) => file.path === 'grammars/.stamp'));
   assert.ok(files.some((file) => file.path === 'tree-sitter/src/lib.c'));
 });
+
+test('both mobile lanes install the locked Skia libraries before building', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const [file, build] of [
+    ['.github/workflows/foundation-android-build.yml', 'foundation-non-apple-release.mjs android-build'],
+    ['.github/workflows/mobile-release.yml', 'npm run build:app-deps'],
+  ]) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const skia = text.indexOf('react-native-skia/scripts/install-libs.js');
+    assert.ok(skia > 0, `${file} must install the Skia libraries`);
+    assert.ok(skia < text.indexOf(build), `${file} must install the Skia libraries before building`);
+  }
+});
