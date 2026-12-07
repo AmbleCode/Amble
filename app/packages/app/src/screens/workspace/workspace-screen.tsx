@@ -3790,6 +3790,7 @@ function WorkspaceScreenContent({
     openProjectContext,
     openReviewPacket,
     sheets: contextToolsSheets,
+    withReviewEntry,
   } = useWorkspaceContextTools({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
@@ -4606,7 +4607,7 @@ function WorkspaceScreenContent({
     </RenderProfile>
   );
 
-  return (
+  return withReviewEntry(
     <PostRestoreOverlayShell
       isHoldingHandoff={isHoldingHandoff}
       revealHolds={revealHolds}
@@ -4627,7 +4628,7 @@ function WorkspaceScreenContent({
         <DetachedPanelsReturnButton active={isRouteVisible} onReturn={handleReattachPanels} />
         {renderedWorkspaceScreen}
       </WorkspaceMarkdownLinks>
-    </PostRestoreOverlayShell>
+    </PostRestoreOverlayShell>,
   );
 }
 
