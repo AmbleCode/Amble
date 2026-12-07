@@ -68,7 +68,6 @@ import {
 import { AgeAssuranceGate } from "@/features/account-billing/age-assurance";
 import { DesktopInvitationLinkListener } from "@/features/pairing/invitation-link";
 import { WorkspacePreviewIdleHost } from "@/screens/workspace/workspace-preview-idle-host";
-import { WorkspaceToolsModelsProvider } from "@/features/workspaces/workspace-management/shell/index";
 import { HostLockStateReporter } from "@/features/host-presence/locked-host";
 import { StreamRelayReporter } from "@/features/remote-desktop/stream-relay";
 import { AgentRemoteDesktopHost } from "@/features/remote-desktop/agent-remote-desktop/shell/index";
@@ -1121,15 +1120,13 @@ function RuntimeProviders({ children }: { children: ReactNode }) {
 function RootOverlayProviders({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
-      <WorkspaceToolsModelsProvider>
-        <PortalProvider>
-          <BottomSheetModalProvider>
-            {children}
-            <WindowLayoutActionsHost />
-            <WorkspaceTabCloseErrorToasts />
-          </BottomSheetModalProvider>
-        </PortalProvider>
-      </WorkspaceToolsModelsProvider>
+      <PortalProvider>
+        <BottomSheetModalProvider>
+          {children}
+          <WindowLayoutActionsHost />
+          <WorkspaceTabCloseErrorToasts />
+        </BottomSheetModalProvider>
+      </PortalProvider>
     </ToastProvider>
   );
 }

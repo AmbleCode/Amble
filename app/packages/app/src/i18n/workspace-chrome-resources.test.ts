@@ -56,7 +56,6 @@ describe("workspace chrome locale composition", () => {
   it("translates the phone workspace chrome in non-English locales", () => {
     const keys = [
       "chrome.remoteDesktop",
-      "chrome.workspaceTools",
       "chrome.refreshScripts",
       "composer.placeholders.desktop",
       "panels.repository.history",
@@ -75,8 +74,8 @@ describe("workspace chrome locale composition", () => {
 
   it("registers translated chrome with the real i18next owner", () => {
     const translate = i18n.getFixedT("es");
-    expect(translate("workspaceChrome.chrome.workspaceTools")).toBe(
-      workspaceChromeResources.es.chrome.workspaceTools,
+    expect(translate("workspaceChrome.chrome.remoteDesktop")).toBe(
+      workspaceChromeResources.es.chrome.remoteDesktop,
     );
     expect(
       translate("workspaceChrome.review.structured.summary", { reviewed: 0, total: 2 }),
