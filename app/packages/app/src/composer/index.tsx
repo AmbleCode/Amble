@@ -28,6 +28,7 @@ import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { resolveProviderLabel } from "@/utils/provider-definitions";
 import {
   View,
+  Pressable,
   Text,
   StyleSheet as RNStyleSheet,
   type PressableStateCallbackType,
@@ -1526,6 +1527,11 @@ function ComposerContentImpl({
   const { finePointer: hasFinePointer } = usePointerCapabilities();
   const isDesktopLayout = resolveIsDesktopWebBreakpoint(isCompactLayout);
   const messagePlaceholder = resolveMessagePlaceholder(inputMode, isDesktopLayout, t, placeholder);
+  const hasText = useSyncExternalStore(
+    textSource.subscribe,
+    () => textSource.getSnapshot().trim().length > 0,
+    () => textSource.getSnapshot().trim().length > 0,
+  );
   const { commands: providerCommands } = useAgentCommandsQuery({
     serverId,
     agentId,

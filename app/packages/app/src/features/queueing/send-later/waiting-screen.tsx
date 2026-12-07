@@ -44,7 +44,8 @@ export function WaitingScreen(): ReactElement {
 
 function WaitingScreenContent(): ReactElement {
   const { t } = useTranslation();
-  const { loadState, hostErrors, refetch } = useSchedules();
+  const { loadState, hostWarnings, refetch } = useSchedules();
+  const hostErrors = hostWarnings.filter((warning) => warning.reason === "request-failed");
   const { agents } = useAggregatedAgents({ includeArchived: false });
   const hosts = useHosts();
   const runtime = getHostRuntimeStore();
