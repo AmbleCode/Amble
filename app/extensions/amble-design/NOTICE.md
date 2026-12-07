@@ -51,7 +51,9 @@ The `presets/` folder bundles reference material. Each preset is one JSON file
 lists metadata only. `presets/provenance.json` records every file, digest,
 licence, skipped item and the reason. Regenerate everything with
 `node scripts/import-open-design-presets.mjs --source <open-design checkout> --codesign <open-codesign checkout>`
-at the pinned commits. The importer, the wrapper JSON, the index and the
+at the pinned commits, then derive the recorded digests from the resulting files
+with `node scripts/stamp-preset-provenance.mjs` (`--check` fails when they are
+stale). The importer, the stamp step, the wrapper JSON, the index and the
 provenance file are original Amble work.
 
 ### Sources and licences
@@ -113,8 +115,11 @@ reproduced.
 
 The 37 `marketplace-<id>` templates are the Amble Marketplace app and template
 listings (`apps/marketing/public/marketplace/catalog-v4.json`, revision
-2026101404), converted by `scripts/import-marketplace-templates.mjs` on
-November 5, 2026. Each is one self-contained HTML document of at most 300,000
+2026101404), converted by the reviewed Amble recipe pipeline on November 5,
+2026. `scripts/import-marketplace-templates.mjs` imports the reviewed bundle of
+preset documents, verifies the marketplace contract and re-derives provenance;
+the conversion itself needs the marketing catalogue and the network and is not
+part of this tree. Each is one self-contained HTML document of at most 300,000
 characters. Every upstream file and Amble adapter was checked against the sha256
 pinned in the desktop app's reviewed recipes before use, and the commits are in
 `presets/provenance.json` (`marketplace.sources`). All are MIT; the upstream
