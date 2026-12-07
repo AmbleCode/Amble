@@ -142,6 +142,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/pair-device.ts`
 - `packages/app/e2e/support/helpers/plugin-buttons.ts`
 - `packages/app/e2e/support/helpers/plugin-composers-by-reference.ts`
+- `packages/app/e2e/support/helpers/plugin-directory.ts`
 - `packages/app/e2e/support/helpers/plugin-hosts.ts`
 - `packages/app/e2e/support/helpers/plugin-requirements.ts`
 - `packages/app/e2e/support/helpers/plugin-sidebar-items.ts`
@@ -700,6 +701,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/gallery/gallery-page.tsx`
 - `packages/app/src/plugins/gallery/install-sheet.tsx`
 - `packages/app/src/plugins/gallery/menus.tsx`
+- `packages/app/src/plugins/gallery/plugin-page.tsx`
 - `packages/app/src/plugins/gallery/plugin-sidebar.tsx`
 - `packages/app/src/plugins/host-navigation-model.ts`
 - `packages/app/src/plugins/host-navigation.ts`

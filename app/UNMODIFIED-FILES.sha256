@@ -179,7 +179,7 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
 47602573bb639095b684075dff1e4262854cd9200c9945f82437564bd624f77c  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
 b626cd241943f287bfaaa3ad09d323152cd140f726aa51654459dcaa9dcfcd60  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
-1acdc5d7466176712415117022c028ff2c39f2c7b66b91dd789dafbf74921530  app/packages/app/e2e/browser/plugin-directory.spec.ts
+89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 6360a2b3fa615fc39b2f1521bbb54e681d4e2fdd5e9be5b4810c1544949b1781  app/packages/app/e2e/browser/plugin-file-panel-picker.spec.ts
 2661db849e3a4d90fcd4a8f49ee85de78d26f9bbc721503269b09181cc13ef80  app/packages/app/e2e/browser/plugin-file-panel-settings.spec.ts
 62a45c4c805731640e7d49bad5a4490277f8ea46ef4e095d4d8290571115593a  app/packages/app/e2e/browser/plugin-host-ui.spec.ts
@@ -467,7 +467,6 @@ ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/a
 9777cb5e9f25d63bf89939f34ef8b2bd11eb44bc5a792dd0cd6e1d5fb4a78b84  app/packages/app/e2e/support/helpers/permissions.ts
 9804713a7798775140077b46716816e06e368b9fef9712f6bc830b5de690a5e1  app/packages/app/e2e/support/helpers/plugin-button-example.ts
 b3841dfb5a070b1c11559058e8805d6c4a59f35e59bf7c909c249589934b04f9  app/packages/app/e2e/support/helpers/plugin-composer-items.ts
-c403b58edafa30db21e7ee58e321c3d07fc68679aa8f224a84fc98ee5742ee8e  app/packages/app/e2e/support/helpers/plugin-directory.ts
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
 fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts
 5ee6695241b6545e5ce9aa5c67b34014055bd680f42818c43d3cb7bc9ea3b853  app/packages/app/e2e/support/helpers/plugin-new-workspace-items.ts
@@ -2143,7 +2142,7 @@ c9c75bffb565b15e4d7e5b793f6995ab27bd831bbcdd259a487f2e95908dd9ce  app/packages/a
 1b13ef1002051f9cdab73aad9ea4eb182b60b84a96900e798929bd42c026a2ff  app/packages/app/src/plugins/focused-agent.ts
 a9b2d396fa2f08a5d8936d414b7bb8a81022b5cde9e717a3921db73619e9624f  app/packages/app/src/plugins/freeze.ts
 2c6276d86d2ec660bab198507198d3ab3f7efe25533ed1b3418fe490bab8e526  app/packages/app/src/plugins/gallery/actions.ts
-425e491b822ce2fdd63ddf5b4e0f27b38edf2a631f9eeb9f2f106b71b618912c  app/packages/app/src/plugins/gallery/browse-tab.tsx
+405b96fd362056a9b384181a2a90d221407e3c1f5933204edc52d10b0f838581  app/packages/app/src/plugins/gallery/browse-tab.tsx
 da881aa4c6e83543e5b0b33619332273c676155e32f6b390401fc41887575d47  app/packages/app/src/plugins/gallery/error-text.test.ts
 a2f0d990add3105d411263accee1df9c62716d74930b41ab0a4f3b4b000f813a  app/packages/app/src/plugins/gallery/error-text.ts
 c645573294d6d6f6359ad6aad3107d3e7fcd4d9e102174daf3af4394c268cbae  app/packages/app/src/plugins/gallery/funding-brand.test.ts
@@ -2152,10 +2151,9 @@ eb07a8741324cf99e2c9aa80c2f4bd085b50025641171094ea1a55ddf0e87db2  app/packages/a
 3f5baf8d9e97ba08d591d86ff69715fde3408ca13ad9a9daf36f9f8b8797ffe2  app/packages/app/src/plugins/gallery/index.ts
 4b76da742790f28c564130d8712fde750e6f61dbbee70420b147c6db98888f0f  app/packages/app/src/plugins/gallery/install-control.tsx
 91c37492832811322fc2c7e9448e53e8170891aee3389fbcf841823cb3483f48  app/packages/app/src/plugins/gallery/installed-tab.tsx
-0da33d496c286124bb98409ef0971697822915c251566db1edb66614134bc39a  app/packages/app/src/plugins/gallery/listing.test.ts
-ca409016062f0708ab16fda2f3ae47dd12c2486e3c5c2cbdab904f1c0f3bdbda  app/packages/app/src/plugins/gallery/listing.ts
+eb5979bfa96e04d2c11102c66d86848cd259985d38b37c74c494103c547321d0  app/packages/app/src/plugins/gallery/listing.test.ts
+3e0cc054a192e17eaf34471083091d46b61a38f0b1291b4bfe3a51dbfe1dc539  app/packages/app/src/plugins/gallery/listing.ts
 4b9e9e686bdccade5d1fb363b221c7f42b0776e9fb8181fd6e507cb41dc68c6a  app/packages/app/src/plugins/gallery/operations.ts
-7c8a673ae9be38def9d4c140f9b6136dbdff29b77371314bf68991df9132f4c8  app/packages/app/src/plugins/gallery/plugin-page.tsx
 dea9c9d1e6ad0a6ed286a50d50796e72453e0000a2b163de98f3b5d7c412e8cc  app/packages/app/src/plugins/gallery/plugin-row.tsx
 0313a3455abd6bfd3b7ed73973685a95a26f45e3dc5731ac40967f28f5100fd2  app/packages/app/src/plugins/gallery/plugin-scorecard.tsx
 ce81088ccf6613658b3db8425687db127075fc0b6593d34fe395709adb00b713  app/packages/app/src/plugins/gallery/plugin-updates.tsx
@@ -3435,7 +3433,7 @@ e6e5c85cb8734adb7344ade35fb954a373919c073e5fa45c530f8e7855e3d0a6  app/packages/p
 cac5d5e438559ac6020e3c924f1852c9cb392460b636a9d0e777ad47a920a25a  app/packages/protocol/src/path-utils.ts
 566571356c35880c1c5df0c29f614311d896fb2968fcf8470ceb0cff8c4b8d9e  app/packages/protocol/src/plugin-overview.test.ts
 90b09d5012815e5387d9737e6c5528dcc9da1c0f73010522be1b97b519d70145  app/packages/protocol/src/plugin-overview.ts
-bd2ea1e94aaa6075eba09503fb5ca0764756b9d556f29eddd24e405303e3a54d  app/packages/protocol/src/plugin-registry.test.ts
+cebb0a1b6006fda3646991f0fd76094f7ff3fc0a1fce35306c81fd3a240ea178  app/packages/protocol/src/plugin-registry.test.ts
 426e88b7421777c0c072a75078ea8e845d164dc569e395ab01052a991fdecdeb  app/packages/protocol/src/plugin-source-reference.ts
 4d049abe07e0c4a089c8e9eabe6db9155bc8076c0cce6172cfeef80d304283d8  app/packages/protocol/src/provider-icon-names.ts
 c4820898cfd3646a33aa9a4cc8d5ebe45a95f8455539bcc684ef6c2d6034abbd  app/packages/protocol/src/provider-line-reader.test.ts

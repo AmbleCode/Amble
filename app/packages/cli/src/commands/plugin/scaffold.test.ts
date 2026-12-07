@@ -95,14 +95,17 @@ describe("plugin scaffold", () => {
       const cliPackageJson = JSON.parse(
         await readFile(new URL("../../../package.json", import.meta.url), "utf8"),
       ) as { version: string };
-      expect(JSON.parse(await readFile(path.join(directory, "amble-plugin.json"), "utf8"))).toEqual(
-        {
-          id: "hello-plugin",
-          $comment: expect.stringContaining('"icon": "assets/icon.png"'),
-          media: [],
-          requirements: { amble: `>=${cliPackageJson.version}` },
-        },
-      );
+      const manifest = JSON.parse(
+        await readFile(path.join(directory, "amble-plugin.json"), "utf8"),
+      ) as { id: string; $comment: string; media: unknown[]; requirements: { amble: string } };
+      expect(manifest).toEqual({
+        id: "hello-plugin",
+        $comment: expect.stringContaining('"icon": "assets/icon.png"'),
+        media: [],
+        requirements: { amble: `>=${cliPackageJson.version}` },
+      });
+      expect(manifest.$comment).toContain("Settings -> Language -> English");
+      expect(manifest.$comment).toContain("translations.<locale>.media");
       expect(JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"))).toEqual({
         name: "hello-plugin",
         private: true,

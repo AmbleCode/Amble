@@ -608,6 +608,37 @@ Write `OVERVIEW.md` beside `paseo-plugin.json` for the upstream registry listing
 
 Lead with what the plugin does. Explain setup, required accounts or tools, supported daemon versions and operating systems, permissions, data destinations, and limits when they affect the installation decision. Use sentence case and factual language. Omit installation commands (the listing supplies them), badges, changelogs, marketing, and implementation detail that does not help someone choose the plugin. A simple theme may need only one paragraph. Do not add registry import credit to the author's overview. Creating listing content does not publish or install the plugin.
 
+When preparing screenshots for `paseo-plugin.json`, capture default `media` in English (`Settings -> Language -> English`). Put localized screenshots in `translations.<locale>.media` using the same package-relative paths or HTTPS URLs, and include any local asset folders in `package.json` `files`. English visitors always see default `media`. Non-English visitors match the exact language tag, then the base tag, then default `media`. Card thumbnails fall back to default `media` when localized `media` is empty or video-only.
+
+Before (English default only):
+
+```json
+{
+  "id": "review-tools",
+  "name": "Review tools",
+  "description": "Reviews changes before merge",
+  "media": ["assets/screenshot-en.png"]
+}
+```
+
+After (English default with localized screenshots):
+
+```json
+{
+  "id": "review-tools",
+  "name": "Review tools",
+  "description": "Reviews changes before merge",
+  "media": ["assets/screenshot-en.png"],
+  "translations": {
+    "zh-CN": {
+      "name": "审查工具",
+      "description": "在合并前审查改动",
+      "media": ["assets/screenshot-zh-CN.png"]
+    }
+  }
+}
+```
+
 ## Verify the outcome
 
 After each change:
