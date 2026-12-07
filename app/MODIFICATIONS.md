@@ -244,6 +244,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/client-slash-commands/index.test.ts`
 - `packages/app/src/client-slash-commands/index.ts`
 - `packages/app/src/command-center/agent-control-contributions.ts`
+- `packages/app/src/command-center/command-center.tsx`
 - `packages/app/src/command-center/root-registration.tsx`
 - `packages/app/src/command-center/workspace-file-search.ts`
 - `packages/app/src/components/adaptive-modal-sheet-layout.test.ts`
