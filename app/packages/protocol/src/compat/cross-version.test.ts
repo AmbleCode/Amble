@@ -180,6 +180,31 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.response",
   ];
 
+  test("the browser messages differ from the previous release only by device emulation", () => {
+    // Drop just the new command: its request and result branches and its name in the registered
+    // command list. Listing a message type above must not hide any other difference in it.
+    const withoutEmulateDevice = (schema: unknown) =>
+      JSON.parse(JSON.stringify(schema), (_key, value) =>
+        Array.isArray(value)
+          ? value.filter(
+              (item) =>
+                item !== "emulate_device" && item?.properties?.command?.const !== "emulate_device",
+            )
+          : value,
+      );
+    const incompatible = [
+      compareMessageUnions(
+        withoutEmulateDevice(currentToLegacy(toInputJsonSchema(SessionInboundMessageSchema))),
+        schemas.inbound,
+      ),
+      compareMessageUnions(
+        withoutEmulateDevice(currentToLegacy(toInputJsonSchema(SessionOutboundMessageSchema))),
+        schemas.outbound,
+      ),
+    ].flatMap((result) => result.incompatible.filter((entry) => entry.type.startsWith("browser.")));
+    expect(incompatible).toEqual([]);
+  });
+
   test("requests the current client sends are accepted by the previous host's validators", () => {
     const result = compareMessageUnions(
       currentToLegacy(toInputJsonSchema(SessionInboundMessageSchema)),
