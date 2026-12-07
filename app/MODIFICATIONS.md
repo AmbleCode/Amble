@@ -618,6 +618,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hosts/connection-display.ts`
 - `packages/app/src/hosts/host-chooser.tsx`
 - `packages/app/src/hosts/host-icon-glyph.tsx`
+- `packages/app/src/i18n/i18next.startup.test.ts`
 - `packages/app/src/i18n/i18next.ts`
 - `packages/app/src/i18n/locales.test.ts`
 - `packages/app/src/i18n/locales.ts`
@@ -634,6 +635,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/i18n/resources/ru.ts`
 - `packages/app/src/i18n/resources/zh-CN.ts`
 - `packages/app/src/i18n/sync-language.test.ts`
+- `packages/app/src/i18n/sync-language.ts`
 - `packages/app/src/keyboard/actions.ts`
 - `packages/app/src/keyboard/focus-scope.test.ts`
 - `packages/app/src/keyboard/focus-scope.ts`

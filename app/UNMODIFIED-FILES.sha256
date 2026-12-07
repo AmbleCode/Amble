@@ -1625,7 +1625,7 @@ fbac6cdc45252417ee0871e202acf01ee0f38d4dc7f37963128825b13cd98cc8  app/packages/a
 d1f6d31089f374c1d49f2b2a04871ba3d1ce06be5fd3b1ed98a2cc777d417aa4  app/packages/app/src/file-explorer/visibility.test.ts
 8d51c082bbddc6dfbe3ab665c3840aaa40169e5db02bab0044cdf17725395771  app/packages/app/src/file-explorer/visibility.ts
 28f505aa948be980f60d5015837210955da06023a00cb0219da197a40b07ea52  app/packages/app/src/file-explorer/workspace-tree.ts
-4fb62f4da1fde24aae1bc108bbfea08cf93070d51d837a797ba04de280faa403  app/packages/app/src/file-pane/pane.tsx
+a31b6ee8a598919e4af17f9fc253a8083929b4ce43c22c66d09aebff4481f30c  app/packages/app/src/file-pane/pane.tsx
 1d0b32e2661f07f8c35007014e62b07b5c49e4f7e8c35ca88a8bc021c68f2271  app/packages/app/src/file-pane/tree-toggle.tsx
 7a80e95684adcac23a55e8c33ef783f54efa185a410a14686d664057bcaa971f  app/packages/app/src/file-panels/associations.ts
 c39a8d0d7c05b31e31b3b0db27cf055978af31b05475e07f70de8ede2d1544bb  app/packages/app/src/file-panels/choice/hook.ts
@@ -1650,7 +1650,7 @@ fc6b4293ed3610d883285f0f839061cfa97953cf0ec778fe53c5a5f94d307ca7  app/packages/a
 9370ce5939617b239dcf5ed70831de8f78523cd092f302e0d89ccdea6cec2463  app/packages/app/src/file-panels/html-preview-navigation.test.ts
 15e9fc42dce3b1801856223d77c67a1c36a0c625a1ec60e84b3479286ca028b5  app/packages/app/src/file-panels/html-preview-navigation.ts
 c198c3ea98ae46aa5476ac37ecc5c48d71b1d1c4731982d4b9dc39975d9c5a12  app/packages/app/src/file-panels/html-preview.web.test.tsx
-062fcb1afe612cd35b26ebe681e9fbf35efacf1a84fd85bf397b851c7dc3bc9b  app/packages/app/src/file-panels/index.ts
+aa183eb4450b14617ebb989ede69e1acae1b5be3f303c78aba30edce221c3068  app/packages/app/src/file-panels/index.ts
 ef000d90d265c98593eb823b2177bf840183ee41e3a43fc26e581b036c684b23  app/packages/app/src/file-panels/loading.tsx
 314ba4c2b2f7ee4ac630761b413dc7dc1fc6b3f4246aac9c2a372b97a1372dc2  app/packages/app/src/file-panels/markdown-preview/document.test.ts
 eb47c3cb0035cb940684e7cf1f64a483f80e22d1936d68063e46822f5f222f33  app/packages/app/src/file-panels/markdown-preview/document.ts
@@ -1948,11 +1948,9 @@ b5db2bf04520debe082f422755d31c961f99876dc9164297df03cb2cce6077fa  app/packages/a
 fd99ffcbbac89358ece2be901b392974c2ced5f2a2037c68b0e146a709fdcf2c  app/packages/app/src/html-frame/sizing.ts
 683dc235229a3b5077766a170927c88e9bb2e341c90712f32db38980eee64630  app/packages/app/src/html-frame/types.ts
 56b5304f325e1453b790242285d89326cd1dcddc7b0532406c7e50bb713616ee  app/packages/app/src/html-frame/use-html-frame-state.ts
-90869226a76e5946b6da84258c1df1b6a6025d0d2b9f0cb870e6e4c9863e6f9d  app/packages/app/src/i18n/i18next.startup.test.ts
 b7b7ca5054751f92d1411299cbcb02e07b5225aec52ea7a5fc565ba193af9c19  app/packages/app/src/i18n/init.test.ts
 414e50969d32f6dff00d49cd1ff9728f690ae3957558eda3b8ac56534fba019a  app/packages/app/src/i18n/init.ts
 8e5f32509ab56a6b3fe06f24ca7908add8354dd319216cd9f5f9d7cc6b054ffa  app/packages/app/src/i18n/resources/plugin-settings.ts
-30e94fd437c694ba9f233cff8fa68e9836ff8a0f66f20e325ec6a9a0ecfde33d  app/packages/app/src/i18n/sync-language.ts
 30dac0d2228f08a252d9baeb4c295545308c946621aef777c490c497e6a1bd2d  app/packages/app/src/keyboard/availability.test.ts
 1707b6faeda24241f50703a6e32712cbbae0454c98976206a01693c40634fe51  app/packages/app/src/keyboard/availability.ts
 c0285ec898b5a0a0437f5edf7df296213518342ff3bd0398ddc58abbf19143a5  app/packages/app/src/keyboard/handler-id.test.ts
@@ -2071,8 +2069,11 @@ f74932d7fe120a909638f65be01d66f12b98b24cade96974c37979120b47c366  app/packages/a
 4b64a14707aa48edd71dcd65ad545a063dcac13b3a9df29143e67342d0b4d829  app/packages/app/src/panels/diff-panel.tsx
 fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/app/src/panels/draft-panel.tsx
 8eb0c193e3db0117b1a646a0918a60785ee87e798870b527e03d8898a64734f3  app/packages/app/src/panels/file/state.ts
+685b41d737d97385e5a68357a3871fbb20593583ae6c3bef274018895c4c43f6  app/packages/app/src/panels/lazy-panel.browser.test.tsx
+17ee216df8e327df64f84fe5080971d8cd337a24ab6bdce4b0d97c948dcf15b4  app/packages/app/src/panels/lazy-panel.tsx
 1abef371665a6e3f700c9ddc69f1616718aecd463b9e7da48433816525a7c9bf  app/packages/app/src/panels/pane-context.test.ts
 8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
+4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
 c0d5332f4f826fa8088c29ec62124dcbf33d276f73d484c2ca62dcc06d845767  app/packages/app/src/panels/panel-registry.ts
 674776f18f43d2e56c6e3b5d26944defca272f98ade4357285655c8bdb12dd04  app/packages/app/src/panels/plugin-tab-title.browser.test.tsx
 1e535b8d082081e4769ac9313d4371f4eb900d3c60f73b183a8eef78468ddda0  app/packages/app/src/panels/provider-subagent-panel.tsx
@@ -2091,7 +2092,7 @@ bec12633531a074ae7baa79ae342036d3fe99b8adecf2d438e5de66398d82682  app/packages/a
 1f078019caa28324be9c3934622e8832201b09f94d0d98a2ac70f981e79377fc  app/packages/app/src/panels/retained-chat-content.tsx
 74a87ef137ab693834bfae822ecc582246659bd4c77d0d5dec3c22a09a4bcd8f  app/packages/app/src/panels/retained-chat-content.web.tsx
 1759fa9395910bc6fd17f4ccd212283f7f3bd5d66b1beab8169b6d14976b3b5a  app/packages/app/src/panels/tab-labels.ts
-69e2cf37b87922cec70e046ee4c126bb130420034f7bb165858336ff32e328c7  app/packages/app/src/panels/terminal-panel.tsx
+f00e176e0fab1380ca3e69a5ebcc4f0861f861705c184fb6a0ecc8b8e55e6619  app/packages/app/src/panels/terminal-panel.tsx
 1db54bdee7f051b208954f8d356c7b62e6ebb53fbc966b0f26636bf1a850563e  app/packages/app/src/panels/use-add-file-to-chat.ts
 aa7ed6aa0d2bde0fd5bf57915466305fdc6e6a5396951896c93f9088e9154877  app/packages/app/src/panels/use-panel-state.ts
 95bc1a4c949e139a70647633f22d6af56546aef8b25b03887ac16cd49749c006  app/packages/app/src/performance/react-development-measures.browser.test.tsx
@@ -2824,6 +2825,7 @@ bfc746c7147acab2c9e3104027a83e0024e7326a237295976888fb9dbd4391b8  app/packages/a
 6927975a43fbe82e267d128753b1f1435a0a2168847dfb7a386da2da60af540c  app/packages/app/src/utils/workspace-script-links.test.ts
 aba14ea8bf7af9855898a92e565e9d2be58e52390845481d88b051d570710ead  app/packages/app/src/utils/workspace-script-links.ts
 6dbd347ea472a8e57620a2ea56b89ac8f056c5bdee34c69b3887ce1e704b5359  app/packages/app/src/voice/realtime-voice-config.ts
+e2e12eb66985aeadf34e224d94df630b3547bf2fa0e51f18b49d8ddd729a638d  app/packages/app/src/voice/thinking-cue.ts
 298cc59194d9cdc56d7836f5c700fe227760d1bcf51ba19ca3aad2c9dae0c37e  app/packages/app/src/watchdog/index.ts
 96092d588b2738c443b26359bbd3d0533278a5ed64c63e1ace785f9aa37b7011  app/packages/app/src/watchdog/internal/recorder.test.ts
 e1020d604ff0cf01b3148dfb6536ba878d036461edcf4e45e5d275a4a47cf4f4  app/packages/app/src/watchdog/internal/recorder.ts
