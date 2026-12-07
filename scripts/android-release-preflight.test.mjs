@@ -5,6 +5,11 @@ import { readFileSync } from 'node:fs';
 import { safeReleaseFailure } from './foundation-non-apple-release.mjs';
 import { validateSigningInputs } from './sign-foundation-android.mjs';
 
+test('the iOS archive gets the heap its JS bundle needs', () => {
+  const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8');
+  assert.ok(text.includes('NODE_OPTIONS=--max-old-space-size=6144 xcodebuild -workspace'));
+});
+
 test('Android producer/signing imports need no external CommonJS packages; ASAR inspection still does', () => {
   const script = `
     import assert from 'node:assert/strict';
