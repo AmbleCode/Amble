@@ -290,3 +290,12 @@ test('both Mac build steps let the packaging audit resolve the app modules', () 
     assert.ok(step.includes('NODE_PATH: ${{ github.workspace }}/app/node_modules'), name);
   }
 });
+
+test('the Windows candidate build gets the web export memory settings', () => {
+  const text = readFileSync(
+    new URL('../.github/workflows/foundation-windows-test.yml', import.meta.url),
+    'utf8',
+  );
+  assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
+  assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+});
