@@ -14,7 +14,8 @@
 //   itself proves the reason: for a screen no layout mounts, no source file outside its own folder
 //   imports it, so the day something mounts it the row has to come back;
 // - parity is reached only when every row is covered and every precondition is met.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const STATUSES = ["covered", "partial", "not-covered"];
@@ -106,27 +107,50 @@ function checkRow(manifest, repoRoot, row, errors) {
 
 function sourceFiles(folder, skip) {
   const found = [];
-  for (const name of readdirSync(folder)) {
-    const full = join(folder, name);
-    if (skip(full)) continue;
-    if (name === "node_modules") continue;
-    if (statSync(full).isDirectory()) found.push(...sourceFiles(full, skip));
-    else if (/\.(ts|tsx|mts)$/.test(name) && !/\.(test|browser\.test)\./.test(name))
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const full = join(folder, entry.name);
+    if (skip(full) || NOT_SCREENS.has(entry.name)) continue;
+    if (entry.isDirectory()) found.push(...sourceFiles(full, skip));
+    else if (/\.(ts|tsx|mts)$/.test(entry.name) && !/\.(test|browser\.test)\./.test(entry.name))
       found.push(full);
   }
   return found;
 }
 
+/** Folders of data and generated text that no screen is mounted from. */
+const NOT_SCREENS = new Set(["node_modules", "i18n", "assets", "locales"]);
 const sourceCache = new Map();
 
-/** Every non-test source file under a root with its text, read once per run. */
+/** The text of every non-test source file under a root, read once for the whole run. */
 function sources(root) {
-  if (!sourceCache.has(root))
+  if (!sourceCache.has(root)) {
+    const files = sourceFiles(root, () => false);
     sourceCache.set(
       root,
-      sourceFiles(root, () => false).map((file) => ({ file, text: readFileSync(file, "utf8") })),
+      files.map((file) => ({ file, text: readFileSync(file, "utf8") })),
     );
+  }
   return sourceCache.get(root);
+}
+
+/**
+ * The files whose text mentions `/<name>`; only these can import it. Git finds them in one quick
+ * pass (tracked and new files alike); outside a work tree the sources are read instead.
+ */
+function mentions(root, name) {
+  const needle = `/${name}`;
+  const listed = spawnSync(
+    "git",
+    ["grep", "--untracked", "-l", "-F", needle, "--", "*.ts", "*.tsx", "*.mts"],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (listed.status === 0 || listed.status === 1)
+    return listed.stdout
+      .split(/\r?\n/)
+      .filter((line) => line !== "" && !/\.(test|browser\.test)\./.test(line))
+      .map((line) => join(root, line))
+      .map((file) => ({ file, text: readFileSync(file, "utf8") }));
+  return sources(root).filter(({ text }) => text.includes(needle));
 }
 
 /** A row out of the gate says why, and the gate proves the screens are still mounted by no layout. */
@@ -144,12 +168,19 @@ function checkOutOfGate(manifest, repoRoot, entry, errors) {
     .slice(entry.unmounted.folder.indexOf(":") + 1)
     .split("/")
     .pop();
-  const root = join(repoRoot, manifest.roots.app);
-  // Any import whose path ends at the folder, relative or by alias.
+  // Any import whose path ends at the folder, relative or by alias, from where screens are
+  // mounted: the Bots feature and the app's routes and screens.
   const pattern = new RegExp(String.raw`from\s+["'][^"']*/${name}(?:/[^"']*)?["']`);
-  for (const { file, text } of sources(root)) {
-    if (!file.startsWith(folder) && pattern.test(text))
-      errors.push(`${where}: ${file} now imports ${name}, so the row belongs back in the gate`);
+  for (const spec of entry.unmounted.scan ?? ["bots:"]) {
+    const root = resolveSpec(manifest, repoRoot, spec);
+    if (root === null) {
+      errors.push(`${where}: scanned folder not found: ${spec}`);
+      continue;
+    }
+    for (const { file, text } of mentions(root, name)) {
+      if (!file.startsWith(folder) && pattern.test(text))
+        errors.push(`${where}: ${file} now imports ${name}, so the row belongs back in the gate`);
+    }
   }
 }
 

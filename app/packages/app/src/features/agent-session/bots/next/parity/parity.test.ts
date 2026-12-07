@@ -3,7 +3,7 @@
 // before every row is covered. The verdict itself comes from `npm run bots:parity`.
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { DEFAULT_UI } from "../../seams/storage";
 import {
   expectedRowIds,
@@ -15,9 +15,6 @@ import {
   type ParityManifest,
   type ParityRow,
 } from "./gate.mjs";
-
-// Checking the manifest also reads every source file once, which takes a few seconds on a busy machine.
-vi.setConfig({ testTimeout: 30_000 });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appRoot = resolve(here, "../../../../../../../..");

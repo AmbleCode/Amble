@@ -24,7 +24,7 @@ export interface ParityOutOfGate {
   id: string;
   title: string;
   reason: string;
-  unmounted: { folder: string };
+  unmounted: { folder: string; scan?: string[] };
 }
 
 export interface ParityManifest {

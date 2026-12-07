@@ -1179,7 +1179,8 @@
       "title": "Sharing across Owner computers",
       "reason": "The sharing screens (the shared specialists library and the specialist sharing settings) are mounted by no layout: the current layout's navigation takes them through an action nothing supplies, and the sharing README says the Chords screen no longer composes them. There is no behaviour a person can reach to keep at parity. The screens and their tests stay as they are, and the gate proves this: it fails if any source file outside the sharing folder imports it.",
       "unmounted": {
-        "folder": "bots:sharing"
+        "folder": "bots:sharing",
+        "scan": ["bots:", "app:app", "app:screens"]
       }
     }
   ]
