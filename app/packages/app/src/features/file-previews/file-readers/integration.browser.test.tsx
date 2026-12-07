@@ -29,7 +29,8 @@ const fixture = vi.hoisted(() => ({
   download: vi.fn(),
   connected: true,
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/stores/session-store")>();
   const client = {
     readFile: fixture.read,
     requestDownloadToken: fixture.token,
@@ -37,6 +38,7 @@ vi.mock("@/stores/session-store", () => {
     getConnectionRoute: () => ({ type: "relay", endpoint: "relay.example:443" }),
   };
   return {
+    ...actual,
     useSessionStore: (select: (state: unknown) => unknown) =>
       select({
         sessions: {
@@ -52,12 +54,14 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => null,
   useHosts: () => [],
   useHostRuntimeIsConnected: () => fixture.connected,
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   useHostRuntimeClient: () => null,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
 }));
 vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
-vi.mock("@/workspace/desktop-open-targets", () => ({
+vi.mock("@/workspace/desktop-open-targets", async () => ({
+  ...(await vi.importActual("@/workspace/desktop-open-targets")),
   useDesktopOpenTargets: () => ({ targets: [], isAvailable: false }),
   openDesktopTarget: vi.fn(),
 }));

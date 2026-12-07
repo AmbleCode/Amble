@@ -5,10 +5,11 @@ import { page } from "vitest/browser";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-vi.mock(
-  "@/features/app-development/app-preview",
-  async () => await import("../../app-development/app-preview/default-script"),
-);
+vi.mock("@/features/app-development/app-preview", async () => ({
+  ...(await import("../../app-development/app-preview/default-script")),
+  openStudioPreview: async () => undefined,
+  launchWorkspacePreview: async () => undefined,
+}));
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: (serverId: string, workspaceId: string) =>
     fixture.workspaces[`${serverId}:${workspaceId}`] ?? null,
@@ -16,6 +17,10 @@ vi.mock("@/stores/session-store-hooks", () => ({
 vi.mock("@/features/mobile-viewer/client-preview", async () => ({
   ...(await import("../client-preview/phone-v1")),
   phonePreviewV1Unavailable: () => fixture.phoneUnavailable,
+  getClientPreviewBridge: () => null,
+  getNativeSimulatorBridge: () => null,
+  openRemotePreview: async () => undefined,
+  presentWorkspacePreview: async () => undefined,
 }));
 vi.mock("@/features/remote-desktop/remote-app", async () => ({
   ...(await import("../../remote-desktop/remote-app/app-icon")),
@@ -60,6 +65,8 @@ vi.mock("@/runtime/host-runtime", () => ({
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_id: string, feature: string) =>
     feature === "nativePreviewTabs" ? fixture.nativePreview : true,
+  useHostFeatureMap: () => new Map(),
+  selectHostFeature: () => true,
 }));
 vi.mock("./default-targets", () => ({
   useAppTargetPreferencesReady: () => true,

@@ -352,7 +352,9 @@ test.each([390, 1000])(
       .toContain("Sign in to the Amble account used for the purchase");
     expect(fixture.requests.filter((action) => action === "verify")).toHaveLength(1);
     expect(fixture.buy).not.toHaveBeenCalled();
-    expect(fixture.finish).not.toHaveBeenCalled();
+    // A terminal refusal is finished in the store so it stops being redelivered.
+    expect(fixture.finish).toHaveBeenCalledOnce();
+    expect(fixture.finish).toHaveBeenCalledWith(expect.objectContaining({ id: "77" }));
     expect(checkout()?.getAttribute("aria-disabled")).toBe("true");
     expect(container.textContent).not.toContain("STORE_PURCHASE_MISMATCH");
     expect(container.textContent).toContain("Manage or cancel in Google Play");
@@ -371,7 +373,8 @@ test.each([390, 1000])(
       page.getByRole("button", { name: "Restore purchases", exact: true }).click(),
     );
     await expect.poll(() => container.textContent).toContain("Your subscription is active");
-    expect(fixture.finish).toHaveBeenCalledOnce();
+    // One finish acknowledges the refused foreign transaction; the second commits the restore.
+    expect(fixture.finish).toHaveBeenCalledTimes(2);
     expect(checkout()).toBeNull();
     expect(fixture.buy).not.toHaveBeenCalled();
   },

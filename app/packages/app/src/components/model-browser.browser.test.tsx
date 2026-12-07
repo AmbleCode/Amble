@@ -228,13 +228,8 @@ vi.mock("@/features/connections/direct-provider-connections", async () => ({
   // Pure source helpers the model entries read from the barrel.
   ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
   ...(await import("@/features/connections/direct-provider-connections/key-sources")),
+  ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
   useCreateProviderConnection: () => undefined,
-  // The real hook only resolves a pick against the picker's own providers; this fixture
-  // exercises ordinary model picks, so forward them to the surface's selection callback.
-  useConnectionModelSelect:
-    ({ onSelect }: { onSelect: (provider: string, modelId: string) => void }) =>
-    async (provider: string, modelId: string) =>
-      onSelect(provider, modelId),
 }));
 
 vi.mock("@/contexts/toast-context", () => ({

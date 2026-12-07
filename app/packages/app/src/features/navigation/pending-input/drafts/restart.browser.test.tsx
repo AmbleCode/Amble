@@ -280,6 +280,7 @@ test.each([
         }),
       }),
       15000,
+      { answeredBy: "person" },
     );
   },
 );

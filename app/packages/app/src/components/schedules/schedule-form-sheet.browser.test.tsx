@@ -81,6 +81,7 @@ vi.mock("@/components/provider-icons", () => ({
 }));
 vi.mock("@/features/connections/direct-provider-connections", async () => ({
   ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+  ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
   useCreateProviderConnection: () => undefined,
   useConnectionModelSelect:
     ({ onSelect }: { onSelect: (provider: string, modelId: string) => void }) =>

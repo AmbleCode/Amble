@@ -76,9 +76,11 @@ vi.mock("lucide-react-native", async () => {
   );
   return { ...original, ...Object.fromEntries(icons) };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-svg")>()),
   default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
+  SvgXml: () => null,
   Path: (props: Record<string, unknown>) => createElement("path", props),
   Rect: (props: Record<string, unknown>) => createElement("rect", props),
   Line: (props: Record<string, unknown>) => createElement("line", props),
@@ -192,7 +194,7 @@ for (const width of [390, 1200]) {
     await defaultApplication.click();
     await expect
       .poll(() => showError.mock.calls)
-      .toEqual([["Couldn't open the file or folder. (DESKTOP_OPEN_FAILED)", { variant: "error" }]]);
+      .toEqual([["Failed to open workspace (DESKTOP_OPEN_FAILED)", { variant: "error" }]]);
   });
 
   test(`chat file download is reachable at ${width}px with existing actions retained`, async () => {
