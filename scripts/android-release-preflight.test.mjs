@@ -193,6 +193,19 @@ test('desktop release lanes prepare their own packaging prerequisites', async ()
   assert.match(mac, /ruby_build_commit=[0-9a-f]{40}\n/);
 });
 
+test('the iOS lane builds the server declarations before the app type-check', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8');
+  const server = text.indexOf('tsc -p tsconfig.server.json');
+  assert.ok(server > 0 && server < text.indexOf('npm run typecheck --workspace=@getpaseo/app'));
+});
+
+test('the Android Metro bundle gets the reviewed 8 GiB heap from the packager, not the workflow', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('./package-foundation-android.mjs', import.meta.url), 'utf8');
+  assert.match(text, /NODE_OPTIONS: '--max-old-space-size=8192'/);
+});
+
 test('the desktop launcher is committed executable, so the packaged app can run it', () => {
   const entry = spawnSync('git', ['ls-files', '-s', 'app/packages/desktop/bin/paseo'], { encoding: 'utf8' });
   assert.match(entry.stdout, /^100755 /);

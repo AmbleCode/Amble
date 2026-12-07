@@ -191,8 +191,11 @@ jobs:
           (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE/skia-libs.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
-          npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1
-          npm run typecheck --workspace=@getpaseo/app > "$EVIDENCE/app-types.log" 2>&1
+          # The app type-check reads the desktop sources, which import the server's built declarations; this emits only those (the full server build compiles a native addon the app does not need).
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:server-deps > "$EVIDENCE/server-deps.log" 2>&1
+          NODE_OPTIONS=--max-old-space-size=6144 npm exec --workspace=@getpaseo/server -- tsc -p tsconfig.server.json --incremental false > "$EVIDENCE/server-declarations.log" 2>&1
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1
+          NODE_OPTIONS=--max-old-space-size=6144 npm run typecheck --workspace=@getpaseo/app > "$EVIDENCE/app-types.log" 2>&1
           cp node_modules/.package-lock.json "$EVIDENCE/installed-lock.json"
       - name: Generate the iOS project with locked pods
         working-directory: app/packages/app
