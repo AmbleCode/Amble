@@ -145,7 +145,7 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 2b589225c4e59d70ca55aed5289904f73e093c2768ebaa3e185dbf96306709df  app/packages/app/e2e/browser/host-confirmation.spec.ts
 201363782c03d9805e76ef66443d21a7d50b0dd94576b7a46c191f46aa1c9c69  app/packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
-91350d4709149441c0b3a52154b1bed7b39f4290c839618cec4e2e6274f20c2f  app/packages/app/e2e/browser/import-session-flow.spec.ts
+71fb1503d2a29889c7dfaec36d206dbd83ab476641ee56c3f0f4813467f15ad3  app/packages/app/e2e/browser/import-session-flow.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
 c78db22a9be00c04a06b782f57cac4d10a7712d757452ff31658e915457b5faf  app/packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts
 51730274657cf4096f7caa294636bab75cdfbcd2421b8692b86b3c87109cb9fe  app/packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts
@@ -451,7 +451,7 @@ d4358c007cebf918ba124049eb2917a9f694a84b9b417b9d476037f263627e66  app/packages/a
 30f31cd6b7515e4b75e5b3f3674239460311e372eac1cef7e772eadb0f2cb7de  app/packages/app/e2e/support/helpers/file-upload-gate.ts
 f4806f6774ff707a543aae63f31abf9d69061aab83da3f6cfd209e875d9bc187  app/packages/app/e2e/support/helpers/host-confirmation.ts
 2f579e657058f96371f771f28244e3ff16a4c6f809bff3a6f9da7d8cf4bce964  app/packages/app/e2e/support/helpers/hosts.ts
-a9e81b8541b12c003be9a3ffaf63d6a70d262dc43eba0cda06af87d8db5444dc  app/packages/app/e2e/support/helpers/import-session.ts
+f3b1da3a3e24af3b7e14b947f9beb9e9423099f1bc7360125044c13b9ac725bd  app/packages/app/e2e/support/helpers/import-session.ts
 679abf8cb397c95ebe2d3b53cd122e87491c17901b860c54022b802e51af1173  app/packages/app/e2e/support/helpers/launcher.ts
 14a88f2b9e1757b493100739bd81fe45dfe8907eb90296519856b073fade1284  app/packages/app/e2e/support/helpers/local-desktop-host.ts
 f0eae584c68eca1586dcbf367d5a7b9ee37be78ce716c4d95f322462ce75ead4  app/packages/app/e2e/support/helpers/mock-agent.ts
