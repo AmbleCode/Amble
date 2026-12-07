@@ -1,10 +1,12 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Diff watch plugin example
 
 A workspace panel subscribes to a daemon-side watcher and lists the files that differ from `HEAD`,
 updating as files change.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/diff-watch
+amble plugin add /absolute/path/to/paseo/plugin-examples/diff-watch
 ```
 
 - `shared/diff.ts` defines the `diff.watch` subscription contract.

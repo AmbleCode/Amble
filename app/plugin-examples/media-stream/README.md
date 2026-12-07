@@ -1,10 +1,12 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Media stream plugin example
 
 One subscription carries two binary streams. Each pushed `Uint8Array` is a binary frame; its first
 byte says whether it is video, a keyframe, or audio.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/media-stream
+amble plugin add /absolute/path/to/paseo/plugin-examples/media-stream
 ```
 
 - `shared/media-frames.ts` owns the byte layout: `encodeMediaFrame`, `decodeMediaFrame`, and the
