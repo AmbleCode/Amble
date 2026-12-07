@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import equal from "fast-deep-equal";
 import type { FetchAgentsEntry } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore, type Agent } from "@/stores/session-store";
@@ -219,6 +220,7 @@ export class AgentStoreProjection {
     useSessionStore.getState().setAgentDetails(this.serverId, withoutAgent(agentId));
     useDraftStore.getState().clearDraftInput({
       draftKey: buildDraftStoreKey({ serverId: this.serverId, agentId }),
+      lifecycle: "abandoned",
     });
     // Leaving the active list does not release the transcript: an archived chat open in
     // History stays readable. The viewed timeline owner releases it once nobody shows it.

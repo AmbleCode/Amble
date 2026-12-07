@@ -1623,7 +1623,6 @@ fcc9394678b5ad7dee8ea6cae87e95c410dc653597204f49faa6b9e628e667cf  app/packages/a
 1f1b41c003e953e0d5e06440bfaf8264db0dd759ab833d01d274ff7c6a4e42fc  app/packages/app/src/file-panels/document-frame/index.web.tsx
 29f82c607e98a09c5d85bc073e7958e20c1a6d5f3938b33a63bda3061638942f  app/packages/app/src/file-panels/document-frame/sandbox.test.ts
 6e28e32f6b6e458d81ab875b3a525e1632d34fa074cbb8a83c46b6f5543819fe  app/packages/app/src/file-panels/document-frame/sandbox.ts
-fc97a5ff10275dc5a457765642369d8029e7d216b91844fd9ba7ddb3f042b7ba  app/packages/app/src/file-panels/file/daemon-session.ts
 ea715a11271718f81f457e189981182deda7c80de073c3e3db2b2f7646f5e448  app/packages/app/src/file-panels/file/handle.test.ts
 c1cf16f7444146adb613354668bbefbdbbc0325e60ddffd81b4449ce361cc1c9  app/packages/app/src/file-panels/file/handle.ts
 ae7128fbd997410c94c1b76f316f6683ebd8ba0ab534bebadc66222b60ac187a  app/packages/app/src/file-panels/file/hook.ts
@@ -2271,7 +2270,6 @@ f8499c7611bd14b1556c2db07dc3f74f3ac7361b243f40e4c917dc8736760f72  app/packages/a
 538f24cb4423876d277d8f95be3c19e631e153cc44f65f18ed64b688c4460f7c  app/packages/app/src/runtime/activity/last-activity-scheduler.ts
 906f592e370d403671a6255ce2438c9596834a28a758343fae8b5129b05660fd  app/packages/app/src/runtime/activity/types.ts
 081f71f15052f52200e8f304fd02c6963c5be891961f5c3763f114caa7359b65  app/packages/app/src/runtime/directory-sync/agent-replica.test.ts
-80f13961f681a557a4678de86443fb8c94257a9ce1d338b26687a09ce5fa3b1c  app/packages/app/src/runtime/directory-sync/internal/agent-store.ts
 292f4f5e9999749d7acd103f34adb1637b0f8debe16741bc2953e6cfb93890bc  app/packages/app/src/runtime/directory-sync/transaction.test.ts
 c30e8604ab5bedad60bf1d5bb97daec06d11ee204e402af94f073ca586a1d980  app/packages/app/src/runtime/directory-sync/transaction.ts
 7d416ace03b00b58a6334cf6a823a117c0a7f31bf8ad1a8a0d9db700db571a02  app/packages/app/src/runtime/directory-sync/workspace-replica.test.ts
@@ -2423,10 +2421,8 @@ a5d6ff0d82ad4ef0f70fe2b5557969f3c65ace3fa472004f4ba9c33243f1a574  app/packages/a
 79863aa731338e88b99540a32dbffe1adb7007774817b8ae5e12e5ee093447fe  app/packages/app/src/storage/validated-storage.ts
 a1cc2d523f83559e02aef5e8386f40ed90ab67fb0bfa6d996c7a98240dae5ed4  app/packages/app/src/stores/draft-keys.test.ts
 bf3d1323e0be6ab9a0848d856827ec39ab1b9c7e622f455ca969418fa0e2eb88  app/packages/app/src/stores/draft-keys.ts
-3dbc816b56da86be33ed8f57311e337613bacdf173989aa86b622ffd4b407464  app/packages/app/src/stores/draft-store/metadata.test.ts
 eb845bf8319aea3126fbdfd39d2b6ddfe5f33fdfda84b41d29c303354260bcbe  app/packages/app/src/stores/draft-store/migration.test.ts
 f20b2166ea4b6b6bd766f475eb85bc93da7c86eaf1623e6ea4e7fd621a5f4ed5  app/packages/app/src/stores/draft-store/migration.ts
-01d1b40479b082f771fff1038afd608adb9fb3a4d3b64a8fd3c2fd78240b8534  app/packages/app/src/stores/draft-store/state.test.ts
 cf0c60f1df1c9881277c07f851be69b8962316b05a1045145ac79ab3f0871c26  app/packages/app/src/stores/keyboard-shortcuts-store.test.ts
 b311c63b453bc5ffe2c47ca9f8ab6592c92095301eb30dfda510f6ded4844d07  app/packages/app/src/stores/keyboard-shortcuts-store.ts
 f76652ff53357117d6b534f798dbe22939fc882e4c3964b79e676a8eb38aa175  app/packages/app/src/stores/last-workspace-selection.test.ts

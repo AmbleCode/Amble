@@ -8,7 +8,10 @@ import {
   imagePreparationError,
 } from "./image-preparation";
 import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
-import { collectRetainedAttachmentIds } from "@/attachments/gc-retention";
+import {
+  collectRetainedAttachmentIds,
+  retainAttachmentForGarbageCollection,
+} from "@/attachments/gc-retention";
 import { getAttachmentStore } from "@/attachments/store";
 import type { AttachmentMetadata, SaveAttachmentInput } from "@/attachments/types";
 
@@ -104,6 +107,25 @@ export async function persistAttachmentFromFileUri(input: {
   });
 }
 
+export async function withRetainedAttachments<T>(
+  attachments: readonly AttachmentMetadata[] | undefined,
+  run: () => Promise<T>,
+): Promise<T> {
+  if (!attachments || attachments.length === 0) {
+    return await run();
+  }
+  const releases = attachments.map((attachment) =>
+    retainAttachmentForGarbageCollection(attachment.id),
+  );
+  try {
+    return await run();
+  } finally {
+    for (const release of releases) {
+      release();
+    }
+  }
+}
+
 export async function encodeAttachmentsForSend(
   attachments: readonly AttachmentMetadata[] | undefined,
 ): Promise<Array<{ data: string; mimeType: string }> | undefined> {
@@ -111,31 +133,33 @@ export async function encodeAttachmentsForSend(
     return undefined;
   }
 
-  try {
-    const store = await getAttachmentStore();
-    const encoded: Array<{ data: string; mimeType: string }> = [];
-    let totalEncodedLength = 0;
-    const imageBudget = isWeb
-      ? Math.min(MAX_IMAGE_BYTES, Math.floor(MAX_PREPARED_IMAGES_BYTES / attachments.length))
-      : MAX_IMAGE_BYTES;
-    const sourceByteLimit = isWeb ? MAX_IMAGE_SOURCE_BYTES : MAX_IMAGE_BYTES;
-    // Sequential preparation limits concurrent decoder and PNG allocation pressure.
-    for (const attachment of attachments) {
-      if ((attachment.byteSize ?? 0) > sourceByteLimit) throw imagePreparationError();
-      const data = await store.encodeBase64({ attachment });
-      const prepared = await sanitizeImageForSend(
-        { data, mimeType: attachment.mimeType },
-        imageBudget,
-      );
-      totalEncodedLength += prepared.data.length;
-      if (totalEncodedLength > Math.ceil(MAX_PREPARED_IMAGES_BYTES / 3) * 4)
-        throw imagePreparationError();
-      encoded.push(prepared);
+  return await withRetainedAttachments(attachments, async () => {
+    try {
+      const store = await getAttachmentStore();
+      const encoded: Array<{ data: string; mimeType: string }> = [];
+      let totalEncodedLength = 0;
+      const imageBudget = isWeb
+        ? Math.min(MAX_IMAGE_BYTES, Math.floor(MAX_PREPARED_IMAGES_BYTES / attachments.length))
+        : MAX_IMAGE_BYTES;
+      const sourceByteLimit = isWeb ? MAX_IMAGE_SOURCE_BYTES : MAX_IMAGE_BYTES;
+      // Sequential preparation limits concurrent decoder and PNG allocation pressure.
+      for (const attachment of attachments) {
+        if ((attachment.byteSize ?? 0) > sourceByteLimit) throw imagePreparationError();
+        const data = await store.encodeBase64({ attachment });
+        const prepared = await sanitizeImageForSend(
+          { data, mimeType: attachment.mimeType },
+          imageBudget,
+        );
+        totalEncodedLength += prepared.data.length;
+        if (totalEncodedLength > Math.ceil(MAX_PREPARED_IMAGES_BYTES / 3) * 4)
+          throw imagePreparationError();
+        encoded.push(prepared);
+      }
+      return encoded;
+    } catch {
+      throw imagePreparationError();
     }
-    return encoded;
-  } catch {
-    throw imagePreparationError();
-  }
+  });
 }
 
 const DEFAULT_UPLOAD_EXTENSION_BY_MIME: Record<string, string> = {
@@ -199,24 +223,26 @@ export async function uploadImageAttachments(input: {
     return undefined;
   }
 
-  const prepared = (await encodeAttachmentsForSend(input.images)) ?? [];
-  const uploaded: UploadedFileAttachment[] = [];
-  for (const [index, image] of prepared.entries()) {
-    const response = await input.client.uploadFile({
-      fileName: resolveUploadedImageFileName(input.images[index]!, image.mimeType),
-      mimeType: image.mimeType,
-      bytes: decodeBase64(image.data),
-    });
-    if (response.error || !response.file) {
-      throw new Error(response.error ?? "Upload failed.");
+  return await withRetainedAttachments(input.images, async () => {
+    const prepared = (await encodeAttachmentsForSend(input.images)) ?? [];
+    const uploaded: UploadedFileAttachment[] = [];
+    for (const [index, image] of prepared.entries()) {
+      const response = await input.client.uploadFile({
+        fileName: resolveUploadedImageFileName(input.images![index]!, image.mimeType),
+        mimeType: image.mimeType,
+        bytes: decodeBase64(image.data),
+      });
+      if (response.error || !response.file) {
+        throw new Error(response.error ?? "Upload failed.");
+      }
+      uploaded.push({
+        ...response.file,
+        role: "image",
+      });
     }
-    uploaded.push({
-      ...response.file,
-      role: "image",
-    });
-  }
 
-  return uploaded;
+    return uploaded;
+  });
 }
 
 /**

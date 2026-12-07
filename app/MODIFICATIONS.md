@@ -537,6 +537,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/catalog.ts`
 - `packages/app/src/file-panels/choice/picker.tsx`
 - `packages/app/src/file-panels/choice/presentation.ts`
+- `packages/app/src/file-panels/file/daemon-session.ts`
 - `packages/app/src/file-panels/html-preview.tsx`
 - `packages/app/src/file-panels/html-preview.web.tsx`
 - `packages/app/src/file-panels/resolve.ts`
@@ -737,6 +738,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/directory-sync/agent-replica.ts`
 - `packages/app/src/runtime/directory-sync/index.test.ts`
 - `packages/app/src/runtime/directory-sync/index.ts`
+- `packages/app/src/runtime/directory-sync/internal/agent-store.ts`
 - `packages/app/src/runtime/directory-sync/workspace-replica.ts`
 - `packages/app/src/runtime/host-confirmation.ts`
 - `packages/app/src/runtime/host-features.ts`
@@ -822,8 +824,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/download-store.test.ts`
 - `packages/app/src/stores/download-store.ts`
 - `packages/app/src/stores/draft-store/index.ts`
+- `packages/app/src/stores/draft-store/metadata.test.ts`
 - `packages/app/src/stores/draft-store/persistence.test.ts`
 - `packages/app/src/stores/draft-store/persistence.ts`
+- `packages/app/src/stores/draft-store/state.test.ts`
 - `packages/app/src/stores/draft-store/state.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/index.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/navigation.ts`

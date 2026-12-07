@@ -96,6 +96,7 @@ import {
   registerStreamRelayIpc,
 } from "./features/remote-desktop/stream-relay/index.js";
 import { receivePreviewAuthDeviceReturn } from "./features/mobile-viewer/preview-authentication/index.js";
+import { createDesktopAttachmentManager } from "./features/attachments.js";
 import { parsePassthroughCliArgsFromArgv, runPassthroughCli } from "./daemon/cli/passthrough.js";
 import {
   closeAllTransportSessions,
@@ -272,6 +273,7 @@ const DESKTOP_WINDOW_CHROME_MODE = resolveDesktopWindowChromeMode({
 const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
 const agentNavigationInbox = new AgentNavigationInbox();
+const desktopAttachments = createDesktopAttachmentManager();
 
 // A second-instance launch can arrive before the packaged protocol handler,
 // IPC handlers, and first window exist. Wait for full bootstrap, not just
@@ -1189,10 +1191,12 @@ async function createWindow(
 
   const webContentsId = mainWindow.webContents.id;
   profileOwnerWindows.add(webContentsId);
+  desktopAttachments.registerWindow(webContentsId);
   try {
     options.onCreated?.(webContentsId);
   } catch (error) {
     profileOwnerWindows.delete(webContentsId);
+    desktopAttachments.unregisterWindow(webContentsId);
     mainWindow.destroy();
     throw error;
   }
@@ -1201,7 +1205,11 @@ async function createWindow(
   mainWindow.webContents.on("did-start-navigation", (_event, _url, isSameDocument, isMainFrame) => {
     if (isMainFrame && !isSameDocument) {
       agentNavigationInbox.windowLoading(webContentsId);
+      desktopAttachments.windowLoading(webContentsId);
     }
+  });
+  mainWindow.webContents.once("destroyed", () => {
+    desktopAttachments.unregisterWindow(webContentsId);
   });
   mainWindow.on("closed", () => {
     browserProfilesRuntime?.manager.forgetCaller(webContentsId);
@@ -1209,6 +1217,7 @@ async function createWindow(
     profileOwnerWindows.delete(webContentsId);
     options.onClosed?.(webContentsId);
     agentNavigationInbox.removeWindow(webContentsId);
+    desktopAttachments.unregisterWindow(webContentsId);
     unregisterPaseoBrowserHost(webContentsId);
     browserKeyboard.detachHost(webContentsId);
   });
@@ -1603,7 +1612,7 @@ async function bootstrap(): Promise<void> {
     loginItems: app,
     log,
   });
-  registerDaemonManager(isTrustedAppRequest);
+  registerDaemonManager(isTrustedAppRequest, { attachments: desktopAttachments });
   // An installed `amble` command naming a build that is gone is repointed at this app.
   void refreshStaleCliInstall();
   registerPrivatePreviewIpc(isTrustedAppWindow, remotePreviewConnection);

@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
+import { createLocalFileAttachmentStore } from "@/attachments/local-file-attachment-store";
+import { garbageCollectAttachments, persistAttachmentFromBytes } from "@/attachments/service";
+import { __setAttachmentStoreForTests } from "@/attachments/store";
+import { createTestAttachmentFileSystem } from "@/attachments/test-attachment-file-system";
 import type {
   AgentAttachment,
   ForgeSearchItem,
@@ -317,6 +321,9 @@ const passthroughUploadImages = async (
     path: `/home/user/.paseo/uploads/upload_${image.id}/${image.fileName ?? `${image.id}.png`}`,
     role: "image",
   }));
+
+/** A 1x1 GIF: Amble's image preparation reads real headers, and sends a GIF's own bytes. */
+const gif = (mark: number) => new Uint8Array([71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, mark, 0, 59]);
 
 describe("cancelComposerAgent", () => {
   function baseInput(): {
@@ -742,6 +749,63 @@ describe("dispatchComposerAgentMessage", () => {
 });
 
 describe("enqueueComposerAgentMessage", () => {
+  it("keeps all queued images available when garbage collection runs during upload", async () => {
+    const fileSystem = createTestAttachmentFileSystem();
+    const store = createLocalFileAttachmentStore({
+      storageType: "native-file",
+      baseDirectoryName: "attachments",
+      fileSystem,
+      resolvePreviewUrl: async (attachment) => attachment.storageKey,
+    });
+    __setAttachmentStoreForTests(store);
+    try {
+      const first = await persistAttachmentFromBytes({
+        id: "first",
+        bytes: gif(1),
+        mimeType: "image/gif",
+      });
+      const second = await persistAttachmentFromBytes({
+        id: "second",
+        bytes: gif(2),
+        mimeType: "image/gif",
+      });
+      const client = createFakeSendClient();
+
+      await enqueueComposerAgentMessage({
+        client: {
+          ...client,
+          async uploadFile(input) {
+            if (client.uploadCalls.length === 0) {
+              // Draft has already been cleared before the queue action runs.
+              await garbageCollectAttachments({ referencedIds: new Set() });
+            }
+            return await client.uploadFile(input);
+          },
+        },
+        agentId: "agent",
+        text: "follow up",
+        attachments: [
+          { kind: "image", metadata: first },
+          { kind: "image", metadata: second },
+        ],
+      });
+
+      expect(client.uploadCalls.map(({ bytes }) => Array.from(bytes))).toEqual([
+        Array.from(gif(1)),
+        Array.from(gif(2)),
+      ]);
+      expect(client.calls[0]?.options).toMatchObject({
+        activeTurnBehavior: "queue",
+        attachments: [{ role: "image" }, { role: "image" }],
+      });
+
+      await garbageCollectAttachments({ referencedIds: new Set() });
+      expect(fileSystem.files.size).toBe(0);
+    } finally {
+      __setAttachmentStoreForTests(null);
+    }
+  });
+
   it("hands a trimmed message to the host queue without adding a timeline row", async () => {
     const client = createFakeSendClient();
     const review = reviewWorkspaceAttachment("Queued review.");

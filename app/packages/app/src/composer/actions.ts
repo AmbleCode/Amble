@@ -2,7 +2,7 @@
 import type { SelectedFile } from "@/attachments/selected-file";
 import type { FileUploadInput, FileUploadSource } from "@getpaseo/client";
 import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
-import { prepareImageAttachmentsForSend } from "@/attachments/service";
+import { prepareImageAttachmentsForSend, withRetainedAttachments } from "@/attachments/service";
 import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { optimisticEnqueueAgentMessage } from "@/agent-queue";
 import type { SyncClient } from "@/sync";
@@ -388,12 +388,7 @@ export async function dispatchComposerAgentMessage(
       pendingProviderSwitch ? { providerSwitch: pendingProviderSwitch } : undefined,
     );
     began = true;
-    const imagePayload = input.uploadImages
-      ? { attachments: await input.uploadImages(wirePayload.images) }
-      : await prepareImageAttachmentsForSend({
-          client: input.client,
-          images: wirePayload.images,
-        });
+    const imagePayload = await prepareImagePayload(input, wirePayload.images);
     await deliverComposerMessage({
       request: input,
       clientMessageId,
@@ -411,6 +406,16 @@ export async function dispatchComposerAgentMessage(
     }
     throw error;
   }
+}
+
+async function prepareImagePayload(
+  input: Pick<DispatchComposerAgentMessageInput, "client" | "uploadImages">,
+  images: AttachmentMetadata[],
+) {
+  return await withRetainedAttachments(images, async () => {
+    if (input.uploadImages) return { attachments: await input.uploadImages(images) };
+    return await prepareImageAttachmentsForSend({ client: input.client, images });
+  });
 }
 
 function buildOptimisticQueueItem(input: {
@@ -502,9 +507,7 @@ export async function enqueueComposerAgentMessage(
       )
     : null;
   try {
-    const imagePayload = input.uploadImages
-      ? { attachments: await input.uploadImages(wirePayload.images) }
-      : await prepareImageAttachmentsForSend({ client: input.client, images: wirePayload.images });
+    const imagePayload = await prepareImagePayload(input, wirePayload.images);
     const queued = {
       messageId,
       activeTurnBehavior: "queue" as const,
