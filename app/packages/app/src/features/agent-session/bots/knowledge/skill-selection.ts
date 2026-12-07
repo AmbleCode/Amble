@@ -1,12 +1,12 @@
-import type { SongKnowledgeSkill } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSkill } from "@getpaseo/protocol/bot-knowledge";
 
-export type BotsSkillDetail = SongKnowledgeSkill & { content: string };
-export const botsSkillKey = (skill: SongKnowledgeSkill) =>
+export type BotsSkillDetail = BotKnowledgeSkill & { content: string };
+export const botsSkillKey = (skill: BotKnowledgeSkill) =>
   JSON.stringify([skill.id, skill.projectId ?? null]);
 
 /** One visible selection/read at a time; old reads cannot publish after reset or scope change. */
 export function createBotsSkillSelection(ports: {
-  read(skill: SongKnowledgeSkill): Promise<BotsSkillDetail | null>;
+  read(skill: BotKnowledgeSkill): Promise<BotsSkillDetail | null>;
   canRead(): boolean;
 }) {
   let state: { key: string; skill: BotsSkillDetail | null; busy: boolean } = {
@@ -32,7 +32,7 @@ export function createBotsSkillSelection(ports: {
       generation++;
       publish({ key: "", skill: null, busy: false });
     },
-    async select(skill: SongKnowledgeSkill): Promise<boolean> {
+    async select(skill: BotKnowledgeSkill): Promise<boolean> {
       // Refuse the selection itself when busy; never show B while only A is being read.
       if (state.busy || !ports.canRead()) return false;
       const stamp = ++generation;

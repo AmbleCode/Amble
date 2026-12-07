@@ -24,6 +24,12 @@ export interface ElectronTabChannelDeps {
   broker: Broker;
   /** The bot's explicit computer grant. Re-checked before every frame and every input. */
   grant(botId: string): Promise<ElectronTabGrant | null>;
+  /**
+   * The tab the Bot's last browser action targeted, from the broker's own activity. A target in
+   * another workspace is not shown: the grant covers one workspace, so the view says it cannot
+   * show that page instead of silently showing the granted tab.
+   */
+  target?(botId: string): Promise<{ browserId: string; workspaceId: string } | null>;
   now?: () => number;
   sleep?(ms: number): Promise<void>;
 }
@@ -48,11 +54,21 @@ export function createElectronTabChannel(
   const now = deps.now ?? Date.now;
   let frameId = 0;
   const viewers = new Map<string, { close(reason: string): void }>();
+  // While a person holds control, the tab they took stays put even if the Bot's turn ends and the
+  // activity record drops its target. It is cleared when the stream closes.
+  const holdTargets = new Map<string, { browserId: string; workspaceId: string }>();
 
   async function activeGrant(botId: string, signal?: AbortSignal): Promise<ElectronTabGrant> {
     const grant = await deps.grant(botId).catch(() => null);
-    if (!grant?.active || signal?.aborted) throw new LiveBrowserError("SONG_LIVE_REVOKED");
-    return grant;
+    if (!grant?.active || signal?.aborted) throw new LiveBrowserError("BOT_LIVE_REVOKED");
+    const held = holdTargets.get(botId);
+    if (held) return { ...grant, browserId: held.browserId };
+    // The Bot may have opened or switched to another tab through the same broker. Follow the tab
+    // its last action targeted, but never leave the workspace the Owner granted.
+    const target = await deps.target?.(botId).catch(() => null);
+    if (target && target.workspaceId !== grant.workspaceId)
+      throw new LiveBrowserError("BOT_LIVE_OTHER_WORKSPACE");
+    return { ...grant, browserId: target?.browserId ?? grant.browserId };
   }
 
   async function liveFrame(botId: string, signal?: AbortSignal): Promise<TabFrame> {
@@ -65,7 +81,7 @@ export function createElectronTabChannel(
     // The grant may have been revoked while the frame was produced: discard it.
     await activeGrant(botId, signal);
     if (!result.ok || result.result.command !== "live_frame")
-      throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+      throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
     const shot = result.result;
     if (shot.paused || !shot.dataBase64)
       return {
@@ -100,7 +116,7 @@ export function createElectronTabChannel(
       },
     });
     if (!result.ok || result.result.command !== "screenshot")
-      throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+      throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
     const shot = result.result;
     frameId += 1;
     return {
@@ -125,15 +141,17 @@ export function createElectronTabChannel(
     async screenshot(botId, signal) {
       if (!supportsFrames()) return legacyScreenshot(botId, signal);
       const tab = await liveFrame(botId, signal);
-      if (!tab.frame) throw new LiveBrowserError("SONG_LIVE_PAUSED");
+      if (!tab.frame) throw new LiveBrowserError("BOT_LIVE_PAUSED");
       return tab.frame;
     },
     async openStream(botId, handlers): Promise<LiveBrowserStream> {
       if (!(supportsFrames() && supportsInput()))
-        throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
-      await activeGrant(botId);
+        throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
+      const heldTab = await activeGrant(botId);
       // One viewer per bot: a second stream replaces the first.
       viewers.get(botId)?.close("replaced");
+      // Freeze the tab this person took, even if the Bot's turn ends while they hold it.
+      holdTargets.set(botId, { browserId: heldTab.browserId, workspaceId: heldTab.workspaceId });
       let closed = false;
       let pausedReason: "secret" | null = null;
       let acked = -1;
@@ -142,7 +160,10 @@ export function createElectronTabChannel(
       const close = (reason: string, notify = true) => {
         if (closed) return;
         closed = true;
-        if (viewers.get(botId) === viewer) viewers.delete(botId);
+        if (viewers.get(botId) === viewer) {
+          viewers.delete(botId);
+          holdTargets.delete(botId);
+        }
         ackWaiter?.();
         if (notify) handlers.onClose(reason);
       };
@@ -190,7 +211,7 @@ export function createElectronTabChannel(
             if (wait > 0) await sleep(wait);
           } catch (error) {
             if (closed) return;
-            if (error instanceof LiveBrowserError && error.code === "SONG_LIVE_REVOKED")
+            if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_REVOKED")
               return close("revoked");
             const delay = LIVE_STREAM_BACKOFF_MS[failures];
             if (delay === undefined) return close("unavailable");
@@ -209,7 +230,7 @@ export function createElectronTabChannel(
         input(event: LiveInputEvent) {
           if (closed) return;
           void sendInput(botId, event, last).catch((error) => {
-            if (error instanceof LiveBrowserError && error.code === "SONG_LIVE_REVOKED")
+            if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_REVOKED")
               close("revoked");
           });
         },

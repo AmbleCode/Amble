@@ -1,4 +1,4 @@
-import type { SongPagesResult } from "@getpaseo/protocol/song-pages";
+import type { BotPagesResult } from "@getpaseo/protocol/bot-pages";
 import { importHostPages } from "../actions";
 import { buildBotsPageLink, type DotsData } from "../model";
 import { botsTimelineChat, type BotsTimelineContext } from "./model";
@@ -9,7 +9,7 @@ export async function openBotsTimelinePage(
   ports: {
     data(): DotsData;
     current(): boolean;
-    readPage(serverId: string, spaceId: string, pageId: string): Promise<SongPagesResult>;
+    readPage(serverId: string, spaceId: string, pageId: string): Promise<BotPagesResult>;
     change(update: (data: DotsData) => DotsData): boolean;
     save(): Promise<void>;
     navigate(route: string): void;

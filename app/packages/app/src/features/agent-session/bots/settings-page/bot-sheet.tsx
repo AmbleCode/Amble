@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { SongBotConnectionMode } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionMode } from "@getpaseo/protocol/bot-connections";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {
   SettingsCard,
@@ -77,7 +77,7 @@ function BotConnections({
   const { t } = useTranslation();
   const { dotId } = row;
   const setMode = useCallback(
-    (mode: SongBotConnectionMode) => void model.change({ action: "access_set_bot", dotId, mode }),
+    (mode: BotConnectionMode) => void model.change({ action: "access_set_bot", dotId, mode }),
     [model, dotId],
   );
   const access = availability === "ready" ? state.access : null;

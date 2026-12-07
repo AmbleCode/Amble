@@ -4,7 +4,9 @@ import { createRoot } from "react-dom/client";
 import { fireEvent } from "@testing-library/react";
 import { JSDOM } from "jsdom";
 import { beforeEach, expect, test, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
+
+void i18n;
 
 // Account/host notice composition has its own tests; these exercise plan controls.
 vi.mock("./host-subscription-notice", () => ({

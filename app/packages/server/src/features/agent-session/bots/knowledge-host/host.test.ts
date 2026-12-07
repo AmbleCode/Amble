@@ -27,7 +27,7 @@ function fixture() {
   };
   const pages = { execute: vi.fn() } as unknown as BotsPagesService;
   const host = createBotsKnowledgeHost({
-    directory: "unused-song-test-no-io",
+    directory: "unused-bot-test-no-io",
     pages,
     authorizeAgent: async (agentId) => allowed && agentId === "agent-one",
     readThreadStamp: async () => ({ epoch: "epoch", sequence: 0 }),
@@ -63,7 +63,7 @@ test("exposes only editable canonical-project skills and rejects another project
   ]);
   await expect(
     f.host.skills!.read(f.access, "agent-one", "agents:writing", "other-project"),
-  ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   expect(f.catalog.readCatalog).not.toHaveBeenCalled();
 });
 
@@ -78,7 +78,7 @@ test("catalog writes require owner review authority and retain actual CAS revisi
       "a".repeat(64),
       "project-one",
     ),
-  ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   expect(f.catalog.saveCatalog).not.toHaveBeenCalled();
   const saved = await f.host.skills!.save(
     f.access,
@@ -107,7 +107,7 @@ test("revocation fences outgoing catalog data and the canonical agent tool port"
   });
   await expect(
     f.host.skills!.read(f.access, "agent-one", "agents:writing", "project-one"),
-  ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   expect(await access?.authorize()).toBe(false);
   expect(await f.host.tools.resolveAccess("agent-one")).toBeNull();
 });

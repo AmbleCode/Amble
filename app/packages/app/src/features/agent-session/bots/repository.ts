@@ -112,6 +112,9 @@ export function createDotsRepository(
       } finally {
         writing = null;
       }
+      // An edit made after the last write but before the lock was released joined this write
+      // and is not stored yet; write it now rather than leave it unsaved.
+      if (snapshot.status === "saving") await flush();
     })();
     return writing;
   };

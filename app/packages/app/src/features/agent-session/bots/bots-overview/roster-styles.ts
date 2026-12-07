@@ -3,6 +3,12 @@ import { StyleSheet } from "react-native-unistyles";
 /** Pets roster styling: the card grid, team chats and the empty state. Tokens only. */
 export const rosterStyles = StyleSheet.create((theme) => ({
   tray: { gap: theme.spacing[4] },
+  hiddenRow: {
+    alignSelf: "flex-start",
+    paddingVertical: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    borderRadius: theme.borderRadius.md,
+  },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   cardFrame: { flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 0, maxWidth: 360 },
   card: {

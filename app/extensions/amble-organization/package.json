@@ -11,6 +11,7 @@
     "client",
     "server",
     "shared",
+    "assets",
     "README.md",
     "LICENSE"
   ],

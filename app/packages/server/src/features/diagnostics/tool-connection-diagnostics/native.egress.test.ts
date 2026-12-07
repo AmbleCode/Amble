@@ -59,8 +59,8 @@ test("an Owner native MCP report is delivered once and only while authority hold
   await bench.dispatch(request);
   expect(sent.map((message) => message.type)).toEqual(["tool.diagnostics.native.response"]);
   // Replies are one-shot: a replayed or cloned copy never reaches the client again.
-  expect(bench.consumeReply(sent[0])).toBe(false);
-  expect(bench.consumeReply(structuredClone(sent[0]))).toBe(false);
+  expect(await bench.consumeReply(sent[0])).toBe(false);
+  expect(await bench.consumeReply(structuredClone(sent[0]))).toBe(false);
 
   sent.length = 0;
   current = false;

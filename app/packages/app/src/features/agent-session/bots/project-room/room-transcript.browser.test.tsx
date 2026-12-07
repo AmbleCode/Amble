@@ -5,9 +5,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
   RoomTranscriptEntry,
-  SongRoomTranscriptRequest,
-  SongRoomTranscriptResult,
-} from "@getpaseo/protocol/song-room-transcript";
+  BotRoomTranscriptRequest,
+  BotRoomTranscriptResult,
+} from "@getpaseo/protocol/bot-room-transcript";
 import type { BotsProject, DotsData } from "../model";
 import { emptyDotsData } from "../model";
 import { BotsProjectRoom } from "./room";
@@ -28,11 +28,11 @@ vi.mock("react-i18next", () => {
 vi.mock("./working", () => ({ useWorkingBotIds: () => new Set<string>() }));
 vi.mock("../mascot", () => ({ DotMascot: () => null }));
 const host = vi.hoisted(() => ({
-  features: { songRoomTranscript: true } as Record<string, boolean>,
+  features: { botRoomTranscript: true } as Record<string, boolean>,
   permissions: ["daemon.manage"] as string[],
   client: null as unknown,
-  calls: [] as SongRoomTranscriptRequest[],
-  pages: [] as Array<SongRoomTranscriptResult | Error>,
+  calls: [] as BotRoomTranscriptRequest[],
+  pages: [] as Array<BotRoomTranscriptResult | Error>,
 }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (selector: (state: unknown) => unknown) =>
@@ -88,8 +88,8 @@ const entry = (
 });
 const result = (
   entries: RoomTranscriptEntry[],
-  extra: Partial<SongRoomTranscriptResult> = {},
-): SongRoomTranscriptResult => ({
+  extra: Partial<BotRoomTranscriptResult> = {},
+): BotRoomTranscriptResult => ({
   type: "room_transcript",
   projectId: "p",
   entries,
@@ -104,7 +104,7 @@ const result = (
   ...extra,
 });
 function reset() {
-  host.features = { songRoomTranscript: true };
+  host.features = { botRoomTranscript: true };
   host.permissions = ["daemon.manage"];
   host.calls.length = 0;
   host.pages = [
@@ -121,10 +121,10 @@ function reset() {
     ),
   ];
   host.client = {
-    songRoomTranscript: async (request: SongRoomTranscriptRequest) => {
+    botRoomTranscript: async (request: BotRoomTranscriptRequest) => {
       host.calls.push(request);
       const next = host.pages.shift();
-      if (!next) throw new Error("SONG_ROOM_TRANSCRIPT_UNAVAILABLE");
+      if (!next) throw new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE");
       if (next instanceof Error) throw next;
       return next;
     },
@@ -163,9 +163,9 @@ test.each(WIDTHS)(
   async (width) => {
     reset();
     const container = await mount(width, <Room />);
-    await expect.element(page.getByTestId("song-room-transcript")).toBeVisible();
+    await expect.element(page.getByTestId("bot-room-transcript")).toBeVisible();
     await vi.waitFor(() =>
-      expect(container.querySelector('[data-testid="song-room-entry-agent-b:9"]')).not.toBeNull(),
+      expect(container.querySelector('[data-testid="bot-room-entry-agent-b:9"]')).not.toBeNull(),
     );
     const text = container.textContent ?? "";
     expect(text).toContain("Research Bot");
@@ -188,8 +188,8 @@ test("the room keeps only the chat: no view switch, and the transcript is a sepa
       <input data-testid="chat-draft" defaultValue="half-written note" />
     </BotsProjectRoom>,
   );
-  expect(container.querySelector('[data-testid="song-project-room-views"]')).toBeNull();
-  expect(container.querySelector('[data-testid="song-room-transcript"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-project-room-views"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-room-transcript"]')).toBeNull();
   expect((container.querySelector('[data-testid="chat-draft"]') as HTMLInputElement).value).toBe(
     "half-written note",
   );
@@ -199,7 +199,7 @@ test("the room keeps only the chat: no view switch, and the transcript is a sepa
 test("a Bot that coordinates no project gets no transcript panel and reads nothing", async () => {
   reset();
   const container = await mount(1440, <Room dotId="a" />);
-  expect(container.querySelector('[data-testid="song-room-transcript"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-room-transcript"]')).toBeNull();
   expect(host.calls).toHaveLength(0);
 });
 
@@ -214,11 +214,11 @@ test("a host without the capability, or a session without Owner authority, shows
   reset();
   host.features = {};
   let container = await mount(1440, <Room />);
-  expect(container.querySelector('[data-testid="song-room-transcript"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-room-transcript"]')).toBeNull();
   reset();
   host.permissions = ["workspace.read"];
   container = await mount(390, <Room />);
-  expect(container.querySelector('[data-testid="song-room-transcript"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-room-transcript"]')).toBeNull();
   expect(host.calls).toHaveLength(0);
 });
 
@@ -232,30 +232,30 @@ test("older entries are asked for with the host's cursor and not repeated", asyn
   );
   const container = await mount(1440, <Room />);
   await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="song-room-transcript-older"]')).not.toBeNull(),
+    expect(container.querySelector('[data-testid="bot-room-transcript-older"]')).not.toBeNull(),
   );
-  await press(container, "song-room-transcript-older");
+  await press(container, "bot-room-transcript-older");
   await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="song-room-entry-agent-c:1"]')).not.toBeNull(),
+    expect(container.querySelector('[data-testid="bot-room-entry-agent-c:1"]')).not.toBeNull(),
   );
   expect(host.calls[1]).toEqual({ action: "read", projectId: "p", cursor: "1|2|agent-a" });
-  expect(container.querySelectorAll('[data-testid="song-room-entry-agent-a:5"]')).toHaveLength(1);
-  expect(container.querySelector('[data-testid="song-room-transcript-older"]')).toBeNull();
+  expect(container.querySelectorAll('[data-testid="bot-room-entry-agent-a:5"]')).toHaveLength(1);
+  expect(container.querySelector('[data-testid="bot-room-transcript-older"]')).toBeNull();
   const text = container.textContent ?? "";
   expect(text.indexOf("Plan: research")).toBeLessThan(text.indexOf("Found three sources."));
 });
 
 test.each([
-  ["SONG_ROOM_TRANSCRIPT_DENIED", "Only the owner of this computer can read the room transcript."],
-  ["SONG_ROOM_TRANSCRIPT_NOT_FOUND", "This room is not on this computer yet."],
-  ["SONG_ROOM_TRANSCRIPT_UNAVAILABLE", "needs this computer to be connected and up to date"],
-  ["SONG_ROOM_TRANSCRIPT_SOMETHING", "Couldn't read the room transcript."],
+  ["BOT_ROOM_TRANSCRIPT_DENIED", "Only the owner of this computer can read the room transcript."],
+  ["BOT_ROOM_TRANSCRIPT_NOT_FOUND", "This room is not on this computer yet."],
+  ["BOT_ROOM_TRANSCRIPT_UNAVAILABLE", "needs this computer to be connected and up to date"],
+  ["BOT_ROOM_TRANSCRIPT_SOMETHING", "Couldn't read the room transcript."],
 ])("a host that answers %s says so and shows no entries", async (code, words) => {
   reset();
   host.pages = [new Error(code)];
   const container = await mount(390, <Room />);
   await vi.waitFor(() => expect(container.textContent).toContain(words));
-  expect(container.querySelector('[data-testid^="song-room-entry-"]')).toBeNull();
+  expect(container.querySelector('[data-testid^="bot-room-entry-"]')).toBeNull();
 });
 
 test("an empty room says so", async () => {

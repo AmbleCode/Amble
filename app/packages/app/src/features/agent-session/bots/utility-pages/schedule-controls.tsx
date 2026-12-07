@@ -40,25 +40,25 @@ function connectedClient(serverId: string): ScheduleClient {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
   if (!client || !isHostRuntimeConnected(runtime.getSnapshot(serverId)))
-    throw new Error("SONG_WORKFLOW_HOST_UNAVAILABLE");
+    throw new Error("BOT_WORKFLOW_HOST_UNAVAILABLE");
   return client;
 }
 
 async function assertNotRunning(client: ScheduleClient, id: string): Promise<void> {
   const inspected = await client.scheduleInspect({ id });
-  if (inspected.error || !inspected.schedule) throw new Error("SONG_SCHEDULE_UNAVAILABLE");
+  if (inspected.error || !inspected.schedule) throw new Error("BOT_SCHEDULE_UNAVAILABLE");
   if (inspected.schedule.runs.some((run) => run.status === "running" && !run.endedAt))
-    throw new Error("SONG_SCHEDULE_STILL_RUNNING");
+    throw new Error("BOT_SCHEDULE_STILL_RUNNING");
 }
 
 /** The saved runs a person reviews before another request; throws when they cannot be read. */
 async function readRuns(serverId: string, id: string): Promise<ScheduleRun[]> {
   const result = await connectedClient(serverId).scheduleInspect({ id });
-  if (result.error || result.schedule?.id !== id) throw new Error("SONG_SCHEDULE_UNAVAILABLE");
+  if (result.error || result.schedule?.id !== id) throw new Error("BOT_SCHEDULE_UNAVAILABLE");
   return result.schedule.runs;
 }
 
-/** Registers the schedule's own saved conversation with the host Song runtime. */
+/** Registers the schedule's own saved conversation with the host Bot runtime. */
 async function enrollConversation(input: {
   data: DotsData;
   schedule: ScheduleSummary;
@@ -75,7 +75,7 @@ async function enrollConversation(input: {
     chat ?? null,
     input.data.dots.find((entry) => entry.id === input.dotId) ?? null,
   );
-  if (!target) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+  if (!target) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
   const runtime = getHostRuntimeStore();
   const validated = await validateBotsConversationTarget(target, {
     getClient: (id) => runtime.getClient(id),
@@ -94,9 +94,9 @@ async function sendScheduleAction(client: ScheduleClient, action: Action, id: st
     else if (action === "run") result = await client.scheduleRunOnce({ id });
     else result = await client.scheduleDelete({ id });
   } catch {
-    throw new Error("SONG_SCHEDULE_OUTCOME_UNKNOWN");
+    throw new Error("BOT_SCHEDULE_OUTCOME_UNKNOWN");
   }
-  if (result.error) throw new Error("SONG_SCHEDULE_OUTCOME_UNKNOWN");
+  if (result.error) throw new Error("BOT_SCHEDULE_OUTCOME_UNKNOWN");
 }
 
 function SavedRuns({ runs }: { runs: readonly ScheduleRun[] }) {
@@ -119,7 +119,7 @@ function SavedRuns({ runs }: { runs: readonly ScheduleRun[] }) {
 /**
  * Pause, resume, run now, edit and delete for one schedule of a Bot. These are the same host
  * schedule RPCs and form every other schedule uses; Resume and Run now first register the
- * Bot's conversation with the host Song runtime, exactly as creating a schedule does. A request
+ * Bot's conversation with the host Bot runtime, exactly as creating a schedule does. A request
  * whose outcome is unknown blocks further changes until its saved runs have been inspected.
  */
 export function BotScheduleControls({
@@ -221,7 +221,7 @@ export function BotScheduleControls({
   }, [onChanged]);
   const blocked = busy || uncertain;
   return (
-    <View style={styles.root} testID={`song-activity-schedule-controls-${scheduleId}`}>
+    <View style={styles.root} testID={`bot-activity-schedule-controls-${scheduleId}`}>
       <View style={styles.row}>
         <Button size="sm" variant="outline" disabled={busy} onPress={inspectRuns}>
           {t("Inspect runs")}
@@ -243,7 +243,7 @@ export function BotScheduleControls({
         <Text accessibilityRole="alert" style={styles.error}>
           {uncertain
             ? t(
-                "The last action's outcome is uncertain. Inspect runs before making another request. (SONG_SCHEDULE_OUTCOME_UNKNOWN)",
+                "The last action's outcome is uncertain. Inspect runs before making another request. (BOT_SCHEDULE_OUTCOME_UNKNOWN)",
               )
             : t(error)}
         </Text>

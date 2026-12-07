@@ -5,6 +5,7 @@ import type { PanelDescriptor, PanelIconProps } from "@/panels/panel-registry";
 import { useShallow } from "zustand/shallow";
 import { SquarePen } from "lucide-react-native";
 import { isCreateFlowAwaitingDraftHandoff, useCreateFlowStore } from "@/stores/create-flow-store";
+import { draftTabLabel } from "@/panels/tab-labels";
 
 export function useDraftPanelDescriptor(
   target: { kind: "draft"; draftId: string },
@@ -35,7 +36,7 @@ export function buildDraftPanelDescriptor(input: {
 }): PanelDescriptor {
   const { icon, isCreating, pendingPrompt } = input;
   const newAgentLabel = i18n.t("panels.draft.newAgent");
-  const creatingLabel = pendingPrompt?.trim() || newAgentLabel;
+  const creatingLabel = draftTabLabel({ isCreating, pendingPrompt, newAgentLabel });
   if (isCreating) {
     return {
       label: creatingLabel,

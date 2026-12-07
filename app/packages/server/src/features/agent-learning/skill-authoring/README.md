@@ -40,7 +40,7 @@ These stay owner-driven and unchanged; none is reachable by an agent tool in thi
 
 - `OrchestrationSkills.saveCatalog` / `removeCatalog`: owner RPC edits, `daemon.manage`, revision-checked.
 - `createSetupImportService`: reviewed owner import (now also checks conformance for new skills).
-- `song-knowledge-host` `skills.save`: digest-bound owner approval of Song learning proposals.
+- `bot-knowledge-host` `skills.save`: digest-bound owner approval of Bot learning proposals.
 - The skills installation controller for Amble-managed copies.
 - **Not gateable here:** a provider's own file tools can write into `.agents/skills` in a project it can
   already edit. That is covered by the provider's permission mode, and by the trust gate, which keeps

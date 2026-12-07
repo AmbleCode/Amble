@@ -16,8 +16,20 @@ test.each(["@lyre/plugin/client/chords", "@getpaseo/plugin/client/chords"])(
   async (module) => {
     const bundle = `(function(require) { const bridge = require(${JSON.stringify(module)});
       return { default() { ${registration} return function() {}; } }; })`;
-    const first = runPluginClientBundle("chords-evaluation", bundle, runtime, undefined, "first");
-    const second = runPluginClientBundle("chords-evaluation", bundle, runtime, undefined, "second");
+    const first = runPluginClientBundle(
+      { serverId: "first", pluginId: "chords-evaluation" },
+      bundle,
+      runtime,
+      undefined,
+      "first",
+    );
+    const second = runPluginClientBundle(
+      { serverId: "second", pluginId: "chords-evaluation" },
+      bundle,
+      runtime,
+      undefined,
+      "second",
+    );
     try {
       expect(
         chordsContributionRegistry
@@ -46,7 +58,13 @@ test.each(["factory", "setup", "exports"])("cleans registrations when %s throws"
   const bundle = `(function(require) { const bridge = require("@lyre/plugin/client/chords");
     ${factoryBody} })`;
   expect(() =>
-    runPluginClientBundle("chords-failed", bundle, runtime, undefined, "computer"),
+    runPluginClientBundle(
+      { serverId: "computer", pluginId: "chords-failed" },
+      bundle,
+      runtime,
+      undefined,
+      "computer",
+    ),
   ).toThrow("failure");
   expect(chordsContributionRegistry.getSnapshot()).toEqual([]);
 });

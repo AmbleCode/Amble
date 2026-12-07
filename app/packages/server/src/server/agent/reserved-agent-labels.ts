@@ -1,5 +1,5 @@
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { BOT_CALL_REQUEST_LABEL } from "../../features/agent-session/bots/call-request/index.js";
 
 /**
@@ -8,7 +8,7 @@ import { BOT_CALL_REQUEST_LABEL } from "../../features/agent-session/bots/call-r
  * agent that could edit them could lift its own restriction.
  */
 export const AGENT_RESERVED_LABELS: readonly string[] = [
-  SONG_AGENT_DESCRIPTOR_LABEL,
+  BOT_AGENT_DESCRIPTOR_LABEL,
   PARENT_AGENT_ID_LABEL,
   BOT_CALL_REQUEST_LABEL,
 ];
@@ -36,7 +36,7 @@ export function withoutHostOnlyLabels(
   return Object.fromEntries(
     Object.entries(labels).filter(
       ([key, value]) =>
-        key !== SONG_AGENT_DESCRIPTOR_LABEL &&
+        key !== BOT_AGENT_DESCRIPTOR_LABEL &&
         (key !== BOT_CALL_REQUEST_LABEL ||
           (operation === "update" && value.startsWith("handled:"))),
     ),

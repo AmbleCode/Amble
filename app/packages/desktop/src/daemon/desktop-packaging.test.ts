@@ -34,10 +34,10 @@ function createFakeMacBundle(options: { includeHelper: boolean }): {
   const helperPath = join(
     contentsPath,
     "Frameworks",
-    "Paseo Helper.app",
+    "Amble Helper.app",
     "Contents",
     "MacOS",
-    "Paseo Helper",
+    "Amble Helper",
   );
 
   mkdirSync(dirname(shimPath), { recursive: true });
@@ -210,7 +210,7 @@ describe("desktop packaging", () => {
       const result = spawnSync(bundle.shimPath, ["--version"], { encoding: "utf8" });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("Bundled Paseo Helper executable not found");
+      expect(result.stderr).toContain("Bundled Amble Helper executable not found");
       expect(result.stdout).not.toContain("main-executable");
     } finally {
       rmSync(bundle.root, { recursive: true, force: true });

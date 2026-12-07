@@ -512,7 +512,7 @@ test.each([
     await userEvent.tab();
     expect(document.activeElement).toBe(row);
   }
-  for (const row of rows.slice(0, -1).reverse()) {
+  for (const row of rows.slice(0, -1).toReversed()) {
     await userEvent.tab({ shift: true });
     expect(document.activeElement).toBe(row);
   }

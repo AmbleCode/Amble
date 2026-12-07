@@ -2,15 +2,15 @@ import { randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
-  SongLiveRecordedStep,
-  SongTeachDraft,
-  SongTeachDraftSummary,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveRecordedStep,
+  BotTeachDraft,
+  BotTeachDraftSummary,
+} from "@getpaseo/protocol/bot-live-browser";
 import { scrubStepValues } from "./redaction.js";
 
 /**
  * Owner-only recorded lessons (ADR-0162 decisions 8 and 15). One file per draft, mode 0600, atomic write,
- * under `$PASEO_HOME/song/teach/drafts`. A draft is bound to one Owner principal and one Bot. It holds the
+ * under `$PASEO_HOME/bot/teach/drafts`. A draft is bound to one Owner principal and one Bot. It holds the
  * redacted steps only: no raw event, no page HTML, no cookie, no field value that was denied.
  *
  * Retention: 30 days from the last open. Listing or opening prunes an expired draft. Deleting a Bot
@@ -19,26 +19,26 @@ import { scrubStepValues } from "./redaction.js";
 
 export const DRAFT_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type TeachDraftEndReason = SongTeachDraft["reason"];
+export type TeachDraftEndReason = BotTeachDraft["reason"];
 
 export interface TeachDraftInput {
   botId: string;
   ownerId: string;
-  steps: readonly SongLiveRecordedStep[];
+  steps: readonly BotLiveRecordedStep[];
   truncated: boolean;
   reason: TeachDraftEndReason;
 }
 
-interface StoredDraft extends SongTeachDraft {
+interface StoredDraft extends BotTeachDraft {
   version: 1;
   ownerId: string;
 }
 
 export interface TeachDraftStore {
-  save(input: TeachDraftInput): Promise<SongTeachDraftSummary>;
-  list(ownerId: string, botId: string): Promise<SongTeachDraftSummary[]>;
+  save(input: TeachDraftInput): Promise<BotTeachDraftSummary>;
+  list(ownerId: string, botId: string): Promise<BotTeachDraftSummary[]>;
   /** Opening refreshes the retention window. Null when absent, expired or owned by another principal. */
-  get(ownerId: string, botId: string, draftId: string): Promise<SongTeachDraft | null>;
+  get(ownerId: string, botId: string, draftId: string): Promise<BotTeachDraft | null>;
   delete(ownerId: string, botId: string, draftId: string): Promise<boolean>;
   deleteBot(botId: string): Promise<void>;
   allBotIds(): Promise<string[]>;
@@ -48,16 +48,16 @@ export interface TeachDraftStore {
 export class TeachDraftError extends Error {
   constructor(
     readonly code:
-      | "SONG_TEACH_DRAFT_NOT_FOUND"
-      | "SONG_TEACH_DELETE_FAILED"
-      | "SONG_TEACH_STORAGE_UNAVAILABLE",
+      | "BOT_TEACH_DRAFT_NOT_FOUND"
+      | "BOT_TEACH_DELETE_FAILED"
+      | "BOT_TEACH_STORAGE_UNAVAILABLE",
   ) {
     super(code);
     this.name = "TeachDraftError";
   }
 }
 
-function summary(draft: StoredDraft): SongTeachDraftSummary {
+function summary(draft: StoredDraft): BotTeachDraftSummary {
   return {
     id: draft.id,
     botId: draft.botId,
@@ -70,7 +70,7 @@ function summary(draft: StoredDraft): SongTeachDraftSummary {
   };
 }
 
-function draftTitle(steps: readonly SongLiveRecordedStep[]): string {
+function draftTitle(steps: readonly BotLiveRecordedStep[]): string {
   const first = steps.find((step) => step.kind === "navigate");
   const title = (first?.name || first?.url || "").replace(/\s+/g, " ").trim();
   return (title || "Recorded lesson").slice(0, 80);
@@ -135,10 +135,10 @@ export class FileTeachDraftStore implements TeachDraftStore {
     paseoHome: string,
     private readonly now: () => number = Date.now,
   ) {
-    this.dir = path.join(paseoHome, "song", "teach", "drafts");
+    this.dir = path.join(paseoHome, "bot", "teach", "drafts");
   }
 
-  async save(input: TeachDraftInput): Promise<SongTeachDraftSummary> {
+  async save(input: TeachDraftInput): Promise<BotTeachDraftSummary> {
     const at = this.now();
     const draft: StoredDraft = {
       version: 1,
@@ -159,10 +159,10 @@ export class FileTeachDraftStore implements TeachDraftStore {
     return summary(normalized);
   }
 
-  async list(ownerId: string, botId: string): Promise<SongTeachDraftSummary[]> {
+  async list(ownerId: string, botId: string): Promise<BotTeachDraftSummary[]> {
     const drafts = await this.readAll();
     const at = this.now();
-    const kept: SongTeachDraftSummary[] = [];
+    const kept: BotTeachDraftSummary[] = [];
     for (const draft of drafts) {
       if (draft.ownerId !== ownerId || draft.botId !== botId) continue;
       if (draft.expiresAt <= at) {
@@ -174,7 +174,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
     return kept.sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
-  async get(ownerId: string, botId: string, draftId: string): Promise<SongTeachDraft | null> {
+  async get(ownerId: string, botId: string, draftId: string): Promise<BotTeachDraft | null> {
     const draft = await this.read(draftId);
     if (!draft || draft.ownerId !== ownerId || draft.botId !== botId) return null;
     const at = this.now();
@@ -222,7 +222,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
   }
 
   private file(id: string): string {
-    if (!/^[a-f0-9]{16,64}$/.test(id)) throw new TeachDraftError("SONG_TEACH_DRAFT_NOT_FOUND");
+    if (!/^[a-f0-9]{16,64}$/.test(id)) throw new TeachDraftError("BOT_TEACH_DRAFT_NOT_FOUND");
     return path.join(this.dir, `${id}.json`);
   }
 
@@ -257,7 +257,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
       await fs.unlink(this.file(id));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-      throw new TeachDraftError("SONG_TEACH_DELETE_FAILED");
+      throw new TeachDraftError("BOT_TEACH_DELETE_FAILED");
     }
   }
 
@@ -267,7 +267,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
       entries = await fs.readdir(this.dir);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-      throw new TeachDraftError("SONG_TEACH_STORAGE_UNAVAILABLE");
+      throw new TeachDraftError("BOT_TEACH_STORAGE_UNAVAILABLE");
     }
     const drafts: StoredDraft[] = [];
     for (const entry of entries) {

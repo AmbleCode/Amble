@@ -31,7 +31,7 @@ test("foreign source target is denied before source validation or scheduler effe
   try {
     const input = f.request();
     input.sourceCeiling[0].target.workspaceId = "foreign";
-    await expect(host.execute(f.owner, input)).rejects.toThrow("SONG_RESPONSIBILITY_DENIED");
+    await expect(host.execute(f.owner, input)).rejects.toThrow("BOT_RESPONSIBILITY_DENIED");
     expect(f.ports.connections.validatePrelaunchMonitorSources).not.toHaveBeenCalled();
     expect(f.ports.schedules.reserveResponsibilityWake).not.toHaveBeenCalled();
   } finally {
@@ -78,7 +78,7 @@ test("busy work defers and only the manager-observed schedule identity admits cu
     f.runtime.dispose();
   }
 });
-test("existing Music pause aborts native initialization synchronously and disposal leaves due work deferred", async () => {
+test("existing Bot pause aborts native initialization synchronously and disposal leaves due work deferred", async () => {
   const f = fixture(),
     host = await f.create();
   try {
@@ -116,14 +116,14 @@ test("persisted reserved run is recognized before ordinary restart recovery and 
   try {
     expect(await host.permitsAgentRestart(agentId)).toBe(false);
     f.observe(scheduleRunClientMessageId(schedule.id, "lost-run"));
-    await expect(host.monitorContext(agentId)).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+    await expect(host.monitorContext(agentId)).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
     const handler = vi.fn();
     const dispatch = async (name: string) => {
       await assertBotsResponsibilityToolDispatch(host, agentId, name, {});
       handler();
     };
     for (const name of ["create_schedule", "create_heartbeat"])
-      await expect(dispatch(name)).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+      await expect(dispatch(name)).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
     expect(handler).not.toHaveBeenCalled();
     f.observe("ordinary-user-turn");
     expect(await host.monitorContext(agentId)).toBeNull();
@@ -163,7 +163,7 @@ test.each(["original", "source"] as const)(
     f.ports.connections.validatePrelaunchMonitorSources = vi.fn(
       async (_access, _sources, baseCheck) => {
         const checkSource = () => {
-          if (!sourceAllowed) throw new BotsConnectionsError("SONG_CONNECTIONS_CHANGED");
+          if (!sourceAllowed) throw new BotsConnectionsError("BOT_CONNECTIONS_CHANGED");
         };
         baseCheck?.();
         checkSource();
@@ -208,7 +208,7 @@ test.each(["original", "source"] as const)(
           },
         }),
       ).rejects.toThrow(
-        boundary === "original" ? "SONG_RESPONSIBILITY_DENIED" : "SONG_CONNECTIONS_CHANGED",
+        boundary === "original" ? "BOT_RESPONSIBILITY_DENIED" : "BOT_CONNECTIONS_CHANGED",
       );
       expect(writes).not.toHaveBeenCalled();
       expect(f.ports.delivery.deliver).toHaveBeenCalledOnce();
@@ -230,7 +230,7 @@ test("withdrawn session is denied before target reads and native or scheduler ef
   try {
     f.storage.get.mockClear();
     f.denySession();
-    await expect(host.execute(f.owner, f.request())).rejects.toThrow("SONG_RESPONSIBILITY_DENIED");
+    await expect(host.execute(f.owner, f.request())).rejects.toThrow("BOT_RESPONSIBILITY_DENIED");
     expect(f.storage.get).not.toHaveBeenCalled();
     expect(f.ports.schedules.reserveResponsibilityWake).not.toHaveBeenCalled();
   } finally {
@@ -247,7 +247,7 @@ test("current owner receives only restricted controls and exact cleanup receipts
     if (result.type !== "responsibility") throw new Error("fixture");
     f.revoke();
     await expect(host.execute(f.owner, { action: "snapshot", target })).rejects.toThrow(
-      "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+      "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
     );
     const controls = await host.execute(f.owner, { action: "control_snapshot", target });
     expect(controls).toEqual({
@@ -259,7 +259,7 @@ test("current owner receives only restricted controls and exact cleanup receipts
           revision: 1,
           status: "waiting",
           desiredState: "active",
-          code: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          code: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         },
       ],
       nextRequestId: "2",
@@ -283,7 +283,7 @@ test("current owner receives only restricted controls and exact cleanup receipts
         revision: 2,
         status: "paused",
         desiredState: "paused",
-        code: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+        code: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
       },
       nextRequestId: "3",
     });
@@ -297,7 +297,7 @@ test("current owner receives only restricted controls and exact cleanup receipts
     expect(await host.execute(f.owner, recovery)).toEqual(receipt);
     await expect(
       host.execute(f.owner, { ...recovery, expectedDigest: "f".repeat(64) }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_CONFLICT");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_CONFLICT");
     expect(await f.persistence.load("owner")).toMatchObject({
       records: [
         { id: result.record.id, desiredState: "paused", status: "paused", nextWakeAt: null },
@@ -307,10 +307,10 @@ test("current owner receives only restricted controls and exact cleanup receipts
     expect(f.ports.schedules.reserveResponsibilityWake).toHaveBeenCalledOnce();
     f.denySession();
     await expect(host.assertDelivery(f.owner, pause, receipt)).rejects.toThrow(
-      "SONG_RESPONSIBILITY_DENIED",
+      "BOT_RESPONSIBILITY_DENIED",
     );
     await expect(host.execute(f.owner, { action: "control_snapshot", target })).rejects.toThrow(
-      "SONG_RESPONSIBILITY_DENIED",
+      "BOT_RESPONSIBILITY_DENIED",
     );
   } finally {
     host.dispose();
@@ -327,9 +327,9 @@ test.each(["principal", "storage", "page", "source", "message-only", "forged-cod
       await host.execute(f.owner, f.request());
       const failure =
         dependency === "message-only"
-          ? new Error("SONG_CONNECTIONS_DENIED")
+          ? new Error("BOT_CONNECTIONS_DENIED")
           : new Error(`UNEXPECTED_${dependency}`);
-      if (dependency === "forged-code") Object.assign(failure, { code: "SONG_CONNECTIONS_DENIED" });
+      if (dependency === "forged-code") Object.assign(failure, { code: "BOT_CONNECTIONS_DENIED" });
       if (dependency === "principal")
         f.principal.mockImplementation(() => {
           throw failure;
@@ -339,7 +339,7 @@ test.each(["principal", "storage", "page", "source", "message-only", "forged-cod
       if (["source", "message-only", "forged-code"].includes(dependency))
         vi.mocked(f.ports.connections.validatePrelaunchMonitorSources).mockRejectedValue(failure);
       await expect(host.execute(f.owner, { action: "control_snapshot", target })).rejects.toThrow(
-        "SONG_RESPONSIBILITY_UNKNOWN",
+        "BOT_RESPONSIBILITY_UNKNOWN",
       );
     } finally {
       host.dispose();
@@ -349,14 +349,14 @@ test.each(["principal", "storage", "page", "source", "message-only", "forged-cod
 );
 
 test.each([
-  new BotsConnectionsError("SONG_CONNECTIONS_DENIED"),
-  new BotsConnectionsError("SONG_CONNECTIONS_CHANGED"),
-  new BotsConnectionsError("SONG_CONNECTIONS_EXPIRED"),
-  new BotsConnectionsError("SONG_CONNECTIONS_AUTHENTICATION"),
-  new BotsConnectionsError("SONG_CONNECTIONS_APPROVAL_REQUIRED"),
-  new BotsRuntimeError("SONG_RUNTIME_DENIED"),
-  new BotsRuntimeError("SONG_RUNTIME_PAUSED"),
-  new BotsRuntimeError("SONG_RUNTIME_CANCELLED"),
+  new BotsConnectionsError("BOT_CONNECTIONS_DENIED"),
+  new BotsConnectionsError("BOT_CONNECTIONS_CHANGED"),
+  new BotsConnectionsError("BOT_CONNECTIONS_EXPIRED"),
+  new BotsConnectionsError("BOT_CONNECTIONS_AUTHENTICATION"),
+  new BotsConnectionsError("BOT_CONNECTIONS_APPROVAL_REQUIRED"),
+  new BotsRuntimeError("BOT_RUNTIME_DENIED"),
+  new BotsRuntimeError("BOT_RUNTIME_PAUSED"),
+  new BotsRuntimeError("BOT_RUNTIME_CANCELLED"),
 ])("known typed source denial $code permits only minimal owner controls", async (failure) => {
   const f = fixture(),
     host = await f.create();
@@ -373,13 +373,13 @@ test.each([
           revision: 1,
           status: "waiting",
           desiredState: "active",
-          code: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          code: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         },
       ],
       nextRequestId: "2",
     });
     await expect(host.execute(f.owner, { action: "snapshot", target })).rejects.toThrow(
-      "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+      "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
     );
   } finally {
     host.dispose();
@@ -388,9 +388,9 @@ test.each([
 });
 
 test.each([
-  new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE"),
-  new BotsConnectionsError("SONG_CONNECTIONS_UNKNOWN"),
-  new BotsRuntimeError("SONG_RUNTIME_UNAVAILABLE"),
+  new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE"),
+  new BotsConnectionsError("BOT_CONNECTIONS_UNKNOWN"),
+  new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE"),
 ])(
   "typed unavailable/unknown dependency $code cannot enable a controls fallback",
   async (failure) => {
@@ -400,7 +400,7 @@ test.each([
       await host.execute(f.owner, f.request());
       vi.mocked(f.ports.connections.validatePrelaunchMonitorSources).mockRejectedValue(failure);
       await expect(host.execute(f.owner, { action: "control_snapshot", target })).rejects.toThrow(
-        "SONG_RESPONSIBILITY_UNKNOWN",
+        "BOT_RESPONSIBILITY_UNKNOWN",
       );
     } finally {
       host.dispose();
@@ -447,7 +447,7 @@ test.each(["active", "paused", "blocked", "usageLimited", "budgetLimited"] as co
       expect(await f.admission().beforeClaim(schedule)).toBe("defer");
       schedule.runs = f.createSchedule(schedule.id, "contending-run").runs;
       await expect(f.admission().begin(schedule, "contending-run")).rejects.toThrow(
-        "SONG_RESPONSIBILITY_DEFERRED",
+        "BOT_RESPONSIBILITY_DEFERRED",
       );
       expect(f.record().managedGoal).toEqual(goal);
       expect(await f.persistence.load("owner")).toMatchObject({
@@ -478,9 +478,9 @@ test("a retained goal appearing after admission fences native initialization and
     const goal = createManagedGoal("Retain the newly selected goal", "agent");
     f.replace({ ...f.record(), managedGoal: goal });
     await expect(lease.initializationAdmission.recheck?.(f.context())).rejects.toThrow(
-      "SONG_RESPONSIBILITY_DEFERRED",
+      "BOT_RESPONSIBILITY_DEFERRED",
     );
-    await expect(lease.assertAdmissionCurrent()).rejects.toThrow("SONG_RESPONSIBILITY_DEFERRED");
+    await expect(lease.assertAdmissionCurrent()).rejects.toThrow("BOT_RESPONSIBILITY_DEFERRED");
     f.live({
       ...f.record(),
       config: { ...f.record().config, cwd: f.record().cwd },
@@ -488,7 +488,7 @@ test("a retained goal appearing after admission fences native initialization and
       pendingPermissions: new Map(),
       managedGoal: goal,
     } as unknown as NonNullable<ReturnType<typeof f.ports.manager.getAgent>>);
-    expect(lease.assertCanRun).toThrow("SONG_RESPONSIBILITY_DEFERRED");
+    expect(lease.assertCanRun).toThrow("BOT_RESPONSIBILITY_DEFERRED");
     expect(f.record().managedGoal).toEqual(goal);
     await lease.deferred?.();
     lease.release();
@@ -513,7 +513,7 @@ test("pending system work defers a wake without spending budget or denying priva
     expect(schedule.runs).toHaveLength(0);
     schedule.runs = f.createSchedule(schedule.id, "queued-work-conflict").runs;
     await expect(f.admission().begin(schedule, "queued-work-conflict")).rejects.toThrow(
-      "SONG_RESPONSIBILITY_DEFERRED",
+      "BOT_RESPONSIBILITY_DEFERRED",
     );
     expect(await f.persistence.load("owner")).toMatchObject({
       records: [{ wakesUsed: 0, status: "waiting" }],
@@ -554,13 +554,13 @@ test("late queued work fences native/final admission while the wake's own foregr
       return structuredClone(f.record());
     });
     await expect(lease.initializationAdmission.recheck?.(f.context())).rejects.toThrow(
-      "SONG_RESPONSIBILITY_DEFERRED",
+      "BOT_RESPONSIBILITY_DEFERRED",
     );
     expect(() => lease.initializationAdmission.assertCurrent(f.context())).toThrow(
-      "SONG_RESPONSIBILITY_DEFERRED",
+      "BOT_RESPONSIBILITY_DEFERRED",
     );
-    expect(lease.assertCanRun).toThrow("SONG_RESPONSIBILITY_DEFERRED");
-    await expect(lease.assertAdmissionCurrent()).rejects.toThrow("SONG_RESPONSIBILITY_DEFERRED");
+    expect(lease.assertCanRun).toThrow("BOT_RESPONSIBILITY_DEFERRED");
+    await expect(lease.assertAdmissionCurrent()).rejects.toThrow("BOT_RESPONSIBILITY_DEFERRED");
     await lease.deferred?.();
     lease.release();
     expect(await f.persistence.load("owner")).toMatchObject({
@@ -723,7 +723,7 @@ test("source-free current-wake completion needs no Connections authority and sti
       },
     };
     f.observe("another-foreground-run");
-    await expect(host.service.report(access, request)).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+    await expect(host.service.report(access, request)).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
     f.observe(scheduleRunClientMessageId(schedule.id, "generic-run"));
     expect(await host.service.report(access, request)).toMatchObject({
       record: {

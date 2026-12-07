@@ -228,6 +228,19 @@ export function markDiscoveryState(
   emit("lyre.connect.discovery_state", { attempt: String(attempt.id), kind });
 }
 
+/**
+ * The newest attempt whose history catch-up covered this chat. The viewport knows the chat, not
+ * the host that owns the attempt, and a chat belongs to one host at a time.
+ */
+function currentAttemptForAgent(agentId: string): Attempt | undefined {
+  let latest: Attempt | undefined;
+  for (const attempt of attempts.values()) {
+    if (!attempt.caughtUp.has(agentId)) continue;
+    if (latest === undefined || attempt.id > latest.id) latest = attempt;
+  }
+  return latest && enabled() ? latest : undefined;
+}
+
 /** This marks content layout only. Presented-frame timing must come from Perfetto. */
 export function markFirstContentLayout(
   token: ConnectAttemptToken | undefined,
@@ -238,6 +251,22 @@ export function markFirstContentLayout(
   const attempt = current(token);
   if (!attempt || !hasContent || !authoritative) return;
   if (!attempt.caughtUp.has(agentId) || attempt.layoutMarked.has(agentId)) return;
+  attempt.layoutMarked.add(agentId);
+  emit("lyre.connect.content_layout_ready", {
+    attempt: String(attempt.id),
+    chat: chatOrdinal(attempt, agentId),
+  });
+}
+
+/** The agent-scoped form of {@link markFirstContentLayout} for a mounted stream viewport. */
+export function markFirstContentLayoutForAgent(
+  agentId: string,
+  hasContent: boolean,
+  authoritative: boolean,
+): void {
+  const attempt = currentAttemptForAgent(agentId);
+  if (!attempt || !hasContent || !authoritative) return;
+  if (attempt.layoutMarked.has(agentId)) return;
   attempt.layoutMarked.add(agentId);
   emit("lyre.connect.content_layout_ready", {
     attempt: String(attempt.id),

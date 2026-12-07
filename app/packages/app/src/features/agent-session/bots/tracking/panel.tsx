@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { SongTracking } from "@getpaseo/protocol/song-tracking";
+import type { BotTracking } from "@getpaseo/protocol/bot-tracking";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
@@ -85,7 +85,7 @@ export function TrackingPanel({ model, botId }: { model: TrackingsModel; botId: 
   );
 }
 
-function conditionSummary(t: T, tracking: SongTracking): string {
+function conditionSummary(t: T, tracking: BotTracking): string {
   const { condition } = tracking;
   if (condition.kind === "contains") return tx(t, "condSummary_contains", { text: condition.text });
   if (condition.kind === "price")
@@ -93,7 +93,7 @@ function conditionSummary(t: T, tracking: SongTracking): string {
   return tx(t, "condSummary_change");
 }
 
-function LastResult({ tracking }: { tracking: SongTracking }) {
+function LastResult({ tracking }: { tracking: BotTracking }) {
   const { t } = useTranslation();
   const last = tracking.lastResult;
   if (!last) return <Text style={styles.hint}>{tx(t, "never")}</Text>;
@@ -151,7 +151,7 @@ function TrackingCard({
   model,
   busy,
 }: {
-  tracking: SongTracking;
+  tracking: BotTracking;
   model: TrackingsModel;
   busy: boolean;
 }) {

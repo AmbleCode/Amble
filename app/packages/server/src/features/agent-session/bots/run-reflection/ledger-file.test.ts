@@ -64,7 +64,7 @@ describe("file reflection ledger", () => {
       diagnostic: (code) => codes.push(code),
     });
     expect(ledger.list()).toEqual([]);
-    expect(codes).toEqual(["SONG_RUN_REFLECTION_LEDGER_CORRUPT"]);
+    expect(codes).toEqual(["BOT_RUN_REFLECTION_LEDGER_CORRUPT"]);
     const names = await readdir(directory);
     expect(names.some((name) => name.startsWith("ledger.corrupt-"))).toBe(true);
     expect(names).not.toContain("ledger.json");

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { SongPageReview, SongPageSource } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview, BotPageSource } from "@getpaseo/protocol/bot-pages";
 import { FileBotsPagesPersistence, BotsPagesService, type BotsPagesAccess } from "./index.js";
 import { BotsArchiveFiles } from "./archive-files.js";
 import type { BotsPagesState } from "./contracts.js";
@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const keyHash = (value: string) => createHash("sha256").update(value).digest("hex");
-const source: SongPageSource = {
+const source: BotPageSource = {
   agentId: "agent",
   kind: "agent",
   dotId: "dot",
@@ -24,7 +24,7 @@ const source: SongPageSource = {
 function closedReview(
   index: number,
   decision: "pending" | "declined" | "approved" = "declined",
-): SongPageReview {
+): BotPageReview {
   const draft = {
     spaceId: "space",
     title: `Review ${index}`,
@@ -45,7 +45,7 @@ function closedReview(
   };
 }
 async function fixture(overrides: Partial<BotsPagesState> = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-archive-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-archive-"));
   directories.push(directory);
   const persistence = new FileBotsPagesPersistence(directory);
   const state: BotsPagesState = {
@@ -97,7 +97,7 @@ async function fixture(overrides: Partial<BotsPagesState> = {}) {
   return { directory, persistence, state, owner, agent, service, propose };
 }
 
-describe("no-wire immutable Music archive", () => {
+describe("no-wire immutable Bot archive", () => {
   it("offloads a closed review before capacity commit and keeps exact get/retry/source/digest reachable", async () => {
     const reviews = Array.from({ length: 128 }, (_, index) => closedReview(index));
     const f = await fixture({ reviews });
@@ -120,13 +120,13 @@ describe("no-wire immutable Music archive", () => {
         ...reviews[0]!.draft,
         content: "Changed",
       }),
-    ).rejects.toThrow("SONG_PAGES_REVIEW_CHANGED");
+    ).rejects.toThrow("BOT_PAGES_REVIEW_CHANGED");
     await expect(
       f.service.execute(
         { ...f.agent, agentId: "foreign" },
         { action: "get_review", reviewId: reviews[0]!.id },
       ),
-    ).rejects.toThrow("SONG_PAGES_NOT_FOUND");
+    ).rejects.toThrow("BOT_PAGES_NOT_FOUND");
     const restart = new BotsPagesService({
       persistence: new FileBotsPagesPersistence(f.directory),
     });
@@ -142,7 +142,7 @@ describe("no-wire immutable Music archive", () => {
     f.persistence.save = async () => {
       throw new Error("Active write failed");
     };
-    await expect(f.propose()).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.propose()).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     expect(((await f.persistence.load("owner")) as BotsPagesState).reviews).toEqual(reviews);
     expect(await f.persistence.archive.reviewRequest("owner", reviews[0]!.requestId)).toEqual(
       reviews[0],
@@ -165,7 +165,7 @@ describe("no-wire immutable Music archive", () => {
       );
       throw new Error("Crash before request index");
     };
-    await expect(f.propose()).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.propose()).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     expect(await f.persistence.archive.review("owner", reviews[0]!.id)).toEqual(reviews[0]);
     expect(await f.persistence.archive.reviewRequest("owner", reviews[0]!.requestId)).toBeNull();
     expect(((await f.persistence.load("owner")) as BotsPagesState).reviews).toEqual(reviews);
@@ -185,7 +185,7 @@ describe("no-wire immutable Music archive", () => {
       await save(owner, state);
       throw new Error("Commit response lost");
     };
-    await expect(f.propose()).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.propose()).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     f.persistence.save = async () => {
       throw new Error("Retry must only read");
     };
@@ -264,7 +264,7 @@ describe("no-wire immutable Music archive", () => {
       receipt: { pageId: "original-page", deleted: true, digest: hash(create) },
     });
     await expect(f.service.execute(f.owner, { ...create, requestId: "resurrect" })).rejects.toThrow(
-      "SONG_PAGES_CONFLICT",
+      "BOT_PAGES_CONFLICT",
     );
     const key = keyHash("original-page");
     const proof = JSON.parse(
@@ -315,7 +315,7 @@ describe("no-wire immutable Music archive", () => {
   it("never archives pending reviews or raises their real concurrent capacity", async () => {
     const reviews = Array.from({ length: 128 }, (_, index) => closedReview(index, "pending"));
     const f = await fixture({ reviews });
-    await expect(f.propose()).rejects.toThrow("SONG_PAGES_LIMIT");
+    await expect(f.propose()).rejects.toThrow("BOT_PAGES_LIMIT");
     expect(((await f.persistence.load("owner")) as BotsPagesState).reviews).toEqual(reviews);
     expect(await f.persistence.archive.reviewRequest("owner", reviews[0]!.requestId)).toBeNull();
   });
@@ -360,7 +360,7 @@ describe("no-wire immutable Music archive", () => {
         expectedDigest: pending.digest,
         decision: "approve",
       }),
-    ).rejects.toThrow("SONG_PAGES_DENIED");
+    ).rejects.toThrow("BOT_PAGES_DENIED");
     expect(((await f.persistence.load("owner")) as BotsPagesState).pages).toHaveLength(0);
   });
 
@@ -375,7 +375,7 @@ describe("no-wire immutable Music archive", () => {
         draft,
         digest: hash({ draft, source }),
       }),
-    ).rejects.toThrow("SONG_PAGES_CONFLICT");
+    ).rejects.toThrow("BOT_PAGES_CONFLICT");
     expect(await f.persistence.archive.reviewRequest("owner", review.requestId)).toEqual(review);
     const key = keyHash(review.id);
     const target = path.join(
@@ -388,7 +388,7 @@ describe("no-wire immutable Music archive", () => {
     await writeFile(target, "{corrupt", "utf8");
     await expect(
       f.service.execute(f.owner, { action: "get_review", reviewId: review.id }),
-    ).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    ).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     expect(await readFile(target, "utf8")).toBe("{corrupt");
   });
 
@@ -403,10 +403,10 @@ describe("no-wire immutable Music archive", () => {
         name: "S",
         description: "",
       }),
-    ).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    ).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     await expect(
       f.service.execute(f.owner, { action: "get_review", reviewId: "review-0" }),
-    ).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    ).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
   });
 
   it.each(["approved", "declined"] as const)(
@@ -438,7 +438,7 @@ describe("no-wire immutable Music archive", () => {
       expect(await restart.waitForReview(f.agent, original.id, original.digest)).toEqual(original);
       await expect(
         restart.execute(f.agent, { ...request, content: "Changed original" }),
-      ).rejects.toThrow("SONG_PAGES_REVIEW_CHANGED");
+      ).rejects.toThrow("BOT_PAGES_REVIEW_CHANGED");
       await restart.execute(f.owner, {
         action: "bind_agent",
         agentId: "foreign",
@@ -449,7 +449,7 @@ describe("no-wire immutable Music archive", () => {
         expectedRevision: 0,
       });
       await expect(restart.execute({ ...f.agent, agentId: "foreign" }, request)).rejects.toThrow(
-        "SONG_PAGES_DENIED",
+        "BOT_PAGES_DENIED",
       );
       expect(await f.persistence.archive.reviewRequest("owner", original.requestId)).toEqual(
         original,

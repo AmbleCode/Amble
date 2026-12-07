@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 /**
  * ADR-0108 coverage guard. Every Chords owner RPC needs an explicit decision: agent tools that
- * control it, or a reason it is owner-only. A new `song.*.request` fails this test until someone
+ * control it, or a reason it is owner-only. A new `bot.*.request` fails this test until someone
  * records that decision, so a Chords control cannot ship UI-only by accident.
  *
  * `gap` means the owner wants a tool and none exists yet (docs/plan/chords-agent-control-20261103.md).
@@ -15,11 +15,11 @@ type Coverage =
   | { status: "owner-only"; reason: string };
 
 const COVERAGE: Record<string, Coverage> = {
-  "song.pages.request": {
+  "bot.pages.request": {
     status: "covered",
     tools: ["create_space_page", "edit_space_page", "list_space_pages", "read_space_page"],
   },
-  "song.bots.request": {
+  "bot.bots.request": {
     status: "partial",
     tools: [
       "assign_bot",
@@ -32,99 +32,99 @@ const COVERAGE: Record<string, Coverage> = {
     ],
     missing: "bot name, instructions, model and policy ceilings; Space delete (owner-only)",
   },
-  "song.pets.request": {
+  "bot.pets.request": {
     status: "partial",
     tools: ["add_pet", "set_bot_pet"],
     missing: "remove a pet from the library and read its sheet (owner-only)",
   },
-  "song.run-audit.request": { status: "gap", planned: "read-only run audit tool" },
-  "song.specialists.request": { status: "gap", planned: "publish and unpublish specialist" },
-  "song.account-specialists.request": { status: "gap", planned: "account specialist listing" },
-  "song.knowledge.request": {
+  "bot.run-audit.request": { status: "gap", planned: "read-only run audit tool" },
+  "bot.specialists.request": { status: "gap", planned: "publish and unpublish specialist" },
+  "bot.account-specialists.request": { status: "gap", planned: "account specialist listing" },
+  "bot.knowledge.request": {
     status: "covered",
     tools: ["read_bot_knowledge", "recall_bot_memories"],
   },
-  "song.workflows.request": {
+  "bot.workflows.request": {
     status: "partial",
     tools: ["create_schedule", "list_schedules", "update_schedule"],
     missing: "voice workflow settings",
   },
-  "song.connections.request": {
+  "bot.connections.request": {
     status: "partial",
     tools: ["list_bot_connections", "list_bot_connection_tools", "run_bot_connection_action"],
     missing: "enable a tool, Ask first policy, bind and unbind (widening: needs approval)",
   },
-  "song.responsibilities.request": {
+  "bot.responsibilities.request": {
     status: "covered",
     tools: ["create_bot_responsibility", "list_bot_responsibilities"],
   },
-  "song.runtime.request": {
+  "bot.runtime.request": {
     status: "covered",
     tools: ["get_bots_runtime", "set_bots_runtime_paused"],
   },
-  "song.learning.request": {
+  "bot.learning.request": {
     status: "covered",
     tools: ["propose_bot_learning", "read_bot_learning_evidence"],
   },
-  "song.computer.request": {
+  "bot.computer.request": {
     status: "partial",
     tools: ["get_bot_computer", "set_bot_computer_grant"],
     missing: "granting an external device or desktop source stays owner-only",
   },
-  "song.live-browser.request": {
+  "bot.live-browser.request": {
     status: "owner-only",
     reason: "Take-over and hand-back are owner-present by ADR-0103; bots use request_browser_help.",
   },
-  "song.tracking.request": {
+  "bot.tracking.request": {
     status: "owner-only",
     reason:
       "A Tracking is an Owner record for a Bot; creating, pausing, checking and removing one are Owner actions and agents have no path to the request (ADR-0179).",
   },
-  "song.room-transcript.request": {
+  "bot.room-transcript.request": {
     status: "owner-only",
     reason:
       "The room transcript merges a project's Bots' own conversations for the Owner; no Bot has a path to it, because a Bot reading another Bot's conversation would widen its access (ADR-0186).",
   },
-  "song.bot-desktop.request": {
+  "bot.bot-desktop.request": {
     status: "owner-only",
     reason:
       "Starting, taking over or stopping a bot's cloud desktop is the owner's own decision; it is gated by Cloud entitlement, Web Access, capacity and revocation.",
   },
-  "song.owner-approvals.request": {
+  "bot.owner-approvals.request": {
     status: "owner-only",
     reason: "Approving an agent-prepared change is the owner's own decision (ADR-0108).",
   },
-  "song.chords-memory.request": {
+  "bot.chords-memory.request": {
     status: "owner-only",
     reason:
       "Approving a bot's Memory proposal is the owner's own decision; bots only propose (add_memory, patch_memory, remove_memory).",
   },
-  "song.run-reflection.request": {
+  "bot.run-reflection.request": {
     status: "owner-only",
     reason:
       "Whether a bot gets a post-run reflection turn, and its limits, is the owner's decision; a bot must not be able to switch on its own extra turns (default off).",
   },
-  "song.research.request": {
+  "bot.research.request": {
     status: "covered",
     tools: ["read_bot_research", "record_bot_research"],
   },
-  "song.slack-tools.request": { status: "gap", planned: "Slack tool review" },
-  "song.bot-checkpoints.request": {
+  "bot.slack-tools.request": { status: "gap", planned: "Slack tool review" },
+  "bot.bot-checkpoints.request": {
     status: "owner-only",
     reason:
       "Snapshotting and restoring a Bot's working files is the Owner's own decision; no agent tool reaches the request, and the setting starts off (ADR-0319).",
   },
-  "song.bot-curator.request": {
+  "bot.bot-curator.request": {
     status: "owner-only",
     reason:
       "Deciding which skills are stale and requesting archival is the Owner's own decision; the curator submits reviewed proposals and no agent tool reaches the request (ADR-0319).",
   },
-  "song.bot-import.request": {
+  "bot.bot-import.request": {
     status: "owner-only",
     reason:
       "Reviewing an imported Bot package is the Owner's own decision; preview creates nothing and no agent tool reaches the request (ADR-0319).",
   },
-  "song.bot-memory-source.request": {
+  "bot.bot-memory-source.request": {
     status: "owner-only",
     reason:
       "Choosing, changing or removing the connected-app operation a Bot's memory copy comes from is the Owner's own decision; a Bot only reads the bounded copy (read_app_memory, ADR-0349).",
@@ -136,7 +136,7 @@ function ownerRpcs() {
     new URL("../../../../server/authorization/operation-permissions.ts", import.meta.url),
     "utf8",
   );
-  return [...new Set(source.match(/"song\.[a-z-]+\.request"/g) ?? [])]
+  return [...new Set(source.match(/"bot\.[a-z-]+\.request"/g) ?? [])]
     .map((name) => name.slice(1, -1))
     .sort();
 }

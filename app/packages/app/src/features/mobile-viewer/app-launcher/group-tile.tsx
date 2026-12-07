@@ -36,8 +36,14 @@ export function LauncherGroupTile({
   const slots = useMemo(() => members.slice(0, MINI_SLOTS), [members]);
   const rows = useMemo(
     () => [
-      [slots[0], slots[1]],
-      [slots[2], slots[3]],
+      [
+        { id: "0-0", member: slots[0] },
+        { id: "0-1", member: slots[1] },
+      ],
+      [
+        { id: "1-0", member: slots[2] },
+        { id: "1-1", member: slots[3] },
+      ],
     ],
     [slots],
   );
@@ -53,12 +59,12 @@ export function LauncherGroupTile({
         {({ pressed, hovered }) => (
           <>
             <View style={styles.folder}>
-              {rows.map((row, rowIndex) => (
-                <View key={rowIndex} style={styles.miniRow}>
-                  {row.map((member, columnIndex) =>
+              {rows.map((row) => (
+                <View key={row[0].id.slice(0, 1)} style={styles.miniRow}>
+                  {row.map(({ id, member }) =>
                     member ? (
                       <ProjectIconView
-                        key={member.projectViewKey}
+                        key={id}
                         iconDataUri={iconDataUriByKey.get(member.projectViewKey) ?? null}
                         initial={initialFor(member.projectName)}
                         projectViewKey={member.projectViewKey}
@@ -67,7 +73,7 @@ export function LauncherGroupTile({
                       />
                     ) : (
                       <View
-                        key={`empty-${rowIndex}-${columnIndex}`}
+                        key={id}
                         style={styles.miniSlot}
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"

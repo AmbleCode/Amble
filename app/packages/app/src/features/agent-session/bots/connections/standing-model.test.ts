@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongConnectionSnapshot } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionSnapshot } from "@getpaseo/protocol/bot-connections";
 import {
   standingElsewhere,
   standingFailure,
@@ -19,8 +19,8 @@ const entry = (patch: Partial<StandingEntry> = {}): StandingEntry => ({
   createdAt: 100,
   ...patch,
 });
-const snapshot = (standing?: SongConnectionSnapshot["standing"]) =>
-  ({ standing }) as unknown as SongConnectionSnapshot;
+const snapshot = (standing?: BotConnectionSnapshot["standing"]) =>
+  ({ standing }) as unknown as BotConnectionSnapshot;
 
 describe("standing approvals list model", () => {
   it("is not drawn when the host sends no list", () => {
@@ -58,8 +58,8 @@ describe("standing approvals list model", () => {
     expect(standingLastUsed(entry({ lastUsedAt: 250 }))).toBe(250);
   });
   it("a denied turn off is its own state", () => {
-    expect(standingFailure("SONG_CONNECTIONS_DENIED")).toBe("denied");
-    expect(standingFailure("SONG_CONNECTIONS_UNAVAILABLE")).toBe("failed");
+    expect(standingFailure("BOT_CONNECTIONS_DENIED")).toBe("denied");
+    expect(standingFailure("BOT_CONNECTIONS_UNAVAILABLE")).toBe("failed");
     expect(standingFailure(null)).toBe("failed");
   });
 });

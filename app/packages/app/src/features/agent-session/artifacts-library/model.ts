@@ -154,7 +154,7 @@ export function streamFromArtifactPage(page: FetchAgentTimelinePayload): StreamI
         ...(entry.turnId ? { turnId: entry.turnId } : {}),
       },
       timestamp: new Date(entry.timestamp),
-      timelineCursor: { epoch: page.epoch, seq: entry.seqEnd },
+      timelineCursor: { epoch: page.epoch, seq: entry.seqEnd, anchorSeq: entry.seqStart },
     })),
   );
 }

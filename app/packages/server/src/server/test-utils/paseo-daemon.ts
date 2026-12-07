@@ -30,6 +30,8 @@ interface TestPaseoDaemonOptions {
   listen?: string;
   listenPort?: number;
   getTailscaleNetwork?: () => TailscaleNetwork;
+  /** Tests that exercise the shared listener mechanics opt in; production stays main-only. */
+  allowExtraListeners?: boolean;
   logger?: Parameters<typeof createPaseoDaemon>[1];
   mcpEnabled?: boolean;
   mcpDebug?: boolean;
@@ -42,6 +44,8 @@ interface TestPaseoDaemonOptions {
   daemonStatusRpcCapability?: boolean;
   relayConfigCapability?: boolean;
   agentClients?: Partial<Record<AgentProvider, AgentClient>>;
+  /** Moves the plugin usage registry's clock; tests advance past the forced-refresh throttle. */
+  usageSourcesNow?: () => number;
   providerOverrides?: PaseoDaemonConfig["providerOverrides"];
   providerCatalogRefreshTimeoutMs?: PaseoDaemonConfig["providerCatalogRefreshTimeoutMs"];
   paseoHomeRoot?: string;
@@ -124,7 +128,9 @@ export async function createTestPaseoDaemon(
     const agentMcpAuthToken = randomUUID();
     const daemon = await createPaseoDaemon(config, logger, {
       agentMcpAuthToken,
+      usageSourcesNow: options.usageSourcesNow,
       getTailscaleNetwork: options.getTailscaleNetwork,
+      allowExtraListeners: options.allowExtraListeners,
       builtinPlugins: options.builtinPlugins ?? new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: options.lazyTerminalWorker ?? true,
       serverFeatureOverrides: {

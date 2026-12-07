@@ -10,13 +10,13 @@ export const BotsCreationReceiptSchema = z.strictObject({
 });
 export type BotsCreationReceipt = z.infer<typeof BotsCreationReceiptSchema>;
 const keyFor = (draftId: string) => {
-  if (!draftId.trim() || draftId.length > 120) throw new Error("SONG_CREATION_RECEIPT_INVALID");
-  return `amble-song-creation-receipt-v1:${encodeURIComponent(draftId)}`;
+  if (!draftId.trim() || draftId.length > 120) throw new Error("BOT_CREATION_RECEIPT_INVALID");
+  return `amble-bot-creation-receipt-v1:${encodeURIComponent(draftId)}`;
 };
 function parse(value: string, draftId: string) {
-  if (value.length > 4096) throw new Error("SONG_CREATION_RECEIPT_INVALID");
+  if (value.length > 4096) throw new Error("BOT_CREATION_RECEIPT_INVALID");
   const receipt = BotsCreationReceiptSchema.parse(JSON.parse(value));
-  if (receipt.draftId !== draftId) throw new Error("SONG_CREATION_RECEIPT_INVALID");
+  if (receipt.draftId !== draftId) throw new Error("BOT_CREATION_RECEIPT_INVALID");
   return receipt;
 }
 
@@ -60,7 +60,7 @@ export function createBotsCreationReceipts(storage: BotsDraftPolicyStorage) {
       const receipt = BotsCreationReceiptSchema.parse(raw);
       const previous = receipts[receipt.draftId];
       if (previous && JSON.stringify(previous) !== JSON.stringify(receipt))
-        throw new Error("SONG_CREATION_RECEIPT_CONFLICT");
+        throw new Error("BOT_CREATION_RECEIPT_CONFLICT");
       receipts = { ...receipts, [receipt.draftId]: receipt };
       publish();
     },
@@ -72,7 +72,7 @@ export function createBotsCreationReceipts(storage: BotsDraftPolicyStorage) {
           before !== null &&
           JSON.stringify(parse(before, receipt.draftId)) !== JSON.stringify(receipt)
         )
-          throw new Error("SONG_CREATION_RECEIPT_CONFLICT");
+          throw new Error("BOT_CREATION_RECEIPT_CONFLICT");
         if (before === null)
           await storage.setItem(keyFor(receipt.draftId), JSON.stringify(receipt));
         loaded.add(receipt.draftId);
@@ -111,7 +111,7 @@ export function createBotsCreationReceipts(storage: BotsDraftPolicyStorage) {
           value !== null &&
           JSON.stringify(parse(value, receipt.draftId)) !== JSON.stringify(receipt)
         )
-          throw new Error("SONG_CREATION_RECEIPT_CONFLICT");
+          throw new Error("BOT_CREATION_RECEIPT_CONFLICT");
         if (value !== null) await storage.removeItem(keyFor(receipt.draftId));
         const { [receipt.draftId]: _removed, ...rest } = receipts;
         receipts = rest;

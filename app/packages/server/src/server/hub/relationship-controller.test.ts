@@ -37,17 +37,15 @@ describe("Hub relationship", () => {
     expect(relationship.enrollmentAttempts()).toEqual([]);
   });
 
-  test("an authenticated external socket can manage the Hub relationship", async () => {
+  // Amble: a raw TCP socket from another machine never gets an owner session; network owners
+  // arrive through the paired LAN/overlay/relay listeners.
+  test("a raw socket from another machine cannot manage the Hub relationship", async () => {
     relationship = await HubRelationshipHarness.start();
 
-    const responses = await relationship.manageRelationshipFromExternalSocket();
+    const closed = await relationship.dialFromExternalAddress();
 
-    expect(responses.map((response) => response.type)).toEqual([
-      "hub.management.daemon.connect.response",
-      "hub.management.daemon.get_status.response",
-      "hub.management.daemon.disconnect.response",
-    ]);
-    expect(relationship.enrollmentAttempts()).toHaveLength(1);
+    expect(closed).toEqual({ code: 4003, reason: "OWNER_REPAIR_REQUIRED" });
+    expect(relationship.enrollmentAttempts()).toEqual([]);
     expect(relationship.relationshipFile()).toBeNull();
   });
 

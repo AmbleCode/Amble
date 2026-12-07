@@ -3,7 +3,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { createHostPetsStore, type HostPetsDependencies } from "./host-pets-store";
 
 // Phones and tablets do not import sheets themselves: they download the ones the person's
-// computers hold (songPets "get") into the app cache and draw from those files.
+// computers hold (botPets "get") into the app cache and draw from those files.
 const syncedKey = (serverId: string) => `amble-bot-pets-synced-v1:${serverId}`;
 
 function cacheDirectory(): Directory {

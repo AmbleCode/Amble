@@ -80,19 +80,19 @@ export function BotSelector({
         active={active}
         onPress={onPress}
         leadingSlot={option.id === CLEAR_ID ? undefined : avatar(option.id)}
-        testID={`song-bot-selector-option-${option.id}`}
+        testID={`bot-selector-option-${option.id}`}
       />
     ),
     [],
   );
   if (bots.length === 0) {
     return (
-      <View style={styles.empty} testID="song-bot-selector-empty">
+      <View style={styles.empty} testID="bot-selector-empty">
         <Text style={styles.emptyText} numberOfLines={1}>
           {t("No Bots yet")}
         </Text>
         {onNewBot ? (
-          <Button size="sm" variant="outline" onPress={onNewBot} testID="song-bot-selector-new">
+          <Button size="sm" variant="outline" onPress={onNewBot} testID="bot-selector-new">
             {t("New bot")}
           </Button>
         ) : null}
@@ -112,7 +112,7 @@ export function BotSelector({
       style={styles.trigger}
       accessibilityLabel={fullName ? t("Bot: {{name}}", { name: fullName }) : t("Choose a Bot")}
       accessibilityState={expanded}
-      testID="song-bot-selector"
+      testID="bot-selector"
     >
       {label}
     </Button>

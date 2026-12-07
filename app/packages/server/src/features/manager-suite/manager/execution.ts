@@ -23,6 +23,7 @@ import type {
 import type { ManagerExecutionFailureReceipt } from "./native-evidence/index.js";
 import { ManagerStore, type StoredManagerTask } from "./store.js";
 import { ManagerError } from "./errors.js";
+import { prepareReviewWithRetry } from "./review-preparation.js";
 import { managerDigest } from "./digest.js";
 import { progressTask, requireTask } from "./task-mutations.js";
 import { managerGraphGroups } from "./graph.js";
@@ -115,6 +116,8 @@ export class ManagerExecutionController {
   private readonly running = new Map<string, ManagerRunningExecution>();
   private readonly suspendedMessages = new Map<string, string>();
   private readonly remoteGuards = new Map<string, () => void>();
+  // A finished terminal keeps its identity guard but not the 5 s capture age (owner decision).
+  private readonly remoteTerminalGuards = new Map<string, () => void>();
   private readonly observations: ManagerExecutionObservations;
   private unsubscribeRemote?: () => void;
   readonly hooks: ManagerQueueHooks;
@@ -140,7 +143,10 @@ export class ManagerExecutionController {
       },
       validate: (snapshot, stored, record) => this.validateRemote(snapshot, stored, record),
       install: (observations) => {
-        for (const [id, guard] of observations) this.remoteGuards.set(id, guard);
+        for (const [id, guard] of observations) {
+          this.remoteGuards.set(id, guard);
+          this.remoteTerminalGuards.set(id, guard);
+        }
       },
       currentTerminals: (stored, authority, state) => {
         for (const record of state.records) {
@@ -1418,7 +1424,7 @@ export class ManagerExecutionController {
       );
     const row = record?.snapshot?.steps.find((candidate) => candidate.stepId === stepId);
     if (record?.phase !== "published" || !row || !["ready", "failed"].includes(row.state)) return;
-    const guard = this.remoteGuards.get(record.id);
+    const guard = this.remoteTerminalGuards.get(record.id) ?? this.remoteGuards.get(record.id);
     if (!guard || !row.inspection?.conversation) return;
     guard();
     const result = this.remoteTerminalEvidence(record, step, effective);
@@ -1857,6 +1863,10 @@ export class ManagerExecutionController {
       }
       this.store.remote.observe(record.id, current.snapshot);
       this.remoteGuards.set(record.id, current.assertCurrent);
+      this.remoteTerminalGuards.set(
+        record.id,
+        current.assertTerminalCurrent ?? current.assertCurrent,
+      );
       if (current.snapshot.runningDeadline !== undefined) this.armRemoteDeadline(stored.task);
     } catch (error) {
       if (initial) this.store.remote.mark(record.id, "uncertain");
@@ -2250,6 +2260,10 @@ export class ManagerExecutionController {
       this.validateRemote(observed.snapshot, stored, record);
       this.store.remote.observe(record.id, observed.snapshot);
       this.remoteGuards.set(record.id, observed.assertCurrent);
+      this.remoteTerminalGuards.set(
+        record.id,
+        observed.assertTerminalCurrent ?? observed.assertCurrent,
+      );
       return;
     }
     await ports.prepare?.(input, authority);
@@ -2302,6 +2316,10 @@ export class ManagerExecutionController {
       this.validateRemote(applied.snapshot, stored, record);
       this.store.remote.observe(record.id, applied.snapshot);
       this.remoteGuards.set(record.id, applied.assertCurrent);
+      this.remoteTerminalGuards.set(
+        record.id,
+        applied.assertTerminalCurrent ?? applied.assertCurrent,
+      );
     } catch (error) {
       this.store.remote.mark(record.id, "uncertain");
       throw error;
@@ -3431,6 +3449,10 @@ export class ManagerExecutionController {
       }
       this.store.remote.observe(graph.id, observed.snapshot);
       this.remoteGuards.set(graph.id, observed.assertCurrent);
+      this.remoteTerminalGuards.set(
+        graph.id,
+        observed.assertTerminalCurrent ?? observed.assertCurrent,
+      );
       current();
     }
     current();
@@ -3880,9 +3902,11 @@ export class ManagerExecutionController {
       );
       return;
     }
-    const packet = context
-      ? await this.ports.prepareExecutionReviewObjective!(task, attemptId, authority, context)
-      : await this.ports.prepareReviewObjective!(task, attemptId, authority);
+    const packet = await prepareReviewWithRetry(() =>
+      context
+        ? this.ports.prepareExecutionReviewObjective!(task, attemptId, authority, context)
+        : this.ports.prepareReviewObjective!(task, attemptId, authority),
+    );
     await this.validate(task, authority);
     this.current(authority);
     if (allocation.hostId !== this.store.hostId) {
@@ -3970,9 +3994,11 @@ export class ManagerExecutionController {
     const context = this.reviewContext(task);
     if (context && !this.ports.qualifyExecutionReview)
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-    const review = context
-      ? await this.ports.qualifyExecutionReview!({ ...input, executionContext: context })
-      : await this.ports.qualifyReview(input);
+    const review = await prepareReviewWithRetry(() =>
+      context
+        ? this.ports.qualifyExecutionReview!({ ...input, executionContext: context })
+        : this.ports.qualifyReview(input),
+    );
     if (
       review.attemptId !== queued.id ||
       review.resultRevision !== task.resultRevision ||
@@ -4085,6 +4111,10 @@ export class ManagerExecutionController {
         throw new ManagerError("MANAGER_RESULT_STALE");
       this.store.remote.observe(record.id, observed.snapshot);
       this.remoteGuards.set(record.id, observed.assertCurrent);
+      this.remoteTerminalGuards.set(
+        record.id,
+        observed.assertTerminalCurrent ?? observed.assertCurrent,
+      );
       if (record.role === "reviewer") {
         const qualify = record.executionReviewDispatch
           ? this.ports.remote.qualifyExecutionReview
@@ -4234,6 +4264,7 @@ export class ManagerExecutionController {
       await this.ports.remote.cancel(this.remoteInput(remote, stored), authority);
       this.store.remote.mark(remote.id, "cancelled");
       this.remoteGuards.delete(remote.id);
+      this.remoteTerminalGuards.delete(remote.id);
     }
     for (const record of this.store.execution.list(taskId)) {
       if (record.principal.principalKey !== authority.principalKey)
@@ -4738,6 +4769,7 @@ export class ManagerExecutionController {
     this.unsubscribeRemote?.();
     this.unsubscribeRemote = undefined;
     this.remoteGuards.clear();
+    this.remoteTerminalGuards.clear();
     this.running.clear();
     this.suspendedMessages.clear();
     for (const id of this.timers.keys()) this.clearTimer(id);

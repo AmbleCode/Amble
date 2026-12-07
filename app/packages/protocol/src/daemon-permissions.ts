@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted by Amble from messages.ts; permission values and existing exports are unchanged.
 import { z } from "zod";
 

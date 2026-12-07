@@ -68,11 +68,11 @@ vi.mock("@/plugins/registry", () => {
 });
 // The shared stub renders nothing; saved charts must paint real SVG nodes in Chromium.
 vi.mock("react-native-svg", async () => {
-  const { createElement } = await import("react");
+  const { createElement: createReactElement } = await import("react");
   const host =
     (tag: string) =>
     ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) =>
-      createElement(tag, props, children);
+      createReactElement(tag, props, children);
   return {
     default: host("svg"),
     Svg: host("svg"),
@@ -96,7 +96,8 @@ vi.mock("expo-file-system", () => ({ File: vi.fn(), Directory: vi.fn(), Paths: {
 vi.mock("expo-file-system/legacy", () => ({}));
 vi.mock("expo-sharing", () => ({ isAvailableAsync: vi.fn(), shareAsync: vi.fn() }));
 vi.mock("@/hooks/use-file-download", () => ({ useFileDownload: () => vi.fn() }));
-vi.mock("@/features/file-previews/local-video-preview", () => ({
+vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/file-previews/local-video-preview")>()),
   isVideoFilePath: () => false,
   isImageFilePath: () => false,
   LocalVideoViewer: () => null,

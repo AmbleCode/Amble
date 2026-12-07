@@ -20,7 +20,7 @@ import type {
   TextProps,
 } from "react-native";
 import type { PluginIconProps } from "../icons.js";
-import type { PluginIcon } from "./contracts.js";
+import type { PluginIcon, PluginProviderIconProps } from "./contracts.js";
 
 export interface ModalProps {
   title: string;
@@ -61,6 +61,8 @@ export type IconProps = Partial<PluginIconProps> &
   ({ name: string; icon?: never } | { icon: PluginIcon; name?: never });
 
 export declare const Icon: ComponentType<IconProps>;
+/** Renders Amble's icon for a built-in, catalog, or plugin-provided agent provider. */
+export declare const ProviderIcon: ComponentType<PluginProviderIconProps>;
 export declare const Modal: ModalComponent;
 export declare function useToast(): ToastApi;
 export interface StreamedTextProps extends Omit<TextProps, "children"> {
@@ -71,6 +73,7 @@ export interface StreamedTextProps extends Omit<TextProps, "children"> {
 export declare const StreamedText: ComponentType<StreamedTextProps>;
 
 export type { PluginIconProps } from "../icons.js";
+export type { PluginProviderIconProps } from "./contracts.js";
 
 /** React Native scrolling with the host's sheet gestures when rendered inside a sheet. */
 export declare const ScrollView: ForwardRefExoticComponent<

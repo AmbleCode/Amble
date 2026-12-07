@@ -254,9 +254,9 @@ describe("provenance", () => {
   });
 
   test("bundles only skills with a verified licence", () => {
-    const own = ["design-review", "design-brief", "creative-director", "design-md"];
+    const own = new Set(["design-review", "design-brief", "creative-director", "design-md"]);
     for (const skill of provenance.skills) {
-      if (own.includes(skill.id)) continue;
+      if (own.has(skill.id)) continue;
       expect(skill.files.some((file) => /^LICENSE(\.txt)?$/u.test(file))).toBe(true);
       if (skill.license === "MIT") expect(skill.copyright).toMatch(/Copyright/u);
     }

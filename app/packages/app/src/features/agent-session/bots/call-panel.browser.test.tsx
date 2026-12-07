@@ -73,12 +73,12 @@ test.each([
   voiceState.value = { ...voiceState.value, phase: "playing", isMuted: false };
   const view = await render(width, height);
   try {
-    expect(view.container.querySelector('[data-testid="song-call-orb-speaking"]')).not.toBeNull();
+    expect(view.container.querySelector('[data-testid="bot-call-orb-speaking"]')).not.toBeNull();
     expect(
-      view.container.querySelector('[data-testid="song-call-turn-you"]')?.textContent,
+      view.container.querySelector('[data-testid="bot-call-turn-you"]')?.textContent,
     ).toContain("What is on today?");
-    expect(view.container.querySelector('[data-testid="song-call-turn-bot"]')).not.toBeNull();
-    const actions = view.container.querySelector('[data-testid="song-call-panel-actions"]');
+    expect(view.container.querySelector('[data-testid="bot-call-turn-bot"]')).not.toBeNull();
+    const actions = view.container.querySelector('[data-testid="bot-call-panel-actions"]');
     expect(actions?.textContent).toContain("End call");
     // The dock stays inside the pane at every size.
     const box = actions!.getBoundingClientRect();
@@ -92,13 +92,13 @@ test.each([
 test("a muted call shows its state, and an ended call offers Call again", async () => {
   voiceState.value = { ...voiceState.value, phase: "listening", isMuted: true };
   let view = await render(420, 760);
-  expect(view.container.querySelector('[data-testid="song-call-orb-muted"]')).not.toBeNull();
+  expect(view.container.querySelector('[data-testid="bot-call-orb-muted"]')).not.toBeNull();
   expect(view.container.textContent).toContain("Microphone muted");
   view.cleanup();
 
   voiceState.value = { ...voiceState.value, phase: "disabled", callStartedAt: null };
   view = await render(420, 760);
-  expect(view.container.querySelector('[data-testid="song-call-orb-ended"]')).not.toBeNull();
+  expect(view.container.querySelector('[data-testid="bot-call-orb-ended"]')).not.toBeNull();
   expect(view.container.textContent).toContain("Call again");
   view.cleanup();
 });
@@ -113,13 +113,13 @@ test.each([
   // The computer confirmed the bot's voice: nothing to explain.
   voiceState.value = { ...base, botVoiceStatus: "applied" };
   let view = await render(width, height, kokoro);
-  expect(view.container.querySelector('[data-testid="song-call-panel-voice-notice"]')).toBeNull();
+  expect(view.container.querySelector('[data-testid="bot-call-panel-voice-notice"]')).toBeNull();
   view.cleanup();
 
   // The computer did not confirm it: say the default voice is speaking, inside the pane.
   voiceState.value = { ...base, botVoiceStatus: "default" };
   view = await render(width, height, kokoro);
-  const note = view.container.querySelector('[data-testid="song-call-panel-voice-notice"]');
+  const note = view.container.querySelector('[data-testid="bot-call-panel-voice-notice"]');
   expect(note?.textContent).toContain("default voice");
   expect(note!.getBoundingClientRect().right).toBeLessThanOrEqual(width + 40);
   view.cleanup();
@@ -128,17 +128,17 @@ test.each([
   voiceState.value = { ...base, botVoiceStatus: "none" };
   view = await render(width, height, { ...dot, voice: "com.apple.voice.Samantha" });
   expect(
-    view.container.querySelector('[data-testid="song-call-panel-voice-notice"]')?.textContent,
+    view.container.querySelector('[data-testid="bot-call-panel-voice-notice"]')?.textContent,
   ).toContain("this device only");
   view.cleanup();
 
   // No bot voice chosen: no note, and an ended call shows none either.
   voiceState.value = { ...base, botVoiceStatus: "none" };
   view = await render(width, height, dot);
-  expect(view.container.querySelector('[data-testid="song-call-panel-voice-notice"]')).toBeNull();
+  expect(view.container.querySelector('[data-testid="bot-call-panel-voice-notice"]')).toBeNull();
   view.cleanup();
   voiceState.value = { ...base, phase: "disabled", callStartedAt: null, botVoiceStatus: "none" };
   view = await render(width, height, { ...dot, voice: "com.apple.voice.Samantha" });
-  expect(view.container.querySelector('[data-testid="song-call-panel-voice-notice"]')).toBeNull();
+  expect(view.container.querySelector('[data-testid="bot-call-panel-voice-notice"]')).toBeNull();
   view.cleanup();
 });

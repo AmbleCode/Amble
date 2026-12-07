@@ -9,7 +9,7 @@ const catalog = [
     requirements: { lyre: ">=0.1.7 <0.2.0", capabilities: ["plugin-dictation-audio-v1"] },
   },
 ];
-type CatalogClient = {
+interface CatalogClient {
   appVersion: string | null;
   delivery: { currentSource?: object };
   clientSources: Map<object, { appVersion: string | null; capabilities: Set<ClientCapability> }>;
@@ -17,7 +17,7 @@ type CatalogClient = {
   pluginRuntime: { catalog(): typeof catalog };
   supports: Session["supports"];
   supportsForSource: Session["supportsForSource"];
-};
+}
 // Exercise the actual Session catalog and source-capability methods without
 // constructing a host, filesystem, plugin runtime or provider.
 const selectCatalog = (

@@ -49,7 +49,7 @@ export function useEventTriggerSlot(input: {
   // conversation changed or the host refuses.
   const prepare = useCallback(async () => {
     const target = botsConversationTarget(chat, dot);
-    if (!target) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+    if (!target) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
     const runtime = getHostRuntimeStore();
     const isCurrent = () =>
       latest.current.chat.agentId === agentId && latest.current.dot.id === dot.id;
@@ -59,7 +59,7 @@ export function useEventTriggerSlot(input: {
       isCurrent,
     });
     await prepareBotsSchedule(target, { validate: async () => validated });
-    if (!isCurrent()) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+    if (!isCurrent()) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
   }, [agentId, chat, dot]);
   const model = useEventTriggers(supported && active ? client : null, agentId, prepare);
   const form = useCallback(

@@ -763,25 +763,59 @@ function ConnectionSheet({
     if (setupUrl) void openExternalUrl(setupUrl);
   }, [setupUrl]);
 
-  const footer = (
-    <View style={styles.sheetFooter}>
-      <ConnectionFooterAction
-        connection={connection}
-        action={action}
-        installed={installed}
-        waiting={waiting}
-        busy={busy}
-        tokenReady={token.trim().length > 0}
-        controlSize={controlSize}
-        starting={startingProviderId === connection.providerId}
-        canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
-        hidden={needsClient}
-        onSave={handleSavePress}
-        onRemove={handleRemovePress}
-        onReopen={handleReopenPress}
-        onConnect={handleConnectPress}
-      />
-    </View>
+  const footer = useMemo(
+    () => (
+      <View style={styles.sheetFooter}>
+        <ConnectionFooterAction
+          connection={connection}
+          action={action}
+          installed={installed}
+          waiting={waiting}
+          busy={busy}
+          tokenReady={token.trim().length > 0}
+          controlSize={controlSize}
+          starting={startingProviderId === connection.providerId}
+          canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+          hidden={needsClient}
+          onSave={handleSavePress}
+          onRemove={handleRemovePress}
+          onReopen={handleReopenPress}
+          onConnect={handleConnectPress}
+        />
+      </View>
+    ),
+    [
+      connection,
+      action,
+      installed,
+      waiting,
+      busy,
+      token,
+      controlSize,
+      startingProviderId,
+      canStartOAuthOnThisDevice,
+      needsClient,
+      handleSavePress,
+      handleRemovePress,
+      handleReopenPress,
+      handleConnectPress,
+    ],
+  );
+  const revealControl = useMemo(
+    () => (
+      <Button
+        variant="ghost"
+        size={controlSize}
+        onPress={toggleReveal}
+        disabled={busy}
+        testID={`service-connection-${connection.providerId}-reveal`}
+      >
+        {revealed
+          ? t("settings.integrations.connection.hideToken")
+          : t("settings.integrations.connection.showToken")}
+      </Button>
+    ),
+    [controlSize, toggleReveal, busy, connection.providerId, revealed, t],
   );
 
   return (
@@ -838,19 +872,7 @@ function ConnectionSheet({
               hint={tokenHint}
               error={error}
               testID={`service-connection-${connection.providerId}-token`}
-              trailing={
-                <Button
-                  variant="ghost"
-                  size={controlSize}
-                  onPress={toggleReveal}
-                  disabled={busy}
-                  testID={`service-connection-${connection.providerId}-reveal`}
-                >
-                  {revealed
-                    ? t("settings.integrations.connection.hideToken")
-                    : t("settings.integrations.connection.showToken")}
-                </Button>
-              }
+              trailing={revealControl}
             >
               <FormTextInput
                 size={controlSize}

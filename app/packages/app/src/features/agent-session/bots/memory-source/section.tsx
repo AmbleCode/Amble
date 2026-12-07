@@ -6,8 +6,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { SongBotMemorySourceView } from "@getpaseo/protocol/song-bot-memory-source";
-import type { SongConnectionCatalog } from "@getpaseo/protocol/song-connections";
+import type { BotMemorySourceView } from "@getpaseo/protocol/bot-memory-source";
+import type { BotConnectionCatalog } from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
@@ -45,7 +45,7 @@ function AddSource({
   active,
   onDone,
 }: {
-  catalog: SongConnectionCatalog | null;
+  catalog: BotConnectionCatalog | null;
   memory: Memory;
   active: boolean;
   onDone(): void;
@@ -141,7 +141,7 @@ function AddSource({
   );
 }
 
-function SavedSource({ source }: { source: SongBotMemorySourceView }) {
+function SavedSource({ source }: { source: BotMemorySourceView }) {
   const tx = useMemoryText();
   const when = (at: number) => new Date(at).toLocaleString();
   return (
@@ -186,7 +186,7 @@ export function BotAppMemorySection({
 }: {
   target: BotAppMemoryTarget;
   /** The app chosen above in the same panel; null until one is. */
-  catalog: SongConnectionCatalog | null;
+  catalog: BotConnectionCatalog | null;
   ports: BotAppMemoryPorts;
   confirm(input: {
     title: string;

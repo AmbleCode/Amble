@@ -259,35 +259,38 @@ export function createWatchController(ports: WatchPorts) {
       queue.remove(entry.id);
       busy.add(entry.targetKey);
       queuedInFlight += 1;
-      void Promise.resolve()
-        .then(async () => {
-          const current = ports
-            .readTargets()
-            .find((row) => key(row) === entry.targetKey && row.identity === entry.identity);
-          if (
-            disposed ||
-            !current ||
-            current.identity !== entry.identity ||
-            ports.busy?.(current) === true ||
-            !canSendQueued(current)
-          ) {
-            queueResults.set(entry.targetKey, { result: "unknown", at: ports.now() });
-            return;
-          }
-          try {
-            await ports.send(current, entry.text, entry.messageId);
-            queueResults.set(entry.targetKey, {
-              result: disposed ? "unknown" : "sent",
-              at: ports.now(),
-            });
-          } catch {
-            // Raw host errors can carry content. The note is not retried.
-            queueResults.set(entry.targetKey, { result: "unknown", at: ports.now() });
-          } finally {
-            busy.delete(entry.targetKey);
-          }
+      void (async () => {
+        await Promise.resolve();
+        const current = ports
+          .readTargets()
+          .find((row) => key(row) === entry.targetKey && row.identity === entry.identity);
+        if (
+          disposed ||
+          !current ||
+          current.identity !== entry.identity ||
+          ports.busy?.(current) === true ||
+          !canSendQueued(current)
+        ) {
+          queueResults.set(entry.targetKey, { result: "unknown", at: ports.now() });
+          return void 0;
+        }
+        try {
+          await ports.send(current, entry.text, entry.messageId);
+          queueResults.set(entry.targetKey, {
+            result: disposed ? "unknown" : "sent",
+            at: ports.now(),
+          });
+        } catch {
+          // Raw host errors can carry content. The note is not retried.
+          queueResults.set(entry.targetKey, { result: "unknown", at: ports.now() });
+        } finally {
+          busy.delete(entry.targetKey);
+        }
+        return void 0;
+      })()
+        .catch(() => {
+          return void 0;
         })
-        .catch(() => {})
         .finally(() => {
           queuedInFlight -= 1;
           reportQueue();
@@ -448,7 +451,10 @@ export function createWatchController(ports: WatchPorts) {
   function retire() {
     endVoice();
     const call = ports.liveCall?.current();
-    if (call) void ports.liveCall?.end(call.id).catch(() => {});
+    if (call)
+      void ports.liveCall?.end(call.id).catch(() => {
+        return undefined;
+      });
   }
 
   /** Forgets every binding and returns the empty snapshot that clears the watch. */

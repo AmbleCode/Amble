@@ -31,7 +31,10 @@ async function host(key: ReturnType<typeof generateKeyPair>) {
   return (server.address() as { port: number }).port;
 }
 
-type Events = { onopen: () => void; onmessage: (data: string | ArrayBuffer) => void };
+interface Events {
+  onopen: () => void;
+  onmessage: (data: string | ArrayBuffer) => void;
+}
 type Open = (
   transport: Transport,
   pinned: string,
@@ -93,6 +96,7 @@ async function echo(port: number, pinned: string, open: Open, timeoutMs = 4000) 
       }).then((created) => {
         channel = created;
         ping();
+        return undefined;
       }, reject);
     });
   } finally {

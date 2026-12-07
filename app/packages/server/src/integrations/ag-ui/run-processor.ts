@@ -48,12 +48,21 @@ export type RunOutcome =
   | { type: "interrupted"; interrupts: OpenInterrupt[] }
   | { type: "failed"; code: AgUiDiagnosticCode; message?: string };
 
-const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
+function stripControlCharacters(value: string): string {
+  let output = "";
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f)) continue;
+    if (code === 0x7f) continue;
+    output += character;
+  }
+  return output;
+}
 
 /** Remote text is untrusted: strip control characters and cap the length. */
 export function cleanRemoteText(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
-  const cleaned = value.replace(CONTROL, "");
+  const cleaned = stripControlCharacters(value);
   return cleaned.length > max ? `${cleaned.slice(0, max)}...` : cleaned;
 }
 

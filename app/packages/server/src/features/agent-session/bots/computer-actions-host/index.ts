@@ -22,7 +22,7 @@ export interface BotsComputerHostPorts extends Omit<BotsComputerPorts, "persiste
    */
   recordedDotId(agentId: string): Promise<string | null>;
 }
-/** Host-stamped canonical Song enrollment, exact workspace and existing browser owner. */
+/** Host-stamped canonical Bot enrollment, exact workspace and existing browser owner. */
 export function createBotsComputerHost(ports: BotsComputerHostPorts) {
   const binding = async (access: BotsComputerAccess, agentId: string) => {
     if (

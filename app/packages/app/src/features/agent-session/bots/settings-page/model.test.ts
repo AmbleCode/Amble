@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
-  SongBotAccessRequest,
-  SongBotAccessResult,
-  SongBotAccessSnapshot,
-} from "@getpaseo/protocol/song-connections";
+  BotAccessRequest,
+  BotAccessResult,
+  BotAccessSnapshot,
+} from "@getpaseo/protocol/bot-connections";
 import { emptyDotsData, type DotsData } from "../model";
 import {
   botSettingsRows,
@@ -13,14 +13,14 @@ import {
 } from "./model";
 
 const revision = (letter: string) => letter.repeat(64);
-const snapshot = (letter = "a", extra: Partial<SongBotAccessSnapshot> = {}) => ({
+const snapshot = (letter = "a", extra: Partial<BotAccessSnapshot> = {}) => ({
   revision: revision(letter),
   host: { mode: "off" as const },
   connections: [],
   bots: [],
   ...extra,
 });
-const answer = (access: SongBotAccessSnapshot): SongBotAccessResult => ({
+const answer = (access: BotAccessSnapshot): BotAccessResult => ({
   type: "bot-access",
   access,
 });
@@ -34,7 +34,7 @@ function deferred<T>() {
 
 describe("computer-wide Bot settings", () => {
   it("loads, then saves each change against the view it was made on", async () => {
-    const request = vi.fn(async (input: SongBotAccessRequest) =>
+    const request = vi.fn(async (input: BotAccessRequest) =>
       answer(snapshot(input.action === "access_read" ? "a" : "b", { host: { mode: "ask" } })),
     );
     const model = createBotAccessModel({ request });
@@ -51,8 +51,8 @@ describe("computer-wide Bot settings", () => {
   });
 
   it("sends one change at a time and never queues a second", async () => {
-    const first = deferred<SongBotAccessResult>();
-    const request = vi.fn(async (input: SongBotAccessRequest) =>
+    const first = deferred<BotAccessResult>();
+    const request = vi.fn(async (input: BotAccessRequest) =>
       input.action === "access_read" ? answer(snapshot()) : first.promise,
     );
     const model = createBotAccessModel({ request });
@@ -69,8 +69,8 @@ describe("computer-wide Bot settings", () => {
 
   it("re-reads and says so when the settings changed elsewhere", async () => {
     let reads = 0;
-    const request = vi.fn(async (input: SongBotAccessRequest) => {
-      if (input.action !== "access_read") throw new Error("SONG_CONNECTIONS_CONFLICT");
+    const request = vi.fn(async (input: BotAccessRequest) => {
+      if (input.action !== "access_read") throw new Error("BOT_CONNECTIONS_CONFLICT");
       reads += 1;
       return answer(snapshot(reads === 1 ? "a" : "c"));
     });
@@ -79,14 +79,14 @@ describe("computer-wide Bot settings", () => {
     await model.change({ action: "access_set_host", mode: "off" });
     expect(model.getState()).toMatchObject({
       status: "loaded",
-      error: "SONG_CONNECTIONS_CONFLICT",
+      error: "BOT_CONNECTIONS_CONFLICT",
       access: { revision: revision("c") },
     });
   });
 
   it("re-reads after a change whose outcome is unknown, without sending it again", async () => {
     let reads = 0;
-    const request = vi.fn(async (input: SongBotAccessRequest) => {
+    const request = vi.fn(async (input: BotAccessRequest) => {
       if (input.action !== "access_read") throw new Error("connection closed");
       reads += 1;
       return answer(snapshot(reads === 1 ? "a" : "d"));
@@ -99,25 +99,25 @@ describe("computer-wide Bot settings", () => {
       "access_set_host",
       "access_read",
     ]);
-    expect(model.getState().error).toBe("SONG_CONNECTIONS_UNAVAILABLE");
+    expect(model.getState().error).toBe("BOT_CONNECTIONS_UNAVAILABLE");
   });
 
   it("is failed, not empty, when the settings cannot be read", async () => {
     const model = createBotAccessModel({
       request: async () => {
-        throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+        throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
       },
     });
     await model.load();
     expect(model.getState()).toMatchObject({
       status: "failed",
       access: null,
-      error: "SONG_CONNECTIONS_UNAVAILABLE",
+      error: "BOT_CONNECTIONS_UNAVAILABLE",
     });
   });
 
   it("ignores an answer that arrives after the page is gone", async () => {
-    const read = deferred<SongBotAccessResult>();
+    const read = deferred<BotAccessResult>();
     const model = createBotAccessModel({ request: async () => read.promise });
     const listener = vi.fn();
     model.subscribe(listener);

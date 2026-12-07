@@ -39,7 +39,7 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
-import { createBotsKnowledgeHost } from "../knowledge-host/index.js";
+import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -49,7 +49,7 @@ import {
 } from "../../../chat-agents/slack-agent/index.js";
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
 import { createSlackHostTransport } from "../../../../integrations/slack/index.js";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createCoordinatorHost } from "../coordinator/index.js";
 import { createBotChatCheck } from "../chat-membership/index.js";
@@ -152,7 +152,6 @@ import {
 } from "../computer-actions-host/index.js";
 import { FileBotsLearningPersistence, BotsLearningService } from "../learning/index.js";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "../turn-admission/index.js";
-import { createAgentDurableTimelineStore } from "../../../../server/agent/agent-durable-timeline-store.js";
 import { RemoteOwnerAdmission } from "../../../remote-routes/remote-access/index.js";
 import { WebAccessService } from "../../../browser-access/web-access/index.js";
 import { AccountAccessStore } from "../../../pairing/account-access/index.js";
@@ -268,7 +267,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentCeiling: async (agentId) => (await botsSlackTools?.pagesCeiling(agentId)) ?? null,
     authorizeScopedAgent: async (scope) =>
       (await botsSlackTools?.authorizeScopedAgent(scope)) === true,
-    directory: path.join(config.paseoHome, "song", "pages"),
+    directory: path.join(config.paseoHome, "bot", "pages"),
     onBindingInvalidated: (agentId) => botsResponsibilitiesHost?.invalidateAgent(agentId),
     onBindingChanged: (agentId) => invalidateBotsBinding(agentId),
     agentScope: async (agentId) => {
@@ -309,10 +308,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { epoch: snapshot.epoch, sequence: snapshot.sequence, rows: snapshot.rows };
     },
   });
-  // Canonical timeline store for reads that must never launch or resume a provider.
-  const committedAgentTimeline = createAgentDurableTimelineStore(
-    path.join(config.agentStoragePath, ".timeline", "canonical.v1.sqlite"),
-  );
   const readMessageAgent = async (agentId: string) =>
     agentManager.getAgent(agentId) ?? (await agentStorage.get(agentId));
   const botsPageMembership = async (agentId: string) => {
@@ -340,14 +335,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // ADR-0319: per-Bot working-file checkpoints in a private shadow git tree. Off by default;
   // snapshots at turn start because the host has no before-write interception point.
   const botsCheckpoints = new BotsCheckpointsService({
-    shadowRoot: path.join(config.paseoHome, "song", "bot-checkpoints"),
+    shadowRoot: path.join(config.paseoHome, "bot", "bot-checkpoints"),
     otherFolders: botFolderPlaces(config.paseoHome),
     readSettings: () => daemonConfigStore.getBotCheckpoints(),
     saveSettings: (next) => daemonConfigStore.saveBotCheckpoints(next),
     resolveBotWorkspace: async (botId) => {
       const agent = await readMessageAgent(botId);
       if (!agent || ("archivedAt" in agent && agent.archivedAt) || !agent.workspaceId) return null;
-      if (!readSongAgentDescriptor(agent.labels ?? {})) return null;
+      if (!readBotAgentDescriptor(agent.labels ?? {})) return null;
       const workspace = await workspaceRegistry.get(agent.workspaceId);
       if (!workspace || workspace.archivedAt) return null;
       return { workspaceId: workspace.workspaceId, cwd: workspace.cwd };
@@ -357,7 +352,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const stopBotCheckpoints = agentManager.subscribe(
     (event) => {
       if (event.type !== "agent_stream" || event.event.type !== "turn_started") return;
-      if (!readSongAgentDescriptor(agentManager.getAgent(event.agentId)?.labels ?? {})) return;
+      if (!readBotAgentDescriptor(agentManager.getAgent(event.agentId)?.labels ?? {})) return;
       void botsCheckpoints.snapshotOnTurnStart(event.agentId);
     },
     { replayState: false },
@@ -368,7 +363,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       const agents = [...agentManager.listAgents(), ...(await agentStorage.listAll())];
       return agents
         .filter((agent) => !("archivedAt" in agent && agent.archivedAt) && agent.workspaceId)
-        .filter((agent) => readSongAgentDescriptor(agent.labels ?? {}))
+        .filter((agent) => readBotAgentDescriptor(agent.labels ?? {}))
         .map((agent) => agent.id);
     },
     log: (code, detail) => logger.warn({ code, ...detail }, "Bot daily copy"),
@@ -382,7 +377,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       if (seen.has(agent.id)) continue;
       seen.add(agent.id);
       if (("archivedAt" in agent && agent.archivedAt) || !agent.workspaceId) continue;
-      if (!readSongAgentDescriptor(agent.labels ?? {})) continue;
+      if (!readBotAgentDescriptor(agent.labels ?? {})) continue;
       const workspace = await workspaceRegistry.get(agent.workspaceId);
       if (workspace?.projectId) ids.add(workspace.projectId);
     }
@@ -393,7 +388,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     saveSettings: (next) => daemonConfigStore.saveBotCurator(next),
     listSkills: async () => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const rows: CuratorSkillRecord[] = [];
       for (const projectId of await curatorProjectIds()) {
         const [installed, proposals] = await Promise.all([
@@ -437,7 +432,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     isProposed: async (skill) => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const pending = await authoring.listProposals({
         projectId: skill.projectId,
         status: "pending",
@@ -451,13 +446,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     submitArchiveProposal: async (skill) => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const installed = await authoring.listSkills(
         skill.scope,
         skill.scope === "project" ? skill.projectId : undefined,
       );
       const current = installed.find((row) => row.name === skill.skillName);
-      if (!current) throw new Error("SONG_BOT_CURATOR_NOT_FOUND");
+      if (!current) throw new Error("BOT_CURATOR_NOT_FOUND");
       const receipt = await authoring.submitSkillProposal({
         action: "archive",
         skillName: skill.skillName,
@@ -481,7 +476,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     listArchived: async () => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const rows = await authoring.listProposals({ status: "approved" });
       return rows
         .filter((proposal) => proposal.action === "archive" && proposal.origin === "curator")
@@ -495,7 +490,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     requestRestore: async (proposalId) => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const review = await authoring.getReview(proposalId);
       const proposal = review.proposal;
       if (
@@ -504,7 +499,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         proposal.origin !== "curator" ||
         proposal.beforeContent === null
       )
-        throw new Error("SONG_BOT_CURATOR_NOT_FOUND");
+        throw new Error("BOT_CURATOR_NOT_FOUND");
       const receipt = await authoring.submitSkillProposal({
         action: "create",
         skillName: proposal.skillName,
@@ -526,22 +521,22 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const botsImport = new BotsImportService();
   const botsRuntime: BotsRuntimeService = new BotsRuntimeService({
-    persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "song", "runtime")),
-    isSongAgent: async (ownerId, agentId): Promise<boolean> =>
-      (await botsPageMembership(agentId)) || botsWorkflows.isSongAgent(ownerId, agentId),
+    persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
+    isBotAgent: async (ownerId, agentId): Promise<boolean> =>
+      (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
     activeOperations: async (ownerId) => {
       const rows: BotsRuntimeActiveOperation[] = [];
       for (const agent of agentManager.listAgents()) {
-        const run = agentManager.getSongRunIdentity(agent.id);
-        if (!run || !(await botsRuntime.isSongAgent(ownerId, agent.id))) continue;
+        const run = agentManager.getBotRunIdentity(agent.id);
+        if (!run || !(await botsRuntime.isBotAgent(ownerId, agent.id))) continue;
         rows.push({
           id: agent.id,
           kind: "turn",
           stop: async () => {
-            const result = await agentManager.cancelSongRunIfCurrent(agent.id, run.runToken);
+            const result = await agentManager.cancelBotRunIfCurrent(agent.id, run.runToken);
             if (result.status === "not_current" || result.status === "not_running")
               return "not_current" as const;
-            if (result.status === "refused") throw new Error("SONG_RUNTIME_STOP_FAILED");
+            if (result.status === "refused") throw new Error("BOT_RUNTIME_STOP_FAILED");
             return "stopped" as const;
           },
         });
@@ -551,7 +546,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const botsWorkflows: BotsWorkflowsService = new BotsWorkflowsService({
     runtime: botsRuntime,
-    persistence: new FileBotsWorkflowsPersistence(path.join(config.paseoHome, "song", "workflows")),
+    persistence: new FileBotsWorkflowsPersistence(path.join(config.paseoHome, "bot", "workflows")),
     listSlackConnections: () => botsSlackConnections(),
   });
   const slackEndpoint =
@@ -583,15 +578,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
                 .providerDefinitions[provider],
             chatTools: {
               prepare: (context) => {
-                if (!botsSlackTools) throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
+                if (!botsSlackTools) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
                 return botsSlackTools.adapter.prepare(context);
               },
               admit: (context) => {
-                if (!botsSlackTools) throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
+                if (!botsSlackTools) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
                 return botsSlackTools.adapter.admit(context);
               },
               authorize: (connection, job, conversation) => {
-                if (!botsSlackTools) throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
+                if (!botsSlackTools) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
                 return botsSlackTools.adapter.authorize(connection, job, conversation);
               },
             },
@@ -608,18 +603,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     invalidateAgent: (agentId) => invalidateBotsResearch(agentId),
     canDistill: async (access, agentId, dotId) =>
       (await botsLearningService?.isConfiguredCollector(access, agentId, dotId)) === true,
-    directory: path.join(config.paseoHome, "song", "knowledge"),
+    directory: path.join(config.paseoHome, "bot", "knowledge"),
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     skills: orchestrationSkills,
-    readThreadStamp: async (agentId) => {
-      if (agentManager.getAgent(agentId)) {
-        const stamp = await agentManager.readCommittedTimeline(agentId);
-        return { epoch: stamp.epoch, sequence: stamp.sequence };
-      }
-      const snapshot = await committedAgentTimeline.getCommittedSnapshot(agentId);
-      return { epoch: snapshot.epoch, sequence: snapshot.nextSeq - 1 };
-    },
+    readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);
       const workspace = agent?.workspaceId ? await workspaceRegistry.get(agent.workspaceId) : null;
@@ -633,7 +621,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   });
   const botsLearning = new BotsLearningService({
-    persistence: new FileBotsLearningPersistence(path.join(config.paseoHome, "song", "learning")),
+    persistence: new FileBotsLearningPersistence(path.join(config.paseoHome, "bot", "learning")),
     knowledge: botsKnowledgeHost.tools,
     assertRuntimeAllowed: (agentId, ownerId) => botsRuntime.assertAgentAllowed(agentId, ownerId),
     validateLearningAgent: async (access, agentId, model) => {
@@ -665,7 +653,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   });
   botsLearningService = botsLearning;
-  // Turn admission leases a Song operation before its prompt runs and releases it after a
+  // Turn admission leases a Bot operation before its prompt runs and releases it after a
   // bounded settle, so unload and pause checks observe the real turn.
   const botsTurnAdmission = createBotsTurnAdmission<AgentPromptInput>({
     runtime: botsRuntime,
@@ -680,10 +668,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       typeof prompt === "string"
         ? `${prompt}\n\n${context}`
         : [...prompt, { type: "text", text: context }],
-    stopIfCurrent: (agentId, runToken) => agentManager.cancelSongRunIfCurrent(agentId, runToken),
-    diagnostic: (code) => logger.warn({ code }, "Song turn cleanup requires attention"),
+    stopIfCurrent: (agentId, runToken) => agentManager.cancelBotRunIfCurrent(agentId, runToken),
+    diagnostic: (code) => logger.warn({ code }, "Bots turn cleanup requires attention"),
   });
-  agentManager.setSongTurnAdmission(
+  agentManager.setBotTurnAdmission(
     withReactionNotes(botsTurnAdmission.admission, input.messageReactions, (error, message) =>
       logger.warn({ err: error }, message),
     ),
@@ -805,11 +793,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     paseoHome: config.paseoHome,
     readIsolationPreference: createIsolationPreferenceReader(daemonConfigStore),
     provisionHostWorkspace: async ({ botId, hostWorkspaceHint }) => {
-      const workspace = await workspaceProvisioning.createSongBotWorkspace(
-        config.paseoHome,
-        botId,
-        { expectsInitialAgent: true, title: `Bots: ${hostWorkspaceHint ?? botId}` },
-      );
+      const workspace = await workspaceProvisioning.createBotWorkspace(config.paseoHome, botId, {
+        expectsInitialAgent: true,
+        title: `Bots: ${hostWorkspaceHint ?? botId}`,
+      });
       await emitWorkspaceUpdatesExternal([workspace.workspaceId]);
       return { workspaceId: workspace.workspaceId };
     },
@@ -902,7 +889,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const stopChordsBusyTracking = agentManager.subscribe(
     (event) => {
       if (event.type !== "agent_state") return;
-      const descriptor = readSongAgentDescriptor(event.agent.labels);
+      const descriptor = readBotAgentDescriptor(event.agent.labels);
       if (!descriptor) return;
       chordsHardening.placement.setBusy(descriptor.dotId, isChordsBusy(event.agent.id));
       const runId = event.agent.activeForegroundTurnId;
@@ -915,7 +902,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsUsageHold = new BotsUsageHold({
     now: () => Date.now(),
     classify: classifyProviderAccountFailure,
-    isSongAgent: (agentId) => botsRuntime.isSongAgent(agentId),
+    isBotAgent: (agentId) => botsRuntime.isBotAgent(agentId),
     target: (agentId) => {
       const agent = agentManager.getAgent(agentId);
       if (!agent) return null;
@@ -926,14 +913,14 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     diagnostic: (code) => logger.info({ code }, "Bots provider usage held"),
   });
-  scheduleService.setSongAdmission(
+  scheduleService.setBotAdmission(
     createBotsScheduleAdmission({
       runtime: botsRuntime,
       isBusy: isChordsBusy,
       usageHold: botsUsageHold,
     }),
   );
-  scheduleService.setSongWakeObserver({
+  scheduleService.setBotWakeObserver({
     failed: async (agentId, error) => {
       await botsUsageHold.observeFailure(agentId, [error]);
     },
@@ -948,9 +935,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const existingScheduleIds = (await scheduleService.list()).map((schedule) => schedule.id);
   scheduleService.setChordsGuard(
     createChordsScheduleGuard({
-      isChordsAgent: (agentId) => botsRuntime.isSongAgent(agentId),
+      isChordsAgent: (agentId) => botsRuntime.isBotAgent(agentId),
       store: createFileChordsScheduleGuardStore(
-        path.join(config.paseoHome, "song", "schedule-guard"),
+        path.join(config.paseoHome, "bot", "schedule-guard"),
       ),
       notify: async (agentId, text) => {
         await agentManager.appendTimelineItem(agentId, {
@@ -1029,7 +1016,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // Smart auto-review (ADR-0160 Part B): manual until the Owner enables it, and only on the model
   // the Owner chose. Every decision is recorded before it takes effect.
   const botsAutoReview = createBotsAutoReview({
-    directory: path.join(config.paseoHome, "song", "auto-review"),
+    directory: path.join(config.paseoHome, "bot", "auto-review"),
     models: () => listBotsAutoReviewModels({ providers: providerSnapshotManager }),
     model: createBotsAutoReviewModel({
       providers: providerSnapshotManager,
@@ -1037,10 +1024,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
   });
   const botsComputerStanding = new BotsComputerStandingAnswers(
-    new FileBotsComputerStandingPersistence(path.join(config.paseoHome, "song", "computer-policy")),
+    new FileBotsComputerStandingPersistence(path.join(config.paseoHome, "bot", "computer-policy")),
   );
   const botsComputerPolicy = createBotsComputerPolicyHost({
-    store: new FileComputerPolicyStore(path.join(config.paseoHome, "song", "computer-policy")),
+    store: new FileComputerPolicyStore(path.join(config.paseoHome, "bot", "computer-policy")),
     // chordsOwnerApprovals is built below; the port is only called after startup.
     approvals: { prepare: (approval) => chordsOwnerApprovals.prepare(approval) },
     standing: botsComputerStanding,
@@ -1061,11 +1048,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // Auto-review shadow mode (ADR-0180): internal flag, off by default. Records only; never changes an action.
   const botsAutoReviewShadow = createBotsAutoReviewShadow({
     enabled: readAutoReviewShadowFlag(process.env),
-    directory: path.join(config.paseoHome, "song", "autoreview-shadow"),
+    directory: path.join(config.paseoHome, "bot", "autoreview-shadow"),
   });
   // Auto-review act (ADR-0185): inert without the shadow log, the Owner's per-Bot setting AND the sign-off file.
   const botsAutoReviewAct = createBotsAutoReviewAct({
-    directory: path.join(config.paseoHome, "song", "autoreview-shadow"),
+    directory: path.join(config.paseoHome, "bot", "autoreview-shadow"),
     log: botsAutoReviewShadow.log,
   });
   // Smart auto-review (ADR-0160 Part B): manual until the Owner enables it, and only on the model
@@ -1077,7 +1064,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     autoReview: botsAutoReviewAct,
     reviewer: botsAutoReview,
     audit: chordsHardening.audit,
-    directory: path.join(config.paseoHome, "song", "computer"),
+    directory: path.join(config.paseoHome, "bot", "computer"),
     serverId,
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
@@ -1107,7 +1094,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     store: daemonConfigStore,
   });
   const researchAdmissions = new FileBotsResearchAdmissions(
-    path.join(config.paseoHome, "song", "research-admissions"),
+    path.join(config.paseoHome, "bot", "research-admissions"),
   );
   const botsResearchRunner = new BotsResearchRunner({
     serverId,
@@ -1132,8 +1119,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           .observeCanonicalAction(observation)
           .catch(() =>
             logger.warn(
-              { code: "SONG_COMPUTER_JOURNAL_UNAVAILABLE" },
-              "Song computer history could not be saved",
+              { code: "BOT_COMPUTER_JOURNAL_UNAVAILABLE" },
+              "Bots computer history could not be saved",
             ),
           );
     },
@@ -1143,13 +1130,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentCeiling: async (agentId) => (await botsSlackTools?.connectionsCeiling(agentId)) ?? null,
     prelaunchMcpQualified: async (agentId) => {
       const agent = await readMessageAgent(agentId);
-      return !!agent && agentManager.isSongNativeMcpProviderQualified(agent.provider);
+      return !!agent && agentManager.isBotNativeMcpProviderQualified(agent.provider);
     },
     monitorContext: async (agentId) => {
-      if (!botsResponsibilitiesHost) throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+      if (!botsResponsibilitiesHost) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
       return botsResponsibilitiesHost.monitorContext(agentId);
     },
-    directory: path.join(config.paseoHome, "song", "connections"),
+    directory: path.join(config.paseoHome, "bot", "connections"),
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     agentScope: botsAgentScope,
@@ -1160,11 +1147,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         revision: createHash("sha256").update(JSON.stringify(servers)).digest("hex"),
       };
     },
-    nativeMcpSuppressed: (agentId) => agentManager.isSongNativeMcpSuppressed(agentId),
+    nativeMcpSuppressed: (agentId) => agentManager.isBotNativeMcpSuppressed(agentId),
     cancelAgentRun: (agentId) => cancelBotsAgentRun(agentManager, agentId),
     audit: chordsHardening.audit,
     standing: new BotsStandingAnswers(
-      new FileBotsStandingPersistence(path.join(config.paseoHome, "song", "connections-standing")),
+      new FileBotsStandingPersistence(path.join(config.paseoHome, "bot", "connections-standing")),
     ),
     reviewer: botsAutoReview,
   });
@@ -1177,10 +1164,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     await botsComputerStanding.clearAgent(agentId).catch(() => undefined);
   };
   // Install before any startup restoration/native creation. Corrupt reservations fail closed.
-  agentManager.setSongNativeMcpAuthority((agentId) =>
+  agentManager.setBotNativeMcpAuthority((agentId) =>
     botsConnectionsHost.service.isManaged("owner", agentId),
   );
-  // Background Chords/Song bots stay off the desktop even when the owner turned computer use on.
+  // Background Chords/Bot bots stay off the desktop even when the owner turned computer use on.
   input.setIsBotsManagedAgent((agentId) => botsConnectionsHost.service.isManaged("owner", agentId));
   const slackToolPrincipalId = (agent: NonNullable<Awaited<ReturnType<typeof readMessageAgent>>>) =>
     agent.owner?.kind === "device" ? agent.owner.principalId : agent.restartRecovery?.principalId;
@@ -1230,45 +1217,43 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       const project = await projectRegistry.get(workspace.projectId);
       return !!project && !project.archivedAt;
     },
-    nativeProfileVerified: (agentId) => agentManager.isSongSlackToolProfileVerified(agentId),
+    nativeProfileVerified: (agentId) => agentManager.isBotSlackToolProfileVerified(agentId),
     invalidateAgent: (agentId) => {
       invalidateBotsResearch(agentId);
       botsPagesHost.service.authorizationChanged();
-      const run = agentManager.getSongRunIdentity(agentId);
+      const run = agentManager.getBotRunIdentity(agentId);
       if (run)
         void agentManager
-          .cancelSongRunIfCurrent(agentId, run.runToken)
+          .cancelBotRunIfCurrent(agentId, run.runToken)
           .catch(() =>
             logger.warn(
-              { code: "SONG_SLACK_TOOLS_STOP_FAILED" },
-              "Song Slack work requires attention",
+              { code: "BOT_SLACK_TOOLS_STOP_FAILED" },
+              "Bots Slack work requires attention",
             ),
           );
       void botsConnectionsHost.service
         .invalidateAgent(agentId)
         .catch(() =>
           logger.warn(
-            { code: "SONG_SLACK_TOOLS_CLEANUP_FAILED" },
-            "Song Slack work requires attention",
+            { code: "BOT_SLACK_TOOLS_CLEANUP_FAILED" },
+            "Bots Slack work requires attention",
           ),
         );
     },
   });
   botsWorkflows.setToolGrantPorts(botsSlackTools.workflowPorts);
-  agentManager.setSongSlackToolProfileAuthority((agentId) =>
-    botsSlackTools!.nativeProfile(agentId),
-  );
+  agentManager.setBotSlackToolProfileAuthority((agentId) => botsSlackTools!.nativeProfile(agentId));
   const botsResponsibilityDelivery = createBotsResponsibilityDelivery({
     loaded: (agentId) => !!agentManager.getAgent(agentId),
     loadStoredHistory: (agentId) => agentManager.loadStoredAgentHistory(agentId),
     readCommitted: async (agentId) => (await agentManager.readCommittedTimeline(agentId)).rows,
     append: (agentId, item) => agentManager.appendTimelineItem(agentId, item),
     attention: (agentId, attention) =>
-      agentManager.raiseSongResponsibilityAttention(agentId, attention),
+      agentManager.raiseBotResponsibilityAttention(agentId, attention),
   });
   botsResponsibilitiesHost = await createBotsResponsibilitiesHost({
     serverId,
-    directory: path.join(config.paseoHome, "song", "responsibilities"),
+    directory: path.join(config.paseoHome, "bot", "responsibilities"),
     storage: agentStorage,
     manager: agentManager,
     authority: {
@@ -1298,7 +1283,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       },
     },
     delivery: botsResponsibilityDelivery.delivery,
-    diagnostic: (code) => logger.warn({ code }, "Song responsibility recovery is pending"),
+    diagnostic: (code) => logger.warn({ code }, "Bots responsibility recovery is pending"),
   });
   const botsResponsibilitiesReady = botsResponsibilitiesHost;
   // Only a real removal calls this; archive, pause, a missing sync row and an offline host do not.
@@ -1308,7 +1293,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     listAgents: () => agentStorage.listAll(),
   });
   const botsBotsService = new BotsService(
-    new FileBotsPersistence(path.join(config.paseoHome, "song", "bots")),
+    new FileBotsPersistence(path.join(config.paseoHome, "bot", "bots")),
     {
       deleteForDot: async (dotId) => {
         // ADR-0349: the removed Bot's app memory goes with it, before its schedules.
@@ -1320,13 +1305,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   );
   // The global look follows this computer, beside its Bots document in the same feature directory.
   const botsBotLookService = new BotLookService(
-    new FileBotLookStore(path.join(config.paseoHome, "song", "bots")),
+    new FileBotLookStore(path.join(config.paseoHome, "bot", "bots")),
   );
   const botsRunSchedules = new BotRunScheduleService(
-    new FileBotRunScheduleStore(path.join(config.paseoHome, "song", "bots")),
+    new FileBotRunScheduleStore(path.join(config.paseoHome, "bot", "bots")),
   );
   const botsPetsService = new BotsPetsService(
-    new FileBotsPetsStore(path.join(config.paseoHome, "song", "pets")),
+    new FileBotsPetsStore(path.join(config.paseoHome, "bot", "pets")),
   );
   const chordsRuntimeControl: ChordsRuntimeControl = {
     status: async () => {
@@ -1363,7 +1348,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
   };
   const chordsSpaceCreators = createFileSpaceCreatorStore(
-    path.join(config.paseoHome, "song", "space-creators.json"),
+    path.join(config.paseoHome, "bot", "space-creators.json"),
   );
   const ownerComputerAccess = {
     ownerId: "owner",
@@ -1487,7 +1472,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   // Shared person-level facts: the owner's own store, private to this host, one per owner.
   const botsPersonMemory = createPersonMemory({
-    persistence: new FileUserMemoryStorage(path.join(config.paseoHome, "song", "person-memory"))
+    persistence: new FileUserMemoryStorage(path.join(config.paseoHome, "bot", "person-memory"))
       .profile,
   });
   const chordsMemory = chordsMemoryBinding
@@ -1503,7 +1488,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const chordsRunRecall = createChordsRunRecall({
     authorizeBot: async (botId) => {
       const agent = await agentStorage.get(botId);
-      if (!agent || agent.archivedAt || !readSongAgentDescriptor(agent.labels)) return false;
+      if (!agent || agent.archivedAt || !readBotAgentDescriptor(agent.labels)) return false;
       return authorizeBotsAgentSetup(botId);
     },
     // Pause is a safety stop: recall fails closed while it holds.
@@ -1523,7 +1508,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // only while the Bot is live, authorized, not paused and has memory on.
   const botsMemorySource = new BotsMemorySourceService({
     persistence: new FileMemorySourcePersistence(
-      path.join(config.paseoHome, "song", "memory-sources"),
+      path.join(config.paseoHome, "bot", "memory-sources"),
     ),
     connections: botsConnectionsHost.service,
     memoryAllowed: async (agentId) => {
@@ -1549,7 +1534,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     pages: botsPagesHost.service,
     knowledge: botsKnowledgeHost.service,
   });
-  // COMPAT(songRunReflection): off by default (daemon.chordsRunReflection.enabled). The mount owns its
+  // COMPAT(botRunReflection): off by default (daemon.chordsRunReflection.enabled). The mount owns its
   // turn subscription and disposes it on shutdown. A failure to build it leaves the feature absent
   // (the capability flag stays false) and never blocks the daemon.
   const chordsReflection = ((): {
@@ -1572,7 +1557,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
               const kind = kinds[event.event.type as keyof typeof kinds];
               const runId = (event.event as { turnId?: string }).turnId;
               if (!kind || !runId) return;
-              if (!readSongAgentDescriptor(agentManager.getAgent(event.agentId)?.labels ?? {}))
+              if (!readBotAgentDescriptor(agentManager.getAgent(event.agentId)?.labels ?? {}))
                 return;
               const parsedAt = event.timestamp ? Date.parse(event.timestamp) : Number.NaN;
               const signal: ReflectionTurnSignal = {
@@ -1588,11 +1573,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         assertRuntimeRunning: () => botsRuntime.assertOwnerRunning("owner"),
         isChordsBot: async (agentId) => {
           const agent = await agentStorage.get(agentId);
-          return !!agent && !agent.archivedAt && !!readSongAgentDescriptor(agent.labels);
+          return !!agent && !agent.archivedAt && !!readBotAgentDescriptor(agent.labels);
         },
         authorize: async (agentId) => {
           const agent = await agentStorage.get(agentId);
-          if (!agent || agent.archivedAt || !readSongAgentDescriptor(agent.labels)) return false;
+          if (!agent || agent.archivedAt || !readBotAgentDescriptor(agent.labels)) return false;
           return authorizeBotsAgentSetup(agentId);
         },
         canAdmitTurn: async (agentId) => {
@@ -1626,17 +1611,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         },
         audit: chordsHardening.audit,
         // A normal turn on the bot's own conversation through the existing turn-admission path
-        // (agent-manager prepares it with songTurnAdmission). Never replaces or steers a running turn.
+        // (agent-manager prepares it with botTurnAdmission). Never replaces or steers a running turn.
         sendReflectionTurn: async ({ agentId, prompt, clientMessageId }) => {
           const result = await startAgentRun(agentManager, agentId, prompt, logger, {
             replaceRunning: false,
             runOptions: { goalUserRequest: false, clientMessageId },
           });
           if (result.disposition !== "turn_started")
-            throw new Error("SONG_RUN_REFLECTION_TURN_NOT_STARTED");
+            throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
         ledger: createFileReflectionLedger({
-          directory: path.join(config.paseoHome, "song", "run-reflection"),
+          directory: path.join(config.paseoHome, "bot", "run-reflection"),
           diagnostic: (code) => logger.warn({ code }, "Chords run reflection ledger"),
         }),
         now: () => Date.now(),
@@ -1649,21 +1634,21 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { mount, services: { runReflection } };
     } catch (error) {
       logger.warn(
-        { code: "SONG_RUN_REFLECTION_UNAVAILABLE", err: error },
+        { code: "BOT_RUN_REFLECTION_UNAVAILABLE", err: error },
         "Chords run reflection is not mounted",
       );
       return { mount: undefined, services: {} };
     }
   })();
   const disposeChordsReflection = () => chordsReflection.mount?.dispose();
-  // COMPAT(songTracking, ADR-0179): the Owner's page Trackings. Every port is an existing owner: the
+  // COMPAT(botTracking, ADR-0179): the Owner's page Trackings. Every port is an existing owner: the
   // shared public page reader, the Bot's own granted browser, the Connections service, the live-browser
   // help request, the run audit and the Bot's chat. Nothing runs until the Owner resumes a Tracking.
   const botsTracking = createBotsTrackingHost({
-    directory: path.join(config.paseoHome, "song", "page-tracking"),
+    directory: path.join(config.paseoHome, "bot", "page-tracking"),
     authorizeBot: (botId) => botsPagesHost.authorizeAgent(botId),
     readPage: (url, options) => {
-      if (!botsResearchTools.readPage) throw new Error("SONG_TRACKING_UNAVAILABLE");
+      if (!botsResearchTools.readPage) throw new Error("BOT_TRACKING_UNAVAILABLE");
       return botsResearchTools.readPage(url, options);
     },
     computer: {
@@ -1697,7 +1682,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     log: (entry, message) => logger.warn(entry, message),
   });
   const stopTracking = botsTracking.service.start();
-  // COMPAT(songRoomTranscript, ADR-0186): one attributed transcript per Project room, read by the Owner
+  // COMPAT(botRoomTranscript, ADR-0186): one attributed transcript per Project room, read by the Owner
   // from the room's own Bots' conversations. The room is read from the Owner's Bots document; every
   // conversation is checked with the same Owner authority the hand-off tool uses. No Bot has a tool for it.
   const roomAgentRecords = async () =>
@@ -1716,7 +1701,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     // "unavailable", never an empty conversation.
     readTail: async (agentId, limit) => {
       const live = agentManager.getAgent(agentId)
-        ? agentManager.fetchTimeline(agentId, { direction: "tail", limit })
+        ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
         : null;
       let page = live;
       let unavailable = false;
@@ -1732,7 +1717,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (cached?.isCurrent()) page = cached.snapshot;
       }
       if (!page) {
-        page = await committedAgentTimeline.fetchCommitted(agentId, { direction: "tail", limit });
+        page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
         unavailable = page.rows.length === 0;
       }
       const rows = page.rows.slice(-limit);
@@ -1810,7 +1795,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           },
         }
       : {}),
-    // COMPAT(songRunReflection): present only while the reflection service is mounted.
+    // COMPAT(botRunReflection): present only while the reflection service is mounted.
     ...chordsReflection.services,
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({
@@ -1821,11 +1806,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       },
       persistence: (userId) =>
         new FileBotsSpecialistsPersistence(
-          path.join(config.paseoHome, "song", "account-specialists", userId),
+          path.join(config.paseoHome, "bot", "account-specialists", userId),
         ),
     }),
     specialists: new BotsSpecialistsService(
-      new FileBotsSpecialistsPersistence(path.join(config.paseoHome, "song", "specialists")),
+      new FileBotsSpecialistsPersistence(path.join(config.paseoHome, "bot", "specialists")),
     ),
     runtime: botsRuntime,
     ...(input.botCloudRunAvailable ? { botCloudRun: { available: true as const } } : {}),
@@ -1923,7 +1908,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // Every record that makes a conversation a Bot's, for guards such as shared chat.
   const isBotChat = createBotChatCheck({
     enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
-    isBotAgent: (agentId) => botsRuntime.isSongAgent(agentId),
+    isBotAgent: (agentId) => botsRuntime.isBotAgent(agentId),
     assignedChats: async () => (await chordsBotAssignmentStore.read()).document.chats,
     managedConnections: (agentId) => botsConnectionsHost.service.isManaged("owner", agentId),
     pageBound: botsPageMembership,
@@ -1932,7 +1917,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   return {
     isBotChat,
     botsPagesHost,
-    committedAgentTimeline,
     botsRuntime,
     botsRunSchedules,
     slackAgentService,

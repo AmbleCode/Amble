@@ -68,10 +68,11 @@ const MAX_BASE_URL_CHARS = 2000;
  * HTTP header values cannot carry control characters. An invalid key is rejected before
  * any request is built so a fetch/Headers exception can never echo the key back.
  */
-const HEADER_UNSAFE_CHARS = /[\u0000-\u0008\u000a-\u001f\u007f]/;
-
 function isHeaderSafeValue(value: string): boolean {
-  return !HEADER_UNSAFE_CHARS.test(value);
+  return Array.from(value).every((character) => {
+    const code = character.charCodeAt(0);
+    return code === 0x09 || (code >= 0x20 && code !== 0x7f);
+  });
 }
 
 /**

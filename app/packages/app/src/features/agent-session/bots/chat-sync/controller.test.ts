@@ -143,7 +143,7 @@ describe("Bots exact saved conversation metadata", () => {
         return { agent: { id: agentId, workspaceId: "workspace", title: "OLD" } };
       },
     });
-    await expect(f.refresh()).rejects.toThrow("SONG_CHAT_SYNC_TARGET_CHANGED");
+    await expect(f.refresh()).rejects.toThrow("BOT_CHAT_SYNC_TARGET_CHANGED");
   });
   it("rebound targets and replaced host clients cannot apply old names", async () => {
     const f = fixture();
@@ -165,13 +165,13 @@ describe("Bots exact saved conversation metadata", () => {
     abort.abort();
     await expect(
       refreshBotsChatMetadata({ dotId: "dot", chats: f.rows(), limit: 12 }, f.ports, abort.signal),
-    ).rejects.toThrow("SONG_CHAT_SYNC_TARGET_CHANGED");
+    ).rejects.toThrow("BOT_CHAT_SYNC_TARGET_CHANGED");
     await expect(
       refreshBotsChatMetadata(
         { dotId: "dot", chats: Array.from({ length: 513 }, (_, i) => chat(String(i))), limit: 12 },
         f.ports,
       ),
-    ).rejects.toThrow("SONG_CHAT_SYNC_INVALID");
+    ).rejects.toThrow("BOT_CHAT_SYNC_INVALID");
     expect(f.client().fetchAgent).not.toHaveBeenCalled();
   });
 });

@@ -61,15 +61,15 @@ test("a revoked write leaves the prior value intact", async () => {
   await f.store.save("pet", () => undefined);
   await expect(
     f.store.save("orb", () => {
-      throw new Error("SONG_BOTS_DENIED");
+      throw new Error("BOTS_DENIED");
     }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   expect(await f.store.load()).toBe("pet");
   expect(await readdir(f.directory)).toEqual(["look.json"]);
 });
 
 test("a look outside the wire bound is refused before anything is written", async () => {
   const f = await fixture();
-  await expect(f.store.save("x".repeat(65), () => undefined)).rejects.toThrow("SONG_BOTS_INVALID");
+  await expect(f.store.save("x".repeat(65), () => undefined)).rejects.toThrow("BOTS_INVALID");
   expect(await readdir(f.directory)).toEqual([]);
 });

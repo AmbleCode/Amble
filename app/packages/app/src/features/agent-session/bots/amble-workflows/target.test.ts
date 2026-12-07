@@ -20,7 +20,7 @@ const chat: DotChat = {
 const target = botsConversationTarget(chat, dot)!;
 
 test("uncertain effects require inspection and raw provider diagnostics remain private", () => {
-  expect(botsWorkflowError(new Error("SONG_TERMINAL_OUTCOME_UNKNOWN"))).toContain("Inspect");
+  expect(botsWorkflowError(new Error("BOT_TERMINAL_OUTCOME_UNKNOWN"))).toContain("Inspect");
   expect(botsWorkflowError(new Error("token=private"))).not.toContain("private");
 });
 
@@ -39,7 +39,7 @@ test("fresh host fetch validates the workspace and does not guess another conver
       isConnected: () => true,
       isCurrent: () => true,
     }),
-  ).rejects.toThrow("SONG_WORKFLOW_CONVERSATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_WORKFLOW_CONVERSATION_UNAVAILABLE");
   expect(client.fetchAgent).toHaveBeenCalledWith({ agentId: "agent", timeout: 10000 });
 });
 
@@ -59,9 +59,9 @@ test("selection changes, access withdrawal and replaced clients fence late actio
   });
   current = false;
   finish({ agent: { workspaceId: "workspace" } });
-  await expect(pending).rejects.toThrow("SONG_WORKFLOW_TARGET_CHANGED");
+  await expect(pending).rejects.toThrow("BOT_WORKFLOW_TARGET_CHANGED");
   const offline = { getClient: () => client, isConnected: () => false, isCurrent: () => true };
   await expect(validateBotsConversationTarget(target, offline)).rejects.toThrow(
-    "SONG_WORKFLOW_HOST_UNAVAILABLE",
+    "BOT_WORKFLOW_HOST_UNAVAILABLE",
   );
 });

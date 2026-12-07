@@ -3,6 +3,7 @@ const native = vi.hoisted(() => ({
   releaseImage: vi.fn(),
   releaseContext: vi.fn(),
   remove: vi.fn(),
+  resize: vi.fn(),
   save: vi.fn(),
   render: vi.fn(),
   manipulate: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("expo-image-manipulator", () => ({
 }));
 vi.mock("expo-file-system/legacy", () => ({ deleteAsync: native.remove }));
 import { sanitizeImageForSend } from "./image-sanitizer.native";
+import { MAX_IMAGE_BYTES } from "./image-preparation";
 beforeEach(() => {
   vi.clearAllMocks();
   native.save.mockResolvedValue({ uri: "file:///owned-output.png", base64: "encoded" });
@@ -22,7 +24,11 @@ beforeEach(() => {
     saveAsync: native.save,
     release: native.releaseImage,
   });
-  native.manipulate.mockReturnValue({ renderAsync: native.render, release: native.releaseContext });
+  native.manipulate.mockReturnValue({
+    renderAsync: native.render,
+    resize: native.resize,
+    release: native.releaseContext,
+  });
 });
 it("reencodes JPEG too and releases native handles and only its generated output", async () => {
   await expect(
@@ -57,13 +63,28 @@ it("does not invoke the native decoder for oversized JPEG dimensions", async () 
   );
   expect(native.manipulate).not.toHaveBeenCalled();
 });
-it("cleans generated output when encoded output is too large", async () => {
-  native.save.mockResolvedValueOnce({
-    uri: "file:///owned-output.png",
-    base64: "x".repeat(8 * 1024 * 1024 + 4),
+it("fails safely when every rendition is still too large", async () => {
+  native.save.mockResolvedValue({
+    uri: "file:///oversized.png",
+    base64: "x".repeat(Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 4),
   });
   await expect(
     sanitizeImageForSend({ data: "/9j/wAALCAADAAIBAREA/9k=", mimeType: "image/jpeg" }),
   ).rejects.toThrow("IMAGE_ATTACHMENT_PREPARATION_FAILED");
-  expect(native.remove).toHaveBeenCalledWith("file:///owned-output.png", { idempotent: true });
+  expect(native.save).toHaveBeenCalledTimes(6);
+  expect(native.remove).toHaveBeenCalledWith("file:///oversized.png", { idempotent: true });
+});
+it("downscales an oversized rendition until it fits instead of failing the send", async () => {
+  native.save
+    .mockResolvedValueOnce({
+      uri: "file:///too-large.png",
+      base64: "x".repeat(Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 4),
+    })
+    .mockResolvedValueOnce({ uri: "file:///fits.png", base64: "fitted" });
+  await expect(
+    sanitizeImageForSend({ data: "/9j/wAALCAADAAIBAREA/9k=", mimeType: "image/jpeg" }),
+  ).resolves.toEqual({ data: "fitted", mimeType: "image/png" });
+  expect(native.resize).toHaveBeenCalledWith({ width: 1, height: 1 });
+  expect(native.remove).toHaveBeenCalledWith("file:///too-large.png", { idempotent: true });
+  expect(native.remove).toHaveBeenCalledWith("file:///fits.png", { idempotent: true });
 });

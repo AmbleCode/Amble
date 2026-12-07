@@ -57,6 +57,7 @@ import type { ComponentType } from "react";
 import { parsePluginIcon, parseSerializablePluginIcon } from "./icons";
 import { evaluateWithNonce, rendererNonce } from "./evaluate-with-nonce";
 import { parsePluginThemeContribution } from "./themes";
+import { evaluatePluginSource } from "./uncaught-errors";
 
 const CONTRIBUTION_ID = /^[a-z][a-z0-9-]*$/;
 const PANEL_LOCATIONS = ["workspace", "explorer"] as const;
@@ -128,6 +129,7 @@ export type PluginClientRuntime = Pick<
   | "openSurface"
   | "composers"
   | "openPanel"
+  | "workspaceLayout"
   | "subscribe"
   | "addComposerPill"
   | "addHeaderButton"
@@ -164,13 +166,14 @@ const pluginReactNativeRuntime = createPluginReactNativeRuntime(
 );
 
 export function runPluginClientBundle(
-  id: string,
+  installation: { serverId: string; pluginId: string },
   bundle: string,
   runtime: PluginClientRuntime,
   onChange: () => void = () => undefined,
   installationServerId = "unbound",
   signal?: AbortSignal,
 ): EvaluatedPlugin {
+  const id = installation.pluginId;
   const collector: Omit<EvaluatedPlugin, "id" | "cleanup"> = {
     surfaces: [],
     settingsScreens: [],
@@ -673,7 +676,7 @@ export function runPluginClientBundle(
   const factory =
     nonce !== null && typeof document !== "undefined"
       ? evaluateWithNonce(bundle, nonce)
-      : globalThis.eval(bundle);
+      : evaluatePluginSource(bundle, installation);
   if (typeof factory !== "function")
     throw new Error(`Plugin ${id} client bundle is not executable`);
   let setup: unknown;

@@ -20,9 +20,6 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "paseo",
-        branchName: "main",
-        daemonPort: 6767,
         daemonListenHost: null,
         peers: [{ scriptName: "daemon", port: 5173 }],
       }).HOST,
@@ -31,9 +28,6 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "paseo",
-        branchName: "main",
-        daemonPort: 6767,
         daemonListenHost: "localhost",
         peers: [{ scriptName: "daemon", port: 5173 }],
       }).HOST,
@@ -44,39 +38,42 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
-        projectSlug: "paseo",
-        branchName: "main",
-        daemonPort: 6767,
         daemonListenHost: "100.64.0.20",
         peers: [{ scriptName: "daemon", port: 5173 }],
       }).HOST,
     ).toBe("0.0.0.0");
   });
 
-  it("builds default branch self and service URLs", () => {
+  it("builds local self and peer service URLs using localhost ports", () => {
     expect(
       buildWorkspaceServiceEnv({
-        scriptName: "daemon",
-        projectSlug: "paseo",
-        branchName: "main",
-        daemonPort: 6767,
+        scriptName: "web",
         daemonListenHost: null,
-        peers: [{ scriptName: "daemon", port: 5173 }],
+        peers: [
+          { scriptName: "api", port: 4000 },
+          { scriptName: "web", port: 5173 },
+        ],
       }),
     ).toEqual({
       HOST: "127.0.0.1",
       AMBLE_PORT: "5173",
       LYRE_PORT: "5173",
-      AMBLE_URL: "http://daemon--paseo.localhost:6767",
-      LYRE_URL: "http://daemon--paseo.localhost:6767",
-      AMBLE_SERVICE_DAEMON_PORT: "5173",
-      LYRE_SERVICE_DAEMON_PORT: "5173",
-      AMBLE_SERVICE_DAEMON_URL: "http://daemon--paseo.localhost:6767",
-      LYRE_SERVICE_DAEMON_URL: "http://daemon--paseo.localhost:6767",
       PASEO_PORT: "5173",
-      PASEO_URL: "http://daemon--paseo.localhost:6767",
-      PASEO_SERVICE_DAEMON_PORT: "5173",
-      PASEO_SERVICE_DAEMON_URL: "http://daemon--paseo.localhost:6767",
+      AMBLE_URL: "http://localhost:5173",
+      LYRE_URL: "http://localhost:5173",
+      PASEO_URL: "http://localhost:5173",
+      AMBLE_SERVICE_API_PORT: "4000",
+      LYRE_SERVICE_API_PORT: "4000",
+      PASEO_SERVICE_API_PORT: "4000",
+      AMBLE_SERVICE_API_URL: "http://localhost:4000",
+      LYRE_SERVICE_API_URL: "http://localhost:4000",
+      PASEO_SERVICE_API_URL: "http://localhost:4000",
+      AMBLE_SERVICE_WEB_PORT: "5173",
+      LYRE_SERVICE_WEB_PORT: "5173",
+      PASEO_SERVICE_WEB_PORT: "5173",
+      AMBLE_SERVICE_WEB_URL: "http://localhost:5173",
+      LYRE_SERVICE_WEB_URL: "http://localhost:5173",
+      PASEO_SERVICE_WEB_URL: "http://localhost:5173",
     });
   });
 
@@ -110,9 +107,6 @@ describe("buildWorkspaceServiceEnv", () => {
   it("omits PORT while keeping PASEO_PORT", () => {
     const env = buildWorkspaceServiceEnv({
       scriptName: "daemon",
-      projectSlug: "paseo",
-      branchName: "main",
-      daemonPort: 6767,
       daemonListenHost: null,
       peers: [{ scriptName: "daemon", port: 5173 }],
     });
@@ -121,7 +115,7 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(env).not.toHaveProperty("PORT");
   });
 
-  it("omits URL variables when daemon port is absent while keeping port aliases", () => {
+  it("falls back to local URLs when the daemon port is absent", () => {
     expect(
       buildWorkspaceServiceEnv({
         scriptName: "daemon",
@@ -135,10 +129,16 @@ describe("buildWorkspaceServiceEnv", () => {
       HOST: "127.0.0.1",
       AMBLE_PORT: "5173",
       LYRE_PORT: "5173",
+      PASEO_PORT: "5173",
+      AMBLE_URL: "http://localhost:5173",
+      LYRE_URL: "http://localhost:5173",
+      PASEO_URL: "http://localhost:5173",
       AMBLE_SERVICE_DAEMON_PORT: "5173",
       LYRE_SERVICE_DAEMON_PORT: "5173",
-      PASEO_PORT: "5173",
       PASEO_SERVICE_DAEMON_PORT: "5173",
+      AMBLE_SERVICE_DAEMON_URL: "http://localhost:5173",
+      LYRE_SERVICE_DAEMON_URL: "http://localhost:5173",
+      PASEO_SERVICE_DAEMON_URL: "http://localhost:5173",
     });
   });
 
@@ -203,9 +203,6 @@ describe("buildWorkspaceServiceEnv", () => {
     expect(() =>
       buildWorkspaceServiceEnv({
         scriptName: "app-server",
-        projectSlug: "paseo",
-        branchName: "main",
-        daemonPort: 6767,
         daemonListenHost: null,
         peers: [
           { scriptName: "app-server", port: 5173 },

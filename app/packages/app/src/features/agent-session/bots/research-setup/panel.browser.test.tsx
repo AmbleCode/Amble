@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongResearchRequest,
-  SongResearchResult,
-  SongResearchStatus,
-} from "@getpaseo/protocol/song-research";
+  BotResearchRequest,
+  BotResearchResult,
+  BotResearchStatus,
+} from "@getpaseo/protocol/bot-research";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { BotsResearchSetup, type BotsResearchSetupPorts } from "./index";
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (text: string) => text }) }));
@@ -41,7 +41,7 @@ vi.mock("react-native-unistyles", async () => {
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 const localTarget = { ...target, draftId: "device-only-draft" };
 const runId = "11111111-1111-4111-8111-111111111111";
-const status: SongResearchStatus = {
+const status: BotResearchStatus = {
   type: "status",
   target,
   stamp: {
@@ -55,7 +55,7 @@ const status: SongResearchStatus = {
   models: [{ provider: "claude", model: "independent", label: "Independent research model" }],
   searchServers: [{ name: "Parallel saved service" }],
 };
-const completed: Extract<SongResearchResult, { type: "completed" }> = {
+const completed: Extract<BotResearchResult, { type: "completed" }> = {
   type: "completed",
   runId,
   provider: "claude",
@@ -100,9 +100,9 @@ function fixturePorts(
 }
 async function chooseSetup() {
   await page.getByRole("button", { name: "Refresh research setup", exact: true }).click();
-  await page.getByTestId("song-research-model").click();
+  await page.getByTestId("bot-research-model").click();
   await page.getByRole("button", { name: "Independent research model", exact: true }).click();
-  await page.getByTestId("song-research-server").click();
+  await page.getByTestId("bot-research-server").click();
   await page.getByRole("button", { name: "Parallel saved service", exact: true }).click();
   await page.getByRole("textbox", { name: "Research question", exact: true }).fill("Question");
   await page
@@ -119,7 +119,7 @@ test.each([1440, 390])(
     const captured = vi.fn();
     const manage = vi.fn();
     const request = vi.fn(
-      async (_server: string, input: SongResearchRequest): Promise<SongResearchResult> =>
+      async (_server: string, input: BotResearchRequest): Promise<BotResearchResult> =>
         input.action === "status" ? status : completed,
     );
     const ports = fixturePorts(request, manage);
@@ -163,7 +163,7 @@ test.each([1440, 390])(
       expect(captured).toHaveBeenCalledOnce();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
       await page.screenshot({
-        path: `../../../../../../../../output/song-parity-team-20261019/computer/research-${width}.png`,
+        path: `../../../../../../../../output/bot-parity-team-20261019/computer/research-${width}.png`,
         save: true,
       });
     } finally {
@@ -176,13 +176,13 @@ test("hidden retained research cancels exact run, ignores late reply and preserv
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
-  let resolve!: (result: SongResearchResult) => void;
-  const held = new Promise<SongResearchResult>((done) => {
+  let resolve!: (result: BotResearchResult) => void;
+  const held = new Promise<BotResearchResult>((done) => {
     resolve = done;
   });
   const captured = vi.fn();
   const request = vi.fn(
-    async (_server: string, input: SongResearchRequest): Promise<SongResearchResult> => {
+    async (_server: string, input: BotResearchRequest): Promise<BotResearchResult> => {
       if (input.action === "status") return status;
       if (input.action === "cancel") return { type: "cancelled", runId };
       return held;

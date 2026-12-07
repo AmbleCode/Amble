@@ -109,7 +109,9 @@ jobs:
     if: needs.plan.outputs.release == 'true'
     outputs:
       artifact_id: ${{ steps.ipa.outputs.artifact-id }}
-    runs-on: macos-15
+    # macos-26 ships Xcode 26.5 and later; macos-15 stops at Xcode 26.3 (iPhoneOS SDK 26.2), below
+    # the age-assurance SDK minimum checked below.
+    runs-on: macos-26
     environment: apple-signing
     timeout-minutes: 60
     defaults:
@@ -125,9 +127,9 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       IOS_BUILD_NUMBER: ${{ needs.ios-number.outputs.build_number }}
       IOS_DISTRIBUTION: app-store
-      # Leave unset to use the runner's selected Xcode. An explicit repository
-      # path can select another installed compiler; the SDK gate below is mandatory.
-      AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR }}
+      # Xcode 26.5 is pinned; the repository variable can select another installed compiler.
+      # The iPhoneOS SDK gate below is mandatory either way.
+      AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_26.5.app/Contents/Developer' }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       NODE_ENV: production
@@ -182,6 +184,11 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/install.log" 2>&1
           npm run postinstall > "$EVIDENCE/patches.log" 2>&1
+          # Restore the pinned Markdown highlighting grammars, then require them to equal the committed inventory.
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs > "$EVIDENCE/grammars.log" 2>&1
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE" >> "$EVIDENCE/grammars.log" 2>&1
+          # Skia's own install script copies its locked platform packages into libs; installs run with --ignore-scripts.
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE/skia-libs.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1

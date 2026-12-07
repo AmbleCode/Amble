@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => ({
       draftId: "draft",
     },
   ],
-  client: { getLastServerInfoMessage: () => ({ features: { songRuntime: fixture.supported } }) },
+  client: { getLastServerInfoMessage: () => ({ features: { botRuntime: fixture.supported } }) },
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({
@@ -42,7 +42,7 @@ vi.mock("../device-store", () => ({
     subscribe: () => () => {},
   },
 }));
-vi.mock("../host-capabilities", () => ({ requestSongRuntime: vi.fn() }));
+vi.mock("../host-capabilities", () => ({ requestBotRuntime: vi.fn() }));
 
 afterEach(() => {
   useSessionStore.getState().clearSession("host");

@@ -14,7 +14,7 @@ import {
 const roots: string[] = [];
 const clients: StoreInProcessAgentClient[] = [];
 afterEach(async () => {
-  await Promise.all(clients.splice(0).map((client) => client.shutdown()));
+  await Promise.all(clients.splice(0).map((agentClient) => agentClient.shutdown()));
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 async function project() {

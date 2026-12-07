@@ -1,10 +1,10 @@
 import equal from "fast-deep-equal/es6";
 import {
-  SongBotDocumentSchema,
-  type SongBotDocument,
-  type SongBotsRequest,
-  type SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+  BotDocumentSchema,
+  type BotDocument,
+  type BotsRequest,
+  type BotsResult,
+} from "@getpaseo/protocol/bots";
 import type { DotsRepository } from "../repository";
 import {
   collections,
@@ -24,13 +24,13 @@ import { homeOf, type Owns } from "./ownership";
 
 export interface HostSyncCache {
   generation: number;
-  document: SongBotDocument;
+  document: BotDocument;
   tracked: Tracked;
   migrated: boolean;
 }
 export interface HostSyncSnapshot {
   phase: "loading" | "ready" | "syncing" | "conflict" | "unavailable";
-  remote: SongBotDocument | null;
+  remote: BotDocument | null;
   migrated: boolean;
   /** Why the last attempt failed, for the person and for support. Null until something fails. */
   detail?: string | null;
@@ -40,7 +40,7 @@ const POLL_MS = 15_000;
 export function createHostSyncController(ports: {
   repository: DotsRepository;
   current(): boolean;
-  request(input: SongBotsRequest): Promise<SongBotsResult>;
+  request(input: BotsRequest): Promise<BotsResult>;
   load(): Promise<HostSyncCache | null>;
   save(cache: HostSyncCache): Promise<void>;
   backup(): Promise<void>;
@@ -59,7 +59,7 @@ export function createHostSyncController(ports: {
   };
   let known = documentIds(deviceDocument(ports.repository.getSnapshot().data));
   /** Which computer each row on this device named last time, to notice a move. */
-  const namedHomes = (document: SongBotDocument) =>
+  const namedHomes = (document: BotDocument) =>
     new Map(
       collections.flatMap((key) =>
         document[key].map((row) => [`${key}:${rowId(row)}`, homeOf(key, row, document)] as const),
@@ -90,7 +90,7 @@ export function createHostSyncController(ports: {
     for (const listener of listeners) listener();
   };
   /** The last synced and the incoming document, reduced to the rows this computer speaks for. */
-  const owned = (data: Parameters<typeof deviceDocument>[0], remote: SongBotDocument) => {
+  const owned = (data: Parameters<typeof deviceDocument>[0], remote: BotDocument) => {
     const [, incoming, base] = onlyOwned(ports.owns, [
       deviceDocument(data),
       remote,
@@ -107,7 +107,7 @@ export function createHostSyncController(ports: {
       owns: ports.owns,
     });
   /** Once: the computer replaces whatever this device holds for the rows that are its own. */
-  const adopt = async (generation: number, document: SongBotDocument) => {
+  const adopt = async (generation: number, document: BotDocument) => {
     await ports.adoption!.backup();
     if (!current()) return;
     const data = ports.repository.getSnapshot().data;
@@ -130,7 +130,7 @@ export function createHostSyncController(ports: {
       applying = false;
     }
   };
-  const applyRemote = async (generation: number, document: SongBotDocument) => {
+  const applyRemote = async (generation: number, document: BotDocument) => {
     if (!current()) return;
     if (adoptionPending) return adopt(generation, document);
     const data = ports.repository.getSnapshot().data;
@@ -162,7 +162,7 @@ export function createHostSyncController(ports: {
       applying = false;
     }
   };
-  const rebase = async (generation: number, document: SongBotDocument) => {
+  const rebase = async (generation: number, document: BotDocument) => {
     await ports.backup();
     if (!current()) return;
     const data = ports.repository.getSnapshot().data;
@@ -222,7 +222,7 @@ export function createHostSyncController(ports: {
     if (busy || !current() || state.phase !== "ready") return;
     const snapshot = ports.repository.getSnapshot();
     if (!snapshot.ready || snapshot.status !== "saved") return;
-    const parsed = SongBotDocumentSchema.safeParse(outgoing());
+    const parsed = BotDocumentSchema.safeParse(outgoing());
     if (!parsed.success) {
       fail(new Error("The Bots on this device do not match the sync format."));
       return;
@@ -318,7 +318,7 @@ export function createHostSyncController(ports: {
     if (busy || !current() || state.phase !== "ready") return;
     const snapshot = ports.repository.getSnapshot();
     if (!snapshot.ready || snapshot.status !== "saved") return;
-    const pending = SongBotDocumentSchema.safeParse(outgoing());
+    const pending = BotDocumentSchema.safeParse(outgoing());
     if (!pending.success || !equal(pending.data, cache.document)) return;
     busy = true;
     try {
@@ -443,7 +443,7 @@ export function createHostSyncController(ports: {
       try {
         await ports.save(cache);
         if (!current()) throw new Error("DOTS_HOST_UNAVAILABLE");
-        let removed: { document: SongBotDocument; generation: number; deletedSchedules: number };
+        let removed: { document: BotDocument; generation: number; deletedSchedules: number };
         try {
           let result = await ports.request({
             action: "remove",
@@ -474,7 +474,7 @@ export function createHostSyncController(ports: {
           };
         } catch (error) {
           // A row that is already absent on this computer is a leftover copy, not a removal.
-          if (error instanceof Error && error.message.includes("SONG_BOTS_NOT_SYNCED"))
+          if (error instanceof Error && error.message.includes("BOTS_NOT_SYNCED"))
             return { removed: false, deletedSchedules: 0 };
           throw error;
         }

@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   AUTOREVIEW_LIMIT_PER_DAY_MAX,
   AUTOREVIEW_LIMIT_PER_HOUR_MAX,
-} from "@getpaseo/protocol/song-computer";
+} from "@getpaseo/protocol/bot-computer";
 import type { ComputerActionKind, ComputerPolicy } from "../computer-policy/evaluator.js";
 
 /**
@@ -78,9 +78,9 @@ export interface BotsAutoReviewActDecider {
 }
 
 export type ActErrorCode =
-  | "SONG_COMPUTER_DENIED"
-  | "SONG_COMPUTER_INVALID"
-  | "SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE";
+  | "BOT_COMPUTER_DENIED"
+  | "BOT_COMPUTER_INVALID"
+  | "BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE";
 export class BotsAutoReviewActError extends Error {
   constructor(readonly code: ActErrorCode) {
     super(code);

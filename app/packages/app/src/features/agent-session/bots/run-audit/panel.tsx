@@ -6,7 +6,7 @@ import { SettingsCard, SettingsRow, SettingsSection } from "@/components/setting
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { isWeb } from "@/constants/platform";
-import type { SongRunAuditAnswer, SongRunAuditEntry } from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditAnswer, BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 import { settingsStyles } from "@/styles/settings";
 import { formatTimeAgo } from "@/utils/time";
 import { AskActivityLog } from "./ask";
@@ -58,7 +58,7 @@ function RunAuditStatus({
   );
 }
 
-function RunAuditRow({ entry }: { entry: SongRunAuditEntry }) {
+function RunAuditRow({ entry }: { entry: BotRunAuditEntry }) {
   const { t } = useTranslation();
   const exact = new Date(entry.at).toLocaleString();
   const failed = entry.phase === "failed";
@@ -98,7 +98,7 @@ export function RunAuditPanel({
 }) {
   const { t } = useTranslation();
   const [unattended, setUnattended] = useState(false);
-  const [answer, setAnswer] = useState<SongRunAuditAnswer | null>(null);
+  const [answer, setAnswer] = useState<BotRunAuditAnswer | null>(null);
   const asked = answer && answerApplies(answer) ? answer.filters : null;
   // A question's filters replace the switch until they are cleared, so nothing applies unseen.
   const filters = useMemo(
@@ -112,11 +112,11 @@ export function RunAuditPanel({
     setExporting(true);
     setExportError(false);
     try {
-      const result = await client.songRunAudit({
+      const result = await client.botRunAudit({
         action: "export",
         query: filters,
       });
-      if (result.type !== "csv") throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+      if (result.type !== "csv") throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
       downloadCsv(result.csv);
     } catch {
       setExportError(true);

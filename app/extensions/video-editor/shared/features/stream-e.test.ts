@@ -458,7 +458,11 @@ describe("shapes: add_shape, add_svg, update_shape", () => {
         validateEditorDocument({
           ...document,
           clips: document.clips.map((clip) =>
-            clip.kind === "shape" ? { ...clip, shape: { ...clip.shape, svg: undefined } } : clip,
+            clip.kind === "shape"
+              ? Object.assign({}, clip, {
+                  shape: Object.assign({}, clip.shape, { svg: undefined }),
+                })
+              : clip,
           ),
         } as EditorDocument),
       "VIDEO_EDITOR_SHAPE_INVALID",

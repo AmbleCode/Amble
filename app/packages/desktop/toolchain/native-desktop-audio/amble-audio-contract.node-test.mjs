@@ -60,10 +60,13 @@ function run(args, { holdMs = 0, closeStdin = false, signalAfterMs = 0 } = {}) {
       }, signalAfterMs);
     }
 
+    const stopTimers = () => {
+      for (const timer of [killTimer, holdTimer, signalTimer]) {
+        if (timer) clearTimeout(timer);
+      }
+    };
     child.on("close", (code, signal) => {
-      clearTimeout(killTimer);
-      if (holdTimer) clearTimeout(holdTimer);
-      if (signalTimer) clearTimeout(signalTimer);
+      stopTimers();
       resolve({ code, signal, stdout: Buffer.concat(out), stderrText, chunks: err });
     });
     if (closeStdin) child.stdin.end();

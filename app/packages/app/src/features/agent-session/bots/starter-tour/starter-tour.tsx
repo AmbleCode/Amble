@@ -26,7 +26,7 @@ const Starter = memo(function Starter({
       disabled={disabled}
       onPress={press}
       style={styles.chip}
-      testID={`song-starter-${suggestion.id}`}
+      testID={`bot-starter-${suggestion.id}`}
     >
       <Text style={styles.label} numberOfLines={1}>
         {title}
@@ -52,7 +52,7 @@ export function StarterTour({
       accessibilityRole="list"
       accessibilityLabel={t("Starter tasks")}
       style={styles.list}
-      testID="song-starter-tour"
+      testID="bot-starter-tour"
     >
       {STARTER_SUGGESTIONS.map((suggestion) => (
         <Starter key={suggestion.id} suggestion={suggestion} disabled={disabled} pick={pick} />

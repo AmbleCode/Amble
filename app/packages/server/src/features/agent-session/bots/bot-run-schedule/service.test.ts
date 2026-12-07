@@ -41,16 +41,14 @@ test("one device's choice is what the next one reads, and an older write never r
 test.each(["viewer", "agent"])("a %s can neither read nor change it", async (actor) => {
   const f = await computer();
   const access = { actor, current: () => true };
-  await expect(f.open().execute(access, read)).rejects.toThrow("SONG_BOTS_DENIED");
-  await expect(f.open().execute(access, write("off", 1))).rejects.toThrow("SONG_BOTS_DENIED");
+  await expect(f.open().execute(access, read)).rejects.toThrow("BOTS_DENIED");
+  await expect(f.open().execute(access, write("off", 1))).rejects.toThrow("BOTS_DENIED");
 });
 
 test("a damaged file is unavailable, never read as nothing chosen", async () => {
   const f = await computer();
   await writeFile(path.join(f.directory, "run-schedules.json"), "{broken", "utf8");
-  await expect(f.open().execute(owner, read)).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
-  await expect(f.open().execute(owner, write("hourly", 5))).rejects.toThrow(
-    "SONG_BOTS_UNAVAILABLE",
-  );
-  await expect(f.open().chosen("researcher")).rejects.toThrow("SONG_RUN_SCHEDULE_UNAVAILABLE");
+  await expect(f.open().execute(owner, read)).rejects.toThrow("BOTS_UNAVAILABLE");
+  await expect(f.open().execute(owner, write("hourly", 5))).rejects.toThrow("BOTS_UNAVAILABLE");
+  await expect(f.open().chosen("researcher")).rejects.toThrow("BOT_RUN_SCHEDULE_UNAVAILABLE");
 });

@@ -35,7 +35,7 @@ describe("FileComputerPolicyStore", () => {
     const store = new FileComputerPolicyStore(await directory());
     await store.set("bot", { rules });
     await expect(store.set("bot", { rules: [] }, 0)).rejects.toMatchObject({
-      code: "SONG_COMPUTER_POLICY_CONFLICT",
+      code: "BOT_COMPUTER_POLICY_CONFLICT",
     });
     expect((await store.get("bot"))?.rules).toEqual(rules);
   });
@@ -44,7 +44,7 @@ describe("FileComputerPolicyStore", () => {
     const store = new FileComputerPolicyStore(await directory());
     await expect(
       store.set("bot", { rules: [{ effect: "deny", kinds: ["navigate"], pattern: "*.com" }] }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_POLICY_UNAVAILABLE" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_POLICY_UNAVAILABLE" });
     expect(await store.get("bot")).toBeNull();
   });
 
@@ -61,7 +61,7 @@ describe("FileComputerPolicyStore", () => {
       const dir = await directory();
       await writeFile(path.join(dir, "policies.json"), content);
       await expect(new FileComputerPolicyStore(dir).get("bot")).rejects.toMatchObject({
-        code: "SONG_COMPUTER_POLICY_UNAVAILABLE",
+        code: "BOT_COMPUTER_POLICY_UNAVAILABLE",
       });
     }
   });

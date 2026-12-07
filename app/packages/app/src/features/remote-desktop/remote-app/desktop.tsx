@@ -137,9 +137,10 @@ export function RemoteDesktopSection({
       return;
     }
     let disposed = false;
+    // A refresh keeps the last status on the parent until the new one lands, so the settings it
+    // shows stay mounted and keep their unsaved edits. The screen clears it when the host changes.
     setAvailability(null);
     setFailed(false);
-    onAvailabilityChange?.(null);
     void client
       .getDesktopStatus()
       .then((payload) => {

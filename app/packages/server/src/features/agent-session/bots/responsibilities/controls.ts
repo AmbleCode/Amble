@@ -1,7 +1,7 @@
 import type {
-  SongResponsibilityControl,
-  SongResponsibilitiesRequest,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilityControl,
+  BotResponsibilitiesRequest,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { BotsResponsibilityError, type StoredResponsibility } from "./contracts.js";
 
 /** Only known access denials qualify. Storage, integrity and unknown effects never do. */
@@ -18,34 +18,34 @@ export function isPrivateAccessDenial(
     return false;
   const code = error.code;
   return [
-    "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
-    "SONG_RESPONSIBILITY_DENIED",
-    "SONG_RESPONSIBILITY_STALE",
-    "SONG_CONNECTIONS_DENIED",
-    "SONG_CONNECTIONS_CHANGED",
-    "SONG_CONNECTIONS_EXPIRED",
-    "SONG_CONNECTIONS_AUTHENTICATION",
-    "SONG_CONNECTIONS_APPROVAL_REQUIRED",
-    "SONG_RUNTIME_DENIED",
-    "SONG_RUNTIME_PAUSED",
-    "SONG_RUNTIME_CANCELLED",
+    "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+    "BOT_RESPONSIBILITY_DENIED",
+    "BOT_RESPONSIBILITY_STALE",
+    "BOT_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_CHANGED",
+    "BOT_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_AUTHENTICATION",
+    "BOT_CONNECTIONS_APPROVAL_REQUIRED",
+    "BOT_RUNTIME_DENIED",
+    "BOT_RUNTIME_PAUSED",
+    "BOT_RUNTIME_CANCELLED",
   ].includes(code);
 }
 
 export function controlSummary(
   record: StoredResponsibility,
   restricted: boolean,
-): SongResponsibilityControl {
+): BotResponsibilityControl {
   return {
     id: record.id,
     target: { ...record.target },
     revision: record.revision,
     status: record.status,
     desiredState: record.desiredState,
-    code: restricted ? "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE" : null,
+    code: restricted ? "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE" : null,
   };
 }
 
-export function cleanupAction(request: SongResponsibilitiesRequest) {
+export function cleanupAction(request: BotResponsibilitiesRequest) {
   return request.action === "pause" || request.action === "complete" ? request.action : undefined;
 }

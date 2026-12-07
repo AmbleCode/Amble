@@ -36,7 +36,7 @@ export function reportFailedAgentMessage(input: FailedAgentMessage): void {
     try {
       const notice = input.messages().enqueue({
         recipientId: input.senderId,
-        prompt: [
+        text: [
           `Your message ${input.messageId} to agent ${input.recipientId} was not delivered.`,
           `Reason: ${reason}`,
           "It is no longer queued and will not be retried. Check the agent with get_agent_activity, then send it again if it is still needed.",
@@ -50,7 +50,8 @@ export function reportFailedAgentMessage(input: FailedAgentMessage): void {
         activeTurnBehavior: "queue",
         unarchive: false,
       });
-      void notice.dispatched.catch(warn);
+      // Amble's queue saves before it answers; the notice's own delivery is not awaited.
+      void notice.then((receipt) => receipt.dispatched.catch(warn), warn);
     } catch (failure) {
       warn(failure);
     }

@@ -1,10 +1,14 @@
-import React, { act } from "react";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import React, { act, useCallback, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { persistAttachmentFromBlob } from "@/attachments/service";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { i18n } from "@/i18n/i18next";
 import { WindowLayoutProvider } from "@/window-layout";
+import { RetainedPanelActivity } from "@/components/retained-panel";
+import { RetainedChatContent as NativeChatContent } from "@/panels/retained-chat-content.native";
+import { RetainedChatContent as WebChatContent } from "@/panels/retained-chat-content.web";
 import { AttachmentLightbox, type ImageLightboxSource } from "./attachment-lightbox";
 
 interface FrameSample {
@@ -34,11 +38,35 @@ function isPainted(element: Element): boolean {
   return true;
 }
 
-/** What the next paint will show: the visible lightbox image box, and whether the error is up. */
+/**
+ * The box the image's pixels occupy. Before its natural size resolves, the lightbox shows the
+ * image `contain`ed in the fitted area, so the element box is larger than what it paints.
+ */
+function paintedBox(image: Element): DOMRect | null {
+  const box = image.getBoundingClientRect();
+  const img = image instanceof HTMLImageElement ? image : image.querySelector("img");
+  if (!img) return box;
+  if (!img.complete) return null;
+  if (!img.naturalWidth || !img.naturalHeight) return box;
+  const fit = getComputedStyle(img).objectFit;
+  if (fit !== "contain" && fit !== "scale-down") return box;
+  const imgBox = img.getBoundingClientRect();
+  const scale = Math.min(imgBox.width / img.naturalWidth, imgBox.height / img.naturalHeight);
+  const width = img.naturalWidth * scale;
+  const height = img.naturalHeight * scale;
+  return new DOMRect(
+    imgBox.x + (imgBox.width - width) / 2,
+    imgBox.y + (imgBox.height - height) / 2,
+    width,
+    height,
+  );
+}
+
+/** What the next paint will show: the visible lightbox image pixels, and whether the error is up. */
 function sampleFrame(): FrameSample {
   const image = document.querySelector('[data-testid="attachment-lightbox-image"]');
-  const rect = image?.getBoundingClientRect();
-  const visible = image && rect && rect.width > 0 && rect.height > 0 && isPainted(image);
+  const rect = image && isPainted(image) ? paintedBox(image) : null;
+  const visible = rect && rect.width > 0 && rect.height > 0;
   return {
     image: visible
       ? {
@@ -146,4 +174,49 @@ describe("AttachmentLightbox opening in the browser", () => {
 
     await expectOpeningPaintsOnlyTheFittedImage({ type: "uri", uri });
   });
+});
+
+let openImage: (() => void) | null = null;
+
+function ThreadWithImage({ uri }: { uri: string }) {
+  const [source, setSource] = useState<ImageLightboxSource | null>(null);
+  openImage = () => setSource({ type: "uri", uri });
+  const close = useCallback(() => setSource(null), []);
+  return <AttachmentLightbox source={source} onClose={close} />;
+}
+
+function isLightboxShown(): boolean {
+  return document.querySelector('[data-testid="attachment-lightbox-backdrop"]') !== null;
+}
+
+describe("AttachmentLightbox when its chat leaves the screen", () => {
+  for (const [platform, ChatContent] of [
+    ["web", WebChatContent],
+    ["native", NativeChatContent],
+  ] as const) {
+    it(`closes on ${platform} when another session takes over, and stays closed on return`, async () => {
+      const uri = URL.createObjectURL(await createPng(400, 300));
+      const showThread = (active: boolean) =>
+        root.render(
+          <SafeAreaProvider>
+            <WindowLayoutProvider>
+              <RetainedPanelActivity active={active}>
+                <ChatContent>
+                  <ThreadWithImage uri={uri} />
+                </ChatContent>
+              </RetainedPanelActivity>
+            </WindowLayoutProvider>
+          </SafeAreaProvider>,
+        );
+      await act(async () => showThread(true));
+      await act(async () => openImage?.());
+      expect(isLightboxShown()).toBe(true);
+
+      await act(async () => showThread(false));
+      expect(isLightboxShown()).toBe(false);
+
+      await act(async () => showThread(true));
+      expect(isLightboxShown()).toBe(false);
+    });
+  }
 });

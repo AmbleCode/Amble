@@ -5,6 +5,7 @@ export const PluginIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
 // Semver validation belongs at the manifest/runtime boundary, not on the wire.
 export const PluginRequirementsSchema = z.object({
   paseo: z.string().optional(),
+  app: z.string().optional(),
   // Amble spelling of `paseo` (the foundation runtime range). Wins when both are present.
   amble: z.string().optional(),
   lyre: z.string().optional(),

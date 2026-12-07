@@ -1,7 +1,7 @@
 export { BotsWorkflowsService } from "./service.js";
 export { FileBotsWorkflowsPersistence } from "./persistence.js";
 export {
-  MAX_SONG_SLACK_ENROLLMENTS,
+  MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsError,
   type BotsSlackRetirement,
   type BotsWorkflowsAccess,

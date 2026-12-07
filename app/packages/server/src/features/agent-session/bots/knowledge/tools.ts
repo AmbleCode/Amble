@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongResearchDraftSchema } from "@getpaseo/protocol/song-knowledge";
+import { BotResearchDraftSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import type { BotsKnowledgeService } from "./service.js";
@@ -10,7 +10,7 @@ export interface BotsKnowledgeToolPort {
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 /** Canonical Amble agent tools. No tool can approve proposals, grant policy or write installed skills. */
@@ -35,7 +35,7 @@ export function registerBotsKnowledgeToolsInScope(
     {
       name: "record_bot_research",
       action: "record_research",
-      schema: z.strictObject({ generation, requestId: id, draft: SongResearchDraftSchema }),
+      schema: z.strictObject({ generation, requestId: id, draft: BotResearchDraftSchema }),
       description:
         "Save research actually performed using your available permitted tools. Supply the real query, brief, sources with title/URL/excerpt, limitations and complete/partial/failed/cancelled outcome. This tool only records your reported evidence; it does not search, fetch pages or verify claims. Reuse requestId unchanged after an uncertain result. Never invent citations.",
     },
@@ -76,7 +76,7 @@ export function registerBotsKnowledgeToolsInScope(
         captureIds: z.array(id).min(1).max(12),
       }),
       description:
-        "Propose a reusable memory (max 4000 characters) or complete SKILL.md draft from this conversation's explicitly eligible research captures. Requires immutable enrollment and current learning permission. Returns a pending proposal only. At most 10 proposals may wait for owner review and at most 3 new ones are accepted per 30 minutes (SONG_KNOWLEDGE_LIMIT with a reason); a repeat of an existing proposal returns it unchanged. Stop and wait for owner review; never claim it is saved, published or installed. Reuse requestId unchanged on retry.",
+        "Propose a reusable memory (max 4000 characters) or complete SKILL.md draft from this conversation's explicitly eligible research captures. Requires immutable enrollment and current learning permission. Returns a pending proposal only. At most 10 proposals may wait for owner review and at most 3 new ones are accepted per 30 minutes (BOT_KNOWLEDGE_LIMIT with a reason); a repeat of an existing proposal returns it unchanged. Stop and wait for owner review; never claim it is saved, published or installed. Reuse requestId unchanged on retry.",
     },
   ] as const;
   for (const definition of definitions)
@@ -85,12 +85,12 @@ export function registerBotsKnowledgeToolsInScope(
       { description: definition.description, inputSchema: definition.schema },
       async (raw, context) => {
         try {
-          if (!agentId) throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+          if (!agentId) throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           const access = await port.resolveAccess(agentId);
           if (!access || access.actor !== "agent" || access.agentId !== agentId)
-            throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+            throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           const parsed = definition.schema.safeParse(raw);
-          if (!parsed.success) throw new BotsKnowledgeError("SONG_KNOWLEDGE_INVALID");
+          if (!parsed.success) throw new BotsKnowledgeError("BOT_KNOWLEDGE_INVALID");
           const structuredContent = await port.service.execute(
             access,
             { ...parsed.data, agentId, action: definition.action },
@@ -102,7 +102,7 @@ export function registerBotsKnowledgeToolsInScope(
           };
         } catch (error) {
           const code =
-            error instanceof BotsKnowledgeError ? error.code : "SONG_KNOWLEDGE_UNAVAILABLE";
+            error instanceof BotsKnowledgeError ? error.code : "BOT_KNOWLEDGE_UNAVAILABLE";
           const reason = error instanceof BotsKnowledgeError ? error.reason : undefined;
           const message = reason ? limitMessage(code, reason) : code;
           return {
@@ -122,7 +122,7 @@ export function registerBotsKnowledgeToolsInScope(
     },
     async (raw, context) => {
       try {
-        if (!agentId) throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+        if (!agentId) throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
         const access = await port.resolveAccess(agentId);
         if (
           !access ||
@@ -130,9 +130,9 @@ export function registerBotsKnowledgeToolsInScope(
           access.agentId !== agentId ||
           !(await access.authorize())
         )
-          throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+          throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
         if (!z.strictObject({}).safeParse(raw).success)
-          throw new BotsKnowledgeError("SONG_KNOWLEDGE_INVALID");
+          throw new BotsKnowledgeError("BOT_KNOWLEDGE_INVALID");
         const structuredContent = await port.service.readLearningEvidence(
           access,
           agentId,
@@ -143,8 +143,7 @@ export function registerBotsKnowledgeToolsInScope(
           structuredContent,
         };
       } catch (error) {
-        const code =
-          error instanceof BotsKnowledgeError ? error.code : "SONG_KNOWLEDGE_UNAVAILABLE";
+        const code = error instanceof BotsKnowledgeError ? error.code : "BOT_KNOWLEDGE_UNAVAILABLE";
         return {
           content: [{ type: "text", text: code }],
           structuredContent: { code },
@@ -155,7 +154,7 @@ export function registerBotsKnowledgeToolsInScope(
   );
 }
 
-/** Plain next step for a typed limit refusal; the code stays `SONG_KNOWLEDGE_LIMIT` for earlier clients. */
+/** Plain next step for a typed limit refusal; the code stays `BOT_KNOWLEDGE_LIMIT` for earlier clients. */
 function limitMessage(code: string, reason: "pending_cap" | "run_cap"): string {
   return reason === "pending_cap"
     ? `${code}: ten of your proposals are already waiting for owner review. Stop proposing and wait for the owner to approve or reject them.`

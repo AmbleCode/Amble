@@ -1,4 +1,5 @@
-// Bundles @getpaseo/cli into a thin ESM entrypoint plus lazy code-split command chunks.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// Bundles @getpaseo/cli into thin ESM entrypoints plus lazy code-split command chunks.
 // Keeps @getpaseo/server/daemon-files bundled for zero-Zod thin RPC startup while leaving
 // @getpaseo/server and its heavy subpaths external so daemon spawning and heavy commands
 // resolve from the installed @getpaseo/server package.
@@ -16,7 +17,12 @@ const externalServerExceptDaemonFiles = {
   name: "external-server-except-daemon-files",
   setup(buildContext) {
     buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
-      if (args.path === "@getpaseo/server/daemon-files") {
+      // Bundle the small startup helpers: daemon-files is needed by every thin client,
+      // and product-env is one pure module the entry point calls before dispatch.
+      if (
+        args.path === "@getpaseo/server/daemon-files" ||
+        args.path === "@getpaseo/server/product-env"
+      ) {
         return null;
       }
       return { path: args.path, external: true };
@@ -29,6 +35,8 @@ await rm(outDir, { recursive: true, force: true });
 await build({
   entryPoints: {
     index: path.join(packageRoot, "src/index.ts"),
+    // Electron imports runCli to supply its own argv and handle the exit code.
+    run: path.join(packageRoot, "src/run.ts"),
   },
   outdir: outDir,
   bundle: true,

@@ -264,8 +264,10 @@ Amble branding.
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
-The Apple Watch audio route and the call intent and CallKit code are adapted from
-this project. The MIT notice is reproduced below.
+The Apple Watch audio route, the call intent and CallKit code, and the Bot pictures on
+notifications (the iOS notification service extension, the Android code and the shared
+naming and lookup) are adapted from this project. Each file names what it took and
+changed. The MIT notice is reproduced below.
 
 PASEO-COLLAB — MIT License
 Source: https://github.com/bendavid/paseo-collab

@@ -678,6 +678,7 @@ function useSimulatorView({
             (typeof document === "undefined" || document.visibilityState !== "hidden")
           )
             publishIdleSettings(policy.idleSettings);
+          return undefined;
         })
         .catch((error: unknown) => {
           if (
@@ -685,10 +686,11 @@ function useSimulatorView({
             channelRef.current !== channel ||
             (error instanceof Error && error.message === "NATIVE_CHANNEL_BUSY")
           )
-            return;
+            return undefined;
           channel.close();
           setDiagnostic(errorCode(error));
           setStatus("disconnected");
+          return undefined;
         })
         .finally(() => {
           busy = false;

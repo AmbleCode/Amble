@@ -21,7 +21,7 @@ Bounds: page text is cut at 24,000 characters (the public page reader's bound) a
 ## Not wired yet
 
 Nothing calls this module. A request to create, check and read trackings needs an Owner-only
-transport (a new optional `song.*` request in `packages/protocol`, capability-gated) which has not
+transport (a new optional `bot.*` request in `packages/protocol`, capability-gated) which has not
 been decided; see `docs/implementation/stage6-openfuse-20261122.md` "Stopped for a decision".
 A tracking will read pages only through `integrations/public-pages` (the host-owned reader used by
 `read_bot_public_sources`) or an existing Bots connection source; this module never fetches.

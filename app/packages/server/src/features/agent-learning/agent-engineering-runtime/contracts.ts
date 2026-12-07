@@ -37,11 +37,11 @@ export interface EngineeringRuntimeAccess {
  * here until the AgentManager hooks are wired; the wiring then passes the real manager.
  */
 export type EngineeringRuntimeManager = Pick<AgentManager, "getAgent" | "subscribe"> & {
-  fetchTimeline(id: string, options?: AgentTimelineFetchOptions): AgentTimelineFetchResult;
+  fetchTimeline(id: string, options?: AgentTimelineFetchOptions): Promise<AgentTimelineFetchResult>;
   getCurrentForegroundRun(
     agentId: string,
   ): Readonly<{ clientMessageId: string; turnId: string | null }> | null;
-  getSongRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null;
+  getBotRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null;
   getTaskBudget(agentId: string): TaskBudgetSnapshot;
   readRunEvidenceAdmissionBinding?(
     scope: RunEvidenceScope,

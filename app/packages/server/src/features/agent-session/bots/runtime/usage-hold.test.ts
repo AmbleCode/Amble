@@ -16,7 +16,7 @@ function fixture(overrides: { resetsAt?: (provider: string) => number | null } =
     now: () => now,
     // The real shared classifier, so these cases pin the reused detection.
     classify: classifyProviderAccountFailure,
-    isSongAgent: async (id) => id === AGENT,
+    isBotAgent: async (id) => id === AGENT,
     target: () => target,
     resetsAt: overrides.resetsAt,
     diagnostic,
@@ -34,7 +34,7 @@ function fixture(overrides: { resetsAt?: (provider: string) => number | null } =
   };
 }
 
-describe("Music provider usage hold", () => {
+describe("Bot provider usage hold", () => {
   test.each([
     "You've hit your limit - resets 3pm",
     "usage_limit_reached",
@@ -46,7 +46,7 @@ describe("Music provider usage hold", () => {
     expect(f.hold.isHeld(AGENT)).toBe(false);
     expect(await f.hold.observeFailure(AGENT, [message])).toBe(true);
     expect(f.hold.isHeld(AGENT)).toBe(true);
-    expect(f.diagnostic).toHaveBeenCalledWith("SONG_PROVIDER_USAGE_HELD");
+    expect(f.diagnostic).toHaveBeenCalledWith("BOT_PROVIDER_USAGE_HELD");
   });
 
   test.each([
@@ -165,7 +165,7 @@ describe("Music provider usage hold", () => {
     const many = new BotsUsageHold({
       now: () => 0,
       classify: classifyProviderAccountFailure,
-      isSongAgent: async () => true,
+      isBotAgent: async () => true,
       target: () => ({ provider: "claude", model: null }),
     });
     for (let i = 0; i < 400; i++) await many.observeFailure(`agent-${i}`, ["usage_limit_reached"]);

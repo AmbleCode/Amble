@@ -1,4 +1,4 @@
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { botToolRef } from "../../bot-tool-names";
 import { looksLikeSecret } from "../../check-ins/model";
 
@@ -56,7 +56,7 @@ export type TeachAvailability =
   | { ready: false; reason: "loading" | "research_off" | "learning_off" | "not_enrolled" };
 
 /** Teaching needs the Bot's research records (to save it) and enrolled learning (to propose). */
-export function teachAvailability(snapshot: SongKnowledgeSnapshot | null): TeachAvailability {
+export function teachAvailability(snapshot: BotKnowledgeSnapshot | null): TeachAvailability {
   const binding = snapshot?.binding;
   if (!snapshot) return { ready: false, reason: "loading" };
   if (!binding?.policy.research) return { ready: false, reason: "research_off" };
@@ -75,11 +75,11 @@ const WANT_LINE: Record<TeachWant, string> = {
 /** The one message staged into the Owner's unsent composer. Throws the error code on an invalid draft. */
 export function prepareTeachRequest(draft: TeachDraft): string {
   const error = teachDraftError(draft);
-  if (error) throw new Error(`SONG_TEACH_${error.toUpperCase()}`);
+  if (error) throw new Error(`BOT_TEACH_${error.toUpperCase()}`);
   const title = draft.title.trim() || "Taught by the Owner";
   const text = draft.text.trim();
-  const record = botToolRef("record_bot_research", "record_song_research");
-  const propose = botToolRef("propose_bot_learning", "propose_song_learning");
+  const record = botToolRef("record_bot_research");
+  const propose = botToolRef("propose_bot_learning");
   const how =
     draft.mode === "steps"
       ? "The Owner pasted the steps they took. Read them as a demonstration."

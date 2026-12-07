@@ -49,7 +49,8 @@ function fixture(options: { corrupt?: boolean } = {}): Fixture {
   let sequence = 0;
   return {
     home,
-    request: (action) => service.handle({ requestId: `request-${++sequence}`, action }, authority),
+    request: (nextAction) =>
+      service.handle({ requestId: `request-${++sequence}`, action: nextAction }, authority),
     deny: () => {
       allowed = false;
     },

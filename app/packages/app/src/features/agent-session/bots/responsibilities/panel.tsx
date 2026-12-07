@@ -2,9 +2,9 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
-  SongResponsibility,
-  SongResponsibilityControl,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibility,
+  BotResponsibilityControl,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { MoreHorizontal, RefreshCw, X, ChevronDown, ChevronUp } from "lucide-react-native";
 import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
@@ -54,7 +54,7 @@ export function BotsResponsibilitiesPanel(props: BotsResponsibilitiesPanelProps)
     <View
       style={[styles.root, !visible && !props.summary && styles.hidden]}
       pointerEvents={visible ? "auto" : "none"}
-      testID="song-responsibilities-panel"
+      testID="bot-responsibilities-panel"
     >
       {!props.summary && (
         <View style={styles.header}>
@@ -715,7 +715,7 @@ function ResponsibilityRecovery({
   const pending = state.pending;
   if (!pending || !("requestId" in pending.request)) return null;
   return (
-    <View style={styles.record} testID="song-responsibility-recovery">
+    <View style={styles.record} testID="bot-responsibility-recovery">
       <Text style={styles.title}>{t("Inspect the original request")}</Text>
       <Text style={styles.muted}>
         {t(
@@ -770,7 +770,7 @@ function ResponsibilityRecovery({
   );
 }
 
-function desiredStateLabel(value: SongResponsibilityControl["desiredState"]) {
+function desiredStateLabel(value: BotResponsibilityControl["desiredState"]) {
   if (value === "active") return "Active";
   if (value === "paused") return "Paused";
   return "Complete";
@@ -783,7 +783,7 @@ function ResponsibilityRestricted({
   loading,
   error,
 }: {
-  control: SongResponsibilityControl;
+  control: BotResponsibilityControl;
   model: ResponsibilityModel;
   disabled: boolean;
   size: "sm" | "md";
@@ -798,7 +798,7 @@ function ResponsibilityRestricted({
     void model.changeState(control.id, "complete");
   }, [model, control.id]);
   return (
-    <View style={styles.record} testID={`song-responsibility-restricted-${control.id}`}>
+    <View style={styles.record} testID={`bot-responsibility-restricted-${control.id}`}>
       <Text selectable style={styles.title}>
         {t("Responsibility")}: {control.id}
       </Text>
@@ -850,7 +850,7 @@ function ResponsibilityRecord({
   canStop,
   computer,
 }: {
-  record: SongResponsibility;
+  record: BotResponsibility;
   model: ResponsibilityModel;
   disabled: boolean;
   size: "sm" | "md";
@@ -875,7 +875,7 @@ function ResponsibilityRecord({
   const toggleDetails = useCallback(() => setDetails((value) => !value), []);
   const expanded = useMemo(() => ({ expanded: details }), [details]);
   return (
-    <View style={styles.record} testID={`song-responsibility-${record.id}`}>
+    <View style={styles.record} testID={`bot-responsibility-${record.id}`}>
       <View style={styles.header}>
         <View style={styles.column}>
           <Text style={styles.title} numberOfLines={2}>
@@ -954,7 +954,7 @@ function ResponsibilityRecord({
 }
 
 function renderResponsibilityRecordStatus(
-  record: SongResponsibility,
+  record: BotResponsibility,
   t: ReturnType<typeof useTranslation>["t"],
 ) {
   return (
@@ -1040,7 +1040,7 @@ function ResponsibilityReview({
   const review = state.review;
   if (!review || (review.action !== "create" && review.action !== "edit")) return null;
   return (
-    <View style={styles.record} testID="song-responsibility-review">
+    <View style={styles.record} testID="bot-responsibility-review">
       <Text style={styles.title}>
         {t("Review responsibility")}: {review.name}
       </Text>

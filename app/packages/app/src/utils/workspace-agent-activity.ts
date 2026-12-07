@@ -130,7 +130,7 @@ export function buildWorkspaceAgentActivityIndex(
     });
   }
 
-  preserveActivityReferences(activityByWorkspaceId, previous);
+  preserveActivityReferences(activityByWorkspaceId, previous, agents);
 
   if (previous && areWorkspaceAgentActivityIndexesIdentical(previous, activityByWorkspaceId)) {
     return copyActivityIndex(previous);
@@ -155,20 +155,25 @@ function areWorkspaceAgentActivityIndexesIdentical(
 
 function preserveActivityReferences(
   activityByWorkspaceId: Map<string, WorkspaceAgentActivity>,
-  previous?: ReadonlyMap<string, WorkspaceAgentActivity>,
+  previous: ReadonlyMap<string, WorkspaceAgentActivity> | undefined,
+  agents: ReadonlyMap<string, { attentionTimestamp?: Date | null }>,
 ): void {
   for (const [workspaceId, activity] of activityByWorkspaceId) {
     const previousActivity = previous?.get(workspaceId);
-    if (
-      previousActivity?.agentId === activity.agentId &&
-      previousActivity.status === activity.status &&
-      previousActivity.lastPromptPreview === activity.lastPromptPreview
-    ) {
-      activityByWorkspaceId.set(workspaceId, previousActivity);
-    } else if (
-      previousActivity?.agentId === activity.agentId &&
-      previousActivity.status === activity.status
-    ) {
+    if (previousActivity?.status !== activity.status) continue;
+    if (previousActivity.agentId === activity.agentId) {
+      activityByWorkspaceId.set(
+        workspaceId,
+        previousActivity.lastPromptPreview === activity.lastPromptPreview
+          ? previousActivity
+          : { ...activity, enteredAt: previousActivity.enteredAt },
+      );
+      continue;
+    }
+    // A working agent bumps `updatedAt` on every usage update, so with two of them in one
+    // workspace the latest one alternates. Only an attention event is a new entry time; an
+    // `updatedAt` bump keeps the time the workspace entered this status.
+    if (!agents.get(activity.agentId)?.attentionTimestamp) {
       activityByWorkspaceId.set(workspaceId, {
         ...activity,
         enteredAt: previousActivity.enteredAt,

@@ -1,9 +1,9 @@
 import type { BotsRunAuditWriter } from "../run-audit/contracts.js";
 import { z } from "zod";
 import {
-  SongComputerGrantSchema,
-  SongComputerJournalEntrySchema,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerGrantSchema,
+  BotComputerJournalEntrySchema,
+} from "@getpaseo/protocol/bot-computer";
 import type { BrowserToolsBroker } from "../../../../server/browser-tools/broker.js";
 import type { ComputerActionKind, ComputerPolicy } from "../computer-policy/evaluator.js";
 import type { BotsActionKind, BotsApprovalAnswer } from "../approval-order/action-kind.js";
@@ -13,8 +13,8 @@ import type { BotsAutoReview } from "../auto-review/contracts.js";
 
 export const BotsComputerStateSchema = z.strictObject({
   version: z.literal(1),
-  grants: z.array(SongComputerGrantSchema).max(512),
-  journal: z.array(SongComputerJournalEntrySchema).max(200),
+  grants: z.array(BotComputerGrantSchema).max(512),
+  journal: z.array(BotComputerJournalEntrySchema).max(200),
 });
 export type BotsComputerState = z.infer<typeof BotsComputerStateSchema>;
 export interface BotsComputerPersistence {
@@ -130,7 +130,7 @@ export interface BotsComputerPorts {
   persistence: BotsComputerPersistence;
   broker: Pick<BrowserToolsBroker, "execute">;
   browserEnabled(): boolean;
-  /** COMPAT(songHostBrowser): optional; without it host-browser requests report unavailable. */
+  /** COMPAT(botHostBrowser): optional; without it host-browser requests report unavailable. */
   hostBrowser?: BotsHostBrowserPort;
   /** COMPAT(botComputerPolicy): added in 0.2.0. */
   policy?: BotsComputerPolicyPort;
@@ -174,6 +174,6 @@ export class BotsComputerError extends Error {
     readonly detail?: Readonly<Record<string, unknown>>,
   ) {
     super(code);
-    this.name = "SongComputerError";
+    this.name = "BotComputerError";
   }
 }

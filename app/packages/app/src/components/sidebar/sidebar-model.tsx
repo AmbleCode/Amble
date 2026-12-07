@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import "@/diagnostics/directory-diag";
+import { installDirectoryDiagnostics } from "@/diagnostics/directory-diag";
+
+installDirectoryDiagnostics();
 import { useTranslation } from "react-i18next";
 import React, { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import {

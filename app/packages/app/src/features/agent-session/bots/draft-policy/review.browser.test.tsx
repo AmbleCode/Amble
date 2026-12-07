@@ -187,7 +187,7 @@ test("identity checkpoint save failures remain visible and provider drift stays 
   await expect.element(button()).toBeDisabled();
   await expect
     .element(page.getByRole("alert"))
-    .toHaveTextContent("SONG_CREATION_REVIEW_SAVE_FAILED");
+    .toHaveTextContent("BOT_CREATION_REVIEW_SAVE_FAILED");
   await expect
     .element(page.getByRole("button", { name: "Retry Bots choices", exact: true }))
     .toBeVisible();
@@ -197,7 +197,7 @@ test("identity checkpoint save failures remain visible and provider drift stays 
   await expect.element(button()).toBeEnabled();
   await act(async () => root.render(<Identity provider="codex" />));
   await expect.element(button()).toBeDisabled();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("SONG_CREATION_REVIEW_CHANGED");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_CREATION_REVIEW_CHANGED");
   expect(checkpointed).not.toHaveBeenCalled();
 });
 

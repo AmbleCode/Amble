@@ -1,4 +1,4 @@
-import type { SongResearchStatus, SongResearchTarget } from "@getpaseo/protocol/song-research";
+import type { BotResearchStatus, BotResearchTarget } from "@getpaseo/protocol/bot-research";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import type { SourceWorkerDependencies } from "../../../models/remote-models/index.js";
 import type { ParallelReadPort } from "../../../../integrations/parallel/index.js";
@@ -19,8 +19,8 @@ export interface BotsResearchLease {
 export interface BotsResearchConfiguration {
   /** Changes with model accounts/configuration and registered search servers, including credentials. */
   revision: string;
-  models: SongResearchStatus["models"];
-  searchServers: SongResearchStatus["searchServers"];
+  models: BotResearchStatus["models"];
+  searchServers: BotResearchStatus["searchServers"];
 }
 export interface BotsResearchRunnerPorts {
   serverId: string;
@@ -31,7 +31,7 @@ export interface BotsResearchRunnerPorts {
   configurationCurrent(revision: string): boolean;
   beginOperation(agentId: string, signal?: AbortSignal): Promise<BotsResearchLease>;
   /** The existing registered MCP broker resolves credentials internally. */
-  search(server: string, revision: string, target: SongResearchTarget): ParallelReadPort;
+  search(server: string, revision: string, target: BotResearchTarget): ParallelReadPort;
   /** Existing canonical provider owner. Never a new provider/runtime in this feature. */
   source(assertCurrent: () => void): SourceWorkerDependencies;
   /** Atomically reserves a run before external work. Used IDs survive host restart. */
@@ -40,6 +40,6 @@ export interface BotsResearchRunnerPorts {
 export class BotsResearchRunnerError extends Error {
   constructor(readonly code: string) {
     super(code);
-    this.name = "SongResearchRunnerError";
+    this.name = "BotResearchRunnerError";
   }
 }

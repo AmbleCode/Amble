@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-  SongRoomTranscriptRequest,
-  SongRoomTranscriptResult,
-} from "@getpaseo/protocol/song-room-transcript";
+  BotRoomTranscriptRequest,
+  BotRoomTranscriptResult,
+} from "@getpaseo/protocol/bot-room-transcript";
 import { appendOlder, classifyTranscriptError, type TranscriptFailure } from "./transcript-model";
 
 export interface RoomTranscriptClient {
-  songRoomTranscript(request: SongRoomTranscriptRequest): Promise<SongRoomTranscriptResult>;
+  botRoomTranscript(request: BotRoomTranscriptRequest): Promise<BotRoomTranscriptResult>;
 }
 
 export type TranscriptPhase = "loading" | "ready" | TranscriptFailure;
@@ -62,7 +62,7 @@ export function useRoomTranscript(input: {
     setPhase("loading");
     void (async () => {
       try {
-        const result = await client.songRoomTranscript({ action: "read", projectId });
+        const result = await client.botRoomTranscript({ action: "read", projectId });
         if (mine !== generation.current || result.projectId !== projectId) return;
         setEntries(result.entries);
         setMembers(result.members);
@@ -100,7 +100,7 @@ export function useRoomTranscript(input: {
     setOlderFailed(false);
     void (async () => {
       try {
-        const result = await client.songRoomTranscript({ action: "read", projectId, cursor });
+        const result = await client.botRoomTranscript({ action: "read", projectId, cursor });
         if (mine !== generation.current || result.projectId !== projectId) return;
         setEntries((shown) => appendOlder(shown, result.entries));
         setCursor(result.nextCursor);

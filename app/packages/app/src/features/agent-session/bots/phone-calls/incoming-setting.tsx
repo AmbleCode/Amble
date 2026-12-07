@@ -19,7 +19,7 @@ export function IncomingCallSettingField({ botId }: { botId: string }) {
       id: setting,
       value: setting,
       label: labels[setting],
-      testID: `song-settings-incoming-call-${setting}`,
+      testID: `bot-settings-incoming-call-${setting}`,
     }));
   }, [t]);
   const selected = options.find((option) => option.value === value) ?? options[0]!;
@@ -29,7 +29,7 @@ export function IncomingCallSettingField({ botId }: { botId: string }) {
     [botId, setSetting],
   );
   return (
-    <View testID="song-settings-incoming-call">
+    <View testID="bot-settings-incoming-call">
       <SelectField
         label={t("When this Bot calls")}
         value={value}

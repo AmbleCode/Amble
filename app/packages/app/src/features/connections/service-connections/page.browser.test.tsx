@@ -1,4 +1,4 @@
-﻿import React, { type ElementType } from "react";
+import React, { type ElementType } from "react";
 import { cleanup, fireEvent, render as baseRender } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";

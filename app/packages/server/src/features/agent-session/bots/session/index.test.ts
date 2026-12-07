@@ -40,7 +40,7 @@ function fixture() {
   };
 }
 const request = {
-  type: "song.knowledge.request",
+  type: "bot.knowledge.request",
   requestId: "request",
   request: { action: "snapshot", agentId: "agent" },
 } as const;
@@ -66,13 +66,13 @@ test("account sharing excludes non-Owners and suppresses results after account a
     emit,
   });
   const input = {
-    type: "song.account-specialists.request",
+    type: "bot.account-specialists.request",
     requestId: "same-account",
     userId: "11111111-1111-4111-8111-111111111111",
     request: { action: "list" },
   } as const;
   expect(handler.allows("accountSpecialists")).toBe(false);
-  await expect(handler.dispatch(input)).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+  await expect(handler.dispatch(input)).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   expect(execute).not.toHaveBeenCalled();
   allowed = true;
   const pending = handler.dispatch(input);
@@ -105,12 +105,12 @@ test("specialist sharing admits only current host access and drops revoked outpu
     emit,
   });
   const read = {
-    type: "song.specialists.request",
+    type: "bot.specialists.request",
     requestId: "list",
     request: { action: "list" },
   } as const;
   expect(handler.allows("specialists")).toBe(false);
-  await expect(handler.dispatch(read)).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+  await expect(handler.dispatch(read)).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   expect(execute).not.toHaveBeenCalled();
   allowed = true;
   expect(handler.allows("specialists")).toBe(true);
@@ -143,12 +143,12 @@ test.each(["runtime", "learning", "computer", "research", "slackTools"] as const
       emit,
     });
     const message = {
-      type: `song.${feature === "slackTools" ? "slack-tools" : feature}.request`,
+      type: `bot.${feature === "slackTools" ? "slack-tools" : feature}.request`,
       requestId: "exact",
       request: null,
     } as unknown as SessionInboundMessage;
     await expect(handler.dispatch(message)).rejects.toThrow(
-      `SONG_${feature === "slackTools" ? "SLACK_TOOLS" : feature.toUpperCase()}_DENIED`,
+      `BOT_${feature === "slackTools" ? "SLACK_TOOLS" : feature.toUpperCase()}_DENIED`,
     );
     expect(operation).not.toHaveBeenCalled();
     allowed = true;
@@ -165,7 +165,7 @@ test("denies non-owner callers before touching the service or untrusted payload"
   f.deny();
   await expect(
     f.handler.dispatch({ ...request, request: null } as unknown as SessionInboundMessage),
-  ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   expect(f.execute).not.toHaveBeenCalled();
   expect(f.emit).not.toHaveBeenCalled();
 });
@@ -183,13 +183,13 @@ test("service receives host-derived owner and caller authority, never a request 
   expect(await access.authorize()).toBe(false);
   expect(f.emit).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: "song.knowledge.response",
+      type: "bot.knowledge.response",
       payload: expect.objectContaining({ requestId: "request", error: null }),
     }),
   );
 });
 test.each(["revoke", "abort"])(
-  "drops outgoing Music data after %s during service work",
+  "drops outgoing Bot data after %s during service work",
   async (ending) => {
     const f = fixture();
     let finish!: (value: Awaited<ReturnType<typeof f.execute>>) => void;
@@ -222,8 +222,8 @@ test("returns a fixed diagnostic instead of arbitrary storage or source details"
   f.execute.mockRejectedValue(new Error("private file contents or credentials"));
   await f.handler.dispatch(request);
   expect(f.emit).toHaveBeenCalledWith({
-    type: "song.knowledge.response",
-    payload: { requestId: "request", result: null, error: "SONG_KNOWLEDGE_UNAVAILABLE" },
+    type: "bot.knowledge.response",
+    payload: { requestId: "request", result: null, error: "BOT_KNOWLEDGE_UNAVAILABLE" },
   });
 });
 
@@ -239,7 +239,7 @@ test.each(["revoke", "changed"])(
       await new Promise<void>((resolve) => {
         finish = resolve;
       });
-      if (ending === "changed") throw new Error("SONG_CONNECTIONS_CHANGED");
+      if (ending === "changed") throw new Error("BOT_CONNECTIONS_CHANGED");
     });
     const emit = vi.fn();
     const handler = createBotsSessionHandler({
@@ -251,7 +251,7 @@ test.each(["revoke", "changed"])(
       emit,
     });
     const pending = handler.dispatch({
-      type: "song.connections.request",
+      type: "bot.connections.request",
       requestId: "request",
       request: { action: "recover_binding", target },
     });
@@ -263,8 +263,8 @@ test.each(["revoke", "changed"])(
     if (ending === "revoke") expect(emit).not.toHaveBeenCalled();
     else
       expect(emit).toHaveBeenCalledWith({
-        type: "song.connections.response",
-        payload: { requestId: "request", result: null, error: "SONG_CONNECTIONS_CHANGED" },
+        type: "bot.connections.response",
+        payload: { requestId: "request", result: null, error: "BOT_CONNECTIONS_CHANGED" },
       });
   },
 );
@@ -295,7 +295,7 @@ test.each([
   });
   await handler
     .dispatch({
-      type: "song.connections.request",
+      type: "bot.connections.request",
       requestId: "request",
       request: { action: "access_read" },
     })
@@ -305,7 +305,7 @@ test.each([
   expect(emit).toHaveBeenCalledTimes(answers);
   if (answers)
     expect(emit).toHaveBeenCalledWith({
-      type: "song.connections.response",
+      type: "bot.connections.response",
       payload: { requestId: "request", result, error: null },
     });
 });
@@ -333,14 +333,14 @@ test("bot sync projects a host-browser source away for clients that do not decla
         bots: { execute: async () => ({ type: "document", generation: 1, document }) },
       } as unknown as BotsSessionServices,
       ownerAllowed: () => true,
-      supports: (feature) => feature === "songHostBrowser" && supported,
+      supports: (feature) => feature === "botHostBrowser" && supported,
       callerId: () => "owner-device",
       authorizeAgent: async () => true,
       signal: () => new AbortController().signal,
       emit,
     });
     await handler.dispatch({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "r",
       request: { action: "get" },
     } as SessionInboundMessage);
@@ -350,9 +350,9 @@ test("bot sync projects a host-browser source away for clients that do not decla
   expect(await run(true)).toEqual({ kind: "host-browser" });
 });
 
-// COMPAT(songChordsMemory): owner review of Chords bot Memory proposals.
+// COMPAT(botChordsMemory): owner review of Chords bot Memory proposals.
 const memoryRequest = {
-  type: "song.chords-memory.request",
+  type: "bot.chords-memory.request",
   requestId: "memory-request",
   request: { action: "list", botId: "bot-a" },
 } as SessionInboundMessage;
@@ -379,14 +379,14 @@ test("Chords Memory review is delivered only to the current Owner of a host that
   await handler.dispatch(memoryRequest);
   expect(execute).toHaveBeenCalledTimes(1);
   expect(emit).toHaveBeenCalledWith({
-    type: "song.chords-memory.response",
+    type: "bot.chords-memory.response",
     payload: { requestId: "memory-request", result: memoryResult, error: null },
   });
 });
 
 test("an older host without the Memory mount never answers and advertises nothing", async () => {
   const { handler, emit } = memoryFixture({} as BotsSessionServices);
-  await expect(handler.dispatch(memoryRequest)).rejects.toThrow("SONG_CHORDS_MEMORY_DENIED");
+  await expect(handler.dispatch(memoryRequest)).rejects.toThrow("BOT_CHORDS_MEMORY_DENIED");
   expect(handler.allows("chordsMemory")).toBe(false);
   expect(emit).not.toHaveBeenCalled();
 });
@@ -397,7 +397,7 @@ test("a non-Owner session is denied and the review service is never called", asy
     { chordsMemory: { kind: "bot-memory", execute } } as unknown as BotsSessionServices,
     () => false,
   );
-  await expect(handler.dispatch(memoryRequest)).rejects.toThrow("SONG_CHORDS_MEMORY_DENIED");
+  await expect(handler.dispatch(memoryRequest)).rejects.toThrow("BOT_CHORDS_MEMORY_DENIED");
   expect(handler.allows("chordsMemory")).toBe(false);
   expect(execute).not.toHaveBeenCalled();
   expect(emit).not.toHaveBeenCalled();
@@ -417,10 +417,10 @@ test("Owner authority lost while the review runs suppresses the reply", async ()
   expect(emit).not.toHaveBeenCalled();
 });
 
-test("review failures are reported as SONG_CHORDS_MEMORY codes and unknown errors are masked", async () => {
+test("review failures are reported as BOT_CHORDS_MEMORY codes and unknown errors are masked", async () => {
   const execute = vi
     .fn()
-    .mockRejectedValueOnce(new Error("SONG_CHORDS_MEMORY_CONFLICT"))
+    .mockRejectedValueOnce(new Error("BOT_CHORDS_MEMORY_CONFLICT"))
     .mockRejectedValueOnce(new Error("ENOENT: secret path"));
   const { handler, emit } = memoryFixture({
     chordsMemory: { kind: "bot-memory", execute },
@@ -428,12 +428,12 @@ test("review failures are reported as SONG_CHORDS_MEMORY codes and unknown error
   await handler.dispatch(memoryRequest);
   await handler.dispatch(memoryRequest);
   expect(emit.mock.calls.map(([message]) => message.payload.error)).toEqual([
-    "SONG_CHORDS_MEMORY_CONFLICT",
-    "SONG_CHORDS_MEMORY_UNAVAILABLE",
+    "BOT_CHORDS_MEMORY_CONFLICT",
+    "BOT_CHORDS_MEMORY_UNAVAILABLE",
   ]);
 });
 
-// COMPAT(songRunReflection): the owner setting RPC and its capability flag.
+// COMPAT(botRunReflection): the owner setting RPC and its capability flag.
 test("run reflection setting is owner-only and the flag is true only while it is mounted", async () => {
   const execute = vi.fn(async () => ({
     enabled: false,
@@ -455,40 +455,40 @@ test("run reflection setting is owner-only and the flag is true only while it is
   const unmounted = make({} as unknown as BotsSessionServices);
   const flag = (handler: ReturnType<typeof make>) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => false,
-      allowsSongCapability: handler.allows,
-    }).songRunReflection;
+      allowsBotPages: () => false,
+      allowsBotCapability: handler.allows,
+    }).botRunReflection;
   expect(flag(mounted)).toBe(true);
   expect(flag(unmounted)).toBe(false);
 
   const message = {
-    type: "song.run-reflection.request",
+    type: "bot.run-reflection.request",
     requestId: "r1",
     request: { action: "get" },
   } as SessionInboundMessage;
   await mounted.dispatch(message);
   expect(execute).toHaveBeenCalledTimes(1);
   expect(emit).toHaveBeenCalledWith({
-    type: "song.run-reflection.response",
+    type: "bot.run-reflection.response",
     payload: { requestId: "r1", result: expect.any(Object), error: null },
   });
 
   // An unmounted host rejects the frame before any service exists.
-  await expect(unmounted.dispatch(message)).rejects.toThrow("SONG_RUN_REFLECTION_DENIED");
+  await expect(unmounted.dispatch(message)).rejects.toThrow("BOT_RUN_REFLECTION_DENIED");
   // A non-owner session never sees the capability and never reaches the service.
   allowed = false;
   expect(flag(mounted)).toBe(false);
-  await expect(mounted.dispatch(message)).rejects.toThrow("SONG_RUN_REFLECTION_DENIED");
+  await expect(mounted.dispatch(message)).rejects.toThrow("BOT_RUN_REFLECTION_DENIED");
   expect(execute).toHaveBeenCalledTimes(1);
 });
 
-// COMPAT(songBotLook): the global look is a computer preference on the existing Bots pair.
+// COMPAT(botLook): the global look is a computer preference on the existing Bots pair.
 test("the computer look reaches only the Owner and rides the Bots request", async () => {
   const execute = vi.fn(async () => ({ type: "look", look: "orb" }));
   const run = async (
     ownerAllowed: boolean,
     services: BotsSessionServices,
-    request: { action: "set_look"; look: string } | { action: "get" },
+    lookRequest: { action: "set_look"; look: string } | { action: "get" },
   ) => {
     const emit = vi.fn();
     const handler = createBotsSessionHandler({
@@ -500,9 +500,9 @@ test("the computer look reaches only the Owner and rides the Bots request", asyn
       emit,
     });
     await handler.dispatch({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "r",
-      request,
+      request: lookRequest,
     } as SessionInboundMessage);
     return emit;
   };
@@ -512,7 +512,7 @@ test("the computer look reaches only the Owner and rides the Bots request", asyn
   });
   expect(execute).toHaveBeenCalledOnce();
   expect(emit).toHaveBeenCalledWith({
-    type: "song.bots.response",
+    type: "bot.bots.response",
     payload: { requestId: "r", result: { type: "look", look: "orb" }, error: null },
   });
   await expect(
@@ -520,12 +520,12 @@ test("the computer look reaches only the Owner and rides the Bots request", asyn
       action: "set_look",
       look: "orb",
     }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   expect(execute).toHaveBeenCalledOnce();
   // A session without the store never mistakes an older Bots host for a look host.
   await expect(
     run(true, { bots: {} } as BotsSessionServices, { action: "set_look", look: "orb" }),
-  ).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
+  ).rejects.toThrow("BOTS_UNAVAILABLE");
   // The document actions are unchanged: they still go to the Bots service.
   const document = { version: 1 as const, bots: [], spaces: [], projects: [], chats: [] };
   const get = vi.fn(async () => ({ type: "document", generation: 1, document }));
@@ -538,7 +538,7 @@ test("the computer look reaches only the Owner and rides the Bots request", asyn
   expect(documentEmit.mock.calls[0]?.[0].payload.result.type).toBe("document");
 });
 
-// COMPAT(songPetLibrary): a bot's pet choice is projected away for clients that predate it.
+// COMPAT(botPetLibrary): a bot's pet choice is projected away for clients that predate it.
 test("projects the bot mascot away for clients without the pet library", async () => {
   const document = {
     version: 1,
@@ -554,14 +554,14 @@ test("projects the bot mascot away for clients without the pet library", async (
         bots: { execute: async () => ({ type: "document", generation: 1, document }) },
       } as unknown as BotsSessionServices,
       ownerAllowed: () => true,
-      supports: (feature) => feature === "songPetLibrary" && supported,
+      supports: (feature) => feature === "botPetLibrary" && supported,
       callerId: () => "owner-device",
       authorizeAgent: async () => true,
       signal: () => new AbortController().signal,
       emit,
     });
     await handler.dispatch({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "r",
       request: { action: "get" },
     } as SessionInboundMessage);
@@ -584,11 +584,11 @@ test("the pet library is owner only and answers with a typed error", async () =>
   });
   await expect(
     handler.dispatch({
-      type: "song.pets.request",
+      type: "bot.pets.request",
       requestId: "r",
       request: { action: "list" },
     } as SessionInboundMessage),
-  ).rejects.toThrow("SONG_PETS_DENIED");
+  ).rejects.toThrow("BOT_PETS_DENIED");
   expect(execute).not.toHaveBeenCalled();
 });
 
@@ -605,7 +605,7 @@ test("a pet library change reaches only an Owner session that understands the ev
     const handler = createBotsSessionHandler({
       services: { pets } as unknown as BotsSessionServices,
       ownerAllowed: () => options.owner,
-      supports: (feature) => feature === "songPetsChanged" && options.supported,
+      supports: (feature) => feature === "botPetsChanged" && options.supported,
       callerId: () => "device",
       authorizeAgent: async () => true,
       signal: () => new AbortController().signal,
@@ -617,7 +617,7 @@ test("a pet library change reaches only an Owner session that understands the ev
   const older = make({ owner: true, supported: false });
   const viewer = make({ owner: false, supported: true });
   for (const listener of listeners) listener();
-  expect(capable.emit).toHaveBeenCalledWith({ type: "song.pets.changed", payload: {} });
+  expect(capable.emit).toHaveBeenCalledWith({ type: "bot.pets.changed", payload: {} });
   expect(older.emit).not.toHaveBeenCalled();
   expect(viewer.emit).not.toHaveBeenCalled();
   capable.handler.dispose();
@@ -647,12 +647,12 @@ test("person-level facts: a non-Owner session is denied before the service, an O
     emit,
   });
   const list = {
-    type: "song.knowledge.request",
+    type: "bot.knowledge.request",
     requestId: "facts",
     request: { action: "person_list" },
   } as const;
   expect(handler.allows("personMemory")).toBe(false);
-  await expect(handler.dispatch(list)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  await expect(handler.dispatch(list)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   expect(execute).not.toHaveBeenCalled();
   expect(knowledge).not.toHaveBeenCalled();
   allowed = true;
@@ -666,7 +666,7 @@ test("person-level facts: a non-Owner session is denied before the service, an O
   finish({ type: "person-facts", facts: [], limit: 40 });
   await served;
   expect(emit).toHaveBeenCalledWith({
-    type: "song.knowledge.response",
+    type: "bot.knowledge.response",
     payload: {
       requestId: "facts",
       result: { type: "person-facts", facts: [], limit: 40 },
@@ -683,7 +683,7 @@ test("person-level facts: a service failure is reported with its diagnostic code
     services: {
       personMemory: {
         execute: async () => {
-          throw new Error("SONG_KNOWLEDGE_CONFLICT");
+          throw new Error("BOT_KNOWLEDGE_CONFLICT");
         },
       },
     } as unknown as BotsSessionServices,
@@ -694,17 +694,17 @@ test("person-level facts: a service failure is reported with its diagnostic code
     emit,
   });
   await handler.dispatch({
-    type: "song.knowledge.request",
+    type: "bot.knowledge.request",
     requestId: "x",
     request: { action: "person_delete", factId: "f", expectedRevision: "r" },
   });
   expect(emit).toHaveBeenCalledWith({
-    type: "song.knowledge.response",
-    payload: { requestId: "x", result: null, error: "SONG_KNOWLEDGE_CONFLICT" },
+    type: "bot.knowledge.response",
+    payload: { requestId: "x", result: null, error: "BOT_KNOWLEDGE_CONFLICT" },
   });
 });
 
-// COMPAT(songTracking, ADR-0179): Trackings are Owner only; a Viewer session never reaches the service.
+// COMPAT(botTracking, ADR-0179): Trackings are Owner only; a Viewer session never reaches the service.
 test("Tracking is owner only: a Viewer is denied before the service, an Owner is served, a revoked reply is dropped", async () => {
   let allowed = false;
   let finish!: (value: unknown) => void;
@@ -724,11 +724,11 @@ test("Tracking is owner only: a Viewer is denied before the service, an Owner is
     emit,
   });
   const list = {
-    type: "song.tracking.request",
+    type: "bot.tracking.request",
     requestId: "r",
     request: { action: "list" },
   } as SessionInboundMessage;
-  await expect(handler.dispatch(list)).rejects.toThrow("SONG_TRACKING_DENIED");
+  await expect(handler.dispatch(list)).rejects.toThrow("BOT_TRACKING_DENIED");
   expect(execute).not.toHaveBeenCalled();
   allowed = true;
   const pending = handler.dispatch(list);
@@ -747,7 +747,7 @@ test("Tracking: the service refuses an agent access and a typed error reaches th
     services: {
       tracking: {
         execute: async () => {
-          throw new Error("SONG_TRACKING_LIMIT");
+          throw new Error("BOT_TRACKING_LIMIT");
         },
       },
     } as unknown as BotsSessionServices,
@@ -758,22 +758,22 @@ test("Tracking: the service refuses an agent access and a typed error reaches th
     emit,
   });
   await handler.dispatch({
-    type: "song.tracking.request",
+    type: "bot.tracking.request",
     requestId: "r",
     request: { action: "list" },
   } as SessionInboundMessage);
   expect(emit).toHaveBeenCalledWith({
-    type: "song.tracking.response",
-    payload: { requestId: "r", result: null, error: "SONG_TRACKING_LIMIT" },
+    type: "bot.tracking.response",
+    payload: { requestId: "r", result: null, error: "BOT_TRACKING_LIMIT" },
   });
 });
 
-test("the songTracking flag is on only for an Owner session that has the service", () => {
+test("the botTracking flag is on only for an Owner session that has the service", () => {
   const flags = (owner: boolean, mounted: boolean) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => owner,
-      allowsSongCapability: (feature) => owner && (feature !== "tracking" || mounted),
-    }).songTracking;
+      allowsBotPages: () => owner,
+      allowsBotCapability: (feature) => owner && (feature !== "tracking" || mounted),
+    }).botTracking;
   expect(flags(true, true)).toBe(true);
   expect(flags(true, false)).toBe(false);
   expect(flags(false, true)).toBe(false);
@@ -783,7 +783,7 @@ test("Teach a Bot: a non-Owner session is denied the decision and the taught rec
   const f = fixture();
   f.deny();
   const taught = {
-    type: "song.knowledge.request",
+    type: "bot.knowledge.request",
     requestId: "teach",
     request: {
       action: "record_research",
@@ -801,7 +801,7 @@ test("Teach a Bot: a non-Owner session is denied the decision and the taught rec
     },
   } as const;
   const decide = {
-    type: "song.knowledge.request",
+    type: "bot.knowledge.request",
     requestId: "decide",
     request: {
       action: "decide_proposal",
@@ -811,8 +811,8 @@ test("Teach a Bot: a non-Owner session is denied the decision and the taught rec
       decision: "approve",
     },
   } as const;
-  await expect(f.handler.dispatch(taught)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
-  await expect(f.handler.dispatch(decide)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  await expect(f.handler.dispatch(taught)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+  await expect(f.handler.dispatch(decide)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   expect(f.execute).not.toHaveBeenCalled();
   expect(f.emit).not.toHaveBeenCalled();
 });
@@ -880,8 +880,8 @@ test("AG-UI endpoints: a host error reaches the Owner as its code only, and anyt
 test("the agUiProviders flag is on only for an Owner session that has the service", () => {
   const flags = (owner: boolean, mounted: boolean) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => owner,
-      allowsSongCapability: (feature) => owner && (feature !== "agUi" || mounted),
+      allowsBotPages: () => owner,
+      allowsBotCapability: (feature) => owner && (feature !== "agUi" || mounted),
     }).agUiProviders;
   expect(flags(true, true)).toBe(true);
   expect(flags(true, false)).toBe(false);
@@ -952,8 +952,8 @@ test("event triggers: a host error reaches the Owner as its code only, and a sec
 test("the eventTriggers flag is on only for an Owner session that has the service", () => {
   const flags = (owner: boolean, mounted: boolean) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => owner,
-      allowsSongCapability: (feature) => owner && (feature !== "eventTriggers" || mounted),
+      allowsBotPages: () => owner,
+      allowsBotCapability: (feature) => owner && (feature !== "eventTriggers" || mounted),
     }).eventTriggers;
   expect(flags(true, true)).toBe(true);
   expect(flags(true, false)).toBe(false);
@@ -963,8 +963,8 @@ test("the eventTriggers flag is on only for an Owner session that has the servic
 test("bot run target is advertised only when a Cloud placement can actually run", () => {
   const flags = (services: Record<string, unknown>) =>
     botsSessionFeatureFlags({
-      allowsSongPages: () => false,
-      allowsSongCapability: (feature) => feature in services,
+      allowsBotPages: () => false,
+      allowsBotCapability: (feature) => feature in services,
       supports: () => true,
     });
   expect(flags({ runtime: {}, botCloudRun: { available: true } }).botRunTarget).toBe(true);

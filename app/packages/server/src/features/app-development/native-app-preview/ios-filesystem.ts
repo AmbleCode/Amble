@@ -24,16 +24,19 @@ function relative(root: string, candidate: string): string {
 }
 
 async function entries(root: string, directory: string): Promise<string[]> {
-  let resolved: string;
+  const resolved = await resolveExplorerFilePath({ root, relativePath: relative(root, directory) });
+  let handle: Awaited<ReturnType<typeof opendir>>;
   try {
-    resolved = await resolveExplorerFilePath({ root, relativePath: relative(root, directory) });
+    handle = await opendir(resolved);
   } catch (error) {
+    // A container without xcshareddata/xcschemes has no shared schemes. Every other
+    // failure (escape, access denied, not a directory, truncation) is still a failure.
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
   }
   const output: string[] = [];
   let seen = 0;
-  for await (const entry of await opendir(resolved)) {
+  for await (const entry of handle) {
     if (++seen > MAX_ENTRIES) throw new Error("NATIVE_IOS_SELECTION_INVALID");
     if (!entry.isSymbolicLink()) output.push(entry.name);
   }

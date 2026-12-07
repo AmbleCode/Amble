@@ -5,7 +5,7 @@
  * `tests/monitor-recovery.test.ts` "alerts on recurring changes".
  */
 import { describe, expect, test } from "vitest";
-import type { SongTrackingCondition } from "@getpaseo/protocol/song-tracking";
+import type { BotTrackingCondition } from "@getpaseo/protocol/bot-tracking";
 import {
   boundedExcerpt,
   decideCheck,
@@ -59,7 +59,7 @@ describe("price spacing (monitor-price-spacing)", () => {
 });
 
 /** Runs the pages in order, committing each decision's memory, and counts the alerts. */
-function alerts(condition: SongTrackingCondition, pages: string[]) {
+function alerts(condition: BotTrackingCondition, pages: string[]) {
   let memory = empty;
   let count = 0;
   const outcomes: string[] = [];
@@ -102,7 +102,7 @@ describe("recurring changes alert once per event (monitor-recovery)", () => {
     expect(run.count).toBe(2);
   });
   test("unchanged pages stay quiet after any condition", () => {
-    const conditions: SongTrackingCondition[] = [
+    const conditions: BotTrackingCondition[] = [
       { kind: "change" },
       { kind: "contains", text: "available now" },
       { kind: "price", below: 50 },

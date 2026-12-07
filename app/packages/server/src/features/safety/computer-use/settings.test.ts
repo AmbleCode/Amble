@@ -44,6 +44,16 @@ describe("computer-use settings", () => {
     expect(isAppAllowlisted(settings, "")).toBe(false);
   });
 
+  it("treats a Windows .exe suffix as the same application", () => {
+    const settings = { enabled: true, appAllowlist: ["Notepad"] };
+    expect(isAppAllowlisted(settings, "notepad.exe")).toBe(true);
+    expect(normalizeAppName("Notepad.EXE")).toBe("notepad");
+    expect(
+      normalizeComputerUseSettings({ enabled: true, appAllowlist: ["Notepad", "notepad.exe"] })
+        .appAllowlist,
+    ).toEqual(["Notepad"]);
+  });
+
   it("does not treat a prefix or glob as a match", () => {
     const settings = { enabled: true, appAllowlist: ["Code"] };
     expect(isAppAllowlisted(settings, "Code*")).toBe(false);

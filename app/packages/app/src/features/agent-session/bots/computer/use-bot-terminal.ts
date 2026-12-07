@@ -38,7 +38,7 @@ export function useBotTerminal(input: {
       ...(workspaceId ? { workspaceId } : {}),
     }),
     queryFn: async () => {
-      if (!client || !workspaceDirectory) throw new Error("SONG_COMPUTER_TERMINAL_UNAVAILABLE");
+      if (!client || !workspaceDirectory) throw new Error("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
       return await client.listTerminals(
         workspaceDirectory,
         undefined,

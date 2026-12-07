@@ -39,6 +39,9 @@ test('Android build resolves staged dependencies and signing probes run before c
     build,
     /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
+  // The frozen-source check fails without the locked source-map tooling the other lanes prepare.
+  const tooling = build.indexOf('npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts');
+  assert.ok(tooling > 0 && tooling < build.indexOf('foundation-non-apple-release.mjs android-build'));
   const workflow = readFileSync(
     new URL('../.github/workflows/mobile-release.yml', import.meta.url),
     'utf8',
@@ -101,4 +104,80 @@ test('safe release diagnostics expose fixed phase/error classes only', () => {
     phase: 'release-inputs',
     cause: 'UNCLASSIFIED',
   });
+});
+
+test('the CLI bin entry is committed executable, so installing dependencies leaves the frozen source clean', () => {
+  const entry = spawnSync('git', ['ls-files', '-s', 'app/packages/cli/bin/paseo'], { encoding: 'utf8' });
+  assert.match(entry.stdout, /^100755 /);
+});
+
+test('the Android source preflight accepts this repository, so a release build does not stop on a stale guard or legal manifest', async () => {
+  const { preflight } = await import('./prepare-foundation-android-test.mjs');
+  const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  assert.doesNotThrow(() => preflight({ source: root, distribution: 'play' }));
+});
+
+test('the generated release block audit reads both signingConfig spellings', async () => {
+  const { releaseSigningValue } = await import('./lib/foundation-android-candidate.mjs');
+  assert.equal(releaseSigningValue('    signingConfig = ambleUploadSigning\n'), 'ambleUploadSigning');
+  assert.equal(releaseSigningValue('    signingConfig null\n'), 'null');
+  assert.equal(releaseSigningValue('    signingConfig = signingConfigs.debug\n'), 'signingConfigs.debug');
+  assert.equal(releaseSigningValue('    minifyEnabled true\n'), undefined);
+});
+
+test('restored Markdown grammars are accepted only when they equal the committed inventory', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { verifyPreparedGrammars, writePreparedInventory, vendorRelative, inventoryRelative } = await import(
+    './lib/prepared-grammars.mjs'
+  );
+  const root = mkdtempSync(join(tmpdir(), 'grammar-inventory-'));
+  try {
+    const vendor = join(root, vendorRelative);
+    mkdirSync(join(vendor, 'grammars/json'), { recursive: true });
+    mkdirSync(join(vendor, 'tree-sitter/src'), { recursive: true });
+    writeFileSync(join(vendor, 'grammars/json/parser.c'), 'parser');
+    writeFileSync(join(vendor, 'grammars/.stamp'), 'stamp\n');
+    writeFileSync(join(vendor, 'tree-sitter/src/lib.c'), 'runtime');
+    mkdirSync(join(root, inventoryRelative, '..'), { recursive: true });
+    assert.equal(writePreparedInventory(root), 3);
+    assert.deepEqual(verifyPreparedGrammars(root, { required: true }), { present: true, files: 3 });
+    writeFileSync(join(vendor, 'grammars/extra.c'), 'x');
+    assert.throws(() => verifyPreparedGrammars(root), /differ from the committed inventory/);
+    rmSync(join(vendor, 'grammars/extra.c'));
+    writeFileSync(join(vendor, 'grammars/json/parser.c'), 'changed');
+    assert.throws(() => verifyPreparedGrammars(root), /parser\.c/);
+    writeFileSync(join(vendor, 'grammars/json/parser.c'), 'parser');
+    rmSync(join(vendor, 'tree-sitter'), { recursive: true });
+    assert.throws(() => verifyPreparedGrammars(root), /differ from the committed inventory/);
+    rmSync(join(vendor, 'grammars'), { recursive: true });
+    assert.deepEqual(verifyPreparedGrammars(root), { present: false, files: 0 });
+    assert.throws(() => verifyPreparedGrammars(root, { required: true }), /not restored/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the committed grammar inventory covers the grammars and the runtime, and nothing else', async () => {
+  const { readPreparedInventory, preparedRoots } = await import('./lib/prepared-grammars.mjs');
+  const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const { files } = readPreparedInventory(root);
+  assert.ok(files.length > 100);
+  assert.ok(files.every((file) => preparedRoots.some((name) => file.path.startsWith(name + '/'))));
+  assert.ok(files.some((file) => file.path === 'grammars/.stamp'));
+  assert.ok(files.some((file) => file.path === 'tree-sitter/src/lib.c'));
+});
+
+test('both mobile lanes install the locked Skia libraries before building', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const [file, build] of [
+    ['.github/workflows/foundation-android-build.yml', 'foundation-non-apple-release.mjs android-build'],
+    ['.github/workflows/mobile-release.yml', 'npm run build:app-deps'],
+  ]) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const skia = text.indexOf('react-native-skia/scripts/install-libs.js');
+    assert.ok(skia > 0, `${file} must install the Skia libraries`);
+    assert.ok(skia < text.indexOf(build), `${file} must install the Skia libraries before building`);
+  }
 });

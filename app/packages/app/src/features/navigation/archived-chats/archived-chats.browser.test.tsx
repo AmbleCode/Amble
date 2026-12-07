@@ -20,7 +20,8 @@ vi.mock("expo-router", () => ({
   useLocalSearchParams: vi.fn(),
   usePathname: vi.fn(),
 }));
-vi.mock("@/navigation/workspace-route-navigation", () => ({
+vi.mock("@/navigation/workspace-route-navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/navigation/workspace-route-navigation")>()),
   navigateToHostWorkspaceRoute: routes.navigate,
 }));
 vi.mock("@/utils/host-route-browser", () => ({

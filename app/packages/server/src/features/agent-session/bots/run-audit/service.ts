@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { auditEntriesToCsv } from "./csv.js";
 import {
-  SONG_RUN_AUDIT_MAX_BYTES,
-  SONG_RUN_AUDIT_MAX_ENTRIES,
-  SONG_RUN_AUDIT_QUERY_MAX_LIMIT,
-  SONG_RUN_INITIATOR_KINDS,
-  SONG_RUN_UNATTENDED_KINDS,
+  BOT_RUN_AUDIT_MAX_BYTES,
+  BOT_RUN_AUDIT_MAX_ENTRIES,
+  BOT_RUN_AUDIT_QUERY_MAX_LIMIT,
+  BOT_RUN_INITIATOR_KINDS,
+  BOT_RUN_UNATTENDED_KINDS,
   BotsRunAuditError,
   type BotsRunAuditAccess,
   type BotsRunAuditEntry,
@@ -17,7 +17,7 @@ import {
 } from "./contracts.js";
 import { redactAuditText } from "./redact.js";
 
-const KindSchema = z.enum(SONG_RUN_INITIATOR_KINDS);
+const KindSchema = z.enum(BOT_RUN_INITIATOR_KINDS);
 const EntrySchema = z.object({
   seq: z.number().int().nonnegative(),
   runId: z.string(),
@@ -31,7 +31,7 @@ const EntrySchema = z.object({
 });
 const StateSchema = z.object({
   nextSeq: z.number().int().nonnegative(),
-  entries: z.array(EntrySchema).max(SONG_RUN_AUDIT_MAX_ENTRIES),
+  entries: z.array(EntrySchema).max(BOT_RUN_AUDIT_MAX_ENTRIES),
 });
 const queryShape = {
   unattended: z.boolean().optional(),
@@ -46,19 +46,19 @@ const queryShape = {
 const QuerySchema = z
   .object({
     ...queryShape,
-    limit: z.number().int().min(1).max(SONG_RUN_AUDIT_QUERY_MAX_LIMIT).optional(),
+    limit: z.number().int().min(1).max(BOT_RUN_AUDIT_QUERY_MAX_LIMIT).optional(),
   })
   .strict();
 /** Exports are capped at the store size, not the page size. */
 const ExportQuerySchema = z
   .object({
     ...queryShape,
-    limit: z.number().int().min(1).max(SONG_RUN_AUDIT_MAX_ENTRIES).optional(),
+    limit: z.number().int().min(1).max(BOT_RUN_AUDIT_MAX_ENTRIES).optional(),
   })
   .strict();
 
 function matchesQuery(e: BotsRunAuditEntry, q: BotsRunAuditQuery): boolean {
-  const unattended = SONG_RUN_UNATTENDED_KINDS.includes(e.initiator.kind);
+  const unattended = BOT_RUN_UNATTENDED_KINDS.includes(e.initiator.kind);
   if (q.unattended !== undefined && q.unattended !== unattended) return false;
   if (q.kind && e.initiator.kind !== q.kind) return false;
   if (q.botId && e.botId !== q.botId) return false;
@@ -95,7 +95,7 @@ export class BotsRunAuditService {
   startRun(binding: BotsRunBinding): Promise<string> {
     const kind = KindSchema.safeParse(binding.initiator?.kind);
     if (!kind.success || !binding.botId || !binding.action)
-      return Promise.reject(new BotsRunAuditError("SONG_RUN_AUDIT_INVALID"));
+      return Promise.reject(new BotsRunAuditError("BOT_RUN_AUDIT_INVALID"));
     const runId = this.newRunId();
     const sourceId = binding.initiator.sourceId;
     return this.mutate((state) => {
@@ -119,7 +119,7 @@ export class BotsRunAuditService {
     const detail = redactAuditText(reason instanceof Error ? reason.message : String(reason));
     return this.mutate((state) => {
       const started = state.entries.find((e) => e.runId === runId && e.phase === "started");
-      if (!started) throw new BotsRunAuditError("SONG_RUN_AUDIT_INVALID");
+      if (!started) throw new BotsRunAuditError("BOT_RUN_AUDIT_INVALID");
       if (state.entries.some((e) => e.runId === runId && e.phase === "failed")) return;
       this.append(state, {
         runId,
@@ -168,18 +168,18 @@ export class BotsRunAuditService {
   async query(access: BotsRunAuditAccess, input: unknown): Promise<BotsRunAuditEntry[]> {
     this.assertOwner(access);
     const parsed = QuerySchema.safeParse(input ?? {});
-    if (!parsed.success) throw new BotsRunAuditError("SONG_RUN_AUDIT_INVALID");
+    if (!parsed.success) throw new BotsRunAuditError("BOT_RUN_AUDIT_INVALID");
     const state = await this.load();
     return this.filter(state.entries, parsed.data);
   }
 
-  /** At most `SONG_RUN_AUDIT_MAX_ENTRIES` rows. The caller audits the export itself. */
+  /** At most `BOT_RUN_AUDIT_MAX_ENTRIES` rows. The caller audits the export itself. */
   async exportEntries(access: BotsRunAuditAccess, input: unknown): Promise<BotsRunAuditEntry[]> {
     this.assertOwner(access);
     const parsed = ExportQuerySchema.safeParse(input ?? {});
-    if (!parsed.success) throw new BotsRunAuditError("SONG_RUN_AUDIT_INVALID");
+    if (!parsed.success) throw new BotsRunAuditError("BOT_RUN_AUDIT_INVALID");
     const state = await this.load();
-    return this.filter(state.entries, parsed.data, parsed.data.limit ?? SONG_RUN_AUDIT_MAX_ENTRIES);
+    return this.filter(state.entries, parsed.data, parsed.data.limit ?? BOT_RUN_AUDIT_MAX_ENTRIES);
   }
 
   async exportCsv(access: BotsRunAuditAccess, input: unknown): Promise<string> {
@@ -187,13 +187,13 @@ export class BotsRunAuditService {
   }
 
   private assertOwner(access: BotsRunAuditAccess): void {
-    if (!access.ownerAllowed()) throw new BotsRunAuditError("SONG_RUN_AUDIT_DENIED");
+    if (!access.ownerAllowed()) throw new BotsRunAuditError("BOT_RUN_AUDIT_DENIED");
   }
 
   private filter(
     entries: readonly BotsRunAuditEntry[],
     q: BotsRunAuditQuery,
-    defaultLimit = SONG_RUN_AUDIT_QUERY_MAX_LIMIT,
+    defaultLimit = BOT_RUN_AUDIT_QUERY_MAX_LIMIT,
   ): BotsRunAuditEntry[] {
     const limit = q.limit ?? defaultLimit;
     const out: BotsRunAuditEntry[] = [];
@@ -206,11 +206,11 @@ export class BotsRunAuditService {
   private append(state: BotsRunAuditState, row: Omit<BotsRunAuditEntry, "seq" | "at">): void {
     state.entries.push({ ...row, seq: state.nextSeq, at: this.now() });
     state.nextSeq += 1;
-    while (state.entries.length > SONG_RUN_AUDIT_MAX_ENTRIES) state.entries.shift();
+    while (state.entries.length > BOT_RUN_AUDIT_MAX_ENTRIES) state.entries.shift();
     // Oldest rows are dropped first so a byte-bounded file keeps accepting new records.
     while (
       state.entries.length > 1 &&
-      Buffer.byteLength(JSON.stringify(state)) > SONG_RUN_AUDIT_MAX_BYTES
+      Buffer.byteLength(JSON.stringify(state)) > BOT_RUN_AUDIT_MAX_BYTES
     )
       state.entries.shift();
   }
@@ -224,7 +224,7 @@ export class BotsRunAuditService {
     }
     const parsed = StateSchema.safeParse(raw);
     // Corrupt data is never overwritten by an empty generation.
-    if (!parsed.success) throw new BotsRunAuditError("SONG_RUN_AUDIT_UNAVAILABLE");
+    if (!parsed.success) throw new BotsRunAuditError("BOT_RUN_AUDIT_UNAVAILABLE");
     this.state = parsed.data;
     return this.state;
   }

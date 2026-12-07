@@ -15,7 +15,7 @@ import type {
   QuoteArgs,
   RecordArgs,
   TableArgs,
-} from "@getpaseo/protocol/song-generative-results";
+} from "@getpaseo/protocol/bot-generative-results";
 import { Button } from "@/components/ui/button";
 import { identityColor, type IdentityColorName } from "@/styles/identity-colors";
 import { CardFrame, keyed, Provenance, styles, ToneBadge, useGenerativeText } from "./frame";

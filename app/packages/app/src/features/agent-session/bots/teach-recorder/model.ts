@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { SongLiveRecordedStep, SongTeachDraft } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveRecordedStep, BotTeachDraft } from "@getpaseo/protocol/bot-live-browser";
 import { TEACH_TEXT_MAX } from "../knowledge/teach/model";
 
 /**
@@ -16,8 +16,8 @@ import { TEACH_TEXT_MAX } from "../knowledge/teach/model";
 
 const quote = (value: string) => JSON.stringify(value);
 
-type StepText = (step: SongLiveRecordedStep, target: string) => string;
-const withHint = (step: SongLiveRecordedStep, text: string) => {
+type StepText = (step: BotLiveRecordedStep, target: string) => string;
+const withHint = (step: BotLiveRecordedStep, text: string) => {
   const selector = step.selectors?.[0]?.selector;
   const hint = selector ?? step.hint;
   return hint ? `${text} (${hint})` : text;
@@ -33,7 +33,7 @@ const TYPE_WITHHELD: Record<string, string> = {
   credential_text: "it looked like a secret",
   sign_in_page: "sign-in page",
 };
-function describeType(step: SongLiveRecordedStep, target: string): string {
+function describeType(step: BotLiveRecordedStep, target: string): string {
   const field = target || "a field";
   if (step.redacted)
     return `Type into ${field} (the text was not recorded: ${TYPE_WITHHELD[step.redacted] ?? "withheld"})`;
@@ -41,7 +41,7 @@ function describeType(step: SongLiveRecordedStep, target: string): string {
     ? `Type ${marker(step.name, "value")} into ${field}`
     : `Type into ${field}`;
 }
-const STEP_TEXT: Record<SongLiveRecordedStep["kind"], StepText> = {
+const STEP_TEXT: Record<BotLiveRecordedStep["kind"], StepText> = {
   navigate: (step) =>
     `Open ${step.url ?? "a page"}${step.name ? ` (page title ${quote(step.name)})` : ""}`,
   sign_in_required: (step) =>
@@ -64,7 +64,7 @@ const STEP_TEXT: Record<SongLiveRecordedStep["kind"], StepText> = {
 };
 
 /** One step as the Owner reads it. Page names, titles and selectors stay quoted data. */
-export function describeStepText(step: SongLiveRecordedStep): string {
+export function describeStepText(step: BotLiveRecordedStep): string {
   const target = [step.role, step.name ? quote(step.name) : ""].filter(Boolean).join(" ");
   return STEP_TEXT[step.kind](step, target);
 }
@@ -72,12 +72,12 @@ export function describeStepText(step: SongLiveRecordedStep): string {
 /** One step with the Owner's review edits. A deleted step is kept in the list until the review is applied. */
 export interface ReviewStep {
   key?: string;
-  step: SongLiveRecordedStep;
+  step: BotLiveRecordedStep;
   narration: string;
   deleted: boolean;
 }
 
-export function reviewSteps(steps: readonly SongLiveRecordedStep[]): ReviewStep[] {
+export function reviewSteps(steps: readonly BotLiveRecordedStep[]): ReviewStep[] {
   return steps.map((step, index) => ({
     key: `${step.kind}-${index}`,
     step,
@@ -88,7 +88,7 @@ export function reviewSteps(steps: readonly SongLiveRecordedStep[]): ReviewStep[
 
 /** The numbered steps with narration, never longer than the Teach text limit. */
 export function stepsToText(
-  steps: readonly (SongLiveRecordedStep | ReviewStep)[],
+  steps: readonly (BotLiveRecordedStep | ReviewStep)[],
   truncated: boolean,
 ): { text: string; cut: boolean } {
   const lines: string[] = [];
@@ -98,7 +98,7 @@ export function stepsToText(
   for (const entry of steps) {
     const review = "step" in entry ? entry : null;
     if (review?.deleted) continue;
-    const step = review ? review.step : (entry as SongLiveRecordedStep);
+    const step = review ? review.step : (entry as BotLiveRecordedStep);
     const line = `${lines.length + 1}. ${describeStepText(step)}`;
     const narration = review?.narration.trim();
     const full = narration ? `${line} ${quote(narration)}` : line;
@@ -117,7 +117,7 @@ export interface RecordedSteps {
   text: string;
   count: number;
   cut: boolean;
-  steps: SongLiveRecordedStep[];
+  steps: BotLiveRecordedStep[];
   draftId?: string;
 }
 
@@ -128,7 +128,7 @@ const emit = () => listeners.forEach((listener) => listener());
 /** Keeps one Bot's recorded lesson in memory, replacing any earlier one. Nothing is persisted here. */
 export function keepRecordedSteps(
   dotId: string,
-  steps: readonly SongLiveRecordedStep[],
+  steps: readonly BotLiveRecordedStep[],
   truncated: boolean,
   draftId?: string,
 ): RecordedSteps | null {
@@ -141,7 +141,7 @@ export function keepRecordedSteps(
 }
 
 /** Opens a host draft in the same in-memory slot the Computer pane fills after a recording. */
-export function keepDraft(dotId: string, draft: SongTeachDraft): RecordedSteps | null {
+export function keepDraft(dotId: string, draft: BotTeachDraft): RecordedSteps | null {
   return keepRecordedSteps(dotId, draft.steps, draft.truncated, draft.id);
 }
 

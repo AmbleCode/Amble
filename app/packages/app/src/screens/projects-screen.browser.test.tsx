@@ -46,6 +46,7 @@ vi.mock("@/hooks/use-projects", () => ({
             projectId: "project",
             projectName: "Example project",
             repoRoot: "/example",
+            workspaces: [],
           },
         ],
       },

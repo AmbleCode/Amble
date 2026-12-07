@@ -11,9 +11,10 @@ import {
   runWorktreeAutoTerminals,
   spawnWorkspaceScript,
 } from "./worktree-bootstrap.js";
-import { ensureWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
 import { ScriptRouteStore } from "./script-proxy.js";
-import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
+import { ensureWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
+import { buildServiceTunnelExposureId } from "./tunnels/index.js";
+import { TunnelManager } from "./tunnels/index.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import {
   createWorktree as createWorktreePrimitive,
@@ -401,17 +402,12 @@ describe("runWorktreeAutoTerminals", () => {
       process.platform === "win32" ? "npm run api & exit\r" : "npm run api\r",
     ]);
     expect(createTerminalCalls[0]?.env).not.toHaveProperty("PORT");
-    expect(createTerminalCalls[0]?.env?.PASEO_PORT).toEqual(expect.any(String));
+    const apiPort = createTerminalCalls[0]?.env?.PASEO_PORT;
+    expect(apiPort).toEqual(expect.stringMatching(/^\d+$/));
     expect(createTerminalCalls[0]?.env?.HOST).toBe("127.0.0.1");
-    expect(createTerminalCalls[0]?.env?.PASEO_URL).toBe(
-      "http://api--feature-socket-service--repo.localhost:6767",
-    );
-    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_API_PORT).toBe(
-      createTerminalCalls[0]?.env?.PASEO_PORT,
-    );
-    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_API_URL).toBe(
-      "http://api--feature-socket-service--repo.localhost:6767",
-    );
+    expect(createTerminalCalls[0]?.env?.PASEO_URL).toBe(`http://localhost:${apiPort}`);
+    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_API_PORT).toBe(apiPort);
+    expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_API_URL).toBe(`http://localhost:${apiPort}`);
   }
 
   async function assertServiceTerminalCallPeerEnv(params: {
@@ -434,7 +430,7 @@ describe("runWorktreeAutoTerminals", () => {
       String(plannedAppServerPort),
     );
     expect(createTerminalCalls[0]?.env?.PASEO_SERVICE_APP_SERVER_URL).toBe(
-      "http://app-server--feature-socket-service--repo.localhost:6767",
+      `http://localhost:${plannedAppServerPort}`,
     );
   }
 
@@ -462,14 +458,13 @@ describe("runWorktreeAutoTerminals", () => {
     });
   }
 
-  it("spawns plain scripts in persistent shell terminals without env injection or routes", async () => {
+  it("spawns plain scripts in persistent shell terminals without env injection", async () => {
     commitPaseoScripts({
       web: {
         command: "npm run dev",
       },
     });
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
@@ -477,17 +472,13 @@ describe("runWorktreeAutoTerminals", () => {
     const result = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-socket-service",
       scriptName: "web",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager: createStubTerminalManager(createTerminalCalls, terminalRecords),
     });
 
     expect(result).toBeDefined();
-    expect(routeStore.listRoutes()).toEqual([]);
     expect(createTerminalCalls).toHaveLength(1);
     expect(createTerminalCalls[0]?.cwd).toBe(repoDir);
     expect(createTerminalCalls[0]?.name).toBe("web");
@@ -499,6 +490,7 @@ describe("runWorktreeAutoTerminals", () => {
       lifecycle: "running",
       exitCode: null,
       terminalId: "term-1",
+      port: null,
     });
   });
 
@@ -512,7 +504,6 @@ describe("runWorktreeAutoTerminals", () => {
       "add one-off script config",
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
@@ -521,11 +512,8 @@ describe("runWorktreeAutoTerminals", () => {
     const result = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-script-exit",
       scriptName: "typecheck",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
     });
@@ -551,7 +539,6 @@ describe("runWorktreeAutoTerminals", () => {
       "add one-off script config",
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
@@ -560,11 +547,8 @@ describe("runWorktreeAutoTerminals", () => {
     const firstResult = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-script-rerun",
       scriptName: "typecheck",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
     });
@@ -580,11 +564,8 @@ describe("runWorktreeAutoTerminals", () => {
     const secondResult = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-script-rerun",
       scriptName: "typecheck",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
     });
@@ -617,7 +598,6 @@ describe("runWorktreeAutoTerminals", () => {
       "add one-off script config",
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
@@ -639,11 +619,8 @@ describe("runWorktreeAutoTerminals", () => {
     const result = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-script-existing-terminal",
       scriptName: "typecheck",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
     });
@@ -672,7 +649,6 @@ describe("runWorktreeAutoTerminals", () => {
       "add one-off script config",
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
@@ -681,11 +657,8 @@ describe("runWorktreeAutoTerminals", () => {
     const result = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-script-terminal-exit",
       scriptName: "typecheck",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
     });
@@ -710,7 +683,6 @@ describe("runWorktreeAutoTerminals", () => {
       "add long-running one-off script",
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalManager = createStubTerminalManager(createTerminalCalls);
@@ -718,11 +690,8 @@ describe("runWorktreeAutoTerminals", () => {
     await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-script-duplicate",
       scriptName: "typecheck",
-      daemonPort: null,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
     });
@@ -731,11 +700,8 @@ describe("runWorktreeAutoTerminals", () => {
       spawnWorkspaceScript({
         repoRoot: repoDir,
         workspaceId: repoDir,
-        projectSlug: "repo",
         branchName: "feature-script-duplicate",
         scriptName: "typecheck",
-        daemonPort: null,
-        serviceProxy: routeStore,
         runtimeStore,
         terminalManager,
       }),
@@ -743,7 +709,7 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls).toHaveLength(1);
   });
 
-  it("spawns services with route registration and injected peer service env vars", async () => {
+  it("spawns services with allocated ports and injected peer service env vars", async () => {
     commitPaseoScripts(
       {
         api: {
@@ -758,7 +724,6 @@ describe("runWorktreeAutoTerminals", () => {
       "add service script config",
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
@@ -766,25 +731,14 @@ describe("runWorktreeAutoTerminals", () => {
     const result = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-socket-service",
       scriptName: "api",
-      daemonPort: 6767,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager: createStubTerminalManager(createTerminalCalls, terminalRecords),
     });
 
     expect(result.scriptName).toBe("api");
-    expect(routeStore.listRoutes()).toEqual([
-      {
-        hostname: "api--feature-socket-service--repo.localhost",
-        port: expect.any(Number),
-        workspaceId: repoDir,
-        projectSlug: "repo",
-        scriptName: "api",
-      },
-    ]);
+    expect(result.port).toEqual(expect.any(Number));
     await assertServiceTerminalCallEnv({
       createTerminalCalls,
       terminalRecords,
@@ -794,6 +748,7 @@ describe("runWorktreeAutoTerminals", () => {
       type: "service",
       lifecycle: "running",
       exitCode: null,
+      port: result.port,
     });
   });
 
@@ -804,17 +759,13 @@ describe("runWorktreeAutoTerminals", () => {
     };
     commitPaseoScripts({ "backend-dev": backend });
 
-    const serviceProxy = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
     const options = {
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-added-service",
-      daemonPort: 6767,
-      serviceProxy,
       runtimeStore,
       terminalManager: createStubTerminalManager(createTerminalCalls, terminalRecords),
     };
@@ -842,10 +793,11 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls[1]?.env?.PASEO_SERVICE_BACKEND_DEV_PORT).toBe(
       String(backendResult.port),
     );
-    expect(serviceProxy.listRoutes()).toHaveLength(2);
+    expect(runtimeStore.listRunningServices()).toHaveLength(2);
     expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "backend-dev" })).toMatchObject({
       lifecycle: "running",
       terminalId: backendResult.terminalId,
+      port: backendResult.port,
     });
   });
 
@@ -931,8 +883,28 @@ describe("runWorktreeAutoTerminals", () => {
       },
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
+    const tunnelManager = new TunnelManager();
+    const closedExposures: string[] = [];
+    tunnelManager.registerProvider({
+      id: "cloudflared",
+      pluginId: "cloudflared-tunnel",
+      label: "Cloudflare Tunnel",
+      status: async () => ({ status: "available" }),
+      open(exposureId, _target, callbacks) {
+        callbacks.onEvent({
+          type: "ready",
+          url: "https://api.trycloudflare.com",
+          stability: "ephemeral",
+        });
+        return {
+          async close() {
+            closedExposures.push(exposureId);
+            callbacks.onClosed();
+          },
+        };
+      },
+    });
     const createTerminalCalls: CreateTerminalCall[] = [];
     const terminalRecords: StubTerminalRecord[] = [];
     const terminalManager = createStubTerminalManager(createTerminalCalls, terminalRecords);
@@ -940,25 +912,21 @@ describe("runWorktreeAutoTerminals", () => {
     const firstResult = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-respawn-service",
       scriptName: "api",
-      daemonPort: 6767,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
+      tunnelManager,
     });
 
     const workerResult = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-respawn-service",
       scriptName: "worker",
-      daemonPort: 6767,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
+      tunnelManager,
     });
 
     expect(firstResult.port).toEqual(expect.any(Number));
@@ -971,17 +939,37 @@ describe("runWorktreeAutoTerminals", () => {
       throw new Error("Expected worker service spawn to return a port");
     }
 
+    const exposureId = buildServiceTunnelExposureId(repoDir, "api");
+    await tunnelManager.expose({
+      id: exposureId,
+      providerId: "cloudflared",
+      host: "127.0.0.1",
+      port: firstPort,
+    });
+    expect(tunnelManager.getExposure(exposureId)?.state).toBe("ready");
+
     const firstTerminal = terminalRecords[0];
     if (!firstTerminal) {
       throw new Error("Expected first terminal record");
     }
     firstTerminal.triggerExit(0);
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "api" })).toMatchObject({
       lifecycle: "stopped",
       exitCode: 0,
+      port: null,
     });
-    expect(routeStore.getRouteEntry("api--feature-respawn-service--repo.localhost")).toBeNull();
+    expect(closedExposures).toEqual([exposureId]);
+    expect(tunnelManager.getExposure(exposureId)).toBeNull();
+
+    // Open a lingering tunnel before respawn to verify respawn also closes it before binding a new port.
+    await tunnelManager.expose({
+      id: exposureId,
+      providerId: "cloudflared",
+      host: "127.0.0.1",
+      port: firstPort,
+    });
 
     // A released ephemeral port can be allocated again. Occupy the old port so
     // this journey requires a different port when the service is restarted.
@@ -995,93 +983,28 @@ describe("runWorktreeAutoTerminals", () => {
     const secondResult = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-respawn-service",
       scriptName: "api",
-      daemonPort: 6767,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager,
+      tunnelManager,
     });
 
+    expect(closedExposures).toEqual([exposureId, exposureId]);
+    expect(tunnelManager.getExposure(exposureId)).toBeNull();
     expect(secondResult.port).toEqual(expect.any(Number));
     const secondPort = secondResult.port;
     if (secondPort === null) {
       throw new Error("Expected second service spawn to return a port");
     }
     expect(secondPort).not.toBe(firstPort);
-    expect(secondPort).toEqual(expect.any(Number));
     expect(createTerminalCalls[2]?.env?.PASEO_PORT).toBe(String(secondPort));
+    expect(createTerminalCalls[2]?.env?.PASEO_URL).toBe(`http://localhost:${secondPort}`);
     expect(createTerminalCalls[2]?.env?.PASEO_SERVICE_WORKER_PORT).toBe(String(workerPort));
-    expect(routeStore.getRouteEntry("api--feature-respawn-service--repo.localhost")).toMatchObject({
-      hostname: "api--feature-respawn-service--repo.localhost",
+    expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "api" })).toMatchObject({
+      lifecycle: "running",
       port: secondPort,
-      workspaceId: repoDir,
-      projectSlug: "repo",
-      scriptName: "api",
     });
-  });
-
-  it("removes the current service route on exit after a branch rename", async () => {
-    writeFileSync(
-      join(repoDir, "paseo.json"),
-      JSON.stringify({
-        scripts: {
-          api: {
-            type: "service",
-            command: "npm run api",
-          },
-        },
-      }),
-    );
-    execFileSync("git", ["add", "paseo.json"], { cwd: repoDir, stdio: "pipe" });
-    execFileSync(
-      "git",
-      ["-c", "commit.gpgsign=false", "commit", "-m", "add renamed service script config"],
-      {
-        cwd: repoDir,
-        stdio: "pipe",
-      },
-    );
-
-    const routeStore = new ScriptRouteStore();
-    const runtimeStore = new WorkspaceScriptRuntimeStore();
-    const createTerminalCalls: CreateTerminalCall[] = [];
-    const terminalRecords: StubTerminalRecord[] = [];
-    const terminalManager = createStubTerminalManager(createTerminalCalls, terminalRecords);
-
-    await spawnWorkspaceScript({
-      repoRoot: repoDir,
-      workspaceId: repoDir,
-      projectSlug: "repo",
-      branchName: "feature-before-rename",
-      scriptName: "api",
-      daemonPort: 6767,
-      serviceProxy: routeStore,
-      runtimeStore,
-      terminalManager,
-    });
-
-    const updateRoutesForBranchChange = createBranchChangeRouteHandler({
-      serviceProxy: routeStore,
-      onRoutesChanged: () => {},
-    });
-    updateRoutesForBranchChange(repoDir, "feature-before-rename", "feature-after-rename");
-
-    expect(routeStore.listRoutesForWorkspace(repoDir)).toEqual([
-      expect.objectContaining({
-        hostname: "api--feature-after-rename--repo.localhost",
-        scriptName: "api",
-      }),
-    ]);
-
-    const terminal = terminalRecords[0];
-    if (!terminal) {
-      throw new Error("Expected terminal record");
-    }
-    terminal.triggerExit(0);
-
-    expect(routeStore.listRoutesForWorkspace(repoDir)).toEqual([]);
   });
 
   it("fails normalized service env name collisions before terminal creation", async () => {
@@ -1110,7 +1033,6 @@ describe("runWorktreeAutoTerminals", () => {
       },
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
 
@@ -1118,21 +1040,14 @@ describe("runWorktreeAutoTerminals", () => {
       spawnWorkspaceScript({
         repoRoot: repoDir,
         workspaceId: repoDir,
-        projectSlug: "repo",
         branchName: "feature-collision-service",
         scriptName: "app-server",
-        daemonPort: 6767,
-        serviceProxy: routeStore,
         runtimeStore,
         terminalManager: createStubTerminalManager(createTerminalCalls),
       }),
     ).rejects.toThrow("Service env name collision for APP_SERVER: app-server, app.server");
 
     expect(createTerminalCalls).toHaveLength(0);
-    expect(routeStore.listRoutes()).toEqual([]);
-    expect(
-      routeStore.getRouteEntry("app-server--feature-collision-service--repo.localhost"),
-    ).toBeNull();
 
     writeFileSync(
       join(repoDir, "paseo.json"),
@@ -1153,11 +1068,8 @@ describe("runWorktreeAutoTerminals", () => {
     await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-collision-service",
       scriptName: "app-server",
-      daemonPort: 6767,
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager: createStubTerminalManager(createTerminalCalls),
     });
@@ -1198,27 +1110,21 @@ describe("runWorktreeAutoTerminals", () => {
       },
     );
 
-    const routeStore = new ScriptRouteStore();
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
 
-    await spawnWorkspaceScript({
+    const result = await spawnWorkspaceScript({
       repoRoot: repoDir,
       workspaceId: repoDir,
-      projectSlug: "repo",
       branchName: "feature-remote-service",
       scriptName: "web",
-      daemonPort: 6767,
       daemonListenHost: "100.64.0.20",
-      serviceProxy: routeStore,
       runtimeStore,
       terminalManager: createStubTerminalManager(createTerminalCalls),
     });
 
     expect(createTerminalCalls).toHaveLength(1);
     expect(createTerminalCalls[0]?.env?.HOST).toBe("0.0.0.0");
-    expect(createTerminalCalls[0]?.env?.PASEO_URL).toBe(
-      "http://web--feature-remote-service--repo.localhost:6767",
-    );
+    expect(createTerminalCalls[0]?.env?.PASEO_URL).toBe(`http://localhost:${result.port}`);
   });
 });

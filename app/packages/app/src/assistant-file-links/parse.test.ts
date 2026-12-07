@@ -341,6 +341,24 @@ describe("parseAssistantFileLink", () => {
     });
   });
 
+  it.each(["C:/repo", "\\\\host\\share\\repo"])(
+    "leaves Windows variable paths in inline code unlinked in %s",
+    (workspaceRoot) => {
+      expect(classifyAssistantFileLink("%TEMP%\\debug.md", { workspaceRoot })).toBeNull();
+      expect(classifyAssistantFileLink("%LOCALAPPDATA%/debug.md:3", { workspaceRoot })).toBeNull();
+      expect(classifyAssistantFileLink("C:\\Temp\\debug.md", { workspaceRoot })?.kind).toBe(
+        "directFile",
+      );
+    },
+  );
+
+  it("allows a literal percent-delimited directory in an authored file link", () => {
+    expect(
+      parseAssistantFileLink("%TEMP%/notes.md", { workspaceRoot: "C:/repo", explicitLink: true })
+        ?.path,
+    ).toBe("C:/repo/%TEMP%/notes.md");
+  });
+
   it("parses absolute Windows hrefs inside the active workspace", () => {
     expect(
       parseAssistantFileLink("C:/repo/src/app.tsx#L12-L20", {
@@ -672,9 +690,11 @@ describe("slash-prefixed drive links in Windows workspaces", () => {
     });
     expect(target).toMatchObject({ raw: href, path });
     expect(target?.lineStart).toBe(lineStart);
+    // A file inside the workspace is read relative to the workspace, as the preview target does
+    // for every absolute path inside it.
     expect(resolveFilePreviewReadTarget({ path: target!.path, workspaceRoot })).toEqual({
       cwd: workspaceRoot,
-      path,
+      path: path.slice("E:/demo/repo/".length),
     });
     expect(resolveWorkspaceFilePaths({ path: target!.path, workspaceRoot })).toEqual({
       absolutePath: path,

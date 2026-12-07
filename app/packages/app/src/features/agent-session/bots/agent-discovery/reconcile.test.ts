@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { emptyDotsData } from "../model";
 import { reconcileHostBotsAgents, type DiscoveredBotsAgent } from "./reconcile";
 
@@ -10,9 +10,9 @@ const agent: DiscoveredBotsAgent = {
   provider: "codex",
   model: "custom-model",
   labels: {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
-      dotId: "song-one",
+      dotId: "bot-one",
       name: "Community researcher",
       instructions: "Research discussions and draft replies; do not post.",
       createdAt: 123,
@@ -24,7 +24,7 @@ test("an agent-created Bots appears with its exact canonical conversation and mo
   const data = reconcileHostBotsAgents(emptyDotsData(), [agent]);
   expect(data.dots).toEqual([
     {
-      id: "song-one",
+      id: "bot-one",
       name: "Community researcher",
       instructions: "Research discussions and draft replies; do not post.",
       spaceId: null,
@@ -35,7 +35,7 @@ test("an agent-created Bots appears with its exact canonical conversation and mo
   expect(data.chats).toEqual([
     {
       draftId: "host-song-agent-one",
-      dotId: "song-one",
+      dotId: "bot-one",
       pageId: null,
       title: "Community researcher",
       createdAt: 123,
@@ -52,14 +52,14 @@ test("an agent-created Bots appears with its exact canonical conversation and mo
 test("discovery preserves drafts, selections, existing instructions and removed device copies", () => {
   const original = {
     ...emptyDotsData(),
-    selectedDotId: "song-one",
-    tasks: { "song-one": "Unsent draft" },
-    dots: [{ id: "song-one", name: "My name", instructions: "My instructions", spaceId: null }],
+    selectedDotId: "bot-one",
+    tasks: { "bot-one": "Unsent draft" },
+    dots: [{ id: "bot-one", name: "My name", instructions: "My instructions", spaceId: null }],
   };
   const data = reconcileHostBotsAgents(original, [agent]);
   expect(data.dots).toBe(original.dots);
   expect(data.tasks).toBe(original.tasks);
-  expect(data.selectedDotId).toBe("song-one");
+  expect(data.selectedDotId).toBe("bot-one");
   const removed = { ...data, dots: [], chats: [] };
   expect(reconcileHostBotsAgents(removed, [agent])).toBe(removed);
 });
@@ -70,9 +70,9 @@ test("same-title agents stay distinct and a host change never rebinds a saved co
     serverId: "second-computer",
     agentId: "agent-two",
     labels: {
-      [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
-        dotId: "song-two",
+        dotId: "bot-two",
         name: "Community researcher",
         instructions: "Other task",
         createdAt: 124,
@@ -80,7 +80,7 @@ test("same-title agents stay distinct and a host change never rebinds a saved co
     },
   };
   const data = reconcileHostBotsAgents(emptyDotsData(), [agent, second]);
-  expect(data.dots.map((row) => row.id)).toEqual(["song-one", "song-two"]);
+  expect(data.dots.map((row) => row.id)).toEqual(["bot-one", "bot-two"]);
   expect(data.chats.map((row) => [row.serverId, row.agentId])).toEqual([
     ["computer", "agent-one"],
     ["second-computer", "agent-two"],
@@ -92,7 +92,7 @@ test("invalid or missing labels do not create a specialist and capacity does not
   expect(
     reconcileHostBotsAgents(empty, [
       { ...agent, labels: {} },
-      { ...agent, labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: "{invalid" } },
+      { ...agent, labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: "{invalid" } },
     ]),
   ).toBe(empty);
   const full = {
@@ -109,7 +109,7 @@ test("invalid or missing labels do not create a specialist and capacity does not
 
 const importedChat = (draftId: string, overrides: Record<string, unknown> = {}) => ({
   draftId,
-  dotId: "song-one",
+  dotId: "bot-one",
   pageId: null,
   title: "Community researcher",
   createdAt: 123,
@@ -133,7 +133,7 @@ test("two devices that import the same agent name its chat the same way, so a sy
 test("repeated imports of one agent from older builds collapse to a single chat", () => {
   const data = {
     ...emptyDotsData(),
-    dots: [{ id: "song-one", name: "Community researcher", instructions: "x", spaceId: null }],
+    dots: [{ id: "bot-one", name: "Community researcher", instructions: "x", spaceId: null }],
     chats: [
       importedChat("host-song-43-agent-one"),
       importedChat("host-song-9-agent-one"),

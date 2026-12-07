@@ -270,7 +270,7 @@ export type CollectorAction = "poll" | "stop";
 
 /** The function source for the broker `evaluate` command. The nonce keys the page-side state. */
 export function collectorSource(nonce: string, action: CollectorAction): string {
-  if (!/^[A-Za-z0-9]{8,64}$/.test(nonce)) throw new Error("SONG_LIVE_INVALID");
+  if (!/^[A-Za-z0-9]{8,64}$/.test(nonce)) throw new Error("BOT_LIVE_INVALID");
   return SCRIPT.replace("__KEY__", JSON.stringify(`__amble_rec_${nonce}`)).replace(
     "__ACTION__",
     JSON.stringify(action),

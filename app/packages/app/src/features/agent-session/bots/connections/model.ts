@@ -1,37 +1,37 @@
 import {
-  SongConnectionsResultSchema,
-  type SongConnectionAction,
-  type SongConnectionCatalog,
-  type SongConnectionSnapshot,
-  type SongConnectionTarget,
-  type SongConnectionsRequest,
-  type SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsResultSchema,
+  type BotConnectionAction,
+  type BotConnectionCatalog,
+  type BotConnectionSnapshot,
+  type BotConnectionTarget,
+  type BotConnectionsRequest,
+  type BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 
-export interface BotsConnectionsTarget extends SongConnectionTarget {
+export interface BotsConnectionsTarget extends BotConnectionTarget {
   serverId: string;
 }
 export interface BotsConnectionsClient {
-  request(serverId: string, request: SongConnectionsRequest): Promise<SongConnectionsResult>;
+  request(serverId: string, request: BotConnectionsRequest): Promise<BotConnectionsResult>;
   isCurrent(): boolean;
 }
 export interface BotsConnectionsPanelState {
   busy: boolean;
   error: string | null;
-  snapshot: SongConnectionSnapshot | null;
+  snapshot: BotConnectionSnapshot | null;
   serverName: string;
-  catalog: SongConnectionCatalog | null;
-  action: SongConnectionAction | null;
-  history: SongConnectionSnapshot["actions"];
-  pending: SongConnectionsRequest | null;
-  recovery: Extract<SongConnectionsResult, { type: "binding-recovery" }> | null;
+  catalog: BotConnectionCatalog | null;
+  action: BotConnectionAction | null;
+  history: BotConnectionSnapshot["actions"];
+  pending: BotConnectionsRequest | null;
+  recovery: Extract<BotConnectionsResult, { type: "binding-recovery" }> | null;
 }
 export const botsConnectionsError = (error: unknown) => {
   const code = error instanceof Error ? error.message : "";
-  return /^SONG_CONNECTIONS_[A-Z_]{1,60}$/.test(code) ? code : "SONG_CONNECTIONS_UNAVAILABLE";
+  return /^BOT_CONNECTIONS_[A-Z_]{1,60}$/.test(code) ? code : "BOT_CONNECTIONS_UNAVAILABLE";
 };
 
-function connectionResultTarget(result: SongConnectionsResult): SongConnectionTarget | null {
+function connectionResultTarget(result: BotConnectionsResult): BotConnectionTarget | null {
   switch (result.type) {
     case "snapshot":
       return result.snapshot.target;
@@ -45,7 +45,7 @@ function connectionResultTarget(result: SongConnectionsResult): SongConnectionTa
   }
 }
 
-function managedToolsAvailable(snapshot: SongConnectionSnapshot): boolean {
+function managedToolsAvailable(snapshot: BotConnectionSnapshot): boolean {
   return snapshot.global.enabled && snapshot.specialist.enabled && snapshot.nativeMcpSuppressed;
 }
 export function createBotsConnectionsModel(
@@ -74,8 +74,8 @@ export function createBotsConnectionsModel(
     state = { ...state, ...patch };
     for (const listener of listeners) listener();
   };
-  const request = async (input: SongConnectionsRequest) => {
-    const result = SongConnectionsResultSchema.parse(await ports.request(target.serverId, input));
+  const request = async (input: BotConnectionsRequest) => {
+    const result = BotConnectionsResultSchema.parse(await ports.request(target.serverId, input));
     // Defense against a response adapter returning another pane's canonical identity.
     const resultTarget = connectionResultTarget(result);
     if (
@@ -84,27 +84,27 @@ export function createBotsConnectionsModel(
         resultTarget.workspaceId !== scope.workspaceId ||
         resultTarget.dotId !== scope.dotId)
     )
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if (
       "actionId" in input &&
       (result.type !== "action" ||
         result.action.id !== input.actionId ||
         ("expectedDigest" in input && result.action.digest !== input.expectedDigest))
     )
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if (
       result.type === "catalog" &&
       "serverName" in input &&
       result.catalog.serverName !== input.serverName
     )
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if ((input.action === "recover_binding") !== (result.type === "binding-recovery"))
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if (input.action === "cleanup_binding" && result.type !== "unbound")
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     return result;
   };
-  const apply = (result: SongConnectionsResult) => {
+  const apply = (result: BotConnectionsResult) => {
     if (result.type === "snapshot")
       publish({ snapshot: result.snapshot, history: result.snapshot.actions });
     if (result.type === "catalog") publish({ catalog: result.catalog });
@@ -176,7 +176,7 @@ export function createBotsConnectionsModel(
       }
     }
   }
-  async function execute(input: SongConnectionsRequest): Promise<SongConnectionsResult | null> {
+  async function execute(input: BotConnectionsRequest): Promise<BotConnectionsResult | null> {
     if (!active || state.busy || !ports.isCurrent()) return null;
     if (
       input.target.agentId !== scope.agentId ||

@@ -59,7 +59,7 @@ export function BotsConversationTools({
           }
           onPress={browser}
           disabled={!interactive}
-          testID="song-view-browser"
+          testID="bot-view-browser"
         >
           <BrowserIcon />
         </ToolbarButton>
@@ -69,7 +69,7 @@ export function BotsConversationTools({
         tooltip={t("Review captured work and prepare a reusable skill")}
         onPress={learning}
         disabled={!interactive}
-        testID="song-learn-skill"
+        testID="bot-learn-skill"
       >
         <LearningIcon />
       </ToolbarButton>

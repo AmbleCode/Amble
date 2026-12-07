@@ -1,9 +1,9 @@
-# Song activity controls
+# Bot activity controls
 
-Import through `./runtime/index` explicitly: the parent Song feature already has
+Import through `./runtime/index` explicitly: the parent Bot feature already has
 an unrelated `runtime.tsx` lifecycle module.
 
-`createSongRuntimeModel` receives current host metadata, an authenticated request
+`createBotRuntimeModel` receives current host metadata, an authenticated request
 port and the existing asynchronous device storage. It starts no request on
 construction. `load()` reads the bounded saved intent; `refresh()` reads each
 online capable host and retries only an earlier explicitly requested pending
@@ -19,13 +19,13 @@ effect has stopped. Resume allows new work and never replays interrupted effects
 `BotsRuntimeControls` uses the shared controls/theme and inherits retained-panel
 activity. A hidden panel starts no refresh and its actions are disabled. The
 component owns no polling timer. The screen owns host selection, exact request
-transport, device storage, lifecycle and placement in Song settings. Global
-Amble navigation and the four Song footer entries retain their existing owners.
+transport, device storage, lifecycle and placement in Bot settings. Global
+Amble navigation and the four Bot footer entries retain their existing owners.
 
 `BotsPersonaStatus` composes the same stable `DotMascot` identity on specialist
 landing, canonical chat and call surfaces. Supply `dotId`, `name` and exact
 `targets: { hostId, agentIds }[]`; `compact` and `showName` control presentation.
-The default adapter resolves device access before loading saved Song data and
+The default adapter resolves device access before loading saved Bot data and
 validates each target against the saved specialist/host/agent/workspace link.
 Current owner permission, client identity, connection epoch, canonical directory
 readiness, turn/submission state and exact voice target supply observations.

@@ -30,6 +30,21 @@ import {
 } from './package-foundation-windows.mjs';
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 
+// These packaging checks read tooling the public export deliberately withholds. They
+// run on the private source tree, where the files exist; the public lane records them
+// as out of scope instead of failing on a file it cannot ship.
+const PRIVATE_ONLY_PACKAGING_FILES = [
+  'audit-packaged-personal-data.mjs',
+  'check-paseo-updates.mjs',
+  'lib/upstream-check.mjs',
+];
+const missingPrivatePackagingFile = PRIVATE_ONLY_PACKAGING_FILES.find(
+  (file) => !existsSync(new URL(file, import.meta.url)),
+);
+const privateOnlySkip = missingPrivatePackagingFile
+  ? `private-only packaging tooling is withheld from the public export (missing ${missingPrivatePackagingFile})`
+  : false;
+
 test('app-only packaging omits runtime production and retains mandatory preparation guards', async () => {
   const source = readFileSync(
     new URL('../app/packages/desktop/scripts/before-pack.js', import.meta.url),
@@ -460,7 +475,7 @@ test('candidate audit requires payload, exact legal bytes and unsigned EXE check
   };
   assert.equal(auditCandidate(f.stage, deps).artifacts.length, 4);
   assert.equal(checks.length, 2);
-  // The newly integrated Song editor's own license is mandatory and source-byte bound.
+  // The newly integrated Bot editor's own license is mandatory and source-byte bound.
   const openDotsLicense = join(packagedLegal, 'OpenDots-LICENSE.txt');
   writeFileSync(openDotsLicense, 'changed OpenDots license');
   assert.throws(() => auditCandidate(f.stage, deps), /legal bytes differ/);
@@ -660,7 +675,7 @@ function packagingFixture(t) {
 }
 test(
   'requires actual smoke success before audit and rejects post-build source drift',
-  { skip: process.platform !== 'win32' || process.arch !== 'x64' },
+  { skip: process.platform !== 'win32' || process.arch !== 'x64' || privateOnlySkip },
   async (t) => {
     const { executeCandidate } = await import('./package-foundation-windows.mjs');
     const missing = packagingFixture(t);
@@ -721,7 +736,7 @@ test('rejects nested prepared dependency links escaping stage and accepts intern
 
 test(
   'shared Windows runner retains its native command, candidate lock and source-pinned acceptance record',
-  { skip: process.platform !== 'win32' || process.arch !== 'x64' },
+  { skip: process.platform !== 'win32' || process.arch !== 'x64' || privateOnlySkip },
   async (t) => {
     const { executeCandidate } = await import('./package-foundation-windows.mjs');
     const f = packagingFixture(t);
@@ -911,7 +926,7 @@ test('rejects a frozen contained contract symlink before loading its unbound pol
 
 test(
   'rejects a frozen candidate helper that differs from the auditor control',
-  { skip: process.platform !== 'win32' || process.arch !== 'x64' },
+  { skip: process.platform !== 'win32' || process.arch !== 'x64' || privateOnlySkip },
   async (t) => {
     const { executeCandidate } = await import('./package-foundation-windows.mjs');
     const f = packagingFixture(t);

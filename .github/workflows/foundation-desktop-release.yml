@@ -19,6 +19,10 @@ on:
         description: Publish one stable release after every desktop build passes
         type: boolean
         default: false
+      make_latest:
+        description: Mark the published release as the latest stable release. Off by default; the owner promotes a validated release by hand (gh release edit TAG --prerelease=false --latest).
+        type: boolean
+        default: false
       update_npm:
         description: Update Amble npm packages after publication (needs the package lane; off until it moves)
         type: boolean
@@ -255,10 +259,10 @@ jobs:
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
           unset npm_config_build_from_source
-          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node node_modules/node-pty/scripts/prebuild.js
           node --test packages/server/scripts/acquire-speech-runtime.node-test.mjs
           node packages/server/scripts/prepare-speech-runtime.mjs --target linux-x64 --download
-          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/electron -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node')"
+          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/electron -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node')"
           git diff --exit-code
       - name: Build and smoke Linux x64 packages
         working-directory: app
@@ -422,6 +426,7 @@ jobs:
           EXPECTED_ASSETS: ${{ steps.stage.outputs.expected }}
           EXTENSIONS_EXPECTED: ${{ steps.extension-stage.outputs.expected }}
           BUILD_MACOS: ${{ inputs.build_macos }}
+          MAKE_LATEST: ${{ inputs.make_latest }}
         shell: bash
         run: |
           set -euo pipefail
@@ -446,8 +451,13 @@ jobs:
           if [[ "$BUILD_MACOS" != true ]]; then
             platforms='Windows and Linux'
           fi
+          # Owner rule: a release is never the latest until the owner promotes it. Without
+          # make_latest it is published as a pre-release that is not latest, so latest/download
+          # links and stable updaters keep serving the previous release.
+          release_marks=(--prerelease --latest=false)
+          if [[ "$MAKE_LATEST" == true ]]; then release_marks=(--latest); fi
           gh release create "$PUBLIC_TAG" "${assets[@]}" "${extensions[@]}" \
-            --repo AmbleCode/amble-releases --target main --latest \
+            --repo AmbleCode/amble-releases --target main "${release_marks[@]}" \
             --title "Amble $VERSION — $platforms" \
             --notes-file "$release_notes"
       - name: Verify public extension files and checksums anonymously
@@ -465,9 +475,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
+          MAKE_LATEST: ${{ inputs.make_latest }}
         shell: bash
         run: |
-          gh release edit "$PUBLIC_TAG" --repo AmbleCode/Amble --draft=false --latest || {
+          release_marks=(--prerelease --latest=false)
+          if [[ "$MAKE_LATEST" == true ]]; then release_marks=(--prerelease=false --latest); fi
+          gh release edit "$PUBLIC_TAG" --repo AmbleCode/Amble --draft=false "${release_marks[@]}" || {
             echo "::warning title=AmbleCode/Amble still a draft::amble-releases is public; publish the verified AmbleCode/Amble draft $PUBLIC_TAG by hand. 0.2.4+ falls back to amble-releases meanwhile."
             exit 1
           }

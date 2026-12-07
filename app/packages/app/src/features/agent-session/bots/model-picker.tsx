@@ -82,7 +82,7 @@ export function BotsModelPicker({
     count: providers.length,
   });
   return (
-    <View style={styles.section} testID="song-model-picker">
+    <View style={styles.section} testID="bot-model-picker">
       <Field label={t("Model")}>
         <CombinedModelSelector
           key={serverId ?? "no-computer"}

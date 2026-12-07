@@ -92,7 +92,7 @@ function ActivityOnlyPane(props: BotsComputerPaneProps) {
   const { t } = useTranslation();
   const activity = useComputerActivity(props.serverId, props.agentId);
   return (
-    <View style={styles.pane} testID="song-computer-pane-activity-only">
+    <View style={styles.pane} testID="bot-computer-pane-activity-only">
       <View style={styles.header}>
         <Text style={styles.heading} accessibilityRole="header" numberOfLines={1}>
           {t(K.activity.title)}
@@ -104,7 +104,7 @@ function ActivityOnlyPane(props: BotsComputerPaneProps) {
             leftIcon={X}
             accessibilityLabel={t(K.close)}
             onPress={props.onClose}
-            testID="song-conversation-browser-close"
+            testID="bot-conversation-browser-close"
           />
         )}
       </View>
@@ -139,14 +139,14 @@ function ComputerPaneFull(props: BotsComputerPaneProps) {
         label: t(K.tabScreen),
         disabled: !hasScreen,
         tooltip: hasScreen ? undefined : t(K.noBrowserTooltip),
-        testID: "song-computer-pane-tab-screen",
+        testID: "bot-computer-pane-tab-screen",
       },
-      { value: "terminal", label: t(K.tabTerminal), testID: "song-computer-pane-tab-terminal" },
+      { value: "terminal", label: t(K.tabTerminal), testID: "bot-computer-pane-tab-terminal" },
     ],
     [t, hasScreen],
   );
   return (
-    <View style={styles.pane} testID="song-computer-pane">
+    <View style={styles.pane} testID="bot-computer-pane">
       <View style={styles.header}>
         <Text style={styles.heading} accessibilityRole="header" numberOfLines={1}>
           {t(K.title)}
@@ -158,7 +158,7 @@ function ComputerPaneFull(props: BotsComputerPaneProps) {
             leftIcon={X}
             accessibilityLabel={t(K.close)}
             onPress={props.onClose}
-            testID="song-conversation-browser-close"
+            testID="bot-conversation-browser-close"
           />
         )}
       </View>
@@ -228,7 +228,7 @@ function BotChip({ dotId, name }: { dotId: string; name: string }) {
       style={styles.chip}
       accessible
       accessibilityLabel={t(K.chip, { name })}
-      testID="song-computer-pane-chip"
+      testID="bot-computer-pane-chip"
     >
       <DotMascot identity={dotId} size={20} />
       <Text style={styles.chipName} numberOfLines={1}>
@@ -261,6 +261,11 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
   const heldByYou = live.result?.heldByYou === true;
+  const otherBrowser = live.frameErrorCode === "BOT_LIVE_OTHER_WORKSPACE";
+  const { t } = useTranslation();
+  let viewError: string | null = null;
+  if (otherBrowser) viewError = t("The Bot is using a browser this view cannot show.");
+  else if (live.result) viewError = live.error;
   const recorder = props.ports.recorder;
   const recorderControls = useMemo(
     () => (
@@ -283,18 +288,18 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
       dotId={props.dotId}
       botName={props.botName}
       model={model}
-      onAction={handler}
+      onAction={otherBrowser ? noop : handler}
       onRetry={live.refresh}
       onOpenSettings={props.onOpenSettings}
       hostName={props.hostName}
       reconnecting={live.reconnecting}
-      error={live.result ? live.error : null}
+      error={viewError}
       footerExtra={recorderControls}
     >
       <ScreenSurface
         model={model}
         compact={props.compact}
-        deviceBrowser={props.deviceBrowser}
+        deviceBrowser={otherBrowser ? undefined : props.deviceBrowser}
         focused={props.focused}
         frame={live.frame}
         paused={live.paused}
@@ -411,7 +416,7 @@ function ScreenView({
   if (model.kind === "help" && model.reason) detail = model.reason;
   else if (model.detail) detail = t(model.detail, { name: hostName });
   return (
-    <View style={styles.section} testID="song-live-browser">
+    <View style={styles.section} testID="bot-live-browser">
       <View style={styles.screenCard}>
         {hasSurface ? (
           <View style={styles.stage}>
@@ -431,7 +436,7 @@ function ScreenView({
               {pending ? <MutedSpinner size="small" /> : Icon && <StatusIcon icon={Icon} />}
             </View>
             <View style={styles.statusText} accessibilityLiveRegion="polite">
-              <Text style={styles.status} testID="song-computer-pane-status">
+              <Text style={styles.status} testID="bot-computer-pane-status">
                 {status}
               </Text>
               {!!detail && <Text style={styles.detail}>{detail}</Text>}
@@ -443,7 +448,7 @@ function ScreenView({
                 size="sm"
                 variant={model.offerSettings ? "default" : "outline"}
                 onPress={onOpenSettings}
-                testID="song-computer-pane-settings"
+                testID="bot-computer-pane-settings"
               >
                 {t(K.action.settings)}
               </Button>
@@ -460,7 +465,7 @@ function ScreenView({
                 disabled={model.actionDisabled}
                 loading={model.actionPending}
                 onPress={onAction}
-                testID="song-computer-pane-action"
+                testID="bot-computer-pane-action"
               >
                 {t(model.actionLabel)}
               </Button>
@@ -504,7 +509,7 @@ function ScreenSurface({
     return (
       <View
         style={compact ? styles.webviewCompact : styles.webview}
-        testID="song-computer-pane-webview"
+        testID="bot-computer-pane-webview"
       >
         <BrowserPane
           browserId={deviceBrowser.browserId}
@@ -550,14 +555,14 @@ function ActivitySection({
   const toggle = useCallback(() => setExpanded((value) => !value), []);
   const visible = expanded ? rows : rows.slice(0, ACTIVITY_PREVIEW);
   return (
-    <View style={bare ? styles.activityBare : styles.activity} testID="song-computer-pane-activity">
+    <View style={bare ? styles.activityBare : styles.activity} testID="bot-computer-pane-activity">
       {!bare && (
         <Text style={styles.sectionLabel} accessibilityRole="header">
           {t(K.activity.title)}
         </Text>
       )}
       {rows.length === 0 ? (
-        <Text style={styles.detail} testID="song-computer-pane-activity-empty">
+        <Text style={styles.detail} testID="bot-computer-pane-activity-empty">
           {t(noChat ? K.activity.emptyNoChat : K.activity.empty)}
         </Text>
       ) : (
@@ -573,7 +578,7 @@ function ActivitySection({
             size="sm"
             variant="ghost"
             onPress={toggle}
-            testID="song-computer-pane-activity-more"
+            testID="bot-computer-pane-activity-more"
           >
             {expanded ? t(K.activity.showFewer) : t(K.activity.showAll, { count: rows.length })}
           </Button>
@@ -617,7 +622,7 @@ function ActivityRow({
       accessibilityRole="button"
       accessibilityLabel={`${t(row.label)}${row.target ? `, ${row.target}` : ""}, ${status}, ${time}`}
       onPress={openMessage}
-      testID="song-computer-pane-activity-row"
+      testID="bot-computer-pane-activity-row"
     >
       <View style={styles.rowIcon}>
         <ActivityIcon kind={row.kind} />
@@ -652,7 +657,7 @@ function TerminalTab(props: BotsComputerPaneProps) {
   const hasChat = props.agentId !== null;
   const live = hasChat && props.hostOnline && props.ports !== null;
   return (
-    <View style={styles.section} testID="song-computer-pane-terminal">
+    <View style={styles.section} testID="bot-computer-pane-terminal">
       {live && props.ports ? (
         <LiveTerminalCard {...props} ports={props.ports} />
       ) : (

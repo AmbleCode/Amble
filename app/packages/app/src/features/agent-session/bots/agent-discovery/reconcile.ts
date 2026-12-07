@@ -1,4 +1,5 @@
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { IMPORTED_CHAT_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { DotsData } from "../model";
 
 export interface DiscoveredBotsAgent {
@@ -10,7 +11,7 @@ export interface DiscoveredBotsAgent {
   model: string | null;
 }
 
-const IMPORTED_PREFIX = "host-song-";
+const IMPORTED_PREFIX = IMPORTED_CHAT_ID_PREFIX;
 
 /**
  * One imported chat per agent. Older builds named an imported chat after how many chats the device
@@ -37,13 +38,13 @@ export function reconcileHostBotsAgents(
 ): DotsData {
   const dots = [...data.dots];
   const chats = [...withoutRepeatedImports(data.chats)];
-  const imports = [...(data.hostSongImports ?? [])];
+  const imports = [...(data.hostBotImports ?? [])];
   const knownImports = new Set(imports);
   const knownChats = new Set(chats.map((chat) => JSON.stringify([chat.serverId, chat.agentId])));
   const knownDots = new Set(dots.map((dot) => dot.id));
   const draftIds = new Set(chats.map((chat) => chat.draftId));
   for (const agent of agents) {
-    const descriptor = readSongAgentDescriptor(agent.labels);
+    const descriptor = readBotAgentDescriptor(agent.labels);
     const key = JSON.stringify([agent.serverId, agent.agentId]);
     if (!descriptor || key.length > 512 || knownImports.has(key) || knownChats.has(key)) continue;
     if (chats.length >= 512 || imports.length >= 512) continue;
@@ -90,13 +91,13 @@ export function reconcileHostBotsAgents(
     draftIds.add(draftId);
   }
   const unchanged =
-    chats.length === data.chats.length && imports.length === (data.hostSongImports ?? []).length;
+    chats.length === data.chats.length && imports.length === (data.hostBotImports ?? []).length;
   return unchanged
     ? data
     : {
         ...data,
         dots: dots.length === data.dots.length ? data.dots : dots,
         chats,
-        hostSongImports: imports,
+        hostBotImports: imports,
       };
 }

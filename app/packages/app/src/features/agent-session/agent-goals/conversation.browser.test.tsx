@@ -428,7 +428,8 @@ test("keeps collapsed Resume accessible while Plan and required user turns retai
     .toBeVisible();
   expect(container.textContent).not.toContain("tokens used");
   await act(async () => setGoal({ ...snapshot("paused"), workflowMode: "plan" }));
-  expect(container.textContent).toContain("Plan");
+  // Task-mode labels were retired with task modes; Plan shows only as the withheld Resume.
+  await expect.element(page.getByText("Plan", { exact: true })).not.toBeInTheDocument();
   await expect.element(page.getByText("Multitask", { exact: true })).not.toBeInTheDocument();
   expect(container.querySelector('[aria-label="Resume goal"]')).toBeNull();
   await act(async () =>

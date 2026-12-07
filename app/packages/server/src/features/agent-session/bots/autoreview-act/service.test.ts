@@ -165,7 +165,7 @@ describe(
     it("no sign-off record, an invalid one, or a different acknowledgement", async () => {
       const w = await world({ signed: false });
       await expect(w.act.enable(BOT, { maxPerHour: 1, maxPerDay: 1 })).rejects.toMatchObject({
-        code: "SONG_COMPUTER_DENIED",
+        code: "BOT_COMPUTER_DENIED",
       });
       await noDecision(w);
       await writeFile(
@@ -367,7 +367,7 @@ describe("auto-review act: limits, streak and kill switch", { timeout: 60_000 },
       { maxPerHour: Number.NaN, maxPerDay: 2 },
       {} as never,
     ])
-      await expect(w.act.enable(BOT, bad)).rejects.toMatchObject({ code: "SONG_COMPUTER_INVALID" });
+      await expect(w.act.enable(BOT, bad)).rejects.toMatchObject({ code: "BOT_COMPUTER_INVALID" });
     expect((await w.act.status(BOT)).setting).toBeNull();
   });
   it("revoking one Bot takes effect on the very next action, and needs no sign-off", async () => {

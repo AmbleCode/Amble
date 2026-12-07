@@ -1,6 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { buildSshTunnelArgs, parseSshTransportUri, validateSshHost } from "./ssh-transport.js";
+import {
+  buildSshTunnelArgs,
+  parseSshTransportUri,
+  serializeSshTransportUri,
+  validateSshHost,
+} from "./ssh-transport.js";
 
 describe("SSH transport", () => {
   // Modified by Amble: no-port SSH targets use the isolated foundation default.
@@ -64,5 +69,25 @@ describe("SSH transport", () => {
 
   it.each(["", "-oProxyCommand=bad", "bad host"])("rejects unsafe SSH host %j", (host) => {
     expect(() => validateSshHost(host)).toThrow();
+  });
+
+  // Modified by Amble: the default daemon port, which the URI omits, is 6777.
+  it.each([
+    [{ host: "build-box", daemonPort: 6777 }, "ssh://build-box"],
+    [
+      { host: "deploy@example.com", sshPort: 2222, daemonPort: 7777 },
+      "ssh://deploy@example.com:2222?daemonPort=7777",
+    ],
+    [{ host: "::1", sshPort: 2222, daemonPort: 6777 }, "ssh://[::1]:2222"],
+    [{ host: "[::1]", sshPort: 2222, daemonPort: 6777 }, "ssh://[::1]:2222"],
+    [{ host: "me@[::1]", daemonPort: 7000 }, "ssh://me@[::1]?daemonPort=7000"],
+    [{ host: "me@fe80::1", daemonPort: 6777 }, "ssh://me@[fe80::1]"],
+    [{ host: "first.last+ci@box", daemonPort: 6777 }, "ssh://first.last%2Bci@box"],
+  ])("serializes %o as %s and parses it back", (target, uri) => {
+    expect(serializeSshTransportUri(target)).toBe(uri);
+    const parsed = parseSshTransportUri(uri);
+    expect(serializeSshTransportUri(parsed)).toBe(uri);
+    expect(parsed.sshPort).toBe(target.sshPort);
+    expect(parsed.daemonPort).toBe(target.daemonPort);
   });
 });

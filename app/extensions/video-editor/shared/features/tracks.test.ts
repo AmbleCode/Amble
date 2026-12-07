@@ -248,7 +248,7 @@ describe("tracks: lock and solo state", () => {
     expect(isTrackAudible(tracks, tracks[0]!)).toBe(true);
     expect(isTrackAudible(tracks, tracks[1]!)).toBe(false);
     expect(isTrackAudible(tracks, tracks[2]!)).toBe(false);
-    const none = tracks.map((track) => ({ ...track, solo: false }));
+    const none = tracks.map((track) => Object.assign({}, track, { solo: false }));
     expect(hasSolo(none)).toBe(false);
     expect(isTrackVisible(none, none[1]!)).toBe(true);
     expect(isTrackAudible(none, none[1]!)).toBe(true);
@@ -358,7 +358,7 @@ describe("locked tracks reject clip edits", () => {
     const reordered = {
       ...before,
       clips: before.clips.map(
-        (clip) => ({ ...Object.fromEntries(Object.entries(clip).reverse()) }) as VideoClip,
+        (clip) => Object.fromEntries(Object.entries(clip).toReversed()) as VideoClip,
       ),
     };
     expect(() => assertLockedTracksUntouched(before, reordered)).not.toThrow();
@@ -623,7 +623,7 @@ describe("slip, slide and roll", () => {
     const fast = {
       ...project(),
       clips: project().clips.map((clip) =>
-        clip.id === "c2" ? ({ ...clip, speed: 2 } as VideoClip) : clip,
+        clip.id === "c2" ? (Object.assign({}, clip, { speed: 2 }) as VideoClip) : clip,
       ),
     } as EditorDocument;
     // 4s at 2x consumes 8 source seconds from 4: ends at 12; 8 more fit, 9 do not.
@@ -688,7 +688,7 @@ describe("slip, slide and roll", () => {
     const longLeft = {
       ...wide,
       clips: wide.clips.map((clip) =>
-        clip.id === "c1" ? ({ ...clip, duration: 4 } as VideoClip) : clip,
+        clip.id === "c1" ? (Object.assign({}, clip, { duration: 4 }) as VideoClip) : clip,
       ),
     } as EditorDocument;
     expect(() =>
@@ -721,7 +721,7 @@ describe("slip, slide and roll", () => {
     const reversed = {
       ...project(),
       clips: project().clips.map((clip) =>
-        clip.id === "c2" ? ({ ...clip, reverse: true } as VideoClip) : clip,
+        clip.id === "c2" ? (Object.assign({}, clip, { reverse: true }) as VideoClip) : clip,
       ),
     } as EditorDocument;
     expect(() =>
@@ -787,7 +787,11 @@ describe("slip, slide and roll", () => {
       ...project(),
       clips: ["a", "b", "c"].map(
         (id, index) =>
-          ({ ...clipOf(project(), "t1"), id, start: index * 2, duration: 2 }) as VideoClip,
+          Object.assign({}, clipOf(project(), "t1"), {
+            id,
+            start: index * 2,
+            duration: 2,
+          }) as VideoClip,
       ),
     } as EditorDocument;
     const result = run(titles, { type: "slide_clip", clipId: "b", start: 3 });

@@ -23,40 +23,48 @@ export function createCrossHostAgentOwnerRoutes(bridge: CrossHostAgentBridge) {
     bridge.unregister(parsed.data.token);
     res.json({ ok: true });
   });
-  router.post("/poll", async (req, res) => {
-    const parsed = TokenSchema.safeParse(req.body);
-    if (!parsed.success) return void res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
-    try {
-      res.json({ request: await bridge.poll(parsed.data.token) });
-    } catch {
-      res.status(403).json({ code: "CROSS_HOST_REGISTRATION_DENIED" });
-    }
+  router.post("/poll", (req, res) => {
+    void (async () => {
+      const parsed = TokenSchema.safeParse(req.body);
+      if (!parsed.success) return void res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
+      try {
+        res.json({ request: await bridge.poll(parsed.data.token) });
+      } catch {
+        res.status(403).json({ code: "CROSS_HOST_REGISTRATION_DENIED" });
+      }
+    })();
   });
-  router.post("/respond", async (req, res) => {
-    const parsed = TokenSchema.extend({ result: z.unknown() }).safeParse(req.body);
-    if (!parsed.success) return void res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
-    try {
-      await bridge.respond(parsed.data.token, parsed.data.result);
-      res.json({ ok: true });
-    } catch {
-      res.status(403).json({ code: "CROSS_HOST_RESPONSE_DENIED" });
-    }
+  router.post("/respond", (req, res) => {
+    void (async () => {
+      const parsed = TokenSchema.extend({ result: z.unknown() }).safeParse(req.body);
+      if (!parsed.success) return void res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
+      try {
+        await bridge.respond(parsed.data.token, parsed.data.result);
+        res.json({ ok: true });
+      } catch {
+        res.status(403).json({ code: "CROSS_HOST_RESPONSE_DENIED" });
+      }
+    })();
   });
-  router.post("/authorize", async (req, res) => {
-    const parsed = TokenSchema.extend({ requestId: z.uuid() }).safeParse(req.body);
-    if (!parsed.success) return void res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
-    try {
-      res.json(await bridge.authorization(parsed.data.token, parsed.data.requestId));
-    } catch {
-      res.status(403).json({ code: "CROSS_HOST_REGISTRATION_DENIED" });
-    }
+  router.post("/authorize", (req, res) => {
+    void (async () => {
+      const parsed = TokenSchema.extend({ requestId: z.uuid() }).safeParse(req.body);
+      if (!parsed.success) return void res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
+      try {
+        res.json(await bridge.authorization(parsed.data.token, parsed.data.requestId));
+      } catch {
+        res.status(403).json({ code: "CROSS_HOST_REGISTRATION_DENIED" });
+      }
+    })();
   });
-  router.post("/request", async (req, res) => {
-    try {
-      res.json(await bridge.requestOwner(req.body));
-    } catch {
-      res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
-    }
+  router.post("/request", (req, res) => {
+    void (async () => {
+      try {
+        res.json(await bridge.requestOwner(req.body));
+      } catch {
+        res.status(400).json({ code: "CROSS_HOST_INVALID_REQUEST" });
+      }
+    })();
   });
   router.post("/approve-agent", (req, res) => {
     try {

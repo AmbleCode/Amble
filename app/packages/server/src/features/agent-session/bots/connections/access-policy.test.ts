@@ -4,13 +4,13 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import {
-  SongBotAccessResultSchema,
-  SongConnectionsSessionRequestSchema,
-  SongConnectionsSessionResponseSchema,
-  type SongBotAccessSnapshot,
-  type SongConnectionAction,
-  type SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotAccessResultSchema,
+  BotConnectionsSessionRequestSchema,
+  BotConnectionsSessionResponseSchema,
+  type BotAccessSnapshot,
+  type BotConnectionAction,
+  type BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   FileBotsAccessPolicyPersistence,
@@ -32,7 +32,7 @@ afterEach(async () => {
 function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}) {
   let state: unknown = null;
   let policy: unknown = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   let authorized = true;
   const registry: Record<string, McpServerConfig> = {
     mail: {
@@ -126,9 +126,9 @@ function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}
   };
   const run = (request: Record<string, unknown>, access = owner) =>
     service.execute(access, { ...request, target });
-  async function read(): Promise<SongBotAccessSnapshot> {
+  async function read(): Promise<BotAccessSnapshot> {
     const result = await service.botAccess(owner, { action: "access_read" });
-    return SongBotAccessResultSchema.parse(result).access;
+    return BotAccessResultSchema.parse(result).access;
   }
   async function change(request: Record<string, unknown>) {
     const result = await service.botAccess(owner, {
@@ -203,9 +203,9 @@ function fixture(options: { policy?: BotsConnectionsPorts["accessPolicy"] } = {}
     if (result.type !== "action") throw new Error("not action");
     return result.action;
   }
-  const runAction = (action: SongConnectionAction) =>
+  const runAction = (action: BotConnectionAction) =>
     run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, agent);
-  const approve = (action: SongConnectionAction, answer?: "once" | "always") =>
+  const approve = (action: BotConnectionAction, answer?: "once" | "always") =>
     run({
       action: "decide_action",
       actionId: action.id,
@@ -266,9 +266,9 @@ describe("Bot connection settings for a computer", () => {
     await bots.ready();
     const prepared = await bots.prepare();
     expect((await bots.change({ action: "access_set_host", mode: "off" })).host.mode).toBe("off");
-    await expect(bots.catalog()).rejects.toThrow("SONG_CONNECTIONS_DENIED");
-    await expect(bots.runAction(prepared)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
-    await expect(bots.approve(prepared)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(bots.catalog()).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+    await expect(bots.runAction(prepared)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+    await expect(bots.approve(prepared)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     expect(bots.call).not.toHaveBeenCalled();
     expect(bots.cancel).toHaveBeenCalledWith("agent");
   });
@@ -279,15 +279,15 @@ describe("Bot connection settings for a computer", () => {
     const before = await bots.prepare("tag", "before@example.test");
     await bots.change({ action: "access_set_host", mode: "ask" });
     expect((await bots.read()).host.mode).toBe("ask");
-    await expect(bots.runAction(before)).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    await expect(bots.runAction(before)).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
 
     const action = await bots.prepare();
     expect(action).toMatchObject({ requiresApproval: true, status: "pending", answers: ["once"] });
-    await expect(bots.runAction(action)).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(bots.runAction(action)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     expect(bots.review).not.toHaveBeenCalled();
     const resource = await bots.prepareResource();
     expect(resource).toMatchObject({ requiresApproval: true, status: "pending" });
-    await expect(bots.runAction(resource)).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(bots.runAction(resource)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     expect(bots.call).not.toHaveBeenCalled();
     expect(bots.readResource).not.toHaveBeenCalled();
 
@@ -312,8 +312,8 @@ describe("Bot connection settings for a computer", () => {
     await bots.change({ action: "access_set_host", mode: "ask" });
     const held = await bots.prepare("send", "c@example.test");
     expect(held).toMatchObject({ status: "pending", answers: ["once"] });
-    await expect(bots.runAction(held)).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
-    await expect(bots.approve(held, "always")).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(bots.runAction(held)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(bots.approve(held, "always")).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     expect(bots.review).not.toHaveBeenCalled();
     expect(bots.call).toHaveBeenCalledTimes(1);
 
@@ -343,7 +343,7 @@ describe("Bot connection settings for a computer", () => {
     await bots.change({ action: "access_set_host", mode: "off" });
     await bots.change({ action: "access_set_host", mode: "allowed" });
     expect((await bots.read()).bots[0]).toMatchObject({ mode: "off" });
-    await expect(bots.catalog()).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(bots.catalog()).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   });
 
   it("refuses a connection the Owner blocked for every Bot", async () => {
@@ -367,9 +367,9 @@ describe("Bot connection settings for a computer", () => {
     });
     expect(blocked.connections[0]).toMatchObject({ name: "mail", allowed: false });
 
-    await expect(bots.catalog()).rejects.toThrow("SONG_CONNECTIONS_DENIED");
-    await expect(bots.runAction(prepared)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
-    await expect(bots.approve(prepared)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(bots.catalog()).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+    await expect(bots.runAction(prepared)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
+    await expect(bots.approve(prepared)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(
       bots.run(
         {
@@ -382,9 +382,9 @@ describe("Bot connection settings for a computer", () => {
         },
         bots.agent,
       ),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(bots.service.validateMonitorSources(bots.owner, [source])).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     const visible = await bots.run({ action: "snapshot" }, bots.agent);
     expect(visible).toMatchObject({ snapshot: { servers: [] } });
@@ -420,10 +420,10 @@ describe("Bot connection settings for a computer", () => {
     // Reviewed after the change, so the setting is the only thing left to refuse it.
     const source = await capture();
     await expect(bots.service.assertOwnerReadSource(bots.owner, source)).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     await expect(bots.service.readOwnerSource(bots.owner, source)).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     expect(bots.readResource).toHaveBeenCalledTimes(1);
 
@@ -451,7 +451,7 @@ describe("Bot connection settings for a computer", () => {
     });
     await bots.change(limit);
     await expect(bots.service.readOwnerSource(bots.owner, source)).rejects.toThrow(
-      /SONG_CONNECTIONS_(DENIED|CHANGED)/,
+      /BOT_CONNECTIONS_(DENIED|CHANGED)/,
     );
     expect(bots.readResource).not.toHaveBeenCalled();
   });
@@ -466,7 +466,7 @@ describe("Bot connection settings for a computer", () => {
       enabled: false,
     });
     expect(off.bots[0]?.connections).toEqual([{ name: "mail", enabled: false }]);
-    await expect(bots.prepare()).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(bots.prepare()).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     const snapshot = await bots.run({ action: "snapshot" });
     expect(snapshot).toMatchObject({ snapshot: { servers: [{ enabled: false }] } });
   });
@@ -480,14 +480,14 @@ describe("Bot connection settings for a computer", () => {
         serverName: "mail",
         enabled: true,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+    ).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
   });
 
   it("is the Owner's alone", async () => {
     const bots = fixture();
     await bots.ready();
     await expect(bots.service.botAccess(bots.agent, { action: "access_read" })).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     await expect(
       bots.service.botAccess(bots.agent, {
@@ -495,14 +495,14 @@ describe("Bot connection settings for a computer", () => {
         mode: "allowed",
         expectedRevision: (await bots.read()).revision,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     // An agent cannot reach these actions through its ordinary connection requests either.
     await expect(
       bots.service.execute(bots.agent, { action: "access_read" } as never),
-    ).rejects.toThrow("SONG_CONNECTIONS_INVALID");
+    ).rejects.toThrow("BOT_CONNECTIONS_INVALID");
     bots.revoke();
     await expect(bots.service.botAccess(bots.owner, { action: "access_read" })).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
   });
 
@@ -517,7 +517,7 @@ describe("Bot connection settings for a computer", () => {
         mode: "allowed",
         expectedRevision: revision,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     expect((await bots.read()).host.mode).toBe("ask");
   });
 
@@ -533,29 +533,29 @@ describe("Bot connection settings for a computer", () => {
       askEveryTime: true,
     });
     await writeFile(path.join(directory, file!), "{broken", "utf8");
-    await expect(bots.catalog()).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+    await expect(bots.catalog()).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
     await expect(bots.service.botAccess(bots.owner, { action: "access_read" })).rejects.toThrow(
-      "SONG_CONNECTIONS_UNAVAILABLE",
+      "BOT_CONNECTIONS_UNAVAILABLE",
     );
   });
 
   it("rides the existing connections messages without changing them", () => {
-    const request = SongConnectionsSessionRequestSchema.parse({
-      type: "song.connections.request",
+    const request = BotConnectionsSessionRequestSchema.parse({
+      type: "bot.connections.request",
       requestId: "r1",
       request: { action: "access_read" },
     });
     expect(request.request).toEqual({ action: "access_read" });
     expect(
-      SongConnectionsSessionRequestSchema.safeParse({
-        type: "song.connections.request",
+      BotConnectionsSessionRequestSchema.safeParse({
+        type: "bot.connections.request",
         requestId: "r2",
         request: { action: "snapshot", target },
       }).success,
     ).toBe(true);
     expect(
-      SongConnectionsSessionResponseSchema.safeParse({
-        type: "song.connections.response",
+      BotConnectionsSessionResponseSchema.safeParse({
+        type: "bot.connections.response",
         payload: {
           requestId: "r1",
           result: {

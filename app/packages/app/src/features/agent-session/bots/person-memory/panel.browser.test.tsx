@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { SongKnowledgeResult } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
 import { BotsMemoriesPage } from "../utility-pages/memories-page";
 import { emptyDotsData, readDotsData } from "../model";
 import { BotsPersonFacts, type BotsPersonFactsPort } from "./panel";
@@ -80,7 +80,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 vi.mock("../mascot", () => ({ DotMascot: () => <span /> }));
 
-type Fact = Extract<SongKnowledgeResult, { type: "person-facts" }>["facts"][number];
+type Fact = Extract<BotKnowledgeResult, { type: "person-facts" }>["facts"][number];
 const mounted: Array<() => Promise<void>> = [];
 afterEach(async () => {
   while (mounted.length) await mounted.pop()!();
@@ -97,13 +97,13 @@ function host(initial: Fact[] = [], behavior: { deny?: boolean; fail?: boolean }
   let facts = [...initial];
   let counter = 0;
   const requests: unknown[] = [];
-  const list = (): SongKnowledgeResult => ({ type: "person-facts", facts, limit: 40 });
+  const list = (): BotKnowledgeResult => ({ type: "person-facts", facts, limit: 40 });
   const port: BotsPersonFactsPort = {
     supported: () => true,
     request: async (_serverId, request) => {
       requests.push(request);
-      if (behavior.deny) throw new Error("SONG_KNOWLEDGE_DENIED");
-      if (behavior.fail) throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+      if (behavior.deny) throw new Error("BOT_KNOWLEDGE_DENIED");
+      if (behavior.fail) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
       if (request.action === "person_save") {
         const previous = facts.find((row) => row.id === request.factId);
         const row: Fact = {
@@ -277,7 +277,7 @@ test("a refused write keeps the list and says why", async () => {
   const original = h.port.request;
   let refuse = false;
   h.port.request = async (serverId, request) => {
-    if (refuse && request.action === "person_save") throw new Error("SONG_KNOWLEDGE_LIMIT");
+    if (refuse && request.action === "person_save") throw new Error("BOT_KNOWLEDGE_LIMIT");
     return original(serverId, request);
   };
   const container = await mount(390, facts(h.port));

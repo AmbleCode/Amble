@@ -18,6 +18,7 @@ runStartup(
         return runtime;
       },
     },
+    { name: "native-splash", run: () => require("./src/native-splash").keepNativeSplash() },
     { name: "styles", run: () => require("./src/styles/unistyles") },
     {
       name: "metro-runtime",

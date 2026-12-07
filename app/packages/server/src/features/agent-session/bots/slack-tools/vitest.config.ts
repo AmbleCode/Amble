@@ -16,7 +16,7 @@ export default defineConfig({
       "src/features/agent-session/bots/knowledge-host/*.test.ts",
       "src/features/agent-session/bots/connections/*.test.ts",
       "src/features/agent-session/bots/connections-host/*.test.ts",
-      "src/server/agent/providers/claude/song-mcp.test.ts",
+      "src/server/agent/providers/claude/bot-mcp.test.ts",
     ],
   },
 });

@@ -661,19 +661,19 @@ test("namespace collision: required Manager conflict preserves the existing conv
   expect(client.createdConfigs).toHaveLength(1);
 });
 
-test("namespace collision: required Music gateway refuses an occupied alias before native creation", async () => {
+test("namespace collision: required Bot gateway refuses an occupied alias before native creation", async () => {
   const client = new McpCapableTestAgentClient();
   const { manager, storage, workdir } = namespaceCollisionFixture(client);
-  const host = { amble: { type: "stdio" as const, command: "saved-song-fixture" } };
+  const host = { amble: { type: "stdio" as const, command: "saved-bot-fixture" } };
   manager.setHostMcpServers(host);
-  manager.setSongNativeMcpAuthority(async () => true);
+  manager.setBotNativeMcpAuthority(async () => true);
   const id = "00000000-0000-4000-8000-000000000212";
   await expect(
     manager.createAgent({ provider: "codex", cwd: workdir }, id, { workspaceId: undefined }),
-  ).rejects.toThrow("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   expect(client.createdConfigs).toEqual([]);
   expect(await storage.get(id)).toBeNull();
-  expect(host.amble.command).toBe("saved-song-fixture");
+  expect(host.amble.command).toBe("saved-bot-fixture");
 });
 
 test("namespace collision: an opaque handle cannot establish external or built-in authority", async () => {

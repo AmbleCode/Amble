@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongCreationIntentSchema } from "@getpaseo/protocol/song-creation";
+import { BotCreationIntentSchema } from "@getpaseo/protocol/bot-creation";
 import type { BotsDraftPolicyStorage } from "./repository";
 
 export const BotsSendReviewSchema = z.strictObject({
@@ -8,7 +8,7 @@ export const BotsSendReviewSchema = z.strictObject({
   serverId: z.string().min(1).max(200),
   snapshot: z.string().max(65536),
   provider: z.string().nullable(),
-  intent: SongCreationIntentSchema,
+  intent: BotCreationIntentSchema,
   approved: z.string().nullable(),
   locked: z.boolean(),
 });
@@ -16,15 +16,14 @@ export type BotsSendReview = z.infer<typeof BotsSendReviewSchema>;
 const queues = new WeakMap<BotsDraftPolicyStorage, Map<string, Promise<unknown>>>();
 const keyFor = (draftId: string, serverId: string) => {
   if (!draftId.trim() || draftId.length > 120 || !serverId.trim() || serverId.length > 200)
-    throw new Error("SONG_CREATION_REVIEW_INVALID");
-  return `amble-song-send-review-v1:${encodeURIComponent(draftId)}:${encodeURIComponent(serverId)}`;
+    throw new Error("BOT_CREATION_REVIEW_INVALID");
+  return `amble-bot-send-review-v1:${encodeURIComponent(draftId)}:${encodeURIComponent(serverId)}`;
 };
 const parse = (raw: string, draftId: string, serverId: string) => {
-  if (new TextEncoder().encode(raw).length > 131072)
-    throw new Error("SONG_CREATION_REVIEW_INVALID");
+  if (new TextEncoder().encode(raw).length > 131072) throw new Error("BOT_CREATION_REVIEW_INVALID");
   const value = BotsSendReviewSchema.parse(JSON.parse(raw));
   if (value.draftId !== draftId || value.intent.draftId !== draftId || value.serverId !== serverId)
-    throw new Error("SONG_CREATION_REVIEW_INVALID");
+    throw new Error("BOT_CREATION_REVIEW_INVALID");
   return value;
 };
 const identity = (record: BotsSendReview) =>
@@ -81,7 +80,7 @@ export function createBotsSendReviews(storage: BotsDraftPolicyStorage) {
       return inTurn(key, async () => {
         const previous = await load(value.draftId, value.serverId);
         if (previous?.locked && identity(previous) !== identity(value))
-          throw new Error("SONG_CREATION_REVIEW_LOCKED");
+          throw new Error("BOT_CREATION_REVIEW_LOCKED");
         // An old form callback cannot unlock settings that already checkpointed a creation attempt.
         const saved = previous?.locked ? { ...previous, approved: previous.approved } : value;
         await storage.setItem(key, JSON.stringify(saved));

@@ -48,7 +48,7 @@ function SourceChatItem({
   else if (link.kind === "checking") description = t("Checking that chat…");
   return (
     <DropdownMenuItem
-      testID="song-page-source-chat"
+      testID="bot-page-source-chat"
       disabled={!ready}
       description={description}
       onSelect={open}

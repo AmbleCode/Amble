@@ -1,9 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type {
-  AgentFeature,
-  AgentModelDefinition,
-  ProviderSnapshotEntry,
-} from "@getpaseo/protocol/agent-types";
+import type { AgentModelDefinition, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import { i18n } from "@/i18n/i18next";
 import {

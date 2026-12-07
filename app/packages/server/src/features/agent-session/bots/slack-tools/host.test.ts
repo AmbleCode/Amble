@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SongConnectionTarget } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
 import { BotsPagesService, registerBotsPageToolsInScope } from "../pages/index.js";
 import { BotsKnowledgeService, registerBotsKnowledgeToolsInScope } from "../knowledge/index.js";
 import {
@@ -45,7 +45,7 @@ async function fixture() {
   let pageDisk: unknown = null,
     knowledgeDisk: unknown = null,
     connectionsDisk: unknown = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   const pages = new BotsPagesService({
     agentCeiling: async (id) => (await host?.pagesCeiling(id)) ?? null,
     persistence: {
@@ -140,7 +140,7 @@ async function fixture() {
   let current: BotsSlackToolContext | null = context;
   const workflows = {
     getToolTarget: vi.fn(async (id: string) => {
-      if (id === "retired") throw new Error("SONG_SLACK_TOOLS_RETIRED");
+      if (id === "retired") throw new Error("BOT_SLACK_TOOLS_RETIRED");
       return current;
     }),
   } as unknown as BotsWorkflowsService;
@@ -199,13 +199,13 @@ test("real page/knowledge/connections owners admit the private launch without ow
     expect(f.runtime.enrollAgent).toHaveBeenCalledOnce();
     await expect(f.host.assertTool("agent", "read_space_page", {})).resolves.toBeUndefined();
     await expect(f.host.assertTool("agent", "review_space_page", {})).rejects.toThrow(
-      "SONG_SLACK_TOOLS_DENIED",
+      "BOT_SLACK_TOOLS_DENIED",
     );
     await expect(f.host.assertTool("agent", "create_agent", {})).rejects.toThrow(
-      "SONG_SLACK_TOOLS_DENIED",
+      "BOT_SLACK_TOOLS_DENIED",
     );
     await expect(f.host.assertTool("agent", "run_bot_connection_action", {})).rejects.toThrow(
-      "SONG_SLACK_TOOLS_DENIED",
+      "BOT_SLACK_TOOLS_DENIED",
     );
     const original = (await f.binding("agent"))!;
     await f.pages.execute(owner, {
@@ -218,7 +218,7 @@ test("real page/knowledge/connections owners admit the private launch without ow
       expectedRevision: original.revision,
     });
     await expect(f.host.assertTool("agent", "read_space_page", {})).rejects.toThrow(
-      "SONG_SLACK_TOOLS_DENIED",
+      "BOT_SLACK_TOOLS_DENIED",
     );
   } finally {
     f.connections.dispose();
@@ -240,7 +240,7 @@ test("policy drift and replaced native/private identity revoke channel execution
       policy: { ...f.context.grant.policy, memory: true },
     });
     await expect(f.host.assertTool("agent", "read_bot_knowledge", {})).rejects.toThrow(
-      "SONG_SLACK_TOOLS_DENIED",
+      "BOT_SLACK_TOOLS_DENIED",
     );
     f.nativeCurrent(false);
     expect(
@@ -255,9 +255,9 @@ test("policy drift and replaced native/private identity revoke channel execution
     f.nativeCurrent(true);
     f.privateCurrent(false);
     expect(await f.host.workflowPorts.authorize(f.context)).toBe(false);
-    await expect(f.host.nativeProfile("retired")).rejects.toThrow("SONG_SLACK_TOOLS_RETIRED");
+    await expect(f.host.nativeProfile("retired")).rejects.toThrow("BOT_SLACK_TOOLS_RETIRED");
     await expect(f.host.assertTool("retired", "read_space_page", {})).rejects.toThrow(
-      "SONG_SLACK_TOOLS_RETIRED",
+      "BOT_SLACK_TOOLS_RETIRED",
     );
     f.current(null);
     await expect(f.host.assertTool("ordinary", "ordinary_tool", {})).resolves.toBeUndefined();
@@ -271,14 +271,14 @@ test("unavailable model or foreign Space is denied during review before native p
   try {
     await expect(
       f.host.workflowPorts.validate(owner, { ...f.context.grant, model: "unsupported" }),
-    ).rejects.toThrow("SONG_SLACK_TOOLS_MODEL_UNAVAILABLE");
+    ).rejects.toThrow("BOT_SLACK_TOOLS_MODEL_UNAVAILABLE");
     await expect(
       f.host.workflowPorts.validate(owner, {
         ...f.context.grant,
         spaceIds: ["foreign"],
         defaultSpaceId: null,
       }),
-    ).rejects.toThrow("SONG_SLACK_TOOLS_SPACE_DENIED");
+    ).rejects.toThrow("BOT_SLACK_TOOLS_SPACE_DENIED");
     expect(await f.binding("agent")).toBeNull();
   } finally {
     f.connections.dispose();
@@ -293,10 +293,10 @@ test("private topic search requires the frozen channel research permission", asy
     await f.host.workflowPorts.admit(f.context, new AbortController().signal);
     await expect(
       f.host.assertTool("agent", "search_bot_public_sources", { objective: "Topic" }),
-    ).rejects.toThrow("SONG_SLACK_TOOLS_DENIED");
+    ).rejects.toThrow("BOT_SLACK_TOOLS_DENIED");
     await expect(
       f.host.assertTool("agent", "read_bot_public_sources", { urls: ["https://example.com"] }),
-    ).rejects.toThrow("SONG_SLACK_TOOLS_DENIED");
+    ).rejects.toThrow("BOT_SLACK_TOOLS_DENIED");
   } finally {
     f.connections.dispose();
   }
@@ -331,7 +331,7 @@ test("held canonical page tool cannot use a later owner-expanded mode, default o
     held.release();
     expect(await pending).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_PAGES_DENIED" },
+      structuredContent: { code: "BOT_PAGES_DENIED" },
     });
     expect(await f.pages.execute(owner, { action: "list_pages", spaceId: "extra" })).toMatchObject({
       type: "pages",
@@ -381,7 +381,7 @@ test("held canonical research write cannot inherit a later generic owner policy 
     held.release();
     expect(await pending).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_KNOWLEDGE_DENIED" },
+      structuredContent: { code: "BOT_KNOWLEDGE_DENIED" },
     });
     expect(
       await f.knowledge.execute(owner, { action: "snapshot", agentId: "agent" }),
@@ -431,7 +431,7 @@ test("held canonical connected action cannot inherit later generic global or spe
     held.release();
     expect(await pending).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_CONNECTIONS_DENIED" },
+      structuredContent: { code: "BOT_CONNECTIONS_DENIED" },
     });
     expect(await f.connections.execute(owner, { action: "snapshot", target })).toMatchObject({
       type: "snapshot",

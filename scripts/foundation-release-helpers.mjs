@@ -26,6 +26,7 @@ export function parseReleaseArguments(args, currentVersion) {
     const arg = args[i];
     if (arg === '--') continue;
     if (arg === '--publish') options.publish = true;
+    else if (arg === '--latest') options.latest = true;
     else if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--unsigned') options.unsigned = true;
     else if (arg === '--version' || arg === '--installer') {
@@ -34,7 +35,7 @@ export function parseReleaseArguments(args, currentVersion) {
       options[arg.slice(2)] = value;
     } else
       throw new Error(
-        `Unknown argument. Use --version, --installer, --unsigned, --dry-run or --publish.`,
+        `Unknown argument. Use --version, --installer, --unsigned, --dry-run, --publish or --latest.`,
       );
   }
   if (!/^\d+\.\d+\.\d+$/.test(options.version) || options.version !== currentVersion) {
@@ -233,6 +234,10 @@ export function releaseArguments(options, files) {
     `Amble ${options.version} for Windows${options.unsigned ? ' (unsigned)' : ''}`,
     '--notes-file',
     join(root, 'docs', 'releases', 'notes', `${options.version}.md`),
-    ...(options.publish ? ['--latest'] : ['--draft']),
+    ...(options.publish
+      ? options.latest
+        ? ['--latest']
+        : ['--prerelease', '--latest=false']
+      : ['--draft']),
   ];
 }

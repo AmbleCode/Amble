@@ -629,8 +629,12 @@ export function buildSettingsSectionRoute(section: SettingsSectionSlug) {
   return `/settings/${section}` as const;
 }
 
+/**
+ * Opens Settings with the add-computer flow. The section route hands `addHost` to Settings; the
+ * dedicated Computers route (`/settings/hosts`) does not read it, so the link must not go there.
+ */
 export function buildSettingsAddHostRoute(intentId: string | number = "1") {
-  return `/settings/hosts?addHost=${encodeURIComponent(String(intentId))}` as const;
+  return `/settings/general?addHost=${encodeURIComponent(String(intentId))}` as const;
 }
 
 export function buildClientHostSettingsRoute(serverId: string) {

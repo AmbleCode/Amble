@@ -1,4 +1,4 @@
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { removeDot } from "../actions";
 import type { Dot, DotsData } from "../model";
 import { coordinatedProject } from "../project-board/model";
@@ -73,7 +73,7 @@ export function noteBotConversations(
   agents: Iterable<{ labels: Record<string, string>; archivedAt?: string | null }>,
 ): void {
   for (const agent of agents) {
-    const dotId = readSongAgentDescriptor(agent.labels)?.dotId;
+    const dotId = readBotAgentDescriptor(agent.labels)?.dotId;
     if (dotId) archived.set(dotId, (archived.get(dotId) ?? true) && !!agent.archivedAt);
   }
 }

@@ -59,7 +59,7 @@ export function judgeBotsDraft(input: {
   try {
     next = makeBotsDraftPolicy(data as DotsData, dot, draftId);
   } catch (error) {
-    if (error instanceof Error && error.message === "SONG_CREATION_HOST_LINK_REQUIRED")
+    if (error instanceof Error && error.message === "BOT_CREATION_HOST_LINK_REQUIRED")
       return { standing: "unlinked" };
     throw error;
   }
@@ -99,10 +99,10 @@ export async function refreshBotsDraftRequest(
 
 const REFUSALS = {
   missing:
-    "This Bot chat has no Bot settings on this device. Open it on the device that prepared it, or start a new chat from the Bot. SONG_CREATION_REQUEST_MISSING",
-  changed: "This Bot's settings changed. Review them before sending. SONG_CREATION_REVIEW_CHANGED",
+    "This Bot chat has no Bot settings on this device. Open it on the device that prepared it, or start a new chat from the Bot. BOT_CREATION_REQUEST_MISSING",
+  changed: "This Bot's settings changed. Review them before sending. BOT_CREATION_REVIEW_CHANGED",
   unlinked:
-    "This Bot's settings now need a linked Space. Link one or turn off optional capabilities in specialist settings. SONG_CREATION_HOST_LINK_REQUIRED",
+    "This Bot's settings now need a linked Space. Link one or turn off optional capabilities in specialist settings. BOT_CREATION_HOST_LINK_REQUIRED",
 } as const;
 
 /**

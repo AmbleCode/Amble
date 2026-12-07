@@ -103,12 +103,14 @@ export function NotebookView({
             setResults(notes.map((n) => n.id));
             setSearching(false);
           }
+          return undefined;
         },
         (error) => {
           if (active) {
             setSearchError(message(error));
             setSearching(false);
           }
+          return undefined;
         },
       );
     }, 200);
@@ -616,8 +618,8 @@ export function NotebookView({
       )}
       <Modal
         open={dialog !== null}
-        onOpenChange={(open) => {
-          if (!open && !busy) setDialog(null);
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !busy) setDialog(null);
         }}
         title={
           dialog === "delete"

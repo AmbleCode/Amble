@@ -51,6 +51,8 @@ vi.mock("@/components/adaptive-modal-sheet", () => ({
       </div>
     ) : null,
   AdaptiveTextInput: () => null,
+  // The diagnostic text sheet's header copy and refresh controls; this suite uses the body's.
+  SheetHeaderIconButton: () => null,
 }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({

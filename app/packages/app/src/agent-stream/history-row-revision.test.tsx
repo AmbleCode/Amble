@@ -13,11 +13,11 @@ const adaptedRenderers = new WeakMap<
   object,
   (item: StreamItem, layoutItem: StreamLayoutItem) => ReactNode
 >();
-function adaptRenderer(render: (layoutItem: StreamLayoutItem) => ReactNode) {
-  let adapted = adaptedRenderers.get(render);
+function adaptRenderer(renderLayout: (layoutItem: StreamLayoutItem) => ReactNode) {
+  let adapted = adaptedRenderers.get(renderLayout);
   if (!adapted) {
-    adapted = (_item, layoutItem) => render(layoutItem);
-    adaptedRenderers.set(render, adapted);
+    adapted = (_item, layoutItem) => renderLayout(layoutItem);
+    adaptedRenderers.set(renderLayout, adapted);
   }
   return adapted;
 }
@@ -34,7 +34,7 @@ function renderHistoryStreamItem(input: {
     viewportRef: { current: null },
   });
 }
-const renderLiveHeadStreamItem = renderHistoryStreamItem;
+const _renderLiveHeadStreamItem = renderHistoryStreamItem;
 
 afterEach(cleanup);
 

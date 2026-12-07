@@ -78,7 +78,7 @@ describe("AG-UI provider management messages (ADR-0183)", () => {
     const old = ServerInfoStatusPayloadSchema.parse({
       status: "server_info",
       serverId: "earlier-host",
-      features: { songTracking: true },
+      features: { botTracking: true },
     });
     expect(old.features?.agUiProviders).toBeUndefined();
     const capable = ServerInfoStatusPayloadSchema.parse({
@@ -89,10 +89,10 @@ describe("AG-UI provider management messages (ADR-0183)", () => {
     expect(capable.features?.agUiProviders).toBe(true);
   });
 
-  it("changes no earlier message: the song.tracking request still parses as before", () => {
+  it("changes no earlier message: the bot.tracking request still parses as before", () => {
     expect(
       SessionInboundMessageSchema.safeParse({
-        type: "song.tracking.request",
+        type: "bot.tracking.request",
         requestId: "r",
         request: { action: "list" },
       }).success,

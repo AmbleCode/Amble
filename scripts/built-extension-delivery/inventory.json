@@ -98,15 +98,16 @@
         "NOTICE.md",
         "OVERVIEW.md",
         "README.md",
+        "amble-plugin.json",
         "assets/ICONS-LICENSE.txt",
         "assets/icon.png",
+        "client/notebook-controls.tsx",
         "client/notebooks.tsx",
         "client/styles.ts",
         "client/use-notebooks.ts",
         "index.client.tsx",
         "index.server.ts",
         "package.json",
-        "amble-plugin.json",
         "server/notebooks.ts",
         "server/paths.ts",
         "server/process.ts",
@@ -214,6 +215,7 @@
         "client/layout/timeline-container.tsx",
         "client/layout/tools.ts",
         "client/layout/topbar.tsx",
+        "client/list-keys.ts",
         "client/media.ts",
         "client/media/bin-model.ts",
         "client/media/bin.tsx",
@@ -1115,6 +1117,8 @@
       "members": [
         "LICENSE",
         "README.md",
+        "assets/ICONS-LICENSE.txt",
+        "assets/icon.png",
         "client/chart.ts",
         "client/screen.tsx",
         "index.client.tsx",
@@ -1198,9 +1202,17 @@
     "app/plugin-examples/timeline-items",
     "app/plugin-examples/translations",
     "app/plugin-examples/tunnel-provider",
+    "app/plugin-examples/workspace-layout",
     "app/plugin-examples/workspace-row-badges",
     "app/plugin-examples/worktree-placement",
     "app/plugin-examples/worktrunk"
+  ],
+  "withheldFromRelease": [
+    {
+      "id": "research-marimo",
+      "releaseVersion": "0.2.4",
+      "reason": "Owner decision 2026-12-06: left out of the 0.2.4 downloads. The package requires foundation >=0.11.2 <0.12.0 and does not meet this release's compatibility target. It stays shown as held in the catalog; compatibility and installed acceptance are tracked for 0.2.5."
+    }
   ],
   "nonShippedExamples": [],
   "preparedElsewhere": [],

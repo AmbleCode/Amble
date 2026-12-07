@@ -10,7 +10,7 @@ Use **Amble: Open Agents in Explorer** for conversation controls alongside files
 
 The views share the explicitly selected host, including saved paired hosts. Switching retires previous agent authority before reading a replacement credential. Each Studio renderer owns its transport, preview, downloads, route and checkpoint. Closing or moving one view leaves the others and host tasks running. Agent views share selection and history, but a send result can clear only its originating view's matching draft.
 
-**Preview release.** Version 0.2.3 is an early public release. Connecting, drafts and downloads are covered by the extension's own tests, but expect rough edges while it matures. Report problems to support@lyrestudio.net.
+**Preview release.** Version 0.2.4 is an early public release. Connecting, drafts and downloads are covered by the extension's own tests, but expect rough edges while it matures. Report problems to support@lyrestudio.net.
 
 ## Connect and host scope
 

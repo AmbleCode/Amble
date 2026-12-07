@@ -47,6 +47,7 @@ test("engine bridge waits for exact source ACK and closes on signal loss", async
   let resolved = false;
   const delivery = source.frame(frame(), controller.signal).then(() => {
     resolved = true;
+    return undefined;
   });
   await Promise.resolve();
   bridge.result({
@@ -126,6 +127,7 @@ test("encoded Android unit awaits exact source acknowledgement", async () => {
   let done = false;
   void delivery.then(() => {
     done = true;
+    return undefined;
   });
   await Promise.resolve();
   expect(done).toBe(false);

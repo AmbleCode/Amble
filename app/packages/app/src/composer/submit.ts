@@ -13,11 +13,15 @@ export interface AgentInputSubmitActionInput<TAttachment> {
   forceSend?: boolean;
   isAgentRunning: boolean;
   canSubmit: boolean;
-  queueMessage: (input: { message: string; attachments: TAttachment[] }) => boolean | void;
+  queueMessage: (input: {
+    message: string;
+    attachments: TAttachment[];
+  }) => boolean | void | Promise<boolean | void>;
   submitMessage: (input: { message: string; attachments: TAttachment[] }) => Promise<void>;
   clearDraft: (lifecycle: "sent" | "abandoned") => void;
   setUserInput: (text: string) => void;
   setAttachments: (attachments: TAttachment[]) => void;
+  getDraftRevision?: () => number;
   setSendError: (message: string | null) => void;
   setIsProcessing: (isProcessing: boolean) => void;
   onSubmitError?: (error: unknown) => void;
@@ -40,12 +44,38 @@ function consumeQueuedInput<TAttachment>(input: AgentInputSubmitActionInput<TAtt
 function finishLegacyAcceptedInput<TAttachment>(
   input: AgentInputSubmitActionInput<TAttachment>,
   clearInput: boolean,
+  submittedRevision: number | null,
 ) {
+  // A newer draft owns the composer now; the accepted older submission must not clear it.
+  const currentRevision = input.getDraftRevision?.() ?? null;
+  if (submittedRevision !== null && currentRevision !== submittedRevision) return;
   if (clearInput) {
     input.setUserInput("");
     input.setAttachments([]);
   }
   input.clearDraft("sent");
+}
+
+async function queueRunningSubmission<TAttachment>(
+  input: AgentInputSubmitActionInput<TAttachment>,
+  message: string,
+  attachments: TAttachment[],
+  shouldClearOnSubmit: boolean,
+): Promise<AgentInputSubmitResult> {
+  const queuedRevision = input.getDraftRevision?.() ?? null;
+  try {
+    if ((await input.queueMessage({ message, attachments })) === false) return "noop";
+  } catch (error) {
+    input.onSubmitError?.(error);
+    input.setSendError(submissionErrorMessage(error, input.failedToSendMessage));
+    return "failed";
+  }
+  // A newer draft owns the composer now; the queued older message must not clear it.
+  const currentRevision = input.getDraftRevision?.() ?? null;
+  if (shouldClearOnSubmit && (queuedRevision === null || currentRevision === queuedRevision)) {
+    consumeQueuedInput(input);
+  }
+  return "queued";
 }
 
 export async function submitAgentInput<TAttachment>(
@@ -65,12 +95,9 @@ export async function submitAgentInput<TAttachment>(
     return "noop";
   }
 
+  // Only a running agent queues, and only that branch waits: a direct send starts synchronously.
   if (input.isAgentRunning && !input.forceSend) {
-    if (input.queueMessage({ message: trimmedMessage, attachments }) === false) return "noop";
-    if (shouldClearOnSubmit) {
-      consumeQueuedInput(input);
-    }
-    return "queued";
+    return queueRunningSubmission(input, trimmedMessage, attachments, shouldClearOnSubmit);
   }
 
   // Clear immediately so the submitted timeline row and composer state stay in sync.
@@ -78,6 +105,7 @@ export async function submitAgentInput<TAttachment>(
     input.setUserInput("");
     input.setAttachments([]);
   }
+  const submittedRevision = input.getDraftRevision?.() ?? null;
   input.setSendError(null);
   input.setIsProcessing(true);
 
@@ -86,7 +114,11 @@ export async function submitAgentInput<TAttachment>(
     input.acceptDraft?.();
     if (input.isCurrent?.() === false) return "submitted";
     if (!input.acceptDraft)
-      finishLegacyAcceptedInput(input, shouldClearOnSubmit && preserveUntilAccepted);
+      finishLegacyAcceptedInput(
+        input,
+        shouldClearOnSubmit && preserveUntilAccepted,
+        submittedRevision,
+      );
     input.onAccepted?.();
     return "submitted";
   } catch (error) {

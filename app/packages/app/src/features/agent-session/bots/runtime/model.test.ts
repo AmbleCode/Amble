@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
-import type { SongRuntimeRequest, SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import { createBotsRuntimeModel, BotsRuntimePreflightError, type BotsRuntimeHost } from "./model";
 
-const running = (): SongRuntimeResult => ({
+const running = (): BotRuntimeResult => ({
   paused: false,
   revision: 0,
   updatedAt: 0,
@@ -18,14 +18,14 @@ const host: BotsRuntimeHost = {
 function fixture(raw: unknown = null) {
   let disk = raw;
   let sequence = 0;
-  const state = new Map<string, SongRuntimeResult>();
+  const state = new Map<string, BotRuntimeResult>();
   const storage = {
     load: vi.fn(async () => structuredClone(disk)),
     save: vi.fn(async (value: unknown) => {
       disk = structuredClone(value);
     }),
   };
-  const request = vi.fn(async (id: string, query: SongRuntimeRequest) => {
+  const request = vi.fn(async (id: string, query: BotRuntimeRequest) => {
     const current = state.get(id) ?? running();
     if (query.action === "set_paused") {
       const next = { ...current, paused: query.paused, revision: current.revision + 1 };
@@ -102,7 +102,7 @@ test("lost response retains the exact mutation identity for retry", async () => 
     }
     return ordinary(id, request);
   });
-  await expect(f.model.setPaused(true)).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  await expect(f.model.setPaused(true)).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   expect(f.model.getSnapshot().hosts[0]?.status).toBe("pending");
   await f.model.refresh();
   const mutations = f.request.mock.calls.filter(([, request]) => request.action === "set_paused");
@@ -111,7 +111,7 @@ test("lost response retains the exact mutation identity for retry", async () => 
 });
 
 test("a rejected resume keeps the last confirmed state and reports its code", async () => {
-  const loaded: SongRuntimeResult = {
+  const loaded: BotRuntimeResult = {
     paused: true,
     revision: 3,
     updatedAt: 1_700_000_000_000,
@@ -121,17 +121,17 @@ test("a rejected resume keeps the last confirmed state and reports its code", as
   const f = fixture();
   f.state.set(host.hostId, loaded);
   f.request.mockImplementation(async (id, request) => {
-    if (request.action === "set_paused") throw new Error("SONG_RUNTIME_DENIED");
+    if (request.action === "set_paused") throw new Error("BOT_RUNTIME_DENIED");
     return f.state.get(id) ?? loaded;
   });
   await f.model.refresh();
   expect(f.model.getSnapshot().hosts[0]?.result).toMatchObject(loaded);
-  await expect(f.model.setPaused(false)).rejects.toThrow("SONG_RUNTIME_DENIED");
+  await expect(f.model.setPaused(false)).rejects.toThrow("BOT_RUNTIME_DENIED");
   const entry = f.model.getSnapshot().hosts[0];
   expect(entry?.result).toMatchObject({ paused: true, revision: 3, updatedAt: 1_700_000_000_000 });
   expect(entry).toMatchObject({
     status: "failed",
-    error: "SONG_RUNTIME_DENIED",
+    error: "BOT_RUNTIME_DENIED",
     failure: "request",
   });
   // A definite rejection drops the optimistic intent instead of retrying forever.
@@ -143,27 +143,27 @@ test("a linked-conversation preflight failure is reported before the pause is se
   const ordinary = f.request.getMockImplementation()!;
   f.request.mockImplementation(async (id, request) => {
     if (request.action === "set_paused")
-      throw new BotsRuntimePreflightError("SONG_RUNTIME_CONFLICT");
+      throw new BotsRuntimePreflightError("BOT_RUNTIME_CONFLICT");
     return ordinary(id, request);
   });
   await f.model.refresh();
   const error = await f.model.setPaused(true).catch((value: unknown) => value);
   expect(error).toBeInstanceOf(BotsRuntimePreflightError);
-  expect((error as BotsRuntimePreflightError).code).toBe("SONG_RUNTIME_CONFLICT");
+  expect((error as BotsRuntimePreflightError).code).toBe("BOT_RUNTIME_CONFLICT");
   expect(f.model.getSnapshot().hosts[0]).toMatchObject({
     status: "failed",
     failure: "enroll",
-    error: "SONG_RUNTIME_CONFLICT",
+    error: "BOT_RUNTIME_CONFLICT",
   });
 });
 
 test("an in-flight change ignores a duplicate click", async () => {
   const f = fixture();
-  let release!: (result: SongRuntimeResult) => void;
+  let release!: (result: BotRuntimeResult) => void;
   const ordinary = f.request.getMockImplementation()!;
   f.request.mockImplementation(async (id, request) => {
     if (request.action === "set_paused")
-      return await new Promise<SongRuntimeResult>((resolve) => {
+      return await new Promise<BotRuntimeResult>((resolve) => {
         release = resolve;
       });
     return ordinary(id, request);
@@ -180,7 +180,7 @@ test("an in-flight change ignores a duplicate click", async () => {
 
 test("late results from a removed host cannot overwrite a new scope", async () => {
   const f = fixture();
-  let resolve!: (result: SongRuntimeResult) => void;
+  let resolve!: (result: BotRuntimeResult) => void;
   f.request.mockImplementationOnce(
     () =>
       new Promise((done) => {
@@ -201,7 +201,7 @@ test("late results from a removed host cannot overwrite a new scope", async () =
 test("corrupt saved intent is retained and blocks mutations", async () => {
   const f = fixture({ version: 1, desiredPaused: true, pending: "invalid" });
   await f.model.refresh();
-  await expect(f.model.setPaused(false)).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  await expect(f.model.setPaused(false)).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   expect(f.storage.save).not.toHaveBeenCalled();
   expect(f.request).not.toHaveBeenCalled();
 });
@@ -209,7 +209,7 @@ test("corrupt saved intent is retained and blocks mutations", async () => {
 test("uncertain local write prevents a network mutation", async () => {
   const f = fixture();
   f.storage.save.mockRejectedValueOnce(new Error("disk"));
-  await expect(f.model.setPaused(true)).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  await expect(f.model.setPaused(true)).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   expect(f.request).not.toHaveBeenCalled();
   expect(f.model.getSnapshot().storageError).toBe(true);
 });

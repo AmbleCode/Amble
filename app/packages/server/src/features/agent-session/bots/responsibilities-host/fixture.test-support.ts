@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import type { SongAgentBinding } from "@getpaseo/protocol/song-pages";
-import type { SongConnectionMonitorSource } from "@getpaseo/protocol/song-connections";
-import type { SongResponsibilitiesRequest } from "@getpaseo/protocol/song-responsibilities";
+import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
+import type { BotConnectionMonitorSource } from "@getpaseo/protocol/bot-connections";
+import type { BotResponsibilitiesRequest } from "@getpaseo/protocol/bot-responsibilities";
 import type { StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import type { AgentInitializationContext } from "../../../../server/agent/agent-manager.js";
 import type { ScheduleResponsibilityAdmission } from "../../../../server/schedule/service.js";
@@ -34,7 +34,7 @@ export function fixture() {
     createdAt: "2026-10-20T00:00:00Z",
     updatedAt: "2026-10-20T00:00:00Z",
   };
-  const page: SongAgentBinding = {
+  const page: BotAgentBinding = {
     agentId,
     dotId: "dot",
     spaceIds: ["space"],
@@ -81,7 +81,7 @@ export function fixture() {
         runtimeFence = state;
       },
     },
-    isSongAgent: async () => true,
+    isBotAgent: async () => true,
   });
   const rows = new Map<string, StoredSchedule>();
   let admission!: ScheduleResponsibilityAdmission;
@@ -208,7 +208,7 @@ export function fixture() {
       }),
     },
   };
-  const source: SongConnectionMonitorSource = {
+  const source: BotConnectionMonitorSource = {
     target: { agentId, dotId: "dot", workspaceId: "workspace" },
     serverName: "registered-mail",
     pageBindingRevision: 1,
@@ -222,7 +222,7 @@ export function fixture() {
     expiresAt: Date.now() + 86400000,
     seal: "b".repeat(64),
   };
-  const request = (): Extract<SongResponsibilitiesRequest, { action: "create" }> => ({
+  const request = (): Extract<BotResponsibilitiesRequest, { action: "create" }> => ({
     action: "create",
     requestId: "1",
     target,

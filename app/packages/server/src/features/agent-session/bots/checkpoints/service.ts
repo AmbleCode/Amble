@@ -6,7 +6,7 @@ import {
   BOT_CHECKPOINT_LIMITS,
   type BotCheckpointSummary,
   type BotCheckpointTrigger,
-} from "@getpaseo/protocol/song-bot-checkpoints";
+} from "@getpaseo/protocol/bot-checkpoints";
 import {
   BotCheckpointsError,
   type BotCheckpointChange,
@@ -65,7 +65,7 @@ export class BotsCheckpointsService {
       );
       return result.checkpoint;
     } catch (error) {
-      this.ports.log?.("SONG_BOT_CHECKPOINTS_UNAVAILABLE", {
+      this.ports.log?.("BOT_CHECKPOINTS_UNAVAILABLE", {
         botId,
         reason: error instanceof Error ? error.message : "unknown",
       });
@@ -154,7 +154,7 @@ export class BotsCheckpointsService {
     this.assertSafeCheckpointId(checkpointId);
     const repo = this.repoDir(botId);
     const record = await this.readCheckpoint(repo, checkpointId);
-    if (record.botId !== botId) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+    if (record.botId !== botId) throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     await this.assertSameWorkspace(record, workspace);
     const changes = await this.changesAgainst(repo, workspace.cwd, checkpointId);
     return {
@@ -166,7 +166,7 @@ export class BotsCheckpointsService {
 
   /** Explicit snapshot from the owner UI. Off means no new snapshot, but old ones stay readable. */
   async snapshot(botId: string) {
-    if (!this.settings().enabled) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_DENIED");
+    if (!this.settings().enabled) throw new BotCheckpointsError("BOT_CHECKPOINTS_DENIED");
     return this.serial(botId, async () => {
       const workspace = await this.workspace(botId);
       return this.snapshotWorkspace(botId, workspace, "manual");
@@ -183,7 +183,7 @@ export class BotsCheckpointsService {
     this.assertSafeCheckpointId(checkpointId);
     const repo = this.repoDir(botId);
     const record = await this.readCheckpoint(repo, checkpointId);
-    if (record.botId !== botId) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+    if (record.botId !== botId) throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     await this.assertSameWorkspace(record, workspace);
     return this.serial(botId, async () => {
       const before = await this.countChanges(repo, workspace.cwd, checkpointId);
@@ -198,7 +198,7 @@ export class BotsCheckpointsService {
         workTree: workspace.cwd,
         cwd: repo,
       }).catch(() => {
-        throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNAVAILABLE");
+        throw new BotCheckpointsError("BOT_CHECKPOINTS_UNAVAILABLE");
       });
       return {
         restored: true as const,
@@ -226,15 +226,14 @@ export class BotsCheckpointsService {
   }
 
   private async workspace(botId: string): Promise<BotCheckpointWorkspace> {
-    if (!botId || botId.length > 200) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_INVALID");
+    if (!botId || botId.length > 200) throw new BotCheckpointsError("BOT_CHECKPOINTS_INVALID");
     const workspace = await this.ports.resolveBotWorkspace(botId);
-    if (!workspace) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+    if (!workspace) throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     return workspace;
   }
 
   private assertSafeCheckpointId(id: string): void {
-    if (!/^[a-f0-9]{7,64}$/u.test(id))
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_INVALID");
+    if (!/^[a-f0-9]{7,64}$/u.test(id)) throw new BotCheckpointsError("BOT_CHECKPOINTS_INVALID");
   }
 
   private async assertSameWorkspace(
@@ -246,7 +245,7 @@ export class BotsCheckpointsService {
     const others = await (this.ports.otherFolders ?? noOtherBotFolders)(workspace.cwd);
     const places = [workspace.cwd, ...others].map(normalize);
     if (!places.includes(normalize(record.workspace)))
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_INVALID");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_INVALID");
   }
 
   private async ensureRepo(repo: string): Promise<void> {
@@ -254,7 +253,7 @@ export class BotsCheckpointsService {
     mkdirSync(repo, { recursive: true, mode: 0o700 });
     const created = lstatSync(repo);
     if (!created.isDirectory() || created.isSymbolicLink())
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNAVAILABLE");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_UNAVAILABLE");
     await runGit(["init", "--quiet", "--initial-branch=checkpoints"], {
       gitDir: repo,
       cwd: repo,
@@ -277,7 +276,7 @@ export class BotsCheckpointsService {
     await this.ensureRepo(repo);
     const options = { gitDir: repo, workTree: cwd, cwd: repo };
     await runGit(["add", "-A", "--", "."], options).catch(() => {
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNAVAILABLE");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_UNAVAILABLE");
     });
     const staged = nulList(await runGit(["ls-files", "-z"], options).then((r) => r.stdout));
     let bytes = 0;
@@ -293,7 +292,7 @@ export class BotsCheckpointsService {
         // A first snapshot that is refused has no HEAD to reset to; empty the index instead.
         if (reset.code !== 0)
           await runGit(["read-tree", "--empty"], options).catch(() => undefined);
-        throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_LIMIT");
+        throw new BotCheckpointsError("BOT_CHECKPOINTS_LIMIT");
       }
     }
     return { cwd, files: staged.length, bytes };
@@ -316,7 +315,7 @@ export class BotsCheckpointsService {
     if (changed.code === 0) return { created: false, checkpoint: null };
     const message = marker(botId, trigger, staged);
     await runGit(["commit", "--quiet", "--no-verify", "-m", message], options).catch(() => {
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNAVAILABLE");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_UNAVAILABLE");
     });
     const id = (await runGit(["rev-parse", "HEAD"], options)).stdout.trim();
     this.assertSafeCheckpointId(id);
@@ -349,12 +348,12 @@ export class BotsCheckpointsService {
       gitDir: repo,
       allowFailure: true,
     });
-    if (info.code !== 0) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+    if (info.code !== 0) throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     const separator = info.stdout.indexOf("\0");
-    if (separator < 0) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+    if (separator < 0) throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     const createdAt = Number(info.stdout.slice(0, separator)) * 1000;
     const record = parseMarker(info.stdout.slice(separator + 1).trim(), id, createdAt);
-    if (!record) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+    if (!record) throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     return record;
   }
 
@@ -411,25 +410,24 @@ export class BotsCheckpointsService {
    * symlink, or the shadow tree itself. `realpath` resolves junctions before the comparison.
    */
   private assertSafeWorkingRoot(cwd: string): string {
-    if (!cwd || !path.isAbsolute(cwd))
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNSAFE_ROOT");
+    if (!cwd || !path.isAbsolute(cwd)) throw new BotCheckpointsError("BOT_CHECKPOINTS_UNSAFE_ROOT");
     let real: string;
     try {
       real = realpathSync.native(cwd);
     } catch {
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
     }
     const info = lstatSync(real);
-    if (!info.isDirectory()) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNSAFE_ROOT");
+    if (!info.isDirectory()) throw new BotCheckpointsError("BOT_CHECKPOINTS_UNSAFE_ROOT");
     const target = normalize(real);
     if (target === normalize(path.parse(real).root))
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNSAFE_ROOT");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_UNSAFE_ROOT");
     const home = normalize(os.homedir());
     if (target === home || target === normalize(path.dirname(home)))
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNSAFE_ROOT");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_UNSAFE_ROOT");
     const shadow = normalize(path.resolve(this.ports.shadowRoot));
     if (isInside(target, shadow) || isInside(shadow, target))
-      throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_UNSAFE_ROOT");
+      throw new BotCheckpointsError("BOT_CHECKPOINTS_UNSAFE_ROOT");
     return real;
   }
 }

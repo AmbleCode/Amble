@@ -106,6 +106,9 @@ class RunningHost {
   on() {
     return () => undefined;
   }
+  subscribeRawMessages() {
+    return () => undefined;
+  }
 }
 
 function createSqliteCache() {

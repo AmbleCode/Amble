@@ -638,28 +638,6 @@ function BrowserProxyStatusPanel({
     );
   }
 
-  if (state.kind === "routed_unsupported") {
-    return (
-      <View style={styles.proxyStatusContainer} testID="browser-proxy-status">
-        <View style={styles.proxyAlertFrame}>
-          <Alert
-            variant="info"
-            title={t("workspace.browser.proxy.routedTitle")}
-            description={t("workspace.browser.proxy.routedDescription")}
-          >
-            <Button
-              variant="outline"
-              onPress={onBrowseLocally}
-              testID="browser-proxy-browse-locally"
-            >
-              {t("workspace.browser.proxy.browseLocally")}
-            </Button>
-          </Alert>
-        </View>
-      </View>
-    );
-  }
-
   if (state.kind === "host_offline") {
     return (
       <View style={styles.proxyStatusContainer} testID="browser-proxy-status">
@@ -1349,6 +1327,7 @@ export function BrowserPane({
   const proxyState = useHostBrowserProxy({
     serverId,
     routingMode: keepsLocalSession ? "local" : browser?.routingMode,
+    profileSlug: browser?.profileSlug ?? "default",
   });
   const activePartition = proxyState.kind === "ready" ? proxyState.partition : null;
   // Fullscreen changes the available space, not the selected device layout.
@@ -2623,6 +2602,13 @@ export function BrowserPane({
     }),
     [browserId, serverId, workspaceId, browser],
   );
+  const proxyStatus = useMemo(
+    () =>
+      proxyState.kind === "ready" ? null : (
+        <BrowserProxyStatusPanel state={proxyState} onBrowseLocally={handleBrowseLocally} />
+      ),
+    [proxyState, handleBrowseLocally],
+  );
   if (!isElectronRuntime()) {
     return (
       <View style={styles.unavailableState}>
@@ -2714,11 +2700,7 @@ export function BrowserPane({
         navigationHeader={navigationHeader}
         setWebviewHostNode={setWebviewHostNode}
         webviewHostStyle={webviewHostStyle}
-        proxyStatus={
-          proxyState.kind === "ready" ? null : (
-            <BrowserProxyStatusPanel state={proxyState} onBrowseLocally={handleBrowseLocally} />
-          )
-        }
+        proxyStatus={proxyStatus}
         iosSafeArea={iosSafeArea}
         foldLayout={foldLayout}
         pendingSelection={pendingSelection}

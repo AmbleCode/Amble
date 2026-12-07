@@ -161,11 +161,12 @@ export function createConversationSearch<R extends RecordWithVisibility>(
       void Promise.resolve()
         .then<T | typeof expired>(() => (settled || !active() ? expired : operation()))
         .then((value) => {
-          if (settled) return;
+          if (settled) return undefined;
           if (now() >= Math.min(until, requestDeadline)) {
             truncated = true;
             finish(expired);
           } else finish(active() ? value : expired);
+          return undefined;
         }, fail);
     });
   }
@@ -261,41 +262,45 @@ export function createConversationSearch<R extends RecordWithVisibility>(
         if (cached && cached.isCurrent()) {
           reading = false;
           readable = true;
-          const unmatched = new Set(
-            tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate)),
-          );
-          for (const row of cached.snapshot.rows) {
-            if (
-              !current() ||
-              now() >= deadline ||
-              rows >= limits.rows ||
-              bytes >= limits.textBytes
-            ) {
-              truncated = true;
-              break;
+          const scanCachedRows = () => {
+            const unmatched = new Set(
+              tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate)),
+            );
+            for (const row of cached.snapshot.rows) {
+              if (
+                !current() ||
+                now() >= deadline ||
+                rows >= limits.rows ||
+                bytes >= limits.textBytes
+              ) {
+                truncated = true;
+                break;
+              }
+              rows++;
+              if (row.item.type !== "user_message" && row.item.type !== "assistant_message")
+                continue;
+              const text = row.item.text;
+              const length = Buffer.byteLength(text, "utf8");
+              if (bytes + length > limits.textBytes) {
+                truncated = true;
+                break;
+              }
+              bytes += length;
+              const lower = text.toLowerCase();
+              const found = tokens.filter((token) => lower.includes(token));
+              for (const token of found) unmatched.delete(token);
+              if (!contentMatch && found.length)
+                contentMatch = {
+                  source: row.item.type === "user_message" ? "user" : "assistant",
+                  snippet: snippet(text, found[0]),
+                  cachedAt: cached.cachedAt,
+                  timestamp: row.timestamp,
+                  seq: row.seq,
+                };
             }
-            rows++;
-            if (row.item.type !== "user_message" && row.item.type !== "assistant_message") continue;
-            const text = row.item.text;
-            const length = Buffer.byteLength(text, "utf8");
-            if (bytes + length > limits.textBytes) {
-              truncated = true;
-              break;
-            }
-            bytes += length;
-            const lower = text.toLowerCase();
-            const found = tokens.filter((token) => lower.includes(token));
-            for (const token of found) unmatched.delete(token);
-            if (!contentMatch && found.length)
-              contentMatch = {
-                source: row.item.type === "user_message" ? "user" : "assistant",
-                snippet: snippet(text, found[0]),
-                cachedAt: cached.cachedAt,
-                timestamp: row.timestamp,
-                seq: row.seq,
-              };
-          }
-          contentMatches = unmatched.size === 0;
+            return unmatched.size === 0;
+          };
+          contentMatches = scanCachedRows();
           valid = cached.isCurrent;
           const identity = JSON.stringify(
             resolveAgentHistoryCacheIdentity(cached.record, projectId),
@@ -316,7 +321,7 @@ export function createConversationSearch<R extends RecordWithVisibility>(
             );
           };
         }
-      } catch (error) {
+      } catch {
         abortIfNeeded();
         // Cache errors are availability, never a successful complete search.
         // No arbitrary filesystem/provider error text crosses this boundary.
@@ -338,12 +343,13 @@ export function createConversationSearch<R extends RecordWithVisibility>(
       abortIfNeeded();
       if (!active()) break;
       if (!(await authorize(entry.agent.id)) || !active()) continue;
-      const match = matches.get(entry);
+      const candidateMatch = matches.get(entry);
       if (
-        match &&
-        ((match.valid && !match.valid()) || (match.validate && !(await match.validate())))
+        candidateMatch &&
+        ((candidateMatch.valid && !candidateMatch.valid()) ||
+          (candidateMatch.validate && !(await candidateMatch.validate())))
       ) {
-        if (match.metadata && active() && (await authorize(entry.agent.id)) && active())
+        if (candidateMatch.metadata && active() && (await authorize(entry.agent.id)) && active())
           entries.push({ ...entry, contentMatch: undefined });
       } else entries.push(entry);
     }

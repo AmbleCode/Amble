@@ -27,11 +27,20 @@ const URL_USERINFO = /(\b[a-z][a-z0-9+.-]*:\/\/)[^/\s@]+@/giu;
 const QUERY_SECRET =
   /([?&](?:password|passwd|token|secret|key|api[_-]?key|code|signature|sig)=)[^&\s"']+/giu;
 
+function stripControlCharacters(value: string): string {
+  let output = "";
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f)) continue;
+    if (code === 0x7f) continue;
+    output += character;
+  }
+  return output;
+}
+
 /** Removes control characters except tab and newline, and normalizes CRLF. */
 function normalize(text: string): string {
-  return text
-    .replace(/\r\n?/gu, "\n")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/gu, "");
+  return stripControlCharacters(text.replace(/\r\n?/gu, "\n"));
 }
 
 /** Returns the text and whether anything was replaced by a marker. */

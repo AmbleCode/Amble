@@ -22,9 +22,9 @@ interface Props {
 
 type Notice = { kind: "info" | "error"; text: string } | null;
 const code = (error: unknown) =>
-  error instanceof Error && /^(SONG_|BOT_)[A-Z_]+$/.test(error.message)
+  error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
     ? error.message
-    : "SONG_COMPUTER_UNAVAILABLE";
+    : "BOT_COMPUTER_UNAVAILABLE";
 const WOULD_KEYS = {
   approve: "botsStanding.autoReview.replayWouldProceed",
   deny: "botsStanding.autoReview.replayWouldDeny",

@@ -52,7 +52,7 @@ test("search matches every term in titles or answers, ignoring case, accents and
   expect(ids(filterHelpSections(sections, "   QR   INVITATION  "))).toContain("sharing");
   expect(ids(filterHelpSections(sections, "provider sign-in"))).toContain("account");
   expect(ids(filterHelpSections(sections, "host-key"))).toEqual(["environments"]);
-  expect(ids(filterHelpSections(sections, "monitoring"))).toEqual(["song-research"]);
+  expect(ids(filterHelpSections(sections, "monitoring"))).toEqual(["bot-research"]);
   const french = helpCenterSections(i18n.getFixedT("fr"));
   expect(ids(filterHelpSections(french, "apercu"))).toContain("preview");
   expect(filterHelpSections(sections, "unfindable question")).toEqual([]);

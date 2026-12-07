@@ -42,7 +42,10 @@ vi.mock("react-native-svg", async (importOriginal) => {
   };
 });
 vi.mock("@/hooks/use-file-picker", () => ({ useFilePicker: () => picker }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => fixture.width < 700 }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => fixture.width < 700,
+}));
 // Native registration is replaced; all palettes, font/spacing tokens and controls are shipped owners.
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

@@ -25,7 +25,7 @@ export function GroupAvatar({ identities }: { identities: readonly string[] }) {
   const shown = identities.slice(0, 4);
   const cell = shown.length > 1 ? 17 : 26;
   return (
-    <View style={styles.groupAvatar} testID="song-group-avatar">
+    <View style={styles.groupAvatar} testID="bot-group-avatar">
       {shown.length ? (
         shown.map((identity) => <DotMascot key={identity} identity={identity} size={cell} />)
       ) : (
@@ -125,7 +125,7 @@ function BoardRow({
       onHoverIn={enter}
       onHoverOut={leave}
       style={rowStyle}
-      testID={`song-board-${entry.kind}-${entry.id}`}
+      testID={`bot-board-${entry.kind}-${entry.id}`}
     >
       <View style={styles.avatarSlot}>{avatar}</View>
       <View style={styles.body}>
@@ -144,7 +144,7 @@ function BoardRow({
     </PressHighlight>
   );
   return (
-    <View onLayout={layout} style={styles.cell} testID={`song-board-row-${entry.kind}-${entry.id}`}>
+    <View onLayout={layout} style={styles.cell} testID={`bot-board-row-${entry.kind}-${entry.id}`}>
       {roster && entry.kind === "bot" ? (
         <BotRosterRow dot={entry.dot} actions={roster}>
           {rowButton}
@@ -272,7 +272,7 @@ export function BotsBoardList({
     [data, destination, open, rowHeight, roster],
   );
   return (
-    <View style={styles.list} testID="song-board" onLayout={listLayout}>
+    <View style={styles.list} testID="bot-board" onLayout={listLayout}>
       <View style={[styles.header, compact && styles.touchTarget]}>
         <PressHighlight
           accessibilityRole="button"
@@ -280,7 +280,7 @@ export function BotsBoardList({
           accessibilityState={overviewState}
           onPress={showOverview}
           style={[styles.headingButton, compact && styles.touchTarget]}
-          testID="song-board-overview"
+          testID="bot-board-overview"
         >
           <Text style={styles.heading}>{t("Messages")}</Text>
         </PressHighlight>
@@ -290,18 +290,18 @@ export function BotsBoardList({
               accessibilityRole="button"
               accessibilityLabel={t("Add bot or project")}
               style={[styles.add, compact && styles.touchTarget]}
-              testID="song-board-add"
+              testID="bot-board-add"
             >
               <Plus size={18} color={styles.addIcon.color} />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="bottom" align="end" width={200}>
               {newBot && (
-                <DropdownMenuItem onSelect={newBot} testID="song-board-new-bot">
+                <DropdownMenuItem onSelect={newBot} testID="bot-board-new-bot">
                   {t("New bot")}
                 </DropdownMenuItem>
               )}
               {newProject && (
-                <DropdownMenuItem onSelect={newProject} testID="song-board-new-project">
+                <DropdownMenuItem onSelect={newProject} testID="bot-board-new-project">
                   {t("New project")}
                 </DropdownMenuItem>
               )}
@@ -314,7 +314,7 @@ export function BotsBoardList({
       )}
       <View onLayout={dragListLayout}>
         <DraggableList
-          testID="song-board-rows"
+          testID="bot-board-rows"
           data={entries}
           keyExtractor={keyExtractor}
           renderItem={renderRow}

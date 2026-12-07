@@ -32,8 +32,8 @@ const foregroundMutedColorMapping = (theme: Theme) => ({
 const leadingIcon = <ThemedFolderOpen size={14} uniProps={foregroundMutedColorMapping} />;
 
 export function OpenInFileManagerMenuItem({
-  path,
   serverId,
+  path,
   testID,
   surface = "dropdown",
 }: OpenInFileManagerMenuItemProps) {

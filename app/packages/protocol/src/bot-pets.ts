@@ -1,0 +1,95 @@
+import { z } from "zod";
+
+// COMPAT(botPetLibrary): the host-owned library of sprite sheets a person imported for their Bots.
+// Optional and owner-only. Hosts without it advertise no flag and receive no request; clients
+// without it never see the new `mascot` Bot field (it is projected away).
+
+/** Largest sheet the library keeps. Sheets travel as base64 inside one bounded session message. */
+export const BOT_PET_MAX_SHEET_BYTES = 4 * 1024 * 1024;
+export const BOT_PET_MAX_PETS = 40;
+const MAX_BASE64_CHARS = Math.ceil(BOT_PET_MAX_SHEET_BYTES / 3) * 4;
+
+/** One bare path segment, so a stored id can never address anything outside the library. */
+export const BotPetIdSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9-]*$/);
+const mime = z.enum(["image/png", "image/webp"]);
+const dimension = z.number().int().safe().positive().max(16384);
+
+export const BotPetEntrySchema = z.strictObject({
+  id: BotPetIdSchema,
+  name: z.string().min(1).max(40),
+  mime,
+  width: dimension,
+  height: dimension,
+  bytes: z.number().int().safe().positive().max(BOT_PET_MAX_SHEET_BYTES),
+  /** SHA-256 of the sheet bytes, hex. A client re-downloads a sheet only when this changes. */
+  revision: z.string().regex(/^[0-9a-f]{64}$/),
+  createdAt: z.number().int().safe().nonnegative(),
+});
+
+export const BotPetsRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("list") }),
+  z.strictObject({ action: z.literal("get"), id: BotPetIdSchema }),
+  // Idempotent upsert of one sheet by id.
+  z.strictObject({
+    action: z.literal("put"),
+    id: BotPetIdSchema,
+    name: z.string().min(1).max(40),
+    mime,
+    width: dimension,
+    height: dimension,
+    createdAt: z.number().int().safe().nonnegative(),
+    data: z.string().min(1).max(MAX_BASE64_CHARS),
+  }),
+  z.strictObject({ action: z.literal("remove"), id: BotPetIdSchema }),
+]);
+
+export const BotPetsResultSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("list"),
+    pets: z.array(BotPetEntrySchema).max(BOT_PET_MAX_PETS),
+  }),
+  z.strictObject({ type: z.literal("pet"), pet: BotPetEntrySchema, data: z.string() }),
+  z.strictObject({ type: z.literal("saved"), pet: BotPetEntrySchema }),
+  z.strictObject({ type: z.literal("removed"), id: BotPetIdSchema }),
+]);
+
+export const BOT_PETS_ERRORS = [
+  "BOT_PETS_DENIED",
+  "BOT_PETS_INVALID",
+  "BOT_PETS_LIMIT",
+  "BOT_PETS_NOT_FOUND",
+  "BOT_PETS_UNAVAILABLE",
+] as const;
+
+export const BotPetsSessionRequestSchema = z.strictObject({
+  type: z.literal("bot.pets.request"),
+  requestId: z.string().min(1).max(200),
+  request: BotPetsRequestSchema,
+});
+export const BotPetsSessionResponseSchema = z.strictObject({
+  type: z.literal("bot.pets.response"),
+  payload: z.strictObject({
+    requestId: z.string().min(1).max(200),
+    result: BotPetsResultSchema.nullable(),
+    error: z.enum(BOT_PETS_ERRORS).nullable(),
+  }),
+});
+
+/**
+ * COMPAT(botPetsChanged, ADR-0189): sent unasked when the host's pet library changes (an agent's
+ * add_pet, an import or a removal from any device). It carries nothing: the client reads the list
+ * again. Only clients advertising `bot_pets_changed_v1` receive it.
+ */
+export const BotPetsChangedMessageSchema = z.strictObject({
+  type: z.literal("bot.pets.changed"),
+  payload: z.strictObject({}),
+});
+
+export type BotPetEntry = z.infer<typeof BotPetEntrySchema>;
+export type BotPetsRequest = z.infer<typeof BotPetsRequestSchema>;
+export type BotPetsResult = z.infer<typeof BotPetsResultSchema>;
+export type BotPetsError = (typeof BOT_PETS_ERRORS)[number];

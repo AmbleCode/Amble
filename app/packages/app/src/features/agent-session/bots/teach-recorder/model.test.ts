@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { SongLiveRecordedStep } from "@getpaseo/protocol/song-live-browser";
-import { SONG_LIVE_RECORD_MAX_STEPS } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveRecordedStep } from "@getpaseo/protocol/bot-live-browser";
+import { BOT_LIVE_RECORD_MAX_STEPS } from "@getpaseo/protocol/bot-live-browser";
 import { TEACH_TEXT_MAX, teachDraftError } from "../knowledge/teach/model";
 import { clearRecordedSteps, keepRecordedSteps, readRecordedSteps, stepsToText } from "./model";
 
 afterEach(() => clearRecordedSteps("bot"));
 
-const steps: SongLiveRecordedStep[] = [
+const steps: BotLiveRecordedStep[] = [
   { kind: "navigate", url: "https://shop.example/cart", name: "Cart" },
   { kind: "click", role: "button", name: "Place order" },
   { kind: "type", role: "textbox", name: "Email", value: "alex" },
@@ -73,8 +73,8 @@ describe("recorded steps as reviewable text", () => {
   });
 
   it("stays inside the Teach text limit, says it was cut, and still passes the Teach guard", () => {
-    const many: SongLiveRecordedStep[] = Array.from(
-      { length: SONG_LIVE_RECORD_MAX_STEPS },
+    const many: BotLiveRecordedStep[] = Array.from(
+      { length: BOT_LIVE_RECORD_MAX_STEPS },
       (_, i) => ({
         kind: "click",
         role: "button",

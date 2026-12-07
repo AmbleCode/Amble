@@ -2,20 +2,20 @@ import { lstat, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import {
-  SongTrackingConditionSchema,
-  SongTrackingIdSchema,
-  SongTrackingResultSchema,
-  SONG_TRACKING_MAX_TOTAL,
-} from "@getpaseo/protocol/song-tracking";
+  BotTrackingConditionSchema,
+  BotTrackingIdSchema,
+  BotTrackingResultSchema,
+  BOT_TRACKING_MAX_TOTAL,
+} from "@getpaseo/protocol/bot-tracking";
 import { writeFileAtomic } from "../../../../server/atomic-file.js";
 
 /** One Tracking as the host keeps it. Nothing here is a password, cookie or token. */
 export const TrackingRecordSchema = z.strictObject({
-  id: SongTrackingIdSchema,
+  id: BotTrackingIdSchema,
   botId: z.string().min(1).max(200),
   title: z.string().max(120),
   url: z.string().max(2048),
-  condition: SongTrackingConditionSchema,
+  condition: BotTrackingConditionSchema,
   intervalMinutes: z.number().int().safe().positive(),
   status: z.enum(["paused", "active"]),
   createdAt: z.number().int().safe().nonnegative(),
@@ -25,7 +25,7 @@ export const TrackingRecordSchema = z.strictObject({
   needsSignIn: z.boolean(),
   /** Remembered so a page that needed a signed-in read is not fetched anonymously on every check. */
   signedInRead: z.boolean(),
-  lastResult: SongTrackingResultSchema.nullable(),
+  lastResult: BotTrackingResultSchema.nullable(),
   /** Bumped by every write; a check commits only against the revision it started from. */
   revision: z.number().int().safe().nonnegative(),
   /** What the next check compares with: a digest, and for `change` at most 200 masked lines. */
@@ -48,7 +48,7 @@ export type TrackingRecord = z.infer<typeof TrackingRecordSchema>;
 
 export const TrackingStateSchema = z.strictObject({
   version: z.literal(1),
-  records: z.array(TrackingRecordSchema).max(SONG_TRACKING_MAX_TOTAL),
+  records: z.array(TrackingRecordSchema).max(BOT_TRACKING_MAX_TOTAL),
 });
 export type TrackingState = z.infer<typeof TrackingStateSchema>;
 
@@ -59,7 +59,7 @@ export interface TrackingStore {
   save(state: TrackingState): Promise<void>;
 }
 
-/** `<paseoHome>/song/page-tracking/state.json`, written atomically. One service owns the writes. */
+/** `<paseoHome>/bot/page-tracking/state.json`, written atomically. One service owns the writes. */
 export class FileTrackingStore implements TrackingStore {
   constructor(private readonly directory: string) {}
 
@@ -68,17 +68,17 @@ export class FileTrackingStore implements TrackingStore {
     try {
       const stat = await lstat(target);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > TRACKING_STATE_MAX_BYTES)
-        throw new Error("SONG_TRACKING_UNAVAILABLE");
+        throw new Error("BOT_TRACKING_UNAVAILABLE");
       return JSON.parse(await readFile(target, "utf8"));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new Error("SONG_TRACKING_UNAVAILABLE", { cause: error });
+      throw new Error("BOT_TRACKING_UNAVAILABLE", { cause: error });
     }
   }
 
   async save(state: TrackingState): Promise<void> {
     const text = JSON.stringify(state);
-    if (Buffer.byteLength(text) > TRACKING_STATE_MAX_BYTES) throw new Error("SONG_TRACKING_LIMIT");
+    if (Buffer.byteLength(text) > TRACKING_STATE_MAX_BYTES) throw new Error("BOT_TRACKING_LIMIT");
     await mkdir(this.directory, { recursive: true, mode: 0o700 });
     await writeFileAtomic(path.join(this.directory, "state.json"), text);
   }

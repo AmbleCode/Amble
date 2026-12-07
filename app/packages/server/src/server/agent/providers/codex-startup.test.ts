@@ -137,7 +137,7 @@ test.each([true, false])(
   },
 );
 
-test("draft features share one lightweight probe and retain per-draft values", async () => {
+test("draft controls share one lightweight probe and retain per-draft values", async () => {
   const app = createFakeCodexAppServer({
     "collaborationMode/list": () => ({ data: [{ name: "Plan" }] }),
   });
@@ -151,19 +151,19 @@ test("draft features share one lightweight probe and retain per-draft values", a
   const create = vi.spyOn(provider, "createSession");
   // Draft metadata uses the public contract without creating a provider session.
   const client: import("../agent-sdk-types.js").AgentClient = provider;
-  expect(client.listFeatures).toBeTypeOf("function");
-  const [first, second] = await Promise.all([
-    client.listFeatures!({
+  expect(client.listControls).toBeTypeOf("function");
+  const [first, second, third] = await Promise.all([
+    client.listControls!({
       ...config,
       featureValues: { service_tier: "fast", fast_mode: true, plan_mode: true },
     }),
-    client.listFeatures!({ ...config, model: "unsupported-model" }),
+    client.listControls!({ ...config, model: "unsupported-model" }),
+    client.listControls!({ ...config }),
   ]);
-  expect(first).toEqual([expect.objectContaining({ id: "plan_mode", value: true })]);
-  expect(second).toEqual([expect.objectContaining({ id: "plan_mode", value: false })]);
-  expect(await client.listFeatures!({ ...config })).toEqual([
-    expect.objectContaining({ id: "plan_mode", value: false }),
-  ]);
+  for (const draft of [first, second, third])
+    expect(draft.controls).toContainEqual(
+      expect.objectContaining({ type: "toggle", key: "plan_mode" }),
+    );
   expect(spawn).toHaveBeenCalledTimes(1);
   expect(create).not.toHaveBeenCalled();
   expect(app.requests().map((r) => r.method)).toEqual([
@@ -192,16 +192,16 @@ test("draft capability cache expires, retries failed reads and stays within its 
   asInternals<{ spawnAppServer: () => Promise<ChildProcessWithoutNullStreams> }>(
     provider,
   ).spawnAppServer = spawn;
-  expect(await provider.listFeatures({ ...config })).not.toContainEqual(
-    expect.objectContaining({ id: "plan_mode" }),
+  expect((await provider.listControls({ ...config })).controls).not.toContainEqual(
+    expect.objectContaining({ key: "plan_mode" }),
   );
-  expect(await provider.listFeatures({ ...config })).toContainEqual(
-    expect.objectContaining({ id: "plan_mode" }),
+  expect((await provider.listControls({ ...config })).controls).toContainEqual(
+    expect.objectContaining({ key: "plan_mode" }),
   );
   expect(spawn).toHaveBeenCalledTimes(2);
   vi.setSystemTime(Date.now() + 30_001);
-  expect(await provider.listFeatures({ ...config })).not.toContainEqual(
-    expect.objectContaining({ id: "plan_mode" }),
+  expect((await provider.listControls({ ...config })).controls).not.toContainEqual(
+    expect.objectContaining({ key: "plan_mode" }),
   );
   expect(spawn).toHaveBeenCalledTimes(3);
   for (const kill of kills) expect(kill).toHaveBeenCalledWith("SIGTERM");
@@ -214,8 +214,8 @@ test("draft capability cache expires, retries failed reads and stays within its 
   asInternals<{ spawnAppServer: () => Promise<ChildProcessWithoutNullStreams> }>(
     other,
   ).spawnAppServer = otherSpawn;
-  expect(await other.listFeatures({ ...config })).toContainEqual(
-    expect.objectContaining({ id: "plan_mode" }),
+  expect((await other.listControls({ ...config })).controls).toContainEqual(
+    expect.objectContaining({ key: "plan_mode" }),
   );
   expect(otherSpawn).toHaveBeenCalledTimes(1);
 });

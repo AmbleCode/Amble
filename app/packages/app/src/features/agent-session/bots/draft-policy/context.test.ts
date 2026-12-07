@@ -19,7 +19,7 @@ test("context survives reload with exact draft identity and cannot change after 
   await expect(createBotsDraftContextRepository(storage).load("draft")).resolves.toBe(instructions);
   await expect(context.load("other")).resolves.toBeNull();
   await expect(context.save("draft", "Changed instructions")).rejects.toThrow(
-    /Start a new chat.*SONG_DRAFT_CONTEXT_CONFLICT/,
+    /Start a new chat.*BOT_DRAFT_CONTEXT_CONFLICT/,
   );
   const parallel = await Promise.allSettled([
     context.save("parallel", "Original context"),
@@ -29,7 +29,7 @@ test("context survives reload with exact draft identity and cannot change after 
   await expect(context.load("parallel")).resolves.toBe("Original context");
   const key = [...entries.keys()][0];
   entries.set(key, JSON.stringify({ draftId: "another", instructions }));
-  await expect(context.load("draft")).rejects.toThrow("SONG_DRAFT_CONTEXT_INVALID");
+  await expect(context.load("draft")).rejects.toThrow("BOT_DRAFT_CONTEXT_INVALID");
   entries.set(key, "private context in malformed JSON");
-  await expect(context.load("draft")).rejects.toThrow(/^SONG_DRAFT_CONTEXT_INVALID$/);
+  await expect(context.load("draft")).rejects.toThrow(/^BOT_DRAFT_CONTEXT_INVALID$/);
 });

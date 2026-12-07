@@ -1,8 +1,8 @@
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsKnowledgeKey } from "./strings";
 
 /** The code a host reports when it cannot read conversation state, so it cannot enroll anyone. */
-export const ENROLLMENT_UNAVAILABLE_CODE = "SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE";
+export const ENROLLMENT_UNAVAILABLE_CODE = "BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE";
 
 export type LearningStatusKind =
   | "loading"
@@ -29,7 +29,7 @@ export interface LearningStatusView {
  * status says so instead of asking the person to flip a switch that cannot help.
  */
 export function learningStatusView(
-  snapshot: SongKnowledgeSnapshot | null,
+  snapshot: BotKnowledgeSnapshot | null,
   error: string | null,
 ): LearningStatusView {
   if (error === ENROLLMENT_UNAVAILABLE_CODE)

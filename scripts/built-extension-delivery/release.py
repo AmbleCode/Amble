@@ -9,7 +9,7 @@ import urllib.request
 
 import delivery
 
-CATALOG = "app/packages/app/src/features/extensions/built-catalog.json"
+CATALOG = "app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json"
 REPOSITORY = "AmbleCode/amble-releases"
 CHECKS = {"sourceChecks", "installedHost", "viewingClient", "independentReview", "externalRequirements"}
 
@@ -23,6 +23,20 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def withheld_ids(policy, catalog):
+    """Products the owner has deliberately left out of this release's downloads.
+
+    Each entry must name a product that the catalog still shows as held, and carry a reason,
+    so a product cannot be dropped silently or while it is presented as available."""
+    held = {}
+    status = {p["id"]: p.get("status") for p in catalog}
+    for item in policy.get("withheldFromRelease", []):
+        require(item.get("reason") and item.get("releaseVersion"), "A withheld product needs a reason and a release.")
+        require(status.get(item["id"]) == "held", "A withheld product must be shown as held in the catalog: " + item["id"])
+        held[item["id"]] = item
+    return held
+
+
 def prepare(root, output, version):
     require(not output.exists(), "Use a new output directory.")
     policy = read_json(root / "scripts/built-extension-delivery/inventory.json")
@@ -32,12 +46,13 @@ def prepare(root, output, version):
     catalog = read_json(root / CATALOG)
     require({p["id"]: p["version"] for p in catalog} ==
             {p["id"]: p["version"] for p in report["products"]}, "Catalog/package inventory differs.")
+    withheld = withheld_ids(policy, catalog)
     output.mkdir(parents=True)
     packages = output / "packages"
     packages.mkdir()
     archives = []
     for product in report["products"]:
-        if product["blockers"] or product["delivery"] != "candidate":
+        if product["id"] in withheld or product["blockers"] or product["delivery"] != "candidate":
             continue
         current = delivery.capture(root / product["directory"], snapshots[product["id"]].keys())
         require(current == snapshots[product["id"]], "Package changed during preparation.")
@@ -50,8 +65,9 @@ def prepare(root, output, version):
             "inputSha256": delivery.digest(delivery.canonical(inputs)),
             "products": report["products"], "archives": archives}
     delivery.write_json(output / "release-plan.json", plan)
-    print(json.dumps({"prepared": len(archives), "required": len(catalog),
-                      "held": [p["id"] for p in report["products"] if p["blockers"]]}))
+    print(json.dumps({"prepared": len(archives), "required": len(catalog) - len(withheld),
+                      "held": [p["id"] for p in report["products"] if p["blockers"]],
+                      "withheld": sorted(withheld)}))
     return plan
 
 
@@ -72,18 +88,22 @@ def check(root, prepared, acceptance_path, version):
     catalog = read_json(root / CATALOG)
     require({p["id"]: p["version"] for p in catalog} ==
             {p["id"]: p["version"] for p in report["products"]}, "Catalog inventory changed.")
-    blocked = [p["id"] for p in report["products"] if p["blockers"] or p["compatibilityGaps"]
-               or p["distributionGaps"] or p["delivery"] != "candidate"]
+    withheld = withheld_ids(policy, catalog)
+    blocked = [p["id"] for p in report["products"] if p["id"] not in withheld and (
+        p["blockers"] or p["compatibilityGaps"] or p["distributionGaps"] or p["delivery"] != "candidate")]
     require(not blocked, "Downloads still held or incompatible: " + ", ".join(blocked))
     archives = {a["id"]: a for a in plan["archives"]}
-    require(len(archives) == len(plan["archives"]) == len(catalog) and
-            set(archives) == {p["id"] for p in catalog}, "Missing or duplicate extension downloads.")
+    shipped = {p["id"] for p in catalog} - set(withheld)
+    require(len(archives) == len(plan["archives"]) == len(shipped) and
+            set(archives) == shipped, "Missing or duplicate extension downloads.")
     require(acceptance_path.is_file(), "Exact package installed/client/review acceptance is missing.")
     acceptance = read_json(acceptance_path)
     require(acceptance.get("schemaVersion") == 1 and acceptance.get("releaseVersion") == version and
             acceptance.get("inputSha256") == plan["inputSha256"], "Acceptance has stale inputs.")
     require(set(acceptance.get("products", {})) == set(archives), "Acceptance omits a product.")
     for product in plan["products"]:
+        if product["id"] in withheld:
+            continue
         archive = archives[product["id"]]
         require(archive["archive"] == product["id"] + "-" + product["version"] + ".zip",
                 "Archive filename differs from product identity.")

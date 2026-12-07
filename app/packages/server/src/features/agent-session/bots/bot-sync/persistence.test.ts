@@ -10,14 +10,14 @@ afterEach(async () => {
     // Only remove exact directories issued by mkdtemp in this test process.
     if (
       path.dirname(directory) !== path.resolve(os.tmpdir()) ||
-      !path.basename(directory).startsWith("amble-song-bots-test-")
+      !path.basename(directory).startsWith("amble-bot-bots-test-")
     )
       throw new Error("Unexpected test cleanup target");
     await rm(directory, { recursive: true, force: true });
   }
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-bots-test-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-bots-test-"));
   temporaryRoots.push(directory);
   const persistence = new FileBotsPersistence(directory);
   return { directory, persistence, service: new BotsService(persistence) };
@@ -51,9 +51,9 @@ test("revoked staged publish leaves prior host data intact and closes temporary 
   const before = await readFile(path.join(f.directory, "bots.json"), "utf8");
   await expect(
     f.persistence.save({ generation: 2, document: { ...document, bots: [] } }, () => {
-      throw new Error("SONG_BOTS_DENIED");
+      throw new Error("BOTS_DENIED");
     }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   expect(await readFile(path.join(f.directory, "bots.json"), "utf8")).toBe(before);
   expect(await readdir(f.directory)).toEqual(["bots.json"]);
 });
@@ -65,7 +65,7 @@ test.each(["{broken", "null"])(
     await writeFile(path.join(f.directory, "bots.json"), bytes, "utf8");
     await expect(
       f.service.execute(owner, { action: "save", expectedGeneration: 0, document }),
-    ).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
+    ).rejects.toThrow("BOTS_UNAVAILABLE");
     expect(await readFile(path.join(f.directory, "bots.json"), "utf8")).toBe(bytes);
   },
 );

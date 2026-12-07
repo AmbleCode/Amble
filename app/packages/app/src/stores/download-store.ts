@@ -554,10 +554,10 @@ async function downloadThroughDirectEndpoint(context: TransferContext): Promise<
     controller,
     reportProgress,
     desktop,
-    set,
+    set: _set,
     get,
     id,
-    download,
+    download: _download,
   } = context;
   const downloadTarget = requireContextDownloadTarget(context);
   if (!isWeb && !(await Sharing.isAvailableAsync())) {
@@ -908,7 +908,7 @@ export function resolveDaemonDownloadTarget(
 export function buildDownloadUrl(
   baseUrl: string,
   token: string,
-  authCredentials: { username: string; password: string } | null,
+  _authCredentials: { username: string; password: string } | null,
 ): string {
   const url = new URL("/api/files/download", baseUrl);
   url.searchParams.set("token", token);

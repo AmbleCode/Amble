@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import type {
@@ -15,7 +16,7 @@ import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt
 import type { ManualRunInitiator, ScheduleChordsGuard } from "./chords-guard.js";
 import { routineChecklist, type RoutineChecklist } from "../routine-checklist/index.js";
 
-const RESPONSIBILITY_SCHEDULE_PREFIX = "song-responsibility-";
+const RESPONSIBILITY_SCHEDULE_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
 /**
  * COMPAT(chordsScheduleGuard): a skipped missed window is kept in run history as a `failed` entry
@@ -53,7 +54,7 @@ export interface ScheduleResponsibilityAdmission {
   failed?(schedule: StoredSchedule, runId: string): Promise<void>;
 }
 
-/** Trusted host composition: Song learns how its own wakes ended; nothing here dispatches. */
+/** Trusted host composition: Bot learns how its own wakes ended; nothing here dispatches. */
 export interface ScheduleBotsWakeObserver {
   failed(agentId: string, error: string): Promise<void>;
   succeeded(agentId: string): void;
@@ -94,9 +95,9 @@ export interface SkippedScheduleWindow {
 export class ScheduleBotsCoordinator {
   private responsibilityAdmission?: ScheduleResponsibilityAdmission;
   private readonly responsibilityLeases = new Map<string, ScheduleResponsibilityLease>();
-  private songAdmission?: (agentId: string) => Promise<"run" | "defer" | "ordinary">;
+  private botAdmission?: (agentId: string) => Promise<"run" | "defer" | "ordinary">;
   private chordsGuard?: ScheduleChordsGuard;
-  private songWakeObserver?: ScheduleBotsWakeObserver;
+  private botWakeObserver?: ScheduleBotsWakeObserver;
   /** The enabled-cap check is list-then-create, so Chords creates run one at a time. */
   private chordsCreateTail: Promise<unknown> = Promise.resolve();
 
@@ -107,8 +108,8 @@ export class ScheduleBotsCoordinator {
   }
 
   /** Trusted host composition; no schedule record can supply its own authority. */
-  setSongAdmission(admission: (agentId: string) => Promise<"run" | "defer" | "ordinary">): void {
-    this.songAdmission = admission;
+  setBotAdmission(admission: (agentId: string) => Promise<"run" | "defer" | "ordinary">): void {
+    this.botAdmission = admission;
   }
 
   /**
@@ -117,8 +118,8 @@ export class ScheduleBotsCoordinator {
    */
   async routineChecklist(agentId: string, instruction: string): Promise<RoutineChecklist | null> {
     const checklist = routineChecklist(instruction);
-    if (!checklist || !this.songAdmission) return null;
-    const verdict = await this.songAdmission(agentId).catch(() => "ordinary" as const);
+    if (!checklist || !this.botAdmission) return null;
+    const verdict = await this.botAdmission(agentId).catch(() => "ordinary" as const);
     return verdict === "ordinary" ? null : checklist;
   }
 
@@ -131,8 +132,8 @@ export class ScheduleBotsCoordinator {
     this.chordsGuard = guard;
   }
 
-  setSongWakeObserver(observer: ScheduleBotsWakeObserver): void {
-    this.songWakeObserver = observer;
+  setBotWakeObserver(observer: ScheduleBotsWakeObserver): void {
+    this.botWakeObserver = observer;
   }
 
   /** Host-only exact-ID reservation, never the generic public schedule create/upsert route. */
@@ -234,14 +235,14 @@ export class ScheduleBotsCoordinator {
     await this.chordsGuard?.tick(now).catch(() => undefined);
   }
 
-  async allowsSongDispatch(schedule: StoredSchedule): Promise<boolean> {
-    if (schedule.target.type !== "agent" || !this.songAdmission) return true;
+  async allowsBotDispatch(schedule: StoredSchedule): Promise<boolean> {
+    if (schedule.target.type !== "agent" || !this.botAdmission) return true;
     try {
-      return (await this.songAdmission(schedule.target.agentId)) !== "defer";
+      return (await this.botAdmission(schedule.target.agentId)) !== "defer";
     } catch {
       this.host.logger.warn(
-        { code: "SONG_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
-        "Song scheduled work is deferred",
+        { code: "BOT_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
+        "Bots scheduled work is deferred",
       );
       return false;
     }
@@ -352,8 +353,8 @@ export class ScheduleBotsCoordinator {
   async existingAgentDispatchOptions(
     agentId: string,
   ): Promise<Pick<StartAgentRunOptions, "replaceRunning" | "activeTurnBehavior">> {
-    const admission = await this.songAdmission?.(agentId);
-    if (admission === "defer") throw new Error("SONG_RUNTIME_PAUSED");
+    const admission = await this.botAdmission?.(agentId);
+    if (admission === "defer") throw new Error("BOT_RUNTIME_PAUSED");
     if (admission === undefined || admission === "ordinary") {
       return { replaceRunning: true, activeTurnBehavior: "steer" };
     }
@@ -365,7 +366,7 @@ export class ScheduleBotsCoordinator {
     schedule: StoredSchedule,
     outcome: { failed: string } | "succeeded" | "manual",
   ): Promise<void> {
-    const observer = this.songWakeObserver;
+    const observer = this.botWakeObserver;
     if (!observer || schedule.target.type !== "agent") return;
     const agentId = schedule.target.agentId;
     try {
@@ -374,8 +375,8 @@ export class ScheduleBotsCoordinator {
       else await observer.failed(agentId, outcome.failed);
     } catch (error) {
       this.host.logger.warn(
-        { err: error, code: "SONG_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
-        "Song wake outcome could not be recorded",
+        { err: error, code: "BOT_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
+        "Bots wake outcome could not be recorded",
       );
     }
   }

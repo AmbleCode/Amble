@@ -3,7 +3,8 @@ import { create } from "zustand";
 import { persist, type StateStorage } from "zustand/middleware";
 import { z } from "zod";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
-import type { WorkspaceScriptLinkKind } from "@/utils/workspace-script-links";
+
+export type WorkspaceScriptLinkKind = "public" | "paseo" | "direct";
 
 interface WorkspaceServiceRoutePreferencesState {
   byServerId: Record<string, WorkspaceScriptLinkKind>;

@@ -173,13 +173,11 @@ test("a Cloud Bot denies a native permission request and reports it without wait
   );
   expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(0);
   expect(
-    h.manager
-      .getTimeline(h.agent.id)
-      .some(
-        (item) =>
-          item.type === "notification" &&
-          item.message.includes("Cloud run refused a native permission request"),
-      ),
+    (await h.manager.getTimeline(h.agent.id)).some(
+      (item) =>
+        item.type === "notification" &&
+        item.message.includes("Cloud run refused a native permission request"),
+    ),
   ).toBe(true);
 });
 
@@ -240,7 +238,7 @@ test("hidden idle release waits ten minutes and preserves history, identity, lab
     logger: h.logger,
   });
   expect(h.resume).toHaveBeenCalledOnce();
-  expect(h.manager.getTimeline(h.agent.id)).toContainEqual({
+  expect(await h.manager.getTimeline(h.agent.id)).toContainEqual({
     type: "assistant_message",
     text: "saved",
   });
@@ -418,7 +416,7 @@ test.each(["visible", "unknown"] as const)(
     await h.manager.runAgent(h.agent.id, "continue");
     expect(h.resume).toHaveBeenCalledOnce();
     expect(h.manager.getAgent(h.agent.id)?.persistence?.sessionId).toBe(h.first.id);
-    expect(h.manager.getTimeline(h.agent.id)).toContainEqual({
+    expect(await h.manager.getTimeline(h.agent.id)).toContainEqual({
       type: "assistant_message",
       text: "keep history",
     });
@@ -811,7 +809,7 @@ test("the idle setting releases a visible chat after its wait, keeps history, an
   });
   await h.manager.runAgent(h.agent.id, "continue same chat");
   expect(h.resume).toHaveBeenCalledOnce();
-  expect(h.manager.getTimeline(h.agent.id)).toContainEqual({
+  expect(await h.manager.getTimeline(h.agent.id)).toContainEqual({
     type: "assistant_message",
     text: "saved",
   });

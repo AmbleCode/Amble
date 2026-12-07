@@ -1,4 +1,4 @@
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { SessionOutboundMessage } from "../../../../server/messages.js";
 
 function withoutDescriptor<T>(agent: T): T {
@@ -8,11 +8,11 @@ function withoutDescriptor<T>(agent: T): T {
     !("labels" in agent) ||
     typeof agent.labels !== "object" ||
     !agent.labels ||
-    !(SONG_AGENT_DESCRIPTOR_LABEL in agent.labels)
+    !(BOT_AGENT_DESCRIPTOR_LABEL in agent.labels)
   )
     return agent;
   const labels: Record<string, unknown> = { ...agent.labels };
-  delete labels[SONG_AGENT_DESCRIPTOR_LABEL];
+  delete labels[BOT_AGENT_DESCRIPTOR_LABEL];
   return { ...agent, labels };
 }
 

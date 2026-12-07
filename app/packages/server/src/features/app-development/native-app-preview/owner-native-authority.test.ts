@@ -1,4 +1,4 @@
-﻿import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";

@@ -5,10 +5,11 @@ import {
   type ManagerPeerBinding,
 } from "@getpaseo/protocol/manager-peer";
 import { ManagerPeerError } from "../manager-peer/index.js";
+import { isAbortError } from "../abort-error.js";
 import type { ManagerPeerContentAuthority, ManagerPeerFileSnapshot } from "./contracts.js";
 
-export function unavailable(): never {
-  throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
+export function unavailable(cause?: unknown): never {
+  throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE", cause);
 }
 export function invalid(): never {
   throw new ManagerPeerError("MANAGER_PEER_INVALID_REQUEST");
@@ -22,7 +23,8 @@ export function guard(operation: () => void): () => void {
       operation();
     } catch (error) {
       if (error instanceof ManagerPeerError) throw error;
-      unavailable();
+      if (isAbortError(error)) throw error;
+      unavailable(error);
     }
   };
 }
@@ -94,7 +96,8 @@ export class ContentLifetime {
       return await promise;
     } catch (error) {
       if (error instanceof ManagerPeerError) throw error;
-      unavailable();
+      if (isAbortError(error)) throw error;
+      unavailable(error);
     } finally {
       this.active.delete(controller);
       this.pending.delete(promise);

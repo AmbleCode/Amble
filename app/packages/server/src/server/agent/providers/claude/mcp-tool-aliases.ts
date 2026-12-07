@@ -48,7 +48,7 @@ function hookAliasMatcher(original: string): string {
     if (/\\[1-9]|\(\?<[^=!]/.test(original)) throw new Error();
     const alias = original.replace(/mcp__(?:paseo|lyre)__/g, "mcp__amble__");
     const matcher = `^(?!(?:.*(?:${original}).*)$)(?:.*(?:${alias}).*)$`;
-    new RegExp(matcher);
+    RegExp(matcher);
     return matcher;
   } catch {
     throw new Error("INVALID_CONFIG: Review the legacy Amble tool hook matcher before launching.");
@@ -112,6 +112,7 @@ export async function applyClaudeMcpToolAliases(
       if ((error as NodeJS.ErrnoException).code !== "ENOENT")
         throw new Error(
           "INVALID_CONFIG: Claude settings could not be checked for legacy Amble tool rules.",
+          { cause: error },
         );
     }
   }

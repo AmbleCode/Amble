@@ -12,7 +12,7 @@ afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-runtime-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-runtime-"));
   directories.push(directory);
   const persistence = new FileBotsRuntimePersistence(directory);
   const file = (kind: string) =>
@@ -28,9 +28,9 @@ const owner = {
 
 test("actual private pause state and enrollment survive service recreation", async () => {
   const f = await fixture();
-  const ports = { persistence: f.persistence, isSongAgent: async () => false };
+  const ports = { persistence: f.persistence, isBotAgent: async () => false };
   const service = new BotsRuntimeService(ports);
-  await service.enrollAgent(owner, "plain-song-chat", "researcher");
+  await service.enrollAgent(owner, "plain-bot-chat", "researcher");
   await service.execute(owner, {
     action: "set_paused",
     paused: true,
@@ -38,12 +38,12 @@ test("actual private pause state and enrollment survive service recreation", asy
     requestId: "pause",
   });
   const restarted = new BotsRuntimeService(ports);
-  await expect(restarted.assertAgentAllowed("plain-song-chat")).rejects.toThrow(
-    "SONG_RUNTIME_PAUSED",
+  await expect(restarted.assertAgentAllowed("plain-bot-chat")).rejects.toThrow(
+    "BOT_RUNTIME_PAUSED",
   );
   await expect(restarted.assertAgentAllowed("ordinary-chat")).resolves.toBeUndefined();
   expect(JSON.parse(await readFile(f.file("state"), "utf8")).agents).toEqual([
-    { agentId: "plain-song-chat", dotId: "researcher" },
+    { agentId: "plain-bot-chat", dotId: "researcher" },
   ]);
 });
 
@@ -52,7 +52,7 @@ test("resume returns the persisted revision and timestamp, and the state file ag
   let clock = 500;
   const ports = {
     persistence: f.persistence,
-    isSongAgent: async () => false,
+    isBotAgent: async () => false,
     now: () => clock,
   };
   const service = new BotsRuntimeService(ports);
@@ -90,7 +90,7 @@ test("resume returns the persisted revision and timestamp, and the state file ag
 test("corrupt bytes are preserved and cannot be reset by a mutation", async () => {
   const f = await fixture();
   await writeFile(f.file("state"), "broken private record");
-  await expect(f.persistence.load("owner")).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  await expect(f.persistence.load("owner")).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   await expect(
     f.persistence.save("owner", {
       version: 1,
@@ -100,14 +100,14 @@ test("corrupt bytes are preserved and cannot be reset by a mutation", async () =
       requestId: null,
       agents: [],
     }),
-  ).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  ).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   expect(await readFile(f.file("state"), "utf8")).toBe("broken private record");
 });
 
 test("oversized records are denied before parsing or replacement", async () => {
   const f = await fixture();
   await writeFile(f.file("fence"), "a".repeat(1024 * 1024 + 1));
-  await expect(f.persistence.loadFence("owner")).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  await expect(f.persistence.loadFence("owner")).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
 });
 
 test("an existing state link cannot read or overwrite another file", async () => {
@@ -115,7 +115,7 @@ test("an existing state link cannot read or overwrite another file", async () =>
   const target = path.join(f.directory, "outside-record.json");
   await writeFile(target, "private target");
   await symlink(target, f.file("state"), "file");
-  await expect(f.persistence.load("owner")).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  await expect(f.persistence.load("owner")).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   await expect(
     f.persistence.save("owner", {
       version: 1,
@@ -125,7 +125,7 @@ test("an existing state link cannot read or overwrite another file", async () =>
       requestId: null,
       agents: [],
     }),
-  ).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  ).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   expect(await readFile(target, "utf8")).toBe("private target");
 });
 
@@ -134,10 +134,10 @@ test("pause fences cannot be overwritten with an older or changed same revision"
   const fence = { version: 1 as const, revision: 2, updatedAt: 100, requestId: "pause-2" };
   await f.persistence.fence("owner", fence);
   await expect(f.persistence.fence("owner", { ...fence, revision: 1 })).rejects.toThrow(
-    "SONG_RUNTIME_CONFLICT",
+    "BOT_RUNTIME_CONFLICT",
   );
   await expect(f.persistence.fence("owner", { ...fence, requestId: "changed" })).rejects.toThrow(
-    "SONG_RUNTIME_CONFLICT",
+    "BOT_RUNTIME_CONFLICT",
   );
   expect(await f.persistence.loadFence("owner")).toEqual(fence);
 });

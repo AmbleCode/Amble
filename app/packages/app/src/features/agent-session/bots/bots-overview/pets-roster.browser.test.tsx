@@ -205,12 +205,12 @@ const text = (container: HTMLElement) => container.textContent ?? "";
 
 test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", async (width) => {
   const { container } = await mount(width, makeData(0));
-  await expect.element(page.getByTestId("song-roster-empty")).toBeVisible();
+  await expect.element(page.getByTestId("bot-roster-empty")).toBeVisible();
   expect(text(container)).toContain("Your bots will appear here.");
   expect(text(container)).toContain("Create a bot, name it, and choose the context it can use.");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeEnabled();
-  expect(container.querySelector('[data-testid="song-hub-needs"]')).toBeNull();
-  expect(container.querySelector('[data-testid="song-hub-clear"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
+  expect(container.querySelector('[data-testid="bot-hub-clear"]')).toBeNull();
   noOverflow(container);
   await shot(`roster-empty-${width}`, width);
 });
@@ -220,13 +220,13 @@ test.each(WIDTHS)("one Bot: one equal card at every width (%ipx)", async (width)
     width,
     makeData(1, { tasks: { b0: "compare the two reports" } }),
   );
-  await expect.element(page.getByTestId("song-bot-b0")).toBeVisible();
-  expect(text(container.querySelector('[data-testid="song-bot-b0"]')!)).toContain("At rest");
+  await expect.element(page.getByTestId("bot-b0")).toBeVisible();
+  expect(text(container.querySelector('[data-testid="bot-b0"]')!)).toContain("At rest");
   // R9: an unsent draft is visible from the roster and is never changed by it.
   expect(text(container)).toContain("Draft: compare the two reports");
   // R5: nothing needs the person, so the caught-up strip shows in the Needs you place.
-  await expect.element(page.getByTestId("song-hub-clear")).toBeVisible();
-  expect(container.querySelector('[data-testid="song-hub-needs"]')).toBeNull();
+  await expect.element(page.getByTestId("bot-hub-clear")).toBeVisible();
+  expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
   noOverflow(container);
   await shot(`roster-one-${width}`, width);
 });
@@ -241,21 +241,21 @@ test.each(WIDTHS)("many Bots with long names, states and 64 pets fit at %ipx", a
   const data = makeData(64, {}, (index) => (index % 5 === 1 ? LONG : `Bot ${index + 1}`));
   const { container } = await mount(width, data, { selectedDotId: "b7" });
   // R1, R2: approval before failure, both in Needs you; R3: counts in the headings.
-  const needs = [...container.querySelectorAll('[data-testid^="song-needs-"]')]
+  const needs = [...container.querySelectorAll('[data-testid^="bot-needs-"]')]
     .map((node) => node.getAttribute("data-testid"))
     .filter((id) => !id?.endsWith("-open"));
-  expect(needs).toEqual(["song-needs-b0", "song-needs-b1"]);
-  expect(text(container.querySelector('[data-testid="song-hub-needs"]')!)).toContain("Needs you2");
-  expect(text(container.querySelector('[data-testid="song-roster"]')!)).toContain("Your Bots64");
-  expect(container.querySelectorAll('[data-testid^="song-bot-b"]').length).toBe(64);
+  expect(needs).toEqual(["bot-needs-b0", "bot-needs-b1"]);
+  expect(text(container.querySelector('[data-testid="bot-hub-needs"]')!)).toContain("Needs you2");
+  expect(text(container.querySelector('[data-testid="bot-roster"]')!)).toContain("Your Bots64");
+  expect(container.querySelectorAll('[data-testid^="bot-b"]').length).toBe(64);
   expect(text(container)).toContain("Bot limit reached");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeDisabled();
   expect(text(container)).toContain("2 waiting on you");
   // No wait time is drawn: the host reports no time a request started.
-  expect(text(container.querySelector('[data-testid="song-hub-needs"]')!)).not.toMatch(/\d+ min/);
+  expect(text(container.querySelector('[data-testid="bot-hub-needs"]')!)).not.toMatch(/\d+ min/);
   noOverflow(container);
   // The selected Bot is marked on its card at every width.
-  expect(text(container.querySelector('[data-testid="song-bot-b7"]')!)).toContain("Current bot");
+  expect(text(container.querySelector('[data-testid="bot-b7"]')!)).toContain("Current bot");
   await shot(`roster-many-${width}`, width);
 });
 
@@ -265,7 +265,7 @@ test.each(WIDTHS)("long names stay within two lines on a card (%ipx)", async (wi
     makeData(3, {}, () => LONG),
   );
   noOverflow(container);
-  const target = container.querySelector('[data-testid="song-bot-b0"]');
+  const target = container.querySelector('[data-testid="bot-b0"]');
   expect(target?.getBoundingClientRect().height).toBeLessThan(160);
   // The full name is still in the accessible name even when it is cut visually.
   await expect
@@ -294,9 +294,9 @@ test.each(WIDTHS)(
       ],
     });
     const { container } = await mount(width, data);
-    expect(container.querySelector('[data-testid="song-hub-needs"]')).toBeNull();
+    expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
     for (const id of ["b0", "b1"]) {
-      expect(text(container.querySelector(`[data-testid="song-bot-${id}"]`)!)).toContain("At rest");
+      expect(text(container.querySelector(`[data-testid="bot-${id}"]`)!)).toContain("At rest");
     }
     expect(text(container)).toContain("Weekly report");
     expect(text(container)).not.toContain("Working on it");
@@ -322,7 +322,7 @@ test("a Needs you row answers in place and names only a conversation it does not
       chats: [chat("older", "Monthly numbers", 1), chat("latest", "Weekly report", 2)],
     }),
   );
-  const row = container.querySelector('[data-testid="song-needs-b0"]')!;
+  const row = container.querySelector('[data-testid="bot-needs-b0"]')!;
   const answers = [...row.querySelectorAll('[data-testid^="answer-"]')];
   // The row's own conversation comes first, directly under its title, with no heading of its own.
   expect(answers.map((node) => [node.getAttribute("data-testid"), node.textContent])).toEqual([
@@ -344,9 +344,9 @@ test("Needs you names its action for the outcome and opens the Bot; a card opens
       page.getByRole("button", { name: "Open bot: Bot 2. Waiting for your approval" }).first(),
     )
     .toBeVisible();
-  await page.getByTestId("song-needs-b1-open").click();
+  await page.getByTestId("bot-needs-b1-open").click();
   expect(selectDot).toHaveBeenLastCalledWith("b1");
-  expect(page.getByTestId("song-needs-b1-open").element().textContent).toBe("Review");
+  expect(page.getByTestId("bot-needs-b1-open").element().textContent).toBe("Review");
   await page.getByRole("button", { name: "Open bot: Bot 3" }).click();
   expect(selectDot).toHaveBeenLastCalledWith("b2");
 });
@@ -358,7 +358,7 @@ test.each([1440, 390])(
     const selectDot = vi.fn();
     await mount(width, makeData(4), { selectDot });
     const card = (id: string) =>
-      document.querySelector<HTMLElement>(`[data-testid="song-bot-${id}"] [role="button"]`)!;
+      document.querySelector<HTMLElement>(`[data-testid="bot-${id}"] [role="button"]`)!;
     // Working first, then the rest.
     card("b2").focus();
     await userEvent.keyboard("{ArrowRight}");
@@ -379,7 +379,7 @@ test.each([1440, 390])(
 
 test("touch targets: cards and the per-Bot menu are at least 44px", async () => {
   await mount(1024, makeData(2));
-  const card = document.querySelector('[data-testid="song-bot-b1"]')!.getBoundingClientRect();
+  const card = document.querySelector('[data-testid="bot-b1"]')!.getBoundingClientRect();
   expect(card.width).toBeGreaterThanOrEqual(44);
   expect(card.height).toBeGreaterThanOrEqual(44);
   const menu = page
@@ -455,7 +455,7 @@ test("schedule pause still works from the card menu and a failure is announced (
   toggle.mockClear();
   toggle.mockResolvedValueOnce(false);
   const { container } = await mount(1440, makeData(2));
-  expect(text(container.querySelector('[data-testid="song-bot-facts-b0"]')!)).toContain(
+  expect(text(container.querySelector('[data-testid="bot-facts-b0"]')!)).toContain(
     "Over your cost warning",
   );
   await page.getByRole("button", { name: "More actions for Bot 1" }).click();
@@ -476,7 +476,7 @@ test.each([
     const tools = { schedules: vi.fn(), knowledge: vi.fn(), settings: vi.fn() };
     const { container } = await mount(width, makeData(2), { tools });
     if (!shown) {
-      expect(container.querySelector('[data-testid="song-navigation-footer"]')).toBeNull();
+      expect(container.querySelector('[data-testid="bot-navigation-footer"]')).toBeNull();
       return;
     }
     await page.getByRole("button", { name: "Scheduled & activity" }).click();
@@ -486,10 +486,10 @@ test.each([
     expect(tools.knowledge).toHaveBeenCalledOnce();
     expect(tools.settings).toHaveBeenCalledOnce();
     // Icons with a name for the tooltip and the screen reader, not a column of labelled rows.
-    const footer = container.querySelector('[data-testid="song-navigation-footer"]')!;
+    const footer = container.querySelector('[data-testid="bot-navigation-footer"]')!;
     expect(footer.textContent?.trim()).toBe("");
     for (const id of ["schedules", "knowledge", "settings"]) {
-      const icon = container.querySelector(`[data-testid="song-footer-${id}"]`)!;
+      const icon = container.querySelector(`[data-testid="bot-footer-${id}"]`)!;
       expect(icon.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     }
     noOverflow(container);
@@ -517,11 +517,11 @@ test("the look chooser reads the saved look, writes only on choice, and keeps an
   try {
     // "face" is reserved: drawn as Pet, shown as Pet, kept as saved, explained in words.
     expect(preference.set).not.toHaveBeenCalled();
-    await expect.element(page.getByTestId("song-look-unknown")).toBeVisible();
+    await expect.element(page.getByTestId("bot-look-unknown")).toBeVisible();
     expect(
-      container.querySelector('[data-testid="song-look-pet"]')?.getAttribute("aria-checked"),
+      container.querySelector('[data-testid="bot-look-pet"]')?.getAttribute("aria-checked"),
     ).toBe("true");
-    await page.getByTestId("song-look-orb").click();
+    await page.getByTestId("bot-look-orb").click();
     expect(preference.set).toHaveBeenCalledWith("orb");
     await shot("look-chooser-1024", 1024);
   } finally {

@@ -30,7 +30,7 @@ function HostLookLink({ serverId, active }: { serverId: string; active: boolean 
   const epoch = runtime?.connectionEpoch ?? 0;
   const info = session?.client === client ? session?.serverInfo : null;
   const owner = info?.permissions?.includes("daemon.manage") === true;
-  const supported = info?.features?.songBotLook === true && typeof client?.songBots === "function";
+  const supported = info?.features?.botLook === true && typeof client?.bots === "function";
   const linkable = !!client && isHostRuntimeConnected(runtime) && owner && supported;
 
   useEffect(() => {
@@ -51,7 +51,7 @@ function HostLookLink({ serverId, active }: { serverId: string; active: boolean 
         isHostRuntimeConnected(now) &&
         live?.client === client &&
         live.serverInfo?.permissions?.includes("daemon.manage") === true &&
-        live.serverInfo.features?.songBotLook === true
+        live.serverInfo.features?.botLook === true
       );
     };
     const run = async () => {

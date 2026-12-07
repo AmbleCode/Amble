@@ -13,7 +13,7 @@ export interface PlannedRepository {
   target: string;
 }
 
-const HOSTS = ["github.com", "gitlab.com", "bitbucket.org"];
+const HOSTS = new Set(["github.com", "gitlab.com", "bitbucket.org"]);
 
 /** Extra repositories live beside the primary checkout, never inside it. */
 export function additionalRepositoriesRoot(root: string): string {
@@ -35,7 +35,7 @@ export function planAdditionalRepositories(
       url.password ||
       url.search ||
       url.hash ||
-      !HOSTS.includes(url.hostname)
+      !HOSTS.has(url.hostname)
     )
       throw new Error("CLOUD_RUNTIME_REPOSITORY_UNSUPPORTED");
     const target = path.join(base, item.directory);

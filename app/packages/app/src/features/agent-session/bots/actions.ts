@@ -2,8 +2,8 @@ import {
   authorizedSpaceIdsOf,
   botsMessageRowKey,
   botsMessageRowKeys,
-  SONG_REMOVED_DOTS_LIMIT,
-  SONG_KEPT_DOTS_LIMIT,
+  BOT_REMOVED_DOTS_LIMIT,
+  BOT_KEPT_DOTS_LIMIT,
   BotsComputerBindingSchema,
   type BotsComputerBinding,
   type Dot,
@@ -14,11 +14,11 @@ import {
   type BotsProject,
 } from "./model";
 import type {
-  SongPage,
-  SongPageReview,
-  SongPagesRequest,
-  SongPagesResult,
-} from "@getpaseo/protocol/song-pages";
+  BotPage,
+  BotPageReview,
+  BotPagesRequest,
+  BotPagesResult,
+} from "@getpaseo/protocol/bot-pages";
 import { classifyHostPage, reuseHostPageRevision } from "./page-sync";
 
 /** Creates a project; with `spaceId` it also creates that new Space and links it. */
@@ -235,7 +235,7 @@ export function removeDot(data: DotsData, id: string): DotsData {
             removedDots: [
               { dot: removed, removedAt: Date.now() },
               ...(data.removedDots ?? []).filter((entry) => entry.dot.id !== id),
-            ].slice(0, SONG_REMOVED_DOTS_LIMIT),
+            ].slice(0, BOT_REMOVED_DOTS_LIMIT),
           }
         : {}),
       ...(data.projects
@@ -269,7 +269,7 @@ export function restoreDot(data: DotsData, id: string): DotsData {
     ...data,
     dots: [...data.dots, restored],
     removedDots,
-    keptDotIds: keptDotIds.slice(0, SONG_KEPT_DOTS_LIMIT),
+    keptDotIds: keptDotIds.slice(0, BOT_KEPT_DOTS_LIMIT),
   };
 }
 export function removeEmptySpace(data: DotsData, id: string): DotsData {
@@ -362,7 +362,7 @@ export function importHostPages(
   data: DotsData,
   spaceId: string,
   serverId: string,
-  pages: readonly SongPage[],
+  pages: readonly BotPage[],
 ) {
   const space = data.spaces.find((entry) => entry.id === spaceId);
   if (!space?.hostBinding || space.hostBinding.serverId !== serverId)
@@ -459,7 +459,7 @@ export function stagePageShare(data: DotsData, pageId: string, requestId: string
     ),
   };
 }
-export function botsPageShareRequest(page: Page): SongPagesRequest {
+export function botsPageShareRequest(page: Page): BotPagesRequest {
   if (!page.pendingShare) throw new Error("DOTS_SHARE_NOT_STAGED");
   const { serverId: _serverId, expectedRevision, ...snapshot } = page.pendingShare;
   return expectedRevision === null
@@ -470,7 +470,7 @@ export function acknowledgePageShare(
   data: DotsData,
   pageId: string,
   requestId: string,
-  remote: SongPage,
+  remote: BotPage,
 ): DotsData {
   return {
     ...data,
@@ -499,20 +499,20 @@ export interface BotsPageActions {
   importHostSpaces(serverId: string): Promise<void>;
   sharePage(page: Page): Promise<void>;
   loadLatestPage(page: Page, expectedRemoteRevision?: number): Promise<void>;
-  readLatestPage(page: Page): Promise<SongPage>;
+  readLatestPage(page: Page): Promise<BotPage>;
   deleteHostPage(page: Page): Promise<void>;
   refreshSpace(spaceId: string): Promise<void>;
   reconcileSpace(spaceId: string, isCurrent?: () => boolean): Promise<BotsPageRefreshResult | null>;
-  loadReviews(spaceId: string): Promise<readonly SongPageReview[]>;
+  loadReviews(spaceId: string): Promise<readonly BotPageReview[]>;
   grantChatPages(chat: DotChat, dot: Dot, mode: "read" | "write"): Promise<void>;
   setSpaceAccess(dot: Dot, spaceId: string, enabled: boolean): Promise<void>;
   deleteSpecialist(dot: Dot): Promise<void>;
-  exportConversation(chat: DotChat, spaceId: string): Promise<SongPageReview>;
+  exportConversation(chat: DotChat, spaceId: string): Promise<BotPageReview>;
   decideReview(
     binding: BotsHostBinding,
-    review: SongPageReview,
+    review: BotPageReview,
     decision: "approve" | "decline",
-  ): Promise<SongPageReview>;
+  ): Promise<BotPageReview>;
 }
 export interface BotsPageRefreshResult {
   spaceId: string;
@@ -529,7 +529,7 @@ export function createPageActions(ops: {
   change(update: (data: DotsData) => DotsData): boolean;
   save(): Promise<void>;
   createId(): string;
-  request(serverId: string, request: SongPagesRequest): Promise<SongPagesResult>;
+  request(serverId: string, request: BotPagesRequest): Promise<BotPagesResult>;
   supports(serverId: string): boolean;
   isCurrent(): boolean;
   notify(message: string): void;
@@ -585,7 +585,7 @@ export function createPageActions(ops: {
     });
     if (!current()) return null;
     if (listed.type !== "pages") throw new Error("DOTS_HOST_RESPONSE_INVALID");
-    const pages: SongPage[] = [];
+    const pages: BotPage[] = [];
     for (const metadata of listed.pages) {
       if (!current()) return null;
       const known = reuseHostPageRevision(
@@ -597,7 +597,7 @@ export function createPageActions(ops: {
         pages.push(known);
         continue;
       }
-      let result: SongPagesResult;
+      let result: BotPagesResult;
       try {
         result = await ops.request(binding.serverId, {
           action: "read_page",
@@ -607,7 +607,7 @@ export function createPageActions(ops: {
       } catch (error) {
         // A page may be deleted after listing. Only the host's exact not-found result
         // is deletion knowledge; connection/denial/error outcomes keep the last-known state.
-        if (error instanceof Error && error.message === "SONG_PAGES_NOT_FOUND") continue;
+        if (error instanceof Error && error.message === "BOT_PAGES_NOT_FOUND") continue;
         throw error;
       }
       if (!current()) return null;

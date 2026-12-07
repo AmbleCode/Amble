@@ -1,6 +1,6 @@
 # Slack channel grant review
 
-Public entry: `index.tsx`. The existing Song Slack sheet mounts
+Public entry: `index.tsx`. The existing Bot Slack sheet mounts
 `BotsSlackToolsReview` for the selected approved channel. Text-only association,
 pause, recovery, retirement and Slack setup keep their current entry points.
 

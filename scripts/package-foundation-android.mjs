@@ -34,6 +34,7 @@ import {
   configureEngineeringBundler,
 } from './lib/foundation-android-candidate.mjs';
 import { auditAndroidPayload, auditManifestXml } from './audit-foundation-android-payload.mjs';
+import { verifyPreparedGrammars } from './lib/prepared-grammars.mjs';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const tooling = [
@@ -268,6 +269,8 @@ export function executeAndroidEngineering(
     : 'unsigned-engineering-diagnostic';
   onPhase('android-source-verification');
   const source = verifyFrozenSource(options);
+  // Code highlighting stays on: the restored grammars must be present and equal the committed inventory.
+  verifyPreparedGrammars(source.stage, { required: true });
   const evidence = resolve(options.evidence);
   options = {
     ...options,
@@ -322,17 +325,17 @@ export function executeAndroidEngineering(
     options.bundletool,
   ])
     regular(path);
-  const distributionRoot = join(options.gradleHome, 'wrapper/dists/gradle-8.14.3-bin');
+  const distributionRoot = join(options.gradleHome, 'wrapper/dists/gradle-9.3.1-bin');
   if (!downloadDependencies) {
     assert.ok(
       existsSync(distributionRoot),
-      'Prepare the pinned Gradle 8.14.3 distribution in the isolated cache.',
+      'Prepare the pinned Gradle 9.3.1 distribution in the isolated cache.',
     );
     assert.ok(
       readdirSync(distributionRoot).some(
         (name) =>
-          existsSync(join(distributionRoot, name, 'gradle-8.14.3-bin.zip.ok')) &&
-          existsSync(join(distributionRoot, name, 'gradle-8.14.3/lib/gradle-launcher-8.14.3.jar')),
+          existsSync(join(distributionRoot, name, 'gradle-9.3.1-bin.zip.ok')) &&
+          existsSync(join(distributionRoot, name, 'gradle-9.3.1/lib/gradle-launcher-9.3.1.jar')),
       ),
       'Prepared Gradle wrapper distribution is incomplete.',
     );
@@ -433,7 +436,7 @@ export function executeAndroidEngineering(
     );
     assert.match(
       wrapperProperties,
-      /^distributionUrl=https\\:\/\/services\.gradle\.org\/distributions\/gradle-8\.14\.3-bin\.zip\s*$/m,
+      /^distributionUrl=https\\:\/\/services\.gradle\.org\/distributions\/gradle-9\.3\.1-bin\.zip\s*$/m,
       'Unexpected generated Gradle wrapper version.',
     );
     const derivedBytes = Buffer.from(JSON.stringify(derived));

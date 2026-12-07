@@ -27,7 +27,7 @@ export function createBotsResearchToolPort(knowledge: BotsKnowledgeToolPort): Bo
 }
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 
@@ -40,10 +40,10 @@ function researchOutcome(
 }
 
 function researchErrorCode(error: unknown, signal: AbortSignal): string {
-  if (signal.aborted) return "SONG_RESEARCH_CANCELLED";
-  return error instanceof Error && /^SONG_RESEARCH_[A-Z_]+$/.test(error.message)
+  if (signal.aborted) return "BOT_RESEARCH_CANCELLED";
+  return error instanceof Error && /^BOT_RESEARCH_[A-Z_]+$/.test(error.message)
     ? error.message
-    : "SONG_RESEARCH_UNAVAILABLE";
+    : "BOT_RESEARCH_UNAVAILABLE";
 }
 
 /** Uses the existing canonical tool gateway and approved research policy. No agent/model is created. */
@@ -68,8 +68,8 @@ export function registerBotsResearchToolsInScope(
     async (input, context) => {
       if (!agentId)
         return {
-          content: [{ type: "text", text: "SONG_RESEARCH_DENIED" }],
-          structuredContent: { code: "SONG_RESEARCH_DENIED" },
+          content: [{ type: "text", text: "BOT_RESEARCH_DENIED" }],
+          structuredContent: { code: "BOT_RESEARCH_DENIED" },
           isError: true,
         };
       const signal = AbortSignal.any([
@@ -106,15 +106,15 @@ export function registerBotsResearchToolsInScope(
             signal,
           );
         // Authority precedes parsing, network resolution and outgoing evidence.
-        if (!(await authorize())) throw new Error("SONG_RESEARCH_DENIED");
+        if (!(await authorize())) throw new Error("BOT_RESEARCH_DENIED");
         const parsed = schema.safeParse(input);
-        if (!parsed.success) throw new Error("SONG_RESEARCH_INVALID");
+        if (!parsed.success) throw new Error("BOT_RESEARCH_INVALID");
         reader ??= createPublicPageReader();
         const sources: PublicPageSource[] = [];
         const failures: { sourceIndex: number; code: string }[] = [];
         const seen = new Set<string>();
         for (let index = 0; index < parsed.data.urls.length; index++) {
-          if (!(await authorize())) throw new Error("SONG_RESEARCH_DENIED");
+          if (!(await authorize())) throw new Error("BOT_RESEARCH_DENIED");
           try {
             const source = await publicPageWait(
               reader(parsed.data.urls[index]!, { signal, authorize }),
@@ -125,14 +125,14 @@ export function registerBotsResearchToolsInScope(
               seen.add(source.url);
             }
           } catch (error) {
-            if (signal.aborted) throw new Error("SONG_RESEARCH_CANCELLED", { cause: error });
+            if (signal.aborted) throw new Error("BOT_RESEARCH_CANCELLED", { cause: error });
             failures.push({
               sourceIndex: index,
-              code: error instanceof PublicPageError ? error.code : "SONG_RESEARCH_UNAVAILABLE",
+              code: error instanceof PublicPageError ? error.code : "BOT_RESEARCH_UNAVAILABLE",
             });
           }
         }
-        if (!(await authorize())) throw new Error("SONG_RESEARCH_DENIED");
+        if (!(await authorize())) throw new Error("BOT_RESEARCH_DENIED");
         const structuredContent = {
           outcome: researchOutcome(sources.length, failures.length),
           sources,

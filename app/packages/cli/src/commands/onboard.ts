@@ -117,7 +117,7 @@ function printNextSteps(paseoHome: string, richUi: boolean): void {
     `4. Example: amble run --home ${JSON.stringify(paseoHome)} --output-schema schema.json "extract fields"`,
   ];
   const quickReferenceLines = [
-    "1. paseo --help",
+    "1. amble --help",
     `2. amble ls --home ${JSON.stringify(paseoHome)}`,
     `3. amble run --home ${JSON.stringify(paseoHome)} "your prompt"`,
     `4. amble status --home ${JSON.stringify(paseoHome)}`,

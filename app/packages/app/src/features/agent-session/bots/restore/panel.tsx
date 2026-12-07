@@ -7,7 +7,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 import { styles } from "./styles";
 import { createBotsRestoreController, type BotsRestorePorts } from "./controller";
-import { SONG_BACKUP_MAX_CHARACTERS } from "./model";
+import { BOT_BACKUP_MAX_CHARACTERS } from "./model";
 
 export function BotsRestorePanel({
   ports,
@@ -51,7 +51,7 @@ export function BotsRestorePanel({
       const snapshot = latest.current.getSnapshot();
       if (!snapshot.ready) return;
       const bytes = new TextEncoder().encode(JSON.stringify(snapshot.data));
-      const result = await saveFileToDevice(bytes, "song-backup.json", {
+      const result = await saveFileToDevice(bytes, "bot-backup.json", {
         isActive: () => visible.current && latest.current.isCurrent(),
         mimeType: "application/json",
         maximumBytes: 16 * 1024 * 1024,
@@ -107,7 +107,7 @@ export function BotsRestorePanel({
           accessibilityLabel={t("Bots backup JSON")}
           initialValue={state.text}
           onChangeText={edit}
-          maxLength={SONG_BACKUP_MAX_CHARACTERS + 1}
+          maxLength={BOT_BACKUP_MAX_CHARACTERS + 1}
           multiline
           editable={active && !saving && !state.savePending}
           style={styles.editor}

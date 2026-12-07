@@ -24,16 +24,16 @@ export interface BotsUsageHoldPorts {
   now(): number;
   /** The shared provider-failure classifier; raw provider text is never retained. */
   classify(message: string): BotsUsageKind | "authentication" | null;
-  isSongAgent(agentId: string): Promise<boolean>;
+  isBotAgent(agentId: string): Promise<boolean>;
   /** Current provider/model; a change means the specialist was reviewed onto new capacity. */
   target(agentId: string): { provider: string; model: string | null } | null;
   /** Provider-reported reset (epoch ms) when the host has one; absent means bounded backoff. */
   resetsAt?(provider: string, observedAt: number): number | null;
-  diagnostic?(code: "SONG_PROVIDER_USAGE_HELD"): void;
+  diagnostic?(code: "BOT_PROVIDER_USAGE_HELD"): void;
 }
 
 /**
- * In-memory pause of background wakes for a Song specialist whose provider reported it is
+ * In-memory pause of background wakes for a Bot specialist whose provider reported it is
  * out of usage. It only defers: the scheduler keeps the due cursor and run budget, and the
  * canonical conversation, drafts and history are untouched. It never changes provider or
  * model. A restart forgets it; the next failed wake re-establishes it.
@@ -57,7 +57,7 @@ export class BotsUsageHold {
     let kind: "usage" | "rate" | null = null;
     if (kinds.has("usage")) kind = "usage";
     else if (kinds.has("rate")) kind = "rate";
-    if (!kind || !(await this.ports.isSongAgent(agentId))) return false;
+    if (!kind || !(await this.ports.isBotAgent(agentId))) return false;
     const target = this.ports.target(agentId);
     if (!target) return false;
     const now = this.ports.now();
@@ -79,7 +79,7 @@ export class BotsUsageHold {
       resetKnown,
     });
     while (this.holds.size > MAX_ENTRIES) this.holds.delete(this.holds.keys().next().value!);
-    this.ports.diagnostic?.("SONG_PROVIDER_USAGE_HELD");
+    this.ports.diagnostic?.("BOT_PROVIDER_USAGE_HELD");
     return true;
   }
 

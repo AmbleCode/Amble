@@ -27,7 +27,7 @@ import {
   codexHomeKey,
   createCodexContinuationResolver,
 } from "../../../../server/agent/providers/codex/continuation.js";
-import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/song-bot-directory.js";
+import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/bot-directory.js";
 import { BotsCheckpointsService } from "../checkpoints/service.js";
 import { assertCopyMatches, copyFolder, scanFolder, type CopiedFiles } from "./copy.js";
 import { fileJournalStore, type BotFolderEntry } from "./journal.js";
@@ -43,7 +43,7 @@ let current: string;
 
 beforeEach(async () => {
   home = await realpath(await mkdtemp(path.join(tmpdir(), "bot-folder-moved-")));
-  earlier = path.join(home, "song", "Chords", NAME);
+  earlier = path.join(home, "bot", "Chords", NAME);
   current = path.join(home, "Bots", NAME);
   await mkdir(earlier, { recursive: true });
   await mkdir(current, { recursive: true });
@@ -164,7 +164,7 @@ test("a checkpoint taken before the move can still be viewed and restored", asyn
   await cp(earlier, current, { recursive: true });
   cwd = current;
   await expect(service.show("demo-bot", taken.id)).rejects.toMatchObject({
-    code: "SONG_BOT_CHECKPOINTS_INVALID",
+    code: "BOT_CHECKPOINTS_INVALID",
   });
   await journalSays("moved");
   await writeFile(path.join(current, "plan.txt"), "after\n");
@@ -217,7 +217,7 @@ const moveOnce = () =>
 
 test("a journal naming anything but a Bot folder is not used", async () => {
   const entry = { state: "moved", direction: "forward", copied: {}, updatedAt: "now" };
-  const file = path.join(home, "song", "bot-folders", "moves.json");
+  const file = path.join(home, "bot", "bot-folders", "moves.json");
   await mkdir(path.dirname(file), { recursive: true });
   for (const bots of [{ "../../outside": entry }, { [NAME]: { ...entry, stamp: "../x" } }]) {
     await writeFile(file, JSON.stringify({ version: 1, bots }));

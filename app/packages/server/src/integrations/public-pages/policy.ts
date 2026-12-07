@@ -4,13 +4,13 @@ import { isIP } from "node:net";
 export class PublicPageError extends Error {
   constructor(
     readonly code:
-      | "SONG_RESEARCH_INVALID_URL"
-      | "SONG_RESEARCH_NETWORK_DENIED"
-      | "SONG_RESEARCH_UNAVAILABLE"
-      | "SONG_RESEARCH_CANCELLED"
-      | "SONG_RESEARCH_LIMIT"
-      | "SONG_RESEARCH_UNSUPPORTED_CONTENT"
-      | "SONG_RESEARCH_EMPTY_SOURCE",
+      | "BOT_RESEARCH_INVALID_URL"
+      | "BOT_RESEARCH_NETWORK_DENIED"
+      | "BOT_RESEARCH_UNAVAILABLE"
+      | "BOT_RESEARCH_CANCELLED"
+      | "BOT_RESEARCH_LIMIT"
+      | "BOT_RESEARCH_UNSUPPORTED_CONTENT"
+      | "BOT_RESEARCH_EMPTY_SOURCE",
   ) {
     super(code);
     this.name = "PublicPageError";
@@ -53,12 +53,12 @@ const resolveAddresses: PublicPageResolver = async (hostname) =>
   (await lookup(hostname, { family: 4, all: true, verbatim: true })).map((row) => row.address);
 
 export function publicPageUrl(input: string): URL {
-  if (input.length > 4096) throw new PublicPageError("SONG_RESEARCH_INVALID_URL");
+  if (input.length > 4096) throw new PublicPageError("BOT_RESEARCH_INVALID_URL");
   let url: URL;
   try {
     url = new URL(input);
   } catch {
-    throw new PublicPageError("SONG_RESEARCH_INVALID_URL");
+    throw new PublicPageError("BOT_RESEARCH_INVALID_URL");
   }
   if (
     !["http:", "https:"].includes(url.protocol) ||
@@ -66,7 +66,7 @@ export function publicPageUrl(input: string): URL {
     url.password ||
     (url.port && url.port !== (url.protocol === "https:" ? "443" : "80"))
   )
-    throw new PublicPageError("SONG_RESEARCH_INVALID_URL");
+    throw new PublicPageError("BOT_RESEARCH_INVALID_URL");
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (
     host.includes(":") ||
@@ -74,16 +74,16 @@ export function publicPageUrl(input: string): URL {
       (!host.includes(".") ||
         /(?:^|\.)(localhost|local|internal|home|lan|invalid|test|example)$/.test(host)))
   )
-    throw new PublicPageError("SONG_RESEARCH_NETWORK_DENIED");
+    throw new PublicPageError("BOT_RESEARCH_NETWORK_DENIED");
   url.hash = "";
   return url;
 }
 
 /** Abort the wait, not the OS resolver; late DNS answers can never start a request. */
 export function publicPageWait<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
-  if (signal.aborted) return Promise.reject(new PublicPageError("SONG_RESEARCH_CANCELLED"));
+  if (signal.aborted) return Promise.reject(new PublicPageError("BOT_RESEARCH_CANCELLED"));
   return new Promise<T>((resolve, reject) => {
-    const abort = () => reject(new PublicPageError("SONG_RESEARCH_CANCELLED"));
+    const abort = () => reject(new PublicPageError("BOT_RESEARCH_CANCELLED"));
     signal.addEventListener("abort", abort, { once: true });
     work
       .then((value) => {
@@ -103,12 +103,12 @@ export async function resolvePublicPage(
   const url = publicPageUrl(input);
   const host = url.hostname.replace(/\.$/, "");
   const addresses = isIP(host) ? [host] : await publicPageWait(resolver(host), signal);
-  if (signal.aborted) throw new PublicPageError("SONG_RESEARCH_CANCELLED");
+  if (signal.aborted) throw new PublicPageError("BOT_RESEARCH_CANCELLED");
   if (
     !addresses.length ||
     addresses.length > 64 ||
     addresses.some((address) => !isPublicPageAddress(address))
   )
-    throw new PublicPageError("SONG_RESEARCH_NETWORK_DENIED");
+    throw new PublicPageError("BOT_RESEARCH_NETWORK_DENIED");
   return { url, address: addresses[0]! };
 }

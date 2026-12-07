@@ -9,6 +9,9 @@ import { STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS } from "@getpaseo/protocol/whole-d
 import { useRemoteViewingStatus } from "@/features/remote-desktop/remote-app";
 import { useDesktopQualityPreferences } from "./quality-preferences";
 import { DesktopViewer } from "./viewer.native";
+
+const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
+
 vi.mock("lucide-react-native", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const { Maximize, MonitorX, MoreHorizontal, Minus, Plus } =
@@ -2580,11 +2583,10 @@ test("embedded viewer omits top safe-area inset while standalone viewer keeps it
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  const insets = { top: 59, right: 0, bottom: 34, left: 0 };
   try {
     await act(async () =>
       root.render(
-        <SafeAreaInsetsContext.Provider value={insets}>
+        <SafeAreaInsetsContext.Provider value={SAFE_AREA_INSETS}>
           <DesktopViewer serverId="host" title="Computer" embedded onStop={stopViewer} />
         </SafeAreaInsetsContext.Provider>,
       ),
@@ -2595,7 +2597,7 @@ test("embedded viewer omits top safe-area inset while standalone viewer keeps it
 
     await act(async () =>
       root.render(
-        <SafeAreaInsetsContext.Provider value={insets}>
+        <SafeAreaInsetsContext.Provider value={SAFE_AREA_INSETS}>
           <DesktopViewer serverId="host" title="Computer" onStop={stopViewer} />
         </SafeAreaInsetsContext.Provider>,
       ),

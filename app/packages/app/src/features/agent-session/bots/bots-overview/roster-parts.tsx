@@ -162,7 +162,7 @@ export function FactsText({ dotId, facts }: { dotId: string; facts?: BotRowFacts
       style={over ? hubStyles.factsWarning : hubStyles.facts}
       numberOfLines={1}
       ellipsizeMode="tail"
-      testID={`song-bot-facts-${dotId}`}
+      testID={`bot-facts-${dotId}`}
     >
       {facts?.cost?.overWarning ? `${t("Over your cost warning")} · ${text}` : text}
     </Text>

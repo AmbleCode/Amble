@@ -145,7 +145,7 @@ test("a pet that only one of the person's computers holds reaches the desktop wi
       computer: {
         ready: true,
         entries: [entry],
-        client: { songPets: async () => ({ type: "pet", pet: entry, data }) },
+        client: { botPets: async () => ({ type: "pet", pet: entry, data }) },
       },
     },
   });
@@ -179,7 +179,7 @@ test("a sheet that cannot be read is reported, no empty window is left open, and
     ),
   );
   await expect
-    .poll(() => node.querySelector('[data-testid="song-pet-desktop-problem"]')?.textContent)
+    .poll(() => node.querySelector('[data-testid="bot-pet-desktop-problem"]')?.textContent)
     .toContain("PET_OVERLAY_SHEET_UNREADABLE");
   expect(warn).toHaveBeenCalledWith(expect.stringContaining("PET_OVERLAY_SHEET_UNREADABLE"));
   expect(bridge.sendState).not.toHaveBeenCalled();
@@ -193,11 +193,9 @@ test("a sheet that cannot be read is reported, no empty window is left open, and
   read.mockRestore();
   const attempts = vi.spyOn(FileReader.prototype, "readAsDataURL");
   act(() => usePetPrefsStore.getState().setPinned("bot", false));
-  await expect
-    .poll(() => node.querySelector('[data-testid="song-pet-desktop-problem"]'))
-    .toBeNull();
+  await expect.poll(() => node.querySelector('[data-testid="bot-pet-desktop-problem"]')).toBeNull();
   act(() => usePetPrefsStore.getState().setPinned("bot", true));
   await expect.poll(() => attempts.mock.calls.length, { timeout: 5000 }).toBe(1);
-  expect(node.querySelector('[data-testid="song-pet-desktop-problem"]')).toBeNull();
+  expect(node.querySelector('[data-testid="bot-pet-desktop-problem"]')).toBeNull();
   expect("bot" in usePetPrefsStore.getState().pinned).toBe(true);
 });
