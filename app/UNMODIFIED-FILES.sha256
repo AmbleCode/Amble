@@ -178,7 +178,7 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
 47602573bb639095b684075dff1e4262854cd9200c9945f82437564bd624f77c  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
-b626cd241943f287bfaaa3ad09d323152cd140f726aa51654459dcaa9dcfcd60  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
+da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 6360a2b3fa615fc39b2f1521bbb54e681d4e2fdd5e9be5b4810c1544949b1781  app/packages/app/e2e/browser/plugin-file-panel-picker.spec.ts
 2661db849e3a4d90fcd4a8f49ee85de78d26f9bbc721503269b09181cc13ef80  app/packages/app/e2e/browser/plugin-file-panel-settings.spec.ts
