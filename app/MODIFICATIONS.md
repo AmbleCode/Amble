@@ -608,6 +608,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hosts/appearance.test.ts`
 - `packages/app/src/hosts/appearance.ts`
 - `packages/app/src/hosts/connection-display.ts`
+- `packages/app/src/hosts/host-badge.tsx`
 - `packages/app/src/hosts/host-chooser.tsx`
 - `packages/app/src/hosts/host-icon-glyph.tsx`
 - `packages/app/src/i18n/i18next.ts`

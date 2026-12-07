@@ -1910,7 +1910,6 @@ da01eaac31fb5cd6e93c4c65923e18eedcde2f6de7f8c75526f2f771e2589dc5  app/packages/a
 ee92a829ce55bf3b52adedaa3b1deb894f4c774ae7e7ffcf27a43586b95e106d  app/packages/app/src/hosts/add-host/internal/pair-scan-model.test.ts
 1a5e7c2bda11b10132c532278f64a4fccd15cd8df8f77e23111ab78d7a26d171  app/packages/app/src/hosts/add-host/internal/pair-scan-model.ts
 d4150ef3093c0debea36bffa686706c0bb0d5cc8686de6bf44b4ec312375afe6  app/packages/app/src/hosts/connection-display.test.ts
-7e5a5e985c57bfb8b44f6b410994082cf42e7788cef17400029a01b00291fb8a  app/packages/app/src/hosts/host-badge.tsx
 636a648bac200d1286ce5906f45ac07924f7f88365479d6f567c6bc91888f149  app/packages/app/src/hosts/host-confirmation-sheet.tsx
 292254f967780c4f9138948f9c2d7ed12549d6d6eed704cbc2797ed43495a4bb  app/packages/app/src/hosts/host-icon.tsx
 70afe06573f82939fe4893d8ac78fd7c6d73ab9e89b8a948cdcc395e49d034fc  app/packages/app/src/hosts/host-status-icon.browser.test.tsx
