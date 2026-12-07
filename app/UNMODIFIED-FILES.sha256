@@ -234,6 +234,7 @@ e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/a
 590719f8c3267109131444aae1776d1634124061beacfe8994f1ec626dd53a21  app/packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts
 98cba2872d0ce084a39b020671e945076ba6fa8f2ccf5592c914d28a809be861  app/packages/app/e2e/browser/sidebar-model-b.spec.ts
 6e611530eb80f79429b27180a382c14ab7ccc8e47a2d9975fafaab84144ec3bd  app/packages/app/e2e/browser/sidebar-nav-settings.spec.ts
+fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/app/e2e/browser/sidebar-project-filter-scroll.spec.ts
 188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 341a00f269b1d9a8058ff3efd91fbbf8dd4e66d18ff1c58a866ca94cf565fcc2  app/packages/app/e2e/browser/sidebar-project-grouping.spec.ts
 94637784e38baf2454a101c00e0047a758fd76aa42e6514752de4c836923a1af  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
@@ -1342,7 +1343,7 @@ b78532910476dc227089d7479b2ac1054fe3fbf74e7e75c2712bb80f91b9d71b  app/packages/a
 9a2e5ac5296d9a94013856173fe6aa10074af9404508f5e2116d228991a21e73  app/packages/app/src/components/ui/menu/menu-geometry.ts
 7580d4ba2b197d97db80fc195ebe8813c88ff413dde45bd78fdc405b3ff88551  app/packages/app/src/components/ui/menu/menu-navigation.test.ts
 977749bac6562fab320288df3e20b7d698b899869cf117f0de29865187b411ad  app/packages/app/src/components/ui/menu/menu-navigation.ts
-13b98652b4eeff1c526e39747c161df60d99ab974606fc4bb50a05e7f386259e  app/packages/app/src/components/ui/menu/menu-overlay.browser.test.tsx
+f9fca9277b8fd0365e8135bae96acd6fde86568076ea10fce68f7ebbc47256a1  app/packages/app/src/components/ui/menu/menu-overlay.browser.test.tsx
 b7e763d0a76243a58707a66dffc6bb77beae73c0caf301c3dd9654f75dbb393e  app/packages/app/src/components/ui/menu/menu-pointer.ts
 868e967cf39bc52b2ba7bc90d9710860d8b61adc2bf2250ab84d6f48960d741f  app/packages/app/src/components/ui/menu/menu-sheet-layout.test.ts
 1b4efaa7eae333aabb50c5b3a155b6cc8ffb809543de409bd59ed12cd0ebc048  app/packages/app/src/components/ui/menu/menu-sheet-layout.ts
