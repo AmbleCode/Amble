@@ -3,8 +3,9 @@ import { AppState, Text, View } from "react-native";
 import { BookOpen, Link, Monitor, Search, RefreshCw } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { LocalModelEntry, LocalModelProvider } from "@getpaseo/protocol/local-model-catalog";
-import { AdaptiveModalSheet, AdaptiveTextInput } from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE } from "@/styles/theme";
@@ -359,7 +360,7 @@ function LocalModelsBody({
                 <ManualConnection state={state} model={model} busy={busy} />
               ) : null}
               {state.discovered.length > 5 ? (
-                <AdaptiveTextInput
+                <FormTextInput
                   accessibilityLabel="Search models"
                   placeholder="Search models"
                   initialValue={state.query}
@@ -448,25 +449,25 @@ function ManualConnection({
   return (
     <View style={styles.section}>
       <Text style={styles.heading}>Connect to a local server</Text>
-      <Text style={styles.body}>Server address</Text>
-      <AdaptiveTextInput
-        initialValue={state.address}
-        onChangeText={(value) => model.setField("address", value)}
-        accessibilityLabel="Server address"
-        placeholder="http://localhost:1234"
-        autoCapitalize="none"
-      />
+      <Field label="Server address">
+        <FormTextInput
+          initialValue={state.address}
+          onChangeText={(value) => model.setField("address", value)}
+          accessibilityLabel="Server address"
+          placeholder="http://localhost:1234"
+          autoCapitalize="none"
+        />
+      </Field>
       {auth || state.advanced ? (
-        <>
-          <Text style={styles.body}>API key</Text>
-          <AdaptiveTextInput
+        <Field label="API key">
+          <FormTextInput
             initialValue={state.apiKey}
             onChangeText={(value) => model.setField("apiKey", value)}
             accessibilityLabel="API key"
             secureTextEntry
             autoCapitalize="none"
           />
-        </>
+        </Field>
       ) : null}
       <Button disabled={busy || !state.address.trim()} onPress={() => void model.connect()}>
         Test Connection
@@ -484,38 +485,42 @@ function ManualConnection({
       </Button>
       {state.advanced ? (
         <>
-          <Text style={styles.body}>Server name</Text>
-          <AdaptiveTextInput
-            initialValue={state.serverName}
-            onChangeText={(value) => model.setField("serverName", value)}
-            accessibilityLabel="Server name"
-            placeholder="Desktop model server"
-          />
-          <Text style={styles.body}>Context size (optional)</Text>
-          <AdaptiveTextInput
-            initialValue={state.contextLength}
-            onChangeText={(value) => model.setField("contextLength", value)}
-            accessibilityLabel="Context size"
-            keyboardType="numeric"
-          />
-          <Text style={styles.body}>Request timeout in seconds (optional)</Text>
-          <AdaptiveTextInput
-            initialValue={state.timeoutSeconds}
-            onChangeText={(value) => model.setField("timeoutSeconds", value)}
-            accessibilityLabel="Request timeout"
-            keyboardType="numeric"
-          />
+          <Field label="Server name">
+            <FormTextInput
+              initialValue={state.serverName}
+              onChangeText={(value) => model.setField("serverName", value)}
+              accessibilityLabel="Server name"
+              placeholder="Desktop model server"
+            />
+          </Field>
+          <Field label="Context size (optional)">
+            <FormTextInput
+              initialValue={state.contextLength}
+              onChangeText={(value) => model.setField("contextLength", value)}
+              accessibilityLabel="Context size"
+              keyboardType="numeric"
+            />
+          </Field>
+          <Field label="Request timeout in seconds (optional)">
+            <FormTextInput
+              initialValue={state.timeoutSeconds}
+              onChangeText={(value) => model.setField("timeoutSeconds", value)}
+              accessibilityLabel="Request timeout"
+              keyboardType="numeric"
+            />
+          </Field>
         </>
       ) : null}
       {state.advanced || noDiscovery ? (
         <>
-          <Text style={styles.body}>Model ID</Text>
-          <AdaptiveTextInput
-            initialValue={state.modelId}
-            onChangeText={(value) => model.setField("modelId", value)}
-            accessibilityLabel="Model ID"
-            autoCapitalize="none"
-          />
+          <Field label="Model ID">
+            <FormTextInput
+              initialValue={state.modelId}
+              onChangeText={(value) => model.setField("modelId", value)}
+              accessibilityLabel="Model ID"
+              autoCapitalize="none"
+            />
+          </Field>
           <Button
             disabled={busy || !state.modelId.trim() || !state.address.trim()}
             onPress={() => void model.addManual()}

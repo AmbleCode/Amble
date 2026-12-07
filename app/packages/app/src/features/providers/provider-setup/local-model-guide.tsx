@@ -3,7 +3,10 @@ import { Image, Text, View } from "react-native";
 import { Check, Cpu } from "lucide-react-native";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import {
+  AdaptiveModalSheet,
+  SHEET_HORIZONTAL_PADDING_SCALE,
+} from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
@@ -123,7 +126,7 @@ export function LocalModelHelp({ serverId }: { serverId?: string }) {
       </Button>
       {modelsOpen && supportsCatalog ? (
         <LocalModelsSheet
-          key={serverId}
+          key={`models-${serverId}`}
           serverId={serverId}
           onClose={closeModels}
           onReadSetup={show}
@@ -131,13 +134,14 @@ export function LocalModelHelp({ serverId }: { serverId?: string }) {
       ) : null}
       {open ? (
         <AdaptiveModalSheet
-          key={serverId}
+          key={`guide-${serverId}`}
           visible
           onClose={close}
           header={header}
           desktopMaxWidth={900}
           scrollable={false}
           snapPoints={snapPoints}
+          contentStyle={styles.sheetBody}
           testID="local-model-guide"
         >
           <LocalModelGuideContent serverId={serverId} onClose={close} />
@@ -453,13 +457,15 @@ function ConfigurationExample({ code }: { code: string }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  container: { flexShrink: 1, minHeight: 0 },
+  // Grows into a tall phone sheet so a short step keeps Back and Next at the bottom.
+  container: { flexGrow: 1, flexShrink: 1, minHeight: 0 },
   footer: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     gap: theme.spacing[2],
-    padding: theme.spacing[4],
+    paddingHorizontal: theme.spacing[SHEET_HORIZONTAL_PADDING_SCALE],
+    paddingVertical: theme.spacing[4],
     borderTopWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
   },
@@ -524,8 +530,14 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     lineHeight: theme.fontSize.sm * 1.5,
   },
-  scroller: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
-  content: { padding: theme.spacing[4], gap: theme.spacing[4] },
+  scroller: { flexGrow: 1, flexShrink: 1, minHeight: 0 },
+  // The guide draws its own scroller and footer, so the sheet's inset would double theirs.
+  sheetBody: { padding: 0, gap: 0 },
+  content: {
+    paddingHorizontal: theme.spacing[SHEET_HORIZONTAL_PADDING_SCALE],
+    paddingVertical: theme.spacing[4],
+    gap: theme.spacing[4],
+  },
   item: { gap: theme.spacing[2] },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   title: {
