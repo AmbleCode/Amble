@@ -4654,7 +4654,7 @@ af4d61860b1ad0d0c1a82f9fd023d303f04aa4d3db91eb6a34121e3df70b7e54  app/packages/s
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
 b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/server/src/server/agent/providers/omp/agent.diagnostic.test.ts
 b8b8ac5e6c75745b30ee527bf95860388f638e4571ef013b4e3c89b10e1e4a25  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
-f6ca61df4425bcf56f8878db7fed7ba7048fa2dc1f8e89d3b8ad0ae78efba19a  app/packages/server/src/server/agent/providers/omp/agent.test.ts
+f4276a29f949bc250f58154ee76e10b471cc7fe4141c8734dabffc6b67d41811  app/packages/server/src/server/agent/providers/omp/agent.test.ts
 7c84aa72cc8bd9483bb4db4294ce431ba0cd5dd1322cb83a0947bf637bc9a584  app/packages/server/src/server/agent/providers/omp/ask.test.ts
 b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
 9c807c6fc6b672c04ff6073160316e33d84b5963bfa5ce9a4580799b6dbaeb5b  app/packages/server/src/server/agent/providers/omp/commands.test.ts
@@ -4664,7 +4664,7 @@ b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/s
 3bd79876cd65bbe2154802b858b14527c14bcb57b02367419244a5cef22b7913  app/packages/server/src/server/agent/providers/omp/event-mapper.ts
 4048b69bcb4df4c5d66c0f2256e3476282e515124909d5f9b24a6e29c68f976b  app/packages/server/src/server/agent/providers/omp/history-hooks.ts
 75f1839894286e634903b5d69778c7f1a1d7b3b65e84d58100e91c4c70f7af2e  app/packages/server/src/server/agent/providers/omp/history.e2e.test.ts
-23ba8add1456d740807c395ba09f0c4da3e9d66393c8dc567f1953f5e06e7a9a  app/packages/server/src/server/agent/providers/omp/history.ts
+4b5a704fac75a5136329d4730af6246ead9125e3567201e68f95a134db2b5b42  app/packages/server/src/server/agent/providers/omp/history.ts
 9ca148c51b25cb0b0292e65d488a22675e23da9aee88ebe9b2a597e102e66737  app/packages/server/src/server/agent/providers/omp/host-tools.test.ts
 6118917cb69a07d58d8e85e7e6363777bb4412111846b196cb680f5a51b31e38  app/packages/server/src/server/agent/providers/omp/installation.ts
 ce8360118969e76a5f060d25f6b475b43deb66580bcbdb319b371b08ff20c94a  app/packages/server/src/server/agent/providers/omp/integration-extension.test.ts
@@ -4672,7 +4672,7 @@ d4300f6196ca5690cdb2018e85bb675449ebda170f0f721255f650b9af2fbed2  app/packages/s
 2d079600f22851a35687f9aa902682ff31f245b09c73a3697a4c87c01fe4d647  app/packages/server/src/server/agent/providers/omp/map-omp-model.test.ts
 b19e88b74c67285efd254f651873651ede55b1db127fb7dbaa5791ed97cec3a8  app/packages/server/src/server/agent/providers/omp/map-omp-model.ts
 a52c717801b0f8a0fa40c3fcdc5e756b021adaa4b0c99f04f449edd8a31dad21  app/packages/server/src/server/agent/providers/omp/mcp-bridge.test.ts
-20dbe2066f9abe797544f045ddef66e074b8966a8f204050490b026a1bf4540f  app/packages/server/src/server/agent/providers/omp/message-history.ts
+a8ee44d72014249a51b5338f1527923895214980c0964b05d18ed50edb26d61b  app/packages/server/src/server/agent/providers/omp/message-history.ts
 b63391e11b565ff336289043fc8673a1b79e01675b9b66f05b64df467af594dc  app/packages/server/src/server/agent/providers/omp/metrics.ts
 26fa4eb8c7801b7812e67417345c6b43b606f407aad930dd72a2665f7ad9747f  app/packages/server/src/server/agent/providers/omp/protocol-session.test.ts
 b34d06a2e8192140d1f909badd0067cd6feb528c212582b645f682a3d1cf2d16  app/packages/server/src/server/agent/providers/omp/protocol-session.ts
@@ -4683,8 +4683,8 @@ a05f389336d7b735ba623cb506291f0f5c34085b0221489ee0d23f757c627486  app/packages/s
 f9c32a90bca10a9f39719c0d491951cb1ca27134f5212f6ea781995240f96e19  app/packages/server/src/server/agent/providers/omp/session-descriptor.test.ts
 55434ab85b7894f4ced1b40fcc57eb26315bd68ad10edf7cd7491b78bee8dc19  app/packages/server/src/server/agent/providers/omp/subagent-card-tracker.test.ts
 4b65897a223a3aa2d04ae194c62e7c0a777a6dd8535d9fa8572e4da1720652ce  app/packages/server/src/server/agent/providers/omp/subagent-card-tracker.ts
-0ff5db0250be6a12827107cc30c43c0338da6bcbcbf6762ad64993857cfee673  app/packages/server/src/server/agent/providers/omp/subagent-index.test.ts
-f6ca9cbc4ed0a2340ae3034fff586591bd2070873fb8d9dfe617083200008158  app/packages/server/src/server/agent/providers/omp/subagent-index.ts
+11a2e768bf54a91e1b6eb53d1ee661f8dfc52d32e7c6fdb3c609eb167fcb74e0  app/packages/server/src/server/agent/providers/omp/subagent-index.test.ts
+abb688f8010a357b0304085dac0e124de3160e027a6d562ece67772ef6d83d22  app/packages/server/src/server/agent/providers/omp/subagent-index.ts
 4281040b9a188b7fb7e27c96222dc2119f1584f92f31eab249bb9b8ee3555231  app/packages/server/src/server/agent/providers/omp/subagent-title.ts
 32b91507ffd831d6979876aa45d3a030d502928e46ba61ffd68d5b9f2f440924  app/packages/server/src/server/agent/providers/omp/system-notice.test.ts
 75c8dc906e501e69d060d8aff6e08ba619a18daf329b8be71cabba9088e21c3d  app/packages/server/src/server/agent/providers/omp/system-notice.ts
@@ -4697,6 +4697,7 @@ a7bb9253918824105d12ee42422265e5c0ba200c17a7a2c3bbdefff1cdcf0c72  app/packages/s
 a61260ed17066c07a7f9eba5ae2fadc30064bf975f41419a37a8d81364fe2d89  app/packages/server/src/server/agent/providers/omp/tool-call-id.ts
 de0254af806bc30d45f70506112d26d39834b88a33004fdccdc6aac50ffea3c1  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.test.ts
 265dbd1afc577cec5b3a1bfd0545d0b49cb69326850d7d958246071a4f53d0e2  app/packages/server/src/server/agent/providers/omp/tool-call-mapper.ts
+221c78ffcbccd7238d75b7f4257908cc9e831a0214d96a1e9ef8fd46054e16a2  app/packages/server/src/server/agent/providers/omp/tool-result-images.ts
 42bb3f966b140b5ce2dfaa527b486f1e26934092c3534d9ef87e5c33cae65c9e  app/packages/server/src/server/agent/providers/omp/usage-poller.test.ts
 01e8f66600fa11f26dd6985e7c4fca42c12e9545b5eb03ac1ba607a90d7ab409  app/packages/server/src/server/agent/providers/omp/usage-poller.ts
 ecbbec175a38dcd9aa3514be6b2d72b6a2844ae4a4681a1491d87f197bdf7ac1  app/packages/server/src/server/agent/providers/omp/v17-rpc-compat.test.ts
