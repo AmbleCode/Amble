@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ChannelAgentConnectionConfigSchema,
@@ -571,5 +572,12 @@ describe("Telegram forum topic RPCs (ADR-0205)", () => {
       features: {},
     });
     if (parsed.success) expect(parsed.data.features?.channelAgentTelegramTopics).toBeUndefined();
+  });
+});
+
+describe("channel agent source", () => {
+  it("holds no literal PEM markers for app bundles to carry", () => {
+    const source = readFileSync(new URL("./channel-agent.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/-{5}(?:BEGIN|END) /);
   });
 });
