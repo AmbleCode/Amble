@@ -4842,7 +4842,7 @@ d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/s
 f7ae049959fcd251e3e6e3632aa3f457e45fbfef42198f6edb46de19b2d2e0a9  app/packages/server/src/server/connected-hosts/link.ts
 cd0cf1b5a6a6c09f702893544cf1ac95cb22fd27aaa4cb41c226c47573c29bf0  app/packages/server/src/server/connected-hosts/session.test.ts
 6f34f4b6360cee66e553eb3b48ee366159ca03d147e54fc521af1d8823759636  app/packages/server/src/server/connected-hosts/session.ts
-2fe109b64b91086b0ced01787da5ea1a52e3ca793e975ebfe9d7c44060c7dfbb  app/packages/server/src/server/creation/creation.e2e.test.ts
+af0344a632348be3fe595ae03542a952aa67fae7e7ddc7148d472b4b989b6f01  app/packages/server/src/server/creation/creation.e2e.test.ts
 ca2ec7d399e8a7bd52783876180cf09ae98ccf4f0646253084e01ab68e376ed6  app/packages/server/src/server/creation/index.test.ts
 1a6070992e355bb8bc3bebb2d92f353d609fa5ed07797decbf981477b3f3aeef  app/packages/server/src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts
 0b140708d452f71826f72a9fcf70c88f460585a9d4c30e745d8005f6ffa7a144  app/packages/server/src/server/daemon-e2e/acp-echo-fixture.cjs
@@ -5244,8 +5244,8 @@ b65d7647eb81493e2378a3ca13c9d4a148f3170b43f6c757a76c5fbc9544ee60  app/packages/s
 4520b84922e8edddbdc383af02176ee24b4da26c958d6c78337dd8944d7e84ec  app/packages/server/src/server/workspace-setup-observation.ts
 582e9ce0e051ce508a1a91827011334eac97ea60342db8fa753b908ea4001f28  app/packages/server/src/server/workspace-source.ts
 115f48d1aaa3fe7a0b92518025e158111c0bae278ae131a2f0b449e86388aece  app/packages/server/src/server/worktree-bootstrap.posix.test.ts
-7632568fa05ef5ad5bcddd8ac20c9643f98b670a51f0a324df5b6a148e765d3a  app/packages/server/src/server/worktree-branch-name-generator.test.ts
-47ac6a845feb48254f43416e032dd26fbc3175b83dbfe8fc0f9913b079372b9a  app/packages/server/src/server/worktree-branch-name-generator.ts
+35a38abdf7b72c57a798a5b5bcce1d803e9ee7b75ee3214fcbcf1a05f3e7390d  app/packages/server/src/server/worktree-branch-name-generator.test.ts
+aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/server/src/server/worktree-branch-name-generator.ts
 e29a3590c42d4f19a5e051b6f6bfe27a9d675298b729ee80d193278fd3d10e76  app/packages/server/src/server/worktree-core.posix.test.ts
 530f39ac8290c077160e7f1faa7b66ea503147745f5ef26d92fc9c62fef54546  app/packages/server/src/server/worktree-errors.ts
 60bb9c5c72974333b1a1269118ef005a81b4552bf5876605caa4a56c08392639  app/packages/server/src/services/change-request-poller.test.ts
