@@ -4706,7 +4706,7 @@ df681c411e36ed4d9fb7c907872c93ee8e61a0bcfba7a834c2265905a0e095ce  app/packages/s
 b04cab7e5b9bc6f6e3739b1b4c3cb8160a40a1621f4f7129fb1ff1b19d59a160  app/packages/server/src/server/agent/providers/opencode-retry-timeout.local.e2e.test.ts
 cdd265f0e3d8691eccd70760d14b71a97a6771818f3c153e2bf6f1c372778cbb  app/packages/server/src/server/agent/providers/opencode-v2.local.e2e.test.ts
 df7f3a5802faaf17cfbed5844cf6b9c9db7ae70091d28585d4685f668eebed5a  app/packages/server/src/server/agent/providers/opencode/event-translator.test.ts
-0deabfdde1af71a75d13a85570f750c73277882c8cae9429e8acea9c89c896f7  app/packages/server/src/server/agent/providers/opencode/http-error.ts
+3a564b3f3a7f32cdf4bd4ff4edb519f61c89ea433dee9f0d97b351fdccc797cc  app/packages/server/src/server/agent/providers/opencode/http-error.ts
 e29faea31a19519385159c7a6e9de0d9345a9c62b14ee350adc70ea8ef3ba2b1  app/packages/server/src/server/agent/providers/opencode/paths.ts
 89d70f85cbba72b4e405398836990e523b21c4acc5718a29ea4761031d9b6b15  app/packages/server/src/server/agent/providers/opencode/rewind.test.ts
 b009d14de2db1876b0a9a4f5d53fc9561583d85d1470b664abebd2b3580e567d  app/packages/server/src/server/agent/providers/opencode/subagent-presentation.test.ts
@@ -4730,7 +4730,7 @@ cdebbfada83db5e3a5a100ce0242a6ac222fcea88e745cd903fde9afdd630140  app/packages/s
 be74dcf2e6fed820a888c79c5808d1f5240e8deedb4e2f37b1b2dc7229870753  app/packages/server/src/server/agent/providers/opencode/v2/external-runtime.test.ts
 470c922169012951834858c84838ec7f30acdb469824207e1d90c3834c35b0f7  app/packages/server/src/server/agent/providers/opencode/v2/external-server.test.ts
 e3cfe1f7880e23467540c318bf1ea370d934b6661d0559b9beacd9d083be7fab  app/packages/server/src/server/agent/providers/opencode/v2/history.ts
-d9881f635887ac118e4d3967c45c8a054d41c872fc402a6b329e911d6dadc633  app/packages/server/src/server/agent/providers/opencode/v2/http-response.ts
+a1f46603b78d1d38bbc87df4da542cf5bdbcba64ee0c0d803576da1e84ab8ba5  app/packages/server/src/server/agent/providers/opencode/v2/http-response.ts
 ab2188080c3117c372463145b6c63e08cfa3ce0cd720628d8b83ec80484f1a2f  app/packages/server/src/server/agent/providers/opencode/v2/mapping.test.ts
 7d5d63f99120de64b66d66cf7ffe2fb0534356426be6c2fedbb36e8ca9cbd310  app/packages/server/src/server/agent/providers/opencode/v2/mapping.ts
 91dd121cac8f47ed127a0c2acc5e24fd9a0c9b2fd3a8b14b0e0942d4ae1799bf  app/packages/server/src/server/agent/providers/opencode/v2/metrics.test.ts
