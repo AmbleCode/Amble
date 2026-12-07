@@ -14,6 +14,7 @@ interface Prompt {
 
 interface ProviderPrompt extends Prompt {
   start: number;
+  clientMessageId?: string;
 }
 
 /**
@@ -42,7 +43,15 @@ export function planProviderHistory(input: {
   if (owned.prompts.length > provider.length) {
     return { kind: "diverged", reason: "The provider history is missing turns Paseo shows" };
   }
-  if (provider.some((prompt, index) => index > 0 && prompt.id === provider[index - 1].id)) {
+  // Adjacent prompts from one bundled batch share a provider ID across distinct `clientMessageId`s.
+  if (
+    provider.some(
+      (prompt, index) =>
+        index > 0 &&
+        prompt.id === provider[index - 1].id &&
+        prompt.clientMessageId === provider[index - 1].clientMessageId,
+    )
+  ) {
     return { kind: "diverged", reason: "The provider history has two prompts with one id" };
   }
   if (owned.prompts.some((prompt, index) => !samePrompt(prompt, provider[index]))) {
@@ -81,13 +90,27 @@ function ownedPrompts(
 
 function providerPrompts(entries: readonly TimelineEntry[]): ProviderPrompt[] {
   const prompts: ProviderPrompt[] = [];
-  entries.forEach(({ item, providerPromptText }, start) => {
+  entries.forEach((entry, start) => {
+    const { item } = entry;
     if (item.type !== "user_message") return;
-    // Compare what the provider received, as owned prompts do.
-    const prompt = { id: item.messageId, text: providerPromptText ?? item.text, start };
+    const prompt: ProviderPrompt = {
+      id: entry.providerMessageId ?? item.messageId,
+      // Compare what the provider received, as owned prompts do.
+      text: entry.providerPromptText ?? item.text,
+      start,
+      clientMessageId: item.clientMessageId,
+    };
     const previous = prompts.at(-1);
-    // Some providers replay a prompt twice. Reusing an ID for different text is a mismatch.
-    if (previous && prompt.id !== undefined && samePrompt(prompt, previous)) return;
+    // Some providers replay a prompt twice. Reusing an ID for different text (or a second
+    // bundled row with its own clientMessageId) is kept distinct so validation can judge it.
+    if (
+      previous &&
+      prompt.id !== undefined &&
+      prompt.clientMessageId === previous.clientMessageId &&
+      samePrompt(prompt, previous)
+    ) {
+      return;
+    }
     prompts.push(prompt);
   });
   return prompts;

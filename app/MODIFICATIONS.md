@@ -1346,10 +1346,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-manager.test.ts`
 - `packages/server/src/server/agent/agent-manager.ts`
 - `packages/server/src/server/agent/agent-mcp.e2e.test.ts`
+- `packages/server/src/server/agent/agent-messages/delivery.test.ts`
 - `packages/server/src/server/agent/agent-messages/delivery.ts`
 - `packages/server/src/server/agent/agent-messages/durability.test.ts`
 - `packages/server/src/server/agent/agent-messages/envelope.test.ts`
+- `packages/server/src/server/agent/agent-messages/envelope.ts`
+- `packages/server/src/server/agent/agent-messages/guidance.ts`
 - `packages/server/src/server/agent/agent-messages/index.ts`
+- `packages/server/src/server/agent/agent-messages/internal/memory-store.ts`
 - `packages/server/src/server/agent/agent-messages/internal/queue-state.ts`
 - `packages/server/src/server/agent/agent-messages/internal/sqlite-store.ts`
 - `packages/server/src/server/agent/agent-messages/internal/store-contract.test.ts`
@@ -1516,6 +1520,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/runtime-mcp-config.ts`
 - `packages/server/src/server/agent/stt-manager.ts`
 - `packages/server/src/server/agent/timeline-projection.ts`
+- `packages/server/src/server/agent/timeline/agent-timeline.test.ts`
 - `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
 - `packages/server/src/server/agent/timeline/internal/backend.ts`
 - `packages/server/src/server/agent/timeline/internal/provider-history.ts`

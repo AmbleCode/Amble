@@ -4376,10 +4376,6 @@ e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/s
 0a6464580b51ba51f84610568fdf48ef46f8150f91ccc41c7c55b85f8df3635d  app/packages/server/src/server/agent-history-search.ts
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 334ba5eac5dd225c996ba2fe788a1ffb297af70b3f2694d9fad2280ed39ddd2f  app/packages/server/src/server/agent/agent-archive.ts
-0ea0eb540f9a97c8cf9e2634b798702830a29b6161ac99fd89aab2ff7bc2b832  app/packages/server/src/server/agent/agent-messages/delivery.test.ts
-f94898ab9ada7ea2d2a9f53ad7496ae4f049661328dd12ed01d31724a65eb7a6  app/packages/server/src/server/agent/agent-messages/envelope.ts
-38240b396d1f9a3a8e80c50954136feeea4975f459b794f08adfaa850583bfb6  app/packages/server/src/server/agent/agent-messages/guidance.ts
-abaa90512108a1c8fa303e425403567e978c2eb192b02ee6d16059f4d5035ea4  app/packages/server/src/server/agent/agent-messages/internal/memory-store.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
 8a9a985db19842afca1e375623264d2a7213520790d8d6c70059f771217da3fa  app/packages/server/src/server/agent/agent-metrics.test.ts
 a4e93151da875bcd16a0cb38289af9369630f7d36b76bd06a46e0ddd766365f3  app/packages/server/src/server/agent/agent-projections.test.ts
@@ -4780,7 +4776,6 @@ e68cc7e245d087deecd3e271cb816310a3c3a305bf5b8c50afda96f20f1735e5  app/packages/s
 b05155b6fea6059961ff0094a05bafa44f2c8f657d59d5c25feb6fda9c8a26c1  app/packages/server/src/server/agent/timeline-projection.test.ts
 cbdf08ce948ad5dadbcb63be0b078bc78e1b62b34642016bbea8f0af1fd0d052  app/packages/server/src/server/agent/timeline-prompt-index.test.ts
 982f9796d0edf17bfdbfd7d729c1eb89678a4c0e87141aeb41c327a6430dfcfe  app/packages/server/src/server/agent/timeline-prompt-index.ts
-a3dcb814594d3713171331f094cefad53145c3145a6a78dd55753a522a3070e5  app/packages/server/src/server/agent/timeline/agent-timeline.test.ts
 3639991900b2ba107f845fe8f39b3c2b9a4a3763e816e374e27a61f265a824de  app/packages/server/src/server/agent/timeline/index.ts
 0bd75b7814460a388a560038947fdee49c219342c50fb01fc0690c320e531312  app/packages/server/src/server/agent/timeline/internal/fetch-page.ts
 a79b3c64ef0e48bef34058626ebf7f0f4c4918ff83e4bc9593e27ba1a4db778d  app/packages/server/src/server/agent/timeline/internal/memory-backend.ts
