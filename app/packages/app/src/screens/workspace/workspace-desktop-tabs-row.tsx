@@ -30,6 +30,7 @@ import type {
 import { isNative, isWeb } from "@/constants/platform";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { supportsWindowTabDragging, useWindowTabDragSource } from "@/workspace-tabs";
+import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -749,6 +750,7 @@ function TabChip({
     isWeb && supportsWindowTabDragging() && tab.target.kind !== "native_preview",
   );
   const isCompact = useIsCompactFormFactor();
+  const revealsWithoutHover = useRevealsWithoutHover();
   const [hovered, setHovered] = useState(false);
   // An active tab in a pane that does not have focus stays legible but quiet: it keeps the fill of
   // a hovered chip and the muted label, so only one chip in the window reads as the live one.
@@ -761,7 +763,7 @@ function TabChip({
     isActiveFocused,
     isFilled,
   });
-  const showCloseControl = showCloseButton && (isHovered || isNative || isCompact || isClosingTab);
+  const showCloseControl = showCloseButton && (isHovered || revealsWithoutHover || isClosingTab);
   const closeButtonDragBlockers = isWeb
     ? ({
         onPointerDown: (event: { stopPropagation?: () => void }) => {

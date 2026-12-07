@@ -13,7 +13,7 @@ f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-
 1cda26624c89555b6dc70d359c3f4ce7c3241b405fd9b6491137c059238fa013  app/docs/file-icons.md
 ec4b91cf09ee3971b182f8b89a1cbd9be70bd863463d6674e86d5b3c5cff6a03  app/docs/floating-panels.md
 155c8a068a150dce3fa6993c106186add4fc921e2d789e7f14ce222762923b03  app/docs/forms.md
-f2b06dd6cedf73dd14d8e2eb6598e3a5b123ae7f77179194b5fe84cbadf86d35  app/docs/hover.md
+c57c711c7a5a7747309178cb08ded2ed274e9535f6811088e162d437801a55b2  app/docs/hover.md
 f618564665cd8345e6cf3a8fdceb9a4840b2e5389eafbc59bd012bbe60b409e6  app/docs/keyboard-shortcuts.md
 ac2be41d5243fa18346499ce398b3f6ea0d5b5891cf0b5dfd6759e31b469b097  app/docs/menus.md
 db866e6d0407bba8cb054edd07b9419dd584ec5ae38e27ca4a52335afc9525ff  app/docs/mobile-panels.md
@@ -224,7 +224,6 @@ b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/a
 b9b541cf0f82225c295f108aeb3cd9b48b86a889cc80dbebda9a9399da21204e  app/packages/app/e2e/browser/sessions-empty.spec.ts
 9fcad9ba8908f3e21e458dddabd973c08eb6e25acf5deafa45950a7db69228cb  app/packages/app/e2e/browser/sessions-search-hosts.spec.ts
 70167f2d992152b309be3dec69140ae302a2e98c0677ef116cd2aa565caff0e1  app/packages/app/e2e/browser/sessions-search.spec.ts
-8d76fa7ab09604caa2f692479cbfb2a736d88190a3a1cc2d670aba13bdca0519  app/packages/app/e2e/browser/settings-host-page.spec.ts
 a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/app/e2e/browser/settings-host-selection.spec.ts
 94fb013b479d856d8f356f085c4adfce250b024cc9c058dcac3f340cb4f2ee7a  app/packages/app/e2e/browser/settings-i18n.spec.ts
 648bd13290c2729c9805bbee29f8b1a504928ff19b6a2e635fed82724372ebbd  app/packages/app/e2e/browser/settings-toggle-tab-regression.spec.ts
@@ -247,7 +246,7 @@ e3d8ac561cf6643b13940c8bc28a53d1368d2f47009d074fc095a7b2a5144b76  app/packages/a
 39f0dba5f75e17a701a358c234aa7d3503348f43f17f74a791c745cfcc411b4a  app/packages/app/e2e/browser/sidebar-workspace-pin-shortcut.spec.ts
 017e49d7d4d5e4e84a385f2bb3ef13f75394b967d7666ae566283c99544df50f  app/packages/app/e2e/browser/sidebar-workspace-rename.spec.ts
 7d2c4f2aab12bb14de69bdc3e237b5d8ee6241591bbabf6ddd7cf5d70c09eec3  app/packages/app/e2e/browser/sidebar-workspace-selection.spec.ts
-fa7f2585575268a9de91bdf49aa9b15f647d114ee3aa9e08eda3f822b0ce1ca7  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
+6350ad44cf7db137a04654ffeb4c968f08fa847294824e87e65df61a6f3b93e2  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
 ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/app/e2e/browser/split-pane-drag-tracking.spec.ts
 4f976d17bdefad989237a65adb21f21a4ebd2d419dd51fd09af8970190712a71  app/packages/app/e2e/browser/split-pane-resize.spec.ts
 5bb726e0ef607ae78ecbf2cf958e2d4382d65e34fa102eeab969aab5e0f7bfaf  app/packages/app/e2e/browser/startup-loading.spec.ts
@@ -1051,7 +1050,7 @@ a3f6d359b3b4ffed35e48ac8c4d3e52b642cad14d73fa649da81fcf170e6ac8a  app/packages/a
 d876cd3bbc75478a14a82cd29676a63df44bb8337fbcac5c52d97e887b8a6d5b  app/packages/app/src/components/headers/header-toggle-button.tsx
 1de0d7b26c102b7539114b560cf12ee8a1950e29d6cdcd4a37692f7dcf2ad5cb  app/packages/app/src/components/headers/sidebar-close-button.tsx
 0a7cc46665d2fa9acf562bf523d00e75312ca7f50fcf63c00bce4ea006e23a49  app/packages/app/src/components/highlighted-code-block.test.ts
-3436f263ce732deb29314146eaa8b9831aaf5397071eadcc354c36fcfab843cf  app/packages/app/src/components/highlighted-code-block.tsx
+928bcd65821d9ada31c0aaec64c73d13ae1f7e32b7dc1399f679d0c4d9ed4922  app/packages/app/src/components/highlighted-code-block.tsx
 62e4b4a2d7dcc193c83c24b0e7fd6aa72023e72ffb69c6695f8fa5502b50e895  app/packages/app/src/components/highlighted-content.tsx
 a30d88b575081f5a931f804adbbd3b4130db0cf707eef2b63a4ba08329583801  app/packages/app/src/components/host-route-bootstrap-boundary.tsx
 1fb0b74cb61947a9b2aede4282dadca1b70aea77d767ba5d232e859844249bbd  app/packages/app/src/components/host-status-dot.tsx
@@ -1217,7 +1216,7 @@ f3b63057f0bb6f94f6decc12af57ec48ba0d71615ee8e57806354549db1d532f  app/packages/a
 15d86c407c8ad60be6a0aacefd5b60430d74103fa455a29a791d4625a6782b38  app/packages/app/src/components/sidebar/sidebar-project-filter.test.ts
 979c113732dd9c5cc0cd030fcf3522054fae68b940b984d7ddf4964a4dd5616a  app/packages/app/src/components/sidebar/sidebar-row-backdrop.test.ts
 a9b4f8a4207d88783139f31943cb33ccbbdb7065788c441d97ab405dba2c2864  app/packages/app/src/components/sidebar/sidebar-row-backdrop.ts
-146473537d06e3302022a6921ca3938854d546a31149543823d00b9e70f8b3df  app/packages/app/src/components/sidebar/sidebar-section-header.tsx
+f57da8fce21a75e65733038c328964f6ed713a1302c613b938b313251d064c88  app/packages/app/src/components/sidebar/sidebar-section-header.tsx
 e0a691472f29ec14fb229d0f40f2baf8231f3bca530b4eb96cb1183090b88f09  app/packages/app/src/components/sidebar/sidebar-separator.tsx
 564c42c6e462383ef816a5c6374cc348a275f493f60a16916e4884b28b944d79  app/packages/app/src/components/sidebar/sidebar-toast-region.tsx
 7ce3be8b31804e7c5eb74824dbfc811e932be6b73ce343f15fb831e2b317464e  app/packages/app/src/components/sidebar/sidebar-workspace-row-content.tsx
@@ -1279,7 +1278,7 @@ c1cc4294c830b743c5ca8ab77483711a297ee30f8f1dfb83aacb03bb3c18a4b4  app/packages/a
 d7874b0308d0f813a923618f601a6e6ca72688144e7014649f6cae6f61c366cc  app/packages/app/src/components/tree-rail-layout.ts
 eff98ec460276178ef0df34b7af7223d242841f2a3d39613b9852fa47340f6f9  app/packages/app/src/components/tree-rail-toggle.tsx
 2114f1971550e8234bc4622529af32bf57bf15ac012b39026e33a46aec61ed4d  app/packages/app/src/components/tree-rail.tsx
-b11a918ab4c4f51be4b498dcb63d146c95ad8775f127d45184093f43c4d6475b  app/packages/app/src/components/turn-metrics.tsx
+7304ef37ddb40f081b0a527de29ef07c9d4281a967f6b25b72415f21545f5a8c  app/packages/app/src/components/turn-metrics.tsx
 e47673f75147e09a30b0b1406baa46bcbc57a0bfe745585df4014daf2d6ce56e  app/packages/app/src/components/ui/alert.tsx
 15083553b0f1a132cf69d550ef0194fc42624981c963b5cebc9500a436e1d004  app/packages/app/src/components/ui/anchor.test.ts
 d44dbbadb5156854bf43081176db65db6ad458bf17766f3c21c97463a43936c9  app/packages/app/src/components/ui/anchor.ts
@@ -1385,7 +1384,7 @@ c55fb9c802bae92b34e742527db8093ac384328cf2cac021cc25739a4f76dbb7  app/packages/a
 731287ac2f3130cafa268454c02e5779045dead4d8a1bc0c92c0f833994aaa0d  app/packages/app/src/components/ui/text-input/text-input.tsx
 d4170428cc24d5169da98975a2cdffd012cbdfcd80f28a974f77ef4227d45227  app/packages/app/src/components/ui/text-input/text-input.web.tsx
 4fe965a4d3330af53602219dbdc32fef10b2cb6440bcabb6f1aabc0b300d60d9  app/packages/app/src/components/ui/text-input/types.ts
-ae2e729e1d928907b43d473f17ecd674a2fe7ff554917e22b29b896c5b9427f4  app/packages/app/src/components/ui/tooltip.tsx
+1e2106e018d623f20975ab173da56247fbdd9c1174439ce6b3de5c616fb1d10f  app/packages/app/src/components/ui/tooltip.tsx
 b7ed278653074b9f3537d10738ef4b84a08687a2344458ecbd63a3a8ef7f6291  app/packages/app/src/components/ui/trailing-action-scrim.tsx
 57cc99dd14e616d585ce87c04bd8e622b16b8a11455c60f55466db44866ca2d5  app/packages/app/src/components/user-message/expansion-context.tsx
 67615789dc4deacbeaea98708c086c11a5827b835e8dd771cd25583f178dee5f  app/packages/app/src/components/user-message/expansion.test.ts
@@ -1831,6 +1830,8 @@ fd936b02bab3682b448310c1da3f619dbad9666af1260a55408aa130a4ca03c7  app/packages/a
 2f112c3ba7d21edc24588f07d67f9cf77d7f4e7bf1dd5f00d4b06cf1108f4eac  app/packages/app/src/hooks/client-activity-tracker.test.ts
 acef998b50d7ef8845c05c2fd67d7cfa0a9787de66dfe961d9e9c451ecb00d9d  app/packages/app/src/hooks/hardware-keyboard-submit-controller.test.ts
 6aee64e505d2786628453afc33ff0405d0d5e4756c0b880c467dfc5889340e1c  app/packages/app/src/hooks/hardware-keyboard-submit-controller.ts
+a886ee4f81403726438ddc66f0b27ddd1c801e39b544da581864f4666f5bb8f3  app/packages/app/src/hooks/hover-reveal.test.ts
+2b19986282c1bf2aa15d59ec2deba53cb231c6624b49ab4b00226b8497049cfc  app/packages/app/src/hooks/hover-reveal.ts
 ad46811d79fa392b625840530ba744ad981ce4bbea6e504cd56df6e69eabc791  app/packages/app/src/hooks/hover-safe-zone-tracker.test.ts
 9174f3506ba6f0e7219a695de8f5639cd6d4341c188cd274647eb1f0f47d1c64  app/packages/app/src/hooks/hover-safe-zone-tracker.ts
 3e53ce5afe78927b38685dec2c2b67ac5182bc3a0ee442a3a83d86e87ce9148f  app/packages/app/src/hooks/image-attachment-picker.test.ts
@@ -2839,7 +2840,7 @@ aadb2d9945ac56eec7bcc52727fecdfeff297bc4cf04812864c3b3e11927c98c  app/packages/a
 adbad26cf777172a553819d0950d339f6293012cd389cbb54cca282defb8416a  app/packages/app/src/workspace-labels/internal/merge.ts
 ba136edb3bc2b34aaabfb5a9fb3faaedc335e8e702dabc429181c32d31a3cd41  app/packages/app/src/workspace-labels/internal/picker-model.ts
 bcf4b34116f2c34ac032c1dfbd7e1ddf738f2dbff2d453cc645917f443b98bf9  app/packages/app/src/workspace-labels/internal/workflow-model.ts
-250a6729d2e375d8f5593ac4f9975a3f22a6177f4887af7b6c58c1612c7f3803  app/packages/app/src/workspace-labels/manager-modal.tsx
+a0144f7b25c203cac0e59b4c8b439811fdf7f12b9736c719f024ea61914d913f  app/packages/app/src/workspace-labels/manager-modal.tsx
 86e2bf08cd064d6908525796124e5aea22d62a8847c240c3c2662e468021d9d4  app/packages/app/src/workspace-labels/picker.tsx
 d5473decd2de747b621b1ea1e99c3be36cccec97f22c3f536b3882893dcd01e2  app/packages/app/src/workspace-labels/swatch.tsx
 80bd393e62c11b5cf1fe026a20fa50ecd82b286e827006fac491fdc680112f3d  app/packages/app/src/workspace-recovery/model.test.ts
@@ -2912,6 +2913,7 @@ f5cfc4a48a7678c74abe0ed00b005b47313dcd3e2f9da2fdbec7d9dfd0108625  app/packages/a
 7c611f8dc4a40dd5868e2ac880c2c4c146b83a7ce55a18c738962a1244709377  app/packages/app/test-stubs/reanimated-validate-worklets-version.ts
 9aa4afd2eaa887368f7623e533bd4e5fef8268047837af83b59838e8a0a60da6  app/packages/app/test-stubs/xterm-addon-ligatures.ts
 f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/app/vitest-environment.test.ts
+174e5c5751c21cd0de8949b54eed7240ace94d5ae6e92fa7c92516579aa19fa9  app/packages/app/vitest.browser.setup.ts
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/cli/LICENSE
 2b761f40e5a6416e4aaa733f38a47d5a4639b42cc1f88fc060256d2c4ed8cf94  app/packages/cli/bin/paseo
 96d0fb56e1f57d1a899cdebf21179ca67f38ea9f2f746e890f2cc164421d4fc5  app/packages/cli/src/classify.test.ts
