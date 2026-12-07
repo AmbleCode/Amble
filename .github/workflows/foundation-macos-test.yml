@@ -187,12 +187,15 @@ jobs:
           git clone --quiet --no-checkout https://github.com/rbenv/ruby-build.git "$RUNNER_TEMP/ruby-build"
           git -C "$RUNNER_TEMP/ruby-build" checkout --quiet "$ruby_build_commit"
           test "$(git -C "$RUNNER_TEMP/ruby-build" rev-parse HEAD)" = "$ruby_build_commit"
-          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" "$RUNNER_TEMP/ruby-build/bin/ruby-build" --keep "$ruby_version" "$RUNNER_TEMP/amble-ruby" -- --enable-load-relative
+          # Ruby compiles its install prefix into extensions such as etc. Install outside the home
+          # folder so the shipped bundle carries no build-machine path; the tree is relocatable.
+          ruby_prefix=/private/tmp/amble-ruby
+          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" "$RUNNER_TEMP/ruby-build/bin/ruby-build" --keep "$ruby_version" "$ruby_prefix" -- --enable-load-relative
           # Ruby installation omits these source notices; retain the exact built source texts.
           for notice in COPYING COPYING.ja BSDL LEGAL; do
-            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$RUNNER_TEMP/amble-ruby/$notice"
+            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$ruby_prefix/$notice"
           done
-          npm run vendor:fastlane -- --ruby-dir "$RUNNER_TEMP/amble-ruby"
+          npm run vendor:fastlane -- --ruby-dir "$ruby_prefix"
           test -x toolchain/fastlane/bin/fastlane
           # The payload audits reject links; vendoring dereferences and asserts none remain.
           test -z "$(find toolchain/fastlane -type l -print -quit)"
