@@ -205,3 +205,15 @@ test('the Android Metro bundle gets the reviewed 8 GiB heap from the packager, n
   const text = readFileSync(new URL('./package-foundation-android.mjs', import.meta.url), 'utf8');
   assert.match(text, /NODE_OPTIONS: '--max-old-space-size=8192'/);
 });
+
+test('the desktop launcher is committed executable, so the packaged app can run it', () => {
+  const entry = spawnSync('git', ['ls-files', '-s', 'app/packages/desktop/bin/paseo'], { encoding: 'utf8' });
+  assert.match(entry.stdout, /^100755 /);
+});
+
+test('the Linux desktop export has the heap and worker limit its web bundle needs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../.github/workflows/foundation-desktop-release.yml', import.meta.url), 'utf8');
+  assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
+  assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+});

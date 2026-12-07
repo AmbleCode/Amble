@@ -219,7 +219,9 @@ jobs:
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       NODE_ENV: production
-      NODE_OPTIONS: '--max-old-space-size=4096'
+      # The web export outgrew a 4 GiB Metro heap; two workers keep both within the 16 GB runner.
+      NODE_OPTIONS: '--max-old-space-size=8192'
+      LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
     steps:
       - name: Reclaim unused hosted Linux toolchains
         env:
