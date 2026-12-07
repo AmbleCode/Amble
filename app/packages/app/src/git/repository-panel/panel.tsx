@@ -32,6 +32,7 @@ import { GithubPanelGate } from "./plugin-required";
 import { RepositoryMessage, repositoryStyles } from "./list-kit";
 import {
   defaultRepositoryState,
+  isCoveredByExplorer,
   repositoryStateSchema,
   REPOSITORY_SECTIONS,
   type RepositorySection,
@@ -271,7 +272,7 @@ function CompactRepositoryContext({
 }
 
 export function RepositoryPanel() {
-  const { serverId, workspaceId, openPreferredTarget } = usePaneContext();
+  const { serverId, workspaceId, host, openPreferredTarget } = usePaneContext();
   const compact = useIsCompactFormFactor();
   const explorerOpen = usePanelStore(selectIsCompactFileExplorerOpen);
   const [state, setState] = usePanelState(repositoryStateSchema, defaultRepositoryState);
@@ -280,7 +281,7 @@ export function RepositoryPanel() {
     [openPreferredTarget],
   );
   return (
-    <RetainedPanelActivity active={!compact || !explorerOpen}>
+    <RetainedPanelActivity active={!isCoveredByExplorer({ compact, explorerOpen, host })}>
       <GithubPanelGate serverId={serverId}>
         <RepositoryView
           serverId={serverId}
