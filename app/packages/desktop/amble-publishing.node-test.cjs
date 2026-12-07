@@ -360,7 +360,7 @@ test("real MacUpdater resolves the combined feed to the matching signed ZIP", as
     );
     assert.equal(
       file.url.href,
-      `https://github.com/AmbleCode/amble-releases/releases/download/v${version}/Amble-Foundation-${version}-${expected}.zip`,
+      `https://github.com/AmbleCode/amble-releases/releases/download/v${version}/Amble-${version}-${expected}.zip`,
     );
     assert.equal(
       file.info.sha512,
@@ -376,6 +376,8 @@ test("real NSIS and AppImage updaters resolve the staged feeds to the matching a
   const { tmpdir } = require("node:os");
   const { NsisUpdater } = require("electron-updater/out/NsisUpdater");
   const { AppImageUpdater } = require("electron-updater/out/AppImageUpdater");
+  const { DebUpdater } = require("electron-updater/out/DebUpdater");
+  const { RpmUpdater } = require("electron-updater/out/RpmUpdater");
   const { GitHubProvider } = require("electron-updater/out/providers/GitHubProvider");
   const { parseUpdateInfo } = require("electron-updater/out/providers/Provider");
   const { expectedDesktopAssets, stageDesktopUpdateRelease } =
@@ -397,8 +399,10 @@ test("real NSIS and AppImage updaters resolve the staged feeds to the matching a
   }
   stageDesktopUpdateRelease(path.join(root, "input"), path.join(root, "output"), version);
   for (const [channelFile, Updater, platform, expected] of [
-    ["latest.yml", NsisUpdater, "win32", "Amble-Setup.exe"],
-    ["latest-linux.yml", AppImageUpdater, "linux", "Amble-Foundation-x86_64.AppImage"],
+    ["latest.yml", NsisUpdater, "win32", "Amble-Setup-0.1.2-x64.exe"],
+    ["latest-linux.yml", AppImageUpdater, "linux", "Amble-x86_64.AppImage"],
+    ["latest-linux.yml", DebUpdater, "linux", "Amble-0.1.2-amd64.deb"],
+    ["latest-linux.yml", RpmUpdater, "linux", "Amble-0.1.2-x86_64.rpm"],
   ]) {
     const parsed = parseUpdateInfo(
       readFileSync(path.join(root, `output/${channelFile}`), "utf8"),

@@ -282,10 +282,10 @@ jobs:
           version="${{ needs.verify.outputs.version }}"
           release=app/packages/desktop/release
           mkdir "$RUNNER_TEMP/linux-release"
-          cp "$release/Amble-Foundation-x86_64.AppImage" "$RUNNER_TEMP/linux-release/"
-          cp "$release/Amble-Foundation-$version-amd64.deb" "$RUNNER_TEMP/linux-release/"
-          cp "$release/Amble-Foundation-$version-x86_64.rpm" "$RUNNER_TEMP/linux-release/"
-          cp "$release/Amble-Foundation-$version-x64.tar.gz" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-x86_64.AppImage" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-$version-amd64.deb" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-$version-x86_64.rpm" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-$version-x64.tar.gz" "$RUNNER_TEMP/linux-release/"
           cd "$RUNNER_TEMP/linux-release"
           sha256sum * > SHA256SUMS-linux.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -444,12 +444,14 @@ jobs:
           if [[ "$BUILD_MACOS" == true ]]; then platforms='windows,macos,linux'; fi
           node "$GITHUB_WORKSPACE/scripts/foundation-desktop-updates.mjs" --verify-upload \
             "$RUNNER_TEMP/upload" "$VERSION" --platforms "$platforms"
-          # One stable public installer, byte-identical to the accepted producer.
+          # The versioned installer and its stable copy, both byte-identical to the accepted producer.
           # Older clients already use this latest/download filename.
           test -f "$RUNNER_TEMP/upload/Amble-Setup.exe"
+          cmp "$RUNNER_TEMP/upload/Amble-Setup-$VERSION-x64.exe" \
+            "$RUNNER_TEMP/release/windows/Amble-Setup-$VERSION-x64.exe"
           cmp "$RUNNER_TEMP/upload/Amble-Setup.exe" \
             "$RUNNER_TEMP/release/windows/Amble-Setup-$VERSION-x64.exe"
-          test "$(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.exe' -type f | wc -l)" -eq 1
+          test "$(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.exe' -type f | wc -l)" -eq 2
           platforms='Windows, macOS, and Linux'
           release_notes="release/notes/$VERSION.md"
           if [[ "$BUILD_MACOS" != true ]]; then
