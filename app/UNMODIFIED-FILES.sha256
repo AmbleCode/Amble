@@ -5112,6 +5112,7 @@ cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/s
 4681ac04b3a5deff84abca5efc0056bf88a30136d51770cc3e2028038f468865  app/packages/server/src/server/plugins/lifecycle/handlers.test.ts
 907dd5b2b0dc7d0a7a5d56a4f883bd3d888d0bdbb099bc5935069ee446fcec66  app/packages/server/src/server/plugins/managed-source.ts
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
+322b67b9a24213d718ba0494c07909e1e69f2d8777e83271768b41f8b6a4a06c  app/packages/server/src/server/plugins/managed-update.e2e.test.ts
 eabde9f8e2259f9ba8da03e1ef62af59e964196aefebf883a004353488775154  app/packages/server/src/server/plugins/notifications.test.ts
 636833166466d7d576b92da7c176ece3b832d2c8748c7cf8190026801062a782  app/packages/server/src/server/plugins/notifications.ts
 75bdd2bd24df7b4e94d7a921299c4940ef810b211d0e1d6ec5d6b63ced52e523  app/packages/server/src/server/plugins/plugin-notifications.e2e.test.ts
