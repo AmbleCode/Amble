@@ -223,6 +223,9 @@ export function mountBrowserAutomationDaemonClientHandler(
         case "list_view_targets":
         case "focus_view":
           return focus;
+        case "emulate_device":
+          // COMPAT(browserDeviceEmulation): added in v0.2.5, remove gate after 2027-12-07.
+          return desktop && info?.features?.browserDeviceEmulation === true;
         default:
           return desktop;
       }

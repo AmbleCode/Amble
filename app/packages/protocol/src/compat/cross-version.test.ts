@@ -110,8 +110,18 @@ describe("current -> previous release", () => {
     // receives the newer `cancel` action; the rest of this request is already older syntax.
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
+    // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
+    // advertises features.browserDeviceEmulation, and answers it only when that host asks.
+    "browser.host.register.request":
+      "COMPAT(browserDeviceEmulation): app desktop/browser/automation/handler.ts requires the feature",
+    "browser.automation.execute.response":
+      "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(browserDeviceEmulation): the broker sends a command only to a host that registered it
+    // (browser-tools/broker.ts unsupportedCommandFailure); a 0.2.3 app never registers this one.
+    "browser.automation.execute.request":
+      "COMPAT(browserDeviceEmulation): browser-tools/broker.ts unsupportedCommandFailure",
     // COMPAT(timelineProviderSwitches): session.ts supportsTimelineItem drops provider_switch
     // items for a source without the capability, for both live agent_stream events and
     // fetch_agent_timeline_response pages.

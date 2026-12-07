@@ -384,6 +384,38 @@ describe("mountBrowserAutomationHandler", () => {
     expect(release).toHaveBeenCalledOnce();
     off();
   });
+  test("device emulation is registered only on a host that accepts the command name", () => {
+    let features: { browserDeviceEmulation?: boolean } = {};
+    let status!: (state: { status: "connected" | "idle" }) => void;
+    const registered: string[][] = [];
+    const client = {
+      subscribeConnectionStatus: (listener: typeof status) => {
+        status = listener;
+        return () => {};
+      },
+      getLastServerInfoMessage: () => ({ features, permissions: ["workspace.write"] }),
+      registerBrowserHost: (input: { supportedCommands: string[] }) => {
+        registered.push(input.supportedCommands);
+        return { subscribe: () => () => {}, release: async () => {} };
+      },
+    } as unknown as DaemonClient;
+    vi.stubGlobal("window", {
+      paseoDesktop: { browser: { executeAutomationCommand: async () => undefined } },
+    });
+    try {
+      const off = mountBrowserAutomationDaemonClientHandler(client, null, { serverId: "host" });
+      status({ status: "connected" });
+      features = { browserDeviceEmulation: true };
+      status({ status: "connected" });
+      off();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(registered).toHaveLength(2);
+    expect(registered[0]).toContain("resize");
+    expect(registered[0]).not.toContain("emulate_device");
+    expect(registered[1]).toContain("emulate_device");
+  });
   test("focus registration waits for host support and removes new commands on an older reconnect", () => {
     let supported = false;
     let allowed = true;
