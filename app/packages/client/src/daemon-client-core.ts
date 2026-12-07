@@ -7787,6 +7787,17 @@ export class DaemonClientCore extends AmbleClientHost {
     return this.managePlugin("disable", pluginId);
   }
 
+  /** Lets the owner mark a registry plugin as trusted so its reviewed update pin applies itself. */
+  async setPluginTrusted(pluginId: string, trusted: boolean): Promise<PluginListItem> {
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.trust.request", requestId, pluginId, trusted },
+      responseType: "plugin.trust.response",
+    });
+    return payload.plugin;
+  }
+
   async removePlugin(pluginId: string): Promise<void> {
     const requestId = this.createRequestId();
     await this.sendCorrelatedSessionRequest({

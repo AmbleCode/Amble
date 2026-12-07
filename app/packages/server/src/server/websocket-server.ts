@@ -3769,6 +3769,7 @@ export class VoiceAssistantWebSocketServer {
         pluginGitManagement: true,
         pluginSourceInstallation: true,
         pluginSourceUpdates: true,
+        pluginTrustedUpdates: true,
         // COMPAT(pluginRegistry): added in v0.16.0, remove gate after 2027-05-15.
         pluginRegistry: true,
         // COMPAT(pluginRegistryScorecards): added in v0.18.2, remove gate after 2027-06-01.

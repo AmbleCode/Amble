@@ -990,6 +990,10 @@ export interface SessionOptions {
     reloadPlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     enablePlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     disablePlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+    setPluginTrusted(
+      pluginId: string,
+      trusted: boolean,
+    ): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     removePlugin(pluginId: string): Promise<void>;
     subscribe(listener: (pluginId: string) => void): () => void;
     inspectInstalledConfiguration?: import("./plugins/index.js").PluginService["inspectInstalledConfiguration"];
@@ -6931,6 +6935,16 @@ export class Session {
       return this.pluginRuntime.disablePlugin(msg.pluginId).then((plugin) => {
         this.emit({
           type: "plugin.disable.response",
+          payload: { requestId: msg.requestId, plugin },
+        });
+        return undefined;
+      });
+    }
+    if (msg.type === "plugin.trust.request") {
+      if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
+      return this.pluginRuntime.setPluginTrusted(msg.pluginId, msg.trusted).then((plugin) => {
+        this.emit({
+          type: "plugin.trust.response",
           payload: { requestId: msg.requestId, plugin },
         });
         return undefined;
