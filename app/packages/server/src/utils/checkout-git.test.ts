@@ -253,16 +253,22 @@ function setupRemoteTrackingMain(
   repoDir: string,
   tempDir: string,
   remoteName = "origin",
-): { remoteDir: string; cloneDir: string } {
+): { remoteDir: string; cloneUpstream: () => string } {
   const remoteDir = join(tempDir, "remote.git");
-  const cloneDir = join(tempDir, "upstream-clone");
   execFileSync("git", ["init", "--bare", "-b", "main", remoteDir]);
   execFileSync("git", ["remote", "add", remoteName, remoteDir], { cwd: repoDir });
   execFileSync("git", ["push", "-u", remoteName, "main"], { cwd: repoDir });
-  execFileSync("git", ["clone", remoteDir, cloneDir]);
-  execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: cloneDir });
-  execFileSync("git", ["config", "user.name", "Test"], { cwd: cloneDir });
-  return { remoteDir, cloneDir };
+
+  return {
+    remoteDir,
+    cloneUpstream() {
+      const cloneDir = join(tempDir, "upstream-clone");
+      execFileSync("git", ["clone", remoteDir, cloneDir]);
+      execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: cloneDir });
+      execFileSync("git", ["config", "user.name", "Test"], { cwd: cloneDir });
+      return cloneDir;
+    },
+  };
 }
 
 function commitFile(cwd: string, path: string, content: string, message: string): void {
@@ -1271,7 +1277,8 @@ const x = 1;
   // Git decides whether a pull has something to pull. In a single-branch clone it pulls the one
   // fetched branch into a branch that has no upstream.
   it("pulls a branch with no upstream where git itself can pull", async () => {
-    const { remoteDir, cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { remoteDir, cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     const singleBranchDir = join(tempDir, "single-branch");
     execFileSync("git", [
       "clone",
@@ -1331,7 +1338,8 @@ const x = 1;
     });
 
     it("pulls a branch that is behind from its upstream", async () => {
-      const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir, "doras-mono");
+      const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir, "doras-mono");
+      const cloneDir = cloneUpstream();
       pushRemoteCommits(cloneDir, 2);
       execFileSync("git", ["fetch", "doras-mono"], { cwd: repoDir });
 
@@ -1348,7 +1356,8 @@ const x = 1;
     });
 
     it("pulls and then pushes a branch that is both ahead and behind", async () => {
-      const { remoteDir, cloneDir } = setupRemoteTrackingMain(repoDir, tempDir, "doras-mono");
+      const { remoteDir, cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir, "doras-mono");
+      const cloneDir = cloneUpstream();
       // Git refuses to pull a diverged branch until it is told how to reconcile it.
       execFileSync("git", ["config", "pull.rebase", "false"], { cwd: repoDir });
       pushRemoteCommits(cloneDir, 2);
@@ -1752,7 +1761,8 @@ const x = 1;
   });
 
   it("does not report incoming additions when the base branch is behind its remote", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     commitFile(cloneDir, "file.txt", "remote one\nremote two\n", "remote update");
     execFileSync("git", ["push"], { cwd: cloneDir });
     execFileSync("git", ["fetch", "origin"], { cwd: repoDir });
@@ -1763,7 +1773,8 @@ const x = 1;
   });
 
   it("does not report incoming deletions when the base branch is behind its remote", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     commitFile(cloneDir, "file.txt", "", "remote deletion");
     execFileSync("git", ["push"], { cwd: cloneDir });
     execFileSync("git", ["fetch", "origin"], { cwd: repoDir });
@@ -1783,7 +1794,8 @@ const x = 1;
   });
 
   it("uses the merge-base for shortstat when the base branch diverged from its remote", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     commitFile(cloneDir, "file.txt", "remote one\nremote two\n", "remote update");
     execFileSync("git", ["push"], { cwd: cloneDir });
     execFileSync("git", ["fetch", "origin"], { cwd: repoDir });
@@ -1795,7 +1807,8 @@ const x = 1;
   });
 
   it("keeps base branch divergence pointed at local work when the remote has more commits", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     commitFile(cloneDir, "remote-one.txt", "remote one\n", "remote update one");
     commitFile(cloneDir, "remote-two.txt", "remote two\n", "remote update two");
     execFileSync("git", ["push"], { cwd: cloneDir });
@@ -1809,7 +1822,8 @@ const x = 1;
 
   it("reports only working tree changes when the base branch is behind", async () => {
     commitFile(repoDir, "tracked.txt", "tracked base\n", "add tracked file");
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     commitFile(cloneDir, "incoming.txt", "incoming\n", "remote incoming");
     execFileSync("git", ["push"], { cwd: cloneDir });
     execFileSync("git", ["fetch", "origin"], { cwd: repoDir });
@@ -1821,7 +1835,8 @@ const x = 1;
   });
 
   it("keeps feature shortstat scoped to feature changes when the base remote is ahead", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     execFileSync("git", ["checkout", "-b", "feature"], { cwd: repoDir });
     commitFile(repoDir, "feature.txt", "feature\n", "feature update");
     execFileSync("git", ["checkout", "main"], { cwd: cloneDir });
@@ -1835,7 +1850,8 @@ const x = 1;
   });
 
   it("does not report incoming base changes when a feature branch has no local work beyond merge-base", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     execFileSync("git", ["checkout", "-b", "feature"], { cwd: repoDir });
     execFileSync("git", ["checkout", "main"], { cwd: cloneDir });
     commitFile(cloneDir, "incoming.txt", "incoming\n", "remote incoming");
@@ -1908,7 +1924,8 @@ const x = 1;
   });
 
   it("uses the remote-only base branch as the feature shortstat comparison", async () => {
-    const { cloneDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const { cloneUpstream } = setupRemoteTrackingMain(repoDir, tempDir);
+    const cloneDir = cloneUpstream();
     execFileSync("git", ["remote", "set-head", "origin", "main"], { cwd: repoDir });
     execFileSync("git", ["checkout", "-b", "feature"], { cwd: repoDir });
     commitFile(repoDir, "feature.txt", "feature\n", "feature update");
