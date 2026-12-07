@@ -262,3 +262,8 @@ test('the signed Mac desktop build limits export workers and raises the heap', (
   assert.ok(step.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
   assert.ok(step.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
 });
+
+test('the iOS app type-check runs single-threaded to stay within the runner memory', () => {
+  const workflow = readFileSync('.github/workflows/mobile-release.yml', 'utf8');
+  assert.ok(workflow.includes('npm run typecheck --workspace=@getpaseo/app -- --singleThreaded'));
+});
