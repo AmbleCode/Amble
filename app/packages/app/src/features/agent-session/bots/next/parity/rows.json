@@ -221,10 +221,11 @@
     {
       "id": "R15",
       "title": "Compact swipe to Bot settings; one phone header button and Main menu",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": ["bots:next/frame.browser.test.tsx", "bots:settings-swipe/index.test.tsx"],
-      "missing": "The phone swipe from the right edge and the one-button Main menu belong to the current layout. The new phone layout uses tabs and the chat header's settings button."
+      "missing": "",
+      "caveat": "The phone's three tabs (Bots, Chats, Needs you) and Amble tools at the Bots tab's foot replace the current layout's one-button Main menu by design; a Bot's chat header keeps its settings button. Proposed default, owner can overrule."
     },
     {
       "id": "R16a",

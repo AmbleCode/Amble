@@ -87,9 +87,13 @@ describe("the parity list", () => {
     // Per-tool Enabled and Ask first (the tool review) and the Slack tools review.
     for (const id of [
       "R14",
+      "R15",
       "R17",
+      "R7",
       "R25",
+      "R32",
       "R33",
+      "R34",
       "R37",
       "R39",
       "R40",

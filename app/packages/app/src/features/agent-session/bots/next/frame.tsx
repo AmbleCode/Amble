@@ -52,6 +52,7 @@ import { BotsHome, HomeMessage } from "./home";
 import { botsColor } from "../kit/tokens";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData } from "../model";
+import { BotSettingsSwipeSurface } from "../settings-swipe";
 import { BotPanel } from "./bot-panel";
 import type { FrameSettingsHost } from "./bot-settings-ports";
 import { BotsChat, type BotsChatRequest } from "./chat";
@@ -692,6 +693,11 @@ function FrameBody({
     );
   }, []);
   const closePanel = useCallback(() => setPanel(null), []);
+  // A phone's pushed chat: a swipe from the right edge pulls in that Bot's panel, as it does in the
+  // current layout; the chat header's settings button does the same for a person who does not swipe.
+  const swipeOpenPanel = useCallback(() => {
+    if (dot) showBotPanel(dot.id);
+  }, [dot, showBotPanel]);
   // Routines: every routine the Bots start by themselves, drawn from the shared stack. Beside the
   // chat the Bot panel stays where it is; without a right pane it gives way to the list.
   const showRoutines = useCallback(
@@ -926,7 +932,9 @@ function FrameBody({
     if (chatPushed && dot) {
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
-          {chatWithPanel(dot, back)}
+          <BotSettingsSwipeSurface enabled={!panelFor(dot)} onOpen={swipeOpenPanel}>
+            {chatWithPanel(dot, back)}
+          </BotSettingsSwipeSurface>
         </View>
       );
     }

@@ -158,6 +158,26 @@ vi.mock("./bot-panel", () => ({
     ),
 }));
 
+// The swipe's own gesture is proved by its suite (settings-swipe/index.test.tsx); here only whether
+// the frame turns it on and what its open does.
+vi.mock("../settings-swipe", () => ({
+  BotSettingsSwipeSurface: (props: {
+    enabled: boolean;
+    onOpen(): void;
+    children?: React.ReactNode;
+  }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-swipe-surface", "data-enabled": String(props.enabled) },
+      React.createElement("button", {
+        type: "button",
+        "data-testid": "fake-swipe-open",
+        onClick: props.onOpen,
+      }),
+      props.children,
+    ),
+}));
+
 let cleanup: (() => Promise<void>) | null = null;
 afterEach(async () => {
   await cleanup?.();
@@ -382,6 +402,28 @@ describe("the new Bots layout", () => {
     expect(document.querySelector('[role="tablist"]')).toBeNull();
     await page.getByTestId("bots-next-bot-panel-back").click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+  });
+
+  it("390px: a swipe from the right edge opens the pushed chat's Bot panel, and is off while it is open", async () => {
+    await mount({ linkedBotId: "writer" }, 390);
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+    expect(testId("fake-swipe-surface")?.dataset.enabled).toBe("true");
+    await act(async () => testId("fake-swipe-open")?.click());
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
+    expect(testId("fake-bot-panel-group")?.textContent).toBe("");
+    expect(testId("fake-swipe-surface")?.dataset.enabled).toBe("false");
+    await page.getByTestId("bots-next-bot-panel-back").click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    expect(testId("fake-swipe-surface")?.dataset.enabled).toBe("true");
+  });
+
+  it("390px: the tabs and the wider layouts have no swipe", async () => {
+    await mount({}, 390);
+    expect(testId("fake-swipe-surface")).toBeNull();
+    await cleanup?.();
+    cleanup = null;
+    await mount({ linkedBotId: "writer" }, 800);
+    expect(testId("fake-swipe-surface")).toBeNull();
   });
 
   it("Edit settings and a Bot's setup link open that Bot with its panel", async () => {
