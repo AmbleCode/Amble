@@ -1404,12 +1404,13 @@ b310088ee7d0d2f59114272ab9e44f10775aadeaefa868563248860389121119  app/packages/a
 4c50f918bc529deb33d5a9c450404826364dfdbe7278822cbc3ae2989287f59a  app/packages/app/src/components/worktree-setup-callout-policy.test.ts
 84cc0508ff67690ad90d30ebeb927616a585cf18eeb7920e608dba7790f8b605  app/packages/app/src/components/worktree-setup-callout-policy.ts
 68a8a9bd1cd26bdb0f26d76a9794532468b691905faf6c374771f51b3b844648  app/packages/app/src/components/worktree-setup-callout-source.tsx
-92dcb5003fbbdf5630475cd80d1fb69d8d2b8eaf84e1cf03b315b40652a101b1  app/packages/app/src/components/zoomable-viewport/geometry.test.ts
-d0a80f1e06029760674685801078cba166712e1d8f41793c53e5845d672170f7  app/packages/app/src/components/zoomable-viewport/geometry.ts
+3a9bc6a0eaaac0044e155bf0c5cfe94b37877eb35b600ad2372e67ecdf7bad63  app/packages/app/src/components/zoomable-viewport/cursor.browser.test.tsx
+a149936dcccf5100164b34013cd5bc810ab42a0c7571f71f692437cb346d5768  app/packages/app/src/components/zoomable-viewport/geometry.test.ts
+db1f156225456757248e5aee3ceda0836bc7dba2f70b77332ad15f7b1323a328  app/packages/app/src/components/zoomable-viewport/geometry.ts
 4d51e4587d81aad416aa10c1db996e758981e471bc1e2cabde5029aa1022cd5b  app/packages/app/src/components/zoomable-viewport/image-size.ts
 f578a4af176546a8b5c42bd5bb012a27394b8a60e459cf1bf29f50be62006e04  app/packages/app/src/components/zoomable-viewport/image-size.web.ts
 43e900aa898b0a846776ab65eb3b4c8f9b1881b190e1d23a35acd0450a1261ad  app/packages/app/src/components/zoomable-viewport/index.tsx
-c581e60942ecde7f8b1f59aa1abdbb218564939c7260c0aa9b42edbfd18babae  app/packages/app/src/components/zoomable-viewport/index.web.tsx
+b37ea566985e6bec30c1daffe626d3be9b3372a768ade1f9963f07befab9de47  app/packages/app/src/components/zoomable-viewport/index.web.tsx
 f9b93c4b9eb514b1876dbc39d437112523c5728bab5ba35589c75fb4737b7fda  app/packages/app/src/components/zoomable-viewport/toolbar.tsx
 f6fa5338cc508132eae62254abc826c2f4c41ec4170f20cf45d81fd8663efd46  app/packages/app/src/components/zoomable-viewport/types.ts
 26a3f7c9bff78a4f44e6a2afbdbb433fcf2870b9658e1e57d342203faff580fc  app/packages/app/src/composer/after-paint-publication.test.ts
