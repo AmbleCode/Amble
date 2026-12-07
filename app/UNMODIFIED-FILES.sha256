@@ -4466,7 +4466,7 @@ c54570dac05b9c478b48f3ea1487fec40db80efdafff36ab02d5a0ddb63d7966  app/packages/s
 cc71f61cd872cdc7a6cfb3d14e729f7e11ec0f46aac3f75f6525f6970500ea8d  app/packages/server/src/server/agent/providers/claude/agent.context-switch.real.e2e.test.ts
 bc13cc16cbfb430fb758d6758d5fff1c7422d549210186bbe5a102c891ecc679  app/packages/server/src/server/agent/providers/claude/agent.context-usage.local.e2e.test.ts
 c6295a904af2675376cb26c47541972aa20474f1397ad0ae1bb226f8f78a9370  app/packages/server/src/server/agent/providers/claude/agent.context-window.test.ts
-92fa77fca5cd563e28978d09545b0d3e9c17b54c0528503d2bdfb6a10c8b1292  app/packages/server/src/server/agent/providers/claude/agent.event-stream.real.e2e.test.ts
+b15ccc44c0cfe2df57bb192f3cc47972d7e701fce779296c05ccffd3f1e77a2d  app/packages/server/src/server/agent/providers/claude/agent.event-stream.real.e2e.test.ts
 195144b652c4bbca1cc5682ee081ef4f57d47db792e4e416c5b1f618a7aececc  app/packages/server/src/server/agent/providers/claude/agent.history.test.ts
 a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/server/src/server/agent/providers/claude/agent.image-rendering.test.ts
 8b97a5b6f8cd0eba9a21f2b8e6d1614f9812e88caff7cf67640ccc364e6d386e  app/packages/server/src/server/agent/providers/claude/agent.import-large-record.test.ts
