@@ -177,7 +177,7 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
-6188a56963aedb9e6b671c5f482872f7ca079a66327557e526fd0cc64a1fed8c  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
+79d080032467b766c228e5544f76595c907132795617ac3ee20f0ec4d9a67ab5  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
 b626cd241943f287bfaaa3ad09d323152cd140f726aa51654459dcaa9dcfcd60  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 1acdc5d7466176712415117022c028ff2c39f2c7b66b91dd789dafbf74921530  app/packages/app/e2e/browser/plugin-directory.spec.ts
 6360a2b3fa615fc39b2f1521bbb54e681d4e2fdd5e9be5b4810c1544949b1781  app/packages/app/e2e/browser/plugin-file-panel-picker.spec.ts
@@ -1293,7 +1293,7 @@ a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/a
 cdb5ffa4faf51add8a4e968f409869db7e1ded917f39323c658a46520668fc0d  app/packages/app/src/components/ui/autocomplete.tsx
 2bcd854789c97a3bb9926fe2546dc3869679c73e185f2a58e80e60879a532f19  app/packages/app/src/components/ui/bottom-safe-area-inset.browser.test.tsx
 80609142a26ac2ae4f7c0a8555e6d6ffc29fd906d7fda6a5324474f049934be4  app/packages/app/src/components/ui/bottom-safe-area-inset.tsx
-c29e16baed3f507c2ab2af1612258cf740bd24733990d771ca489ec4d1d3dd28  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
+09b25224fb4021c406fd18359b72c681955a7e0cedbdd73470e027ae622fab90  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
 ca99f239de8bf611da7992608adf317a06e91e8a7bd4dbc5e3557674f4c38c48  app/packages/app/src/components/ui/checkbox.tsx
 d3a81f68d9e5fc14b458eef5628f26d00419cf00c656fd3bc1262ebff01d509f  app/packages/app/src/components/ui/combobox-keyboard.test.ts
 2d7ba3a9d49145ef317ec9d588a367990596936bb41afcf6b50496168792bd67  app/packages/app/src/components/ui/combobox-keyboard.ts
@@ -1347,8 +1347,8 @@ b78532910476dc227089d7479b2ac1054fe3fbf74e7e75c2712bb80f91b9d71b  app/packages/a
 977749bac6562fab320288df3e20b7d698b899869cf117f0de29865187b411ad  app/packages/app/src/components/ui/menu/menu-navigation.ts
 f2bc948e2b265249b2d9626f024eb17836e4422ff729f2ca0a6ddb2504a6329e  app/packages/app/src/components/ui/menu/menu-overlay.browser.test.tsx
 b7e763d0a76243a58707a66dffc6bb77beae73c0caf301c3dd9654f75dbb393e  app/packages/app/src/components/ui/menu/menu-pointer.ts
-9c87aa992f45040f17894bf9407720d636841ac180d1230f2a1f4601479e22ca  app/packages/app/src/components/ui/menu/menu-sheet-layout.test.ts
-45ebeba29df33e54d019a85e481a1b3eecd6d9b4761b2a79714e901e62914cb5  app/packages/app/src/components/ui/menu/menu-sheet-layout.ts
+1986ed50b2bbc41a87a600fce860c0a909459727a32e9ef962d4296510efaad8  app/packages/app/src/components/ui/menu/menu-sheet-layout.test.ts
+1d9dca50f9b969f93a0008ce91f8a25bdaa126ba60c8a91b281c00dd39c1290c  app/packages/app/src/components/ui/menu/menu-sheet-layout.ts
 74eb69ab47a3ffbc7ea7abf0aefee16b6835c43cb173673b6b0e1803d12d7efb  app/packages/app/src/components/ui/menu/menu-sub.tsx
 17e7b2133a96f3d9b8b749497479837871c7160025929d7c2c598aecf3e7f782  app/packages/app/src/components/ui/modal.tsx
 e6b6de074db839982408ac0b9208bdaa23d22b4791854fd956606002657a0258  app/packages/app/src/components/ui/normalize-display-chord.test.ts
