@@ -280,3 +280,13 @@ test('the mobile Android signer receives the planned release version', () => {
   assert.ok(start >= 0 && end > start);
   assert.ok(workflow.slice(start, end).includes('VERSION: ${{ needs.plan.outputs.version }}'));
 });
+
+test('both Mac build steps let the packaging audit resolve the app modules', () => {
+  const workflow = readFileSync('.github/workflows/foundation-macos-test.yml', 'utf8');
+  for (const name of ['Build unsigned private DMG and ZIP', 'Build Developer ID signed DMG and ZIP']) {
+    const start = workflow.indexOf('- name: ' + name);
+    assert.ok(start >= 0);
+    const step = workflow.slice(start, workflow.indexOf('run: |', start));
+    assert.ok(step.includes('NODE_PATH: ${{ github.workspace }}/app/node_modules'), name);
+  }
+});
