@@ -2963,7 +2963,7 @@ b5e44bf3e377acc04f57448ffe1495c06b48253319bcceb0b2207b47103a88f1  app/packages/c
 73109b6ede73ae288d1b1900d1b2e3c3ff19595adabcfc47f35f611006a53156  app/packages/cli/src/utils/daemon-target.ts
 3b0faa5acf5421f30d728f55a93de81c8dd6b4940f6bc14722769c212c4e9daf  app/packages/cli/src/utils/duration.ts
 488e161bc181df631150f65f32bdf875034d62c765af5b47c118f5d1b7e2556e  app/packages/cli/src/utils/errors.ts
-195d898f537b56af95262488c34c3a6c29dad24c6b8027b5180503a1b2d548e5  app/packages/cli/src/utils/paths.ts
+6af886d931e00cd620863e8cec9bea2eb7fab01acc52fe4ec6c0d3b6159c6a18  app/packages/cli/src/utils/paths.ts
 b836cc0e97a2124d7c2c9af25840a4ca24fe8c3d580cd5f328aa2150cf40095e  app/packages/cli/src/utils/provider-model.test.ts
 9c4215576e4df05a7e37ffce088c187c34a1b30e16bc5c9f712488e8185bbd85  app/packages/cli/src/utils/timeline.ts
 b8cba97d5b4754a4a3568eace03a5d9f73589ae32e6991ce4f05f36f000521cf  app/packages/cli/src/utils/wait-for-stop.ts
@@ -2985,7 +2985,7 @@ d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/c
 bb18988a05bf2596a215906d93e412fa445abc084593f61e1aa5a2c211254607  app/packages/cli/tests/24-daemon-stop-ownership.test.ts
 0c31f660ea0e82c0d6f39fe3645b839afa85571aa3b70d126db5125141621055  app/packages/cli/tests/25-daemon-restart-supervisor.test.ts
 b7d4d99b8892ba9e78ac986d2f601b831dd6c344f801282e6d474d0aca7b6a80  app/packages/cli/tests/29-agent-id-resolution.test.ts
-36f262033fbd0af0f5dfa7997617e4e4d801d0cd404bc06a127002caccf4db52  app/packages/cli/tests/30-cwd-filter-paths.test.ts
+c4151aadbbc5ace00396adb9e8512a44717b8f04ee3566f0cba31224ba16eb94  app/packages/cli/tests/30-cwd-filter-paths.test.ts
 2641505b728b470442bde0210610d33fae6089cf24b830427d281227bf93e69f  app/packages/cli/tests/32-open-project.test.ts
 ef64e7b2ab12555a5d8ef5e8cc7a3c4fade269d04bad570c13f2341aecb6a842  app/packages/cli/tests/33-daemon-stop-tree-kill.test.ts
 cd4b936a7babc4061eb081e8e2cc5b806faa7df9b4886a1ab975dca6e0854ea5  app/packages/cli/tests/34-daemon-stop-stale-reachable.test.ts
