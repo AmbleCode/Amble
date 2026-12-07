@@ -10,7 +10,7 @@ trusted code.
 
 ## What it does
 
-- **Navigation panel.** **Design** sits in the sidebar next to Chords and Schedules.
+- **Navigation panel.** **Design** sits in the sidebar next to Bots and Schedules.
   It opens a full screen with a workspace picker and the same studio, so the
   design surface is reachable without opening a workspace first. The workspace
   panel stays available for editing in place.
