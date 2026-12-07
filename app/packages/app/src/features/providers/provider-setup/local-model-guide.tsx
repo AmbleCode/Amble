@@ -44,9 +44,11 @@ function RequirementRow({
         {item.label}
       </Text>
       <Text style={styles.reqStatus}>{statusLabel(item.status)}</Text>
-      <Button variant="outline" onPress={showHow} testID="local-model-show-how">
-        Show me how
-      </Button>
+      {item.status === "satisfied" ? null : (
+        <Button variant="outline" onPress={showHow} testID="local-model-show-how">
+          Show me how
+        </Button>
+      )}
     </View>
   );
 }

@@ -1480,8 +1480,6 @@ cb452590f2f0b79f19faef8735c24cb7d6d48d412d88557478e54cc4015593a8  app/packages/a
 d6ca36861dd5dbc970fa3c7340a15fb70dc3cbc507a2c8b7183cb30cfb7f3f7e  app/packages/app/src/composer/input/labels.test.ts
 03376595bc6bed2b1c312eedd7375bfe8d54dc3557e403f8c6e9a193aa9f710c  app/packages/app/src/composer/input/labels.ts
 f31e3eb3e78f47910e23f34defbda897338dea75ab28b5f4c55a579b5669bfd2  app/packages/app/src/composer/input/presentation.tsx
-2ac09a4b35cfae8f74f547603e84bcafbe6545698fd3d86d1164812d043c6411  app/packages/app/src/composer/input/state.test.ts
-e8ad9a321a026d87971b5ea70c4b47565e81c00c419bcd0cf720653e2f486b66  app/packages/app/src/composer/input/state.ts
 75393ee0e04818c9b2965c44f8c4c3ccaca867a6ec8f4d39cd175893c77948af  app/packages/app/src/composer/input/text-input.web.browser.test.tsx
 e3793a3256442f71593c7f73d578e78aa643d6e829a48c40b7a50770dc3986d5  app/packages/app/src/composer/input/toolbar-rails.test.ts
 7c43c689ee1c81d50da8b38687f4ceb3b01361cc157d22d143f8cb444063a889  app/packages/app/src/composer/input/toolbar-rails.ts

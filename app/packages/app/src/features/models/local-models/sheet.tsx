@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppState, Text, View } from "react-native";
 import { BookOpen, Link, Monitor, Search, RefreshCw } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -231,53 +231,15 @@ function LocalModelsBody({
     ),
     [onReadSetup, onClose],
   );
-  return (
-    <AdaptiveModalSheet
-      visible
-      onClose={onClose}
-      header={{
-        title: state.mode === "saved" ? "Local Models" : "Add Local Model",
-        subtitle: <Text style={styles.muted}>On the connected computer or its network</Text>,
-        leading: <MonitorIcon size={ICON_SIZE.lg} />,
-      }}
-      desktopMaxWidth={720}
-      contentStyle={styles.content}
-      footer={footer}
-      snapPoints={["85%"]}
-      testID="local-models-sheet"
-    >
-      {busy ? (
-        <View accessibilityLiveRegion="polite">
-          <Text style={styles.heading}>{message}</Text>
-          <Text style={styles.body}>
-            {state.operation === "test"
-              ? "Loading the model may take a moment the first time."
-              : "Checking the connected computer for local AI models."}
-          </Text>
-        </View>
-      ) : null}
-      {state.diagnostic ? (
-        <View accessibilityRole="alert">
-          <Text style={styles.body}>{state.diagnostic.message}</Text>
-          {state.diagnostic.code === "LOCAL_MODEL_RUNTIME_REQUIRED" && onSetup ? (
-            <Button onPress={onSetup}>Set up agent</Button>
-          ) : null}
-          <Text selectable style={styles.muted}>
-            {state.diagnostic.code}
-          </Text>
-        </View>
-      ) : null}
-      {showSetup && !busy && !state.diagnostic ? (
-        <View style={[settingsStyles.card, styles.emptyState]}>
-          <SearchIcon size={ICON_SIZE.lg} />
-          <View style={styles.emptyText}>
-            <Text style={styles.heading}>No local models found</Text>
-            <Text style={styles.muted}>
-              We couldn&apos;t find a local model server running on the connected computer.
-            </Text>
-          </View>
-        </View>
-      ) : null}
+  // Models already here come first; with none, setting one up does. Keys keep each
+  // block mounted when they swap, so a running download keeps its progress.
+  const hasModels =
+    !!details ||
+    !!ready ||
+    state.discovered.length > 0 ||
+    (state.mode === "saved" && state.models.length > 0);
+  const setupBlock = (
+    <Fragment key="setup">
       <ModelRecommendationSection serverId={serverId} client={client} onOpenProviders={onSetup} />
       {managedModelSupported || (showSetup && !busy) ? (
         <View style={styles.section}>
@@ -300,6 +262,10 @@ function LocalModelsBody({
           </View>
         </View>
       ) : null}
+    </Fragment>
+  );
+  const modelsBlock = (
+    <Fragment key="models">
       {details ? (
         <ModelDetails
           entry={details}
@@ -429,6 +395,56 @@ function LocalModelsBody({
           ) : null}
         </>
       )}
+    </Fragment>
+  );
+  return (
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={{
+        title: state.mode === "saved" ? "Local Models" : "Add Local Model",
+        subtitle: <Text style={styles.muted}>On the connected computer or its network</Text>,
+        leading: <MonitorIcon size={ICON_SIZE.lg} />,
+      }}
+      desktopMaxWidth={720}
+      contentStyle={styles.content}
+      footer={footer}
+      snapPoints={["85%"]}
+      testID="local-models-sheet"
+    >
+      {busy ? (
+        <View accessibilityLiveRegion="polite">
+          <Text style={styles.heading}>{message}</Text>
+          <Text style={styles.body}>
+            {state.operation === "test"
+              ? "Loading the model may take a moment the first time."
+              : "Checking the connected computer for local AI models."}
+          </Text>
+        </View>
+      ) : null}
+      {state.diagnostic ? (
+        <View accessibilityRole="alert">
+          <Text style={styles.body}>{state.diagnostic.message}</Text>
+          {state.diagnostic.code === "LOCAL_MODEL_RUNTIME_REQUIRED" && onSetup ? (
+            <Button onPress={onSetup}>Set up agent</Button>
+          ) : null}
+          <Text selectable style={styles.muted}>
+            {state.diagnostic.code}
+          </Text>
+        </View>
+      ) : null}
+      {showSetup && !busy && !state.diagnostic ? (
+        <View style={[settingsStyles.card, styles.emptyState]}>
+          <SearchIcon size={ICON_SIZE.lg} />
+          <View style={styles.emptyText}>
+            <Text style={styles.heading}>No local models found</Text>
+            <Text style={styles.muted}>
+              We couldn&apos;t find a local model server running on the connected computer.
+            </Text>
+          </View>
+        </View>
+      ) : null}
+      {hasModels ? [modelsBlock, setupBlock] : [setupBlock, modelsBlock]}
     </AdaptiveModalSheet>
   );
 }
