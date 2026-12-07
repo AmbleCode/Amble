@@ -23,7 +23,6 @@ import {
   Square,
   SquareTerminal,
   WandSparkles,
-  Workflow,
   Wrench,
 } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -34,7 +33,6 @@ import {
   buildScriptFixPrompt,
   getScriptExitStatus,
 } from "@/features/diagnostics/script-diagnostics";
-import { EventResponsibilityDisclosure } from "@/features/events-and-schedules/event-responsibilities";
 import { useAppDiagnosis } from "@/features/app-development/app-preview";
 import {
   useScriptPreviewLaunch,
@@ -74,15 +72,7 @@ import type { Theme } from "@/styles/theme";
 import { HEADER_CONTROL_HEIGHT } from "@/components/ui/control-geometry";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-color";
 
-type RowActionIcon =
-  | "copy"
-  | "fix"
-  | "open"
-  | "responsibility"
-  | "restart"
-  | "start"
-  | "stop"
-  | "terminal";
+type RowActionIcon = "copy" | "fix" | "open" | "restart" | "start" | "stop" | "terminal";
 
 interface WorkspaceScriptsButtonProps {
   previewLaunch?: ScriptPreviewLaunch;
@@ -122,7 +112,6 @@ const ThemedCopy = withUnistyles(Copy);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedSquare = withUnistyles(Square);
 const ThemedWandSparkles = withUnistyles(WandSparkles);
-const ThemedWorkflow = withUnistyles(Workflow);
 const ThemedWrench = withUnistyles(Wrench);
 const ThemedMonitor = withUnistyles(Monitor);
 
@@ -183,8 +172,6 @@ function RowActionIconElement({
       return <ThemedWandSparkles size={12} uniProps={colorMapping} />;
     case "open":
       return <ThemedEye size={12} uniProps={colorMapping} />;
-    case "responsibility":
-      return <ThemedWorkflow size={12} uniProps={colorMapping} />;
     case "restart":
       return <ThemedRotateCw size={11} uniProps={colorMapping} />;
     case "start":
@@ -610,104 +597,84 @@ function ScriptRow({
   );
 
   return (
-    <EventResponsibilityDisclosure
-      serverId={serverId}
-      workspaceId={workspaceId}
-      scriptName={script.scriptName}
-      executionId={script.executionId}
+    <View
+      testID={`workspace-scripts-item-${script.scriptName}`}
+      accessibilityLabel={t("workspace.scripts.accessibility.script", {
+        scriptName: script.scriptName,
+      })}
     >
-      {({ expanded, toggle, content }) => (
-        <View
-          testID={`workspace-scripts-item-${script.scriptName}`}
-          accessibilityLabel={t("workspace.scripts.accessibility.script", {
-            scriptName: script.scriptName,
-          })}
-        >
-          <View style={styles.scriptHeader}>
-            <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
-              <TooltipTrigger asChild>
-                <View
-                  accessibilityLabel={
-                    isService
-                      ? t("workspaceChrome.chrome.appService")
-                      : t("workspaceChrome.chrome.command")
-                  }
-                >
-                  <ScriptIcon size={14} uniProps={iconColorMapping} style={styles.scriptIcon} />
-                </View>
-              </TooltipTrigger>
-              <TooltipContent side="left">
-                <Text style={styles.tooltipText}>
-                  {isService
-                    ? t("workspaceChrome.chrome.appService")
-                    : t("workspaceChrome.chrome.command")}
-                </Text>
-              </TooltipContent>
-            </Tooltip>
-            {onSelectCommand ? (
-              <View style={styles.commandChoice}>
-                <WorkspaceCommandOption
-                  name={script.scriptName}
-                  selected={selected}
-                  onSelect={onSelectCommand}
-                />
-              </View>
-            ) : (
-              <Text style={scriptNameStyle} numberOfLines={1}>
-                {script.scriptName}
-              </Text>
-            )}
-            {exitDiagnostics.badge}
-            <View style={styles.rowActions}>
-              {fixAction}
-              <ScriptRowActionButton
-                accessibilityLabel={t("workspaceChrome.chrome.failureResponsibilityFor", {
-                  name: script.scriptName,
-                })}
-                expanded={expanded}
-                testID={`workspace-scripts-responsibility-${script.scriptName}`}
-                icon="responsibility"
-                onPress={toggle}
-                tooltipLabel={t("workspaceChrome.chrome.failureResponsibility")}
-              />
-              {openServiceAction}
-              {viewAction}
-              {isRunning ? (
-                <ScriptRowActionButton
-                  accessibilityLabel={t("workspace.scripts.accessibility.restartScript", {
-                    scriptName: script.scriptName,
-                  })}
-                  testID={`workspace-scripts-restart-${script.scriptName}`}
-                  disabled={isStopPending}
-                  icon="restart"
-                  onPress={handleRestart}
-                  tooltipLabel={t("workspace.scripts.actions.restart")}
-                />
-              ) : null}
-              {lifecycleAction}
+      <View style={styles.scriptHeader}>
+        <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
+          <TooltipTrigger asChild>
+            <View
+              accessibilityLabel={
+                isService
+                  ? t("workspaceChrome.chrome.appService")
+                  : t("workspaceChrome.chrome.command")
+              }
+            >
+              <ScriptIcon size={14} uniProps={iconColorMapping} style={styles.scriptIcon} />
             </View>
+          </TooltipTrigger>
+          <TooltipContent side="left">
+            <Text style={styles.tooltipText}>
+              {isService
+                ? t("workspaceChrome.chrome.appService")
+                : t("workspaceChrome.chrome.command")}
+            </Text>
+          </TooltipContent>
+        </Tooltip>
+        {onSelectCommand ? (
+          <View style={styles.commandChoice}>
+            <WorkspaceCommandOption
+              name={script.scriptName}
+              selected={selected}
+              onSelect={onSelectCommand}
+            />
           </View>
-          {exitDiagnostics.details}
-          {content}
-          {selectedLink ? (
-            <View style={styles.hostList}>
-              <ServiceLinkRow
-                selectedTarget={selectedLink}
-                scriptName={script.scriptName}
-                onCopy={onCopyUrl}
-              />
-            </View>
-          ) : null}
-          {isService && isRunning ? (
-            <PublicLinkControls
-              serverId={serverId}
-              workspaceId={workspaceId}
-              scriptName={script.scriptName}
+        ) : (
+          <Text style={scriptNameStyle} numberOfLines={1}>
+            {script.scriptName}
+          </Text>
+        )}
+        {exitDiagnostics.badge}
+        <View style={styles.rowActions}>
+          {fixAction}
+          {openServiceAction}
+          {viewAction}
+          {isRunning ? (
+            <ScriptRowActionButton
+              accessibilityLabel={t("workspace.scripts.accessibility.restartScript", {
+                scriptName: script.scriptName,
+              })}
+              testID={`workspace-scripts-restart-${script.scriptName}`}
+              disabled={isStopPending}
+              icon="restart"
+              onPress={handleRestart}
+              tooltipLabel={t("workspace.scripts.actions.restart")}
             />
           ) : null}
+          {lifecycleAction}
         </View>
-      )}
-    </EventResponsibilityDisclosure>
+      </View>
+      {exitDiagnostics.details}
+      {selectedLink ? (
+        <View style={styles.hostList}>
+          <ServiceLinkRow
+            selectedTarget={selectedLink}
+            scriptName={script.scriptName}
+            onCopy={onCopyUrl}
+          />
+        </View>
+      ) : null}
+      {isService && isRunning ? (
+        <PublicLinkControls
+          serverId={serverId}
+          workspaceId={workspaceId}
+          scriptName={script.scriptName}
+        />
+      ) : null}
+    </View>
   );
 }
 
