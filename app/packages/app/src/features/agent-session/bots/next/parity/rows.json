@@ -72,14 +72,15 @@
     {
       "id": "R3",
       "title": "Search chat titles across Bots",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/chats.browser.test.tsx",
         "bots:next/frame.browser.test.tsx",
         "bots:chat-search.test.ts"
       ],
-      "missing": "The new Chats list searches through the shared screen's own field by Bot or team name. The device chat-title search is not used and no new-layout test searches chat titles."
+      "missing": "",
+      "caveat": "The Chats list's own field searches the chat's title (its name here), the last message and the team name; the device chat-title search is not reused because the list is the host's conversations."
     },
     {
       "id": "R4",
@@ -1006,10 +1007,15 @@
     {
       "id": "R77",
       "title": "Row facts: next run, paused, host-reported stop, cost",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
-      "tests": ["bots:next/bot-status.test.ts", "bots:bots-overview/row-facts-model.test.ts"],
-      "missing": "A tile shows a status line and dot. The next run, paused state, host-reported stop and reported cost are not on it (per-Bot pause is not built)."
+      "tests": [
+        "bots:next/bot-status.test.ts",
+        "bots:bots-overview/row-facts-model.test.ts",
+        "bots:next/bots-list.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "Each Bot tile shows what the computer reported: next run, a paused schedule, a stop at a limit and the reported cost (the project is the heading, so it is left out). The facts hook has its own tests and is stubbed in the tile test."
     },
     {
       "id": "R78",

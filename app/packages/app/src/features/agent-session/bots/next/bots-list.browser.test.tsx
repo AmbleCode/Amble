@@ -74,6 +74,11 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
+const rowFacts = vi.hoisted(() => ({ facts: new Map<string, unknown>() }));
+// What a computer reports about a Bot has its own suites: here the line is what the tile draws.
+vi.mock("../bots-overview/use-row-facts", () => ({
+  useBotRowFacts: () => ({ facts: rowFacts.facts, setSchedulePaused: async () => false }),
+}));
 vi.mock("../mascot", () => ({
   DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
     React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
@@ -236,6 +241,46 @@ describe("the Bots list in the new layout", () => {
       expect(tileNames()).toEqual(["Writer", "Scout"]);
     });
   }
+
+  it("R77 shows what the computer reported under a Bot: its next run, a paused schedule, a stop and the cost", async () => {
+    rowFacts.facts = new Map<string, unknown>([
+      [
+        "writer",
+        {
+          budgetStop: { state: "stopped", reason: "reported_cost" },
+          cost: { amount: "1.20", overWarning: true },
+          schedule: { kind: "paused", scheduleId: "s1" },
+          scheduleKnown: true,
+          project: "Launch",
+        },
+      ],
+      [
+        "scout",
+        {
+          budgetStop: null,
+          cost: null,
+          schedule: { kind: "active", scheduleId: "s2", nextRunAt: "2030-01-05T09:30:00.000Z" },
+          scheduleKnown: true,
+          project: null,
+        },
+      ],
+    ]);
+    try {
+      await mount(device());
+      const writer = page.getByTestId("song-bot-facts-writer");
+      await expect.element(writer).toHaveTextContent("Stopped at your cost limit");
+      await expect.element(writer).toHaveTextContent("Cost 1.20 USD");
+      await expect.element(writer).toHaveTextContent("Schedule paused");
+      await expect.element(writer).toHaveTextContent("Over your cost warning");
+      // The project is the heading the Bot sits under, so the line does not repeat it.
+      expect(
+        document.querySelector('[data-testid="song-bot-facts-writer"]')?.textContent,
+      ).not.toContain("Launch");
+      await expect.element(page.getByTestId("song-bot-facts-scout")).toHaveTextContent("Next run");
+    } finally {
+      rowFacts.facts = new Map();
+    }
+  });
 
   it("keeps this device's own order over the host's", async () => {
     hostBots.reverse();

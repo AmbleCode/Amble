@@ -11,6 +11,9 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { dotsRepository as repository } from "../device-store";
 import { BotTileDetails, type BotTileDetail } from "../kit/components/bot-tile";
 import type { DotChat, DotsData } from "../model";
+import { FactsText } from "../bots-overview/roster-parts";
+import type { BotRowFacts } from "../bots-overview/row-facts-model";
+import { useBotRowFacts } from "../bots-overview/use-row-facts";
 import { ChordsBotBadges } from "../extensions/index";
 import { BotRosterRow, useBotRosterActions, type BotRosterActions } from "../roster-menu";
 import { loadAttention } from "../seams/api/attention";
@@ -56,6 +59,11 @@ function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
   );
 }
 
+/** The project's name is already the heading the Bot is listed under, so the line leaves it out. */
+function rowFacts(facts: BotRowFacts | undefined): BotRowFacts | undefined {
+  return facts ? { ...facts, project: null } : undefined;
+}
+
 export function BotTilesProvider({
   data,
   hostId,
@@ -83,6 +91,7 @@ export function BotTilesProvider({
   const client = useQueryClient();
   const running = useRunningAgents();
   const waiting = useWaiting(Boolean(hostId) && !loading);
+  const { facts } = useBotRowFacts(data);
   const listed = useFetchQuery({
     dataShape: "list",
     staleTimeMs: 0,
@@ -154,11 +163,14 @@ export function BotTilesProvider({
         bucket: status.bucket,
         // Badges an installed extension adds to the Bot's row, as the current layout draws them.
         extra: dot ? (
-          <ChordsBotBadges
-            dot={dot}
-            chats={data.chats.filter((chat) => chat.dotId === botId)}
-            location="bot-row"
-          />
+          <>
+            <FactsText dotId={botId} facts={rowFacts(facts.get(botId))} />
+            <ChordsBotBadges
+              dot={dot}
+              chats={data.chats.filter((chat) => chat.dotId === botId)}
+              location="bot-row"
+            />
+          </>
         ) : undefined,
         // A Bot this device does not hold yet has no menu: its owners act on the device's copy.
         frame: dot
@@ -170,7 +182,7 @@ export function BotTilesProvider({
           : undefined,
       };
     },
-    [actions, data.chats, data.dots, loading, running, t, waiting],
+    [actions, data.chats, data.dots, facts, loading, running, t, waiting],
   );
   return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
 }

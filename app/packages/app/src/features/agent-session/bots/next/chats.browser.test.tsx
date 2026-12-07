@@ -321,6 +321,20 @@ describe("the Chats places", () => {
     expect(writes()).toEqual([]);
   });
 
+  it("R3 searches chat titles and team names, says when nothing matches, and writes nothing", async () => {
+    await mount(390, device(), "conversations");
+    const field = page.getByPlaceholder("Search chats");
+    await field.fill("Notes");
+    await expect.element(page.getByText("Notes")).toBeVisible();
+    expect(page.getByText("Handed the brief to Writer").query()).toBeNull();
+    await field.fill("Launch");
+    await expect.element(page.getByText("Handed the brief to Writer")).toBeVisible();
+    expect(page.getByText("Notes").query()).toBeNull();
+    await field.fill("zzz");
+    await expect.element(page.getByText("No matches")).toBeVisible();
+    expect(writes()).toEqual([]);
+  });
+
   it("a Bot's chat row opens that Bot's chat", async () => {
     await mount();
     await page.getByTestId("bots-next-open-chats").click();
