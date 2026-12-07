@@ -2904,8 +2904,8 @@ cd860bfca7035cd491e597701c18b427a0d6b8eef92a0ea68451938078dedef1  app/packages/c
 228d76db45ac51ac6d64f5bd41d18d76c33a39a148741447e4cd0fb2cb73075e  app/packages/cli/src/commands/hub/starter-trigger.ts
 55afa1bb282482e8f7c4d356192775997480850f1fcd449ea3adff489f72f255  app/packages/cli/src/commands/hub/status-output.ts
 7ecaa22867a3e84da0f0a351ddf44f9add2a423f1a597a6eb435395a7926d603  app/packages/cli/src/commands/permit/index.ts
-35c53f90b62ee70743bbad78cd832cb6e27e5357783ba79cbf4a5bb454b81247  app/packages/cli/src/commands/permit/ls.ts
-19a452718a5f0526a5cb57b2f049e8e35fe94df9d68e75f1a57acaa09a356673  app/packages/cli/src/commands/permit/permit-output.test.ts
+b9ec44efdd2d5e053b0454b925c17acfd6819a52b8515216d929992ee9170551  app/packages/cli/src/commands/permit/ls.ts
+e83286ca9ab319ab36d63f62ad1e56508a23568f497d7d5b2c144c399f6e2f4c  app/packages/cli/src/commands/permit/permit-output.test.ts
 d02fbddef42d78d506c955b8fe0ca5e309783ae7c0c0f76fcadc5ec4e3ae44a5  app/packages/cli/src/commands/plugin/shared.ts
 7591e8bfd289c9ef1bd31e9cdb3db3881210d4fb4e58298f5b47355646737984  app/packages/cli/src/commands/plugin/update.ts
 3f4ca2691093824c00570b58fd40d5a7246a3dd3ab778c6eb66df0ee79e57c7f  app/packages/cli/src/commands/project/delete.ts
