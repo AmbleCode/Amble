@@ -18,6 +18,7 @@ import { join, relative, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkFoundationVersions } from '../bump-foundation-version.mjs';
 import speechIntegrity from '../../app/packages/server/src/server/speech/providers/local/sherpa/native-runtime/integrity.cjs';
+import { verifyPreparedGrammars, vendorRelative as grammarVendorRelative } from './prepared-grammars.mjs';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 // Windows' native resolver avoids repeated JavaScript ancestor probing for each
@@ -215,6 +216,14 @@ export function verifyFrozenSource(
       if (path === 'app/packages/app/android' && verifyAndroidInputs) {
         validateInputLinks(full);
         verifyAndroidInputs(full);
+        continue;
+      }
+      // The restored Markdown highlight grammars are accepted only when they equal the committed inventory.
+      if (
+        path === `${grammarVendorRelative}/grammars` ||
+        path === `${grammarVendorRelative}/tree-sitter`
+      ) {
+        verifyPreparedGrammars(stage);
         continue;
       }
       if (verifyAndroidBuildOutput?.(path, full)) {

@@ -124,3 +124,47 @@ test('the generated release block audit reads both signingConfig spellings', asy
   assert.equal(releaseSigningValue('    signingConfig = signingConfigs.debug\n'), 'signingConfigs.debug');
   assert.equal(releaseSigningValue('    minifyEnabled true\n'), undefined);
 });
+
+test('restored Markdown grammars are accepted only when they equal the committed inventory', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { verifyPreparedGrammars, writePreparedInventory, vendorRelative, inventoryRelative } = await import(
+    './lib/prepared-grammars.mjs'
+  );
+  const root = mkdtempSync(join(tmpdir(), 'grammar-inventory-'));
+  try {
+    const vendor = join(root, vendorRelative);
+    mkdirSync(join(vendor, 'grammars/json'), { recursive: true });
+    mkdirSync(join(vendor, 'tree-sitter/src'), { recursive: true });
+    writeFileSync(join(vendor, 'grammars/json/parser.c'), 'parser');
+    writeFileSync(join(vendor, 'grammars/.stamp'), 'stamp\n');
+    writeFileSync(join(vendor, 'tree-sitter/src/lib.c'), 'runtime');
+    mkdirSync(join(root, inventoryRelative, '..'), { recursive: true });
+    assert.equal(writePreparedInventory(root), 3);
+    assert.deepEqual(verifyPreparedGrammars(root, { required: true }), { present: true, files: 3 });
+    writeFileSync(join(vendor, 'grammars/extra.c'), 'x');
+    assert.throws(() => verifyPreparedGrammars(root), /differ from the committed inventory/);
+    rmSync(join(vendor, 'grammars/extra.c'));
+    writeFileSync(join(vendor, 'grammars/json/parser.c'), 'changed');
+    assert.throws(() => verifyPreparedGrammars(root), /parser\.c/);
+    writeFileSync(join(vendor, 'grammars/json/parser.c'), 'parser');
+    rmSync(join(vendor, 'tree-sitter'), { recursive: true });
+    assert.throws(() => verifyPreparedGrammars(root), /differ from the committed inventory/);
+    rmSync(join(vendor, 'grammars'), { recursive: true });
+    assert.deepEqual(verifyPreparedGrammars(root), { present: false, files: 0 });
+    assert.throws(() => verifyPreparedGrammars(root, { required: true }), /not restored/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the committed grammar inventory covers the grammars and the runtime, and nothing else', async () => {
+  const { readPreparedInventory, preparedRoots } = await import('./lib/prepared-grammars.mjs');
+  const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const { files } = readPreparedInventory(root);
+  assert.ok(files.length > 100);
+  assert.ok(files.every((file) => preparedRoots.some((name) => file.path.startsWith(name + '/'))));
+  assert.ok(files.some((file) => file.path === 'grammars/.stamp'));
+  assert.ok(files.some((file) => file.path === 'tree-sitter/src/lib.c'));
+});
