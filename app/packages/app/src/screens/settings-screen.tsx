@@ -1265,6 +1265,7 @@ function SidebarScopeHeader({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
+      aria-expanded={expanded}
       onPress={onToggle}
       testID={testID}
       style={sidebarStyles.scopeHeader}

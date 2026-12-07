@@ -84,6 +84,9 @@ const styles = StyleSheet.create((theme) => ({
   },
   icon: {
     flexShrink: 0,
+    // The glyph keeps its square frame in a squeezed header; only the label yields.
+    width: HOST_BADGE_ICON_SIZE,
+    height: HOST_BADGE_ICON_SIZE,
   },
   label: {
     color: theme.colors.foregroundMuted,
