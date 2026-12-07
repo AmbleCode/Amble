@@ -1,6 +1,7 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { openMobileAgentSidebar } from "../support/helpers/sidebar";
+import { FRESH_INSTALL_ROWS, expectSidebarOrder } from "../support/helpers/sidebar-nav-settings";
 
 test.use({ e2eSidebarRows: ["activity", "history"] });
 
@@ -34,22 +35,25 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await expect(visible(page, "sidebar-library")).toHaveAttribute("aria-current", "page");
   await expect(visible(page, "sidebar-search")).toBeVisible();
   await expect(page.getByTestId("amble-sidebar-identity")).toHaveCount(0);
+  // The default rows plus the two this spec turns on, evenly spaced.
+  await expectSidebarOrder(page, [...FRESH_INSTALL_ROWS, "activity", "history"]);
+  const rows = page.locator(
+    ["search", "global-new-workspace", "library", "schedules", "dots", "activity", "sessions"]
+      .map((id) => `[data-testid="sidebar-${id}"]:visible`)
+      .join(","),
+  );
+  const gaps = await rows.evaluateAll((found) =>
+    found
+      .map((row) => row.getBoundingClientRect())
+      .sort((a, b) => a.top - b.top)
+      .flatMap((box, index, boxes) => (index ? [box.top - boxes[index - 1].bottom] : [])),
+  );
+  expect(gaps).toHaveLength(6);
+  expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.5);
   // Search and collapse share the first row, giving projects the header space.
   // Footer controls remain at the window bottom.
   const collapseBounds = await visible(page, "sidebar-collapse").boundingBox();
   const searchBounds = await visible(page, "sidebar-search").boundingBox();
-  const libraryBounds = await visible(page, "sidebar-library").boundingBox();
-  const activityBounds = await visible(page, "sidebar-activity").boundingBox();
-  if (!searchBounds || !libraryBounds || !activityBounds)
-    throw new Error("Missing navigation rows");
-  expect(
-    Math.abs(
-      libraryBounds.y -
-        searchBounds.y -
-        searchBounds.height -
-        (activityBounds.y - libraryBounds.y - libraryBounds.height),
-    ),
-  ).toBeLessThan(0.5);
   const projectBounds = await visible(page, "sidebar-project-workspace-list-scroll").boundingBox();
   const footerBounds = await visible(page, "sidebar-footer-actions").boundingBox();
   expect(collapseBounds?.y).toBeGreaterThanOrEqual(0);
@@ -165,7 +169,9 @@ test("light theme, reduced motion, resizing and a short window", async ({
 }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() => {
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: "light" }));
+    // Keeps the sidebar rows this spec turns on.
+    const settings = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
+    localStorage.setItem("@paseo:app-settings", JSON.stringify({ ...settings, theme: "light" }));
   });
   const workspace = await withWorkspace({ prefix: "Harbor-kitchen-" });
   await page.setViewportSize({ width: 1280, height: 720 });

@@ -8,13 +8,35 @@ const APP_SETTINGS_KEY = "@paseo:app-settings";
 
 /** Persisted nav key -> the testID the app shell renders that item with. */
 const SHELL_ROW_TEST_IDS = {
-  "new-workspace": "sidebar-global-new-workspace",
-  history: "sidebar-sessions",
   search: "sidebar-search",
+  "new-workspace": "sidebar-global-new-workspace",
+  library: "sidebar-library",
   schedules: "sidebar-schedules",
+  dots: "sidebar-dots",
+  activity: "sidebar-activity",
+  artifacts: "sidebar-artifacts",
+  "shared-apps": "sidebar-shared-apps",
+  history: "sidebar-sessions",
 } as const;
 
 export type SidebarNavKey = keyof typeof SHELL_ROW_TEST_IDS;
+
+/** The rows a fresh install shows, in order. */
+export const FRESH_INSTALL_ROWS: SidebarNavKey[] = [
+  "search",
+  "new-workspace",
+  "library",
+  "schedules",
+  "dots",
+];
+
+/** The rows a fresh install keeps hidden, in the order Settings lists them after the shown ones. */
+export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = [
+  "activity",
+  "artifacts",
+  "shared-apps",
+  "history",
+];
 
 export interface SidebarNavPreference {
   key: string;
@@ -31,13 +53,8 @@ function settingsRow(page: Page, key: SidebarNavKey): Locator {
   return page.getByTestId(`sidebar-nav-item-${key}`);
 }
 
-function itemLabel(key: SidebarNavKey): string {
-  return {
-    "new-workspace": "New",
-    history: "History",
-    search: "Search",
-    schedules: "Schedules",
-  }[key];
+function itemLabel(key: "history" | "schedules"): string {
+  return { history: "History", schedules: "Schedules" }[key];
 }
 
 async function rowTop(locator: Locator): Promise<number | null> {
@@ -89,7 +106,7 @@ export async function moveSidebarNavItemUp(page: Page, key: SidebarNavKey): Prom
 
 export async function setSidebarNavItemVisible(
   page: Page,
-  key: SidebarNavKey,
+  key: "history" | "schedules",
   visible: boolean,
 ): Promise<void> {
   const toggle = settingsRow(page, key).getByRole("switch", {
@@ -112,15 +129,42 @@ export async function expectSidebarNavSettingsRow(
   await expect(toggle).toHaveAttribute("aria-checked", String(expected.visible));
 }
 
+/** Every row Settings lists for the header, shown or hidden, and nothing else. */
 export async function expectSidebarNavSettingsOrder(
   page: Page,
   keys: SidebarNavKey[],
 ): Promise<void> {
-  await expectVerticalOrder(keys, (key) => settingsRow(page, key), "sidebar nav settings rows");
+  const rows = page
+    .getByTestId("sidebar-nav-section-header")
+    .locator('[data-testid^="sidebar-nav-item-"]');
+  await expect
+    .poll(() => rows.evaluateAll((found) => found.map((row) => row.getAttribute("data-testid"))), {
+      message: "Expected sidebar nav settings rows in order",
+      timeout: 15_000,
+    })
+    .toEqual(keys.map((key) => `sidebar-nav-item-${key}`));
 }
 
+/** The navigation rows the app shell shows, top to bottom: exactly these and no others. */
 export async function expectSidebarOrder(page: Page, keys: SidebarNavKey[]): Promise<void> {
-  await expectVerticalOrder(keys, (key) => shellRow(page, key), "app shell sidebar rows");
+  const all = Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[];
+  await expect
+    .poll(
+      async () => {
+        const measured = await Promise.all(
+          all.map(async (key) => {
+            const shown = (await shellRow(page, key).count()) > 0;
+            return { key, top: shown ? await rowTop(shellRow(page, key)) : null };
+          }),
+        );
+        return measured
+          .filter((row): row is { key: SidebarNavKey; top: number } => row.top !== null)
+          .sort((a, b) => a.top - b.top)
+          .map((row) => row.key);
+      },
+      { message: "Expected app shell sidebar rows in order", timeout: 15_000 },
+    )
+    .toEqual(keys);
 }
 
 export async function expectSidebarItemHidden(page: Page, key: SidebarNavKey): Promise<void> {
