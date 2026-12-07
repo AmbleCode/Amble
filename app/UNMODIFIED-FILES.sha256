@@ -4938,6 +4938,7 @@ dd57a9ad55a5c33d4c5caade8b460e2c1a52f4d528f71dce0bf880cb2397664a  app/packages/s
 b027a63cf593d67c2f04bdc7b94b13dead41398cd62a66665253ff3a1c405b6c  app/packages/server/src/server/daemon-e2e/codex-catalog-version-timeout.real.e2e.test.ts
 74be8ae285d58b78aa91d1d7ead061db5ad592fe11376cb618c4d931e31258d6  app/packages/server/src/server/daemon-e2e/codex-custom-provider-archive.local.e2e.test.ts
 e1bcdabf49ba50e90d789acb1b62641d349cfbf1c1efb20b72de8f81486fb515  app/packages/server/src/server/daemon-e2e/codex-goal-mid-turn.real.e2e.test.ts
+b9c1a89f80ef6b2f81440f8172569f5a4408108ac0dda7cabaa6077ba7a7874e  app/packages/server/src/server/daemon-e2e/codex-model-reset.real.e2e.test.ts
 c3ea964eb340daddf7c980e27387fe3bfc8088eb0b2480ecca76f0a14a43fc54  app/packages/server/src/server/daemon-e2e/codex-rewind.real.e2e.test.ts
 d9205d1fe0e74b5ac4353f2d436124869acab9f9cb635d15b1a80099f25b2ec9  app/packages/server/src/server/daemon-e2e/codex-steer-starting.real.e2e.test.ts
 539ff8aaefc9ce3bb4efeb3702c8b1637818100d9ed3528b71c08a6eb1b57986  app/packages/server/src/server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts
