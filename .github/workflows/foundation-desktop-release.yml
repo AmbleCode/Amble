@@ -254,6 +254,8 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund
           npm run postinstall
+          # The packaging prerequisites require the locked source-map tooling, as the macOS and Windows lanes install it.
+          npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false
           node node_modules/electron/install.js
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js

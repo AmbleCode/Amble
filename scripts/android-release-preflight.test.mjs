@@ -181,3 +181,14 @@ test('both mobile lanes install the locked Skia libraries before building', asyn
     assert.ok(skia < text.indexOf(build), `${file} must install the Skia libraries before building`);
   }
 });
+
+test('desktop release lanes prepare their own packaging prerequisites', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (name) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
+  const release = read('foundation-desktop-release.yml');
+  const tooling = release.indexOf('source-map-policy/tooling');
+  assert.ok(tooling > 0 && tooling < release.indexOf('npm run build:desktop:linux:updates'));
+  const mac = read('foundation-macos-test.yml');
+  assert.ok(!mac.includes('gem install --no-document ruby-build'));
+  assert.match(mac, /ruby_build_commit=[0-9a-f]{40}\n/);
+});
