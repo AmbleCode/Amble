@@ -58,7 +58,7 @@ d8ce322df4a78a7eb62025f19f752d390c801de8937743444324032439922661  app/packages/a
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
 926f6b23489c3124a6f609df44e896bc8642a93dfdff89472dcc520e19e071ff  app/packages/app/e2e/browser/agent-consecutive-turns.spec.ts
 6525d19f4cbb76957adc4c225bb107fa5023114ca73a57695fe4674d28413593  app/packages/app/e2e/browser/agent-message-rewind.spec.ts
-511d63abe31b6bbcc5a876960827bc31fc76f4fbdd0c5b32a6aaeeee91781212  app/packages/app/e2e/browser/agent-message-submission.spec.ts
+25d42054f4b9830a0583a4b4d591cd959252664bed09f1f8f0f180794a04a851  app/packages/app/e2e/browser/agent-message-submission.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 55f121c6cfe8f3f8e31059d62f3134b457756d2916b096592a7b30de3ae9c44e  app/packages/app/e2e/browser/agent-profiles-picker.spec.ts
 7e32a23daa4a6c4dbb39c94b7bdfb7070f1c79b36be4ba3fdf528e932b036eee  app/packages/app/e2e/browser/agent-relative-time.spec.ts
