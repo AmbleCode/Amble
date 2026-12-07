@@ -746,14 +746,15 @@ function openConnectionDocumentation(url: string) {
   void Linking.openURL(url);
 }
 const styles = StyleSheet.create((theme) => ({
-  content: { gap: theme.spacing[6] },
+  content: { gap: theme.spacing[6], minWidth: 0 },
   tabs: {
     gap: theme.spacing[2],
+    minWidth: 0,
     paddingBottom: theme.spacing[4],
     borderBottomWidth: 1,
     borderColor: theme.colors.border,
   },
-  tabControl: { flexWrap: "wrap" },
+  tabControl: { flexWrap: "wrap", maxWidth: "100%", minWidth: 0 },
   footer: { justifyContent: "flex-end" },
   hidden: { display: "none" },
   body: {

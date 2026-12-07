@@ -28,6 +28,8 @@ interface Features {
   botResponsibilities: boolean;
   botConnections: boolean;
   botConnectionsV2: boolean;
+  botSync?: boolean;
+  botPages?: boolean;
 }
 interface Client {
   fetchAgent: ReturnType<
@@ -192,6 +194,9 @@ function host(chat: DotChat, model: string, supported = true) {
     botResponsibilities: supported,
     botConnections: true,
     botConnectionsV2: true,
+    // The fixture session is the owner's own device; owner-only copy depends on this.
+    botSync: true,
+    botPages: true,
   };
   let nextRequestId = 1;
   let loseCreateResponse = false;
@@ -334,6 +339,7 @@ async function prepareSave() {
   await page
     .getByRole("textbox", { name: "Next check", exact: true })
     .fill(new Date(Date.now() + 3600_000).toISOString());
+  await page.getByRole("button", { name: "Limits and sources", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Budget expiry", exact: true })
     .fill(new Date(Date.now() + 7200_000).toISOString());
