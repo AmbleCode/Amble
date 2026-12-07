@@ -2999,6 +2999,7 @@ e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/c
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
 d64948849aa2c3f37edf8b0e0a4253eafd86289e8564c25c6c4aaf7ac9e5fd85  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
 909b9179e17a79d8c1d8b7f27214a14751f0ba702aac8a80a856bf6b0b6e1f29  app/packages/cli/tests/48-cursor-inspect.test.ts
+f60b08c6bb49639d396281ce15b18ac48595c5fcbb363bb9383cba84d9d5c78d  app/packages/cli/tests/49-script-workspace.test.ts
 20cbf6c190e3214058503e37ab0c81d99bf396986211826fc5da8a17afd1327d  app/packages/cli/tests/e2e/agent-lifecycle.test.ts
 5d5961735f87d07aa21d68c1acc01b3428823a2fa26bca688ebecf4be0c463b1  app/packages/cli/tests/e2e/agent-send.test.ts
 9b0e0a5fadbe1426b25f8e5d200a434f61b07a664069e3787702af254f5b8a21  app/packages/cli/tests/e2e/opencode-invalid-model.test.ts
