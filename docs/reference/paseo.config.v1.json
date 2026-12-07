@@ -856,6 +856,26 @@
         "autoRestart": {
           "type": "boolean"
         },
+        "limitPolicy": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "string",
+              "enum": ["wait", "switch-then-wait", "switch", "ask"]
+            },
+            "workspaces": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": ["wait", "switch-then-wait", "switch", "ask"]
+              }
+            }
+          }
+        },
         "auth": {
           "type": "object",
           "properties": {
@@ -910,6 +930,7 @@
               "unloadChatsUnderMemoryPressure",
               "idleChatUnloadAfterMinutes",
               "autoRestart",
+              "limitPolicy",
               "auth"
             ]
           },

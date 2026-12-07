@@ -287,15 +287,7 @@ test("only the observed foreground dispatch receives its stable persisted schedu
   const expectedId = scheduleRunClientMessageId(f.schedule.id, run.id);
   expect(f.dispatch).toHaveBeenCalledWith(
     f.agent.id,
-    [
-      { type: "text", text: expect.stringContaining("Schedule fired") },
-      {
-        type: "text",
-        mimeType: "text/plain",
-        title: "Deferral details",
-        text: expect.any(String),
-      },
-    ],
+    expect.stringMatching(/^Schedule fired[\s\S]*\n\n\{"version":1,[\s\S]*<paseo-message /),
     expect.objectContaining({
       clientMessageId: expectedId,
       taskMode: "debug",

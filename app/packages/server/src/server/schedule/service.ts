@@ -33,7 +33,6 @@ export type {
   ScheduleResponsibilityAdmission,
   ScheduleResponsibilityLease,
 };
-import { formatSystemNotificationPrompt } from "../agent/agent-messages/index.js";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import type { ModelRetirement } from "@getpaseo/protocol/model-retirement";
 import { randomUUID } from "node:crypto";
@@ -79,6 +78,7 @@ export type {
 import { foldFeatureValues } from "../agent/option-controls.js";
 import {
   buildScheduleSendDetails,
+  buildScheduledNotification,
   buildScheduledPrompt,
   type ScheduleSendTrigger,
 } from "./send-details.js";
@@ -2048,9 +2048,9 @@ ${options.eventContext}`,
           agentId,
           (await this.inspect(schedule.id)).prompt,
         );
-    const wrappedPrompt = formatSystemNotificationPrompt(
-      [buildScheduleFireBody(schedule, runId), checklist?.notice].filter(Boolean).join("\n\n"),
-    );
+    const body = [buildScheduleFireBody(schedule, runId), checklist?.notice]
+      .filter(Boolean)
+      .join("\n\n");
     const savedRun = schedule.runs.find((run) => run.id === runId);
     if (!savedRun) throw new Error("SCHEDULE_RUN_TARGET_CHANGED");
     const sendDetails = buildScheduleSendDetails({
@@ -2080,7 +2080,7 @@ ${options.eventContext}`,
       const dispatch = await startAgentRun(
         attempt.controller(this.agentManager),
         agent.id,
-        buildScheduledPrompt(wrappedPrompt, sendDetails, continuation ? [continuation] : undefined),
+        buildScheduledNotification(body, sendDetails, continuation ? [continuation] : undefined),
         this.logger,
         options,
       );

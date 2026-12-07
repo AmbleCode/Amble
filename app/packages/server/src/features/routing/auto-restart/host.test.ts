@@ -15,6 +15,7 @@ import type {
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
 import { ScheduleService } from "../../../server/schedule/service.js";
+import { parseAgentMessage } from "../../../server/agent/agent-messages/index.js";
 import type { UsageWindow } from "@getpaseo/plugin/server/usage";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { LIMIT_POLICY_LABEL, type HostLimitPolicy } from "@getpaseo/protocol/limit-policy";
@@ -22,7 +23,6 @@ import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js";
 import {
   AUTO_RESTART_PROMPT,
-  CONTINUATION_DETAILS_TITLE,
   createAutoRestart,
   INTERRUPTED_SCHEDULE_RUN_ERROR,
   isAutoRestartSchedule,
@@ -442,14 +442,9 @@ test("a parent's continuation lists a waiting child without adding a plan for it
   f.moveTo(Date.parse(continuation!.nextRunAt!));
   await f.schedules().tick();
 
-  const prompt = JSON.parse(f.starts.at(-1)?.prompt ?? "[]") as Array<{
-    type: string;
-    title?: string;
-    text?: string;
-  }>;
-  const attachment = prompt.find((block) => block.title === CONTINUATION_DETAILS_TITLE);
-  expect(attachment).toBeTruthy();
-  const details = JSON.parse(attachment!.text!) as {
+  const message = parseAgentMessage(JSON.parse(f.starts.at(-1)?.prompt ?? '""') as string);
+  expect(message?.source).toEqual({ kind: "schedule" });
+  const details = JSON.parse(message!.text.split("\n\n").at(-1)!) as {
     source: string;
     resetsAt: string | null;
     children: Array<{ agentId: string; state: string; resetsAt?: string }>;
@@ -796,8 +791,9 @@ test("single: a message from the person cancels the wait", async () => {
   await expect(f.send()).rejects.toThrow();
   f.failures.set("p0", "socket hang up");
   await expect(f.sendFromPerson()).rejects.toThrow("socket hang up");
-  await vi.waitFor(async () => expect(await f.pending()).toEqual([]));
-  expect(f.background()).toEqual([]);
+  // The background list is cleared after the schedule file is removed, so wait for it first.
+  await vi.waitFor(() => expect(f.background()).toEqual([]));
+  expect(await f.pending()).toEqual([]);
 });
 
 test("single: the wait survives a restart and runs once after it", async () => {

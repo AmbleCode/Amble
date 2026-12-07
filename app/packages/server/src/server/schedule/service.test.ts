@@ -44,6 +44,7 @@ import {
 } from "./service.js";
 import { ScheduleStore } from "./store.js";
 import { scheduleRunClientMessageId } from "./live-run-cancellation.js";
+import { parseAgentMessage } from "../agent/agent-messages/index.js";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { ForegroundPromptStart } from "../agent/agent-run-state.js";
 import type {
@@ -1259,18 +1260,11 @@ describe("ScheduleService", () => {
       expect(steerOrReplace).toHaveBeenCalledTimes(1);
       const [calledAgentId, promptArg, optionsArg] = steerOrReplace.mock.calls[0]!;
       expect(calledAgentId).toBe(agent.id);
-      expect(promptArg).toEqual([
-        { type: "text", text: expect.stringContaining(`Schedule fired (id=${schedule.id}, run=`) },
-        {
-          type: "text",
-          mimeType: "text/plain",
-          title: "Deferral details",
-          text: expect.any(String),
-        },
-      ]);
-      const details = JSON.parse(
-        (promptArg as Array<{ type: string; text: string }>)[1]!.text,
-      ) as Record<string, unknown>;
+      // One marked message, so its echo and replay read as the schedule and not as a user row.
+      const message = parseAgentMessage(promptArg as string);
+      expect(message?.source).toEqual({ kind: "schedule" });
+      expect(message?.text).toContain(`Schedule fired (id=${schedule.id}, run=`);
+      const details = JSON.parse(message!.text.split("\n\n").at(-1)!) as Record<string, unknown>;
       expect(details).toMatchObject({
         version: 1,
         scheduleId: schedule.id,

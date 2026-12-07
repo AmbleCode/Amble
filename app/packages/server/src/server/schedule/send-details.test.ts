@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
 import {
   buildScheduleDeferralAttachment,
+  buildScheduledNotification,
   buildScheduleSendDetails,
   buildScheduledPrompt,
 } from "./send-details.js";
+import { parseAgentMessage } from "../agent/agent-messages/index.js";
 
 const base = {
   scheduleId: "schedule-1",
@@ -88,4 +90,20 @@ test("the attachment is a titled plain-text record and the prompt carries it aft
     { type: "text", text: "Check the deploy" },
     attachment,
   ]);
+});
+
+test("an existing chat gets one marked message with every attachment inside it", () => {
+  const details = buildScheduleSendDetails({
+    ...base,
+    scheduledFor: "2026-12-05T09:30:00.000Z",
+    sentAt: "2026-12-05T09:30:00.000Z",
+  });
+  const extra = { type: "text", mimeType: "text/plain", text: '{"children":[]}' } as const;
+
+  const message = parseAgentMessage(
+    buildScheduledNotification("Check the deploy", details, [extra]),
+  );
+
+  expect(message?.source).toEqual({ kind: "schedule" });
+  expect(message?.text).toBe(`Check the deploy\n\n${JSON.stringify(details)}\n\n${extra.text}`);
 });

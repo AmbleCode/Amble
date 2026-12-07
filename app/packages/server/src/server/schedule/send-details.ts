@@ -1,7 +1,8 @@
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
 import type { AgentPromptInput } from "../agent/agent-sdk-types.js";
-import { buildAgentPrompt } from "../agent/prompt-attachments.js";
+import { formatSystemNotificationPrompt } from "../agent/agent-messages/index.js";
+import { buildAgentPrompt, renderPromptAttachmentAsText } from "../agent/prompt-attachments.js";
 
 /** What caused a scheduled send to be delivered. */
 export type ScheduleSendTrigger = "schedule" | "usage-reset" | "manual" | "event";
@@ -67,11 +68,26 @@ export function buildScheduleDeferralAttachment(details: ScheduleSendDetails): A
   };
 }
 
-/** The schedule message body followed by its deferral and any extra attachments. */
+/** A new chat's schedule message followed by its deferral and any extra attachments. */
 export function buildScheduledPrompt(
   text: string,
   details: ScheduleSendDetails,
   extra: readonly AgentAttachment[] = [],
 ): AgentPromptInput {
   return buildAgentPrompt(text, undefined, [buildScheduleDeferralAttachment(details), ...extra]);
+}
+
+/**
+ * An existing chat receives one marked schedule message. Its attachments are rendered inside the
+ * mark, so a provider echo or replayed history still reads as that message and not as a user row.
+ */
+export function buildScheduledNotification(
+  body: string,
+  details: ScheduleSendDetails,
+  extra: readonly AgentAttachment[] = [],
+): string {
+  const attachments = [buildScheduleDeferralAttachment(details), ...extra];
+  return formatSystemNotificationPrompt(
+    [body, ...attachments.map(renderPromptAttachmentAsText)].join("\n\n"),
+  );
 }
