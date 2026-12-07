@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { UserComposerAttachment } from "@/attachments/types";
 import type { TextReplacement } from "@/composer/types";
 import type { DraftAgentControlsProps } from "@/composer/agent-controls";
+import type { MaterializedAgentProfile } from "@/agent-profiles";
 import type { DraftCommandTarget } from "@/agent-commands";
 import {
   useAgentFormState,
@@ -38,6 +40,8 @@ interface AgentInputDraftComposerOptions {
   initialServerId: string | null;
   initialValues?: CreateAgentInitialValues;
   initialProviderOptions?: Record<string, unknown>;
+  /** A choice saved for this draft. It sets this composer only, never the saved preferences. */
+  initialProfile?: { key: string; value: MaterializedAgentProfile };
   /** Which composer a plugin's `useComposer()` reports. */
   context?: "draft" | "new-workspace";
   isVisible?: boolean;
@@ -57,6 +61,8 @@ type DraftComposerState = UseAgentFormStateResult & {
   providerOptions: Record<string, unknown> | undefined;
   /** What plugins set on the agent this draft creates. */
   metadata: Record<string, JsonValue>;
+  /** False until `initialProfile` has been applied. */
+  initialProfileReady: boolean;
   agentControls: DraftAgentControlsProps;
   commandDraft: DraftCommandTarget;
 };
@@ -308,6 +314,21 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     },
     [applyProfileOptions, formState],
   );
+  const [appliedProfileKey, setAppliedProfileKey] = useState<string | null>(null);
+  const initialProfile = composerOptions?.initialProfile;
+  const initialProfileKey = initialProfile ? `${draftKey}:${initialProfile.key}` : null;
+  useEffect(() => {
+    if (!initialProfile || appliedProfileKey === initialProfileKey) return;
+    const { value } = initialProfile;
+    const applied = formState.applyProfileFromUser(value, {
+      persistPreferences: false,
+      requireExactModel: true,
+    });
+    if (!applied) return;
+    applyProfileOptions({ provider: value.provider, options: value.options });
+    setAppliedProfileKey(initialProfileKey);
+  }, [initialProfile, initialProfileKey, appliedProfileKey, formState, applyProfileOptions]);
+  const initialProfileReady = !initialProfile || appliedProfileKey === initialProfileKey;
   const setDraftThinking = useCallback(
     (thinkingOptionId: string) =>
       formState.setThinkingOptionFromUser(thinkingOptionId, retainLegacyUltracode()),
@@ -349,6 +370,7 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
       effectiveThinkingOptionId,
       providerOptions: draftOptions,
       metadata,
+      initialProfileReady,
       agentControls: buildDraftAgentControls({
         formState: draftForm,
         effectiveModelId,
@@ -375,6 +397,7 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     setDraftThinking,
     applyDraftAgentProfile,
     formState,
+    initialProfileReady,
     metadata,
     setMetadata,
     workingDir,
