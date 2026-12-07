@@ -148,6 +148,7 @@ export function BotsOverview({
         </View>
         <Button
           size={compact ? "md" : "sm"}
+          style={compact ? hubStyles.touch : undefined}
           leftIcon={newBotIcon}
           onPress={newDot}
           disabled={atLimit}

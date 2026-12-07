@@ -303,8 +303,11 @@ test.each([
       const fixture = await mount(width, mode, state);
       try {
         if (width === 390) {
-          const newBot = page.getByRole("button", { name: "New bot", exact: true }).element();
-          expect(newBot.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+          // Every button that makes a Bot at this width is touch sized (the overview's and the selector's).
+          const makers = page.getByRole("button", { name: "New bot", exact: true }).elements();
+          expect(makers.length).toBeGreaterThan(0);
+          for (const newBot of makers)
+            expect(newBot.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
         }
         // Park the pointer on neutral chrome so captures do not inherit a prior row hover.
         await page.getByTestId("song-current-title").hover();
@@ -686,6 +689,17 @@ test.each([false, true])(
         await expect
           .element(page.getByTestId("library-chat-composer"))
           .not.toHaveTextContent("Select model");
+      // Asynchronous reads (the persona's, the composer's) have finished before the DOM is kept.
+      await expect
+        .poll(
+          async () => {
+            const first = fixture.container.innerHTML;
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            return first === fixture.container.innerHTML;
+          },
+          { timeout: 5000 },
+        )
+        .toBe(true);
       const before = fixture.container.innerHTML;
       await act(async () => {
         registry.register(

@@ -55,6 +55,9 @@ vi.mock("@/runtime/host-runtime", () => {
     getClient: () => client,
     getHosts: () => composerHostEdges.hosts,
     acceptWorkspaceSnapshots: () => {},
+    // What the persona host observes: no runtime change ever arrives from this fake.
+    subscribeAll: () => () => {},
+    getSnapshot: () => null,
   };
   return {
     getHostRuntimeStore: () => store,
