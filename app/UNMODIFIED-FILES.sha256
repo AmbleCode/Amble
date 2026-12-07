@@ -191,7 +191,6 @@ f2a9225b8b4007e2c743543c64d5d7e9add7d813408a991824850b06fa6b3b93  app/packages/a
 4dce377d5dbf6ded2811f1743396bf75fce9eeb5dc0804de4912e5bb557b64de  app/packages/app/e2e/browser/pr-pane.spec.ts
 d5ff79db4f4731834bc8d4669efab8ef9c63e0ae624e9b27bb40d70b9b7c3b30  app/packages/app/e2e/browser/project-path-spaces.spec.ts
 caa84f7465efd65b87a7f473c3e836c499e103d0008ce62a5c16168ed817b089  app/packages/app/e2e/browser/project-status-badge.spec.ts
-7700d933df68cff7cdecac6dc51ff2dc78bd0f4eb1bc13a9177e75e689230b2e  app/packages/app/e2e/browser/projects-settings.spec.ts
 12755d71852a15ae40f8dafb36587259b8762a9f753f2c9a607f446ddceaa4b2  app/packages/app/e2e/browser/provider-catalog-icons.spec.ts
 553c1f7b42a62062e2c4044c995c0f180db821664868ec66d8561f8f268704da  app/packages/app/e2e/browser/provider-page-in-flight.spec.ts
 0ac934a5ed25df4ea7104aed18a08f8933e3c5e4af6dc8d518672d606d2a8273  app/packages/app/e2e/browser/provider-removal.spec.ts
@@ -461,7 +460,6 @@ bb5bd0f1ebf07dbda2683f6d9b3d04f4df0ec125ee0447c23103b16a80eeee1e  app/packages/a
 521ce8832e7288b3ed7457cef404844fa7303043ad7210b8f016f31ea27b7943  app/packages/app/e2e/support/helpers/project-grouping.ts
 539d27ad1d59a3d886376137894f67184d8de82453ec3f6c434610cf9766261b  app/packages/app/e2e/support/helpers/project-picker-fixture.ts
 55ebcb9895843b59b175c0bef750c0611302c8a8c10ece068916c94484f70dbc  app/packages/app/e2e/support/helpers/project-picker-ui.ts
-3ff511290e5c664d4671aa4509353a4977e8ad28299665f1ff41d96052932c50  app/packages/app/e2e/support/helpers/project-settings.ts
 4e853deddc0c0cd913e82b8b4ef8c5d7d1f49e9ef384b8ac8db0c038751e4a9e  app/packages/app/e2e/support/helpers/project-view-key.ts
 648e439ab32c12abae29a0e672fb3ac344a69d39b0845d9b95bf527cf86c432c  app/packages/app/e2e/support/helpers/provider-subagents.ts
 44e5d6f7c48aa41bd667c8cc8a771b79d30f8763a33becb04465968ac15acd27  app/packages/app/e2e/support/helpers/provider-update-failure.ts

@@ -114,6 +114,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-file-panels.spec.ts`
 - `packages/app/e2e/browser/plugin-hosts.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-panels.spec.ts`
+- `packages/app/e2e/browser/projects-settings.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
@@ -158,6 +159,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/plugin-requirements.ts`
 - `packages/app/e2e/support/helpers/plugin-sidebar-items.ts`
 - `packages/app/e2e/support/helpers/project-ownership.ts`
+- `packages/app/e2e/support/helpers/project-settings.ts`
 - `packages/app/e2e/support/helpers/replica-cache-perf.ts`
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`
 - `packages/app/e2e/support/helpers/seed-client.ts`
