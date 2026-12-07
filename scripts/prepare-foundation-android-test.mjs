@@ -74,8 +74,13 @@ export function preflight({ source, distribution }, read = readFileSync) {
     /const androidPackageId = development\s*\? "net.lyrestudio.lyre.debug"\s*:\s*"net.lyrestudio.lyre";/,
     'Review the independent Android production and debug identities.',
   );
+  // The android block spreads the base config and sets the production package; extra keys may follow.
+  assert.match(
+    identity,
+    /android:\s*\{\s*\.\.\.android,\s*package:\s*androidPackageId\b/,
+    'Review the production identity and removed upstream ownership.',
+  );
   for (const required of [
-    'android: { ...android, package: androidPackageId }',
     'const { eas: _eas, ...extra } = expo.extra;',
     'const { owner: _owner, ...expo } = config.expo;',
   ]) {

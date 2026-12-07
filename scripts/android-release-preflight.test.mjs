@@ -110,3 +110,17 @@ test('the CLI bin entry is committed executable, so installing dependencies leav
   const entry = spawnSync('git', ['ls-files', '-s', 'app/packages/cli/bin/paseo'], { encoding: 'utf8' });
   assert.match(entry.stdout, /^100755 /);
 });
+
+test('the Android source preflight accepts this repository, so a release build does not stop on a stale guard or legal manifest', async () => {
+  const { preflight } = await import('./prepare-foundation-android-test.mjs');
+  const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  assert.doesNotThrow(() => preflight({ source: root, distribution: 'play' }));
+});
+
+test('the generated release block audit reads both signingConfig spellings', async () => {
+  const { releaseSigningValue } = await import('./lib/foundation-android-candidate.mjs');
+  assert.equal(releaseSigningValue('    signingConfig = ambleUploadSigning\n'), 'ambleUploadSigning');
+  assert.equal(releaseSigningValue('    signingConfig null\n'), 'null');
+  assert.equal(releaseSigningValue('    signingConfig = signingConfigs.debug\n'), 'signingConfigs.debug');
+  assert.equal(releaseSigningValue('    minifyEnabled true\n'), undefined);
+});
