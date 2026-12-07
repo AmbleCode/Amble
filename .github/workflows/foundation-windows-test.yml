@@ -262,7 +262,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Set-Location $env:CONTROL
           # These tests and the payload audit run from this checkout, so it needs its own build-only parser.
-          npm ci --prefix scriptslibsource-map-policy	ooling --ignore-scripts --no-audit --no-fund --workspaces=false
+          npm ci --prefix scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false
           if ($LASTEXITCODE -ne 0) { throw 'Control source-map parser installation failed.' }
           $env:NODE_PATH = "$env:STAGE\app\node_modules"
           node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/package-foundation-windows.test.mjs scripts/audit-release-payload.test.mjs scripts/foundation-release-helpers.test.mjs 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\helper-tests.log"
