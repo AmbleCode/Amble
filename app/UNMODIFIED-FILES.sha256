@@ -3341,8 +3341,8 @@ dbe19d4515a33937e39cb844c132c926e422d5293198db1fce58c2bdd1c061aa  app/packages/p
 1a3fd7bee0e559dc5bb3eb1237d84deb2b2826d8d8a7a32916606405f94a434f  app/packages/plugin/src/index.ts
 9ce4e51b92e821d0b2d198fbdc2152d5e6c48a9ae82fed8d36088b24c9ca0306  app/packages/plugin/src/refs.ts
 1a33c6fa9182ecdd55013365333b5e68cbf206a3c85c58bf966bcd3376d6e8f4  app/packages/plugin/src/server/acp-internal/elicitation.test.ts
-4bdd5cad9627bd0f1b36a601850522ea901c31c00dd36928f10550a73c48cd6b  app/packages/plugin/src/server/acp-internal/tool-call-detail.ts
-85e929f62a42f9c00d2b9f9bfd343f330840da18c4bb77d1e7de489bf5300e65  app/packages/plugin/src/server/acp.test.ts
+0b0e2aef0b6918b07c69225eb85db9913e5b25945fb66da480073956b35bc410  app/packages/plugin/src/server/acp-internal/tool-call-detail.ts
+8c47aa7b1ab35c0c5a9de31dbb99602d1b69d76314747a80233484c2f1ac60b1  app/packages/plugin/src/server/acp.test.ts
 f751d603d6df4159b20deca8973a9aa170b5f32f88d52389669f9b5d7323ec10  app/packages/plugin/src/server/notifications.ts
 89c22dcc9a3a2deb6c9715924c81c35c52d19f2b1b09148dc280d7f64bf457fc  app/packages/plugin/src/server/process.test.ts
 567c45d3d0897674721cea9f23c9ef1bd30e2399e01861db4bb178d5cfd44559  app/packages/plugin/src/server/tunnel.ts
