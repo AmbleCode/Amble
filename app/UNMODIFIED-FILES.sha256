@@ -5786,8 +5786,8 @@ d3838bf228362a7e974fe2d565736279bbd1a36aaf14920d0511287992e64083  app/plugins/wo
 dbca441b779f6c3c45a5180b77f029b94c03d6dbda56d70a5eadb6cf00be782b  app/plugins/worktree-include/server/copy.ts
 92d58de607569cad5df45504b45e31602d35eee953c48002623d1fdc6023c56c  app/plugins/zai-usage-source/icon.svg
 e0a1a2e7fdcf51fd875c6cb44f3374fb198ac30193eb6f2829da2ac2e6ba22a6  app/plugins/zai-usage-source/index.server.ts
-65bb93b070993941da162eec8bf03a891e483d32a18f2ec9503c3033dccba7de  app/plugins/zai-usage-source/server/usage.test.ts
-d177b18e3aa84473011886d2517a96cdf3a9b7c541a8e0d3e8cf02d79cef8e49  app/plugins/zai-usage-source/server/usage.ts
+650412392667d32d2dfe5ebcd58d5a41ce7fba7c653fd99ff8e39d2d62a3eb9b  app/plugins/zai-usage-source/server/usage.test.ts
+baf4b1845afd00911f14f99378485fde60fc819410435050497791e3d88ae638  app/plugins/zai-usage-source/server/usage.ts
 6cb78455e1c55761fe052ef0df9a327a14dc21998a933ce66c704731ba96e595  app/plugins/zai-usage-source/shared/input.ts
 e994bade17de550521bf65948b57db32d701f7ed77687659d003ca6cfb2c0e3d  app/scripts/benchmark-terminal-latency.ts
 4eb82ea02be6c7a56d5ad1bbceb6cf4aaeaeac670c6480045141fdb695116cb3  app/scripts/build-apk.mjs
