@@ -715,7 +715,7 @@ c46732506698c7e1006f812b02593c31bd2e1382522d9e5f355ff46b69d8b478  app/packages/a
 f72a10902e2051aa79c65af6a3949c8dccb5fb682f75d68a353acad703642793  app/packages/app/src/agent-profiles/internal/profile-summary.ts
 12f6cfb60f6d260710438c413b58627bcf011dd3407b7bee63aef1ffc03233ef  app/packages/app/src/agent-profiles/internal/profile-write-queue.test.ts
 10583104e0bb5e54dd5af444b35390af3b3a4842b3160bf5de67571aca7864f1  app/packages/app/src/agent-profiles/internal/profile-write-queue.ts
-a58cc3e8420db058eb374c567a3a32886e5bfcf1bef11aa9728e3a7fab99e82f  app/packages/app/src/agent-profiles/internal/use-agent-profile-picker.ts
+3e0db514c56c9816e75c0755d0a3c8c6798bd50742ab0f14e6496cebf23c90e2  app/packages/app/src/agent-profiles/internal/use-agent-profile-picker.ts
 f1c378e1de3003c10047aecea8389413ef66dbfc56cae7b6bcf692591fe56d5d  app/packages/app/src/agent-profiles/internal/use-agent-profiles.ts
 5700606a8e36a98cf4efc79e4ff707d3e41da9b629fc02a4190019296840a821  app/packages/app/src/agent-profiles/internal/use-profile-form-inputs.ts
 b574df5f625a1ddb20201b9b287457c11f37e6d7ad58b867f1a33fa7758fe08b  app/packages/app/src/agent-profiles/internal/use-profile-form-model.ts
@@ -1414,7 +1414,7 @@ f6fa5338cc508132eae62254abc826c2f4c41ec4170f20cf45d81fd8663efd46  app/packages/a
 26a3f7c9bff78a4f44e6a2afbdbb433fcf2870b9658e1e57d342203faff580fc  app/packages/app/src/composer/after-paint-publication.test.ts
 736c92d7f65559b2431cd6e2f912777d2c79c7bb49c344b073ecfc6df89d7f13  app/packages/app/src/composer/after-paint-publication.ts
 2c6dbc127306eba1b71ee6e6bd1443c4e34bb9a0ec604d3e200c2cf9bbf99dbe  app/packages/app/src/composer/agent-composer/index.test.ts
-501809ef6a516761eefe27bd51fa39f0596db09af05ecaae2e4dfdddb6b445b0  app/packages/app/src/composer/agent-composer/index.ts
+f0d0ac87495dfd71e478bdd235ea5704b2a197a289fa4c3a26964d8a6b52fc4b  app/packages/app/src/composer/agent-composer/index.ts
 3b8dce624d620dc19ffbd4b93e0603d3ae7826249c87d3fd659ee0e78d3dbb4b  app/packages/app/src/composer/agent-controls/composer-control.browser.test.tsx
 409e1db5e29d4d5d28c45165634659f855e68c6a6e918607c140de7aadcc7474  app/packages/app/src/composer/agent-controls/control-items.tsx
 0232b19f39199e2328360b6d25519b32db247957400448c0ff59b7713aa83790  app/packages/app/src/composer/agent-controls/control.test.tsx
@@ -1423,8 +1423,9 @@ b68c3ada4edea8bf1b7a48ecff9df3b405d67fecdc7a461d64e505d7f6e59475  app/packages/a
 31fe3a365bcf82c852cf1be408f77c9bc2f27b9c93833b149f4bf91c4d6f60b2  app/packages/app/src/composer/agent-controls/layout-context.tsx
 df0daaadfdab4bfce673476bdc73bae6285d1bbf4148face3b9bcd5bce7ebe08  app/packages/app/src/composer/agent-controls/layout.test.ts
 a89baa0910e77ff0f809b0f7324549ced31f786fa3ab4cf8c5e4f753057f78d8  app/packages/app/src/composer/agent-controls/layout.ts
+11d33d391d6e4df7983c9099c9b3beb0feb8407f3cfca1180571ced902bedb8f  app/packages/app/src/composer/agent-controls/live-settings.browser.test.tsx
 887655e93f321350d710b78fd67a1881b4d289b9dd7b8da47a1f834deb09e692  app/packages/app/src/composer/agent-controls/mode-control.browser.test.tsx
-79386f2bbeaf8cdc3c52acfcec0df27fedffdc93b41fd4b65e2a1100b9e28783  app/packages/app/src/composer/agent-controls/mode-control.tsx
+c7c903c9c69aa62fa350fbef7c9dd76ed171cfa0e37260745dc96ba99bdc14ef  app/packages/app/src/composer/agent-controls/mode-control.tsx
 0a40b5e37ab3d22d5c234b45a2f6a0740b2b0e1626d281301453510aec6cced9  app/packages/app/src/composer/agent-controls/mode.test.ts
 3b3a8b43c935763f4d853219281dad72b813b372b9e31757eac636bf420e5394  app/packages/app/src/composer/agent-controls/mode.ts
 35463eb7a7176d60cd4a6423c316881b988c29d4f9a4ef4217c35a26775ccae5  app/packages/app/src/composer/agent-controls/model-loading.test.ts
@@ -1435,6 +1436,7 @@ ed5ce3ee092d21e94743207faa42b77081ee57f3b91426ea1a19a77872d077b5  app/packages/a
 abfa75bfd560c3a3100bca6a1fd4eac57c1d8214e06b961692700b5a1da71da8  app/packages/app/src/composer/agent-controls/sheet-control-layout.ts
 5175f75bfbff486e69a407f301777f709d168e70edfeefb57d98ed0872fa329a  app/packages/app/src/composer/agent-controls/sheet-home.tsx
 02af56038862c37862303beb9d951fac350777bafbb1efc84d7f9fe07fcdd7cb  app/packages/app/src/composer/agent-controls/utils.test.ts
+9096152c23d769abcad52115f288f624c8f1a38084e48f7f3f5fcadfeb912eb9  app/packages/app/src/composer/agent-mutations.ts
 0c73226d1a28f89aea58ee8e1878f202eb2c3d30984e2e57e4833f741793e8da  app/packages/app/src/composer/attachments/drop.test.ts
 242986156046eae59491740651c9ad3abc38d2b9b7fed50501427bb210042539  app/packages/app/src/composer/attachments/forge-item-key.ts
 9e378aa5409e787eecde64fa65e8047df930994a64381e41d55ff7c541d9929f  app/packages/app/src/composer/attachments/submit.ts
@@ -2279,6 +2281,8 @@ f8499c7611bd14b1556c2db07dc3f74f3ac7361b243f40e4c917dc8736760f72  app/packages/a
 292f4f5e9999749d7acd103f34adb1637b0f8debe16741bc2953e6cfb93890bc  app/packages/app/src/runtime/directory-sync/transaction.test.ts
 c30e8604ab5bedad60bf1d5bb97daec06d11ee204e402af94f073ca586a1d980  app/packages/app/src/runtime/directory-sync/transaction.ts
 7d416ace03b00b58a6334cf6a823a117c0a7f31bf8ad1a8a0d9db700db571a02  app/packages/app/src/runtime/directory-sync/workspace-replica.test.ts
+f8ad1b3268d02481c7502c1c1465fbc28fda758936abe5e7b37c7f5278ceedab  app/packages/app/src/runtime/entity-mutation-queue.test.ts
+d62e60b2307fc2e1c9505a67510b430476048ce955b1ee880c7d3670c6c7fa6d  app/packages/app/src/runtime/entity-mutation-queue.ts
 e6caacac2d4ff7976e0f8286796ca167b74c46d0c718960c85ac088113005657  app/packages/app/src/runtime/host-logger.test.ts
 b717707e35f58e8970aedaa394dabe031558a87efc54abc7528f3619357899c5  app/packages/app/src/runtime/host-logger.ts
 16115a50b14579de6f23966eef8427c4531b033c7371175137595d623b6760ab  app/packages/app/src/runtime/replica-cache/index.browser.test.ts
@@ -2444,7 +2448,7 @@ f76652ff53357117d6b534f798dbe22939fc882e4c3964b79e676a8eb38aa175  app/packages/a
 d611823b8529eac120828309a3e9323de6cb9c6724d12f4f0e6bf368d4049964  app/packages/app/src/stores/session-store-hooks/index.ts
 0b455facef84d2cad6349429b8790e22749df94ff1b5b3a6cb35fa1c8c91e450  app/packages/app/src/stores/session-store-hooks/selectors.test.ts
 3d1cc3e909fa81f0ac65b2c951fd7cc74fdf4005ce32f0c540c2d6779d9592f8  app/packages/app/src/stores/session-store-hooks/selectors.ts
-85227f5687d0175375fb0672e296b5f6deb57090a306934ce8dbbd5303360883  app/packages/app/src/stores/session-store.test.ts
+37a9a9d14fb42c0448b5694e01364514a6d5b2070a91a8627b4192c52fa0e9c4  app/packages/app/src/stores/session-store.test.ts
 dbd39619bb0b55afde046aae0bb0b56c108c2b6f39189d3e661cbc277592c5c5  app/packages/app/src/stores/unarchive-agent-store.ts
 dfbd4f321023bc92cc3ef9b315353255d847c5b24afe5b3a6f33e56e97de6d11  app/packages/app/src/stores/workspace-draft-submission-store.test.ts
 c67efda8c89c3110a99e6cfcb07984fff28329267b151059ed9cfe6e6c7378f2  app/packages/app/src/stores/workspace-layout-constants.ts
@@ -5101,7 +5105,7 @@ d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/s
 e03696369549fda44a76a4769d5c20e673b5d89e71c7b318236e32c59fa386af  app/packages/server/src/server/session.workspace-resolution-invariants.test.ts
 4a6cde3cf3f369c44160155b27ad9c089e0f728749e6e1c34e28d5b17f9e72dd  app/packages/server/src/server/session/agent-queue-source.ts
 57aa7eef48418ee0ef05e1591501f1d3120af0f1b63ebc7954b1d06c28039e9d  app/packages/server/src/server/session/agent-updates/agent-updates-service.test.ts
-3455449a254c74eb403ba48dc1f1159b569e90b86ce22c992365352f2d841432  app/packages/server/src/server/session/agent-updates/agent-updates-service.ts
+c5cb602f05d3dbcc0ca5e80dc9cd6e5f830e316b882199e6fdf66f77fd6ef6cc  app/packages/server/src/server/session/agent-updates/agent-updates-service.ts
 dce5ab89c84c8005a8ea17fcfec9aa5f64334db30be42d664271508287216be6  app/packages/server/src/server/session/checkout/checkout-session.test.ts
 7b6a8f7d49274c56b0d7a4217889602b0377f19a8aa3c413ab6917785e46ac13  app/packages/server/src/server/session/daemon/daemon-self-update-session-controller.test.ts
 7c1e9f3260460887974971ce9340273d404543f148749a18b2c23b9db1be8ed8  app/packages/server/src/server/session/daemon/daemon-self-update-session-controller.ts
