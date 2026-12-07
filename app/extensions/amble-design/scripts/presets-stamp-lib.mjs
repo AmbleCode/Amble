@@ -69,13 +69,19 @@ export async function stampPresets({ presetsDir, check = false, write = !check }
   const index = JSON.parse(indexText);
   const provenance = JSON.parse(provenanceText);
 
-  const itemsByKind = new Map(PRESET_KINDS.map((kind) => [kind, index.items.filter((item) => item.kind === kind)]));
+  const itemsByKind = new Map(
+    PRESET_KINDS.map((kind) => [kind, index.items.filter((item) => item.kind === kind)]),
+  );
   const problems = [];
   const changes = [];
 
   for (const kind of PRESET_KINDS) {
     const directory = path.join(presetsDir, kind);
-    const onDisk = sorted((await readdir(directory)).filter((file) => file.endsWith(".json")).map((file) => file.slice(0, -5)));
+    const onDisk = sorted(
+      (await readdir(directory))
+        .filter((file) => file.endsWith(".json"))
+        .map((file) => file.slice(0, -5)),
+    );
     const items = itemsByKind.get(kind) ?? [];
     const entries = provenance[PROVENANCE_KEYS[kind]] ?? [];
     const indexed = sorted(items.map((item) => item.id));
@@ -86,21 +92,26 @@ export async function stampPresets({ presetsDir, check = false, write = !check }
       continue;
     }
     if (JSON.stringify(onDisk) !== JSON.stringify(recorded)) {
-      problems.push(`${kind}: files on disk and provenance.json disagree (${diff(onDisk, recorded)})`);
+      problems.push(
+        `${kind}: files on disk and provenance.json disagree (${diff(onDisk, recorded)})`,
+      );
       continue;
     }
 
     for (const id of onDisk) {
       const text = await readFile(path.join(directory, `${id}.json`), "utf8");
       const doc = JSON.parse(text);
-      if (doc.schema !== PRESET_SCHEMA) problems.push(`${kind}/${id}: schema is ${JSON.stringify(doc.schema)}`);
+      if (doc.schema !== PRESET_SCHEMA)
+        problems.push(`${kind}/${id}: schema is ${JSON.stringify(doc.schema)}`);
       if (doc.id !== id) problems.push(`${kind}/${id}: id is ${JSON.stringify(doc.id)}`);
       if (doc.kind !== kind) problems.push(`${kind}/${id}: kind is ${JSON.stringify(doc.kind)}`);
 
       const item = items.find((candidate) => candidate.id === id);
       for (const field of SHARED_FIELDS) {
         if (JSON.stringify(item[field]) !== JSON.stringify(doc[field])) {
-          problems.push(`${kind}/${id}: index ${field} is ${JSON.stringify(item[field])}, preset has ${JSON.stringify(doc[field])}`);
+          problems.push(
+            `${kind}/${id}: index ${field} is ${JSON.stringify(item[field])}, preset has ${JSON.stringify(doc[field])}`,
+          );
         }
       }
 
@@ -122,10 +133,18 @@ export async function stampPresets({ presetsDir, check = false, write = !check }
     throw error;
   }
 
-  const counts = Object.fromEntries(PRESET_KINDS.map((kind) => [kind, (itemsByKind.get(kind) ?? []).length]));
+  const counts = Object.fromEntries(
+    PRESET_KINDS.map((kind) => [kind, (itemsByKind.get(kind) ?? []).length]),
+  );
   if (JSON.stringify(index.counts) !== JSON.stringify(counts)) {
     index.counts = counts;
-    changes.push({ kind: "index", id: "counts", from: "changed", to: JSON.stringify(counts), bytes: 0 });
+    changes.push({
+      kind: "index",
+      id: "counts",
+      from: "changed",
+      to: JSON.stringify(counts),
+      bytes: 0,
+    });
   }
 
   const nextIndex = `${JSON.stringify(index, null, 2)}\n`;

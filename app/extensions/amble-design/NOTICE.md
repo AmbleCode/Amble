@@ -115,8 +115,7 @@ reproduced.
 
 The 37 `marketplace-<id>` templates are the Amble Marketplace app and template
 listings (`apps/marketing/public/marketplace/catalog-v4.json`, revision
-2026101404), converted by the reviewed Amble recipe pipeline on November 5,
-2026. `scripts/import-marketplace-templates.mjs` imports the reviewed bundle of
+2026101404), converted by the reviewed Amble recipe pipeline on November 5, 2026. `scripts/import-marketplace-templates.mjs` imports the reviewed bundle of
 preset documents, verifies the marketplace contract and re-derives provenance;
 the conversion itself needs the marketing catalogue and the network and is not
 part of this tree. Each is one self-contained HTML document of at most 300,000

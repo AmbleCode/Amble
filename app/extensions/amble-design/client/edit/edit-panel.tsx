@@ -159,21 +159,34 @@ function Picked({ target }: { target: EditTarget }) {
   // text or style they report comes back through the same validated patch path as the form, so the
   // panel, the agent and the frame share one revision history and one set of refusals.
   useBridgeEvent("edit-text", (payload) => {
-    if (!document || saving || payload.selector !== target.selector || payload.tag !== target.tag) return;
+    if (!document || saving || payload.selector !== target.selector || payload.tag !== target.tag)
+      return;
     if (payload.after === payload.before) return;
     void commit([
-      { op: "text", selector: target.selector, tag: target.tag, from: payload.before, text: payload.after },
+      {
+        op: "text",
+        selector: target.selector,
+        tag: target.tag,
+        from: payload.before,
+        text: payload.after,
+      },
     ]);
   });
   useBridgeEvent("edit-style", (payload) => {
-    if (!document || saving || payload.selector !== target.selector || payload.tag !== target.tag) return;
+    if (!document || saving || payload.selector !== target.selector || payload.tag !== target.tag)
+      return;
     const problem = styleValueProblem(payload.property, payload.value);
     if (problem) {
       setError(problem);
       return;
     }
     void commit([
-      { op: "style", selector: target.selector, tag: target.tag, set: { [payload.property]: payload.value } },
+      {
+        op: "style",
+        selector: target.selector,
+        tag: target.tag,
+        set: { [payload.property]: payload.value },
+      },
     ]);
   });
 

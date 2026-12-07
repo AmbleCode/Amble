@@ -71,26 +71,68 @@ describe("in-frame edit messages", () => {
   test("accepts bounded inline text and toolbar styles, and nothing else", () => {
     expect(
       parseInbound(
-        inbound({ type: "edit-text", selector: "body > h1", tag: "h1", before: "Old", after: "New" }),
+        inbound({
+          type: "edit-text",
+          selector: "body > h1",
+          tag: "h1",
+          before: "Old",
+          after: "New",
+        }),
         NONCE,
       ),
     ).toEqual({ type: "edit-text", selector: "body > h1", tag: "h1", before: "Old", after: "New" });
     expect(
       parseInbound(
-        inbound({ type: "edit-style", selector: "body > h1", tag: "h1", property: "font-weight", value: "700" }),
+        inbound({
+          type: "edit-style",
+          selector: "body > h1",
+          tag: "h1",
+          property: "font-weight",
+          value: "700",
+        }),
         NONCE,
       ),
-    ).toEqual({ type: "edit-style", selector: "body > h1", tag: "h1", property: "font-weight", value: "700" });
+    ).toEqual({
+      type: "edit-style",
+      selector: "body > h1",
+      tag: "h1",
+      property: "font-weight",
+      value: "700",
+    });
 
     for (const bad of [
       { type: "edit-text", selector: "", tag: "h1", before: "a", after: "b" },
       { type: "edit-text", selector: "body > h1", tag: "<script>", before: "a", after: "b" },
       { type: "edit-text", selector: "body > h1", tag: "h1", before: 1, after: "b" },
       { type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "x".repeat(6000) },
-      { type: "edit-style", selector: "body > h1", tag: "h1", property: "position", value: "fixed" },
-      { type: "edit-style", selector: "body > h1", tag: "h1", property: "font-weight", value: "800" },
-      { type: "edit-style", selector: "body > h1", tag: "h1", property: "text-align", value: "justify" },
-      { type: "edit-style", selector: "x".repeat(2100), tag: "h1", property: "text-align", value: "left" },
+      {
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "position",
+        value: "fixed",
+      },
+      {
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "font-weight",
+        value: "800",
+      },
+      {
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "text-align",
+        value: "justify",
+      },
+      {
+        type: "edit-style",
+        selector: "x".repeat(2100),
+        tag: "h1",
+        property: "text-align",
+        value: "left",
+      },
     ]) {
       expect(parseInbound(inbound(bad), NONCE)).toBeNull();
     }
@@ -148,16 +190,38 @@ describe("hub in Edit mode", () => {
     target.attach(frame);
     const texts: string[] = [];
     const styles: string[] = [];
-    target.on("edit-text", (value) => texts.push(`${value.selector}:${value.before}>${value.after}`));
+    target.on("edit-text", (value) =>
+      texts.push(`${value.selector}:${value.before}>${value.after}`),
+    );
     target.on("edit-style", (value) => styles.push(`${value.property}=${value.value}`));
     const deliver = (message: Record<string, unknown>) =>
       target.handleMessage({ source: window, origin: "null", data: inbound(message) });
     deliver({ type: "ready" });
-    expect(deliver({ type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "b" })).toBe(false);
+    expect(
+      deliver({ type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "b" }),
+    ).toBe(false);
     target.setMode("edit");
-    expect(deliver({ type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "b" })).toBe(true);
-    expect(deliver({ type: "edit-style", selector: "body > h1", tag: "h1", property: "text-align", value: "center" })).toBe(true);
-    expect(deliver({ type: "edit-style", selector: "body > h1", tag: "h1", property: "position", value: "fixed" })).toBe(false);
+    expect(
+      deliver({ type: "edit-text", selector: "body > h1", tag: "h1", before: "a", after: "b" }),
+    ).toBe(true);
+    expect(
+      deliver({
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "text-align",
+        value: "center",
+      }),
+    ).toBe(true);
+    expect(
+      deliver({
+        type: "edit-style",
+        selector: "body > h1",
+        tag: "h1",
+        property: "position",
+        value: "fixed",
+      }),
+    ).toBe(false);
     expect(texts).toEqual(["body > h1:a>b"]);
     expect(styles).toEqual(["text-align=center"]);
   });

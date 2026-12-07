@@ -176,7 +176,13 @@ export function parseInbound(data: unknown, nonce: string): InboundMessage | nul
       if (typeof data.property !== "string" || typeof data.value !== "string") return null;
       const allowed = TOOLBAR_STYLES[data.property];
       if (!allowed || !allowed.includes(data.value)) return null;
-      return { type: "edit-style", selector, tag: data.tag, property: data.property, value: data.value };
+      return {
+        type: "edit-style",
+        selector,
+        tag: data.tag,
+        property: data.property,
+        value: data.value,
+      };
     }
     default:
       return null;

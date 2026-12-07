@@ -40,7 +40,9 @@ if (!source) {
   process.exit(2);
 }
 
-const files = (await readdir(source)).filter((file) => file.startsWith("marketplace-") && file.endsWith(".json")).sort();
+const files = (await readdir(source))
+  .filter((file) => file.startsWith("marketplace-") && file.endsWith(".json"))
+  .sort();
 if (files.length === 0) {
   console.error(`No marketplace-<id>.json files in ${source}.`);
   process.exit(2);
@@ -76,18 +78,27 @@ for (const file of files) {
     if (typeof html !== "string") {
       problems.push(`${at}: content must be a string`);
     } else {
-      if (html.length > MAX_HTML_CHARS) problems.push(`${at}: ${html.length} chars exceeds ${MAX_HTML_CHARS}`);
-      if (Buffer.byteLength(html, "utf8") > MAX_DOCUMENT_BYTES) problems.push(`${at}: document exceeds ${MAX_DOCUMENT_BYTES} bytes`);
+      if (html.length > MAX_HTML_CHARS)
+        problems.push(`${at}: ${html.length} chars exceeds ${MAX_HTML_CHARS}`);
+      if (Buffer.byteLength(html, "utf8") > MAX_DOCUMENT_BYTES)
+        problems.push(`${at}: document exceeds ${MAX_DOCUMENT_BYTES} bytes`);
       if (html.includes("\r\n")) problems.push(`${at}: content must use LF`);
       const comment = /<!--([\s\S]*?)-->/u.exec(html)?.[1] ?? "";
-      if (!comment.includes(MIT_TEXT)) problems.push(`${at}: leading HTML comment must carry the MIT notice`);
+      if (!comment.includes(MIT_TEXT))
+        problems.push(`${at}: leading HTML comment must carry the MIT notice`);
       if (!/<html\b/iu.test(html)) problems.push(`${at}: content must be an HTML document`);
     }
   }
-  if (typeof doc.notice !== "string" || !doc.notice.includes(MIT_TEXT)) problems.push(`${at}: notice must carry the MIT text`);
-  if (typeof doc.modification !== "string" || doc.modification.length <= 80) problems.push(`${at}: modification must explain the adapter`);
-  if (!doc.source || !COMMIT.test(doc.source.commit ?? "")) problems.push(`${at}: source.commit must be a 40-character sha`);
-  if (typeof doc.source?.repository !== "string" || !doc.source.repository.startsWith("https://github.com/")) {
+  if (typeof doc.notice !== "string" || !doc.notice.includes(MIT_TEXT))
+    problems.push(`${at}: notice must carry the MIT text`);
+  if (typeof doc.modification !== "string" || doc.modification.length <= 80)
+    problems.push(`${at}: modification must explain the adapter`);
+  if (!doc.source || !COMMIT.test(doc.source.commit ?? ""))
+    problems.push(`${at}: source.commit must be a 40-character sha`);
+  if (
+    typeof doc.source?.repository !== "string" ||
+    !doc.source.repository.startsWith("https://github.com/")
+  ) {
     problems.push(`${at}: source.repository must be a GitHub URL`);
   }
   docs.push({ id, text, file });
@@ -109,7 +120,9 @@ for (const { id, text, file } of docs) {
   }
   if (current === text) continue;
   if (check) {
-    problems.push(`${file}: ${current === null ? "not present in presets/template" : "differs from the bundle"}`);
+    problems.push(
+      `${file}: ${current === null ? "not present in presets/template" : "differs from the bundle"}`,
+    );
     continue;
   }
   await copyFile(path.join(source, file), destination);

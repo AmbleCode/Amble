@@ -15,7 +15,9 @@ const check = process.argv.includes("--check");
 try {
   const result = await stampPresets({ presetsDir, check, write: !check });
   for (const change of result.changes) {
-    console.log(`${change.kind}/${change.id}: ${change.from} -> ${change.to} (${change.bytes} bytes)`);
+    console.log(
+      `${change.kind}/${change.id}: ${change.from} -> ${change.to} (${change.bytes} bytes)`,
+    );
   }
   console.log(
     JSON.stringify({

@@ -12,7 +12,8 @@ function fixture(): string {
   roots.push(root);
   const presets = path.join(root, "presets");
   mkdirSync(path.join(presets, "system"), { recursive: true });
-  for (const kind of ["skill", "template", "craft", "scaffold"]) mkdirSync(path.join(presets, kind), { recursive: true });
+  for (const kind of ["skill", "template", "craft", "scaffold"])
+    mkdirSync(path.join(presets, kind), { recursive: true });
   const preset = {
     schema: "amble-design-preset/1",
     id: "demo",
@@ -24,7 +25,11 @@ function fixture(): string {
     fileCount: 1,
     entry: "DESIGN.md",
     creatable: false,
-    source: { repository: "https://github.com/example/demo", commit: "a".repeat(40), path: "design-systems/demo" },
+    source: {
+      repository: "https://github.com/example/demo",
+      commit: "a".repeat(40),
+      path: "design-systems/demo",
+    },
     modification: "None.",
     files: [{ path: "DESIGN.md", mediaType: "text/markdown", content: "# Demo\n" }],
   };
@@ -64,8 +69,24 @@ function fixture(): string {
       commit: "a".repeat(40),
       license: "Apache-2.0",
       importedAt: "2026-12-07",
-      sources: [{ name: "Demo", repository: "https://github.com/example/demo", commit: "a".repeat(40), license: "Apache-2.0", catalogue: ["design-systems"] }],
-      systems: [{ id: "demo", license: "Apache-2.0", files: ["DESIGN.md"], sha256: "0".repeat(64), bytes: 1 }],
+      sources: [
+        {
+          name: "Demo",
+          repository: "https://github.com/example/demo",
+          commit: "a".repeat(40),
+          license: "Apache-2.0",
+          catalogue: ["design-systems"],
+        },
+      ],
+      systems: [
+        {
+          id: "demo",
+          license: "Apache-2.0",
+          files: ["DESIGN.md"],
+          sha256: "0".repeat(64),
+          bytes: 1,
+        },
+      ],
       skills: [],
       templates: [],
       craft: [],
@@ -86,9 +107,9 @@ describe("preset provenance stamp", () => {
     const result = await stampPresets({ presetsDir, check: true, write: false });
     expect(result.stale).toBe(true);
     expect(result.changes.map((change) => change.id)).toEqual(["demo"]);
-    expect(JSON.parse(readFileSync(path.join(presetsDir, "provenance.json"), "utf8")).systems[0].sha256).toBe(
-      "0".repeat(64),
-    );
+    expect(
+      JSON.parse(readFileSync(path.join(presetsDir, "provenance.json"), "utf8")).systems[0].sha256,
+    ).toBe("0".repeat(64));
   });
 
   test("stamping derives the digest from the file bytes and is idempotent", async () => {
@@ -110,14 +131,22 @@ describe("preset provenance stamp", () => {
   test("refuses to invent provenance for a file that has no entry", async () => {
     const presetsDir = fixture();
     writeFileSync(path.join(presetsDir, "system", "extra.json"), "{}\n", "utf8");
-    await expect(stampPresets({ presetsDir, check: true, write: false })).rejects.toThrow(/disagree/u);
+    await expect(stampPresets({ presetsDir, check: true, write: false })).rejects.toThrow(
+      /disagree/u,
+    );
   });
 
   test("refuses to stamp over metadata the index and the wrapper disagree on", async () => {
     const presetsDir = fixture();
     const index = JSON.parse(readFileSync(path.join(presetsDir, "index.json"), "utf8"));
     index.items[0].name = "Renamed in the index only";
-    writeFileSync(path.join(presetsDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf8");
-    await expect(stampPresets({ presetsDir, check: true, write: false })).rejects.toThrow(/index name/u);
+    writeFileSync(
+      path.join(presetsDir, "index.json"),
+      `${JSON.stringify(index, null, 2)}\n`,
+      "utf8",
+    );
+    await expect(stampPresets({ presetsDir, check: true, write: false })).rejects.toThrow(
+      /index name/u,
+    );
   });
 });
