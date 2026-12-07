@@ -11007,10 +11007,6 @@ export class AgentManager {
         event.turnId,
         providerPromptText !== undefined ? { providerPromptText } : undefined,
       );
-      if (item.type === "user_message") {
-        agent.lastUserMessageAt = new Date();
-        this.emitState(agent);
-      }
       flags.shouldNotifyWaiters = true;
     }
   }
@@ -11378,6 +11374,13 @@ export class AgentManager {
           options?.onRecorded?.();
           this.publishTimelineEvent(agentId, event, commit);
           if (options?.notifyWaiters) this.notifyForegroundTurnWaiters(agentId, event);
+          if (item.type === "user_message") {
+            const agent = this.agents.get(agentId);
+            if (agent) {
+              agent.lastUserMessageAt = new Date();
+              this.emitState(agent);
+            }
+          }
           if (
             item.type === "tool_call" &&
             item.status === "completed" &&
@@ -11643,7 +11646,6 @@ export class AgentManager {
       ...(options?.rejected ? { rejected: true } : {}),
       onRecorded: () => {
         this.touchUpdatedAt(agent);
-        if (item.type === "user_message") agent.lastUserMessageAt = new Date();
       },
     });
   }
