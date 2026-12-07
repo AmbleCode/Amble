@@ -384,4 +384,7 @@ export const ar: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "هذه المحادثة غير موجودة على هذا الجهاز.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "تتجاوز هذه المسودة 16,000 حرف. CHORDS_EXTENSION_INVALID",
+  "Start": "ابدأ",
+  "Hide": "إخفاء",
+  "Start puts this in your message. It is not sent until you send it.": "يضع «ابدأ» هذا في رسالتك. لا يُرسل حتى ترسله أنت.",
 };

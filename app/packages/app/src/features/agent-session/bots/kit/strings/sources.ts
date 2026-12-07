@@ -354,6 +354,9 @@ export const SOURCES = [
   "Projects",
   "This conversation is not on this device.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID",
+  "Start",
+  "Hide",
+  "Start puts this in your message. It is not sent until you send it.",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

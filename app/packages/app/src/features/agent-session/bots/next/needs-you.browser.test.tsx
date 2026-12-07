@@ -18,6 +18,11 @@ import { reportSessionChanged } from "../seams/auth";
 import * as answers from "../seams/bindings/approvals";
 import { bindSeamHost, type SeamClient, type SeamQuestion } from "../seams/host";
 import { PERSON_PRESS_REQUIRED, takePersonPress } from "../seams/person";
+import {
+  getDeviceCheckInDismissals,
+  resetDeviceCheckInDismissalsForTests,
+} from "../check-ins/dismissals";
+import { dotsRepository } from "../device-store";
 import { setKeyStoreForTests } from "../seams/storage";
 import { BotsFrame } from "./frame";
 
@@ -106,6 +111,17 @@ vi.mock("../start-composer", () => ({
 }));
 vi.mock("../conversation-panel", () => ({ BotsConversationPanel: () => null }));
 
+const staging = vi.hoisted(() => ({
+  calls: [] as unknown[],
+  result: "staged" as "staged" | "already-staged",
+}));
+vi.mock("../check-ins/work-on-it", () => ({
+  stageWorkOnIt: async (input: unknown) => {
+    staging.calls.push(input);
+    return staging.result;
+  },
+}));
+
 const WRITER_AGENT = "11111111-1111-4111-8111-111111111111";
 const SCOUT_AGENT = "22222222-2222-4222-8222-222222222222";
 const STORE_INPUT = { questions: [{ header: "Store", question: "Which store?" }] };
@@ -125,6 +141,8 @@ let questions: SeamQuestion[] = [];
 /** The request as the host itself holds it, read again before a question is answered. */
 let pendingKind: "question" | "tool" = "question";
 let sent: unknown[][] = [];
+/** What the host recorded for the check-ins on the Bots' chats: the output of each one's newest run. */
+let checkInRuns: Record<string, string> = {};
 let cleanup: (() => Promise<void>) | null = null;
 
 /** What reached the host that answers or decides something. */
@@ -140,6 +158,10 @@ beforeEach(() => {
   // No press carries over from another case.
   takePersonPress();
   sent = [];
+  checkInRuns = {};
+  staging.calls = [];
+  staging.result = "staged";
+  resetDeviceCheckInDismissalsForTests();
   pendingKind = "question";
   approvals = [
     {
@@ -193,6 +215,42 @@ beforeEach(() => {
         ],
       },
     }),
+    scheduleList: async () => ({
+      error: null,
+      schedules: Object.keys(checkInRuns).map((agentId) => ({
+        id: `s-${agentId}`,
+        name: `Check-in: Weekly brief ${agentId === WRITER_AGENT ? "" : "prices"}`.trim(),
+        prompt: "p",
+        cadence: { type: "every", everyMs: 3_600_000 },
+        target: { type: "agent", agentId },
+        status: "active",
+        createdAt: "2026-11-22T08:00:00.000Z",
+        updatedAt: "2026-11-22T08:00:00.000Z",
+        nextRunAt: null,
+        lastRunAt: null,
+      })),
+    }),
+    scheduleInspect: async ({ id }: { id: string }) => {
+      const agentId = id.slice(2);
+      return {
+        error: null,
+        schedule: {
+          id,
+          runs: [
+            {
+              id: "r1",
+              scheduledFor: "2026-11-22T09:00:00.000Z",
+              startedAt: "2026-11-22T09:00:00.000Z",
+              endedAt: "2026-11-22T09:00:30.000Z",
+              status: "succeeded",
+              agentId,
+              output: checkInRuns[agentId] ?? "",
+              error: null,
+            },
+          ],
+        },
+      };
+    },
     songOwnerApprovals: async (request: { action: string; approvalId?: string }) => {
       sent.push(["songOwnerApprovals", request]);
       if (request.action === "decide") {
@@ -242,6 +300,18 @@ function device(): DotsData {
     dots: [
       { id: "writer", name: "Writer", instructions: "", spaceId: null },
       { id: "scout", name: "Scout", instructions: "", spaceId: null, mascot: "creature-penguin" },
+    ],
+    chats: [
+      {
+        draftId: "c1",
+        dotId: "writer",
+        pageId: null,
+        title: "Notes",
+        createdAt: 1,
+        serverId: "host",
+        workspaceId: "w",
+        agentId: WRITER_AGENT,
+      },
     ],
   };
 }
@@ -738,4 +808,59 @@ describe("Needs you in the new layout", () => {
       expect(answered()).toEqual([]);
     });
   }
+});
+
+describe("Needs you: check-in offers", () => {
+  const RUN = "Looked at the brief.\nNeeds you: Approve the Friday budget line";
+  for (const width of [1440, 390]) {
+    it(`lists what a check-in found, and Start only stages it unsent (${width}px)`, async () => {
+      checkInRuns = { [WRITER_AGENT]: RUN };
+      await dotsRepository.load();
+      expect(dotsRepository.change(() => device())).toBe(true);
+      const mounted = await mountAtNeedsYou(width);
+      await mounted.listsRead();
+      await expect.element(page.getByText("Approve the Friday budget line")).toBeVisible();
+      await expect.element(page.getByText("From check-ins")).toBeVisible();
+      await expect
+        .element(
+          page.getByText("Start puts this in your message. It is not sent until you send it."),
+        )
+        .toBeVisible();
+      expect(staging.calls).toEqual([]);
+      buttonsNamed("Start")[0]!.click();
+      await expect.poll(() => staging.calls.length).toBe(1);
+      expect(staging.calls[0]).toMatchObject({
+        serverId: "host",
+        item: { subject: "Weekly brief", text: "Approve the Friday budget line" },
+      });
+      // Nothing reached the Bot: no message was sent and nothing was answered.
+      expect(sent.filter(([method]) => method === "sendAgentMessage")).toEqual([]);
+      expect(answered()).toEqual([]);
+      await expect.poll(() => page.getByText("Approve the Friday budget line").query()).toBeNull();
+    });
+  }
+
+  it("Hide is remembered on this device and sends nothing", async () => {
+    checkInRuns = { [WRITER_AGENT]: RUN };
+    await dotsRepository.load();
+    expect(dotsRepository.change(() => device())).toBe(true);
+    const mounted = await mountAtNeedsYou();
+    await mounted.listsRead();
+    await expect.element(page.getByText("Approve the Friday budget line")).toBeVisible();
+    buttonsNamed("Hide")[0]!.click();
+    await expect.poll(() => page.getByText("Approve the Friday budget line").query()).toBeNull();
+    expect(staging.calls).toEqual([]);
+    expect(answered()).toEqual([]);
+    expect(getDeviceCheckInDismissals().getSnapshot().size).toBe(1);
+  });
+
+  it("lists nothing for a run that needs nothing, or a check-in the person has not got", async () => {
+    checkInRuns = { [WRITER_AGENT]: "All good.\nNeeds you: nothing" };
+    const mounted = await mountAtNeedsYou();
+    await mounted.listsRead();
+    await expect
+      .element(page.getByText("Which store?").or(page.getByText("Use the browser")))
+      .toBeVisible();
+    expect(page.getByText("From check-ins").query()).toBeNull();
+  });
 });

@@ -378,4 +378,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "此对话不在此设备上。",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "此草稿超过 16,000 个字符。CHORDS_EXTENSION_INVALID",
+  "Start": "开始",
+  "Hide": "隐藏",
+  "Start puts this in your message. It is not sent until you send it.": "“开始”会把这段内容放进你的消息。你发送之前不会发出。",
 };

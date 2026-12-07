@@ -400,4 +400,7 @@ export const fr: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Cette conversation n’est pas sur cet appareil.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Ce brouillon dépasse 16 000 caractères. CHORDS_EXTENSION_INVALID",
+  "Start": "Commencer",
+  "Hide": "Masquer",
+  "Start puts this in your message. It is not sent until you send it.": "Commencer l'ajoute à ton message. Rien n'est envoyé tant que tu ne l'envoies pas.",
 };

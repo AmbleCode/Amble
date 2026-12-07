@@ -393,4 +393,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "この会話はこのデバイスにはありません。",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "この下書きは16,000文字を超えています。CHORDS_EXTENSION_INVALID",
+  "Start": "開始",
+  "Hide": "非表示",
+  "Start puts this in your message. It is not sent until you send it.": "「開始」すると、これがあなたのメッセージに入ります。あなたが送信するまで送られません。",
 };

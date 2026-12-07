@@ -388,4 +388,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "이 대화는 이 기기에 없습니다.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "이 초안이 16,000자를 초과합니다. CHORDS_EXTENSION_INVALID",
+  "Start": "시작",
+  "Hide": "숨기기",
+  "Start puts this in your message. It is not sent until you send it.": "시작하면 이 내용이 내 메시지에 들어갑니다. 직접 보내기 전에는 전송되지 않습니다.",
 };

@@ -85,7 +85,7 @@ describe("the parity list", () => {
 
   it("records the rows that slices moved: each is covered with a proof, or says what is missing", () => {
     // Per-tool Enabled and Ask first (the tool review) and the Slack tools review.
-    for (const id of ["R14", "R37", "R39", "R40", "R41", "R43", "R45", "R47", "R63", "R90"])
+    for (const id of ["R14", "R33", "R37", "R39", "R40", "R41", "R43", "R45", "R47", "R63", "R90"])
       expect(row(manifest, id).status, id).toBe("covered");
     // The catalog and presets sections are mounted by neither layout: partial, with the reason.
     expect(row(manifest, "R44").status).toBe("partial");

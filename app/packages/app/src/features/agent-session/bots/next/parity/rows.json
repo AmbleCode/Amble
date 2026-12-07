@@ -451,14 +451,18 @@
     {
       "id": "R33",
       "title": "Check-in offers never send; dismissals",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:check-ins/offer-model.test.ts",
         "bots:check-ins/model.test.ts",
-        "bots:seams/seams.test.ts"
+        "bots:seams/seams.test.ts",
+        "bots:next/needs-you.browser.test.tsx",
+        "bots:next/routines.browser.test.tsx",
+        "bots:seams/routine-list.test.ts"
       ],
-      "missing": "Check-in items for Needs you are stubbed empty and Start and Hide are refused. Check-ins appear as schedule rows. The settings-pane check-ins section is shared and untested under the new frame."
+      "missing": "",
+      "caveat": "The new layout has no settings-pane check-ins section: its check-ins are Routines rows (routines.browser, routine-list) and Needs you lists what the newest run of each said needs the person. Start stages the text unsent and sends nothing; Hide is remembered on this device."
     },
     {
       "id": "R34",

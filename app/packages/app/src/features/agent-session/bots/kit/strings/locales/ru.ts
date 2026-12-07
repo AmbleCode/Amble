@@ -395,4 +395,7 @@ export const ru: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Этого разговора нет на этом устройстве.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Этот черновик превышает 16 000 символов. CHORDS_EXTENSION_INVALID",
+  "Start": "Начать",
+  "Hide": "Скрыть",
+  "Start puts this in your message. It is not sent until you send it.": "«Начать» добавляет это в ваше сообщение. Оно не отправляется, пока вы сами его не отправите.",
 };

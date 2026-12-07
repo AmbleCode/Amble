@@ -395,4 +395,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Esta conversa não está neste dispositivo.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Este rascunho excede 16.000 caracteres. CHORDS_EXTENSION_INVALID",
+  "Start": "Começar",
+  "Hide": "Ocultar",
+  "Start puts this in your message. It is not sent until you send it.": "Começar coloca isto na sua mensagem. Nada é enviado até você enviar.",
 };
