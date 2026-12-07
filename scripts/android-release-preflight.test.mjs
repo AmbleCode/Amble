@@ -181,9 +181,11 @@ test('both mobile lanes install the locked Skia libraries before building', asyn
     ['.github/workflows/mobile-release.yml', 'npm run build:app-deps'],
   ]) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    const skia = text.indexOf('react-native-skia/scripts/install-libs.js');
+    // In the iOS workflow only the build job itself is in scope.
+    const lane = file.endsWith('mobile-release.yml') ? text.slice(text.indexOf('IOS_DISTRIBUTION: app-store')) : text;
+    const skia = lane.indexOf('react-native-skia/scripts/install-libs.js');
     assert.ok(skia > 0, `${file} must install the Skia libraries`);
-    assert.ok(skia < text.indexOf(build), `${file} must install the Skia libraries before building`);
+    assert.ok(skia < lane.indexOf(build), `${file} must install the Skia libraries before building`);
   }
 });
 
@@ -203,11 +205,13 @@ test('desktop release lanes prepare their own packaging prerequisites', async ()
   assert.match(mac, /ruby_build_commit=[0-9a-f]{40}\n/);
 });
 
-test('the iOS lane builds the server declarations before the app type-check', async () => {
-  const { readFileSync } = await import('node:fs');
+test('the iOS build waits for the app type-check, which runs where it fits in memory', () => {
   const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8');
-  const server = text.indexOf('tsc -p tsconfig.server.json');
-  assert.ok(server > 0 && server < text.indexOf('npm run typecheck --workspace=@getpaseo/app'));
+  const job = text.slice(text.indexOf('  ios-types:'), text.indexOf('[plan, checks, ios-number, ios-types]'));
+  assert.ok(job.includes('runs-on: ubuntu-24.04'));
+  const server = job.indexOf('tsc -p tsconfig.server.json');
+  assert.ok(server > 0 && server < job.indexOf('npm run typecheck --workspace=@getpaseo/app'));
+  assert.ok(text.includes('needs: [plan, checks, ios-number, ios-types]'));
 });
 
 test('the Android Metro bundle gets the reviewed 8 GiB heap from the packager, not the workflow', async () => {
