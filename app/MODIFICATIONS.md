@@ -1750,9 +1750,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-offline-recognizer.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-onnx-node-loader.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-runtime-env.ts`
+- `packages/server/src/server/speech/providers/local/sherpa/silero-vad-session.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/speech-download.e2e.test.ts`
 - `packages/server/src/server/speech/providers/local/worker-client.test.ts`
 - `packages/server/src/server/speech/providers/local/worker-client.ts`
+- `packages/server/src/server/speech/providers/local/worker-paths.test.ts`
+- `packages/server/src/server/speech/providers/local/worker-paths.ts`
 - `packages/server/src/server/speech/providers/local/worker-process.ts`
 - `packages/server/src/server/speech/providers/local/worker-protocol.ts`
 - `packages/server/src/server/speech/providers/openai/stt.test.ts`

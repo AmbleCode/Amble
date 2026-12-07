@@ -5199,7 +5199,6 @@ bcdf14c91d3013d4630d58c5e44637183126b8ba0fee5c170cbe32383d79fc5d  app/packages/s
 e0fb5ac6c47014158eac8844e4aa97c2f86c7feb7fa6bd7cc1643902b0c2e89a  app/packages/server/src/server/speech/providers/local/sherpa/sherpa-parakeet-stt.test.ts
 9d550aae82541c7ef0f177d9de46db59eb1f150b87d1838044042e1f15f23802  app/packages/server/src/server/speech/providers/local/sherpa/sherpa-parakeet-stt.ts
 b47ef4717349645c48e201caa2d3d2290eb7904998707573d2282628b4db73ff  app/packages/server/src/server/speech/providers/local/sherpa/silero-vad-provider.ts
-3b795f8def9fad0839ca25881aff5958dce574543e55d12cf2fc4029488a96a1  app/packages/server/src/server/speech/providers/local/sherpa/silero-vad-session.ts
 ca183d204e4faf92c362e4e3f50fd8808afe018551b2f7b616d2ba9a39b2366e  app/packages/server/src/server/speech/providers/local/test-fixtures/paused-ipc-worker.cjs
 37a31a027183680dd612fdb5f5a85ec8bc4243c3165064ad6b40bfeb0fd4e984  app/packages/server/src/server/speech/providers/local/worker-bytes.test.ts
 1b7c486dee4a98ef881276e535c0d62e8b1222bc1def18519a7019b9fba93fed  app/packages/server/src/server/speech/providers/local/worker-bytes.ts
