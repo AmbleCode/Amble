@@ -241,6 +241,19 @@ EDITMODE / TWEAK-SCHEMA marker format and kinds (`packages/shared/src/editmode.t
 written fresh for stored HTML designs (shadow-root overlay, nonce-authenticated messages, strict
 validation); no upstream logo, branding or UI component is included.
 
+## Re-derived from Open CoDesign 0.4.0 (MIT): in-frame editing
+
+`client/comments/overlay-runtime.ts` (selection box-model HUD, floating quick-edit toolbar and
+double-click text editor) and the `edit-text` / `edit-style` message validation in
+`client/comments/bridge-protocol.ts` re-implement the HTML-preview half of the element editor
+released in Open CoDesign 0.4.0 (reviewed at `c9b36cc9`, same MIT text as
+`LICENSE-open-codesign`). No upstream file is copied. The frame keeps its shadow-root overlay and
+nonce-authenticated messages; it never changes the document itself. Text and style actions travel
+to the host as untrusted data, are validated against the existing allow-lists, and are applied
+through `shared/direct-edit.ts` and the same revision path as the panel and agent edits. The
+JSX/TSX half and the separate per-file inspector rail are not implemented: this add-on stores one
+self-contained HTML document per artifact, so they have no source to edit.
+
 ## Runtime and dependencies
 
 The package has no runtime dependency. Preview, source editing and download use
