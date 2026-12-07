@@ -2,6 +2,7 @@ import { router, Stack } from "@/features/agent-session/bots/kit/compat/expo-rou
 import { View } from "@/features/agent-session/bots/kit/compat/react-native";
 import { authClient } from "../../../src/auth";
 import {
+  BotGroup,
   BotTile,
   useBotListEntries,
   EmptyState,
@@ -23,6 +24,14 @@ export default function Bots() {
   const pull = usePull(bots.refresh);
   const listed = (bots.data ?? []).filter((bot) => !bot.hidden);
   const entries = useBotListEntries(listed);
+  const tile = (bot: (typeof listed)[number]) => (
+    <BotTile
+      name={bot.name}
+      seed={bot.avatarSeed || bot.id}
+      title={bot.title}
+      onPress={() => router.push({ pathname: "/bot", params: { botId: bot.id } })}
+    />
+  );
   return (
     <Screen>
       <Stack.Screen
@@ -54,15 +63,10 @@ export default function Bots() {
         renderItem={({ item: entry }) =>
           entry.kind === "heading" ? (
             <>{entry.node}</>
+          ) : entry.kind === "group" ? (
+            <BotGroup entry={entry} renderBot={tile} />
           ) : (
-            <BotTile
-              name={entry.bot.name}
-              seed={entry.bot.avatarSeed || entry.bot.id}
-              title={entry.bot.title}
-              onPress={() =>
-                router.push({ pathname: "/bot", params: { botId: entry.bot.id } })
-              }
-            />
+            tile(entry.bot)
           )
         }
         ListEmptyComponent={

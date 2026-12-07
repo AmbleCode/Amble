@@ -4,10 +4,12 @@
 export { AppLogo } from "./app-logo";
 export { type AppState, AppStateIcon } from "./app-state";
 export { BotFace, BotOrb } from "./bot-face";
+export { BotGroup } from "./bot-group";
 export { BotIntro } from "./bot-intro";
 export {
   BotListArrangement,
   BotTile,
+  BotTileDrag,
   BotTileDetails,
   useBotListEntries,
   type BotListEntry,

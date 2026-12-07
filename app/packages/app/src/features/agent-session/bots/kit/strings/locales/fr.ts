@@ -394,29 +394,42 @@ export const fr: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Cette conversation n’est pas sur cet appareil.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Ce brouillon dépasse 16 000 caractères. CHORDS_EXTENSION_INVALID",
-  "Start": "Commencer",
-  "Hide": "Masquer",
-  "Start puts this in your message. It is not sent until you send it.": "Commencer l'ajoute à ton message. Rien n'est envoyé tant que tu ne l'envoies pas.",
+  Start: "Commencer",
+  Hide: "Masquer",
+  "Start puts this in your message. It is not sent until you send it.":
+    "Commencer l'ajoute à ton message. Rien n'est envoyé tant que tu ne l'envoies pas.",
   "More choices": "Plus de choix",
   "Backups, connections and advanced": "Sauvegardes, connexions et options avancées",
   "Clear Bots chat links?": "Effacer les liens de discussion de Bots ?",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Cela retire de Bots tous les liens de conversation enregistrés. Les conversations Amble et les brouillons non envoyés restent dans l'historique et leurs espaces de travail.",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "Cela retire de Bots tous les liens de conversation enregistrés. Les conversations Amble et les brouillons non envoyés restent dans l'historique et leurs espaces de travail.",
   "Clear links": "Effacer les liens",
   "Responsibilities and tracked pages": "Responsabilités et pages suivies",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "Les responsabilités et les pages suivies appartiennent à une conversation. Commence d'abord une discussion avec ce Bot sur un ordinateur.",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "Les responsabilités et les pages suivies appartiennent à une conversation. Commence d'abord une discussion avec ce Bot sur un ordinateur.",
   "Tracked pages": "Pages suivies",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Modifie cette responsabilité dans Responsabilités et pages suivies. Elle garde ses propres commandes.",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Modifie cette page suivie dans Responsabilités et pages suivies. Elle garde ses propres commandes.",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "Modifie cette responsabilité dans Responsabilités et pages suivies. Elle garde ses propres commandes.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "Modifie cette page suivie dans Responsabilités et pages suivies. Elle garde ses propres commandes.",
   "Team chats": "Discussions d'équipe",
   "Coordinator: {{name}}": "Coordinateur : {{name}}",
   "No Coordinator yet": "Pas encore de coordinateur",
   "Open team chat {{name}}": "Ouvrir la discussion de l'équipe {{name}}",
-  "Open team chat {{name}}, {{count}} waiting for you": "Ouvrir la discussion de l'équipe {{name}}, {{count}} t'attendent",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "Ouvrir la discussion de l'équipe {{name}}, {{count}} t'attendent",
   "Untitled project": "Projet sans titre",
-  "Enter a complete http or https source URL. Your task is still here.": "Saisissez une URL source complète en http ou https. Votre tâche est toujours là.",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "Le modèle enregistré n’est pas disponible. Connectez son ordinateur ou choisissez un modèle disponible dans les réglages du bot. Votre tâche est toujours là.",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "Le profil enregistré n’est pas disponible. Connectez son ordinateur ou choisissez un profil disponible dans les réglages du bot. Votre tâche est toujours là.",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Associez un Espace autorisé à un ordinateur avant de préparer une discussion avec des capacités facultatives. Les pages existantes restent privées tant qu’elles ne sont pas partagées explicitement.",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "Impossible de préparer la discussion. Votre tâche est toujours là. Réglez l’enregistrement avant de réessayer.",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "Impossible d’ajouter la page actuelle. Votre tâche est toujours là. Réglez l’enregistrement avant de réessayer.",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "Saisissez une URL source complète en http ou https. Votre tâche est toujours là.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "Le modèle enregistré n’est pas disponible. Connectez son ordinateur ou choisissez un modèle disponible dans les réglages du bot. Votre tâche est toujours là.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "Le profil enregistré n’est pas disponible. Connectez son ordinateur ou choisissez un profil disponible dans les réglages du bot. Votre tâche est toujours là.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "Associez un Espace autorisé à un ordinateur avant de préparer une discussion avec des capacités facultatives. Les pages existantes restent privées tant qu’elles ne sont pas partagées explicitement.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "Impossible de préparer la discussion. Votre tâche est toujours là. Réglez l’enregistrement avant de réessayer.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "Impossible d’ajouter la page actuelle. Votre tâche est toujours là. Réglez l’enregistrement avant de réessayer.",
+  "Reorder {{name}}": "Réorganiser {{name}}",
 };

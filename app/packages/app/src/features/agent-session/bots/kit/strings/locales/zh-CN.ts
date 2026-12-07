@@ -373,29 +373,42 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "此对话不在此设备上。",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "此草稿超过 16,000 个字符。CHORDS_EXTENSION_INVALID",
-  "Start": "开始",
-  "Hide": "隐藏",
-  "Start puts this in your message. It is not sent until you send it.": "“开始”会把这段内容放进你的消息。你发送之前不会发出。",
+  Start: "开始",
+  Hide: "隐藏",
+  "Start puts this in your message. It is not sent until you send it.":
+    "“开始”会把这段内容放进你的消息。你发送之前不会发出。",
   "More choices": "更多选择",
   "Backups, connections and advanced": "备份、连接和高级",
   "Clear Bots chat links?": "要清除 Bots 的聊天链接吗？",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "这会从 Bots 中移除所有已保存的对话链接。Amble 对话和未发送的草稿仍保留在历史记录及其现有工作区中。",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "这会从 Bots 中移除所有已保存的对话链接。Amble 对话和未发送的草稿仍保留在历史记录及其现有工作区中。",
   "Clear links": "清除链接",
   "Responsibilities and tracked pages": "职责和跟踪页面",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "职责和跟踪页面属于某个对话。请先在一台电脑上与这个 Bot 开始聊天。",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "职责和跟踪页面属于某个对话。请先在一台电脑上与这个 Bot 开始聊天。",
   "Tracked pages": "跟踪页面",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "请在“职责和跟踪页面”中更改此职责。它有自己的控件。",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "请在“职责和跟踪页面”中更改此跟踪页面。它有自己的控件。",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "请在“职责和跟踪页面”中更改此职责。它有自己的控件。",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "请在“职责和跟踪页面”中更改此跟踪页面。它有自己的控件。",
   "Team chats": "团队聊天",
   "Coordinator: {{name}}": "协调者：{{name}}",
   "No Coordinator yet": "还没有协调者",
   "Open team chat {{name}}": "打开团队聊天 {{name}}",
-  "Open team chat {{name}}, {{count}} waiting for you": "打开团队聊天 {{name}}，有 {{count}} 项在等你",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "打开团队聊天 {{name}}，有 {{count}} 项在等你",
   "Untitled project": "未命名项目",
-  "Enter a complete http or https source URL. Your task is still here.": "请输入完整的 http 或 https 来源网址。你的任务仍保留在这里。",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "已保存的模型不可用。请连接其电脑，或在机器人设置中选择可用的模型。你的任务仍保留在这里。",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "已保存的配置文件不可用。请连接其电脑，或在机器人设置中选择可用的配置文件。你的任务仍保留在这里。",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "在准备带有可选功能的聊天之前，请先将已授权的空间关联到一台电脑。现有页面在明确共享之前保持私密。",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "无法准备聊天。你的任务仍保留在这里。请先解决保存问题再重试。",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "无法添加当前页面。你的任务仍保留在这里。请先解决保存问题再重试。",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "请输入完整的 http 或 https 来源网址。你的任务仍保留在这里。",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "已保存的模型不可用。请连接其电脑，或在机器人设置中选择可用的模型。你的任务仍保留在这里。",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "已保存的配置文件不可用。请连接其电脑，或在机器人设置中选择可用的配置文件。你的任务仍保留在这里。",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "在准备带有可选功能的聊天之前，请先将已授权的空间关联到一台电脑。现有页面在明确共享之前保持私密。",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "无法准备聊天。你的任务仍保留在这里。请先解决保存问题再重试。",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "无法添加当前页面。你的任务仍保留在这里。请先解决保存问题再重试。",
+  "Reorder {{name}}": "重新排序 {{name}}",
 };

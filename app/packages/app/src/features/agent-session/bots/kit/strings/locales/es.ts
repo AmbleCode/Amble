@@ -389,29 +389,42 @@ export const es: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Esta conversación no está en este dispositivo.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Este borrador supera los 16.000 caracteres. CHORDS_EXTENSION_INVALID",
-  "Start": "Empezar",
-  "Hide": "Ocultar",
-  "Start puts this in your message. It is not sent until you send it.": "Empezar lo pone en tu mensaje. No se envía hasta que lo envíes tú.",
+  Start: "Empezar",
+  Hide: "Ocultar",
+  "Start puts this in your message. It is not sent until you send it.":
+    "Empezar lo pone en tu mensaje. No se envía hasta que lo envíes tú.",
   "More choices": "Más opciones",
   "Backups, connections and advanced": "Copias, conexiones y opciones avanzadas",
   "Clear Bots chat links?": "¿Borrar los vínculos de chat de Bots?",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Esto quita de Bots todos los vínculos de conversación guardados. Las conversaciones de Amble y los borradores sin enviar permanecen en el Historial y en sus espacios de trabajo.",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "Esto quita de Bots todos los vínculos de conversación guardados. Las conversaciones de Amble y los borradores sin enviar permanecen en el Historial y en sus espacios de trabajo.",
   "Clear links": "Borrar vínculos",
   "Responsibilities and tracked pages": "Responsabilidades y páginas seguidas",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "Las responsabilidades y las páginas seguidas pertenecen a una conversación. Primero inicia un chat con este Bot en una computadora.",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "Las responsabilidades y las páginas seguidas pertenecen a una conversación. Primero inicia un chat con este Bot en una computadora.",
   "Tracked pages": "Páginas seguidas",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Cambia esta responsabilidad en Responsabilidades y páginas seguidas. Tiene sus propios controles.",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Cambia esta página seguida en Responsabilidades y páginas seguidas. Tiene sus propios controles.",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "Cambia esta responsabilidad en Responsabilidades y páginas seguidas. Tiene sus propios controles.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "Cambia esta página seguida en Responsabilidades y páginas seguidas. Tiene sus propios controles.",
   "Team chats": "Chats de equipo",
   "Coordinator: {{name}}": "Coordinador: {{name}}",
   "No Coordinator yet": "Aún no hay coordinador",
   "Open team chat {{name}}": "Abrir el chat del equipo {{name}}",
-  "Open team chat {{name}}, {{count}} waiting for you": "Abrir el chat del equipo {{name}}, {{count}} esperan por ti",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "Abrir el chat del equipo {{name}}, {{count}} esperan por ti",
   "Untitled project": "Proyecto sin título",
-  "Enter a complete http or https source URL. Your task is still here.": "Introduce una URL de origen completa con http o https. Tu tarea sigue aquí.",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "El modelo guardado no está disponible. Conecta su equipo o elige un modelo disponible en los ajustes del bot. Tu tarea sigue aquí.",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "El perfil guardado no está disponible. Conecta su equipo o elige un perfil disponible en los ajustes del bot. Tu tarea sigue aquí.",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Vincula un Espacio autorizado a un equipo antes de preparar un chat con capacidades opcionales. Las páginas existentes siguen siendo privadas hasta que se compartan de forma explícita.",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "No se pudo preparar el chat. Tu tarea sigue aquí. Resuelve el guardado antes de reintentar.",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "No se pudo añadir la página actual. Tu tarea sigue aquí. Resuelve el guardado antes de reintentar.",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "Introduce una URL de origen completa con http o https. Tu tarea sigue aquí.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "El modelo guardado no está disponible. Conecta su equipo o elige un modelo disponible en los ajustes del bot. Tu tarea sigue aquí.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "El perfil guardado no está disponible. Conecta su equipo o elige un perfil disponible en los ajustes del bot. Tu tarea sigue aquí.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "Vincula un Espacio autorizado a un equipo antes de preparar un chat con capacidades opcionales. Las páginas existentes siguen siendo privadas hasta que se compartan de forma explícita.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "No se pudo preparar el chat. Tu tarea sigue aquí. Resuelve el guardado antes de reintentar.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "No se pudo añadir la página actual. Tu tarea sigue aquí. Resuelve el guardado antes de reintentar.",
+  "Reorder {{name}}": "Reordenar {{name}}",
 };

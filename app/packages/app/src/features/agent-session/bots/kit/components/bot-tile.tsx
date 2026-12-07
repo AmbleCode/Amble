@@ -33,7 +33,12 @@ export const BotTileDetails = createContext<((botId: string) => BotTileDetail | 
 /** One line of the list of Bots: a Bot's tile, or a heading the frame draws between them. */
 export type BotListEntry<Bot> =
   | { kind: "bot"; key: string; bot: Bot }
-  | { kind: "heading"; key: string; node: ReactNode };
+  | { kind: "heading"; key: string; node: ReactNode }
+  /**
+   * Bots listed together (one heading's Bots, or all of them). With `reorder`, a person can drag
+   * one among the others; it is given the group's Bot ids in their new order.
+   */
+  | { kind: "group"; key: string; bots: readonly Bot[]; reorder?: (ids: string[]) => void };
 
 /**
  * How the frame arranges the Bots a shared list shows: it may put headings between them (the
@@ -54,6 +59,12 @@ export function useBotListEntries<Bot extends { id: string }>(
     [arrange, bots],
   );
 }
+
+/**
+ * What starts dragging the Bot a tile shows, when the tile sits in a group a person can reorder:
+ * a long press on touch. On the web the whole row is the drag target, so a tile need not use it.
+ */
+export const BotTileDrag = createContext<(() => void) | null>(null);
 
 /**
  * A Bot in the list of Bots: its face, its name, its status line and what it does. `menu` (the
@@ -80,6 +91,7 @@ export function BotTile({
   testID?: string;
 }) {
   const detail = useContext(BotTileDetails)?.(seed);
+  const drag = useContext(BotTileDrag);
   const line = status ?? detail?.status;
   const framed = Boolean(menu || detail?.frame);
   const tile = (
@@ -88,6 +100,8 @@ export function BotTile({
         accessibilityRole="button"
         accessibilityLabel={name}
         onPress={onPress}
+        onLongPress={drag ?? undefined}
+        delayLongPress={220}
         style={styles.tile}
         testID={testID}
       >

@@ -383,29 +383,42 @@ export const ko: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "이 대화는 이 기기에 없습니다.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "이 초안이 16,000자를 초과합니다. CHORDS_EXTENSION_INVALID",
-  "Start": "시작",
-  "Hide": "숨기기",
-  "Start puts this in your message. It is not sent until you send it.": "시작하면 이 내용이 내 메시지에 들어갑니다. 직접 보내기 전에는 전송되지 않습니다.",
+  Start: "시작",
+  Hide: "숨기기",
+  "Start puts this in your message. It is not sent until you send it.":
+    "시작하면 이 내용이 내 메시지에 들어갑니다. 직접 보내기 전에는 전송되지 않습니다.",
   "More choices": "더 많은 선택",
   "Backups, connections and advanced": "백업, 연결, 고급",
   "Clear Bots chat links?": "Bots 채팅 링크를 지울까요?",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Bots에 저장된 모든 대화 링크를 제거합니다. Amble 대화와 보내지 않은 초안은 기록과 기존 작업 공간에 남습니다.",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "Bots에 저장된 모든 대화 링크를 제거합니다. Amble 대화와 보내지 않은 초안은 기록과 기존 작업 공간에 남습니다.",
   "Clear links": "링크 지우기",
   "Responsibilities and tracked pages": "책임 및 추적 페이지",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "책임과 추적 페이지는 대화에 속합니다. 먼저 컴퓨터에서 이 Bot과 채팅을 시작하세요.",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "책임과 추적 페이지는 대화에 속합니다. 먼저 컴퓨터에서 이 Bot과 채팅을 시작하세요.",
   "Tracked pages": "추적 페이지",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "이 책임은 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "이 추적 페이지는 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "이 책임은 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "이 추적 페이지는 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
   "Team chats": "팀 채팅",
   "Coordinator: {{name}}": "코디네이터: {{name}}",
   "No Coordinator yet": "아직 코디네이터가 없습니다",
   "Open team chat {{name}}": "팀 채팅 {{name}} 열기",
-  "Open team chat {{name}}, {{count}} waiting for you": "팀 채팅 {{name}} 열기, {{count}}건이 기다리고 있습니다",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "팀 채팅 {{name}} 열기, {{count}}건이 기다리고 있습니다",
   "Untitled project": "제목 없는 프로젝트",
-  "Enter a complete http or https source URL. Your task is still here.": "http 또는 https로 시작하는 전체 출처 URL을 입력하세요. 작업은 그대로 남아 있습니다.",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "저장된 모델을 사용할 수 없습니다. 해당 컴퓨터를 연결하거나 봇 설정에서 사용 가능한 모델을 선택하세요. 작업은 그대로 남아 있습니다.",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "저장된 프로필을 사용할 수 없습니다. 해당 컴퓨터를 연결하거나 봇 설정에서 사용 가능한 프로필을 선택하세요. 작업은 그대로 남아 있습니다.",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "선택 기능이 있는 채팅을 준비하기 전에 승인된 스페이스를 컴퓨터에 연결하세요. 기존 페이지는 명시적으로 공유하기 전까지 비공개로 유지됩니다.",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "채팅을 준비하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "현재 페이지를 추가하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "http 또는 https로 시작하는 전체 출처 URL을 입력하세요. 작업은 그대로 남아 있습니다.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "저장된 모델을 사용할 수 없습니다. 해당 컴퓨터를 연결하거나 봇 설정에서 사용 가능한 모델을 선택하세요. 작업은 그대로 남아 있습니다.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "저장된 프로필을 사용할 수 없습니다. 해당 컴퓨터를 연결하거나 봇 설정에서 사용 가능한 프로필을 선택하세요. 작업은 그대로 남아 있습니다.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "선택 기능이 있는 채팅을 준비하기 전에 승인된 스페이스를 컴퓨터에 연결하세요. 기존 페이지는 명시적으로 공유하기 전까지 비공개로 유지됩니다.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "채팅을 준비하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "현재 페이지를 추가하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
+  "Reorder {{name}}": "{{name}} 순서 변경",
 };

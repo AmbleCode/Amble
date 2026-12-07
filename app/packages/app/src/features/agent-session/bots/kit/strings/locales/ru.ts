@@ -390,29 +390,42 @@ export const ru: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Этого разговора нет на этом устройстве.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Этот черновик превышает 16 000 символов. CHORDS_EXTENSION_INVALID",
-  "Start": "Начать",
-  "Hide": "Скрыть",
-  "Start puts this in your message. It is not sent until you send it.": "«Начать» добавляет это в ваше сообщение. Оно не отправляется, пока вы сами его не отправите.",
+  Start: "Начать",
+  Hide: "Скрыть",
+  "Start puts this in your message. It is not sent until you send it.":
+    "«Начать» добавляет это в ваше сообщение. Оно не отправляется, пока вы сами его не отправите.",
   "More choices": "Другие варианты",
   "Backups, connections and advanced": "Резервные копии, подключения и дополнительно",
   "Clear Bots chat links?": "Очистить ссылки на чаты Bots?",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Будут удалены все сохранённые ссылки на беседы в Bots. Беседы Amble и неотправленные черновики останутся в истории и в своих рабочих пространствах.",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "Будут удалены все сохранённые ссылки на беседы в Bots. Беседы Amble и неотправленные черновики останутся в истории и в своих рабочих пространствах.",
   "Clear links": "Очистить ссылки",
   "Responsibilities and tracked pages": "Обязанности и отслеживаемые страницы",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "Обязанности и отслеживаемые страницы относятся к беседе. Сначала начните чат с этим Bot на компьютере.",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "Обязанности и отслеживаемые страницы относятся к беседе. Сначала начните чат с этим Bot на компьютере.",
   "Tracked pages": "Отслеживаемые страницы",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Измените эту обязанность в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Измените эту отслеживаемую страницу в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "Измените эту обязанность в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "Измените эту отслеживаемую страницу в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
   "Team chats": "Командные чаты",
   "Coordinator: {{name}}": "Координатор: {{name}}",
   "No Coordinator yet": "Координатора пока нет",
   "Open team chat {{name}}": "Открыть командный чат {{name}}",
-  "Open team chat {{name}}, {{count}} waiting for you": "Открыть командный чат {{name}}, ждут вас: {{count}}",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "Открыть командный чат {{name}}, ждут вас: {{count}}",
   "Untitled project": "Проект без названия",
-  "Enter a complete http or https source URL. Your task is still here.": "Введите полный URL источника с http или https. Ваша задача сохранена.",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "Сохранённая модель недоступна. Подключите её компьютер или выберите доступную модель в настройках бота. Ваша задача сохранена.",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "Сохранённый профиль недоступен. Подключите его компьютер или выберите доступный профиль в настройках бота. Ваша задача сохранена.",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Свяжите разрешённое пространство с компьютером, прежде чем готовить чат с дополнительными возможностями. Существующие страницы остаются закрытыми, пока вы явно не поделитесь ими.",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "Не удалось подготовить чат. Ваша задача сохранена. Устраните проблему с сохранением и повторите попытку.",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "Не удалось добавить текущую страницу. Ваша задача сохранена. Устраните проблему с сохранением и повторите попытку.",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "Введите полный URL источника с http или https. Ваша задача сохранена.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "Сохранённая модель недоступна. Подключите её компьютер или выберите доступную модель в настройках бота. Ваша задача сохранена.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "Сохранённый профиль недоступен. Подключите его компьютер или выберите доступный профиль в настройках бота. Ваша задача сохранена.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "Свяжите разрешённое пространство с компьютером, прежде чем готовить чат с дополнительными возможностями. Существующие страницы остаются закрытыми, пока вы явно не поделитесь ими.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "Не удалось подготовить чат. Ваша задача сохранена. Устраните проблему с сохранением и повторите попытку.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "Не удалось добавить текущую страницу. Ваша задача сохранена. Устраните проблему с сохранением и повторите попытку.",
+  "Reorder {{name}}": "Изменить порядок: {{name}}",
 };

@@ -12,6 +12,7 @@ import type { Dot, DotsData } from "../model";
 import { ProjectHeadingRow, type ProjectHeadingActions } from "../project-headings/heading-row";
 import { useBotHeadingFoldStore } from "../project-headings/folded-store";
 import { moveBotsProject, projectHeadings } from "../project-headings/model";
+import { reorderBotsInDeviceOrder } from "./bot-order";
 
 export interface BotGroupsProps {
   data: DotsData;
@@ -46,6 +47,11 @@ export function BotGroups({ data, openTeamChat, editProject, children }: BotGrou
   );
   const projects = data.projects;
   const dots = data.dots;
+  // A drag among Bots saves this device's order, which both layouts read.
+  const reorder = useCallback(
+    (ids: string[]) => void repository.change((current) => reorderBotsInDeviceOrder(current, ids)),
+    [],
+  );
   const arrange = useMemo(
     () =>
       function arrangeBots<Bot extends { id: string }>(bots: readonly Bot[]): BotListEntry<Bot>[] {
@@ -55,14 +61,12 @@ export function BotGroups({ data, openTeamChat, editProject, children }: BotGrou
           resting.map((bot) => restingItem(bot, dots)),
           projects ?? [],
         );
-        if (!headings) return bots.map((bot) => ({ kind: "bot", key: bot.id, bot }));
+        if (!headings) return bots.length ? [{ kind: "group", key: "bots", bots, reorder }] : [];
         const byId = new Map(bots.map((bot) => [bot.id, bot]));
         const shown = headings.flatMap((heading) => (heading.project ? [heading.project.id] : []));
-        const entries: BotListEntry<Bot>[] = active.map((bot) => ({
-          kind: "bot",
-          key: bot.id,
-          bot,
-        }));
+        const entries: BotListEntry<Bot>[] = active.length
+          ? [{ kind: "group", key: "active", bots: active, reorder }]
+          : [];
         for (const heading of headings) {
           const isFolded = folded.includes(heading.key);
           entries.push({
@@ -79,14 +83,13 @@ export function BotGroups({ data, openTeamChat, editProject, children }: BotGrou
             ),
           });
           if (isFolded) continue;
-          for (const item of heading.items) {
-            const bot = byId.get(item.dot.id);
-            if (bot) entries.push({ kind: "bot", key: `${heading.key}/${bot.id}`, bot });
-          }
+          const members = heading.items.flatMap((item) => byId.get(item.dot.id) ?? []);
+          if (members.length)
+            entries.push({ kind: "group", key: `${heading.key}/bots`, bots: members, reorder });
         }
         return entries;
       },
-    [actions, detailOf, dots, folded, projects, toggle],
+    [actions, detailOf, dots, folded, projects, reorder, toggle],
   );
   return <BotListArrangement.Provider value={arrange}>{children}</BotListArrangement.Provider>;
 }

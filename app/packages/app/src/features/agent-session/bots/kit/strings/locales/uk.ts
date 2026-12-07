@@ -390,29 +390,42 @@ export const uk: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "Цієї розмови немає на цьому пристрої.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Цей чернетка перевищує 16 000 символів. CHORDS_EXTENSION_INVALID",
-  "Start": "Почати",
-  "Hide": "Приховати",
-  "Start puts this in your message. It is not sent until you send it.": "«Почати» додає це у ваше повідомлення. Воно не надсилається, доки ви самі його не надішлете.",
+  Start: "Почати",
+  Hide: "Приховати",
+  "Start puts this in your message. It is not sent until you send it.":
+    "«Почати» додає це у ваше повідомлення. Воно не надсилається, доки ви самі його не надішлете.",
   "More choices": "Інші варіанти",
   "Backups, connections and advanced": "Резервні копії, підключення та додатково",
   "Clear Bots chat links?": "Очистити посилання на чати Bots?",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Буде вилучено всі збережені посилання на розмови з Bots. Розмови Amble і невідправлені чернетки залишаться в історії та своїх робочих просторах.",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "Буде вилучено всі збережені посилання на розмови з Bots. Розмови Amble і невідправлені чернетки залишаться в історії та своїх робочих просторах.",
   "Clear links": "Очистити посилання",
   "Responsibilities and tracked pages": "Обов'язки та відстежувані сторінки",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "Обов'язки та відстежувані сторінки належать до розмови. Спершу почніть чат із цим Bot на комп'ютері.",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "Обов'язки та відстежувані сторінки належать до розмови. Спершу почніть чат із цим Bot на комп'ютері.",
   "Tracked pages": "Відстежувані сторінки",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Змініть цей обов'язок у розділі «Обов'язки та відстежувані сторінки». Він має власні елементи керування.",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Змініть цю відстежувану сторінку в розділі «Обов'язки та відстежувані сторінки». Вона має власні елементи керування.",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "Змініть цей обов'язок у розділі «Обов'язки та відстежувані сторінки». Він має власні елементи керування.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "Змініть цю відстежувану сторінку в розділі «Обов'язки та відстежувані сторінки». Вона має власні елементи керування.",
   "Team chats": "Командні чати",
   "Coordinator: {{name}}": "Координатор: {{name}}",
   "No Coordinator yet": "Координатора ще немає",
   "Open team chat {{name}}": "Відкрити командний чат {{name}}",
-  "Open team chat {{name}}, {{count}} waiting for you": "Відкрити командний чат {{name}}, на вас чекає: {{count}}",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "Відкрити командний чат {{name}}, на вас чекає: {{count}}",
   "Untitled project": "Проєкт без назви",
-  "Enter a complete http or https source URL. Your task is still here.": "Введіть повну URL-адресу джерела з http або https. Ваше завдання збережено.",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "Збережена модель недоступна. Підключіть її комп’ютер або виберіть доступну модель у налаштуваннях бота. Ваше завдання збережено.",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "Збережений профіль недоступний. Підключіть його комп’ютер або виберіть доступний профіль у налаштуваннях бота. Ваше завдання збережено.",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "Зв’яжіть дозволений простір із комп’ютером, перш ніж готувати чат із додатковими можливостями. Наявні сторінки залишаються приватними, доки ви явно не поділитеся ними.",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "Не вдалося підготувати чат. Ваше завдання збережено. Усуньте проблему із збереженням і повторіть спробу.",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "Не вдалося додати поточну сторінку. Ваше завдання збережено. Усуньте проблему із збереженням і повторіть спробу.",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "Введіть повну URL-адресу джерела з http або https. Ваше завдання збережено.",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "Збережена модель недоступна. Підключіть її комп’ютер або виберіть доступну модель у налаштуваннях бота. Ваше завдання збережено.",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "Збережений профіль недоступний. Підключіть його комп’ютер або виберіть доступний профіль у налаштуваннях бота. Ваше завдання збережено.",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "Зв’яжіть дозволений простір із комп’ютером, перш ніж готувати чат із додатковими можливостями. Наявні сторінки залишаються приватними, доки ви явно не поділитеся ними.",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "Не вдалося підготувати чат. Ваше завдання збережено. Усуньте проблему із збереженням і повторіть спробу.",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "Не вдалося додати поточну сторінку. Ваше завдання збережено. Усуньте проблему із збереженням і повторіть спробу.",
+  "Reorder {{name}}": "Змінити порядок: {{name}}",
 };

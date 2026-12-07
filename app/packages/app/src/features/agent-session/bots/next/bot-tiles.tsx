@@ -21,6 +21,7 @@ import { hideBot, pinBot, unpinBot } from "../seams/api/bots";
 import { KINDS } from "../seams/live";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { queries } from "../seams/queries";
+import { assignProjectBot } from "../actions";
 import { deleteBotLikeSettings } from "./bot-removal";
 import { botStatusOf, type BotWaiting } from "./bot-status";
 
@@ -91,7 +92,7 @@ export function BotTilesProvider({
   const client = useQueryClient();
   const running = useRunningAgents();
   const waiting = useWaiting(Boolean(hostId) && !loading);
-  const { facts } = useBotRowFacts(data);
+  const { facts, setSchedulePaused } = useBotRowFacts(data);
   const listed = useFetchQuery({
     dataShape: "list",
     staleTimeMs: 0,
@@ -136,13 +137,32 @@ export function BotTilesProvider({
           pinned.has(id) ? unpinBot(ORGANIZATION_ID, id) : pinBot(ORGANIZATION_ID, id),
           "Could not pin this Bot on this device. DOTS_ROSTER_UNSAVED",
         ),
+      schedule: (id) => {
+        const kind = facts.get(id)?.schedule.kind;
+        return kind === "active" || kind === "paused" ? kind : null;
+      },
+      setSchedulePaused: (id, paused) =>
+        onRoster(
+          setSchedulePaused(id, paused).then((changed) => {
+            if (!changed) throw new Error("DOTS_SCHEDULE_UNSAVED");
+          }),
+          "Could not change this Bot's schedule. Nothing changed. DOTS_SCHEDULE_UNSAVED",
+        ),
+      projects: data.projects,
+      assignProject: (id, projectId, assigned) => {
+        try {
+          owners.change((current) => assignProjectBot(current, projectId, id, assigned));
+        } catch {
+          notify("Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED");
+        }
+      },
       hide: (id) =>
         onRoster(
           hideBot(ORGANIZATION_ID, id),
           "Could not hide this Bot on this device. DOTS_ROSTER_UNSAVED",
         ),
     }),
-    [onRoster, pinned, roster],
+    [data.projects, facts, notify, onRoster, owners, pinned, roster, setSchedulePaused],
   );
   const detailOf = useCallback(
     (botId: string): BotTileDetail | undefined => {

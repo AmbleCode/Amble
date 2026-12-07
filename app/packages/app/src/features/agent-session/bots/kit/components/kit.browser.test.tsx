@@ -210,9 +210,9 @@ function List() {
       {entries.map((entry) =>
         entry.kind === "heading" ? (
           <React.Fragment key={entry.key}>{entry.node}</React.Fragment>
-        ) : (
+        ) : entry.kind === "bot" ? (
           <BotTile key={entry.key} name="Writer" seed={entry.bot.id} onPress={noop} />
-        ),
+        ) : null,
       )}
     </>
   );

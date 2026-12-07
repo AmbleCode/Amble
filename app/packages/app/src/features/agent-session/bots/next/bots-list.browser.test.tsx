@@ -74,10 +74,20 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-const rowFacts = vi.hoisted(() => ({ facts: new Map<string, unknown>() }));
+const rowFacts = vi.hoisted(() => ({
+  facts: new Map<string, unknown>(),
+  paused: [] as [string, boolean][],
+  changed: true,
+}));
 // What a computer reports about a Bot has its own suites: here the line is what the tile draws.
 vi.mock("../bots-overview/use-row-facts", () => ({
-  useBotRowFacts: () => ({ facts: rowFacts.facts, setSchedulePaused: async () => false }),
+  useBotRowFacts: () => ({
+    facts: rowFacts.facts,
+    setSchedulePaused: async (id: string, paused: boolean) => {
+      rowFacts.paused.push([id, paused]);
+      return rowFacts.changed;
+    },
+  }),
 }));
 vi.mock("../mascot", () => ({
   DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
@@ -306,6 +316,102 @@ describe("the Bots list in the new layout", () => {
     expect(Object.keys(saved)).toEqual([ROSTER_KEY]);
   });
 
+  it("R1 a Bot's menu pauses or resumes its one schedule, and says when it could not", async () => {
+    rowFacts.facts = new Map<string, unknown>([
+      [
+        "writer",
+        {
+          budgetStop: null,
+          cost: null,
+          schedule: { kind: "paused", scheduleId: "s1" },
+          scheduleKnown: true,
+          project: null,
+        },
+      ],
+      [
+        "scout",
+        {
+          budgetStop: null,
+          cost: null,
+          schedule: { kind: "active", scheduleId: "s2" },
+          scheduleKnown: true,
+          project: null,
+        },
+      ],
+    ]);
+    rowFacts.paused = [];
+    try {
+      await mount(device());
+      await expect.element(page.getByText("Ready when you are")).toBeVisible();
+      await page.getByRole("button", { name: "More actions for Scout" }).click();
+      await expect
+        .element(page.getByTestId("song-roster-schedule-scout"))
+        .toHaveTextContent("Pause Scout's schedule");
+      await page.getByTestId("song-roster-schedule-scout").click();
+      await page.getByRole("button", { name: "More actions for Writer" }).click();
+      await expect
+        .element(page.getByTestId("song-roster-schedule-writer"))
+        .toHaveTextContent("Resume Writer's schedule");
+      rowFacts.changed = false;
+      await page.getByTestId("song-roster-schedule-writer").click();
+      expect(rowFacts.paused).toEqual([
+        ["scout", true],
+        ["writer", false],
+      ]);
+      await expect
+        .element(
+          page.getByText(
+            "Could not change this Bot's schedule. Nothing changed. DOTS_SCHEDULE_UNSAVED",
+          ),
+        )
+        .toBeVisible();
+    } finally {
+      rowFacts.facts = new Map();
+      rowFacts.changed = true;
+    }
+  });
+
+  it("R1 a Bot with no schedule has no Pause or Resume in its menu", async () => {
+    await mount(device());
+    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await page.getByRole("button", { name: "More actions for Scout" }).click();
+    await expect.element(page.getByTestId("song-roster-pin-scout")).toBeVisible();
+    expect(document.querySelector('[data-testid="song-roster-schedule-scout"]')).toBeNull();
+  });
+
+  it("R1 a Bot's menu adds it to a project and removes it, through the Bots store", async () => {
+    const withProjects = device({
+      projects: [
+        { id: "launch", name: "Launch", spaceId: null, dotIds: ["scout"] },
+        { id: "ops", name: "Ops", spaceId: null, dotIds: [] },
+      ],
+    });
+    dotsRepository.change((current) => ({ ...current, ...withProjects }));
+    await mount(withProjects);
+    const members = (id: string) =>
+      dotsRepository.getSnapshot().data.projects?.find((project) => project.id === id)?.dotIds;
+    await page.getByRole("button", { name: "More actions for Writer" }).click();
+    await page.getByTestId("song-roster-projects-writer").click();
+    await page.getByTestId("song-roster-project-writer-ops").click();
+    await expect.poll(() => members("ops")).toEqual(["writer"]);
+    await page.getByRole("button", { name: "More actions for Scout" }).click();
+    await page.getByTestId("song-roster-projects-scout").click();
+    await expect
+      .element(page.getByTestId("song-roster-project-scout-launch"))
+      .toHaveTextContent("Remove from Launch");
+    await page.getByTestId("song-roster-project-scout-launch").click();
+    await expect.poll(() => members("launch")).toEqual([]);
+    dotsRepository.change(() => emptyDotsData());
+  });
+
+  it("R1 a device with no project has no Projects item in a Bot's menu", async () => {
+    await mount(device());
+    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await page.getByRole("button", { name: "More actions for Scout" }).click();
+    await expect.element(page.getByTestId("song-roster-pin-scout")).toBeVisible();
+    expect(document.querySelector('[data-testid="song-roster-projects-scout"]')).toBeNull();
+  });
+
   it("R25 Change pet in a Bot's menu opens that Bot's panel in this layout, where the chooser is", async () => {
     await mount(device());
     await expect.element(page.getByText("Ready when you are")).toBeVisible();
@@ -476,6 +582,66 @@ describe("the Bots list under project headings", () => {
     await mount(device());
     expect(document.querySelector('[data-testid^="bots-heading-"]')).toBeNull();
     expect(tileNames()).toEqual(["Writer", "Scout"]);
+  });
+});
+
+/** Drags a row with the keyboard: focus its grip, lift it, move it by steps, drop it. */
+async function dragWithKeyboard(name: string, steps: number, key: "ArrowUp" | "ArrowDown") {
+  const source = page.getByRole("button", { name, exact: true }).element() as HTMLElement;
+  source.focus();
+  source.dispatchEvent(
+    new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true }),
+  );
+  await vi.waitFor(() => expect(source.getAttribute("aria-pressed")).toBe("true"));
+  for (let step = 0; step < steps; step += 1) {
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true }),
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+  }
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true }),
+  );
+}
+const savedOrder = () => dotsRepository.getSnapshot().data.messageOrder;
+
+describe("dragging a Bot among the others in the new layout", () => {
+  it("R1 drags a Bot above another and saves this device's order, which the current layout also reads", async () => {
+    const seeded = device();
+    dotsRepository.change(() => ({ ...emptyDotsData(), ...seeded }));
+    await mount(seeded);
+    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await dragWithKeyboard("Reorder Scout", 1, "ArrowUp");
+    await expect.poll(savedOrder).toEqual(["bot:scout", "bot:writer"]);
+    dotsRepository.change(() => emptyDotsData());
+  });
+
+  it("R1 a drag under a heading moves the Bot among that heading's Bots and leaves the rest where they were", async () => {
+    hostBots.push({ id: "ranger", name: "Ranger", instructions: "Checks things.", spaceId: null });
+    const seeded = device({
+      dots: [dot("writer", "Writer"), dot("scout", "Scout"), dot("ranger", "Ranger")],
+      projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: ["scout", "ranger"] }],
+    });
+    dotsRepository.change(() => ({ ...emptyDotsData(), ...seeded }));
+    await mount(seeded);
+    await expect.element(page.getByTestId("bots-heading-launch")).toBeVisible();
+    await dragWithKeyboard("Reorder Ranger", 1, "ArrowUp");
+    await expect
+      .poll(savedOrder)
+      .toEqual(["project:launch", "bot:writer", "bot:ranger", "bot:scout"]);
+    dotsRepository.change(() => emptyDotsData());
+  });
+
+  it("R1 a Bot that waits on the person stays above the headings and is not dragged into them", async () => {
+    const seeded = device({
+      projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: ["scout"] }],
+    });
+    dotsRepository.change(() => ({ ...emptyDotsData(), ...seeded }));
+    await mount(seeded);
+    await expect.element(page.getByTestId("bots-heading-launch")).toBeVisible();
+    expect(document.querySelector('[aria-label="Reorder Writer"]')).toBeNull();
+    expect(savedOrder()).toBeUndefined();
+    dotsRepository.change(() => emptyDotsData());
   });
 });
 

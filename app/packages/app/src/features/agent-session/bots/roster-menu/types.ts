@@ -17,4 +17,13 @@ export interface BotRosterActions {
   togglePin?(dotId: string): void;
   /** Hides the bot from the list on this device. Absent, the menu offers no Hide. */
   hide?(dotId: string): void;
+  /**
+   * The state of the bot's one schedule, when it has exactly one. With `setSchedulePaused`, the
+   * menu offers Pause or Resume; a bot with none, or several, gets neither.
+   */
+  schedule?(dotId: string): "active" | "paused" | null;
+  setSchedulePaused?(dotId: string, paused: boolean): void;
+  /** The projects a bot can be added to or removed from. With `assignProject`, the menu offers them. */
+  projects?: readonly { id: string; name: string; dotIds: readonly string[] }[];
+  assignProject?(dotId: string, projectId: string, assigned: boolean): void;
 }

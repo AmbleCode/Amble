@@ -376,6 +376,7 @@ export const SOURCES = [
   "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.",
   "Could not prepare the chat. Your task is still here. Resolve saving before retrying.",
   "Could not add the current page. Your task is still here. Resolve saving before retrying.",
+  "Reorder {{name}}",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

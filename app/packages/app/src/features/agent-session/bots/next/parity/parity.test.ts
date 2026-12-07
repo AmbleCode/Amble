@@ -86,6 +86,7 @@ describe("the parity list", () => {
   it("records the rows that slices moved: each is covered with a proof, or says what is missing", () => {
     // Per-tool Enabled and Ask first (the tool review) and the Slack tools review.
     for (const id of [
+      "R1",
       "R14",
       "R15",
       "R16a",
@@ -180,10 +181,10 @@ describe("the gate refuses a claim it cannot back", () => {
   it("reports a covered row that still lists a gap, and a gap with no words", () => {
     const bad = copy();
     row(bad, "R2").missing = "Something is missing.";
-    row(bad, "R1").missing = "  ";
+    row(bad, "R44").missing = "  ";
     const errors = validate(bad, appRoot);
     expect(errors).toContain("R2: a covered row cannot list what is missing");
-    expect(errors).toContain("R1: partial needs a statement of what is missing");
+    expect(errors).toContain("R44: partial needs a statement of what is missing");
   });
 
   it("reports a covered row with no basis", () => {

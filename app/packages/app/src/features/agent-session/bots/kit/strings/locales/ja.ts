@@ -388,29 +388,42 @@ export const ja: Readonly<Record<Source, string>> = {
   "This conversation is not on this device.": "この会話はこのデバイスにはありません。",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "この下書きは16,000文字を超えています。CHORDS_EXTENSION_INVALID",
-  "Start": "開始",
-  "Hide": "非表示",
-  "Start puts this in your message. It is not sent until you send it.": "「開始」すると、これがあなたのメッセージに入ります。あなたが送信するまで送られません。",
+  Start: "開始",
+  Hide: "非表示",
+  "Start puts this in your message. It is not sent until you send it.":
+    "「開始」すると、これがあなたのメッセージに入ります。あなたが送信するまで送られません。",
   "More choices": "その他の選択肢",
   "Backups, connections and advanced": "バックアップ、接続、詳細設定",
   "Clear Bots chat links?": "Botsのチャットリンクを消去しますか？",
-  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Botsに保存されているすべての会話リンクを削除します。Ambleの会話と未送信の下書きは、履歴と既存のワークスペースに残ります。",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
+    "Botsに保存されているすべての会話リンクを削除します。Ambleの会話と未送信の下書きは、履歴と既存のワークスペースに残ります。",
   "Clear links": "リンクを消去",
   "Responsibilities and tracked pages": "責任と追跡ページ",
-  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "責任と追跡ページは会話に属します。まず、コンピュータでこのBotとチャットを始めてください。",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
+    "責任と追跡ページは会話に属します。まず、コンピュータでこのBotとチャットを始めてください。",
   "Tracked pages": "追跡ページ",
-  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "この責任は「責任と追跡ページ」で変更してください。専用の操作があります。",
-  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "この追跡ページは「責任と追跡ページ」で変更してください。専用の操作があります。",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.":
+    "この責任は「責任と追跡ページ」で変更してください。専用の操作があります。",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.":
+    "この追跡ページは「責任と追跡ページ」で変更してください。専用の操作があります。",
   "Team chats": "チームチャット",
   "Coordinator: {{name}}": "コーディネーター：{{name}}",
   "No Coordinator yet": "コーディネーターはまだいません",
   "Open team chat {{name}}": "チームチャット {{name}} を開く",
-  "Open team chat {{name}}, {{count}} waiting for you": "チームチャット {{name}} を開く、{{count}} 件があなたを待っています",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "チームチャット {{name}} を開く、{{count}} 件があなたを待っています",
   "Untitled project": "無題のプロジェクト",
-  "Enter a complete http or https source URL. Your task is still here.": "http または https で始まる完全なソース URL を入力してください。タスクはそのまま残っています。",
-  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.": "保存されているモデルは利用できません。そのコンピュータを接続するか、ボットの設定で利用できるモデルを選んでください。タスクはそのまま残っています。",
-  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.": "保存されているプロファイルは利用できません。そのコンピュータを接続するか、ボットの設定で利用できるプロファイルを選んでください。タスクはそのまま残っています。",
-  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.": "任意の機能を使うチャットを準備する前に、許可済みのスペースをコンピュータにリンクしてください。既存のページは、明示的に共有するまで非公開のままです。",
-  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.": "チャットを準備できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
-  "Could not add the current page. Your task is still here. Resolve saving before retrying.": "現在のページを追加できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
+  "Enter a complete http or https source URL. Your task is still here.":
+    "http または https で始まる完全なソース URL を入力してください。タスクはそのまま残っています。",
+  "The saved model is unavailable. Connect its computer or choose an available model in the Bot's settings. Your task is still here.":
+    "保存されているモデルは利用できません。そのコンピュータを接続するか、ボットの設定で利用できるモデルを選んでください。タスクはそのまま残っています。",
+  "The saved profile is unavailable. Connect its computer or choose an available profile in the Bot's settings. Your task is still here.":
+    "保存されているプロファイルは利用できません。そのコンピュータを接続するか、ボットの設定で利用できるプロファイルを選んでください。タスクはそのまま残っています。",
+  "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared.":
+    "任意の機能を使うチャットを準備する前に、許可済みのスペースをコンピュータにリンクしてください。既存のページは、明示的に共有するまで非公開のままです。",
+  "Could not prepare the chat. Your task is still here. Resolve saving before retrying.":
+    "チャットを準備できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
+  "Could not add the current page. Your task is still here. Resolve saving before retrying.":
+    "現在のページを追加できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
+  "Reorder {{name}}": "{{name}} を並べ替え",
 };

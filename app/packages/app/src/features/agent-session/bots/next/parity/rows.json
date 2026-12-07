@@ -52,14 +52,16 @@
     {
       "id": "R1",
       "title": "Roster: pets, order, drag reorder, row menu",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/bots-list.browser.test.tsx",
         "bots:roster-menu/roster-menu.browser.test.tsx",
-        "bots:bots-overview/roster-model.test.ts"
+        "bots:bots-overview/roster-model.test.ts",
+        "bots:next/bot-order.test.ts"
       ],
-      "missing": "Drag to reorder is not in the new list (the order set in the current layout is kept). The row menu's Pause/Resume schedule and Projects items are not asserted under the new frame."
+      "missing": "",
+      "caveat": "Defaults chosen overnight, owner can overrule: a drag moves a Bot among the Bots of its own heading (or the plain list) and saves the device order the current layout's board also reads; Pause or Resume schedule and Projects are in the new Bot menu. Pinned Bots stay above the rest in pin order, so dragging among pinned Bots does not persist."
     },
     {
       "id": "R2",
@@ -731,9 +733,10 @@
       "tests": [
         "bots:board-list-model.test.ts",
         "bots:project-headings/model.test.ts",
-        "bots:next/bots-list.browser.test.tsx"
+        "bots:next/bots-list.browser.test.tsx",
+        "bots:next/bot-order.test.ts"
       ],
-      "missing": "The Bots list has project headings, and projects and team chats are in the Projects place and the Chats list, but one hand-ordered list mixing Bots, team chats and projects (and its drag reorder) is not in the new layout."
+      "missing": "One hand-ordered list mixing Bots, team chats and projects is not reproduced: the new layout keeps project headings (with a drag among each heading's Bots) and the Chats list for team chats. Recorded as a design default chosen overnight; the owner can overrule."
     },
     {
       "id": "R55",
