@@ -246,6 +246,10 @@ jobs:
         working-directory: app
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'true'
+          # The renderer export does not finish within the job under a 4 GiB heap and Metro's default
+          # worker count; the Linux desktop build uses these same two limits.
+          NODE_OPTIONS: '--max-old-space-size=8192'
+          LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
         run: |
           set -euo pipefail
           test -n "$CSC_NAME" && test -f "$CSC_KEYCHAIN"
