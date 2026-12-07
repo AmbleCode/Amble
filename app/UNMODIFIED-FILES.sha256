@@ -4425,7 +4425,6 @@ bed7178a384767bb76d74e9aa37927b4f8cb5a994dac28211f6f6f2ac032ec6f  app/packages/s
 aa1369d8898835a98fe2e732b947d77c05aed0c1c130e9b5d183fcbe4863a648  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-stream.ts
 180287147df57f63a02ac83a5b0a93ec0420e732035094120e7886c191280d3d  app/packages/server/src/server/agent/finish-subscriptions/internal/observation.ts
 c261efce49011afc2916b741a2e1e9234cc7f4392778b400fa732bfd660ccf4c  app/packages/server/src/server/agent/finish-subscriptions/internal/report-tracker.ts
-593222f9c76c796ae73a28b5a4360f25a0e3a7f4fa04bfa3ae7892090b6c8523  app/packages/server/src/server/agent/host-operations/index.ts
 2699ccfc2f25255861ffeca7f96be9cd78b416da38e92b2de3c94763e38eec23  app/packages/server/src/server/agent/idle-runtime-cleanup/idle-runtime-cleanup.test.ts
 b793d1f9b7563639f2039e677095cc779f8fc2e660c82d340e21bf7a7eb44212  app/packages/server/src/server/agent/idle-runtime-cleanup/index.ts
 04786ffcae144a2c72b27c9749245c7b5e048ad9951bc9c90c56e7f98c7b458b  app/packages/server/src/server/agent/image-dimensions.test.ts

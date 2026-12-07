@@ -1376,6 +1376,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/finish-subscriptions/internal/json-store.ts`
 - `packages/server/src/server/agent/finish-subscriptions/internal/notification.ts`
 - `packages/server/src/server/agent/host-operations/index.test.ts`
+- `packages/server/src/server/agent/host-operations/index.ts`
 - `packages/server/src/server/agent/import-sessions.test.ts`
 - `packages/server/src/server/agent/import-sessions.ts`
 - `packages/server/src/server/agent/lifecycle-command.ts`
