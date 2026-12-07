@@ -45,7 +45,6 @@ vi.mock("@/stores/session-store", async () => {
     agents: new Map(),
     projects: new Map(),
     workspaceAgentActivity: new Map(),
-    queuedMessages: new Map(),
     agentStreamTail: new Map(),
     agentStreamHead: new Map(),
   };

@@ -32,6 +32,8 @@ export function selectFinishedAgentTabs<T extends Pick<WorkspaceTab, "tabId" | "
 export async function closeFinishedAgentTabs(input: {
   readFinishedTabs: () => WorkspaceTab[];
   confirm: (count: number) => Promise<boolean>;
+  /** Asked just before each close: a chat with a message still waiting stays open. */
+  hasPendingMessages?: (agentId: string) => Promise<boolean>;
   closeAgentTab: (
     tab: WorkspaceTab & { target: { kind: "agent"; agentId: string } },
   ) => Promise<void>;
@@ -41,6 +43,7 @@ export async function closeFinishedAgentTabs(input: {
   for (const candidate of candidates) {
     const current = input.readFinishedTabs().find((tab) => tab.tabId === candidate.tabId);
     if (current?.target.kind !== "agent") continue;
+    if (await input.hasPendingMessages?.(current.target.agentId)) continue;
     await input.closeAgentTab({ ...current, target: current.target });
   }
 }

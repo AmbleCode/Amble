@@ -64,7 +64,6 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeConnectionStatuses: () => fixture.statuses,
   getHostRuntimeStore: () => ({
     getClient: () => null,
-    sendQueuedAgentMessage: async () => false,
   }),
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({
