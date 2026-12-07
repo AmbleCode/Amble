@@ -292,6 +292,7 @@ a2d43fabcfa49a3b48a74fc1bc8ae02dd84a07ead4f96a3263ab086a65644e28  app/packages/a
 dde7d3d09597720678a4dda1447a6ec41e5e718d99f284dc07bd32ae000ff6e8  app/packages/app/e2e/browser/workspace-setup-runtime.spec.ts
 80c19fafb27bb78e37675363c6501d739dfed095d53f4f282871ef0cd6aa02a2  app/packages/app/e2e/browser/workspace-setup-streaming.spec.ts
 db67a327379e3f56126f59acea003412861bb94439ff2f1ccce90b84f462e10b  app/packages/app/e2e/browser/workspace-split-header.spec.ts
+9ec2a20a9d21e40d8834634af5c464222832359d573b3671efe07f3291e53505  app/packages/app/e2e/browser/workspace-switcher.spec.ts
 db49b9326dc3783b2c82d8d23eda3629e683b2ffab3992ef3fbc4f162379ddc6  app/packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
 213d7817c0c8c265cdc06b97dbd4c6e4b6a437ead2fa159963160bf8d6e6495b  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
@@ -1968,8 +1969,8 @@ d9c51843642ba8701bb12f9b645fd80fa87f3b5ab0d4810ec708b0634190673f  app/packages/a
 2ae464744201dcd57b1749bf1461c6a0662c1df12bc6238cce67e41801bbac3a  app/packages/app/src/keyboard/internal/press-modifiers.ts
 8baa965c4bdcb3904758dd30bf45b56ed88b98ced7f7f98cc00cab94f4056d75  app/packages/app/src/keyboard/internal/sources/contract.ts
 a33841f6b62de063a28efcf104993b0f8181b761ebe0663257f3e0eada388b8e  app/packages/app/src/keyboard/internal/sources/dom.web.ts
-6c50e5a9704625e50cc07a9806eeb18d09426c372b8c82e3801d2fa859c75c50  app/packages/app/src/keyboard/internal/sources/electron-browser.test.ts
-ff0078ee4b235bde9d91bb3404e7e4d0cca7a19933e773de8c9ac5cc72b46dba  app/packages/app/src/keyboard/internal/sources/electron-browser.ts
+bf424a0875437156b3277b04445b926018e9d979a4a7d3a49b53e3452b02156e  app/packages/app/src/keyboard/internal/sources/electron-browser.test.ts
+33b21acc697ed7a8266289f61fc4cdf9e83cc50dc7fc948380dbfb832de3fb5a  app/packages/app/src/keyboard/internal/sources/electron-browser.ts
 a30809d4cf4665b4f276ea46c31deef6543516e769ab48794a8052e26e991388  app/packages/app/src/keyboard/internal/sources/hardware.android.ts
 51d51b0c99f84290b047a7b1d0830bb7ba09951019115c57a7aa4e457bb5abed  app/packages/app/src/keyboard/internal/sources/hardware.ios.ts
 d4cd67347c4c62c14b79e251a9951518349b2e8439684e705cc5ad38fda993c9  app/packages/app/src/keyboard/internal/sources/hardware.ts
@@ -2000,7 +2001,6 @@ de50cb92af720c10658411348f86f3730e93dca54508fe87a080014e4f8da416  app/packages/a
 b4d706f3695a0d476ea524bafcee1032d4937b20f1921314ee487cdf30b7b372  app/packages/app/src/keyboard/shortcut-override-store.ts
 ce14fa0e75b907aabfc7701c4a6f017e59ed1f2fa366c8e50347459046f04306  app/packages/app/src/keyboard/shortcut-string.test.ts
 efb28f2f6f5d229c580043bf625b23071cece59841aaa1d3abed4f4ea9b74225  app/packages/app/src/keyboard/shortcut-string.ts
-237200f428a40250fde9e14164cae32de130d911be498309ae3434de2fbf612d  app/packages/app/src/keyboard/use-shortcuts.ts
 6997f3bbfa211f402d29d26134e48ed9ebd9b76d7b58f07279dea6f55f6de338  app/packages/app/src/lib/overlay-root.browser.test.tsx
 254cebaff25692097d87fae7a82c99ffa79b836e26ace74adbfd576f51771f93  app/packages/app/src/lib/overlay-root.ts
 31952766a9200a238a916315e9e9910a1bd97a72b345913a7dfb25c98b802c6f  app/packages/app/src/mobile-panels/explorer-open-gesture.tsx
@@ -2843,6 +2843,19 @@ a61a7a7a62d9fed88868a7fefa6f355cafa17a9fe6f011059e374b4262d1c7d6  app/packages/a
 dafe598fd62185a9c6873fd832b5ea61c155375156e575aa2bfcb5ee0ad0be45  app/packages/app/src/workspace-rename/internal/set-workspace-title.ts
 f007650e0c97629114c49526c69db79140f20a7e89be849fbd4b070ea5977ff1  app/packages/app/src/workspace-rename/internal/use-sidebar-workspace-rename.tsx
 8edecfefdbca66d2dbdbf11c7cbae43856201e70e605625db4ef0a68530b789e  app/packages/app/src/workspace-status/index.ts
+ec3f3ec5ee0a8363bf96a02fed63246a09df13be8a5e27c52a66f86cd11bd637  app/packages/app/src/workspace-switcher/index.ts
+1dfc06020b017293a78b13f855acac2d798c1d10b796bdea712468564de15afe  app/packages/app/src/workspace-switcher/internal/candidates.test.ts
+84fb6f174e154a4912e6c82f7e3ca4d7da95f7bd1f47ef10e81ae688c22cee7c  app/packages/app/src/workspace-switcher/internal/candidates.ts
+1fc2715d3f1b3b857a2b7f82514615ef12cd97e1327c6b21075c258a4cbef0c1  app/packages/app/src/workspace-switcher/internal/hud-key-action.test.ts
+2fac3aff0bcc898c7384637b9972a0d2d49d673dbdc91530f2ff118235a7f6b6  app/packages/app/src/workspace-switcher/internal/hud-key-action.ts
+f144f154ca591311a9cd711fa41f30270c0fd566def81f728bef69b8918c5264  app/packages/app/src/workspace-switcher/internal/mru-store.test.ts
+38ded7ee4580d41323f17f426a982bdb7e43cad0ab03e0d41bad2bedde5c1512  app/packages/app/src/workspace-switcher/internal/mru-store.ts
+46e7ffad1d491ca9640947befc9351796e1ad722d7eb745fd2093d2c7fb4a6fd  app/packages/app/src/workspace-switcher/internal/runtime.ts
+ac200388a42938f42d06cef7ec49d3bea667053e637feff5327ccb3be57506d8  app/packages/app/src/workspace-switcher/internal/session.test.ts
+49b7907da34fd7f7ea09efaf4e62420f02bbde5d79932d0654a8328b7cf65217  app/packages/app/src/workspace-switcher/internal/session.ts
+4c5cff628f5bf61f5f7e6c8d308a3103acd41c03401d6a2662f112f4d351e062  app/packages/app/src/workspace-switcher/internal/snapshot.ts
+20c967d77e971152b498540690fb630871c2161430557c7e2553a07753873ea8  app/packages/app/src/workspace-switcher/internal/workspace-switcher-hud.tsx
+792ced68e44cd9be5b36e2eb707dc2622bda1bd35acfbc242384e8d0c3e7b63f  app/packages/app/src/workspace-switcher/mru.ts
 f31f7cb66d0f2cac87fa6e0b099de169b19d6eccf6b42f1b30936f94c02d7957  app/packages/app/src/workspace-tabs/agent-visibility.test.ts
 4510e92c64395220829ec13ccabdc3971d9fd3bfcbd285578937c63a9ad528d4  app/packages/app/src/workspace-tabs/close/index.ts
 28742a069021c3a77599ce1e2d1232a0b51918ef68acdda530132ed8ce0fc045  app/packages/app/src/workspace-tabs/close/internal/bulk.test.ts
@@ -3105,7 +3118,6 @@ ab0d8184ab89a20b0a68dc6b20f85a4476a277fb366ef7882cc30d8ae5c3993a  app/packages/d
 f33462113d1b864752f35fab200071a32ff6b3383082a9acec935c86788d2ebe  app/packages/desktop/e2e/browser-focus.electron.mjs
 4f3f8ccccd615672c81c241f3a0c3dec6145cf9e37e2e0fe361b54404f47b8f6  app/packages/desktop/e2e/browser-permissions.electron.mjs
 0950e6b9b06c4a2c6a5cc1530e321ac0f84dc3ea66efada3ec42eb07e1773c39  app/packages/desktop/e2e/browser-profiles.electron.mjs
-1fb8c00f82efde91c96da74e12e12b31d6d1d230a68e4f2812a38c9a5e2e71b2  app/packages/desktop/e2e/browser-tabs.e2e.mjs
 40197d10acc2da4b093fc400eec1e894e6d71912a6e675c2e2f00efc724659dc  app/packages/desktop/e2e/daemon-lifecycle-renderer.electron.mjs
 ba0fd44b4c543cca9f7610151efc940c6b044ce20f52ad03036b5893bff1da56  app/packages/desktop/e2e/explorer-toggle.spec.ts
 b66f3209f6127fd19bab389347688e4f94bcb8c10ab10100b106e97dcb08fbc3  app/packages/desktop/e2e/keyboard-shortcut-unassign.spec.ts
@@ -3118,6 +3130,8 @@ f79461925ebde26d4d2d3f6282563af696670867d370e2f37a164eec2c522d6c  app/packages/d
 a2a7071a609445b7948e37bb1b72504d59c4d0595488484423bd5a6504cf5807  app/packages/desktop/e2e/sidebar-nav-drag-region.spec.ts
 787c7bcbcc85f5f59a7e2bda1e29f63048f62d4925d97ae3c330f18fdc44edca  app/packages/desktop/e2e/startup.spec.ts
 16fded4056444dd23492b4cd591e8c729c849087a50c0605ce9d0e06d13d99ae  app/packages/desktop/e2e/workspace-restart.spec.ts
+157a0ad0e00cb4d1bf41c127905c2cbd26b3796fba5d4974eef32ad68efe6aaa  app/packages/desktop/e2e/workspace-switcher-desktop.spec.ts
+7c320d50159e02badf0036ef6fac0280031fd7cefe07b55e637a971a502abb39  app/packages/desktop/e2e/workspace-switcher.electron.mjs
 cf33dba0ee3624e74e6d0b19a116fc2f64b5f384b47b65c2f2c74782dff0238e  app/packages/desktop/e2e/workspace-tab-relative-navigation.spec.ts
 ea4518a61faa3759ee2c4f305b0e3021df8ba4057a3b7110145308195a259c02  app/packages/desktop/playwright.config.ts
 eb8b1043be5b55e94f568b9fcabce01d02dd1d0c985976d92118203cfd95d357  app/packages/desktop/scripts/dev-runner-args.mjs

@@ -3037,6 +3037,8 @@ export const zhCN: TranslationResources = {
         newTab: "新建标签",
         closeCurrentTab: "关闭当前标签",
         jumpToWorkspace: "跳转到 workspace",
+        switchRecentWorkspace: "切换最近 workspace",
+        switchRecentWorkspaceReverse: "反向切换最近 workspace",
         jumpToTab: "跳转到标签",
         previousWorkspace: "上一个 workspace",
         nextWorkspace: "下一个 workspace",
@@ -3641,6 +3643,18 @@ export const zhCN: TranslationResources = {
         saving: "正在保存...",
         cancel: "取消",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "最近 workspace",
+    empty: "暂无最近 workspace",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "切换",
+      jump: "直达",
+      releaseKey: "松开 {{modifier}}",
+      switch: "打开",
+      cancel: "取消",
     },
   },
 };

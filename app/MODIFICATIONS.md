@@ -642,6 +642,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/route-shortcut.ts`
 - `packages/app/src/keyboard/shortcut-help-search.test.ts`
 - `packages/app/src/keyboard/shortcut-help-search.ts`
+- `packages/app/src/keyboard/use-shortcuts.ts`
 - `packages/app/src/mobile-panels/gestures.ts`
 - `packages/app/src/mobile-panels/model.test.ts`
 - `packages/app/src/mobile-panels/presentation.tsx`
@@ -1136,6 +1137,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/capture-harness/index.html`
 - `packages/desktop/capture-harness/main.js`
 - `packages/desktop/e2e/browser-proxy.e2e.mjs`
+- `packages/desktop/e2e/browser-tabs.e2e.mjs`
 - `packages/desktop/e2e/daemon-lifecycle.e2e.mjs`
 - `packages/desktop/e2e/packaged-app-smoke.js`
 - `packages/desktop/e2e/pair-device-relay.spec.ts`
