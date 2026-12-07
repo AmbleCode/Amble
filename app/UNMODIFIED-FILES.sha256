@@ -23,7 +23,7 @@ db866e6d0407bba8cb054edd07b9419dd584ec5ae38e27ca4a52335afc9525ff  app/docs/mobil
 78761a0ecde0f2d719b91551a9268975ddb80b8716c49e825afd2da7c3b7155d  app/docs/protocol-validation.md
 a7c15fd4d81c7609b2d0cbbd20c124da028e32276fe91aafd8d2c06abc3777bf  app/docs/refactors/session-decomposition-plan.md
 48081d9c1211daedc743ea1d266244ace9bee5e0196d150645e1fa2073948dfb  app/docs/rpc-namespacing.md
-bb9112b4093df3a4dbf130f70806c0487fd886a418b9f869d1cc4260f8753428  app/docs/running-indicators.md
+cc809a5e28f1717cabc04014d62d845cb64575843766085cfd29159339a73034  app/docs/running-indicators.md
 8c672f61488ee75bcd5480d6624b0cffed0abedaa88ccd4d4f7bd0f81364be78  app/docs/terminal-performance.md
 421d331648860764cc6689782c13cee6afe1f13c51ea015cab35141ec9decb11  app/docs/terminal-rendering.md
 5411f2099dd64062cb4064675377d7cf9ec5f7beb580fcc0efdcc4be255a5c65  app/docs/testing.md
@@ -218,7 +218,7 @@ a2bb084f3e315e5a073c57f87c4ec82415b0cc3b13bb8d2b03f402aeafb618a7  app/packages/a
 d40681f80a0b15c56a1e852c50cc0ca2c30e675607fa116f2a4ede4642b5798b  app/packages/app/e2e/browser/rewind-flow.pi.real.spec.ts
 1a44896f9cbfcd736a40affa9ac5e633683b525895e646c701d4ff55296030a3  app/packages/app/e2e/browser/rewind-flow.shared.ts
 fa3314b18c97eb4c14dd2933e615896b5cabeb8dccb104d15b09f562d383ea59  app/packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts
-6f3e9752d7a411bb8c101a1cc62bd323b02887a38ed245efe412c13c6e981876  app/packages/app/e2e/browser/running-indicators.spec.ts
+af779f753b949fdaf320392980ba53915b30e80d458f493cdfb79d1001a5cd00  app/packages/app/e2e/browser/running-indicators.spec.ts
 5f6ac4270ce8a803f106072e614d56b3016617eaf27c643583495a2be3bda186  app/packages/app/e2e/browser/same-directory-workspaces.spec.ts
 b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/app/e2e/browser/saved-host-registry.spec.ts
 5ada0e4aa4aa65044f0eb81f84b227380d2d97e6c58ba1811ce8907aab2ea408  app/packages/app/e2e/browser/schedules-relative-time.spec.ts
@@ -1083,7 +1083,8 @@ df3336d928ba7f1e1d47f6bbf1c2c9e0361d5f9d10e969ea50e02d3a6a5f59f7  app/packages/a
 b4c5ae45941bb136903bcca908f2c0a1b607bc2ef3b7d83ed508914eac999751  app/packages/app/src/components/indicator-motion/clock.test.ts
 395845da5a9657323b05c960954b00bbc6827562650f26703f23fd118e346410  app/packages/app/src/components/indicator-motion/clock.ts
 7bd2ea6d3f8d96dc587b1eaaec13e0865b9bbd6de7640a7a2c8874afb582e2dd  app/packages/app/src/components/indicator-motion/index.ts
-04978584e6ebff1968211c547be65660abd7ab57fef1d27391e4a6e0e2eaf8bf  app/packages/app/src/components/indicator-motion/loop.web.ts
+304931948d54c5efbc4cd2bf6e2ffe72a6e799b1785b071af7d58ab4a36963e4  app/packages/app/src/components/indicator-motion/loop.web.browser.test.tsx
+28408359592b0aa705b5505f0d5aad279c269d128c789cb77c9f4834e94e668f  app/packages/app/src/components/indicator-motion/loop.web.ts
 ff72553b9a6c02c77231b0894928f7eae9dd2feb44cf40b31875f618ec19e839  app/packages/app/src/components/indicator-motion/steps.ts
 b423e8a43565c96f6dd739a72f4bc182437caf1b50d381c6e294aba375a24241  app/packages/app/src/components/keyboard-shortcuts-dialog.tsx
 a0426d7198ab68c67d97d3d8760b42e7a14d81f2f23dcde741487aa7a8799a4d  app/packages/app/src/components/label-shimmer/index.web.tsx
