@@ -1016,7 +1016,7 @@ c7c3a6453b09727ba3566e28965803a9b34e2f737222b4d67cf5c05c82b7db6a  app/packages/a
 c6c7aa2f819fd03238761c466926c9558fc52df3c4508cbec6dd15f0085d92b2  app/packages/app/src/components/details-sheet.tsx
 958a61023801accbdc20d77b4f69ca3d9c8c42e7bdc956124d4c45d3e7dd4ca4  app/packages/app/src/components/diff-stat.tsx
 63e8d0d2079494da778e66e1968cbe520a2ed7d7c57aa6492fd9f98007ffbb36  app/packages/app/src/components/diff-viewer.tsx
-49190268b2f55c160fc0c082806eafdeaa45dbf5cf931a747229a3493d34fbdf  app/packages/app/src/components/direct-connection-host.ts
+90c3adbe1fad9d5add10b49c805b6d9ed483792bdad1091725a447958ccc2422  app/packages/app/src/components/direct-connection-host.ts
 4ec19212918f411f9e8c2dad6ff8465cdc406995d5b49a05847c2c991ea2f609  app/packages/app/src/components/drag-reorder/drag-hold.test.ts
 00c7f88682a3a298ff1b2e05a33e0876d0cc756c018ea2fac974ec6500d30adc  app/packages/app/src/components/drag-reorder/drag-hold.ts
 09c5e9236d05faf9a13ee24eca72277461b0173fc00f8653ad1a474ad54cabdd  app/packages/app/src/components/drag-reorder/drag-reducer.test.ts
