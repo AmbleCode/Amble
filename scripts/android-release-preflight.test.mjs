@@ -299,3 +299,8 @@ test('the Windows candidate build gets the web export memory settings', () => {
   assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
   assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
 });
+
+test('the packaged image smoke uses the long form of the temporary directory', () => {
+  const smoke = readFileSync('app/packages/desktop/e2e/packaged-image-smoke.js', 'utf8');
+  assert.ok(smoke.includes('const temporaryParent = fs.realpathSync.native(os.tmpdir());'));
+});
