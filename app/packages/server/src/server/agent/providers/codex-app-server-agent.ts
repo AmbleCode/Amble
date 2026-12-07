@@ -3810,6 +3810,10 @@ function buildCodexCustomProviderConfig(
     model_provider: providerKey,
     model_providers: {
       [providerKey]: providerConfig,
+      // Codex resolves existing threads using the provider key saved on the thread.
+      ...(!CODEX_BUILTIN_MODEL_PROVIDER_IDS.has(customProvider.id)
+        ? { [customProvider.id]: providerConfig }
+        : {}),
     },
   };
 }
@@ -5358,11 +5362,6 @@ export class CodexAppServerAgentSession implements AgentSession {
       }
       this.requireSelectedAccountThreadDefaults();
     }
-    if (this.deps.customCodexConfig) {
-      // Resume otherwise prefers the provider stored on the thread, including
-      // the unnamespaced key emitted by earlier Amble versions.
-      params.modelProvider = this.deps.customCodexConfig.model_provider;
-    }
     const developerInstructions = this.threadDeveloperInstructions();
     if (developerInstructions) {
       params.developerInstructions = developerInstructions;
@@ -5383,6 +5382,27 @@ export class CodexAppServerAgentSession implements AgentSession {
       if (ids.includes(this.currentThreadId)) {
         this.deferredMcpThreadResume = false;
         return;
+      }
+      const customConfig = this.deps.customCodexConfig;
+      if (customConfig && codexConfig) {
+        const metadata = toObjectRecord(
+          await this.client.request(
+            "thread/read",
+            { threadId: this.currentThreadId, includeTurns: false },
+            this.accountRecoveryTimeout(),
+          ),
+        );
+        this.assertAccountRecoveryActive(recovery);
+        const savedProvider = toObjectRecord(metadata?.thread)?.modelProvider;
+        // Use the thread's provider when it belongs to this custom provider.
+        // Keep the explicit selection for other threads so Codex can reject a mismatch.
+        const provider =
+          typeof savedProvider === "string" &&
+          Object.hasOwn(customConfig.model_providers, savedProvider)
+            ? savedProvider
+            : customConfig.model_provider;
+        params.modelProvider = provider;
+        codexConfig.model_provider = provider;
       }
       const response = await this.client.request(
         "thread/resume",
