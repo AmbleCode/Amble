@@ -47,8 +47,8 @@ Features differ between platforms. Some need extra tools, accounts or a hosted s
 - **Schedules.** Start an agent on a schedule, with exact time zones.
 - **Share an app.** Invite a person to use one app of yours, without access to your agents, source
   or terminals.
-- **Extensions and plugins.** Design and Video Editor are bundled; other add-ons install on demand.
-  See [plugins](app/docs/plugins.md).
+- **Extensions and plugins.** Design, Video Editor and the other add-ons install on demand, and
+  update between app releases. See [plugins](app/docs/plugins.md).
 - **Permissions.** Owner and Viewer roles, checked on the host. See
   [permissions](app/docs/permissions.md).
 
