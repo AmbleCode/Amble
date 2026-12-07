@@ -126,7 +126,7 @@ existing installations keep working.
 
 ## Getting started
 
-You need Git, Node.js 24.19.0 (see `.nvmrc`; the root manifest accepts 22.13.0 or later) and npm 11.
+You need Git, Node.js 24.19.0 (see `.nvmrc`; the app workspace accepts 22.16.0 or later) and npm 11.
 
 ```sh
 git clone https://github.com/AmbleCode/Amble.git
