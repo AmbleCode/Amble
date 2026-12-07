@@ -2945,7 +2945,7 @@ cc35db51d5bf1add0d5ff299c8a9db368d86e6613560c0f0668aceb60c501c53  app/packages/c
 258663c978df261a1e208b66dd16a7b6e7ab895af061a5f0326932b3d0c78f29  app/packages/cli/src/commands/worktree/create-input.test.ts
 07ba86a78f593a2c654fdbc9763c85834a2e722780e50045e0a8bc0efcc0d540  app/packages/cli/src/commands/worktree/create-input.ts
 4dffe01b283a733eac5eda2859c83b91d5883d5cbf0fbdeffd32c5ae2fa51733  app/packages/cli/src/commands/worktree/create.ts
-bb362387d427e413f59bc05f7813cf68b304ce73bfefe43995dfd516934a30f9  app/packages/cli/src/commands/worktree/ls.ts
+adceb7c1b02c72c57c38a3df3a6ae8904458171a816262c1793ad31c147565a0  app/packages/cli/src/commands/worktree/ls.ts
 fdcd1626caed9de99bbc39e501268c2dc546f715595339837c85848c1ea525eb  app/packages/cli/src/commands/worktree/repository-directory.ts
 f2bc537d755900c05e6717b3570affb6cbf4e2639f0b75248a8b17a45c1281ed  app/packages/cli/src/output/json.ts
 741184bdb08a9ad2cf3f093fdc40eb2f30b7191abd184fcb204b3edbc64eec5a  app/packages/cli/src/output/pairing.test.ts
