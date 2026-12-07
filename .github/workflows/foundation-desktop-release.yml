@@ -43,6 +43,10 @@ on:
         description: Confirm signed installed-upgrade acceptance on both Mac architectures for this source before publishing the feed
         type: boolean
         default: false
+      require_windows_signed:
+        description: Fail unless the Windows artifact carries a valid Authenticode signature (needs the Windows signing configuration); off keeps unsigned Windows releases working
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -343,6 +347,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_MACOS: ${{ inputs.build_macos }}
+          REQUIRE_WINDOWS_SIGNED: ${{ inputs.require_windows_signed }}
         run: node scripts/resolve-desktop-release-artifacts.mjs >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
