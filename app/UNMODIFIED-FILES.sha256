@@ -120,7 +120,7 @@ e3dfc9c4b85f57d3b9aa4df25204378ec905c514dbe7e475dd5b08441450174c  app/packages/a
 8ed66ccd070fd079c92af71da01224190581fc03a51e98c56835ea08d7e47e06  app/packages/app/e2e/browser/creation-idempotency.spec.ts
 c6a3a4524f584380a75763ee721b4e077333ede08ea8e4bb899debfd7a6a374f  app/packages/app/e2e/browser/creation-old-daemon.spec.ts
 0076e20b45c2a0836296307de7cd2028856217b830c6c19611faf132432dd5a2  app/packages/app/e2e/browser/custom-model-removal.spec.ts
-03c182ec448cf5010dff5f1cbc3978f4bf9a68e43c56bbe49862605709f7db02  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
+387ac673c98134a440f1a3ee8107ad394b92771e449c59daceca41bb107aa3d5  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
 6c25b2310868cc7e430f55268b984149d46123a5380b20f899ef4d36f4ff0249  app/packages/app/e2e/browser/developer-ui.spec.ts
 546af358a5565a58d3189129ea349de5293f6b295b96eea58f0e4bc2045a0a6f  app/packages/app/e2e/browser/diff-performance-baseline.ts
 53f8b7b7578530a09621d7a26562154ac0d51081278b9fe042fb84c34f7dcbfe  app/packages/app/e2e/browser/diff-performance.spec.ts
@@ -437,7 +437,7 @@ bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/a
 a1cfdcc77d6ed21af1fb92ad50fa722108a36ac496192690b3c6ad0ae92a8019  app/packages/app/e2e/support/helpers/context-window.ts
 8f6eb26e386eb4cfb8dbe6b07223c56d049cdfeaab9be1b6ee86cc0257440ed8  app/packages/app/e2e/support/helpers/creation.ts
 25f416d69a6c651b1ce7f564ab3984e7a6c2b0430333757dbba951b71f3bc603  app/packages/app/e2e/support/helpers/custom-models.ts
-892b1c0cebfaf2ca69c7f225aeab9e56950a9620cc4b73c7870baa5276a48fee  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
+f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 52d340c81991ada928f4748cf01bcb9316e39f6990af9a86673898f2512a6892  app/packages/app/e2e/support/helpers/daemon-port.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
 3522b61aa5f21a2612537c9f66f7b6c0ec938a35b52a0e521072dfa0d7228885  app/packages/app/e2e/support/helpers/daemon-websocket-gate.ts
