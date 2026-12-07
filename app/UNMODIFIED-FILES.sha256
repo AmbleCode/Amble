@@ -193,6 +193,7 @@ b1f692b59d3b18a9805695e25047ad39eb52b66b5c6da50b6a50a0a76e9d5834  app/packages/a
 7821a21e970e3d98e02eecf840076c0dc737fd843a2e17c36c780689ad1052d2  app/packages/app/e2e/browser/plugin-settings.spec.ts
 a4ec8b67f71c54612c7a74e2194686b72e22247c82a892c4660cd71c91122057  app/packages/app/e2e/browser/plugin-sidebar-items.spec.ts
 bd13c69e68d587b0b9a9192cbd4740e7ce12c08fb0c8609bb6ceac68160ae532  app/packages/app/e2e/browser/plugin-subscription-examples.spec.ts
+ab51bef88fb75cd082b707dd5f36676ae72258acfd703fc3a7998f02fad7a8e2  app/packages/app/e2e/browser/plugin-tab-set-title.spec.ts
 e59105c6bddae92dda8cd4afe3e1926111dc6faf9664d37f06f3c09d9c93ebca  app/packages/app/e2e/browser/plugin-theme.spec.ts
 1ec9c720044af2b3705e1952ea4a1d34dd4f3cd24b2783110c24460cdddecf75  app/packages/app/e2e/browser/plugin-timeline.spec.ts
 f2a9225b8b4007e2c743543c64d5d7e9add7d813408a991824850b06fa6b3b93  app/packages/app/e2e/browser/plugin-workspace-layout.spec.ts
@@ -1617,7 +1618,7 @@ fbac6cdc45252417ee0871e202acf01ee0f38d4dc7f37963128825b13cd98cc8  app/packages/a
 d1f6d31089f374c1d49f2b2a04871ba3d1ce06be5fd3b1ed98a2cc777d417aa4  app/packages/app/src/file-explorer/visibility.test.ts
 8d51c082bbddc6dfbe3ab665c3840aaa40169e5db02bab0044cdf17725395771  app/packages/app/src/file-explorer/visibility.ts
 28f505aa948be980f60d5015837210955da06023a00cb0219da197a40b07ea52  app/packages/app/src/file-explorer/workspace-tree.ts
-41e686e7d9443505024d09db0d8775c66fce8ad31455fde24e6b687b0f40b4ed  app/packages/app/src/file-pane/pane.tsx
+4fb62f4da1fde24aae1bc108bbfea08cf93070d51d837a797ba04de280faa403  app/packages/app/src/file-pane/pane.tsx
 1d0b32e2661f07f8c35007014e62b07b5c49e4f7e8c35ca88a8bc021c68f2271  app/packages/app/src/file-pane/tree-toggle.tsx
 7a80e95684adcac23a55e8c33ef783f54efa185a410a14686d664057bcaa971f  app/packages/app/src/file-panels/associations.ts
 6f273507f6784607e0a373ed225554247bf125e5573a2c3a9b4ace7e035ff6cc  app/packages/app/src/file-panels/choice/hook.ts
@@ -1648,7 +1649,7 @@ ef000d90d265c98593eb823b2177bf840183ee41e3a43fc26e581b036c684b23  app/packages/a
 eb47c3cb0035cb940684e7cf1f64a483f80e22d1936d68063e46822f5f222f33  app/packages/app/src/file-panels/markdown-preview/document.ts
 e63044b3d33014b0701b1faf942733b371e802d84df7427180c53a9ba99c1e33  app/packages/app/src/file-panels/markdown-preview/index.tsx
 dffa7c149c12c824e5cf94b85ccde41d598855d121828e918f77f96e4a799640  app/packages/app/src/file-panels/panels.ts
-796194b03cccf22dbd1858672f506a6ef18f76a6f9949608c46ee241540f9068  app/packages/app/src/file-panels/plugin-host.tsx
+49dde53a03587af444479c3a456299642e624475ccc6b0376810abde1c86cfb4  app/packages/app/src/file-panels/plugin-host.tsx
 ee50115fec631ab2edbd314424ab08a7b177e3b9b3ad0af9225cf7237ecb191b  app/packages/app/src/file-panels/resolve.test.ts
 c7a2e24992c632b1fc79441b1b020249a49d8ff0dc63dc63e460c2ad4658ab77  app/packages/app/src/file-panels/settings/hook.ts
 ca45ad3fd6ae6c55fe39370e9b8a52747cac381274802ab5ef2b8945658241f2  app/packages/app/src/file-panels/source/conflict-alert.tsx
@@ -1668,7 +1669,7 @@ dfa305cb263920545766a616029d8cba5e26c1844597c506f9cf49135080e76c  app/packages/a
 2a1244ca07fe9b3cbaded43fd2fd0f0a9a72ae33f8a4ce21214bac070b260dc6  app/packages/app/src/file-panels/source/readonly/view.tsx
 3f4145584d7e7f8fb33e7b388c3e703fae6fd5c51773f7693ddeed5de85f2c3a  app/packages/app/src/file-panels/source/readonly/view.web.tsx
 39dcda7ef600459f2f7553bee0b72fa7759f30a9a2e50350ad0585456f942b0a  app/packages/app/src/file-panels/source/toolbar.tsx
-0c70689f6a8a616b22f33c98eef7e4ed38b63e7ecd32875348d69a7421936982  app/packages/app/src/file-panels/view.tsx
+32903070c0c204c13c2e2c5b30bcff7ffe80ebc6ca8485d30a40c9dbb75b468e  app/packages/app/src/file-panels/view.tsx
 ab4391a22a2b263a4c1358bf17e05e3549b78f077da80bdaee93d6aac43899a8  app/packages/app/src/git/action-icons.tsx
 7535b0b0fd3bf1cbbce5eb838833d6c90927e59b54152b87f056e01bfa77d1ee  app/packages/app/src/git/actions-store.test.ts
 44eab6fdace0c6dd03d441b187bc4f61991731f22b9bf72e80d118969d8fcbd3  app/packages/app/src/git/actions-store.ts
@@ -2045,8 +2046,9 @@ f74932d7fe120a909638f65be01d66f12b98b24cade96974c37979120b47c366  app/packages/a
 fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/app/src/panels/draft-panel.tsx
 8eb0c193e3db0117b1a646a0918a60785ee87e798870b527e03d8898a64734f3  app/packages/app/src/panels/file/state.ts
 1abef371665a6e3f700c9ddc69f1616718aecd463b9e7da48433816525a7c9bf  app/packages/app/src/panels/pane-context.test.ts
-e085d6fa130b71f2707e9ba3ea4321f082d2b7c5ce368c2ab37bb59c91a0f7a7  app/packages/app/src/panels/panel-instance-attributes.test.ts
+8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
 c0d5332f4f826fa8088c29ec62124dcbf33d276f73d484c2ca62dcc06d845767  app/packages/app/src/panels/panel-registry.ts
+674776f18f43d2e56c6e3b5d26944defca272f98ade4357285655c8bdb12dd04  app/packages/app/src/panels/plugin-tab-title.browser.test.tsx
 1e535b8d082081e4769ac9313d4371f4eb900d3c60f73b183a8eef78468ddda0  app/packages/app/src/panels/provider-subagent-panel.tsx
 1a34bc2c56421f218c19985b8f8e2d327637ed1496084801f7f1cd78bfa6fa6d  app/packages/app/src/panels/pull-request-availability.ts
 5f790cebed0e14d05a7722766ac1afb10cb5067fd8340d74fecd388ebfcb8750  app/packages/app/src/panels/pull-request-panel.tsx
@@ -2140,7 +2142,7 @@ f94af0a6380d20fd1d64e2ad8b327147d5ce3164829a813006c29775f705f924  app/packages/a
 6bcd1a95c13136e4f88d057815ec822921a6e0746a4970e6877fef364afe3f99  app/packages/app/src/plugins/index.ts
 dcd681997396336fde44614b90e97df887dce19acf072f09f30c8ef882a7713d  app/packages/app/src/plugins/installation-provider.test.tsx
 7a5873fac9b95fc642de0ad631124eb5e9a26876f1c44369a80f9151eabd8f4b  app/packages/app/src/plugins/item-host.tsx
-a8ae0735f3abd0deba0ec8a0d493675c3888688954dd8e08621e2c73acda4848  app/packages/app/src/plugins/navigation.test.ts
+494bee0abb569aaf08f606ae7a8abaa650e4b0616275830b4532623db8920021  app/packages/app/src/plugins/navigation.test.ts
 3da22b855716d6ed7ce61fb3d5c368fd5815f22cb49404afb3a5dc6a7e3a28aa  app/packages/app/src/plugins/new-workspace-items/index.tsx
 46adcfeee627a363139ea49c59ce79a3986661b53bc59f151eafe9acb42816b2  app/packages/app/src/plugins/new-workspace-items/model.test.ts
 d22d398e85af6658a3280c95c7ddc9791c880dd83f63289e7442f5ea140f0c9b  app/packages/app/src/plugins/new-workspace-items/model.ts
@@ -2193,11 +2195,11 @@ ee392cb286bdb7e5b34de7cf73b4caa83f1e191a5c1cb899892c28ad14580aea  app/packages/a
 dcc0ae9e3b11b13a1bb720b86b86504730be14fc41e3734066536f9198f44c28  app/packages/app/src/plugins/workspace-layout/index.ts
 ecc5cfe6e5e23399ab3bb6574f79a6e2530895ae0da18752c895d306d685c06e  app/packages/app/src/plugins/workspace-layout/internal/commands.ts
 a51d33d451a616ca8d0fa4eb989fc6a5d0d910521f1d50990d3f5cb629b8f6a9  app/packages/app/src/plugins/workspace-layout/internal/panels.ts
-f9d7e104b244e99dbfd52e0858b9564aeff16206e37538b1cc4bcee1081ad5f6  app/packages/app/src/plugins/workspace-layout/internal/state.ts
+2fa7c6ed90bf79a4a9806a6d68a6f5b4a3cb85f9b1e52a89be4b6b50eb88d427  app/packages/app/src/plugins/workspace-layout/internal/state.ts
 805332d9a286738be3a6d8bc4d5ff148e26b8d4b706e3650614d4d1db8149628  app/packages/app/src/plugins/workspace-layout/internal/workspace.ts
 e7d43f36601622f65bac8b9b88124b1ba2e8bc9aebbd535d64926c729572f267  app/packages/app/src/plugins/workspace-panels/locations.test.ts
 56950c26acc434404801a770044c52531d331dfbed5440363cab65d0ee268042  app/packages/app/src/plugins/workspace-panels/locations.ts
-e046e144d96738a7110fbf2898e3a61a19d07b3521416594c477a873bc358d88  app/packages/app/src/plugins/workspace-panels/panel.tsx
+f4188cc9efd1adf9de1fefd28e3171d39dbb373c05fdd5d283441131acc917b5  app/packages/app/src/plugins/workspace-panels/panel.tsx
 4237c1c6baf21fa0093e920566ac58eb45f08bb7150569814317e1c77d83b257  app/packages/app/src/plugins/workspace-panels/resolution.test.ts
 8035c3a32e6259fd7f4e9a636abd4f4c13e3924be5f98a6ac855d63a7d258f11  app/packages/app/src/plugins/workspace-panels/resolution.ts
 7a3df4ba37d130d11ba30b4f0e0f567bbf3c50e6549dbca9b34d58fba37d4cf6  app/packages/app/src/plugins/workspace-row-badge-items/index.tsx
@@ -2383,7 +2385,6 @@ e572341044d78f2ba9a9adc1ad55f72f738165c47a2f29c4577ba58e656d2725  app/packages/a
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 ed566ab41f1a62828beba0eafa5aee4753c9761936f1b3869be3540ecba3391d  app/packages/app/src/screens/workspace/scripts/tunnel-picker-page.tsx
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
-3e2983a13f3f8393dc926f64a938d38b8dfc12007049b036b9672acc9e628748  app/packages/app/src/screens/workspace/sheet-pane/sheet-pane.tsx
 35d02971184f700e498b194ce0333055126b633cb837793d813b8d2795004235  app/packages/app/src/screens/workspace/sheet-tabs.tsx
 94a2958dccb44eed68e85e9a1f7e1eff9229b0d0f93b1e67611f46b078d5bb5f  app/packages/app/src/screens/workspace/terminals/state.test.ts
 015d223c2a8358af33a31cb3448f3f4e0505c2f63a500319f89e20cf26dab881  app/packages/app/src/screens/workspace/terminals/state.ts
@@ -2416,7 +2417,7 @@ d8c15bad4b6a5fb47a091faf0748b2ce4332eeb54a66206404923395ace18de4  app/packages/a
 5d4ed271147384cf883f10946a2982ea5119e94523235426c9bd0b36976d4d84  app/packages/app/src/screens/workspace/workspace-tab-layout.ts
 1f7d2963c72a9a2f99bd9525d13024f41e9143d5376cb9b8e9402c286f91655b  app/packages/app/src/screens/workspace/workspace-tab-model.test.ts
 3c646d07f51d3103f5b6fec9c215fbf5baa7bfe0f719d060380339984c058118  app/packages/app/src/screens/workspace/workspace-tab-model.ts
-5c1a54439aadad5a784d4cf2701bfce810067804792a38f2e70a005cf7a5343a  app/packages/app/src/screens/workspace/workspace-tab-presentation.tsx
+fad014979a5a817636d716c2bced94ee4b4fe60003bdf82bd09323b53be5733f  app/packages/app/src/screens/workspace/workspace-tab-presentation.tsx
 772eff5e67a0e2418af8450d03e1c32bdd5432689c53328fea63e3fa25a799bc  app/packages/app/src/screens/workspace/workspace-tabs-types.ts
 2d5b9df432898a56a6d8792115d208e8a2eb4ad960c400b2aa234135ff1f122b  app/packages/app/src/sidebar-nav/use-sidebar-nav-items.ts
 2de26f768af525af92d4bdcaa5cae30077549b5502d2aad9208e8bace576a38a  app/packages/app/src/sidebar-selection/index.ts

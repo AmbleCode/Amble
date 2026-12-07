@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import type { PluginTab } from "@getpaseo/plugin/client";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { FileEditorDraft } from "@/file-pane/editor/model";
 import { usePaneContext } from "@/panels/pane-context";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
@@ -12,6 +13,7 @@ export interface PanelInstanceIdentity {
 
 export interface PanelInstanceAttributes {
   modified: boolean;
+  title?: string;
   suspendPendingSave?: () => () => void;
   /** Hands an unsaved file draft to another window; absent when the panel cannot. */
   transferDraft?: () => { key: string; draft: FileEditorDraft | null };
@@ -28,6 +30,26 @@ export function hasModifiedPanelsForServer(serverId: string): boolean {
   return [...attributesByPanel].some(
     ([key, attributes]) => key.startsWith(`${serverId}:`) && attributes.modified,
   );
+}
+
+export function normalizePanelTitle(title: string | null | undefined): string | undefined {
+  const trimmed = title?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function normalizePanelAttributes(attributes: PanelInstanceAttributes): PanelInstanceAttributes {
+  const title = normalizePanelTitle(attributes.title);
+  const next: PanelInstanceAttributes = { modified: attributes.modified };
+  if (title !== undefined) {
+    next.title = title;
+  }
+  if (attributes.modified && attributes.suspendPendingSave !== undefined) {
+    next.suspendPendingSave = attributes.suspendPendingSave;
+  }
+  if (attributes.transferDraft !== undefined) {
+    next.transferDraft = attributes.transferDraft;
+  }
+  return next;
 }
 
 function buildWorkspacePanelKey(workspaceKey: string, tabId: string): string {
@@ -58,14 +80,16 @@ export function setPanelInstanceAttributes(
 ): void {
   const key = buildPanelInstanceKey(identity);
   const previous = attributesByPanel.get(key) ?? DEFAULT_ATTRIBUTES;
+  const next = normalizePanelAttributes(attributes);
   if (
-    previous.modified === attributes.modified &&
-    previous.suspendPendingSave === attributes.suspendPendingSave &&
-    previous.transferDraft === attributes.transferDraft
+    previous.modified === next.modified &&
+    previous.title === next.title &&
+    previous.suspendPendingSave === next.suspendPendingSave &&
+    previous.transferDraft === next.transferDraft
   ) {
     return;
   }
-  if (attributes.modified) attributesByPanel.set(key, attributes);
+  if (next.modified || next.title !== undefined) attributesByPanel.set(key, next);
   else attributesByPanel.delete(key);
   attributesRevision += 1;
   for (const listener of listenersByPanel.get(key) ?? []) listener();
@@ -139,11 +163,50 @@ export function usePanelInstanceAttributes({
 export function usePublishPanelInstanceAttributes(attributes: PanelInstanceAttributes): void {
   const { serverId, workspaceId, tabId } = usePaneContext();
   const modified = attributes.modified;
+  const title = normalizePanelTitle(attributes.title);
   const suspendPendingSave = attributes.suspendPendingSave;
   const transferDraft = attributes.transferDraft;
   useEffect(() => {
     const identity = { serverId, workspaceId, tabId };
-    setPanelInstanceAttributes(identity, { modified, suspendPendingSave, transferDraft });
+    setPanelInstanceAttributes(identity, { modified, title, suspendPendingSave, transferDraft });
     return () => setPanelInstanceAttributes(identity, DEFAULT_ATTRIBUTES);
-  }, [modified, serverId, suspendPendingSave, tabId, transferDraft, workspaceId]);
+  }, [modified, serverId, suspendPendingSave, tabId, title, transferDraft, workspaceId]);
+}
+
+const componentMountKeys = new WeakMap<object, number>();
+let nextComponentMountKey = 1;
+
+/** Returns a stable numeric React key for a component function/object identity. */
+export function getComponentMountKey(component: object): number {
+  let key = componentMountKeys.get(component);
+  if (key === undefined) {
+    key = nextComponentMountKey++;
+    componentMountKeys.set(component, key);
+  }
+  return key;
+}
+
+/** Publishes tab state (`modified` and `title`) for the current pane tab and resets it on unmount. */
+export function usePanelTab(options?: { suspendPendingSave?: () => () => void }): PluginTab {
+  const { tabId, state, setCurrentTabState } = usePaneContext();
+  const [modified, setModified] = useState(false);
+  const [title, setTitleState] = useState<string | undefined>(undefined);
+  const setTitle = useCallback((nextTitle: string | null) => {
+    setTitleState(normalizePanelTitle(nextTitle));
+  }, []);
+  usePublishPanelInstanceAttributes({
+    modified,
+    title,
+    suspendPendingSave: options?.suspendPendingSave,
+  });
+  return useMemo<PluginTab>(
+    () => ({
+      id: tabId,
+      setModified,
+      setTitle,
+      state,
+      setState: setCurrentTabState,
+    }),
+    [setCurrentTabState, setTitle, state, tabId],
+  );
 }

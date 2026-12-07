@@ -798,6 +798,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-menu-pages.tsx`
 - `packages/app/src/screens/workspace/sheet-pane/host.tsx`
 - `packages/app/src/screens/workspace/sheet-pane/page.tsx`
+- `packages/app/src/screens/workspace/sheet-pane/sheet-pane.tsx`
 - `packages/app/src/screens/workspace/terminals/use-workspace-terminals.ts`
 - `packages/app/src/screens/workspace/workspace-bulk-close.ts`
 - `packages/app/src/screens/workspace/workspace-deck-retention.ts`
