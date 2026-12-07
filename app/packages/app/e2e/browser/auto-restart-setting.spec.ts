@@ -83,7 +83,7 @@ test("Auto Restart is opt-in under Tools & prompts", async ({ page }) => {
 
     // "When a limit is hit" appears once Auto Restart is on; its choice is the host default.
     const policyRow = page.locator('[data-testid="host-page-limit-policy-card"]:visible');
-    const savedPolicy = async () => (await client.getDaemonConfig()).config.limitPolicy;
+    const savedPolicy = async () => (await client.getDaemonConfig()).config.whenUsageRunsOut;
     await expect(policyRow).toBeVisible({ timeout: 15_000 });
     await policyRow
       .getByRole("button", { name: "When a limit is hit: Switching chats only" })

@@ -55,7 +55,7 @@ export interface AutoRestartHostPorts {
   };
   routing: { chats: { has(agentId: string): boolean } };
   config: {
-    get(): { autoRestart?: boolean; limitPolicy?: HostLimitPolicy };
+    get(): { autoRestart?: boolean; whenUsageRunsOut?: HostLimitPolicy };
     onFieldChange(path: string, listener: (value: unknown) => void): () => void;
   };
   logger: Pick<Logger, "warn">;
@@ -73,7 +73,7 @@ export interface AutoRestartHost {
  * started it, then the host default. The Bot is only a source of defaults; it grants nothing.
  */
 function chosenLimitPolicy(ports: AutoRestartHostPorts, chat: LimitPolicyChat): LimitPolicy | null {
-  const host = ports.config.get().limitPolicy;
+  const host = ports.config.get().whenUsageRunsOut;
   const parentId = getParentAgentIdFromLabels(chat.labels);
   const parent = parentId ? ports.agentManager.getAgent(parentId) : null;
   const bot = parent?.labels?.[BOT_AGENT_DESCRIPTOR_LABEL] ? parent.labels : null;

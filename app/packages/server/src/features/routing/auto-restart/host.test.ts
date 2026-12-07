@@ -49,7 +49,7 @@ interface FixtureOptions {
   setting?: boolean | undefined;
   /** Extra labels on the chat, such as its "When a limit is hit" policy. */
   labels?: Record<string, string>;
-  limitPolicy?: HostLimitPolicy;
+  whenUsageRunsOut?: HostLimitPolicy;
   workspaceId?: string;
   /** Labels of a Bot the chat was started by. */
   bot?: Record<string, string>;
@@ -195,7 +195,7 @@ async function fixture(
   let enabled = options.setting;
   const settingListeners = new Set<(value: unknown) => void>();
   const config = {
-    get: () => ({ autoRestart: enabled, limitPolicy: options.limitPolicy }),
+    get: () => ({ autoRestart: enabled, whenUsageRunsOut: options.whenUsageRunsOut }),
     onFieldChange: (_path: string, listener: (value: unknown) => void) => {
       settingListeners.add(listener);
       return () => settingListeners.delete(listener);
@@ -744,8 +744,8 @@ test("single: a chat with no policy keeps today's behaviour and is not continued
 });
 
 test.each([
-  ["host default", { limitPolicy: { default: "wait" } }],
-  ["workspace default", { limitPolicy: { workspaces: { "ws-1": "wait" } }, workspaceId: "ws-1" }],
+  ["host default", { whenUsageRunsOut: { default: "wait" } }],
+  ["workspace default", { whenUsageRunsOut: { workspaces: { "ws-1": "wait" } }, workspaceId: "ws-1" }],
   ["Bot default", { bot: { [LIMIT_POLICY_LABEL]: "wait" } }],
 ] as const)("single: the %s applies to a chat without its own choice", async (_scope, options) => {
   const f = await fixture("single", { setting: true, ...options });
@@ -757,7 +757,7 @@ test("single: the chat's own choice wins over the host default", async () => {
   const f = await fixture("single", {
     setting: true,
     labels: { [LIMIT_POLICY_LABEL]: "ask" },
-    limitPolicy: { default: "wait" },
+    whenUsageRunsOut: { default: "wait" },
   });
   await expect(f.send()).rejects.toThrow("usage limit");
   expect(await f.pending()).toEqual([]);

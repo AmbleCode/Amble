@@ -856,7 +856,7 @@
         "autoRestart": {
           "type": "boolean"
         },
-        "limitPolicy": {
+        "whenUsageRunsOut": {
           "type": "object",
           "properties": {
             "default": {
@@ -930,7 +930,7 @@
               "unloadChatsUnderMemoryPressure",
               "idleChatUnloadAfterMinutes",
               "autoRestart",
-              "limitPolicy",
+              "whenUsageRunsOut",
               "auth"
             ]
           },

@@ -48,31 +48,31 @@ test("When a limit is hit has no choice until the owner makes one, and a saved c
     });
     const store = new DaemonConfigStore(home, initial);
     // Reported empty, so the app knows the host supports it.
-    expect(store.get().limitPolicy).toEqual({});
+    expect(store.get().whenUsageRunsOut).toEqual({});
 
     await store.patch({ autoRestart: true });
-    expect(loadPersistedConfig(home).daemon?.limitPolicy).toBeUndefined();
+    expect(loadPersistedConfig(home).daemon?.whenUsageRunsOut).toBeUndefined();
 
-    await store.patch({ limitPolicy: { default: "wait", workspaces: { "ws-1": "ask" } } });
-    expect(loadPersistedConfig(home).daemon?.limitPolicy).toEqual({
+    await store.patch({ whenUsageRunsOut: { default: "wait", workspaces: { "ws-1": "ask" } } });
+    expect(loadPersistedConfig(home).daemon?.whenUsageRunsOut).toEqual({
       default: "wait",
       workspaces: { "ws-1": "ask" },
     });
-    expect(new DaemonConfigStore(home, initial).get().limitPolicy).toEqual({
+    expect(new DaemonConfigStore(home, initial).get().whenUsageRunsOut).toEqual({
       default: "wait",
       workspaces: { "ws-1": "ask" },
     });
 
     // The whole choice is replaced, so a workspace choice can be removed.
-    await store.patch({ limitPolicy: { default: "switch-then-wait" } });
-    expect(new DaemonConfigStore(home, initial).get().limitPolicy).toEqual({
+    await store.patch({ whenUsageRunsOut: { default: "switch-then-wait" } });
+    expect(new DaemonConfigStore(home, initial).get().whenUsageRunsOut).toEqual({
       default: "switch-then-wait",
     });
 
     // Back to no choice at all.
-    await store.patch({ limitPolicy: {} });
-    expect(store.get().limitPolicy).toEqual({});
-    expect(new DaemonConfigStore(home, initial).get().limitPolicy).toEqual({});
+    await store.patch({ whenUsageRunsOut: {} });
+    expect(store.get().whenUsageRunsOut).toEqual({});
+    expect(new DaemonConfigStore(home, initial).get().whenUsageRunsOut).toEqual({});
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

@@ -22,7 +22,7 @@ Each chat has a policy for a usage limit (`@getpaseo/protocol/limit-policy`):
 | `ask`              | The chat stops and says when usage returns; the person decides.                                                                                                      |
 
 The policy comes from the chat's `lyre.limits.policy` label, then the workspace's choice, then the
-label of the Bot that started the chat, then the host default (the `limitPolicy` setting: a
+label of the Bot that started the chat, then the host default (the `whenUsageRunsOut` setting: a
 `default` and per-`workspaces` choices). With none chosen, a chat with a switching list keeps the
 original behaviour (`switch-then-wait`) and any other chat is not continued. Nothing applies until
 the owner turns Auto Restart on. Request throttling, billing and sign-in failures are left to the

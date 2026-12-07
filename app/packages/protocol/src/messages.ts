@@ -841,9 +841,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(autoRestart): optional; presence advertises the host setting. Absent hosts have no
     // Auto Restart.
     autoRestart: z.boolean().optional(),
-    // COMPAT(limitPolicy): optional; presence advertises "When a limit is hit". Absent hosts only
+    // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
     // continue chats with a switching list, after it is spent.
-    limitPolicy: HostLimitPolicySchema.optional(),
+    whenUsageRunsOut: HostLimitPolicySchema.optional(),
     // COMPAT(idleRuntimeCleanupSetting): added in v0.13.0, keep optional while old daemons are supported.
     // Persisted host-wide value, applied live by the daemon.
     idleRuntimeCleanup: z.boolean().optional(),
@@ -912,7 +912,7 @@ export const MutableDaemonConfigPatchSchema = z
     // COMPAT(idleChatUnload): optional; 0 is Off. Absent hosts never unload visible idle chats.
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
-    limitPolicy: HostLimitPolicySchema.optional(),
+    whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
     resumePrompt: z.string().optional(),

@@ -41,7 +41,7 @@ export function AutoRestartSection({ serverId }: { serverId: string }) {
   const policy = useMutation({
     mutationFn: async (choice: LimitPolicyChoice) => {
       const result = await patchConfig({
-        limitPolicy: withHostLimitPolicy(config?.limitPolicy, choice),
+        whenUsageRunsOut: withHostLimitPolicy(config?.whenUsageRunsOut, choice),
       });
       if (!result) throw new Error("Connect to this computer to change its settings.");
       return result;
@@ -74,12 +74,12 @@ export function AutoRestartSection({ serverId }: { serverId: string }) {
             testID="host-page-auto-restart-switch"
           />
         </SettingsRow>
-        {/* COMPAT(limitPolicy): older computers do not report the choice and do not show it. */}
-        {config.autoRestart && config.limitPolicy ? (
+        {/* COMPAT(whenUsageRunsOut): older computers do not report the choice and do not show it. */}
+        {config.autoRestart && config.whenUsageRunsOut ? (
           <SettingsSelect
             label={POLICY_TITLE}
-            hint={limitPolicyHint(limitPolicyChoice(config.limitPolicy))}
-            value={limitPolicyChoice(config.limitPolicy)}
+            hint={limitPolicyHint(limitPolicyChoice(config.whenUsageRunsOut))}
+            value={limitPolicyChoice(config.whenUsageRunsOut)}
             options={LIMIT_POLICY_OPTIONS}
             onValueChange={handlePolicyChange}
             disabled={policy.isPending}

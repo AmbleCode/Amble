@@ -574,7 +574,7 @@ export const PersistedConfigSchema = z
         // Absent means off: Auto Restart is opt-in (ADR-0372).
         autoRestart: z.boolean().optional(),
         // Absent means no choice: only chats with a switching list wait, after it is spent.
-        limitPolicy: HostLimitPolicySchema.optional(),
+        whenUsageRunsOut: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),
       }),
     )
