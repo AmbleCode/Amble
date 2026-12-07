@@ -29,7 +29,7 @@ cc809a5e28f1717cabc04014d62d845cb64575843766085cfd29159339a73034  app/docs/runni
 5411f2099dd64062cb4064675377d7cf9ec5f7beb580fcc0efdcc4be255a5c65  app/docs/testing.md
 51afcaa58bd53b1929bd383415346a8c156ec93d6336b0fa5dcf71a0b04a77d4  app/flake.lock
 1230598e4b5a8b39856b4e76663ce21ad629ff3e96de815b4d1386bb243f633e  app/lefthook.yml
-41208702169148bebcfe30022d1def94f434a66ee30a7c3bfc42c05c29afd999  app/nix/npm-deps.hash
+96cae31612ad1c46e884b2afdaae6f9eeb5504998d80497c6daf934566e94a6f  app/nix/npm-deps.hash
 730b07edf13b17b8ebf1d67ebe03f9980b006d6987f3f6fc783c9a516c0445fd  app/packages/app/.eas/workflows/cancel-ios-review.yml
 0a7307c0bff7dced4321d7746e14ce03a34d237408878b5831d50f548e641023  app/packages/app/.eas/workflows/ios-review-status.yml
 f8974a22779b28e6fe8bf4ff297e89f75c14eb00952131837cb4e82a327c2c60  app/packages/app/.eas/workflows/release-mobile.yml
