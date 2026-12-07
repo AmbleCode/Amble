@@ -4629,7 +4629,7 @@ b23fbaa4e527aa23aab8cc9d3bf542fc22b3ce39dfd6fa63ecfa828379a9a64c  app/packages/s
 dfdfbdf673765359f1a68b66e8f8c68c4debd35ac72786a908f9e3ae7bc54978  app/packages/server/src/server/agent/providers/cursor-acp-catalog.test.ts
 62c887ba2143ab43d0ffd34878292d4af999f4b0acfaaf14c72543a9d7fe0c76  app/packages/server/src/server/agent/providers/cursor-acp-smoke.test.ts
 c326fdb89d48d927a2c041c28f8c68e594c6132e5d403bb7b172691838c27eea  app/packages/server/src/server/agent/providers/custom-message.ts
-98e0d07be309b3faaaf026883a6bac1dc703191308b8546ceab0188134d8efa2  app/packages/server/src/server/agent/providers/diagnostic-utils.test.ts
+b96ed95686262db7cf909dfda1eaaf97633ec2c8d145656143dbed1b1816ee93  app/packages/server/src/server/agent/providers/diagnostic-utils.test.ts
 3f95ed90d8e065bbc3a785cb71cbd6d27c8213468af0529597dfc0804cafe9a8  app/packages/server/src/server/agent/providers/generic-acp-agent.archived-history.test.ts
 fdb6563d6c425f2574fd8bed5329070c467933d697b8528bddf1328b1a622835  app/packages/server/src/server/agent/providers/generic-acp-agent.commands.test.ts
 80786f138ae2fa1bad50408520bc578ea85052b634b58979b6804b780bc39030  app/packages/server/src/server/agent/providers/generic-acp-agent.diagnostic.test.ts
