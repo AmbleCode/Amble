@@ -694,6 +694,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/installation-provider.tsx`
 - `packages/app/src/plugins/navigation.ts`
 - `packages/app/src/plugins/platform.ts`
+- `packages/app/src/plugins/react-native/ui.ts`
 - `packages/app/src/plugins/registry-lifecycle.test.ts`
 - `packages/app/src/plugins/registry-requirements.test.ts`
 - `packages/app/src/plugins/registry.test.ts`
