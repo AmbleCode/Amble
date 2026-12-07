@@ -5272,7 +5272,7 @@ b15a2818754bcb2b9264dca744c1ece97ee326e66d1f2764ea416e3f7fe87545  app/packages/s
 d025b4a5a3d13cbb8cac3346e0f842c5d1e27dbec1bb2e0bd5d0229e82ef9b7b  app/packages/server/src/server/websocket/runtime-metrics.ts
 8aa6da21429937f23a893314495b8053b7a5e28d523ecd45efc84d0c61e1c4ab  app/packages/server/src/server/workspace-archive-operations.test.ts
 97a4bc49d545664f63d3def7696af37bc7548a04d74214a4d68df9967e7cb6ce  app/packages/server/src/server/workspace-archive-operations.ts
-be05bba9228a3081589256072416a25fb759a918bf9929fdfce3924e7289274a  app/packages/server/src/server/workspace-archive-service.test.ts
+333f920515c302b3f86ea804a3c92f4b627fe389ada714111a8a8fa65ca39137  app/packages/server/src/server/workspace-archive-service.test.ts
 4c820e9d92c52e9d7df15c1e1690ac9097d064421adbe30b334cffa297bf4df0  app/packages/server/src/server/workspace-archive-undo.e2e.test.ts
 31d46df6834ecc0fe5ddfa097c63f154443d5e90c9bbf85d192a97f2fa15b7f3  app/packages/server/src/server/workspace-auto-name.test.ts
 6d4bbfac228d147fe43b904cfac24636720e9b92a250189df95f7bdc850302fb  app/packages/server/src/server/workspace-automation-gate.test.ts
