@@ -267,3 +267,11 @@ test('the iOS app type-check runs single-threaded to stay within the runner memo
   const workflow = readFileSync('.github/workflows/mobile-release.yml', 'utf8');
   assert.ok(workflow.includes('npm run typecheck --workspace=@getpaseo/app -- --singleThreaded'));
 });
+
+test('the mobile Android signer receives the planned release version', () => {
+  const workflow = readFileSync('.github/workflows/mobile-release.yml', 'utf8');
+  const end = workflow.indexOf('run: node scripts/sign-foundation-android.mjs');
+  const start = workflow.lastIndexOf('- name: Sign and verify exact audited Android artifacts', end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(workflow.slice(start, end).includes('VERSION: ${{ needs.plan.outputs.version }}'));
+});
