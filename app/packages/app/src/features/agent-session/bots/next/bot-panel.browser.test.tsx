@@ -4,10 +4,13 @@
 // removal, Done closes, and the panel's parts open the form's own sections or the current layout.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
+import { MASCOT_CHOICES } from "../mascot-characters";
+import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
 import { BotPanel } from "./bot-panel";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
@@ -23,6 +26,8 @@ const owners = vi.hoisted(() => ({
   agents: [] as unknown[],
 }));
 
+// A phone shows the chooser as a sheet.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
@@ -236,16 +241,18 @@ async function mount(
     root.render(
       <>
         <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BotPanel
-          data={data}
-          dot={input.dot ?? data.dots[0]!}
-          hosts={[{ serverId: "host", label: "Studio Mac", available: true }]}
-          shownDraftId={input.shownDraftId ?? null}
-          group={input.group}
-          groupKey={1}
-          compact={width < 600}
-          {...props}
-        />
+        <BottomSheetModalProvider>
+          <BotPanel
+            data={data}
+            dot={input.dot ?? data.dots[0]!}
+            hosts={[{ serverId: "host", label: "Studio Mac", available: true }]}
+            shownDraftId={input.shownDraftId ?? null}
+            group={input.group}
+            groupKey={1}
+            compact={width < 600}
+            {...props}
+          />
+        </BottomSheetModalProvider>
       </>,
     ),
   );
@@ -493,5 +500,34 @@ describe("the Bot panel in the new layout", () => {
     expect(owners.deleteChat.mock.calls[0]![1]).toMatchObject({ confirm: owners.confirm });
     await expect.poll(() => storedChat("chat-2")).toBeUndefined();
     expect(props.chatGone).toHaveBeenLastCalledWith("writer", "chat-2");
+  });
+});
+
+describe("the look and pet chooser in the Bot panel", () => {
+  const mascotOf = () => (store.data as DotsData).dots[0]?.mascot;
+  for (const width of [1440, 390]) {
+    it(`R25 ${width}px: a character is chosen from the palette, saved at once, and Automatic returns to the automatic pick`, async () => {
+      await mount({}, width);
+      await expect.element(page.getByTestId("song-icon-picker")).toBeVisible();
+      expect(mascotOf()).toBeUndefined();
+      await page.getByTestId("song-icon-picker-toggle").click();
+      const first = MASCOT_CHOICES[0]!;
+      await page.getByTestId(`song-icon-${first.id}`).click();
+      await expect.poll(mascotOf).toBe(first.id);
+      await page.getByTestId("song-icon-picker-toggle").click();
+      await page.getByTestId("song-icon-automatic").click();
+      await expect.poll(mascotOf).toBeUndefined();
+    });
+  }
+
+  it("R91 offers the pets gallery and the import from the same chooser, and a catalog pet is saved for this Bot", async () => {
+    await mount();
+    await page.getByTestId("song-icon-picker-toggle").click();
+    await expect.element(page.getByTestId("song-pet-gallery")).toBeVisible();
+    expect(document.querySelector('[data-testid="song-pet-import-input"]')).not.toBeNull();
+    const pet = OFFERED_PETS[0]!;
+    await page.getByPlaceholder("Search pets").fill(pet.displayName);
+    await page.getByTestId(`song-pet-${pet.slug}`).click();
+    await expect.poll(mascotOf).toBe(petChoiceId(pet.slug));
   });
 });

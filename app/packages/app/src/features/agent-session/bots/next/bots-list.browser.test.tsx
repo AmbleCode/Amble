@@ -306,6 +306,16 @@ describe("the Bots list in the new layout", () => {
     expect(Object.keys(saved)).toEqual([ROSTER_KEY]);
   });
 
+  it("R25 Change pet in a Bot's menu opens that Bot's panel in this layout, where the chooser is", async () => {
+    await mount(device());
+    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    expect(document.querySelector('[data-testid="bots-next-bot-panel"]')).toBeNull();
+    await page.getByRole("button", { name: "More actions for Scout" }).click();
+    await page.getByTestId("song-roster-pet-scout").click();
+    await expect.element(page.getByTestId("bots-next-bot-panel")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Scout" })).toBeVisible();
+  });
+
   it("opens a Bot beside its chat from its tile", async () => {
     await mount(device());
     await page.getByRole("button", { name: "Scout", exact: true }).click();

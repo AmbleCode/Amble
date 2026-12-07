@@ -353,14 +353,16 @@
     {
       "id": "R25",
       "title": "Look and pet chooser",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/bots-list.browser.test.tsx",
         "bots:mascot-pick.test.ts",
-        "bots:pets/pet-gallery.browser.test.tsx"
+        "bots:pets/pet-gallery.browser.test.tsx",
+        "bots:next/bot-panel.browser.test.tsx"
       ],
-      "missing": "Change pet in a Bot's menu opens the current layout. The chooser inside the settings form is the shared one and is not tested under the new frame."
+      "missing": "",
+      "caveat": "Change pet in a Bot's menu opens that Bot's panel in the new layout (bots-list), where the shared chooser is the real one: a character is chosen and saved at once, Automatic returns to the automatic pick, at 1440 and 390."
     },
     {
       "id": "R26",
@@ -1191,15 +1193,17 @@
     {
       "id": "R91",
       "title": "Pets: overlay, command center, packs, import, host pet store",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:pets/pet-gallery.browser.test.tsx",
         "bots:pets/overlay/pet-overlay.browser.test.tsx",
         "bots:pinned-pet-windows.browser.test.tsx",
-        "bots:next/bots-list.browser.test.tsx"
+        "bots:next/bots-list.browser.test.tsx",
+        "bots:next/bot-panel.browser.test.tsx"
       ],
-      "missing": "The overlay and pinned windows are app level. The gallery and import are reached from Change pet, which opens the current layout."
+      "missing": "",
+      "caveat": "The pets gallery and sheet import are reached from the chooser in the new Bot panel and a catalog pet is saved for that Bot (bot-panel.browser). The overlay, command center and pinned windows are app level and do not depend on the layout."
     },
     {
       "id": "R92",
