@@ -177,7 +177,7 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
-79d080032467b766c228e5544f76595c907132795617ac3ee20f0ec4d9a67ab5  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
+47602573bb639095b684075dff1e4262854cd9200c9945f82437564bd624f77c  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
 b626cd241943f287bfaaa3ad09d323152cd140f726aa51654459dcaa9dcfcd60  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 1acdc5d7466176712415117022c028ff2c39f2c7b66b91dd789dafbf74921530  app/packages/app/e2e/browser/plugin-directory.spec.ts
 6360a2b3fa615fc39b2f1521bbb54e681d4e2fdd5e9be5b4810c1544949b1781  app/packages/app/e2e/browser/plugin-file-panel-picker.spec.ts
@@ -2077,7 +2077,6 @@ fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/a
 8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
 4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
 c0d5332f4f826fa8088c29ec62124dcbf33d276f73d484c2ca62dcc06d845767  app/packages/app/src/panels/panel-registry.ts
-674776f18f43d2e56c6e3b5d26944defca272f98ade4357285655c8bdb12dd04  app/packages/app/src/panels/plugin-tab-title.browser.test.tsx
 1e535b8d082081e4769ac9313d4371f4eb900d3c60f73b183a8eef78468ddda0  app/packages/app/src/panels/provider-subagent-panel.tsx
 1a34bc2c56421f218c19985b8f8e2d327637ed1496084801f7f1cd78bfa6fa6d  app/packages/app/src/panels/pull-request-availability.ts
 5f790cebed0e14d05a7722766ac1afb10cb5067fd8340d74fecd388ebfcb8750  app/packages/app/src/panels/pull-request-panel.tsx
@@ -2138,8 +2137,7 @@ fb4ba914cf4da6896e6b990644511690306b2234d47e984c85b5eefea00185d1  app/packages/a
 4792834540757f57aebc7e2b8dc520183dce6e25d997fcef5aa69a99188475cd  app/packages/app/src/plugins/composer-items/source.test.ts
 ebe29a1e10d0bf28cad5b95a8ca4c5c070efa37a2f948dc8fad9af6ae30e87f5  app/packages/app/src/plugins/composer-items/source.ts
 f287132e74ce633822b2be27cc7c580f804b7334b19623e2ee4d54b9109dba48  app/packages/app/src/plugins/composer-pill-items/frame.ts
-4e6e780f9bc36a8b536c51e02ec7cc2b6ef930795cc4764e05b8e23760628836  app/packages/app/src/plugins/composer-pill-items/index.browser.test.tsx
-09d3b71ab00dfa511e73ec510441e4addfffe4dd4824492598a2a2885062e92b  app/packages/app/src/plugins/composer-pill-items/index.tsx
+f81d6694d1a24942e57cbd26dfdb0fa4d464f4156c49ef2eed76c691c26c5dc9  app/packages/app/src/plugins/composer-pill-items/index.tsx
 5bd16c55ae9d651f131a6faa7a0c81e691d2897e6f502ba420095d0db2b3c0ec  app/packages/app/src/plugins/composer-pill-items/kit.tsx
 c9c75bffb565b15e4d7e5b793f6995ab27bd831bbcdd259a487f2e95908dd9ce  app/packages/app/src/plugins/contribution-host.ts
 1b13ef1002051f9cdab73aad9ea4eb182b60b84a96900e798929bd42c026a2ff  app/packages/app/src/plugins/focused-agent.ts

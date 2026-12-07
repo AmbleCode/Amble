@@ -13,6 +13,7 @@ export type {
   PluginFilePanelProps,
   PluginSurfaceProps,
   PluginScreenProps,
+  PluginComposerPillPopoverProps,
   PluginPopoverProps,
   PluginScreenParams,
   PluginOpenScreenInput,

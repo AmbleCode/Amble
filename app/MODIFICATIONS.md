@@ -681,6 +681,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/panel-instance-attributes.ts`
 - `packages/app/src/panels/panel-manifest.test.ts`
 - `packages/app/src/panels/panel-manifest.ts`
+- `packages/app/src/panels/plugin-tab-title.browser.test.tsx`
 - `packages/app/src/panels/pull-request/index.tsx`
 - `packages/app/src/panels/register-panels.ts`
 - `packages/app/src/panels/setup-panel.tsx`
@@ -693,6 +694,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/client-state/fixtures.ts`
 - `packages/app/src/plugins/client-state/snapshots.test.ts`
 - `packages/app/src/plugins/client-state/source.browser.test.tsx`
+- `packages/app/src/plugins/composer-pill-items/index.browser.test.tsx`
 - `packages/app/src/plugins/evaluate.test.ts`
 - `packages/app/src/plugins/evaluate.ts`
 - `packages/app/src/plugins/gallery/gallery-page.tsx`
