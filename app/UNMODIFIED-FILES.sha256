@@ -2936,7 +2936,7 @@ c3b62a7678e90f4c804b6481ea138f57475d2147966e383feac1f0ec7b2a4b83  app/packages/c
 362c6c8af044c4da80f9492c269ae52fb8bae3740781f7386cce2ca88a9b148e  app/packages/cli/src/commands/terminal/schema.ts
 babb58dcd7b8ab3b94043f3140d4db03c4e719760ac621afd5b3eecd42179ad4  app/packages/cli/src/commands/usage/presentation.ts
 5b242565f79477487792dc38c72f0af731fef5b8d7063d74718726bf39030777  app/packages/cli/src/commands/workspace/create.test.ts
-01e9ea246bcafb6852c0109e4424010155de7bf41a9609cbf071117c7557601d  app/packages/cli/src/commands/workspace/create.ts
+a90e530fac989c4bebd1d63bb515371db7c708761f309f315c65188bf5af154b  app/packages/cli/src/commands/workspace/create.ts
 cc35db51d5bf1add0d5ff299c8a9db368d86e6613560c0f0668aceb60c501c53  app/packages/cli/src/commands/workspace/index.ts
 633458270f90772b173f11218cf76b430a51825ce9a1da05cb8ec35cadb46fd2  app/packages/cli/src/commands/workspace/ls.ts
 1eea66717142516e807510aa0d77ccc82ca9855c06092edd70b69eec7b5a2c07  app/packages/cli/src/commands/workspace/rename.test.ts
@@ -2963,7 +2963,7 @@ b5e44bf3e377acc04f57448ffe1495c06b48253319bcceb0b2207b47103a88f1  app/packages/c
 73109b6ede73ae288d1b1900d1b2e3c3ff19595adabcfc47f35f611006a53156  app/packages/cli/src/utils/daemon-target.ts
 3b0faa5acf5421f30d728f55a93de81c8dd6b4940f6bc14722769c212c4e9daf  app/packages/cli/src/utils/duration.ts
 488e161bc181df631150f65f32bdf875034d62c765af5b47c118f5d1b7e2556e  app/packages/cli/src/utils/errors.ts
-6af886d931e00cd620863e8cec9bea2eb7fab01acc52fe4ec6c0d3b6159c6a18  app/packages/cli/src/utils/paths.ts
+b8da073e54764b70037e5cb4f4ee4bd149a1f009848b14ec20fa8e841b71b828  app/packages/cli/src/utils/paths.ts
 b836cc0e97a2124d7c2c9af25840a4ca24fe8c3d580cd5f328aa2150cf40095e  app/packages/cli/src/utils/provider-model.test.ts
 9c4215576e4df05a7e37ffce088c187c34a1b30e16bc5c9f712488e8185bbd85  app/packages/cli/src/utils/timeline.ts
 b8cba97d5b4754a4a3568eace03a5d9f73589ae32e6991ce4f05f36f000521cf  app/packages/cli/src/utils/wait-for-stop.ts
@@ -2999,6 +2999,7 @@ e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/c
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
 d64948849aa2c3f37edf8b0e0a4253eafd86289e8564c25c6c4aaf7ac9e5fd85  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
 909b9179e17a79d8c1d8b7f27214a14751f0ba702aac8a80a856bf6b0b6e1f29  app/packages/cli/tests/48-cursor-inspect.test.ts
+f4d157bc9cd6514b6763fe8eb40ef13b3299b45e5b450d7f4859d13096497177  app/packages/cli/tests/49-clone.test.ts
 f60b08c6bb49639d396281ce15b18ac48595c5fcbb363bb9383cba84d9d5c78d  app/packages/cli/tests/49-script-workspace.test.ts
 20cbf6c190e3214058503e37ab0c81d99bf396986211826fc5da8a17afd1327d  app/packages/cli/tests/e2e/agent-lifecycle.test.ts
 5d5961735f87d07aa21d68c1acc01b3428823a2fa26bca688ebecf4be0c463b1  app/packages/cli/tests/e2e/agent-send.test.ts
