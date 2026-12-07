@@ -5330,7 +5330,7 @@ e210c263140971e9d8a6e83116ba1607a4306a0383ba46330c5b70e6eed560c0  app/packages/s
 26c9abd942cc11a1754ff3041a04ba2339dcb5ae194e711eb40300ae2edec59a  app/packages/server/src/terminal/terminal.posix.test.ts
 8396e259cb0c1e83ebbff5adb2823239befeb1140609547d755239a938052ac9  app/packages/server/src/terminal/terminal.test.ts
 94c9539e016f12d5e1a82f0b25c1441247ccc7a1b4f247f669b1939f17988981  app/packages/server/src/terminal/test-utils/terminal-state.ts
-5942cc615809b7e9f39e74b549066a19519d89f37fe169dab0feaab1005a6caa  app/packages/server/src/terminal/worker-terminal-manager.test.ts
+13d5fd2d3ed9d89082ea1e332bf1edc22fd39dea9386d9dbbebe941205aebbd8  app/packages/server/src/terminal/worker-terminal-manager.test.ts
 2e4116a1cf63293cb48a5b632b0993b4374197dc834e6c366352708f68f6168e  app/packages/server/src/test-utils/isolated-paseo-home.ts
 768dab5879870d97983b99dd5972ad3586638423b1e2c49b717e9553b28300a0  app/packages/server/src/test-utils/main-thread-work.ts
 8baedd1b8d40678d7291aa0b0e97d8b34cefc5797006e1bde74e7111e5da8926  app/packages/server/src/test-utils/platform.ts
