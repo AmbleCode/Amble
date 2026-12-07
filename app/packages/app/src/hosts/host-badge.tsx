@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { type HostBadgeModel, type HostColor } from "@/hosts/appearance";

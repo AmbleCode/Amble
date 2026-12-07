@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { metroTest as test } from "../support/fixtures";
 import { expectSessionsEmptyState, openSessions } from "../support/helpers/archive-tab";

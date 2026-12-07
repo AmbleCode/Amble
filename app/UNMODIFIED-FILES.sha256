@@ -58,10 +58,8 @@ d8ce322df4a78a7eb62025f19f752d390c801de8937743444324032439922661  app/packages/a
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
 926f6b23489c3124a6f609df44e896bc8642a93dfdff89472dcc520e19e071ff  app/packages/app/e2e/browser/agent-consecutive-turns.spec.ts
 6525d19f4cbb76957adc4c225bb107fa5023114ca73a57695fe4674d28413593  app/packages/app/e2e/browser/agent-message-rewind.spec.ts
-511d63abe31b6bbcc5a876960827bc31fc76f4fbdd0c5b32a6aaeeee91781212  app/packages/app/e2e/browser/agent-message-submission.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 55f121c6cfe8f3f8e31059d62f3134b457756d2916b096592a7b30de3ae9c44e  app/packages/app/e2e/browser/agent-profiles-picker.spec.ts
-7e32a23daa4a6c4dbb39c94b7bdfb7070f1c79b36be4ba3fdf528e932b036eee  app/packages/app/e2e/browser/agent-relative-time.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
 6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
@@ -76,12 +74,10 @@ a088d4fc36447bce9aff9de07d7d3859f2a27673ebf0d90cf3ba0a9325144c4f  app/packages/a
 7fb4f14129b3cd8d6c92d9995120154cc41c9319805618a580aa543c20f08b86  app/packages/app/e2e/browser/appearance-font-family.spec.ts
 9a175fbf7caabc724964b6e36ff252ee3c09e0d08e271b7b1ee18ca64e715090  app/packages/app/e2e/browser/appearance-theme-picker.spec.ts
 87b3a3f1163b9ab158ea6179c499144377d89a470d958a14e3fd4a3ce2c259a6  app/packages/app/e2e/browser/archive-finished-subagents.spec.ts
-7daca2485f5dc459025835ce61faf4ac9330cca8d8f5f713856d498bc229a2d0  app/packages/app/e2e/browser/archive-tab.spec.ts
 de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
 75d8da39859d6e2d13ff4a7ed66afbf447c35fa6ebc4c0de1712127947b0f518  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
 1e2a22389d23ad6f00cb51ce20c08f26f99796746994249e18fe2082d0106038  app/packages/app/e2e/browser/assistant-selection-copy.spec.ts
-c306f7db64a7cabcfc6ff4d489c9684a312b2eb2ac3f9dcc2a8cb66f0621239b  app/packages/app/e2e/browser/auto-archive-after-merge.real.spec.ts
 34056283b05603a5c1c8c6ea7603240fe9e8c22960b5f1be030cd68ebf71dc8f  app/packages/app/e2e/browser/background-agents.spec.ts
 3e2c812f6570d3b12c9c9dd3b7c109dd159334682f685c3083df7e7b0f6dadb1  app/packages/app/e2e/browser/bottom-sheet-reopen.spec.ts
 07ad1361d6aba8b4d8ce3e9baea2f9ddfb78be936049ca9f4f5c37ba0b119c55  app/packages/app/e2e/browser/branch-switcher.spec.ts
@@ -104,17 +100,13 @@ c5e9c6393095612330933b68b108a81df6c31502a5db2cfd7db78c4218b6c1e5  app/packages/a
 7a8e3292050676e8d619089418f08c06424c4b053064cd8bac48dec7fb608fc2  app/packages/app/e2e/browser/compact-git-actions-menu.spec.ts
 83f8748b7979b244eaa47904ba2a09e5421fa082b21d6a4e4991eae9062c19bf  app/packages/app/e2e/browser/compact-workspace-header.spec.ts
 ed7ad81e7ee846377eefb36531425c500c6e1f9c135beaa9e49431298fc0bbda  app/packages/app/e2e/browser/compact-workspace-sheet.spec.ts
-328187c79f475d9a8f0a215d0b552379cb84fa630961577836dca75584d773e0  app/packages/app/e2e/browser/composer-autocomplete.spec.ts
 bf4529e8b9e11e48a1bfc1fbec736e7d06419063b9fbcbaaa1a2b657a1bd9644  app/packages/app/e2e/browser/composer-bottom-spacing.spec.ts
 bde948c3f1ae99828c83fc939a1fd34435e3120b59bfc71a0bb28d2542fad8aa  app/packages/app/e2e/browser/composer-control-density.spec.ts
-4f45c1b0ba6e9f42b3bff966938c47dee0991686d9c95f456638c28ecfeaa2f9  app/packages/app/e2e/browser/composer-diff-stat.spec.ts
 247c847860a843b4ff5869c2740f5064907e77fc0fabcffb0e9831ae202ec6b9  app/packages/app/e2e/browser/composer-email-mentions.spec.ts
 c6b2123eddda2393aac95f639779485a8162525af3b8bdc59c16cf05f9f2909c  app/packages/app/e2e/browser/composer-focus-hint.spec.ts
-741e231ab97e763302dff3400863c5943bf39d1cf9466a689534506484ce0ebf  app/packages/app/e2e/browser/composer-focus.spec.ts
 37a7b707e48316b82c350e7c7ce6034a02672112e2c27363497cc7cf2e621a65  app/packages/app/e2e/browser/composer-queue.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
 553e97329bbe472040c31598c1a474dfd4cac8123b1556c2847f66e5927846b0  app/packages/app/e2e/browser/composer-toolbar-tone.spec.ts
-31d9943509998f548ec7ce4fe7036b12fad6eb1ab201f35cadfc32286fce629b  app/packages/app/e2e/browser/composer-whitespace.spec.ts
 4cf935bad0f88b4541b2212da671b9a7a12f88588ad8922178c98ea86003bf1b  app/packages/app/e2e/browser/content-width.spec.ts
 e3dfc9c4b85f57d3b9aa4df25204378ec905c514dbe7e475dd5b08441450174c  app/packages/app/e2e/browser/context-window-meter.spec.ts
 8ed66ccd070fd079c92af71da01224190581fc03a51e98c56835ea08d7e47e06  app/packages/app/e2e/browser/creation-idempotency.spec.ts
@@ -145,7 +137,6 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 2b589225c4e59d70ca55aed5289904f73e093c2768ebaa3e185dbf96306709df  app/packages/app/e2e/browser/host-confirmation.spec.ts
 201363782c03d9805e76ef66443d21a7d50b0dd94576b7a46c191f46aa1c9c69  app/packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
-91350d4709149441c0b3a52154b1bed7b39f4290c839618cec4e2e6274f20c2f  app/packages/app/e2e/browser/import-session-flow.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
 c78db22a9be00c04a06b782f57cac4d10a7712d757452ff31658e915457b5faf  app/packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts
 51730274657cf4096f7caa294636bab75cdfbcd2421b8692b86b3c87109cb9fe  app/packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts
@@ -196,7 +187,6 @@ bd13c69e68d587b0b9a9192cbd4740e7ce12c08fb0c8609bb6ceac68160ae532  app/packages/a
 e59105c6bddae92dda8cd4afe3e1926111dc6faf9664d37f06f3c09d9c93ebca  app/packages/app/e2e/browser/plugin-theme.spec.ts
 1ec9c720044af2b3705e1952ea4a1d34dd4f3cd24b2783110c24460cdddecf75  app/packages/app/e2e/browser/plugin-timeline.spec.ts
 f2a9225b8b4007e2c743543c64d5d7e9add7d813408a991824850b06fa6b3b93  app/packages/app/e2e/browser/plugin-workspace-layout.spec.ts
-a4ed4f4cd5f8b0cffdf7e13319f95c9bfdb56c4dc1861a4d8686014c0a7d9e81  app/packages/app/e2e/browser/plugin-workspace-panels.spec.ts
 00187e7611c99f52174119196694cc9cb9040adb75b8e98428503032ddda87ba  app/packages/app/e2e/browser/plugin-workspace-row-badges.spec.ts
 4dce377d5dbf6ded2811f1743396bf75fce9eeb5dc0804de4912e5bb557b64de  app/packages/app/e2e/browser/pr-pane.spec.ts
 d5ff79db4f4731834bc8d4669efab8ef9c63e0ae624e9b27bb40d70b9b7c3b30  app/packages/app/e2e/browser/project-path-spaces.spec.ts
@@ -222,9 +212,6 @@ fa3314b18c97eb4c14dd2933e615896b5cabeb8dccb104d15b09f562d383ea59  app/packages/a
 5f6ac4270ce8a803f106072e614d56b3016617eaf27c643583495a2be3bda186  app/packages/app/e2e/browser/same-directory-workspaces.spec.ts
 b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/app/e2e/browser/saved-host-registry.spec.ts
 5ada0e4aa4aa65044f0eb81f84b227380d2d97e6c58ba1811ce8907aab2ea408  app/packages/app/e2e/browser/schedules-relative-time.spec.ts
-b9b541cf0f82225c295f108aeb3cd9b48b86a889cc80dbebda9a9399da21204e  app/packages/app/e2e/browser/sessions-empty.spec.ts
-9fcad9ba8908f3e21e458dddabd973c08eb6e25acf5deafa45950a7db69228cb  app/packages/app/e2e/browser/sessions-search-hosts.spec.ts
-70167f2d992152b309be3dec69140ae302a2e98c0677ef116cd2aa565caff0e1  app/packages/app/e2e/browser/sessions-search.spec.ts
 8a0b50d490fbd51527d5a5897f696d0153f5a93876e29a48ed69d29435cb8830  app/packages/app/e2e/browser/settings-host-page.spec.ts
 a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/app/e2e/browser/settings-host-selection.spec.ts
 94fb013b479d856d8f356f085c4adfce250b024cc9c058dcac3f340cb4f2ee7a  app/packages/app/e2e/browser/settings-i18n.spec.ts
@@ -234,7 +221,6 @@ a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/a
 e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/app/e2e/browser/sidebar-host-filter-multi.spec.ts
 590719f8c3267109131444aae1776d1634124061beacfe8994f1ec626dd53a21  app/packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts
 98cba2872d0ce084a39b020671e945076ba6fa8f2ccf5592c914d28a809be861  app/packages/app/e2e/browser/sidebar-model-b.spec.ts
-6e611530eb80f79429b27180a382c14ab7ccc8e47a2d9975fafaab84144ec3bd  app/packages/app/e2e/browser/sidebar-nav-settings.spec.ts
 188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 341a00f269b1d9a8058ff3efd91fbbf8dd4e66d18ff1c58a866ca94cf565fcc2  app/packages/app/e2e/browser/sidebar-project-grouping.spec.ts
 94637784e38baf2454a101c00e0047a758fd76aa42e6514752de4c836923a1af  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
@@ -247,7 +233,6 @@ e3d8ac561cf6643b13940c8bc28a53d1368d2f47009d074fc095a7b2a5144b76  app/packages/a
 39f0dba5f75e17a701a358c234aa7d3503348f43f17f74a791c745cfcc411b4a  app/packages/app/e2e/browser/sidebar-workspace-pin-shortcut.spec.ts
 017e49d7d4d5e4e84a385f2bb3ef13f75394b967d7666ae566283c99544df50f  app/packages/app/e2e/browser/sidebar-workspace-rename.spec.ts
 7d2c4f2aab12bb14de69bdc3e237b5d8ee6241591bbabf6ddd7cf5d70c09eec3  app/packages/app/e2e/browser/sidebar-workspace-selection.spec.ts
-fa7f2585575268a9de91bdf49aa9b15f647d114ee3aa9e08eda3f822b0ce1ca7  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
 ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/app/e2e/browser/split-pane-drag-tracking.spec.ts
 4f976d17bdefad989237a65adb21f21a4ebd2d419dd51fd09af8970190712a71  app/packages/app/e2e/browser/split-pane-resize.spec.ts
 5bb726e0ef607ae78ecbf2cf958e2d4382d65e34fa102eeab969aab5e0f7bfaf  app/packages/app/e2e/browser/startup-loading.spec.ts
@@ -278,7 +263,6 @@ eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/a
 351c6f42f182fa3b2495c7aef84d0b3d0685c4bdb673a4b9d15e59230eabb778  app/packages/app/e2e/browser/workspace-agent-title-handoff.spec.ts
 6cd3af9c940d6e43b0cab3caaad99e89d34d9d7e0e9071b436e33c1ec4b0cc8e  app/packages/app/e2e/browser/workspace-archive-cache.spec.ts
 d5e9f8ad84b8f8a095843189ee0add21a61258f6d13e8745a76f46daadac7ffd  app/packages/app/e2e/browser/workspace-archive-shortcut.spec.ts
-b3664c9ee84c823908711198ecf4acfb9f64e1e7707a26829244e8fa4aee6cb5  app/packages/app/e2e/browser/workspace-archive-undo.spec.ts
 8e1050a55cf7e766ef591c81865977e8566b9ae63706b2fbdc687d2dbc249007  app/packages/app/e2e/browser/workspace-focus-mode.spec.ts
 3f7227a901c19a2062737f7fa00017dd1f8d6debbb172165b3ade02d0f4d4e45  app/packages/app/e2e/browser/workspace-labels.spec.ts
 a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/app/e2e/browser/workspace-lifecycle.spec.ts
@@ -298,8 +282,6 @@ db49b9326dc3783b2c82d8d23eda3629e683b2ffab3992ef3fbc4f162379ddc6  app/packages/a
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
 9b68b6d30f121d7cadc74788cfa682b475716bd58e9a8b3a1bbe1703030119f7  app/packages/app/e2e/browser/worktree-archive.spec.ts
 d2745da74209c35a92dad851ba7572988b9bcf6038c6a6b2000ce4aa81db3628  app/packages/app/e2e/browser/worktree-codex-restore.real.spec.ts
-7f5e4c3fad0866d0cd410dfb96bb3076bbefa87af02f6bff95687f10bd67221b  app/packages/app/e2e/browser/worktree-restore-after-restart.spec.ts
-9c7c50f27c4fd8c460ce44c28d9194220fc989983e66b3fd6822987ea9aed5bb  app/packages/app/e2e/browser/worktree-restore.spec.ts
 00fad8b7a1be18bbd12947d4f5b2e196c434b9b80e0a84445b077d60c2c6fe2d  app/packages/app/e2e/fixtures/builtin-settings/daemon.mts
 84ac531956a570a3e28f4460baf496e82775f5d9942c0247210e91ddf7ac757a  app/packages/app/e2e/fixtures/catalog-codex.mjs
 7cf538b2a2d7a50933a71e2207c4787e8b6bcc9009ba9454cd615bd4fa5333c8  app/packages/app/e2e/fixtures/claude-workflow/inspect-project.js
@@ -416,7 +398,6 @@ ad8f35b8a8820bacb692218ba0a689f7e484f3aa3ef1084f6b5601a09c9adbe4  app/packages/a
 ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/app/e2e/support/helpers/agent-stream.ts
 32f04ce4ba8f7da22b31f59bcdba2334ed55b9fb03a2f54286cdc31596875e63  app/packages/app/e2e/support/helpers/agent-timeline-gate.ts
 d166db322583c94e5595af83d23e89f9d85a5a53def2ec0d96c4e91d8bd96187  app/packages/app/e2e/support/helpers/app.ts
-9ab83a49a3a9d6965f6385761ffd7293df256ce1ecdab46af66cd702bf1083b7  app/packages/app/e2e/support/helpers/archive-tab.ts
 4a2be0b86d70311d3c3ac6ce74141def25e85b7b6cc399523400cf9ac04d0612  app/packages/app/e2e/support/helpers/assistant-fork.ts
 7aa1d4248ba254f30cf2de46df4550b42fe7b2df23d8308c3e29a6baee6078c2  app/packages/app/e2e/support/helpers/assistant-images.ts
 711c1423f3e2ba4f378f1236ef0d65b15fd622ed83f909201492c18766cfa4f3  app/packages/app/e2e/support/helpers/background-agents.ts
@@ -1910,7 +1891,6 @@ da01eaac31fb5cd6e93c4c65923e18eedcde2f6de7f8c75526f2f771e2589dc5  app/packages/a
 ee92a829ce55bf3b52adedaa3b1deb894f4c774ae7e7ffcf27a43586b95e106d  app/packages/app/src/hosts/add-host/internal/pair-scan-model.test.ts
 1a5e7c2bda11b10132c532278f64a4fccd15cd8df8f77e23111ab78d7a26d171  app/packages/app/src/hosts/add-host/internal/pair-scan-model.ts
 d4150ef3093c0debea36bffa686706c0bb0d5cc8686de6bf44b4ec312375afe6  app/packages/app/src/hosts/connection-display.test.ts
-7e5a5e985c57bfb8b44f6b410994082cf42e7788cef17400029a01b00291fb8a  app/packages/app/src/hosts/host-badge.tsx
 636a648bac200d1286ce5906f45ac07924f7f88365479d6f567c6bc91888f149  app/packages/app/src/hosts/host-confirmation-sheet.tsx
 292254f967780c4f9138948f9c2d7ed12549d6d6eed704cbc2797ed43495a4bb  app/packages/app/src/hosts/host-icon.tsx
 70afe06573f82939fe4893d8ac78fd7c6d73ab9e89b8a948cdcc395e49d034fc  app/packages/app/src/hosts/host-status-icon.browser.test.tsx
