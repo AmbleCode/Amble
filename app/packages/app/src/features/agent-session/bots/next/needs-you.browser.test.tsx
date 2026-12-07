@@ -9,7 +9,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
 import { sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
@@ -142,6 +142,8 @@ let questions: SeamQuestion[] = [];
 let pendingKind: "question" | "tool" = "question";
 let sent: unknown[][] = [];
 /** What the host recorded for the check-ins on the Bots' chats: the output of each one's newest run. */
+/** What the host says when it is asked to decide: null answers, a code refuses. */
+let decideRefusal: string | null = null;
 let checkInRuns: Record<string, string> = {};
 let cleanup: (() => Promise<void>) | null = null;
 
@@ -159,6 +161,7 @@ beforeEach(() => {
   takePersonPress();
   sent = [];
   checkInRuns = {};
+  decideRefusal = null;
   staging.calls = [];
   staging.result = "staged";
   resetDeviceCheckInDismissalsForTests();
@@ -254,6 +257,7 @@ beforeEach(() => {
     songOwnerApprovals: async (request: { action: string; approvalId?: string }) => {
       sent.push(["songOwnerApprovals", request]);
       if (request.action === "decide") {
+        if (decideRefusal) throw new Error(decideRefusal);
         approvals = approvals.filter((row) => row.id !== request.approvalId);
         return { approvals: [], outcome: "approved" };
       }
@@ -432,7 +436,12 @@ describe("Needs you in the new layout", () => {
       // The writer's approval listed no standing answers; the scout's listed both.
       expect(buttonsNamed("Allow once")).toHaveLength(2);
       expect(buttonsNamed("Deny")).toHaveLength(2);
-      expect(buttonsNamed("Allow for this conversation")).toHaveLength(1);
+      // The two that keep a standing rule wait under More choices, on the scout's approval only.
+      expect(buttonsNamed("More choices")).toHaveLength(1);
+      expect(buttonsNamed("Allow for this conversation")).toHaveLength(0);
+      expect(buttonsNamed("Always allow here")).toHaveLength(0);
+      buttonsNamed("More choices")[0]!.click();
+      await expect.poll(() => buttonsNamed("Allow for this conversation")).toHaveLength(1);
       expect(buttonsNamed("Always allow here")).toHaveLength(1);
       expect(buttonsNamed("I did it myself")).toHaveLength(0);
       expect(answered()).toEqual([]);
@@ -808,6 +817,85 @@ describe("Needs you in the new layout", () => {
       expect(answered()).toEqual([]);
     });
   }
+});
+
+describe("Needs you: the four answers", () => {
+  const scoutApproval = () => ({
+    id: "a2",
+    kind: "grant_space" as const,
+    targetBotId: "scout",
+    summary: "Read the Launch Space",
+    createdAt: 6_000,
+    expiresAt: 9_000_000_000_000,
+    answers: ["once", "conversation", "always"] as ("once" | "conversation" | "always")[],
+  });
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: Allow once and Deny lead, the two standing answers open under More choices and say what they keep`, async () => {
+      approvals = [scoutApproval()];
+      await mountAtNeedsYou(width);
+      await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
+      expect(buttonsNamed("Allow once")).toHaveLength(1);
+      expect(buttonsNamed("Deny")).toHaveLength(1);
+      expect(buttonsNamed("Allow for this conversation")).toHaveLength(0);
+      expect(buttonsNamed("Always allow here")).toHaveLength(0);
+      const more = buttonsNamed("More choices")[0]!;
+      expect(more.getAttribute("aria-expanded")).toBe("false");
+      more.click();
+      await expect.element(page.getByText("Always allow here")).toBeVisible();
+      expect(buttonsNamed("More choices")[0]!.getAttribute("aria-expanded")).toBe("true");
+      await expect
+        .element(page.getByText("The Bot does it now, and here without asking from now on."))
+        .toBeVisible();
+      expect(answered()).toEqual([]);
+      await page.getByRole("button", { name: "Allow for this conversation" }).click();
+      await expect.poll(answered).toHaveLength(1);
+      expect(answered()).toEqual([
+        [
+          "songOwnerApprovals",
+          { action: "decide", approvalId: "a2", decision: "approve", answer: "conversation" },
+        ],
+      ]);
+    });
+  }
+
+  it("keeps all four a keyboard away: Tab runs Allow once, Deny, More choices, then the two standing answers", async () => {
+    approvals = [scoutApproval()];
+    await mountAtNeedsYou();
+    await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
+    buttonsNamed("Allow once")[0]!.focus();
+    await userEvent.tab();
+    expect(document.activeElement?.textContent?.trim()).toBe("Deny");
+    await userEvent.tab();
+    expect(document.activeElement?.textContent?.trim()).toBe("More choices");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Always allow here")).toBeVisible();
+    await userEvent.tab();
+    expect(document.activeElement?.textContent?.trim()).toBe("Allow for this conversation");
+    await userEvent.tab();
+    expect(document.activeElement?.textContent?.trim()).toBe("Always allow here");
+    // Nothing was answered by moving about or by opening.
+    expect(answered()).toEqual([]);
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(answered).toHaveLength(1);
+    expect(answered()[0]).toEqual([
+      "songOwnerApprovals",
+      { action: "decide", approvalId: "a2", decision: "approve", answer: "always" },
+    ]);
+  });
+
+  it("keeps the request when the host refuses the answer", async () => {
+    approvals = [scoutApproval()];
+    decideRefusal = "SONG_OWNER_APPROVAL_DENIED";
+    await mountAtNeedsYou();
+    await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
+    buttonsNamed("More choices")[0]!.click();
+    await expect.element(page.getByText("Always allow here")).toBeVisible();
+    await page.getByRole("button", { name: "Always allow here" }).click();
+    await expect.poll(answered).toHaveLength(1);
+    await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
+    expect(approvals).toHaveLength(1);
+  });
 });
 
 describe("Needs you: check-in offers", () => {

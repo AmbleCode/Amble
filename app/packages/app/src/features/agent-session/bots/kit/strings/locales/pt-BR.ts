@@ -398,4 +398,5 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Start": "Começar",
   "Hide": "Ocultar",
   "Start puts this in your message. It is not sent until you send it.": "Começar coloca isto na sua mensagem. Nada é enviado até você enviar.",
+  "More choices": "Mais opções",
 };

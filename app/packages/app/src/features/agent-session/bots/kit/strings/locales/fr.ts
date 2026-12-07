@@ -403,4 +403,5 @@ export const fr: Readonly<Record<Source, string>> = {
   "Start": "Commencer",
   "Hide": "Masquer",
   "Start puts this in your message. It is not sent until you send it.": "Commencer l'ajoute à ton message. Rien n'est envoyé tant que tu ne l'envoies pas.",
+  "More choices": "Plus de choix",
 };

@@ -398,4 +398,5 @@ export const ru: Readonly<Record<Source, string>> = {
   "Start": "Начать",
   "Hide": "Скрыть",
   "Start puts this in your message. It is not sent until you send it.": "«Начать» добавляет это в ваше сообщение. Оно не отправляется, пока вы сами его не отправите.",
+  "More choices": "Другие варианты",
 };

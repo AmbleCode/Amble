@@ -396,4 +396,5 @@ export const ja: Readonly<Record<Source, string>> = {
   "Start": "開始",
   "Hide": "非表示",
   "Start puts this in your message. It is not sent until you send it.": "「開始」すると、これがあなたのメッセージに入ります。あなたが送信するまで送られません。",
+  "More choices": "その他の選択肢",
 };

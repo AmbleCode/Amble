@@ -381,4 +381,5 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Start": "开始",
   "Hide": "隐藏",
   "Start puts this in your message. It is not sent until you send it.": "“开始”会把这段内容放进你的消息。你发送之前不会发出。",
+  "More choices": "更多选择",
 };

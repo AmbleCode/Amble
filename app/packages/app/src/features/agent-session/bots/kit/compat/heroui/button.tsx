@@ -24,6 +24,13 @@ const VARIANT = {
   "danger-soft": "destructive",
 } as const satisfies Record<Variant, string>;
 
+const CLOSED = { expanded: false };
+const OPEN = { expanded: true };
+function expandedState(expanded: boolean | undefined) {
+  if (expanded === undefined) return undefined;
+  return expanded ? OPEN : CLOSED;
+}
+
 /** A button's words, when a button holds more than words. */
 function Label({ children }: { children: ReactNode; className?: string }) {
   return children;
@@ -54,6 +61,7 @@ function ButtonRoot({
   className,
   children,
   accessibilityLabel,
+  expanded,
   testID,
 }: {
   variant?: Variant;
@@ -64,6 +72,8 @@ function ButtonRoot({
   className?: string;
   children?: ReactNode;
   accessibilityLabel?: string;
+  /** For a button that opens or closes something: whether it is open now. */
+  expanded?: boolean;
   testID?: string;
 }) {
   const locale = useBotsLocale();
@@ -77,6 +87,7 @@ function ButtonRoot({
       leftIcon={leading}
       accessibilityLabel={translateLabel(accessibilityLabel, locale)}
       style={classStyleOf(className)}
+      accessibilityState={expandedState(expanded)}
       testID={testID}
     >
       {translateChildren(label, locale)}

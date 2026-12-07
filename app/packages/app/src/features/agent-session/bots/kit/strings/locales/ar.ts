@@ -387,4 +387,5 @@ export const ar: Readonly<Record<Source, string>> = {
   "Start": "ابدأ",
   "Hide": "إخفاء",
   "Start puts this in your message. It is not sent until you send it.": "يضع «ابدأ» هذا في رسالتك. لا يُرسل حتى ترسله أنت.",
+  "More choices": "خيارات أخرى",
 };

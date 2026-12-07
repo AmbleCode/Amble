@@ -357,6 +357,7 @@ export const SOURCES = [
   "Start",
   "Hide",
   "Start puts this in your message. It is not sent until you send it.",
+  "More choices",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

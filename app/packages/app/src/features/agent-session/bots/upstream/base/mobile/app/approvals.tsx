@@ -10,12 +10,14 @@ import {
   respondToQuestion,
 } from "../src/api/generated/approvals/approvals";
 import {
+  type ApprovalActionWords,
   type ApprovalChange,
   approvalCaption,
   approvalChange,
   approvalChoices,
   approvalDetails,
   approvalTitle,
+  DECISION_WORDS,
   decisionLabel,
   type PhoneDecision,
 } from "../src/approval-words";
@@ -242,19 +244,14 @@ export default function ApprovalsScreen() {
                 </Button>
               ))}
             </View>
-            {standing.map((choice) => (
-              <Button
-                key={choice}
-                size="sm"
-                variant="ghost"
-                isDisabled={Boolean(busy)}
-                onPress={() => {
-                  void decide(request.id, choice);
-                }}
-              >
-                {decisionLabel(request.action, choice)}
-              </Button>
-            ))}
+            <StandingAnswers
+              action={request.action}
+              choices={standing}
+              busy={Boolean(busy)}
+              onAnswer={(choice) => {
+                void decide(request.id, choice);
+              }}
+            />
           </Item>
         );
       })}
@@ -383,6 +380,56 @@ function Item({
         <BotOrb seed={seed} name={name} size={40} />
         <View className="flex-1 gap-1">{children}</View>
       </View>
+    </View>
+  );
+}
+
+/**
+ * The answers that keep a standing rule (Allow for this conversation, Always allow here), under More choices: Allow
+ * once and Deny come first and these wait one press away. Each says what it keeps, and nothing is open to begin with.
+ */
+function StandingAnswers({
+  action,
+  choices,
+  busy,
+  onAnswer,
+}: {
+  action: ApprovalActionWords;
+  choices: PhoneDecision[];
+  busy: boolean;
+  onAnswer: (choice: PhoneDecision) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (choices.length === 0) return null;
+  return (
+    <View className="gap-1">
+      <Button
+        size="sm"
+        variant="ghost"
+        className="self-start"
+        isDisabled={busy}
+        expanded={open}
+        onPress={() => setOpen((value) => !value)}
+      >
+        More choices
+      </Button>
+      {open
+        ? choices.map((choice) => (
+            <View key={choice} className="items-start gap-1">
+              <Button
+                size="sm"
+                variant="secondary"
+                isDisabled={busy}
+                onPress={() => onAnswer(choice)}
+              >
+                {decisionLabel(action, choice)}
+              </Button>
+              <Text tone="muted" className="text-sm leading-5">
+                {DECISION_WORDS[choice].description}
+              </Text>
+            </View>
+          ))
+        : null}
     </View>
   );
 }

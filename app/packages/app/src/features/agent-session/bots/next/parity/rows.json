@@ -251,14 +251,15 @@
     {
       "id": "R17",
       "title": "Four answers, two under More choices, host refusal, keyboard path",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/needs-you.browser.test.tsx",
         "bots:owner-approvals/approval-card-model.test.ts",
         "bots:owner-approvals/approval-card.browser.test.tsx"
       ],
-      "missing": "Needs you offers only the answers the host lists (Allow once and Deny, wider ones when listed), not four answers with two under More choices. The new screen's keyboard path is not tested. The in-chat card is the shared one."
+      "missing": "",
+      "caveat": "Needs you draws Allow once and Deny first and puts the two standing answers under More choices (each says what it keeps). The in-chat card is the shared owner-approvals one, which already did. A host that lists no standing answers shows no More choices."
     },
     {
       "id": "R18",

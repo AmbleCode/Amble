@@ -398,4 +398,5 @@ export const es: Readonly<Record<Source, string>> = {
   "Start": "Empezar",
   "Hide": "Ocultar",
   "Start puts this in your message. It is not sent until you send it.": "Empezar lo pone en tu mensaje. No se envía hasta que lo envíes tú.",
+  "More choices": "Más opciones",
 };

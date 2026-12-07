@@ -391,4 +391,5 @@ export const ko: Readonly<Record<Source, string>> = {
   "Start": "시작",
   "Hide": "숨기기",
   "Start puts this in your message. It is not sent until you send it.": "시작하면 이 내용이 내 메시지에 들어갑니다. 직접 보내기 전에는 전송되지 않습니다.",
+  "More choices": "더 많은 선택",
 };

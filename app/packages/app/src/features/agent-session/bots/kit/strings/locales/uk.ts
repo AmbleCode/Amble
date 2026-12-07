@@ -398,4 +398,5 @@ export const uk: Readonly<Record<Source, string>> = {
   "Start": "Почати",
   "Hide": "Приховати",
   "Start puts this in your message. It is not sent until you send it.": "«Почати» додає це у ваше повідомлення. Воно не надсилається, доки ви самі його не надішлете.",
+  "More choices": "Інші варіанти",
 };
