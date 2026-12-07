@@ -45,22 +45,22 @@ explicit saved choices. The labeled destination uses
 `sidebar-customize-destination`; the icon-only shortcut retains
 `sidebar-customize`. Scoped source format/lint passed; functional tests, types,
 browser, architecture and live checks remain pending during the shared release
-reservation in the [retention record](../../../../../../docs/implementation/customize-20261022.md).
+reservation in the retention record.
 
 Connections > **Routing provider keys & accounts** contains Amble Agents' existing
 self-permission controls in Simplified and Full. The host supplies verified paid
 Amble AI defaults and preserves explicit withdrawal. Gateway management remains
 Full-only and owner-authorized; self-permission remains reachable without gateway
-administration. See the [routing record](../../../../../../docs/implementation/amble-agents-routing-20261022.md).
+administration. See the routing record.
 
-Integrations belongs to the selected computer, first in **Add-ons** above Plugins.
+Integrations belongs to the selected computer, first in **Extend** above Plugins.
 It composes the existing bot sections and **Connected services** context readers,
 without a separate Talk to Amble heading. Command line installation and CLI docs
 belong to **This device > Editor**, with their existing local Electron owner. Old
 `/settings/integrations` links redirect to the selected known computer. See the
-[scope and retention record](../../../../../../docs/implementation/settings-integration-scope-20261021.md).
+scope and retention record.
 
-The selected computer's **Add-ons > Experiments** destination composes the existing
+The selected computer's **Extend > Experiments** destination composes the existing
 adaptive-workflow controls through `features/providers/harness-experiments`. It has its own
 `experiments` host route and Settings search entry in Simplified and Full, including
 compact layouts, only on development, profile and `x.y.z-test[.n]` builds. Official
@@ -68,19 +68,19 @@ builds omit the rail and search rows and render Overview for an existing
 `experiments` link; saved values stay intact. AI & agents no longer lists an
 Experiments tab. Project consent, host capability/Owner checks, save/recovery and
 route visibility retain their existing owners. See the
-[retention record](../../../../../../docs/implementation/experiments-settings-20261019.md).
+retention record.
 
 Terminal appearance controls from v0.1.8-test now belong to the optional
 Terminal Appearance extension's Settings screen and Command Center action.
 Built-in Appearance keeps its other typography controls. Computer Settings >
 Terminals, terminal profiles and the terminal workspace retain their existing
 owners; saved appearance overrides remain device-local and survive extension
-removal. See the [extraction record](../../../../../../docs/implementation/terminal-appearance-extension-20261018.md).
+removal. See the extraction record.
 
 The device-level Terminal page is now a **Terminal** section of Chat: the sidebar has no
 Terminal row, `/settings/terminal` redirects to Chat, and the scrollback row keeps its
 setting and search entry. See the
-[retention record](../../../../../../docs/implementation/terminal-into-chat-settings-20261112.md).
+retention record.
 
 Keyboard shortcuts' **Remote Desktop** section uses the shared binding registry,
 so Close remote desktop and Exit full screen offer the same Rebind, sequence,
@@ -88,7 +88,7 @@ Cancel, Clear/Bind, Reset and Reset all controls as other shortcuts. Effective
 keys, unassigned state, help and search share the existing override owner; the
 focused desktop viewer applies edits without reconnecting. Browser/OS Escape
 remains a platform fullscreen escape hatch. See the
-[implementation record](../../../../../../docs/implementation/editable-desktop-shortcuts-20261017.md).
+implementation record.
 
 Chat and Appearance share **Show thinking** through the reasoning-visibility
 settings owner. It is device-local and applies across providers. Turning it off
@@ -96,7 +96,7 @@ hides **Always expand reasoning** without changing its saved value. Incoming
 reasoning stays in canonical history; the client controls its visibility. New
 explicit sends request summaries where the connected host supports the feature,
 independently of reasoning effort. Older hosts retain their original request
-shape. See the [thinking visibility record](../../../../../../docs/implementation/reasoning-visibility-20261017.md).
+shape. See the thinking visibility record.
 
 **Chat navigation** replaces the Chat outline label in the Chat page and
 Appearance detail controls. The existing outline rail previews prompts, jumps
@@ -119,13 +119,13 @@ The `tools`, `mcp` and `amble-tools` host slugs open the same page. Settings sea
 Amble Tools by name and sends its rows to `tools`. The section reads panel visibility through
 `usePanelVisible`. The former **Computer tool registry** block and service catalog moved to the
 computer's Connections page. See the
-[earlier retention record](../../../../../../docs/implementation/amble-tools-settings-20261016.md).
+earlier retention record.
 
 The existing continuity owner keeps its optional-host capability and offline/save
 gates. Automatic context handoff remains in Amble tools; chat archiving,
 visible-chat loading and idle unload have their own
 **Performance** computer destination, and Overview no longer composes them.
-The [October 22 retention record](../../../../../../docs/implementation/settings-overview-shortcuts-20261022.md)
+The October 22 retention record
 tracks this placement and the Shortcuts heading capitalization.
 Metadata uses the same Automatic/Manual state, model picker, fallback,
 documentation and host configuration writer. Its visited owner stays mounted when
@@ -153,7 +153,7 @@ both work styles. The device-local choice selects Context & usage, Context, or
 Usage, persists through the settings store, and retains composer drafts and
 running agents. Search matches the indicator's title and row and reveals its
 actual tracking control. See the
-[indicator record](../../../../../../docs/implementation/composer-indicator-20261009.md).
+indicator record.
 
 Computer Overview includes **Open Amble on startup** through the public
 `features/navigation/open-on-startup` entry. It appears only for this device's Electron host
@@ -170,7 +170,7 @@ acknowledgement. Update also confirms the installed version. An optional abort
 signal lets provider setup retire its wait when closed or switched to another
 host; Settings callers retain their existing behavior and confirmations. Provider
 setup rechecks setup and models after confirmation. See the
-[install and refresh record](../../../../../../docs/implementation/opencode-install-refresh-20261017.md)
+install and refresh record
 for source evidence and remaining acceptance.
 
 First-run onboarding is retired (2026-10-01); General no longer offers Setup guide.
@@ -182,14 +182,14 @@ Permissions for computer access, Paired devices & apps for device grants, and Re
 status and saved gateways. Computer and
 provider restart controls retain their existing confirmations. The Library's Add
 a computer action opens the same Settings connection-method flow. See the
-[retention record](../../../../../../docs/implementation/onboarding-removal-20261001.md).
+retention record.
 
 Appearance starts with Your experience: Guided and Developer. The experience-mode feature
 owns the selector; the existing app-settings store persists it locally. It changes visible
 controls and copy without changing connection permissions or other saved preferences.
 Developer renders the chat detail, Sidebar, font and syntax controls directly, without
 an Advanced typography drawer button. Guided retains its existing disclosure and search
-reveal. See the [typography record](../../../../../../docs/implementation/developer-typography-20261016.md).
+reveal. See the typography record.
 
 About exposes stable updates only. The release-channel selector is removed and
 the desktop updater hook uses stable for checks and installation, including when
@@ -216,7 +216,7 @@ Browser settings now have their own desktop-local **This device > Browser**
 destination (`/settings/browser`), including service URL opening, browser data
 and the existing profile manager. Search reveals their scoped controls. Native
 phone clients and ordinary web browsers retain the desktop availability gate.
-See the [retention record](../../../../../../docs/implementation/browser-settings-tab-20261024.md).
+See the retention record.
 
 General now includes the former Layout controls under **Open location** after
 the existing General controls. The six choices retain
@@ -226,10 +226,10 @@ desktop and compact layouts; `/settings/layout` remains supported and displays
 General with its selected row and title. Desktop Settings search
 finds Layout, Open location and the individual rows under General and reveals
 their actual control anchors. Browser and native clients do not index those
-desktop-only rows. See the [retention and verification record](../../../../../../docs/implementation/settings-general-layout-20261016.md).
+desktop-only rows. See the retention and verification record.
 
 The sidebar groups This device, Computers, Account, then Support. Computer sections
-use Computer, Work, and Add-ons. Overview combines computer identity, connection status,
+use Computer, Work and Extend. Overview combines computer identity, connection status,
 network status, saved connections, and host controls. The former Network route keeps
 its `connections` slug as an alias to Overview, with the Overview row selected and
 its title shown. The sidebar search filters app sections, the active host's sections, and known hosts by
@@ -355,7 +355,7 @@ these rows by provider name/ID as well as the install catalog. Known missing
 disabled software says Not installed there; unknown disabled software retains
 Not checked while disabled. Older hosts without the optional flag
 keep their existing unknown/error rows. Refresh detects installation and removal.
-See the [visibility and retention record](../../../../../../docs/implementation/provider-installation-visibility-20261022.md).
+See the visibility and retention record.
 
 Removing a registered plugin provider now persists host-owned removal intent,
 including when the provider has no saved override. Bundled Muse and Antigravity
@@ -363,7 +363,7 @@ registrations cannot restore a removed row on reload or restart. The existing
 confirmation and daemon-management permission remain authoritative. Disable
 keeps an installed row; explicit provider configuration clears removal. The implementation,
 retention map and receiving-check limits are in
-[the removal record](../../../../../../docs/implementation/provider-removal-20261007.md).
+the removal record.
 
 The Orchestration submenu uses the shared `components/ui/choice-card.tsx`
 presentation with icons, short descriptions and a selected check. Desktop uses
@@ -381,7 +381,7 @@ control's submenu before focusing its anchor; legacy Orchestration links default
 to On this computer. The existing model-save lock also disables cross-computer
 Run actions while a save is pending. A late preflight cannot open a task sheet
 while its section is hidden. No access rule changes. See the
-[retention and verification record](../../../../../../docs/implementation/orchestration-sections-20261008.md).
+retention and verification record.
 
 | Existing control or state                                                                                                  | Current location                                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -406,7 +406,7 @@ Computer Settings > Terminals is the base page (the **Terminal agents** hooks to
 
 **Find CLIs** opens a popup that checks common and saved commands on the selected computer and lists found tools not yet added. **Add** opens the Name and Command prefix form; saving reads the current host config, writes the unchanged profile format, keeps one profile ID across retries and skips an identical profile. Nothing is added automatically. The popup keeps offline, unsupported (`cliToolDiscovery` missing), loading, failed, nothing-new and results apart, and a result implies no sign-in or readiness. The host enforces `daemon.manage` on both RPC directions. Arguments, variants, reorder, edit and remove remain in Terminal profiles.
 
-Selecting a saved tool reveals its variants, project/workspace choice and reviewed summary before launch. **Other CLI connections** retains existing AI session linking, open terminal attachment and all profiles. Connected work retains Open terminal and confirmed Disconnect without stopping the process. Native connection dates match the stored command key as well as saved display names. Browser and real-host E2E checks are recorded in [the implementation record](../../../../../../docs/implementation/project-cli-tools-20260930.md).
+Selecting a saved tool reveals its variants, project/workspace choice and reviewed summary before launch. **Other CLI connections** retains existing AI session linking, open terminal attachment and all profiles. Connected work retains Open terminal and confirmed Disconnect without stopping the process. Native connection dates match the stored command key as well as saved display names. Browser and real-host E2E checks are recorded in the implementation record.
 
 Amble tools and Orchestration expose the same bundled Orchestration skills controls
 and documentation link. The Skills catalog lists the Amble bundle and the explicit

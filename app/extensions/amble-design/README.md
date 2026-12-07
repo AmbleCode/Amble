@@ -1,4 +1,4 @@
-# Amble (formerly Amble) Design
+# Amble Design
 
 Amble Design is an optional Amble add-on that turns a brief into an editable HTML
 design inside a workspace panel. Amble agents and the panel work on the same

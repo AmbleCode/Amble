@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Zero means Never; these are the choices offered in General > Preview. */
+/** Zero means Never; these are the choices offered in Settings > Performance. */
 export const PREVIEW_IDLE_MINUTES = [5, 10, 15, 20, 25, 30, 45, 60, 120, 180, 240, 300, 0] as const;
 export const PreviewIdleMinutesSchema = z.union(
   PREVIEW_IDLE_MINUTES.map((value) => z.literal(value)),

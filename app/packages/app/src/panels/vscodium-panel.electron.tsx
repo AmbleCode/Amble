@@ -171,7 +171,7 @@ function VscodiumPanel() {
       <View style={styles.center}>
         <Text style={styles.title}>{t("VSCodium IDE is not installed")}</Text>
         <Text style={styles.hint}>
-          {t("Install it from Settings > Add-ons, then open a file again.")}
+          {t("Install it from Settings > Plugins, then open a file again.")}
         </Text>
       </View>
     );
@@ -193,7 +193,7 @@ function VscodiumPanel() {
       </View>
     );
   }
-  let failure = t("The IDE request failed. Try again or reinstall it from Settings > Add-ons.");
+  let failure = t("The IDE request failed. Try again or reinstall it from Settings > Plugins.");
   if (snapshot.code === "IDE_WINDOW_OPEN") {
     failure = t("Close the VSCodium IDE window, then open the file again.");
   } else if (snapshot.code) {

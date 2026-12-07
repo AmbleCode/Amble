@@ -1,6 +1,6 @@
 # Compare implementations
 
-Device-local, default-off experiment on Settings > Add-ons > Experiments.
+Device-local, default-off experiment on Settings > Extend > Experiments.
 Workspace More > Try two ways opens the current computer/project/workspace's
 comparison. Turning it off hides new starts and leaves Saved comparisons
 read-only. It does not stop agents or remove worktrees.

@@ -390,7 +390,7 @@
       "Owner access to the selected host is required to install, enable and use it. The sandboxed live preview runs in Amble desktop or a browser; phones show an availability state instead."
     ],
     "setup": [
-      "When a qualified package is published, verify its checksum, extract it into a permanent folder on the host computer and install through Settings > Add-ons (Settings > Plugins on Amble 0.1.10). Review the source first: add-ons run trusted code.",
+      "When a qualified package is published, verify its checksum, extract it into a permanent folder on the host computer and install through Settings > Plugins (Settings > Add-ons on Amble 0.1.10). Review the source first: add-ons run trusted code.",
       "Enable it, then open Design from the sidebar (or Amble Design from workspace panels, or Open Amble Design in Command Center), choose a workspace, and start from a template or ask an agent to create a design with get_design_guide.",
       "Your workspace agents discover the design tools on their own. Panel edits and agent edits share one revision history, so Undo works for both. Download the HTML from the panel and print that file when a PDF is needed."
     ],
