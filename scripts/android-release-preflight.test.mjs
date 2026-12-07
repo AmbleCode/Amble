@@ -272,3 +272,11 @@ test('the Mac image helper reads the Node headers beside the running Node instal
   const script = readFileSync('app/packages/server/src/features/file-previews/image-input/build-native.mjs', 'utf8');
   assert.ok(script.includes('path.resolve(path.dirname(process.execPath), "../include/node")'));
 });
+
+test('the mobile Android signer receives the planned release version', () => {
+  const workflow = readFileSync('.github/workflows/mobile-release.yml', 'utf8');
+  const end = workflow.indexOf('run: node scripts/sign-foundation-android.mjs');
+  const start = workflow.lastIndexOf('- name: Sign and verify exact audited Android artifacts', end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(workflow.slice(start, end).includes('VERSION: ${{ needs.plan.outputs.version }}'));
+});
