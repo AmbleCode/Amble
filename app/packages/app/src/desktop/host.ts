@@ -330,6 +330,14 @@ export interface DesktopBrowserBridge {
       maskLength: number;
     } | null;
   }) => Promise<{ ok: true } | { ok: false; code: string }>;
+  /** Absent on desktop hosts older than device emulation: only the viewport size changes there. */
+  setDeviceEmulation?: (input: {
+    browserId: string;
+    device: string | null;
+    width: number;
+    height: number;
+    keepMetrics?: boolean;
+  }) => Promise<{ ok: true } | { ok: false; code: string }>;
   focus?: (browserId: string) => Promise<boolean>;
   openDevTools?: (browserId: string) => Promise<unknown>;
   clearProfile?: (legacyBrowserIds: string[], hostServerIds?: string[]) => Promise<void>;

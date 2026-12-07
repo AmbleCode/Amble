@@ -218,6 +218,7 @@ import {
   sendQueuedDebugCommand,
 } from "./features/browser-access/browser-automation/ipc.js";
 import { registerBrowserDisplayFeatureIpc } from "./features/app-development/browser-display-feature/index.js";
+import { registerBrowserDeviceEmulationIpc } from "./features/browser-access/browser-device-emulation/index.js";
 import { getRealProfileRuntime } from "./features/browser-access/real-browser-profile/index.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
 import { installAppUpdateOnQuit, startAppUpdatePacing } from "./features/auto-updater.js";
@@ -1658,6 +1659,12 @@ async function bootstrap(): Promise<void> {
     extraRegistry: getRealProfileRuntime().registry,
   });
   registerBrowserDisplayFeatureIpc({
+    ipc: trustedMainWindowIpc,
+    resolveContents: getPaseoBrowserWebContentsForHostWindow,
+    send: (contents, command, params) =>
+      sendQueuedDebugCommand(contents as Electron.WebContents, command, params),
+  });
+  registerBrowserDeviceEmulationIpc({
     ipc: trustedMainWindowIpc,
     resolveContents: getPaseoBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>

@@ -22,6 +22,8 @@ export interface BrowserRecord {
   faviconUrl: string | null;
   lastError: string | null;
   viewport: BrowserViewport;
+  /** Named device preset whose pixel ratio, touch and user agent the page is emulating. */
+  deviceEmulationId?: string;
   /** Main-approved private viewer session. These browser records are never persisted. */
   profilePartition?: string;
   /** Named ordinary identity; private preview partition grants are separate. */
@@ -75,6 +77,7 @@ export const BrowserRecordSchema = z.strictObject({
   faviconUrl: z.string().nullable(),
   lastError: z.string().nullable(),
   viewport: BrowserViewportSchema.optional().default(RESPONSIVE_BROWSER_VIEWPORT),
+  deviceEmulationId: z.string().min(1).max(64).optional(),
   profilePartition: z.string().optional(),
   profileId: z.string().min(1).max(64).optional(),
   createdByAgentId: z.string().min(1).optional(),
@@ -216,6 +219,7 @@ export function applyBrowserPatch<S extends BrowserIndexState>(
     nextRecord.profilePartition === existing.profilePartition &&
     nextRecord.profileId === existing.profileId &&
     nextRecord.routingMode === existing.routingMode &&
+    nextRecord.deviceEmulationId === existing.deviceEmulationId &&
     browserViewportsEqual(nextRecord.viewport, existing.viewport)
   ) {
     return state;

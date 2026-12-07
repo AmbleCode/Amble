@@ -1256,6 +1256,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/agent-types.ts`
 - `packages/protocol/src/binary-frames/diff.test.ts`
 - `packages/protocol/src/binary-frames/diff.ts`
+- `packages/protocol/src/browser-automation/rpc-schemas.test.ts`
 - `packages/protocol/src/browser-automation/rpc-schemas.ts`
 - `packages/protocol/src/client-capabilities.ts`
 - `packages/protocol/src/connection-offer.test.ts`
@@ -1522,6 +1523,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/tools/paseo-tool-serialization.ts`
 - `packages/server/src/server/agent/tools/paseo-tools.ts`
 - `packages/server/src/server/agent/tools/plugin-tools.ts`
+- `packages/server/src/server/agent/tools/tool-metadata.ts`
 - `packages/server/src/server/agent/tools/tool-registry.test.ts`
 - `packages/server/src/server/agent/tools/types.ts`
 - `packages/server/src/server/atomic-file.ts`

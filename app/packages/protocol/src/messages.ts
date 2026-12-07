@@ -6428,6 +6428,9 @@ export const ServerInfoStatusPayloadSchema = z
         previewRendered: z.boolean().optional(),
         // COMPAT(viewFocus): register focus commands only after this host advertises support.
         viewFocus: z.boolean().optional(),
+        // COMPAT(browserDeviceEmulation): added in v0.2.5; remove gate after 2027-12-07. A host
+        // without it rejects a registration naming `emulate_device`, so apps register it only here.
+        browserDeviceEmulation: z.boolean().optional(),
         // COMPAT(agentWorkflowNavigation): additive client UI owners; retain old methods through 2027-10-22.
         agentWorkflowNavigation: z.boolean().optional(),
         // COMPAT(previewRtcLan): free browser-legal LAN project-preview data channel.

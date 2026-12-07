@@ -463,6 +463,61 @@ const routedToolCases = [
     content: [{ type: "text", text: "Resized browser viewport to 1024x768." }],
   },
   {
+    name: "emulate_device",
+    toolName: "browser_emulate_device",
+    input: { browserId: BROWSER_ID, device: "iphone-14" },
+    command: {
+      command: "emulate_device",
+      args: { browserId: BROWSER_ID, device: "iphone-14" },
+    },
+    payload: {
+      requestId: "req-emulate",
+      ok: true,
+      result: {
+        command: "emulate_device",
+        browserId: BROWSER_ID,
+        device: "iphone-14",
+        width: 390,
+        height: 844,
+        deviceScaleFactor: 3,
+        mobile: true,
+        touch: true,
+        emulationApplied: true,
+      },
+    },
+    content: [
+      {
+        type: "text",
+        text: "Emulating iphone-14: 390x844 at 3x, touch, matching user agent.",
+      },
+    ],
+  },
+  {
+    name: "emulate_device off",
+    toolName: "browser_emulate_device",
+    input: { browserId: BROWSER_ID, device: "none" },
+    command: {
+      command: "emulate_device",
+      args: { browserId: BROWSER_ID, device: "none" },
+    },
+    payload: {
+      requestId: "req-emulate-off",
+      ok: true,
+      result: {
+        command: "emulate_device",
+        browserId: BROWSER_ID,
+        device: null,
+        width: 1280,
+        height: 800,
+        deviceScaleFactor: 1,
+        mobile: false,
+        touch: false,
+        emulationApplied: true,
+      },
+    },
+    content: [{ type: "text", text: "Device emulation is off." }],
+  },
+  {
     name: "close_tab",
     toolName: "browser_close_tab",
     input: { browserId: BROWSER_ID },
@@ -608,6 +663,7 @@ describe("registerBrowserTools", () => {
       "browser_evaluate",
       "browser_scroll",
       "browser_resize",
+      "browser_emulate_device",
       "browser_close_tab",
     ]);
   });
