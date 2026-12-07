@@ -145,7 +145,7 @@ test.describe("New workspace metadata row layout", () => {
       });
 
       const project = page.getByTestId("new-workspace-project-picker-trigger");
-      const selector = page.getByTestId("new-workspace-intent-trigger");
+      const selector = page.getByTestId("new-workspace-launch-trigger");
       const draft = page.locator("textarea:visible").last();
       await expect(project).toContainText(workspace.projectDisplayName);
       await draft.fill("Keep my app options draft.");
@@ -211,7 +211,7 @@ test.describe("New workspace metadata row layout", () => {
 
     const project = page.getByTestId("new-workspace-project-picker-trigger");
     const host = page.getByTestId("host-picker-trigger");
-    const selector = page.getByTestId("new-workspace-intent-trigger");
+    const selector = page.getByTestId("new-workspace-launch-trigger");
     const draft = page.locator("textarea:visible").last();
     await draft.fill("Keep this unsent setup draft.");
 
@@ -347,7 +347,7 @@ test.describe("New workspace metadata row layout", () => {
     }
     await openStartingRefPicker(page);
     await selectBranchInPicker(page, LONG_BRANCH_NAME);
-    await expect(page.getByTestId("new-workspace-intent-trigger")).toBeInViewport();
+    await expect(page.getByTestId("new-workspace-launch-trigger")).toBeInViewport();
   });
 
   test("starting ref popover holds height and row positions on a cold first open", async ({
