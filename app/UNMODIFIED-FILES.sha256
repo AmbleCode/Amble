@@ -224,7 +224,7 @@ b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/a
 b9b541cf0f82225c295f108aeb3cd9b48b86a889cc80dbebda9a9399da21204e  app/packages/app/e2e/browser/sessions-empty.spec.ts
 9fcad9ba8908f3e21e458dddabd973c08eb6e25acf5deafa45950a7db69228cb  app/packages/app/e2e/browser/sessions-search-hosts.spec.ts
 70167f2d992152b309be3dec69140ae302a2e98c0677ef116cd2aa565caff0e1  app/packages/app/e2e/browser/sessions-search.spec.ts
-8a0b50d490fbd51527d5a5897f696d0153f5a93876e29a48ed69d29435cb8830  app/packages/app/e2e/browser/settings-host-page.spec.ts
+8d76fa7ab09604caa2f692479cbfb2a736d88190a3a1cc2d670aba13bdca0519  app/packages/app/e2e/browser/settings-host-page.spec.ts
 a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/app/e2e/browser/settings-host-selection.spec.ts
 94fb013b479d856d8f356f085c4adfce250b024cc9c058dcac3f340cb4f2ee7a  app/packages/app/e2e/browser/settings-i18n.spec.ts
 648bd13290c2729c9805bbee29f8b1a504928ff19b6a2e635fed82724372ebbd  app/packages/app/e2e/browser/settings-toggle-tab-regression.spec.ts
@@ -1292,7 +1292,7 @@ a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/a
 68031b3fdcc6ea19b0d80f2c3eac6dd8cce9e9f6442c157b9de19597b0ccb916  app/packages/app/src/components/ui/autocomplete-utils.ts
 cdb5ffa4faf51add8a4e968f409869db7e1ded917f39323c658a46520668fc0d  app/packages/app/src/components/ui/autocomplete.tsx
 20d35c221055838178dfff15327f9f1e938626e05b1e6ff73b0b54b56b874cf9  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
-83b5698456feaed35df03471467864b0ebfda14bcaf1aec851695355adf09cf5  app/packages/app/src/components/ui/checkbox.tsx
+ca99f239de8bf611da7992608adf317a06e91e8a7bd4dbc5e3557674f4c38c48  app/packages/app/src/components/ui/checkbox.tsx
 d3a81f68d9e5fc14b458eef5628f26d00419cf00c656fd3bc1262ebff01d509f  app/packages/app/src/components/ui/combobox-keyboard.test.ts
 2d7ba3a9d49145ef317ec9d588a367990596936bb41afcf6b50496168792bd67  app/packages/app/src/components/ui/combobox-keyboard.ts
 88c108c097a7d7f14675fcc46304fc2e27979eaf2bc274a12933e918da2700e9  app/packages/app/src/components/ui/combobox-options.test.ts
