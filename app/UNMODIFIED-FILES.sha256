@@ -1548,7 +1548,7 @@ acf641a37061e5cf221aeffbc99d350a1c8b00c86325ba05237bcfd0eff7e37d  app/packages/a
 52a84c0ebad98babae475f05225ab7ef08178b784a0fa0c2f498c31bef51ac1a  app/packages/app/src/data/daemon-pairing.ts
 9a4ba2a8c4c72c534542bb5ef69ce9254bdabc204f5963bc9368745b5c5cb04a  app/packages/app/src/data/provider-snapshot-cache.test.ts
 eec982f8371e8e6dc7442869dfb248ccdeca8144372048791c4b647f0ec01e81  app/packages/app/src/data/providers-snapshot.ts
-26fca75cd3bf7ad4d7112077fdc1db713ad2f40db088382c949ab46ebbd77e36  app/packages/app/src/data/push-router.test.ts
+e8ee0ebc2c3a9c8edc8d231ea075fab054d09384e831e0eea55e15eb4e1275cd  app/packages/app/src/data/push-router.test.ts
 3cc7e528a0a36f0e517e40d6c5c74fd9c3ddb538121ee50eabfff5061b01080e  app/packages/app/src/data/query-client.ts
 9f0f06446a160a4aa24a9c6a911a85bfd9f833cb866df63d61af5584bab37f8d  app/packages/app/src/data/query.test.ts
 5cd5e96901315405f74e33140fb2c9d5f9646b5851f43b2466167fa96a93e0fd  app/packages/app/src/desktop/agent-navigation.tsx
@@ -1679,10 +1679,10 @@ dfa305cb263920545766a616029d8cba5e26c1844597c506f9cf49135080e76c  app/packages/a
 39dcda7ef600459f2f7553bee0b72fa7759f30a9a2e50350ad0585456f942b0a  app/packages/app/src/file-panels/source/toolbar.tsx
 32903070c0c204c13c2e2c5b30bcff7ffe80ebc6ca8485d30a40c9dbb75b468e  app/packages/app/src/file-panels/view.tsx
 ab4391a22a2b263a4c1358bf17e05e3549b78f077da80bdaee93d6aac43899a8  app/packages/app/src/git/action-icons.tsx
-7535b0b0fd3bf1cbbce5eb838833d6c90927e59b54152b87f056e01bfa77d1ee  app/packages/app/src/git/actions-store.test.ts
-44eab6fdace0c6dd03d441b187bc4f61991731f22b9bf72e80d118969d8fcbd3  app/packages/app/src/git/actions-store.ts
-1962ab8364b11bd20aedf00f2bfa296c4203fad90ac483e83c0617e4e7143a8a  app/packages/app/src/git/actions-workspace.test.ts
-0684ea925076d3f8ce56c5b489a700984bfa9b9c0405b49f79291db4708d05c2  app/packages/app/src/git/actions-workspace.ts
+4c9f6bc04cef349e7ca5253824aeee71509dc7d2770e91832e81342977b93605  app/packages/app/src/git/actions-store.test.ts
+43b4ba8d4b2781d585a82782595f1b172fac30502448fa4eb232612b8fc39ab8  app/packages/app/src/git/actions-store.ts
+bfbb8a75877173380ebcb82e92425f83a50cf09aeb29fd1a709e602ff4d36b14  app/packages/app/src/git/actions-workspace.test.ts
+961409bc3a214b2f73e11420fd4dcab4d7e552662d78258d152f5e8fa684b343  app/packages/app/src/git/actions-workspace.ts
 400b966298cc498d9311adedc5aa8fb4c092df59c577f5452704b50aff95f9a8  app/packages/app/src/git/branch-switcher-operations.test.ts
 d4473c8f8d7397e42bdb3555c99817a042201172211e00939aa0d12abfd8f4cd  app/packages/app/src/git/branch-switcher-operations.ts
 c525a9e183836c7163f225d2bd18fca03c8600aa734c52d8cbeb27cdbde82876  app/packages/app/src/git/changed-files-tree.tsx
@@ -1690,8 +1690,8 @@ f77744c181cda01cf83ddd5e8692b53422d29e81e6a4f3ac97277d225e083355  app/packages/a
 fc7a836b7a58512d697fe34c6c134feea4bf587ce6a2d290171735abd0c11817  app/packages/app/src/git/check-presentation.test.ts
 a3d191485dd9d542400ab73527a21dec52f89ace5ced9e639a0d9a84996b410a  app/packages/app/src/git/check-presentation.ts
 e712d24a835ef12748b60429248e12b6531a53cf2068dc4f8cd9dcdd4c804e06  app/packages/app/src/git/check-presentation.view.tsx
-9a476fe2cc70e363f95c134e3917b45a21b5cf00485827a2915a9189362fd965  app/packages/app/src/git/checkout-status-cache.test.ts
-2c1de3ce0e7db1b3c2009d8d9c366daace6f65b27932089a906fce950a47cc1d  app/packages/app/src/git/checkout-status-cache.ts
+0b0a3537ef91f7565ed4c5c97192f229d0581b5b71a1f0c000f26d974522c3d8  app/packages/app/src/git/checkout-status-cache.test.ts
+91ede1e16be25c7ef13aaefc98d6785ab2bcc94e2c1e864808a2b990bf470001  app/packages/app/src/git/checkout-status-cache.ts
 6f7eac55e96b95fde517835699feb75a12db8b50b3cf60354d44be089caa2891  app/packages/app/src/git/client-forge-module.ts
 8cbc81c3309e83f9b96e1009119c1522be694ce2b02dd96026212c81d20dca9c  app/packages/app/src/git/commit-file-diff-query.test.ts
 6d11899212d2330ee6c647b10ba2f3d7308a7a2bb190bf9148b19c7c31c59d9c  app/packages/app/src/git/commit-file-diff-query.ts
@@ -1776,8 +1776,8 @@ b6f8b323cfd4e95e4ac4591d4351a2535477d453f665778a61faa29ec6ed5502  app/packages/a
 96593978e943d59e96b7d352b716d6cac3c0a607d034109cac3293457d30c652  app/packages/app/src/git/policy.test.ts
 c01e194e97ba5d907be2616e9bb2a2ebbf60fae7785a19f2d56b7fb702928f47  app/packages/app/src/git/pr-hint.test.ts
 328b6e19872089d0602b5325430654ec8fb93f0b0efc236f58e0ed3c6b46e96c  app/packages/app/src/git/pr-hint.ts
-90945bc9eb36e6fdbee0aac185afd1447b5d137701846d120d2bfda054937ffc  app/packages/app/src/git/pr-status.test.ts
-40dbf09afd74f6cf55ad46d6e8a332c3e3d9bf2247bc3397c53f97348872a205  app/packages/app/src/git/pr-status.ts
+e55700e32a5e8babfe31a211e7a821feae15c7f8751a8ba90b686d3d719d0286  app/packages/app/src/git/pr-status.test.ts
+531d2e8b4bdb508434919ec25336565603f63ebc674301ba6abc7cf17a26caa6  app/packages/app/src/git/pr-status.ts
 249acc3e4b94a7151ffd51d2f6b96d926ffa8955f0268b59ce87e7884bbe2295  app/packages/app/src/git/pull-request-connection.tsx
 6c0f357eeb6ddbbbf5d72bbf0b7a214fe59a161926888ace3f45938097b05a7d  app/packages/app/src/git/pull-request-panel/activity-location.test.ts
 f9587d45805449cd809b17647c9781e96adce70cb414198e9dd6386a98d96cb7  app/packages/app/src/git/pull-request-panel/activity-location.ts
@@ -1798,7 +1798,7 @@ e615a6f7bba9c69f1218d95f74720718ee6262d5b3e2f1b365e74f17a693b511  app/packages/a
 7d9af39b58d3ae03be750ea5c218d76c1d89e966267c8071a2cb4ec9b9ee2213  app/packages/app/src/git/pull-request-panel/pane-error.tsx
 9d4f911f32ef82034503fed57e4f966194d51567d53610af4893e31fb1712f00  app/packages/app/src/git/pull-request-panel/pane-skeleton.tsx
 2abce5618dbc4a762034a98b45d3853b70c1454180f8f9b4aa2a6f48eb2682d0  app/packages/app/src/git/pull-request-panel/pane.browser.test.tsx
-89a6ff14b7520d76bed5680e5cf9974a0a40cdd3365d4f7723770522b1fd4e5f  app/packages/app/src/git/pull-request-panel/query-keys.ts
+e7490dd85b8d1f407baa41c235657c51a5b4d9d413e3b6e3b9287d44644ab0bf  app/packages/app/src/git/pull-request-panel/query-keys.ts
 196e9ddb01e2f8b50d2c2d0afea129ecda97b44cf8af6d07666126de1e493576  app/packages/app/src/git/pull-request-panel/section-kit.tsx
 c7934871901127442051f851474a346ec56917b861cd2f93e708788301799cf7  app/packages/app/src/git/pull-request-panel/split.tsx
 21cb5f66e21a3a9ea5900beeca9b7a3cbde43f529353943098be260fed5e9189  app/packages/app/src/git/pull-request-panel/tab-icon.tsx
@@ -1810,7 +1810,7 @@ e57004d662f122fb0a4d45add21977bae8430b651d645893f2f5033e90ac90a7  app/packages/a
 41b1e4642c9c8f9e20eec266f2410331c8dca2c52c5454c0e9225b3ebefd02ca  app/packages/app/src/git/pull-request-panel/use-data.ts
 978492d71a9fb46582d3be021da5619fcb14d744364407c6a4a70f2ea0193d34  app/packages/app/src/git/pull-request-panel/use-pipeline.ts
 afa6dbe4d9075738155537d659fb55a3e24d994eb092fe3b83d653244f22b77f  app/packages/app/src/git/pull-request-state-icon.tsx
-d2bb7cf2669485b90f271139e37abb589ee801e5f6d2d0f6cad9200479d1855d  app/packages/app/src/git/query-keys.test.ts
+9cea0cbbadfae5a4849e2ee6eb14e683fbe66389b2de0a1902e2434a7e9f2cac  app/packages/app/src/git/query-keys.test.ts
 222db6744e2da3c2787eb2e049345bb92f15c759ba4f693670e8eb2ddd60fbbd  app/packages/app/src/git/themed-chevron.ts
 03dda614f35f4a8fc748adc857b7031481aebf6849f49a18d35700228d5cfdf2  app/packages/app/src/git/use-commits-query.test.ts
 d465f0ac43985c8b281bf87ea7504846291e95c75cbe8d7abbad2053ca48a34d  app/packages/app/src/git/use-diff-files.test.ts
@@ -1821,8 +1821,8 @@ d465f0ac43985c8b281bf87ea7504846291e95c75cbe8d7abbad2053ca48a34d  app/packages/a
 314994f3f32856725172252b6e253f273ad9831fc1c05b833e90578fe2d0b0d1  app/packages/app/src/git/use-pr-status-query.ts
 f2527c96be5e224764359dbf6ee45eb220b863974cdaff624e2f5ce2ab208f66  app/packages/app/src/git/use-status-query.ts
 e5934b0ea580050179abc8e1507d52b590c370689955e58728c3f7104050dd78  app/packages/app/src/git/working-diff-comparison/index.ts
-fe521de84750cf00c5bd3f89e6d08a205e1554f20e9bf0f9f231cafb5e5cbb31  app/packages/app/src/git/working-diff-comparison/state.test.ts
-c14f03ef25398613eecdc9ccad1cf5b3998097aa56c9fc297e42b9a542d1a50b  app/packages/app/src/git/working-diff-comparison/state.ts
+720d4ab7a84e8972ab067534793ab95ee74b3ac0d2503a873872c017031a6d2a  app/packages/app/src/git/working-diff-comparison/state.test.ts
+fa9584db206d73bb97e9012326749bba23e88bb6ff14096e97031691cf7fdcaf  app/packages/app/src/git/working-diff-comparison/state.ts
 3d499fa09b4e40c54bbb3e8be60d5d02aadd274b11c849ba1f3abd83ffca65d5  app/packages/app/src/git/workspace-base-branch-label.test.ts
 ee4bc04cf5ea873a90d231267ed835aa3e4b7a0f986181c2e3bfb03d29bd1b2a  app/packages/app/src/git/workspace-base-branch-label.ts
 fd936b02bab3682b448310c1da3f619dbad9666af1260a55408aa130a4ca03c7  app/packages/app/src/git/worktree-archive-warning.test.ts
@@ -2817,8 +2817,8 @@ e05c1027c910f2c6269e7fec674ad83f5b9c48226dcc53abf6c9674b350018ba  app/packages/a
 5345c7b1a38c5ba0ecc3c340fb8d79f27ffc551f99b467adf17a517636139a2b  app/packages/app/src/utils/workspace-archive-redirect.ts
 b6db427eac0f433917a7487bb76b6872a2c7eec9eafb40a2611bc7a5cc2d2b59  app/packages/app/src/utils/workspace-directory.test.ts
 fede6400f5b0151cbd33e2cefd8e9fa42146519e1c9fae335d313fa824549f68  app/packages/app/src/utils/workspace-directory.ts
-c19b1aeb0624eeac10b456ecc6be88bfc84c8ae660ea29fb15b916395adb3f22  app/packages/app/src/utils/workspace-identity.test.ts
-bfc746c7147acab2c9e3104027a83e0024e7326a237295976888fb9dbd4391b8  app/packages/app/src/utils/workspace-identity.ts
+f56ee932ea7746dcb8a27457daf9b6fbc47093d9adbb53b87eea0b0268e61b74  app/packages/app/src/utils/workspace-identity.test.ts
+5e2e40f264d27c8fa1429b0ccdc97466818f963f6007260f85b49202d5f83e29  app/packages/app/src/utils/workspace-identity.ts
 66011a396123d6e16e5d80501796ad94c260a813b0110064596021423f6ebd7d  app/packages/app/src/utils/workspace-navigation.test.ts
 4dbf8efbc49de2f3309b09aea9320b9e629ebf1f4f32798854a9b054db5827ce  app/packages/app/src/utils/workspace-navigation.ts
 6927975a43fbe82e267d128753b1f1435a0a2168847dfb7a386da2da60af540c  app/packages/app/src/utils/workspace-script-links.test.ts
