@@ -393,4 +393,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "More in the current layout": "Mais no layout atual",
   Projects: "Projetos",
   "This conversation is not on this device.": "Esta conversa não está neste dispositivo.",
+  "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
+    "Este rascunho excede 16.000 caracteres. CHORDS_EXTENSION_INVALID",
 };

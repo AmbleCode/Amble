@@ -382,4 +382,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "More in the current layout": "المزيد في التخطيط الحالي",
   Projects: "المشاريع",
   "This conversation is not on this device.": "هذه المحادثة غير موجودة على هذا الجهاز.",
+  "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
+    "تتجاوز هذه المسودة 16,000 حرف. CHORDS_EXTENSION_INVALID",
 };

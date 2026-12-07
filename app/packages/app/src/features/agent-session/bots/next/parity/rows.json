@@ -772,14 +772,17 @@
     {
       "id": "R60",
       "title": "Extension slots (chords-v1)",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:extensions/registry.test.ts",
         "bots:extensions/evaluation.test.ts",
-        "bots:extensions/slot.browser.test.tsx"
+        "bots:extensions/slot.browser.test.tsx",
+        "bots:next/quick-actions.browser.test.tsx",
+        "bots:kit/components/kit.browser.test.tsx"
       ],
-      "missing": "The new layout provides the extension environment and theme, but no slot is drawn in it and no test mounts one there."
+      "missing": "",
+      "caveat": "Quick actions (new start composer) and badges (each Bot tile) are drawn by the new layout; panels, export formats and editor blocks come with the Spaces place's shared page document, and the settings slot is the Bots settings route both layouts share. Badges and quick actions are proven by stubbed slots, not a live extension."
     },
     {
       "id": "R61",
@@ -880,14 +883,16 @@
     {
       "id": "R68",
       "title": "Quick actions and template suggestions fill the draft and never submit",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:uiux.browser.test.tsx",
         "bots:start-composer.browser.test.tsx",
-        "bots:next/chat.browser.test.tsx"
+        "bots:next/chat.browser.test.tsx",
+        "bots:next/quick-actions.browser.test.tsx"
       ],
-      "missing": "The cited behaviour tests drive the current layout's workspace. No test shows quick actions or template suggestions in the new layout."
+      "missing": "",
+      "caveat": "Quick actions sit under the new start composer and only fill the draft (over 16,000 characters is refused with a notice). Template suggestions are the shared composer's own slash commands, which the new start composer mounts."
     },
     {
       "id": "R69",

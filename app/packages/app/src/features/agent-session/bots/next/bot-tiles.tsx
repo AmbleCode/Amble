@@ -11,6 +11,7 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { dotsRepository as repository } from "../device-store";
 import { BotTileDetails, type BotTileDetail } from "../kit/components/bot-tile";
 import type { DotChat, DotsData } from "../model";
+import { ChordsBotBadges } from "../extensions/index";
 import { BotRosterRow, useBotRosterActions, type BotRosterActions } from "../roster-menu";
 import { loadAttention } from "../seams/api/attention";
 import { hideBot, pinBot, unpinBot } from "../seams/api/bots";
@@ -151,6 +152,14 @@ export function BotTilesProvider({
       return {
         status: status.line,
         bucket: status.bucket,
+        // Badges an installed extension adds to the Bot's row, as the current layout draws them.
+        extra: dot ? (
+          <ChordsBotBadges
+            dot={dot}
+            chats={data.chats.filter((chat) => chat.dotId === botId)}
+            location="bot-row"
+          />
+        ) : undefined,
         // A Bot this device does not hold yet has no menu: its owners act on the device's copy.
         frame: dot
           ? (tile) => (

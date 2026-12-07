@@ -353,6 +353,7 @@ export const SOURCES = [
   "More in the current layout",
   "Projects",
   "This conversation is not on this device.",
+  "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

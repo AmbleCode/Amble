@@ -18,6 +18,8 @@ export interface BotTileDetail {
   bucket?: SidebarStateBucket | null;
   /** Puts the tile in its roster menu (right click and More), which then replaces the chevron. */
   frame?: (tile: ReactNode) => ReactNode;
+  /** What an installed extension adds under the Bot's lines, such as its badges. */
+  extra?: ReactNode;
 }
 
 /**
@@ -109,6 +111,7 @@ export function BotTile({
               {title}
             </Text>
           ) : null}
+          {detail?.extra ?? null}
         </View>
         {framed ? null : <Icon icon={ChevronRight} size={14} color="muted-foreground" />}
       </PressRow>

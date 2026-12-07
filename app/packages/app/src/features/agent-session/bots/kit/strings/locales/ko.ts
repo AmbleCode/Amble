@@ -386,4 +386,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "More in the current layout": "나머지는 현재 레이아웃에서",
   Projects: "프로젝트",
   "This conversation is not on this device.": "이 대화는 이 기기에 없습니다.",
+  "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
+    "이 초안이 16,000자를 초과합니다. CHORDS_EXTENSION_INVALID",
 };

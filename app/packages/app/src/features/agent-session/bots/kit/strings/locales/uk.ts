@@ -393,4 +393,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "More in the current layout": "Ще в поточному макеті",
   Projects: "Проєкти",
   "This conversation is not on this device.": "Цієї розмови немає на цьому пристрої.",
+  "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
+    "Цей чернетка перевищує 16 000 символів. CHORDS_EXTENSION_INVALID",
 };

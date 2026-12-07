@@ -10,7 +10,10 @@ import { botsColor, type BotsRole } from "../tokens";
 import {
   AppStateIcon,
   BotIntro,
+  BotListArrangement,
   BotTile,
+  BotTileDetails,
+  useBotListEntries,
   Card,
   ChoiceList,
   cn,
@@ -192,6 +195,26 @@ function Gallery({ onRow = noop }: { onRow?: () => void }) {
         <SheetTitle title="Hidden" />
       </ScrollScreen>
     </Screen>
+  );
+}
+
+const details = () => ({ extra: <span data-testid="extra-writer">Billing</span> });
+const arrange = <Bot extends { id: string }>(bots: readonly Bot[]) => [
+  { kind: "heading" as const, key: "h", node: <span data-testid="heading">Launch</span> },
+  ...bots.map((bot) => ({ kind: "bot" as const, key: bot.id, bot })),
+];
+function List() {
+  const entries = useBotListEntries([{ id: "writer" }]);
+  return (
+    <>
+      {entries.map((entry) =>
+        entry.kind === "heading" ? (
+          <React.Fragment key={entry.key}>{entry.node}</React.Fragment>
+        ) : (
+          <BotTile key={entry.key} name="Writer" seed={entry.bot.id} onPress={noop} />
+        ),
+      )}
+    </>
   );
 }
 
@@ -379,6 +402,18 @@ describe("Bots kit", () => {
     await page.getByRole("button", { name: "Weekly report" }).click({ button: "right" });
     await page.getByText("Delete Weekly report").click();
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws what the frame adds under a Bot's lines, and the headings it puts between Bots", async () => {
+    await mount(
+      <BotListArrangement.Provider value={arrange}>
+        <BotTileDetails.Provider value={details}>
+          <List />
+        </BotTileDetails.Provider>
+      </BotListArrangement.Provider>,
+    );
+    await expect.element(page.getByTestId("heading")).toBeVisible();
+    await expect.element(page.getByTestId("extra-writer")).toBeVisible();
   });
 
   it("keeps the shared names' meanings and the app's icon steps", () => {

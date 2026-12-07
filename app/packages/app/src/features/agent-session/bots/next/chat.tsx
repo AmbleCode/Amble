@@ -42,6 +42,7 @@ import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData, Page } from "../model";
 import { BotsStartComposer } from "../start-composer";
 import { BotsComposerSource } from "../composer-source-row";
+import { BotQuickActions, useQuickDraft } from "./quick-actions";
 import { makeBotsDraftPolicy, saveBotsDraftContext, saveBotsDraftPolicy } from "../draft-policy";
 import { prepareBotsCreationDraft } from "../creation-receipts";
 import { dotsRepository as repository } from "../device-store";
@@ -345,6 +346,7 @@ export function BotsChat({
       })),
     [dot.id],
   );
+  const quickDraft = useQuickDraft(textRequest, onTextRequestApplied);
   const changeSource = useCallback(
     (text: string) =>
       void repository.change((snapshot) => ({
@@ -511,9 +513,10 @@ export function BotsChat({
             onChangeText={changeText}
             onOpenSettings={openSettings}
             hideModelControls={false}
-            textRequest={textRequest}
-            onTextRequestApplied={onTextRequestApplied}
+            textRequest={quickDraft.request}
+            onTextRequestApplied={quickDraft.applied}
           />
+          <BotQuickActions dot={dot} chats={data.chats} fill={quickDraft.fill} />
         </View>
       )}
     </View>

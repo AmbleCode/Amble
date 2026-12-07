@@ -393,4 +393,6 @@ export const es: Readonly<Record<Source, string>> = {
   "More in the current layout": "Más en el diseño actual",
   Projects: "Proyectos",
   "This conversation is not on this device.": "Esta conversación no está en este dispositivo.",
+  "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
+    "Este borrador supera los 16.000 caracteres. CHORDS_EXTENSION_INVALID",
 };
