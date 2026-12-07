@@ -272,7 +272,7 @@ eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/a
 25f781ce4a18bacf96acd5a8834d3bc6986ffa4c33baca57b1eb6d767b6c165b  app/packages/app/e2e/browser/usage-settings.spec.ts
 027275fc904e021d18feabdd28a52b2448287a9c55d8c086f24f7fa1afe49639  app/packages/app/e2e/browser/usage-sidebar-item.spec.ts
 01a4d492c9a4bee75fef1b7f3d87aadc0b62c40c924cea4c7544516204cfbaee  app/packages/app/e2e/browser/user-message-preview.spec.ts
-1857d0ca187648d8377557cd82428a64546530795cf884c7474e921a1118c003  app/packages/app/e2e/browser/viewed-agent-timelines.spec.ts
+ae246ff41bec8abdbc742e7c8bf9062a0d769578b3809585bb1f4501a99ea55b  app/packages/app/e2e/browser/viewed-agent-timelines.spec.ts
 8ac05c1b72cc21798f9fd3e6660c0b850bbbc712dd663abf3152c462fc8b48af  app/packages/app/e2e/browser/workspace-agent-tab-rename.spec.ts
 3f1597e623ad2e5ffdf01e7dd83176c24b060f8d7fe8107172d0d698585816d8  app/packages/app/e2e/browser/workspace-agent-tab-tooltip.spec.ts
 351c6f42f182fa3b2495c7aef84d0b3d0685c4bdb673a4b9d15e59230eabb778  app/packages/app/e2e/browser/workspace-agent-title-handoff.spec.ts
