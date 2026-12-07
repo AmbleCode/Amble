@@ -327,5 +327,6 @@ export function useIsolatedBottomSheetVisibility({
 
 export { SheetVisibleFrame, useBottomSheetSafeAreaPaddingStyle } from "./visible-frame";
 export { hasPresentedSheetBackHandler } from "./back-press";
+export { getBottomSheetVisibleContentHeight } from "./visible-frame-layout";
 export { systemBackPress } from "./back-press";
 export { SheetHostScope } from "./host-scope";

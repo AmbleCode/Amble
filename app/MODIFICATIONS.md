@@ -138,6 +138,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/notification-settings.ts`
 - `packages/app/e2e/support/helpers/onboarding.ts`
 - `packages/app/e2e/support/helpers/pair-device.ts`
+- `packages/app/e2e/support/helpers/plugin-buttons.ts`
 - `packages/app/e2e/support/helpers/plugin-hosts.ts`
 - `packages/app/e2e/support/helpers/plugin-requirements.ts`
 - `packages/app/e2e/support/helpers/plugin-sidebar-items.ts`
