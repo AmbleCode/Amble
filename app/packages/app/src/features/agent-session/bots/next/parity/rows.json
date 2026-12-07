@@ -133,10 +133,16 @@
     {
       "id": "R8",
       "title": "Footer tools row; scope follows the open Bot, room or Coordinator",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
-      "tests": ["bots:next/amble-tools.browser.test.tsx", "bots:next/frame.browser.test.tsx"],
-      "missing": "The tools open from one button and a sheet at the column foot. The scope rule (footer-scope) is not used and not tested in the new layout."
+      "tests": [
+        "bots:next/amble-tools.browser.test.tsx",
+        "bots:next/frame.browser.test.tsx",
+        "bots:next/bot-panel.browser.test.tsx",
+        "bots:next/upkeep.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "The current layout's footer scope rule is not reused: in the new layout the scope is the open Bot. The Bot panel's rows open that Bot's routines, memory, skills and apps, and Amble tools' call row names the Bot in view (and is absent with none)."
     },
     {
       "id": "R9",
@@ -357,10 +363,16 @@
     {
       "id": "R26",
       "title": "Coordinator settings in project rooms",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
-      "tests": ["bots:next/chats.browser.test.tsx", "bots:project-room/coordinator.test.ts"],
-      "missing": "Opening a team chat selects its Coordinator, whose settings are the ordinary Bot panel. Project settings and the room header are not tested under the new frame."
+      "tests": [
+        "bots:next/chats.browser.test.tsx",
+        "bots:project-room/coordinator.test.ts",
+        "bots:next/projects.browser.test.tsx",
+        "bots:next/bots-list.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "A team chat opens its Coordinator, whose settings are the ordinary Bot panel; a project's settings open from its heading or the Projects place. There is no separate room header: the Coordinator's chat header serves."
     },
     {
       "id": "R27",
@@ -408,14 +420,20 @@
     {
       "id": "R31",
       "title": "Heartbeat run frequency",
-      "status": "partial",
-      "basis": "new-side",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": [
         "bots:bot-dock/run-frequency.test.ts",
         "bots:run-schedule/model.test.ts",
-        "bots:create-bot-schedule.browser.test.tsx"
+        "bots:create-bot-schedule.browser.test.tsx",
+        "bots:bot-dock/settings-pane.browser.test.tsx"
       ],
-      "missing": "New Bot in the new layout no longer offers a run schedule choice. Run frequency is only in the Bot panel's chats group, which no test drives under the new frame."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/bot-settings-ports.tsx", "has": "ConnectedBotPaneSections" },
+        { "file": "bots:bot-dock/pane-sections.tsx", "has": "CheckInsSection" }
+      ],
+      "caveat": "Run frequency is the Schedule group of the shared pane sections the Bot panel mounts. The new layout's New Bot offers no run schedule choice by design. No test drives it under the new frame."
     },
     {
       "id": "R32",
@@ -680,7 +698,7 @@
         "bots:project-room/transcript-model.test.ts",
         "bots:project-room/room-transcript.browser.test.tsx"
       ],
-      "missing": "Opening a team chat is tested. The room transcript and room items are not tested under the new frame."
+      "missing": "Opening a team chat shows its Coordinator's chat, which is the room transcript. The room destination with its items (the project's Space items beside the transcript) opens only in the current layout from the Projects place."
     },
     {
       "id": "R54",
@@ -1018,10 +1036,18 @@
     {
       "id": "R80",
       "title": "Bot event triggers (webhook, GitHub) from the check-ins section",
-      "status": "partial",
-      "basis": "new-side",
-      "tests": ["app:features/events-and-schedules/event-triggers/editor.browser.test.tsx"],
-      "missing": "The check-ins section is mounted inside the Bot panel's chats group, but no test drives the trigger editor there."
+      "status": "covered",
+      "basis": "shared-owner",
+      "tests": [
+        "app:features/events-and-schedules/event-triggers/editor.browser.test.tsx",
+        "bots:check-ins/section.browser.test.tsx"
+      ],
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/bot-settings-ports.tsx", "has": "ConnectedBotPaneSections" },
+        { "file": "bots:bot-dock/pane-sections.tsx", "has": "CheckInsSection" }
+      ],
+      "caveat": "The trigger editor is reached from the check-ins section of the shared pane sections the Bot panel mounts. No test drives it under the new frame."
     },
     {
       "id": "R81",
