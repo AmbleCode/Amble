@@ -4057,6 +4057,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   private deferredMcpThreadResume = false;
   private deferredMcpThreadStart = false;
   private readonly harnessEnvironment: Record<string, string>;
+  private readImportedSettings: boolean;
 
   usageSession() {
     if (this.closed) return null;
@@ -4081,7 +4082,9 @@ export class CodexAppServerAgentSession implements AgentSession {
     private readonly agentId?: string,
     private readonly initialResumePurpose: "interactive" | "history" = "interactive",
     private readonly usageEnv: NodeJS.ProcessEnv = process.env,
+    importOptions?: { readImportedSettings: boolean },
   ) {
+    this.readImportedSettings = importOptions?.readImportedSettings ?? false;
     this.logger = logger.child({
       module: "agent",
       provider: CODEX_PROVIDER,
@@ -4499,7 +4502,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       const models = await client.request("model/list", {}, this.accountRecoveryTimeout(recovery));
       this.assertAccountRecoveryActive(recovery);
       this.speedModels = CodexModelListResponseSchema.parse(models).data ?? [];
-      this.normalizeSpeed();
+      // An imported thread picks its Speed once its own model is known.
+      if (!this.readImportedSettings) this.normalizeSpeed();
       // These independent reads must all settle before the session is ready,
       // but none needs to wait for another metadata round trip.
       await Promise.all([
@@ -4528,7 +4532,8 @@ export class CodexAppServerAgentSession implements AgentSession {
           if (this.hasCrossHomeContinuation() && !this.accountContextPending) {
             this.stagedHistory = await this.readThreadHistory(this.client);
           }
-          await this.applyDefaultModelAndThinking();
+          // A delayed import resume reads the thread's model before any default applies.
+          if (!this.readImportedSettings) await this.applyDefaultModelAndThinking();
         }
       }
 
@@ -4867,7 +4872,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     const runs = resolved ?? "default";
     this.providerOptions = { ...this.providerOptions, service_tier: runs };
     this.requestedServiceTier = runs;
-    this.openOptionsPatch = { service_tier: runs };
+    this.openOptionsPatch = { ...this.openOptionsPatch, service_tier: runs };
   }
 
   private get serviceTier(): string | null {
@@ -5333,6 +5338,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     } else {
       await this.loadThreadForCurrentAccount();
     }
+    if (this.readImportedSettings) await this.finishImportedSettings();
     // A resumed thread must carry the current instruction snapshot; the receipt makes this a no-op
     // when it is already current.
     if (this.client && this.currentThreadId) {
@@ -5417,6 +5423,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.rememberRestoredCollaborationMode(response);
       this.observeRuntimeThreadResponse(response, this.currentThreadId!);
       this.deferredMcpThreadResume = false;
+      this.applyImportedThreadSettings(response);
     } catch (error) {
       const threadId = this.currentThreadId;
       if (origin)
@@ -5636,6 +5643,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         this.rememberRestoredCollaborationMode(response);
         this.observeRuntimeThreadResponse(response, this.currentThreadId!);
         this.deferredMcpThreadResume = false;
+        this.applyImportedThreadSettings(response);
         this.logger.info({ threadId }, "Unarchived Codex thread to restore active Amble agent");
         return;
       } catch (resumeError) {
@@ -5967,6 +5975,33 @@ export class CodexAppServerAgentSession implements AgentSession {
         typeof settings.reasoning_effort === "string" ? settings.reasoning_effort : null,
     };
     this.refreshResolvedCollaborationMode();
+  }
+
+  private async finishImportedSettings(): Promise<void> {
+    await this.applyDefaultModelAndThinking();
+    this.normalizeSpeed();
+    this.readImportedSettings = false;
+    this.cachedRuntimeInfo = null;
+  }
+
+  private applyImportedThreadSettings(response: unknown): void {
+    if (!this.readImportedSettings) return;
+
+    const thread = toObjectRecord(response);
+    if (!this.config.model && typeof thread?.model === "string" && thread.model) {
+      this.config.model = thread.model;
+    }
+    if (typeof thread?.reasoningEffort === "string") {
+      this.config.thinkingOptionId ??= normalizeCodexThinkingOptionId(thread.reasoningEffort);
+    }
+
+    const mode = this.restoredCollaborationMode?.mode;
+    if (mode === "plan" || mode === "default") {
+      const planMode = mode === "plan";
+      this.providerOptions = { ...this.providerOptions, plan_mode: planMode };
+      this.openOptionsPatch = { ...this.openOptionsPatch, plan_mode: planMode };
+      this.setPlanMode(planMode);
+    }
   }
 
   private parseSlashCommandInput(text: string): { commandName: string; args?: string } | null {
@@ -10980,6 +11015,22 @@ export class CodexAppServerAgentClient implements AgentClient {
     launchContext?: AgentLaunchContext,
     options?: AgentResumeSessionOptions,
   ): Promise<AgentSession> {
+    return this.openResumedSession({ handle, overrides, launchContext, options });
+  }
+
+  private async openResumedSession({
+    handle,
+    overrides,
+    launchContext,
+    options,
+    readImportedSettings = false,
+  }: {
+    handle: { sessionId: string; metadata?: Record<string, unknown> };
+    overrides?: Partial<AgentSessionConfig>;
+    launchContext?: AgentLaunchContext;
+    options?: AgentResumeSessionOptions;
+    readImportedSettings?: boolean;
+  }): Promise<AgentSession> {
     assertBotsCodexMcpIsolation(launchContext?.mcpIsolation);
     const metadata = (handle.metadata ?? {}) as Partial<AgentSessionConfig>;
     // A current whole-map override already wins over handle MCP metadata. Review
@@ -11044,6 +11095,7 @@ export class CodexAppServerAgentClient implements AgentClient {
           launchContext?.agentId,
           options?.purpose ?? "interactive",
           buildCodexAppServerEnv(this.runtimeSettings, launchContext?.env),
+          { readImportedSettings },
         ),
       lease,
       safeSetup,
@@ -11151,12 +11203,32 @@ export class CodexAppServerAgentClient implements AgentClient {
   }
 
   async importSession(input: ImportProviderSessionInput, context: ImportProviderSessionContext) {
-    return importSessionFromPersistence({
+    const imported = await importSessionFromPersistence({
       provider: CODEX_PROVIDER,
       request: input,
       context,
-      resumeSession: this.resumeSession.bind(this),
+      resumeSession: (handle, config, launchContext) =>
+        this.openResumedSession({
+          handle,
+          overrides: config,
+          launchContext,
+          readImportedSettings: true,
+        }),
     });
+    try {
+      const runtime = await imported.session.getRuntimeInfo();
+      return {
+        ...imported,
+        config: {
+          ...imported.config,
+          model: runtime.model ?? imported.config.model,
+          thinkingOptionId: runtime.thinkingOptionId ?? imported.config.thinkingOptionId,
+        },
+      };
+    } catch (error) {
+      await imported.session.close();
+      throw error;
+    }
   }
 
   async getCatalogCacheKey(_options: FetchCatalogOptions): Promise<string> {

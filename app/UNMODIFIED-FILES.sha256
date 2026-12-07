@@ -4605,7 +4605,7 @@ d5a37cc6ff5a69f3d67232483e5b66167cd7792f07f3ffd123a205cdb4b1f8e3  app/packages/s
 dfae89e659a358e4e581c03138977192b3c3578f70500d5e7e9b8a4e2c90a6f3  app/packages/server/src/server/agent/providers/codex-app-server-agent.real.e2e.test.ts
 757a985f627a3d9961cbc5cf21cfda91dc834d2271d51eb63eed9d2128c22355  app/packages/server/src/server/agent/providers/codex-app-server-agent.spawn-error.test.ts
 f1592c99953ae9c85b5490cd235fb51b87483f5320f3d40519dba9db45438581  app/packages/server/src/server/agent/providers/codex-async-questions.test.ts
-27ca2ff0939f880e4c94bd360fb2b71513dc604f3ca9af34bc7e910fc1720ce3  app/packages/server/src/server/agent/providers/codex-custom-provider-import.local.e2e.test.ts
+859da41b89d4eb57a7a5c6d44ca3fddc981d3c15a729333761aa06813ac48f52  app/packages/server/src/server/agent/providers/codex-custom-provider-import.local.e2e.test.ts
 c65a4160ab90890668a8e34770a757740c3a6a5fe50e01d23bfb1162b246f4ea  app/packages/server/src/server/agent/providers/codex-feature-definitions.ts
 e23efb40a11a284ed2ce08ce12a3adaa456db9272456d270598068b654a936f7  app/packages/server/src/server/agent/providers/codex-history-string-limit.real.e2e.test.ts
 9bf2e87ed32ffb986dced8476ac619aeedb73b0700ae35216fe0f2f0faa31b68  app/packages/server/src/server/agent/providers/codex-interrupted-turn-terminals.test.ts
