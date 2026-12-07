@@ -1161,6 +1161,7 @@ b374aacf80982323afa28c6885d612a7b2ba189bb493b7f95fd7927bc44bf66b  app/packages/a
 443e24aa4c2b99ad78d13dd5de7fdc4dc956c843feee4d76ec3591cf392bdc90  app/packages/app/src/components/quitting-overlay.tsx
 aeb9faa995673a57ec378c5c76212feb873190bec92604491772c178b2caee8d  app/packages/app/src/components/realtime-voice-overlay.tsx
 c22780c8e18e4c9325b24d40b5c80e556eb86e77c2f2c605cd868be7a6561564  app/packages/app/src/components/rename-modal.test.tsx
+a04838306f1c14979652568ae11e6f6d17b4cf458748c3b7ba9c3347a6425916  app/packages/app/src/components/render-error-boundary.tsx
 9287340ff53d721927b68c1f160ffd75b5685488602f709fb236ffb645aa9c25  app/packages/app/src/components/resize-handle-drag.test.ts
 e8bda88fb512221f6244565dd657d6c561ab30da6ab705680148237a6377e15e  app/packages/app/src/components/resize-handle-sizes.test.ts
 1791fae5be996374d6b2cbbafc2bef25844aef8b125e2d09b542b836d1336428  app/packages/app/src/components/resize-handle-sizes.ts
@@ -2436,6 +2437,7 @@ aaf2c9a44bb6dc48d33a85646828d259215786f60c5efec45dbd79e7c3419c34  app/packages/a
 8e86c9144b6931d3873a5b5d87e5ab975b44fc39b1a184c77dceab292cb3eca6  app/packages/app/src/screens/workspace/workspace-file-open-command.test.ts
 a536e1d4c1c5f6c22af100b40b3ce887242ec57d51beab4a8c390a5797239fb5  app/packages/app/src/screens/workspace/workspace-file-open-command.ts
 9dff1516af5a7d23f59525123233cfe747ae65c9ff4194f97f01a76017a3abd5  app/packages/app/src/screens/workspace/workspace-header-source.ts
+93b22e48de9c2e6a5d9bd42f47b3addbe9f33103c4a824893e992cd97499e5f9  app/packages/app/src/screens/workspace/workspace-pane-content.browser.test.tsx
 2cea48f693f02b634afa4586be27e12baa032503320b1773b891c549f5a3c6b0  app/packages/app/src/screens/workspace/workspace-pane-content.test.tsx
 cba0d3af7809e95dda4091dd08c7aa17d3c59d40b43e3f1d2c9c6a7e816e01f5  app/packages/app/src/screens/workspace/workspace-pane-state.test.ts
 760f5a5d3621c17f4c32ff9c542f956f64f6d4d273da7acc337d368d545a881d  app/packages/app/src/screens/workspace/workspace-pane-state.ts
