@@ -3277,7 +3277,7 @@ dbe19d4515a33937e39cb844c132c926e422d5293198db1fce58c2bdd1c061aa  app/packages/p
 9ce4e51b92e821d0b2d198fbdc2152d5e6c48a9ae82fed8d36088b24c9ca0306  app/packages/plugin/src/refs.ts
 1a33c6fa9182ecdd55013365333b5e68cbf206a3c85c58bf966bcd3376d6e8f4  app/packages/plugin/src/server/acp-internal/elicitation.test.ts
 4bdd5cad9627bd0f1b36a601850522ea901c31c00dd36928f10550a73c48cd6b  app/packages/plugin/src/server/acp-internal/tool-call-detail.ts
-ddd2d9d1821ee1324d8bca8e3e5c6ea14776251736d53cd326ad1abcff4312ec  app/packages/plugin/src/server/acp.test.ts
+85e929f62a42f9c00d2b9f9bfd343f330840da18c4bb77d1e7de489bf5300e65  app/packages/plugin/src/server/acp.test.ts
 f751d603d6df4159b20deca8973a9aa170b5f32f88d52389669f9b5d7323ec10  app/packages/plugin/src/server/notifications.ts
 89c22dcc9a3a2deb6c9715924c81c35c52d19f2b1b09148dc280d7f64bf457fc  app/packages/plugin/src/server/process.test.ts
 567c45d3d0897674721cea9f23c9ef1bd30e2399e01861db4bb178d5cfd44559  app/packages/plugin/src/server/tunnel.ts
@@ -3371,6 +3371,8 @@ cac5d5e438559ac6020e3c924f1852c9cb392460b636a9d0e777ad47a920a25a  app/packages/p
 bd2ea1e94aaa6075eba09503fb5ca0764756b9d556f29eddd24e405303e3a54d  app/packages/protocol/src/plugin-registry.test.ts
 426e88b7421777c0c072a75078ea8e845d164dc569e395ab01052a991fdecdeb  app/packages/protocol/src/plugin-source-reference.ts
 4d049abe07e0c4a089c8e9eabe6db9155bc8076c0cce6172cfeef80d304283d8  app/packages/protocol/src/provider-icon-names.ts
+c4820898cfd3646a33aa9a4cc8d5ebe45a95f8455539bcc684ef6c2d6034abbd  app/packages/protocol/src/provider-line-reader.test.ts
+10ad817feaab02baa5ccb5afe8f3bdea16ee39845b4d15bdd8bafa95ed29029c  app/packages/protocol/src/provider-line-reader.ts
 4eae985a6709a8892d3b3a9fe5509b718ec3258b2a3813b9f80525796cc26608  app/packages/protocol/src/provider-snapshot-codec.test.ts
 5312a54b82efc2e29ad58fe57f21eacf1ea3f3cf0b673b02736be992f4e52cca  app/packages/protocol/src/provider-snapshot-codec.ts
 40ac0153c48e2de88e29305289c984b0b527a08c5a8830a89e669aa5887d749c  app/packages/protocol/src/schedule/cadence.test.ts
@@ -4571,7 +4573,7 @@ fdb6563d6c425f2574fd8bed5329070c467933d697b8528bddf1328b1a622835  app/packages/s
 ea1bec1e01810efff02d8ecb1e2eefffec298d63a5e73d9ea32c55230b653ff0  app/packages/server/src/server/agent/providers/generic-acp-agent.request-errors.test.ts
 3b4f8bef52f5a34af2c308138a2614e5ab3e900d48670750291993053abd3530  app/packages/server/src/server/agent/providers/generic-acp-agent.test.ts
 aaefd5ddaa6344e1798254fd223e9ab1e46083b293c375ecd81dd71c51195447  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.test.ts
-95ea363d62694a77fceed4df8b508a28065981402f6cf260f5e0b7bf93f00668  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.ts
+fc897818de63b7d48d120fb61b16b0ccd288dc362a3cc4ab7cdf65ca43fc4514  app/packages/server/src/server/agent/providers/jsonl-frame-decoder.ts
 bf5dc1655413674f40cf9547cc977e2456d3e90498886df5bfd0823742c05919  app/packages/server/src/server/agent/providers/jsonl-rpc-process.test.ts
 09bceff755edbc033c490404e6d632c927e5e5cb454da52926e854baaf9aec36  app/packages/server/src/server/agent/providers/jsonl-rpc-process.ts
 d03d769b3170ef71bce0829e4629da1465a795a7bd63e0c96f881666b9aa400e  app/packages/server/src/server/agent/providers/kimi-acp-agent.test.ts
