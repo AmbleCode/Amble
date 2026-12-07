@@ -72,6 +72,7 @@ import {
   VideoThumbnailCache,
   supportsVideoThumbnails,
 } from "../features/remote-desktop/video-thumbnails/index.js";
+import { createQueueRetry } from "../features/queueing/host-queue/retry.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
 import {
   createSubmittedCheck,
@@ -802,6 +803,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly sharedQueueImageLifetime = new AbortController();
   private readonly videoThumbnails: VideoThumbnailCache;
   readonly agentMessages: AgentMessageDelivery;
+  private readonly queueRetry: ReturnType<typeof createQueueRetry>;
   /** Synced agent queues. Callers evict an agent's partition when it is archived or deleted. */
   readonly agentQueue: AgentQueueBackend;
   private readonly creationService: CreationService;
@@ -1052,6 +1054,26 @@ export class VoiceAssistantWebSocketServer {
     this.orchestrationSkills = orchestrationSkills;
     this.agentManager = agentManager;
     this.agentStorage = agentStorage;
+    const readQueueHistory = async (agentId: string) => {
+      // Saved history is read without opening the provider, so it also reads when the
+      // provider cannot be opened.
+      await loadAgentHistory(agentId, {
+        agentManager,
+        agentStorage,
+        logger: this.logger,
+        purpose: "history",
+      });
+      return agentManager.getTimeline(agentId);
+    };
+    const queueRetry = createQueueRetry({
+      delivery: () => this.agentMessages,
+      readHistory: readQueueHistory,
+      isBusy: (agentId) =>
+        agentManager.hasInFlightRun(agentId) || agentManager.hasPendingPermissions(agentId),
+      onError: (err, agentId) => this.logger.warn({ err, agentId }, "Queued message retry failed"),
+    });
+    agentManager.onStop(queueRetry.stopped);
+    this.queueRetry = queueRetry;
     this.agentMessages = createAgentMessageDelivery({
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
       paseoHome,
@@ -1070,17 +1092,7 @@ export class VoiceAssistantWebSocketServer {
             purpose: "history",
           }),
       }),
-      readHistory: async (agentId) => {
-        // Saved history is read without opening the provider, so it also reads when the
-        // provider cannot be opened.
-        await loadAgentHistory(agentId, {
-          agentManager,
-          agentStorage,
-          logger: this.logger,
-          purpose: "history",
-        });
-        return agentManager.getTimeline(agentId);
-      },
+      readHistory: readQueueHistory,
       onDelivered: async ({ recipientId, id, fingerprint }) => {
         if (fingerprint)
           await this.messageReceipts.complete({
@@ -1146,11 +1158,13 @@ export class VoiceAssistantWebSocketServer {
       },
       awaitStart: (agentId, started) =>
         waitForAgentRunStartWithTimeout(agentManager, agentId, started),
-      onError: (err, batch) =>
+      onError: (err, batch) => {
         this.logger.error(
           { err, agentId: batch.recipientId, messageIds: batch.messageIds },
           "Agent message delivery failed",
-        ),
+        );
+        queueRetry.failed(batch.recipientId, batch.messageIds, err);
+      },
     });
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
@@ -2288,6 +2302,7 @@ export class VoiceAssistantWebSocketServer {
     this.networkTunnel.close();
     this.agentQueue.close();
     this.connectedClientsNotifier.close();
+    this.queueRetry.close();
     await this.agentMessages.close();
     await this.connectedHosts.close();
     this.pushNotifications.dispose();
