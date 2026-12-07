@@ -116,3 +116,11 @@ test('the Android source preflight accepts this repository, so a release build d
   const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
   assert.doesNotThrow(() => preflight({ source: root, distribution: 'play' }));
 });
+
+test('the generated release block audit reads both signingConfig spellings', async () => {
+  const { releaseSigningValue } = await import('./lib/foundation-android-candidate.mjs');
+  assert.equal(releaseSigningValue('    signingConfig = ambleUploadSigning\n'), 'ambleUploadSigning');
+  assert.equal(releaseSigningValue('    signingConfig null\n'), 'null');
+  assert.equal(releaseSigningValue('    signingConfig = signingConfigs.debug\n'), 'signingConfigs.debug');
+  assert.equal(releaseSigningValue('    minifyEnabled true\n'), undefined);
+});
