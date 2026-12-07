@@ -4559,7 +4559,7 @@ adfab47456f77a81fc72a2cce4fe9e351a733ee0f85bb110be2702897e6f8bd2  app/packages/s
 adaa5f5dac58307e9ca7c706cf97156862a8cb8dbf08cc71e62cf62760b403d6  app/packages/server/src/server/agent/providers/codex/thread-history.test.ts
 ef703157aef3111d0beaad222d343189c0c74b42ba48dd59a0845323fdb05407  app/packages/server/src/server/agent/providers/codex/thread-history.ts
 b42846189dd42a66434058e11a7d16246687b9891e69e8f52f32202320857df8  app/packages/server/src/server/agent/providers/codex/tool-call-detail-parser.ts
-7438ce595fad4f319867d6d6f1226dbc5d99e99ab6d8c22c73dfaeb1d91ac6ba  app/packages/server/src/server/agent/providers/cursor-acp-agent.test.ts
+b23fbaa4e527aa23aab8cc9d3bf542fc22b3ce39dfd6fa63ecfa828379a9a64c  app/packages/server/src/server/agent/providers/cursor-acp-agent.test.ts
 dfdfbdf673765359f1a68b66e8f8c68c4debd35ac72786a908f9e3ae7bc54978  app/packages/server/src/server/agent/providers/cursor-acp-catalog.test.ts
 62c887ba2143ab43d0ffd34878292d4af999f4b0acfaaf14c72543a9d7fe0c76  app/packages/server/src/server/agent/providers/cursor-acp-smoke.test.ts
 c326fdb89d48d927a2c041c28f8c68e594c6132e5d403bb7b172691838c27eea  app/packages/server/src/server/agent/providers/custom-message.ts
