@@ -14,6 +14,7 @@ import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-s
 import type { HeldPorts } from "./deliver";
 import { updateHeld, type HeldMessage, type HeldTarget } from "./hold";
 import { hostCanKeep } from "./policy";
+import { rememberQueuedImages } from "./previews";
 
 interface HeldPortsOwner {
   isOnline: (serverId: string) => boolean;
@@ -73,6 +74,7 @@ export function createHeldPorts(owner: HeldPortsOwner): HeldPorts {
     },
     async queueOnHost(target, message) {
       const send = readSend(target);
+      rememberQueuedImages(message.id, message.attachments);
       await enqueueComposerAgentMessage({
         ...send,
         ...outgoing(target, message),

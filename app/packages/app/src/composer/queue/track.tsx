@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,7 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { SendBehavior } from "@/composer/input/state";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
+import { QueuedImages } from "@/features/queueing/host-queue/images";
 import { useSessionStore } from "@/stores/session-store";
 import { ICON_SIZE } from "@/styles/theme";
 import {
@@ -205,6 +207,7 @@ function QueueRow({
             {row.preview}
           </Text>
         ) : null}
+        <QueuedImages messageId={row.id} />
         {row.attachmentLabel ? (
           <View style={styles.meta}>
             <LineIcon>

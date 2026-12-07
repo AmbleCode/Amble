@@ -7,6 +7,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { generateMessageId } from "@/types/stream";
 import { holdMessage, readHeld, type HeldTarget } from "./hold";
 import { hostCanKeep } from "./policy";
+import { rememberQueuedImages } from "./previews";
 
 /**
  * Queues a message from the composer: on the host when it can keep it, otherwise on this device
@@ -38,6 +39,7 @@ export async function queueFromComposer(
   if (!client || !isOnline() || !hostCanKeep(features, taskMode) || readHeld(target).length > 0) {
     return hold();
   }
+  rememberQueuedImages(id, message.attachments);
   try {
     await enqueueComposerAgentMessage({ ...message, client, messageId: id });
   } catch (error) {
