@@ -311,3 +311,10 @@ test('the bundled macOS Ruby is installed outside the runner home folder', () =>
   assert.ok(mac.includes('--ruby-dir "$ruby_prefix"'));
   assert.ok(!mac.includes('$RUNNER_TEMP/amble-ruby"'));
 });
+
+test('the macOS legal audit requires the same notices as the other desktop audits', async () => {
+  const { legalNames } = await import('./lib/foundation-desktop-candidate.mjs');
+  const mac = readFileSync(new URL('../.github/workflows/foundation-macos-test.yml', import.meta.url), 'utf8');
+  const listed = mac.split('const names = [')[1].split('].sort();')[0];
+  assert.deepEqual(listed.split(',').map((name) => name.slice(1, -1)).sort(), [...legalNames].sort());
+});

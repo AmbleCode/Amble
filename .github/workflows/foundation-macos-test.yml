@@ -313,7 +313,7 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
-          const names = ['PASEO-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
+          const names = ['PASEO-LICENSE.txt','OpenDots-LICENSE.txt','Orca-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
           const legal = `${process.env.TEST_APP}/Contents/Resources/legal`;
           assert.deepEqual(readdirSync(legal).sort(), names);
           for (const name of names) assert.ok(readFileSync(`${legal}/${name}`).equals(readFileSync(`app/packages/app/assets/legal/${name}`)));
