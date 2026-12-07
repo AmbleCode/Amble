@@ -388,4 +388,8 @@ export const ar: Readonly<Record<Source, string>> = {
   "Hide": "إخفاء",
   "Start puts this in your message. It is not sent until you send it.": "يضع «ابدأ» هذا في رسالتك. لا يُرسل حتى ترسله أنت.",
   "More choices": "خيارات أخرى",
+  "Backups, connections and advanced": "النسخ الاحتياطية والاتصالات والخيارات المتقدمة",
+  "Clear Bots chat links?": "هل تريد مسح روابط محادثات Bots؟",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "يزيل هذا جميع روابط المحادثات المحفوظة من Bots. تبقى محادثات Amble ومسودات الرسائل غير المرسلة في السجل ومساحات عملها الحالية.",
+  "Clear links": "مسح الروابط",
 };

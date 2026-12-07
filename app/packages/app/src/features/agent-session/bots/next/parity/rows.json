@@ -381,14 +381,16 @@
     {
       "id": "R27",
       "title": "Bots settings: Connections, defaults, backup and restore, Scheduled and activity, Advanced",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/amble-tools.browser.test.tsx",
         "bots:utility-pages/activity-model.test.ts",
-        "bots:utility-pages/schedule-controls.browser.test.tsx"
+        "bots:utility-pages/schedule-controls.browser.test.tsx",
+        "bots:next/backups.browser.test.tsx"
       ],
-      "missing": "Backup and restore, the Backups and Routing link, the Connections defaults panel, and the Advanced rows (Clear chat links, computer Space import) are not in the new layout."
+      "missing": "",
+      "caveat": "Bots settings, runtime and sharing opens the computer's Bots page in Settings, which holds the runtime, connections, defaults and look (layout independent). Backups, connections and advanced is a new Amble tools place in the new layout with the same blocks: Backup & restore with its review, Clear chat links with its question, the computer Spaces import, and the two Connections buttons."
     },
     {
       "id": "R28",

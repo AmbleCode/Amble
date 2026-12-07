@@ -399,4 +399,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Hide": "Ocultar",
   "Start puts this in your message. It is not sent until you send it.": "Começar coloca isto na sua mensagem. Nada é enviado até você enviar.",
   "More choices": "Mais opções",
+  "Backups, connections and advanced": "Backups, conexões e avançado",
+  "Clear Bots chat links?": "Limpar os vínculos de chat dos Bots?",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Isso remove de Bots todos os vínculos de conversa salvos. As conversas do Amble e os rascunhos não enviados continuam no Histórico e em seus espaços de trabalho.",
+  "Clear links": "Limpar vínculos",
 };

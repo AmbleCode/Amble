@@ -397,4 +397,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "Hide": "非表示",
   "Start puts this in your message. It is not sent until you send it.": "「開始」すると、これがあなたのメッセージに入ります。あなたが送信するまで送られません。",
   "More choices": "その他の選択肢",
+  "Backups, connections and advanced": "バックアップ、接続、詳細設定",
+  "Clear Bots chat links?": "Botsのチャットリンクを消去しますか？",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Botsに保存されているすべての会話リンクを削除します。Ambleの会話と未送信の下書きは、履歴と既存のワークスペースに残ります。",
+  "Clear links": "リンクを消去",
 };

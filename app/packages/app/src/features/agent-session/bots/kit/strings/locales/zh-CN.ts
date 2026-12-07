@@ -382,4 +382,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Hide": "隐藏",
   "Start puts this in your message. It is not sent until you send it.": "“开始”会把这段内容放进你的消息。你发送之前不会发出。",
   "More choices": "更多选择",
+  "Backups, connections and advanced": "备份、连接和高级",
+  "Clear Bots chat links?": "要清除 Bots 的聊天链接吗？",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "这会从 Bots 中移除所有已保存的对话链接。Amble 对话和未发送的草稿仍保留在历史记录及其现有工作区中。",
+  "Clear links": "清除链接",
 };

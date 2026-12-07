@@ -392,4 +392,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "Hide": "숨기기",
   "Start puts this in your message. It is not sent until you send it.": "시작하면 이 내용이 내 메시지에 들어갑니다. 직접 보내기 전에는 전송되지 않습니다.",
   "More choices": "더 많은 선택",
+  "Backups, connections and advanced": "백업, 연결, 고급",
+  "Clear Bots chat links?": "Bots 채팅 링크를 지울까요?",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Bots에 저장된 모든 대화 링크를 제거합니다. Amble 대화와 보내지 않은 초안은 기록과 기존 작업 공간에 남습니다.",
+  "Clear links": "링크 지우기",
 };

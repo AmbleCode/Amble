@@ -358,6 +358,10 @@ export const SOURCES = [
   "Hide",
   "Start puts this in your message. It is not sent until you send it.",
   "More choices",
+  "Backups, connections and advanced",
+  "Clear Bots chat links?",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.",
+  "Clear links",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

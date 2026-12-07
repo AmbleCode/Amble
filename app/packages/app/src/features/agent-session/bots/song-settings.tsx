@@ -1,10 +1,8 @@
 import { ChordsExtensionSlot, useChordsScope } from "./extensions/index";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
-import { Button } from "@/components/ui/button";
-import { SelectField } from "@/components/ui/select-field";
 import { BotsPolicyControls } from "./capability-controls";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { BotLookChooser } from "./bot-look-chooser";
@@ -13,6 +11,7 @@ import { BotsHermesSection } from "./hermes";
 import { checkpointBotsOf } from "./hermes/checkpoint-bots";
 import type { DotsData } from "./model";
 import { BotsLayoutPreviewRow } from "./next/preview-setting";
+import { BotsAdvancedRows, BotsConnectionsBlock } from "./settings-blocks";
 import { useChordsStyles } from "./styles";
 
 export function BotsSettingsContent({
@@ -34,42 +33,6 @@ export function BotsSettingsContent({
   const { t } = useTranslation();
   const selection = useMemo(() => ({}), []);
   const scope = useChordsScope(actions.profileHostId ?? null, selection, active);
-  const [hostId, setHostId] = useState("");
-  const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState("");
-  const display = useMemo(
-    () => ({
-      label:
-        actions.hosts?.find((host) => host.serverId === hostId)?.label || t("Choose a computer"),
-    }),
-    [actions.hosts, hostId, t],
-  );
-  const options = useMemo(
-    () =>
-      (actions.hosts ?? [])
-        .filter((host) => host.available)
-        .map((host) => ({ id: host.serverId, value: host.serverId, label: host.label })),
-    [actions.hosts],
-  );
-  const importSpaces = useCallback(async () => {
-    setImporting(true);
-    try {
-      await actions.importHostSpaces!(hostId);
-      setNotice(
-        t(
-          "Computer Space links imported. Open a Space and refresh its pages to copy them to this device.",
-        ),
-      );
-    } catch {
-      setNotice(
-        t(
-          "Could not import computer Spaces. Existing device data is unchanged. DOTS_HOST_READ_FAILED",
-        ),
-      );
-    } finally {
-      setImporting(false);
-    }
-  }, [actions, hostId, t]);
   const showAdvanced = Boolean(
     onClearChatLinks || actions.importHostSpaces || actions.renderRestoreControls,
   );
@@ -94,26 +57,7 @@ export function BotsSettingsContent({
       {hermesServerId ? (
         <BotsHermesSection serverId={hermesServerId} bots={checkpointBots} />
       ) : null}
-      <Text accessibilityRole="header" style={styles.title}>
-        {t("Connections")}
-      </Text>
-      <View style={styles.section} testID="song-settings-connections">
-        <Text style={styles.muted}>
-          {t(
-            "Bots use the connections set up on the computer they run on. Manage them there, then choose what Bots may use.",
-          )}
-        </Text>
-        {onManageConnections && (
-          <Button variant="outline" onPress={onManageConnections}>
-            {t("Manage connections")}
-          </Button>
-        )}
-        {onOpenConnections && (
-          <Button variant="outline" onPress={onOpenConnections}>
-            {t("Choose what Bots can use")}
-          </Button>
-        )}
-      </View>
+      <BotsConnectionsBlock onManage={onManageConnections} onChoose={onOpenConnections} />
       <ChordsExtensionSlot {...scope} visible={scope.visible && active} slot="settings" />
       {showAdvanced && (
         <SettingsDisclosureRow
@@ -123,41 +67,13 @@ export function BotsSettingsContent({
         >
           <View style={styles.section}>
             <BotsLayoutPreviewRow />
-            {actions.renderRestoreControls && (
-              <SettingsDisclosureRow title={t("Backup & restore")} testID="chords-settings-backup">
-                {actions.renderRestoreControls(active)}
-              </SettingsDisclosureRow>
-            )}
-            {onClearChatLinks && data.chats.length > 0 && (
-              <Button
-                variant="outline"
-                onPress={onClearChatLinks}
-                testID="song-settings-clear-links"
-              >
-                {t("Clear chat links…")}
-              </Button>
-            )}
-            {actions.importHostSpaces && (
-              <>
-                <SelectField
-                  label={t("Computer Spaces")}
-                  value={hostId}
-                  selectedDisplay={display}
-                  placeholder={t("Choose a computer")}
-                  emptyText={t("No computers with Bots page support")}
-                  options={options}
-                  onChange={setHostId}
-                />
-                <Button variant="outline" disabled={!hostId || importing} onPress={importSpaces}>
-                  {importing ? t("Importing…") : t("Import computer Spaces")}
-                </Button>
-                {!!notice && (
-                  <Text accessibilityLiveRegion="polite" style={styles.muted}>
-                    {notice}
-                  </Text>
-                )}
-              </>
-            )}
+            <BotsAdvancedRows
+              hosts={actions.hosts}
+              restoreControls={actions.renderRestoreControls?.(active)}
+              hasChats={data.chats.length > 0}
+              onClearChatLinks={onClearChatLinks}
+              importHostSpaces={actions.importHostSpaces}
+            />
           </View>
         </SettingsDisclosureRow>
       )}

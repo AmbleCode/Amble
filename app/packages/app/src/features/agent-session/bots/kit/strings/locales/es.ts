@@ -399,4 +399,8 @@ export const es: Readonly<Record<Source, string>> = {
   "Hide": "Ocultar",
   "Start puts this in your message. It is not sent until you send it.": "Empezar lo pone en tu mensaje. No se envía hasta que lo envíes tú.",
   "More choices": "Más opciones",
+  "Backups, connections and advanced": "Copias, conexiones y opciones avanzadas",
+  "Clear Bots chat links?": "¿Borrar los vínculos de chat de Bots?",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Esto quita de Bots todos los vínculos de conversación guardados. Las conversaciones de Amble y los borradores sin enviar permanecen en el Historial y en sus espacios de trabajo.",
+  "Clear links": "Borrar vínculos",
 };

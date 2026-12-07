@@ -13,19 +13,20 @@ import { restoreDot } from "../actions";
 import { BotsCallPanel } from "../call-panel";
 import { dotsRepository } from "../device-store";
 import { selectBotsLocation, type DotChat, type DotsData } from "../model";
+import { BackupsPlace } from "./backups-place";
 import { ProjectsPlace } from "./projects-place";
 import { SpacesPlace } from "./spaces-place";
 import { BotsUtilityPage } from "../utility-pages";
 import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "../utility-pages/ports";
 import type { DotsWorkspaceActions, SpecialistSettingsGroup } from "../dot-home";
 
-export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "call";
+export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "call" | "backups";
 
 /** The rows of the list, in order; the call row only shows with a Bot in view. */
 export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings" | "current")[] {
   return hasBot
-    ? ["activity", "memories", "projects", "spaces", "call", "settings", "current"]
-    : ["activity", "memories", "projects", "spaces", "settings", "current"];
+    ? ["activity", "memories", "projects", "spaces", "call", "backups", "settings", "current"]
+    : ["activity", "memories", "projects", "spaces", "backups", "settings", "current"];
 }
 
 /** A request to open one tool at a project, such as a project heading's settings. */
@@ -141,6 +142,7 @@ export function AmbleTools({
   const header = useMemo(() => ({ title: t("Amble tools") }), [t]);
   const callHeader = useMemo(() => ({ title: t("Live call") }), [t]);
   const spacesHeader = useMemo(() => ({ title: t("Spaces") }), [t]);
+  const backupsHeader = useMemo(() => ({ title: t("Backups, connections and advanced") }), [t]);
   const projectsHeader = useMemo(() => ({ title: t("Projects") }), [t]);
   // A project's settings, routines or shared room open in the place that shows them, so the sheet
   // leaves first.
@@ -184,6 +186,7 @@ export function AmbleTools({
     settings: t("Bots settings, runtime and sharing"),
     spaces: t("Spaces"),
     projects: t("Projects"),
+    backups: t("Backups, connections and advanced"),
     current: t("More in the current layout"),
   };
   const run = (row: AmbleTool | "settings" | "current") => {
@@ -273,6 +276,25 @@ export function AmbleTools({
             notify={notify}
             openChat={openSpaceChat}
             openInCurrent={openInCurrent}
+            close={closeTool}
+          />
+        </AdaptiveModalSheet>
+      ) : null}
+      {tool === "backups" ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={closeTool}
+          header={backupsHeader}
+          desktopMaxWidth={640}
+          desktopHeight="90%"
+          snapPoints={SNAP_POINTS}
+          testID="bots-next-amble-backups"
+        >
+          <BackupsPlace
+            data={data}
+            hosts={hosts}
+            notify={notify}
+            showBotsSettings={showBotsSettings}
             close={closeTool}
           />
         </AdaptiveModalSheet>

@@ -404,4 +404,8 @@ export const fr: Readonly<Record<Source, string>> = {
   "Hide": "Masquer",
   "Start puts this in your message. It is not sent until you send it.": "Commencer l'ajoute à ton message. Rien n'est envoyé tant que tu ne l'envoies pas.",
   "More choices": "Plus de choix",
+  "Backups, connections and advanced": "Sauvegardes, connexions et options avancées",
+  "Clear Bots chat links?": "Effacer les liens de discussion de Bots ?",
+  "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Cela retire de Bots tous les liens de conversation enregistrés. Les conversations Amble et les brouillons non envoyés restent dans l'historique et leurs espaces de travail.",
+  "Clear links": "Effacer les liens",
 };

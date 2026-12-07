@@ -35,6 +35,9 @@ vi.mock("react-i18next", () => {
 vi.mock("./spaces-place", () => ({
   SpacesPlace: () => React.createElement("div", { "data-testid": "fake-spaces-place" }),
 }));
+vi.mock("./backups-place", () => ({
+  BackupsPlace: () => React.createElement("div", { "data-testid": "fake-backups-place" }),
+}));
 vi.mock("./projects-place", () => ({
   ProjectsPlace: () => React.createElement("div", { "data-testid": "fake-projects-place" }),
 }));
@@ -143,6 +146,7 @@ describe("Amble's tools in the new layout", () => {
       "projects",
       "spaces",
       "call",
+      "backups",
       "settings",
       "current",
     ]);
@@ -151,6 +155,7 @@ describe("Amble's tools in the new layout", () => {
       "memories",
       "projects",
       "spaces",
+      "backups",
       "settings",
       "current",
     ]);
@@ -217,6 +222,14 @@ describe("Amble's tools in the new layout", () => {
   it("opens the project a heading names in the Projects place", async () => {
     await mount("writer", { tool: "projects", projectId: "launch", key: 1 });
     await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
+  });
+
+  it("opens Backups, connections and advanced in place, and not in the current layout", async () => {
+    const calls = await mount("writer");
+    await page.getByTestId("bots-next-open-amble-tools").click();
+    await page.getByTestId("bots-next-amble-tool-backups").click();
+    await expect.element(page.getByTestId("fake-backups-place")).toBeInTheDocument();
+    expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 
   it("opens Projects in place, and not in the current layout", async () => {
