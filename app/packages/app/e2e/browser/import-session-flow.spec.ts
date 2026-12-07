@@ -18,6 +18,8 @@ import {
 } from "../support/helpers/new-workspace";
 import { createTempDirectory, createTempGitRepo } from "../support/helpers/workspace";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 const SCREENSHOT_DIRECTORY = path.join(
   process.env.HOME ?? tmpdir(),
   ".paseo/plans/import-session-ux",

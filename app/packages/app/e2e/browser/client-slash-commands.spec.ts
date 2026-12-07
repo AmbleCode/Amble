@@ -9,6 +9,8 @@ import {
   openSessions,
 } from "../support/helpers/archive-tab";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 interface SlashCommandScenario {
   agentId: string;
   title: string;

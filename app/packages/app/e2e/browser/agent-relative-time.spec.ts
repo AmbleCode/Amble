@@ -5,6 +5,8 @@ import { seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { openAgentRoute } from "../support/helpers/mock-agent";
 import { resetSeededPageState, openSessions } from "../support/helpers/archive-tab";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 test("agent list age advances and command center says just now for a fresh workspace", async ({
   page,
 }) => {

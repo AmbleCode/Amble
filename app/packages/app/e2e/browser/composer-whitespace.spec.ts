@@ -41,6 +41,8 @@ import {
   openMobileAgentSidebarWithKeyboard,
 } from "../support/helpers/sidebar";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 async function composerHeight(page: Page): Promise<number> {
   return composerLocator(page).evaluate((element) => element.getBoundingClientRect().height);
 }

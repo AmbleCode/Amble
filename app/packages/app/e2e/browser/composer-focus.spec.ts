@@ -44,6 +44,8 @@ import {
   waitForTimelineGeometryToSettle,
 } from "../support/helpers/timeline-pagination";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 test("clicking chat text or background focuses the feed for keyboard paging", async ({
   page,
 }, testInfo) => {

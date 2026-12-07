@@ -12,6 +12,8 @@ import { getServerId } from "../support/helpers/server-id";
 // it — reaching through the `.tsx` picker would drag React Native into Node.
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker-constants";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 const PRIMARY_LABEL = "Primary box";
 const SECONDARY_LABEL = "Secondary box";
 

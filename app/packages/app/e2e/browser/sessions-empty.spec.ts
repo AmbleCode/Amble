@@ -6,6 +6,8 @@ import { buildCreateAgentPreferences, buildSeededHost } from "../support/helpers
 import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 test("Sessions shows an empty placeholder when the host has no history", async ({ page }) => {
   const serverId = `srv_sessions_empty_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
   const daemon = await startIsolatedHostDaemon(serverId);

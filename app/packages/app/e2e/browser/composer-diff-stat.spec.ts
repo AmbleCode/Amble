@@ -13,6 +13,8 @@ import {
 } from "../support/helpers/composer";
 import { ensureExplorerSidebar, openFilesPanel } from "../support/helpers/workspace-tabs";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 const APP_SETTINGS_KEY = "@paseo:app-settings";
 
 function visibleMainPane(page: Page) {

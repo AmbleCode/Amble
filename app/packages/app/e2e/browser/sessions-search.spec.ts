@@ -9,6 +9,8 @@ import {
   resetSeededPageState,
 } from "../support/helpers/archive-tab";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 /**
  * Every seeded title opens with the same nonce, so a query of "<nonce> term"
  * can only reach this spec's sessions. The daemon is shared with the rest of

@@ -2,6 +2,8 @@ import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { openMobileAgentSidebar } from "../support/helpers/sidebar";
 
+test.use({ e2eSidebarRows: ["activity", "history"] });
+
 const visible = (page: import("@playwright/test").Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`).first();
 

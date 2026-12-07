@@ -3,6 +3,8 @@ import { gotoAppShell } from "../support/helpers/app";
 import { seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { getServerId } from "../support/helpers/server-id";
 
+test.use({ e2eSidebarRows: ["activity"] });
+
 const visible = (page: import("@playwright/test").Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`).first();
 

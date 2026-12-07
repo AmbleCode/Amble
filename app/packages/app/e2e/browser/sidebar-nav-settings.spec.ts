@@ -267,3 +267,29 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
     });
   });
 });
+
+test("a fresh install shows the short sidebar", async ({ page }) => {
+  await gotoAppShell(page);
+  const rows = [
+    "sidebar-search",
+    "sidebar-global-new-workspace",
+    "sidebar-library",
+    "sidebar-schedules",
+    "sidebar-dots",
+  ];
+  const tops: number[] = [];
+  for (const testID of rows) {
+    const row = page.locator(`[data-testid="${testID}"]:visible`).first();
+    await expect(row).toBeVisible({ timeout: 30_000 });
+    tops.push((await row.boundingBox())?.y ?? Number.NaN);
+  }
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  for (const testID of [
+    "sidebar-activity",
+    "sidebar-artifacts",
+    "sidebar-shared-apps",
+    "sidebar-sessions",
+  ]) {
+    await expect(page.getByTestId(testID)).toHaveCount(0);
+  }
+});

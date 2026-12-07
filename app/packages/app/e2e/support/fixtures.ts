@@ -13,6 +13,8 @@ import {
 import { connectSeedClient, type SeedDaemonClient } from "./helpers/seed-client";
 import { createWithWorkspace, type WithWorkspace } from "./helpers/with-workspace";
 import type { GenuineHostEnrollment } from "./helpers/pair-device";
+import { seedSidebarRows } from "./helpers/sidebar-rows";
+import type { BuiltinSidebarNavId } from "@/sidebar-nav/model";
 
 const EXTRA_HOSTS_KEY = "@paseo:e2e-extra-hosts";
 
@@ -151,6 +153,8 @@ const daemonTest = metroTest.extend<
 const test = daemonTest.extend<{
   /** Specs start past first-run setup; onboarding specs opt out to see a fresh install. */
   e2eOnboardingCompleted: boolean;
+  /** Sidebar rows a fresh install hides that this spec turns on, as a user would. */
+  e2eSidebarRows: BuiltinSidebarNavId[];
   paseoE2ESetup: void;
   outdatedDaemon: OutdatedDaemon;
   desktopManagedOutdatedDaemon: OutdatedDaemon;
@@ -161,8 +165,13 @@ const test = daemonTest.extend<{
   hostEnrollment: GenuineHostEnrollment;
 }>({
   e2eOnboardingCompleted: [true, { option: true }],
+  e2eSidebarRows: [[], { option: true }],
   paseoE2ESetup: [
-    async ({ page, e2eOnboardingCompleted, e2eGenuineEnrollment }, provide, testInfo) => {
+    async (
+      { page, e2eOnboardingCompleted, e2eSidebarRows, e2eGenuineEnrollment },
+      provide,
+      testInfo,
+    ) => {
       const daemonPort = getE2EDaemonPort();
       const metroPort = process.env.E2E_METRO_PORT;
       if (!metroPort) {
@@ -179,6 +188,7 @@ const test = daemonTest.extend<{
       });
 
       await hideDeveloperToasts(page);
+      await seedSidebarRows(page.context(), e2eSidebarRows);
       if (e2eGenuineEnrollment) {
         await page.route(/:(6768|6770)/, (route) => route.abort());
         await page.routeWebSocket(/:(6768|6770)/, (socket) => socket.close());
