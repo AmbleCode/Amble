@@ -2539,9 +2539,9 @@ be6dbdbfb87569bb4984e207468bfa2dd9675db39bf159ded1e1a2b4548a1a8c  app/packages/a
 9300c59d48d61abbb9cc30e996ca60dbd23a06bc78348484607288e91baaf71c  app/packages/app/src/terminal/native-renderer/terminal-selection.ts
 fe8d4255dae2b5881e0cf05a4b8fb8048798bab3e36f3288c9c2a03c4fe895bc  app/packages/app/src/terminal/native-renderer/terminal-size-measurement.test.ts
 f4d6e9ce3440f171dd53f627c786707579b68277c5e1b1c6d21d2612c777d575  app/packages/app/src/terminal/native-renderer/terminal-size-measurement.ts
-e9feaed3ea521ca2b40c88335918af16bfe3e1c67c35998c92bcbaf1af2fe3dc  app/packages/app/src/terminal/runtime/terminal-emulator-runtime.browser.test.ts
+ae5a086421be22dd550c6d07c0c690e6efb91a727ce2bbc0edfd6ff3b4daa83b  app/packages/app/src/terminal/runtime/terminal-emulator-runtime.browser.test.ts
 b482bcb2b87e2bb6479f4a01a2f1c5534c903d83e5b78eb1a5d7de8b1e6e06f3  app/packages/app/src/terminal/runtime/terminal-emulator-runtime.test.ts
-121acb0a05c7bb5122cc945b3a17251ed84fad4a046bfcd778096e78114e20c3  app/packages/app/src/terminal/runtime/terminal-emulator-runtime.ts
+7cbf95aa1ec9068ba585f8bce451264f42473be07c152fd953a0f09c8e6a1076  app/packages/app/src/terminal/runtime/terminal-emulator-runtime.ts
 dfd6dfa7c3ee9694fa2277edbfdfe709b36671c97303c8c99503ae5f9a928e78  app/packages/app/src/terminal/runtime/terminal-find.browser.test.ts
 100f8dfe922d55ed7cb6951955a721318b535e587cece00733b5bd0fdbbbf237  app/packages/app/src/terminal/runtime/terminal-glyph-rendering.browser.test.ts
 22cec3a67b5b65b27a93f81df14e5447688b98d344939e3f1eb73c80c18f1083  app/packages/app/src/terminal/runtime/terminal-key-dispatch.test.ts
