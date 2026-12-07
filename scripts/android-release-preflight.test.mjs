@@ -182,7 +182,6 @@ test('both mobile lanes install the locked Skia libraries before building', asyn
   }
 });
 
-<<<<<<< HEAD
 test('desktop release lanes prepare their own packaging prerequisites', async () => {
   const { readFileSync } = await import('node:fs');
   const read = (name) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
@@ -192,11 +191,11 @@ test('desktop release lanes prepare their own packaging prerequisites', async ()
   const mac = read('foundation-macos-test.yml');
   assert.ok(!mac.includes('gem install --no-document ruby-build'));
   assert.match(mac, /ruby_build_commit=[0-9a-f]{40}\n/);
-=======
+});
+
 test('the iOS lane builds the server declarations before the app type-check', async () => {
   const { readFileSync } = await import('node:fs');
   const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8');
   const server = text.indexOf('tsc -p tsconfig.server.json');
   assert.ok(server > 0 && server < text.indexOf('npm run typecheck --workspace=@getpaseo/app'));
->>>>>>> f4d4473af (Fix the mobile build layers: current codegen, renamed Hermes source folder, bundle heap and iOS type declarations)
 });
