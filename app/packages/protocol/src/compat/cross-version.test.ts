@@ -151,6 +151,7 @@ describe("current -> previous release", () => {
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
     "daemon.clients.list.request",
+    "plugin.trust.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
   ];
@@ -166,6 +167,7 @@ describe("current -> previous release", () => {
     "agent.timeline.rewind",
     "daemon.clients.changed",
     "daemon.clients.list.response",
+    "plugin.trust.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];

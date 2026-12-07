@@ -3087,6 +3087,12 @@ function pluginIdRequest<const Type extends string>(type: Type) {
 export const PluginReloadRequestSchema = pluginIdRequest("plugin.reload.request");
 export const PluginEnableRequestSchema = pluginIdRequest("plugin.enable.request");
 export const PluginDisableRequestSchema = pluginIdRequest("plugin.disable.request");
+export const PluginTrustRequestSchema = z.object({
+  type: z.literal("plugin.trust.request"),
+  requestId: z.string(),
+  pluginId: PluginIdSchema,
+  trusted: z.boolean(),
+});
 export const PluginRemoveRequestSchema = pluginIdRequest("plugin.remove.request");
 
 export const PluginRpcInvokeRequestSchema = z.object({
@@ -5535,6 +5541,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   PluginReloadRequestSchema,
   PluginEnableRequestSchema,
   PluginDisableRequestSchema,
+  PluginTrustRequestSchema,
   PluginRemoveRequestSchema,
   PluginRpcInvokeRequestSchema,
   PluginRpcSubscribeRequestSchema,
@@ -6676,6 +6683,8 @@ export const ServerInfoStatusPayloadSchema = z
         pluginAddonDownload: z.boolean().optional(),
         // COMPAT(pluginSourceUpdates): added in v0.8.0; remove gate after 2027-03-16 once daemon floor supports reviewed updates.
         pluginSourceUpdates: z.boolean().optional(),
+        // COMPAT(pluginTrustedUpdates): added in v0.2.5; remove gate after 2027-12-06.
+        pluginTrustedUpdates: z.boolean().optional(),
         // COMPAT(integrationsConnections): added in v0.9.7; remove gate after
         // 2027-03-20 once the supported daemon floor advertises it.
         integrationsConnections: z.boolean().optional(),
@@ -10589,6 +10598,8 @@ export const PluginListItemSchema = z.object({
   addonVersion: z.string().max(64).optional(),
   path: z.string(),
   enabled: z.boolean(),
+  // Additive: the owner lets this plugin apply its reviewed update pin automatically.
+  trusted: z.boolean().optional(),
   status: PluginStatusSchema,
   source: z.enum(["directory", "git"]).optional(),
   npm: PluginNpmInstallationSchema.optional(),
@@ -10729,6 +10740,7 @@ function pluginActionResponse<const Type extends string>(type: Type) {
 export const PluginReloadResponseSchema = pluginActionResponse("plugin.reload.response");
 export const PluginEnableResponseSchema = pluginActionResponse("plugin.enable.response");
 export const PluginDisableResponseSchema = pluginActionResponse("plugin.disable.response");
+export const PluginTrustResponseSchema = pluginActionResponse("plugin.trust.response");
 export const PluginRemoveResponseSchema = z.object({
   type: z.literal("plugin.remove.response"),
   payload: z.object({ requestId: z.string() }),
@@ -11068,6 +11080,7 @@ type SessionOutboundMessageOptions = [
   typeof PluginReloadResponseSchema,
   typeof PluginEnableResponseSchema,
   typeof PluginDisableResponseSchema,
+  typeof PluginTrustResponseSchema,
   typeof PluginRemoveResponseSchema,
   typeof PluginRpcInvokeResponseSchema,
   typeof PluginRpcSubscribeResponseSchema,
@@ -11709,6 +11722,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   PluginReloadResponseSchema,
   PluginEnableResponseSchema,
   PluginDisableResponseSchema,
+  PluginTrustResponseSchema,
   PluginRemoveResponseSchema,
   PluginRpcInvokeResponseSchema,
   PluginRpcSubscribeResponseSchema,

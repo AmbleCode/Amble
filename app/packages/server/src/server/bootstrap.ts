@@ -4,6 +4,7 @@ import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
+import { startTrustedPluginUpdates } from "../features/plugin-inventory/curated-plugins/trusted-updates.js";
 import { startFirstBootLicenseCheck } from "../features/plugin-inventory/curated-plugins/index.js";
 import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
@@ -1125,6 +1126,7 @@ async function assemblePaseoDaemon({
   });
   const headlessBrowserHost = headlessBrowser.start(browserToolsBroker);
   const tunnelManager = new TunnelManager({ logger });
+  let stopTrustedPluginUpdates: () => void = () => {};
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
     tunnelManager,
@@ -4415,6 +4417,10 @@ async function assemblePaseoDaemon({
             await startPluginsInBackground({
               start: () => pluginRuntime.start(),
               afterLoad: () => {
+                stopTrustedPluginUpdates = startTrustedPluginUpdates({
+                  apply: () => pluginRuntime.applyTrustedUpdates(),
+                  logger,
+                });
                 providerSnapshotManager.settlePluginProviders();
                 restartRecovery.resumePending();
               },
@@ -4668,6 +4674,7 @@ async function assemblePaseoDaemon({
       unsubscribeServiceTunnelStatus();
       await tunnelManager.closeAll().catch(() => undefined);
       unsubscribeObservedUsage();
+      stopTrustedPluginUpdates();
       await pluginRuntime.stopAllPlugins().catch(() => undefined);
       publicLinks.dispose();
       await serviceProxy.stopStandalone().catch(() => undefined);
