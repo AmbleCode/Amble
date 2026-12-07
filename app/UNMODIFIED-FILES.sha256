@@ -60,7 +60,6 @@ bafa47ff14f20d18f2e34269eb7abb17e6d0d32d6dfff501e44988a6c3232b99  app/packages/a
 6525d19f4cbb76957adc4c225bb107fa5023114ca73a57695fe4674d28413593  app/packages/app/e2e/browser/agent-message-rewind.spec.ts
 25d42054f4b9830a0583a4b4d591cd959252664bed09f1f8f0f180794a04a851  app/packages/app/e2e/browser/agent-message-submission.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
-55f121c6cfe8f3f8e31059d62f3134b457756d2916b096592a7b30de3ae9c44e  app/packages/app/e2e/browser/agent-profiles-picker.spec.ts
 7e32a23daa4a6c4dbb39c94b7bdfb7070f1c79b36be4ba3fdf528e932b036eee  app/packages/app/e2e/browser/agent-relative-time.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
@@ -179,7 +178,7 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
 6188a56963aedb9e6b671c5f482872f7ca079a66327557e526fd0cc64a1fed8c  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
-d5ad60f10954d8d96a33f5f89ef2c645a8f1c0a9f3b73380601941c3959b8d7e  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
+b626cd241943f287bfaaa3ad09d323152cd140f726aa51654459dcaa9dcfcd60  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 1acdc5d7466176712415117022c028ff2c39f2c7b66b91dd789dafbf74921530  app/packages/app/e2e/browser/plugin-directory.spec.ts
 6360a2b3fa615fc39b2f1521bbb54e681d4e2fdd5e9be5b4810c1544949b1781  app/packages/app/e2e/browser/plugin-file-panel-picker.spec.ts
 2661db849e3a4d90fcd4a8f49ee85de78d26f9bbc721503269b09181cc13ef80  app/packages/app/e2e/browser/plugin-file-panel-settings.spec.ts
@@ -417,7 +416,7 @@ cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/a
 ad8f35b8a8820bacb692218ba0a689f7e484f3aa3ef1084f6b5601a09c9adbe4  app/packages/app/e2e/support/helpers/agent-skills.ts
 ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/app/e2e/support/helpers/agent-stream.ts
 32f04ce4ba8f7da22b31f59bcdba2334ed55b9fb03a2f54286cdc31596875e63  app/packages/app/e2e/support/helpers/agent-timeline-gate.ts
-d166db322583c94e5595af83d23e89f9d85a5a53def2ec0d96c4e91d8bd96187  app/packages/app/e2e/support/helpers/app.ts
+f8e0a55161cd383b4b71331e6d7d159d599b2e07da6e807a6bf7b11c0d4acae7  app/packages/app/e2e/support/helpers/app.ts
 9ab83a49a3a9d6965f6385761ffd7293df256ce1ecdab46af66cd702bf1083b7  app/packages/app/e2e/support/helpers/archive-tab.ts
 4a2be0b86d70311d3c3ac6ce74141def25e85b7b6cc399523400cf9ac04d0612  app/packages/app/e2e/support/helpers/assistant-fork.ts
 7aa1d4248ba254f30cf2de46df4550b42fe7b2df23d8308c3e29a6baee6078c2  app/packages/app/e2e/support/helpers/assistant-images.ts
@@ -467,7 +466,6 @@ ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/a
 9777cb5e9f25d63bf89939f34ef8b2bd11eb44bc5a792dd0cd6e1d5fb4a78b84  app/packages/app/e2e/support/helpers/permissions.ts
 9804713a7798775140077b46716816e06e368b9fef9712f6bc830b5de690a5e1  app/packages/app/e2e/support/helpers/plugin-button-example.ts
 b3841dfb5a070b1c11559058e8805d6c4a59f35e59bf7c909c249589934b04f9  app/packages/app/e2e/support/helpers/plugin-composer-items.ts
-12bc8e75ac8aaa58eb98ca2fb7d2d7bc56d4338b0ebaf95bcb56cef07e696413  app/packages/app/e2e/support/helpers/plugin-composers-by-reference.ts
 c403b58edafa30db21e7ee58e321c3d07fc68679aa8f224a84fc98ee5742ee8e  app/packages/app/e2e/support/helpers/plugin-directory.ts
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
 fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts

@@ -75,6 +75,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/assets/images/icon.png`
 - `packages/app/assets/images/notification-icon.png`
 - `packages/app/assets/images/splash-icon.png`
+- `packages/app/e2e/browser/agent-profiles-picker.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-settings.spec.ts`
 - `packages/app/e2e/browser/agent-stream-smoothness.spec.ts`
 - `packages/app/e2e/browser/archived-codex-agent.real.spec.ts`
@@ -140,6 +141,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/onboarding.ts`
 - `packages/app/e2e/support/helpers/pair-device.ts`
 - `packages/app/e2e/support/helpers/plugin-buttons.ts`
+- `packages/app/e2e/support/helpers/plugin-composers-by-reference.ts`
 - `packages/app/e2e/support/helpers/plugin-hosts.ts`
 - `packages/app/e2e/support/helpers/plugin-requirements.ts`
 - `packages/app/e2e/support/helpers/plugin-sidebar-items.ts`
