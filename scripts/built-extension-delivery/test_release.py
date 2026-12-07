@@ -231,6 +231,16 @@ class ReleaseTests(unittest.TestCase):
                     {"name": name, "size": len(content)} for name, content in public.items()]}).encode()
             return public[url.rsplit("/", 1)[1]]
         release.verify_public(output, "0.1.8", fetch)
+        with self.assertRaisesRegex(delivery.DeliveryError, "wrong pre-release state"):
+            release.verify_public(output, "0.1.8", fetch, prerelease=True)
+        def prereleased(url):
+            content = fetch(url)
+            if url.startswith("https://api.github.com/"):
+                return json.dumps({**json.loads(content), "prerelease": True}).encode()
+            return content
+        release.verify_public(output, "0.1.8", prereleased, prerelease=True)
+        with self.assertRaisesRegex(delivery.DeliveryError, "wrong pre-release state"):
+            release.verify_public(output, "0.1.8", prereleased)
         public[self.archive["archive"]] = b"x" * len(public[self.archive["archive"]])
         with self.assertRaisesRegex(delivery.DeliveryError, "bytes differ"):
             release.verify_public(output, "0.1.8", fetch)
