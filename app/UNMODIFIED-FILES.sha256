@@ -184,7 +184,6 @@ d5ad60f10954d8d96a33f5f89ef2c645a8f1c0a9f3b73380601941c3959b8d7e  app/packages/a
 2661db849e3a4d90fcd4a8f49ee85de78d26f9bbc721503269b09181cc13ef80  app/packages/app/e2e/browser/plugin-file-panel-settings.spec.ts
 62a45c4c805731640e7d49bad5a4490277f8ea46ef4e095d4d8290571115593a  app/packages/app/e2e/browser/plugin-host-ui.spec.ts
 a6af28c67be63ef48d758a8b7bc684028d6f9acbc656913eb082a21bf1d8be19  app/packages/app/e2e/browser/plugin-icons.spec.ts
-fb352d860c81d387128c57ca5d68781589b1a64d15e9884432f26116a0bdc3ad  app/packages/app/e2e/browser/plugin-management.spec.ts
 04f1db1d646de7f55bd95437ef1e8cca583fbeaac31cfa1a74986ba63e750e6c  app/packages/app/e2e/browser/plugin-modal-body.spec.ts
 0429c6c1c108480bc436481847b69ea72186cf3e7667311f2835563baf97aed7  app/packages/app/e2e/browser/plugin-new-workspace-items.spec.ts
 ea4ac62c9cb63778a493b50ee48c6281bc5956dbe9fda9f4d1f56c05fa4d955f  app/packages/app/e2e/browser/plugin-popover.spec.ts
@@ -369,6 +368,7 @@ f234983543c4cfb16fa9f92c4edb17bdabe2c95ac31fc43cac8c892038fbaaba  app/packages/a
 7ef61f6df96025b476d1dfbdd70a072c48a577a31565deb05e788a3f236a8b51  app/packages/app/e2e/mobile/fixtures/native-preview-viewbox.svg
 d8c627fbcc13161310e05730480e50993e61303834258424097f54352afff02e  app/packages/app/e2e/mobile/fixtures/native-preview.svg
 4fdb122066d534aa191a44bfe291f3c65d742f58e5c3a3ff625e9c1e89c4a350  app/packages/app/e2e/mobile/fold/android.mjs
+a9fdfe898204e7e1a781371245a9bee0a9dece028a9e77e890b8ecee820583c9  app/packages/app/e2e/mobile/image-preview/android.mjs
 3892b776355793ea7bc4c930209a75d13a56f2e8fe1af3ac6f7ab5304683065b  app/packages/app/e2e/mobile/markdown-formatting/README.md
 dac50cc68898403f8e9b43e54d7756039870ef8aa216b9c682bb99831018cccf  app/packages/app/e2e/mobile/markdown-formatting/android.mjs
 2d22567392254dd70e571d6639ce7670459353f7c7b65b2fb8002ff9ab3c192c  app/packages/app/e2e/mobile/markdown-formatting/native.tsx
