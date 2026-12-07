@@ -5077,7 +5077,7 @@ bf2365a69102309365aa844dbd3901a64cdb6e51dda9ee224ca1867922a6bf53  app/packages/s
 7d8583b3c4edef9fc3a081531f8b47874828a7e2e9e7bc26c8b4371ed996e07d  app/packages/server/src/server/plugins/test-fixtures/usage-source/icon.svg
 0aa56d0f39ce6e7fc9dd0ab95e7e34c0b797028539b584448c85ee02a3ab07eb  app/packages/server/src/server/plugins/test-fixtures/usage-source/index.server.ts
 c178a61bb78dfaa12468f29e8cb70b9459c466a5e1da0590c7d232a1e574ec12  app/packages/server/src/server/plugins/test-fixtures/usage-source/paseo-plugin.json
-aa7f91063bc5c1174c855e73ed2e1efaa697259747d37f0adfc1dd3b1e4c19b5  app/packages/server/src/server/plugins/usage-sources/provider-env.ts
+70c07443c6a53a9e2ee99d8a993bb5522bf1525b563da4ad509e8aa7533eedd7  app/packages/server/src/server/plugins/usage-sources/provider-env.ts
 a74525352d4ab3dec142ae19d0855b84b241a11a2fa1107ed26fcbf3db3b96f7  app/packages/server/src/server/process-diagnostics.ts
 a80c3996ca2bd8e341e5d2b967b6676e6a5c02736c0e8f136893322ac4f0f471  app/packages/server/src/server/project-directory-service.test.ts
 1bd71419550f349c89ae33547d3c10893544b7cbb99fe194ac584b39f42e325c  app/packages/server/src/server/project-key.test.ts
@@ -5583,8 +5583,8 @@ fc3207827c0c6736e16037500c5a5d747ac80de8546e4e9e445a801cbfb97990  app/plugins/cl
 cc495573810299518939255a1466ed31f9612f132d9ad65cf78727cfc2b1e4dc  app/plugins/claude-usage-source/server/rate-limit.ts
 052b1219cf0a2ab469b4157c60f7d7edec9af808a45deda28792dbd00f7a6caf  app/plugins/claude-usage-source/server/stores.test.ts
 7029b1bc86a14573fcbb65029be0bc54481d768fbad5e2790b1a7e7d38d8afbf  app/plugins/claude-usage-source/server/stores.ts
-6875e3e9d1ca0f0e10b8fef98f2d329b83758db79b9ac3ba5907153b46339cbd  app/plugins/claude-usage-source/server/usage.test.ts
-600a7ec075cdfea0881389630611070eac2b8f85004b152370ae5a1e7b3a743e  app/plugins/claude-usage-source/server/usage.ts
+be75d6cdd8768512d8598b107b342e76b88f8de05741f22ba16c85d7755f3b1f  app/plugins/claude-usage-source/server/usage.test.ts
+24360727b9fbb6c5edb338e7aa5b43388b6b0e43482ac383dba103fc37090bd8  app/plugins/claude-usage-source/server/usage.ts
 8c83b1f80271f9e8945dc5b5ee6af55e86bd19d7ab30628e3a2a2a436c4d8ece  app/plugins/claude-usage-source/shared/input.ts
 e337f06211305d91997f810458c63895b2b6305252cf30ebd533925ea021b1c8  app/plugins/cloudflared-tunnel/index.server.ts
 3f470290492484dd47ee66d47eab0d5219276319aab18a74f0c3b5bc0ff2da4b  app/plugins/cloudflared-tunnel/server/cloudflared.ts
@@ -5594,8 +5594,8 @@ bcaebde0615b37d850d08219413d46c9cc7b703b0ddd5d0ae6abb66e27b47199  app/plugins/cl
 2cb37f7b35ee48c358a8e32838312b6c1dc480d4b0cada35f62a7354ee81a379  app/plugins/codex-usage-source/index.server.ts
 a34b30e706a138c8cef595f527707aa1e265dd8023e3db28ddf9597ca5f0f604  app/plugins/codex-usage-source/server/stores.test.ts
 cd82969f175b969af4c70f4315258ccd09b8442a416fde87a8f7cf6d3e22b2ec  app/plugins/codex-usage-source/server/stores.ts
-0f24898acb594184bf6d82f847101ed67528f78a381726170f578760f3651715  app/plugins/codex-usage-source/server/usage.test.ts
-614471d73b781d98e8e187b47bdf2a2c6938b27e0f73cba1828a4dc1d8075d1e  app/plugins/codex-usage-source/server/usage.ts
+454f6b39cc2f7094c9d8281542ffebb4a6c8aae6d98474a352723dc66f9e7de3  app/plugins/codex-usage-source/server/usage.test.ts
+0c3d259475712a89419245ab3d98ce3d55445e4924225193ccd8b60fcf6151d3  app/plugins/codex-usage-source/server/usage.ts
 7a7bed046d2029b970109dd7899342e072d4e42106caa275503fc3e2ca08b040  app/plugins/codex-usage-source/shared/input.ts
 3da90ba5a4b10dbe6a5bce039f5083f6f82dba1a92fd2273e9a378d8c0aba093  app/plugins/copilot-usage-source/icon.svg
 ec97602e740c816985a08c1ed77d45d08c7a02c0a7e5b5952876c8d8c46c07dd  app/plugins/copilot-usage-source/index.server.ts
