@@ -270,6 +270,15 @@ describe("a Bot's chat in the new layout", () => {
     await expect.element(page.getByTestId("start-disabled")).toHaveTextContent("true");
   });
 
+  it("R69 blocks Send for an incomplete source page URL and allows a complete one", async () => {
+    await mount({ data: device({ taskSources: { writer: "https://" } }) });
+    await expect.element(page.getByTestId("start-disabled")).toHaveTextContent("true");
+    await cleanup?.();
+    cleanup = null;
+    await mount({ data: device({ taskSources: { writer: "https://example.com/source" } }) });
+    await expect.element(page.getByTestId("start-disabled")).toHaveTextContent("false");
+  });
+
   it("R11 recovers the newest linked chat in the canonical agent panel", async () => {
     await mount({
       data: device({

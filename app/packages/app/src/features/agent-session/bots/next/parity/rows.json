@@ -764,10 +764,15 @@
     {
       "id": "R61",
       "title": "Access gate before device data loads",
-      "status": "partial",
-      "basis": "new-side",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": ["bots:access.test.tsx", "bots:screen.test.tsx"],
-      "missing": "The gate comes first in the screen's code, but no test proves the new layout is not loaded before access is checked."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:screen.tsx", "has": "return <BotsLayoutChoice />;" },
+        { "file": "bots:screen.tsx", "has": "loadNextBotsScreen" }
+      ],
+      "caveat": "Both layouts are chosen only after the access gate, inside the one Bots route. screen.test.tsx proves the new layout's chunk is not requested while access is loading, unavailable or viewer, and is once access is allowed and the device previews it."
     },
     {
       "id": "R62",
@@ -864,14 +869,15 @@
     {
       "id": "R69",
       "title": "Source page URL row: invalid URL blocks Send, draft kept when named",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:composer-source.test.ts",
         "bots:uiux.browser.test.tsx",
         "bots:next/chat.browser.test.tsx"
       ],
-      "missing": "The Source row is mounted in the new chat but the invalid-URL block is tested only under the current layout."
+      "missing": "",
+      "caveat": "The new chat disables Send for an incomplete source URL with its own check on the same rule; the Source row itself is the shared one."
     },
     {
       "id": "R70",

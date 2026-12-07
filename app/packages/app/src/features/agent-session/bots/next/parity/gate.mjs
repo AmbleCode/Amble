@@ -117,6 +117,18 @@ function sourceFiles(folder, skip) {
   return found;
 }
 
+const sourceCache = new Map();
+
+/** Every non-test source file under a root with its text, read once per run. */
+function sources(root) {
+  if (!sourceCache.has(root))
+    sourceCache.set(
+      root,
+      sourceFiles(root, () => false).map((file) => ({ file, text: readFileSync(file, "utf8") })),
+    );
+  return sourceCache.get(root);
+}
+
 /** A row out of the gate says why, and the gate proves the screens are still mounted by no layout. */
 function checkOutOfGate(manifest, repoRoot, entry, errors) {
   const where = entry.id;
@@ -135,8 +147,8 @@ function checkOutOfGate(manifest, repoRoot, entry, errors) {
   const root = join(repoRoot, manifest.roots.app);
   // Any import whose path ends at the folder, relative or by alias.
   const pattern = new RegExp(String.raw`from\s+["'][^"']*/${name}(?:/[^"']*)?["']`);
-  for (const file of sourceFiles(root, (path) => path.startsWith(folder))) {
-    if (pattern.test(readFileSync(file, "utf8")))
+  for (const { file, text } of sources(root)) {
+    if (!file.startsWith(folder) && pattern.test(text))
       errors.push(`${where}: ${file} now imports ${name}, so the row belongs back in the gate`);
   }
 }
