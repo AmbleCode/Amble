@@ -159,8 +159,11 @@ def verify_staged(root, prepared, acceptance, output, version):
     plan = check(root, prepared, acceptance, version)
     files = public_files(plan, prepared, version)
     require({p.name for p in output.iterdir()} == set(files), "Unexpected public extension files.")
+    archives = {archive["archive"] for archive in plan["archives"]}
     for name, content in files.items():
-        require(delivery.read_safe(output, name) == content, "Public staged bytes changed: " + name)
+        # A finished archive is a whole package, so the package limit applies rather than the per-file one.
+        limit = delivery.MAX_TOTAL if name in archives else delivery.MAX_MEMBER
+        require(delivery.read_safe(output, name, limit) == content, "Public staged bytes changed: " + name)
 
 
 def verify_public(output, version, fetch=None):
