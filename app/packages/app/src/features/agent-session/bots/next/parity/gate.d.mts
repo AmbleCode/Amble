@@ -20,10 +20,18 @@ export interface ParityPrecondition {
   missing: string;
 }
 
+export interface ParityOutOfGate {
+  id: string;
+  title: string;
+  reason: string;
+  unmounted: { folder: string };
+}
+
 export interface ParityManifest {
   roots: Record<string, string>;
   preconditions: ParityPrecondition[];
   rows: ParityRow[];
+  outOfGate?: ParityOutOfGate[];
 }
 
 export interface ParitySummary {

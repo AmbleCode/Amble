@@ -48,12 +48,28 @@ function allGreen(): ParityManifest {
 describe("the parity list", () => {
   it("names every row of the plan once, R1 to R92 with R16 split", () => {
     expect(expectedRowIds()).toHaveLength(93);
-    expect(manifest.rows.map((each) => each.id).sort()).toEqual([...expectedRowIds()].sort());
+    const listed = [...manifest.rows, ...(manifest.outOfGate ?? [])].map((each) => each.id);
+    expect(listed.sort()).toEqual([...expectedRowIds()].sort());
   });
 
   it("has no problem: every cited file exists and every claim has its proof", () => {
     expect(validate(manifest, appRoot)).toEqual([]);
   });
+
+  it("lets a row leave the gate only with its reason, and only while no layout mounts its screens", () => {
+    expect((manifest.outOfGate ?? []).map((each) => each.id)).toEqual(["R87"]);
+    expect(manifest.rows.some((each) => each.id === "R87")).toBe(false);
+    const noReason = copy();
+    noReason.outOfGate![0]!.reason = "Not needed.";
+    expect(validate(noReason, appRoot).join("\n")).toContain(
+      "R87: an out-of-gate row needs its reason",
+    );
+    // Sources that import the folder prove it is mounted: pointing the check at a folder that
+    // layout files do import must fail, so the row cannot stay out once something mounts it.
+    const mounted = copy();
+    mounted.outOfGate![0]!.unmounted.folder = "bots:kit";
+    expect(validate(mounted, appRoot).join("\n")).toContain("so the row belongs back in the gate");
+  }, 30_000);
 
   it("is honest about what is not there: each gap is written, each covered row has a proof", () => {
     for (const each of manifest.rows) {
@@ -78,14 +94,16 @@ describe("the parity list", () => {
 
   it("counts the rows by status", () => {
     const sum = summarize(manifest);
-    expect(sum.total).toBe(93);
-    expect(sum.counts.covered + sum.counts.partial + sum.counts["not-covered"]).toBe(93);
+    expect(sum.total).toBe(92);
+    expect(sum.counts.covered + sum.counts.partial + sum.counts["not-covered"]).toBe(92);
     expect(sum.blockingRows).toHaveLength(sum.counts.partial + sum.counts["not-covered"]);
   });
 
   it("writes a report that lists every row and every gap", () => {
     const report = renderReport(manifest, [], "2000-01-01");
-    for (const id of expectedRowIds()) expect(report).toContain(`| ${id} |`);
+    for (const each of manifest.rows) expect(report).toContain(`| ${each.id} |`);
+    // A row outside the gate is named with its reason, not dropped.
+    for (const each of manifest.outOfGate ?? []) expect(report).toContain(`- ${each.id} `);
     expect(report).toContain(summarize(manifest).reached ? "parity reached" : "NOT at parity");
   });
 });

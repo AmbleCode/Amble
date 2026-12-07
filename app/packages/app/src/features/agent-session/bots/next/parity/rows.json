@@ -1098,14 +1098,6 @@
       "missing": ""
     },
     {
-      "id": "R87",
-      "title": "Sharing across Owner computers",
-      "status": "partial",
-      "basis": "new-side",
-      "tests": ["bots:sharing/model.test.ts", "bots:sharing/sharing.browser.test.tsx"],
-      "missing": "No layout in this tree mounts the sharing screens (the current layout does not either), so the new layout cannot reach them and the tests cover only the screens on their own. The owner should say whether this row belongs to the gate."
-    },
-    {
       "id": "R88",
       "title": "Saved-data repository: load before edits, failed writes retried, mended references",
       "status": "covered",
@@ -1168,6 +1160,16 @@
       "missing": "",
       "mounts": [{ "file": "bots:next/spaces-place.tsx", "has": "PageDocument" }],
       "caveat": "The tracker page renders in the same room editor the Spaces place mounts. The new-layout test does not open a tracker page."
+    }
+  ],
+  "outOfGate": [
+    {
+      "id": "R87",
+      "title": "Sharing across Owner computers",
+      "reason": "The sharing screens (the shared specialists library and the specialist sharing settings) are mounted by no layout: the current layout's navigation takes them through an action nothing supplies, and the sharing README says the Chords screen no longer composes them. There is no behaviour a person can reach to keep at parity. The screens and their tests stay as they are, and the gate proves this: it fails if any source file outside the sharing folder imports it.",
+      "unmounted": {
+        "folder": "bots:sharing"
+      }
     }
   ]
 }

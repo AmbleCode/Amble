@@ -10,8 +10,11 @@
 //   "shared-owner" needs a proof that the new layout mounts the owner, "layout-independent" needs
 //   neither because nothing about the layout touches the behaviour;
 // - a row that is not "covered" must say what is missing;
+// - a row may leave the gate only through `outOfGate`, with its reason, and only while the gate
+//   itself proves the reason: for a screen no layout mounts, no source file outside its own folder
+//   imports it, so the day something mounts it the row has to come back;
 // - parity is reached only when every row is covered and every precondition is met.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const STATUSES = ["covered", "partial", "not-covered"];
@@ -101,10 +104,49 @@ function checkRow(manifest, repoRoot, row, errors) {
   if (row.status === "covered") checkBasis(row, errors);
 }
 
+function sourceFiles(folder, skip) {
+  const found = [];
+  for (const name of readdirSync(folder)) {
+    const full = join(folder, name);
+    if (skip(full)) continue;
+    if (name === "node_modules") continue;
+    if (statSync(full).isDirectory()) found.push(...sourceFiles(full, skip));
+    else if (/\.(ts|tsx|mts)$/.test(name) && !/\.(test|browser\.test)\./.test(name))
+      found.push(full);
+  }
+  return found;
+}
+
+/** A row out of the gate says why, and the gate proves the screens are still mounted by no layout. */
+function checkOutOfGate(manifest, repoRoot, entry, errors) {
+  const where = entry.id;
+  if (typeof entry.title !== "string" || entry.title === "") errors.push(`${where}: no title`);
+  if (typeof entry.reason !== "string" || entry.reason.trim().length < 60)
+    errors.push(`${where}: an out-of-gate row needs its reason`);
+  const folder = resolveSpec(manifest, repoRoot, entry.unmounted?.folder ?? "");
+  if (folder === null) {
+    errors.push(`${where}: unmounted folder not found: ${entry.unmounted?.folder}`);
+    return;
+  }
+  const name = entry.unmounted.folder
+    .slice(entry.unmounted.folder.indexOf(":") + 1)
+    .split("/")
+    .pop();
+  const root = join(repoRoot, manifest.roots.app);
+  // Any import whose path ends at the folder, relative or by alias.
+  const pattern = new RegExp(String.raw`from\s+["'][^"']*/${name}(?:/[^"']*)?["']`);
+  for (const file of sourceFiles(root, (path) => path.startsWith(folder))) {
+    if (pattern.test(readFileSync(file, "utf8")))
+      errors.push(`${where}: ${file} now imports ${name}, so the row belongs back in the gate`);
+  }
+}
+
 /** Every problem with the manifest itself (not parity): missing rows, missing files, bad claims. */
 export function validate(manifest, repoRoot) {
   const errors = [];
-  const ids = manifest.rows.map((row) => row.id);
+  const outOfGate = manifest.outOfGate ?? [];
+  const ids = [...manifest.rows.map((row) => row.id), ...outOfGate.map((entry) => entry.id)];
+  for (const entry of outOfGate) checkOutOfGate(manifest, repoRoot, entry, errors);
   for (const id of expectedRowIds()) {
     if (!ids.includes(id)) errors.push(`${id}: row is missing`);
   }
@@ -164,7 +206,15 @@ export function renderReport(manifest, errors, date) {
     "",
     "## What this gate checks, and what it does not",
     "",
-    "It checks that all 93 plan rows are listed, that every cited test and mount file exists, that a row marked covered names a basis and a proof, and that a row that is not covered says what is missing. It does not run any test. A passing run of the cited tests is the owner's CI result, and no full-suite result with the switch on exists yet.",
+    "It checks that all 93 plan rows are listed (a row outside the gate is listed with its reason), that every cited test and mount file exists, that a row marked covered names a basis and a proof, and that a row that is not covered says what is missing. It does not run any test. A passing run of the cited tests is the owner's CI result, and no full-suite result with the switch on exists yet.",
+    "",
+    "## Out of the gate",
+    "",
+    ...((manifest.outOfGate ?? []).length === 0
+      ? ["None."]
+      : (manifest.outOfGate ?? []).map(
+          (entry) => `- ${entry.id} ${cell(entry.title)}: ${cell(entry.reason)}`,
+        )),
     "",
     "## Preconditions",
     "",
