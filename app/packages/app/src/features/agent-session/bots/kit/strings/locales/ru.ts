@@ -175,10 +175,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
     "Прежде чем запускать снова, проверьте предыдущий запуск и его результаты. Amble отправит сохранённую инструкцию в чат этого бота.",
   "Run task": "Запустить задачу",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.":
-    "Измените эту обязанность в настройках её бота. У неё свои элементы управления.",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.":
-    "Измените эту отслеживаемую страницу в настройках её бота. У неё свои элементы управления.",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.":
     "Результат последнего изменения неизвестен. Откройте страницу и посмотрите запуски перед редактированием.",
   "Connect to the computer this routine is on to change it.":
@@ -187,7 +183,6 @@ export const ru: Readonly<Record<Source, string>> = {
     "Сначала отправьте этому боту сообщение: его рутины выполняются в его чате.",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "Чат этого бота на другом компьютере. Откройте тот компьютер, чтобы добавить рутину.",
-  "Set up a responsibility in the current layout": "Настроить обязанность в текущем макете",
   "Scheduled and all activity in the current layout":
     "Запланированное и вся активность в текущем макете",
 
@@ -403,4 +398,9 @@ export const ru: Readonly<Record<Source, string>> = {
   "Clear Bots chat links?": "Очистить ссылки на чаты Bots?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Будут удалены все сохранённые ссылки на беседы в Bots. Беседы Amble и неотправленные черновики останутся в истории и в своих рабочих пространствах.",
   "Clear links": "Очистить ссылки",
+  "Responsibilities and tracked pages": "Обязанности и отслеживаемые страницы",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "Обязанности и отслеживаемые страницы относятся к беседе. Сначала начните чат с этим Bot на компьютере.",
+  "Tracked pages": "Отслеживаемые страницы",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Измените эту обязанность в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Измените эту отслеживаемую страницу в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
 };

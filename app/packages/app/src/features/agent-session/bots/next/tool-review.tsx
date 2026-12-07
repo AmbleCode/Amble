@@ -20,7 +20,7 @@ export interface ToolReviewProps {
 }
 
 /** The Bot's newest chat that a computer has linked: the one the panel opens on. */
-function newestLinkedChat(data: DotsData, botId: string): DotChat | null {
+export function newestLinkedChat(data: DotsData, botId: string): DotChat | null {
   return (
     data.chats
       .toReversed()

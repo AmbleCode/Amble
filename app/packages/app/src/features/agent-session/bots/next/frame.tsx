@@ -880,7 +880,7 @@ function FrameBody({
       data={data}
       hostId={hostId}
       botId={dot?.id ?? null}
-      openInCurrent={openInCurrent}
+      openChat={openChatHere}
       notify={setNotice}
     />
   );

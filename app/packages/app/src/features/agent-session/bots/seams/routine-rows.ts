@@ -34,8 +34,8 @@ export function refuseOtherOwners(routineId: string): void {
   if (owner === "schedule") return;
   throw new ApiError(
     owner === "responsibility"
-      ? "Change this responsibility in its Bot's settings. It keeps its own controls."
-      : "Change this tracked page in its Bot's settings. It keeps its own controls.",
+      ? "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls."
+      : "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.",
     409,
     ROUTINE_CHANGED_ELSEWHERE,
   );

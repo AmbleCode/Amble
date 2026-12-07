@@ -175,10 +175,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
     "再実行する前に、前回の実行とその影響を確認してください。Amble は保存済みの指示をこの Bot の会話に送ります。",
   "Run task": "タスクを実行",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.":
-    "この責務は、担当 Bot の設定で変更してください。独自のコントロールは維持されます。",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.":
-    "この追跡ページは、担当 Bot の設定で変更してください。独自のコントロールは維持されます。",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.":
     "前回の変更の結果が不明です。編集する前にページを開いて実行履歴を確認してください。",
   "Connect to the computer this routine is on to change it.":
@@ -187,7 +183,6 @@ export const ja: Readonly<Record<Source, string>> = {
     "先にこの Bot にメッセージを送ってください。ルーティンは Bot のチャットで実行されます。",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "この Bot のチャットは別のコンピュータにあります。そのコンピュータを開いてルーティンを追加してください。",
-  "Set up a responsibility in the current layout": "現在のレイアウトで責務を設定",
   "Scheduled and all activity in the current layout":
     "現在のレイアウトで予定とすべてのアクティビティを表示",
 
@@ -401,4 +396,9 @@ export const ja: Readonly<Record<Source, string>> = {
   "Clear Bots chat links?": "Botsのチャットリンクを消去しますか？",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Botsに保存されているすべての会話リンクを削除します。Ambleの会話と未送信の下書きは、履歴と既存のワークスペースに残ります。",
   "Clear links": "リンクを消去",
+  "Responsibilities and tracked pages": "責任と追跡ページ",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "責任と追跡ページは会話に属します。まず、コンピュータでこのBotとチャットを始めてください。",
+  "Tracked pages": "追跡ページ",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "この責任は「責任と追跡ページ」で変更してください。専用の操作があります。",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "この追跡ページは「責任と追跡ページ」で変更してください。専用の操作があります。",
 };

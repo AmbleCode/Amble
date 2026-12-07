@@ -79,6 +79,19 @@ vi.mock("../mascot", () => ({
   DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
     React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
 }));
+vi.mock("./responsibilities-place", () => ({
+  ResponsibilitiesPlace: (props: { botId: string | null; close(): void }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-responsibilities-place" },
+      props.botId,
+      React.createElement("button", {
+        type: "button",
+        "data-testid": "fake-responsibilities-close",
+        onClick: props.close,
+      }),
+    ),
+}));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("../bot-look-picker", () => ({ BotLookPicker: () => null }));
 vi.mock("../start-composer", () => ({
@@ -483,10 +496,15 @@ describe("the routines place", () => {
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
   });
 
-  it("1440px: the footer sends responsibility set-up to the current layout", async () => {
+  it("1440px: the footer opens Responsibilities and tracked pages for the Bot, in this layout", async () => {
     await openRoutines();
     await page.getByTestId("bots-next-routines-responsibilities").click();
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
+    await expect
+      .element(page.getByTestId("fake-responsibilities-place"))
+      .toHaveTextContent("writer");
+    expect(openInCurrent).not.toHaveBeenCalled();
+    await page.getByTestId("fake-responsibilities-close").click();
+    expect(testId("fake-responsibilities-place")).toBeNull();
   });
 
   it("Pause is sent once, from the list's own switch", async () => {
@@ -539,7 +557,7 @@ describe("the routines place", () => {
     await expect
       .element(
         page.getByText(
-          "Change this responsibility in its Bot's settings. It keeps its own controls.",
+          "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.",
         ),
       )
       .toBeVisible();

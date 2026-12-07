@@ -166,10 +166,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
     "再次运行前，请先查看上次运行及其影响。Amble 会把保存的指令发送到此 Bot 的对话中。",
   "Run task": "运行任务",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.":
-    "请在其 Bot 的设置中更改此职责。它保留自己的控件。",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.":
-    "请在其 Bot 的设置中更改此跟踪页面。它保留自己的控件。",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.":
     "上次更改的结果不确定。请先打开其页面并查看运行记录，再进行编辑。",
   "Connect to the computer this routine is on to change it.":
@@ -178,7 +174,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "请先给此 Bot 发送一条消息：它的例行任务在它的聊天中运行。",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "此 Bot 的聊天在另一台电脑上。请打开那台电脑来添加例行任务。",
-  "Set up a responsibility in the current layout": "在当前布局中设置职责",
   "Scheduled and all activity in the current layout": "在当前布局中查看已安排的内容和全部活动",
 
   "You wrote this": "这是你写的",
@@ -386,4 +381,9 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Clear Bots chat links?": "要清除 Bots 的聊天链接吗？",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "这会从 Bots 中移除所有已保存的对话链接。Amble 对话和未发送的草稿仍保留在历史记录及其现有工作区中。",
   "Clear links": "清除链接",
+  "Responsibilities and tracked pages": "职责和跟踪页面",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "职责和跟踪页面属于某个对话。请先在一台电脑上与这个 Bot 开始聊天。",
+  "Tracked pages": "跟踪页面",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "请在“职责和跟踪页面”中更改此职责。它有自己的控件。",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "请在“职责和跟踪页面”中更改此跟踪页面。它有自己的控件。",
 };

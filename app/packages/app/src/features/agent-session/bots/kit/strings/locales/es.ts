@@ -174,10 +174,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
     "Revisa la ejecución anterior y sus efectos antes de ejecutarla de nuevo. Amble enviará la instrucción guardada a la conversación de este Bot.",
   "Run task": "Ejecutar tarea",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.":
-    "Cambia esta responsabilidad en los ajustes de su Bot. Conserva sus propios controles.",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.":
-    "Cambia esta página con seguimiento en los ajustes de su Bot. Conserva sus propios controles.",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.":
     "No se sabe cómo acabó el último cambio. Abre su página y lee sus ejecuciones antes de editar.",
   "Connect to the computer this routine is on to change it.":
@@ -186,8 +182,6 @@ export const es: Readonly<Record<Source, string>> = {
     "Envía primero un mensaje a este Bot: sus rutinas se ejecutan en su chat.",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "El chat de este Bot está en otra computadora. Abre esa computadora para añadir una rutina.",
-  "Set up a responsibility in the current layout":
-    "Configurar una responsabilidad en el diseño actual",
   "Scheduled and all activity in the current layout":
     "Programado y toda la actividad en el diseño actual",
 
@@ -403,4 +397,9 @@ export const es: Readonly<Record<Source, string>> = {
   "Clear Bots chat links?": "¿Borrar los vínculos de chat de Bots?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Esto quita de Bots todos los vínculos de conversación guardados. Las conversaciones de Amble y los borradores sin enviar permanecen en el Historial y en sus espacios de trabajo.",
   "Clear links": "Borrar vínculos",
+  "Responsibilities and tracked pages": "Responsabilidades y páginas seguidas",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "Las responsabilidades y las páginas seguidas pertenecen a una conversación. Primero inicia un chat con este Bot en una computadora.",
+  "Tracked pages": "Páginas seguidas",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Cambia esta responsabilidad en Responsabilidades y páginas seguidas. Tiene sus propios controles.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Cambia esta página seguida en Responsabilidades y páginas seguidas. Tiene sus propios controles.",
 };

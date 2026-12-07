@@ -444,14 +444,17 @@
     {
       "id": "R32",
       "title": "Responsibilities and source rules",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:seams/routine-list.test.ts",
         "bots:next/routines.browser.test.tsx",
-        "bots:responsibilities/source-rules.test.ts"
+        "bots:responsibilities/source-rules.test.ts",
+        "bots:next/responsibilities-place.browser.test.tsx",
+        "bots:responsibilities/panel.browser.test.tsx"
       ],
-      "missing": "Responsibilities show as read-only rows. Setting one up and editing source rules stay in the current layout."
+      "missing": "",
+      "caveat": "Mounted in the new layout through Routines > Responsibilities and tracked pages (a sheet on the Bot's newest chat on a computer). The panels are the existing ones with their own suites; the wiring (which chat, open conversation, Connections page, no chat) is proved in responsibilities-place.browser."
     },
     {
       "id": "R33",
@@ -472,10 +475,16 @@
     {
       "id": "R34",
       "title": "Tracked pages (contains, price, change; sign-in)",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
-      "tests": ["bots:tracking/model.test.ts", "bots:seams/routine-list.test.ts"],
-      "missing": "Tracked pages are listed read-only. Creating or editing one is not in the new layout."
+      "tests": [
+        "bots:tracking/model.test.ts",
+        "bots:seams/routine-list.test.ts",
+        "bots:next/responsibilities-place.browser.test.tsx",
+        "bots:tracking/panel.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "Mounted in the new layout through Routines > Responsibilities and tracked pages (a sheet on the Bot's newest chat on a computer). The panels are the existing ones with their own suites; the wiring (which chat, open conversation, Connections page, no chat) is proved in responsibilities-place.browser."
     },
     {
       "id": "R35",

@@ -172,13 +172,10 @@ export const SOURCES = [
   "Run this task now?",
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.",
   "Run task",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.",
   "Connect to the computer this routine is on to change it.",
   "Send this Bot a message first: its routines run in its chat.",
   "This Bot's chat is on another computer. Open that computer to add a routine.",
-  "Set up a responsibility in the current layout",
   "Scheduled and all activity in the current layout",
 
   // Memory and skills
@@ -362,6 +359,11 @@ export const SOURCES = [
   "Clear Bots chat links?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.",
   "Clear links",
+  "Responsibilities and tracked pages",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.",
+  "Tracked pages",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

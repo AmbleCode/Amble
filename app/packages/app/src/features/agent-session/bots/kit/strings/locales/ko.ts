@@ -173,10 +173,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
     "다시 실행하기 전에 이전 실행과 그 영향을 검토하세요. Amble이 저장된 지침을 이 Bot의 대화로 보냅니다.",
   "Run task": "작업 실행",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.":
-    "이 책임은 해당 Bot의 설정에서 변경하세요. 자체 컨트롤은 그대로 유지됩니다.",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.":
-    "이 추적 페이지는 해당 Bot의 설정에서 변경하세요. 자체 컨트롤은 그대로 유지됩니다.",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.":
     "마지막 변경의 결과가 불확실합니다. 편집하기 전에 해당 페이지를 열어 실행 기록을 확인하세요.",
   "Connect to the computer this routine is on to change it.":
@@ -185,7 +181,6 @@ export const ko: Readonly<Record<Source, string>> = {
     "먼저 이 Bot에게 메시지를 보내세요. 루틴은 Bot의 채팅에서 실행됩니다.",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "이 Bot의 채팅은 다른 컴퓨터에 있습니다. 해당 컴퓨터를 열어 루틴을 추가하세요.",
-  "Set up a responsibility in the current layout": "현재 레이아웃에서 책임 설정",
   "Scheduled and all activity in the current layout": "현재 레이아웃에서 예약 및 모든 활동 보기",
 
   "You wrote this": "내가 작성함",
@@ -396,4 +391,9 @@ export const ko: Readonly<Record<Source, string>> = {
   "Clear Bots chat links?": "Bots 채팅 링크를 지울까요?",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "Bots에 저장된 모든 대화 링크를 제거합니다. Amble 대화와 보내지 않은 초안은 기록과 기존 작업 공간에 남습니다.",
   "Clear links": "링크 지우기",
+  "Responsibilities and tracked pages": "책임 및 추적 페이지",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "책임과 추적 페이지는 대화에 속합니다. 먼저 컴퓨터에서 이 Bot과 채팅을 시작하세요.",
+  "Tracked pages": "추적 페이지",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "이 책임은 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "이 추적 페이지는 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
 };

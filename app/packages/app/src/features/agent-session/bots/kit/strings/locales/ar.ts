@@ -169,10 +169,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
     "راجع التشغيل السابق وتأثيراته قبل التشغيل مجدداً. سيرسل Amble التعليمات المحفوظة إلى محادثة هذا Bot.",
   "Run task": "تشغيل المهمة",
-  "Change this responsibility in its Bot's settings. It keeps its own controls.":
-    "غيّر هذه المسؤولية من إعدادات Bot الخاص بها. تحتفظ بعناصر التحكم الخاصة بها.",
-  "Change this tracked page in its Bot's settings. It keeps its own controls.":
-    "غيّر هذه الصفحة المتتبَّعة من إعدادات Bot الخاص بها. تحتفظ بعناصر التحكم الخاصة بها.",
   "The last change's outcome is uncertain. Open its page and read its runs before editing.":
     "نتيجة آخر تغيير غير مؤكدة. افتح صفحتها واقرأ عمليات تشغيلها قبل التعديل.",
   "Connect to the computer this routine is on to change it.":
@@ -181,7 +177,6 @@ export const ar: Readonly<Record<Source, string>> = {
     "أرسل رسالة إلى هذا Bot أولاً: روتيناته تعمل في محادثته.",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "محادثة هذا Bot على كمبيوتر آخر. افتح ذلك الكمبيوتر لإضافة روتين.",
-  "Set up a responsibility in the current layout": "إعداد مسؤولية في التخطيط الحالي",
   "Scheduled and all activity in the current layout": "المجدول وكل النشاط في التخطيط الحالي",
 
   "You wrote this": "كتبتَ هذا",
@@ -392,4 +387,9 @@ export const ar: Readonly<Record<Source, string>> = {
   "Clear Bots chat links?": "هل تريد مسح روابط محادثات Bots؟",
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.": "يزيل هذا جميع روابط المحادثات المحفوظة من Bots. تبقى محادثات Amble ومسودات الرسائل غير المرسلة في السجل ومساحات عملها الحالية.",
   "Clear links": "مسح الروابط",
+  "Responsibilities and tracked pages": "المسؤوليات والصفحات المتتبَّعة",
+  "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.": "تنتمي المسؤوليات والصفحات المتتبَّعة إلى محادثة. ابدأ أولاً محادثة مع هذا الـ Bot على حاسوب.",
+  "Tracked pages": "الصفحات المتتبَّعة",
+  "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "غيّر هذه المسؤولية ضمن المسؤوليات والصفحات المتتبَّعة. لها عناصر تحكمها الخاصة.",
+  "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "غيّر هذه الصفحة المتتبَّعة ضمن المسؤوليات والصفحات المتتبَّعة. لها عناصر تحكمها الخاصة.",
 };

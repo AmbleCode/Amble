@@ -10,6 +10,7 @@ import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { ScheduleFormSheet } from "@/components/schedules/schedule-form-sheet";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
@@ -26,8 +27,10 @@ import type { Dot, DotChat, DotsData } from "../model";
 import { KINDS } from "../seams/live";
 import { routineOwnerOf } from "../seams/routine-rows";
 import { uncertainSchedules } from "../utility-pages/schedule-uncertainty";
+import { ResponsibilitiesPlace } from "./responsibilities-place";
 import { SHARED_SCREENS } from "./screens";
 
+const SNAP_POINTS = ["85%"];
 const NO_PARAMS: Readonly<Record<string, string>> = {};
 const LIST: SharedLocation = { view: "routines", params: NO_PARAMS };
 
@@ -103,8 +106,12 @@ function EditRoutineForm({
     if (owner !== "schedule") {
       notify(
         owner === "responsibility"
-          ? t("Change this responsibility in its Bot's settings. It keeps its own controls.")
-          : t("Change this tracked page in its Bot's settings. It keeps its own controls."),
+          ? t(
+              "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.",
+            )
+          : t(
+              "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.",
+            ),
       );
       onClose();
       return undefined;
@@ -203,20 +210,22 @@ function RoutineForm({
   return <NewRoutineForm dot={dot} chat={chat} onClose={close} />;
 }
 
-/** Below the list: responsibilities and their source rules are still set up in the current layout. */
-function ListFooter({
-  botId,
-  openInCurrent,
-}: {
-  botId: string | null;
-  openInCurrent(id?: string): void;
-}) {
+/** Below the list: the way to set up responsibilities, their source rules and tracked pages. */
+function ListFooter({ botId, show }: { botId: string | null; show(botId: string): void }) {
   const { t } = useBotsStrings();
-  const open = useCallback(() => openInCurrent(botId ?? undefined), [botId, openInCurrent]);
+  const open = useCallback(() => {
+    if (botId) show(botId);
+  }, [botId, show]);
   return (
     <View style={styles.footer} testID="bots-next-routines-footer">
-      <Button variant="ghost" size="sm" onPress={open} testID="bots-next-routines-responsibilities">
-        {t("Set up a responsibility in the current layout")}
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={!botId}
+        onPress={open}
+        testID="bots-next-routines-responsibilities"
+      >
+        {t("Responsibilities and tracked pages")}
       </Button>
     </View>
   );
@@ -229,7 +238,8 @@ export interface RoutinesPlaceProps {
   hostId: string | null;
   /** The Bot shown beside the place, which New routine is for unless a Bot was named. */
   botId: string | null;
-  openInCurrent(botId?: string): void;
+  /** Shows a conversation in its Bot's place. */
+  openChat(chat: DotChat): void;
   notify(message: string): void;
 }
 
@@ -238,9 +248,13 @@ export function RoutinesPlace({
   data,
   hostId,
   botId,
-  openInCurrent,
+  openChat,
   notify,
 }: RoutinesPlaceProps) {
+  const { t } = useBotsStrings();
+  const [managing, setManaging] = useState<string | null>(null);
+  const stopManaging = useCallback(() => setManaging(null), []);
+  const header = useMemo(() => ({ title: t("Responsibilities and tracked pages") }), [t]);
   const top = stack.at(-1);
   const formOpen = top?.view === "routine-form";
   const below = formOpen ? stack.at(-2) : top;
@@ -256,8 +270,24 @@ export function RoutinesPlace({
           </SharedScreen>
         ) : null}
       </View>
-      {shown.view === "routines" ? (
-        <ListFooter botId={forBot} openInCurrent={openInCurrent} />
+      {shown.view === "routines" ? <ListFooter botId={forBot} show={setManaging} /> : null}
+      {managing ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={stopManaging}
+          header={header}
+          desktopMaxWidth={720}
+          desktopHeight="90%"
+          snapPoints={SNAP_POINTS}
+          testID="bots-next-routines-responsibilities-sheet"
+        >
+          <ResponsibilitiesPlace
+            data={data}
+            botId={managing}
+            openChat={openChat}
+            close={stopManaging}
+          />
+        </AdaptiveModalSheet>
       ) : null}
       {formOpen && top ? (
         <RoutineForm
