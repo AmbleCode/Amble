@@ -1291,6 +1291,8 @@ b2955ebdc9cd433099afb42bb242af3e5beb2dbd419a09270016a0b04225eae7  app/packages/a
 a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/app/src/components/ui/autocomplete-utils.test.ts
 68031b3fdcc6ea19b0d80f2c3eac6dd8cce9e9f6442c157b9de19597b0ccb916  app/packages/app/src/components/ui/autocomplete-utils.ts
 cdb5ffa4faf51add8a4e968f409869db7e1ded917f39323c658a46520668fc0d  app/packages/app/src/components/ui/autocomplete.tsx
+2bcd854789c97a3bb9926fe2546dc3869679c73e185f2a58e80e60879a532f19  app/packages/app/src/components/ui/bottom-safe-area-inset.browser.test.tsx
+80609142a26ac2ae4f7c0a8555e6d6ffc29fd906d7fda6a5324474f049934be4  app/packages/app/src/components/ui/bottom-safe-area-inset.tsx
 20d35c221055838178dfff15327f9f1e938626e05b1e6ff73b0b54b56b874cf9  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
 ca99f239de8bf611da7992608adf317a06e91e8a7bd4dbc5e3557674f4c38c48  app/packages/app/src/components/ui/checkbox.tsx
 d3a81f68d9e5fc14b458eef5628f26d00419cf00c656fd3bc1262ebff01d509f  app/packages/app/src/components/ui/combobox-keyboard.test.ts
@@ -1648,7 +1650,8 @@ ef000d90d265c98593eb823b2177bf840183ee41e3a43fc26e581b036c684b23  app/packages/a
 eb47c3cb0035cb940684e7cf1f64a483f80e22d1936d68063e46822f5f222f33  app/packages/app/src/file-panels/markdown-preview/document.ts
 e63044b3d33014b0701b1faf942733b371e802d84df7427180c53a9ba99c1e33  app/packages/app/src/file-panels/markdown-preview/index.tsx
 dffa7c149c12c824e5cf94b85ccde41d598855d121828e918f77f96e4a799640  app/packages/app/src/file-panels/panels.ts
-49dde53a03587af444479c3a456299642e624475ccc6b0376810abde1c86cfb4  app/packages/app/src/file-panels/plugin-host.tsx
+9b3f1c2aa356b42986765d5e72084d7e54cb468a0da3bcd80e709e6debf802ad  app/packages/app/src/file-panels/plugin-host.browser.test.tsx
+6731a2d59929cb84f6ce5576ea106f7832ffd07fdfcb11b08f2585360e559c76  app/packages/app/src/file-panels/plugin-host.tsx
 ee50115fec631ab2edbd314424ab08a7b177e3b9b3ad0af9225cf7237ecb191b  app/packages/app/src/file-panels/resolve.test.ts
 c7a2e24992c632b1fc79441b1b020249a49d8ff0dc63dc63e460c2ad4658ab77  app/packages/app/src/file-panels/settings/hook.ts
 ca45ad3fd6ae6c55fe39370e9b8a52747cac381274802ab5ef2b8945658241f2  app/packages/app/src/file-panels/source/conflict-alert.tsx
@@ -2184,6 +2187,7 @@ b738de7b3e1bb2ae61cd57ade7ea45ebdc3b0171d4690a8855a122a2a4fba311  app/packages/a
 b3b9da45084408353e63c9d9719f687d2cfd3ea51ea3fdd59f391f1c9787f60d  app/packages/app/src/plugins/subscriptions.ts
 93d55d1ebdc7aec31769a7a70296d5150a02273adcb0a2904eee5463f025e08c  app/packages/app/src/plugins/surface-contribution.test.ts
 ee392cb286bdb7e5b34de7cf73b4caa83f1e191a5c1cb899892c28ad14580aea  app/packages/app/src/plugins/surface-contribution.ts
+2424826026c96d0933ba859f9e9e63b7abac0b6271c914192de0596b0a90d085  app/packages/app/src/plugins/surface-screen.browser.test.tsx
 692181e2b9db5e9ef9972588d072235f39f4c974d60d66eb8209f4434c5ab3b2  app/packages/app/src/plugins/theme.test.ts
 78192a909c74ced57fc6314ba1bc2303608a87924531ddceac2b5957e4826a21  app/packages/app/src/plugins/themes/index.ts
 45a87977499bcb6349cb449c0413a6fac344af40fcd3c82c9595feaf2689425f  app/packages/app/src/plugins/timeline/index.ts
@@ -2198,8 +2202,9 @@ e983cf244b2602d3af2605f2c7f8cbcb9584309d0c3b5a6f29819cbc6eb1d7ce  app/packages/a
 805332d9a286738be3a6d8bc4d5ff148e26b8d4b706e3650614d4d1db8149628  app/packages/app/src/plugins/workspace-layout/internal/workspace.ts
 e7d43f36601622f65bac8b9b88124b1ba2e8bc9aebbd535d64926c729572f267  app/packages/app/src/plugins/workspace-panels/locations.test.ts
 56950c26acc434404801a770044c52531d331dfbed5440363cab65d0ee268042  app/packages/app/src/plugins/workspace-panels/locations.ts
+747e0340cae9568b1f42d1b0f0398672427fed833c11759d0cc0bd6e2cfd018a  app/packages/app/src/plugins/workspace-panels/panel.browser.test.tsx
 53bff9ff68ad0a0f5b0f224265a0fdfa3305f68acfbaffee825af27e0bf80fb9  app/packages/app/src/plugins/workspace-panels/panel.test.tsx
-dbb26984934dd1e502846293d6df968851011534486f56fbcb7c52902ee5cc29  app/packages/app/src/plugins/workspace-panels/panel.tsx
+3aebf27eb0b207152681d5221c27a65cdb00fd8bb4e15018641f4982c90bcac6  app/packages/app/src/plugins/workspace-panels/panel.tsx
 4237c1c6baf21fa0093e920566ac58eb45f08bb7150569814317e1c77d83b257  app/packages/app/src/plugins/workspace-panels/resolution.test.ts
 f93b051842a2a0e0e3b900e018ef2465012acb5a601ad36ce519f9cc195e001f  app/packages/app/src/plugins/workspace-panels/resolution.ts
 7a3df4ba37d130d11ba30b4f0e0f567bbf3c50e6549dbca9b34d58fba37d4cf6  app/packages/app/src/plugins/workspace-row-badge-items/index.tsx
