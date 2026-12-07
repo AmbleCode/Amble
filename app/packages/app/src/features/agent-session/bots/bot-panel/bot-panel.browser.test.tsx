@@ -97,11 +97,13 @@ vi.mock("react-native-unistyles", async () => {
 /** The narrow sheet opens on the provider list; the wide popover opens on the models. */
 async function openOnModels(providerRow: string, modelRow: string) {
   await page.getByTestId("combined-model-selector").click();
-  await expect.element(page.getByTestId("model-search-input")).toBeVisible();
   const row = page.getByTestId(modelRow);
   if (row.elements().length === 0) {
+    // Compact pickers start on the provider list, which has no model search field yet.
+    await expect.element(page.getByTestId(providerRow)).toBeVisible();
     await page.getByTestId(providerRow).click();
   }
+  await expect.element(page.getByTestId("model-search-input")).toBeVisible();
   await expect.element(row).toBeVisible();
 }
 

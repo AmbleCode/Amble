@@ -748,19 +748,23 @@ class RouteFixture {
     await waitFor(() => expect(this.label()).toBe(`${scope} · Connected`));
   }
   async liveVideo() {
-    await expect.element(page.getByText("Live · Control")).toBeVisible();
-    const video = this.container!.querySelector("video")!;
+    // The label follows the first decoded frames, so wait for the media element and its
+    // frames before reading the viewer's status text rather than racing a one-second matcher.
+    let video: HTMLVideoElement | null = null;
     await waitFor(() => {
-      expect(video.videoWidth).toBe(320);
-      expect(video.getVideoPlaybackQuality().totalVideoFrames).toBeGreaterThan(0);
+      video = this.container!.querySelector("video");
+      expect(video).not.toBeNull();
+      expect(video!.videoWidth).toBe(320);
+      expect(video!.getVideoPlaybackQuality().totalVideoFrames).toBeGreaterThan(0);
     });
-    const before = video.getVideoPlaybackQuality().totalVideoFrames;
+    expect(this.container!.textContent).toContain("Live · Control");
+    const before = video!.getVideoPlaybackQuality().totalVideoFrames;
     await waitFor(() =>
-      expect(video.getVideoPlaybackQuality().totalVideoFrames).toBeGreaterThan(before),
+      expect(video!.getVideoPlaybackQuality().totalVideoFrames).toBeGreaterThan(before),
     );
-    expect((video.srcObject as MediaStream).getVideoTracks()).toHaveLength(1);
-    expect((video.srcObject as MediaStream).getAudioTracks()).toHaveLength(1);
-    return video;
+    expect((video!.srcObject as MediaStream).getVideoTracks()).toHaveLength(1);
+    expect((video!.srcObject as MediaStream).getAudioTracks()).toHaveLength(1);
+    return video!;
   }
   input(video: HTMLVideoElement) {
     video.focus();

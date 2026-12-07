@@ -19,6 +19,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 vi.mock("@/features/account-billing/account/session", () => ({
   getAccountBridge: () => ({ request: async () => ({ phase: "connected", userId: "account-a" }) }),
   subscribeAccountSession: () => () => {},
+  captureAccountSessionScope: () => ({ isCurrent: () => true, release: () => {} }),
 }));
 vi.mock("@/utils/app-visibility", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/utils/app-visibility")>()),

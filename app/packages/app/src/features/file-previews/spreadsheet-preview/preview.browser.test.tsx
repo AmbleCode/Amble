@@ -108,6 +108,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHosts: () => [],
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: () => null,

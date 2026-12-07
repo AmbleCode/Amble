@@ -79,8 +79,13 @@ vi.mock("@/components/provider-icons", () => ({
   useProviderIcon: () => () => null,
   getProviderIcon: () => () => null,
 }));
-vi.mock("@/features/connections/direct-provider-connections", () => ({
+vi.mock("@/features/connections/direct-provider-connections", async () => ({
+  ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
   useCreateProviderConnection: () => undefined,
+  useConnectionModelSelect:
+    ({ onSelect }: { onSelect: (provider: string, modelId: string) => void }) =>
+    async (provider: string, modelId: string) =>
+      onSelect(provider, modelId),
 }));
 vi.mock("expo-router", () => ({
   router: { push: vi.fn(), navigate: vi.fn(), replace: vi.fn() },

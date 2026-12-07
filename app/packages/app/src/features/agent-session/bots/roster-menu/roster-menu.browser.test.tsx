@@ -117,7 +117,16 @@ vi.mock("react-native-svg", async () => {
     return [name, Component];
   });
   const components = Object.fromEntries(entries);
-  return { ...components, default: components.Svg };
+  // Provider and bot marks serialize SVG through these names.
+  const Xml = () => null;
+  return {
+    ...components,
+    SvgXml: Xml,
+    SvgCss: Xml,
+    SvgUri: Xml,
+    SvgFromXml: Xml,
+    default: components.Svg,
+  };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

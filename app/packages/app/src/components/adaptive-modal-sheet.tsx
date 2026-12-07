@@ -254,6 +254,9 @@ const styles = StyleSheet.create((theme) => ({
     borderTopWidth: 1,
     borderTopColor: theme.colors.surface2,
     flexDirection: "row",
+    // A long primary action must take a second row at phone width instead of running past
+    // the card's clipped edge.
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: theme.spacing[2],

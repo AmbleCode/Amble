@@ -78,9 +78,11 @@ vi.mock("@/plugins/registry", () => ({
   pluginRegistry: { getSnapshot: () => [], subscribe: () => () => undefined },
   useInstalledPlugins: () => [],
 }));
-vi.mock("@/features/file-previews/local-video-preview", () => ({
+vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/file-previews/local-video-preview")>()),
   isVideoFilePath: () => false,
   isImageFilePath: () => false,
+  isAudioFilePath: () => false,
   LocalVideoViewer: () => null,
   useLocalVideoSource: () => ({ status: "blocked" }),
 }));

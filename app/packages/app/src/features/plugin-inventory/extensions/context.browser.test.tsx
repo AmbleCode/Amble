@@ -30,6 +30,7 @@ vi.mock("react-native-svg", () => ({
   Polyline: (props: Record<string, unknown>) => React.createElement("polyline", props),
   Circle: (props: Record<string, unknown>) => React.createElement("circle", props),
   G: (props: Record<string, unknown>) => React.createElement("g", props),
+  Defs: (props: Record<string, unknown>) => React.createElement("defs", props),
 }));
 
 const fixture = vi.hoisted(() => ({

@@ -90,6 +90,7 @@ vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) =
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
   useHostRuntimeIsConnected: () => false,
+  useHostRuntimeConnectionStatus: () => "offline",
   // The opaque-frame activity bridge imports the idle feature's host owner.
   // This reader fixture has no admitted transport; reads retain their session mock.
   useHostRuntimeSnapshot: () => null,

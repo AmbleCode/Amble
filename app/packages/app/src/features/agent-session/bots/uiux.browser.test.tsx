@@ -332,7 +332,10 @@ test.each([
       const fixture = await mount(width, mode, state);
       try {
         if (width === 390) {
-          const newBot = page.getByRole("button", { name: "New bot", exact: true }).element();
+          const newBot = page
+            .getByTestId("bots-overview")
+            .getByRole("button", { name: "New bot", exact: true })
+            .element();
           expect(newBot.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
         }
         // Park the pointer on neutral chrome so captures do not inherit a prior row hover.

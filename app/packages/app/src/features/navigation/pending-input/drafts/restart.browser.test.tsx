@@ -38,6 +38,7 @@ vi.mock("@/features/account-billing/account/session", () => ({
     request: async () => ({ phase: "connected", userId: fixture.account }),
   }),
   subscribeAccountSession: () => () => {},
+  captureAccountSessionScope: () => ({ isCurrent: () => true, release: () => {} }),
 }));
 vi.mock("@/utils/app-visibility", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/utils/app-visibility")>()),
