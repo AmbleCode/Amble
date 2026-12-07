@@ -310,6 +310,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/image-source.test.ts`
 - `packages/app/src/components/markdown/legacy-renderer.test.ts`
 - `packages/app/src/components/markdown/link-text.tsx`
+- `packages/app/src/components/markdown/renderer.test.ts`
 - `packages/app/src/components/markdown/renderer.tsx`
 - `packages/app/src/components/markdown/renderers.web.tsx`
 - `packages/app/src/components/material-file-icons.ts`
