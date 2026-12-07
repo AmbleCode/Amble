@@ -420,6 +420,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input-mode.ts`
 - `packages/app/src/composer/input/input.tsx`
 - `packages/app/src/composer/pill-styles.ts`
+- `packages/app/src/composer/queue/view.ts`
 - `packages/app/src/composer/submit.test.ts`
 - `packages/app/src/composer/submit.ts`
 - `packages/app/src/composer/task-list/index.tsx`

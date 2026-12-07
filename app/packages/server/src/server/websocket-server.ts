@@ -73,6 +73,7 @@ import {
   supportsVideoThumbnails,
 } from "../features/remote-desktop/video-thumbnails/index.js";
 import { createQueueRetry } from "../features/queueing/host-queue/retry.js";
+import { queuedRunOptions } from "../features/queueing/host-queue/task-mode.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
 import {
   createSubmittedCheck,
@@ -1150,7 +1151,10 @@ export class VoiceAssistantWebSocketServer {
               ...send,
               replaceRunning: batch.replaceRunning,
               sessionMode: batch.sessionMode,
-              runOptions: { clientMessageId: batch.messageIds[0] },
+              runOptions: {
+                clientMessageId: batch.messageIds[0],
+                ...queuedRunOptions(batch.prompt),
+              },
             });
         if (dispatch.disposition === "turn_started")
           await waitForQueuedRunStart(agentManager, batch.recipientId, dispatch.started);
@@ -4021,6 +4025,8 @@ export class VoiceAssistantWebSocketServer {
         nonAgentMessageQueue: true,
         // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
         agentMessageQueue: true,
+        // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+        queuedMessageDetails: true,
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
         stableProjectIdentity: true,
         // COMPAT(workspaceScriptManagement): added in v0.1.105, remove gate after 2027-01-10.

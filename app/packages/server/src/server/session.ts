@@ -14885,8 +14885,9 @@ export class Session {
     agentId: string,
     taskMode: PromptTaskMode | undefined,
   ): Promise<void> {
-    if (taskMode) {
-      throw new Error("A task mode cannot be queued. Send it now, or choose Interrupt or Steer.");
+    // A Manager turn is admitted against the sender's own connection, which is gone by then.
+    if (taskMode === "manager") {
+      throw new Error("Manager mode cannot be queued. Send it now, or choose Interrupt or Steer.");
     }
     if (!this.isRemote) return;
     const provider =

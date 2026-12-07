@@ -1,4 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
+import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import type { TFunction } from "i18next";
 import type { AgentQueueSnapshot } from "@/agent-queue";
 
@@ -54,7 +56,8 @@ function presentSender(
 ): Pick<QueueRowView, "icon" | "label" | "preview"> {
   const { sender } = item;
   if (sender.kind === "user") {
-    return { icon: null, label: null, preview: item.text };
+    // A task mode travels as framing in the text; the row shows what the person wrote.
+    return { icon: null, label: null, preview: parseTaskModePrompt(item.text).text };
   }
   if (sender.kind === "change_request_update") {
     const isMergeRequest = sender.url.includes("/merge_requests/");

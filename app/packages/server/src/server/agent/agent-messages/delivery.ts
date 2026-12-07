@@ -29,6 +29,7 @@ import type {
   QueuedMessageUrgency,
   WithdrawStoreResult,
 } from "./store.js";
+import { queuedTaskMode } from "../../../features/queueing/host-queue/task-mode.js";
 
 /** A message's quiet window closes this long after the latest arrival. */
 const QUIET_MS = 2000;
@@ -373,7 +374,8 @@ interface DispatchBoundary {
 }
 
 function travelsAlone(entry: DispatchBoundary): boolean {
-  return Boolean(entry.providerSwitch) || (!entry.source && isCommand(entry.prompt));
+  if (entry.providerSwitch) return true;
+  return !entry.source && (isCommand(entry.prompt) || queuedTaskMode(entry.prompt) !== undefined);
 }
 
 function hasConflictingSessionMode(input: {

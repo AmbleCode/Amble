@@ -6,3 +6,5 @@ Amble adds around it, wired through small hook points; it never keeps a queue of
 - `retry.ts`: a queued message whose delivery fails stays queued and holds the queue. This
   releases it again after 5, 20 and 60 seconds, only while the agent is idle, and drops it only
   when the conversation already shows it.
+- `task-mode.ts`: a person's queued message carries its task mode in its text. It is sent alone,
+  with that mode as the turn's run option. Manager mode is refused: it needs the sender.
