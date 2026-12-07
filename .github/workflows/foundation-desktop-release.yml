@@ -273,7 +273,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run build:desktop:linux:updates -- --linux AppImage deb rpm tar.gz --x64
-          xvfb-run -a node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/linux-unpacked/lyre"
+          xvfb-run -a node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/linux-unpacked"
           git diff --exit-code
       - name: Stage only expected Linux installers
         shell: bash
