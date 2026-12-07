@@ -5221,7 +5221,7 @@ a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/s
 347e62dce3257651d97843f292b9101cb0f5654eba2fca09e2968f9be93ec71b  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
 d9bf0b1e3e2819fbee6e5557ee8e9e8f29f1cff3418c1e5ba156d53b121ac3c9  app/packages/server/src/server/workspace-git-service.observation.integration.test.ts
 e850f44a947454829f01169fecdbd43e40694a6fd8feb166d74dcd409df92362  app/packages/server/src/server/workspace-git-service.observation.test.ts
-c67544a18a743c6d5bb331386335079830e0d876b84e872b7addaa9c1b08803d  app/packages/server/src/server/workspace-git-service.primitive.test.ts
+d9bc1638b1e97baa4ee731ff65b9fd2e9e8279322d15c95b0af29445a96c78a8  app/packages/server/src/server/workspace-git-service.primitive.test.ts
 72b9770e32327af6bff2f753ea4e8e7cf3f35a0627ed4ad66d6846a25195219d  app/packages/server/src/server/workspace-labels/index.test.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
 37385ed663b27f71ab7fc074023c218dd340d2f71653f1da7e88ec6b3daf258e  app/packages/server/src/server/workspace-labels/internal/catalog-store.ts
@@ -5252,12 +5252,12 @@ a625d630c42446c637e38112728118d3a6e07ec1eb049a3faf553590f246bed8  app/packages/s
 ca220ce49a9c71bb72eceb0f15d2d229736ef5bc3801c86eb1c56cc09bf9400a  app/packages/server/src/services/forge-cli-command.ts
 9efce60b5ccdb16914926ff64f7d4e11e43c9c1cbb0af0317ac2b1c4189dc803  app/packages/server/src/services/forge-registry.test.ts
 300756297c557307860230f6b65fff86dc28849b9079812d60f73b678679d7d1  app/packages/server/src/services/forge-registry.ts
-53c7efc85a217b11be1eb926dcc806e86613b40a8d4c13747d57d166051a829c  app/packages/server/src/services/forge-service.ts
+fd94331b6ac628919fc08624cfd85b50707969ab9771184dbe6e767a540c0d30  app/packages/server/src/services/forge-service.ts
 5858556e9756d7cdd4bf7b719f5b50559c651d861b3d86378f25f32e84f3e4a8  app/packages/server/src/services/gitea-change-requests.test.ts
-2799a42211637c9bf667a29ae82cf819db5ee2bc40d773745df78a74f5190b85  app/packages/server/src/services/gitea-change-requests.ts
+2dd961aa6d8a7efc01c24dfcb4c001d08917c9c3be80af4bbc492749c5a3b5a7  app/packages/server/src/services/gitea-change-requests.ts
 8531de42d78812ee96c8a1d46ac4c5a91bdc44ae1ad7623191375ac881673dff  app/packages/server/src/services/gitea-checks.ts
 40d51e8e9a0465a6b4332b5e1a30130ca1f46e02fbdd99229ba6b56c2bb684b2  app/packages/server/src/services/gitea-facts.ts
-9e84f0949c3000507af93d4e1b2e706795f491a60b0b074e98d7cc97790cc093  app/packages/server/src/services/gitea-service.test.ts
+5e78a93d100767387a2c1e6393ffaf6886a06e975537b912a4ad9ae5eb634d13  app/packages/server/src/services/gitea-service.test.ts
 9bb43188d5edbe4db3cf5c1038fe30fdbcade26ecd1752264f0e761d54457b30  app/packages/server/src/services/github-change-requests.ts
 a6c3bacef240f5fdb9c548c8870d699b055a88a2067b31520634fa9012cbc920  app/packages/server/src/services/github-enterprise-auth.test.ts
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts
