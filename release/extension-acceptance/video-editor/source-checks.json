@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "product": "video-editor",
+  "version": "0.1.0",
+  "archiveSha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
+  "observedAt": "2026-12-06T22:26:02.252Z",
+  "delivery": {
+    "sourceDigest": "b395b13605b35a9fe3513e030b864423a7eca04a0512d6776685eb3567fbfcc6",
+    "deliveryState": "candidate",
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": [],
+    "memberCount": 253
+  },
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "command": "npx --no-install vitest run --root extensions/video-editor",
+      "exit": 0,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/video-editor\n\n\n Test Files  57 passed (57)\n      Tests  871 passed (871)\n   Start at  16:25:29\n   Duration  26.15s (transform 1.96s, setup 0ms, import 8.04s, tests 8.49s, environment 4ms)\n\n"
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\video-editor\\tsconfig.json",
+      "exit": 0,
+      "output": ""
+    }
+  ]
+}

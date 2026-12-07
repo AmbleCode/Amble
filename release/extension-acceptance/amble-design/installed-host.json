@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-design",
+  "version": "0.1.0",
+  "archive": "amble-design-0.1.0.zip",
+  "archiveSha256": "06a8f4726ac02d591cf9da838c051ed447ae806f6f8cf731e9228268c6f0dd41",
+  "observedAt": "2026-12-06T22:23:26.362Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"amble-design\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 32,\n  \"category\": \"addon\",\n  \"name\": \"Amble Design\",\n  \"description\": \"Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"amble-design\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 32,\n    \"category\": \"addon\",\n    \"name\": \"Amble Design\",\n    \"description\": \"Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-design\\\\amble-design\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs amble-design",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:23:27.146Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:23:34.032Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload amble-design",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable amble-design",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable amble-design",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove amble-design",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \namble-design          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-design\\amble-design                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

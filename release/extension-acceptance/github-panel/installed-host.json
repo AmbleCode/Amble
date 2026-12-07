@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "github-panel",
+  "version": "0.1.0-preview.1",
+  "archive": "github-panel-0.1.0-preview.1.zip",
+  "archiveSha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
+  "observedAt": "2026-12-06T22:22:51.713Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"github-panel\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-github-panel\\\\github-panel\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"plugin\",\n  \"name\": \"GitHub panel\",\n  \"description\": \"Adds the GitHub panel and Git tools to the Amble workspace Explorer.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-github-panel\\\\github-panel\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"github-panel\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-github-panel\\\\github-panel\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"plugin\",\n    \"name\": \"GitHub panel\",\n    \"description\": \"Adds the GitHub panel and Git tools to the Amble workspace Explorer.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-github-panel\\\\github-panel\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs github-panel",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:22:52.553Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:22:53.352Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload github-panel",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \ngithub-panel          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable github-panel",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \ngithub-panel          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable github-panel",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \ngithub-panel          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove github-panel",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \ngithub-panel          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-github-panel\\github-panel                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

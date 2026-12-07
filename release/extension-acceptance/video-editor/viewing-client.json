@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "product": "video-editor",
+  "observedAt": "2026-12-06T22:01:03.645Z",
+  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "steps": [
+    "Install from source form submitted with the extracted ZIP folder",
+    "Plugin row shown and not failed",
+    "Plugin page opened and screenshot taken"
+  ],
+  "pluginRowText": "V Video editor Edit imported footage in the workspace panel, with Amble agents operating the same project. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor",
+  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins V Video editor video-editor Edit imported footage in the workspace panel, with Amble agents operating the same project. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor",
+  "consoleErrors": [
+    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
+    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  ],
+  "pageErrors": [],
+  "screenshot": {
+    "sha256": "b209b3c6328ccb1ea6cfcd7d3f9e22eaf0eb2f565b118c57b8c143261ec2c0d5",
+    "committed": false,
+    "note": "The screenshot shows local file paths and is kept outside the repository."
+  },
+  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+}

@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "releaseVersion": "0.2.4",
+  "inputSha256": "f60f7fd074149dac673fe9a5cf961a564ad1228abe55cf182c268f43f9139ef5",
+  "products": {
+    "amble-teams": {
+      "sha256": "babc45f6a88e64a07dba2a68f6b24d5b69231696d9df0be290d030855aaf76fe",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/amble-teams/source-checks.json",
+            "sha256": "3cf819cfb25738f2ba1b636d4a5b928dace026b52080cf2409c600456df60ce7"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/amble-teams/installed-host.json",
+            "sha256": "356caca9ea16ff9e42a4de81136c42f58fc49f5ae3d9fc6e15d38e29827ee8e4"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/amble-teams/viewing-client.json",
+            "sha256": "2295880ef09e20e7789efdd65cee86129d570b298d4211a838b376ba0f1075cd"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/amble-teams/independent-review.json",
+            "sha256": "f8fdbde4d3f6fbc9ff0d9099dde380aa6682e60a1aaceb8cc246ddb538c292af"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/amble-teams/external-requirements.json",
+            "sha256": "e0954f44ce75804e26354c5bd42ac196d5f302b6ca5fbdf9d7c29cb8a3af1205"
+          }
+        ]
+      }
+    },
+    "terminal-appearance": {
+      "sha256": "2405cfa9d130475eb1efdde2e14bad99a1eb8bc658bd1a8c12593a37a595631a",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/terminal-appearance/source-checks.json",
+            "sha256": "734d97a2b7c5cb1d9c330e52d47244dbdbc0a22be038f1db01917d04f3ea1ff7"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/terminal-appearance/installed-host.json",
+            "sha256": "440d42c3af2becefdb14294ca093075f2d4aa8ea1910c68588fe4f775d0099db"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/terminal-appearance/viewing-client.json",
+            "sha256": "54f73faa136b4702d86f0668a9b0a34d006b0594ca11b11526accd2613cc99ca"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/terminal-appearance/independent-review.json",
+            "sha256": "557805138ccf19358942ad3af4bd02c58110f2363acaa552f03e4785c0d3b759"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/terminal-appearance/external-requirements.json",
+            "sha256": "d8dc8de6b303bd6f68905a437f8cb9b8aec762650f36a3645e85c0e1563db00a"
+          }
+        ]
+      }
+    },
+    "video-editor": {
+      "sha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/video-editor/source-checks.json",
+            "sha256": "b5a7693c24a232db38286d8ba8516804a3e6473245842e72caa9430ec73e00f6"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/video-editor/installed-host.json",
+            "sha256": "36d9458e143e78609b89ff672247e67a22265ae418e3ca23a8ee237e6726b5b7"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/video-editor/viewing-client.json",
+            "sha256": "8337b1d763dddfa5edd1d62c9b780e1763efcb48ac3cfe9b1fc8e41fe8754221"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/video-editor/independent-review.json",
+            "sha256": "7cc2842d37f5b39b0f550c43c232c1662c9202cf00f98231b78de7020890c2e7"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/video-editor/external-requirements.json",
+            "sha256": "a2af8cb9598a14bd908ed765bdb94221d6a73c8204257505c16da1ae06d30cd3"
+          }
+        ]
+      }
+    },
+    "github-panel": {
+      "sha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/github-panel/source-checks.json",
+            "sha256": "8f6aff82cc879be803dde43a11b3b4e028f2c314ec9da070fc15bb78377858f3"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/github-panel/installed-host.json",
+            "sha256": "0058e8cc6f47650b6a3cc8ec14f65384d14e79a7fce404b494297e30931576b7"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/github-panel/viewing-client.json",
+            "sha256": "bf728b3d5f9b599ebfe81806d2d29dac01d06102f3593ebe33350e816b02729e"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/github-panel/independent-review.json",
+            "sha256": "2ce9617c786ce539f64d9b8b4b3a84b986c6068dd07e56e4d46f14f6b400dabe"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/github-panel/external-requirements.json",
+            "sha256": "70058e42faee59ab66775f809942f9413d22205eb3175024b80f10aae1077134"
+          }
+        ]
+      }
+    },
+    "vscodium-ide": {
+      "sha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/vscodium-ide/source-checks.json",
+            "sha256": "358afbd3120a1e98db5ba7cc4b706f088484b1b471ba8428cee03f82993c5d4d"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/vscodium-ide/installed-host.json",
+            "sha256": "b08aad1a90eaba49b01b18acf01f393745febacd0da52432fde03e227f2cf03e"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/vscodium-ide/viewing-client.json",
+            "sha256": "34a14aa3b97a3aa3d5c6c59dfc4755ef5ca0ccd0101409574dc8445694dd338a"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/vscodium-ide/independent-review.json",
+            "sha256": "a36541f046e22fa30dbee4c8d25abfef41909f5da2f0867a5e81e7a5e86361c2"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/vscodium-ide/external-requirements.json",
+            "sha256": "003902012c744e0afa241df22c31a30c5647b0444d87db98363acb0e7250f333"
+          }
+        ]
+      }
+    },
+    "amble-design": {
+      "sha256": "06a8f4726ac02d591cf9da838c051ed447ae806f6f8cf731e9228268c6f0dd41",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/amble-design/source-checks.json",
+            "sha256": "0852833492155448af852233e0b7e32d4185ae69ba22404e7e1f87e77968d2a1"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/amble-design/installed-host.json",
+            "sha256": "b0c3696053d90f674463bd36b8235db9700432a922b8b4dfffc50ec087d292a9"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/amble-design/viewing-client.json",
+            "sha256": "5a8cc4cbb3cddf68b492dc495e470e83dbbc02e52f9472150cb57411aae96dc4"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/amble-design/independent-review.json",
+            "sha256": "23fee6d76c2231a8ce4d5e6cb4b7bd5f4ee408d9d44996d77e4e9b08c70ffdad"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/amble-design/external-requirements.json",
+            "sha256": "078c14d2839b18b5246b58816fa1a3705e2c66a15437a345456e90afcc3f792b"
+          }
+        ]
+      }
+    },
+    "amble-notebooks": {
+      "sha256": "d5d5bc174a9fb98677f202ab30a4f406183700219fa778de67b383854f7161d0",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/amble-notebooks/source-checks.json",
+            "sha256": "bf4c0bb7f05859e8fedf85f2789521e4398f5b0cd0d45272dc5a5ddb56145d4f"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/amble-notebooks/installed-host.json",
+            "sha256": "f8b5d55c37f9f023a76dcf80fea1a0f5bf7ed4de8b5172f74fd36c3bd2cf862c"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/amble-notebooks/viewing-client.json",
+            "sha256": "97237ac1c555e9a63a2b4e048898ba35b8928b8d094e9619a8a1df80560524bd"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/amble-notebooks/independent-review.json",
+            "sha256": "272fd43c13a4c9efedcbfac1576550073198329d11ce8ed2e08b1f733ded210e"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/amble-notebooks/external-requirements.json",
+            "sha256": "7eac6a8b2923c7478b23327a65add3e8afb2ed6c0e0d25173d772f20e45632cb"
+          }
+        ]
+      }
+    },
+    "amble-organization": {
+      "sha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/amble-organization/source-checks.json",
+            "sha256": "fd428ff8158548866656ccbe67a5534acb9ca0964c14246ce52a2ff3f8b1ef21"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/amble-organization/installed-host.json",
+            "sha256": "042bccc76afc69a93d4c41c75ed12099fd7498645d691f2e15e75a17ca10e65e"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/amble-organization/viewing-client.json",
+            "sha256": "2291cab2770fb07402aabcbf9a2d0e10928e6cfe491ccfe98dfdd300a92335f4"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/amble-organization/independent-review.json",
+            "sha256": "3ca747b863c825f90b21da60cadfbed65c09a61ffcb3a869dd9c13119a2e8231"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/amble-organization/external-requirements.json",
+            "sha256": "09e3d0ddd6f72617c3288081de2e77dff81c3a91bd69a23bd707791cd7ab211e"
+          }
+        ]
+      }
+    },
+    "craft-anything": {
+      "sha256": "4352282eaad2618db0dbfed0964861c5b8f57880814c3d555af80be2f056ab95",
+      "checks": {
+        "sourceChecks": [
+          {
+            "path": "release/extension-acceptance/craft-anything/source-checks.json",
+            "sha256": "23c44a6ef498def4d09451ecbcdfe0876aa13f4d76ac24715bae027fad59ab54"
+          }
+        ],
+        "installedHost": [
+          {
+            "path": "release/extension-acceptance/craft-anything/installed-host.json",
+            "sha256": "d9d498eca82cd3e7b5838cdaf91031d2323bffef5fb629a602b625d5eed01fa8"
+          }
+        ],
+        "viewingClient": [
+          {
+            "path": "release/extension-acceptance/craft-anything/viewing-client.json",
+            "sha256": "7e6cf8585f8b36d6f9325ec97b8e6b49081cf3ccb75d0f4a7e11c3263bbb1b7f"
+          }
+        ],
+        "independentReview": [
+          {
+            "path": "release/extension-acceptance/craft-anything/independent-review.json",
+            "sha256": "e89ac1fbcfa681f70746044581c7987b37e6eb7e6a9d672364e89d29baaa7ec3"
+          }
+        ],
+        "externalRequirements": [
+          {
+            "path": "release/extension-acceptance/craft-anything/external-requirements.json",
+            "sha256": "e72f7eca1d14799b87989807640d0e1a34fd6ff50a73e4aef480fe62878a8871"
+          }
+        ]
+      }
+    }
+  }
+}
