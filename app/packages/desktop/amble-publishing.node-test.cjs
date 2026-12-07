@@ -399,7 +399,7 @@ test("real NSIS and AppImage updaters resolve the staged feeds to the matching a
   }
   stageDesktopUpdateRelease(path.join(root, "input"), path.join(root, "output"), version);
   for (const [channelFile, Updater, platform, expected] of [
-    ["latest.yml", NsisUpdater, "win32", "Amble-Setup.exe"],
+    ["latest.yml", NsisUpdater, "win32", "Amble-Setup-0.1.2-x64.exe"],
     ["latest-linux.yml", AppImageUpdater, "linux", "Amble-x86_64.AppImage"],
     ["latest-linux.yml", DebUpdater, "linux", "Amble-0.1.2-amd64.deb"],
     ["latest-linux.yml", RpmUpdater, "linux", "Amble-0.1.2-x86_64.rpm"],

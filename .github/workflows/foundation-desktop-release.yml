@@ -444,12 +444,14 @@ jobs:
           if [[ "$BUILD_MACOS" == true ]]; then platforms='windows,macos,linux'; fi
           node "$GITHUB_WORKSPACE/scripts/foundation-desktop-updates.mjs" --verify-upload \
             "$RUNNER_TEMP/upload" "$VERSION" --platforms "$platforms"
-          # One stable public installer, byte-identical to the accepted producer.
+          # The versioned installer and its stable copy, both byte-identical to the accepted producer.
           # Older clients already use this latest/download filename.
           test -f "$RUNNER_TEMP/upload/Amble-Setup.exe"
+          cmp "$RUNNER_TEMP/upload/Amble-Setup-$VERSION-x64.exe" \
+            "$RUNNER_TEMP/release/windows/Amble-Setup-$VERSION-x64.exe"
           cmp "$RUNNER_TEMP/upload/Amble-Setup.exe" \
             "$RUNNER_TEMP/release/windows/Amble-Setup-$VERSION-x64.exe"
-          test "$(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.exe' -type f | wc -l)" -eq 1
+          test "$(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.exe' -type f | wc -l)" -eq 2
           platforms='Windows, macOS, and Linux'
           release_notes="release/notes/$VERSION.md"
           if [[ "$BUILD_MACOS" != true ]]; then

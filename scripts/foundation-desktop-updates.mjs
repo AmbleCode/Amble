@@ -46,8 +46,8 @@ export function expectedDesktopAssets(version) {
   };
 }
 
-// Keep the shipped URL working. This is now the single published Windows
-// installer, rather than a second copy beside the versioned producer artifact.
+// Keep the shipped URL working: the installer is published under its versioned name, which the
+// update feed names, and again byte for byte under this stable one, as earlier releases did.
 export const WINDOWS_INSTALLER_ALIAS = 'Amble-Setup.exe';
 
 /** The one producer artifact the alias is allowed to copy: the Windows x64 NSIS installer. */
@@ -63,7 +63,6 @@ export function publishedDesktopAssetName(version, name) {
     ...linuxArtifactCandidates(version).flat(),
   ];
   assert.ok(allowed.includes(name), 'DESKTOP_RELEASE_INVALID_ASSET: unknown producer artifact.');
-  if (name === windowsInstallerAliasSource(version)) return WINDOWS_INSTALLER_ALIAS;
   return name;
 }
 
@@ -139,7 +138,8 @@ export function expectedPublicDesktopAssets(version, platforms, options = {}) {
           : platform === 'linux'
             ? 'latest-linux.yml'
             : 'latest.yml';
-      return [...binaries.map((name) => publishedDesktopAssetName(version, name)), feed];
+      const alias = platform === 'windows' ? [WINDOWS_INSTALLER_ALIAS] : [];
+      return [...binaries.map((name) => publishedDesktopAssetName(version, name)), ...alias, feed];
     }),
     'SHA256SUMS.txt',
   ];
@@ -236,11 +236,18 @@ export function stageDesktopUpdateRelease(
       }
     }
   }
-  // Exactly one stable public Windows installer is copied from its versioned producer.
-  assert.equal(
-    assets.filter((asset) => asset.name.endsWith('.exe')).length,
-    selected.includes('windows') ? 1 : 0,
-    'Expected one public Windows installer.',
+  if (selected.includes('windows')) {
+    const installer = assets.find((asset) => asset.name === windowsInstallerAliasSource(version));
+    assert.ok(installer);
+    assets.push({ ...installer, name: WINDOWS_INSTALLER_ALIAS });
+  }
+  // The versioned installer and its stable copy are the only public executables.
+  assert.deepEqual(
+    assets.filter((asset) => asset.name.endsWith('.exe')).map((asset) => asset.name),
+    selected.includes('windows')
+      ? [windowsInstallerAliasSource(version), WINDOWS_INSTALLER_ALIAS]
+      : [],
+    'Expected the versioned Windows installer and its stable copy.',
   );
   const manifests = {};
   if (selected.includes('macos')) {
@@ -269,7 +276,7 @@ export function stageDesktopUpdateRelease(
   // Windows NsisUpdater resolves the "latest" channel to latest.yml and installs
   // the first .exe entry; the x64 NSIS installer is the release channel target.
   if (selected.includes('windows')) {
-    const windowsAsset = assets.find((item) => item.name === WINDOWS_INSTALLER_ALIAS);
+    const windowsAsset = assets.find((item) => item.name === windowsInstallerAliasSource(version));
     assert.ok(windowsAsset);
     manifests['latest.yml'] = {
       version,
