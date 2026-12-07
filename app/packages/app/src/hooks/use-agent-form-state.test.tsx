@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import type { MaterializedAgentProfile } from "@/agent-profiles";
@@ -30,6 +32,10 @@ vi.mock("./use-form-preferences", () => ({
   mergeProviderPreferences: vi.fn(),
 }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => false }));
+// No host here, so the recorded connection usage query stays disabled.
+function withQueryClient({ children }: { children: ReactNode }) {
+  return createElement(QueryClientProvider, { client: new QueryClient() }, children);
+}
 // Host-hidden models sync from the host's config; these cases have no host config to read.
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: null, patchConfig: vi.fn() }),
@@ -84,12 +90,14 @@ test("preference storage failure is contained and retains the selected draft", a
 });
 
 async function mounted() {
-  const hook = renderHook(() =>
-    useAgentFormState({
-      serverId: "host",
-      workingDir: "",
-      initialValues: { provider: "claude", model: "other-model" },
-    }),
+  const hook = renderHook(
+    () =>
+      useAgentFormState({
+        serverId: "host",
+        workingDir: "",
+        initialValues: { provider: "claude", model: "other-model" },
+      }),
+    { wrapper: withQueryClient },
   );
   await waitFor(() => expect(hook.result.current.selectedProvider).toBe("claude"));
   return hook;
