@@ -49,7 +49,7 @@ Features differ between platforms. Some need extra tools, accounts or a hosted s
   or terminals.
 - **Extensions and plugins.** Design, Video Editor and the other add-ons install on demand, and
   update between app releases. See [plugins](app/docs/plugins.md).
-- **Permissions.** Owner and Viewer roles, checked on the host. See
+- **Permissions.** Owner and Viewer access, checked on the host. See
   [permissions](app/docs/permissions.md).
 
 Agents, plugins, extensions and project scripts run code on your computer. Read
