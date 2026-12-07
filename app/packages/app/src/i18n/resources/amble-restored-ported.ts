@@ -727,9 +727,6 @@ export const enRestored = {
         workspaceUnavailable: "Workspace unavailable",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Sync bundled skills to this host.",
         actions: {
           install: "Install",
@@ -1533,9 +1530,6 @@ export const arRestored = {
         workspaceUnavailable: "مساحة العمل غير متاحة",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "مزامنة المهارات المجمعة لجهازك.",
         actions: {
           install: "ثَبَّتَ",
@@ -2362,9 +2356,6 @@ export const esRestored = {
         workspaceUnavailable: "Espacio de trabajo no disponible",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Sincronice las habilidades incluidas con su máquina.",
         actions: {
           install: "Instalar",
@@ -3197,9 +3188,6 @@ export const frRestored = {
         workspaceUnavailable: "Espace de travail indisponible",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Synchronisez les skills fournis sur cet hôte.",
         actions: {
           install: "Installer",
@@ -4025,9 +4013,6 @@ export const jaRestored = {
         workspaceUnavailable: "ワークスペースを利用できません",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "バンドルされたスキルをマシンに同期します。",
         actions: {
           install: "インストール",
@@ -4845,9 +4830,6 @@ export const koRestored = {
         workspaceUnavailable: "작업 공간을 사용할 수 없음",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "번들된 스킬을 내 컴퓨터에 동기화합니다.",
         actions: {
           install: "설치",
@@ -5668,9 +5650,6 @@ export const ptBRRestored = {
         workspaceUnavailable: "Espaço de trabalho indisponível",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Sincronize as skills incluídas com sua máquina.",
         actions: {
           install: "Instalar",
@@ -6491,9 +6470,6 @@ export const ruRestored = {
         workspaceUnavailable: "Workspace unavailable",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Встроенные навыки будут синхронизированы с этим хостом.",
         actions: {
           install: "Установить",
@@ -7286,9 +7262,6 @@ export const zhCNRestored = {
         workspaceUnavailable: "工作区不可用",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "将内置 skills 同步到你的机器。",
         actions: {
           install: "安装",
