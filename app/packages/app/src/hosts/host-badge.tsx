@@ -25,12 +25,10 @@ export function HostBadge({ badge }: { badge: HostBadgeModel }) {
       testID={`host-badge-${badge.serverId}`}
       accessibilityLabel={badge.label}
     >
-      <HostIconGlyph
-        icon={badge.icon}
-        color={badge.color}
-        size={HOST_BADGE_ICON_SIZE}
-        style={styles.icon}
-      />
+      {/* The wrapper holds the width: not every glyph passes its style to its drawing. */}
+      <View style={styles.icon}>
+        <HostIconGlyph icon={badge.icon} color={badge.color} size={HOST_BADGE_ICON_SIZE} />
+      </View>
       {badge.showLabel ? (
         <Text style={[styles.label, labelColorStyle(badge.color)]} numberOfLines={1}>
           {badge.label}
@@ -81,6 +79,8 @@ const styles = StyleSheet.create((theme) => ({
     // loss in proportion to length, which hands the most space to the longest hostname —
     // exactly backwards. The icon has a fixed width, so the badge never disappears outright.
     flexShrink: 100,
+    // Squeezed to the icon, the label is cut away instead of leaving a stray letter.
+    overflow: "hidden",
   },
   icon: {
     flexShrink: 0,
