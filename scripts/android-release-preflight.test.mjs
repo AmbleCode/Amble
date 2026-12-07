@@ -253,3 +253,12 @@ test('post-build verification admits exactly the reviewed native module output f
     'react-native-enriched-markdown/build',
   ]);
 });
+
+test('the signed Mac desktop build limits export workers and raises the heap', () => {
+  const workflow = readFileSync('.github/workflows/foundation-macos-test.yml', 'utf8');
+  const start = workflow.indexOf('name: Build Developer ID signed DMG and ZIP');
+  assert.ok(start >= 0);
+  const step = workflow.slice(start, workflow.indexOf('name: Notarize', start));
+  assert.ok(step.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
+  assert.ok(step.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+});
