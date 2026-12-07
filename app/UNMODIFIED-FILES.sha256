@@ -4652,7 +4652,7 @@ af4d61860b1ad0d0c1a82f9fd023d303f04aa4d3db91eb6a34121e3df70b7e54  app/packages/s
 206308759d0a9252e33f0d52a10d8024bd05520e73ec6a532fef35a0370a041e  app/packages/server/src/server/agent/providers/model-label.ts
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
 b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/server/src/server/agent/providers/omp/agent.diagnostic.test.ts
-b8b8ac5e6c75745b30ee527bf95860388f638e4571ef013b4e3c89b10e1e4a25  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
+b264e0ac4e98376e9545e64c3d4fd1353fd0f800a54b5fbf27f0fecd8955936c  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
 f4276a29f949bc250f58154ee76e10b471cc7fe4141c8734dabffc6b67d41811  app/packages/server/src/server/agent/providers/omp/agent.test.ts
 7c84aa72cc8bd9483bb4db4294ce431ba0cd5dd1322cb83a0947bf637bc9a584  app/packages/server/src/server/agent/providers/omp/ask.test.ts
 b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
@@ -4663,7 +4663,7 @@ b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/s
 3bd79876cd65bbe2154802b858b14527c14bcb57b02367419244a5cef22b7913  app/packages/server/src/server/agent/providers/omp/event-mapper.ts
 4048b69bcb4df4c5d66c0f2256e3476282e515124909d5f9b24a6e29c68f976b  app/packages/server/src/server/agent/providers/omp/history-hooks.ts
 75f1839894286e634903b5d69778c7f1a1d7b3b65e84d58100e91c4c70f7af2e  app/packages/server/src/server/agent/providers/omp/history.e2e.test.ts
-4b5a704fac75a5136329d4730af6246ead9125e3567201e68f95a134db2b5b42  app/packages/server/src/server/agent/providers/omp/history.ts
+05f47e9a09be95af1a5d59bba6b2b63f6b02bf74ccf8a8973df37c11958e44c4  app/packages/server/src/server/agent/providers/omp/history.ts
 9ca148c51b25cb0b0292e65d488a22675e23da9aee88ebe9b2a597e102e66737  app/packages/server/src/server/agent/providers/omp/host-tools.test.ts
 6118917cb69a07d58d8e85e7e6363777bb4412111846b196cb680f5a51b31e38  app/packages/server/src/server/agent/providers/omp/installation.ts
 ce8360118969e76a5f060d25f6b475b43deb66580bcbdb319b371b08ff20c94a  app/packages/server/src/server/agent/providers/omp/integration-extension.test.ts
@@ -5447,7 +5447,7 @@ f8c082db2f4aecf5bea06d79a02487b0734335ac3bbc89e8bbf981f3203b0eae  app/packages/s
 9228090a15a2bd0de62a467d3313934cf5ddc53ed39d122d56a0b931ae5c78df  app/packages/server/src/utils/tool-call-parsers.ts
 1146ea92020908e3fb25b1d59f08d0a060faaebec81aef654245af34b72cda0d  app/packages/server/src/utils/tree-kill.test.ts
 1d304323c346bb468ed26e5be1a8bb70d12db8d41510bf8669746ae8d4a77a24  app/packages/server/src/utils/tree-kill.ts
-87262aa9fd626b18c60f21fa5972fa553f56859a3e68be4cd835e57c8a0c4d88  app/packages/server/src/utils/worktree-base-ref.test.ts
+60ecd550ed400931175888a96dfd8c82370bacf27c61dfc3f15099e32ae0ccb7  app/packages/server/src/utils/worktree-base-ref.test.ts
 2b84967ae249dd8f3f5257c8ed439f26cb50b8dec13eafea79a5956568ae3123  app/packages/server/src/utils/worktree-shell-selection.test.ts
 2f4f3f121880c9851a77ca85d64c47f10b4ee8ac2aaff49b0a5608691cf1435e  app/packages/server/src/utils/worktree.test.ts
 20b208c11a6a2d6e8c2f1b52af673d4fae32d260a3b9931046e0c0b6af97b7da  app/packages/server/tsconfig.scripts.json
