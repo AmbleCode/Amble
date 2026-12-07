@@ -830,6 +830,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/sidebar-nav/model.test.ts`
 - `packages/app/src/sidebar-nav/model.ts`
 - `packages/app/src/sidebar-selection/internal/sidebar-selection-host.tsx`
+- `packages/app/src/sidebar-selection/internal/workspace-selection-toast.tsx`
 - `packages/app/src/stores/add-project-flow-store.ts`
 - `packages/app/src/stores/create-flow-store.test.ts`
 - `packages/app/src/stores/create-flow-store.ts`

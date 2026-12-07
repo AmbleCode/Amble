@@ -2468,9 +2468,8 @@ badf32e45e3af1434948ad5e0337d351b383f7ad8f4beed83af66ca27db5f1f8  app/packages/a
 7bb23b3d5f09d898d91cfa606f905646365235c0fff02023fd92d61ec034f006  app/packages/app/src/sidebar-selection/internal/selection-state.test.ts
 916926714c0efbd7231680959bf97b7fb9cc72a680915106a3206d6c74035d80  app/packages/app/src/sidebar-selection/internal/selection-state.ts
 4e6f21210f5c96833c2d4f128fd5196d7c45617e69b7f073b09fc231181d5be7  app/packages/app/src/sidebar-selection/internal/selection-store.ts
-b2f16618484981d693f79d58c7c9c02668808de70c6ee9b6611ab29d016ef435  app/packages/app/src/sidebar-selection/internal/sidebar-selection-host.browser.test.tsx
+66d175e1b8d59323b790b784a07cf7baaec7a1e63747cb469f4e0299e955d804  app/packages/app/src/sidebar-selection/internal/sidebar-selection-host.browser.test.tsx
 9e2239951b5b51ae5c25b20efcc98f038700774ccb9e8ad69da63fa67b7c022b  app/packages/app/src/sidebar-selection/internal/workspace-selection-press.ts
-81d7ea7313bc4f3d6534bca997013d22a6bf024e0e031256e1c8eec0ad7e66f4  app/packages/app/src/sidebar-selection/internal/workspace-selection-toast.tsx
 f4452c4d9a3dd6e57e8ed9c3be5a1122e6b951ad0a1b363461e29bdc5248778e  app/packages/app/src/storage/validated-persist-storage.test.ts
 fd8ce2df850836a712c3f40a3492ce33d13684b02b5106764f9a39ced30ffe13  app/packages/app/src/storage/validated-persist-storage.ts
 a5d6ff0d82ad4ef0f70fe2b5557969f3c65ace3fa472004f4ba9c33243f1a574  app/packages/app/src/storage/validated-storage.test.ts
