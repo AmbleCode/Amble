@@ -112,6 +112,7 @@ import {
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useForkAgent } from "@/hooks/use-fork-agent";
+import { useForkAllowed } from "@/hooks/fork-chat-destination";
 import { getIsElectron, isWeb } from "@/constants/platform";
 import { openUrlInBrowserTab } from "@/desktop/browser/open-url-in-browser-tab";
 import { useLocalWebPreviewLinks } from "@/features/app-development/app-preview/links";
@@ -418,6 +419,8 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
     );
     const streamHead = providedStreamHead ?? sessionStreamHead;
     const forkAgent = useForkAgent({ serverId: resolvedServerId, toast, readOnly });
+    // Read-only panes and one-chat surfaces (a Bot's chat) never offer Fork.
+    const forkAllowed = useForkAllowed(readOnly);
     const supportsAgentForkContextCursor = useSessionStore(
       (state) =>
         state.sessions[resolvedServerId]?.serverInfo?.features?.agentForkContextCursor === true,
@@ -794,7 +797,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             hasOlderHistory={hasOlderHistory}
           >
             <UserMessage
-              onRewindAlternative={readOnly ? undefined : handleForkInFlightTurn}
+              onRewindAlternative={forkAllowed ? handleForkInFlightTurn : undefined}
               itemId={item.id}
               serverId={resolvedServerId}
               agentId={agentId}
@@ -824,7 +827,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         activeSegmentStartSeq,
         context.capabilities,
         onOpenWorkspaceFile,
-        readOnly,
+        forkAllowed,
         handleForkInFlightTurn,
         agentId,
         client,
@@ -1132,13 +1135,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           turnIndent: getTurnIndent(layoutItem),
           strategy: streamRenderStrategy,
           supportsTimelineCursor: supportsAgentForkContextCursor,
-          onForkAssistantTurn: readOnly ? undefined : handleForkAssistantTurn,
+          onForkAssistantTurn: forkAllowed ? handleForkAssistantTurn : undefined,
         });
       },
       [
         getTurnIndent,
         handleForkAssistantTurn,
-        readOnly,
+        forkAllowed,
         renderStreamItemContent,
         streamRenderStrategy,
         supportsAgentForkContextCursor,
@@ -1168,14 +1171,14 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             host={bottomTurnFooterHost}
             strategy={streamRenderStrategy}
             supportsTimelineCursor={supportsAgentForkContextCursor}
-            onForkAssistantTurn={readOnly ? undefined : handleForkAssistantTurn}
-            onForkInFlightTurn={readOnly ? undefined : handleForkInFlightTurn}
+            onForkAssistantTurn={forkAllowed ? handleForkAssistantTurn : undefined}
+            onForkInFlightTurn={forkAllowed ? handleForkInFlightTurn : undefined}
           />
         ) : null,
       [
         handleForkAssistantTurn,
         handleForkInFlightTurn,
-        readOnly,
+        forkAllowed,
         isTurnActive,
         baseRenderModel.turnTiming.runningStartedAt,
         bottomTurnFooterHost,
