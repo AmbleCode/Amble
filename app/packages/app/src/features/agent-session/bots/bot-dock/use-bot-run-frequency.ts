@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { createHostBackgroundWorkModel } from "@/background-work";
+import { createHostBackgroundWorkModel } from "@/background-work/host";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import { useHostFeature } from "@/runtime/host-features";
 import {
