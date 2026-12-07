@@ -87,7 +87,7 @@ const dockerfileLanguage = legacy(() => dockerFile);
 // Console transcript support (only `$ ` prompt lines are highlighted) contains Apache-2.0 work
 // by keefeere (Chechulin Serhii). Modified by Amble. The plain shell and Dockerfile languages
 // are defined above.
-const consoleLanguage = legacy(() => ({
+const consoleLanguage = once(() => StreamLanguage.define({
   startState(indentUnit) {
     return { command: false, indentUnit, shellState: shell.startState?.(indentUnit) };
   },
