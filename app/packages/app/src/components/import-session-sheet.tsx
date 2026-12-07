@@ -1176,7 +1176,17 @@ export function ImportSessionSheet({
       });
       return { agent, target, generation: importGeneration, queryRoot: sessionsQueryRoot };
     },
-    [client, cwd, scopeCwd, t, workspaceId, importGeneration, isCurrentImport, sessionsQueryRoot],
+    [
+      client,
+      cwd,
+      scopeCwd,
+      t,
+      workspaceId,
+      newWorkspace,
+      importGeneration,
+      isCurrentImport,
+      sessionsQueryRoot,
+    ],
   );
 
   const importMutation = useMutation({
