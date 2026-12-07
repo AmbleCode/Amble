@@ -209,13 +209,16 @@ try {
       return session;
     });
 
-    // Exit a provider with an active turn, while the host is up, to prove failure
-    // reporting remains active. An idle ACP process exit is not a failure.
+    // Exit just this provider during a turn while the host is up to prove failure reporting
+    // remains active. An idle exit of a resumable session closes cleanly instead.
     await daemon.client.sendMessage(crashing.id, "Hold the turn open.");
+    // Wait for the provider itself to log the prompt, not just for the agent to report running.
     await waitFor(async () => {
-      const { agent } = (await daemon!.client.fetchAgent(crashing.id)) ?? {};
-      if (agent?.status === "running") return agent;
-    }, "crashing ACP turn did not start");
+      const events = await readEvents();
+      return events.find(
+        (event) => event.type === "prompt" && event.sessionId === sessions[2].sessionId,
+      );
+    }, "crashing provider did not receive its prompt");
     process.kill(sessions[2].pid, "SIGTERM");
     await waitFor(async () => {
       const { agent } = (await daemon!.client.fetchAgent(crashing.id)) ?? {};
