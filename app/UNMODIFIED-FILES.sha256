@@ -5033,11 +5033,11 @@ c56c28df3455a8874d0405ec0a4a7ad91b1dcf709201a1883aaa4411e9285e17  app/packages/s
 8e138b6ed213968d575218e1f6b0f2d2516161668e91bc5c2e595535260c65f9  app/packages/server/src/server/file-explorer/observer.test.ts
 16942afe53ddc9525d93930ecf61247e83c85f55cafb4ecf59d78e43ca68801c  app/packages/server/src/server/file-explorer/observer.ts
 cea3b013cb8f8d283cab2346e4ec8c7ce50ab830f7034dc09e28bb0b901e6ff4  app/packages/server/src/server/file-explorer/service.posix.test.ts
-fcc725518ba0f15d88b8a9b78009c9fbac3cb720259469b0f5d3d9067bb5e9f1  app/packages/server/src/server/file-observer/index.test.ts
+9e209327244660da4c5a13de5d30499c7cbce85d4ea8e218dad2c34f3db65e12  app/packages/server/src/server/file-observer/index.test.ts
 71f56630b6b7d89d8fa7d9885117f7722b53b86cba346948081ccea0f8aef279  app/packages/server/src/server/file-observer/index.ts
 693ba5fde2e4fba877556837a6c25b509647571ae21bfa94eba04e4d1d84f599  app/packages/server/src/server/file-observer/internal/contracts.ts
 b6d8b6c1606f45231ba1f8d0fbbc57c72e3b6394d2847ba2651e27742dc88b70  app/packages/server/src/server/file-observer/internal/linux.test.ts
-5380fa385e278cd5ef92030f5c03ca5fa3c2f7929338e7e6e322e4286ea8587d  app/packages/server/src/server/file-observer/internal/linux.ts
+2a9d93cc52b1116e2d6b4801a242897224a14f722f44b34a143412327974da0a  app/packages/server/src/server/file-observer/internal/linux.ts
 b44099773cb7eff98b2a38e5c8f5e8fb2f10a71b39094449bfe92ee6a8211622  app/packages/server/src/server/file-observer/internal/native-recursive.test.ts
 bf86843f7d925640e5327af3f93b537a57c76b97c1acb5042029f0225fa915e8  app/packages/server/src/server/file-observer/internal/observation.test.ts
 218a6ef9710d1f4229d279ee0488537e50933f8575fe27cc7b89afe80909fd25  app/packages/server/src/server/file-observer/internal/paths.test.ts
