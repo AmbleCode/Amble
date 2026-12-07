@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useReducer, useState, type ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { CalendarClock } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";

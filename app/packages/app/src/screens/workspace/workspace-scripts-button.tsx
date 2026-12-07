@@ -8,8 +8,9 @@ import {
   type ReactElement,
 } from "react";
 import type { GestureResponderEvent } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useMutation } from "@tanstack/react-query";
 import {

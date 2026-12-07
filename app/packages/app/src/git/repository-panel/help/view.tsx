@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  Pressable,
   ScrollView,
   Text,
   View,
   type LayoutChangeEvent,
   type PressableStateCallbackType,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
