@@ -51,12 +51,23 @@ export function parseReleaseArguments(args, currentVersion) {
   return options;
 }
 
+// A PowerShell 7 caller exports its own module path, and Windows PowerShell then cannot load
+// its built-in modules. Without the variable it rebuilds its default.
+export function windowsPowerShellEnvironment(env) {
+  return Object.fromEntries(
+    Object.entries(env).filter(([name]) => name.toLowerCase() !== 'psmodulepath'),
+  );
+}
+
 function run(program, args, options = {}) {
   const result = spawnSync(program, args, {
     encoding: 'utf8',
     windowsHide: true,
     shell: false,
     ...options,
+    ...(program === 'powershell.exe'
+      ? { env: windowsPowerShellEnvironment(options.env ?? process.env) }
+      : {}),
   });
   if (result.error || result.status !== 0) {
     // Do not echo subprocess output: it may include account details or credential-bearing URLs.

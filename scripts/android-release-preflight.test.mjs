@@ -290,3 +290,31 @@ test('both Mac build steps let the packaging audit resolve the app modules', () 
     assert.ok(step.includes('NODE_PATH: ${{ github.workspace }}/app/node_modules'), name);
   }
 });
+
+test('the Windows candidate build gets the web export memory settings', () => {
+  const text = readFileSync(
+    new URL('../.github/workflows/foundation-windows-test.yml', import.meta.url),
+    'utf8',
+  );
+  assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
+  assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
+});
+
+test('the packaged image smoke uses the long form of the temporary directory', () => {
+  const smoke = readFileSync('app/packages/desktop/e2e/packaged-image-smoke.js', 'utf8');
+  assert.ok(smoke.includes('const temporaryParent = fs.realpathSync.native(os.tmpdir());'));
+});
+
+test('the bundled macOS Ruby is installed outside the runner home folder', () => {
+  const mac = readFileSync(new URL('../.github/workflows/foundation-macos-test.yml', import.meta.url), 'utf8');
+  assert.ok(mac.includes('ruby_prefix=/private/tmp/amble-ruby'));
+  assert.ok(mac.includes('--ruby-dir "$ruby_prefix"'));
+  assert.ok(!mac.includes('$RUNNER_TEMP/amble-ruby"'));
+});
+
+test('the macOS legal audit requires the same notices as the other desktop audits', async () => {
+  const { legalNames } = await import('./lib/foundation-desktop-candidate.mjs');
+  const mac = readFileSync(new URL('../.github/workflows/foundation-macos-test.yml', import.meta.url), 'utf8');
+  const listed = mac.split('const names = [')[1].split('].sort();')[0];
+  assert.deepEqual(listed.split(',').map((name) => name.slice(1, -1)).sort(), [...legalNames].sort());
+});

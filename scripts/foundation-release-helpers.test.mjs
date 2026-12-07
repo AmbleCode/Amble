@@ -13,6 +13,7 @@ import {
   releaseArguments,
   assertPublicReleaseRepository,
   releaseRepository,
+  windowsPowerShellEnvironment,
 } from './foundation-release-helpers.mjs';
 
 test('a Windows executable must carry the Amble display name, not a legacy one', () => {
@@ -245,3 +246,10 @@ test('staging rejects unversioned, private and mismatched Windows installer name
 // and its helper exports remain because the foundation packaging scripts consume
 // `verifyWindowsUnsigned` / `assertPublicReleaseRepository`; the foundation release
 // workflow has its own coverage in `scripts/foundation-non-apple-release.test.mjs`.
+
+test('Windows PowerShell does not inherit the caller module path', () => {
+  assert.deepEqual(
+    windowsPowerShellEnvironment({ PSModulePath: 'a', psmodulepath: 'b', SystemRoot: 'c' }),
+    { SystemRoot: 'c' },
+  );
+});
