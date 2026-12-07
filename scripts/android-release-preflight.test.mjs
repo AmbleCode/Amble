@@ -217,3 +217,25 @@ test('the Linux desktop export has the heap and worker limit its web bundle need
   assert.ok(text.includes("NODE_OPTIONS: '--max-old-space-size=8192'"));
   assert.ok(text.includes("LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'"));
 });
+
+test('post-build verification admits exactly the reviewed native module output folders', () => {
+  const text = readFileSync(new URL('./lib/foundation-android-candidate.mjs', import.meta.url), 'utf8');
+  const block = text.slice(text.indexOf('const moduleOutputRoots'), text.indexOf('function verifyModuleOutput'));
+  const roots = [...block.matchAll(/(?:modules\/([a-z-]+)|app\/packages\/([a-z-]+))\/android\/(build|\.cxx)/g)].map(
+    (match) => `${match[1] ?? match[2]}/${match[3]}`,
+  );
+  assert.deepEqual(roots.sort(), [
+    'amble-client-preview/build',
+    'amble-wake/build',
+    'expo-two-way-audio/build',
+    'paseo-diff-prototype/.cxx',
+    'paseo-diff-prototype/build',
+    'paseo-display-metrics/build',
+    'paseo-hardware-keyboard/build',
+    'paseo-native-trace/build',
+    'paseo-press-feedback/build',
+    'paseo-scroll/build',
+    'paseo-terminal/build',
+    'react-native-enriched-markdown/build',
+  ]);
+});
