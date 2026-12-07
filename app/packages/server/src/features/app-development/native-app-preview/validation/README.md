@@ -69,16 +69,16 @@ refusal or a pass; update the expectation on purpose), `regressed` (the run fail
 `no-expectation` (not yet observed, never a pass). Ranking is passes over refused over fails; at
 the same rank, stopping later is better. Nothing is waived and no result is relabelled to fit.
 
-| Kind | Project | Pinned commit | Licence | Platforms | Expected today |
-| --- | --- | --- | --- | --- | --- |
-| Android native | android/architecture-samples | `ee66e1526b84` | Apache-2.0 | android | refused at detect: compileSdk 35 not installed until the person accepts the licence |
-| Android monorepo | android/compose-samples (JetNews) | `78dcce9a6eec` | Apache-2.0 | android | refused at detect: same reason |
-| Android conventions | android/nowinandroid | `2982e63cb691` | Apache-2.0 | android | refused at detect: convention plugins are not read |
-| React Native / Expo | expo/examples (stickersmash) | `32b35603121a` | MIT | android, ios | fails at install-deps: upstream peer-dependency conflict |
-| Flutter | flutter/gallery | `d12640d4b08e` | BSD-3-Clause | android, ios | refused at detect: no Flutter SDK is provided |
-| iOS SwiftUI | nalexn/clean-architecture-swiftui | `9eca97b8cfff` | MIT | ios | none recorded yet |
-| iOS with packages | pointfreeco/swift-composable-architecture (CaseStudies) | `bf66bd83f316` | MIT | ios | none recorded yet |
-| iOS workspace | SDWebImage/SDWebImage | `c3ad5e1a9bf5` | MIT | ios | refused at detect: several Xcode projects in one folder |
+| Kind                | Project                                                 | Pinned commit  | Licence      | Platforms    | Expected today                                                                      |
+| ------------------- | ------------------------------------------------------- | -------------- | ------------ | ------------ | ----------------------------------------------------------------------------------- |
+| Android native      | android/architecture-samples                            | `ee66e1526b84` | Apache-2.0   | android      | refused at detect: compileSdk 35 not installed until the person accepts the licence |
+| Android monorepo    | android/compose-samples (JetNews)                       | `78dcce9a6eec` | Apache-2.0   | android      | refused at detect: same reason                                                      |
+| Android conventions | android/nowinandroid                                    | `2982e63cb691` | Apache-2.0   | android      | refused at detect: convention plugins are not read                                  |
+| React Native / Expo | expo/examples (stickersmash)                            | `32b35603121a` | MIT          | android, ios | fails at install-deps: upstream peer-dependency conflict                            |
+| Flutter             | flutter/gallery                                         | `d12640d4b08e` | BSD-3-Clause | android, ios | refused at detect: no Flutter SDK is provided                                       |
+| iOS SwiftUI         | nalexn/clean-architecture-swiftui                       | `9eca97b8cfff` | MIT          | ios          | none recorded yet                                                                   |
+| iOS with packages   | pointfreeco/swift-composable-architecture (CaseStudies) | `bf66bd83f316` | MIT          | ios          | none recorded yet                                                                   |
+| iOS workspace       | SDWebImage/SDWebImage                                   | `c3ad5e1a9bf5` | MIT          | ios          | refused at detect: several Xcode projects in one folder                             |
 
 The two iOS rows without an expectation reach the simulator (boot passes) but have not had a
 stable run on the Mac: the Mac ran out of disk during the runs. They report `no-expectation`
