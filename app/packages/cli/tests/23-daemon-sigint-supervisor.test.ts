@@ -91,14 +91,32 @@ async function startSupervisor() {
   });
   let output = "";
   const startedWatchers = new Set<string>();
-  function captureOutput(chunk: Buffer) {
-    output = (output + chunk.toString()).slice(-32000);
+  const builtWatchers = new Set<string>();
+  let watchersBuiltBeforeWorker: string[] | undefined;
+  // Read whole lines in arrival order, so the worker line is checked against
+  // only the build lines that came before it.
+  function readLine(line: string) {
     for (const watcher of ["protocol", "client"]) {
-      if (output.includes(`[${watcher}]`)) startedWatchers.add(watcher);
+      if (!line.includes(`[${watcher}]`)) continue;
+      startedWatchers.add(watcher);
+      if (line.includes("Watching for file changes")) builtWatchers.add(watcher);
+    }
+    if (!watchersBuiltBeforeWorker && line.includes("Starting daemon worker")) {
+      watchersBuiltBeforeWorker = [...builtWatchers].sort();
     }
   }
-  child.stdout.on("data", captureOutput);
-  child.stderr.on("data", captureOutput);
+  function captureOutput(stream: NodeJS.ReadableStream) {
+    let partial = "";
+    stream.on("data", (chunk: Buffer) => {
+      const text = chunk.toString();
+      output = (output + text).slice(-32000);
+      const lines = (partial + text).split("\n");
+      partial = lines.pop() ?? "";
+      lines.forEach(readLine);
+    });
+  }
+  captureOutput(child.stdout);
+  captureOutput(child.stderr);
   try {
     await Promise.race([
       waitFor(
@@ -118,6 +136,12 @@ async function startSupervisor() {
       await waitFor(async () => {
         if (startedWatchers.size === 2) return true;
       }, "dev runner did not start both dependency watchers");
+      // A worker that starts during a watcher's first build imports half-written dist files.
+      assert.deepEqual(
+        watchersBuiltBeforeWorker,
+        ["client", "protocol"],
+        "daemon worker started before both watchers finished their first build",
+      );
     }
   } catch (error) {
     await client.close();
