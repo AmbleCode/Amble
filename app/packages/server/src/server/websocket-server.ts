@@ -121,6 +121,7 @@ import {
   type MutableDaemonConfig,
 } from "./daemon-config-store.js";
 import {
+  type RecoveredDatabaseNotice,
   type ServerInfoStatusPayload,
   type ScriptStatusUpdateMessage,
   type SessionOutboundMessage,
@@ -344,8 +345,16 @@ interface WebSocketServerConfig {
   authenticatedRoutes?: () => OwnerRoutes;
   /** Counts of corrupt store files moved aside; shown to managing sessions only. */
   storageDiagnostics?: () => { agents: number; schedules: number; managedProcesses: number };
+  /** Set when this run replaced an unreadable host database; shown to managing sessions only. */
+  recoveredDatabase?: RecoveredDatabaseNotice;
   /** Daemon-scoped peer coordination state; every session shares one runtime. */
   peerRuntime?: PeerRuntime;
+}
+
+/** A session that may manage the daemon or write to workspaces; it sees host-local details. */
+function isManagingSession(session: Session): boolean {
+  const permissions = session.getPermissions();
+  return permissions.includes("daemon.manage") || permissions.includes("workspace.write");
 }
 
 type WebSocketRuntimeMetrics = SessionRuntimeMetrics & CheckoutDiffMetrics;
@@ -853,6 +862,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly computerUse: ComputerUseService | undefined;
   private readonly messageReactions: WebSocketServerConfig["messageReactions"];
   private readonly authenticatedRoutes: (() => OwnerRoutes) | undefined;
+  private readonly recoveredDatabase: RecoveredDatabaseNotice | undefined;
   private readonly storageDiagnostics:
     | (() => { agents: number; schedules: number; managedProcesses: number })
     | undefined;
@@ -1036,6 +1046,7 @@ export class VoiceAssistantWebSocketServer {
     this.messageReactions = wsConfig.messageReactions;
     this.authenticatedRoutes = wsConfig.authenticatedRoutes;
     this.storageDiagnostics = wsConfig.storageDiagnostics;
+    this.recoveredDatabase = wsConfig.recoveredDatabase;
     this.peerRuntime = wsConfig.peerRuntime;
     this.connectionLifecycle = wsConfig.startPaused === true ? "starting" : "accepting";
     this.serverId = serverId;
@@ -3450,13 +3461,17 @@ export class VoiceAssistantWebSocketServer {
       quarantinedRecords: { agents: number; schedules: number; managedProcesses: number };
     };
   } {
-    const permissions = session.getPermissions();
-    const managing =
-      permissions.includes("daemon.manage") || permissions.includes("workspace.write");
-    if (!this.storageDiagnostics || !managing) return {};
+    if (!this.storageDiagnostics || !isManagingSession(session)) return {};
     const { agents, schedules, managedProcesses } = this.storageDiagnostics();
     if (agents + schedules + managedProcesses === 0) return {};
     return { storage: { quarantinedRecords: { agents, schedules, managedProcesses } } };
+  }
+
+  /** COMPAT(recoveredDatabase): names a folder, so it goes to managing sessions only. */
+  private recoveredDatabaseFor(session: Session): { recoveredDatabase?: RecoveredDatabaseNotice } {
+    return this.recoveredDatabase && isManagingSession(session)
+      ? { recoveredDatabase: this.recoveredDatabase }
+      : {};
   }
 
   private buildServerInfoStatusPayload(session: Session): ServerInfoStatusPayload {
@@ -3483,6 +3498,7 @@ export class VoiceAssistantWebSocketServer {
       permissions: session.getPermissions(),
       ...this.authenticatedRoutes?.(),
       ...this.storageDiagnosticsFor(session),
+      ...this.recoveredDatabaseFor(session),
       // COMPAT(desktopManaged): added in v0.1.X, remove optional parsing after 2027-01-16.
       desktopManaged: this.daemonRuntimeConfig?.desktopManaged === true,
       // COMPAT(cloud-location): added in v0.1.9, remove after 2027-06-30. Display-only.

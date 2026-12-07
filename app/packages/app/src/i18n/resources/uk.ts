@@ -22,6 +22,7 @@ import { replySpeedResources } from "./reply-speed";
 import { messageReactionsResources } from "./message-reactions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -7900,6 +7901,7 @@ export const uk = mergeResources(
       watchCompanion: watchCompanionResources.uk,
       voicePreview: voicePreviewResources.uk,
       appBadge: appBadgeResources.uk,
+      recoveredDatabase: recoveredDatabaseResources.uk,
     },
   ),
 );

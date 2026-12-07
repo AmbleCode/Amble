@@ -6014,6 +6014,31 @@ const ServerCapabilitiesFromUnknownSchema = z
     return parsed.data;
   });
 
+/** What the daemon kept when it replaced an unreadable host database; carried by `server_info`. */
+export const RecoveredDatabaseNoticeSchema = z
+  .object({
+    recoveredAt: z.string().min(1).max(40),
+    /** Absolute path of the untouched copy of the unreadable file. */
+    quarantinedTo: z.string().min(1).max(4096),
+    /** The copy could be opened as a database at all. */
+    readable: z.boolean(),
+    restored: z.number().int().nonnegative(),
+    unreadable: z.number().int().nonnegative(),
+    tables: z
+      .array(
+        z
+          .object({
+            name: z.string().min(1).max(128),
+            restored: z.number().int().nonnegative(),
+            unreadable: z.number().int().nonnegative(),
+          })
+          .strict(),
+      )
+      .max(32),
+  })
+  .strict();
+export type RecoveredDatabaseNotice = z.infer<typeof RecoveredDatabaseNoticeSchema>;
+
 export const ServerInfoStatusPayloadSchema = z
   .object({
     status: z.literal("server_info"),
@@ -6050,6 +6075,10 @@ export const ServerInfoStatusPayloadSchema = z
       })
       .strict()
       .optional(),
+    // COMPAT(recoveredDatabase): added in v0.2.5, optional so older daemons and clients keep
+    // parsing. Present only after this daemon replaced an unreadable host database; sent to managing
+    // sessions only because it names a folder. Remove the optional parsing after 2027-12-07.
+    recoveredDatabase: RecoveredDatabaseNoticeSchema.optional(),
     // COMPAT(studioLocalPreview): authenticated public metadata; the fixed IPC
     // route still requires a fresh target-bound proof. Older hosts omit it.
     studioLocalPreview: z

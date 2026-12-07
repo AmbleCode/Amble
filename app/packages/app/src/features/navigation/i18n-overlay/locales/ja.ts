@@ -22,6 +22,7 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -35,6 +36,7 @@ export const jaDelta = {
   reactions: messageReactionsResources.ja,
   computerControl: computerControlResources.ja,
   appBadge: appBadgeResources.ja,
+  recoveredDatabase: recoveredDatabaseResources.ja,
   shareIn: shareInResources["ja"],
   sharedChat: sharedChatResources["ja"],
   dangerousCommands: dangerousCommandsResources["ja"],
