@@ -5400,7 +5400,6 @@ ac354686e99cf350ddd6c04379c9978a0a573ab735eff478058213ce669bb714  app/patches/@g
 a52a31a2bb6271c3d6c3df29ad5f9f58814a4d10029dfe6d3d093ac0a5b13216  app/patches/@opencode-ai+sdk+1.14.46.patch
 fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/node-pty+1.2.0-beta.15.patch
 11099a53b685b54f14e061a4967d9b532c5b1e22e58c63d6759a109566e12b16  app/patches/react-dom+19.2.3.patch
-03ffd9fa48ce3af3451fb50cada4cad40344baec23f1c651d01b756cb12134d7  app/patches/react-native+0.86.3.patch
 be72c502396a1353f35453ea61c5412e3cab7e17574faaae54f65619465535da  app/patches/react-native-draggable-flatlist+4.0.3.patch
 4e1780af979b5bcad01a9d24811367892f0578cfdff0141460b8e57cec61244c  app/patches/react-native-gesture-handler+2.32.0.patch
 1b81bb7770fa3c8b33b4bbf49923a151dce02852c692f9a524ced1469c4d60ac  app/patches/react-native-reanimated+4.5.5.patch
