@@ -105,6 +105,12 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
+    // host that does not advertise the feature.
+    "schedule/create":
+      "COMPAT(scheduleAtReset): client/daemon-client-core.ts assertCadenceSupported",
+    "schedule/update":
+      "COMPAT(scheduleAtReset): client/daemon-client-core.ts assertCadenceSupported",
     // COMPAT(botLiveBrowserHelpCancel): the help row offers Cancel only when the host advertises
     // features.botLiveBrowserHelpCancel (bots/timeline/row.tsx:174), so a 0.2.3 host never
     // receives the newer `cancel` action; the rest of this request is already older syntax.
@@ -112,6 +118,22 @@ describe("current -> previous release", () => {
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(scheduleAtReset): a peer without the capability never receives an "atReset" schedule.
+    // schedule-session.ts filters the list, checks inspect, and refuses the others before replying.
+    "schedule/create/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/inspect/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/list/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/pause/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/resume/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/run-once/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/update/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
     // COMPAT(timelineProviderSwitches): session.ts supportsTimelineItem drops provider_switch
     // items for a source without the capability, for both live agent_stream events and
     // fetch_agent_timeline_response pages.
@@ -169,6 +191,29 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];
+
+  test("a schedule message differs from the previous release only by the usage-reset cadence", () => {
+    // Drop just the new cadence branch: every schedule message must then be readable by 0.2.3.
+    const withoutAtReset = (schema: unknown) =>
+      JSON.parse(JSON.stringify(schema), (_key, value) =>
+        Array.isArray(value)
+          ? value.filter((item) => item?.properties?.type?.const !== "atReset")
+          : value,
+      );
+    const incompatible = [
+      compareMessageUnions(
+        withoutAtReset(currentToLegacy(toInputJsonSchema(SessionInboundMessageSchema))),
+        schemas.inbound,
+      ),
+      compareMessageUnions(
+        withoutAtReset(currentToLegacy(toInputJsonSchema(SessionOutboundMessageSchema))),
+        schemas.outbound,
+      ),
+    ].flatMap((result) =>
+      result.incompatible.filter((entry) => entry.type.startsWith("schedule/")),
+    );
+    expect(incompatible).toEqual([]);
+  });
 
   test("requests the current client sends are accepted by the previous host's validators", () => {
     const result = compareMessageUnions(
