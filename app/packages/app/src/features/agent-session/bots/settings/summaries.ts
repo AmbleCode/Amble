@@ -1,6 +1,6 @@
 import type { BotsCapabilityPolicy, Dot, Space } from "../model";
 
-/** "3 chats", "1 chat", or the given word for none. The row summaries share one vocabulary. */
+/** "3 chats", "1 chat", or the given word for none. Same words OpenBot's row summaries use. */
 export function countLabel(count: number, one: string, many: string, none: string): string {
   if (count === 0) return none;
   return `${count} ${count === 1 ? one : many}`;

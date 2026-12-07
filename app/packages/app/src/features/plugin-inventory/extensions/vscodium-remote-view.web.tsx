@@ -162,7 +162,7 @@ function failureMessage(code: string, t: (key: string) => string): string {
   switch (code) {
     case "PREVIEW_ACCESS_UNAVAILABLE":
       return t(
-        "The VSCodium IDE isn't ready on that computer. Install it from Settings > Plugins there and close any IDE window it has open, then retry.",
+        "The VSCodium IDE isn't ready on that computer. Install it from Settings > Add-ons there and close any IDE window it has open, then retry.",
       );
     case "PREVIEW_ACCESS_DENIED":
       return t("Your access doesn't include this project's IDE.");
