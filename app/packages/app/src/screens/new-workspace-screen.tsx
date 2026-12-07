@@ -54,6 +54,7 @@ import {
   useBotsChatCreation,
 } from "@/features/agent-session/bots/draft-policy/index";
 import { withConversationContextAttachments } from "./new-workspace/context-attachment";
+import { useDraftLaunchChoice } from "./new-workspace/launch-choice";
 import type { HostProfile } from "@/types/host-connection";
 import {
   navigateToWorkspace,
@@ -699,7 +700,7 @@ function buildComposerConfig(input: {
   workspaceDirectory: string | null;
   sourceDirectory: string | null;
   initialSetup?: WorkspaceDraftTabSetup | null;
-}): Parameters<typeof useAgentInputDraft>[0]["composer"] {
+}): NonNullable<Parameters<typeof useAgentInputDraft>[0]["composer"]> {
   const { serverId, workspaceDirectory, sourceDirectory, initialSetup } = input;
   const workingDir = workspaceDirectory || sourceDirectory || undefined;
   return {
@@ -1199,14 +1200,18 @@ export function NewWorkspaceScreen({
     () => resolveVisibleDraftContextScopeKeys({ isDraftHandoffActive, draftContextScopeKey }),
     [draftContextScopeKey, isDraftHandoffActive],
   );
+  const launchChoice = useDraftLaunchChoice(draftId, selectedServerId);
   const chatDraft = useAgentInputDraft({
     draftKey,
-    composer: buildComposerConfig({
-      serverId: selectedServerId,
-      workspaceDirectory: workspace?.workspaceDirectory ?? null,
-      sourceDirectory: selectedSourceDirectory,
-      initialSetup: forkDraftSetup?.setup,
-    }),
+    composer: {
+      ...buildComposerConfig({
+        serverId: selectedServerId,
+        workspaceDirectory: workspace?.workspaceDirectory ?? null,
+        sourceDirectory: selectedSourceDirectory,
+        initialSetup: forkDraftSetup?.setup,
+      }),
+      initialProfile: launchChoice.profile,
+    },
   });
   const composerState = chatDraft.composerState;
   const botsChat = useBotsChatCreation({
@@ -1561,7 +1566,10 @@ export function NewWorkspaceScreen({
               "This message was not sent because its composer closed while it was being prepared. Send it again. NEW_WORKSPACE_SUBMIT_INTERRUPTED",
             );
         }
-        await composerState?.persistFormPreferences();
+        if (launchChoice.holds(composerState))
+          throw new Error("The saved model settings for this chat are not applied yet.");
+        // A choice saved for this draft does not become the person's usual preference.
+        if (!launchChoice.profile) await composerState?.persistFormPreferences();
         await updateFormPreferences({ launchTarget });
         if (!beforeSubmit && isEmptyWorkspaceSubmission(payload)) {
           setPendingAction("empty");
@@ -1633,6 +1641,7 @@ export function NewWorkspaceScreen({
       botsChat,
       composerState,
       composerSubmitDisabled,
+      launchChoice,
       beforeSubmit,
       onSubmissionStart,
       onConversationOpened,
@@ -1907,7 +1916,9 @@ export function NewWorkspaceScreen({
       submitButtonTestID="workspace-create-submit"
       submitIcon="return"
       isSubmitLoading={isPending}
-      isSubmitDisabled={botsChat.submitDisabled(composerSubmitDisabled)}
+      isSubmitDisabled={botsChat.submitDisabled(
+        launchChoice.submitDisabled(composerSubmitDisabled, composerState),
+      )}
       waitForForgeAutoAttachOnSubmit
       submitBehavior="preserve-and-lock"
       blurOnSubmit={true}
@@ -1934,6 +1945,7 @@ export function NewWorkspaceScreen({
     return (
       <LibraryChatComposer fullscreen={isComposerFullscreen} errorMessage={errorMessage}>
         {composerHeader}
+        {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
         {composer}
       </LibraryChatComposer>
@@ -1949,6 +1961,7 @@ export function NewWorkspaceScreen({
         onImportSession={importSession.open}
       >
         {composerHeader}
+        {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
         {composer}
       </NewWorkspaceLayout>

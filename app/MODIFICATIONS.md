@@ -414,6 +414,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/draft/create-flow.test.ts`
 - `packages/app/src/composer/draft/create-flow.ts`
 - `packages/app/src/composer/draft/input-draft-core.ts`
+- `packages/app/src/composer/draft/input-draft.ts`
 - `packages/app/src/composer/draft/workspace-tab.tsx`
 - `packages/app/src/composer/halves-model.ts`
 - `packages/app/src/composer/index.tsx`
