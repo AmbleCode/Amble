@@ -15,6 +15,11 @@ on:
     branches: [main]
     paths: [app/packages/app/amble-version.json]
   workflow_dispatch:
+    inputs:
+      watch_companion:
+        description: Include the Apple Watch app in the iOS build (TestFlight testing)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -172,6 +177,8 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       IOS_BUILD_NUMBER: ${{ needs.ios-number.outputs.build_number }}
       IOS_DISTRIBUTION: app-store
+      # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
+      LYRE_WATCH_COMPANION: ${{ inputs.watch_companion && '1' || '' }}
       # Xcode 26.5 is pinned; the repository variable can select another installed compiler.
       # The iPhoneOS SDK gate below is mandatory either way.
       AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_26.5.app/Contents/Developer' }}
@@ -214,6 +221,8 @@ jobs:
           IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
           IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
           IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
+          IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ inputs.watch_companion && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.watch_companion && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
         run: python3 scripts/apple-signing.py install
       - name: Install the locked CocoaPods toolchain outside source
         run: |
