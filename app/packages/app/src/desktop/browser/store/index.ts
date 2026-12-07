@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BrowserAutomationBrowserIdSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { BrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
@@ -14,6 +15,7 @@ import {
   type BrowserRoutingMode,
   type BrowserViewport,
   createBrowserRecord,
+  createFixedBrowserViewport,
   normalizeBrowserIndexState,
   normalizeBrowserUrl,
   removeBrowserFromIndex,
@@ -41,7 +43,10 @@ interface BrowserStoreState extends BrowserIndexState {
   }) => string;
   updateBrowser: (browserId: string, patch: BrowserRecordPatch) => void;
   restorePrivateBrowser: (input: { browserId: string; url: string; partition: string }) => void;
+  /** A manual size ends device emulation, so the page never keeps a phone identity at desktop size. */
   setBrowserViewport: (browserId: string, viewport: BrowserViewport) => void;
+  /** Sets the preset's size and records it as the emulated device; null clears emulation only. */
+  setBrowserDevice: (browserId: string, device: BrowserDevicePreset | null) => void;
   setBrowserRoutingMode: (browserId: string, routingMode: BrowserRoutingMode) => void;
   removeBrowser: (browserId: string) => void;
 }
@@ -98,7 +103,23 @@ export const useBrowserStore = create<BrowserStoreState>()(
         }));
       },
       setBrowserViewport: (browserId, viewport) => {
-        set((state) => applyBrowserPatch(state, browserId, { viewport }));
+        set((state) =>
+          applyBrowserPatch(state, browserId, { viewport, deviceEmulationId: undefined }),
+        );
+      },
+      setBrowserDevice: (browserId, device) => {
+        set((state) =>
+          applyBrowserPatch(
+            state,
+            browserId,
+            device
+              ? {
+                  viewport: createFixedBrowserViewport(device.width, device.height),
+                  deviceEmulationId: device.id,
+                }
+              : { deviceEmulationId: undefined },
+          ),
+        );
       },
       setBrowserRoutingMode: (browserId, routingMode) => {
         set((state) => applyBrowserPatch(state, browserId, { routingMode }));
