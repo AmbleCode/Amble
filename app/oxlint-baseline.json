@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 831,
+  "total": 821,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -140,34 +140,10 @@
     "extensions/video-editor/client/render/text-layout.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/shared/color-math.ts": {
-      "eslint(complexity)": 1
-    },
     "extensions/video-editor/shared/editor.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/shared/export-options.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/audio.ts": {
-      "eslint(complexity)": 2
-    },
-    "extensions/video-editor/shared/features/master-audio.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/shapes.ts": {
-      "eslint(complexity)": 1
-    },
     "extensions/video-editor/shared/features/svg.ts": {
-      "eslint(complexity)": 2
-    },
-    "extensions/video-editor/shared/features/text-animation.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/text.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/transition.ts": {
       "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/package.ts": {
