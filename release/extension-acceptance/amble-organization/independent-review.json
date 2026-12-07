@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-organization",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": []
+}

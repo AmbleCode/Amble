@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "product": "vscodium-ide",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": []
+}

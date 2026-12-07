@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-organization",
+  "version": "0.1.0-preview.1",
+  "archive": "amble-organization-0.1.0-preview.1.zip",
+  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
+  "observedAt": "2026-12-06T22:24:23.989Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"amble-organization\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"addon\",\n  \"name\": \"Amble Organization\",\n  \"description\": \"Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"amble-organization\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"addon\",\n    \"name\": \"Amble Organization\",\n    \"description\": \"Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-organization\\\\amble-organization\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs amble-organization",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:24:24.833Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:24:26.862Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload amble-organization",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable amble-organization",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable amble-organization",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove amble-organization",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                  REVISION          DIRECTORY                                                                                               ERROR                                   \namble-organization    disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

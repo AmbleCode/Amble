@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-organization",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
+  "observedAt": "2026-12-06T22:27:30.117Z",
+  "delivery": {
+    "sourceDigest": "eb60cc31cce252abc4cc51d96fc9df1dca6bb7cd66eab445169b8f8514de8dbd",
+    "deliveryState": "candidate",
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": [],
+    "memberCount": 16
+  },
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "command": "npx --no-install vitest run --root extensions/amble-organization",
+      "exit": 0,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/amble-organization\n\n\n Test Files  2 passed (2)\n      Tests  26 passed (26)\n   Start at  16:27:19\n   Duration  889ms (transform 109ms, setup 0ms, import 305ms, tests 234ms, environment 0ms)\n\n"
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\amble-organization\\tsconfig.json",
+      "exit": 2,
+      "output": "extensions/amble-organization/client/screen.tsx(2,48): error TS2307: Cannot find module '@lyre/plugin/client' or its corresponding type declarations.\r\nextensions/amble-organization/index.client.tsx(1,42): error TS2307: Cannot find module '@lyre/plugin/client' or its corresponding type declarations.\r\nextensions/amble-organization/index.client.tsx(17,18): error TS7031: Binding element 'openScreen' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(1,42): error TS2307: Cannot find module '@lyre/plugin/server' or its corresponding type declarations.\r\nextensions/amble-organization/index.server.ts(30,46): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(33,46): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(34,39): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(35,35): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(38,12): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(40,38): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(41,37): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(42,35): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(43,38): error TS7006: Parameter 'i' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(49,67): error TS7031: Binding element 'request' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(70,66): error TS7031: Binding element 'agent' implicitly has an 'any' type.\r\nextensions/amble-organization/index.server.ts(70,77): error TS7031: Binding element 'paseo' implicitly has an 'any' type.\r\nextensions/amble-organization/server/tools.ts(2,59): error TS2307: Cannot find module '@lyre/plugin/server' or its corresponding type declarations.\r\nextensions/amble-organization/server/tools.ts(104,21): error TS7006: Parameter 'input' implicitly has an 'any' type.\r\nextensions/amble-organization/server/tools.ts(130,23): error TS7006: Parameter 'input' implicitly has an 'any' type.\r\nextensions/amble-organization/server/tools.ts(154,23): error TS7006: Parameter 'input' implicitly has an 'any' type.\r\nextensions/amble-organization/shared/actions.ts(1,27): error TS2307: Cannot find module '@lyre/plugin' or its corresponding type declarations.\r\n"
+    },
+    {
+      "name": "package tests (vitest) with @lyre/plugin mapped to packages/plugin/src, as packages/app/tsconfig.json maps it",
+      "command": "npx --no-install vitest run --config <home>/Documents/GitHub/LyreEngineering/worktrees/amble-release-infra/app/.acceptance/vitest.amble-organization.config.mts",
+      "exit": 0,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/amble-organization\n\n\n Test Files  2 passed (2)\n      Tests  26 passed (26)\n   Start at  16:27:24\n   Duration  1.06s (transform 140ms, setup 0ms, import 359ms, tests 291ms, environment 0ms)\n\n"
+    },
+    {
+      "name": "TypeScript check with @lyre/plugin mapped to packages/plugin/src",
+      "command": "npx --no-install tsc --noEmit -p <home>/Documents/GitHub/LyreEngineering/worktrees/amble-release-infra/app/.acceptance/tsconfig.amble-organization.json",
+      "exit": 0,
+      "output": ""
+    }
+  ]
+}

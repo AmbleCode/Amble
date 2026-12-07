@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-notebooks",
+  "version": "0.1.0-preview.1",
+  "archive": "amble-notebooks-0.1.0-preview.1.zip",
+  "archiveSha256": "d5d5bc174a9fb98677f202ab30a4f406183700219fa778de67b383854f7161d0",
+  "observedAt": "2026-12-06T22:24:02.835Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"amble-notebooks\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-notebooks\\\\amble-notebooks\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 5,\n  \"category\": \"addon\",\n  \"name\": \"Amble Notebooks\",\n  \"description\": \"Write local Markdown notes and reference them from Amble agents.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-notebooks\\\\amble-notebooks\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"amble-notebooks\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-notebooks\\\\amble-notebooks\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 5,\n    \"category\": \"addon\",\n    \"name\": \"Amble Notebooks\",\n    \"description\": \"Write local Markdown notes and reference them from Amble agents.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-notebooks\\\\amble-notebooks\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs amble-notebooks",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:24:03.604Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:24:05.783Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload amble-notebooks",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                            REVISION          DIRECTORY                                                                                         ERROR                                   \namble-notebooks       running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable amble-notebooks",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                            REVISION          DIRECTORY                                                                                         ERROR                                   \namble-notebooks       disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable amble-notebooks",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                            REVISION          DIRECTORY                                                                                         ERROR                                   \namble-notebooks       running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove amble-notebooks",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                            REVISION          DIRECTORY                                                                                         ERROR                                   \namble-notebooks       disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-notebooks\\amble-notebooks                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

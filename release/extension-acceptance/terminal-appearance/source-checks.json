@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "product": "terminal-appearance",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "2405cfa9d130475eb1efdde2e14bad99a1eb8bc658bd1a8c12593a37a595631a",
+  "observedAt": "2026-12-06T22:25:28.094Z",
+  "delivery": {
+    "sourceDigest": "7d0d3712254b801fb6b8c6de1868dea3dc4636a79569386bc84ef46f8e22f258",
+    "deliveryState": "candidate",
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": [],
+    "memberCount": 14
+  },
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "skipped": "The package has no tests directory or vitest configuration."
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\terminal-appearance\\tsconfig.json",
+      "exit": 2,
+      "output": "extensions/terminal-appearance/client/editor.ts(10,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/editor.ts(24,18): error TS18048: 'raw' is possibly 'undefined'.\r\nextensions/terminal-appearance/client/ghostty-import.ts(13,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/preview.tsx(9,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/settings.tsx(20,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/settings.tsx(119,28): error TS7006: Parameter 'saved' implicitly has an 'any' type.\r\nextensions/terminal-appearance/client/settings.tsx(205,23): error TS7006: Parameter 'saved' implicitly has an 'any' type.\r\nextensions/terminal-appearance/index.client.tsx(1,42): error TS2307: Cannot find module '@lyre/plugin/client' or its corresponding type declarations.\r\nextensions/terminal-appearance/index.client.tsx(17,16): error TS7031: Binding element 'openSettings' implicitly has an 'any' type.\r\n"
+    },
+    {
+      "name": "TypeScript check with @lyre/plugin mapped to packages/plugin/src",
+      "command": "npx --no-install tsc --noEmit -p <home>/Documents/GitHub/LyreEngineering/worktrees/amble-release-infra/app/.acceptance/tsconfig.terminal-appearance.json",
+      "exit": 0,
+      "output": ""
+    }
+  ]
+}

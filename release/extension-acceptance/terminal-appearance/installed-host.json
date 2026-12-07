@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "terminal-appearance",
+  "version": "0.1.0-preview.2",
+  "archive": "terminal-appearance-0.1.0-preview.2.zip",
+  "archiveSha256": "2405cfa9d130475eb1efdde2e14bad99a1eb8bc658bd1a8c12593a37a595631a",
+  "observedAt": "2026-12-06T22:21:51.620Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"terminal-appearance\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-terminal-appearance\\\\terminal-appearance\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"plugin\",\n  \"name\": \"Terminal Appearance\",\n  \"description\": \"Customize terminal fonts and colors, with reviewed Ghostty imports.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-terminal-appearance\\\\terminal-appearance\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"terminal-appearance\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-terminal-appearance\\\\terminal-appearance\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"plugin\",\n    \"name\": \"Terminal Appearance\",\n    \"description\": \"Customize terminal fonts and colors, with reviewed Ghostty imports.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-terminal-appearance\\\\terminal-appearance\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs terminal-appearance",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:21:52.460Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:21:53.287Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload terminal-appearance",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \nterminal-appearance   running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable terminal-appearance",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \nterminal-appearance   disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable terminal-appearance",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \nterminal-appearance   running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove terminal-appearance",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                                    REVISION          DIRECTORY                                                                                                 ERROR                                   \nterminal-appearance   disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}
