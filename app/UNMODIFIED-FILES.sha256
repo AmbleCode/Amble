@@ -4637,8 +4637,6 @@ b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/s
 b8b8ac5e6c75745b30ee527bf95860388f638e4571ef013b4e3c89b10e1e4a25  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
 f6ca61df4425bcf56f8878db7fed7ba7048fa2dc1f8e89d3b8ad0ae78efba19a  app/packages/server/src/server/agent/providers/omp/agent.test.ts
 7c84aa72cc8bd9483bb4db4294ce431ba0cd5dd1322cb83a0947bf637bc9a584  app/packages/server/src/server/agent/providers/omp/ask.test.ts
-c08b60d87f498190f53c25b3706b2dfbb89f8865bf945eef5e92f32466c8428b  app/packages/server/src/server/agent/providers/omp/background-work-extension.test.ts
-c0cc7a4a266a7c8d098d342901a980b3796036292c64f7451cde57a2c149d888  app/packages/server/src/server/agent/providers/omp/background-work-extension.ts
 b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/server/src/server/agent/providers/omp/cli-runtime.test.ts
 9c807c6fc6b672c04ff6073160316e33d84b5963bfa5ce9a4580799b6dbaeb5b  app/packages/server/src/server/agent/providers/omp/commands.test.ts
 989c47416df6a9f532ba7ec3a0222faa718e3d00d5ea4aff5f9594271a440fed  app/packages/server/src/server/agent/providers/omp/commands.ts
@@ -4650,6 +4648,8 @@ b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/s
 23ba8add1456d740807c395ba09f0c4da3e9d66393c8dc567f1953f5e06e7a9a  app/packages/server/src/server/agent/providers/omp/history.ts
 9ca148c51b25cb0b0292e65d488a22675e23da9aee88ebe9b2a597e102e66737  app/packages/server/src/server/agent/providers/omp/host-tools.test.ts
 6118917cb69a07d58d8e85e7e6363777bb4412111846b196cb680f5a51b31e38  app/packages/server/src/server/agent/providers/omp/installation.ts
+ce8360118969e76a5f060d25f6b475b43deb66580bcbdb319b371b08ff20c94a  app/packages/server/src/server/agent/providers/omp/integration-extension.test.ts
+d4300f6196ca5690cdb2018e85bb675449ebda170f0f721255f650b9af2fbed2  app/packages/server/src/server/agent/providers/omp/integration-extension.ts
 2d079600f22851a35687f9aa902682ff31f245b09c73a3697a4c87c01fe4d647  app/packages/server/src/server/agent/providers/omp/map-omp-model.test.ts
 b19e88b74c67285efd254f651873651ede55b1db127fb7dbaa5791ed97cec3a8  app/packages/server/src/server/agent/providers/omp/map-omp-model.ts
 a52c717801b0f8a0fa40c3fcdc5e756b021adaa4b0c99f04f449edd8a31dad21  app/packages/server/src/server/agent/providers/omp/mcp-bridge.test.ts
@@ -4670,7 +4670,7 @@ f6ca9cbc4ed0a2340ae3034fff586591bd2070873fb8d9dfe617083200008158  app/packages/s
 32b91507ffd831d6979876aa45d3a030d502928e46ba61ffd68d5b9f2f440924  app/packages/server/src/server/agent/providers/omp/system-notice.test.ts
 75c8dc906e501e69d060d8aff6e08ba619a18daf329b8be71cabba9088e21c3d  app/packages/server/src/server/agent/providers/omp/system-notice.ts
 473d8aba805235275f0312e10f179fef0622f8a844d1170f0645e5787e9c401f  app/packages/server/src/server/agent/providers/omp/test-utils/echo-mcp-server.mjs
-4fce7eeb0ce570e4fd41a25db6c6553b862b46b415871795ed8f2138d908031c  app/packages/server/src/server/agent/providers/omp/test-utils/fake-omp.ts
+7addd5cff0e18b0f8184d2cae9e34673bd1a1c6baf1abf28e383ac580f611d81  app/packages/server/src/server/agent/providers/omp/test-utils/fake-omp.ts
 966d2a9c5f5276ee036654cd7481e91e35c4188645f1240f4b6d6ae9008f50c5  app/packages/server/src/server/agent/providers/omp/test-utils/omp-harness.ts
 651fa5a37d4f20652fa1d5cd99ab099c0ab3fbdea85546cda9f366b23ed713c6  app/packages/server/src/server/agent/providers/omp/todo-mapper.test.ts
 e618152797c916de3636db42e33012a593fa5f78d5346da2d5df9876799f3487  app/packages/server/src/server/agent/providers/omp/todo-mapper.ts
@@ -4937,7 +4937,7 @@ dbc1cba4073eb989c0a17122c2bf23ea9fe796406a0e19b2427fcfe68229dc60  app/packages/s
 03c470d57614d7e7639ff00f60dd00d443535d6b06447e3d5687853832438cd7  app/packages/server/src/server/daemon-e2e/model-resolution-on-init.real.e2e.test.ts
 f721bb7b1c96c47c40304aa3564d0f5a110bfdff234296aba57fea38c9960c6e  app/packages/server/src/server/daemon-e2e/model-runtime-reconcile-claude.real.e2e.test.ts
 ed392504d37c46ba587daf10aaf5bebc0916bcd548fa539ff4f6fb80b191f8aa  app/packages/server/src/server/daemon-e2e/muse.real.e2e.test.ts
-9e438eaedbf65c6e91daddbcfc83aee26b52c88c8655d37a08fd1fc2dde4e329  app/packages/server/src/server/daemon-e2e/omp.real.e2e.test.ts
+393c1a7fdb0518e4904c0174627b8de61d0b916b9cd376bcc17e9df37209db58  app/packages/server/src/server/daemon-e2e/omp.real.e2e.test.ts
 537657dc840505eeaaf197bebce90f2a0e1f4549b7f9d6492ad31edb7882ffeb  app/packages/server/src/server/daemon-e2e/open-project-missing-directory.e2e.test.ts
 73e9dd6a63bc11717f5c32104c86f8c379b5410e3899ac4f70c26d2e9c10c418  app/packages/server/src/server/daemon-e2e/opencode-custom-agents.real.e2e.test.ts
 4eaed3b3552b486d662b3db32bf8a044bc8dfd71515b1d6df8d5c24401a9072d  app/packages/server/src/server/daemon-e2e/opencode-draft-features.real.e2e.test.ts
