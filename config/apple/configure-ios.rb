@@ -143,13 +143,16 @@ end
 
 # The development client adds a local-network entry that its own build phase removes from Release
 # builds. With the watch app embedded, Xcode ran that phase before writing Info.plist, so the entry
-# survived. Declaring the built Info.plist as its input orders it afterwards.
+# survived. Declaring the built Info.plist as its input orders it afterwards. The phase also moves to
+# the end: writing Info.plist waits for the embedded watch app, so a consumer listed before that
+# embed phase would be a build cycle.
 if ENV['LYRE_WATCH_COMPANION'] == '1'
   strip = target.shell_script_build_phases.find { |phase| phase.name.to_s.include?('Strip Local Network Keys') }
   raise 'Expected the development network cleanup phase on the app target' unless strip
 
   built_info = '$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)'
   strip.input_paths = strip.input_paths.to_a + [built_info] unless strip.input_paths.to_a.include?(built_info)
+  target.build_phases.move(strip, target.build_phases.count - 1)
 end
 
 # Preserve an exact, offline legal directory in addition to Metro's runtime assets.

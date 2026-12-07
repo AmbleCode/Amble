@@ -15,6 +15,7 @@ test('a watch build runs the development network cleanup after Info.plist is wri
   const block = configure.slice(configure.indexOf('Strip Local Network Keys') - 200);
   assert.ok(block.includes("if ENV['LYRE_WATCH_COMPANION'] == '1'"));
   assert.ok(block.includes("built_info = '$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)'"));
+  assert.ok(block.includes('target.build_phases.move(strip, target.build_phases.count - 1)'));
 });
 
 test('Android producer/signing imports need no external CommonJS packages; ASAR inspection still does', () => {
