@@ -3157,7 +3157,7 @@ ec10ea52d612b5e0327151f8514995e9996608b5ce0f0450d7d008d2fc341a93  app/packages/d
 61159b4f376902ddb54ee1199727387f932612201eccbe273698adbb6d9d3445  app/packages/desktop/src/daemon/node-entrypoint-runner.test.ts
 b06366c7eadd082134c3f8d857070bfc697b240a880727935c160743d36f6734  app/packages/desktop/src/daemon/node-entrypoint-runner.ts
 73a9e5e618428c9c67f9e588ff589f15f4061002b4d47cc4f322a29c83dac006  app/packages/desktop/src/daemon/package-paths.ts
-16215f6bb5ae6c45dd866ee337c106bde85f333aa27e44534ce5cf912d1d8ecd  app/packages/desktop/src/daemon/ssh-proxy.ts
+bea184f11e175cf8828bbd454d7c876e5575568221a6036357af77a87b9f26ac  app/packages/desktop/src/daemon/ssh-proxy.ts
 00325f8b6a3b9c4e03037a7d6108c5a827ceb31c8d249b19cbdc77acd0abdf20  app/packages/desktop/src/desktop-startup.test.ts
 83ece4f0c0a341f860507839c42288b372f1feb0ae12521673393d9a48c00bf4  app/packages/desktop/src/desktop-startup.ts
 dea340ca04c655e6bd50f2770fdc79e2b01f2bef130ea6efbcb50cf5b529fa3f  app/packages/desktop/src/diagnostics/app-logs.ts
@@ -4879,7 +4879,7 @@ da1899962dbcc8b63480f4239946027813602b7ec88ba1b4fc159a3bdc580433  app/packages/s
 07326eb87a07a3b796efb8b53e403594bc62e90af6aeecef417486cd7a4d1b60  app/packages/server/src/server/command-run-hook.ts
 da115344fdfb13a27dbc50fa3e981ab21dd93871a07a10e61eb061ecebd5631d  app/packages/server/src/server/config-auth.test.ts
 019c51498411d3578338622914bcb8d0c64e409e374868d87060ac566466b098  app/packages/server/src/server/config-browser-tools.test.ts
-896f22467d78b3b799a72dc06d7253c661e43483d9e2f62a58627da6c85fbf96  app/packages/server/src/server/config-environment.test.ts
+20718ca50e1bbfdb1e159ccc7b58daf7d5606b1002de4518450d8c0a2fe94289  app/packages/server/src/server/config-environment.test.ts
 b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/server/src/server/config-git.test.ts
 29cf6577ea0ea50b05102bebf48d81caff44b0b28b930368c37c64fd39065a1e  app/packages/server/src/server/config-plugins.test.ts
 2704e0a83dc2aa914f17d193a010bc5db6d2c4f1b25851b90df184b258dc181f  app/packages/server/src/server/config-relay.test.ts
@@ -5084,7 +5084,7 @@ b3af4d05d1d811424ba6ca48cbba80a8afaed0e3ceac8166708476a9502ba2a9  app/packages/s
 d035f0d6727884bc20b8ec3b77fea5091e35eca2000e89fc969a2f698a090d47  app/packages/server/src/server/pagination/sortable-pager.test.ts
 045b3b9d56d3bd1fd1c482ad2503cd6ef477a6e23f56fa04cfe6a488c7294111  app/packages/server/src/server/pagination/sortable-pager.ts
 21ddce3eb344c375b907ed75ca2111e9c6d1aea58691b1c037c2862525c8bd2b  app/packages/server/src/server/pairing-qr.ts
-8234cfeda8babcd03bbef299480ba8c7ad971680b9ff6a9871f23d5ff3c061f6  app/packages/server/src/server/paseo-env.test.ts
+ff16c98949043f4384c48bb6c44468705aeb9dd430af38f7492c5395ac148be2  app/packages/server/src/server/paseo-env.test.ts
 ed96c9530d6584d0265798a3e9a4493989ad32e0faf9cad1a7fdba41278fa2af  app/packages/server/src/server/path-utils.ts
 c3cdde2070dcece0df0e0c03c9cf99ffcf58054c91ca0f58f6c4e1eb8b67498c  app/packages/server/src/server/persisted-config-edit.test.ts
 0fb4d142269edc90fb626b41e39f346a34266bdb76fe4fe0d22e4b9f12c6a988  app/packages/server/src/server/persistence-hooks.test.ts
@@ -5426,7 +5426,7 @@ f8c082db2f4aecf5bea06d79a02487b0734335ac3bbc89e8bbf981f3203b0eae  app/packages/s
 207369922a15c3fcbbd44e16e60d12869ae2f8e3ea07634072f050a583a2190c  app/packages/server/src/utils/spawn.launch-regression.test.ts
 95b5df6edc7eef8c4ad628d37face04b560759e56d27fa81b9cd0606a1b7bb67  app/packages/server/src/utils/spawn.percent-escape.test.ts
 461cdf5ea6ffbbe36502391312bb2ffe0161e381ee89c58f3f1f481ea3d877c8  app/packages/server/src/utils/spawn.test.ts
-f5f7676f06ea60e285f5ad9393aa42994c288cafaed03b6bdc5d9f446c5fd073  app/packages/server/src/utils/spawn.ts
+93f82cbd726d3754f3705abd23ea3cd2a19d9de8b2bcc3949e41f7b699c43a64  app/packages/server/src/utils/spawn.ts
 49e1b7508a01482c0f23d6c17be3f7b9be778dcb6ded495b1142ef1a31cf26d6  app/packages/server/src/utils/ssh-hostname.ts
 0261aab23c3d96d0894b6545e49f3750aa8f5a915eac2e73a2897d0580f33638  app/packages/server/src/utils/string-command-shell.test.ts
 27de2a6523ed1daf9fc98c3ef2c5f2c6bfdbdfef37dad19be8e8857a3e2ba79c  app/packages/server/src/utils/string-command-shell.ts
