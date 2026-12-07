@@ -4873,6 +4873,7 @@ d9205d1fe0e74b5ac4353f2d436124869acab9f9cb635d15b1a80099f25b2ec9  app/packages/s
 539ff8aaefc9ce3bb4efeb3702c8b1637818100d9ed3528b71c08a6eb1b57986  app/packages/server/src/server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts
 e7615d6aba2b455f56e7692c1102650a04a5e5420889440adb287469ccbefd32  app/packages/server/src/server/daemon-e2e/creation-status.e2e.test.ts
 0ebf8267fcc1aa1db85f6420ddf64f55e7bbffed25758f5620bd741db91b47b5  app/packages/server/src/server/daemon-e2e/daemon-restart-resume.e2e.test.ts
+e21e964858e51fb9b6c800f917b746d5c76dd531e180802d34eb96cc3b27ceec  app/packages/server/src/server/daemon-e2e/daemon-shutdown.e2e.test.ts
 7a17adbd997344f4b303102044cf9244ab5c8d9194eb249ea3e27d3510776a5e  app/packages/server/src/server/daemon-e2e/file-download.e2e.test.ts
 65ec46602300a5e4a1f4a7459620a890f16ea10ddc7bb6d3f1101f2b2b76eff1  app/packages/server/src/server/daemon-e2e/fork-background-work.e2e.test.ts
 d096ae7c932b27d9264fb9b0c9632d569547e1c8d9791a1c43e1fc75782970d0  app/packages/server/src/server/daemon-e2e/fx-fixture.cjs
