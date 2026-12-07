@@ -2953,7 +2953,7 @@ b38862d301e99f49364925b57a653915eca05181ecfa5beda0eb29879a56bad1  app/packages/c
 f6b334ba4c22eeb45f8bcb34f792b88cf47c105f1ccb4a6baeeb8d2cc31fa425  app/packages/cli/src/output/render-async.ts
 97c6b8566a1a5e8bd0414ebb0599c7f36941cb562d44f1128f099f9143576cd3  app/packages/cli/src/output/render.ts
 b2c6c0055b9aa7ce14322225f4330c34f110b59d7b88f80f75a3286debef3dd9  app/packages/cli/src/output/table.ts
-518caebb41c97b96cb13826c67b50aafe303b8e1ca4c20f41c7dc2fbcfd6f1b2  app/packages/cli/src/output/with-output.ts
+b5e44bf3e377acc04f57448ffe1495c06b48253319bcceb0b2207b47103a88f1  app/packages/cli/src/output/with-output.ts
 7228b90d52d5b338c1cf9a699e8865e84c42bcf4646ae518e089277d5d7a614d  app/packages/cli/src/output/yaml.ts
 0ac83b8a371f87ee037baf24b13f9d883d07c67cf7ce687e7c5efeae06216674  app/packages/cli/src/ssh/ssh-tunnel.ts
 98e7defc2d47916e3e0c405756c1eda9323a1993a96a2a62836bd9dcce02961d  app/packages/cli/src/utils/client-id.ts
@@ -2991,7 +2991,7 @@ cd4b936a7babc4061eb081e8e2cc5b806faa7df9b4886a1ab975dca6e0854ea5  app/packages/c
 802778a31dd2196d598ecfc52b8d49d6015e2db23ba94ac276aab8fc67130039  app/packages/cli/tests/35-daemon-worker-supervisor-disconnect.test.ts
 d34c51d5c40c96fc51ec50ef77df04a957cd3e94ab67386e634525c85071622c  app/packages/cli/tests/36-daemon-status-windows-process-lookup.test.ts
 20ace7b92f426aa592ab306e67f9fdaecc091064caa855cab5b055f76e989ebc  app/packages/cli/tests/37-hub-deploy.test.ts
-c8e1568315a3e08d8e2521e75db8fe1e3850ea65c447c97217a39329e8bbfb7c  app/packages/cli/tests/39-terminal-workspace.test.ts
+e43c3029d6a075afa2f58ee78d60c24e718afb24716470be638c4a7314606fbb  app/packages/cli/tests/39-terminal-workspace.test.ts
 2e7c074a8f798076c0470acce7db3180f6834f944cec9a61de2c121376126d03  app/packages/cli/tests/40-daemon-stale-boot-lock.test.ts
 1aa5d28b82487875479ab78e39cc2805bd3de90043a32de71f8f9f0c4ad3f9cc  app/packages/cli/tests/41-daemon-auth-command-errors.test.ts
 7183bfe9f2ef1f77f55dc4bf520490f90c9c08c0cd837ccf1ae646b6c5df981f  app/packages/cli/tests/42-agent-open.test.ts
