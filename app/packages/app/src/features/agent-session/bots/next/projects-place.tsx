@@ -29,6 +29,9 @@ export interface ProjectsPlaceProps {
   openChat(chat: DotChat): void;
   /** For what is not in the new layout yet, such as a project's shared room. */
   openInCurrent(): void;
+  /** Opens this project's settings once, as a project heading's menu asks. */
+  settingsRequest?: string | null;
+  settingsRequestHandled?(): void;
 }
 
 const noChat = () => undefined;
@@ -42,6 +45,8 @@ export function ProjectsPlace({
   showSpace,
   openChat,
   openInCurrent,
+  settingsRequest,
+  settingsRequestHandled,
 }: ProjectsPlaceProps) {
   const openTasks = useCallback(
     (_kind: "responsibilities", dotId: string) => showRoutines(dotId),
@@ -81,6 +86,8 @@ export function ProjectsPlace({
         selectSpace={showSpace}
         openProject={showSpace}
         openProjectRoom={openRoom}
+        settingsRequest={settingsRequest}
+        settingsRequestHandled={settingsRequestHandled}
       />
     </View>
   );

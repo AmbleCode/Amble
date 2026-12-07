@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react-native";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
@@ -27,6 +27,31 @@ export interface BotTileDetail {
 export const BotTileDetails = createContext<((botId: string) => BotTileDetail | undefined) | null>(
   null,
 );
+
+/** One line of the list of Bots: a Bot's tile, or a heading the frame draws between them. */
+export type BotListEntry<Bot> =
+  | { kind: "bot"; key: string; bot: Bot }
+  | { kind: "heading"; key: string; node: ReactNode };
+
+/**
+ * How the frame arranges the Bots a shared list shows: it may put headings between them (the
+ * projects the Bots belong to). Without a provider the list is the Bots, one tile each.
+ */
+export const BotListArrangement = createContext<
+  (<Bot extends { id: string }>(bots: readonly Bot[]) => BotListEntry<Bot>[]) | null
+>(null);
+
+/** The lines of the list of Bots, arranged by the frame when it provides an arrangement. */
+export function useBotListEntries<Bot extends { id: string }>(
+  bots: readonly Bot[],
+): BotListEntry<Bot>[] {
+  const arrange = useContext(BotListArrangement);
+  return useMemo(
+    () =>
+      arrange ? arrange(bots) : bots.map((bot) => ({ kind: "bot" as const, key: bot.id, bot })),
+    [arrange, bots],
+  );
+}
 
 /**
  * A Bot in the list of Bots: its face, its name, its status line and what it does. `menu` (the

@@ -41,7 +41,8 @@ import { MascotStatusProvider } from "../mascot-status";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
-import { AmbleTools } from "./amble-tools";
+import { AmbleTools, type AmbleToolRequest } from "./amble-tools";
+import { BotGroups } from "./bot-groups";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { resolveChatRoute, type ChatRoute } from "./chat-route";
@@ -654,6 +655,19 @@ function FrameBody({
     setHome(null);
     setChatsOpen(true);
   }, [leaveRoutines]);
+  // A project heading's menu: its team chat is in the Chats list; its settings are in the Projects
+  // place of Amble tools.
+  const [toolRequest, setToolRequest] = useState<AmbleToolRequest | null>(null);
+  const openTeamChat = useCallback(() => openChats(), [openChats]);
+  const editProject = useCallback(
+    (projectId: string) =>
+      setToolRequest((current) => ({
+        tool: "projects",
+        projectId,
+        key: (current?.key ?? 0) + 1,
+      })),
+    [],
+  );
   // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
   // nothing sent. The request is applied once, after the composer's draft has loaded.
   const continueTo = useCallback(
@@ -784,6 +798,7 @@ function FrameBody({
       notify={setNotice}
       showBotPanel={showBotPanel}
       showRoutines={showRoutines}
+      request={toolRequest}
     />
   ) : null;
   const column: ColumnProps = {
@@ -952,7 +967,11 @@ function FrameBody({
       </View>
     </View>
   );
-  return size === "compact" ? compactBody() : besideBody();
+  return (
+    <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
+      {size === "compact" ? compactBody() : besideBody()}
+    </BotGroups>
+  );
 }
 
 /** Once the host's first list arrives, what waits is read again from it, not kept from before. */

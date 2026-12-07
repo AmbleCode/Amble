@@ -5,7 +5,14 @@ export { AppLogo } from "./app-logo";
 export { type AppState, AppStateIcon } from "./app-state";
 export { BotFace, BotOrb } from "./bot-face";
 export { BotIntro } from "./bot-intro";
-export { BotTile, BotTileDetails, type BotTileDetail } from "./bot-tile";
+export {
+  BotListArrangement,
+  BotTile,
+  BotTileDetails,
+  useBotListEntries,
+  type BotListEntry,
+  type BotTileDetail,
+} from "./bot-tile";
 export { Card } from "./card";
 export { ChoiceList, type ChoiceListProps } from "./choice-list";
 export { cn } from "./cn";

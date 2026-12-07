@@ -683,10 +683,14 @@
     {
       "id": "R54",
       "title": "Board list and headings",
-      "status": "not-covered",
-      "basis": "",
-      "tests": ["bots:board-list-model.test.ts", "bots:project-headings/model.test.ts"],
-      "missing": "The Projects place lists projects and opens a Bot, Space or settings from them, but the board list that mixes Bots, team chats and projects in one hand-ordered list is not in the new layout."
+      "status": "partial",
+      "basis": "new-side",
+      "tests": [
+        "bots:board-list-model.test.ts",
+        "bots:project-headings/model.test.ts",
+        "bots:next/bots-list.browser.test.tsx"
+      ],
+      "missing": "The Bots list has project headings, and projects and team chats are in the Projects place and the Chats list, but one hand-ordered list mixing Bots, team chats and projects (and its drag reorder) is not in the new layout."
     },
     {
       "id": "R55",
@@ -976,13 +980,15 @@
     {
       "id": "R78",
       "title": "Project headings: fold, order, edit a Bot's projects",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "new-side",
       "tests": [
         "bots:project-headings/model.test.ts",
-        "bots:project-headings/folded-store.test.ts"
+        "bots:project-headings/folded-store.test.ts",
+        "bots:next/bots-list.browser.test.tsx"
       ],
-      "missing": "Project headings with their fold state and menu are not in the new layout's Bots list; the Projects place shows each project as a row instead."
+      "missing": "",
+      "caveat": "Headings, fold state, move and settings are in the new Bots list. The heading menu's team chat opens the Chats list, which holds every team chat."
     },
     {
       "id": "R79",

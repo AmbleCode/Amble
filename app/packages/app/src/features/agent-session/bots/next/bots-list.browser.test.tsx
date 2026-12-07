@@ -178,6 +178,7 @@ async function mount(data: DotsData, width = 1440) {
               linkedBotId={null}
               turnOff={NOTHING}
               openInCurrent={NOTHING}
+              showBotsSettings={NOTHING}
             />
           </SharedScreenTheme>
         </BottomSheetModalProvider>
@@ -366,5 +367,49 @@ describe("New Bot in the new layout", () => {
     await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
     await page.getByTestId("bots-next-new-bot-close").click();
     expect(page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
+  });
+});
+
+const projectOrder = () => dotsRepository.getSnapshot().data.projects?.map(idOf);
+const idOf = (project: { id: string }) => project.id;
+
+describe("the Bots list under project headings", () => {
+  const projects = [
+    { id: "launch", name: "Launch", spaceId: null, dotIds: ["scout"] },
+    { id: "ops", name: "Ops", spaceId: null, dotIds: ["scout"] },
+  ];
+  const headed = () => device({ projects });
+
+  it("lists a resting Bot under each project it is in, and keeps a waiting Bot above the headings", async () => {
+    await mount(headed());
+    await expect.element(page.getByTestId("bots-heading-launch")).toBeVisible();
+    await expect.element(page.getByTestId("bots-heading-ops")).toBeVisible();
+    // The writer waits on an approval, so it is not filed; the scout is listed under both.
+    expect(tileNames()).toEqual(["Writer", "Scout", "Scout"]);
+  });
+
+  it("folds a heading on this device and unfolds it again", async () => {
+    await mount(headed());
+    await page.getByTestId("bots-heading-fold-launch").click();
+    await expect.poll(tileNames).toEqual(["Writer", "Scout"]);
+    await page.getByTestId("bots-heading-fold-launch").click();
+    await expect.poll(tileNames).toEqual(["Writer", "Scout", "Scout"]);
+  });
+
+  it("moves a project's heading through the Bots store, and opens its settings", async () => {
+    dotsRepository.change((current) => ({ ...current, ...headed() }));
+    await mount(headed());
+    await page.getByTestId("bots-heading-menu-launch").click();
+    await page.getByText("botsHeadings.moveDown").click();
+    await expect.poll(projectOrder).toEqual(["ops", "launch"]);
+    await page.getByTestId("bots-heading-menu-ops").click();
+    await page.getByText("botsHeadings.settings").click();
+    await expect.element(page.getByTestId("bots-next-amble-projects")).toBeVisible();
+  });
+
+  it("is the plain list when no resting Bot is in a project", async () => {
+    await mount(device());
+    expect(document.querySelector('[data-testid^="bots-heading-"]')).toBeNull();
+    expect(tileNames()).toEqual(["Writer", "Scout"]);
   });
 });

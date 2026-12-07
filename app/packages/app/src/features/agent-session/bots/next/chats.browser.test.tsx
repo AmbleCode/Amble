@@ -301,7 +301,11 @@ describe("the Chats places", () => {
     await expect.element(page.getByText("Notes")).toBeVisible();
     // The team chat is the project, with its Coordinator working; the Coordinator's own chat is
     // not listed a second time.
-    await expect.element(page.getByText("Launch", { exact: true })).toBeVisible();
+    await expect
+      .element(
+        page.getByTestId("bots-next-conversations-place").getByText("Launch", { exact: true }),
+      )
+      .toBeVisible();
     await expect.element(page.getByText("Handed the brief to Writer")).toBeVisible();
     expect(testId("bots-next-conversations-place")?.textContent).not.toContain("Launch plan");
     expect(writes()).toEqual([]);
@@ -329,7 +333,10 @@ describe("the Chats places", () => {
   it("the team chat opens the project's Coordinator and its newest chat", async () => {
     await mount();
     await page.getByTestId("bots-next-open-chats").click();
-    await page.getByText("Launch", { exact: true }).click();
+    await page
+      .getByTestId("bots-next-conversations-place")
+      .getByText("Launch", { exact: true })
+      .click();
     await expect
       .element(page.getByTestId("fake-conversation"))
       .toHaveTextContent(COORDINATOR_AGENT);
@@ -350,7 +357,10 @@ describe("the Chats places", () => {
     bind(() => data);
     await mount(1440, data);
     await page.getByTestId("bots-next-open-chats").click();
-    await page.getByText("Launch", { exact: true }).click();
+    await page
+      .getByTestId("bots-next-conversations-place")
+      .getByText("Launch", { exact: true })
+      .click();
     await expect
       .poll(() => dotsRepository.getSnapshot().data.dots.some((row) => row.id === COORDINATOR))
       .toBe(true);

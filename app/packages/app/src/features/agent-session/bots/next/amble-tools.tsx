@@ -3,7 +3,7 @@
 // sharing). They open from one button at the Bots column's foot. Each is the page the current
 // layout shows, mounted on the same reads; nothing here asks a computer for anything new, grants
 // anything or writes anything of its own.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -28,6 +28,14 @@ export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings"
     : ["activity", "memories", "projects", "spaces", "settings", "current"];
 }
 
+/** A request to open one tool at a project, such as a project heading's settings. */
+export interface AmbleToolRequest {
+  tool: "projects";
+  projectId: string;
+  /** Changes with each request, so asking again for the same project opens it again. */
+  key: number;
+}
+
 export interface AmbleToolsProps {
   data: DotsData;
   /** The Bot the chat shows, for the call. */
@@ -48,6 +56,8 @@ export interface AmbleToolsProps {
   showBotPanel(botId: string, group?: SpecialistSettingsGroup): void;
   /** One Bot's routines. */
   showRoutines(botId: string): void;
+  /** Opens a tool at once, from outside the menu. */
+  request?: AmbleToolRequest | null;
   /** Says something in the frame's notice row. */
   notify(message: string): void;
 }
@@ -67,10 +77,21 @@ export function AmbleTools({
   notify,
   showBotPanel,
   showRoutines,
+  request = null,
 }: AmbleToolsProps) {
   const { t } = useBotsStrings();
   const [menu, setMenu] = useState(false);
   const [tool, setTool] = useState<AmbleTool | null>(null);
+  const [settingsRequest, setSettingsRequest] = useState<string | null>(null);
+  const requestKey = request?.key;
+  const requestedProject = request?.projectId;
+  useEffect(() => {
+    if (requestKey === undefined || !requestedProject) return;
+    setMenu(false);
+    setSettingsRequest(requestedProject);
+    setTool("projects");
+  }, [requestKey, requestedProject]);
+  const settingsHandled = useCallback(() => setSettingsRequest(null), []);
   const dot = botId ? (data.dots.find((row) => row.id === botId) ?? null) : null;
   const openMenu = useCallback(() => setMenu(true), []);
   const closeMenu = useCallback(() => setMenu(false), []);
@@ -220,6 +241,8 @@ export function AmbleTools({
             showSpace={showSpace}
             openChat={openSpaceChat}
             openInCurrent={openShared}
+            settingsRequest={settingsRequest}
+            settingsRequestHandled={settingsHandled}
           />
         </AdaptiveModalSheet>
       ) : null}

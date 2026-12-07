@@ -62,9 +62,9 @@ describe("the parity list", () => {
     }
   });
 
-  it("keeps the gaps the status file records as not in the new layout", () => {
-    const stillOpen = ["R54", "R78"];
-    for (const id of stillOpen) expect(row(manifest, id).status, id).toBe("not-covered");
+  it("keeps the gap the status file records for the mixed board list", () => {
+    expect(row(manifest, "R54").status).toBe("partial");
+    expect(row(manifest, "R54").missing).toContain("hand-ordered list");
   });
 
   it("records the rows that slices moved: each is covered with a proof, or says what is missing", () => {

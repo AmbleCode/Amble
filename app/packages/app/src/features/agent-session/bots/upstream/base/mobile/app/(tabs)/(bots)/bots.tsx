@@ -3,6 +3,7 @@ import { View } from "@/features/agent-session/bots/kit/compat/react-native";
 import { authClient } from "../../../src/auth";
 import {
   BotTile,
+  useBotListEntries,
   EmptyState,
   Notice,
   Refresh,
@@ -21,6 +22,7 @@ export default function Bots() {
   const bots = useLoad(queries.bots(), Boolean(session));
   const pull = usePull(bots.refresh);
   const listed = (bots.data ?? []).filter((bot) => !bot.hidden);
+  const entries = useBotListEntries(listed);
   return (
     <Screen>
       <Stack.Screen
@@ -35,8 +37,8 @@ export default function Bots() {
       />
       <ScreenList
         className="flex-1"
-        data={listed}
-        keyExtractor={(bot) => bot.id}
+        data={entries}
+        keyExtractor={(entry) => entry.key}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="pt-5 pb-6"
         refreshControl={
@@ -49,16 +51,20 @@ export default function Bots() {
             </View>
           ) : undefined
         }
-        renderItem={({ item: bot }) => (
-          <BotTile
-            name={bot.name}
-            seed={bot.avatarSeed || bot.id}
-            title={bot.title}
-            onPress={() =>
-              router.push({ pathname: "/bot", params: { botId: bot.id } })
-            }
-          />
-        )}
+        renderItem={({ item: entry }) =>
+          entry.kind === "heading" ? (
+            <>{entry.node}</>
+          ) : (
+            <BotTile
+              name={entry.bot.name}
+              seed={entry.bot.avatarSeed || entry.bot.id}
+              title={entry.bot.title}
+              onPress={() =>
+                router.push({ pathname: "/bot", params: { botId: entry.bot.id } })
+              }
+            />
+          )
+        }
         ListEmptyComponent={
           bots.data ? (
             <EmptyState
