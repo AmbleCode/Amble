@@ -15,7 +15,7 @@ import type {
 } from "./bot-settings-host";
 import type { BotsRosterPreferencesState } from "./roster-preferences";
 
-/** OpenBot's Manage card, on this device: pinned, hidden, duplicate, and reset where the host has it. */
+/** The Manage card, on this device: pinned, hidden, duplicate, and reset where the host has it. */
 export function BotManageSection({
   dot,
   preferences,

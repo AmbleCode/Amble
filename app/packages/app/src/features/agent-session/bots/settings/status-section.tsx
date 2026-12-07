@@ -12,7 +12,7 @@ import { PaneRows } from "./pane-rows";
 import { countLabel } from "./summaries";
 
 /**
- * OpenBot's "For you" card, on the Bot's own page: whether it is active, how much it tells this
+ * The "For you" card, on the Bot's own page: whether it is active, how much it tells this
  * person, and what it is doing. Each row is drawn only when the computer advertised it and supplied
  * its port, so no row is ever filled with a guess.
  */

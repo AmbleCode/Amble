@@ -13,10 +13,10 @@ import { connectionSummary } from "./summaries";
 const BotKeySheet = lazy(() => import("./key-sheet"));
 
 /**
- * A connected Bot's address and key, as OpenBot's Setup > Connection and Key pages show them. The
- * endpoint's host is read-only here (it is set up in Settings > AI & agents); the key is write-only,
- * so the field always starts empty and saved keys are never drawn. Only the Owner of the computer
- * sees it, and only for a Bot that runs on an AG-UI endpoint.
+ * A connected Bot's address and key. The endpoint's host is read-only here (it is set up in
+ * Settings > AI & agents); the key is write-only, so the field always starts empty and saved keys
+ * are never drawn. Only the Owner of the computer sees it, and only for a Bot that runs on an AG-UI
+ * endpoint.
  */
 export function BotConnectionSection({ dot, serverId }: { dot: Dot; serverId: string | null }) {
   const providerId = dot.modelBinding?.provider;
