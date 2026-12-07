@@ -28,7 +28,7 @@ that owns the tab, sends the command and returns the host's answer.
   default, and what every host had before) allows every agent; `listed` allows only the agents and
   workspaces the owner named, so an agent another agent creates has no access unless it or its
   workspace is listed. The broker applies it to every call a `browser_*` tool makes (`source:
-  "agent-tool"`) before choosing a host, so a refused agent reaches no host and learns nothing about
+"agent-tool"`) before choosing a host, so a refused agent reaches no host and learns nothing about
   tabs. The Bots, sign-in and preview features call the broker for the owner's own purposes and keep
   their own gates. The policy lives in `<home>/browser-access/`, not in the config a paired client
   can patch; `access-routes.ts` is the only way to change it, behind the local-owner check. An
