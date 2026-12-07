@@ -46,6 +46,7 @@ import {
 } from "@/screens/workspace/scripts";
 import { usePluginWorkspaceMenu } from "@/plugins";
 import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
+import { PROJECT_CONTEXT_SHOWN } from "@/features/knowledge-and-memory/project-context/shown";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -155,7 +156,7 @@ function WorkspaceHeaderWorkspaceActionItems({
       >
         {t("workspace.header.actions.importSession")}
       </DropdownMenuItem>
-      {onOpenProjectContext ? (
+      {PROJECT_CONTEXT_SHOWN && onOpenProjectContext ? (
         <DropdownMenuItem
           testID="workspace-header-project-context"
           leading={MENU_SETTINGS_ICON}
