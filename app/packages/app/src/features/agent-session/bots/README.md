@@ -4,10 +4,10 @@ Bots (formerly Chords) is Amble's specialist and document view. It is part of th
 on (owner decision 2026-11-15); there is no add-on listing or device switch. A saved `botEnabled`
 value is retained and ignored. The existing `/dots` route, sidebar ID, `amble-dots-v1` device store,
 `chords-v1` plugin capability and `*_chords_*` tool names stay stable; code comments and
-component names still say Chords. Earlier records call this Bot, Bot or Chords.
+component names still say Chords. Earlier records call this Song, Music or Chords.
 MIT attribution remains in Legal and [upstream/LICENSE](upstream/LICENSE).
-The [feature audit](../../../../../../docs/implementation/bot-feature-parity-20261018.md)
-and [completion record](../../../../../../docs/implementation/bot-completion-20261018.md)
+The feature audit
+and completion record
 distinguish source implementation, pending checks and live acceptance.
 
 Dot mascots keep the four original MIT characters as the active pool.
@@ -17,8 +17,8 @@ plush characters and eight rare `creature-*` characters at `RARE_ODDS`. Artwork 
 both retained lists stay in `mascot-characters.ts`; `COMMON_COUNT` / `RARE_COUNT`
 validate the active lists. The 32 Amble characters are owner-supplied AI artwork from
 2026-11-03, not upstream assets. Selecting the original pool visibly remaps existing
-bot ids that previously picked a Amble character, without changing those ids or saved
-work. See the [Chords UI/UX record](../../../../../../docs/implementation/chords-uiux-pass-20261105.md)
+bot ids that previously picked an Amble character, without changing those ids or saved
+work. See the Chords UI/UX record
 for the decision and current browser evidence.
 
 The landing uses Amble's canonical composer exclusively: `screen.tsx` supplies
@@ -41,25 +41,25 @@ templates and scoped existing theme tokens. Built-ins and drafts retain their
 owners; an empty contribution set adds no UI. The screen access decision, selected
 computer and retained visibility gate every placement. Native editor behavior is
 unchanged. See the [host slot guide](extensions/README.md) and
-[plugin evidence](../../../../../../docs/implementation/chords-plugin-surface-20261105.md).
+plugin evidence.
 
 Public entries are `index.ts` for the screen and `lifecycle/index.ts` for the
 app-lifetime observers. Both enforce current access before loading device data.
-The [v0.1.9 agent-tooling record](../../../../../../docs/implementation/bot-agent-tooling-20261023.md)
+The v0.1.9 agent-tooling record
 adds direct conversational Bot setup through canonical agents. `agent-discovery/index.ts`
 observes the existing full-owner directory and retains exact conversation links,
 drafts, local edits and selections. Metadata adds no host authority or polling.
-The [model and integration review](../../../../../../docs/implementation/bot-models-and-integration-20261019.md)
+The model and integration review
 records direct per-specialist model choices, exact draft hydration and all 106
 checklist items. It records implemented source, explicit native/provider
 adaptations and the remaining live-acceptance limits.
 The imported specialist landing, separate settings, Spaces library, focused
 editor and page conversations follow the original UI within Amble's theme.
-The [October 19 UI comparison](../../../../../../docs/implementation/bot-ui-parity-20261019.md)
+The October 19 UI comparison
 records the appearance reference, single shared header,
 bottom composer and prompt suggestions that fill its live draft. Compact navigation retains
 the existing adaptive sheet and all advanced feature owners.
-The owner's [footer and mobile-header clarification](../../../../../../docs/implementation/bot-sidebar-footer-20261019.md)
+The owner's footer and mobile-header clarification
 retains inline New chat, Dots, Spaces and Recent chats. The bottom utilities
 follow the bottom list: More holds Scheduled & activity, Memories & research and
 Chords settings (the cog; Clear chat links lives inside that panel when links exist, so later
@@ -67,7 +67,7 @@ settings can be added there). Connections opens from Chords settings; the specia
 opens from the chat toolbar and specialist settings (owner decision 2026-10-31).
 Those utilities are one evenly spaced icon row on every device, with accessible names and, on
 desktop, translated hover/focus tooltips (owner decision 2026-11-26; the
-[October 22 compact-footer change](../../../../../../docs/implementation/bot-footer-icons-20261022.md)
+October 22 compact-footer change
 had kept labeled buttons on phones). Phones and tablets use the larger touch size.
 The desktop icons follow the open scope: an open bot uses its own schedules,
 memories and settings; an open project room or a board row with an existing
@@ -92,14 +92,23 @@ bot is named, and a saved-chat restore cannot invalidate that draft.
 Owner decision (2026-11-03): the bot landing shows identity and actions only. Instructions
 stay in Specialist settings, and an unchecked activity status is a quiet icon with a
 tooltip beside the bot so the mascot remains centered.
-The [October 22 settings concept](../../../../../../docs/implementation/specialist-settings-concept-20261022.md)
-is an AI design proposal with a full control retention map. The October 22 source
-groups the existing controls into Models & profiles, Computer & sources, Spaces
-and Capabilities, with a fixed footer: Done on the left and an accessible Delete bot trash icon on the right. The shared tooltip/icon control retains the existing confirmation, access and running-work guards. Visited groups keep their
-drafts and intersect disclosure visibility with retained-panel activity. Composer
-recovery opens the relevant group through Workspace's existing editing owner.
+The 0.2.4 settings pane in `dot-home.tsx` orders one Bot's settings from who the Bot is
+to what it may use: **This Bot** (look, name, title, role and instructions, appearance),
+**Status**, **Permissions** (the capability switches, Computer rules and Bot connections),
+**Where it runs** (Models & profiles and Computer), **What it works on** (Spaces, projects
+and Memories & research), **When it runs without you**, **How it speaks** (Voice) and
+**Chats and schedules**, then the Manage card (pinned, hidden, duplicate and reset where
+the host has it). Each closed row says what is set inside it: the model or profile, the
+computer, the default Space and how many are allowed, the voice state, and the connection
+host with whether a key is set (`settings/summaries.ts`, `settings/summaries.test.ts`). The pane
+uses its own background and draws cards only around settings that belong together
+(`PaneSurfaceProvider` in `settings/pane-rows.tsx`). A fixed footer keeps Done on the left
+and an accessible Delete bot trash icon on the right, with the existing confirmation,
+access and running-work guards. Visited groups keep their drafts and intersect disclosure
+visibility with retained-panel activity. Composer recovery opens the relevant group through
+Workspace's existing editing owner.
 
-The [simplification record](../../../../../../docs/implementation/chords-settings-simplification-20261103.md)
+The simplification record
 keeps both capability layers (Chords defaults and each bot's ceiling) while
 shortening their guidance. Chords settings keeps Connections, capability defaults,
 Chords activity and Backup & restore visible, and moves chat-link cleanup and
@@ -156,16 +165,16 @@ exists; explicit uncertain/archived-conversation recovery guidance still names H
 
 ## Reachable features and retained owners
 
-The [single-composer record](../../../../../../docs/implementation/bot-single-composer-20261021.md)
+The single-composer record
 documents direct first Send, Source, retained draft identities and background
 specialist instructions. The
-[October 20 continuity record](../../../../../../docs/implementation/bot-conversation-continuity-20261020.md)
+October 20 continuity record
 documents the embedded canonical composer, pending creation and exact agent panel.
 `conversation-panel.tsx` supplies pane/focus/activity and retained editing scopes.
 Open workspace and supporting actions retain their real workspace owners;
 specialist switches preserve drafts and do not stop host work. MCP monitoring
 changes are preserved separately and are not enabled by this continuity change.
-The [background-work audit](../../../../../../docs/implementation/bot-background-work-20261021.md)
+The background-work audit
 records exact model checks, scheduled-work admission and notification evidence,
 and the remaining generic source-event gap. Connections tool discovery does not
 establish an event subscription.
@@ -179,7 +188,7 @@ establish an event subscription.
 | Read/write grants, reviewed proposals, source conversation and revision conflicts | Page conversation/settings and canonical host page service                        |
 | Continue / New chat and recent conversations                                      | Existing durable composer, canonical agent/workspace lookup and public navigation |
 
-The [October 22 assistant-composer decision](../../../../../../docs/implementation/bot-assistant-composer-20261022.md)
+The October 22 assistant-composer decision
 scopes first and continued Bot messages to Agent task behavior, without Task
 Mode or app-building starters. `start-composer.tsx` and `conversation-panel.tsx`
 provide the canonical composer's assistant purpose; model/provider choices,
@@ -299,7 +308,7 @@ file passed all 19 cases. Earlier failures remain recorded; this is not a new
 combined browser run or an aggregate host pass. The earlier host page48 pass
 retains its original input scope. Exact commands, results and remaining gates
 are in the completion record and release ledger. The later
-[parallel parity record](../../../../../../docs/implementation/bot-parity-team-20261019.md)
+parallel parity record
 owns the current runtime, research, learning, computer and shared integration
 checks; earlier results are reused only where their relevant inputs still match.
 
@@ -315,7 +324,7 @@ navigation link does not establish full parity.
 ## Bots hub (2026-11-18, laid out again 2026-12-01)
 
 The Bots destination (`bots-overview/panel.tsx`) is a hub, not a flat list. Since the
-redesign (slice 1, [study](../../../../../../../docs/design/openbot-ui-redesign.md)) it is one
+redesign (slice 1) it is one
 column at every width:
 
 1. Title, a subtitle with the counts ("2 waiting on you"), **New bot** and the 64-bot limit.
@@ -373,4 +382,4 @@ person starts, so it starts voice directly; it refuses when the iPhone app runs 
 host may write the Bot descriptor or a call request label (`server/agent/reserved-agent-labels.ts`),
 and `request_call` also checks that this computer enrolled a descriptor-labelled chat as that Bot.
 Code: `phone-calls/`; record:
-[bot-calls-v023.md](../../../../../../../docs/implementation/bot-calls-v023.md).
+bot-calls-v023.md.
