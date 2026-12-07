@@ -207,7 +207,7 @@ describe("reset-aware and persisted usage hold", () => {
     return new BotsUsageHold({
       now: () => options.now ?? Date.parse("2026-10-25T10:00:00Z"),
       classify: classifyProviderAccountFailure,
-      isSongAgent: async (id) => id === AGENT,
+      isBotAgent: async (id) => id === AGENT,
       target: options.target ?? (() => ({ provider: "claude", model: "sonnet" })),
       resetsAt: options.resetsAt,
       publish: options.publish,
