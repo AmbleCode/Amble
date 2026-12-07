@@ -104,8 +104,51 @@ jobs:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: node scripts/mobile-release.mjs android-check-code
 
+  ios-types:
+    name: iOS app type-check
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    # The app type-check needs about 8 GB; the 7 GB Mac runner pages for the best part of an hour, so
+    # the same command runs here and the iOS build waits for it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    env:
+      CI: '1'
+      APP_VARIANT: production
+      EXPO_NO_TELEMETRY: '1'
+      NODE_OPTIONS: '--max-old-space-size=6144'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+      - name: Prepare the locked dependencies the app type-check reads
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          # The type-check includes the desktop sources, which import the server's built declarations.
+          npm run build:server-deps
+          npm exec --workspace=@getpaseo/server -- tsc -p tsconfig.server.json --incremental false
+          npm run build:app-deps
+      - name: Type-check the app
+        run: npm run typecheck --workspace=@getpaseo/app
+
   ios:
-    needs: [plan, checks, ios-number]
+    needs: [plan, checks, ios-number, ios-types]
     if: needs.plan.outputs.release == 'true'
     outputs:
       artifact_id: ${{ steps.ipa.outputs.artifact-id }}
@@ -191,11 +234,7 @@ jobs:
           (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE/skia-libs.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
-          # The app type-check reads the desktop sources, which import the server's built declarations; this emits only those (the full server build compiles a native addon the app does not need).
-          NODE_OPTIONS=--max-old-space-size=6144 npm run build:server-deps > "$EVIDENCE/server-deps.log" 2>&1
-          NODE_OPTIONS=--max-old-space-size=6144 npm exec --workspace=@getpaseo/server -- tsc -p tsconfig.server.json --incremental false > "$EVIDENCE/server-declarations.log" 2>&1
           NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1
-          NODE_OPTIONS=--max-old-space-size=6144 npm run typecheck --workspace=@getpaseo/app > "$EVIDENCE/app-types.log" 2>&1
           cp node_modules/.package-lock.json "$EVIDENCE/installed-lock.json"
       - name: Generate the iOS project with locked pods
         working-directory: app/packages/app
