@@ -1310,9 +1310,12 @@ export function NewWorkspaceScreen({
     withConnectedClient,
   });
 
+  const workspaceStart = forkDraftSetup ? "fork" : "fresh";
   const baseItem = useMemo(
-    () => selectedItem ?? (checkoutStatus ? defaultBasePickerItem(checkoutStatus) : null),
-    [checkoutStatus, selectedItem],
+    () =>
+      selectedItem ??
+      (checkoutStatus ? defaultBasePickerItem(checkoutStatus, workspaceStart) : null),
+    [checkoutStatus, selectedItem, workspaceStart],
   );
   const { options, itemById, selectedOptionId }: PickerOptionData = useMemo(
     () =>
@@ -1497,7 +1500,7 @@ export function NewWorkspaceScreen({
         ? checkoutRequestOrExplain(
             () =>
               setup.checkoutRequestFor(
-                selectedItem ?? defaultBasePickerItem(checkoutStatusForCreate),
+                selectedItem ?? defaultBasePickerItem(checkoutStatusForCreate, workspaceStart),
               ),
             t,
           )
@@ -1542,6 +1545,7 @@ export function NewWorkspaceScreen({
       t,
       withConnectedClient,
       workingDirectory,
+      workspaceStart,
     ],
   );
 

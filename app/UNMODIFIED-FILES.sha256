@@ -77,7 +77,7 @@ a088d4fc36447bce9aff9de07d7d3859f2a27673ebf0d90cf3ba0a9325144c4f  app/packages/a
 87b3a3f1163b9ab158ea6179c499144377d89a470d958a14e3fd4a3ce2c259a6  app/packages/app/e2e/browser/archive-finished-subagents.spec.ts
 7daca2485f5dc459025835ce61faf4ac9330cca8d8f5f713856d498bc229a2d0  app/packages/app/e2e/browser/archive-tab.spec.ts
 de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
-75d8da39859d6e2d13ff4a7ed66afbf447c35fa6ebc4c0de1712127947b0f518  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
+0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
 1e2a22389d23ad6f00cb51ce20c08f26f99796746994249e18fe2082d0106038  app/packages/app/e2e/browser/assistant-selection-copy.spec.ts
 c306f7db64a7cabcfc6ff4d489c9684a312b2eb2ac3f9dcc2a8cb66f0621239b  app/packages/app/e2e/browser/auto-archive-after-merge.real.spec.ts
@@ -1774,7 +1774,7 @@ d17c964975d584337fbdef01c4b999a506cad657eb50c084fa20c86d580f2b7b  app/packages/a
 5b95ca8447e4325269916b26dd8b6e6b805e19bd235dd48ea596d657f1466124  app/packages/app/src/git/jump-to-file/index.tsx
 b6f8b323cfd4e95e4ac4591d4351a2535477d453f665778a61faa29ec6ed5502  app/packages/app/src/git/merge-capability.test.ts
 101b4bcb90be46a9c4cf73652fa121ed180f9cc8fc330ea85130f48a46c5a618  app/packages/app/src/git/merge-capability.ts
-45d0bc2ec22fc42429c3ea610b2f6c265ddf4b257b54d924e1c8f0d3592d45cd  app/packages/app/src/git/policy.test.ts
+96593978e943d59e96b7d352b716d6cac3c0a607d034109cac3293457d30c652  app/packages/app/src/git/policy.test.ts
 c01e194e97ba5d907be2616e9bb2a2ebbf60fae7785a19f2d56b7fb702928f47  app/packages/app/src/git/pr-hint.test.ts
 328b6e19872089d0602b5325430654ec8fb93f0b0efc236f58e0ed3c6b46e96c  app/packages/app/src/git/pr-hint.ts
 90945bc9eb36e6fdbee0aac185afd1447b5d137701846d120d2bfda054937ffc  app/packages/app/src/git/pr-status.test.ts
@@ -1824,7 +1824,8 @@ f2527c96be5e224764359dbf6ee45eb220b863974cdaff624e2f5ce2ab208f66  app/packages/a
 e5934b0ea580050179abc8e1507d52b590c370689955e58728c3f7104050dd78  app/packages/app/src/git/working-diff-comparison/index.ts
 fe521de84750cf00c5bd3f89e6d08a205e1554f20e9bf0f9f231cafb5e5cbb31  app/packages/app/src/git/working-diff-comparison/state.test.ts
 c14f03ef25398613eecdc9ccad1cf5b3998097aa56c9fc297e42b9a542d1a50b  app/packages/app/src/git/working-diff-comparison/state.ts
-bfa86b2890cba2fb29267e8285ef007d4b3cfa7e24833ea8ad2a3c3f4943bab1  app/packages/app/src/git/workspace-base-branch-picker.tsx
+3d499fa09b4e40c54bbb3e8be60d5d02aadd274b11c849ba1f3abd83ffca65d5  app/packages/app/src/git/workspace-base-branch-label.test.ts
+ee4bc04cf5ea873a90d231267ed835aa3e4b7a0f986181c2e3bfb03d29bd1b2a  app/packages/app/src/git/workspace-base-branch-label.ts
 fd936b02bab3682b448310c1da3f619dbad9666af1260a55408aa130a4ca03c7  app/packages/app/src/git/worktree-archive-warning.test.ts
 85da9953118f13f557eb8cf68dd5b865614b574f9478d12c0a5fa705db29f1e4  app/packages/app/src/git/worktree-archive-warning.ts
 534899d53a7a12f8898df5bfaa65665492f12aa75b59a58c63ab709a9d9d396b  app/packages/app/src/hooks/agent-history-query-key.ts
@@ -2361,8 +2362,8 @@ d8276c2595b6ef3de251c89e6d47c55b6b6f5ad1c7db533095c1d664c74c75e2  app/packages/a
 883270684bc9940d456fb25afd3ded185020572f7476789f0dc069047b775898  app/packages/app/src/screens/new-workspace-fork-context.ts
 3491fd7d5c806d3c97f66374bcd95c3f4a3984b0cae9b6f41a2e415e6391df28  app/packages/app/src/screens/new-workspace-initial-context.test.ts
 92a2bf09bdacb9f3f59f7ecf40e19cce34451b16375d0c2d2d8aa9538e33e3ca  app/packages/app/src/screens/new-workspace-initial-context.ts
-2fdbbffc5650fea0557820a3830fa07ffd3a03133724eb730880599263080243  app/packages/app/src/screens/new-workspace-picker-item.test.ts
-e5aca2f0b8fd4da04bada1b81b854f0133147ac812515fc1af7a93b01389d690  app/packages/app/src/screens/new-workspace-picker-item.ts
+615612aad4ad0d4ac5d8376dbb00a0141f8298b7d8bc62500eddd94b9e819c69  app/packages/app/src/screens/new-workspace-picker-item.test.ts
+4b3af2d9aa255cf88fe629e0b2c96ed4c82dd748da044c77d462c9e7188b6784  app/packages/app/src/screens/new-workspace-picker-item.ts
 82da44bfa3e2b9710f798d2c10d5a41a74aeccb86761f4108bce7cd847573e14  app/packages/app/src/screens/new-workspace-picker-state.test.ts
 3fcf96cb978100375f3fe1def8afb7ac7adbc2fb1f8a29c3851679d5c4b9ca05  app/packages/app/src/screens/new-workspace-picker-state.ts
 7e851413bd156e4ca7f5cf24d7808c3900435c2222965456e042c31aeabca4ae  app/packages/app/src/screens/new-workspace-terminal.test.ts
@@ -3003,7 +3004,7 @@ c3b62a7678e90f4c804b6481ea138f57475d2147966e383feac1f0ec7b2a4b83  app/packages/c
 babb58dcd7b8ab3b94043f3140d4db03c4e719760ac621afd5b3eecd42179ad4  app/packages/cli/src/commands/usage/presentation.ts
 5b242565f79477487792dc38c72f0af731fef5b8d7063d74718726bf39030777  app/packages/cli/src/commands/workspace/create.test.ts
 a90e530fac989c4bebd1d63bb515371db7c708761f309f315c65188bf5af154b  app/packages/cli/src/commands/workspace/create.ts
-cc35db51d5bf1add0d5ff299c8a9db368d86e6613560c0f0668aceb60c501c53  app/packages/cli/src/commands/workspace/index.ts
+a5c9eb5b6c600bac82c259557ad120a65a9e65424cd5659470c5b03f1cc022ee  app/packages/cli/src/commands/workspace/index.ts
 633458270f90772b173f11218cf76b430a51825ce9a1da05cb8ec35cadb46fd2  app/packages/cli/src/commands/workspace/ls.ts
 1eea66717142516e807510aa0d77ccc82ca9855c06092edd70b69eec7b5a2c07  app/packages/cli/src/commands/workspace/rename.test.ts
 3e0419c37cd95b5221231a0a1f9024a36ef81009ddbbf08a9fa0cd3c614814eb  app/packages/cli/src/commands/workspace/setup.ts
@@ -4885,8 +4886,8 @@ c83e333eeb85c089a92b7d851c6e3cf77fb8a557af77dd6cac3b6aad03f077af  app/packages/s
 c40fbbcf0a2081139ffe9c06bc6b873e9572ee756cdcf34d53eb61ef73d5f834  app/packages/server/src/server/browser-tools/policy.ts
 6f16cde943a7079aa804cbf962f437020aa57e4367a1a7719a9c1928c8a170aa  app/packages/server/src/server/checkout-diff-cache.test.ts
 5f91a62d523f598d44470b935d0b420c71996328e9bf4c719de671dc2507b5be  app/packages/server/src/server/checkout-diff-cache.ts
-fe5ec7ef60d98284ef1c605ce5ffe042ef24317508297855bd405931a9de9c54  app/packages/server/src/server/checkout/status-projection.test.ts
-4c8bde76f0189dbdd333b278d3be13bb656377c51efe8c1d56535a6eb42af06f  app/packages/server/src/server/checkout/status-projection.ts
+294d0207bc7b202404c8d314dd170021b77dddb031fd1e086ca00b1e3ea4aad5  app/packages/server/src/server/checkout/status-projection.test.ts
+6d030b95af634fd53aaae15989b78faa127fe8490bd2f52a9747c1ae3b788dd0  app/packages/server/src/server/checkout/status-projection.ts
 d86df0b4afb81695cb383eed0a504e79219c7866321bf08a140ea1ae51025a8f  app/packages/server/src/server/cli-run-workspace-precedence.e2e.test.ts
 7f8eeb19dd524c58211d13963987effca9a0d7dd5f408006c6b710a95acaf7d0  app/packages/server/src/server/client-activity.e2e.test.ts
 902fb55ee63da29a878b835e7a0fe511c2ace079a0548e3e007ed009aee96a65  app/packages/server/src/server/client-message-id.test.ts
@@ -5160,8 +5161,8 @@ cd4303d5ca912c4cb20c4bd21bde4e06ca522542dc31d6c1e75c529b7aef5fc8  app/packages/s
 e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/server/src/server/relay-transport.latency.e2e.test.ts
 5748a5c9099600cb02cb66dfe990f0e9c821aa6ebf93f0023d37edc24be54594  app/packages/server/src/server/resolve-workspace-id-for-path.test.ts
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
-8f3cb77d5888a7643a9aaf65f310b582e981cd4c1bb11031a63cf3846551d4f4  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
-a7ab434e46a9c4a8de5caf31c0908df9aad05dbb020a720b982fb40fae7b9651  app/packages/server/src/server/resolve-worktree-creation-intent.ts
+d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
+a8c26cdb7c0af5c8f58f29b844ddb8d7cc58333630891e64f4ca7466e78199ab  app/packages/server/src/server/resolve-worktree-creation-intent.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 0d0d8a0271d3101bc9d4e3fe73fb075918231fadb3094974866a549bb0d41067  app/packages/server/src/server/schedule/cron.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
@@ -5194,7 +5195,7 @@ d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/s
 cd806558677cfb78191f5b7499e23397e1013e36aa92748a8c73648c8a732410  app/packages/server/src/server/session/voice/voice-turn-controller.ts
 3a5186322d1bf50f4c86aa186a47ae22a7a127ed266a15013607ccad394dfbe4  app/packages/server/src/server/session/workspace-git-observer/workspace-git-observer-service.test.ts
 b92c9251f0e2732085835d4a909ca1d72cda6f919eb70216e234455b57a3ca06  app/packages/server/src/server/session/workspace-recovery/workspace-recovery-service.test.ts
-9a1f39e9bab92c94d13fbf1010449f751e72b24f35b942bfcf6bb624e4ad2aba  app/packages/server/src/server/session/workspace-recovery/workspace-recovery-service.ts
+babc3988ed4ce17196b38879763b63186d9666cb2c57d5a472c414ead0e081c6  app/packages/server/src/server/session/workspace-recovery/workspace-recovery-service.ts
 d4a0efcb5fd74d5689f7bd2072fd8e614fa91ec4da937d0c3e29da5ae6f39cbe  app/packages/server/src/server/speech/audio.ts
 bcdf14c91d3013d4630d58c5e44637183126b8ba0fee5c170cbe32383d79fc5d  app/packages/server/src/server/speech/provider-resolver.ts
 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  app/packages/server/src/server/speech/providers/local/sherpa/assets/silero_vad.onnx
@@ -5248,7 +5249,7 @@ cf4802e8ba3734ddb7ab0d70420e1f1b8c4c0735c135abd524822699591323fe  app/packages/s
 7d4b27c6f84e73d1621839b83763b214c3095ac3bcac7beb0243a299eb66a4df  app/packages/server/src/server/test-utils/tailscale-daemon.ts
 5204e30d309c6684d9b00e52d01b5e1902eeb32f1e82332544c537610e32aeb5  app/packages/server/src/server/test-utils/test-database-path.ts
 0c1adb8b3efe5218ff7a08e2d5e552245fd47d1a171bcded87c02059770d03b8  app/packages/server/src/server/test-utils/versioned-daemon.ts
-7d96e3502e4c3423936bd34d7879c20664dbec3e7fcc4571c07c3f253dc5141d  app/packages/server/src/server/test-utils/workspace-git-service-stub.ts
+504ee92d956005325c55ef7c2ccb6e4dd2f2f53b3c25d328d434f6768b9c30b9  app/packages/server/src/server/test-utils/workspace-git-service-stub.ts
 085a2fa99fd4107eb6d02494212d425e4bb063bf0a299a95b83a843a53454d2d  app/packages/server/src/server/tools-config.ts
 61bdc55d4e8a2dbdd93a4af3d4e4cf5790714b7f5eef12490e6ea68909ec882a  app/packages/server/src/server/tunnels/index.ts
 3f312172a88261fd1f821bc4e05657f6ec1e0b0f82dbb9d32911551afc4fb65f  app/packages/server/src/server/tunnels/manager.test.ts
@@ -5285,7 +5286,7 @@ be05bba9228a3081589256072416a25fb759a918bf9929fdfce3924e7289274a  app/packages/s
 9d5f925a4fc25117f23b417d31404ec76d3b9fc678982a234dacb2793795e4f9  app/packages/server/src/server/workspace-bootstrap-dedupe.ts
 ae6359ca5810613eae22233315a7c930ada98c2ad711f6d69e44b38f5af04b84  app/packages/server/src/server/workspace-create-errors.e2e.test.ts
 0be20eb087b9a359c7060a26b5061c8787e564f4ec4417789d59ff1deee28a1e  app/packages/server/src/server/workspace-create-git-fanout.local.e2e.test.ts
-72825d294f73629faac58704fc56b8f9f18b2fc043bb207fcefd2423a0dc6a7b  app/packages/server/src/server/workspace-create-worktree-source.e2e.test.ts
+e0014bb397ef0d8031dea2c732b067549c1811a185c6cbe77a986301a899e520  app/packages/server/src/server/workspace-create-worktree-source.e2e.test.ts
 09460aa408deed5e0a7527dc906a48046d39f89274ce7686bbfa47f8e360cca4  app/packages/server/src/server/workspace-directory.test.ts
 c80b425b51860b4e93325fe8ad25dedea6fe4151f047a845be0ed3c3f799e49a  app/packages/server/src/server/workspace-git-fetch.test.ts
 9480a5bc7537d924dc9c730067ea00fbb0e702f2d2881359797b25b3a2b88822  app/packages/server/src/server/workspace-git-fetch.ts
@@ -5294,7 +5295,7 @@ a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/s
 347e62dce3257651d97843f292b9101cb0f5654eba2fca09e2968f9be93ec71b  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
 d9bf0b1e3e2819fbee6e5557ee8e9e8f29f1cff3418c1e5ba156d53b121ac3c9  app/packages/server/src/server/workspace-git-service.observation.integration.test.ts
 e850f44a947454829f01169fecdbd43e40694a6fd8feb166d74dcd409df92362  app/packages/server/src/server/workspace-git-service.observation.test.ts
-d9bc1638b1e97baa4ee731ff65b9fd2e9e8279322d15c95b0af29445a96c78a8  app/packages/server/src/server/workspace-git-service.primitive.test.ts
+687bdae16abebf6c1c34cf26b44d0511db96afb5c17c7758ce469d5e80780505  app/packages/server/src/server/workspace-git-service.primitive.test.ts
 72b9770e32327af6bff2f753ea4e8e7cf3f35a0627ed4ad66d6846a25195219d  app/packages/server/src/server/workspace-labels/index.test.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
 37385ed663b27f71ab7fc074023c218dd340d2f71653f1da7e88ec6b3daf258e  app/packages/server/src/server/workspace-labels/internal/catalog-store.ts
@@ -5314,7 +5315,7 @@ b65d7647eb81493e2378a3ca13c9d4a148f3170b43f6c757a76c5fbc9544ee60  app/packages/s
 115f48d1aaa3fe7a0b92518025e158111c0bae278ae131a2f0b449e86388aece  app/packages/server/src/server/worktree-bootstrap.posix.test.ts
 35a38abdf7b72c57a798a5b5bcce1d803e9ee7b75ee3214fcbcf1a05f3e7390d  app/packages/server/src/server/worktree-branch-name-generator.test.ts
 aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/server/src/server/worktree-branch-name-generator.ts
-e29a3590c42d4f19a5e051b6f6bfe27a9d675298b729ee80d193278fd3d10e76  app/packages/server/src/server/worktree-core.posix.test.ts
+83b089fa05ffb2ba797322d388f2b136caa68fd4685c258d38df5fd23eaa3765  app/packages/server/src/server/worktree-core.posix.test.ts
 530f39ac8290c077160e7f1faa7b66ea503147745f5ef26d92fc9c62fef54546  app/packages/server/src/server/worktree-errors.ts
 60bb9c5c72974333b1a1269118ef005a81b4552bf5876605caa4a56c08392639  app/packages/server/src/services/change-request-poller.test.ts
 5b4870fa8be1a132ec49c804f860e198644cf51b84ec6d4d3898c2ce65d42fcd  app/packages/server/src/services/change-request-poller.ts
@@ -5414,7 +5415,7 @@ b53d3a21cdb46639e775ec41df10180fba84a7c7d80f5358e780762a68c216c6  app/packages/s
 ef9f9627673e487aee39356c0f71af4de8ff9a390b6b3da8bbc847bd777da323  app/packages/server/src/utils/change-request-checkout.ts
 b539946e7bc20e8cef84aca674634ed7a787e25bedfbd8abc3b335e473e55e39  app/packages/server/src/utils/checkout-git-batching.test.ts
 b3650fd6fa26051713b7d2b129bc0fbe1c0932196e186ef5c6625c6713ec8ad5  app/packages/server/src/utils/checkout-git-identity.test.ts
-06dda32c5be0c166dc6a57ac45d699da8be283d4e9b8943929dd319b5c1eb7c6  app/packages/server/src/utils/checkout-git-ref-derived.test.ts
+a5adcfce172946414fb2bcebb72e740e13ade98c9a39fc659fc76c2d067957d7  app/packages/server/src/utils/checkout-git-ref-derived.test.ts
 6aa44cd6f6f26484ebe966a44550f81135897ea96687ab0485a84647f3f6d92b  app/packages/server/src/utils/checkout-git.commit-file-diff.test.ts
 c6672f5018561782b2f3c73da6ed96cff40704abd87ab95288923403acaf7af6  app/packages/server/src/utils/checkout-git.commits.test.ts
 8d9150839bbd5d0b22b6456b0c224d4b2001fc786cfb15a68276fd02a543cc15  app/packages/server/src/utils/checkout-git.patch-format.test.ts
@@ -5451,6 +5452,7 @@ f8c082db2f4aecf5bea06d79a02487b0734335ac3bbc89e8bbf981f3203b0eae  app/packages/s
 9228090a15a2bd0de62a467d3313934cf5ddc53ed39d122d56a0b931ae5c78df  app/packages/server/src/utils/tool-call-parsers.ts
 1146ea92020908e3fb25b1d59f08d0a060faaebec81aef654245af34b72cda0d  app/packages/server/src/utils/tree-kill.test.ts
 1d304323c346bb468ed26e5be1a8bb70d12db8d41510bf8669746ae8d4a77a24  app/packages/server/src/utils/tree-kill.ts
+87262aa9fd626b18c60f21fa5972fa553f56859a3e68be4cd835e57c8a0c4d88  app/packages/server/src/utils/worktree-base-ref.test.ts
 2b84967ae249dd8f3f5257c8ed439f26cb50b8dec13eafea79a5956568ae3123  app/packages/server/src/utils/worktree-shell-selection.test.ts
 2f4f3f121880c9851a77ca85d64c47f10b4ee8ac2aaff49b0a5608691cf1435e  app/packages/server/src/utils/worktree.test.ts
 20b208c11a6a2d6e8c2f1b52af673d4fae32d260a3b9931046e0c0b6af97b7da  app/packages/server/tsconfig.scripts.json

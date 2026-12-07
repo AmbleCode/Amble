@@ -572,6 +572,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/use-diff-query.ts`
 - `packages/app/src/git/use-working-diff.ts`
 - `packages/app/src/git/workspace-actions.tsx`
+- `packages/app/src/git/workspace-base-branch-picker.tsx`
 - `packages/app/src/hooks/agent-commands-query.ts`
 - `packages/app/src/hooks/client-activity-tracker.ts`
 - `packages/app/src/hooks/image-attachment-picker.native.ts`
@@ -1827,6 +1828,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/path.ts`
 - `packages/server/src/utils/run-git-command.test.ts`
 - `packages/server/src/utils/run-git-command.ts`
+- `packages/server/src/utils/worktree-base-ref.ts`
 - `packages/server/src/utils/worktree-metadata.ts`
 - `packages/server/src/utils/worktree-path.ts`
 - `packages/server/src/utils/worktree.posix.test.ts`
