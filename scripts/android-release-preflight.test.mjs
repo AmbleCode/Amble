@@ -199,3 +199,9 @@ test('the iOS lane builds the server declarations before the app type-check', as
   const server = text.indexOf('tsc -p tsconfig.server.json');
   assert.ok(server > 0 && server < text.indexOf('npm run typecheck --workspace=@getpaseo/app'));
 });
+
+test('the Android Metro bundle gets the reviewed 8 GiB heap from the packager, not the workflow', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('./package-foundation-android.mjs', import.meta.url), 'utf8');
+  assert.match(text, /NODE_OPTIONS: '--max-old-space-size=8192'/);
+});
