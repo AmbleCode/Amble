@@ -271,13 +271,13 @@ jobs:
           export LYRE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
           node scripts/notarize-macos-artifacts.mjs \
             --app "$release/$app_directory/Lyre Foundation.app" \
-            --zip "$release/Amble-Foundation-$version-$EXPECTED_ARCH.zip" \
-            --dmg "$release/Amble-Foundation-$version-$EXPECTED_ARCH.dmg" \
+            --zip "$release/Amble-$version-$EXPECTED_ARCH.zip" \
+            --dmg "$release/Amble-$version-$EXPECTED_ARCH.dmg" \
             2>&1 | tee "$EVIDENCE/notarization.log"
           cd app
           builder="$(node -p "require('app-builder-bin').appBuilderPath")"
           for extension in dmg zip; do
-            artifact="$release/Amble-Foundation-$version-$EXPECTED_ARCH.$extension"
+            artifact="$release/Amble-$version-$EXPECTED_ARCH.$extension"
             "$builder" blockmap --input "$artifact" --output "$artifact.blockmap"
           done
 
@@ -321,7 +321,7 @@ jobs:
             spctl --assess --type execute "$app"
             # Inspect the deliverable ZIP, including its stapled app, after packaging.
             version="$(node -p "require('./app/packages/desktop/package.json').version")"
-            ditto -x -k "app/packages/desktop/release/Amble-Foundation-$version-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/amble-mac-zip-inspect"
+            ditto -x -k "app/packages/desktop/release/Amble-$version-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/amble-mac-zip-inspect"
             codesign --verify --deep --strict "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
             xcrun stapler validate "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
           else
@@ -364,7 +364,7 @@ jobs:
           const output = `${process.env.EVIDENCE}/test-artifacts`;
           mkdirSync(output);
           const extensions = process.env.SIGNED_RELEASE === 'true' ? ['dmg','zip','dmg.blockmap','zip.blockmap'] : ['dmg','zip'];
-          const assets = extensions.map(ext => `Amble-Foundation-${version}-${process.env.EXPECTED_ARCH}.${ext}`).map(name => {
+          const assets = extensions.map(ext => `Amble-${version}-${process.env.EXPECTED_ARCH}.${ext}`).map(name => {
             const path = `app/packages/desktop/release/${name}`;
             const stat = lstatSync(path);
             assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.size > 0);

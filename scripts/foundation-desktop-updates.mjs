@@ -37,17 +37,12 @@ export function expectedDesktopAssets(version) {
   return {
     windows: [installer, `Amble-Setup-${version}-x64.zip`],
     'macos/arm64': ['dmg', 'zip', 'dmg.blockmap', 'zip.blockmap'].map(
-      (ext) => `Amble-Foundation-${version}-arm64.${ext}`,
+      (ext) => `Amble-${version}-arm64.${ext}`,
     ),
     'macos/x64': ['dmg', 'zip', 'dmg.blockmap', 'zip.blockmap'].map(
-      (ext) => `Amble-Foundation-${version}-x64.${ext}`,
+      (ext) => `Amble-${version}-x64.${ext}`,
     ),
-    linux: [
-      'Amble-Foundation-x86_64.AppImage',
-      `Amble-Foundation-${version}-amd64.deb`,
-      `Amble-Foundation-${version}-x86_64.rpm`,
-      `Amble-Foundation-${version}-x64.tar.gz`,
-    ],
+    linux: linuxArtifactNames(version),
   };
 }
 
@@ -69,12 +64,6 @@ export function publishedDesktopAssetName(version, name) {
   ];
   assert.ok(allowed.includes(name), 'DESKTOP_RELEASE_INVALID_ASSET: unknown producer artifact.');
   if (name === windowsInstallerAliasSource(version)) return WINDOWS_INSTALLER_ALIAS;
-  for (const arch of ['arm64', 'x64']) {
-    for (const ext of ['dmg', 'dmg.blockmap']) {
-      if (name === `Amble-Foundation-${version}-${arch}.${ext}`)
-        return `Amble-Foundation-${arch}.${ext}`;
-    }
-  }
   return name;
 }
 
@@ -257,17 +246,18 @@ export function stageDesktopUpdateRelease(
   if (selected.includes('macos')) {
     // Intel first for older readers; modern MacUpdater selects arm64 on Apple Silicon,
     // including Rosetta. Both architectures must be present before this feed exists.
-    const macFiles = macArchs
-      .slice()
-      .sort()
-      .reverse()
-      .map((arch) => {
-        const asset = assets.find(
-          (item) => item.name === `Amble-Foundation-${version}-${arch}.zip`,
-        );
-        assert.ok(asset);
-        return { url: asset.name, sha512: asset.sha512, size: asset.size };
-      });
+    // Zips are the update targets; the disk images follow, as the shipped feeds list them.
+    const macFiles = ['zip', 'dmg'].flatMap((ext) =>
+      macArchs
+        .slice()
+        .sort()
+        .reverse()
+        .map((arch) => {
+          const asset = assets.find((item) => item.name === `Amble-${version}-${arch}.${ext}`);
+          assert.ok(asset);
+          return { url: asset.name, sha512: asset.sha512, size: asset.size };
+        }),
+    );
     manifests['latest-mac.yml'] = {
       version,
       files: macFiles,
@@ -289,19 +279,19 @@ export function stageDesktopUpdateRelease(
       releaseDate: now.toISOString(),
     };
   }
-  // Linux AppImageUpdater resolves the x64 "latest-linux" channel to
-  // latest-linux.yml and installs the AppImage entry. deb/rpm/tar.gz stay
-  // manual-download artifacts; they are staged but never referenced by a feed.
+  // The x64 Linux updaters read latest-linux.yml and take the entry matching their package
+  // type: AppImage, deb or rpm. The tar.gz is a manual download and is never referenced.
   if (selected.includes('linux')) {
-    const linuxAsset = assets.find(
-      (item) => item.name === publishedDesktopAssetName(version, linuxNames[0]),
-    );
-    assert.ok(linuxAsset);
+    const linuxFiles = linuxNames.slice(0, 3).map((name) => {
+      const asset = assets.find((item) => item.name === publishedDesktopAssetName(version, name));
+      assert.ok(asset);
+      return { url: asset.name, sha512: asset.sha512, size: asset.size };
+    });
     manifests['latest-linux.yml'] = {
       version,
-      files: [{ url: linuxAsset.name, sha512: linuxAsset.sha512, size: linuxAsset.size }],
-      path: linuxAsset.name,
-      sha512: linuxAsset.sha512,
+      files: linuxFiles,
+      path: linuxFiles[0].url,
+      sha512: linuxFiles[0].sha512,
       releaseDate: now.toISOString(),
     };
   }

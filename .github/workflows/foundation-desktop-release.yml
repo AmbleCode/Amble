@@ -282,10 +282,10 @@ jobs:
           version="${{ needs.verify.outputs.version }}"
           release=app/packages/desktop/release
           mkdir "$RUNNER_TEMP/linux-release"
-          cp "$release/Amble-Foundation-x86_64.AppImage" "$RUNNER_TEMP/linux-release/"
-          cp "$release/Amble-Foundation-$version-amd64.deb" "$RUNNER_TEMP/linux-release/"
-          cp "$release/Amble-Foundation-$version-x86_64.rpm" "$RUNNER_TEMP/linux-release/"
-          cp "$release/Amble-Foundation-$version-x64.tar.gz" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-x86_64.AppImage" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-$version-amd64.deb" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-$version-x86_64.rpm" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-$version-x64.tar.gz" "$RUNNER_TEMP/linux-release/"
           cd "$RUNNER_TEMP/linux-release"
           sha256sum * > SHA256SUMS-linux.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
