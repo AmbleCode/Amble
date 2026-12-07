@@ -17,6 +17,7 @@ import { DotMascot } from "../mascot";
 import { BotMentionProvider } from "../mentions";
 import type { BotMentionRouter } from "../mentions/context";
 import type { DotsData } from "../model";
+import { projectCoordinatorId } from "../project-board/model";
 import { inboxByBot } from "../seams/api/attention";
 import { queries } from "../seams/queries";
 import { useLoad } from "../upstream/base/mobile/src/use-load";
@@ -125,6 +126,114 @@ function WaitingBot({
   );
 }
 
+/** One team: its project's name, its Coordinator, and how many things its members wait on. */
+export interface TeamRow {
+  projectId: string;
+  name: string;
+  coordinator: string | null;
+  waiting: number;
+}
+
+/**
+ * The teams of the device's projects, in the saved project order. What a team waits on is the sum
+ * over its Coordinator and its members of what the Needs you screen counts for each of them, so
+ * the two always agree.
+ */
+export function teamRows(
+  data: DotsData,
+  waiting: ReadonlyMap<string, number>,
+  untitled: string,
+): TeamRow[] {
+  return (data.projects ?? []).map((project) => {
+    const coordinatorId = projectCoordinatorId(project.id);
+    const ids = new Set([coordinatorId, ...project.dotIds]);
+    let count = 0;
+    for (const id of ids) count += waiting.get(id) ?? 0;
+    const coordinator = data.dots.find((dot) => dot.id === coordinatorId)?.name.trim() || null;
+    return {
+      projectId: project.id,
+      name: project.name.trim() || untitled,
+      coordinator,
+      waiting: count,
+    };
+  });
+}
+
+function TeamChatRow({ team, open }: { team: TeamRow; open(projectId: string): void }) {
+  const { t } = useBotsStrings();
+  const press = useCallback(() => open(team.projectId), [open, team.projectId]);
+  const subtitle = team.coordinator
+    ? t("Coordinator: {{name}}", { name: team.coordinator })
+    : t("No Coordinator yet");
+  const count = team.waiting > 99 ? "99+" : String(team.waiting);
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      onPress={press}
+      accessibilityLabel={
+        team.waiting > 0
+          ? t("Open team chat {{name}}, {{count}} waiting for you", {
+              name: team.name,
+              count: team.waiting,
+            })
+          : t("Open team chat {{name}}", { name: team.name })
+      }
+      testID={`bots-next-home-team-${team.projectId}`}
+    >
+      {`${team.name} · ${subtitle}${team.waiting > 0 ? ` · ${count}` : ""}`}
+    </Button>
+  );
+}
+
+/** A card on Home for the teams (one per project): each opens the team chat. */
+export function HomeTeamChats({
+  data,
+  hostId,
+  loading = false,
+  openTeam,
+}: {
+  data: DotsData;
+  hostId: string | null;
+  loading?: boolean;
+  openTeam(projectId: string): void;
+}) {
+  const { t } = useBotsStrings();
+  const waiting = useWaitingCounts(hostId, loading);
+  const teams = useMemo(() => teamRows(data, waiting, t("Untitled project")), [data, waiting, t]);
+  if (teams.length === 0) return null;
+  return (
+    <View style={styles.teams} testID="bots-next-home-teams">
+      <Text variant="heading" accessibilityRole="header">
+        {t("Team chats")}
+      </Text>
+      <View style={styles.waiting}>
+        {teams.map((team) => (
+          <TeamChatRow key={team.projectId} team={team} open={openTeam} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** How many things each Bot waits on the person for, from what the Needs you screen reads. */
+export function useWaitingCounts(
+  hostId: string | null,
+  loading: boolean,
+): ReadonlyMap<string, number> {
+  const inbox = useLoad(queries.approvalInbox(), Boolean(hostId) && !loading);
+  return useMemo(
+    () =>
+      new Map(
+        (inbox.data ? inboxByBot(inbox.data) : []).map((group) => [
+          group.botId,
+          group.approvals.length + group.questions.length,
+        ]),
+      ),
+    [inbox.data],
+  );
+}
+
 export interface BotsHomeProps {
   data: DotsData;
   hostId: string | null;
@@ -134,6 +243,8 @@ export interface BotsHomeProps {
   showBot(botId: string): void;
   continueTo(botId: string, text: string): void;
   newBot(): void;
+  /** Opens a team's chat. */
+  openTeam?(projectId: string): void;
   /** Goes back to the chat that was open; absent when none was. */
   onClose?: () => void;
   /** The Needs you screen, at the request Home was opened for. */
@@ -148,6 +259,7 @@ export function BotsHome({
   showBot,
   continueTo,
   newBot,
+  openTeam,
   onClose,
   needsYou,
 }: BotsHomeProps) {
@@ -168,6 +280,9 @@ export function BotsHome({
             {t("Needs you")}
           </Text>
           <WaitingBots data={data} hostId={hostId} loading={loading} showBot={showBot} />
+          {openTeam ? (
+            <HomeTeamChats data={data} hostId={hostId} loading={loading} openTeam={openTeam} />
+          ) : null}
         </View>
         <View style={styles.fill} testID="bots-next-needs-you">
           {needsYou}
@@ -200,6 +315,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[4],
     paddingTop: theme.spacing[4],
   },
+  teams: { gap: theme.spacing[2] },
   waiting: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   fill: { flex: 1, minHeight: 0 },
 }));

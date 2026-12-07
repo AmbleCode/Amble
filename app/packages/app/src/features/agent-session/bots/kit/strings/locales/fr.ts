@@ -407,4 +407,10 @@ export const fr: Readonly<Record<Source, string>> = {
   "Tracked pages": "Pages suivies",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Modifie cette responsabilité dans Responsabilités et pages suivies. Elle garde ses propres commandes.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Modifie cette page suivie dans Responsabilités et pages suivies. Elle garde ses propres commandes.",
+  "Team chats": "Discussions d'équipe",
+  "Coordinator: {{name}}": "Coordinateur : {{name}}",
+  "No Coordinator yet": "Pas encore de coordinateur",
+  "Open team chat {{name}}": "Ouvrir la discussion de l'équipe {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you": "Ouvrir la discussion de l'équipe {{name}}, {{count}} t'attendent",
+  "Untitled project": "Projet sans titre",
 };

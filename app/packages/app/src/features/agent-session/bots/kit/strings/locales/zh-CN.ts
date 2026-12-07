@@ -386,4 +386,10 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Tracked pages": "跟踪页面",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "请在“职责和跟踪页面”中更改此职责。它有自己的控件。",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "请在“职责和跟踪页面”中更改此跟踪页面。它有自己的控件。",
+  "Team chats": "团队聊天",
+  "Coordinator: {{name}}": "协调者：{{name}}",
+  "No Coordinator yet": "还没有协调者",
+  "Open team chat {{name}}": "打开团队聊天 {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you": "打开团队聊天 {{name}}，有 {{count}} 项在等你",
+  "Untitled project": "未命名项目",
 };

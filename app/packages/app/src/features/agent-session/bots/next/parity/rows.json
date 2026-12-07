@@ -122,14 +122,16 @@
     {
       "id": "R7",
       "title": "Team chats row with the Coordinator in its subtitle and Needs you",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/chats.browser.test.tsx",
         "bots:bots-overview/team-chats-model.test.ts",
-        "bots:seams/room-id.test.ts"
+        "bots:seams/room-id.test.ts",
+        "bots:next/needs-you.browser.test.tsx"
       ],
-      "missing": "Team chats are listed only in the Chats list. They are not a card on Home, and what a team is waiting on is not counted on its row."
+      "missing": "",
+      "caveat": "Home draws a Team chats card, one row per project: its name, its Coordinator in the subtitle (or that there is none yet) and how many things its Coordinator and members wait on, counted from the same read as Needs you. A row opens the team chat in the Chats list."
     },
     {
       "id": "R8",

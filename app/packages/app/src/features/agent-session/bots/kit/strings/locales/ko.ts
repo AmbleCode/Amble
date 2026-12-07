@@ -396,4 +396,10 @@ export const ko: Readonly<Record<Source, string>> = {
   "Tracked pages": "추적 페이지",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "이 책임은 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "이 추적 페이지는 책임 및 추적 페이지에서 변경하세요. 자체 컨트롤이 있습니다.",
+  "Team chats": "팀 채팅",
+  "Coordinator: {{name}}": "코디네이터: {{name}}",
+  "No Coordinator yet": "아직 코디네이터가 없습니다",
+  "Open team chat {{name}}": "팀 채팅 {{name}} 열기",
+  "Open team chat {{name}}, {{count}} waiting for you": "팀 채팅 {{name}} 열기, {{count}}건이 기다리고 있습니다",
+  "Untitled project": "제목 없는 프로젝트",
 };

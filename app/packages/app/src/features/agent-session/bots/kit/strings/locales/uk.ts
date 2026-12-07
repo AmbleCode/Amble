@@ -403,4 +403,10 @@ export const uk: Readonly<Record<Source, string>> = {
   "Tracked pages": "Відстежувані сторінки",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Змініть цей обов'язок у розділі «Обов'язки та відстежувані сторінки». Він має власні елементи керування.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Змініть цю відстежувану сторінку в розділі «Обов'язки та відстежувані сторінки». Вона має власні елементи керування.",
+  "Team chats": "Командні чати",
+  "Coordinator: {{name}}": "Координатор: {{name}}",
+  "No Coordinator yet": "Координатора ще немає",
+  "Open team chat {{name}}": "Відкрити командний чат {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you": "Відкрити командний чат {{name}}, на вас чекає: {{count}}",
+  "Untitled project": "Проєкт без назви",
 };

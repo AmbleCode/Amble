@@ -364,6 +364,12 @@ export const SOURCES = [
   "Tracked pages",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.",
+  "Team chats",
+  "Coordinator: {{name}}",
+  "No Coordinator yet",
+  "Open team chat {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you",
+  "Untitled project",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

@@ -402,4 +402,10 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Tracked pages": "Páginas acompanhadas",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Altere esta responsabilidade em Responsabilidades e páginas acompanhadas. Ela mantém seus próprios controles.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Altere esta página acompanhada em Responsabilidades e páginas acompanhadas. Ela mantém seus próprios controles.",
+  "Team chats": "Chats de equipe",
+  "Coordinator: {{name}}": "Coordenador: {{name}}",
+  "No Coordinator yet": "Ainda sem coordenador",
+  "Open team chat {{name}}": "Abrir o chat da equipe {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you": "Abrir o chat da equipe {{name}}, {{count}} esperando por você",
+  "Untitled project": "Projeto sem título",
 };

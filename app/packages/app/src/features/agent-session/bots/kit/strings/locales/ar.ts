@@ -392,4 +392,10 @@ export const ar: Readonly<Record<Source, string>> = {
   "Tracked pages": "الصفحات المتتبَّعة",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "غيّر هذه المسؤولية ضمن المسؤوليات والصفحات المتتبَّعة. لها عناصر تحكمها الخاصة.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "غيّر هذه الصفحة المتتبَّعة ضمن المسؤوليات والصفحات المتتبَّعة. لها عناصر تحكمها الخاصة.",
+  "Team chats": "محادثات الفرق",
+  "Coordinator: {{name}}": "المنسّق: {{name}}",
+  "No Coordinator yet": "لا يوجد منسّق بعد",
+  "Open team chat {{name}}": "افتح محادثة الفريق {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you": "افتح محادثة الفريق {{name}}، {{count}} في انتظارك",
+  "Untitled project": "مشروع بلا عنوان",
 };

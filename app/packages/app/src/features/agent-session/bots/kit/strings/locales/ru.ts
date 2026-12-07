@@ -403,4 +403,10 @@ export const ru: Readonly<Record<Source, string>> = {
   "Tracked pages": "Отслеживаемые страницы",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "Измените эту обязанность в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "Измените эту отслеживаемую страницу в разделе «Обязанности и отслеживаемые страницы». У неё свои элементы управления.",
+  "Team chats": "Командные чаты",
+  "Coordinator: {{name}}": "Координатор: {{name}}",
+  "No Coordinator yet": "Координатора пока нет",
+  "Open team chat {{name}}": "Открыть командный чат {{name}}",
+  "Open team chat {{name}}, {{count}} waiting for you": "Открыть командный чат {{name}}, ждут вас: {{count}}",
+  "Untitled project": "Проект без названия",
 };

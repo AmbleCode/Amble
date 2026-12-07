@@ -327,7 +327,7 @@ function device(): DotsData {
 async function mountAtNeedsYou(
   width = 1440,
   link?: string | Record<string, string>,
-  options: { loading?: boolean } = {},
+  options: { loading?: boolean; data?: DotsData } = {},
 ) {
   const params = typeof link === "string" ? { requestId: link } : (link ?? {});
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -342,7 +342,7 @@ async function mountAtNeedsYou(
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const data = device();
+  const data = options.data ?? device();
   const render = (loading: boolean) =>
     act(async () =>
       root.render(
@@ -895,6 +895,63 @@ describe("Needs you: the four answers", () => {
     await expect.poll(answered).toHaveLength(1);
     await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
     expect(approvals).toHaveLength(1);
+  });
+});
+
+describe("Home: team chats", () => {
+  function withTeam(coordinator: boolean): DotsData {
+    const base = device();
+    return {
+      ...base,
+      dots: coordinator
+        ? [
+            ...base.dots,
+            { id: "coordinator-launch", name: "Lead", instructions: "", spaceId: null },
+          ]
+        : base.dots,
+      projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: ["writer", "scout"] }],
+    } as DotsData;
+  }
+
+  it("lists each team under Needs you with its Coordinator, counting what its members wait on", async () => {
+    approvals.push({
+      id: "a2",
+      kind: "grant_space",
+      targetBotId: "scout",
+      summary: "Read the Launch Space",
+      createdAt: 6_000,
+      expiresAt: 9_000_000_000_000,
+      answers: ["once"],
+    });
+    await mountAtNeedsYou(1440, undefined, { data: withTeam(true) });
+    await expect.element(page.getByTestId("bots-next-home-teams")).toBeVisible();
+    const team = page.getByTestId("bots-next-home-team-launch");
+    await expect.element(team).toHaveTextContent("Launch · Coordinator: Lead · 2");
+    expect(team.element().getAttribute("aria-label")).toBe(
+      "Open team chat Launch, 2 waiting for you",
+    );
+  });
+
+  it("says there is no Coordinator yet, and counts nothing while nothing waits", async () => {
+    approvals = [];
+    await mountAtNeedsYou(1440, undefined, { data: withTeam(false) });
+    const team = page.getByTestId("bots-next-home-team-launch");
+    await expect.element(team).toHaveTextContent("Launch · No Coordinator yet");
+    expect(team.element().textContent).not.toMatch(/·s*d+$/);
+    expect(team.element().getAttribute("aria-label")).toBe("Open team chat Launch");
+  });
+
+  it("opens the team chat from its row, and sends and answers nothing", async () => {
+    await mountAtNeedsYou(1440, undefined, { data: withTeam(true) });
+    await page.getByTestId("bots-next-home-team-launch").click();
+    await expect.element(page.getByTestId("bots-next-conversations-place")).toBeVisible();
+    expect(answered()).toEqual([]);
+  });
+
+  it("draws no Team chats card with no project", async () => {
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+    expect(document.querySelector('[data-testid="bots-next-home-teams"]')).toBeNull();
   });
 });
 

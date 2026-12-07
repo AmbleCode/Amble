@@ -956,6 +956,7 @@ function FrameBody({
           showBot={showBot}
           continueTo={continueTo}
           newBot={newBot}
+          openTeam={openTeamChat}
           onClose={dot ? closeHome : undefined}
           needsYou={homeNeedsYou}
         />

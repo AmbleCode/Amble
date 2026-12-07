@@ -401,4 +401,10 @@ export const ja: Readonly<Record<Source, string>> = {
   "Tracked pages": "追跡ページ",
   "Change this responsibility under Responsibilities and tracked pages. It keeps its own controls.": "この責任は「責任と追跡ページ」で変更してください。専用の操作があります。",
   "Change this tracked page under Responsibilities and tracked pages. It keeps its own controls.": "この追跡ページは「責任と追跡ページ」で変更してください。専用の操作があります。",
+  "Team chats": "チームチャット",
+  "Coordinator: {{name}}": "コーディネーター：{{name}}",
+  "No Coordinator yet": "コーディネーターはまだいません",
+  "Open team chat {{name}}": "チームチャット {{name}} を開く",
+  "Open team chat {{name}}, {{count}} waiting for you": "チームチャット {{name}} を開く、{{count}} 件があなたを待っています",
+  "Untitled project": "無題のプロジェクト",
 };
