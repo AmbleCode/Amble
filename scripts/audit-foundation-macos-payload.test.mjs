@@ -103,3 +103,21 @@ test('rejects npm bin shaped links outside the exact bundled runtime', (t) => {
   symlinkSync('../tsx/cli', join(modules, '.bin/tsx'), 'file');
   assert.throws(() => inventoryMacosPayload(f.app), /Unreviewed/);
 });
+
+test('the macOS audit hands the application architecture to the payload audit', (t) => {
+  const parent = realpathSync(tmpdir());
+  const app = mkdtempSync(join(parent, 'amble-macos-architecture-'));
+  t.after(() => rmSync(app, { recursive: true, force: true }));
+  writeFileSync(join(app, 'file.txt'), 'fixture');
+  for (const architecture of ['arm64', 'x64', undefined]) {
+    let received;
+    auditMacosPayload(app, {
+      architecture,
+      audit: (_root, options) => {
+        received = options;
+        return { passed: true, findings: [] };
+      },
+    });
+    assert.deepEqual(received, { architecture });
+  }
+});

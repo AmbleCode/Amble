@@ -308,7 +308,7 @@ jobs:
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
           app="app/packages/desktop/release/$app_directory/Lyre Foundation.app"
-          node scripts/audit-foundation-macos-payload.mjs "$app" > "$EVIDENCE/payload-audit.json"
+          node scripts/audit-foundation-macos-payload.mjs "$app" "$EXPECTED_ARCH" > "$EVIDENCE/payload-audit.json"
           export TEST_APP="$app"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
