@@ -2931,7 +2931,7 @@ f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/a
 3920b785bbdb8ece286e5a21eb993e573f2a8d05a8318049b6c45776f3de7c26  app/packages/cli/src/commands/agent/detach.ts
 1907a7e0aa998bfca5f729bfa2703527b38628e711b227c89269f7ae2b71c555  app/packages/cli/src/commands/agent/display-model.ts
 82d54a543706ae5e99ca49d321661423b94660369002f501f292aaa627a0d4ff  app/packages/cli/src/commands/agent/import.test.ts
-d92193b6c390daa3b5e26bdd54de697e8d96b18a0514dd1727aec327db5d6047  app/packages/cli/src/commands/agent/logs.test.ts
+e6bee310b20e8c20959aaf673cdfb68cf7ed998088263aa2449bfee05e49da03  app/packages/cli/src/commands/agent/logs.test.ts
 7ebc1ca17cd52b9fd5542095f0a4ca06d23a215e9774066c4955b345b9c47919  app/packages/cli/src/commands/agent/send.test.ts
 5b1f511d8ee8439860951362fe270ab83e37fbe11681ca1731a3c30c6d721dd8  app/packages/cli/src/commands/agent/update.test.ts
 486c9e65b395004c9f3385806d3fb46670f242dd24b96756f74fbe3f480915a2  app/packages/cli/src/commands/agent/wait.test.ts
@@ -3029,8 +3029,8 @@ b5e44bf3e377acc04f57448ffe1495c06b48253319bcceb0b2207b47103a88f1  app/packages/c
 488e161bc181df631150f65f32bdf875034d62c765af5b47c118f5d1b7e2556e  app/packages/cli/src/utils/errors.ts
 b8da073e54764b70037e5cb4f4ee4bd149a1f009848b14ec20fa8e841b71b828  app/packages/cli/src/utils/paths.ts
 b836cc0e97a2124d7c2c9af25840a4ca24fe8c3d580cd5f328aa2150cf40095e  app/packages/cli/src/utils/provider-model.test.ts
-9c4215576e4df05a7e37ffce088c187c34a1b30e16bc5c9f712488e8185bbd85  app/packages/cli/src/utils/timeline.ts
-b8cba97d5b4754a4a3568eace03a5d9f73589ae32e6991ce4f05f36f000521cf  app/packages/cli/src/utils/wait-for-stop.ts
+8685264735d25c72dba2d7045e8209516a2db37b694a9be1e850133664b23c8c  app/packages/cli/src/utils/timeline.ts
+a470360277f9522467b65fb42e5d47b5d137aff33e899a092eb09a356e1377b1  app/packages/cli/src/utils/wait-for-stop.ts
 bddfbfcd92265e30d6d75e3f254c43c652f0b4a076e2c85fb2c20abebd939c44  app/packages/cli/src/version.ts
 10979c0a1407419cd8d38ec59044efd32ac3616f514b61475697652dc733e1d0  app/packages/cli/tests/01-foundation.test.ts
 c90c4d63355fd7c1ea4dd006b6c65c333c411841fcb3757b682bbdb23e37b4fc  app/packages/cli/tests/02-output.test.ts
