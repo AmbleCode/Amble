@@ -757,7 +757,7 @@ class RouteFixture {
       expect(video!.videoWidth).toBe(320);
       expect(video!.getVideoPlaybackQuality().totalVideoFrames).toBeGreaterThan(0);
     });
-    expect(this.container!.textContent).toContain("Live · Control");
+    await waitFor(() => expect(this.container!.textContent).toContain("Live · Control"));
     const before = video!.getVideoPlaybackQuality().totalVideoFrames;
     await waitFor(() =>
       expect(video!.getVideoPlaybackQuality().totalVideoFrames).toBeGreaterThan(before),

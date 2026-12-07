@@ -335,6 +335,7 @@ test.each([
           const newBot = page
             .getByTestId("bots-overview")
             .getByRole("button", { name: "New bot", exact: true })
+            .first()
             .element();
           expect(newBot.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
         }

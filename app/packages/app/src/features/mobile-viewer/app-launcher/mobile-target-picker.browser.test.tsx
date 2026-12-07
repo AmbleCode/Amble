@@ -7,20 +7,62 @@ import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 vi.mock("@/features/app-development/app-preview", async () => ({
   ...(await import("../../app-development/app-preview/default-script")),
+  isPerClientPreview: () => false,
+  PREVIEW_INSTANCE_UNSUPPORTED_MESSAGE: "",
   openStudioPreview: async () => undefined,
+  startProjectPreview: async () => undefined,
   launchWorkspacePreview: async () => undefined,
 }));
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: (serverId: string, workspaceId: string) =>
     fixture.workspaces[`${serverId}:${workspaceId}`] ?? null,
+  useWorkspaceFields: () => ({}),
+  useWorkspaceExists: () => false,
+  useHasHydratedWorkspaces: () => true,
+  useHydratedWorkspaceServerIds: (ids: string[]) => ids,
+  useWorkspaceDirectoryServerIds: (ids: string[]) => ids,
+  useWorkspaceDirectory: () => ({}),
+  useWorkspaceStructure: () => ({ projects: [], workspaces: [] }),
+  useWorkspaceKeys: () => [],
+  useRecommendedProjectPaths: () => [],
+  useProjectRootPaths: () => [],
+  useHasWorkspaces: () => false,
 }));
 vi.mock("@/features/mobile-viewer/client-preview", async () => ({
   ...(await import("../client-preview/phone-v1")),
   phonePreviewV1Unavailable: () => fixture.phoneUnavailable,
+  createRemotePreviewSharing: () => null,
+  ReceivedAppsScreen: () => null,
+  ViewerHome: () => null,
+  ViewerDesktopSection: () => null,
+  SharedWithYouSection: () => null,
+  SharedAppTile: () => null,
+  SHARED_APP_SCOPE_NOTICE: "",
+  HostedSharedNativeViewer: () => null,
+  classifyViewerRecovery: () => "none",
+  extractPreviewCode: () => null,
+  ViewerRecoveryNotice: () => null,
+  previewEnrollmentDiagnostic: () => null,
+  clientPreviewInvitationLink: () => "",
+  parseClientPreviewInvitation: () => null,
   getClientPreviewBridge: () => null,
   getNativeSimulatorBridge: () => null,
+  AccountPreviewRestoreWatch: () => null,
   openRemotePreview: async () => undefined,
+  subscribePreviewWorkspaceRequests: () => () => undefined,
+  capturePreviewViewport: async () => false,
+  closeActivePreview: async () => undefined,
+  canCapturePreviewViewport: () => false,
+  subscribePreviewDiagnostics: () => () => undefined,
+  getPreviewDiagnostics: () => [],
+  PREVIEW_QUICK_ACCESS_LIMITS: {},
+  updatePreviewQuickAccess: () => undefined,
+  subscribePreviewQuickAccessActions: () => () => undefined,
   presentWorkspacePreview: async () => undefined,
+  SimulatorView: () => null,
+  connectSimulatorBridge: () => () => undefined,
+  usePairLinkIntake: () => undefined,
+  useSavedSharedApps: () => ({ status: "idle", apps: [] }),
 }));
 vi.mock("@/features/remote-desktop/remote-app", async () => ({
   ...(await import("../../remote-desktop/remote-app/app-icon")),
@@ -59,6 +101,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: (id: string) => (id === "srv-other" ? fixture.otherClient : fixture.client),
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
+  useHostRuntimeSnapshot: () => null,
+  useHostRegistryLoaded: () => true,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHosts: () => [],
 }));
@@ -66,6 +110,9 @@ vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_id: string, feature: string) =>
     feature === "nativePreviewTabs" ? fixture.nativePreview : true,
   useHostFeatureMap: () => new Map(),
+  useHostFeatureAvailability: () => true,
+  useHostFeatureAvailabilityMap: () => new Map(),
+  hostSupportsFeature: () => true,
   selectHostFeature: () => true,
 }));
 vi.mock("./default-targets", () => ({

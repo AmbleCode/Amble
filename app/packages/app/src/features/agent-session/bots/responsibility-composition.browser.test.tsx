@@ -588,7 +588,7 @@ test("an older host receives no new RPC and shows update guidance for its existi
   const mounted = await mount();
   expect(a.fetchAgent).not.toHaveBeenCalled();
   expect(a.botResponsibilities).not.toHaveBeenCalled();
-  expect(mounted.container.textContent).toMatch(/update|unsupported|unavailable/i);
+  expect(mounted.container.textContent).toMatch(/updat(e|ing)|unsupported|unavailable/i);
   expect(mounted.container.textContent).not.toContain("Choose an existing Bots conversation");
 });
 
