@@ -5281,7 +5281,7 @@ be05bba9228a3081589256072416a25fb759a918bf9929fdfce3924e7289274a  app/packages/s
 ae6359ca5810613eae22233315a7c930ada98c2ad711f6d69e44b38f5af04b84  app/packages/server/src/server/workspace-create-errors.e2e.test.ts
 0be20eb087b9a359c7060a26b5061c8787e564f4ec4417789d59ff1deee28a1e  app/packages/server/src/server/workspace-create-git-fanout.local.e2e.test.ts
 72825d294f73629faac58704fc56b8f9f18b2fc043bb207fcefd2423a0dc6a7b  app/packages/server/src/server/workspace-create-worktree-source.e2e.test.ts
-90b59e533ac1cf15c8f86e8089c5d22fb9a6a414f35d48e44a89e007a2eadb17  app/packages/server/src/server/workspace-directory.test.ts
+09460aa408deed5e0a7527dc906a48046d39f89274ce7686bbfa47f8e360cca4  app/packages/server/src/server/workspace-directory.test.ts
 c80b425b51860b4e93325fe8ad25dedea6fe4151f047a845be0ed3c3f799e49a  app/packages/server/src/server/workspace-git-fetch.test.ts
 9480a5bc7537d924dc9c730067ea00fbb0e702f2d2881359797b25b3a2b88822  app/packages/server/src/server/workspace-git-fetch.ts
 cff32e0cc7f50c86b56984bee49a92352ba02c3bae380eb47e407401270fe9e0  app/packages/server/src/server/workspace-git-metadata.test.ts
