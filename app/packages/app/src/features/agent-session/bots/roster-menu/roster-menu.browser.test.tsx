@@ -92,7 +92,8 @@ test("mention suggestions are named buttons that report the chosen bot", async (
 }, 60_000);
 
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("react-native-svg", async () => {
+vi.mock("react-native-svg", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-native-svg")>();
   const react = await import("react");
   const entries = [
     "Svg",
@@ -106,8 +107,17 @@ vi.mock("react-native-svg", async () => {
     "Ellipse",
     "Defs",
     "ClipPath",
+    "Stop",
+    "LinearGradient",
+    "RadialGradient",
+    "Mask",
+    "Use",
+    "Pattern",
   ].map((name) => {
-    const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();
+    const tag =
+      name === "ClipPath" || name.endsWith("Gradient")
+        ? name[0].toLowerCase() + name.slice(1)
+        : name.toLowerCase();
     const Component = ({
       children,
       testID,
@@ -120,6 +130,7 @@ vi.mock("react-native-svg", async () => {
   // Provider and bot marks serialize SVG through these names.
   const Xml = () => null;
   return {
+    ...actual,
     ...components,
     SvgXml: Xml,
     SvgCss: Xml,

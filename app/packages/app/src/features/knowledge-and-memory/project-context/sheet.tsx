@@ -750,11 +750,13 @@ const styles = StyleSheet.create((theme) => ({
   tabs: {
     gap: theme.spacing[2],
     minWidth: 0,
+    width: "100%",
+    alignSelf: "stretch",
     paddingBottom: theme.spacing[4],
     borderBottomWidth: 1,
     borderColor: theme.colors.border,
   },
-  tabControl: { flexWrap: "wrap", maxWidth: "100%", minWidth: 0 },
+  tabControl: { flexWrap: "wrap", width: "100%", maxWidth: "100%", minWidth: 0 },
   footer: { justifyContent: "flex-end" },
   hidden: { display: "none" },
   body: {
