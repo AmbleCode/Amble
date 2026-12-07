@@ -1,3 +1,4 @@
+import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { extensionDemoResources } from "./extension-demo";
@@ -140,6 +141,7 @@ const ukBase = {
   scheduleRunOn: scheduleRunOnResources["uk"],
   botsActions: botsActionsResources["uk"],
   publicLinks: publicLinkResources["uk"],
+  heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
   botsPresets: botsPresetsResources["uk"],

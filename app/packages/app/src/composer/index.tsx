@@ -113,7 +113,6 @@ import { focusWithRetries } from "@/utils/web-focus";
 import {
   cancelComposerAgent,
   dispatchComposerAgentMessage,
-  enqueueComposerAgentMessage,
   findForgeItemByOption,
   isAttachmentSelectedForForgeItem,
   openComposerAttachment,
@@ -158,6 +157,9 @@ import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
 import { isImmediateProviderCommand } from "./provider-commands";
 import type { RestoredQueuedMessage } from "@/composer/queue/actions";
 import { ComposerQueueTrack } from "@/composer/queue/track";
+import { queueFromComposer } from "@/features/queueing/host-queue/enqueue";
+import { holdMessage } from "@/features/queueing/host-queue/hold";
+import { HeldQueueTrack } from "@/features/queueing/host-queue/track";
 import {
   RecentPromptsPicker,
   useRecentPrompts,
@@ -2038,7 +2040,8 @@ function ComposerContentImpl({
   const activeSendBehavior = resolveActiveSendBehavior(
     appSettings.sendBehavior,
     hasPendingPermission,
-    hostHasMessageQueue,
+    // Queue always works: on the host, or on this device until the host can take the message.
+    true,
   );
   const hasAgent = agentState.status !== null;
 
@@ -2049,13 +2052,15 @@ function ComposerContentImpl({
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
       orchestration?: TaskModeOrchestrationHint,
     ) => {
-      if (!client) {
-        throw new Error(t("workspace.terminal.hostDisconnected"));
-      }
       const targetAgentId = agentIdRef.current;
-      assertManagerSubmission(serverId, targetAgentId, submittedTaskMode);
-      await enqueueComposerAgentMessage({
+      const isOnline = () =>
+        getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus === "online";
+      // Offline, readiness is unknown; the host checks again when the message reaches it.
+      if (isOnline()) assertManagerSubmission(serverId, targetAgentId, submittedTaskMode);
+      const kept = await queueFromComposer({
+        serverId,
         client,
+        isOnline,
         agentId: targetAgentId,
         text: appCommands.expand(text) ?? text,
         taskMode: submittedTaskMode,
@@ -2070,8 +2075,11 @@ function ComposerContentImpl({
           if (stagedSwitch) settleStagedProviderSwitch(serverId, targetAgentId, stagedSwitch);
         },
       });
+      if (kept === "device") {
+        void getHostRuntimeStore().held.flush({ serverId, agentId: targetAgentId });
+      }
     },
-    [appCommands, client, serverId, stagedSwitch, supportsForgeSearch, t],
+    [appCommands, client, serverId, stagedSwitch, supportsForgeSearch],
   );
 
   const sendMessageWithContent = useCallback(
@@ -2080,6 +2088,8 @@ function ComposerContentImpl({
       outgoingAttachments: ComposerAttachment[],
       forceSend?: boolean,
       run?: { taskMode: PromptTaskModeId; orchestration?: TaskModeOrchestrationHint },
+      /** Queue even though no turn is running, as when the host cannot be reached. */
+      queueAnyway = false,
     ) => {
       const result = await submitAgentInput({
         message: outgoingMessage,
@@ -2091,7 +2101,7 @@ function ComposerContentImpl({
             ? false
             : isNativeControl(outgoingMessage, outgoingAttachments) || forceSend,
         submitBehavior,
-        isAgentRunning: isAgentRunning && hostHasMessageQueue,
+        isAgentRunning: isAgentRunning || queueAnyway,
         // Parent-managed submits are still valid submit paths even when the
         // transport is disconnected, because the parent decides the failure mode.
         canSubmit: Boolean(sendAgentMessageRef.current || onSubmitMessageRef.current),
@@ -2133,7 +2143,6 @@ function ComposerContentImpl({
       enqueueMessage,
       getDraftRevision,
       hasExternalContent,
-      hostHasMessageQueue,
       isAgentRunning,
       isNativeControl,
       setSelectedAttachments,
@@ -2444,6 +2453,43 @@ function ComposerContentImpl({
     [t],
   );
 
+  const handleEditHeldMessage = useCallback(
+    (messageId: string) => {
+      const taken = getHostRuntimeStore().held.take({ serverId, agentId }, messageId);
+      if (!taken) return;
+      replaceUserInput(taken.message.text);
+      setSelectedAttachments(
+        composerWorkspaceAttachment.userAttachmentsOnly(taken.message.attachments),
+      );
+      focusInput();
+    },
+    [agentId, focusInput, replaceUserInput, serverId, setSelectedAttachments],
+  );
+  const handleSendHeldMessage = useCallback(
+    (messageId: string) => {
+      const target = { serverId, agentId };
+      const taken = getHostRuntimeStore().held.take(target, messageId);
+      if (!taken) return;
+      const { message, index } = taken;
+      submitMessage(
+        message.text,
+        message.attachments,
+        message.taskMode,
+        message.orchestration,
+      ).catch((error) => {
+        holdMessage(target, message, index);
+        handleQueueError(error);
+      });
+    },
+    [agentId, handleQueueError, serverId, submitMessage],
+  );
+  const handleCancelHeldMessage = useCallback(
+    (messageId: string) => {
+      getHostRuntimeStore().held.take({ serverId, agentId }, messageId);
+    },
+    [agentId, serverId],
+  );
+
   const handleQueue = useCallback(
     (payload: MessagePayload) => {
       if (isSubmitDisabledByOwner) return;
@@ -2469,7 +2515,8 @@ function ComposerContentImpl({
         handleSubmit(payload);
         return;
       }
-      void sendMessageWithContent(payload.text, outgoingAttachments);
+      const offline = getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus !== "online";
+      void sendMessageWithContent(payload.text, outgoingAttachments, false, undefined, offline);
     },
     [
       handleSubmit,
@@ -2479,6 +2526,7 @@ function ComposerContentImpl({
       buildOutgoingAttachments,
       pluginClientSlashCommands,
       sendMessageWithContent,
+      serverId,
       runClientSlashCommand,
       runPluginClientSlashCommand,
     ],
@@ -3157,6 +3205,16 @@ function ComposerContentImpl({
                 onError={handleQueueError}
               />
             ) : null}
+            {!isFullscreen && hasAgent ? (
+              <HeldQueueTrack
+                serverId={serverId}
+                agentId={agentId}
+                online={isConnected}
+                onEdit={handleEditHeldMessage}
+                onSendNow={handleSendHeldMessage}
+                onCancel={handleCancelHeldMessage}
+              />
+            ) : null}
             {isFullscreen ? null : stagedSwitchBannerNode}
             {!isFullscreen && sendErrorNode}
             {!isFullscreen && sideAnswer.value ? (
@@ -3218,7 +3276,7 @@ function ComposerContentImpl({
                   isAgentRunning={isAgentRunning}
                   defaultSendBehavior={activeSendBehavior}
                   sendShortcut={appSettings.sendShortcut}
-                  onQueue={hostHasMessageQueue ? handleQueue : undefined}
+                  onQueue={handleQueue}
                   onSubmitLoadingPress={submitLoadingPressHandler}
                   onKeyPress={handleCommandKeyPress}
                   onSelectionChange={handleSelectionChange}

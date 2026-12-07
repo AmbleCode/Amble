@@ -4,5 +4,10 @@ The chat's Queue is the host's message queue (`agent-queue/`, `composer/queue/`)
 holds only what Amble adds around it. It is not a second queue: anything the host can hold, the
 host holds.
 
+- `hold.ts`, `deliver.ts`, `ports.ts`: a message the host cannot take yet (disconnected, a host
+  without a queue, a task mode it cannot keep) stays on this device, in memory, and is handed
+  over with the same id as soon as it can be. `policy.ts` says what the host can keep.
+- `enqueue.ts` decides between the two for a message from the composer; `track.tsx` lists what
+  is still on this device.
 - `pending.ts`: asks the host whether a chat still has a waiting message, so bulk archiving
   leaves it open.

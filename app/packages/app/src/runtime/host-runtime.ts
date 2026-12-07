@@ -150,6 +150,9 @@ import {
   mountBrowserAutomationDaemonClientHandler,
 } from "@/desktop/browser/automation/handler";
 import { schedulesQueryBaseKey } from "@/schedules/aggregated-schedules";
+import { createHeldDelivery, type HeldDelivery } from "@/features/queueing/host-queue/deliver";
+import { createHeldPorts } from "@/features/queueing/host-queue/ports";
+import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import {
   applyFailedStartupSettings,
   discardFailedStartupSettings,
@@ -2348,6 +2351,15 @@ export class HostRuntimeStore {
   private lastConnectionStatusByServer = new Map<string, HostRuntimeConnectionStatus>();
   private lastOnlineEpochByServer = new Map<string, number>();
   private connectionStatusStartedAtByServer = new Map<string, number>();
+  private readonly heldMessages = createHeldDelivery(
+    createHeldPorts({
+      isOnline: (serverId) =>
+        this.controllers.get(serverId)?.getSnapshot().connectionStatus === "online",
+      acceptAgent: (serverId, agent) => {
+        this.tryAcceptAgentSnapshot(serverId, normalizeAgentSnapshot(agent, serverId));
+      },
+    }),
+  );
   private directorySyncByServer = new Map<string, DirectorySync>();
   private nextCancellationRequestId = 0;
   private timelineReplicaByServer = new Map<string, TimelineReplica>();
@@ -2721,7 +2733,8 @@ export class HostRuntimeStore {
     const directory = new DirectorySync(
       serverId,
       {
-        onAgentStoppedRunning: () => {},
+        onAgentStoppedRunning: (agentId) => void this.heldMessages.flush({ serverId, agentId }),
+        onAgentDirectorySynced: () => this.heldMessages.flushHost(serverId),
         markAgentLoading: () => controller.markAgentDirectorySyncLoading(),
         markAgentReady: () => controller.markAgentDirectorySyncReady(),
         markAgentError: (error) => controller.markAgentDirectorySyncError(error),
@@ -3863,6 +3876,7 @@ export class HostRuntimeStore {
   }
 
   private clearHostReplica(serverId: string): void {
+    this.heldMessages.clearHost(serverId);
     forgetHostPermissions(serverId);
     useSessionStore.getState().clearSession(serverId);
     useWorkspaceSetupStore.getState().clearServer(serverId);
@@ -3924,6 +3938,7 @@ export class HostRuntimeStore {
       this.lastOnlineEpochByServer.set(serverId, snapshot.connectionEpoch);
     }
     if (didTransitionOnline) {
+      this.heldMessages.reconnected(serverId);
       this.syncConnectedHostMetadata(serverId, snapshot.client);
       useSessionStore.getState().bumpHistorySyncGeneration(serverId);
       for (const child of this.controllers.values()) void child.reconnectVia(serverId);
@@ -3946,6 +3961,7 @@ export class HostRuntimeStore {
   ): Promise<boolean> {
     if (action === "discard") {
       discardFailedStartupSettings(serverId, agentId);
+      void this.heldMessages.flush({ serverId, agentId });
       return true;
     }
     const client = useSessionStore.getState().sessions[serverId]?.client;
@@ -3953,7 +3969,13 @@ export class HostRuntimeStore {
       return false;
     }
     const result = await applyFailedStartupSettings({ serverId, agentId, client });
+    if (result.applied) void this.heldMessages.flush({ serverId, agentId });
     return result.applied;
+  }
+
+  /** Messages this device is keeping until the host can take them. */
+  get held(): HeldDelivery {
+    return this.heldMessages;
   }
 
   applyAgentTurnLiveness(
@@ -4094,6 +4116,7 @@ export class HostRuntimeStore {
     }
 
     this.ensureConnectedAll({ verify: true });
+    this.heldMessages.flushAll();
   }
 
   /** Retire this client's sessions without forgetting pairing authority or stopping host work. */

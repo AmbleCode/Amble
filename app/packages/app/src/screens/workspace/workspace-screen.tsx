@@ -111,6 +111,7 @@ import {
 } from "@/workspace-tabs/open-beside";
 import { openWorkspacePullRequest } from "@/workspace-tabs/open-supporting-view";
 import { traceInstant } from "@/performance/native-trace";
+import { readHeld } from "@/features/queueing/host-queue/hold";
 import { hostHoldsMessages } from "@/features/queueing/host-queue/pending";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import {
@@ -2018,7 +2019,8 @@ function WorkspaceScreenContent({
       tabs: uiTabs,
       agents: session.agents,
       workspaceId: normalizedWorkspaceId,
-      hasQueuedMessages: () => false,
+      hasQueuedMessages: (agentId) =>
+        readHeld({ serverId: normalizedServerId, agentId }).length > 0,
     }).length;
   });
   const bulkCloseConfirmationLabels = useMemo<BulkCloseConfirmationLabels>(
@@ -2721,7 +2723,8 @@ function WorkspaceScreenContent({
         tabs: useWorkspaceLayoutStore.getState().getWorkspaceTabs(persistenceKey),
         agents: session.agents,
         workspaceId: normalizedWorkspaceId,
-        hasQueuedMessages: () => false,
+        hasQueuedMessages: (agentId) =>
+          readHeld({ serverId: normalizedServerId, agentId }).length > 0,
       });
     };
     closingFinishedAgents.current = true;
