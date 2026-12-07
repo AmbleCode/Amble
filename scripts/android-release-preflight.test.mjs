@@ -10,6 +10,13 @@ test('the iOS archive gets the heap its JS bundle needs', () => {
   assert.ok(text.includes('NODE_OPTIONS=--max-old-space-size=6144 xcodebuild -workspace'));
 });
 
+test('a watch build runs the development network cleanup after Info.plist is written', () => {
+  const configure = readFileSync(new URL('../config/apple/configure-ios.rb', import.meta.url), 'utf8');
+  const block = configure.slice(configure.indexOf('Strip Local Network Keys') - 200);
+  assert.ok(block.includes("if ENV['LYRE_WATCH_COMPANION'] == '1'"));
+  assert.ok(block.includes("built_info = '$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)'"));
+});
+
 test('Android producer/signing imports need no external CommonJS packages; ASAR inspection still does', () => {
   const script = `
     import assert from 'node:assert/strict';
@@ -289,11 +296,4 @@ test('both Mac build steps let the packaging audit resolve the app modules', () 
     const step = workflow.slice(start, workflow.indexOf('run: |', start));
     assert.ok(step.includes('NODE_PATH: ${{ github.workspace }}/app/node_modules'), name);
   }
-});
-
-test('a watch build runs the development network cleanup after Info.plist is written', () => {
-  const configure = readFileSync(new URL('../config/apple/configure-ios.rb', import.meta.url), 'utf8');
-  const block = configure.slice(configure.indexOf('Strip Local Network Keys') - 200);
-  assert.ok(block.includes("if ENV['LYRE_WATCH_COMPANION'] == '1'"));
-  assert.ok(block.includes("built_info = '$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)'"));
 });
