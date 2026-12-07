@@ -18,7 +18,7 @@ import { ScheduleService } from "../../../server/schedule/service.js";
 import type { UsageWindow } from "@getpaseo/plugin/server/usage";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { LIMIT_POLICY_LABEL, type HostLimitPolicy } from "@getpaseo/protocol/limit-policy";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js";
 import {
   AUTO_RESTART_PROMPT,
@@ -246,7 +246,7 @@ async function fixture(
   const bot = options.bot
     ? await manager.createAgent({ provider: "p1", cwd: home }, undefined, {
         workspaceId: undefined,
-        labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: "{}", ...options.bot },
+        labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: "{}", ...options.bot },
       })
     : null;
   const labels = {
@@ -745,7 +745,7 @@ test("single: a chat with no policy keeps today's behaviour and is not continued
   const f = await fixture("single");
   await expect(f.send()).rejects.toThrow("usage limit");
   expect(await f.pending()).toEqual([]);
-  expect(f.notices().some((notice) => notice.startsWith("Auto Restart:"))).toBe(false);
+  expect((await f.notices()).some((notice) => notice.startsWith("Auto Restart:"))).toBe(false);
 });
 
 test.each([
@@ -778,7 +778,7 @@ test("single: ask says the limit was reached and leaves the choice to the person
   const f = await fixture("single", { setting: true, labels: { [LIMIT_POLICY_LABEL]: "ask" } });
   await expect(f.send()).rejects.toThrow("usage limit");
   expect(await f.pending()).toEqual([]);
-  const notice = f.notices().find((text) => text.includes("has reached its usage limit"));
+  const notice = (await f.notices()).find((text) => text.includes("has reached its usage limit"));
   expect(notice).toContain("“Claude Key”");
   expect(notice).toContain("Usage returns at");
   expect(notice).toContain("Send a message to continue");
@@ -827,7 +827,9 @@ test("single: it stops after repeated continuations that each hit the limit agai
     await f.schedules().tick();
   }
   expect(await f.pending()).toEqual([]);
-  expect(f.notices().some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(true);
+  expect((await f.notices()).some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(
+    true,
+  );
 });
 
 test("single: moving the chat off waiting before the reset stops the continuation", async () => {

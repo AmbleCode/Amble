@@ -6,7 +6,7 @@ import {
   type HostLimitPolicy,
   type LimitPolicy,
 } from "@getpaseo/protocol/limit-policy";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import {
   AutoRestartService,
   type AutoRestartAlert,
@@ -76,7 +76,7 @@ function chosenLimitPolicy(ports: AutoRestartHostPorts, chat: LimitPolicyChat): 
   const host = ports.config.get().limitPolicy;
   const parentId = getParentAgentIdFromLabels(chat.labels);
   const parent = parentId ? ports.agentManager.getAgent(parentId) : null;
-  const bot = parent?.labels?.[SONG_AGENT_DESCRIPTOR_LABEL] ? parent.labels : null;
+  const bot = parent?.labels?.[BOT_AGENT_DESCRIPTOR_LABEL] ? parent.labels : null;
   return (
     resolveLimitPolicy({
       chat: chat.labels,

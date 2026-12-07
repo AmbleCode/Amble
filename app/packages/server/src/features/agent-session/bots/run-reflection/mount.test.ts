@@ -220,7 +220,7 @@ describe("run reflection mount", () => {
     };
     expect(await settle(s)).toMatchObject({ type: "reflected" });
     expect(s.sent).toHaveLength(1);
-    expect(s.diagnostics).toContain("SONG_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
+    expect(s.diagnostics).toContain("BOT_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
   });
 
   it("skips failed and canceled runs", async () => {

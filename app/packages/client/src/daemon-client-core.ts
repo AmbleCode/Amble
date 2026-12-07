@@ -8287,14 +8287,17 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
-  async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
-    if (options.cadence.type === "at" && this.lastServerInfoMessage?.features?.scheduleAt !== true)
+  /** An older host would reject or misread a one-time cadence it never advertised. */
+  private assertCadenceSupported(cadence: UpdateScheduleOptions["cadence"]): void {
+    const features = this.lastServerInfoMessage?.features;
+    if (cadence?.type === "at" && features?.scheduleAt !== true)
       throw new Error("SCHEDULE_AT_UNSUPPORTED");
-    if (
-      options.cadence.type === "atReset" &&
-      this.lastServerInfoMessage?.features?.scheduleAtReset !== true
-    )
+    if (cadence?.type === "atReset" && features?.scheduleAtReset !== true)
       throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
+  }
+
+  async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
+    this.assertCadenceSupported(options.cadence);
     // COMPAT(botRunTarget): older hosts ignore placement and would run locally.
     if (
       options.runOn?.type === "cloud" &&
@@ -8376,13 +8379,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async scheduleUpdate(options: UpdateScheduleOptions): Promise<ScheduleUpdatePayload> {
-    if (options.cadence?.type === "at" && this.lastServerInfoMessage?.features?.scheduleAt !== true)
-      throw new Error("SCHEDULE_AT_UNSUPPORTED");
-    if (
-      options.cadence?.type === "atReset" &&
-      this.lastServerInfoMessage?.features?.scheduleAtReset !== true
-    )
-      throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
+    this.assertCadenceSupported(options.cadence);
     // COMPAT(botRunTarget): a host with no Cloud wake path keeps a saved Cloud choice instead of
     // running it locally. Omit the placement on update, so the stored value is preserved.
     const omitCloudRunOn =

@@ -159,7 +159,7 @@ export function createRunReflectionMount(
     try {
       await restore();
     } catch {
-      ports.diagnostic("SONG_RUN_REFLECTION_UPKEEP_RESTORE_FAILED");
+      ports.diagnostic("BOT_RUN_REFLECTION_UPKEEP_RESTORE_FAILED");
     }
   }
 
@@ -207,7 +207,7 @@ export function createRunReflectionMount(
           if (restore) upkeepRestores.set(agentId, restore);
         } catch {
           // An upkeep model that cannot be applied never blocks the reflection.
-          ports.diagnostic("SONG_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
+          ports.diagnostic("BOT_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
         }
         await ports.sendReflectionTurn({
           agentId,
