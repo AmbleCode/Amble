@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import type { ManagerTask } from "@getpaseo/protocol/manager";
 import { Button } from "@/components/ui/button";
