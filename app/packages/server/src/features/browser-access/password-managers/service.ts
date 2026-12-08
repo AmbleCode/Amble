@@ -17,7 +17,10 @@ export interface ExecResult {
   stdout: string;
   exitCode: number;
 }
-/** Must spawn without a shell. Rejects when the binary is missing. */
+/**
+ * Must spawn without a shell. A missing binary rejects with `code: "ENOENT"`; any other
+ * rejection (such as a timeout) means the tool is there but did not answer.
+ */
 export type Exec = (file: string, args: string[], options: ExecOptions) => Promise<ExecResult>;
 
 export interface PasswordManagerStatus {
@@ -25,6 +28,8 @@ export interface PasswordManagerStatus {
   detected: boolean;
   unlocked: boolean;
   version?: string;
+  /** Installed, but the version check timed out or failed. */
+  notAnswering?: boolean;
 }
 
 export interface LoginCredentials {
@@ -54,7 +59,15 @@ const BINARY: Record<PasswordManagerId, string> = { "1password": "op", bitwarden
 const IDS = Object.keys(BINARY) as PasswordManagerId[];
 const DEFAULT_SESSION_MS = 30 * 60 * 1000;
 const TIMEOUT_MS = 15_000;
-const DETECT_TIMEOUT_MS = 4_000;
+// `bw` installed through npm starts a whole Node program: 4.5s was measured cold on Windows.
+// Settings waits for this, and unlock plus this must stay inside the client's 60s limit.
+const DETECT_TIMEOUT_MS = 12_000;
+const DETECTION_TTL_MS = 10 * 60 * 1000;
+
+type Detection =
+  | { state: "found"; version: string }
+  | { state: "not_answering" }
+  | { state: "missing" };
 
 export interface PasswordManagerServiceOptions {
   exec: Exec;
@@ -105,6 +118,9 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 export class PasswordManagerService {
   private readonly sessions = new Map<PasswordManagerId, { token: string; expiresAt: number }>();
+  /** Only successful checks are remembered, so a new install shows up at once. */
+  private readonly found = new Map<PasswordManagerId, { version: string; expiresAt: number }>();
+  private readonly checks = new Map<PasswordManagerId, Promise<Detection>>();
   private readonly now: () => number;
   private readonly sessionMs: number;
 
@@ -119,17 +135,43 @@ export class PasswordManagerService {
 
   async status(id: PasswordManagerId): Promise<PasswordManagerStatus> {
     this.assertId(id);
-    let version: string | undefined;
+    const detection = await this.detection(id);
+    const detected = detection.state !== "missing";
+    return {
+      id,
+      detected,
+      unlocked: detected && this.hasSession(id),
+      ...(detection.state === "found" ? { version: detection.version } : {}),
+      ...(detection.state === "not_answering" ? { notAnswering: true } : {}),
+    };
+  }
+
+  private detection(id: PasswordManagerId): Promise<Detection> {
+    const known = this.found.get(id);
+    if (known && known.expiresAt > this.now()) {
+      return Promise.resolve({ state: "found", version: known.version });
+    }
+    let check = this.checks.get(id);
+    if (!check) {
+      check = this.checkVersion(id).finally(() => this.checks.delete(id));
+      this.checks.set(id, check);
+    }
+    return check;
+  }
+
+  private async checkVersion(id: PasswordManagerId): Promise<Detection> {
     try {
       const result = await this.options.exec(BINARY[id], ["--version"], {
         timeoutMs: DETECT_TIMEOUT_MS,
       });
-      if (result.exitCode === 0) version = result.stdout.trim().split(/\r?\n/)[0] || undefined;
-    } catch {
-      // Missing binary: not detected.
+      const version = result.exitCode === 0 ? result.stdout.trim().split(/\r?\n/)[0] : "";
+      if (!version) return { state: "not_answering" };
+      this.found.set(id, { version, expiresAt: this.now() + DETECTION_TTL_MS });
+      return { state: "found", version };
+    } catch (error) {
+      const missing = (error as { code?: unknown }).code === "ENOENT";
+      return { state: missing ? "missing" : "not_answering" };
     }
-    const detected = version !== undefined;
-    return { id, detected, unlocked: detected && this.hasSession(id), version };
   }
 
   /**
@@ -184,7 +226,6 @@ export class PasswordManagerService {
   ): Promise<{ itemName: string }> {
     this.assertId(id);
     const parsed = parseHttpUrl(url);
-    await this.requireDetected(id);
     const token = this.requireSession(id);
     const found =
       id === "bitwarden"

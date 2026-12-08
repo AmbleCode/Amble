@@ -44,6 +44,9 @@ export const PasswordManagersManageResponseMessageSchema = z.object({
         enabled: z.boolean(),
         unlocked: z.boolean(),
         version: z.string().optional(),
+        // COMPAT(passwordManagerNotAnswering): added in 0.2.5; older hosts omit it.
+        // `detected` stays true, so older clients never ask to install an installed tool.
+        notAnswering: z.boolean().optional(),
       }),
     ),
     error: z.object({ code: z.string(), message: z.string() }).optional(),
