@@ -284,13 +284,13 @@ describe("denials", () => {
   test.each(["providerOptions", "effectiveOptions"] as const)(
     "a permission setting in %s refuses",
     (source) => {
-      const live = (options: Record<string, unknown>) =>
+      const withOptions = (options: Record<string, unknown>) =>
         source === "providerOptions"
           ? agent({ config: { providerOptions: options } })
           : agent({ effectiveOptions: options });
-      expect(botAsksFirst(live({ auto_accept: true }))).toBe(false);
-      expect(botAsksFirst(live({ approval_policy: "never" }))).toBe(false);
-      expect(botAsksFirst(live({ auto_accept: false, fast_mode: true }))).toBe(true);
+      expect(botAsksFirst(withOptions({ auto_accept: true }))).toBe(false);
+      expect(botAsksFirst(withOptions({ approval_policy: "never" }))).toBe(false);
+      expect(botAsksFirst(withOptions({ auto_accept: false, fast_mode: true }))).toBe(true);
     },
   );
 
