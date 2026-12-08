@@ -24,6 +24,32 @@ const APP_ALLOWED_PERMISSIONS = new Set<string>([
   "fullscreen",
 ]);
 
+/** What Amble's own window uses beyond the base set above. */
+export const APP_WINDOW_PERMISSION_NEEDS = {
+  // Remote desktop input, keeping the screen awake, and picking files and folders.
+  // The last three let the window reach hosts on this computer and the local network.
+  mainFrame: [
+    "pointerLock",
+    "keyboardLock",
+    "screen-wake-lock",
+    "fileSystem",
+    "local-network-access",
+    "local-network",
+    "loopback-network",
+  ],
+  // Scanning a pairing code.
+  camera: true,
+  // Previews embedded in the app's page.
+  subframe: ["fullscreen", "clipboard-sanitized-write"],
+} as const;
+
+interface AppSessionPermissionOptions {
+  trustedOrigin: string | null;
+  mainFrame?: readonly string[];
+  camera?: boolean;
+  subframe?: readonly string[];
+}
+
 const configuredSessionPolicies = new WeakMap<object, SessionPermissionPolicyKind>();
 
 /**
@@ -71,11 +97,25 @@ function isTrustedAppMainFrame(input: {
   return extractOrigin(input.originCandidate) === input.trustedOrigin;
 }
 
-function isAudioOnlyMediaRequest(mediaTypes: unknown): boolean {
+/** Whether the page holding a frame is Amble's own window. */
+function isEmbeddedInApp(input: {
+  webContents: { getType: () => string; getURL?: () => string } | null;
+  embeddingOrigin: string | undefined;
+  trustedOrigin: string | null;
+}): boolean {
+  if (input.trustedOrigin === null || input.webContents?.getType() === "webview") {
+    return false;
+  }
+  // Electron passes no contents for a cross-origin frame's check, only the embedding origin.
+  const embedder = input.webContents ? input.webContents.getURL?.() : input.embeddingOrigin;
+  return extractOrigin(embedder) === input.trustedOrigin;
+}
+
+function isAllowedMediaRequest(mediaTypes: unknown, camera: boolean): boolean {
   return (
     Array.isArray(mediaTypes) &&
     mediaTypes.length > 0 &&
-    mediaTypes.every((type) => type === "audio")
+    mediaTypes.every((type) => type === "audio" || (camera && type === "video"))
   );
 }
 
@@ -120,18 +160,31 @@ export function installBrowserWebviewSessionPermissions(
  * Installs a fail-closed permission policy on the desktop app's own session so
  * only the trusted top-level Amble UI frame can use microphone audio,
  * notifications, clipboard, and fullscreen while embedded subframes and device
- * APIs stay denied. Safe to call repeatedly on the same session.
+ * APIs stay denied. The options name anything further the window needs. Safe to call repeatedly on the same session.
  */
 export function installAppSessionPermissions(
   targetSession: PermissionSessionLike,
-  options: { trustedOrigin: string | null },
+  options: AppSessionPermissionOptions,
 ): void {
   if (configuredSessionPolicies.get(targetSession) === "app") {
     return;
   }
   configuredSessionPolicies.set(targetSession, "app");
+  const camera = options.camera === true;
+  const mainFrame = new Set<string>([...APP_ALLOWED_PERMISSIONS, ...(options.mainFrame ?? [])]);
+  const subframe = new Set<string>(options.subframe);
 
   targetSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+    if (!details.isMainFrame) {
+      return (
+        subframe.has(permission) &&
+        isEmbeddedInApp({
+          webContents,
+          embeddingOrigin: details.embeddingOrigin,
+          trustedOrigin: options.trustedOrigin,
+        })
+      );
+    }
     if (
       !isTrustedAppMainFrame({
         webContents,
@@ -143,13 +196,24 @@ export function installAppSessionPermissions(
       return false;
     }
     if (permission === "media") {
-      return details.mediaType === "audio";
+      return details.mediaType === "audio" || (camera && details.mediaType === "video");
     }
-    return APP_ALLOWED_PERMISSIONS.has(permission);
+    return mainFrame.has(permission);
   });
 
   targetSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
     const mediaDetails = details as { securityOrigin?: string; mediaTypes?: unknown };
+    if (!details.isMainFrame) {
+      callback(
+        subframe.has(permission) &&
+          isEmbeddedInApp({
+            webContents,
+            embeddingOrigin: (details as { embeddingOrigin?: string }).embeddingOrigin,
+            trustedOrigin: options.trustedOrigin,
+          }),
+      );
+      return;
+    }
     if (
       !isTrustedAppMainFrame({
         webContents,
@@ -162,10 +226,10 @@ export function installAppSessionPermissions(
       return;
     }
     if (permission === "media") {
-      callback(isAudioOnlyMediaRequest(mediaDetails.mediaTypes));
+      callback(isAllowedMediaRequest(mediaDetails.mediaTypes, camera));
       return;
     }
-    callback(APP_ALLOWED_PERMISSIONS.has(permission));
+    callback(mainFrame.has(permission));
   });
 
   installSharedDeviceDenyHandlers(targetSession);

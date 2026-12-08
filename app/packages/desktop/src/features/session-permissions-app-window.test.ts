@@ -52,6 +52,9 @@ describe("the app window's permissions", () => {
     "keyboardLock",
     "screen-wake-lock",
     "fileSystem",
+    "local-network-access",
+    "local-network",
+    "loopback-network",
   ])("keeps %s for the app's own page", (permission) => {
     const session = appWindowSession();
     expect(session.asks(permission)).toBe(true);
@@ -108,7 +111,9 @@ describe("the app window's permissions", () => {
     const bootstrap = main.slice(main.indexOf("async function bootstrap()"));
     const installed = bootstrap.indexOf("installAppSessionPermissions(session.defaultSession");
     expect(installed).toBeGreaterThan(0);
-    expect(installed).toBeLessThan(bootstrap.indexOf("createWindow("));
+    const firstWindow = bootstrap.indexOf("desktopWindowOwner.openPrimary(");
+    expect(firstWindow).toBeGreaterThan(0);
+    expect(installed).toBeLessThan(firstWindow);
     expect(bootstrap.slice(installed, installed + 400)).toContain("APP_WINDOW_PERMISSION_NEEDS");
   });
 });

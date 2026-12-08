@@ -44,6 +44,11 @@ import {
   shell,
   webContents,
 } from "electron";
+import {
+  APP_WINDOW_PERMISSION_NEEDS,
+  installAppSessionPermissions,
+  resolveAppTrustedOrigin,
+} from "./features/session-permissions.js";
 import { refreshStaleCliInstall } from "./features/host-presence/cli-command-repair/index.js";
 import { registerDaemonManager, resolveDesktopDaemonStatus } from "./daemon/daemon-manager.js";
 import {
@@ -1490,6 +1495,14 @@ async function bootstrap(): Promise<void> {
   }
 
   await app.whenReady();
+  installAppSessionPermissions(session.defaultSession, {
+    trustedOrigin: resolveAppTrustedOrigin({
+      isPackaged: app.isPackaged,
+      appScheme: APP_SCHEME,
+      devServerUrl: DEV_SERVER_URL,
+    }),
+    ...APP_WINDOW_PERMISSION_NEEDS,
+  });
   await folderGrants?.restore();
   if (isMacStoreHost)
     closeRecipientConsent = registerRecipientConsentIpc(
