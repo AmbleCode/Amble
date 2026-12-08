@@ -1,6 +1,6 @@
 import { act, createElement, type ElementType, type ReactNode } from "react";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { utils, write } from "xlsx";
 import { i18n } from "@/i18n/i18next";
@@ -23,7 +23,6 @@ const fixture = vi.hoisted(() => ({
   subscribeFile: vi.fn(),
   dark: false,
   enlarged: false,
-  editing: false,
   spreadsheetEditing: false,
   confirm: vi.fn(),
   writeFile: vi.fn(),
@@ -34,9 +33,10 @@ vi.mock("@/stores/session-store", async () => {
     sessions: {
       test: {
         client: fixture,
+        workspaces: new Map([["workspace", { workspaceDirectory: "/project" }]]),
         serverInfo: {
           features: {
-            workspaceFileEditing: fixture.editing,
+            workspaceFileEditing: true,
             workspaceSpreadsheetEditing: fixture.spreadsheetEditing,
           },
         },
@@ -104,7 +104,8 @@ vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) =
   useLocalVideoSource: () => ({ status: "blocked" }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => fixture,
+  useHostRuntimeConnectionStatus: () => "online",
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHosts: () => [],
   useHostRuntimeIsConnected: () => true,
@@ -351,12 +352,24 @@ const paneContext: PaneContextValue = {
   openImportSheet: noop,
 };
 const paneFocus = createPaneFocusContextValue({ isWorkspaceFocused: true, isPaneFocused: true });
+beforeEach(() => {
+  fixture.subscribeFile.mockImplementation(async (target: { cwd: string; path: string }) => ({
+    initial: {
+      ...target,
+      status: "ready",
+      kind: "binary",
+      mimeType: "application/octet-stream",
+      size: 0,
+      modifiedAt: "2026-10-04T00:00:00Z",
+    },
+    unsubscribe: async () => undefined,
+  }));
+});
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   fixture.dark = false;
   fixture.enlarged = false;
-  fixture.editing = false;
   fixture.spreadsheetEditing = false;
   vi.restoreAllMocks();
 });
@@ -636,7 +649,6 @@ test("keeps compact workbook metadata separate from find, zoom and download", as
 
 test("keeps CSV source editing and an unsaved draft mounted while switching presentations", async () => {
   await i18n.changeLanguage("en");
-  fixture.editing = true;
   const content = "Item,Amount\nTea,12.50";
   const data = new TextEncoder().encode(content);
   const result = {
@@ -653,6 +665,8 @@ test("keeps CSV source editing and an unsaved draft mounted while switching pres
       status: "ready",
       cwd: "/project",
       path: "report.csv",
+      kind: "text",
+      mimeType: "text/csv",
       size: data.length,
       modifiedAt: result.modifiedAt,
       revision: result.revision,
