@@ -166,6 +166,10 @@ import {
   setWorkspaceActivePaseoBrowserId,
   unregisterPaseoBrowserHost,
 } from "./features/browser-access/browser-webviews/index.js";
+import {
+  readAttachedBrowserInput,
+  type AttachedBrowserInput,
+} from "./features/browser-access/browser-webviews/attached-registration.js";
 import { secureRendererResponse } from "./features/safety/renderer-security/index.js";
 import {
   bundledAddonsDirectory,
@@ -304,43 +308,6 @@ log.info("[desktop] app startup", {
   arch: process.arch,
   isPackaged: app.isPackaged,
 });
-
-interface AttachedBrowserInput {
-  partition: string;
-  browserId: string;
-  workspaceId: string;
-  webContentsId: number;
-}
-
-function readAttachedBrowserInput(input: unknown): AttachedBrowserInput | null {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    return null;
-  }
-  const record = input as Record<string, unknown>;
-  const partition = record.partition;
-  if (typeof partition !== "string" || parseBrowserPartition(partition) === null) {
-    return null;
-  }
-  if (typeof record.browserId !== "string" || record.browserId.trim().length === 0) {
-    return null;
-  }
-  if (typeof record.workspaceId !== "string") {
-    return null;
-  }
-  if (
-    typeof record.webContentsId !== "number" ||
-    !Number.isInteger(record.webContentsId) ||
-    record.webContentsId <= 0
-  ) {
-    return null;
-  }
-  return {
-    partition,
-    browserId: record.browserId.trim(),
-    workspaceId: record.workspaceId.trim(),
-    webContentsId: record.webContentsId,
-  };
-}
 
 function readActiveBrowserInput(
   input: unknown,
