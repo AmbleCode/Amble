@@ -3624,6 +3624,16 @@ export const AgentQueuePromoteRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+// COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+export const AgentQueueImageRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.image.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  /** Which of the queued message's images, in the order it lists them. */
+  imageIndex: z.number().int().min(0).max(19),
+  requestId: z.string(),
+});
+
 export const ProviderSubagentTimelineRequestMessageSchema = z.object({
   type: z.literal("agent.provider_subagents.timeline.get.request"),
   parentAgentId: z.string(),
@@ -5610,6 +5620,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentBackgroundWorkStopRequestMessageSchema,
   AgentQueueSyncRequestMessageSchema,
   AgentQueueWithdrawRequestMessageSchema,
+  AgentQueueImageRequestMessageSchema,
   AgentQueuePromoteRequestMessageSchema,
   ProviderSubagentTimelineRequestMessageSchema,
   SetAgentTimelineSubscriptionRequestMessageSchema,
@@ -8230,6 +8241,18 @@ export const AgentQueueWithdrawResponseMessageSchema = z.object({
     withdrawn: z.boolean(),
     item: QueuedAgentMessagePayloadSchema.nullable().optional(),
     reason: AgentQueueMissReasonSchema.nullable().optional(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const AgentQueueImageResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.image.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    imageIndex: z.number().int(),
+    image: z.object({ data: z.string(), mimeType: z.string() }).nullable(),
     error: z.string().nullable(),
   }),
 });
@@ -11805,6 +11828,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentBackgroundWorkUpdateMessageSchema,
   AgentQueueSyncResponseMessageSchema,
   AgentQueueWithdrawResponseMessageSchema,
+  AgentQueueImageResponseMessageSchema,
   AgentQueuePromoteResponseMessageSchema,
   AgentQueueUpdateMessageSchema,
   SetAgentTimelineSubscriptionResponseMessageSchema,

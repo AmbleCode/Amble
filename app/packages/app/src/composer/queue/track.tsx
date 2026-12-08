@@ -142,6 +142,8 @@ export function ComposerQueueTrack({
             {view.rows.map((row) => (
               <QueueRow
                 key={row.id}
+                serverId={serverId}
+                agentId={agentId}
                 row={row}
                 onEdit={handleEdit}
                 onCancel={handleCancel}
@@ -175,11 +177,15 @@ function selectSenderTitles(items: readonly PaseoAgentQueueItem[], hostId: strin
 }
 
 function QueueRow({
+  serverId,
+  agentId,
   row,
   onEdit,
   onCancel,
   onSendNow,
 }: {
+  serverId: string;
+  agentId: string;
   row: QueueRowView;
   onEdit: (messageId: string) => void;
   onCancel: (messageId: string) => void;
@@ -212,7 +218,7 @@ function QueueRow({
           </View>
         ) : null}
         {row.preview ? <QueueMessageText text={row.preview} /> : null}
-        <QueuedImages messageId={row.id} />
+        <QueuedImages serverId={serverId} agentId={agentId} messageId={row.id} />
         {row.attachmentLabel ? (
           <View style={styles.meta}>
             <LineIcon>

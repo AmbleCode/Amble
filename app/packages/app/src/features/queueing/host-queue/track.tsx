@@ -8,7 +8,7 @@ import { paneContentToolbarIconSize, ToolbarButton } from "@/components/ui/pane-
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
 import { useHeld, type HeldMessage } from "./hold";
-import { ImageStrip } from "./images";
+import { attachmentSources, ImageStrip } from "./images";
 import { QueueMessageText } from "./message";
 import { imagesOf } from "./previews";
 
@@ -62,7 +62,7 @@ function HeldRow({
           {status}
         </Text>
         {message.text ? <QueueMessageText text={message.text} /> : null}
-        <ImageStrip images={imagesOf(message.attachments)} />
+        <ImageStrip sources={attachmentSources(imagesOf(message.attachments))} />
         {message.attachments.length > 0 ? (
           <Text style={styles.status}>
             {t("composer.queue.attachmentCount", { count: message.attachments.length })}

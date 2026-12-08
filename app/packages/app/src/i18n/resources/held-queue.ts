@@ -13,6 +13,7 @@ export const heldQueueResources = {
     read: "Read queued message",
     collapse: "Collapse message",
     full: "Full queued message",
+    openImage: "Open image",
   },
   ar: {
     title: "في الانتظار على هذا الجهاز",
@@ -27,6 +28,7 @@ export const heldQueueResources = {
     read: "قراءة الرسالة المنتظرة",
     collapse: "طي الرسالة",
     full: "الرسالة المنتظرة كاملة",
+    openImage: "فتح الصورة",
   },
   es: {
     title: "En espera en este dispositivo",
@@ -41,6 +43,7 @@ export const heldQueueResources = {
     read: "Leer el mensaje en cola",
     collapse: "Contraer mensaje",
     full: "Mensaje en cola completo",
+    openImage: "Abrir imagen",
   },
   fr: {
     title: "En attente sur cet appareil",
@@ -55,6 +58,7 @@ export const heldQueueResources = {
     read: "Lire le message en attente",
     collapse: "Réduire le message",
     full: "Message en attente complet",
+    openImage: "Ouvrir l'image",
   },
   ja: {
     title: "この端末で待機中",
@@ -69,6 +73,7 @@ export const heldQueueResources = {
     read: "待機中のメッセージを読む",
     collapse: "メッセージを折りたたむ",
     full: "待機中のメッセージ全文",
+    openImage: "画像を開く",
   },
   ko: {
     title: "이 기기에서 대기 중",
@@ -83,6 +88,7 @@ export const heldQueueResources = {
     read: "대기 중인 메시지 읽기",
     collapse: "메시지 접기",
     full: "대기 중인 메시지 전체",
+    openImage: "이미지 열기",
   },
   "pt-BR": {
     title: "Aguardando neste dispositivo",
@@ -97,6 +103,7 @@ export const heldQueueResources = {
     read: "Ler a mensagem na fila",
     collapse: "Recolher mensagem",
     full: "Mensagem completa na fila",
+    openImage: "Abrir imagem",
   },
   ru: {
     title: "Ожидают на этом устройстве",
@@ -111,6 +118,7 @@ export const heldQueueResources = {
     read: "Прочитать сообщение в очереди",
     collapse: "Свернуть сообщение",
     full: "Сообщение в очереди полностью",
+    openImage: "Открыть изображение",
   },
   uk: {
     title: "Очікують на цьому пристрої",
@@ -125,6 +133,7 @@ export const heldQueueResources = {
     read: "Прочитати повідомлення в черзі",
     collapse: "Згорнути повідомлення",
     full: "Повідомлення в черзі повністю",
+    openImage: "Відкрити зображення",
   },
   "zh-CN": {
     title: "在此设备上等待",
@@ -139,5 +148,6 @@ export const heldQueueResources = {
     read: "阅读排队消息",
     collapse: "收起消息",
     full: "排队消息全文",
+    openImage: "打开图片",
   },
 };

@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
+import { readQueuedImage } from "../features/queueing/host-queue/image.js";
 import {
   allowsFileTransfer as fileTransferAllowed,
   resolveFileTransferDenial,
@@ -7317,6 +7318,8 @@ export class Session {
         return this.handleAgentQueueWithdrawRequest(msg);
       case "agent.queue.promote.request":
         return this.handleAgentQueuePromoteRequest(msg);
+      case "agent.queue.image.request":
+        return this.handleAgentQueueImageRequest(msg);
       case "agent.provider_subagents.timeline.get.request":
         return this.handleProviderSubagentTimelineRequest(msg, source);
       case "session.events.set_subscription.request":
@@ -14617,6 +14620,30 @@ export class Session {
           reason: null,
           error: error instanceof Error ? error.message : String(error),
         },
+      });
+    }
+  }
+
+  private async handleAgentQueueImageRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.queue.image.request" }>,
+  ): Promise<void> {
+    const { requestId, agentId, messageId, imageIndex } = msg;
+    const reply = { requestId, agentId, messageId, imageIndex };
+    try {
+      const target = await this.resolveVisibleAgent(agentId);
+      if ("error" in target) throw new Error(target.error);
+      const { items } = await this.agentMessages.list(agentId);
+      const image = await readQueuedImage({
+        paseoHome: this.paseoHome,
+        items,
+        messageId,
+        imageIndex,
+      });
+      this.emit({ type: "agent.queue.image.response", payload: { ...reply, image, error: null } });
+    } catch (error) {
+      this.emit({
+        type: "agent.queue.image.response",
+        payload: { ...reply, image: null, error: errorToFriendlyMessage(error) },
       });
     }
   }
