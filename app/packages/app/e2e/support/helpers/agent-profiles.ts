@@ -6,7 +6,7 @@ import { gotoAppShell, openSettings } from "./app";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { getServerId } from "./server-id";
 import { expectAppRoute } from "./route-assertions";
-import { openSettingsHostSection } from "./settings";
+import { ensureSettingsScopeOpen, openSettingsHostSection } from "./settings";
 
 // ─── Daemon-side seeding ───────────────────────────────────────────────────
 
@@ -142,19 +142,23 @@ export async function openAgentProfileSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await gotoAppShell(page);
   await openSettings(page);
-  await openAgentProfilesFromSettings(page);
+  // Amble lists Agent profiles under AI & agents (Agent software), not as its own rail row.
+  await openSettingsHostSection(page, serverId, "agent-profiles");
   await expectAppRoute(page, buildSettingsHostSectionRoute(serverId, "agent-profiles"));
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
 /**
- * Amble lists Agent profiles under AI & agents (Agent software), not as its own rail row.
- * Follow the in-app link: loading the address instead would leave browser Back to reload
- * the previous document, where the in-app unsaved-draft guard cannot run.
+ * Follow the in-app link on AI & agents. Browser Back cases need this: loading the address
+ * leaves Back to reload the previous document, where the unsaved-draft guard cannot run.
+ * The link pushes a page, so earlier Settings pages stay mounted but hidden.
  */
 export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
-  await openSettingsHostSection(page, getServerId(), "ai");
-  await page.getByTestId("host-page-agent-profiles-row").click();
+  await ensureSettingsScopeOpen(page, "computer");
+  await page.locator('[data-testid="settings-host-section-ai"]:visible').click();
+  await page.locator('[data-testid="host-page-agent-profiles-row"]:visible').click();
+  await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "agent-profiles"));
+  await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
 /** Reach agent profiles on a compact viewport so Open project -> Settings -> Agent profiles are pushed. */

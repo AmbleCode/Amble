@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
+import { gotoAppShell, openSettings } from "../support/helpers/app";
 import {
   browserBackWithConfirm,
   browserHistoryJumpWithConfirm,
@@ -259,7 +260,9 @@ test.describe("Agent profiles settings", () => {
 
     try {
       await page.setViewportSize({ width: 1680, height: 900 });
-      await openAgentProfileSettings(page);
+      await gotoAppShell(page);
+      await openSettings(page);
+      await openAgentProfilesFromSettings(page);
       await openAgentProfileEditor(page, "UI work");
       await expect(page.getByTestId("agent-profile-drawer")).toBeVisible();
 
@@ -292,9 +295,9 @@ test.describe("Agent profiles settings", () => {
 
         await switchSettingsSectionWithConfirm(page, "Tools & prompts", "accept");
         await expect(page.getByTestId("agent-profile-drawer")).toHaveCount(0, { timeout: 30_000 });
-        await expect(page.getByTestId("settings-detail-header-title")).toHaveText(
-          "Tools & prompts",
-        );
+        await expect(
+          page.locator('[data-testid="settings-detail-header-title"]:visible'),
+        ).toHaveText("Tools & prompts");
       });
 
       await test.step("confirming browser Back leaves Agent profiles and discards the draft", async () => {
