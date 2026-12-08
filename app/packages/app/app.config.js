@@ -162,10 +162,11 @@ export default applyAmbleIdentity({
             ? "Amble uses your local network to connect to your computer."
             : "Amble uses your local network to connect to your computer and, when you allow it, to wake that computer.",
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
-        // Leave the optional export-compliance declaration absent so App Store
-        // Connect asks its encryption questions for each uploaded build. Amble
-        // includes NaCl and SRP; this is not a claim that encryption is absent.
-        // See docs/releases/export-review-handoff-2026-10-01.md.
+        // Answers App Store Connect's per-build encryption questions. Amble does
+        // encrypt (NaCl, SRP, TLS), using standard algorithms only, and is not
+        // offered in France, so Apple asks for no export documentation. Revisit
+        // this before adding another kind of encryption or offering it in France.
+        ITSAppUsesNonExemptEncryption: false,
       },
       bundleIdentifier: variant.iosBundleIdentifier,
       ...(variant.googleServiceInfoPlist

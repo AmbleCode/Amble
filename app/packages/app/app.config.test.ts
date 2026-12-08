@@ -115,6 +115,8 @@ it("allows all orientations on iPhone and iPad", async () => {
     expect(plist.NSLocationWhenInUseUsageDescription).toMatch(
       /app previews you explicitly approve/,
     );
+    // Without it every upload waits in TestFlight for the encryption questions.
+    expect(plist.ITSAppUsesNonExemptEncryption).toBe(false);
     const orientations = [
       "UIInterfaceOrientationPortrait",
       "UIInterfaceOrientationPortraitUpsideDown",
