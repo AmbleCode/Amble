@@ -169,6 +169,11 @@ traffic. Workspace assignments stay on the workspace directory sequence.
 
 Commander.js CLI with Docker-style commands. Common agent operations are also exposed at the top level (e.g. `amble ls`, `amble run`).
 
+**Getting the command.** The npm package, the Docker image and the Nix package provide `amble`. In
+the desktop app, turn on **Settings > Integrations > Command line**: it puts `amble` in
+`~/.local/bin` and, on macOS and Linux, adds that folder to your shell's PATH. On Windows add
+`%USERPROFILE%\.local\bin` to PATH yourself. Terminals opened inside Amble already have `amble`.
+
 - `amble agent ls/run/import/attach/logs/stop/delete/send/inspect/wait/archive/reload/update/mode`
 - `amble daemon start/run/stop/restart/status/reload/config/pair/set-password`
 - `amble terminal ls/create/capture/send-keys/kill`
