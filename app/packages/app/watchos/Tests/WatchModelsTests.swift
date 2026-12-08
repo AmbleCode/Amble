@@ -279,7 +279,11 @@ final class WatchModelsTests: XCTestCase {
     {"version":1,"sessionId":"\(UUID().uuidString)","updatedAt":1,"expiresAt":2,"total":0,
      "phoneActive":false,"agents":[]}
     """
-    XCTAssertEqual(try JSONDecoder().decode(WatchSnapshot.self, from: Data(json.utf8)).phoneActive, false)
+    let older = try JSONDecoder().decode(WatchSnapshot.self, from: Data(json.utf8))
+    XCTAssertEqual(older.phoneActive, false)
+    XCTAssertFalse(older.allowsActions)
+    let away = json.replacingOccurrences(of: "\"phoneActive\":false", with: "\"phoneActive\":false,\"awayActions\":true")
+    XCTAssertTrue(try JSONDecoder().decode(WatchSnapshot.self, from: Data(away.utf8)).allowsActions)
     XCTAssertEqual(watchCapabilityReason("phone"), "Open Amble on your iPhone to do this.")
   }
 }

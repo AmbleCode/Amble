@@ -410,11 +410,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
-  /// Reading works from the last snapshot. Acting needs a fresh one and Amble in front on the
-  /// iPhone.
+  /// Reading works from the last snapshot. Acting needs a fresh one from a reachable iPhone.
   var canAct: Bool {
     guard reachable, let snapshot else { return false }
-    return snapshot.isFresh() && snapshot.phoneActive != false
+    return snapshot.isFresh() && snapshot.allowsActions
   }
 
   func send(to agent: WatchAgent, queueIfBusy: Bool = false) {
@@ -479,6 +478,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
             self.feedback[conversation] = watchRecovery(code)
           }
           self.problem("send", code: "DENIED")
+          // A reconnect on the iPhone renews targets; fetch them so the next tap can go.
+          if code == "WATCH_TARGET_UNAVAILABLE" { self.refresh() }
         } else { self.feedback[conversation] = watchRecovery("WATCH_DELIVERY_UNKNOWN") }
       }
       self.persistDrafts()
@@ -677,6 +678,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       guard let reply, reply.ok else {
         let code = reply?.code ?? "WATCH_VOICE_UNAVAILABLE"
         self.failVoice(watchRecovery(code), code: code, notify: false)
+        if code == "WATCH_TARGET_UNAVAILABLE" { self.refresh() }
         return
       }
       do {
@@ -831,6 +833,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
           self.approvalMessages[approval.id] = nil
           self.approvalFeedback[approval.id] = watchRecovery(code)
           self.problem("approval", code: "REFUSED")
+          if code == "WATCH_APPROVAL_UNAVAILABLE" { self.refresh() }
         } else {
           self.lockedApprovals.insert(approval.id)
           self.approvalFeedback[approval.id] = "Not confirmed. Check this request on your iPhone."

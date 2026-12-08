@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WatchBridge } from "./bridge";
 import type { WatchReply, WatchSnapshot } from "./contract";
 import { watchCapabilities } from "./capabilities";
+import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchController, type WatchPorts, type WatchTarget } from "./controller";
 import { mountWatchCompanion } from "./lifetime";
 
@@ -100,11 +101,12 @@ describe("watch companion while Amble is not in front", () => {
     expect(await controller.handle(refresh)).toEqual(unavailable);
   });
 
-  it("sends, approves and records nothing from the background", async () => {
+  it("sends, approves and records nothing from the background without Apple's access", async () => {
     const { state, ports } = phone();
     const controller = createWatchController(ports);
     const front = shown(await controller.handle(refresh));
     state.front = false;
+    state.allowed = false;
     const base = {
       version: 1,
       sessionId: front.sessionId,
@@ -126,6 +128,110 @@ describe("watch companion while Amble is not in front", () => {
     expect(ports.send).not.toHaveBeenCalled();
     expect(ports.respond).not.toHaveBeenCalled();
     expect(ports.voice.start).not.toHaveBeenCalled();
+    expect(ports.prepareRefresh).not.toHaveBeenCalled();
+  });
+
+  async function away() {
+    const setup = phone();
+    const controller = createWatchController({ ...setup.ports, canSend: () => true });
+    setup.state.front = false;
+    const snapshot = shown(await controller.handle(refresh));
+    setup.ports.prepareRefresh.mockClear();
+    setup.ports.admit.mockClear();
+    const base = {
+      version: 1,
+      sessionId: snapshot.sessionId,
+      targetId: snapshot.agents[0]!.id,
+    } as const;
+    return { ...setup, controller, snapshot, base };
+  }
+
+  it("sends and answers from the background after verifying that computer", async () => {
+    const { controller, ports, snapshot, base } = await away();
+    expect(snapshot).toMatchObject({ phoneActive: false, awayActions: true });
+    const messageId = "10000000-0000-4000-8000-000000000011";
+    expect(await controller.handle({ ...base, action: "send", messageId, text: "Go" })).toEqual({
+      ok: true,
+      messageId,
+    });
+    expect(ports.prepareRefresh).toHaveBeenCalledWith("host");
+    // Asked once to enter, then again after the connection was verified.
+    expect(ports.admit.mock.calls).toEqual([[], [true]]);
+    const answer = await controller.handle({
+      ...base,
+      action: "respond",
+      approvalId: snapshot.agents[0]!.approval!.id,
+      messageId: "10000000-0000-4000-8000-000000000012",
+      decision: "allow",
+    });
+    expect(answer).toMatchObject({ ok: true, resolved: "allow" });
+    expect(ports.send).toHaveBeenCalledTimes(1);
+    expect(ports.respond).toHaveBeenCalledTimes(1);
+  });
+
+  it("records a voice note from the background and keeps the phone awake for it", async () => {
+    const setup = phone();
+    const queueChanged = vi.fn();
+    const controller = createWatchController({
+      ...setup.ports,
+      canSend: () => true,
+      queueChanged,
+    });
+    setup.state.front = false;
+    const snapshot = shown(await controller.handle(refresh));
+    setup.ports.prepareRefresh.mockClear();
+    const voice = {
+      version: 1,
+      sessionId: snapshot.sessionId,
+      voiceId: "20000000-0000-4000-8000-000000000011",
+    } as const;
+    await controller.handle({ ...voice, action: "voiceStart", targetId: snapshot.agents[0]!.id });
+    expect(queueChanged).toHaveBeenLastCalledWith(true);
+    await controller.handle({ ...voice, action: "voiceChunk", seq: 0, audio: "AAAA" });
+    expect(await controller.handle({ ...voice, action: "voiceFinish", finalSeq: 0 })).toEqual({
+      ok: true,
+      voiceId: voice.voiceId,
+      text: "text",
+    });
+    expect(queueChanged).toHaveBeenLastCalledWith(false);
+    // Only the start verifies the computer; a check mid-recording could replace the connection.
+    expect(setup.ports.prepareRefresh).toHaveBeenCalledTimes(1);
+    expect(setup.ports.send).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the computer cannot be verified or access ends meanwhile", async () => {
+    const { controller, ports, state, base } = await away();
+    state.synced = false;
+    const request = { ...base, action: "send", text: "Go" } as const;
+    expect(
+      await controller.handle({ ...request, messageId: "10000000-0000-4000-8000-000000000013" }),
+    ).toEqual(unavailable);
+    state.synced = true;
+    ports.prepareRefresh.mockImplementation(async () => {
+      state.allowed = false;
+      return true;
+    });
+    expect(
+      await controller.handle({ ...request, messageId: "10000000-0000-4000-8000-000000000014" }),
+    ).toEqual(unavailable);
+    expect(ports.send).not.toHaveBeenCalled();
+  });
+
+  it("does not send to a target whose connection was replaced while verifying", async () => {
+    const { controller, ports, setTargets, base } = await away();
+    ports.prepareRefresh.mockImplementation(async () => {
+      setTargets([{ ...target, identity: "reconnected:project" }]);
+      return true;
+    });
+    expect(
+      await controller.handle({
+        ...base,
+        action: "send",
+        messageId: "10000000-0000-4000-8000-000000000015",
+        text: "Go",
+      }),
+    ).toEqual({ ok: false, code: "WATCH_TARGET_UNAVAILABLE" });
+    expect(ports.send).not.toHaveBeenCalled();
   });
 
   it("sends a waiting note away from the front only while its own check allows it", async () => {
@@ -261,11 +367,13 @@ describe("watch publishing across the app's life", () => {
   function mount() {
     const setup = phone();
     const publish = vi.fn(async (_snapshot: WatchSnapshot) => {});
-    const bridge: WatchBridge = { start: vi.fn(async () => {}), publish, stop: vi.fn() };
+    const start = vi.fn(async (_receive: (request: unknown) => Promise<WatchReply>) => {});
+    const bridge: WatchBridge = { start, publish, stop: vi.fn() };
     let listener: (authorityChanged?: boolean, immediate?: boolean) => void = () => {};
     let publishable = true;
     const dispose = mountWatchCompanion(bridge, {
       ...setup.ports,
+      canSend: () => true,
       blocked: () => setup.state.blocked,
       publishable: () => publishable,
       subscribe: (next) => {
@@ -278,12 +386,36 @@ describe("watch publishing across the app's life", () => {
       publish,
       dispose,
       notify: () => listener(true, true),
+      receive: () => start.mock.calls[0]![0],
       setPublishable: (value: boolean) => {
         publishable = value;
       },
       last: () => publish.mock.calls.at(-1)![0],
     };
   }
+
+  it("ends a recording on leaving the front only without Apple's access", async () => {
+    for (const allowed of [true, false]) {
+      const app = mount();
+      await vi.waitFor(() => expect(app.publish).toHaveBeenCalledTimes(1));
+      const snapshot = app.last();
+      const receive = app.receive();
+      const voiceId = "20000000-0000-4000-8000-000000000012";
+      await receive({
+        version: 1,
+        action: "voiceStart",
+        sessionId: snapshot.sessionId,
+        targetId: snapshot.agents[0]!.id,
+        voiceId,
+      });
+      app.state.front = false;
+      app.state.allowed = allowed;
+      app.notify();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(app.ports.voice.cancel).toHaveBeenCalledTimes(allowed ? 0 : 1);
+      app.dispose();
+    }
+  });
 
   it("sends the last state at once on leaving the front and keeps the bridge", async () => {
     const app = mount();
@@ -334,5 +466,38 @@ describe("watch publishing across the app's life", () => {
     expect(app.publish).toHaveBeenCalledTimes(3);
     expect(app.last().agents).toHaveLength(1);
     app.dispose();
+  });
+});
+
+describe("watch connection check", () => {
+  it("keeps a connection that answers and replaces only a dead one", async () => {
+    const reconnect = vi.fn(async () => {});
+    let ping: Promise<unknown> | null = Promise.resolve(5);
+    const connect = createWatchConnect({ ping: () => ping, reconnect });
+    await connect("host");
+    expect(reconnect).not.toHaveBeenCalled();
+    ping = Promise.reject(new Error("timeout"));
+    await connect("host");
+    ping = null;
+    await connect("host");
+    expect(reconnect).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the saved computers first and verifies only the one asked for", async () => {
+    let saved: string[] = [];
+    const connect = vi.fn(async () => {});
+    const prepare = createWatchBackgroundRefresh({
+      loaded: async () => {
+        saved = ["first", "second"];
+      },
+      serverIds: () => saved,
+      connect,
+      demand: () => () => {},
+      current: () => true,
+      now: () => 0,
+      wait: () => new Promise((resolve) => setTimeout(resolve, 0)),
+    });
+    expect(await prepare("second")).toBe(true);
+    expect(connect.mock.calls).toEqual([["second"]]);
   });
 });

@@ -155,8 +155,12 @@ struct WatchSnapshot: Codable {
   var accent: String? = nil
   /// Readiness booleans and reasons. Absent from an older phone app.
   var capabilities: WatchCapabilities? = nil
-  /// False when Amble was not in front on the iPhone, so the watch can only read.
+  /// False when Amble was not in front on the iPhone.
   var phoneActive: Bool? = nil
+  /// The iPhone also takes actions then. Absent from an older phone app, which only reads.
+  var awayActions: Bool? = nil
+
+  var allowsActions: Bool { phoneActive != false || awayActions == true }
   let agents: [WatchAgent]
 
   /// Attention first, then the phone's own (recency) order; stable within a status.

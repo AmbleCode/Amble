@@ -157,7 +157,7 @@ export type WatchCapabilityReason =
   | "plan"
   | "runtime"
   | "background"
-  /** Amble on the iPhone is not in front, so the watch can only read. */
+  /** Amble on the iPhone may not act right now, so the watch can only read. */
   | "phone"
   | "unavailable";
 export interface WatchCapability {
@@ -184,6 +184,8 @@ export interface WatchSnapshot {
   capabilities?: WatchCapabilities;
   /** False when the snapshot was read while Amble on the iPhone was not in front. */
   phoneActive?: boolean;
+  /** This iPhone also takes actions then. Absent from an older phone app, which only reads. */
+  awayActions?: true;
   agents: WatchAgent[];
 }
 export type WatchCode =
