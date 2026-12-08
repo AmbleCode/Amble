@@ -789,6 +789,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/compact-workspace-header/index.tsx`
 - `packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx`
 - `packages/app/src/screens/workspace/explorer-sidebar.tsx`
+- `packages/app/src/screens/workspace/explorer-sidebar/frame-props.ts`
+- `packages/app/src/screens/workspace/explorer-sidebar/frame.tsx`
+- `packages/app/src/screens/workspace/explorer-sidebar/geometry-types.ts`
+- `packages/app/src/screens/workspace/explorer-sidebar/geometry.tsx`
+- `packages/app/src/screens/workspace/explorer-sidebar/geometry.web.tsx`
 - `packages/app/src/screens/workspace/scripts/use-workspace-script-actions.ts`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.browser.test.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.test.tsx`
@@ -800,6 +805,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-bulk-close.ts`
 - `packages/app/src/screens/workspace/workspace-deck-retention.ts`
 - `packages/app/src/screens/workspace/workspace-desktop-tabs-row.tsx`
+- `packages/app/src/screens/workspace/workspace-explorer-toggle.tsx`
 - `packages/app/src/screens/workspace/workspace-header-menu.tsx`
 - `packages/app/src/screens/workspace/workspace-header-project-row.tsx`
 - `packages/app/src/screens/workspace/workspace-new-tab-menu.tsx`
