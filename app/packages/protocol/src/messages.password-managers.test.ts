@@ -58,6 +58,29 @@ describe("password manager messages", () => {
     expect(validateWSOutboundMessage(bad).success).toBe(false);
   });
 
+  test("an installed tool that is not answering survives both validators", () => {
+    const frame = {
+      type: "session",
+      message: {
+        type: "password_managers.manage.response",
+        payload: {
+          requestId: "r",
+          managers: [
+            {
+              id: "bitwarden",
+              detected: true,
+              enabled: true,
+              unlocked: false,
+              notAnswering: true,
+            },
+          ],
+        },
+      },
+    };
+    expect(WSOutboundMessageSchema.parse(frame)).toEqual(frame);
+    expect(validateWSOutboundMessage(frame)).toEqual({ success: true, data: frame, skipped: [] });
+  });
+
   test("the capability is optional so hosts without it still parse", () => {
     const base = { status: "server_info", serverId: "host", features: { siteLogins: true } };
     expect(ServerInfoStatusPayloadSchema.parse(base).features?.passwordManagers).toBeUndefined();

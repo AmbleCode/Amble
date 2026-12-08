@@ -16,6 +16,9 @@ browser. The agent still gets only a status.
   URL before every fill.
 - **No echo.** `PasswordManagers.fillFor` hands the credentials to a callback and returns only
   `{ manager, filled }`. Responses list detection, enabled and unlocked flags only.
+- **Detection.** `--version` decides. Only a missing binary (`ENOENT`) is "not detected"; a check
+  that times out (12s) or fails reports `detected` with `notAnswering`, and unlock still runs. A
+  successful check is remembered for 10 minutes. A lookup for a locked manager runs nothing.
 - **Opt-out.** A detected manager is on by default. Turning one off locks it and is saved in
   `password-managers.json` under the Amble home.
 
