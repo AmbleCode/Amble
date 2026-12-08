@@ -3181,8 +3181,6 @@ e42a9c73d34eeea04e624a7b14b5cd383e711c34b5bc00b73edb1b22da50b4c1  app/packages/d
 a4e0d92658ee5c27c83615923d181b96d0fd51112349b837f7c08b7beb37a6ae  app/packages/desktop/src/features/browser-proxy/internal/tunnel-mux.test.ts
 855e6db02d2a9378aa426faef3eaf287b584800f8f0fc1fabd06d4394ff7c578  app/packages/desktop/src/features/browser-proxy/internal/tunnel-mux.ts
 7cf53af2d4f13254f60dd00d9e2265ca563dc105dad7cb3c9b78980d023a6797  app/packages/desktop/src/features/browser-proxy/internal/tunnel-transport.ts
-7d3fd62a578d1e1cd2c6a720e118e1ef5cd91b75bbb9a0b7968193790365130d  app/packages/desktop/src/features/opener.test.ts
-c710820f2dfd00a230568c081e21f46c6683c06f7caa884ab2c8f5be552538f2  app/packages/desktop/src/features/opener.ts
 874d402f5b3286d4e56bf1c5c4ff626d7619c50fe11ca40d6e8f75f9b75cea8e  app/packages/desktop/src/features/react-devtools.ts
 ebbaf22ee8e83568f51593cfba026c94651755d107c783699a8e3e7cd45f32bc  app/packages/desktop/src/features/session-permissions.test.ts
 27e5c55a808dd8a66aca7ea1883872958eeed79c25fc13c146c9c1906521c4fe  app/packages/desktop/src/features/stamped-icon.test.ts

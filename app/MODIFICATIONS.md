@@ -1223,6 +1223,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/features/menu.test.ts`
 - `packages/desktop/src/features/menu.ts`
 - `packages/desktop/src/features/notifications.ts`
+- `packages/desktop/src/features/opener.test.ts`
+- `packages/desktop/src/features/opener.ts`
 - `packages/desktop/src/features/session-permissions.ts`
 - `packages/desktop/src/features/stamped-icon.ts`
 - `packages/desktop/src/integrations/cli-install/install.ts`
