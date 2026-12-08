@@ -7,6 +7,7 @@ import {
   submitMessageWithButton,
 } from "../support/helpers/composer";
 import {
+  expectTrackingRows,
   type AgentUsageScript,
   closeContextWindowSheet,
   contextWindowDetails,
@@ -31,7 +32,7 @@ import {
   usageCard,
 } from "../support/helpers/context-window";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
-import { claudeAndCodexReports, expectUnpinnableRows } from "../support/helpers/usage-sidebar-item";
+import { claudeAndCodexReports } from "../support/helpers/usage-sidebar-item";
 import { installLoginUsage } from "../support/helpers/usage-login";
 
 const test = base.extend<{
@@ -232,7 +233,14 @@ async function expectCardsToStreamIn(
   ).toBeVisible();
   // Only the agent's login, never the host's default one, and no pins.
   await expect(details.getByText("dev@example.com", { exact: true })).toHaveCount(0);
-  await expectUnpinnableRows(details);
+  await expectTrackingRows(details, [
+    "Refresh Claude",
+    "Track Claude Session in composer",
+    "Track Claude Weekly in composer",
+    "Refresh Codex",
+    "Track Codex Session in composer",
+    "Track Codex Weekly in composer",
+  ]);
   return details;
 }
 
@@ -478,7 +486,16 @@ test("context details support keyboard entry and dismiss when the viewport moves
   await expect(details).toBeVisible();
   await expect(details.getByRole("button", { name: "Refresh Claude", exact: true })).toBeVisible();
   await trigger.press("ArrowDown");
-  await expect(details.getByRole("button", { name: "Refresh Claude", exact: true })).toBeFocused();
+  // Amble: the first control chooses what the composer tracks; Refresh is a few Tabs further on.
+  await expect(
+    details.getByRole("button", { name: /^Track Context window in composer(,|$)/ }),
+  ).toBeFocused();
+  const refresh = details.getByRole("button", { name: "Refresh Claude", exact: true });
+  for (let tabs = 0; tabs < 8; tabs += 1) {
+    if (await refresh.evaluate((node) => node === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(refresh).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(details).toHaveCount(0);
   await expect(stop).toBeVisible();

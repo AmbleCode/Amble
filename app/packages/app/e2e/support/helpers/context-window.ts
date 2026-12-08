@@ -269,6 +269,26 @@ export async function scriptAgentUsage(page: Page): Promise<AgentUsageScript> {
   };
 }
 
+/**
+ * Amble: in the agent's details a window row chooses the number the composer indicator tracks.
+ * The rows still never pin, and nothing else in the cards is focusable but each Refresh.
+ */
+export async function expectTrackingRows(details: Locator, focusable: string[]): Promise<void> {
+  await expect(details.getByRole("checkbox")).toHaveCount(0);
+  await expect(details.locator('[data-testid^="usage-pin-glyph"]')).toHaveCount(0);
+  const outsideButtons = await details
+    .locator("[tabindex]")
+    .evaluateAll((nodes) => nodes.filter((n) => n.getAttribute("role") !== "button").length);
+  expect(outsideButtons).toBe(0);
+  // A row's name goes on with its percent and reset: "Track Claude Session in composer, 31% ...".
+  const names = await details
+    .locator('[data-testid^="usage-report-"] [tabindex]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => (node.getAttribute("aria-label") ?? "").split(", ")[0]),
+    );
+  expect(names.sort()).toEqual([...focusable].sort());
+}
+
 /** Set PASEO_QA_SCREENSHOT_DIR to keep a QA screenshot. */
 export async function qaScreenshot(page: Page, name: string): Promise<void> {
   const directory = process.env.PASEO_QA_SCREENSHOT_DIR;
