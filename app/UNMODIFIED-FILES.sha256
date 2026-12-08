@@ -5035,8 +5035,8 @@ cea3b013cb8f8d283cab2346e4ec8c7ce50ab830f7034dc09e28bb0b901e6ff4  app/packages/s
 9e209327244660da4c5a13de5d30499c7cbce85d4ea8e218dad2c34f3db65e12  app/packages/server/src/server/file-observer/index.test.ts
 71f56630b6b7d89d8fa7d9885117f7722b53b86cba346948081ccea0f8aef279  app/packages/server/src/server/file-observer/index.ts
 693ba5fde2e4fba877556837a6c25b509647571ae21bfa94eba04e4d1d84f599  app/packages/server/src/server/file-observer/internal/contracts.ts
-b6d8b6c1606f45231ba1f8d0fbbc57c72e3b6394d2847ba2651e27742dc88b70  app/packages/server/src/server/file-observer/internal/linux.test.ts
-2a9d93cc52b1116e2d6b4801a242897224a14f722f44b34a143412327974da0a  app/packages/server/src/server/file-observer/internal/linux.ts
+4a52ba303d78b1b69ec33d1e94fdc231edf4dfb5b8102a2a7c1c8e9f8963c903  app/packages/server/src/server/file-observer/internal/linux.test.ts
+7876928c8fb428890a5971220ca2fc24756ca8a3740c4d8207bbe3f81b59f544  app/packages/server/src/server/file-observer/internal/linux.ts
 b44099773cb7eff98b2a38e5c8f5e8fb2f10a71b39094449bfe92ee6a8211622  app/packages/server/src/server/file-observer/internal/native-recursive.test.ts
 bf86843f7d925640e5327af3f93b537a57c76b97c1acb5042029f0225fa915e8  app/packages/server/src/server/file-observer/internal/observation.test.ts
 218a6ef9710d1f4229d279ee0488537e50933f8575fe27cc7b89afe80909fd25  app/packages/server/src/server/file-observer/internal/paths.test.ts
@@ -5047,8 +5047,8 @@ e9ace5af6da96310a1abd363124634121234414052a0bc29617f96ae2ecabab5  app/packages/s
 f69aae72e65f671d03fb70147ef1d1d779fb5b610f1e04737ef9f39f940f86fc  app/packages/server/src/server/file-upload/index.test.ts
 a5f1759e0e16dac97826c93eedcdc9a802dcd4bf92f3d361b645fd54f7854ec9  app/packages/server/src/server/forge-web.ts
 3dc27cbb90ce19e22f8421a86801141434e02e09f6dd373be17855be81356742  app/packages/server/src/server/git-filename-diffs.e2e.test.ts
-2426acf73ab0ae51c06bf2847ba4fc187f7edc255ddf834ec6ffa2d65dae6577  app/packages/server/src/server/git-metadata-event-rules.test.ts
-f2833db7dac3ab3185d0f7228b327bf9312d667eaaa64c38e79413b468f7cd27  app/packages/server/src/server/git-metadata-event-rules.ts
+03c9948ecec5e6616167779ef57b8b5ed6183036b35111d5a7cdc5c106baa993  app/packages/server/src/server/git-metadata-event-rules.test.ts
+7cffc9acde8cbd54c7d04db0c9424e109fda877f2bc1c7331bdcf05312272c88  app/packages/server/src/server/git-metadata-event-rules.ts
 7126ef52666bd4cc78e04c8ca24a63ca190e5fbbf8c9655ab4a201d97127ecec  app/packages/server/src/server/git-observation-paths.ts
 9bab28a02d8ae6bfadf74203b48c5a31d08bf53be20525d479c138e69a60c871  app/packages/server/src/server/host-machine-kind.test.ts
 d3b501bcb7562f7c5ea5c4d7c978a0056abc1e2dd9b25cabc5870274a88e429c  app/packages/server/src/server/host-machine-kind.ts
@@ -5281,7 +5281,7 @@ d025b4a5a3d13cbb8cac3346e0f842c5d1e27dbec1bb2e0bd5d0229e82ef9b7b  app/packages/s
 ae6359ca5810613eae22233315a7c930ada98c2ad711f6d69e44b38f5af04b84  app/packages/server/src/server/workspace-create-errors.e2e.test.ts
 0be20eb087b9a359c7060a26b5061c8787e564f4ec4417789d59ff1deee28a1e  app/packages/server/src/server/workspace-create-git-fanout.local.e2e.test.ts
 e0014bb397ef0d8031dea2c732b067549c1811a185c6cbe77a986301a899e520  app/packages/server/src/server/workspace-create-worktree-source.e2e.test.ts
-09460aa408deed5e0a7527dc906a48046d39f89274ce7686bbfa47f8e360cca4  app/packages/server/src/server/workspace-directory.test.ts
+d863e573d8a67fcbe15312bb48274c956add768df8801ac7cef9971041a94a07  app/packages/server/src/server/workspace-directory.test.ts
 f3ced96653c634c6672f68bd9cd53aa80410027be3ac2b7cc1ff50787e35d8fd  app/packages/server/src/server/workspace-git-fetch.test.ts
 c154809de0122403bcda9b1a2a50c08cbb997befdee50a4f4509bfeb1c6389a3  app/packages/server/src/server/workspace-git-fetch.ts
 cff32e0cc7f50c86b56984bee49a92352ba02c3bae380eb47e407401270fe9e0  app/packages/server/src/server/workspace-git-metadata.test.ts
@@ -5289,7 +5289,7 @@ a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/s
 24f904647e1041c266880463d99dd572755fa1a02b9430e88f7af2aa6aca861f  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
 d9bf0b1e3e2819fbee6e5557ee8e9e8f29f1cff3418c1e5ba156d53b121ac3c9  app/packages/server/src/server/workspace-git-service.observation.integration.test.ts
 e850f44a947454829f01169fecdbd43e40694a6fd8feb166d74dcd409df92362  app/packages/server/src/server/workspace-git-service.observation.test.ts
-687bdae16abebf6c1c34cf26b44d0511db96afb5c17c7758ce469d5e80780505  app/packages/server/src/server/workspace-git-service.primitive.test.ts
+92e4caab38aac1ca29046b67178ba276198e677a13655e88cababf48b7502935  app/packages/server/src/server/workspace-git-service.primitive.test.ts
 72b9770e32327af6bff2f753ea4e8e7cf3f35a0627ed4ad66d6846a25195219d  app/packages/server/src/server/workspace-labels/index.test.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
 37385ed663b27f71ab7fc074023c218dd340d2f71653f1da7e88ec6b3daf258e  app/packages/server/src/server/workspace-labels/internal/catalog-store.ts
@@ -5330,8 +5330,8 @@ fd94331b6ac628919fc08624cfd85b50707969ab9771184dbe6e767a540c0d30  app/packages/s
 a6c3bacef240f5fdb9c548c8870d699b055a88a2067b31520634fa9012cbc920  app/packages/server/src/services/github-enterprise-auth.test.ts
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts
 b93a899362f618b69a9cbdcb847392b184dbe4e92e6edd7f98f3450a18eff32c  app/packages/server/src/services/github-repository-search.test.ts
-3ca5aa0246a3e5cd9273ae2e6472a4746615128fe7f488294f23893acdb9aca3  app/packages/server/src/services/github-service.test.ts
-325d53086235d88555dc2dad1aa31198850a1dae5544560bc09ec2c2bc8e2297  app/packages/server/src/services/github-service.ts
+e7de5d9b19c7e6f4f11c941ea504eaa8518062d646fa68933e4e54523eae598d  app/packages/server/src/services/github-service.test.ts
+a2fd61339f0f90bfa0a5ff32c47a0d1e75b57c49ae19c435264f0d3113637b8a  app/packages/server/src/services/github-service.ts
 940320be576b2577ba6e64c2fb616630c13ac1a5b850fe2c2ccffd2f3909564b  app/packages/server/src/services/gitlab-change-requests.test.ts
 a9e02695aaa7854afeda6d71c38b96fa83217f9a98edbe03ab89671fa234fa67  app/packages/server/src/services/gitlab-change-requests.ts
 97b2bfef93ecf36029049214974ac2987f58c733c19320f71b3c2b54ed2f32ff  app/packages/server/src/services/gitlab-facts.ts
