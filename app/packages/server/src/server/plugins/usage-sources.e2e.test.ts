@@ -867,9 +867,13 @@ export default function contribute(server) {
     logger: createTestLogger(),
     // The fixture runtime replaces the CLI; the host must not probe for an installed binary.
     isOpenCodeAvailable: async () => true,
+    // The provider snapshot also asks this client whether the launcher is installed. Point that
+    // check at a binary every runner has; without it a machine lacking OpenCode reports the
+    // provider as not installed and createAgent refuses it.
     // Explicit provider environment: the launch env's OPENCODE_DB would otherwise point at the
     // host's own database instead of this fixture's.
     settings: {
+      command: { mode: "replace", argv: [process.execPath, "--version"] },
       env: {
         HOME: home,
         XDG_DATA_HOME: dataHome,
