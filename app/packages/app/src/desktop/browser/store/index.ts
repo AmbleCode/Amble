@@ -7,6 +7,7 @@ import { persist } from "zustand/middleware";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
 import {
   applyBrowserPatch,
+  applyPreviewSizeChoice,
   BrowserIndexStateSchema,
   type BrowserIndexState,
   type BrowserRecord,
@@ -16,6 +17,7 @@ import {
   createBrowserRecord,
   normalizeBrowserIndexState,
   normalizeBrowserUrl,
+  type PreviewSizeScope,
   removeBrowserFromIndex,
   resolveBrowserRoutingMode,
   sanitizeBrowsersForPersist,
@@ -24,8 +26,12 @@ import {
 
 export {
   createFixedBrowserViewport,
+  previewSizeKey,
+  rememberedPreviewSize,
   resolveBrowserRoutingMode,
   RESPONSIVE_BROWSER_VIEWPORT,
+  type PreviewSizeScope,
+  type RememberedPreviewSize,
   type BrowserRecord,
   type BrowserRoutingMode,
   type BrowserViewport,
@@ -42,6 +48,11 @@ interface BrowserStoreState extends BrowserIndexState {
   updateBrowser: (browserId: string, patch: BrowserRecordPatch) => void;
   restorePrivateBrowser: (input: { browserId: string; url: string; partition: string }) => void;
   setBrowserViewport: (browserId: string, viewport: BrowserViewport) => void;
+  /** Records a person's choice only; automation resizes use setBrowserViewport alone. */
+  rememberPreviewSize: (
+    scope: PreviewSizeScope,
+    choice: { viewport: BrowserViewport; presetId?: string | null },
+  ) => void;
   setBrowserRoutingMode: (browserId: string, routingMode: BrowserRoutingMode) => void;
   removeBrowser: (browserId: string) => void;
 }
@@ -61,6 +72,7 @@ export const useBrowserStore = create<BrowserStoreState>()(
   persist(
     (set) => ({
       browsersById: {},
+      previewSizesByKey: {},
       createBrowser: (input) => {
         const browserId = createBrowserId();
         const record = createBrowserRecord({
@@ -99,6 +111,9 @@ export const useBrowserStore = create<BrowserStoreState>()(
       },
       setBrowserViewport: (browserId, viewport) => {
         set((state) => applyBrowserPatch(state, browserId, { viewport }));
+      },
+      rememberPreviewSize: (scope, choice) => {
+        set((state) => applyPreviewSizeChoice(state, scope, choice));
       },
       setBrowserRoutingMode: (browserId, routingMode) => {
         set((state) => applyBrowserPatch(state, browserId, { routingMode }));
