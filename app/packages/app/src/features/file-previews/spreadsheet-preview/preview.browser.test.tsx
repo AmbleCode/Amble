@@ -19,6 +19,7 @@ import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 
 const fixture = vi.hoisted(() => ({
+  filePanelAssociations: {},
   readFile: vi.fn(),
   subscribeFile: vi.fn(),
   dark: false,
@@ -37,6 +38,7 @@ vi.mock("@/stores/session-store", async () => {
         serverInfo: {
           features: {
             workspaceFileEditing: true,
+            fileByteWrites: fixture.spreadsheetEditing,
             workspaceSpreadsheetEditing: fixture.spreadsheetEditing,
           },
         },
@@ -54,7 +56,9 @@ vi.mock("@/stores/session-store", async () => {
 vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 vi.mock("@/hooks/use-settings", () => ({
-  useAppSettings: () => ({ settings: { vimKeybindings: false } }),
+  useAppSettings: () => ({
+    settings: { vimKeybindings: false, filePanelAssociations: fixture.filePanelAssociations },
+  }),
 }));
 vi.mock("@/plugins/registry", () => {
   const none: never[] = []; // Stable identity: hooks returning a fresh array every render loop.

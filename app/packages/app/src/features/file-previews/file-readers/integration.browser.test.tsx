@@ -21,6 +21,7 @@ import exampleManifest from "../../../../../../../examples/file-readers/manifest
 import gzipFixture from "./fixtures/gzip-fixture.json";
 
 const fixture = vi.hoisted(() => ({
+  filePanelAssociations: {},
   dark: false,
   enlarged: false,
   read: vi.fn(),
@@ -88,7 +89,9 @@ vi.mock("@/stores/download-store", () => ({
   resolveDaemonDownloadTarget: vi.fn(),
 }));
 vi.mock("@/hooks/use-settings", () => ({
-  useAppSettings: () => ({ settings: { vimKeybindings: false } }),
+  useAppSettings: () => ({
+    settings: { vimKeybindings: false, filePanelAssociations: fixture.filePanelAssociations },
+  }),
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: () => null,
