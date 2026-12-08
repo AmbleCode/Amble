@@ -3208,7 +3208,12 @@ function ComposerContentImpl({
         >
           <View style={inputAreaContentStyle}>
             {!isFullscreen && hasAgent ? (
-              <QueuePanel serverId={serverId} agentId={agentId}>
+              <QueuePanel
+                serverId={serverId}
+                agentId={agentId}
+                onRestore={handleRestoreQueuedMessage}
+                onError={handleQueueError}
+              >
                 {hostHasMessageQueue ? (
                   <ComposerQueueTrack
                     serverId={serverId}

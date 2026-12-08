@@ -14,6 +14,7 @@ export const heldQueueResources = {
     collapse: "Collapse message",
     full: "Full queued message",
     openImage: "Open image",
+    olderTitle: "Queued from an older app",
   },
   ar: {
     title: "في الانتظار على هذا الجهاز",
@@ -29,6 +30,7 @@ export const heldQueueResources = {
     collapse: "طي الرسالة",
     full: "الرسالة المنتظرة كاملة",
     openImage: "فتح الصورة",
+    olderTitle: "في الانتظار من تطبيق أقدم",
   },
   es: {
     title: "En espera en este dispositivo",
@@ -44,6 +46,7 @@ export const heldQueueResources = {
     collapse: "Contraer mensaje",
     full: "Mensaje en cola completo",
     openImage: "Abrir imagen",
+    olderTitle: "En cola desde una app anterior",
   },
   fr: {
     title: "En attente sur cet appareil",
@@ -59,6 +62,7 @@ export const heldQueueResources = {
     collapse: "Réduire le message",
     full: "Message en attente complet",
     openImage: "Ouvrir l'image",
+    olderTitle: "En attente depuis une ancienne application",
   },
   ja: {
     title: "この端末で待機中",
@@ -74,6 +78,7 @@ export const heldQueueResources = {
     collapse: "メッセージを折りたたむ",
     full: "待機中のメッセージ全文",
     openImage: "画像を開く",
+    olderTitle: "以前のアプリからの待機メッセージ",
   },
   ko: {
     title: "이 기기에서 대기 중",
@@ -89,6 +94,7 @@ export const heldQueueResources = {
     collapse: "메시지 접기",
     full: "대기 중인 메시지 전체",
     openImage: "이미지 열기",
+    olderTitle: "이전 앱에서 대기 중",
   },
   "pt-BR": {
     title: "Aguardando neste dispositivo",
@@ -104,6 +110,7 @@ export const heldQueueResources = {
     collapse: "Recolher mensagem",
     full: "Mensagem completa na fila",
     openImage: "Abrir imagem",
+    olderTitle: "Na fila de um app anterior",
   },
   ru: {
     title: "Ожидают на этом устройстве",
@@ -119,6 +126,7 @@ export const heldQueueResources = {
     collapse: "Свернуть сообщение",
     full: "Сообщение в очереди полностью",
     openImage: "Открыть изображение",
+    olderTitle: "В очереди из старой версии приложения",
   },
   uk: {
     title: "Очікують на цьому пристрої",
@@ -134,6 +142,7 @@ export const heldQueueResources = {
     collapse: "Згорнути повідомлення",
     full: "Повідомлення в черзі повністю",
     openImage: "Відкрити зображення",
+    olderTitle: "У черзі зі старішої версії застосунку",
   },
   "zh-CN": {
     title: "在此设备上等待",
@@ -149,5 +158,6 @@ export const heldQueueResources = {
     collapse: "收起消息",
     full: "排队消息全文",
     openImage: "打开图片",
+    olderTitle: "来自旧版应用的排队消息",
   },
 };

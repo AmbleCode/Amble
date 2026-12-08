@@ -20,5 +20,6 @@ host holds.
 - `device-line.ts`: the line naming the device that queued, and who edited.
 - `persist.ts`: held messages survive closing the app, and their files are not collected.
 - `images.tsx`, `remote-images.ts`: previews on every device, opening full size.
+- `legacy-store.ts`, `legacy-track.tsx`: what older apps left in the host's shared queue.
 - `pending.ts`: asks the host whether a chat still has a waiting message, so bulk archiving
   leaves it open.

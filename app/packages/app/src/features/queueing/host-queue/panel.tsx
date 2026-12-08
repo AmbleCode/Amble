@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { useAgentQueue } from "@/agent-queue";
 import { Button } from "@/components/ui/button";
+import type { RestoredQueuedMessage } from "@/composer/queue/actions";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import {
   queueDisclosureScope,
   toggleQueueClosed,
@@ -12,6 +14,8 @@ import {
   useQueueDisclosure,
 } from "./disclosure-state";
 import { useHeld } from "./hold";
+import { useLegacyQueue } from "./legacy-store";
+import { LegacyQueueTrack } from "./legacy-track";
 
 const expandedState = { expanded: true };
 const closedState = { expanded: false };
@@ -20,10 +24,14 @@ const closedState = { expanded: false };
 export function QueuePanel({
   serverId,
   agentId,
+  onRestore,
+  onError,
   children,
 }: {
   serverId: string;
   agentId: string;
+  onRestore: (message: RestoredQueuedMessage) => void;
+  onError: (error: unknown) => void;
   children: ReactNode;
 }): ReactElement {
   const { t } = useTranslation();
@@ -31,7 +39,9 @@ export function QueuePanel({
   const scope = queueDisclosureScope(serverId, agentId);
   const { queue } = useAgentQueue(serverId, agentId);
   const held = useHeld({ serverId, agentId });
-  const count = queue.items.length + held.length;
+  const client = useHostRuntimeClient(serverId);
+  const older = useLegacyQueue(client, serverId, agentId);
+  const count = queue.items.length + held.length + older.length;
   usePublishQueueCount(scope, count);
   const { closed, hosted } = useQueueDisclosure(scope);
   const handleToggle = useCallback(() => toggleQueueClosed(scope), [scope]);
@@ -53,7 +63,16 @@ export function QueuePanel({
           </Button>
         </View>
       ) : null}
-      <View style={contentStyle}>{children}</View>
+      <View style={contentStyle}>
+        {children}
+        <LegacyQueueTrack
+          serverId={serverId}
+          client={client}
+          entries={older}
+          onRestore={onRestore}
+          onError={onError}
+        />
+      </View>
     </>
   );
 }
