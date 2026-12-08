@@ -49,6 +49,11 @@ export function loadBotsLayout(): Promise<void> {
   return loading;
 }
 
+/** The layout this app session would open, for work done before the Bots route mounts. */
+export function preferredBotsLayout(): BotsLayout {
+  return chosenLayout(state);
+}
+
 /** The layout a `ui` link parameter names, or null when it names none. */
 export function layoutOfParam(value: unknown): BotsLayout | null {
   return value === "next" || value === "current" ? value : null;

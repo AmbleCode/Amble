@@ -1732,6 +1732,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/tsconfig.server.json`
 - `packages/server/vitest.config.ts`
 - `packages/workflows/package.json`
+- `paseo.json`
 - `patches/react-native-svg+15.15.4.patch`
 - `plugin-examples/buttons/README.md`
 - `plugin-examples/buttons/client/examples.tsx`

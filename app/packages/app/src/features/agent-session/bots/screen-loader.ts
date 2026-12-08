@@ -11,6 +11,14 @@ export function loadBotsScreen(): Promise<ComponentType> {
   ]).then(([module]) => module.DotsScreen);
 }
 
+/** Whether this device opens the new layout, which then has a second chunk to fetch. */
+export function opensNextBotsLayout(): Promise<boolean> {
+  return import("./next/switch").then(async (module) => {
+    await module.loadBotsLayout();
+    return module.preferredBotsLayout() === "next";
+  });
+}
+
 /** The new Bots layout, in its own chunk: only a device that previews it downloads it. */
 export function loadNextBotsScreen(): Promise<ComponentType> {
   return import("./next/entry").then((module) => module.NextBotsScreen);
