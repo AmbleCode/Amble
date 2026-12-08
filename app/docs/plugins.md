@@ -165,6 +165,19 @@ Use `git:owner/repository` or a full Git URL for a Git source. Registry installs
 keep the registry URL and ID, so update checks use its approved pin. Explicit version/ref
 selection is unavailable for registry installs; install an explicit source to select your own.
 
+### Automatic updates for trusted plugins
+
+A registry plugin updates only to its reviewed pin: the exact version, resolved URL and integrity
+hash Amble reviewed. Nothing floats to the newest release. The owner can mark a registry plugin
+**trusted** (the "Update automatically" switch on the plugin's page, `plugin.trust.request`,
+`daemon.manage`). For a trusted, enabled plugin the daemon runs the same reviewed update path a
+person uses, once after the plugin load and every six hours: preview the pin, apply the proposal
+(installed identity and integrity are compared against the pin, requirements and validation run
+before activation), and restore the previous version if activation fails. A target that fails is
+held until the pin moves again. Explicit npm or Git sources, local directories and disabled
+plugins are never updated this way, and an agent cannot set the switch. Each automatic update is
+logged as `PLUGIN_AUTO_UPDATED` with the previous and new version.
+
 Registry overviews are untrusted author content, even before installation. Render them with
 `@getpaseo/protocol/plugin-overview`: no raw HTML, HTTPS-only links and images, no relative
 URLs, and isolated external links. The website adapter and corpus tests live in

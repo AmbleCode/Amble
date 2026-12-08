@@ -17,6 +17,11 @@ export const DirectoryPluginSourceSchema = z.object({
   source: z.literal("directory"),
   path: z.string().min(1),
   enabled: z.boolean().optional(),
+  /**
+   * The owner trusts this registry plugin enough to apply its reviewed update pin automatically.
+   * Absent means updates wait for an explicit review.
+   */
+  trusted: z.boolean().optional(),
 });
 
 export const PluginSourceSchema = z.discriminatedUnion("source", [DirectoryPluginSourceSchema]);
