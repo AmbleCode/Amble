@@ -109,6 +109,7 @@ function createServer(
     setAgentAttentionCallback: vi.fn(),
     getAgent: vi.fn(() => ({ workspaceId: WORKSPACE_ID, pendingPermissions: new Map() })),
     getLastAssistantMessage: vi.fn(async () => null),
+    getReplySinceLatestPrompt: vi.fn(async (): Promise<string | null> => "Done."),
     getMetricsSnapshot: vi.fn(() => ({
       total: 0,
       byLifecycle: {},
@@ -458,6 +459,33 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
       rmSync(home, { recursive: true, force: true });
     }
   });
+  it("sends no notification for a finish that wrote nothing, but does for other reasons", async () => {
+    const getReplySinceLatestPrompt = vi.fn(async (): Promise<string | null> => null);
+    const { server, pushNotifications } = createServer({ getReplySinceLatestPrompt });
+    const ws = connectClient(server, null);
+    const unreadFinish = new Date(1_000);
+    const broadcast = (reason: "finished" | "error" | "permission") =>
+      asInternals<WebSocketServerInternals>(server).broadcastAgentAttention({
+        agentId: "agent-1",
+        provider: "claude",
+        reason,
+        attentionTimestamp: unreadFinish,
+      });
+
+    await broadcast("finished");
+    expect(pushNotifications.sent).toHaveLength(0);
+    expect(readAttentionRequiredMessage(ws)).toMatchObject({ shouldNotify: false });
+
+    await broadcast("permission");
+    await broadcast("error");
+    expect(pushNotifications.sent).toHaveLength(2);
+
+    // The silent finish did not use up the unread finish's one notification.
+    getReplySinceLatestPrompt.mockResolvedValue("Here is the answer.");
+    await broadcast("finished");
+    expect(pushNotifications.sent).toHaveLength(3);
+  });
+
   it("notifies once while an agent's finish stays unread", async () => {
     const { server, pushNotifications } = createServer();
     const broadcast = (attentionTimestamp: Date) =>

@@ -215,6 +215,7 @@ import type { SpeechReadinessSnapshot, SpeechService } from "./speech/speech-run
 import type { VoiceCallerContext, VoiceSpeakHandler } from "./voice-types.js";
 import {
   computeNotificationPlan,
+  hasNotifiableAttentionContent,
   isPushEligibleAttentionReason,
   type ClientPresenceState,
   type NotificationPlan,
@@ -5199,15 +5200,26 @@ export class VoiceAssistantWebSocketServer {
       ? { ...builtNotification, title: params.notice.title, body: params.notice.body }
       : builtNotification;
 
-    const plan = this.planOncePerUnreadFinish(
-      params,
-      computeNotificationPlan({
-        allStates,
-        focusTarget: { kind: "agent", id: params.agentId },
-        pushEligible: isPushEligibleAttentionReason(params.reason),
-        nowMs,
-      }),
-    );
+    // A finished turn that wrote nothing still updates every client, but notifies nobody and
+    // does not use up the one notification an unread finish gets.
+    const silent =
+      params.reason === "finished" &&
+      !params.notice &&
+      !hasNotifiableAttentionContent(
+        params.reason,
+        await this.agentManager.getReplySinceLatestPrompt(params.agentId),
+      );
+    const plan = silent
+      ? { inAppRecipientIndex: null, shouldPush: false }
+      : this.planOncePerUnreadFinish(
+          params,
+          computeNotificationPlan({
+            allStates,
+            focusTarget: { kind: "agent", id: params.agentId },
+            pushEligible: isPushEligibleAttentionReason(params.reason),
+            nowMs,
+          }),
+        );
 
     if (plan.shouldPush) {
       void this.pushNotificationSender

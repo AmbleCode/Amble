@@ -19816,3 +19816,23 @@ test("provider availability caches positive and negative probes, deduplicates in
     vi.useRealTimers();
   }
 });
+
+test("a prompt with no reply after it has nothing to notify about", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-silent-turn-"));
+  const manager = new AgentManager({ clients: { codex: new TestAgentClient() }, logger });
+  let agentId: string | null = null;
+  try {
+    const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+      workspaceId: undefined,
+    });
+    agentId = agent.id;
+    await manager.appendTimelineItem(agent.id, { type: "user_message", text: "first" });
+    await manager.appendTimelineItem(agent.id, { type: "assistant_message", text: "answer" });
+    expect(await manager.getReplySinceLatestPrompt(agent.id)).toBe("answer");
+    await manager.appendTimelineItem(agent.id, { type: "user_message", text: "again" });
+    expect(await manager.getReplySinceLatestPrompt(agent.id)).toBeNull();
+  } finally {
+    if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
+    rmSync(workdir, { recursive: true, force: true });
+  }
+});
