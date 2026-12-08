@@ -7,6 +7,7 @@ import { page } from "vitest/browser";
 import { ToastProvider } from "@/contexts/toast-context";
 import { ForkHiddenProvider } from "@/hooks/fork-chat-destination";
 import { i18n } from "@/i18n/i18next";
+import { createPaneFocusContextValue, PaneFocusProvider } from "@/panels/pane-context";
 import type { StreamItem } from "@/types/stream";
 import { AgentStreamView } from "./view";
 
@@ -29,6 +30,8 @@ const reply: StreamItem = {
   timestamp: new Date(2026, 10, 6, 23, 11),
 };
 
+const paneFocus = createPaneFocusContextValue({ isWorkspaceFocused: true, isPaneFocused: true });
+
 async function mountStream(forkHidden: boolean) {
   await page.viewport(900, 700);
   const host = document.createElement("div");
@@ -40,21 +43,23 @@ async function mountStream(forkHidden: boolean) {
       <QueryClientProvider client={new QueryClient()}>
         <PortalProvider>
           <ToastProvider>
-            <ForkHiddenProvider value={forkHidden}>
-              <AgentStreamView
-                agentId="agent"
-                serverId="host"
-                context={{ serverId: "host", id: "agent", status: "idle", cwd: "/work" }}
-                streamItems={[reply]}
-                pendingPermissions={new Map()}
-                turnPresentation={{
-                  isActive: false,
-                  isCancelling: false,
-                  startedAt: null,
-                  turnId: null,
-                }}
-              />
-            </ForkHiddenProvider>
+            <PaneFocusProvider value={paneFocus}>
+              <ForkHiddenProvider value={forkHidden}>
+                <AgentStreamView
+                  agentId="agent"
+                  serverId="host"
+                  context={{ serverId: "host", id: "agent", status: "idle", cwd: "/work" }}
+                  streamItems={[reply]}
+                  pendingPermissions={new Map()}
+                  turnPresentation={{
+                    isActive: false,
+                    isCancelling: false,
+                    startedAt: null,
+                    turnId: null,
+                  }}
+                />
+              </ForkHiddenProvider>
+            </PaneFocusProvider>
           </ToastProvider>
         </PortalProvider>
       </QueryClientProvider>,
