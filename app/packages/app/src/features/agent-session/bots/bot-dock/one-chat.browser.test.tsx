@@ -805,7 +805,6 @@ test("a refused move leaves the chat on its provider and explains why", async ()
     await openBot("Growth: SEO and content");
     await toggle().click();
     await pickModel({ ...codexWork, model: "gpt-codex" });
-    await page.getByRole("button", { name: "Switch to Codex", exact: true }).click();
     await expect
       .element(page.getByTestId("bot-panel-switch-error"))
       .toHaveTextContent("Wait for the current reply to finish");
@@ -841,7 +840,8 @@ test.each([
       await openBot("Growth: SEO and content");
       await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
       await shot("c-sidebar-chat-only", width, mode);
-      await page.getByRole("button", { name: "Close Bots navigation", exact: true }).click();
+      // A phone has no dismissible sidebar: choosing the bot returns to its chat.
+      await openBot("Growth: SEO and content");
     } else {
       await openBot("Growth: SEO and content");
       await shot("c-sidebar-chat-only", width, mode);
@@ -868,8 +868,7 @@ test.each([
     await expect.element(page.getByTestId("timeline-note")).toBeVisible();
     await shot("f-switched", width, mode);
 
-    if (compact)
-      await page.getByRole("button", { name: "Close Bots navigation", exact: true }).click();
+    if (compact) await page.getByRole("button", { name: "Close", exact: true }).click();
     else await toggle().click();
     await shot("b-panel-closed", width, mode);
   } finally {
