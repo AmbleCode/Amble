@@ -4,6 +4,7 @@ import {
   NetworkTunnelCloseReason,
   NetworkTunnelFrameType,
 } from "@getpaseo/protocol/network-tunnel";
+import { localListenOfHostTarget, parseHostTarget } from "@getpaseo/protocol/host-target";
 import electronLog from "electron-log/main";
 import type { RawData } from "ws";
 import {
@@ -32,6 +33,25 @@ export type OwnerSocketFactory = (
   serverId: string,
   expectedEndpoint?: string,
 ) => TransportWebSocket;
+
+/**
+ * Which door a browser tunnel takes. Amble now sends a host connection string (or a host routed
+ * through another daemon); SSH reaches the host's loopback socket and keeps Amble's opener, every
+ * other door admits the owner first. A direct socket pins its endpoint, as the session does.
+ */
+export type BrowserTunnelRoute =
+  | { kind: "ssh" }
+  | { kind: "routed" }
+  | { kind: "direct"; endpoint: string | undefined }
+  | { kind: "relay" };
+
+export function classifyBrowserTunnelTarget(target: BrowserProxyTarget): BrowserTunnelRoute {
+  if (typeof target !== "string") return { kind: "routed" };
+  const parsed = parseHostTarget(target);
+  if (parsed.kind === "ssh") return { kind: "ssh" };
+  if (parsed.offer) return { kind: "relay" };
+  return { kind: "direct", endpoint: localListenOfHostTarget(parsed) ?? undefined };
+}
 
 export interface BrowserTunnelOpenInput {
   serverId: string;
@@ -232,7 +252,7 @@ export function browserTunnelCloseCode(reason: NetworkTunnelCloseReason): string
  */
 export function observeBrowserTunnelWire(
   wire: TunnelWireConnection,
-  context: { serverId: string; route: BrowserProxyTarget["type"]; log: BrowserTunnelLog },
+  context: { serverId: string; route: BrowserTunnelRoute["kind"]; log: BrowserTunnelLog },
 ): TunnelWireConnection {
   const destinations = new Map<number, string>();
   const frameType = (bytes: Uint8Array) => (bytes.byteLength > 1 ? bytes[1] : undefined);
@@ -303,10 +323,12 @@ export function createBrowserTunnelOpener(deps: {
   const log = deps.log ?? electronLog;
   return async ({ serverId, target, ticket }) => {
     let wire: TunnelWireConnection;
+    const route = classifyBrowserTunnelTarget(target);
     try {
-      if (target.type === "remoteSsh") wire = await openPaseoWire({ target, ticket });
-      else {
-        const expectedEndpoint = target.type === "directTcp" ? target.endpoint : undefined;
+      if (route.kind === "ssh" || route.kind === "routed") {
+        wire = await openPaseoWire({ target, ticket });
+      } else {
+        const expectedEndpoint = route.kind === "direct" ? route.endpoint : undefined;
         wire = await openOwnerTunnelWire({
           socket: deps.ownerSocket(serverId, expectedEndpoint),
           ticket,
@@ -315,12 +337,12 @@ export function createBrowserTunnelOpener(deps: {
     } catch (error) {
       log.warn("[browser-proxy] browser tunnel did not open", {
         serverId,
-        route: target.type,
+        route: route.kind,
         code: error instanceof TunnelHandshakeError ? error.code : "BROWSER_TUNNEL_OPEN_FAILED",
         error: error instanceof Error ? error.message : String(error),
       });
       throw error;
     }
-    return observeBrowserTunnelWire(wire, { serverId, route: target.type, log });
+    return observeBrowserTunnelWire(wire, { serverId, route: route.kind, log });
   };
 }

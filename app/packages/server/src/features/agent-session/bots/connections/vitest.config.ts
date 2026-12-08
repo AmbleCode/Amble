@@ -7,7 +7,7 @@ export default defineConfig({
     testTimeout: 10000,
     include: [
       "src/features/agent-session/bots/connections/*.test.ts",
-      "src/integrations/song-mcp/*.test.ts",
+      "src/integrations/bot-mcp/*.test.ts",
     ],
   },
 });

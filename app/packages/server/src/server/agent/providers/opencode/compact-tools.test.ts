@@ -46,7 +46,7 @@ async function setup() {
   });
   const bridge = new OpenCodeBridge({ paseoHome: home, logger: createTestLogger() });
   await bridge.start();
-  bridge.setManifestCatalog(catalog(full));
+  bridge.setManifestCatalogFactory(() => catalog(full));
   let release = bridge.bindSession({ sessionId: "native", env: {}, tools: catalog(allowed) });
   cleanups.push(async () => {
     release();

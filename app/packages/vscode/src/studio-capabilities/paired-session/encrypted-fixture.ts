@@ -2,10 +2,10 @@ import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import {
-  createDaemonChannel,
+  openDaemonSecureChannel,
   generateKeyPair,
   exportPublicKey,
-  type EncryptedChannel,
+  type SecureChannel,
   type Transport,
 } from "@getpaseo/relay/e2ee";
 import {
@@ -64,7 +64,7 @@ export async function encryptedFixture(
     const nonce = direct ? randomBytes(32).toString("hex") : undefined;
     const frames = direct ? new PreviewDirectFrames(nonce!, "server") : undefined;
     let proved = !direct;
-    let channel: EncryptedChannel | undefined;
+    let channel: SecureChannel | undefined;
     const transport: Transport = {
       onmessage: null,
       onclose: null,
@@ -194,9 +194,12 @@ export async function encryptedFixture(
       if (owner) await dispatchOwner(body);
       else await dispatchPreview(body);
     };
-    void createDaemonChannel(transport, pair, {
-      onmessage: (data) => {
-        void dispatch(data).catch(() => socket.terminate());
+    void openDaemonSecureChannel(transport, {
+      daemonKeyPair: pair,
+      events: {
+        onmessage: (data) => {
+          void dispatch(data).catch(() => socket.terminate());
+        },
       },
     })
       .then(async (opened) => {

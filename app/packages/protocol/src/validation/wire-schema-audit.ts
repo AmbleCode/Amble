@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { z } from "zod";
 
 // Wire readers must ignore keys a newer peer adds. Contract tests run this over every schema that
@@ -11,14 +12,33 @@ function defOf(schema: unknown): SchemaDef {
 }
 
 // Names a union branch by its literal tag so a failing audit points at a message, not an index.
+// A branch can also be a nested operation union (deployment.application.action.request), whose
+// options share one `type` literal; naming the branch by that literal keeps the path stable when
+// session options are added. An enum tag names every value it accepts.
 function optionTag(option: unknown, discriminator: unknown): string | undefined {
   const def = defOf(option);
+  if (def.type === "union") {
+    const shared = tagOf(defOf((def.options as unknown[])[0]), "type");
+    if (shared === undefined) return undefined;
+    return (def.options as unknown[]).every((branch) => tagOf(defOf(branch), "type") === shared)
+      ? shared
+      : undefined;
+  }
+  return (
+    tagOf(def, typeof discriminator === "string" ? discriminator : "type") ??
+    tagOf(def, "kind") ??
+    tagOf(def, "action")
+  );
+}
+
+function tagOf(def: SchemaDef, key: string): string | undefined {
   if (def.type !== "object") return undefined;
-  const key = typeof discriminator === "string" ? discriminator : "type";
   const tag = (def.shape as Record<string, unknown>)[key];
   if (!tag) return undefined;
   const tagDef = defOf(tag);
-  return tagDef.type === "literal" ? (tagDef.values as unknown[]).join(",") : undefined;
+  if (tagDef.type === "literal") return (tagDef.values as unknown[]).join(",");
+  if (tagDef.type === "enum") return Object.values((tagDef.entries ?? {}) as object).join("|");
+  return undefined;
 }
 
 // Wrappers whose one child is `def.innerType`.

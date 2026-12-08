@@ -78,7 +78,7 @@ export function watchApprovalFor(
     requestId: request.id,
     title: request.title?.trim() || request.name,
     detail: request.description?.trim() || request.name,
-    ...(watchCommand(request) ?? {}),
+    ...watchCommand(request),
     ...(allowActionId ? { allowActionId } : {}),
     ...(denyActionId ? { denyActionId } : {}),
   };

@@ -19,8 +19,8 @@ describe("when an update notice is true", () => {
   });
 
   it("does not blame the version for a capability this connection may not see", () => {
-    expect(isHostOutdatedFor(info({}, []), "songResearch", "daemon.manage")).toBe(false);
-    expect(isHostOutdatedFor(info({}), "songResearch", "daemon.manage")).toBe(true);
+    expect(isHostOutdatedFor(info({}, []), "botResearch", "daemon.manage")).toBe(false);
+    expect(isHostOutdatedFor(info({}), "botResearch", "daemon.manage")).toBe(true);
   });
 });
 

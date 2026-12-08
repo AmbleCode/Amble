@@ -177,10 +177,10 @@ async function fixture(kind: "routing" | "automatic", wait = "2h") {
     rmSync(home, { recursive: true, force: true });
   });
 
-  const notices = () =>
-    manager
-      .getTimeline(agent.id)
-      .flatMap((item) => (item.type === "notification" ? [item.message] : []));
+  const notices = async () =>
+    (await manager.getTimeline(agent.id)).flatMap((item) =>
+      item.type === "notification" ? [item.message] : [],
+    );
   return {
     manager,
     agentId: agent.id,
@@ -191,7 +191,8 @@ async function fixture(kind: "routing" | "automatic", wait = "2h") {
     provider: () => manager.getAgent(agent.id)?.provider,
     /** Account changes made so far: attempts on a different account than the one before. */
     changes: () => starts.filter((id, index) => index > 0 && starts[index - 1] !== id).length,
-    loopNotices: () => notices().filter((text) => text.startsWith("AGENT_KEY_FAILOVER_LOOP")),
+    loopNotices: async () =>
+      (await notices()).filter((text) => text.startsWith("AGENT_KEY_FAILOVER_LOOP")),
     advance: (ms: number) => vi.setSystemTime(Date.now() + ms),
     send: () =>
       manager.runAgent(agent.id, "Finish my task", { clientMessageId: randomUUID() }).then(
@@ -209,7 +210,7 @@ test("stops after four account changes in ten minutes, across requests", async (
   await f.send();
 
   expect(f.changes()).toBe(4);
-  expect(f.loopNotices()[0]).toMatch(
+  expect((await f.loopNotices())[0]).toMatch(
     /^AGENT_KEY_FAILOVER_LOOP: This chat changed accounts 4 times in the last 10 minutes and kept hitting limits, so Amble stopped switching\. It stays on “[^”]+” and can switch again after about \d{1,2}:\d{2}\s?[AP]M\./,
   );
 });
@@ -222,11 +223,11 @@ test("asks Auto Restart to continue at the soonest reset when the cap stops it",
   await f.send();
   await f.send();
   expect(f.changes()).toBe(4);
-  expect(f.loopNotices()).toEqual([]);
+  expect(await f.loopNotices()).toEqual([]);
   await f.send();
 
   expect(f.changes()).toBe(4);
-  expect(f.loopNotices()).toHaveLength(1);
+  expect(await f.loopNotices()).toHaveLength(1);
   const request = f.planned.at(-1)!;
   expect(request.source).toBe("automatic");
   expect(request.providerId).toBe(f.provider());
@@ -267,7 +268,7 @@ test("a completed reply starts the count again", async () => {
     f.advance(2 * MINUTE);
     await f.send();
   }
-  expect(f.loopNotices()).toEqual([]);
+  expect(await f.loopNotices()).toEqual([]);
 });
 
 test("the same cap holds for Amble Routing, returns to the top included", async () => {
@@ -278,7 +279,7 @@ test("the same cap holds for Amble Routing, returns to the top included", async 
   f.advance(2 * MINUTE);
   await f.send();
   expect(f.changes()).toBe(4);
-  expect(f.loopNotices().length).toBeGreaterThan(0);
+  expect((await f.loopNotices()).length).toBeGreaterThan(0);
 
   f.advance(11 * MINUTE);
   f.failures.delete("p0");

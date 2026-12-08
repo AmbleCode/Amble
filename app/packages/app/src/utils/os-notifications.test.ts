@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WEB_NOTIFICATION_CLICK_EVENT } from "@/notification-open";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -284,6 +285,43 @@ describe("sendOsNotification", () => {
       title: "Paseo notification test",
       body: "If you can see this, desktop notifications work.",
       data: { serverId: "srv-1" },
+    });
+  });
+  it("shows a Bot's name, and the app icon while this browser has no copy of its picture", async () => {
+    const created: Array<{ title: string; options?: MockNotificationOptions }> = [];
+    class MockNotification {
+      static permission = "granted";
+      static requestPermission = vi.fn(async () => "granted");
+      constructor(title: string, options?: MockNotificationOptions) {
+        created.push({ title, options });
+      }
+      addEventListener(): void {}
+    }
+    (globalThis as { Notification?: unknown }).Notification = MockNotification;
+    const { sendOsNotification } = await loadModuleForPlatform("web");
+    await sendOsNotification({
+      title: "Agent finished",
+      body: "Done",
+      sender: { profile: "dot-1", displayName: "Mira" },
+    });
+    expect(created).toHaveLength(1);
+    expect(created[0].title).toBe("Mira: Agent finished");
+    // The app icon (whatever this environment resolves it to), never a Bot picture it does not hold.
+    expect(String(created[0].options?.icon)).not.toMatch(/^data:image/);
+  });
+
+  it("passes the Bot to the desktop, which picks the picture", async () => {
+    const sendNotification = vi.fn(async () => true);
+    const { sendOsNotification } = await loadModuleForPlatform("web", {
+      desktopHost: { notification: { sendNotification } },
+    });
+    await sendOsNotification({
+      title: "Agent finished",
+      sender: { profile: "dot-1", displayName: "Mira" },
+    });
+    expect(sendNotification).toHaveBeenCalledWith({
+      title: "Agent finished",
+      sender: { profile: "dot-1", displayName: "Mira" },
     });
   });
 });

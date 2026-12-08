@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongRunAuditEntry as BotsRunAuditEntry } from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditEntry as BotsRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 import {
   appendEntries,
   classifyAuditError,
@@ -27,7 +27,7 @@ describe("run audit model", () => {
     expect(initiatorLabel("robot")).toBe("robot");
   });
   it("separates denied from unavailable", () => {
-    expect(classifyAuditError(new Error("SONG_RUN_AUDIT_DENIED"))).toBe("denied");
+    expect(classifyAuditError(new Error("BOT_RUN_AUDIT_DENIED"))).toBe("denied");
     expect(classifyAuditError(new Error("timeout"))).toBe("unavailable");
   });
   it("picks the empty state by filter", () => {

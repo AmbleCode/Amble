@@ -13,6 +13,7 @@ import {
   releaseArguments,
   assertPublicReleaseRepository,
   releaseRepository,
+  windowsPowerShellEnvironment,
 } from './foundation-release-helpers.mjs';
 
 test('a Windows executable must carry the Amble display name, not a legacy one', () => {
@@ -189,8 +190,14 @@ test('upload uses one stable EXE and reviewed product notes with no source push 
   assert.ok(draft.includes(releaseRepository));
   assert.ok(!draft.some((arg) => arg.includes('*') || arg === '--clobber' || arg === 'push'));
   const published = releaseArguments({ version: '0.1.1', publish: true }, files);
-  assert.ok(published.includes('--latest'));
+  // Owner rule: a published release is a pre-release that is not latest until promoted.
+  assert.ok(published.includes('--prerelease'));
+  assert.ok(published.includes('--latest=false'));
+  assert.ok(!published.includes('--latest'));
   assert.ok(!published.includes('--draft'));
+  const promoted = releaseArguments({ version: '0.1.1', publish: true, latest: true }, files);
+  assert.ok(promoted.includes('--latest'));
+  assert.ok(!promoted.includes('--prerelease'));
   assert.equal(published.includes('--notes'), false);
   assert.ok(
     published[published.indexOf('--notes-file') + 1].endsWith(
@@ -239,3 +246,10 @@ test('staging rejects unversioned, private and mismatched Windows installer name
 // and its helper exports remain because the foundation packaging scripts consume
 // `verifyWindowsUnsigned` / `assertPublicReleaseRepository`; the foundation release
 // workflow has its own coverage in `scripts/foundation-non-apple-release.test.mjs`.
+
+test('Windows PowerShell does not inherit the caller module path', () => {
+  assert.deepEqual(
+    windowsPowerShellEnvironment({ PSModulePath: 'a', psmodulepath: 'b', SystemRoot: 'c' }),
+    { SystemRoot: 'c' },
+  );
+});

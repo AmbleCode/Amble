@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
-  SongRunAuditAnswerFilters,
-  SongRunAuditEntry as BotsRunAuditEntry,
-  SongRunAuditRequest,
-  SongRunAuditResult,
-} from "@getpaseo/protocol/song-run-audit";
+  BotRunAuditAnswerFilters,
+  BotRunAuditEntry as BotsRunAuditEntry,
+  BotRunAuditRequest,
+  BotRunAuditResult,
+} from "@getpaseo/protocol/bot-run-audit";
 import { appendEntries, classifyAuditError, type RunAuditReadError } from "./model";
 
 export interface RunAuditClient {
-  songRunAudit(request: SongRunAuditRequest): Promise<SongRunAuditResult>;
+  botRunAudit(request: BotRunAuditRequest): Promise<BotRunAuditResult>;
 }
 
 interface State {
@@ -20,14 +20,14 @@ interface State {
 const PAGE = 50;
 
 /** `filters` must keep its identity while unchanged: a new one reloads the rows. */
-export function useRunAudit(client: RunAuditClient, filters: SongRunAuditAnswerFilters) {
+export function useRunAudit(client: RunAuditClient, filters: BotRunAuditAnswerFilters) {
   const [state, setState] = useState<State>({ status: "loading", entries: [], next: null });
   const [moreFailed, setMoreFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   // A response only applies while it belongs to the newest filter or reload.
   const generation = useRef(0);
   const query = useCallback(
-    (beforeSeq?: number): SongRunAuditRequest => ({
+    (beforeSeq?: number): BotRunAuditRequest => ({
       action: "query",
       query: {
         limit: PAGE,
@@ -45,7 +45,7 @@ export function useRunAudit(client: RunAuditClient, filters: SongRunAuditAnswerF
     setState({ status: "loading", entries: [], next: null });
     void (async () => {
       try {
-        const result = await client.songRunAudit(query());
+        const result = await client.botRunAudit(query());
         if (mine !== generation.current) return;
         if (result.type !== "entries") {
           setState({ status: "unavailable", entries: [], next: null });
@@ -73,7 +73,7 @@ export function useRunAudit(client: RunAuditClient, filters: SongRunAuditAnswerF
     setMoreFailed(false);
     void (async () => {
       try {
-        const result = await client.songRunAudit(query(state.next ?? undefined));
+        const result = await client.botRunAudit(query(state.next ?? undefined));
         if (mine !== generation.current) return;
         setLoadingMore(false);
         if (result.type !== "entries") {

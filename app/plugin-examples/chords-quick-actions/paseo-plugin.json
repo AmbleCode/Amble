@@ -1,7 +1,7 @@
 {
   "id": "chords-quick-actions",
   "requirements": {
-    "paseo": ">=0.11.2 <0.17.0",
+    "paseo": ">=0.11.2 <0.20.0",
     "capabilities": ["chords-v1"]
   }
 }

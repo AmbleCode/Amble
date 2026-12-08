@@ -22,6 +22,9 @@ APP_GROUP = "group." + BUNDLE_ID
 # join it: an App Group is a container on one device, and these two run on the watch.
 WATCH_BUNDLE_IDS = (BUNDLE_ID + ".watchkitapp", BUNDLE_ID + ".watchkitapp.widgets")
 WATCH_APP_GROUP = "group." + BUNDLE_ID + ".watchkitapp"
+# Read only for a build with LYRE_WATCH_COMPANION=1; each App ID has its own App Store profile.
+WATCH_PROFILE_SECRETS = dict(zip(WATCH_BUNDLE_IDS, (
+    "IOS_WATCH_APP_STORE_PROFILE_BASE64", "IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64")))
 PROFILE_DIRECTORIES = ("Library/Developer/Xcode/UserData/Provisioning Profiles", "Library/MobileDevice/Provisioning Profiles")
 PROFILE_LIMIT = 4 * 1024**2
 PROFILE_PREFLIGHT_TIMEOUT = 10
@@ -78,6 +81,30 @@ def validate_profile(profile, team, now=None, distribution="ad-hoc"):
         "expires": expiry.isoformat() + "Z",
         "certificates": [hashlib.sha1(cert).hexdigest().upper() for cert in certificates],
     }
+
+
+def validate_watch_profile(profile, bundle_id, team, certificate, now=None):
+    """Messages carry the secret name and App ID only, never profile content."""
+    name = WATCH_PROFILE_SECRETS[bundle_id]
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    entitlements = profile.get("Entitlements", {})
+    require(entitlements.get("application-identifier") == f"{team}.{bundle_id}",
+            f"{name}: the profile is not for App ID {bundle_id}.")
+    require(profile.get("TeamIdentifier") == [team] and entitlements.get("com.apple.developer.team-identifier") == team,
+            f"{name}: the profile for {bundle_id} belongs to another team.")
+    require(re.fullmatch(r"[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}", profile.get("UUID", "")),
+            f"{name}: the profile for {bundle_id} has no valid UUID.")
+    expiry = profile.get("ExpirationDate")
+    require(isinstance(expiry, datetime.datetime) and expiry.replace(tzinfo=datetime.timezone.utc) > now,
+            f"{name}: the profile for {bundle_id} has expired.")
+    require("ProvisionedDevices" not in profile and not profile.get("ProvisionsAllDevices")
+            and entitlements.get("get-task-allow") is False,
+            f"{name}: the profile for {bundle_id} is not an App Store profile.")
+    certificates = [hashlib.sha1(cert).hexdigest().upper()
+                    for cert in profile.get("DeveloperCertificates", []) if isinstance(cert, bytes)]
+    require(certificate in certificates,
+            f"{name}: the profile for {bundle_id} does not include the app's distribution certificate.")
+    return profile["UUID"]
 
 
 def export_options(team, uuid, certificate, distribution="ad-hoc", watch_profiles=None, share_extension_profiles=None):
@@ -265,6 +292,32 @@ def verify_watch_group(app):
     return enabled
 
 
+def install_profile(source, uuid, directory, state):
+    """Records each copy before writing it, so cleanup removes partial installs too."""
+    for base in PROFILE_DIRECTORIES:
+        target = Path.home() / base / (uuid + ".mobileprovision")
+        require(not target.exists(), "Runner already contains this profile; use a fresh hosted runner.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        state["profiles"].append(str(target))
+        (directory / "state.json").write_text(json.dumps(state))
+        shutil.copyfile(source, target)
+
+
+def install_watch_profiles(directory, team, certificate, distribution, state):
+    require(distribution == "app-store", "The watch app is signed for App Store distribution only.")
+    installed = {}
+    for index, (bundle_id, name) in enumerate(WATCH_PROFILE_SECRETS.items()):
+        source = directory / f"watch-{index}.mobileprovision"
+        source.write_bytes(decode_secret(name, PROFILE_LIMIT))
+        try:
+            profile = plistlib.loads(command("security", "cms", "-D", "-i", str(source)))
+        except Exception:
+            raise ValueError(f"{name}: not a readable provisioning profile for {bundle_id}.") from None
+        installed[bundle_id] = validate_watch_profile(profile, bundle_id, team, certificate)
+        install_profile(source, installed[bundle_id], directory, state)
+    return installed
+
+
 def install(directory, local_number=None):
     number = local_build_number(local_number) if local_number is not None else build_number(
         os.environ.get("GITHUB_RUN_NUMBER"), os.environ.get("IOS_BUILD_NUMBER"))
@@ -298,13 +351,9 @@ def install(directory, local_number=None):
     require(len(matches) == 1, "Expected one valid distribution identity matching the profile.")
     metadata["certificate"] = matches[0]
     metadata["buildNumber"] = number
-    for base in ["Library/Developer/Xcode/UserData/Provisioning Profiles", "Library/MobileDevice/Provisioning Profiles"]:
-        target = Path.home() / base / (metadata["uuid"] + ".mobileprovision")
-        require(not target.exists(), "Runner already contains this profile; use a fresh hosted runner.")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        state["profiles"].append(str(target))
-        (directory / "state.json").write_text(json.dumps(state))
-        shutil.copyfile(profile_path, target)
+    install_profile(profile_path, metadata["uuid"], directory, state)
+    if os.environ.get("LYRE_WATCH_COMPANION") == "1":
+        metadata["watch"] = install_watch_profiles(directory, metadata["team"], matches[0], distribution, state)
     (directory / "settings.json").write_text(json.dumps(metadata))
     (directory / "ExportOptions.plist").write_bytes(plistlib.dumps(export_options(
         metadata["team"], metadata["uuid"], matches[0], distribution,

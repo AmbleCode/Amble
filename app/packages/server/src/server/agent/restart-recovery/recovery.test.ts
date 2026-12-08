@@ -3,6 +3,7 @@ import type { StoredAgentRecord } from "../agent-storage.js";
 import {
   AgentRestartRecovery,
   RESTART_RECOVERY_PROMPT,
+  resolveRestartRecoveryPrompt,
   type RestartRecoveryAdmission,
   type RestartRecoveryGuard,
 } from "./index.js";
@@ -40,7 +41,10 @@ function guard(): RestartRecoveryGuard {
 
 function harness(records = [record()]) {
   const running = new Set<string>();
+  // Stands in for the live daemon config store that bootstrap reads at continue time.
+  const config: { resumePrompt?: string } = {};
   const deps = {
+    prompt: () => resolveRestartRecoveryPrompt(config.resumePrompt),
     list: vi.fn(async () => records),
     get: vi.fn(async (id: string) => records.find((item) => item.id === id) ?? null),
     isRunning: (id: string) => running.has(id),
@@ -53,8 +57,56 @@ function harness(records = [record()]) {
     failed: vi.fn(async (_id: string, _code: string) => {}),
     warn: vi.fn(),
   };
-  return { deps, running, recovery: new AgentRestartRecovery(deps) };
+  return { deps, running, config, recovery: new AgentRestartRecovery(deps) };
 }
+
+function sentPrompts(h: ReturnType<typeof harness>): string[] {
+  return h.deps.continue.mock.calls.map(([, prompt]) => prompt);
+}
+
+test("an unset resume prompt continues with the built-in prompt", async () => {
+  const h = harness();
+  await h.recovery.start();
+  expect(sentPrompts(h)).toEqual([RESTART_RECOVERY_PROMPT]);
+});
+
+test.each(["Resume working.", "  Resume working.\n"])(
+  "the default resume prompt %j continues with the built-in prompt",
+  async (resumePrompt) => {
+    const h = harness();
+    h.config.resumePrompt = resumePrompt;
+    await h.recovery.start();
+    expect(sentPrompts(h)).toEqual([RESTART_RECOVERY_PROMPT]);
+  },
+);
+
+test.each(["", "   ", "\n\t "])(
+  "a blank resume prompt %j continues with the built-in prompt",
+  async (resumePrompt) => {
+    const h = harness();
+    h.config.resumePrompt = resumePrompt;
+    await h.recovery.start();
+    expect(sentPrompts(h)).toEqual([RESTART_RECOVERY_PROMPT]);
+  },
+);
+
+test("a customised resume prompt is sent exactly as written, once", async () => {
+  const h = harness();
+  h.config.resumePrompt = "  Pick up where you left off.\n";
+  await h.recovery.start();
+  await h.recovery.start();
+  expect(sentPrompts(h)).toEqual(["  Pick up where you left off.\n"]);
+});
+
+test("a resume prompt changed after startup applies to the recovery that follows", async () => {
+  const h = harness();
+  h.config.resumePrompt = "Prompt at startup.";
+  h.deps.restore.mockImplementation(async () => {
+    h.config.resumePrompt = "Prompt changed while restoring.";
+  });
+  await h.recovery.start();
+  expect(sentPrompts(h)).toEqual(["Prompt changed while restoring."]);
+});
 
 test("continues only unfinished conversations, with the same identity and fresh authorization", async () => {
   const h = harness();

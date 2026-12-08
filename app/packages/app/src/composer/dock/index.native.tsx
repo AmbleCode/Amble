@@ -9,7 +9,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { HEADER_INNER_HEIGHT } from "@/constants/layout";
 import { resolveContentMaxWidth, useAppSettings } from "@/hooks/use-settings";
 import { KeyboardTranslateView } from "@/keyboard/shift";
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { View, type LayoutChangeEvent, type ViewProps, StyleSheet } from "react-native";
 import { StyleSheet as ThemedStyleSheet } from "react-native-unistyles";
 import Animated, {
@@ -22,7 +22,7 @@ import { useKeyboardShift } from "@/keyboard/shift";
 import {
   resolveCenteredClearance,
   resolveComposerBottomPlacement,
-  resolveComposerSlotCapacity,
+  resolveInlineComposerCapacity,
   updateComposerCapacity,
   type ComposerCapacity,
 } from "./internal/capacity";
@@ -34,15 +34,21 @@ interface ComposerViewportProps extends ViewProps {
   bottomInset?: number;
   keyboardGap?: number;
   centered?: boolean;
+  fullscreen?: boolean;
 }
 
-/** Measure the stationary space below the header, outside keyboard translation. */
+/**
+ * Measure the stationary space below the header, outside keyboard translation. The
+ * capacity bounds the inline composer, so it keeps the inline measurement while
+ * fullscreen hides the screen's chrome; exit then lays out at the inline cap at once.
+ */
 function ComposerViewport({
   children,
   onLayout,
   bottomInset = 0,
   keyboardGap = 0,
   centered = false,
+  fullscreen = false,
   ...props
 }: ComposerViewportProps) {
   const measuredHeight = useSharedValue(0);
@@ -65,10 +71,10 @@ function ComposerViewport({
   );
   const measureViewport = useCallback(
     (event: LayoutChangeEvent) => {
-      measuredHeight.value = event.nativeEvent.layout.height;
+      if (!fullscreen) measuredHeight.value = event.nativeEvent.layout.height;
       onLayout?.(event);
     },
-    [measuredHeight, onLayout],
+    [fullscreen, measuredHeight, onLayout],
   );
 
   return (
@@ -81,19 +87,21 @@ function ComposerViewport({
 /** Bound the complete composer (including its controls), not just the text input. */
 function ComposerViewportContent({
   style,
-  fullscreen = false,
   contentSized = false,
   ...props
-}: ViewProps & { fullscreen?: boolean; contentSized?: boolean }) {
+}: ViewProps & { contentSized?: boolean }) {
   const compact = useIsCompactFormFactor();
   const sizing = useContext(ViewportSizing);
   if (!sizing) throw new Error("ComposerViewportContent requires ComposerViewport");
   const constraint = useAnimatedStyle(() => ({
     // Only viewport changes and keyboard start/end events trigger layout. Motion
     // stays in KeyboardTranslateView and never changes this constraint per frame.
+    // Fullscreen styles override it with a static minHeight instead of feeding the mode
+    // in here: Reanimated applies a dependency change frames after the React commit,
+    // so the fullscreen slot would paint clamped to the inline cap first.
     maxHeight: contentSized
       ? undefined
-      : resolveComposerSlotCapacity(sizing.value, { compact, fullscreen }),
+      : resolveInlineComposerCapacity(sizing.value?.capacity, compact),
   }));
 
   return (
@@ -101,22 +109,66 @@ function ComposerViewportContent({
   );
 }
 
-/** The keyboard only needs to move a centered form once it reaches the form's resting bottom. */
-function useCenteredClearance(safeAreaBottom: number) {
+/**
+ * The keyboard only needs to move a centered form once it reaches the form's resting bottom.
+ * Fullscreen keeps the inline measurements: it does not translate, and re-measuring the
+ * fullscreen frame would rebuild the translation from stale keyboard values on enter and
+ * correct the form a frame late on exit.
+ */
+function useCenteredClearance(safeAreaBottom: number, fullscreen: boolean) {
   const [viewportHeight, setViewportHeight] = useState(0);
   const [formBottom, setFormBottom] = useState(0);
-  const measureViewport = useCallback((event: LayoutChangeEvent) => {
-    setViewportHeight(event.nativeEvent.layout.height);
-  }, []);
-  const measureForm = useCallback((event: LayoutChangeEvent) => {
-    const { y, height } = event.nativeEvent.layout;
-    setFormBottom(y + height);
-  }, []);
+  const measureViewport = useCallback(
+    (event: LayoutChangeEvent) => {
+      if (!fullscreen) setViewportHeight(event.nativeEvent.layout.height);
+    },
+    [fullscreen],
+  );
+  const measureForm = useCallback(
+    (event: LayoutChangeEvent) => {
+      if (fullscreen) return;
+      const { y, height } = event.nativeEvent.layout;
+      setFormBottom(y + height);
+    },
+    [fullscreen],
+  );
   return {
     value: resolveCenteredClearance({ viewportHeight, safeAreaBottom, formBottom }),
     measureViewport,
     measureForm,
   };
+}
+
+/**
+ * Fullscreen covers the conversation without resizing it. A resized list corrects its
+ * scroll position from JS a few frames after the layout, so leaving fullscreen would
+ * paint the conversation at a stale offset first.
+ */
+function useInlineSlotReservation(fullscreen: boolean) {
+  const [height, setHeight] = useState(0);
+  const measureSlot = useCallback(
+    (event: LayoutChangeEvent) => {
+      if (!fullscreen) setHeight(event.nativeEvent.layout.height);
+    },
+    [fullscreen],
+  );
+  const spacerStyle = useMemo(() => ({ height }), [height]);
+  return {
+    measureSlot,
+    spacer: fullscreen ? <View style={spacerStyle} /> : null,
+  };
+}
+
+// Content-sized inside Library: the Library scrolls the composer instead of the dock.
+function resolveDockSlots(embeddedInline: boolean) {
+  return embeddedInline
+    ? {
+        viewport: dockStyles.embeddedViewport,
+        surface: dockStyles.embeddedComposer,
+        content: dockStyles.hiddenSetup,
+        composer: dockStyles.embeddedComposer,
+      }
+    : dockStyles;
 }
 
 interface ComposerDockProps {
@@ -140,17 +192,19 @@ export function ComposerDock({
   embedded = false,
 }: ComposerDockProps) {
   const embeddedInline = embedded && !fullscreen;
+  const slots = resolveDockSlots(embeddedInline);
   const insets = useSafeAreaInsets();
   // The mobile navigation dock owns the bottom inset while it is on screen.
   const composerBottomInset = useComposerBottomInset();
   const contentMaxWidth = resolveContentMaxWidth(useAppSettings().settings);
-  const centeredClearance = useCenteredClearance(composerBottomInset);
+  const centeredClearance = useCenteredClearance(composerBottomInset, fullscreen);
   const placement = resolveComposerBottomPlacement({
     safeAreaBottom: composerBottomInset,
     contentSpacing: SPACING[4],
   });
   // Preserve the existing centered form's visual balance on tablets.
-  const bottomInset = centered && !fullscreen ? HEADER_INNER_HEIGHT + 24 : 0;
+  const bottomInset = centered ? HEADER_INNER_HEIGHT + 24 : 0;
+  const conversationReservation = useInlineSlotReservation(fullscreen);
   const fullscreenSurface = [
     themedStyles.fullscreenComposer,
     {
@@ -172,6 +226,7 @@ export function ComposerDock({
         }
         bottomInset={bottomInset}
         centered
+        fullscreen={fullscreen}
         onLayout={centeredClearance.measureViewport}
       >
         <KeyboardTranslateView
@@ -183,8 +238,7 @@ export function ComposerDock({
           onLayout={centeredClearance.measureForm}
         >
           <ComposerViewportContent
-            style={fullscreen ? dockStyles.surface : dockStyles.composer}
-            fullscreen={fullscreen}
+            style={fullscreen ? dockStyles.fullscreenSurface : dockStyles.composer}
           >
             <ScrollView
               style={fullscreen ? dockStyles.hiddenSetup : dockStyles.setup}
@@ -193,8 +247,7 @@ export function ComposerDock({
               {content}
             </ScrollView>
             <ComposerViewportContent
-              style={fullscreen ? dockStyles.surface : dockStyles.centeredComposer}
-              fullscreen={fullscreen}
+              style={fullscreen ? dockStyles.fullscreenSurface : dockStyles.centeredComposer}
             >
               <View style={fullscreen ? fullscreenSurface : dockStyles.centeredComposerSurface}>
                 {composer}
@@ -206,54 +259,54 @@ export function ComposerDock({
       </ComposerViewport>
     );
   }
+  // The conversation and the composer ride the keyboard as two views. Only the composer
+  // changes mode, and its view is the one fullscreen resizes on every screen, which is
+  // what lands the mode with the layout (see KeyboardTranslateView).
   return (
     <ComposerViewport
-      style={embeddedInline ? dockStyles.embeddedViewport : dockStyles.viewport}
+      style={slots.viewport}
       keyboardGap={placement.keyboardGap}
+      fullscreen={fullscreen}
     >
-      <KeyboardTranslateView
-        style={embeddedInline ? dockStyles.embeddedComposer : dockStyles.surface}
-        enabled={!fullscreen}
-        keyboardGap={placement.keyboardGap}
-      >
-        <View
-          testID="composer-dock-content"
-          collapsable={false}
-          style={embeddedInline ? dockStyles.hiddenSetup : dockStyles.content}
-          pointerEvents="box-none"
-        >
-          {/* A responder ancestor intercepts native scroll drags on Android Fabric.
-              Only unclaimed background touches may reach this sibling. */}
-          <ComposerDockBackground style={StyleSheet.absoluteFill} />
-          <View style={dockStyles.content} pointerEvents="box-none">
-            {content}
-          </View>
-        </View>
-        <ComposerViewportContent
-          style={
-            fullscreen
-              ? dockStyles.fullscreenSlot
-              : embeddedInline
-                ? dockStyles.embeddedComposer
-                : dockStyles.composer
-          }
-          fullscreen={fullscreen}
-          contentSized={embeddedInline}
-        >
+      <View style={slots.surface}>
+        <KeyboardTranslateView style={slots.surface} keyboardGap={placement.keyboardGap}>
           <View
-            style={
-              fullscreen
-                ? fullscreenSurface
-                : [
-                    embeddedInline ? dockStyles.embeddedComposer : dockStyles.composer,
-                    { paddingBottom: placement.restingPadding },
-                  ]
-            }
+            testID="composer-dock-content"
+            collapsable={false}
+            style={slots.content}
+            pointerEvents="box-none"
           >
-            {composer}
+            {/* A responder ancestor intercepts native scroll drags on Android Fabric.
+                Only unclaimed background touches may reach this sibling. */}
+            <ComposerDockBackground style={StyleSheet.absoluteFill} />
+            <View style={dockStyles.content} pointerEvents="box-none">
+              {content}
+            </View>
           </View>
-        </ComposerViewportContent>
-      </KeyboardTranslateView>
+        </KeyboardTranslateView>
+        {conversationReservation.spacer}
+        <KeyboardTranslateView
+          style={fullscreen ? StyleSheet.absoluteFill : slots.composer}
+          enabled={!fullscreen}
+          keyboardGap={placement.keyboardGap}
+        >
+          <ComposerViewportContent
+            style={fullscreen ? dockStyles.fullscreenSurface : slots.composer}
+            contentSized={embeddedInline}
+            onLayout={conversationReservation.measureSlot}
+          >
+            <View
+              style={
+                fullscreen
+                  ? fullscreenSurface
+                  : [slots.composer, { paddingBottom: placement.restingPadding }]
+              }
+            >
+              {composer}
+            </View>
+          </ComposerViewportContent>
+        </KeyboardTranslateView>
+      </View>
       {overlay}
     </ComposerViewport>
   );
@@ -269,7 +322,9 @@ const dockStyles = StyleSheet.create({
   surface: { flex: 1 },
   content: { flex: 1, justifyContent: "flex-end" },
   composer: { width: "100%", flexShrink: 1 },
-  fullscreenSlot: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  // Yoga applies minHeight after maxHeight, so this fills the viewport over the
+  // inline cap that ComposerViewportContent keeps animating.
+  fullscreenSurface: { flex: 1, minHeight: "100%" },
   centeredViewport: { flex: 1, alignItems: "center", justifyContent: "center" },
   centered: { flexShrink: 1, width: "100%" },
   // Reserve the composer's own capped height before the setup scroll view shrinks.

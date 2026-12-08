@@ -35,7 +35,7 @@ export interface ReflectionMountPorts {
   readSettings(): Partial<RunReflectionConfig> | undefined;
   /** Forwards turn lifecycle for Chords bots. Returns its unsubscribe. */
   subscribeTurns(listener: (signal: ReflectionTurnSignal) => void): () => void;
-  /** Throws when the Chords runtime is paused or unavailable (`songRuntime.assertOwnerRunning`). */
+  /** Throws when the Chords runtime is paused or unavailable (`botRuntime.assertOwnerRunning`). */
   assertRuntimeRunning(): Promise<void>;
   isChordsBot(agentId: string): Promise<boolean>;
   /** Live owner/grant authority for this bot, read again after awaits and before delivery. */
@@ -193,7 +193,7 @@ export function createRunReflectionMount(
           started,
           new Promise<never>((_, reject) => {
             timer = setTimeout(
-              () => reject(new Error("SONG_RUN_REFLECTION_TURN_NOT_STARTED")),
+              () => reject(new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED")),
               startConfirmMs,
             );
             (timer as unknown as { unref?: () => void }).unref?.();
@@ -316,11 +316,11 @@ export function createRunReflectionMount(
         : await resolveInitiator(signal.agentId, startedAtMs, signal.atMs);
       if (initiator === null) {
         // The audit is the record of who started a run; without it the run is not reflected.
-        ports.diagnostic("SONG_RUN_REFLECTION_SKIP_INITIATOR_UNKNOWN");
+        ports.diagnostic("BOT_RUN_REFLECTION_SKIP_INITIATOR_UNKNOWN");
         return null;
       }
       if (initiator === "memory") {
-        ports.diagnostic("SONG_RUN_REFLECTION_SKIP_INITIATOR_MEMORY");
+        ports.diagnostic("BOT_RUN_REFLECTION_SKIP_INITIATOR_MEMORY");
         return null;
       }
       const event: RunCompletedEvent = {
@@ -332,7 +332,7 @@ export function createRunReflectionMount(
       };
       return await service.onRunCompleted(event);
     } catch {
-      ports.diagnostic("SONG_RUN_REFLECTION_MOUNT_FAULT");
+      ports.diagnostic("BOT_RUN_REFLECTION_MOUNT_FAULT");
       return null;
     }
   }

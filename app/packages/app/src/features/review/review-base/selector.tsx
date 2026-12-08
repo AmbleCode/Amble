@@ -111,8 +111,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
   }, [queryClient, queryKey, readable]);
   const pages = readable ? (query.data?.pages ?? []) : [];
   const rows = reviewBaseRows(pages);
-  const mixedObservation =
-    pages.length > 0 && pages.some((page) => page.refsToken !== pages[0]!.refsToken);
+  const mixedObservation = pages.some((page) => page.refsToken !== pages[0]!.refsToken);
   const options = useMemo<ComboboxOption[]>(
     () => [
       { id: DEFAULT_OPTION, label: copy("workspace"), description: props.defaultBaseRef },
@@ -124,19 +123,20 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
     ],
     [copy, props.defaultBaseRef, rows],
   );
+  const onSelect = props.onSelect;
   const select = useCallback(
     (ref: string) => {
-      if (ref === DEFAULT_OPTION) props.onSelect(null);
+      if (ref === DEFAULT_OPTION) onSelect(null);
       else if (
         readable &&
         !query.isFetching &&
         !query.isError &&
         rows.some((row) => row.ref === ref)
       ) {
-        props.onSelect(ref);
+        onSelect(ref);
       }
     },
-    [props.onSelect, readable, query.isFetching, query.isError, rows],
+    [onSelect, readable, query.isFetching, query.isError, rows],
   );
   const label = props.selected
     ? reviewBaseLabel(props.selected)
@@ -162,6 +162,45 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
       />
     ),
     [copy, readable, query.isFetching, query.isError],
+  );
+  const footer = useMemo(
+    () => (
+      <View style={styles.footer}>
+        <Text style={styles.muted}>
+          {unavailable
+            ? copy(unavailable)
+            : query.isError || mixedObservation
+              ? copy("failed")
+              : query.isFetching
+                ? copy("loading")
+                : copy("coverage")}
+        </Text>
+        {readable && (query.isError || mixedObservation) ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={() => {
+              void query.refetch();
+            }}
+          >
+            {copy("retry")}
+          </Button>
+        ) : null}
+        {readable && query.hasNextPage && !query.isError && !mixedObservation ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={query.isFetching}
+            onPress={() => {
+              void query.fetchNextPage();
+            }}
+          >
+            {copy("loadMore")}
+          </Button>
+        ) : null}
+      </View>
+    ),
+    [unavailable, copy, query, mixedObservation, readable],
   );
   return (
     <View style={styles.root} testID="review-base-control">
@@ -193,42 +232,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
           desktopMinWidth={280}
           desktopPlacement="bottom-start"
           desktopPreventInitialFlash
-          footer={
-            <View style={styles.footer}>
-              <Text style={styles.muted}>
-                {unavailable
-                  ? copy(unavailable)
-                  : query.isError || mixedObservation
-                    ? copy("failed")
-                    : query.isFetching
-                      ? copy("loading")
-                      : copy("coverage")}
-              </Text>
-              {readable && (query.isError || mixedObservation) ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onPress={() => {
-                    void query.refetch();
-                  }}
-                >
-                  {copy("retry")}
-                </Button>
-              ) : null}
-              {readable && query.hasNextPage && !query.isError && !mixedObservation ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={query.isFetching}
-                  onPress={() => {
-                    void query.fetchNextPage();
-                  }}
-                >
-                  {copy("loadMore")}
-                </Button>
-              ) : null}
-            </View>
-          }
+          footer={footer}
         />
       </View>
       {props.storageError ? (

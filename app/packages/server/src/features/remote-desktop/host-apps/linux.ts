@@ -97,7 +97,7 @@ async function tryExecutable(value: string, env: NodeJS.ProcessEnv): Promise<boo
     : (env.PATH ?? "")
         .split(":")
         .filter(isAbsolute)
-        .map((root) => join(root, value));
+        .map((root: string) => join(root, value));
   for (const path of candidates) {
     try {
       if (!(await stat(path)).isFile()) continue;

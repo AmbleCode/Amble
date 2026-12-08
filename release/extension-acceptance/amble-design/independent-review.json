@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-design",
+  "version": "0.1.0",
+  "archiveSha256": "06a8f4726ac02d591cf9da838c051ed447ae806f6f8cf731e9228268c6f0dd41",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": [
+    "The 145 template files do not match the digests recorded in presets/provenance.json; two package tests (catalogue.test.ts: provenance digest and marketplace file digest) fail. The archive is unchanged for 0.2.4; the fix is tracked for 0.2.5."
+  ]
+}

@@ -49,6 +49,7 @@ describe("notification tap readiness", () => {
     let released = false;
     void gate.whenReady().then(() => {
       released = true;
+      return undefined;
     });
     await Promise.resolve();
     expect(released).toBe(false);

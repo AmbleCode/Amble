@@ -1,4 +1,4 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 
 /**
  * Which Bot this computer recorded a conversation as, apart from a Pages binding: its runtime
@@ -7,7 +7,7 @@ import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
 export function createRecordedBotLookup(ports: {
   serverId: string;
   enrolledDotId(agentId: string): Promise<string | null>;
-  document(): Promise<SongBotDocument>;
+  document(): Promise<BotDocument>;
 }) {
   return async (agentId: string): Promise<string | null> => {
     const enrolled = await ports.enrolledDotId(agentId);

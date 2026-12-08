@@ -8,6 +8,7 @@ import { cadenceLabel, timeLabel } from "../utility-pages/activity-model";
 import type { BotRunFrequency } from "./use-bot-run-frequency";
 import { formatCountdown, useNowEverySecond } from "./next-run-countdown";
 import { runFrequencyLabel, type RunFrequencyValue } from "./run-frequency";
+import { usePaneCardStyle } from "../settings/pane-rows";
 
 const OPTION_ORDER: readonly RunFrequencyValue[] = [
   "off",
@@ -82,8 +83,9 @@ export function RunFrequencySection({
   );
   const select = model.select;
 
+  const cardStyle = usePaneCardStyle(styles.card, styles.plain);
   return (
-    <View style={styles.card} testID="song-settings-run-frequency">
+    <View style={cardStyle} testID="bot-settings-run-frequency">
       {model.multiple ? (
         <View style={styles.multiple}>
           <Text style={styles.title}>{t("Run frequency")}</Text>
@@ -93,7 +95,7 @@ export function RunFrequencySection({
             variant="outline"
             style={styles.manage}
             onPress={onManage}
-            testID="song-settings-manage-schedules"
+            testID="bot-settings-manage-schedules"
           >
             {t("Manage schedules")}
           </Button>
@@ -112,8 +114,8 @@ export function RunFrequencySection({
             disabled={disabled}
             hint={hint}
             error={model.error}
-            testID="song-settings-run-frequency-select"
-            triggerTestID="song-settings-run-frequency-trigger"
+            testID="bot-settings-run-frequency-select"
+            triggerTestID="bot-settings-run-frequency-trigger"
           />
           {model.value === "custom" ? (
             <Button
@@ -121,7 +123,7 @@ export function RunFrequencySection({
               variant="ghost"
               style={styles.manage}
               onPress={onManage}
-              testID="song-settings-run-frequency-manage"
+              testID="bot-settings-run-frequency-manage"
             >
               {t("Edit custom schedule")}
             </Button>
@@ -133,6 +135,12 @@ export function RunFrequencySection({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // On the settings pane background: the card's spacing without its border and fill.
+  plain: {
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+  },
   card: {
     gap: theme.spacing[2],
     padding: theme.spacing[3],

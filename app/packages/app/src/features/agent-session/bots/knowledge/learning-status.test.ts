@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { learningStatusView, ENROLLMENT_UNAVAILABLE_CODE } from "./learning-status";
 
 function snapshot(
   policy: { learning: boolean },
   enrollment: { enabled: boolean; epoch: string | null; sequence: number | null },
-): SongKnowledgeSnapshot {
+): BotKnowledgeSnapshot {
   return {
     generation: 0,
     binding: {
@@ -20,15 +20,15 @@ function snapshot(
     archive: [],
     memories: [],
     proposals: [],
-  } as SongKnowledgeSnapshot;
+  } as BotKnowledgeSnapshot;
 }
 
 describe("learning status", () => {
   it("is loading, then unavailable with the real code", () => {
     expect(learningStatusView(null, null).kind).toBe("loading");
-    const failed = learningStatusView(null, "SONG_KNOWLEDGE_UNAVAILABLE");
+    const failed = learningStatusView(null, "BOT_KNOWLEDGE_UNAVAILABLE");
     expect(failed.kind).toBe("unavailable");
-    expect(failed.code).toBe("SONG_KNOWLEDGE_UNAVAILABLE");
+    expect(failed.code).toBe("BOT_KNOWLEDGE_UNAVAILABLE");
   });
 
   it("offers a new learning conversation when this one can never enroll", () => {

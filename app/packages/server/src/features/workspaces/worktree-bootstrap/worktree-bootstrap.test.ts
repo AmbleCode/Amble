@@ -181,7 +181,10 @@ describe("worktree bootstrap", () => {
       git(submoduleSource, ["add", "."]);
       git(submoduleSource, ["commit", "-m", "initial"]);
       git(repoDir, [
-        ...["-c", "protocol.file.allow=always", "submodule", "add"],
+        "-c",
+        "protocol.file.allow=always",
+        "submodule",
+        "add",
         submoduleSource,
         "vendor",
       ]);

@@ -153,7 +153,7 @@ function PetCard({
     [keyboard, selected, styles],
   );
   return (
-    <View style={rosterStyles.cardFrame} testID={`song-bot-${dot.id}`}>
+    <View style={rosterStyles.cardFrame} testID={`bot-${dot.id}`}>
       <PressHighlight
         ref={setRef}
         accessibilityRole="button"
@@ -354,14 +354,14 @@ export function PetsRoster({
   const shared = { selectedDotId, facts, data, handlers, refs, onKeyDown };
   const total = hub.needs.length + hub.working.length + hub.ready.length;
   return (
-    <View style={rosterStyles.tray} testID="song-roster">
+    <View style={rosterStyles.tray} testID="bot-roster">
       <View style={hubStyles.sectionHeader}>
         <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
           {t("botsPets.roster.yourBots", { defaultValue: "Your Bots" })}
         </Text>
         <Text style={hubStyles.sectionCount}>{total}</Text>
       </View>
-      <GridSection title="" bare items={lead} offset={0} testID="song-hub-bots" {...shared} />
+      <GridSection title="" bare items={lead} offset={0} testID="bot-hub-bots" {...shared} />
       {sections?.map(({ heading, folded, offset, row }) => (
         <GridSection
           key={heading.key}
@@ -371,7 +371,7 @@ export function PetsRoster({
           folded={folded}
           items={heading.items}
           offset={offset}
-          testID="song-hub-ready"
+          testID="bot-hub-ready"
           {...shared}
         />
       ))}

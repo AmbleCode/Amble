@@ -1,6 +1,6 @@
-import { act, createElement, useEffect, type ElementType, type ReactElement } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, createElement, useEffect, type ElementType, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -146,10 +146,6 @@ vi.mock("react-native-unistyles", async () => {
 
 // The screen reads app-wide queries (the local-daemon check behind virtual screen setup), which
 // the app root provides; each render gets a fresh client so no query state crosses tests.
-function withQueryClient(element: ReactElement) {
-  return createElement(QueryClientProvider, { client: new QueryClient() }, element);
-}
-
 let root: Root | undefined;
 let container: HTMLDivElement | undefined;
 beforeAll(async () => {
@@ -171,8 +167,16 @@ beforeEach(() => {
   });
   fixture.client.listStreamApps.mockResolvedValue({ sources: [] });
 });
+// The screen reads host data through React Query, as under the app root.
+let queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function withQuery(node: ReactNode) {
+  return <QueryClientProvider client={queryClient}>{node}</QueryClientProvider>;
+}
+
 afterEach(async () => {
   await act(async () => root?.unmount());
+  queryClient.clear();
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   container?.remove();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -184,7 +188,7 @@ async function render(embedded = true) {
   document.body.append(container);
   root = createRoot(container);
   await act(async () =>
-    root!.render(withQueryClient(<RemoteDesktopScreen serverId="host-1" embedded={embedded} />)),
+    root!.render(withQuery(<RemoteDesktopScreen serverId="host-1" embedded={embedded} />)),
   );
 }
 
@@ -718,7 +722,7 @@ test("a late confirmation cannot change a different selected computer", async ()
   await page.getByRole("radio", { name: "1920 × 1080", exact: true }).click();
   await page.getByRole("button", { name: "Apply display settings" }).click();
   await act(async () =>
-    root!.render(withQueryClient(<RemoteDesktopScreen serverId="host-windows" embedded />)),
+    root!.render(withQuery(<RemoteDesktopScreen serverId="host-windows" embedded />)),
   );
   await act(async () => finish(true));
   expect(fixture.client.removeVirtualDesktop).not.toHaveBeenCalled();
@@ -832,7 +836,7 @@ test("the Mac audio note follows the selected computer's platform", async () => 
 
   for (const serverId of ["host-windows", "host-linux", "host-unknown", "host-1"]) {
     await act(async () =>
-      root!.render(withQueryClient(<RemoteDesktopScreen serverId={serverId} embedded />)),
+      root!.render(withQuery(<RemoteDesktopScreen serverId={serverId} embedded />)),
     );
     await expect.element(page.getByRole("button", { name: "View Whole Desktop" })).toBeVisible();
     if (serverId === "host-1") {
@@ -1179,7 +1183,7 @@ test.each(["macos", "windows"])(
       await expect
         .element(
           page.getByText(
-            "On the Windows computer, install Amble for all users and approve virtual display setup once, then refresh.",
+            "Open Amble on the Windows computer itself and choose Set up virtual screens there, then refresh.",
           ),
         )
         .toBeVisible();
@@ -1679,10 +1683,10 @@ test("a late create response cannot open after a rapid host switch away and back
   await addVirtualScreen();
   await page.getByRole("button", { name: "Create and view virtual screen" }).click();
   await act(async () =>
-    root!.render(withQueryClient(<RemoteDesktopScreen serverId="host-2" embedded />)),
+    root!.render(withQuery(<RemoteDesktopScreen serverId="host-2" embedded />)),
   );
   await act(async () =>
-    root!.render(withQueryClient(<RemoteDesktopScreen serverId="host-1" embedded />)),
+    root!.render(withQuery(<RemoteDesktopScreen serverId="host-1" embedded />)),
   );
   await act(async () => finishCreate({ result: { status: "created", screenId: "virtual-1" } }));
   expect(fixture.viewer).not.toHaveBeenCalled();
@@ -1708,7 +1712,7 @@ test("a host switch never renders the previous host's active screen", async () =
   );
   fixture.viewer.mockClear();
   await act(async () =>
-    root!.render(withQueryClient(<RemoteDesktopScreen serverId="host-2" embedded />)),
+    root!.render(withQuery(<RemoteDesktopScreen serverId="host-2" embedded />)),
   );
   expect(fixture.viewer).not.toHaveBeenCalled();
   await expect.element(page.getByText("Open a screen or app")).toBeVisible();

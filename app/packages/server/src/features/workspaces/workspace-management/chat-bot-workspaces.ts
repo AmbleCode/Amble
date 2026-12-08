@@ -1,7 +1,7 @@
 import { dirname } from "node:path";
 
 import { provisionChatDirectory } from "../../../server/session/workspace-provisioning/chat-directory.js";
-import { provisionBotWorkspaceDirectory } from "../../../server/session/workspace-provisioning/song-bot-directory.js";
+import { provisionBotWorkspaceDirectory } from "../../../server/session/workspace-provisioning/bot-directory.js";
 import type { WorkspaceGitService } from "../../../server/workspace-git-service.js";
 import type {
   PersistedProjectRecord,
@@ -22,7 +22,7 @@ export interface AmbleWorkspaceProvisioning {
     paseoHome: string,
     context?: { expectsInitialAgent?: boolean },
   ): Promise<PersistedWorkspaceRecord>;
-  createSongBotWorkspace(
+  createBotWorkspace(
     paseoHome: string,
     dotId: string,
     context?: { expectsInitialAgent?: boolean; title?: string | null },
@@ -123,7 +123,7 @@ export function createAmbleWorkspaceProvisioning(deps: {
       dotId,
       async (cwd) => {
         if ((await workspaceGitService.getCheckout(cwd)).isGit) {
-          throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED");
+          throw new Error("BOT_WORKSPACE_CREATE_FAILED");
         }
         const workspaces = await workspaceRegistry.listAll();
         const existing = workspaces.find((workspace) => areEquivalentPaths(workspace.cwd, cwd));
@@ -161,5 +161,5 @@ export function createAmbleWorkspaceProvisioning(deps: {
     );
   }
 
-  return { createChatWorkspace, createSongBotWorkspace: createBotWorkspace };
+  return { createChatWorkspace, createBotWorkspace: createBotWorkspace };
 }

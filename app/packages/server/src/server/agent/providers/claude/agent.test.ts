@@ -98,9 +98,9 @@ test("Manager coordinator isolation is applied after hostile provider options an
   try {
     const options = await internal.buildOptions("bypassPermissions");
     expect(options.tools).toEqual([]);
-    expect(options.allowedTools).toContain("mcp__lyre__manager_discover_context");
-    expect(options.allowedTools).not.toContain("mcp__lyre__manager_approve_task");
-    expect(Object.keys(options.mcpServers as object)).toEqual(["lyre"]);
+    expect(options.allowedTools).toContain("mcp__amble__manager_discover_context");
+    expect(options.allowedTools).not.toContain("mcp__amble__manager_approve_task");
+    expect(Object.keys(options.mcpServers as object)).toEqual(["amble"]);
     expect(options).toMatchObject({
       strictMcpConfig: true,
       settingSources: [],
@@ -1302,13 +1302,13 @@ describe("ClaudeAgentSession features", () => {
       try {
         await (session as unknown as { ensureQuery(): Promise<unknown> }).ensureQuery();
         expect(queryFactory.mock.calls[0]?.[0].options).toMatchObject({
-          allowedTools: ["mcp__lyre__list_agents"],
-          disallowedTools: ["mcp__paseo__kill_agent", "mcp__lyre__kill_agent"],
+          allowedTools: ["mcp__amble__list_agents"],
+          disallowedTools: ["mcp__paseo__kill_agent", "mcp__amble__kill_agent"],
           settings: {
-            permissions: { deny: ["mcp__paseo__create_agent", "mcp__lyre__create_agent"] },
+            permissions: { deny: ["mcp__paseo__create_agent", "mcp__amble__create_agent"] },
           },
         });
-        expect(Object.keys(queryFactory.mock.calls[0]![0].options.mcpServers!)).toEqual(["lyre"]);
+        expect(Object.keys(queryFactory.mock.calls[0]![0].options.mcpServers!)).toEqual(["amble"]);
       } finally {
         await session.close();
       }
@@ -2436,7 +2436,7 @@ describe("ClaudeAgentSession features", () => {
         agentId,
         { workspaceId: undefined },
       );
-      await manager.setAgentOptions(agentId, { fast_mode: true });
+      await manager.setAgentOptions(agentId, { fast_mode: true }, { kind: "internal" });
       await manager.closeAgent(agentId);
       await manager.flush();
       await storage.flush();
@@ -4783,6 +4783,58 @@ describe("ClaudeAgentSession context window usage", () => {
 
       const nextTurn = await collectStreamEvents(session, "next compaction");
       expect(nextTurn.filter(isLoadingCompactionEvent)).toHaveLength(1);
+    } finally {
+      await session.close();
+    }
+  });
+
+  test("shows Claude Code system notifications in the timeline and daemon log", async () => {
+    const logs: Array<{ level: number; msg: string; key?: string; text?: string }> = [];
+    const notification = (key: string, text: string, priority: string) => ({
+      type: "system",
+      subtype: "notification",
+      key,
+      text,
+      priority,
+      timeout_ms: 8000,
+      uuid: `uuid-${key}`,
+      session_id: "session-1",
+    });
+    const client = new ClaudeAgentClient({
+      logger: pino({}, { write: (line: string) => logs.push(JSON.parse(line)) }),
+      queryFactory: createQueryFactoryForTurns([
+        [
+          notification("code-mode-opt-in", "Code Mode isn't available.", "medium"),
+          notification("urgent", "Something needs attention.", "immediate"),
+          notification("stop-hook-error", "stop hook problem · ctrl+o to see", "immediate"),
+          createSuccessResult(),
+        ],
+      ]),
+      resolveBinary: async () => "/test/claude/bin",
+    });
+    const session = await client.createSession({ provider: "claude", cwd: process.cwd() });
+
+    try {
+      const events = await collectStreamEvents(session, "turn");
+
+      expect(
+        events.flatMap((event) =>
+          event.type === "timeline" && event.item.type === "notification" ? [event.item] : [],
+        ),
+      ).toEqual([
+        { type: "notification", level: "info", message: "Code Mode isn't available." },
+        { type: "notification", level: "warning", message: "Something needs attention." },
+        { type: "notification", level: "warning", message: "stop hook problem" },
+      ]);
+      expect(
+        logs
+          .filter((entry) => entry.msg === "claude.notification")
+          .map(({ level, key, text }) => ({ level, key, text })),
+      ).toEqual([
+        { level: 30, key: "code-mode-opt-in", text: "Code Mode isn't available." },
+        { level: 40, key: "urgent", text: "Something needs attention." },
+        { level: 40, key: "stop-hook-error", text: "stop hook problem · ctrl+o to see" },
+      ]);
     } finally {
       await session.close();
     }

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "vscodium-ide",
+  "version": "0.1.0-preview.1",
+  "archive": "vscodium-ide-0.1.0-preview.1.zip",
+  "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+  "observedAt": "2026-12-06T22:23:08.754Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"vscodium-ide\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-vscodium-ide\\\\vscodium-ide\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"plugin\",\n  \"name\": \"VSCodium\",\n  \"description\": \"Adds the VSCodium IDE to the Amble workspace tabs and file routing.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-vscodium-ide\\\\vscodium-ide\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"vscodium-ide\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-vscodium-ide\\\\vscodium-ide\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"plugin\",\n    \"name\": \"VSCodium\",\n    \"description\": \"Adds the VSCodium IDE to the Amble workspace tabs and file routing.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-vscodium-ide\\\\vscodium-ide\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs vscodium-ide",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:23:09.504Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:23:10.313Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload vscodium-ide",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvscodium-ide          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable vscodium-ide",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvscodium-ide          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable vscodium-ide",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvscodium-ide          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove vscodium-ide",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvscodium-ide          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -55,7 +55,7 @@ The pane footer's **Open Bot computer settings** opens that sidebar at Computer 
 the old `?panel=computer&specialist=..&conversation=..` links open the conversation and then the same section. The
 old-to-new map is `docs/implementation/bots-computer-fold-20261122.md`.
 
-Selection writes device metadata only. Opening saves Song first, verifies the
+Selection writes device metadata only. Opening saves Bot first, verifies the
 exact live client and saved target after awaits, and rereads the source or active
 workspace directory. Hidden/dismissed/reselected targets cannot consume replies.
 There are no timers or background requests. Reopening retains the saved selection;
@@ -80,27 +80,49 @@ No provider starts, OS input, app launch, terminal creation, account setup or
 credential collection occurs when selecting or opening a destination.
 
 `BotsComputerAutomationPanel` is a separate explicit host permission review for
-an existing exact Song conversation, host, workspace and selected nonprivate Amble
+an existing exact Bot conversation, host, workspace and selected nonprivate Amble
 browser tab. Refreshing or saving the destination never grants automation.
 Grant/revoke require current owner authority and exact expected revision. The
 host's browser-tools preference, canonical workspace membership and native browser
 owner remain authoritative.
 
-The host `song-computer-actions` module composes existing browser automation for
+The host `bot-computer-actions` module composes existing browser automation for
 navigate/read/snapshot/screenshot/click/type/key/scroll. Inputs require a one-use,
 30-second snapshot receipt tied to the exact grant, specialist binding and durable
 pause/resume revision. Before input, a fresh native snapshot must match the
 original page identity/content; native element fingerprints still run. Revoked,
 changed, missing or disconnected sources fail closed. Raw browser tools cannot
-bypass current Song membership even when a Song grant is missing or revoked.
+bypass current Bot membership even when a Bot grant is missing or revoked.
 
 The bounded redacted computer journal stores actor/action/status/time and opaque
 target IDs only. Canonical file/shell observations retain their existing history
 and authority; this journal does not execute them. `BotsComputerActionCard` renders
 canonical browser action state, snapshots and actual screenshot results, with an
 injected Open computer action. It creates no polling stream or viewer authority.
-The October 19 [implementation record](../../../../../../../docs/implementation/song-parity-computer-20261019.md)
+The October 19 [implementation record](../../../../../../../docs/implementation/bot-parity-computer-20261019.md)
 records source tests, shared integration and remaining native/live boundaries.
+
+**Browser help card (2026-12-03).** A Bot's `request_browser_help` card prints the
+Bot's own worded reason and opens the live view in place while the request waits.
+The view offers Take control, Hand back and Cancel request; Open browser opens the
+Bot's browser side pane (`browser-panel.tsx`), never its settings page. A finished
+request names how it ended (finished, expired, cancelled, interrupted). The host
+answering the tool is the same host that serves the view: `request_browser_help`
+refuses at once with `BOT_LIVE_UNAVAILABLE` unless an interactive desktop tab
+channel exists (`live_frame` plus `live_input`), so a headless or view-only host
+never makes the Bot wait ten minutes for a person who cannot act. `botLiveBrowser`
+is advertised only when a connected host can produce pixels (`screenshot` or
+`live_frame`), not merely when any browser host is registered.
+
+**Following the Bot's tab (2026-12-03).** The view reads the tab from the Bot's
+latest successful browser action (`AgentBrowserActivity` over the same broker both
+`browser_*` tools and `bot_browser_*` actions use), not only from the saved
+computer grant. A tab the Bot opened (`new_tab`), a popup it then acted in, or a
+switch through the general browser tools is shown as soon as the Bot acts there.
+The grant still owns the workspace: a target outside the granted workspace is
+refused with `BOT_LIVE_OTHER_WORKSPACE`, and the view says it cannot show that
+browser instead of displaying a different page. A closed granted tab therefore
+reports unavailable, never a stale or substituted page.
 
 **Computer pane (`computer-pane.tsx`, 2026-11-20).** The side or stacked slot beside a Bot's chat
 shows `BotsComputerPane`: Screen and Terminal tabs, a chip naming the Bot, one status line (the states are
@@ -121,9 +143,9 @@ always in the pane footer. Copy is in `i18n/resources/bots-computer-pane.ts`
 (keys in `computer-pane-keys.ts`). The old-to-new map is `docs/implementation/bots-computer-pane-20261120.md`.
 
 **Header button (2026-11-21).** `open-agent-browser.ts` never opens the computer settings. The
-header's monitor button (`song-header-computer`) appears only while the Bot has a browser (`findAgentBrowser`: a
+header's monitor button (`bot-header-computer`) appears only while the Bot has a browser (`findAgentBrowser`: a
 saved one, or one open in its chat's workspace), a terminal (`useBotTerminal`), a live view (the Bot has a chat and the
-host advertises `songLiveBrowser`, on this computer or in Amble Cloud) or a cloud desktop (the Bot runs in Amble Cloud and
+host advertises `botLiveBrowser`, on this computer or in Amble Cloud) or a cloud desktop (the Bot runs in Amble Cloud and
 the host advertises `botCloudDesktop`), and opens the Computer pane. The live view makes the Screen tab available, so a
 local Bot's screen can be watched too. With none of them, the button is hidden. With only a terminal the pane opens on its Terminal tab and the Screen tab is greyed out
 (`hasBrowser`). Settings stay reachable from the sidebar's Computer group and the pane footer. A Bot with a cloud desktop opens the pane
@@ -138,12 +160,12 @@ computer shows as unavailable until chosen again). It is not sent to any compute
 
 **Computer rules editor transport (2026-11-22, ADR-0173).** `BotsComputerSettings` renders `BotComputerRules` when it is
 given `rulesPort`; `settings-host.tsx` supplies one (`rules-port.ts`) for the open (else newest) conversation's Bot when
-the host advertises computer actions. It rides the existing `song.computer.request` (`policy_read`, `policy_write`, `policy_check`), Owner
+the host advertises computer actions. It rides the existing `bot.computer.request` (`policy_read`, `policy_write`, `policy_check`), Owner
 only at the host. A save that loosens the rules is not applied: the host prepares the existing Owner approval and the
 editor says it is waiting. "Try a site" asks the host's own evaluator about one address (saved rules, or valid unsaved
 edits) and shows allowed or blocked and the deciding rule; nothing is opened. A host that does not know the actions
 answers with its own unknown-request failure and the editor says the rules are not available on that computer. Only the
 engine's fields are shown (`effect`, `kinds`, `pattern`, default, ask-first); richer CEL fields are a known gap
 (`docs/implementation/stage2-approvals-20261122.md` section 6.5). New strings are in `i18n/resources/bots-standing.ts`.
-The rules cover the Bot's computer actions only, and the editor says so. The host answers `SONG_COMPUTER_NOT_SET_UP`
+The rules cover the Bot's computer actions only, and the editor says so. The host answers `BOT_COMPUTER_NOT_SET_UP`
 when it has no record of the conversation as any Bot's; the editor then says to start a new chat with the Bot.

@@ -4,15 +4,16 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SharedSongSpecialist,
-  SongSpecialistsRequest,
-} from "@getpaseo/protocol/song-specialists";
+  SharedBotSpecialist,
+  BotSpecialistsRequest,
+} from "@getpaseo/protocol/bot-specialists";
 import { DotsWorkspace } from "../workspace";
 import { createDotsRepository } from "../repository";
 import { emptyDotsData } from "../model";
 import { BotsSpecialistSharing } from "./settings";
 import { BotsSharedSpecialists } from "./library";
 import { addSharedBotsCopy, type BotsSharingPorts } from "./model";
+import { CommandCenterProvider } from "@/command-center/provider";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { SelectFieldProps } from "@/components/ui/select-field";
 
@@ -94,7 +95,11 @@ vi.mock("react-native-svg", async () => {
     }),
   );
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../../test-stubs/react-native-svg");
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
+  // to this mock and never settles; read the real stand-in instead.
+  const stub = await vi.importActual<Record<string, unknown>>(
+    "../../../../../test-stubs/react-native-svg",
+  );
   return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-i18next", async (importOriginal) => {
@@ -114,7 +119,9 @@ function noop() {}
 
 test.each([
   [1440, "light"],
-  [390, "dark"],
+  // The compact Bots layout has no sidebar (its menu button returns to the overview), so the
+  // shared library is exercised at the narrow desktop width where the sidebar exists.
+  [1000, "dark"],
 ] as const)(
   "Owner shares a private specialist and another device adds it at %s %s",
   async (width, mode) => {
@@ -146,10 +153,10 @@ test.each([
       tasks: { researcher: "Preserve my unfinished request" },
     }));
     await repository.flush();
-    let shared: SharedSongSpecialist | null = null;
+    let shared: SharedBotSpecialist | null = null;
     let canManage = true;
     const confirm = vi.fn(async () => true);
-    const request = vi.fn(async (_serverId: string, value: SongSpecialistsRequest) => {
+    const request = vi.fn(async (_serverId: string, value: BotSpecialistsRequest) => {
       if (value.action === "publish")
         shared = {
           id: value.id,
@@ -208,14 +215,17 @@ test.each([
         [configuredPorts, configuredHosts],
       );
       return (
-        <DotsWorkspace
-          active={active}
-          snapshot={snapshot}
-          actions={actions}
-          retry={noop}
-          copyBackup={noop}
-          reloadSaved={noop}
-        />
+        // The workspace's shortcuts and menus come from the app's command center.
+        <CommandCenterProvider>
+          <DotsWorkspace
+            active={active}
+            snapshot={snapshot}
+            actions={actions}
+            retry={noop}
+            copyBackup={noop}
+            reloadSaved={noop}
+          />
+        </CommandCenterProvider>
       );
     }
     const container = document.createElement("div");
@@ -234,7 +244,11 @@ test.each([
       await act(async () => root.render(<Fixture active={false} />));
       expect(request).not.toHaveBeenCalled();
       await act(async () => root.render(<Fixture />));
-      await click("More actions for Amble Community Researcher");
+      // The Bots overview's row menu holds Edit settings; the sidebar's roster menu does not.
+      await page
+        .getByTestId("bots-overview")
+        .getByRole("button", { name: "More actions for Amble Community Researcher", exact: true })
+        .click();
       await page
         .getByRole("menuitem", { name: "Edit Amble Community Researcher settings", exact: true })
         .click();
@@ -260,7 +274,7 @@ test.each([
         )
         .toBeVisible();
       await page.screenshot({
-        path: `../../../../../../../../output/song-account-default-20261023/explicit-settings-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-account-default-20261023/explicit-settings-${width}-${mode}.png`,
       });
       await click("Stop sharing");
       await expect.poll(() => shared?.shared).toBe(false);
@@ -278,7 +292,7 @@ test.each([
         )
         .toBeVisible();
       await page.screenshot({
-        path: `../../../../../../../../output/song-account-default-20261023/explicit-library-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-account-default-20261023/explicit-library-${width}-${mode}.png`,
       });
       canManage = false;
       await click("Add shared specialist: Amble Community Researcher");
@@ -305,7 +319,7 @@ test.each([
 test("source access is rechecked after confirmation; a revoked definition cannot be added", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(390, 900);
-  const record: SharedSongSpecialist = {
+  const record: SharedBotSpecialist = {
     id: "source",
     name: "Shared researcher",
     instructions: "Draft only.",
@@ -345,7 +359,7 @@ test("source access is rechecked after confirmation; a revoked definition cannot
     await expect
       .element(
         page.getByText(
-          "This specialist is no longer shared with your access level. SONG_SPECIALISTS_DENIED",
+          "This specialist is no longer shared with your access level. BOT_SPECIALISTS_DENIED",
           { exact: true },
         ),
       )
@@ -361,7 +375,7 @@ test("source access is rechecked after confirmation; a revoked definition cannot
 test("shared bots from every computer stay in one list without device labels", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(390, 900);
-  const shared = (id: string, name: string): SharedSongSpecialist => ({
+  const shared = (id: string, name: string): SharedBotSpecialist => ({
     id,
     name,
     instructions: "",
@@ -370,7 +384,7 @@ test("shared bots from every computer stay in one list without device labels", a
     revision: 1,
     shared: true,
   });
-  const recordsByHost: Record<string, SharedSongSpecialist[]> = {
+  const recordsByHost: Record<string, SharedBotSpecialist[]> = {
     laptop: [shared("one", "Laptop researcher")],
     mac: [shared("two", "Mac reviewer")],
   };

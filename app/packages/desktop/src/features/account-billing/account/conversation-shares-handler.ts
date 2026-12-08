@@ -44,7 +44,7 @@ export function createConversationSharesHandler(deps: {
       if (!parsed.success) throw new Error("SESSION_LINK_UNAVAILABLE");
       return parsed.data;
     } catch (error) {
-      if (!current()) throw new Error("ACCOUNT_AUTH_REQUIRED");
+      if (!current()) throw new Error("ACCOUNT_AUTH_REQUIRED", { cause: error });
       throw conversationShareFailure(error);
     }
   };

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AccountUsageSchema } from "@getpaseo/protocol/account-usage";
 import { readAccountUsage } from "./transport";
-import { freeUsageFixture, usageFixture } from "./fixtures";
+import { usageFixture } from "./fixtures";
 const account = vi.hoisted(() => ({
   current: true,
   generation: 1,

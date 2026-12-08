@@ -83,8 +83,8 @@ export function verifySource(commit, manifest) {
 export function expectedAssets(version) {
   assert.match(version, /^\d+\.\d+\.\d+$/);
   return {
-    'mac-arm64': ['dmg', 'zip'].map((ext) => `Amble-Foundation-${version}-arm64.${ext}`),
-    'mac-x64': ['dmg', 'zip'].map((ext) => `Amble-Foundation-${version}-x64.${ext}`),
+    'mac-arm64': ['dmg', 'zip'].map((ext) => `Amble-${version}-arm64.${ext}`),
+    'mac-x64': ['dmg', 'zip'].map((ext) => `Amble-${version}-x64.${ext}`),
     ios: [`Amble-Foundation-${version}-ios-ad-hoc.ipa`],
   };
 }

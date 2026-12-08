@@ -3,7 +3,11 @@ import { sharedAppBlocks } from "./safety-store";
 import { matchesAppSender, observeAppSender } from "./blocked-senders";
 
 const protectedBridges = new WeakMap<ClientPreviewBridge, ClientPreviewBridge>();
-type Sender = { serverId: string; daemonPublicKeyB64?: string; connectionId: string };
+interface Sender {
+  serverId: string;
+  daemonPublicKeyB64?: string;
+  connectionId: string;
+}
 const identityKey = (sender: Pick<Sender, "serverId" | "daemonPublicKeyB64">) =>
   sender.daemonPublicKeyB64 ? "key:" + sender.daemonPublicKeyB64 : "id:" + sender.serverId;
 
@@ -74,7 +78,7 @@ export function createSafetyPreviewBridge(
       (async () => {
         if (!bridge.closeSharedConnection) return;
         const saved = await bridge.connections();
-        const results = await Promise.allSettled(
+        const closeResults = await Promise.allSettled(
           saved
             .filter(
               (entry) =>
@@ -83,7 +87,7 @@ export function createSafetyPreviewBridge(
             )
             .map((entry) => bridge.closeSharedConnection!(entry.connectionId)),
         );
-        if (results.some((result) => result.status === "rejected"))
+        if (closeResults.some((result) => result.status === "rejected"))
           throw new Error("PREVIEW_STOP_FAILED");
       })(),
       ...[...opened]
@@ -186,12 +190,15 @@ export function createSafetyPreviewBridge(
     },
     async connections() {
       return Promise.all(
-        (await bridge.connections()).map(async (saved) => ({
-          ...saved,
-          ...(saved.serverId && (await blocks.blocked(saved.serverId, saved.daemonPublicKeyB64))
-            ? { blocked: true as const, icon: null }
-            : {}),
-        })),
+        (await bridge.connections()).map(async (saved) =>
+          Object.assign(
+            {},
+            saved,
+            saved.serverId && (await blocks.blocked(saved.serverId, saved.daemonPublicKeyB64))
+              ? { blocked: true as const, icon: null }
+              : {},
+          ),
+        ),
       );
     },
     async enroll(input) {
@@ -219,7 +226,7 @@ export function createSafetyPreviewBridge(
               await requireSender(sender.serverId, sender.daemonPublicKeyB64);
             } catch (error) {
               await bridge.close({ viewerId: result.viewerId }).catch(() => {
-                throw new Error("PREVIEW_STOP_FAILED");
+                throw new Error("PREVIEW_STOP_FAILED", { cause: error });
               });
               opened.delete(result.viewerId);
               watchSessions();

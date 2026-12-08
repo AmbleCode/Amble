@@ -27,6 +27,16 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+function withoutSourceCondition(
+  ...environments: Array<E2EEnvironment | undefined>
+): string | undefined {
+  const merged = Object.assign({}, ...environments) as E2EEnvironment;
+  const remaining = (merged.NODE_OPTIONS ?? "")
+    .split(/\s+/)
+    .filter((option) => option.length > 0 && option !== "--conditions=source");
+  return remaining.length > 0 ? remaining.join(" ") : undefined;
+}
+
 export interface IsolatedHostDaemon {
   serverId: string;
   port: number;
@@ -242,6 +252,10 @@ export async function startIsolatedHostDaemon(
   };
   const spawnDaemon = async (): Promise<ChildProcess> => {
     if (workerMode === "compiled") await assertCompiledDaemonPrerequisites(serverDir);
+    const builtSupervisor = path.join(serverDir, "dist/scripts/supervisor-entrypoint.js");
+    const useBuiltSupervisor = Boolean(
+      publishedPackageRoot || (process.env.CI && existsSync(builtSupervisor)),
+    );
     const spawnOptions: SpawnOptions = {
       cwd: serverDir,
       env: withDisabledE2ESpeechEnv({
@@ -260,14 +274,16 @@ export async function startIsolatedHostDaemon(
           PASEO_NODE_ENV: "development",
         }),
         NODE_ENV: "development",
+        // The built supervisor runs emitted JavaScript, so it must resolve the workspace
+        // packages to their emitted entry points. The source condition would send plain Node
+        // into TypeScript sources whose ".js" specifiers only a TypeScript loader can map.
+        ...(useBuiltSupervisor
+          ? { NODE_OPTIONS: withoutSourceCondition(process.env, options.environment) }
+          : {}),
       }),
       stdio: ["ignore", "ignore", "pipe"],
       detached: false,
     };
-    const builtSupervisor = path.join(serverDir, "dist/scripts/supervisor-entrypoint.js");
-    const useBuiltSupervisor = Boolean(
-      publishedPackageRoot || (process.env.CI && existsSync(builtSupervisor)),
-    );
     const spawned = useBuiltSupervisor
       ? spawn(process.execPath, ["dist/scripts/supervisor-entrypoint.js"], spawnOptions)
       : spawnTsx(

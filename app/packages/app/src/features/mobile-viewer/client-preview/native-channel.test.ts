@@ -9,12 +9,17 @@ vi.mock("@getpaseo/relay/e2ee", async () => {
     PREVIEW_DIRECT_PROOF,
     PREVIEW_DIRECT_ACCEPTED,
   } = await import("@getpaseo/protocol/preview-direct");
+  // The preview opens a protected secure channel; this stand-in plays the host's side of it.
   return {
-    createClientChannel: async (
+    openClientSecureChannel: async (
       _transport: unknown,
-      _key: string,
-      events: { onmessage(data: string | ArrayBuffer): void; onopen?(): void },
+      options: {
+        minimumMode?: string;
+        events: { onmessage(data: string | ArrayBuffer): void; onopen?(): void };
+      },
     ) => {
+      expect(options.minimumMode).toBe("protected");
+      const events = options.events;
       const direct = cryptoFixture.direct;
       queueMicrotask(() => events.onopen?.());
       const records = new PreviewDirectFrames("ab".repeat(32), "server");

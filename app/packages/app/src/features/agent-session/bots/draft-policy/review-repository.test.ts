@@ -48,7 +48,7 @@ test("creation checkpoint permanently fences changed grant/provider/snapshot ret
     { ...record(), snapshot: "other metadata" },
     { ...record(), intent: { ...record().intent, pageMode: "write" as const } },
   ])
-    await expect(repository.save(changed)).rejects.toThrow("SONG_CREATION_REVIEW_LOCKED");
+    await expect(repository.save(changed)).rejects.toThrow("BOT_CREATION_REVIEW_LOCKED");
   expect((await repository.save(record())).locked).toBe(true);
 });
 test("concurrent old form updates cannot unlock or replace the creation checkpoint", async () => {

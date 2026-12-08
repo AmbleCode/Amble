@@ -15,7 +15,7 @@ import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { z } from "zod";
-import { SONG_BOT_LOOK_MAX_LENGTH } from "@getpaseo/protocol/song-bots";
+import { BOT_LOOK_MAX_LENGTH } from "@getpaseo/protocol/bots";
 
 export const BOT_LOOK_STORAGE_KEY = "amble-bot-look-v1";
 
@@ -28,7 +28,7 @@ export function isSelectableBotLook(id: unknown): id is SelectableBotLookId {
 }
 
 /** Raw ids as saved: any non-empty string within the wire bound, known to this build or not. */
-const rawId = z.string().min(1).max(SONG_BOT_LOOK_MAX_LENGTH);
+const rawId = z.string().min(1).max(BOT_LOOK_MAX_LENGTH);
 const idKey = z.string().min(1).max(200);
 const rawById = z.record(idKey, rawId);
 const seededById = z.record(idKey, z.literal(true));

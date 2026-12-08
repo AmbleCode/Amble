@@ -13,7 +13,7 @@ const MAX_BYTES = 16 * 1024 * 1024;
 export class FileBotsLearningPersistence implements BotsLearningPersistence {
   constructor(private readonly directory: string) {}
   private file(ownerId: string) {
-    if (!ownerId || ownerId.length > 512) throw new BotsLearningError("SONG_LEARNING_DENIED");
+    if (!ownerId || ownerId.length > 512) throw new BotsLearningError("BOT_LEARNING_DENIED");
     return path.join(this.directory, `${createHash("sha256").update(ownerId).digest("hex")}.json`);
   }
   private async directoryExists(create = false) {
@@ -21,7 +21,7 @@ export class FileBotsLearningPersistence implements BotsLearningPersistence {
     try {
       const stat = await lstat(this.directory);
       if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotsLearningError("SONG_LEARNING_UNAVAILABLE");
+        throw new BotsLearningError("BOT_LEARNING_UNAVAILABLE");
       return true;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT" && !create) return false;
@@ -34,12 +34,12 @@ export class FileBotsLearningPersistence implements BotsLearningPersistence {
     try {
       const stat = await lstat(target);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_BYTES)
-        throw new BotsLearningError("SONG_LEARNING_UNAVAILABLE");
+        throw new BotsLearningError("BOT_LEARNING_UNAVAILABLE");
       const handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const current = await handle.stat();
         if (!current.isFile() || current.size > MAX_BYTES)
-          throw new BotsLearningError("SONG_LEARNING_UNAVAILABLE");
+          throw new BotsLearningError("BOT_LEARNING_UNAVAILABLE");
         const bytes = Buffer.alloc(current.size + 1);
         let offset = 0;
         while (offset < bytes.length) {
@@ -47,20 +47,20 @@ export class FileBotsLearningPersistence implements BotsLearningPersistence {
           if (!read.bytesRead) break;
           offset += read.bytesRead;
         }
-        if (offset > current.size) throw new BotsLearningError("SONG_LEARNING_UNAVAILABLE");
+        if (offset > current.size) throw new BotsLearningError("BOT_LEARNING_UNAVAILABLE");
         return JSON.parse(bytes.subarray(0, offset).toString("utf8"));
       } finally {
         await handle.close();
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsLearningError("SONG_LEARNING_UNAVAILABLE");
+      throw new BotsLearningError("BOT_LEARNING_UNAVAILABLE");
     }
   }
   async save(ownerId: string, state: BotsLearningState) {
     const target = this.file(ownerId);
     const bytes = JSON.stringify(state);
-    if (Buffer.byteLength(bytes) > MAX_BYTES) throw new BotsLearningError("SONG_LEARNING_LIMIT");
+    if (Buffer.byteLength(bytes) > MAX_BYTES) throw new BotsLearningError("BOT_LEARNING_LIMIT");
     await this.directoryExists(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);
     try {

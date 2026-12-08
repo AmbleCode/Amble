@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ChevronRight, Settings2 } from "lucide-react-native";
@@ -37,7 +37,7 @@ export function ProjectSettingsToggle({ open, toggle }: { open: boolean; toggle(
           accessibilityLabel={label}
           accessibilityState={open ? EXPANDED : COLLAPSED}
           onPress={toggle}
-          testID="song-project-settings-toggle"
+          testID="bot-project-settings-toggle"
         >
           {compact ? undefined : t("Project settings")}
         </Button>
@@ -108,6 +108,18 @@ export function ProjectSidebar({
   const [view, setView] = useState<"settings" | "pages">("settings");
   const showPages = useCallback(() => setView("pages"), []);
   const showSettings = useCallback(() => setView("settings"), []);
+  const count = projectPages(data, project).length;
+  const afterOrgChart = useMemo(
+    () => (
+      <SidebarRow
+        label={t("Pages")}
+        value={count === 1 ? t("1 page") : t("{{count}} pages", { count })}
+        onPress={showPages}
+        testID="bot-project-pages-row"
+      />
+    ),
+    [count, showPages, t],
+  );
   if (view === "pages")
     return (
       <ProjectPagesList
@@ -118,13 +130,12 @@ export function ProjectSidebar({
         back={showSettings}
       />
     );
-  const count = projectPages(data, project).length;
   return (
     <SettingsSidebarShell
       title={t("Project settings")}
       closeLabel={t("Close project settings")}
-      testID="song-project-sidebar"
-      closeTestID="song-project-sidebar-close"
+      testID="bot-project-sidebar"
+      closeTestID="bot-project-sidebar-close"
       close={close}
     >
       <BotsProjectSettings
@@ -132,18 +143,11 @@ export function ProjectSidebar({
         data={data}
         project={project}
         close={close}
-        afterOrgChart={
-          <SidebarRow
-            label={t("Pages")}
-            value={count === 1 ? t("1 page") : t("{{count}} pages", { count })}
-            onPress={showPages}
-            testID="song-project-pages-row"
-          />
-        }
+        afterOrgChart={afterOrgChart}
       />
       <RoomItems data={data} project={project} />
       {chats ? (
-        <View testID="song-project-chats">
+        <View testID="bot-project-chats">
           <Text style={styles.chatsTitle} accessibilityRole="header">
             {t("Chats")}
           </Text>

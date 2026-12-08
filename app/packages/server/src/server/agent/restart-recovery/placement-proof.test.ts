@@ -62,7 +62,7 @@ test("does not reuse a prior synchronous proof after a junction is retargeted", 
   const snapshot = captureRestartPlacement(registered(link));
   const live = { workspaceId: "workspace", cwd: link, config: { cwd: link } };
   assertRestartExecution(snapshot, live);
-  await rmdir(link);
+  await rm(link, { recursive: true, force: true });
   await symlink(h.outside, link, process.platform === "win32" ? "junction" : "dir");
   expect(() => assertRestartExecution(snapshot, live)).toThrow("DEVELOPER_ACCESS_DENIED");
 });

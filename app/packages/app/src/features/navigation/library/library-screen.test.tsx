@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { LibraryContentProps } from "./library-content";
 
@@ -87,7 +87,10 @@ vi.mock("@/desktop/components/pair-device-modal", () => ({
 }));
 vi.mock("@/features/navigation/product-navigation", () => ({ MobileHostCard: () => null }));
 vi.mock("@/components/community-links", () => ({ CommunityLinks: () => null }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => fixture.compact }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => fixture.compact,
+}));
 vi.mock("@/stores/mobile-host-selection-store", () => ({
   useMobileHostSelection: () => fixture.mobileHosts,
 }));
@@ -141,7 +144,13 @@ vi.mock("@/hooks/use-sidebar-workspace-entries", () => {
 });
 vi.mock("@/stores/session-store", () => {
   const state = { sessions: {} };
-  return { useSessionStore: (selector: (value: typeof state) => unknown) => selector(state) };
+  // The draft store's attachment clean-up reads the store outside React.
+  return {
+    useSessionStore: Object.assign(
+      (selector: (value: typeof state) => unknown) => selector(state),
+      { getState: () => state },
+    ),
+  };
 });
 vi.mock("@/stores/sidebar-order-store", () => {
   const state = { pinnedProjectKeys: [] };

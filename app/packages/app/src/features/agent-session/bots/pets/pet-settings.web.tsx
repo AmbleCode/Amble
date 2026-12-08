@@ -32,7 +32,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
   const shrink = useCallback(() => setScale(scale - PET_SCALE_STEP), [scale, setScale]);
   if (!pet) return null;
   return (
-    <View style={styles.root} testID="song-pet-settings">
+    <View style={styles.root} testID="bot-pet-settings">
       <View style={styles.row}>
         <View style={styles.text}>
           <Text style={styles.title}>{t("Show pet beside the chat")}</Text>
@@ -44,7 +44,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
           accessibilityLabel={t("Show pet beside the chat")}
           value={floating}
           onValueChange={setFloating}
-          testID="song-pet-floating"
+          testID="bot-pet-floating"
         />
       </View>
       {canPopOutPet() && pet ? (
@@ -61,12 +61,12 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
             accessibilityLabel={t("Show pet on the desktop")}
             value={pinned}
             onValueChange={pin}
-            testID="song-pet-popped"
+            testID="bot-pet-popped"
           />
         </View>
       ) : null}
       {canPopOutPet() && pinned && problem ? (
-        <Text style={styles.problem} testID="song-pet-desktop-problem" accessibilityRole="alert">
+        <Text style={styles.problem} testID="bot-pet-desktop-problem" accessibilityRole="alert">
           {t(
             "This pet's picture could not be read, so it is not on the desktop and stays beside the chat. Turn the switch off and on to try again, or import the pet again.",
           )}{" "}
@@ -86,7 +86,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
               accessibilityLabel={t("Let it wander")}
               value={roam}
               onValueChange={setRoam}
-              testID="song-pet-roam"
+              testID="bot-pet-roam"
             />
           </View>
           <View style={styles.row}>
@@ -102,9 +102,9 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
                 accessibilityLabel={t("Smaller")}
                 disabled={scale <= PET_SCALE_MIN}
                 onPress={shrink}
-                testID="song-pet-smaller"
+                testID="bot-pet-smaller"
               />
-              <Text style={styles.value} testID="song-pet-size">
+              <Text style={styles.value} testID="bot-pet-size">
                 {Math.round(scale * 100)}%
               </Text>
               <Button
@@ -114,7 +114,7 @@ export function PetSettings({ choice, botId }: { choice: string | undefined; bot
                 accessibilityLabel={t("Larger")}
                 disabled={scale >= PET_SCALE_MAX}
                 onPress={grow}
-                testID="song-pet-larger"
+                testID="bot-pet-larger"
               />
             </View>
           </View>

@@ -89,7 +89,7 @@ export const botsSchemaHash = (inputSchema: string) =>
   createHash("sha256").update(inputSchema).digest("hex");
 
 export class BotsStandingError extends Error {
-  constructor(readonly code: "SONG_CONNECTIONS_UNAVAILABLE" | "SONG_CONNECTIONS_LIMIT") {
+  constructor(readonly code: "BOT_CONNECTIONS_UNAVAILABLE" | "BOT_CONNECTIONS_LIMIT") {
     super(code);
     this.name = "BotsStandingError";
   }
@@ -114,7 +114,7 @@ export class FileBotsStandingPersistence implements BotsStandingPersistence {
       return JSON.parse(await readFile(this.file, "utf8")) as unknown;
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return null;
-      throw new BotsStandingError("SONG_CONNECTIONS_UNAVAILABLE");
+      throw new BotsStandingError("BOT_CONNECTIONS_UNAVAILABLE");
     }
   }
   async save(value: unknown) {
@@ -125,7 +125,7 @@ export class FileBotsStandingPersistence implements BotsStandingPersistence {
       await rename(temporary, this.file);
     } catch {
       await rm(temporary, { force: true }).catch(() => undefined);
-      throw new BotsStandingError("SONG_CONNECTIONS_UNAVAILABLE");
+      throw new BotsStandingError("BOT_CONNECTIONS_UNAVAILABLE");
     }
   }
 }
@@ -150,7 +150,7 @@ export class BotsStandingAnswers {
     if (raw === null) return [];
     const parsed = FileSchema.safeParse(raw);
     // A file that cannot be read is never "no standing answers granted": it is unavailable.
-    if (!parsed.success) throw new BotsStandingError("SONG_CONNECTIONS_UNAVAILABLE");
+    if (!parsed.success) throw new BotsStandingError("BOT_CONNECTIONS_UNAVAILABLE");
     return parsed.data.always;
   }
 
@@ -194,8 +194,8 @@ export class BotsStandingAnswers {
   ): Promise<void> {
     return this.serial(async () => {
       if (kind !== "delete" && kind !== "send" && kind !== "post")
-        throw new BotsStandingError("SONG_CONNECTIONS_UNAVAILABLE");
-      if (!standingAllowed(kind)) throw new BotsStandingError("SONG_CONNECTIONS_UNAVAILABLE");
+        throw new BotsStandingError("BOT_CONNECTIONS_UNAVAILABLE");
+      if (!standingAllowed(kind)) throw new BotsStandingError("BOT_CONNECTIONS_UNAVAILABLE");
       if (scope === "conversation") {
         if (this.conversation.size >= MAX_CONVERSATION) {
           const oldest = this.conversation.keys().next().value;
@@ -221,7 +221,7 @@ export class BotsStandingAnswers {
         entry.serverName === key.serverName &&
         entry.toolName === key.toolName;
       const rest = always.filter((entry) => !same(entry));
-      if (rest.length >= MAX_ALWAYS) throw new BotsStandingError("SONG_CONNECTIONS_LIMIT");
+      if (rest.length >= MAX_ALWAYS) throw new BotsStandingError("BOT_CONNECTIONS_LIMIT");
       rest.push({
         id: randomUUID(),
         dotId: key.dotId,

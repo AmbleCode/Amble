@@ -21,9 +21,9 @@ export function resolveProjectConfigFilePath(
   repoRoot: string,
   logger?: Pick<Logger, "warn">,
 ): string {
-  const [selected, ...ignored] = PROJECT_CONFIG_FILE_NAMES.filter((name) =>
-    existsSync(join(repoRoot, name)),
-  );
+  const present = PROJECT_CONFIG_FILE_NAMES.filter((name) => existsSync(join(repoRoot, name)));
+  const selected = present[0];
+  const ignored = present.slice(1);
   const rootKey = resolve(repoRoot);
   if (ignored.length > 0 && !warnedConfigRoots.has(rootKey)) {
     warnedConfigRoots.add(rootKey);

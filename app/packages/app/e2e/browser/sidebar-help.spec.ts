@@ -214,7 +214,7 @@ test.describe("compact sidebar help", () => {
     await page.getByTestId("sidebar-help-center").click();
     await expect(page.getByTestId("product-help-sheet")).toBeVisible();
     await page.getByPlaceholder("Search Amble help").fill("DOTS heading");
-    await expect(page.getByTestId("help-answer-song")).toContainText("creates a new specialist");
+    await expect(page.getByTestId("help-answer-bot")).toContainText("creates a new specialist");
     await page.getByTestId("help-center-diagnostics").click();
     await expectDiagnosticReport(page);
   });

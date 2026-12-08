@@ -26,6 +26,7 @@ export function parseReleaseArguments(args, currentVersion) {
     const arg = args[i];
     if (arg === '--') continue;
     if (arg === '--publish') options.publish = true;
+    else if (arg === '--latest') options.latest = true;
     else if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--unsigned') options.unsigned = true;
     else if (arg === '--version' || arg === '--installer') {
@@ -34,7 +35,7 @@ export function parseReleaseArguments(args, currentVersion) {
       options[arg.slice(2)] = value;
     } else
       throw new Error(
-        `Unknown argument. Use --version, --installer, --unsigned, --dry-run or --publish.`,
+        `Unknown argument. Use --version, --installer, --unsigned, --dry-run, --publish or --latest.`,
       );
   }
   if (!/^\d+\.\d+\.\d+$/.test(options.version) || options.version !== currentVersion) {
@@ -50,12 +51,23 @@ export function parseReleaseArguments(args, currentVersion) {
   return options;
 }
 
+// A PowerShell 7 caller exports its own module path, and Windows PowerShell then cannot load
+// its built-in modules. Without the variable it rebuilds its default.
+export function windowsPowerShellEnvironment(env) {
+  return Object.fromEntries(
+    Object.entries(env).filter(([name]) => name.toLowerCase() !== 'psmodulepath'),
+  );
+}
+
 function run(program, args, options = {}) {
   const result = spawnSync(program, args, {
     encoding: 'utf8',
     windowsHide: true,
     shell: false,
     ...options,
+    ...(program === 'powershell.exe'
+      ? { env: windowsPowerShellEnvironment(options.env ?? process.env) }
+      : {}),
   });
   if (result.error || result.status !== 0) {
     // Do not echo subprocess output: it may include account details or credential-bearing URLs.
@@ -233,6 +245,10 @@ export function releaseArguments(options, files) {
     `Amble ${options.version} for Windows${options.unsigned ? ' (unsigned)' : ''}`,
     '--notes-file',
     join(root, 'docs', 'releases', 'notes', `${options.version}.md`),
-    ...(options.publish ? ['--latest'] : ['--draft']),
+    ...(options.publish
+      ? options.latest
+        ? ['--latest']
+        : ['--prerelease', '--latest=false']
+      : ['--draft']),
   ];
 }

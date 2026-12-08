@@ -9,6 +9,7 @@ const fixture = vi.hoisted(() => ({
   enabled: false,
   update: vi.fn().mockResolvedValue(undefined),
 }));
+vi.mock("./availability", () => ({ COMPARE_IMPLEMENTATIONS_ENTRY_ENABLED: true }));
 vi.mock("@/hooks/use-settings", () => ({
   useAppSettings: () => ({
     settings: { compareImplementationsEnabled: fixture.enabled },

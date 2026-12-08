@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { learningStatusView } from "./learning-status";
 import { styles } from "./styles";
@@ -18,7 +18,7 @@ export function LearningStatusCard({
   start,
   notify,
 }: {
-  snapshot: SongKnowledgeSnapshot | null;
+  snapshot: BotKnowledgeSnapshot | null;
   error: string | null;
   /** Prepares an empty conversation for this Bot. Never sends anything. */
   start?: () => Promise<StartLearningResult>;
@@ -35,10 +35,10 @@ export function LearningStatusCard({
         notify(
           result === "started"
             ? k("startLearningOpened")
-            : `${k("startLearningPolicyOff")} (SONG_KNOWLEDGE_DENIED)`,
+            : `${k("startLearningPolicyOff")} (BOT_KNOWLEDGE_DENIED)`,
         ),
       )
-      .catch(() => notify(`${k("startLearningFailed")} (SONG_KNOWLEDGE_UNAVAILABLE)`))
+      .catch(() => notify(`${k("startLearningFailed")} (BOT_KNOWLEDGE_UNAVAILABLE)`))
       .finally(() => setStarting(false));
   }, [start, notify, k]);
   let detail = view.detail ? k(view.detail) : "";

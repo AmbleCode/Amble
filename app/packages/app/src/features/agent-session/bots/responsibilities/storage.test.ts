@@ -30,7 +30,7 @@ it("refuses stale writers without replacing an uncertain request", async () => {
   const { storage, drafts } = fixture();
   await drafts.write("scope", null, "original request");
   await expect(drafts.write("scope", null, "replacement request")).rejects.toThrow(
-    "SONG_RESPONSIBILITY_DRAFT_CONFLICT",
+    "BOT_RESPONSIBILITY_DRAFT_CONFLICT",
   );
   expect(storage.setItem).toHaveBeenCalledTimes(1);
   expect(await drafts.read("scope")).toBe("original request");
@@ -80,7 +80,7 @@ it("serializes a held write across two stores sharing the same native backend wi
   expect(writesWhileHeld).toBe(1);
   expect(result).toMatchObject({
     status: "rejected",
-    reason: new Error("SONG_RESPONSIBILITY_DRAFT_CONFLICT"),
+    reason: new Error("BOT_RESPONSIBILITY_DRAFT_CONFLICT"),
   });
   expect(storage.setItem).toHaveBeenCalledOnce();
   expect(await second.read("scope")).toBe("exact original uncertain request");
@@ -100,6 +100,6 @@ it("retains data when persistence reports failure after committing", async () =>
 it("fails closed on oversized saved data without deleting it", async () => {
   const { storage, drafts } = fixture();
   storage.getItem.mockResolvedValueOnce("x".repeat(256_001));
-  await expect(drafts.read("scope")).rejects.toThrow("SONG_RESPONSIBILITY_DRAFT_INVALID");
+  await expect(drafts.read("scope")).rejects.toThrow("BOT_RESPONSIBILITY_DRAFT_INVALID");
   expect(storage.setItem).not.toHaveBeenCalled();
 });

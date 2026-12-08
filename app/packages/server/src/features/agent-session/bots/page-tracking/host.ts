@@ -3,14 +3,11 @@
  * reader, the connections service, the Bot's browser (computer actions), the live-browser help request,
  * the run audit and the chat notification are all passed in by the Bots composition.
  */
+import type { BotComputerAction, BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
 import type {
-  SongComputerAction,
-  SongComputerActionResult,
-} from "@getpaseo/protocol/song-computer";
-import type {
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import type { BotsRunInitiator } from "../run-audit/index.js";
 import { BotsTrackingService, type TrackingPorts } from "./service.js";
 import { FileTrackingStore } from "./store.js";
@@ -31,13 +28,13 @@ export interface BotsTrackingHostPorts<
     resolve(agentId: string): Promise<Resolved | null>;
     action(
       resolved: Resolved,
-      action: SongComputerAction,
+      action: BotComputerAction,
       signal: AbortSignal,
-    ): Promise<SongComputerActionResult>;
+    ): Promise<BotComputerActionResult>;
   };
   /** The Connections service with Owner access bound by the composition. */
   connections: {
-    execute(request: SongConnectionsRequest, signal: AbortSignal): Promise<SongConnectionsResult>;
+    execute(request: BotConnectionsRequest, signal: AbortSignal): Promise<BotConnectionsResult>;
   };
   /** The existing live-browser help request (the Owner signs in in the Bot's browser view). */
   requestHelp(botId: string, initiator: BotsRunInitiator, reason: string): Promise<void>;

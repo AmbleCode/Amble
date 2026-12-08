@@ -81,7 +81,7 @@ export function useCheckIns(input: {
   const { serverId, agentId, active, chat, dot, withResults = true } = input;
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
-  const supported = useHostFeature(serverId, "songRuntime");
+  const supported = useHostFeature(serverId, "botRuntime");
   const [phase, setPhase] = useState<Phase>("loading");
   const [entries, setEntries] = useState<CheckInEntry[]>([]);
   const [hidden, setHidden] = useState(0);
@@ -205,7 +205,7 @@ export function useCheckIns(input: {
             throw new Error("CHECK_IN_INVALID");
           if (draft.trigger === "source") throw new Error("CHECK_IN_INVALID");
           const target = botsConversationTarget(chat, dot);
-          if (!target) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+          if (!target) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
           // One check-in per subject on a chat. Read the host's current list rather than trusting
           // what is on screen, and hold a lock so two cards cannot both pass the check.
           lockKey = `${serverId}:${agentId}:${checkInSubjectKey(draft.subject)}`;
@@ -225,7 +225,7 @@ export function useCheckIns(input: {
             isCurrent,
           });
           await prepareBotsSchedule(target, { validate: async () => validated });
-          if (!isCurrent()) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+          if (!isCurrent()) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
           const manual = draft.trigger === "manual";
           // A manual check-in is saved paused. The create call needs some cadence; it is paused at
           // once and rolled back if that fails, so it never fires on its own.

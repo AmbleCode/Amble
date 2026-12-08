@@ -75,6 +75,36 @@ describe("built-in file panels", () => {
     expect(candidateIds({ path: "report.pdf.txt", kind: "text" })).toEqual(["builtin:source"]);
   });
 
+  it("opens office, Apple, spreadsheet and e-book documents in their readers", () => {
+    const documents = [
+      ["proposal.docx", "builtin:office"],
+      ["legacy-unicode.doc", "builtin:office"],
+      ["report.odt", "builtin:office"],
+      ["memo.rtf", "builtin:office"],
+      ["roadmap.pptx", "builtin:office"],
+      ["legacy-slides.ppt", "builtin:office"],
+      ["roadmap.odp", "builtin:office"],
+      ["notes.pages", "builtin:apple"],
+      ["presentation.key", "builtin:apple"],
+      ["presentation.keynote", "builtin:apple"],
+      ["budget.xlsx", "builtin:spreadsheet"],
+      ["budget.xls", "builtin:spreadsheet"],
+      ["budget.xlsm", "builtin:spreadsheet"],
+      ["budget.xlsb", "builtin:spreadsheet"],
+      ["budget.numbers", "builtin:spreadsheet"],
+      ["budget.ods", "builtin:spreadsheet"],
+      ["budget.csv", "builtin:spreadsheet"],
+      ["budget.tsv", "builtin:spreadsheet"],
+      ["field-guide.epub", "builtin:ebook"],
+    ] as const;
+    for (const [path, panel] of documents) {
+      for (const kind of ["binary", "text"] as const) {
+        expect(candidateIds({ path, kind })).toEqual([panel]);
+        expect(panelId({ path, kind })).toBe(panel);
+      }
+    }
+  });
+
   it("keeps a plugin PDF panel beside the built-in, and a remembered choice of it", () => {
     const pluginPdf: FilePanelCandidate = { ...richMarkdown, files: { extensions: ["pdf"] } };
     const candidates = filePanelCatalog([pluginPdf]);

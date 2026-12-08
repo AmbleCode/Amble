@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { ScheduleCadence, StoredSchedule } from "@getpaseo/protocol/schedule/types";
@@ -22,7 +23,7 @@ import type { BotsRunAuditService } from "../run-audit/index.js";
 import { writeJsonFileAtomic } from "../../../../server/atomic-file.js";
 import { computeNextRunAt } from "../../../../server/schedule/cron.js";
 
-const RESPONSIBILITY_PREFIX = "song-responsibility-";
+const RESPONSIBILITY_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
 /** Who asked for a manual run. Supplied by host code, never by a tool argument or prompt. */
 export type ManualRunInitiator = "person" | "agent" | "webhook";
@@ -61,7 +62,7 @@ export interface ScheduleChordsGuard {
   forget(scheduleId: string): Promise<void>;
   /**
    * Audit start row. Rejecting means the run must not start; an audit-store failure rejects
-   * with `SONG_RUN_AUDIT_UNAVAILABLE` and is not counted as a schedule failure.
+   * with `BOT_RUN_AUDIT_UNAVAILABLE` and is not counted as a schedule failure.
    */
   beforeRun(
     schedule: StoredSchedule,
@@ -154,7 +155,7 @@ export function createFileChordsScheduleGuardStore(directory: string): ChordsSch
 }
 
 export interface ChordsScheduleGuardOptions {
-  /** Membership owner (`BotsRuntimeService.isSongAgent`). Unreadable = not a Chords agent. */
+  /** Membership owner (`BotsRuntimeService.isBotAgent`). Unreadable = not a Chords agent. */
   isChordsAgent(agentId: string): Promise<boolean>;
   store: ChordsScheduleGuardStore;
   /** Visible notice in the bot's own conversation (first failure, auto-pause). */
@@ -400,7 +401,7 @@ export function createChordsScheduleGuard(
           await options
             .notify(
               schedule.target.agentId,
-              "A scheduled run did not start because the run audit could not be written. Check the host's disk space and the song/audit folder.",
+              "A scheduled run did not start because the run audit could not be written. Check the host's disk space and the bot/audit folder.",
             )
             .catch(() => undefined);
         }

@@ -271,10 +271,10 @@ async function fixture(
         clientMessageId: randomUUID(),
         goalUserRequest: true,
       }),
-    notices: () =>
-      manager
-        .getTimeline(agent.id)
-        .flatMap((item) => (item.type === "notification" ? [item.message] : [])),
+    notices: async () =>
+      (await manager.getTimeline(agent.id)).flatMap((item) =>
+        item.type === "notification" ? [item.message] : [],
+      ),
     background: () =>
       manager.listAgentBackgroundWork(agent.id).filter((item) => item.kind === "auto-restart"),
   };
@@ -295,7 +295,7 @@ test.each(["routing", "automatic"] as const)(
       target: { type: "agent", agentId: f.agentId },
       maxRuns: 1,
     });
-    expect(f.notices()).toContain(
+    expect(await f.notices()).toContain(
       "Auto Restart: will continue at 3:00 PM on Gemini Key. Choose Cancel above the message box to stop it.",
     );
     expect(f.background()).toEqual([
@@ -436,7 +436,7 @@ test.each(["routing", "automatic"] as const)(
     await expect(f.send()).rejects.toThrow();
     expect(await f.pending()).toEqual([]);
     expect(f.background()).toEqual([]);
-    expect(f.notices().some((notice) => notice.startsWith("Auto Restart:"))).toBe(false);
+    expect((await f.notices()).some((notice) => notice.startsWith("Auto Restart:"))).toBe(false);
   },
 );
 
@@ -492,5 +492,7 @@ test("it stops after repeated continuations that each hit a limit again", async 
     await f.schedules().tick();
   }
   expect(await f.pending()).toEqual([]);
-  expect(f.notices().some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(true);
+  expect((await f.notices()).some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(
+    true,
+  );
 });

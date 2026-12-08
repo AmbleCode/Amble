@@ -5,10 +5,10 @@ registered project/workspace, grant and project review source owners. Bootstrap
 injects it once using `AgentManager.setRunEvidenceAdmission` or the constructor's
 `runEvidenceAdmission` option. Bootstrap disposes the helper with the host.
 
-The existing foreground start path prepares a source receipt after Goal/Song
+The existing foreground start path prepares a source receipt after Goal/Bot
 prompt preparation and before the final request/cloud guards and native
 `startTurn`. The actual pending-run token is the same host-only identity supplied
-to Song preparation. Only a successful native acknowledgement with its exact
+to Bot preparation. Only a successful native acknowledgement with its exact
 turn ID accepts a receipt. Rejection, cancellation, a replaced session or a lost
 grant cannot create one. No token or lease is sent to a provider or client.
 
@@ -39,14 +39,14 @@ This is input source evidence. Later coding edits make it stale against the next
 authorized current source read. It is never a final output/check receipt or a
 per-tool event source. Historical runs without a receipt stay unknown.
 
-| Retained behavior                            | Owner / entry                                  | Verification                               |
-| -------------------------------------------- | ---------------------------------------------- | ------------------------------------------ |
-| Foreground admission and native cancellation | Existing AgentManager run owner                | Real Manager integration cases             |
-| Song prompt/snapshot run binding             | Existing Song admission, same native run token | Exact token test                           |
-| Request and cloud permission checks          | Final existing guards before native dispatch   | Grant/cloud denial cases                   |
-| Project source and policy                    | Existing project review source owner           | Injected unavailable/read/revocation tests |
-| Input freshness and historical unknown       | Run evidence service compares current source   | Runtime source lookup tests                |
-| Placement generation and session isolation   | Captured resolver plus exact receipt lookup    | ABA/turn/token/scope denial tests          |
+| Retained behavior                            | Owner / entry                                 | Verification                               |
+| -------------------------------------------- | --------------------------------------------- | ------------------------------------------ |
+| Foreground admission and native cancellation | Existing AgentManager run owner               | Real Manager integration cases             |
+| Bot prompt/snapshot run binding              | Existing Bot admission, same native run token | Exact token test                           |
+| Request and cloud permission checks          | Final existing guards before native dispatch  | Grant/cloud denial cases                   |
+| Project source and policy                    | Existing project review source owner          | Injected unavailable/read/revocation tests |
+| Input freshness and historical unknown       | Run evidence service compares current source  | Runtime source lookup tests                |
+| Placement generation and session isolation   | Captured resolver plus exact receipt lookup   | ABA/turn/token/scope denial tests          |
 
 Tests use in-memory provider sessions. They do not qualify an installed runtime,
 atomic filesystem snapshot, remote peer or release.

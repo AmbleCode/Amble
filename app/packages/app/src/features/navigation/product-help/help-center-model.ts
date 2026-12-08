@@ -21,7 +21,7 @@ export const HELP_TOPIC_ARTICLES = {
   connections: ["connect", "connection-methods", "reconnect", "viewer", "access"],
   projects: ["project", "workspace", "workspace-start", "archive"],
   agents: ["chat", "ai", "models", "permissions", "task-modes", "subagents", "usage"],
-  song: ["song", "song-settings", "spaces", "song-pages", "song-knowledge", "song-research"],
+  bot: ["bot", "bot-settings", "spaces", "bot-pages", "bot-knowledge", "bot-research"],
   apps: ["preview", "preview-controls", "sharing", "publish", "remote-desktop", "remote-allowance"],
   files: ["files", "changes", "github", "terminal"],
   activity: ["activity", "schedules", "notifications", "tasks", "board"],

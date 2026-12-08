@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -93,6 +94,22 @@ export default function contribute() { void payload; return () => {}; }`,
     pluginsEnabled: false,
     builtinPlugins: new BuiltinPluginLoader(root, ["large"]),
   });
+  // Bundled plugins compile in the background so a slow first start does not hold the daemon.
+  // Wait on a throwaway client: the measured client would otherwise cache the bundle early.
+  const warmup = new DaemonClient({
+    url: `ws://127.0.0.1:${daemon.port}/ws`,
+    appVersion: "0.9.2",
+  });
+  try {
+    await warmup.connect();
+    await expect
+      .poll(async () => (await warmup.getPluginCatalog()).map((plugin) => plugin.id), {
+        timeout: 30_000,
+      })
+      .toEqual(["large"]);
+  } finally {
+    await warmup.close();
+  }
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.9.2" });
   const responseBytes: number[] = [];
   const unsubscribe = client.subscribeRawMessages((message) => {
@@ -117,7 +134,7 @@ export default function contribute() { void payload; return () => {}; }`,
   }
 }, 60_000);
 
-test("directory, Git, and npm installs reject a built-in ID", async () => {
+test("directory, Git, and npm installs reject a reserved ID", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "paseo-builtin-install-"));
   roots.push(root);
   const directory = await fixture(root, "reserved");
@@ -165,6 +182,13 @@ test("directory, Git, and npm installs reject a built-in ID", async () => {
     await expect(
       client.installPluginSource({ source: "npm:unused-fixture", id: "reserved" }),
     ).rejects.toThrow(/reserved for a built-in/);
+    // "paseo/<panel>" names Amble's own panels, so no plugin can take the id.
+    await expect(client.installDirectoryPlugin(gitDirectory, "paseo")).rejects.toThrow(
+      /reserved for Paseo/,
+    );
+    await expect(
+      client.installPluginSource({ source: "npm:unused-fixture", id: "paseo" }),
+    ).rejects.toThrow(/reserved for Paseo/);
     expect(await client.listPlugins()).toEqual([]);
   } finally {
     await client.close();

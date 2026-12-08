@@ -369,6 +369,9 @@ for (const theme of ["light", "dark"] as const) {
     fixture.theme = theme;
     await page.viewport(1280, 900);
     document.body.style.background = theme === "dark" ? "#09090b" : "#fff";
+    // A pointer user opens the sheet. Without this, the keyboard steps of the previous case leave
+    // keyboard modality set, and the sheet's initial focus rightly shows the Close tooltip.
+    window.dispatchEvent(new PointerEvent("pointerdown"));
     const listDirectory = vi.fn();
     const onUse = vi.fn();
     mount(

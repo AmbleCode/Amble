@@ -32,7 +32,7 @@ export const BotsComputerSourceSchema = z.discriminatedUnion("kind", [
       .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
   }),
   z.strictObject({ kind: z.literal("device-browser"), browserId: id }),
-  // COMPAT(songHostBrowser): the host's own headless browser; the tab is opened at grant time.
+  // COMPAT(botHostBrowser): the host's own headless browser; the tab is opened at grant time.
   z.strictObject({ kind: z.literal("host-browser") }),
 ]);
 /** A saved destination only. Current host/source permissions are never persisted here. */
@@ -146,8 +146,8 @@ export const DotChatSchema = z.strictObject({
   /** Device-local archive mirror. The host archive is authoritative; this keeps selection off it. */
   archivedAt: timestamp.optional(),
 });
-export const SONG_REMOVED_DOTS_LIMIT = 32;
-export const SONG_KEPT_DOTS_LIMIT = 64;
+export const BOT_REMOVED_DOTS_LIMIT = 32;
+export const BOT_KEPT_DOTS_LIMIT = 64;
 export const DotsDataSchema = z.strictObject({
   version: z.literal(1),
   spaces: z.array(SpaceSchema).max(64),
@@ -168,7 +168,7 @@ export const DotsDataSchema = z.strictObject({
   messageOrder: z.array(z.string().min(3).max(140)).max(128).optional(),
   chats: z.array(DotChatSchema).max(512).default([]),
   /** Receipts prevent a removed device copy from being silently imported again. */
-  hostSongImports: z.array(z.string().min(1).max(512)).max(512).optional(),
+  hostBotImports: z.array(z.string().min(1).max(512)).max(512).optional(),
   /**
    * Device-local: the computer a person moved a Bot to from its settings, and when. It wins until a
    * chat is created after that time (see `resolveDotComputerServerId`), so it never sticks over a chat
@@ -179,10 +179,10 @@ export const DotsDataSchema = z.strictObject({
   /** Bots removed on this device, newest first, so Memories & research can restore them. */
   removedDots: z
     .array(z.strictObject({ dot: DotSchema, removedAt: timestamp }))
-    .max(SONG_REMOVED_DOTS_LIMIT)
+    .max(BOT_REMOVED_DOTS_LIMIT)
     .optional(),
   /** Device-local: Bots the person restored, newest first. Automatic cleanup leaves them alone. */
-  keptDotIds: z.array(id).max(SONG_KEPT_DOTS_LIMIT).optional(),
+  keptDotIds: z.array(id).max(BOT_KEPT_DOTS_LIMIT).optional(),
 });
 export type Dot = z.infer<typeof DotSchema>;
 export type BotsProject = z.infer<typeof BotsProjectSchema>;
@@ -218,7 +218,7 @@ export type BotsComputerBinding = z.infer<typeof BotsComputerBindingSchema>;
 export type BotsComputerSource = z.infer<typeof BotsComputerSourceSchema>;
 export type BotsProvenance = z.infer<typeof BotsProvenanceSchema>;
 
-export const SONG_CAPABILITIES = ["research", "memory", "connectedApps", "learning"] as const;
+export const BOT_CAPABILITIES = ["research", "memory", "connectedApps", "learning"] as const;
 export function emptyBotsPolicy(): BotsCapabilityPolicy {
   return { research: false, memory: false, connectedApps: false, learning: false };
 }
@@ -235,7 +235,7 @@ export function effectiveBotsPolicy(
   dot: Dot,
 ): BotsCapabilityPolicy {
   const policy = emptyBotsPolicy();
-  for (const key of SONG_CAPABILITIES)
+  for (const key of BOT_CAPABILITIES)
     policy[key] = data.policy?.[key] === true && dot.policy?.[key] === true;
   return policy;
 }
@@ -428,7 +428,7 @@ export function readBotsLocation(href: string): BotsLocation | null {
         spaceId: id.parse(decodeURIComponent(legacy[1])),
         ...(legacy[2] ? { pageId: id.parse(decodeURIComponent(legacy[2])) } : {}),
       };
-    const url = new URL(href, "https://song.invalid");
+    const url = new URL(href, "https://bot.invalid");
     if (url.pathname !== "/dots") return null;
     const spaceId = url.searchParams.get("space");
     const pageId = url.searchParams.get("page");
@@ -499,7 +499,7 @@ const KEPT_SCALARS = [
   "layout",
   "sort",
   "messageOrder",
-  "hostSongImports",
+  "hostBotImports",
   "runsOn",
   "policy",
   "removedDots",
@@ -523,19 +523,22 @@ export function recoverDotsData(value: unknown): DotsData | null {
     let spaceId = dot.spaceId !== null && spaceIds.has(dot.spaceId) ? dot.spaceId : null;
     let authorizedSpaceIds: string[] | undefined;
     if (dot.authorizedSpaceIds !== undefined) {
-      authorizedSpaceIds = [...new Set(dot.authorizedSpaceIds)].filter((id) => spaceIds.has(id));
+      authorizedSpaceIds = [...new Set(dot.authorizedSpaceIds)].filter((spaceIdCandidate) =>
+        spaceIds.has(spaceIdCandidate),
+      );
       if (spaceId !== null && !authorizedSpaceIds.includes(spaceId)) spaceId = null;
     }
     const { authorizedSpaceIds: _dropped, ...rest } = dot;
-    return { ...rest, spaceId, ...(authorizedSpaceIds ? { authorizedSpaceIds } : {}) };
+    return Object.assign({}, rest, { spaceId }, authorizedSpaceIds ? { authorizedSpaceIds } : {});
   });
   const dotIds = new Set(dots.map((dot) => dot.id));
 
-  const projects = salvageRows(raw.projects, BotsProjectSchema, 64).map((project) => ({
-    ...project,
-    spaceId: project.spaceId !== null && spaceIds.has(project.spaceId) ? project.spaceId : null,
-    dotIds: [...new Set(project.dotIds)].filter((id) => dotIds.has(id)),
-  }));
+  const projects = salvageRows(raw.projects, BotsProjectSchema, 64).map((project) =>
+    Object.assign({}, project, {
+      spaceId: project.spaceId !== null && spaceIds.has(project.spaceId) ? project.spaceId : null,
+      dotIds: [...new Set(project.dotIds)].filter((dotIdCandidate) => dotIds.has(dotIdCandidate)),
+    }),
+  );
 
   const pages = salvageRows(raw.pages, PageSchema, 256).filter((page) =>
     spaceIds.has(page.spaceId),
@@ -567,8 +570,8 @@ export function recoverDotsData(value: unknown): DotsData | null {
     const parsed = DotsDataSchema.shape[key].safeParse(raw[key]);
     if (parsed.success && parsed.data !== undefined) candidate[key] = parsed.data;
   }
-  const exists = (rows: ReadonlyArray<{ id: string }>, id: unknown) =>
-    typeof id === "string" && rows.some((row) => row.id === id);
+  const exists = (rows: ReadonlyArray<{ id: string }>, candidateId: unknown) =>
+    typeof candidateId === "string" && rows.some((row) => row.id === candidateId);
   if (!exists(spaces, candidate.selectedSpaceId)) candidate.selectedSpaceId = null;
   if (!exists(dots, candidate.selectedDotId)) candidate.selectedDotId = null;
   if (!exists(pages, candidate.selectedPageId)) candidate.selectedPageId = null;

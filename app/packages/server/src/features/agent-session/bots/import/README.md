@@ -1,6 +1,6 @@
 # Bot package preview
 
-Owner-only `song.bot-import` (ADR-0319). Preview only; it creates nothing.
+Owner-only `bot.bot-import` (ADR-0319). Preview only; it creates nothing.
 
 - Input is JSON text bounded at 400 KB of UTF-8, parsed with a strict `amble.bot-package/1` schema.
   Unknown keys are rejected rather than guessed at.

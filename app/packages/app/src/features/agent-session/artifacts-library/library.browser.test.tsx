@@ -53,6 +53,9 @@ vi.mock("@/stores/session-store", async () => {
         id,
         {
           client: fixture,
+          // Attachment garbage collection reads the session's stream maps.
+          agentStreamTail: new Map(),
+          agentStreamHead: new Map(),
           serverInfo: {
             features: {
               uploadDownload: true,
@@ -292,7 +295,9 @@ test.each([
 );
 vi.mock("react-native-svg", async () => ({
   // The shared stand-in supplies every element the app uses; the web elements replace what they have.
-  ...(await import("../../../../test-stubs/react-native-svg")),
+  // The global alias points react-native-svg at this stand-in, so a plain import inside this mock
+  // resolves back to the mock and never settles. Read the real module instead.
+  ...(await vi.importActual<Record<string, unknown>>("../../../../test-stubs/react-native-svg")),
   ...(await vi.importActual<typeof import("react-native-svg")>(
     "react-native-svg/lib/module/elements.web.js",
   )),
@@ -328,6 +333,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRegistryLoaded: () => fixture.registryLoaded,
   useHosts: () => fixture.hosts,
   useHostRuntimeIsConnected: () => fixture.online,
+  useHostRuntimeConnectionStatus: () => (fixture.online ? "online" : "offline"),
   getHostRuntimeStore: () => fixture.runtime,
   isHostRuntimeConnected: (snapshot: { connectionStatus: string }) =>
     snapshot.connectionStatus === "online",
@@ -344,7 +350,10 @@ vi.mock("@/workspace/clear-agent-attention", () => ({ clearAgentAttentionOnSelec
 vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: undefined }) }));
 // The shared alias draws no native sheet; a compact published item opens in the installed web sheet.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => false,
+  useLocalDaemonServerId: () => null,
+}));
 vi.mock("@/constants/layout", async (original) => {
   const { useWindowDimensions } = await import("react-native");
   return {

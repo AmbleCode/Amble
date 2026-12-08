@@ -18,7 +18,7 @@ function result(record: AppBuildRecord | null | undefined) {
 interface AppBuildToolDependencies {
   registerTool: (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler">,
+    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
     handler: PaseoToolDefinition["handler"],
   ) => void;
   resolveCaller: () => { id: string; workspaceId?: string; labels: Record<string, string> } | null;

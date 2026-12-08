@@ -1,9 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type {
-  SongBotDocument,
-  SongBotsRequest,
-  SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+import type { BotDocument, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
 import { emptyDotsData } from "../model";
 import { createDotsRepository, DOTS_STORAGE_KEY } from "../repository";
 import { createHostSyncController, type HostSyncCache } from "./controller";
@@ -17,15 +13,15 @@ const bot = (id: string, home: string, name = id) => ({
   spaceId: null,
   computerBinding: { serverId: home, workspaceId: null, source: null },
 });
-const holding = (...bots: ReturnType<typeof bot>[]): SongBotDocument => ({
+const holding = (...bots: ReturnType<typeof bot>[]): BotDocument => ({
   ...emptyHostDocument(),
   bots,
 });
 
-function computer(document: SongBotDocument) {
+function computer(document: BotDocument) {
   let state = { type: "document" as const, generation: 1, document };
   return {
-    request: async (input: SongBotsRequest): Promise<SongBotsResult> => {
+    request: async (input: BotsRequest): Promise<BotsResult> => {
       if (input.action === "save") {
         if (input.expectedGeneration !== state.generation)
           return { type: "conflict", generation: state.generation };
@@ -39,7 +35,7 @@ function computer(document: SongBotDocument) {
     },
     names: () => state.document.bots.map((row) => row.name).sort(),
     generation: () => state.generation,
-    change(next: SongBotDocument) {
+    change(next: BotDocument) {
       state = { type: "document", generation: state.generation + 1, document: next };
     },
   };
@@ -47,7 +43,7 @@ function computer(document: SongBotDocument) {
 
 interface Upgrade {
   data: unknown;
-  synced: Record<string, SongBotDocument>;
+  synced: Record<string, BotDocument>;
 }
 async function device(computers: Record<string, ReturnType<typeof computer>>, upgrade?: Upgrade) {
   vi.useFakeTimers();

@@ -4,10 +4,10 @@ import { ShieldCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type {
-  SongConnectionAction,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionAction,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup } from "./answer-group";
 import type { Theme } from "@/styles/theme";
@@ -29,7 +29,7 @@ const POLL_MS = 10_000;
 const expiryFormat = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 
 export interface ConnectionCardPorts {
-  request(serverId: string, request: SongConnectionsRequest): Promise<SongConnectionsResult>;
+  request(serverId: string, request: BotConnectionsRequest): Promise<BotConnectionsResult>;
   askAgain(serverId: string, agentId: string, message: string): Promise<void>;
   now(): number;
 }
@@ -40,7 +40,7 @@ const defaultPorts: ConnectionCardPorts = {
     // Loaded on use so a card that is only drawn never pulls the runtime in with it.
     const { getHostRuntimeStore } = await import("@/runtime/host-runtime");
     const client = getHostRuntimeStore().getClient(serverId);
-    if (!client) throw new Error("SONG_CAPABILITY_UNAVAILABLE");
+    if (!client) throw new Error("BOT_CAPABILITY_UNAVAILABLE");
     await client.sendAgentMessage(agentId, message, {
       messageId: crypto.randomUUID(),
       images: [],
@@ -116,11 +116,11 @@ export function ConnectionActionCard({
   ports?: ConnectionCardPorts;
 }): ReactElement {
   const { t } = useTranslation();
-  const [action, setAction] = useState<SongConnectionAction | null>(null);
+  const [action, setAction] = useState<BotConnectionAction | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [decided, setDecided] = useState<{
     answer: ConnectionAnswer | "deny";
-    action: SongConnectionAction | null;
+    action: BotConnectionAction | null;
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -140,13 +140,13 @@ export function ConnectionActionCard({
       });
       // A late answer never lands on a different host or request.
       if (current.current !== asking) return;
-      if (result.type !== "action") throw new Error("SONG_CONNECTIONS_UNKNOWN");
+      if (result.type !== "action") throw new Error("BOT_CONNECTIONS_UNKNOWN");
       setAction(result.action);
       setReadError(null);
       setNow(ports.now());
     } catch (caught) {
       if (current.current !== asking) return;
-      setReadError(failureCode(caught, "SONG_CONNECTIONS_UNAVAILABLE"));
+      setReadError(failureCode(caught, "BOT_CONNECTIONS_UNAVAILABLE"));
     }
   }, [ports, serverId, held.target, held.actionId, key]);
 
@@ -186,7 +186,7 @@ export function ConnectionActionCard({
         setDecided({ answer: choice, action: result.type === "action" ? result.action : null });
       } catch (caught) {
         if (current.current !== key) return;
-        setError(failureCode(caught, "SONG_CONNECTIONS_UNAVAILABLE"));
+        setError(failureCode(caught, "BOT_CONNECTIONS_UNAVAILABLE"));
         // A stale or expired record is gone or changed on the host; show what it says now.
         void refresh();
       } finally {
@@ -208,7 +208,7 @@ export function ConnectionActionCard({
       setAsked("sent");
     } catch (caught) {
       setAsked("idle");
-      setError(failureCode(caught, "SONG_ASK_AGAIN_FAILED"));
+      setError(failureCode(caught, "BOT_ASK_AGAIN_FAILED"));
     }
   }, [ports, serverId, agentId]);
   const askAgain = useCallback(() => void askAgainNow(), [askAgainNow]);

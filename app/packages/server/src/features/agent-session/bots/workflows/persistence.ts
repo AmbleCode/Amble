@@ -35,23 +35,23 @@ export class FileBotsWorkflowsPersistence implements BotsWorkflowsPersistence {
   async load() {
     try {
       if (statSync(this.file).size > 8 * 1024 * 1024)
-        throw new BotsWorkflowsError("SONG_WORKFLOWS_LIMIT");
+        throw new BotsWorkflowsError("BOT_WORKFLOWS_LIMIT");
       ensurePrivateFile(this.file);
       return JSON.parse(readFileSync(this.file, "utf8")) as unknown;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
     }
   }
   async save(state: BotsWorkflowsState) {
     const serialized = JSON.stringify(BotsWorkflowsStateSchema.parse(state));
     if (Buffer.byteLength(serialized) > 8 * 1024 * 1024)
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_LIMIT");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_LIMIT");
     writePrivateFileAtomicSync(this.file, serialized);
   }
   private retirementFile(kind: BotsSlackRetirement["kind"], id: string) {
     if ((kind !== "agent" && kind !== "creation" && kind !== "binding") || !id || id.length > 160)
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_INVALID");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_INVALID");
     const digest = createHash("sha256")
       .update(JSON.stringify([kind, id]))
       .digest("hex");
@@ -89,7 +89,7 @@ export class FileBotsWorkflowsPersistence implements BotsWorkflowsPersistence {
       return record;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
     } finally {
       if (fd !== undefined) closeSync(fd);
     }
@@ -99,13 +99,13 @@ export class FileBotsWorkflowsPersistence implements BotsWorkflowsPersistence {
     const existing = await this.loadRetirement(record.kind, record.id);
     if (existing) {
       if (JSON.stringify(existing) !== JSON.stringify(record))
-        throw new BotsWorkflowsError("SONG_WORKFLOWS_CONFLICT");
+        throw new BotsWorkflowsError("BOT_WORKFLOWS_CONFLICT");
       return;
     }
     ensurePrivateDirectory(this.directory);
     const directory = lstatSync(this.directory);
     if (!directory.isDirectory() || directory.isSymbolicLink())
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
     let fd: number | undefined;
     try {
       fd = openSync(
@@ -117,10 +117,10 @@ export class FileBotsWorkflowsPersistence implements BotsWorkflowsPersistence {
       fsyncSync(fd);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST")
-        throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+        throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
       const raced = await this.loadRetirement(record.kind, record.id);
       if (JSON.stringify(raced) !== JSON.stringify(record))
-        throw new BotsWorkflowsError("SONG_WORKFLOWS_CONFLICT");
+        throw new BotsWorkflowsError("BOT_WORKFLOWS_CONFLICT");
     } finally {
       if (fd !== undefined) closeSync(fd);
     }

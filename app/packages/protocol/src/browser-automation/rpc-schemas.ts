@@ -63,7 +63,7 @@ export const BROWSER_AUTOMATION_COMMAND_NAMES = [
   "scroll",
   "resize",
   "close_tab",
-  // COMPAT(songLiveBrowser): daemon-issued only (never an agent tool); older hosts omit them.
+  // COMPAT(botLiveBrowser): daemon-issued only (never an agent tool); older hosts omit them.
   "live_frame",
   "live_input",
 ] as const;

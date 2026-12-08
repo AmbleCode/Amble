@@ -2,7 +2,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { openSettings } from "./app";
 import { clickSettingsBackToWorkspace, openSettingsSection } from "./settings";
-import { runWorkspaceActionFromCommandCenter } from "./command-center-workspace-actions";
+
 import { runWorkspaceAction } from "./workspace-actions";
 import { seedMockAgentWorkspace, type MockAgentWorkspace } from "./mock-agent";
 import { loadSessionMessageReaders } from "./new-workspace";

@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { expect, onTestFailed, onTestFinished, test, vi } from "vitest";
 import {
-  SongResponsibilitiesResultSchema,
-  type SongResponsibility,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesResultSchema,
+  type BotResponsibility,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../../server/agent/agent-storage.js";
-import { AgentDurableTimelineStore } from "../../../../server/agent/agent-durable-timeline-store.js";
+import { AgentTimeline } from "../../../../server/agent/timeline/index.js";
 import type { PaseoToolDefinition, PaseoToolResult } from "../../../../server/agent/tools/types.js";
 import { createPaseoToolCatalog } from "../../../../server/agent/tools/paseo-tools.js";
 import { ScheduleService } from "../../../../server/schedule/service.js";
@@ -38,11 +38,11 @@ import { FileBotsConnectionsPersistence, BotsConnectionsService } from "../conne
  * Source-enabled cases use a scripted transport, never an external account.
  * No scheduler start(), daemon, listener or provider transport. */
 async function integrationFixture(localOwner = false, connectedSources = false) {
-  const home = await mkdtemp(join(tmpdir(), "amble-song-host-integration-"));
+  const home = await mkdtemp(join(tmpdir(), "amble-bot-host-integration-"));
   const logger = createTestLogger();
   const cwd = join(home, "workspace");
   await mkdir(cwd);
-  const timeline = new AgentDurableTimelineStore(join(home, "timeline.sqlite"));
+  const timeline = new AgentTimeline();
   let host: Awaited<ReturnType<typeof createBotsResponsibilitiesHost>> | undefined;
   let schedules: ScheduleService | undefined;
   let delivery: ReturnType<typeof createBotsResponsibilityDelivery> | undefined;
@@ -76,6 +76,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
   const scriptFailures: unknown[] = [];
   const starts = vi.fn();
   const attention: string[] = [];
+  const announced = new Map<string, number | null>();
   const storage = new AgentStorage(join(home, "agents"), logger);
   const manager = new AgentManager({
     clients: {
@@ -96,12 +97,20 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
       }),
     },
     registry: storage,
-    durableTimelineStore: timeline,
+    timeline,
     logger,
-    onAgentAttention: (event) => attention.push(event.reason),
+    onAgentAttention: (event) => {
+      // The manager announces an unread finish again each time the agent finishes while it is
+      // still unread; the notifier tells the person once per unread finish (its timestamp).
+      // Count what the person is told: a repeat of the same unread finish is not a new one.
+      const at = event.attentionTimestamp?.getTime() ?? null;
+      if (event.reason === "finished" && at !== null && announced.get(event.agentId) === at) return;
+      announced.set(event.agentId, at);
+      attention.push(event.reason);
+    },
   });
   onTestFailed(() => {
-    console.error("SONG_HOST_INTEGRATION_STAGE", {
+    console.error("BOT_HOST_INTEGRATION_STAGE", {
       stages,
       starts: starts.mock.calls.length,
       pending: pending.size,
@@ -147,10 +156,10 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     }
     await manager.flushForShutdown();
     await storage.flush();
-    timeline.close();
+    await timeline.close();
     if (
       dirname(home) !== resolve(tmpdir()) ||
-      !basename(home).startsWith("amble-song-host-integration-")
+      !basename(home).startsWith("amble-bot-host-integration-")
     )
       throw new Error("Invalid temporary integration target");
     await rm(home, { recursive: true, force: true });
@@ -222,7 +231,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
   });
   runtime = new BotsRuntimeService({
     persistence: new FileBotsRuntimePersistence(join(home, "runtime")),
-    isSongAgent: async (_ownerId, id) => id === agent.id,
+    isBotAgent: async (_ownerId, id) => id === agent.id,
   });
   await runtime.enrollAgent(owner, agent.id, "dot");
   let now = new Date();
@@ -247,7 +256,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
       (await observe("delivery.readCommitted", () => manager.readCommittedTimeline(id))).rows,
     append: (id, item) => observe("delivery.append", () => manager.appendTimelineItem(id, item)),
     attention: (id, input) =>
-      observe("delivery.attention", () => manager.raiseSongResponsibilityAttention(id, input)),
+      observe("delivery.attention", () => manager.raiseBotResponsibilityAttention(id, input)),
   });
   const noSource = vi.fn(async () => {
     throw new Error("Source-free task must not use Connections authority");
@@ -257,7 +266,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     return { permissions: ["daemon.manage", "automation.manage", "workspace.write"] };
   });
   const sourceTarget = { agentId: agent.id, dotId: "dot", workspaceId: "workspace" };
-  let source: import("@getpaseo/protocol/song-connections").SongConnectionMonitorSource | undefined;
+  let source: import("@getpaseo/protocol/bot-connections").BotConnectionMonitorSource | undefined;
   if (connectedSources) {
     // Scripted source transport and native attestation. These are test ports,
     // not evidence of a configured external account or a real provider adapter.
@@ -409,9 +418,9 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
           providerSnapshotManager: createProviderSnapshotManagerStub().manager,
           logger,
           callerAgentId: agent.id,
-          songRuntime: runtime,
-          songResponsibilities: host.tools,
-          songConnections: {
+          botRuntime: runtime,
+          botResponsibilities: host.tools,
+          botConnections: {
             service: connections,
             resolveAccess: async (id) => {
               if (id !== agent.id) return null;
@@ -427,7 +436,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
                 : null;
             },
           },
-          assertSongResponsibilityToolDispatch: (id, name, input) =>
+          assertBotResponsibilityToolDispatch: (id, name, input) =>
             assertBotsResponsibilityToolDispatch(host!, id, name, input),
         })
       : null;
@@ -585,7 +594,7 @@ test.each(["quiet", "final"] as const)(
     });
     const notifications = () =>
       f.timeline
-        .getCommittedRows(f.agent.id)
+        .readRows({ agentId: f.agent.id })
         .then((rows) => rows.filter((row) => row.item.type === "notification"));
     const rows = await notifications();
     expect(rows).toHaveLength(1);
@@ -679,7 +688,7 @@ test("a real canonical rule wake commits quiet baselines and one changed reactio
       ).toEqual(done.structuredContent);
       await expect(
         catalog.executeTool("report_bot_responsibility", { ...report, requestId: "3" }),
-      ).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+      ).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
     }
   });
   for (let index = 0; index < 3; index++) {
@@ -706,7 +715,7 @@ test("a real canonical rule wake commits quiet baselines and one changed reactio
   expect(current).toMatchObject({ status: "complete", wakesUsed: 3, nextWakeAt: null });
   expect(f.attention).toEqual(["finished"]);
   expect(
-    (await f.timeline.getCommittedRows(f.agent.id)).filter(
+    (await f.timeline.readRows({ agentId: f.agent.id })).filter(
       (row) => row.item.type === "notification",
     ),
   ).toHaveLength(3);
@@ -756,7 +765,7 @@ test("ambiguous legacy local guards deny durable admission only while their sess
         nextWakeAt: new Date(Date.now() + 60000).toISOString(),
         budget: { maxWakes: 1, expiresAt: new Date(Date.now() + 3600000).toISOString() },
       }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_DENIED");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_DENIED");
     expect(await f.schedules.list()).toEqual([]);
     observedActiveDenial = true;
   });
@@ -788,7 +797,7 @@ test("qualified local owner self-creates once during its guarded active turn and
   });
   expect(durableLocalOwner).toBe(true);
   expect(f.agent.owner).toBeUndefined();
-  let created: SongResponsibility | undefined;
+  let created: BotResponsibility | undefined;
   let reportResult: PaseoToolResult | undefined;
   const createInput = {
     requestId: "1",
@@ -824,7 +833,7 @@ test("qualified local owner self-creates once during its guarded active turn and
       expect((await f.storage.get(f.agent.id))?.restartRecovery?.principalId).toBeUndefined();
       const first = await callSelf("create_bot_responsibility", createInput);
       expect(first.isError).not.toBe(true);
-      const result = SongResponsibilitiesResultSchema.parse(first.structuredContent);
+      const result = BotResponsibilitiesResultSchema.parse(first.structuredContent);
       if (result.type !== "responsibility") throw new Error("Missing self-created responsibility");
       created = result.record;
       expect(await callSelf("create_bot_responsibility", createInput)).toEqual(first);
@@ -908,7 +917,7 @@ test("qualified local owner self-creates once during its guarded active turn and
     outbox: [{ phase: "delivered", report: { summary: "Local owner task completed" } }],
   });
   expect(
-    (await f.timeline.getCommittedRows(f.agent.id)).filter(
+    (await f.timeline.readRows({ agentId: f.agent.id })).filter(
       (row) => row.item.type === "notification",
     ),
   ).toHaveLength(1);

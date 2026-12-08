@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
-  SongConnectionAction,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionAction,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
@@ -28,7 +28,7 @@ import { BotAppMemorySection, type BotAppMemoryPorts } from "../memory-source";
 import { styles } from "./styles";
 
 export interface BotsConnectionsPanelPorts {
-  request(serverId: string, request: SongConnectionsRequest): Promise<SongConnectionsResult>;
+  request(serverId: string, request: BotConnectionsRequest): Promise<BotConnectionsResult>;
   supports(serverId: string): boolean;
   /** Requires the negotiated source-v1 capability and current client implementation. */
   supportsSources?(serverId: string): boolean;
@@ -39,8 +39,8 @@ export interface BotsConnectionsPanelPorts {
     destructive?: boolean;
   }): Promise<boolean>;
   /** Stages exact receipt context in the authorized existing unsent composer; never sends or replays a call. */
-  continueConversation?(target: BotsConnectionsTarget, action: SongConnectionAction): Promise<void>;
-  /** Opens the existing host Tools owner. Song never accepts endpoints or credentials. */
+  continueConversation?(target: BotsConnectionsTarget, action: BotConnectionAction): Promise<void>;
+  /** Opens the existing host Tools owner. Bot never accepts endpoints or credentials. */
   manageTools?(serverId: string): void;
   /** ADR-0349: memory from one of these apps, on a computer that keeps it. */
   appMemory?: Pick<BotAppMemoryPorts, "supports" | "request">;
@@ -169,7 +169,7 @@ export function BotsConnectionsPanel({
         <Text style={styles.muted}>
           {target
             ? t(
-                "Reconnect this computer with Bots connection support. Saved review and exact pending action identities are retained. (SONG_CONNECTIONS_UNAVAILABLE)",
+                "Reconnect this computer with Bots connection support. Saved review and exact pending action identities are retained. (BOT_CONNECTIONS_UNAVAILABLE)",
               )
             : t(
                 "Prepare and send a Bot conversation on a linked computer before managing its connections.",

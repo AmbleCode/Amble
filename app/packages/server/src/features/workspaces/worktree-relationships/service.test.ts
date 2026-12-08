@@ -255,7 +255,7 @@ describe("worktree relationships service", () => {
     const service = makeService();
     await add(service, "depends_on", "a", "b");
     directory = directory.map((w) =>
-      w.workspaceId === "b" ? { ...w, archivedAt: "2026-02-01T00:00:00Z" } : w,
+      w.workspaceId === "b" ? Object.assign({}, w, { archivedAt: "2026-02-01T00:00:00Z" }) : w,
     );
     const hidden = await call(service, { op: "snapshot", projectId: "p1" });
     expect(hidden.kind === "snapshot" && hidden.snapshot.relationships).toEqual([]);

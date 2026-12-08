@@ -3,12 +3,12 @@
 // Modified by Amble: the app reads the host's own Owner-only run audit.
 import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import type { ActivityReportArgs } from "@getpaseo/protocol/song-generative-results";
+import type { ActivityReportArgs } from "@getpaseo/protocol/bot-generative-results";
 import type {
-  SongRunAuditEntry,
-  SongRunAuditRequest,
-  SongRunAuditResult,
-} from "@getpaseo/protocol/song-run-audit";
+  BotRunAuditEntry,
+  BotRunAuditRequest,
+  BotRunAuditResult,
+} from "@getpaseo/protocol/bot-run-audit";
 import { Button } from "@/components/ui/button";
 import { classifyAuditError } from "../run-audit/model";
 import { CardFrame, styles, useGenerativeText } from "./frame";
@@ -16,7 +16,7 @@ import { summarizeRuns } from "./model";
 
 export interface ActivityReportPort {
   /** Null when the person is not the Owner, or the computer keeps no activity record. */
-  read: ((request: SongRunAuditRequest) => Promise<SongRunAuditResult>) | null;
+  read: ((request: BotRunAuditRequest) => Promise<BotRunAuditResult>) | null;
   botName(botId: string): string;
   now(): number;
 }
@@ -29,7 +29,7 @@ type State =
   | { phase: "loading" }
   | { phase: "denied" }
   | { phase: "unavailable" }
-  | { phase: "ready"; entries: SongRunAuditEntry[]; since: number; partial: boolean };
+  | { phase: "ready"; entries: BotRunAuditEntry[]; since: number; partial: boolean };
 
 export function ActivityReportCard({
   value,

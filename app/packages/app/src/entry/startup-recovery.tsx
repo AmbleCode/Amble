@@ -32,7 +32,7 @@ export function registerStartupRecovery(step: string, error?: unknown): void {
         testID="startup-recovery"
       >
         <Text style={{ color: "#fff", fontSize: 22, fontWeight: "600", marginBottom: 12 }}>
-          Amble couldn't start
+          Amble couldn&apos;t start
         </Text>
         <Text style={{ color: "#ccc", fontSize: 16, lineHeight: 23 }}>
           Close and reopen Amble. If this happens again, share the startup code below with support.

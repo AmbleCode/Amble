@@ -7,7 +7,7 @@ function authority(overrides: Partial<PreparseSessionAuthority> = {}): PreparseS
     allowsOwnerAccountTransfer: () => true,
     allowsHarnessExperiments: () => true,
     allowsSidebarSync: () => true,
-    allowsSongCapability: () => true,
+    allowsBotCapability: () => true,
     ...overrides,
   };
 }
@@ -70,8 +70,8 @@ test("refuses harness experiment requests without owner authority", () => {
 });
 
 test.each([
-  ["song.bots.request", "SONG_BOTS_DENIED"],
-  ["song.run-audit.request", "SONG_RUN_AUDIT_DENIED"],
+  ["bot.bots.request", "BOTS_DENIED"],
+  ["bot.run-audit.request", "BOT_RUN_AUDIT_DENIED"],
 ])("refuses %s before parsing without Owner Bots authority", (type, code) => {
   const message = {
     type,
@@ -81,7 +81,7 @@ test.each([
     },
   };
   for (const hasAuthority of [true, false]) {
-    const { run, emitted } = setup({ allowsSongCapability: () => false }, hasAuthority);
+    const { run, emitted } = setup({ allowsBotCapability: () => false }, hasAuthority);
     expect(run({ type: "session", message })).toBe(true);
     expect(emitted).toEqual([
       { type: "rpc_error", payload: { requestId: "b1", requestType: type, code, error: code } },
@@ -90,8 +90,8 @@ test.each([
 });
 
 test.each([
-  ["song.bots.request", { action: "list" }],
-  ["song.run-audit.request", { action: "query", query: {} }],
+  ["bot.bots.request", { action: "list" }],
+  ["bot.run-audit.request", { action: "query", query: {} }],
 ])("lets a valid %s from an Owner through", (type, request) => {
   const { run, emitted } = setup();
   expect(run({ type: "session", message: { type, requestId: "b2", request } })).toBe(false);

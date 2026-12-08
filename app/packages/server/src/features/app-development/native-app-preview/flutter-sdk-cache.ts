@@ -85,10 +85,24 @@ async function toolPackagesReady(
     if (url.protocol !== "file:") return false;
     const candidate = fileURLToPath(url);
     if (!allowed.some((root) => flutterContained(root, candidate))) return false;
-    const canonical = await realpath(candidate);
+    let canonical: string;
+    try {
+      canonical = await realpath(candidate);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+      throw error;
+    }
     assertFlutterAuthority(input);
     if (!allowed.some((root) => flutterContained(root, canonical))) return false;
-    await installedEntry(input, canonical, "pubspec.yaml");
+    try {
+      await installedEntry(input, canonical, "pubspec.yaml");
+    } catch (error) {
+      // A referenced package root that does not exist makes the cache unverifiable, not missing.
+      // The SDK's own flutter_tools manifest is different: its absence is an incomplete payload.
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (path.resolve(canonical) === path.resolve(sdk.root, "packages/flutter_tools")) throw error;
+      return false;
+    }
   }
   const manifest = await installedEntry(input, sdk.root, "packages/flutter_tools/pubspec.yaml");
   const lock = await installedEntry(input, sdk.root, "packages/flutter_tools/pubspec.lock");

@@ -14,13 +14,13 @@ import {
 const roots: string[] = [];
 afterEach(async () => {
   for (const directory of roots.splice(0)) {
-    if (!path.basename(directory).startsWith("amble-song-run-audit-test-"))
+    if (!path.basename(directory).startsWith("amble-bot-run-audit-test-"))
       throw new Error("Unexpected test cleanup target");
     await rm(directory, { recursive: true, force: true });
   }
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-run-audit-test-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-run-audit-test-"));
   roots.push(directory);
   let clock = 1000;
   const make = () =>
@@ -76,7 +76,7 @@ test("failRun cannot relabel, rejects unknown runs, and is idempotent", async ()
   const rows = await f.service.query(owner, { kind: "person" });
   expect(rows).toHaveLength(2);
   await expect(f.service.failRun("nope", "x")).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_INVALID",
+    code: "BOT_RUN_AUDIT_INVALID",
   });
 });
 
@@ -85,7 +85,7 @@ test("invalid initiator kind is rejected without writing", async () => {
   const bad = binding("person") as unknown as { initiator: { kind: string } };
   bad.initiator.kind = "bot";
   await expect(f.service.startRun(bad as unknown as BotsRunBinding)).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_INVALID",
+    code: "BOT_RUN_AUDIT_INVALID",
   });
   expect(await f.service.query(owner, {})).toEqual([]);
 });
@@ -121,13 +121,13 @@ test("owner authority is checked before parsing", async () => {
   const f = await fixture();
   const denied = { ownerAllowed: () => false };
   await expect(f.service.query(denied, { bogus: 1 })).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_DENIED",
+    code: "BOT_RUN_AUDIT_DENIED",
   });
   await expect(f.service.exportCsv(denied, "junk")).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_DENIED",
+    code: "BOT_RUN_AUDIT_DENIED",
   });
   await expect(f.service.query(owner, { bogus: 1 })).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_INVALID",
+    code: "BOT_RUN_AUDIT_INVALID",
   });
 });
 

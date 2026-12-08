@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Regression: `paseo daemon stop` must stop supervised dev daemons
@@ -44,19 +45,24 @@ interface PidLockState {
 }
 
 async function readPidLockState(paseoHome: string): Promise<PidLockState> {
-  const pidPath = join(paseoHome, "paseo.pid");
+  // The daemon prefers `lyre.pid` and keeps honoring an existing `amble.pid` or
+  // legacy `paseo.pid`; a fresh supervised home writes Lyre's name.
+  for (const name of ["lyre.pid", "amble.pid", "paseo.pid"]) {
+    const pidPath = join(paseoHome, name);
 
-  try {
-    const content = await readFile(pidPath, "utf-8");
-    const parsed = JSON.parse(content) as { pid?: unknown };
-    const pid =
-      typeof parsed.pid === "number" && Number.isInteger(parsed.pid) && parsed.pid > 0
-        ? parsed.pid
-        : null;
-    return { pid };
-  } catch {
-    return { pid: null };
+    try {
+      const content = await readFile(pidPath, "utf-8");
+      const parsed = JSON.parse(content) as { pid?: unknown };
+      const pid =
+        typeof parsed.pid === "number" && Number.isInteger(parsed.pid) && parsed.pid > 0
+          ? parsed.pid
+          : null;
+      return { pid };
+    } catch {
+      // Try the next accepted lock name.
+    }
   }
+  return { pid: null };
 }
 
 interface DaemonStatus {

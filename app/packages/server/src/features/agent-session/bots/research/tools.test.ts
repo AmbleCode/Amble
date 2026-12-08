@@ -70,7 +70,7 @@ it("checks current authority before parsing or reading", async () => {
   fixture.deny();
   expect(await fixture.run({ urls: ["https://example.org/"] })).toMatchObject({
     isError: true,
-    structuredContent: { code: "SONG_RESEARCH_DENIED" },
+    structuredContent: { code: "BOT_RESEARCH_DENIED" },
   });
   expect(fixture.readPage).not.toHaveBeenCalled();
 });
@@ -78,7 +78,7 @@ it("bounds the URL list before any outgoing request", async () => {
   const fixture = setup();
   expect(await fixture.run({ urls: Array(6).fill("https://example.org/") })).toMatchObject({
     isError: true,
-    structuredContent: { code: "SONG_RESEARCH_INVALID" },
+    structuredContent: { code: "BOT_RESEARCH_INVALID" },
   });
   expect(fixture.readPage).not.toHaveBeenCalled();
 });
@@ -113,7 +113,7 @@ it("does not return captured evidence after binding replacement or revocation", 
     const result = await fixture.run({ urls: ["https://example.org/"] });
     expect(result).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_RESEARCH_DENIED" },
+      structuredContent: { code: "BOT_RESEARCH_DENIED" },
     });
     expect(JSON.stringify(result)).not.toContain("must not escape");
   }
@@ -125,7 +125,7 @@ it("reports bounded per-source failures honestly without provider/error content"
   expect(result.structuredContent).toMatchObject({
     outcome: "failed",
     sources: [],
-    failures: [{ sourceIndex: 0, code: "SONG_RESEARCH_UNAVAILABLE" }],
+    failures: [{ sourceIndex: 0, code: "BOT_RESEARCH_UNAVAILABLE" }],
   });
   expect(JSON.stringify(result)).not.toContain("credentials");
 });

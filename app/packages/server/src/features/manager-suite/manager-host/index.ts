@@ -48,3 +48,13 @@ export { createManagerProjects } from "./projects.js";
 export type { ManagerRuntimePeers } from "./runtime.js";
 export type { OutputReference } from "./output-producers.js";
 export { managerSessionPrincipal } from "./session-principal.js";
+export {
+  combineTurnGuards,
+  dispatchHostManagerMessage,
+  managerFeatures,
+  prepareInitialManagerCreate,
+  prepareSessionManagerPrompt,
+  prepareSessionManagerTurn,
+  prepareSharedQueueManagerPrompt,
+  type SessionManagerHostContext,
+} from "./session-wiring.js";

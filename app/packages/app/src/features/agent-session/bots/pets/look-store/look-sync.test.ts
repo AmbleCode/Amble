@@ -60,7 +60,7 @@ test("a pending choice is sent, then cleared; last write wins at the computer", 
 test("a choice made while a write is in flight is sent next, not lost", async () => {
   chooseBotLook("orb", A);
   let calls = 0;
-  const write = vi.fn(async (look: string) => {
+  const write = vi.fn(async (_look: string) => {
     calls += 1;
     if (calls === 1) chooseBotLook("pet", A);
     return calls === 1 ? "orb" : "pet";

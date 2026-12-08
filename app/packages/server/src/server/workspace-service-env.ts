@@ -9,12 +9,13 @@ export interface WorkspaceServicePeer {
 
 export interface BuildWorkspaceServiceEnvOptions {
   scriptName: string;
-  projectSlug: string;
-  branchName: string | null;
-  daemonPort: number | null | undefined;
   daemonListenHost: string | null | undefined;
-  serviceProxyPublicBaseUrl?: string | null;
   peers: readonly WorkspaceServicePeer[];
+  /** Amble's public links: the proxy URL replaces the local one when a link exists. */
+  projectSlug?: string;
+  branchName?: string | null;
+  daemonPort?: number | null;
+  serviceProxyPublicBaseUrl?: string | null;
 }
 
 export function normalizeServiceEnvName(scriptName: string): string {
@@ -22,6 +23,10 @@ export function normalizeServiceEnvName(scriptName: string): string {
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
+}
+
+function buildLocalServiceUrl(port: number): string {
+  return `http://localhost:${port}`;
 }
 
 export function buildWorkspaceServiceEnv(
@@ -47,9 +52,7 @@ export function buildWorkspaceServiceEnv(
     daemonPort: options.daemonPort,
     serviceProxyPublicBaseUrl: options.serviceProxyPublicBaseUrl,
   });
-  if (selfProxyUrl) {
-    assignAmbleEnv(env, "URL", selfProxyUrl);
-  }
+  assignAmbleEnv(env, "URL", selfProxyUrl ?? buildLocalServiceUrl(selfPeer.port));
 
   for (const peer of options.peers) {
     const envName = normalizeServiceEnvName(peer.scriptName);
@@ -62,9 +65,7 @@ export function buildWorkspaceServiceEnv(
       daemonPort: options.daemonPort,
       serviceProxyPublicBaseUrl: options.serviceProxyPublicBaseUrl,
     });
-    if (peerProxyUrl) {
-      assignAmbleEnv(env, `SERVICE_${envName}_URL`, peerProxyUrl);
-    }
+    assignAmbleEnv(env, `SERVICE_${envName}_URL`, peerProxyUrl ?? buildLocalServiceUrl(peer.port));
   }
 
   return env;
@@ -75,17 +76,19 @@ export function resolveServiceBindHost(daemonListenHost: string | null | undefin
 }
 
 interface BuildServiceProxyUrlOptions {
-  projectSlug: string;
-  branchName: string | null;
+  projectSlug?: string;
+  branchName?: string | null;
   scriptName: string;
   daemonPort: number | null | undefined;
   serviceProxyPublicBaseUrl?: string | null;
 }
 
 function buildServiceProxyUrl(options: BuildServiceProxyUrlOptions): string | null {
+  // Without a project slug the daemon runs without Amble's proxy; the service keeps its local URL.
+  if (!options.projectSlug) return null;
   return projectServiceProxyUrls({
     projectSlug: options.projectSlug,
-    branchName: options.branchName,
+    branchName: options.branchName ?? null,
     scriptName: options.scriptName,
     daemonPort: options.daemonPort,
     // SEC-02: v0.1.3 injected a bare public alias. A service

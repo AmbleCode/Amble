@@ -207,9 +207,12 @@ test("cloud page composes the existing create draft and unavailable cost reporti
   await mount(client);
   await expect
     .element(
-      page.getByText("Create a cloud computer that your phone can use when this computer is off.", {
-        exact: true,
-      }),
+      page.getByText(
+        "Create a cloud computer that your phone can use when this computer is off. Sign in to the same account on your phone to use it there.",
+        {
+          exact: true,
+        },
+      ),
     )
     .toBeVisible();
   await expect.element(page.getByTestId("cloud-run-switch")).toBeVisible();
@@ -266,7 +269,7 @@ for (const mode of ["dark", "light"]) {
       await expect
         .element(
           page.getByText(
-            "Create a cloud computer that your phone can use when this computer is off.",
+            "Create a cloud computer that your phone can use when this computer is off. Sign in to the same account on your phone to use it there.",
             { exact: true },
           ),
         )

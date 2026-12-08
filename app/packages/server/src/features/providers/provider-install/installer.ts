@@ -11,14 +11,17 @@ import { probeSystemNode, type SystemNodeProbe, type SystemNodeRuntime } from ".
 
 /** How long a pending Node.js/npm consent question waits before it counts as declined. */
 const CONSENT_TIMEOUT_MS = 10 * 60_000;
-export type StartOptions = { legacyOpenCode?: boolean; consentCapable?: boolean };
-type ActiveJob = {
+export interface StartOptions {
+  legacyOpenCode?: boolean;
+  consentCapable?: boolean;
+}
+interface ActiveJob {
   owner: string | number;
   job: Job;
   abort: AbortController;
   done: Promise<void>;
   consent?: { resolve: (allowed: boolean) => void; deadline: number };
-};
+}
 
 type Job = NonNullable<ProviderInstallSnapshot["job"]>;
 export class ProviderInstaller {

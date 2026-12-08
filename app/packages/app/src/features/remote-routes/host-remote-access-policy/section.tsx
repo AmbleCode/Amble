@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
@@ -436,7 +436,10 @@ function RemoteAccessCapabilityRow({
     role,
     peerCoordination,
   });
-  const ownerOnlyNote = <OwnerOnlyAccess testID={`host-remote-access-owner-only-${capability}`} />;
+  const ownerOnlyNote = useMemo(
+    () => <OwnerOnlyAccess testID={`host-remote-access-owner-only-${capability}`} />,
+    [capability],
+  );
   if (isSharedModels)
     return (
       <SharingModelsRow

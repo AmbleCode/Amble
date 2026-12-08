@@ -1,12 +1,12 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import type { SongAgentBinding } from "@getpaseo/protocol/song-pages";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
 import type { BotsPagesAccess, BotsPagesService } from "../pages/index.js";
 
 /**
  * Space page tools do not read the Bots document. They read the host Pages store: the Space has to
  * be linked to this computer, and the conversation needs its own binding (`bind_agent`). A grant
  * that only changes `authorizedSpaceIds` therefore leaves the conversation with
- * SONG_PAGES_DENIED and an empty `list_authorized_spaces`. This module carries an exact grant or
+ * BOT_PAGES_DENIED and an empty `list_authorized_spaces`. This module carries an exact grant or
  * revocation from the document into the Pages store.
  */
 export interface PageBindingSyncPorts {
@@ -19,17 +19,17 @@ export interface PageBindingSyncPorts {
 
 export interface PageBindingSync {
   /** What the owner must also be told before approving a grant of these Spaces; may be empty. */
-  notice(document: SongBotDocument, spaceIds: readonly string[]): string;
+  notice(document: BotDocument, spaceIds: readonly string[]): string;
   /**
    * Owner approval only. Links each named Space that no computer holds yet to this one (an empty
    * page store; device-only pages stay on the device) and returns the document recording that.
    */
-  link(document: SongBotDocument, spaceIds: readonly string[]): Promise<SongBotDocument>;
+  link(document: BotDocument, spaceIds: readonly string[]): Promise<BotDocument>;
   /** Adds exactly the named, authorized Spaces to one conversation. Never removes access. */
   grant(input: {
     agentId: string;
     dotId: string;
-    document: SongBotDocument;
+    document: BotDocument;
     spaceIds: readonly string[];
     /** The default the owner chose with this grant, if any. */
     defaultSpaceId?: string;
@@ -40,7 +40,7 @@ export interface PageBindingSync {
    */
   revoke(input: {
     dotId: string;
-    document: SongBotDocument;
+    document: BotDocument;
     spaceIds: readonly string[] | "all";
     agentIds?: readonly string[];
   }): Promise<void>;
@@ -53,21 +53,21 @@ export function createPageBindingSync(ports: PageBindingSyncPorts): PageBindingS
 
   async function bindings() {
     const listed = await pages.execute(access, { action: "list_bindings" });
-    if (listed.type !== "bindings") throw new Error("SONG_PAGES_UNAVAILABLE");
+    if (listed.type !== "bindings") throw new Error("BOT_PAGES_UNAVAILABLE");
     return listed.bindings;
   }
 
   async function hostSpaceIds() {
     const listed = await pages.execute(access, { action: "list_spaces" });
-    if (listed.type !== "spaces") throw new Error("SONG_PAGES_UNAVAILABLE");
+    if (listed.type !== "spaces") throw new Error("BOT_PAGES_UNAVAILABLE");
     return new Set(listed.spaces.map((space) => space.id));
   }
 
   /** Writes only a real change: a new binding revision cancels the conversation's running turn. */
   async function save(
     as: BotsPagesAccess,
-    existing: SongAgentBinding | undefined,
-    next: Omit<SongAgentBinding, "revision">,
+    existing: BotAgentBinding | undefined,
+    next: Omit<BotAgentBinding, "revision">,
   ) {
     if (
       existing &&

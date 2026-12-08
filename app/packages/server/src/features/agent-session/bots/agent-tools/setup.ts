@@ -1,9 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import {
-  SongAgentDescriptorSchema,
-  type SongAgentDescriptor,
-} from "@getpaseo/protocol/song-creation";
+import { BotAgentDescriptorSchema, type BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { validateScheduleCadence } from "../../../../server/schedule/cron.js";
 
 const id = z
@@ -94,7 +91,7 @@ export const BotsAgentSetupInputSchema = z
       context.addIssue({
         code: "custom",
         path: ["schedule"],
-        message: "SONG_AGENT_SCHEDULE_INVALID",
+        message: "BOT_AGENT_SCHEDULE_INVALID",
       });
     }
   });
@@ -105,7 +102,7 @@ export const BotsAgentSetupReceiptSchema = z.strictObject({
   key: z.string().regex(/^[a-f0-9]{64}$/),
   digest: z.string().regex(/^[a-f0-9]{64}$/),
   callerAgentId: id,
-  descriptor: SongAgentDescriptorSchema,
+  descriptor: BotAgentDescriptorSchema,
   state: z.enum(["preparing", "created", "started", "needs_attention"]),
   agentId: id.optional(),
   workspaceId: z.string().min(1).optional(),
@@ -138,17 +135,17 @@ export interface BotsAgentSetupPorts {
   authorize(targetAgentId?: string): Promise<boolean>;
   /**
    * Owner runtime authority. Provisioning must not claim, provision or launch while the
-   * runtime is paused, unavailable or durably unknown. Throws SONG_RUNTIME_PAUSED or
-   * SONG_RUNTIME_UNAVAILABLE, which callers see unchanged.
+   * runtime is paused, unavailable or durably unknown. Throws BOT_RUNTIME_PAUSED or
+   * BOT_RUNTIME_UNAVAILABLE, which callers see unchanged.
    */
   assertRuntimeReady(): Promise<void>;
   launch(
     input: BotsAgentSetupInput,
-    descriptor: SongAgentDescriptor,
+    descriptor: BotAgentDescriptor,
     onCreated: (target: { agentId: string; workspaceId: string }) => Promise<void>,
   ): Promise<void>;
   enroll(target: { agentId: string; workspaceId: string }, dotId: string): Promise<void>;
-  publish(agentId: string, descriptor: SongAgentDescriptor): Promise<void>;
+  publish(agentId: string, descriptor: BotAgentDescriptor): Promise<void>;
   schedule?(
     agentId: string,
     input: NonNullable<BotsAgentSetupInput["schedule"]>,
@@ -159,10 +156,10 @@ export interface BotsAgentSetupPorts {
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const isSetupStop = (error: unknown) =>
   error instanceof Error &&
-  (error.message === "SONG_AGENT_SETUP_DENIED" || error.message === "SONG_AGENT_SETUP_CANCELLED");
+  (error.message === "BOT_AGENT_SETUP_DENIED" || error.message === "BOT_AGENT_SETUP_CANCELLED");
 const isRuntimeStop = (error: unknown) =>
   error instanceof Error &&
-  (error.message === "SONG_RUNTIME_PAUSED" || error.message === "SONG_RUNTIME_UNAVAILABLE");
+  (error.message === "BOT_RUNTIME_PAUSED" || error.message === "BOT_RUNTIME_UNAVAILABLE");
 const isResumable = (receipt: BotsAgentSetupReceipt): receipt is ResumableReceipt =>
   receipt.state === "needs_attention" &&
   !!receipt.agentId &&
@@ -198,12 +195,12 @@ export class BotsAgentSetupService {
     ports: BotsAgentSetupPorts,
     signal?: AbortSignal,
   ) {
-    if (!(await ports.authorize())) throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!(await ports.authorize())) throw new Error("BOT_AGENT_SETUP_DENIED");
     const parsed = BotsAgentSetupInputSchema.safeParse(raw);
     if (!parsed.success || !id.safeParse(callerAgentId).success)
-      throw new Error("SONG_AGENT_SETUP_INVALID");
+      throw new Error("BOT_AGENT_SETUP_INVALID");
     const input = parsed.data;
-    if (input.schedule && !ports.schedule) throw new Error("SONG_AGENT_SCHEDULE_UNAVAILABLE");
+    if (input.schedule && !ports.schedule) throw new Error("BOT_AGENT_SCHEDULE_UNAVAILABLE");
     const key = digest([callerAgentId, input.requestId]);
     const task = (this.tails.get(key) ?? Promise.resolve()).then(() =>
       this.createOnce(callerAgentId, key, input, ports, signal),
@@ -228,9 +225,9 @@ export class BotsAgentSetupService {
     signal?: AbortSignal,
   ) {
     const check = async (agentId?: string) => {
-      if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
-      if (!(await ports.authorize(agentId))) throw new Error("SONG_AGENT_SETUP_DENIED");
-      if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+      if (signal?.aborted) throw new Error("BOT_AGENT_SETUP_CANCELLED");
+      if (!(await ports.authorize(agentId))) throw new Error("BOT_AGENT_SETUP_DENIED");
+      if (signal?.aborted) throw new Error("BOT_AGENT_SETUP_CANCELLED");
     };
     await check();
     // alwaysOn:true is the default, so it is left out to keep earlier receipts' digests valid.
@@ -242,9 +239,9 @@ export class BotsAgentSetupService {
     if (stored !== null) {
       const parsed = BotsAgentSetupReceiptSchema.safeParse(stored);
       if (!parsed.success || parsed.data.key !== key || parsed.data.callerAgentId !== callerAgentId)
-        throw new Error("SONG_AGENT_SETUP_UNAVAILABLE");
+        throw new Error("BOT_AGENT_SETUP_UNAVAILABLE");
       const receipt = parsed.data;
-      if (receipt.digest !== hash) throw new Error("SONG_AGENT_SETUP_CONFLICT");
+      if (receipt.digest !== hash) throw new Error("BOT_AGENT_SETUP_CONFLICT");
       await check(receipt.agentId);
       // Only a phase saved inside the creation callback proves the first prompt was never
       // attempted. `published` and legacy receipts without a phase may already be running.
@@ -253,11 +250,11 @@ export class BotsAgentSetupService {
       return {
         ...receipt,
         recovered: true,
-        ...(receipt.state === "preparing" ? { diagnostic: "SONG_AGENT_SETUP_UNCERTAIN" } : {}),
+        ...(receipt.state === "preparing" ? { diagnostic: "BOT_AGENT_SETUP_UNCERTAIN" } : {}),
       };
     }
     // No durable claim, hidden workspace or agent may exist while the owner runtime is not
-    // running. The runtime's own code (SONG_RUNTIME_PAUSED/UNAVAILABLE) reaches the caller.
+    // running. The runtime's own code (BOT_RUNTIME_PAUSED/UNAVAILABLE) reaches the caller.
     await ports.assertRuntimeReady();
     await check();
     let receipt: BotsAgentSetupReceipt = {
@@ -268,7 +265,7 @@ export class BotsAgentSetupService {
       state: "preparing",
       descriptor: {
         version: 1,
-        dotId: `song-${key.slice(0, 48)}`,
+        dotId: `bot-${key.slice(0, 48)}`,
         name: input.title,
         instructions: input.instructions,
         createdAt: this.now(),
@@ -292,7 +289,7 @@ export class BotsAgentSetupService {
         receipt = { ...receipt, postCreate: "published" };
         await this.persistence.save(key, receipt);
       });
-      if (!receipt.agentId || !receipt.workspaceId) throw new Error("SONG_AGENT_SETUP_UNCERTAIN");
+      if (!receipt.agentId || !receipt.workspaceId) throw new Error("BOT_AGENT_SETUP_UNCERTAIN");
       const agentId = receipt.agentId;
       await check(agentId);
       receipt = { ...receipt, state: "started", initialPromptStarted: true };
@@ -305,7 +302,7 @@ export class BotsAgentSetupService {
       await check(agentId);
       return { ...receipt, recovered: false };
     } catch (error) {
-      receipt = { ...receipt, state: "needs_attention", diagnostic: "SONG_AGENT_SETUP_INCOMPLETE" };
+      receipt = { ...receipt, state: "needs_attention", diagnostic: "BOT_AGENT_SETUP_INCOMPLETE" };
       await this.persistence.save(key, receipt);
       await check(receipt.agentId);
       // Returned for diagnosis only; it is not persisted, so older builds still parse the receipt.
@@ -329,7 +326,7 @@ export class BotsAgentSetupService {
     if (!ports.schedule) {
       return input.schedule
         ? receipt
-        : { ...receipt, alwaysOn: "unavailable", diagnostic: "SONG_AGENT_ALWAYS_ON_UNAVAILABLE" };
+        : { ...receipt, alwaysOn: "unavailable", diagnostic: "BOT_AGENT_ALWAYS_ON_UNAVAILABLE" };
     }
     const schedule = input.schedule ?? defaultAlwaysOnSchedule(receipt.descriptor.dotId);
     await check(agentId);
@@ -345,7 +342,7 @@ export class BotsAgentSetupService {
       return {
         ...receipt,
         alwaysOn: "cap-reached",
-        diagnostic: "SONG_AGENT_ALWAYS_ON_CAP_REACHED",
+        diagnostic: "BOT_AGENT_ALWAYS_ON_CAP_REACHED",
       };
     }
   }
@@ -401,8 +398,8 @@ export class BotsAgentSetupService {
       // Only the `created` phase proves the first prompt was never attempted.
       diagnostic:
         receipt.postCreate === "created"
-          ? "SONG_AGENT_FIRST_TASK_NOT_STARTED"
-          : "SONG_AGENT_SETUP_RESUMED",
+          ? "BOT_AGENT_FIRST_TASK_NOT_STARTED"
+          : "BOT_AGENT_SETUP_RESUMED",
     };
     await this.persistence.save(key, resumed);
     await check(target.agentId);

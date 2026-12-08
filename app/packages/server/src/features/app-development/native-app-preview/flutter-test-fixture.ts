@@ -123,6 +123,6 @@ export async function installFlutterSdkFixture(
   await flutterFixtureFile(
     root,
     "packages/flutter_tools/.dart_tool/package_config.json",
-    JSON.stringify({ configVersion: 2, packages: [{ name: "flutter_tools", rootUri: "../../" }] }),
+    JSON.stringify({ configVersion: 2, packages: [{ name: "flutter_tools", rootUri: "../" }] }),
   );
 }

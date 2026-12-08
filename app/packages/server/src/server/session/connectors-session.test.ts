@@ -164,7 +164,7 @@ describe("connected apps for one agent (ADR-0333)", () => {
       getAgent: () => ({ provider: "claude", config: {} }),
       isManagerCoordinator: () => false,
       isRemoteModelProvider: () => false,
-      isSongNativeMcpSuppressed: async () => false,
+      isBotNativeMcpSuppressed: async () => false,
     };
   }
 

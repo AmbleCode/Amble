@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
-import { createAgentDurableTimelineStore } from "../agent-durable-timeline-store.js";
+import { AgentTimeline } from "../timeline/index.js";
 import { createTestAgentClient } from "../../test-utils/fake-agent-client.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
@@ -63,7 +63,7 @@ test.each([
     path.join(directory, "workspaces.json"),
     logger,
   );
-  const durable = createAgentDurableTimelineStore(path.join(directory, "timeline.sqlite"));
+  const timeline = new AgentTimeline();
   const started = deferred();
   const release = deferred();
   const failureReached = deferred();
@@ -85,7 +85,7 @@ test.each([
   const agents = new AgentManager({
     registry: storage,
     clients: { codex: client },
-    durableTimelineStore: durable,
+    timeline,
     logger,
   });
   const ids: string[] = [];
@@ -103,7 +103,7 @@ test.each([
     agents.prepareForShutdown();
     for (const id of ids) if (agents.getAgent(id)) await agents.closeAgent(id);
     await agents.flushForShutdown();
-    durable.close();
+    await timeline.close();
     if (
       path.dirname(directory) !== path.resolve(tmpdir()) ||
       !path.basename(directory).startsWith("amble-manager-queue-runtime-")
@@ -301,7 +301,7 @@ test.each([
     const witness = witnesses[0];
     expect(witness.turnId).toBe(witness.terminal.turnId);
     expect(witness.assistant.sequence).toBeGreaterThan(witness.user.sequence);
-    expect(witness.user.epoch).toBe(await durable.getCommittedEpoch(worker.id));
+    expect(witness.user.epoch).toBe((await agents.getTimelineHead(worker.id))?.epoch);
     expect(witness.messageId).toBe(
       queue!.store.get(parent.id, "approved-request")!.tasks[0].messageId,
     );
@@ -322,7 +322,7 @@ test.each([
     expect(failure.messageId).toBe(queued.messageId);
     expect(failure.turnId).toBe(failure.terminal.turnId);
     expect(failure.terminal.category).toBe("native_turn_failed");
-    expect(failure.user.epoch).toBe(await durable.getCommittedEpoch(worker.id));
+    expect(failure.user.epoch).toBe((await agents.getTimelineHead(worker.id))?.epoch);
     expect(failure.conversation.nativeId).toBe(worker.persistence!.sessionId);
     const canonical = await agents.readCommittedTimeline(worker.id);
     expect(

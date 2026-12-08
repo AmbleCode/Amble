@@ -18,7 +18,8 @@ each affected platform. Name the platforms you could not test. -->
 
 - [ ] One focused change
 - [ ] Tests cover the new behaviour and fail without the change
-- [ ] `npm run typecheck`, `npm run lint` and `npm run format:check` pass in `app/`
+- [ ] `npm run typecheck`, `node scripts/lint-ratchet.mjs` and `npm run format:check` pass in `app/`, and
+      the change adds no `npm run lint` errors
 - [ ] Failures a user can see carry a diagnostic code
 - [ ] No new security claim that the code does not enforce
 - [ ] Protocol changes work with older clients and daemons, or there is no protocol change

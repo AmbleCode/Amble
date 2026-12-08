@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { AgentSubscriber } from "../../../../server/agent/agent-manager.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
@@ -14,7 +14,7 @@ import { createSpaceAccessFollow, watchTurnEnds } from "./space-access-follow.js
 
 /**
  * The owner's 2026-11-28 report: seven Bots assigned to the Marketing Team Space in Bots settings,
- * yet each Bot's existing conversation saw `list_authorized_spaces` = [] and SONG_PAGES_DENIED.
+ * yet each Bot's existing conversation saw `list_authorized_spaces` = [] and BOT_PAGES_DENIED.
  */
 const JETT = "agent-jett";
 const JETT_SECOND = "agent-jett-second";
@@ -53,7 +53,7 @@ const held = (id: string, serverId = "host") => ({
   hostBinding: { serverId, spaceId: id },
 });
 
-function initialDocument(): SongBotDocument {
+function initialDocument(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -78,7 +78,7 @@ function initialDocument(): SongBotDocument {
   };
 }
 
-async function fixture(initial: SongBotDocument = initialDocument()) {
+async function fixture(initial: BotDocument = initialDocument()) {
   let document = initial;
   const agents = [JETT, JETT_SECOND, COORDINATOR, COORDINATOR_SECOND, WRITER, STRANGER, IMPOSTER];
   const scopes = new Map<string, BotsAgentScope>(
@@ -143,7 +143,7 @@ async function fixture(initial: SongBotDocument = initialDocument()) {
     sync,
     document: async () => structuredClone(document),
     enrollments: async () => {
-      if (!enrollmentStore.readable) throw new Error("SONG_RUNTIME_UNAVAILABLE");
+      if (!enrollmentStore.readable) throw new Error("BOT_RUNTIME_UNAVAILABLE");
       return [...enrolled].map(([agentId, dotId]) => ({ agentId, dotId }));
     },
     idle: async (agentId) => !busy.has(agentId),
@@ -165,12 +165,12 @@ async function fixture(initial: SongBotDocument = initialDocument()) {
     return result.type === "bindings" ? result.bindings : [];
   };
   const bound = async () => (await bindings()).map((row) => row.agentId).sort();
-  const ownerSaves = async (change: (doc: SongBotDocument) => SongBotDocument) => {
+  const ownerSaves = async (change: (doc: BotDocument) => BotDocument) => {
     const previous = document;
     document = change(structuredClone(document));
     await follow.afterOwnerSave(previous, document);
   };
-  const withAccess = (dotId: string, spaceIds: string[]) => (doc: SongBotDocument) => ({
+  const withAccess = (dotId: string, spaceIds: string[]) => (doc: BotDocument) => ({
     ...doc,
     bots: doc.bots.map((row) => (row.id === dotId ? bot(dotId, spaceIds) : row)),
   });
@@ -229,7 +229,7 @@ test("the reported state: assigned but unlinked says why, and Link Space grants 
   const notices = f.diagnose.mock.calls.filter(([, detail]) => detail.agentId === JETT);
   expect(notices).toEqual([
     [
-      "SONG_PAGES_SPACE_NOT_LINKED",
+      "BOT_PAGES_SPACE_NOT_LINKED",
       { agentId: JETT, dotId: "dot-jett", spaceId: "space-marketing" },
     ],
   ]);
@@ -306,7 +306,7 @@ test("a Space held by another computer is not bound here", async () => {
   const f = await fixture();
   await f.ownerSaves(f.withAccess("dot-jett", ["space-far"]));
   expect(await f.spacesOf(JETT)).toEqual([]);
-  expect(f.diagnose).toHaveBeenCalledWith("SONG_PAGES_SPACE_ELSEWHERE", {
+  expect(f.diagnose).toHaveBeenCalledWith("BOT_PAGES_SPACE_ELSEWHERE", {
     agentId: JETT,
     dotId: "dot-jett",
     spaceId: "space-far",
@@ -316,10 +316,10 @@ test("a Space held by another computer is not bound here", async () => {
 test("a conversation for a non-owner principal is not bound, and the refusal is logged", async () => {
   const f = await fixture();
   await f.follow.follow(REMOTE);
-  expect(await f.spacesOf(REMOTE)).toBe("SONG_PAGES_DENIED");
+  expect(await f.spacesOf(REMOTE)).toBe("BOT_PAGES_DENIED");
   expect(await f.bindings()).toEqual([]);
   expect(f.diagnose).toHaveBeenCalledWith(
-    "SONG_PAGES_FOLLOW_FAILED",
+    "BOT_PAGES_FOLLOW_FAILED",
     expect.objectContaining({ agentId: REMOTE }),
   );
 });
@@ -357,11 +357,11 @@ test("removing a Bot removes its conversations' page access", async () => {
 
 // A person-made chat is what ties an unenrolled conversation to its Bot, so changing that chat is
 // a revocation too: the conversation stops being that Bot's and keeps none of its Spaces.
-const withoutChat = (agentId: string) => (doc: SongBotDocument) => ({
+const withoutChat = (agentId: string) => (doc: BotDocument) => ({
   ...doc,
   chats: doc.chats.filter((row) => row.agentId !== agentId),
 });
-const chatMovedTo = (agentId: string, dotId: string) => (doc: SongBotDocument) => ({
+const chatMovedTo = (agentId: string, dotId: string) => (doc: BotDocument) => ({
   ...doc,
   chats: doc.chats.map((row) => (row.agentId === agentId ? { ...row, dotId } : row)),
 });
@@ -487,7 +487,7 @@ test("unreadable enrollment still removes a deleted chat's access, and is logged
 
   expect(await f.spacesOf(COORDINATOR)).toEqual([]);
   // One from the removal and one from the grant pass that follows it.
-  const failure = ["SONG_PAGES_FOLLOW_FAILED", { error: "SONG_RUNTIME_UNAVAILABLE" }];
+  const failure = ["BOT_PAGES_FOLLOW_FAILED", { error: "BOT_RUNTIME_UNAVAILABLE" }];
   expect(f.diagnose.mock.calls).toEqual([failure, failure]);
 });
 
@@ -505,7 +505,7 @@ test("a failed revocation is logged with a code", async () => {
     sync: {
       grant: vi.fn(),
       revoke: vi.fn(async () => {
-        throw new Error("SONG_PAGES_UNAVAILABLE");
+        throw new Error("BOT_PAGES_UNAVAILABLE");
       }),
     },
     document: async () => initialDocument(),
@@ -515,9 +515,9 @@ test("a failed revocation is logged with a code", async () => {
   });
   const before = initialDocument();
   await follow.afterOwnerSave(before, { ...before, bots: [] });
-  expect(diagnose).toHaveBeenCalledWith("SONG_PAGES_REVOKE_FAILED", {
+  expect(diagnose).toHaveBeenCalledWith("BOT_PAGES_REVOKE_FAILED", {
     dotId: "dot-jett",
-    error: "SONG_PAGES_UNAVAILABLE",
+    error: "BOT_PAGES_UNAVAILABLE",
   });
 });
 

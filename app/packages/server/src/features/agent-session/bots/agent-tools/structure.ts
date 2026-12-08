@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { SongBotDocumentSchema, type SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BotDocumentSchema, type BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   ChordsBotAssignmentError,
@@ -11,7 +11,7 @@ import { MAX_BOT_CREATED_SPACES, type SpaceCreatorStore } from "./space-creators
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 
@@ -47,29 +47,29 @@ export const ChordsSpaceInputSchema = z.discriminatedUnion("action", [
 ]);
 export type ChordsSpaceInput = z.infer<typeof ChordsSpaceInputSchema>;
 
-function parse(document: SongBotDocument): SongBotDocument {
-  const parsed = SongBotDocumentSchema.safeParse(document);
+function parse(document: BotDocument): BotDocument {
+  const parsed = BotDocumentSchema.safeParse(document);
   if (!parsed.success) throw new ChordsBotAssignmentError("CHORDS_BOT_ASSIGNMENT_INVALID");
   return parsed.data;
 }
 
-function requireSpace(document: SongBotDocument, spaceId: string | null | undefined) {
+function requireSpace(document: BotDocument, spaceId: string | null | undefined) {
   if (spaceId && !document.spaces.some((space) => space.id === spaceId)) {
     throw new ChordsBotAssignmentError("CHORDS_BOT_SPACE_NOT_FOUND");
   }
 }
 
-function requireProject(document: SongBotDocument, projectId: string) {
+function requireProject(document: BotDocument, projectId: string) {
   if (!document.projects.some((project) => project.id === projectId)) {
     throw new ChordsBotAssignmentError("CHORDS_BOT_PROJECT_NOT_FOUND");
   }
 }
 
 export function applyChordsProjectChange(
-  document: SongBotDocument,
+  document: BotDocument,
   input: ChordsProjectInput,
   newId: () => string = randomUUID,
-): { document: SongBotDocument; projectId: string } {
+): { document: BotDocument; projectId: string } {
   if (input.action === "create") {
     requireSpace(document, input.spaceId);
     const projectId = `project-${newId()}`;
@@ -123,11 +123,11 @@ export const ChordsProjectStatusInputSchema = z.strictObject({
 export type ChordsProjectStatusInput = z.infer<typeof ChordsProjectStatusInputSchema>;
 
 export function applyChordsProjectMemberChange(
-  document: SongBotDocument,
+  document: BotDocument,
   projectId: string,
   dotIds: readonly string[],
   action: "add" | "remove",
-): SongBotDocument {
+): BotDocument {
   requireProject(document, projectId);
   const wanted = new Set(dotIds);
   if (wanted.size === 0) throw new ChordsBotAssignmentError("CHORDS_BOT_ASSIGNMENT_INVALID");
@@ -147,10 +147,10 @@ export function applyChordsProjectMemberChange(
 }
 
 export function applyChordsSpaceChange(
-  document: SongBotDocument,
+  document: BotDocument,
   input: ChordsSpaceInput,
   newId: () => string = randomUUID,
-): { document: SongBotDocument; spaceId: string } {
+): { document: BotDocument; spaceId: string } {
   if (input.action === "create") {
     const spaceId = `space-${newId()}`;
     return {
@@ -251,12 +251,12 @@ export function registerChordsStructureTools(options: {
 }) {
   const { register, store, callerIdentity, listBots, authorize, creators } = options;
 
-  async function write<Result extends { document: SongBotDocument }>(
+  async function write<Result extends { document: BotDocument }>(
     callerId: string,
-    mutate: (document: SongBotDocument) => Result,
+    mutate: (document: BotDocument) => Result,
   ): Promise<Result & { generation: number }> {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      if (!(await authorize(callerId))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(callerId))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const state = await store.read();
       const next = mutate(state.document);
       const saved = await store.write(state.generation, next.document);
@@ -283,13 +283,13 @@ export function registerChordsStructureTools(options: {
         identity.kind === "bot" &&
         (input.action === "set_space" || (input.action === "create" && input.spaceId))
       ) {
-        throw new Error("SONG_AGENT_SETUP_DENIED");
+        throw new Error("BOT_AGENT_SETUP_DENIED");
       }
       const saved = await write(identity.agentId, (document) => {
         if (identity.kind === "bot" && projectId) {
           const project = document.projects.find((row) => row.id === projectId);
           if (!project || !project.dotIds.includes(identity.dotId ?? "")) {
-            throw new Error("SONG_AGENT_SETUP_DENIED");
+            throw new Error("BOT_AGENT_SETUP_DENIED");
           }
         }
         const withRow =
@@ -338,7 +338,7 @@ export function registerChordsStructureTools(options: {
       const project = state.document.projects.find((row) => row.id === parsed.data.projectId);
       if (!project) throw new ChordsBotAssignmentError("CHORDS_BOT_PROJECT_NOT_FOUND");
       if (identity.kind === "bot" && !project.dotIds.includes(identity.dotId ?? "")) {
-        throw new Error("SONG_AGENT_SETUP_DENIED");
+        throw new Error("BOT_AGENT_SETUP_DENIED");
       }
       const accessible = new Map(
         (await listBots(identity.agentId)).map((row) => [row.agentId, row]),
@@ -455,14 +455,14 @@ export function registerChordsStructureTools(options: {
       if (identity.kind === "bot") {
         // A Bot may create Spaces and delete only the ones it created; never edit or grant.
         if (!creators || !botDotId || input.action === "update") {
-          throw new Error("SONG_AGENT_SETUP_DENIED");
+          throw new Error("BOT_AGENT_SETUP_DENIED");
         }
         const live = new Set((await store.read()).document.spaces.map((space) => space.id));
         const mine = Object.entries(await creators.read()).filter(
           ([spaceId, dotId]) => dotId === botDotId && live.has(spaceId),
         );
         if (input.action === "delete" && !mine.some(([spaceId]) => spaceId === input.spaceId)) {
-          throw new Error("SONG_AGENT_SETUP_DENIED");
+          throw new Error("BOT_AGENT_SETUP_DENIED");
         }
         if (input.action === "create" && mine.length >= MAX_BOT_CREATED_SPACES) {
           throw new ChordsBotAssignmentError("CHORDS_BOT_SPACE_LIMIT");

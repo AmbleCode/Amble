@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+Built from the Amble 0.2.4 app and client code. Works with 0.2.3 computers; Bots, add-on downloads and the newer agent features need Amble 0.2.4 on the computer.
+
 ## 0.2.3
 
 Built from the Amble 0.2.3 app and client code. Meant to work with 0.2.2 computers; new features need Amble 0.2.3 on the computer. The fix that keeps saved provider keys out of a computer's settings replies is also on the computer: install Amble 0.2.3 on each computer.

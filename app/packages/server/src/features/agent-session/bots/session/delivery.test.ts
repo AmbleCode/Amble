@@ -8,7 +8,7 @@ import {
   createBotsSessionHandler,
 } from "./index.js";
 import type { BotsSessionServices } from "./index.js";
-import { SongResponsibilitySchema } from "@getpaseo/protocol/song-responsibilities";
+import { BotResponsibilitySchema } from "@getpaseo/protocol/bot-responsibilities";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 
 const payload = { agentId: "researcher", requestId: "enable-attempt", reason: "paused" as const };
@@ -22,7 +22,7 @@ test("call-ended negotiates each recipient and never broadcasts to an older atta
     { sources: [older, current], supports, authorize: () => true, emit },
     payload,
   );
-  expect(emit.mock.calls).toEqual([[{ type: "song.runtime.call-ended", payload }, current]]);
+  expect(emit.mock.calls).toEqual([[{ type: "bot.runtime.call-ended", payload }, current]]);
   expect(supports.mock.calls).toEqual([[older], [current]]);
   emit.mockClear();
   deliverBotsCallEnded({ sources: [older], supports, authorize: () => true, emit }, payload);
@@ -37,7 +37,7 @@ test("a source-less legacy session requires its own explicit event capability", 
   );
   expect(emit).not.toHaveBeenCalled();
   deliverBotsCallEnded({ sources: [], supports: () => true, authorize: () => true, emit }, payload);
-  expect(emit.mock.calls).toEqual([[{ type: "song.runtime.call-ended", payload }]]);
+  expect(emit.mock.calls).toEqual([[{ type: "bot.runtime.call-ended", payload }]]);
 });
 
 test.each([
@@ -102,7 +102,7 @@ test("an event with the enable request identity never consumes the voice RPC rep
       enabled: true,
     },
     async () => {
-      expect(delivery.reply({ type: "song.runtime.call-ended", payload }, source)).toBe(false);
+      expect(delivery.reply({ type: "bot.runtime.call-ended", payload }, source)).toBe(false);
       expect(sent).toEqual([]);
       expect(delivery.reply(response, source)).toBe(true);
     },
@@ -112,7 +112,7 @@ test("an event with the enable request identity never consumes the voice RPC rep
 });
 
 test.each([false, true])(
-  "Music feature flags retain false service values and owner authority=%s",
+  "Bot feature flags retain false service values and owner authority=%s",
   (ownerAllowed) => {
     const handler = createBotsSessionHandler({
       services: { runtime: {}, computer: {}, creation: {} } as BotsSessionServices,
@@ -124,63 +124,65 @@ test.each([false, true])(
     });
     expect(
       botsSessionFeatureFlags({
-        allowsSongPages: () => false,
-        allowsSongCapability: handler.allows,
+        allowsBotPages: () => false,
+        allowsBotCapability: handler.allows,
       }),
     ).toEqual({
-      songPages: false,
-      songBotSync: false,
-      songTracking: false,
+      botPages: false,
+      botSync: false,
+      botTracking: false,
       agUiProviders: false,
-      songRoomTranscript: false,
+      botRoomTranscript: false,
       eventTriggers: false,
-      songSpecialists: false,
-      songAccountSpecialists: false,
-      songKnowledge: false,
-      songRuntime: ownerAllowed,
-      songLearning: false,
-      songComputerActions: ownerAllowed,
-      songLiveBrowser: false,
+      botSpecialists: false,
+      botAccountSpecialists: false,
+      botKnowledge: false,
+      botRuntime: ownerAllowed,
+      botLearning: false,
+      botComputerActions: ownerAllowed,
+      botLiveBrowser: false,
+      botLiveBrowserHelpCancel: false,
       agentBrowserPreview: false,
       botLiveBrowserGeneration: false,
-      songTeachRecorder: false,
-      songTeachDrafts: false,
-      songPetLibrary: false,
-      songBotLook: false,
-      songOwnerApprovals: false,
-      songChordsMemory: false,
-      songHostBrowser: false,
-      songResearch: false,
-      songSlackTools: false,
-      songWorkflows: false,
-      songConnections: false,
-      songConnectionsV2: false,
-      songBotAccess: false,
-      songResponsibilities: false,
-      songSourceRules: false,
+      botTeachRecorder: false,
+      botTeachDrafts: false,
+      botPetLibrary: false,
+      botLook: false,
+      botOwnerApprovals: false,
+      botChordsMemory: false,
+      botHostBrowser: false,
+      botResearch: false,
+      botSlackTools: false,
+      botWorkflows: false,
+      botConnections: false,
+      botConnectionsV2: false,
+      botAccess: false,
+      botResponsibilities: false,
+      botSourceRules: false,
+      botsWireNames: true,
       scheduleAt: false,
       botRunTarget: false,
-      songCreation: ownerAllowed,
+      botCreation: ownerAllowed,
       // Needs the page store too, and this session has none.
-      songChatCreation: false,
-      songBotIsolation: true,
+      botChatCreation: false,
+      botIsolation: true,
       botCloudDesktop: false,
-      songRunAudit: true,
+      botRunAudit: true,
       botRunAuditAsk: true,
-      songRunRecall: true,
-      songRunReflection: false,
-      songBotCheckpoints: false,
+      botRunRecall: true,
+      botRunReflection: false,
+      botCheckpoints: false,
       botDailyCopies: false,
       botMemorySource: false,
       chatBotTarget: false,
-      songBotCurator: false,
-      songBotImport: false,
+      botCurator: false,
+      botImport: false,
     });
   },
 );
 
 function ruleRecord() {
-  return SongResponsibilitySchema.parse({
+  return BotResponsibilitySchema.parse({
     id: "rule",
     target: {
       dotId: "dot",
@@ -220,20 +222,20 @@ function ruleRecord() {
 test.each([
   "responsibilities",
   "connections",
-  CLIENT_CAPS.songResponsibilities,
-  CLIENT_CAPS.songConnectionsV2,
-  CLIENT_CAPS.songSourceRules,
+  CLIENT_CAPS.botResponsibilities,
+  CLIENT_CAPS.botConnectionsV2,
+  CLIENT_CAPS.botSourceRules,
   null,
 ] as const)(
   "source-rule advertisement requires each service and peer capability: missing=%s",
   (missing) => {
     const flags = botsSessionFeatureFlags({
-      allowsSongPages: () => false,
-      allowsSongCapability: (feature) =>
+      allowsBotPages: () => false,
+      allowsBotCapability: (feature) =>
         feature !== missing && (feature === "responsibilities" || feature === "connections"),
       supports: (capability) => capability !== missing,
     });
-    expect(flags.songSourceRules).toBe(missing === null);
+    expect(flags.botSourceRules).toBe(missing === null);
   },
 );
 
@@ -250,14 +252,14 @@ test("a Bot's run schedule is read from its own store through the Bots request",
     emit: (message) => emitted.push(message),
   });
   await handler.dispatch({
-    type: "song.bots.request",
+    type: "bot.bots.request",
     requestId: "read-schedule",
     request: { action: "run_schedule", botId: "researcher" },
   });
   expect(execute).toHaveBeenCalledOnce();
   expect(emitted).toEqual([
     {
-      type: "song.bots.response",
+      type: "bot.bots.response",
       payload: { requestId: "read-schedule", result, error: null },
     },
   ]);
@@ -271,10 +273,10 @@ test.each([
   "Bot chat creation is advertised only when the host can connect one: creation=%s pages=%s",
   (creation, pages, advertised) => {
     const flags = botsSessionFeatureFlags({
-      allowsSongPages: () => pages,
-      allowsSongCapability: (feature) => feature === "creation" && creation,
+      allowsBotPages: () => pages,
+      allowsBotCapability: (feature) => feature === "creation" && creation,
     });
-    expect(flags.songChatCreation).toBe(advertised);
+    expect(flags.botChatCreation).toBe(advertised);
   },
 );
 test.each([false, true])(
@@ -289,7 +291,7 @@ test.each([false, true])(
     const handler = createBotsSessionHandler({
       services: { responsibilities: { execute, assertDelivery: async () => guard } },
       ownerAllowed: () => true,
-      supports: (feature) => feature !== "songSourceRules" || modern,
+      supports: (feature) => feature !== "botSourceRules" || modern,
       callerId: () => "current-owner",
       authorizeAgent: async () => true,
       signal: () => new AbortController().signal,
@@ -299,14 +301,14 @@ test.each([false, true])(
       },
     });
     await handler.dispatch({
-      type: "song.responsibilities.request",
+      type: "bot.responsibilities.request",
       requestId: "rpc",
       request: { action: "snapshot", target: record.target },
     });
     expect(execute.mock.calls[0]![0]).toMatchObject({ sourceRulesSupported: modern });
     const message = sent[0];
     if (
-      message?.type !== "song.responsibilities.response" ||
+      message?.type !== "bot.responsibilities.response" ||
       message.payload.result?.type !== "snapshot"
     )
       throw new Error("fixture reply");
@@ -315,7 +317,7 @@ test.each([false, true])(
     else {
       expect(Object.hasOwn(returned, "sourceRule")).toBe(false);
       expect(() =>
-        SongResponsibilitySchema.omit({ sourceRule: true }).strict().parse(returned),
+        BotResponsibilitySchema.omit({ sourceRule: true }).strict().parse(returned),
       ).not.toThrow();
     }
   },
@@ -327,7 +329,7 @@ test("an older recipient cannot create a source policy through the Session servi
   const handler = createBotsSessionHandler({
     services: { responsibilities: { execute, assertDelivery: async () => () => {} } },
     ownerAllowed: () => true,
-    supports: (feature) => feature !== "songSourceRules",
+    supports: (feature) => feature !== "botSourceRules",
     callerId: () => "current-owner",
     authorizeAgent: async () => true,
     signal: () => new AbortController().signal,
@@ -335,7 +337,7 @@ test("an older recipient cannot create a source policy through the Session servi
   });
   await expect(
     handler.dispatch({
-      type: "song.responsibilities.request",
+      type: "bot.responsibilities.request",
       requestId: "rpc",
       request: {
         action: "create",
@@ -352,7 +354,7 @@ test("an older recipient cannot create a source policy through the Session servi
         budget: record.budget,
       },
     }),
-  ).rejects.toThrow("SONG_RESPONSIBILITY_UNSUPPORTED");
+  ).rejects.toThrow("BOT_RESPONSIBILITY_UNSUPPORTED");
   expect(execute).not.toHaveBeenCalled();
   expect(emit).not.toHaveBeenCalled();
 });
@@ -369,7 +371,7 @@ test("late private-source denial at the actual Session emit returns no private r
             sourceCurrent = false;
           });
           return () => {
-            if (!sourceCurrent) throw new Error("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+            if (!sourceCurrent) throw new Error("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
           };
         },
       },
@@ -384,14 +386,14 @@ test("late private-source denial at the actual Session emit returns no private r
     },
   });
   await handler.dispatch({
-    type: "song.responsibilities.request",
+    type: "bot.responsibilities.request",
     requestId: "rpc",
     request: { action: "snapshot", target: record.target },
   });
   expect(sent).toEqual([
     {
-      type: "song.responsibilities.response",
-      payload: { requestId: "rpc", result: null, error: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE" },
+      type: "bot.responsibilities.response",
+      payload: { requestId: "rpc", result: null, error: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE" },
     },
   ]);
 });

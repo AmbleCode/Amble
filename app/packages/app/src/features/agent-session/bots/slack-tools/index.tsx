@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import type { SongSlackBinding } from "@getpaseo/protocol/song-workflows";
+import type { BotSlackBinding } from "@getpaseo/protocol/bot-workflows";
 import type {
-  SongSlackToolGrant,
-  SongSlackToolsRequest,
-  SongSlackToolsResult,
-} from "@getpaseo/protocol/song-slack-tools";
+  BotSlackToolGrant,
+  BotSlackToolsRequest,
+  BotSlackToolsResult,
+} from "@getpaseo/protocol/bot-slack-tools";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
@@ -20,7 +20,7 @@ import { botsSlackGrant, botsSlackSpaces, describeBotsSlackGrant } from "./model
 
 export interface BotsSlackToolsPorts {
   supports(serverId: string): boolean;
-  request(serverId: string, request: SongSlackToolsRequest): Promise<SongSlackToolsResult>;
+  request(serverId: string, request: BotSlackToolsRequest): Promise<BotSlackToolsResult>;
   review(message: string): Promise<boolean>;
 }
 const defaults: BotsSlackToolsPorts = {
@@ -41,7 +41,7 @@ interface Props {
   data: DotsData;
   dot: Dot;
   disabled?: boolean;
-  onSaved(binding: SongSlackBinding): void;
+  onSaved(binding: BotSlackBinding): void;
   ports?: BotsSlackToolsPorts;
 }
 export function BotsSlackToolsReview(props: Props) {
@@ -66,9 +66,9 @@ function useChannelReview({
 }: Props) {
   const retained = useRetainedPanelActive();
   const size: "md" | "sm" = useIsCompactFormFactor() ? "md" : "sm";
-  const [loaded, setLoaded] = useState<SongSlackToolsResult | null>(null);
+  const [loaded, setLoaded] = useState<BotSlackToolsResult | null>(null);
   const [tools, setTools] = useState(false);
-  const [draft, setDraft] = useState<SongSlackToolGrant>({
+  const [draft, setDraft] = useState<BotSlackToolGrant>({
     model: "",
     spaceIds: [],
     defaultSpaceId: null,
@@ -193,7 +193,7 @@ function Review(props: Props) {
       </Text>
     );
   return (
-    <View style={styles.section} testID="song-slack-tools-review">
+    <View style={styles.section} testID="bot-slack-tools-review">
       <Text style={styles.title}>Channel tools</Text>
       <Button size={state.size} variant="outline" disabled={state.disabled} onPress={refresh}>
         Inspect channel grant

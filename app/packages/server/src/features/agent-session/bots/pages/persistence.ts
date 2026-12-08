@@ -15,7 +15,7 @@ export class FileBotsPagesPersistence implements BotsPagesPersistence {
   }
 
   private file(ownerId: string) {
-    if (!ownerId || ownerId.length > 512) throw new BotsPagesError("SONG_PAGES_DENIED");
+    if (!ownerId || ownerId.length > 512) throw new BotsPagesError("BOT_PAGES_DENIED");
     return path.join(this.directory, `${createHash("sha256").update(ownerId).digest("hex")}.json`);
   }
 
@@ -24,7 +24,7 @@ export class FileBotsPagesPersistence implements BotsPagesPersistence {
     try {
       const stat = await lstat(this.directory);
       if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+        throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
       return true;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT" && !create) return false;
@@ -38,7 +38,7 @@ export class FileBotsPagesPersistence implements BotsPagesPersistence {
     const archive = this.file(ownerId).replace(/\.json$/, ".archive");
     try {
       await lstat(archive);
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw error;
@@ -51,12 +51,12 @@ export class FileBotsPagesPersistence implements BotsPagesPersistence {
     try {
       const stat = await lstat(target);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_BYTES)
-        throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+        throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
       const handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const current = await handle.stat();
         if (!current.isFile() || current.size > MAX_BYTES)
-          throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+          throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
         // Bounded read even if the file grows after stat. Invalid bytes remain untouched.
         const bytes = Buffer.alloc(current.size + 1);
         let offset = 0;
@@ -65,21 +65,21 @@ export class FileBotsPagesPersistence implements BotsPagesPersistence {
           if (!read.bytesRead) break;
           offset += read.bytesRead;
         }
-        if (offset > current.size) throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+        if (offset > current.size) throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
         return JSON.parse(bytes.subarray(0, offset).toString("utf8"));
       } finally {
         await handle.close();
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return this.absent(ownerId);
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     }
   }
 
   async save(ownerId: string, state: BotsPagesState): Promise<void> {
     const target = this.file(ownerId);
     const bytes = JSON.stringify(state);
-    if (Buffer.byteLength(bytes) > MAX_BYTES) throw new BotsPagesError("SONG_PAGES_LIMIT");
+    if (Buffer.byteLength(bytes) > MAX_BYTES) throw new BotsPagesError("BOT_PAGES_LIMIT");
     await this.checkDirectory(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);
     try {

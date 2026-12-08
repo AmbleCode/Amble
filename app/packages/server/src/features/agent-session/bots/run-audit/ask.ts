@@ -10,7 +10,7 @@
 import { z } from "zod";
 import {
   BotsRunAuditError,
-  SONG_RUN_INITIATOR_KINDS,
+  BOT_RUN_INITIATOR_KINDS,
   type BotsRunAuditAccess,
   type BotsRunInitiatorKind,
 } from "./contracts.js";
@@ -80,7 +80,7 @@ const ReplySchema = z.strictObject({
   filters: z
     .strictObject({
       bot: z.string().max(20).nullish(),
-      kind: z.enum(SONG_RUN_INITIATOR_KINDS).nullish(),
+      kind: z.enum(BOT_RUN_INITIATOR_KINDS).nullish(),
       unattended: z.boolean().nullish(),
       phase: z.enum(["started", "failed"]).nullish(),
       since: Instant.nullish(),
@@ -192,7 +192,7 @@ export function createBotsRunAuditAsk(audit: BotsRunAuditService, ports: BotsRun
 
   return {
     async models(access: BotsRunAuditAccess): Promise<BotsRunAuditAskModelChoice[]> {
-      if (!access.ownerAllowed()) throw new BotsRunAuditError("SONG_RUN_AUDIT_DENIED");
+      if (!access.ownerAllowed()) throw new BotsRunAuditError("BOT_RUN_AUDIT_DENIED");
       return ports.models();
     },
 
@@ -200,16 +200,16 @@ export function createBotsRunAuditAsk(audit: BotsRunAuditService, ports: BotsRun
       access: BotsRunAuditAccess,
       input: { question: string; provider: string; model: string; timeZone?: string },
     ): Promise<BotsRunAuditAnswer> {
-      if (!access.ownerAllowed()) throw new BotsRunAuditError("SONG_RUN_AUDIT_DENIED");
+      if (!access.ownerAllowed()) throw new BotsRunAuditError("BOT_RUN_AUDIT_DENIED");
       const question = input.question.trim();
-      if (!question) throw new BotsRunAuditError("SONG_RUN_AUDIT_INVALID");
+      if (!question) throw new BotsRunAuditError("BOT_RUN_AUDIT_INVALID");
       // One question at a time: each one is a paid model request.
-      if (busy) throw new BotsRunAuditError("SONG_RUN_AUDIT_UNAVAILABLE");
+      if (busy) throw new BotsRunAuditError("BOT_RUN_AUDIT_UNAVAILABLE");
       busy = true;
       try {
         const listed = await ports.models();
         if (!listed.some((row) => row.provider === input.provider && row.model === input.model))
-          throw new BotsRunAuditError("SONG_RUN_AUDIT_UNAVAILABLE");
+          throw new BotsRunAuditError("BOT_RUN_AUDIT_UNAVAILABLE");
         const known = await bots(access);
         // Asking is itself on the trail, written before anything is sent. The question is not kept.
         const runId = await audit.startRun({
@@ -235,7 +235,7 @@ export function createBotsRunAuditAsk(audit: BotsRunAuditService, ports: BotsRun
               signal,
             });
             // The Owner may have lost authority while the model was thinking.
-            if (!access.ownerAllowed()) throw new BotsRunAuditError("SONG_RUN_AUDIT_DENIED");
+            if (!access.ownerAllowed()) throw new BotsRunAuditError("BOT_RUN_AUDIT_DENIED");
             try {
               return readReply(text, known);
             } catch (error) {
@@ -246,7 +246,7 @@ export function createBotsRunAuditAsk(audit: BotsRunAuditService, ports: BotsRun
         } catch (error) {
           await audit.failRun(runId, error).catch(() => undefined);
           if (error instanceof BotsRunAuditError) throw error;
-          throw new BotsRunAuditError("SONG_RUN_AUDIT_UNAVAILABLE");
+          throw new BotsRunAuditError("BOT_RUN_AUDIT_UNAVAILABLE");
         }
       } finally {
         busy = false;

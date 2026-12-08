@@ -79,6 +79,24 @@ class Checker {
         this.check(branch, reader, `${path}|${this.label(branch, index)}`),
       );
     }
+    // zod >= 4.5 writes a nullable or multi-type leaf as `type: ["string", "null"]` where older
+    // versions wrote `anyOf: [{type: "string"}, {type: "null"}]`. Each type the writer may send has
+    // to fit some reader branch on its own, so compare them one at a time, exactly as the anyOf
+    // form is compared.
+    if (Array.isArray(writer.type) && writer.type.length > 1) {
+      return writer.type.flatMap((type) => this.inner({ ...writer, type }, reader, path));
+    }
+    // An intersection. A value the writer sends satisfies every member, so it is enough that one
+    // member already fits the reader. A reader intersection needs the writer to fit every member.
+    // (zod 4.4 wrote `union.and(object)` as `allOf`; zod 4.6 distributes it into the branches.)
+    if (Array.isArray(writer.allOf) && writer.allOf.length > 0) {
+      const attempts = writer.allOf.map((member) => this.check(member, reader, path));
+      if (attempts.some((reasons) => reasons.length === 0)) return [];
+      return attempts.sort((a, b) => a.length - b.length)[0] ?? [];
+    }
+    if (Array.isArray(reader.allOf) && reader.allOf.length > 0) {
+      return reader.allOf.flatMap((member) => this.check(writer, member, path));
+    }
     const readerBranches = branchesOf(reader);
     if (readerBranches) {
       const matching = readerBranches.filter((branch) => this.mayMatch(writer, branch));
@@ -149,7 +167,10 @@ class Checker {
     );
     const readerRequired = Array.isArray(reader.required) ? (reader.required as string[]) : [];
     for (const name of readerRequired) {
-      if (!writerRequired.has(name)) {
+      // A reader property with a default fills in a missing value instead of rejecting it
+      // (zod 4.6 lists a `.catch()` property as required and records its default).
+      const readerProp = this.deref(this.readerRoot, readerProps[name]);
+      if (!writerRequired.has(name) && !("default" in readerProp)) {
         reasons.push(`${path}.${name}: reader requires it, writer may omit it`);
       }
     }

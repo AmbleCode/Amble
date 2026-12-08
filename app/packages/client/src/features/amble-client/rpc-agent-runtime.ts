@@ -20,27 +20,14 @@ import type {
   AgentSkillSelection,
   PluginListItem,
 } from "@getpaseo/protocol/messages";
-import {
-  SessionInboundMessageSchema,
-  type ServerInfoStatusPayload,
-} from "@getpaseo/protocol/messages";
+import { SessionInboundMessageSchema } from "@getpaseo/protocol/messages";
 import type {
-  AgentResolveUsageReportPayload,
   CancelScheduleRunOptions,
   ScheduleCancelRunPayload,
   SetVoiceModePayload,
 } from "../../daemon-client.js";
 import { AgentProviderContinuationError } from "./agent-errors.js";
 import { AmbleClientChatExtrasRpc } from "./rpc-chat-extras.js";
-
-// COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
-// protocol beta is assigned at integration; beta.107 is claimed by a branch
-// still in flight.
-// Without it a host ignores agentId and answers with every report, so a client must
-// keep resolving the report id itself. See ADR-0058.
-export function supportsUsageAgentScope(features: ServerInfoStatusPayload["features"]): boolean {
-  return features?.usageAgentScope === true;
-}
 
 export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
   registerPushToken(
@@ -236,18 +223,6 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
     return this.sendNamespacedCorrelatedSessionRequest({
       message: { type: "usage.reset.consume.request", ...options },
       timeout: 90_000,
-    });
-  }
-
-  // COMPAT(agentResolveUsageReport): shipped in 0.9.7-beta.55, remove after 2027-04-30.
-  // Reached only through getAgentUsageReport on a host without usageAgentScope.
-  async resolveAgentUsageReport(options: {
-    agentId: string;
-    requestId?: string;
-  }): Promise<AgentResolveUsageReportPayload> {
-    return this.sendNamespacedCorrelatedSessionRequest({
-      requestId: options.requestId,
-      message: { type: "agent.resolve_usage_report.request", agentId: options.agentId },
     });
   }
 

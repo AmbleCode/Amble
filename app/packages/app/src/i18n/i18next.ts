@@ -7,22 +7,22 @@ import { enLocalized, readBundledOverlayLocale } from "@/features/navigation/i18
 const bundledTranslations: BackendModule = {
   type: "backend",
   init() {},
-  read(language, _namespace, callback) {
+  read(language, _namespace, deliver) {
     const resources = readBundledOverlayLocale(language);
     // Web returns a promise for non-English catalogs so they stay out of the
     // entry chunk. Until it settles i18next keeps the English fallback; a
     // failed fetch is reported and startup continues in English.
     if (resources && typeof (resources as Promise<unknown>).then === "function") {
       void (resources as Promise<unknown>).then(
-        (value) => callback(null, value as never),
+        (value) => deliver(null, value as never),
         (error: unknown) => {
           console.error("[i18n] Failed to load the selected language", error);
-          callback(error as Error, undefined);
+          deliver(error as Error, undefined);
         },
       );
       return;
     }
-    callback(null, resources as never);
+    deliver(null, resources as never);
   },
 };
 

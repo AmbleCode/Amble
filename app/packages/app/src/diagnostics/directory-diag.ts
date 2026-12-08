@@ -69,6 +69,9 @@ export function readDirectoryDiagnostics(): unknown {
   };
 }
 
-if (typeof window !== "undefined") {
-  (window as unknown as { __ambleDiag?: () => unknown }).__ambleDiag = readDirectoryDiagnostics;
+/** Publishes the diagnostics snapshot on the window for the desktop shell's support capture. */
+export function installDirectoryDiagnostics(): void {
+  if (typeof window !== "undefined") {
+    (window as unknown as { __ambleDiag?: () => unknown }).__ambleDiag = readDirectoryDiagnostics;
+  }
 }

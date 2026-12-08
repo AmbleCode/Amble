@@ -1,5 +1,3 @@
-<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
-
 # Service Proxy
 
 Amble proxies HTTP traffic to services running inside your workspaces. Localhost service URLs are always enabled; optional public aliases and a separate service-only listener can be layered on through config.

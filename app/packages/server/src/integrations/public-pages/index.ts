@@ -34,16 +34,16 @@ function responseHeader(response: PublicPageResponse, key: string): string | und
 function redirectUrl(response: PublicPageResponse, url: URL, redirects: number): string {
   const location = responseHeader(response, "location");
   if (!location || location.length > 4096 || redirects === 3)
-    throw new PublicPageError("SONG_RESEARCH_LIMIT");
+    throw new PublicPageError("BOT_RESEARCH_LIMIT");
   try {
     return new URL(location, url).href;
   } catch {
-    throw new PublicPageError("SONG_RESEARCH_INVALID_URL");
+    throw new PublicPageError("BOT_RESEARCH_INVALID_URL");
   }
 }
 
 function pageContentType(response: PublicPageResponse): string {
-  if (response.status !== 200) throw new PublicPageError("SONG_RESEARCH_UNAVAILABLE");
+  if (response.status !== 200) throw new PublicPageError("BOT_RESEARCH_UNAVAILABLE");
   const contentType = responseHeader(response, "content-type")?.toLowerCase() ?? "";
   const encoding = responseHeader(response, "content-encoding");
   if (
@@ -52,7 +52,7 @@ function pageContentType(response: PublicPageResponse): string {
       !/charset\s*=\s*"?(?:utf-8|us-ascii)(?:"|;|\s|$)/.test(contentType)) ||
     (encoding && encoding !== "identity")
   )
-    throw new PublicPageError("SONG_RESEARCH_UNSUPPORTED_CONTENT");
+    throw new PublicPageError("BOT_RESEARCH_UNSUPPORTED_CONTENT");
   return contentType;
 }
 
@@ -60,7 +60,7 @@ async function readPageBody(response: PublicPageResponse, signal: AbortSignal): 
   const maxBytes = 2 * 1024 * 1024;
   const declared = responseHeader(response, "content-length");
   if (declared && (!/^\d+$/.test(declared) || Number(declared) > maxBytes))
-    throw new PublicPageError("SONG_RESEARCH_LIMIT");
+    throw new PublicPageError("BOT_RESEARCH_LIMIT");
   const chunks: Buffer[] = [];
   let bytes = 0;
   const iterator = response.body[Symbol.asyncIterator]();
@@ -68,13 +68,13 @@ async function readPageBody(response: PublicPageResponse, signal: AbortSignal): 
     const next = await publicPageWait(iterator.next(), signal);
     if (next.done) break;
     bytes += next.value.byteLength;
-    if (bytes > maxBytes) throw new PublicPageError("SONG_RESEARCH_LIMIT");
+    if (bytes > maxBytes) throw new PublicPageError("BOT_RESEARCH_LIMIT");
     chunks.push(Buffer.from(next.value));
   }
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
   } catch {
-    throw new PublicPageError("SONG_RESEARCH_UNSUPPORTED_CONTENT");
+    throw new PublicPageError("BOT_RESEARCH_UNSUPPORTED_CONTENT");
   }
 }
 
@@ -116,11 +116,11 @@ export function createPublicPageReader(
       ...(options.signal ? [options.signal] : []),
     ]);
     const check = async () => {
-      if (signal.aborted) throw new PublicPageError("SONG_RESEARCH_CANCELLED");
+      if (signal.aborted) throw new PublicPageError("BOT_RESEARCH_CANCELLED");
       if (!(await publicPageWait(options.authorize(), signal)))
-        throw new PublicPageError("SONG_RESEARCH_NETWORK_DENIED");
+        throw new PublicPageError("BOT_RESEARCH_NETWORK_DENIED");
     };
-    if (active >= 2) throw new PublicPageError("SONG_RESEARCH_LIMIT");
+    if (active >= 2) throw new PublicPageError("BOT_RESEARCH_LIMIT");
     active++;
     try {
       await check();
@@ -128,7 +128,7 @@ export function createPublicPageReader(
       const seen = new Set<string>();
       for (let redirects = 0; redirects <= 3; redirects++) {
         const target = await resolvePublicPage(current, signal, ports.resolver);
-        if (seen.has(target.url.href)) throw new PublicPageError("SONG_RESEARCH_LIMIT");
+        if (seen.has(target.url.href)) throw new PublicPageError("BOT_RESEARCH_LIMIT");
         seen.add(target.url.href);
         await check();
         const pendingResponse = (ports.transport ?? requestPublicPage)(target, signal);
@@ -150,18 +150,18 @@ export function createPublicPageReader(
           const contentType = pageContentType(response);
           const decoded = await readPageBody(response, signal);
           const extracted = publicPageText(decoded, contentType.startsWith("text/html"));
-          if (!extracted.text) throw new PublicPageError("SONG_RESEARCH_EMPTY_SOURCE");
+          if (!extracted.text) throw new PublicPageError("BOT_RESEARCH_EMPTY_SOURCE");
           await check();
           return pageSource(input, target.url, extracted, (ports.now ?? Date.now)());
         } finally {
           response.close();
         }
       }
-      throw new PublicPageError("SONG_RESEARCH_LIMIT");
+      throw new PublicPageError("BOT_RESEARCH_LIMIT");
     } catch (error) {
       if (error instanceof PublicPageError) throw error;
       throw new PublicPageError(
-        signal.aborted ? "SONG_RESEARCH_CANCELLED" : "SONG_RESEARCH_UNAVAILABLE",
+        signal.aborted ? "BOT_RESEARCH_CANCELLED" : "BOT_RESEARCH_UNAVAILABLE",
       );
     } finally {
       active--;

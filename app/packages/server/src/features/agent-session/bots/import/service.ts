@@ -3,13 +3,13 @@ import {
   BotImportPackageSchema,
   type BotImportDraft,
   type BotImportResult,
-} from "@getpaseo/protocol/song-bot-import";
+} from "@getpaseo/protocol/bot-import";
 
 export type BotImportErrorCode =
-  | "SONG_BOT_IMPORT_DENIED"
-  | "SONG_BOT_IMPORT_INVALID"
-  | "SONG_BOT_IMPORT_LIMIT"
-  | "SONG_BOT_IMPORT_UNAVAILABLE";
+  | "BOT_IMPORT_DENIED"
+  | "BOT_IMPORT_INVALID"
+  | "BOT_IMPORT_LIMIT"
+  | "BOT_IMPORT_UNAVAILABLE";
 
 export class BotImportError extends Error {
   constructor(readonly code: BotImportErrorCode) {
@@ -49,15 +49,15 @@ export function looksLikeCredentialFile(name: string): boolean {
 export class BotsImportService {
   preview(json: string): BotImportResult {
     if (Buffer.byteLength(json, "utf8") > BOT_IMPORT_MAX_BYTES)
-      throw new BotImportError("SONG_BOT_IMPORT_LIMIT");
+      throw new BotImportError("BOT_IMPORT_LIMIT");
     let raw: unknown;
     try {
       raw = JSON.parse(json);
     } catch {
-      throw new BotImportError("SONG_BOT_IMPORT_INVALID");
+      throw new BotImportError("BOT_IMPORT_INVALID");
     }
     const parsed = BotImportPackageSchema.safeParse(raw);
-    if (!parsed.success) throw new BotImportError("SONG_BOT_IMPORT_INVALID");
+    if (!parsed.success) throw new BotImportError("BOT_IMPORT_INVALID");
     const pkg = parsed.data;
     const draft: BotImportDraft = {
       name: pkg.bot.name,

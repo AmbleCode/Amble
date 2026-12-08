@@ -14,6 +14,7 @@ const recordsSchema = z.array(
     requireParentOwnership: z.boolean().optional(),
     peer: z.boolean().optional(),
     followingSince: z.iso.datetime().optional(),
+    messageId: z.string().min(1).optional(),
   }),
 );
 

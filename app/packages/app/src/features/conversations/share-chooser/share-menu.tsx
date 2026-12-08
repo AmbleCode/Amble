@@ -20,6 +20,10 @@ const ThemedCamera = withUnistyles(Camera);
 const ThemedUserPlus = withUnistyles(UserPlus);
 const foreground = (theme: Theme) => ({ color: theme.colors.foreground });
 
+const SHARE_ICON = <ThemedShare size={ICON_SIZE.sm} uniProps={foreground} />;
+const CAMERA_ICON = <ThemedCamera size={ICON_SIZE.sm} uniProps={foreground} />;
+const USER_PLUS_ICON = <ThemedUserPlus size={ICON_SIZE.sm} uniProps={foreground} />;
+
 export interface ShareMenuParts {
   /** The trigger row, or null when this chat offers neither way to share. */
   entry: ReactElement | null;
@@ -45,11 +49,10 @@ export function useShareMenu({
   const offered = shareChat !== null || inviteToChat !== null;
   return useMemo(() => {
     if (!offered) return { entry: null, pages: [] };
-    const shareIcon = <ThemedShare size={ICON_SIZE.sm} uniProps={foreground} />;
     const entry = (
       <DropdownMenuSubTrigger
         id={SHARE_MENU_PAGE_ID}
-        leading={shareIcon}
+        leading={SHARE_ICON}
         disabled={locked}
         testID={`${testID}-share`}
       >
@@ -64,7 +67,7 @@ export function useShareMenu({
           <>
             <DropdownMenuItem
               disabled={locked || shareChat === null}
-              leading={<ThemedCamera size={ICON_SIZE.sm} uniProps={foreground} />}
+              leading={CAMERA_ICON}
               description={
                 shareChat === null ? t("chatShare.chooserUnavailable") : t("chatShare.snapshotHint")
               }
@@ -75,7 +78,7 @@ export function useShareMenu({
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={locked || inviteToChat === null}
-              leading={<ThemedUserPlus size={ICON_SIZE.sm} uniProps={foreground} />}
+              leading={USER_PLUS_ICON}
               description={
                 inviteToChat === null
                   ? t("chatShare.chooserUnavailable")

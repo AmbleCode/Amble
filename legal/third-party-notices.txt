@@ -258,8 +258,10 @@ Amble branding.
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
-The Apple Watch audio route and the call intent and CallKit code are adapted from
-this project. The MIT notice is reproduced below.
+The Apple Watch audio route, the call intent and CallKit code, and the Bot pictures on
+notifications (the iOS notification service extension, the Android code and the shared
+naming and lookup) are adapted from this project. Each file names what it took and
+changed. The MIT notice is reproduced below.
 
 PASEO-COLLAB — MIT License
 Source: https://github.com/bendavid/paseo-collab
@@ -280,13 +282,13 @@ Copyright (c) 2026 Lovecast Inc.
 Amble includes behavior adapted from this project. The MIT notice is reproduced
 below.
 
-OPEN CODESIGN — MIT License (optional Amble Design add-on)
+OPEN CODESIGN — MIT License (Amble Design add-on, downloaded on demand)
 Source: https://github.com/OpenCoworkAI/open-codesign
 Copyright (c) 2026 OpenCoworkAI Contributors
 The add-on includes adapted code and design guidance and bundles text scaffolds
 and device frames. The MIT notice is reproduced below.
 
-OPENDESIGN — Apache License, Version 2.0 (optional Amble Design add-on)
+OPENDESIGN — Apache License, Version 2.0 (Amble Design add-on, downloaded on demand)
 Source: https://github.com/nexu-io/open-design
 The add-on bundles design systems, craft rulebooks, templates and skills as
 presets. Some keep their own MIT licence files, and many design systems originate
@@ -295,16 +297,16 @@ Tom-Opencart/tom-modern-html-style-rule and cloudflare/kumo (MIT). Which system
 came from which source is not recorded, so the notices for all of them are
 reproduced below for the whole library. No upstream NOTICE file was shipped.
 
-OPENREEL UI PORT — MIT License (optional Video Editor extension)
+OPENREEL UI PORT — MIT License (Video Editor add-on, downloaded on demand)
 Source: https://github.com/Augani/openreel-video
 Copyright (c) 2024-2026 Augustus Otu and Contributors
-The extension's layout, spacing metrics and surface vocabulary are adapted from
+The add-on's layout, spacing metrics and surface vocabulary are adapted from
 this project. The MIT notice is reproduced below.
 
-TRANSFORMERS.JS AND ONNX RUNTIME WEB — Apache-2.0 and MIT (Video Editor extension, bundled with the desktop app)
+TRANSFORMERS.JS AND ONNX RUNTIME WEB — Apache-2.0 and MIT (Video Editor add-on, downloaded on demand)
 Sources: https://github.com/huggingface/transformers.js (4.3.2) and
 https://github.com/microsoft/onnxruntime (onnxruntime-web 1.31.1)
-The Video Editor extension vendors built browser files for local auto-captions, with their
+The Video Editor add-on vendors built browser files for local auto-captions, with their
 bundled dependencies (jinja, tokenizers, protobufjs, long, flatbuffers, platform,
 guid-typescript). Their licence texts and Microsoft's ThirdPartyNotices ship inside the
 extension's vendor/ folder. The ONNX Runtime WebAssembly binary statically contains Eigen,

@@ -12,7 +12,6 @@ import {
   FONT_SIZE,
   getNextThemePreference,
   lightTheme,
-  REGISTERED_THEMES,
   THEME_OPTIONS,
 } from "./theme";
 

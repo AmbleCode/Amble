@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import { z } from "zod";
+import { notificationSenderPushFields } from "../../features/navigation/notification-avatars/index.js";
 
 export interface PushPayload {
   title: string;
@@ -20,6 +21,8 @@ interface ExpoPushMessage {
   categoryId?: string;
   channelId?: string;
   priority?: "default" | "normal" | "high";
+  /** iOS: hand the push to the Notification Service Extension (a Bot's picture). */
+  mutableContent?: boolean;
 }
 
 const TicketSchema = z.object({
@@ -82,6 +85,7 @@ export class PushService {
     // Expo defaults to "normal" priority on Android, which FCM holds back while
     // the device dozes, so notifications arrive minutes late. iOS already
     // defaults to "high".
+    const senderFields = notificationSenderPushFields(payload.data);
     const messages = [...new Set(tokens)].map((token) => {
       const message: ExpoPushMessage = {
         to: token,
@@ -91,6 +95,7 @@ export class PushService {
         sound: "default",
         priority: "high",
       };
+      if (senderFields.mutableContent) message.mutableContent = true;
       if (payload.categoryId) {
         message.categoryId = payload.categoryId;
         message.channelId = "default";

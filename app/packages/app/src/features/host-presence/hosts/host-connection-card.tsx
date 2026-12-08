@@ -2,13 +2,18 @@ import { usePathname } from "expo-router";
 import { ChevronsUpDown, Server } from "lucide-react-native";
 import { useCallback, useMemo, type Ref } from "react";
 import { Pressable, Text, View } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { resolveHostPlatformIcon } from "@/components/icons/platform-mark-icons";
+import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { useHostRuntimeConnectionStatus, useHosts } from "@/runtime/host-runtime";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { density } from "@/styles/density";
+import { ICON_SIZE } from "@/styles/theme";
 import { hostDisplayName } from "@/types/host-connection";
 import { parseServerIdFromPathname } from "@/utils/host-routes";
+
+const ThemedServer = withUnistyles(Server);
+const ThemedChevrons = withUnistyles(ChevronsUpDown);
 
 function ConnectionStatus({ serverId }: { serverId: string }) {
   const status = useHostRuntimeConnectionStatus(serverId);
@@ -52,7 +57,6 @@ export function SidebarHostCard({
   compact: boolean;
   onPress: () => void;
 }) {
-  const { theme } = useUnistyles();
   const hosts = useHosts();
   const activeWorkspace = useActiveWorkspaceSelection();
   // Plugin screens sit under /h/<serverId>/ but are not a workspace route, so the host in the URL
@@ -65,7 +69,7 @@ export function SidebarHostCard({
   // The card stands for one computer, so it shows that computer's OS; a host that never reported
   // a platform keeps the generic server icon.
   const triggerPlatform = host?.platform ?? null;
-  const TriggerIcon = resolveHostPlatformIcon(triggerPlatform, Server);
+  const TriggerIcon = resolveHostPlatformIcon(triggerPlatform, ThemedServer);
   const connectionState = useMemo(() => ({ expanded: isOpen }), [isOpen]);
   const connectionStyle = useCallback(
     ({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
@@ -87,7 +91,7 @@ export function SidebarHostCard({
       style={connectionStyle}
     >
       <View testID={`sidebar-host-platform-${triggerPlatform ?? "generic"}`}>
-        <TriggerIcon size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
+        <TriggerIcon size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />
       </View>
       <View style={styles.connectionText}>
         <Text numberOfLines={1} style={styles.connectionName}>
@@ -99,7 +103,7 @@ export function SidebarHostCard({
           <Text style={styles.connectionStatus}>Connect a computer to get started</Text>
         )}
       </View>
-      <ChevronsUpDown size={14} color={theme.colors.foregroundMuted} />
+      <ThemedChevrons size={14} uniProps={mutedIconColorMapping} />
     </Pressable>
   );
 }

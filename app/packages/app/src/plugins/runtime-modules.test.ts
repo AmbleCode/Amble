@@ -34,7 +34,7 @@ describe("plugin runtime modules", () => {
     // Fresh module state: ensurePanelsRegistered() has never been called.
     expect(() =>
       evaluate.runPluginClientBundle(
-        "a",
+        { serverId: "test-host", pluginId: "a" },
         bundle("@getpaseo/plugin/client/terminal-appearance"),
         runtime,
       ),
@@ -47,10 +47,20 @@ describe("plugin runtime modules", () => {
       "@getpaseo/plugin/client/terminal-appearance",
       "@lyre/plugin/client/terminal-appearance",
     ]) {
-      expect(() => evaluate.runPluginClientBundle("a", bundle(specifier), runtime)).not.toThrow();
+      expect(() =>
+        evaluate.runPluginClientBundle(
+          { serverId: "test-host", pluginId: "a" },
+          bundle(specifier),
+          runtime,
+        ),
+      ).not.toThrow();
     }
     expect(() =>
-      evaluate.runPluginClientBundle("a", bundle("@getpaseo/plugin/client/nope"), runtime),
+      evaluate.runPluginClientBundle(
+        { serverId: "test-host", pluginId: "a" },
+        bundle("@getpaseo/plugin/client/nope"),
+        runtime,
+      ),
     ).toThrow(/not available/);
   }, 120_000);
 });

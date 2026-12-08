@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SongPetEntry, SongPetsRequest, SongPetsResult } from "@getpaseo/protocol/song-pets";
+import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@getpaseo/protocol/bot-pets";
 import type { CustomPetRecord } from "./custom-pets";
 import {
   createHostPetsStore,
@@ -10,7 +10,7 @@ import {
 const REV_A = "a".repeat(64);
 const REV_B = "b".repeat(64);
 
-function entry(id: string, revision = REV_A): SongPetEntry {
+function entry(id: string, revision = REV_A): BotPetEntry {
   return {
     id,
     name: `Pet ${id}`,
@@ -27,14 +27,14 @@ function record(id: string): CustomPetRecord {
 }
 
 /** An in-memory host: the shape of the real library without the transport. */
-function fakeHost(initial: SongPetEntry[] = []) {
+function fakeHost(initial: BotPetEntry[] = []) {
   const pets = new Map(initial.map((pet) => [pet.id, pet]));
-  const calls: SongPetsRequest[] = [];
+  const calls: BotPetsRequest[] = [];
   const state = { down: false };
   const client: PetLibraryClient = {
-    async songPets(request): Promise<SongPetsResult> {
+    async botPets(request): Promise<BotPetsResult> {
       calls.push(request);
-      if (state.down) throw new Error("SONG_PETS_UNAVAILABLE");
+      if (state.down) throw new Error("BOT_PETS_UNAVAILABLE");
       if (request.action === "list") return { type: "list", pets: [...pets.values()] };
       if (request.action === "put") {
         const saved = { ...entry(request.id), name: request.name, revision: REV_B };
@@ -46,7 +46,7 @@ function fakeHost(initial: SongPetEntry[] = []) {
         return { type: "removed", id: request.id };
       }
       const pet = pets.get(request.id);
-      if (!pet) throw new Error("SONG_PETS_NOT_FOUND");
+      if (!pet) throw new Error("BOT_PETS_NOT_FOUND");
       return { type: "pet", pet, data: "QUJD" };
     },
   };
@@ -114,9 +114,9 @@ describe("keeping a computer's pets on this device", () => {
   });
   it("keeps going when one sheet cannot be fetched", async () => {
     const host = fakeHost([entry("a"), entry("b")]);
-    const original = host.client.songPets.bind(host.client);
-    host.client.songPets = async (request) => {
-      if (request.action === "get" && request.id === "a") throw new Error("SONG_PETS_UNAVAILABLE");
+    const original = host.client.botPets.bind(host.client);
+    host.client.botPets = async (request) => {
+      if (request.action === "get" && request.id === "a") throw new Error("BOT_PETS_UNAVAILABLE");
       return original(request);
     };
     const { store, held } = setup([], {}, { download: true });
@@ -159,10 +159,10 @@ describe("attaching a host", () => {
   });
   it("retries an upload that failed the next time it attaches", async () => {
     const host = fakeHost();
-    const original = host.client.songPets;
+    const original = host.client.botPets;
     let fail = true;
-    host.client.songPets = async (request) => {
-      if (request.action === "put" && fail) throw new Error("SONG_PETS_UNAVAILABLE");
+    host.client.botPets = async (request) => {
+      if (request.action === "put" && fail) throw new Error("BOT_PETS_UNAVAILABLE");
       return original(request);
     };
     const { store, saved } = setup([record("mine")]);

@@ -22,7 +22,7 @@ export type BotsPageChatLink =
   | { kind: "ready" }
   | { kind: "disabled"; reason: BotsChatLinkBlock; message: string };
 
-export const SONG_CHAT_LINK_MESSAGES: Record<BotsChatLinkBlock, string> = {
+export const BOT_CHAT_LINK_MESSAGES: Record<BotsChatLinkBlock, string> = {
   "host-offline": "Its computer is offline. Reconnect it to open the chat.",
   "chat-removed": "That chat no longer exists on its computer.",
   "chat-archived": "That chat was archived. Restore it from History to open it.",
@@ -34,7 +34,7 @@ export const SONG_CHAT_LINK_MESSAGES: Record<BotsChatLinkBlock, string> = {
 const blocked = (reason: BotsChatLinkBlock): BotsPageChatLink => ({
   kind: "disabled",
   reason,
-  message: SONG_CHAT_LINK_MESSAGES[reason],
+  message: BOT_CHAT_LINK_MESSAGES[reason],
 });
 
 /** Classify a fetchAgent response. A thrown request is "unreadable", never "missing". */

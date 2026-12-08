@@ -5,7 +5,7 @@ import type { BotsRuntimeState } from "./contracts.js";
 
 function fixture(usageHold?: { isHeld(agentId: string): boolean }) {
   const runtime = {
-    isSongAgent: vi.fn(async () => true),
+    isBotAgent: vi.fn(async () => true),
     assertAgentAllowed: vi.fn(async () => {}),
   };
   const isBusy = vi.fn(() => false);
@@ -14,39 +14,39 @@ function fixture(usageHold?: { isHeld(agentId: string): boolean }) {
 
 test("ordinary schedules retain their existing admission", async () => {
   const f = fixture();
-  f.runtime.isSongAgent.mockResolvedValue(false);
+  f.runtime.isBotAgent.mockResolvedValue(false);
   f.isBusy.mockReturnValue(true);
   expect(await f.admit("ordinary")).toBe("ordinary");
   expect(f.runtime.assertAgentAllowed).not.toHaveBeenCalled();
   expect(f.isBusy).not.toHaveBeenCalled();
 });
 
-test("Music background wakes defer active work and pending input without dispatch", async () => {
+test("Bot background wakes defer active work and pending input without dispatch", async () => {
   const f = fixture();
   f.isBusy.mockReturnValue(true);
-  expect(await f.admit("song")).toBe("defer");
+  expect(await f.admit("bot")).toBe("defer");
   f.isBusy.mockReturnValue(false);
-  expect(await f.admit("song")).toBe("run");
+  expect(await f.admit("bot")).toBe("run");
 });
 
 test("pause defers and unavailable authority fails closed", async () => {
   const f = fixture();
-  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("SONG_RUNTIME_PAUSED"));
-  expect(await f.admit("song")).toBe("defer");
+  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("BOT_RUNTIME_PAUSED"));
+  expect(await f.admit("bot")).toBe("defer");
   expect(f.isBusy).not.toHaveBeenCalled();
-  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("SONG_RUNTIME_UNAVAILABLE"));
-  await expect(f.admit("song")).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("BOT_RUNTIME_UNAVAILABLE"));
+  await expect(f.admit("bot")).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
 });
 
-test("a provider usage hold defers Music wakes only, then admits them once it lifts", async () => {
+test("a provider usage hold defers Bot wakes only, then admits them once it lifts", async () => {
   let held = true;
-  const f = fixture({ isHeld: (id) => held && id === "song" });
-  expect(await f.admit("song")).toBe("defer");
-  // Ordinary agents never reach the Song hold.
-  f.runtime.isSongAgent.mockResolvedValueOnce(false);
-  expect(await f.admit("song")).toBe("ordinary");
+  const f = fixture({ isHeld: (id) => held && id === "bot" });
+  expect(await f.admit("bot")).toBe("defer");
+  // Ordinary agents never reach the Bot hold.
+  f.runtime.isBotAgent.mockResolvedValueOnce(false);
+  expect(await f.admit("bot")).toBe("ordinary");
   held = false;
-  expect(await f.admit("song")).toBe("run");
+  expect(await f.admit("bot")).toBe("run");
 });
 
 test("a foreground request arriving during the pause lookup still defers the wake", async () => {
@@ -54,10 +54,10 @@ test("a foreground request arriving during the pause lookup still defers the wak
   f.runtime.assertAgentAllowed.mockImplementationOnce(async () => {
     f.isBusy.mockReturnValue(true);
   });
-  expect(await f.admit("song")).toBe("defer");
+  expect(await f.admit("bot")).toBe("defer");
 });
 
-test("a plain conversation becomes a protected Music schedule after durable enrollment", async () => {
+test("a plain conversation becomes a protected Bot schedule after durable enrollment", async () => {
   let stored: BotsRuntimeState | null = null;
   const ports = {
     persistence: {
@@ -68,7 +68,7 @@ test("a plain conversation becomes a protected Music schedule after durable enro
       },
       fence: async () => {},
     },
-    isSongAgent: async () => false,
+    isBotAgent: async () => false,
   };
   let busy = true;
   const runtime = new BotsRuntimeService(ports);

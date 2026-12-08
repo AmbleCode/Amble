@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @ts-nocheck
 import { vi } from "vitest";
 import React from "react";
@@ -63,6 +64,37 @@ if (typeof globalThis.requestAnimationFrame !== "function") {
 if (typeof globalThis.cancelAnimationFrame !== "function") {
   globalThis.cancelAnimationFrame = (handle: number) => {
     clearTimeout(handle);
+  };
+}
+
+// JSDOM has no document animation timeline; indicator loops read its current step.
+if (typeof document !== "undefined" && !document.timeline) {
+  Object.defineProperty(document, "timeline", {
+    value: { currentTime: 0 },
+    configurable: true,
+  });
+}
+
+// JSDOM has no Web Animations engine. Indicator loops declare their keyframes through
+// Element.animate; the browser project exercises the real engine, so the unit environment
+// only needs an animation handle that can be started and cancelled.
+if (typeof window !== "undefined" && typeof Element !== "undefined" && !Element.prototype.animate) {
+  Element.prototype.animate = function () {
+    return {
+      startTime: null,
+      playState: "running",
+      cancel() {},
+      finish() {},
+      play() {},
+      pause() {},
+      reverse() {},
+      finished: Promise.resolve(),
+      ready: Promise.resolve(),
+      addEventListener() {},
+      removeEventListener() {},
+      onfinish: null,
+      oncancel: null,
+    } as unknown as Animation;
   };
 }
 

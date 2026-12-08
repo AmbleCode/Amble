@@ -48,7 +48,7 @@ describe.skipIf(process.platform !== "darwin" || process.env.LYRE_TEST_IMAGE_NAT
       helper = path.join(scratch, "ImageInputHost");
       guard = path.join(scratch, "ImageInputGuard.node");
       checkpoint = path.join(scratch, "checkpoint.node");
-      const headers = path.resolve(path.dirname(process.execPath), "../../include/node");
+      const headers = path.resolve(path.dirname(process.execPath), "../include/node");
       for (const [source, target, addon] of [
         ["native/macos/ImageInputHost.c", helper, false],
         ["native/macos/ImageInputGuard.c", guard, true],

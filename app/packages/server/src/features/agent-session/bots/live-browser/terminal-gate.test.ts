@@ -28,8 +28,8 @@ describe("Bot terminal input gate", () => {
   it("refuses keys and kill while a person holds, and says so in words", async () => {
     const { control, gate } = setup();
     await control.take("bot1", "dev-1");
-    expect(await codeOf(gate("bot1", "send_terminal_keys"))).toBe("SONG_LIVE_HUMAN_HAS_CONTROL");
-    expect(await codeOf(gate("bot1", "kill_terminal"))).toBe("SONG_LIVE_HUMAN_HAS_CONTROL");
+    expect(await codeOf(gate("bot1", "send_terminal_keys"))).toBe("BOT_LIVE_HUMAN_HAS_CONTROL");
+    expect(await codeOf(gate("bot1", "kill_terminal"))).toBe("BOT_LIVE_HUMAN_HAS_CONTROL");
     await expect(gate("bot1", "send_terminal_keys")).rejects.toThrow(/terminal/);
   });
 
@@ -55,7 +55,7 @@ describe("Bot terminal input gate", () => {
     });
     await control.init();
     const gate = createBotsTerminalInputGate(control, async () => true);
-    expect(await codeOf(gate("bot1", "send_terminal_keys"))).toBe("SONG_LIVE_RECOVERY_REQUIRED");
+    expect(await codeOf(gate("bot1", "send_terminal_keys"))).toBe("BOT_LIVE_RECOVERY_REQUIRED");
     await control.acknowledgeRecovery("bot1");
     await expect(gate("bot1", "send_terminal_keys")).resolves.toBeUndefined();
   });
@@ -69,7 +69,7 @@ describe("Bot terminal input gate", () => {
     const unknown = createBotsTerminalInputGate(control, async () => {
       throw new Error("lookup");
     });
-    expect(await codeOf(unknown("a1", "send_terminal_keys"))).toBe("SONG_LIVE_UNAVAILABLE");
+    expect(await codeOf(unknown("a1", "send_terminal_keys"))).toBe("BOT_LIVE_UNAVAILABLE");
     await expect(unknown("a1", "capture_terminal")).resolves.toBeUndefined();
   });
 });

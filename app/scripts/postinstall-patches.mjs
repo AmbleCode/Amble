@@ -10,8 +10,17 @@ import { ambleExtraPatches, assertPinnedVersions } from "./amble-patches.mjs";
 // workspace root live in their workspace's own node_modules, and patch-package resolves
 // the patch's node_modules/... paths relative to its working directory.
 const patchedPackages = [
+  // Expo's Metro types declare NODE_ENV as required on the global ProcessEnv. Node children
+  // (providers, terminals, native builds) legitimately pass a plain environment map, so the
+  // app's typecheck of shared server sources saw a required field those maps never set. Keep
+  // the field's allowed values but make it optional; remove when Expo types allow a partial env.
+  {
+    nodeModulesPath: "node_modules/expo",
+    patchPrefix: "expo+",
+  },
   // Backport for expo-modules-core 57.0.23: https://github.com/expo/expo/pull/49634.
-  // Remove when the installed Expo SDK includes the Activity recreation fix.
+  // Also retain in-flight picker callbacks across same-process Activity recreation (#7557).
+  // Remove when the installed Expo SDK includes both Activity recreation fixes.
   {
     nodeModulesPath: "node_modules/expo-modules-core",
     patchPrefix: "expo-modules-core+",
@@ -65,6 +74,9 @@ const patchedPackages = [
   // each moved cell a fresh transform host. Reanimated re-applies a view's last animated
   // transform to every React commit, so a reused host painted one frame of new order plus old
   // drag translate (upstream computerjazz/react-native-draggable-flatlist#621, open).
+  // NestableScrollContainer is a one-cell FlatList instead of a ScrollView, so nested lists render
+  // only the rows near its viewport. As a ScrollView it made a closed sidebar render every project
+  // on launch. No upstream fix.
   {
     nodeModulesPath: "node_modules/react-native-draggable-flatlist",
     patchPrefix: "react-native-draggable-flatlist+",

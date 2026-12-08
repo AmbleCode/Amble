@@ -2,7 +2,7 @@
 export const computerUseBotsResources = {
   en: {
     title: "Bots on this computer",
-    hint: "Bots with connected accounts can't use this computer's computer use tools unless you switch them on. Other Bots follow the switch above. On Windows an app name also matches window titles, so a switched-on Bot can reach apps you never allowed, including Amble, and can then answer approval prompts.",
+    hint: "Bots with connected accounts can't use this computer's computer use tools unless you switch them on. Other Bots follow the switch above. A switched-on Bot can use only the allowed apps; Amble itself and its approval cards are always refused.",
     computerOff: "Computer use is off, so these switches have no effect yet.",
     empty: "No Bot with connected accounts on this computer.",
     loading: "Loading Bots...",
@@ -12,7 +12,7 @@ export const computerUseBotsResources = {
     unnamed: "Unnamed Bot {{id}}",
     confirmTitle: "Let {{name}} use this computer?",
     confirmMessage:
-      "This Bot reads content from its connected accounts and will be able to click and type as you. On Windows the allowed apps list does not confine it: an app name also matches window titles, so it can reach apps you never allowed, including Amble, and can then answer approval prompts. An allowed browser can reach any site. There is no Take over button yet. Switching it off refuses its later computer use calls; one already running finishes.",
+      "This Bot reads content from its connected accounts and will be able to click and type as you, in the allowed apps only. Amble itself and its approval prompts can never be controlled, and switching the Bot off withdraws a request it already has open. An allowed browser can reach any site. There is no Take over button yet. Switching it off refuses its later computer use calls; one already running finishes.",
     confirmAction: "Switch on",
   },
   ar: {

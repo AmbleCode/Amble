@@ -96,7 +96,7 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
     : null;
 
   return (
-    <View style={styles.root} testID="song-call-panel" onLayout={onLayout}>
+    <View style={styles.root} testID="bot-call-panel" onLayout={onLayout}>
       <View style={styles.stage}>
         <CallOrb mode={mode} size={orbSize} dot={dot} />
         <Text style={styles.name} numberOfLines={1}>
@@ -107,17 +107,17 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
           <Text
             style={styles.status}
             accessibilityLiveRegion="polite"
-            testID="song-call-panel-status"
+            testID="bot-call-panel-status"
           >
             {status}
           </Text>
-          <Text style={styles.timer} testID="song-call-panel-timer">
+          <Text style={styles.timer} testID="bot-call-panel-timer">
             {duration}
           </Text>
         </View>
       </View>
       {voiceNote ? (
-        <Text style={styles.voiceNotice} testID="song-call-panel-voice-notice">
+        <Text style={styles.voiceNotice} testID="bot-call-panel-voice-notice">
           {t(`botsLiveVoice.${voiceNote}`, { defaultValue: botsLiveVoiceResources.en[voiceNote] })}
         </Text>
       ) : null}
@@ -247,7 +247,7 @@ function CallOrb({ mode, size, dot }: { mode: OrbMode; size: number; dot: Dot | 
   const halo = Math.round(size * 1.5);
   const ring = { width: size, height: size, borderRadius: size };
   return (
-    <View style={[styles.orbBox, { width: halo, height: halo }]} testID={`song-call-orb-${mode}`}>
+    <View style={[styles.orbBox, { width: halo, height: halo }]} testID={`bot-call-orb-${mode}`}>
       <Animated.View
         style={[styles.glow, { width: halo - 8, height: halo - 8, borderRadius: halo }, glow]}
       />
@@ -313,7 +313,7 @@ function CallTranscript({
           <View
             key={turn.id}
             style={[styles.turn, turn.role === "you" ? styles.turnYou : styles.turnBot]}
-            testID={`song-call-turn-${turn.role}`}
+            testID={`bot-call-turn-${turn.role}`}
           >
             <Text style={styles.turnWho}>{turn.role === "you" ? t("You") : name}</Text>
             <Text selectable style={styles.turnText}>
@@ -363,7 +363,7 @@ function CallDock({
   }, [voice]);
   if (!inCall || !voice) {
     return (
-      <View style={styles.dock} testID="song-call-panel-actions">
+      <View style={styles.dock} testID="bot-call-panel-actions">
         <DockButton
           label="Call again"
           icon={Phone}
@@ -378,7 +378,7 @@ function CallDock({
     );
   }
   return (
-    <View style={styles.dock} testID="song-call-panel-actions">
+    <View style={styles.dock} testID="bot-call-panel-actions">
       <DockButton
         label={voice.isMuted ? "Unmute" : "Mute"}
         icon={voice.isMuted ? MicOff : Mic}

@@ -6,7 +6,7 @@
 import { FRAME_H, FRAME_W } from "./pet-sheet";
 
 export const CUSTOM_CHOICE_PREFIX = "mypet:";
-// Matches the host library (SONG_PET_MAX_SHEET_BYTES), so an import that is accepted can always sync.
+// Matches the host library (BOT_PET_MAX_SHEET_BYTES), so an import that is accepted can always sync.
 export const MAX_SHEET_BYTES = 4 * 1024 * 1024;
 export const MAX_NAME_LENGTH = 40;
 export const MAX_CUSTOM_PETS = 40;

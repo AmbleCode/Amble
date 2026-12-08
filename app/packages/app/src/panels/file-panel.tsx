@@ -19,6 +19,7 @@ const CENTERED_PADDED_STYLE = {
 } as const;
 
 function useFilePanelDescriptor(target: WorkspaceFileTabTarget) {
+  // An agent artifact carries its display name; an ordinary file tab names the last path segment.
   const fileName =
     target.artifact?.fileName ?? target.path.split("/").findLast(Boolean) ?? target.path;
   const icon = useMemo(() => createMaterialFileIcon(fileName), [fileName]);

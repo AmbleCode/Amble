@@ -437,6 +437,20 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
         // An unreadable entitlement is not proof it ended; idle shutdown still applies below.
         lapsed = false;
       }
+      const stopIdleMachine = async (
+        name: string,
+        item: unknown,
+        entitlementLapsed: boolean,
+      ): Promise<number> => {
+        const machine = parseMachine(item);
+        if (!machine || !isRunning(machine.state)) return 0;
+        const seen = lastUsed.get(name);
+        if (seen === undefined) lastUsed.set(name, now());
+        if (!entitlementLapsed && (seen === undefined || now() - seen < idleMs)) return 0;
+        await call("stop machine", "POST", `/v1/apps/${name}/machines/${machine.id}/stop`);
+        lastUsed.delete(name);
+        return 1;
+      };
       try {
         const apps = await call(
           "list apps",
@@ -451,16 +465,7 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
           try {
             const machines = await call("list machines", "GET", `/v1/apps/${name}/machines`);
             if (!Array.isArray(machines)) continue;
-            for (const item of machines) {
-              const machine = parseMachine(item);
-              if (!machine || !isRunning(machine.state)) continue;
-              const seen = lastUsed.get(name);
-              if (seen === undefined) lastUsed.set(name, now());
-              if (!lapsed && (seen === undefined || now() - seen < idleMs)) continue;
-              await call("stop machine", "POST", `/v1/apps/${name}/machines/${machine.id}/stop`);
-              lastUsed.delete(name);
-              stopped += 1;
-            }
+            for (const item of machines) stopped += await stopIdleMachine(name, item, lapsed);
           } catch {
             // Retried on the next sweep.
           }

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
@@ -15,14 +15,14 @@ import { TrackerError, UpdateProjectTrackerInputSchema } from "./tracker.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 
 /** What the Coordinator tools need from the host. Registration adds no authority. */
 export interface CoordinatorToolsPort {
-  /** The owner's Bots document (host-owned `song.bots`). */
-  readDocument(): Promise<Pick<SongBotDocument, "bots" | "projects" | "spaces" | "chats">>;
+  /** The owner's Bots document (host-owned `bot.bots`). */
+  readDocument(): Promise<Pick<BotDocument, "bots" | "projects" | "spaces" | "chats">>;
   /** Every stored agent with its labels and live status. */
   agents(): Promise<readonly TeamAgent[]>;
   /** Stored schedules, for the roster's cadence and next run. Absent: the roster lists none. */
@@ -55,7 +55,7 @@ export function registerCoordinatorTools(options: {
     },
     async () => {
       const caller = callerAgentId();
-      if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const document = await port.readDocument();
       const identity = coordinatorForAgent(document, caller);
       if (!identity) throw new Error(COORDINATOR_ONLY_ERROR);
@@ -64,7 +64,7 @@ export function registerCoordinatorTools(options: {
         port.schedules ? port.schedules() : Promise.resolve([]),
       ]);
       // Recheck immediately before returning data.
-      if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const team = buildProjectTeam({ document, identity, agents, schedules });
       if (!team) throw new Error(COORDINATOR_ONLY_ERROR);
       return { content: [], structuredContent: team };
@@ -74,10 +74,10 @@ export function registerCoordinatorTools(options: {
   /** Owner authority is checked before and after every tracker read or write. */
   const guarded = async <T>(run: (caller: string) => Promise<T>) => {
     const caller = callerAgentId();
-    if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
     try {
       const result = await run(caller);
-      if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
       return result;
     } catch (error) {
       if (error instanceof TrackerError) throw new Error(error.message, { cause: error });
@@ -130,7 +130,7 @@ export async function coordinatorAgentScope(
   );
   const ids = new Set<string>();
   for (const agent of await port.agents()) {
-    const dotId = readSongAgentDescriptor(agent.labels)?.dotId;
+    const dotId = readBotAgentDescriptor(agent.labels)?.dotId;
     if (!agent.archived && dotId && members.has(dotId)) ids.add(agent.agentId);
   }
   return ids;

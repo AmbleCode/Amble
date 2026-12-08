@@ -271,3 +271,58 @@ test('caller dispatch retains missing and wrong text-provider denials without a 
     sourceMapPolicy.findings = original;
   }
 });
+
+function nativeX64BundleFixture(content) {
+  const bytes = nativeArm64BundleFixture(content);
+  bytes.writeUInt32LE(0x01000007, 4);
+  bytes.writeUInt32LE(3, 8);
+  return bytes;
+}
+
+test('native bundles are accepted only for the architecture of the audited application', (t) => {
+  const parent = realpathSync(tmpdir());
+  const payload = mkdtempSync(join(parent, 'amble-native-architecture-'));
+  t.after(() => {
+    assert.equal(dirname(realpathSync(payload)), parent);
+    rmSync(payload, { recursive: true, force: true });
+  });
+  const relative = 'Contents/Resources/fastlane/ruby/lib/native.bundle';
+  const full = join(payload, relative);
+  mkdirSync(dirname(full), { recursive: true });
+  const categories = (bytes, architecture) => {
+    writeFileSync(full, bytes);
+    return auditReleasePayload(payload, { architecture }).findings.map((row) => row.category);
+  };
+  const refused = ['unverifiable source-map policy'];
+  assert.deepEqual(categories(nativeX64BundleFixture(), 'x64'), []);
+  assert.deepEqual(categories(nativeArm64BundleFixture(), 'arm64'), []);
+  assert.deepEqual(categories(nativeX64BundleFixture(), 'arm64'), refused);
+  assert.deepEqual(categories(nativeX64BundleFixture(), undefined), refused);
+  assert.deepEqual(categories(nativeArm64BundleFixture(), 'x64'), refused);
+  for (const architecture of ['universal', 'ia32', '', 'constructor']) {
+    assert.deepEqual(categories(nativeArm64BundleFixture(), architecture), refused);
+    assert.deepEqual(categories(nativeX64BundleFixture(), architecture), refused);
+  }
+  const broken = (offset, value) => {
+    const bytes = nativeX64BundleFixture();
+    bytes.writeUInt32LE(value, offset);
+    return bytes;
+  };
+  for (const [offset, value] of [
+    [4, 0x00000007], // 32-bit x86
+    [8, 0], // subtype of another CPU
+    [8, 8], // x86_64h
+    [12, 6], // dylib, not a bundle
+    [24, 0x00200085], // unreviewed header flag
+    [32, 0x7f], // unreviewed load command
+  ])
+    assert.deepEqual(categories(broken(offset, value), 'x64'), refused);
+  assert.deepEqual(
+    categories(nativeX64BundleFixture(Buffer.from('sourceMappingURL=data:')), 'x64'),
+    ['inline source map'],
+  );
+  const secret = 'ghp_' + 'x'.repeat(36);
+  assert.deepEqual(categories(nativeX64BundleFixture(Buffer.from(secret)), 'x64'), [
+    'possible GitHub token',
+  ]);
+});

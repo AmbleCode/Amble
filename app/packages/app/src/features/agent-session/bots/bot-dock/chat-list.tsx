@@ -164,7 +164,7 @@ export function ChatListSection({
 }: ChatListSectionProps) {
   const { t } = useTranslation();
   return (
-    <View style={styles.card} testID="song-settings-chats">
+    <View style={styles.card} testID="bot-settings-chats">
       {rows.length === 0 ? (
         <Text style={styles.empty}>{t("No chats yet")}</Text>
       ) : (
@@ -187,7 +187,7 @@ export function ChatListSection({
           accessibilityLabel={showArchived ? t("Hide archived chats") : t("Show archived chats")}
           onPress={onToggleArchived}
           style={[styles.archivedToggle, rows.length > 0 && styles.divider]}
-          testID="song-settings-toggle-archived"
+          testID="bot-settings-toggle-archived"
         >
           <Text style={styles.archivedText}>
             {showArchived ? t("Hide archived") : t("Show archived")}

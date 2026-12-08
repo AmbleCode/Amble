@@ -28,7 +28,7 @@ function ports(overrides: Partial<BotsChatArchivePorts> = {}): BotsChatArchivePo
   };
 }
 
-describe("archiveSongChat", () => {
+describe("archiveBotChat", () => {
   test("archives the host agent, marks the local chat archived, and closes the open one", async () => {
     const p = ports();
     await expect(archiveBotsChat(chat(), p)).resolves.toBe(true);

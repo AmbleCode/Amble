@@ -39,9 +39,9 @@ vi.mock("@/runtime/host-runtime", () => {
     },
     sendAgentMessage: composerHostEdges.dispatch,
     createWorkspace: composerHostEdges.dispatch,
-    songBots: async (request: { action: string; botId: string; saved?: unknown }) => {
+    bots: async (request: { action: string; botId: string; saved?: unknown }) => {
       if (composerHostEdges.schedules.get(request.botId) === "unreadable")
-        throw new Error("SONG_BOTS_UNAVAILABLE");
+        throw new Error("BOTS_UNAVAILABLE");
       if (request.action === "set_run_schedule")
         composerHostEdges.schedules.set(request.botId, request.saved);
       return {
@@ -55,6 +55,10 @@ vi.mock("@/runtime/host-runtime", () => {
     getClient: () => client,
     getHosts: () => composerHostEdges.hosts,
     acceptWorkspaceSnapshots: () => {},
+    // Bot persona status reads and follows every host runtime; like useHostRuntimeSnapshot here,
+    // the snapshot is absent and these fixed hosts never change.
+    getSnapshot: () => null,
+    subscribeAll: () => () => {},
   };
   return {
     getHostRuntimeStore: () => store,

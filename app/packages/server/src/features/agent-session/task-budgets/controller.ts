@@ -61,7 +61,9 @@ export class TaskBudgetController {
         ...this.snapshot(agentId, limits, provider),
         runId,
         startedAt: startedAt.toISOString(),
-        accounting: "native_unknown",
+        // The managed remote runtime reports completed request deltas; native providers
+        // only expose whole-context snapshots and stay unknown.
+        accounting: provider === "remote-managed" ? "managed_request_deltas" : "native_unknown",
         // Cost stops belonged to the removed hosted Amble AI provider; only the time limit arms.
         stop: limits.runningSeconds !== null ? "armed" : "off",
       },
@@ -76,13 +78,8 @@ export class TaskBudgetController {
     if (entry.timer) clearTimeout(entry.timer);
     entry.timer = undefined;
     if (entry.snapshot.stop === "armed" || entry.snapshot.stop === "off") {
-      entry.snapshot.stop =
-        limits.runningSeconds !== null ||
-        (entry.snapshot.costStopSupported && limits.reportedCostUsd !== null)
-          ? "armed"
-          : "off";
+      entry.snapshot.stop = limits.runningSeconds !== null ? "armed" : "off";
       this.arm(agentId, entry);
-      this.checkCost(agentId, entry);
     }
   }
   private arm(agentId: string, entry: Entry) {
@@ -124,13 +121,6 @@ export class TaskBudgetController {
     }
     // Known deltas remain a partial lower bound: in-flight/unknown requests and helpers are excluded.
     this.ports.changed?.(agentId);
-    this.checkCost(agentId, entry);
-  }
-  private checkCost(agentId: string, entry: Entry) {
-    const limit = entry.snapshot.limits.reportedCostUsd,
-      cost = entry.snapshot.reportedCostUsd;
-    if (limit !== null && cost !== null && cost >= limit)
-      void this.stop(agentId, entry, "reported_cost");
   }
   private async stop(agentId: string, entry: Entry, reason: "running_time" | "reported_cost") {
     const runId = entry.snapshot.runId;

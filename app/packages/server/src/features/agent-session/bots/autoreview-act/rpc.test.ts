@@ -58,7 +58,7 @@ describe("auto-review act owner request", () => {
     });
     await expect(
       rpc.execute(owner, { action: "autoreview_enable", ...target, maxPerHour: 1, maxPerDay: 1 }),
-    ).rejects.toThrow("SONG_COMPUTER_DENIED");
+    ).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
 
   it("enables with stated limits, shows them, revokes, and the kill switch clears them", async () => {
@@ -117,35 +117,38 @@ describe("auto-review act owner request", () => {
         { action: "autoreview_disable", ...target },
         { action: "autoreview_kill", ...target },
       ] as const)
-        await expect(rpc.execute(access, request)).rejects.toThrow("SONG_COMPUTER_DENIED");
+        await expect(rpc.execute(access, request)).rejects.toThrow("BOT_COMPUTER_DENIED");
     expect(await readdir(dir)).toEqual(before);
   });
 
   it("a request for another host or another Bot's scope is refused", async () => {
     const { rpc } = await setup(true);
     await expect(rpc.execute(owner, { ...read, serverId: "other" })).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     await expect(rpc.execute(owner, { ...read, agentId: "bot-2" })).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     await expect(rpc.execute(owner, { ...read, dotId: "x" })).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
   });
 
-  it("limits above the ceiling or missing are invalid, and an aborted request does nothing", async () => {
+  it("limits above the ceiling are invalid, missing limits take the defaults, and an aborted request does nothing", async () => {
     const { rpc } = await setup(true);
     await expect(
       rpc.execute(owner, { action: "autoreview_enable", ...target, maxPerHour: 99, maxPerDay: 99 }),
-    ).rejects.toThrow("SONG_COMPUTER_INVALID");
-    await expect(
-      rpc.execute(owner, { action: "autoreview_enable", ...target } as never),
-    ).rejects.toThrow("SONG_COMPUTER_INVALID");
+    ).rejects.toThrow("BOT_COMPUTER_INVALID");
+    // The limits are optional previous-release fields on the wire; a request without them gets
+    // the host's defaults, never an unlimited setting.
+    expect(await rpc.execute(owner, { action: "autoreview_enable", ...target })).toMatchObject({
+      outcome: "enabled",
+      setting: { maxPerHour: 20, maxPerDay: 200 },
+    });
     const controller = new AbortController();
     controller.abort();
     await expect(rpc.execute(owner, read, controller.signal)).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
   });
 });

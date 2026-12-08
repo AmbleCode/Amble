@@ -75,7 +75,7 @@ export const esLocalePorted = {
     englishDetails:
       "Las guías detalladas están disponibles en inglés. Se conservan las respuestas traducidas existentes.",
     categories: {
-      song: "Bots y Spaces",
+      bot: "Bots y Spaces",
       start: "Primeros pasos",
       connections: "Ordenadores y acceso",
       projects: "Proyectos y espacios de trabajo",
@@ -87,7 +87,7 @@ export const esLocalePorted = {
       recovery: "Solución de problemas y soporte",
     },
     articles: {
-      song: {
+      bot: {
         title: "Inicia una conversación con un especialista de Bots",
         text: "Bots son los agentes siempre activos de Amble: dale una tarea a un agente y repartirá el trabajo y lo gestionará automáticamente en segundo plano. La página Bots también es la vista de especialistas y documentos de Amble. Un especialista mantiene su identidad, instrucciones y referencias autorizadas separadas de la tarea que escribes.",
         steps: [
@@ -99,7 +99,7 @@ export const esLocalePorted = {
         recovery:
           "Si el modelo, el equipo o la concesión seleccionados no están disponibles, sigue su guía de configuración o acceso. Cambiar de especialista conserva los borradores y no detiene el trabajo que ya se ejecuta en el host.",
       },
-      "song-settings": {
+      "bot-settings": {
         title: "Configura un especialista y sus herramientas",
         text: "Los ajustes del especialista definen la guía y los destinos preferidos. Las preferencias del dispositivo no son permisos del host, y elegir un modelo no lo ejecuta.",
         steps: [
@@ -122,7 +122,7 @@ export const esLocalePorted = {
         recovery:
           "Si falla el guardado, mantén el editor abierto y usa su reintento, exportación o recuperación de conflictos. Una página local visible no demuestra que un equipo la haya recibido.",
       },
-      "song-pages": {
+      "bot-pages": {
         title: "Vincula un Espacio y comparte una página",
         text: "Vincular un Espacio crea metadatos vacíos del Espacio en el equipo seleccionado. Solo Compartir transfiere una página de forma explícita; después, los borradores locales y las versiones del equipo pueden diferir.",
         steps: [
@@ -134,7 +134,7 @@ export const esLocalePorted = {
         recovery:
           "Actualizar conserva los borradores locales sin guardar. Una lectura sin conexión o denegada no demuestra que se haya eliminado una página compartida. Vuelve a conectar o pregunta al propietario y, después, inspecciona las versiones actuales antes de sobrescribir.",
       },
-      "song-knowledge": {
+      "bot-knowledge": {
         title: "Revisa memorias y propuestas de aprendizaje",
         text: "La utilidad Memoria e investigación de Bots muestra el conocimiento autorizado para la conversación seleccionada. Las memorias y las preferencias de aprendizaje son límites superiores; el host posee el acceso y la ejecución reales.",
         steps: [
@@ -146,7 +146,7 @@ export const esLocalePorted = {
         recovery:
           "Ante revisiones desactualizadas, pérdida de acceso o una escritura incierta, conserva el borrador e inspecciona el estado actual del host antes de reintentar. Activar el aprendizaje más tarde no incorpora retroactivamente el historial anterior.",
       },
-      "song-research": {
+      "bot-research": {
         title: "Run or prepare Bots research",
         text: "La investigación conserva la pregunta, los registros de fuentes citadas, las limitaciones y el resultado real junto con la conversación seleccionada. Abrir Investigación no inicia ningún modelo, servicio de búsqueda ni monitorización.",
         steps: [
@@ -776,8 +776,6 @@ export const esLocalePorted = {
   retiredHostedModel: {
     label: "Modelo no disponible",
     reason: "Amble ya no ofrece modelos alojados. Elige otro proveedor o modelo para continuar.",
-    notice:
-      "Tu modelo alojado de Amble guardado ya no se ofrece. Se usa tu proveedor predeterminado.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:
@@ -2430,6 +2428,10 @@ export const esLocalePorted = {
         option: "{{title}} — {{owner}}",
         builtin: {
           pdf: "PDF",
+          office: "Documento de Office",
+          apple: "Documento de Apple",
+          spreadsheet: "Hoja de cálculo",
+          ebook: "Libro electrónico",
           source: "Código fuente",
         },
       },

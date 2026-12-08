@@ -5,7 +5,7 @@ import { createHeadlessManagedVoiceSync } from "./headless-sync.js";
 const NOW = Date.parse("2026-09-17T12:00:00Z");
 const HOST = "11111111-1111-4111-8111-111111111111";
 const LEASE_ID = "22222222-2222-4222-8222-222222222222";
-const TOKEN = "jwt." + "a".repeat(64) + ".signature";
+const _TOKEN = "jwt." + "a".repeat(64) + ".signature";
 
 function lease(overrides: Partial<ManagedVoiceLease> = {}): ManagedVoiceLease {
   return {

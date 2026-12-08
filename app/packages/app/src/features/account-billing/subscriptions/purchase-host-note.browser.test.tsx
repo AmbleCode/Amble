@@ -10,7 +10,10 @@ const fixture = vi.hoisted(() => ({ connected: true }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/features/account-billing/account", () => ({ getAccountBridge: () => undefined }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => window.innerWidth < 600 }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => window.innerWidth < 600,
+}));
 vi.mock("./upgrade", async (original) => ({
   ...(await original<typeof import("./upgrade")>()),
   useUpgrade: () => ({

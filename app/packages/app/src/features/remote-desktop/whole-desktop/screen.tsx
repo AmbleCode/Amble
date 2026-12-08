@@ -49,6 +49,7 @@ export function RemoteDesktopScreen({
   const [setup, setSetup] = useState(false);
   const [revision, setRevision] = useState(0);
   const [availability, setAvailability] = useState<StreamDesktopAvailability | null>(null);
+  useEffect(() => setAvailability(null), [serverId]);
   const [autoError, setAutoError] = useState("");
   const [appQuery, setAppQuery] = useState({ serverId, value: "" });
   const [paneHeight, setPaneHeight] = useState(640);

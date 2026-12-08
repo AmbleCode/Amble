@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { SongPageReview } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
 import { BotsConversationExportControl } from "./conversation-export-control";
 import { createBotsConversationExport } from "./conversation-export";
 import { RetainedPanelActivity } from "@/components/retained-panel";
@@ -21,7 +21,7 @@ const chat: DotChat = {
   workspaceId: "workspace",
   agentId: "agent",
 };
-const review: SongPageReview = {
+const review: BotPageReview = {
   id: "review",
   requestId: "request",
   digest: "a".repeat(64),
@@ -55,8 +55,8 @@ test.each([1440, 390])(
   async (width) => {
     await page.viewport(width, 900);
     const source = data();
-    let resolve!: (value: SongPageReview) => void;
-    const result = new Promise<SongPageReview>((done) => {
+    let resolve!: (value: BotPageReview) => void;
+    const result = new Promise<BotPageReview>((done) => {
       resolve = done;
     });
     const exportConversation = vi.fn(() => result);
@@ -119,7 +119,7 @@ test.each([1440, 390])(
       expect(selectSpace).toHaveBeenCalledExactlyOnceWith("notes");
       expect(exportConversation).toHaveBeenCalledTimes(1);
       await page.screenshot({
-        path: `../../../../../../../output/song-discovery-20261022/proposal-${width}.png`,
+        path: `../../../../../../../output/bot-discovery-20261022/proposal-${width}.png`,
       });
     } finally {
       await act(async () => root.unmount());

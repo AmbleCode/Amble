@@ -9,7 +9,7 @@ import {
 } from "../model";
 
 // Existing clipboard backups are pretty-printed; bound input separately from compact stored data.
-export const SONG_BACKUP_MAX_CHARACTERS = 8_000_000;
+export const BOT_BACKUP_MAX_CHARACTERS = 8_000_000;
 const MAX_STORED_CHARACTERS = 4_000_000;
 export interface BotsRestorePlan {
   base: string;
@@ -33,7 +33,7 @@ export class BotsRestoreError extends Error {
       | "DOTS_RESTORE_SAVE_UNCONFIRMED",
   ) {
     super(code);
-    this.name = "SongRestoreError";
+    this.name = "BotRestoreError";
   }
 }
 export function prepareBotsRestore(
@@ -41,7 +41,7 @@ export function prepareBotsRestore(
   text: string,
   createId: () => string,
 ): BotsRestorePlan {
-  if (text.length > SONG_BACKUP_MAX_CHARACTERS) throw new BotsRestoreError("DOTS_RESTORE_LIMIT");
+  if (text.length > BOT_BACKUP_MAX_CHARACTERS) throw new BotsRestoreError("DOTS_RESTORE_LIMIT");
   let incoming: DotsData;
   try {
     incoming = readDotsData(JSON.parse(text));

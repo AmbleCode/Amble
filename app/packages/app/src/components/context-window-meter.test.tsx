@@ -5,13 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComposerIndicatorMode } from "@/hooks/use-settings";
 
 const fixture = vi.hoisted(() => ({ compact: false }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => fixture.compact }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => fixture.compact,
+}));
 vi.mock("@/usage", () => ({ useHostReportsUsage: () => false }));
 vi.mock("@/components/context-window-details", () => ({
   ContextWindowDetails: () => <div>Context details</div>,
 }));
-vi.mock("@/components/context-window-sheet", () => ({
-  ContextWindowSheet: ({ open, children }: { open: boolean; children: React.ReactNode }) =>
+// The compact details open in the shared details sheet.
+vi.mock("./details-sheet", () => ({
+  DetailsSheet: ({ open, children }: { open: boolean; children: React.ReactNode }) =>
     open ? <div role="dialog">{children}</div> : null,
 }));
 vi.mock("@/components/ui/hover-card", () => ({

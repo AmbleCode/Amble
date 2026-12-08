@@ -9,14 +9,14 @@ export const tx = (t: T, key: string, values?: Record<string, unknown>) =>
 
 /**
  * True when the computer advertises the room transcript to this Owner session (COMPAT
- * songRoomTranscript, ADR-0186). Nothing is drawn on an older host, for a Viewer, or without a
+ * botRoomTranscript, ADR-0186). Nothing is drawn on an older host, for a Viewer, or without a
  * connection, so the room looks exactly as it did before.
  */
 export function useRoomTranscriptAvailable(serverId: string | null): boolean {
   const supported = useSessionStore(
     (state) =>
       serverId !== null &&
-      state.sessions[serverId]?.serverInfo?.features?.songRoomTranscript === true,
+      state.sessions[serverId]?.serverInfo?.features?.botRoomTranscript === true,
   );
   const isOwner = useSessionStore(
     (state) =>

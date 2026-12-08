@@ -13,6 +13,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+// Warm the command registry once at import time. The first full build imports every
+// command module, and that cold import can exceed a single test's default budget.
+await createCli();
+
 /** Run the real CLI through describe and capture both streams. */
 async function runDescribe(argv: readonly string[]) {
   const root = (await createCli()).exitOverride();

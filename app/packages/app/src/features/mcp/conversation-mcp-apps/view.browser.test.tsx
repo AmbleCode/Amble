@@ -216,8 +216,10 @@ test.each([
         (await client.reviewToolConnection("research-validation", fixture.agentId)).launch?.status,
       ).toBe("different");
       expect(await client.listMcpApps("research-validation")).toHaveLength(1);
-      await page.getByRole("button", { name: "Open interactive tool UI", exact: true }).click();
-      await expect.poll(() => host.textContent).toContain("MCP_APPS_LAUNCH_MISMATCH");
+      // A selected provider is verified when the result is discovered, so a launch that no longer
+      // matches the saved settings offers guidance instead of a button.
+      await expect.poll(() => host.textContent).toContain("Interactive tool UI unavailable");
+      expect(host.textContent).not.toContain("Open interactive tool UI");
       expect(host.querySelector("iframe")).toBeNull();
       await render(false);
       expect(host.querySelector("iframe")).toBeNull();

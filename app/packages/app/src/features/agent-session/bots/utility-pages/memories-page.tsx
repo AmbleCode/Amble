@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { ChevronRight, RefreshCw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
@@ -17,12 +17,12 @@ import { BotsPersonFacts, type BotsPersonFactsPort } from "../person-memory/pane
 export type BotsMemoryLoader = (
   serverId: string,
   agentId: string,
-) => Promise<SongSpecialistMemory[] | null>;
+) => Promise<BotSpecialistMemory[] | null>;
 
 type LoadState = "idle" | "loading" | "ready" | "partial" | "unavailable";
 interface BotMemory {
   dotId: string;
-  memory: SongSpecialistMemory;
+  memory: BotSpecialistMemory;
 }
 
 /** Each bot's saved memories, read from its newest linked conversation. Read-only. */
@@ -93,7 +93,7 @@ function MemoryCard({
       })}
       onPress={press}
       style={styles.memoryCard}
-      testID={`song-memory-${memory.id}`}
+      testID={`bot-memory-${memory.id}`}
     >
       <Text style={settingsStyles.rowTitle} numberOfLines={2}>
         {memory.title}
@@ -165,7 +165,7 @@ function MemoriesGrid({
         </View>
       ) : null}
       {memories.length ? (
-        <View style={styles.grid} testID="song-memories-grid">
+        <View style={styles.grid} testID="bot-memories-grid">
           {memories.map((entry) => (
             <MemoryCard
               key={`${entry.dotId}:${entry.memory.id}`}
@@ -197,7 +197,7 @@ function RemovedBotRow({
   return (
     <View
       style={[settingsStyles.row, !first && settingsStyles.rowBorder, styles.row]}
-      testID={`song-removed-bot-${dot.id}`}
+      testID={`bot-removed-bot-${dot.id}`}
     >
       <DotMascot identity={dot.id} small />
       <View style={styles.text}>
@@ -238,7 +238,7 @@ function MemoriesBotRow({
       accessibilityLabel={t("Memories and research for {{name}}", { name })}
       onPress={press}
       style={[settingsStyles.row, !first && settingsStyles.rowBorder, styles.row]}
-      testID={`song-memories-bot-${dot.id}`}
+      testID={`bot-memories-bot-${dot.id}`}
     >
       <DotMascot identity={dot.id} small />
       <Text style={[settingsStyles.rowTitle, styles.text]} numberOfLines={1}>
@@ -278,7 +278,7 @@ export function BotsMemoriesPage({
     [data],
   );
   return (
-    <View testID="song-memories-page">
+    <View testID="bot-memories-page">
       {personFacts
         ? serverIds.map((serverId) => (
             <BotsPersonFacts

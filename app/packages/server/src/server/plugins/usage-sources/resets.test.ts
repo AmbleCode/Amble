@@ -100,6 +100,7 @@ it("deduplicates availability and drains pre-reset quota/availability before ref
     .consumeReset("codex:account-a", "key", () => true)
     .then(() => {
       completed = true;
+      return void 0;
     });
   await vi.waitFor(() => expect(f.consume).toHaveBeenCalledOnce());
   expect(completed).toBe(false);

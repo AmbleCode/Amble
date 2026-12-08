@@ -1,29 +1,29 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export const CLIENT_CAPS = {
   // Source-rule policy is optional and projected away until a peer opts in.
-  songSourceRules: "song_source_rules_v1",
-  // COMPAT(songResponsibilities): omit new source/result/cadence variants for older clients.
+  botSourceRules: "bot_source_rules_v1",
+  // COMPAT(botResponsibilities): omit new source/result/cadence variants for older clients.
   // Retain through 2027-04-20 and the supported previous-peer floor.
-  songResponsibilities: "song_responsibilities_v1",
-  songConnectionsV2: "song_connections_v2",
-  songApprovalAnswers: "song_approval_answers_v1",
-  // COMPAT(songHostBrowser): older clients reject a bot document containing a host-browser
+  botResponsibilities: "bot_responsibilities_v1",
+  botConnectionsV2: "bot_connections_v2",
+  botApprovalAnswers: "bot_approval_answers_v1",
+  // COMPAT(botHostBrowser): older clients reject a bot document containing a host-browser
   // computer source, so hosts project it to no source for them. Retain while older peers are supported.
-  songHostBrowser: "song_host_browser_v1",
-  // COMPAT(songPetLibrary): older clients reject a bot carrying `mascot`; hosts project it away.
-  songPetLibrary: "song_pet_library_v1",
-  // COMPAT(songPetsChanged, ADR-0189): the host sends `song.pets.changed` only to clients that
+  botHostBrowser: "bot_host_browser_v1",
+  // COMPAT(botPetLibrary): older clients reject a bot carrying `mascot`; hosts project it away.
+  botPetLibrary: "bot_pet_library_v1",
+  // COMPAT(botPetsChanged, ADR-0189): the host sends `bot.pets.changed` only to clients that
   // understand it. Retain while older peers are supported.
-  songPetsChanged: "song_pets_changed_v1",
+  botPetsChanged: "bot_pets_changed_v1",
   // COMPAT(botLiveBrowserGeneration): older clients reject `generation` on live-browser state, so hosts
   // project it away for them (ADR-0167). Retain while older peers are supported.
   botLiveBrowserGeneration: "bot_live_browser_generation_v1",
-  // COMPAT(songTeachRecorder, ADR-0182): older clients reject `recording`/`recorded` on live-browser results,
+  // COMPAT(botTeachRecorder, ADR-0182): older clients reject `recording`/`recorded` on live-browser results,
   // so hosts omit them. Retain while older peers are supported.
-  songTeachRecorder: "song_teach_recorder_v1",
-  // COMPAT(songTeachDrafts, ADR-0162): older clients reject draft list/get/delete results, so hosts omit
+  botTeachRecorder: "bot_teach_recorder_v1",
+  // COMPAT(botTeachDrafts, ADR-0162): older clients reject draft list/get/delete results, so hosts omit
   // them and the app never sends those actions to a host without the flag. Retain while older peers are supported.
-  songTeachDrafts: "song_teach_drafts_v1",
+  botTeachDrafts: "bot_teach_drafts_v1",
   scheduleAt: "schedule_at_v1",
   // COMPAT(botRunTarget): added 2026-11-25. Older peers receive schedules without
   // `runOn` because they cannot show or preserve it. Remove after 2027-11-25 and
@@ -86,6 +86,9 @@ export const CLIENT_CAPS = {
   // COMPAT(timelineReplacementInvalidation): added in v0.5.0, remove legacy
   // reconstructed timeline replay after 2027-02-21 once the client floor supports invalidation.
   timelineReplacementInvalidation: "timeline_replacement_invalidation",
+  // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25 once the client
+  // floor applies rewinds. Clients without it see a rewound history under a derived epoch.
+  timelineRewindOperations: "timeline_rewind_operations",
   // COMPAT(timelineNotifications): added in v0.7.2. The daemon omits notification
   // timeline items for older clients whose strict timeline union rejects them.
   // Remove after 2027-03-03 once the supported client floor is >= v0.7.2.
@@ -108,7 +111,18 @@ export const CLIENT_CAPS = {
   pluginTerminalAppearance: "plugin_terminal_appearance_v1",
   // Explicit bridge opt-in; same-version clients without it receive no Chords plugins.
   pluginChords: "plugin_chords_v1",
+  // COMPAT(timelineProviderSwitches): added in v0.18.0, remove after 2027-05-25 once client floor >= v0.18.0.
+  // The daemon omits provider_switch timeline items for older clients whose strict union rejects them.
+  timelineProviderSwitches: "timeline_provider_switches",
   workspaceSetupObservation: "workspace_setup_observation",
+  // COMPAT(usageNotFetched): added in 0.2.4. A usage list response reports a manual source nobody has
+  // refreshed as `not_fetched`; 0.2.3 clients validate the status strictly and reject the value, so
+  // the host sends them `unavailable` instead. Remove once the supported client floor is >= 0.2.4.
+  usageNotFetched: "usage_not_fetched_v1",
+  // COMPAT(botsWireNames): added in 0.2.4. Bots messages, error codes, capability ids and feature keys
+  // carry their Bots names for a peer that advertises this; any other peer is sent the 0.2.3 names.
+  // See bots-compat-aliases.ts. Remove once the supported peer floor is >= 0.2.4.
+  botsWireNames: "bots_wire_names_v1",
   // COMPAT(workspaceCleanupOriginReasons): added 2026-11-26, remove after 2027-05-26
   // once the supported client floor accepts `bot-run` and `automation-run` reasons.
   // Older clients validate cleanup reasons strictly and reject the new values.
@@ -126,9 +140,9 @@ export const CLIENT_CAPS = {
   // COMPAT(remoteModelLimitReached): older clients understand only DENIED. Remove the
   // server downgrade after 2027-03-28 when the supported client floor has this code.
   remoteModelLimitReached: "remote_model_limit_reached",
-  // COMPAT(songRuntimeCallEnded): send exact call retirement only to opted-in
+  // COMPAT(botRuntimeCallEnded): send exact call retirement only to opted-in
   // clients. Retain until at least 2027-04-19 and while older peers are supported.
-  songRuntimeCallEnded: "song_runtime_call_ended_v1",
+  botRuntimeCallEnded: "bot_runtime_call_ended_v1",
   // COMPAT(speechSettingsConfig): the previous release parses `features` in the host config
   // strictly (peerCoordination, remoteAccess only). Hosts project dictation/voiceMode away for
   // clients without this. Retain while that release is supported (until at least 2027-06-01).

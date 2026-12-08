@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   SessionInboundMessageSchema,
@@ -82,11 +84,24 @@ function skillsStatus(op: Record<string, unknown>) {
 // New commands are gated by the host's advertised `supportedCommands`.
 const BROWSER_AUTOMATION_REQUEST = "|session.message|browser.automation.execute.request";
 
+// Amble: the strict objects in Amble's own messages, accepted path by path (ADR-0410). A strict
+// object that is not listed still fails, and so does a listed path that is no longer strict.
+const AMBLE_STRICT = JSON.parse(
+  readFileSync(new URL("./amble-strict-wire-paths.json", import.meta.url), "utf8"),
+) as { outbound: string[]; inbound: string[] };
+const unlisted = (paths: string[], accepted: string[]) =>
+  paths.filter((path) => !accepted.includes(path));
+
 describe("wire schemas never reject unknown keys", () => {
   it("has no strict object in any app↔daemon message", () => {
-    const outbound = findStrictObjectPaths(WSOutboundMessageSchema);
-    expect(outbound.filter((path) => !path.startsWith(BROWSER_AUTOMATION_REQUEST))).toEqual([]);
-    expect(findStrictObjectPaths(WSInboundMessageSchema)).toEqual([]);
+    const outbound = findStrictObjectPaths(WSOutboundMessageSchema).filter(
+      (path) => !path.startsWith(BROWSER_AUTOMATION_REQUEST),
+    );
+    const inbound = findStrictObjectPaths(WSInboundMessageSchema);
+    expect(unlisted(outbound, AMBLE_STRICT.outbound)).toEqual([]);
+    expect(unlisted(inbound, AMBLE_STRICT.inbound)).toEqual([]);
+    expect(unlisted(AMBLE_STRICT.outbound, outbound)).toEqual([]);
+    expect(unlisted(AMBLE_STRICT.inbound, inbound)).toEqual([]);
     expect(findStrictObjectPaths(PaseoConfigRawSchema)).toEqual([]);
   });
 
@@ -197,6 +212,61 @@ describe("unknown list variants degrade to one skipped element", () => {
         },
       },
     });
+  });
+
+  it("skips a queued message item with an unknown sender variant and keeps the update", () => {
+    const knownItem = {
+      id: "msg-1",
+      seq: 1,
+      enqueuedAt: "2026-11-30T08:00:00.000Z",
+      text: "Check logs",
+      sender: { kind: "user" },
+      held: false,
+      state: "queued",
+    };
+    const futureItem = {
+      id: "msg-2",
+      seq: 2,
+      enqueuedAt: "2026-11-30T08:00:01.000Z",
+      text: "Future trigger",
+      sender: { kind: "future_trigger", source: "cron" },
+      held: false,
+      state: "queued",
+    };
+    const envelope = session({
+      type: "agent.queue.update",
+      payload: {
+        epoch: "epoch-1",
+        prevSeq: 1,
+        seq: 3,
+        event: {
+          upserts: [
+            { seq: 2, value: knownItem },
+            { seq: 3, value: futureItem },
+          ],
+          removals: [],
+        },
+      },
+    });
+
+    const generated = validateWSOutboundMessage(envelope);
+    const zod = safeParseSkippingUnknownVariants(WSOutboundMessageSchema, envelope);
+
+    expect(generated).toMatchObject({
+      success: true,
+      data: {
+        message: {
+          payload: {
+            epoch: "epoch-1",
+            prevSeq: 1,
+            seq: 3,
+            event: { upserts: [{ seq: 2, value: knownItem }], removals: [] },
+          },
+        },
+      },
+    });
+    expect(zod.success).toBe(true);
+    expect(zod.success && zod.data).toEqual(generated.success && generated.data);
   });
 });
 

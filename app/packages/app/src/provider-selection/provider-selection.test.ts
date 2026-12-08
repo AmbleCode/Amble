@@ -516,6 +516,31 @@ describe("combined model selector data", () => {
     expect(getAllModelLabels(filterHiddenModelRows(providers, () => true))).toEqual([]);
   });
 
+  it("does not call an empty or still-loading selection a retired model", async () => {
+    await i18n.changeLanguage("en");
+    expect(
+      resolveSelectedModelLabel({
+        providers: [],
+        selectedProvider: "",
+        selectedModel: "",
+        isLoading: false,
+      }),
+    ).not.toBe("Model unavailable");
+
+    const providers = buildSelectableProviderSelectorProviders(
+      [snapshotEntry({ provider: "codex", status: "loading", models: [] })],
+      { selectedProvider: "codex" },
+    );
+    expect(
+      resolveSelectedModelLabel({
+        providers,
+        selectedProvider: "codex",
+        selectedModel: "",
+        isLoading: true,
+      }),
+    ).not.toBe("Model unavailable");
+  });
+
   it("reports a saved hosted model as unavailable instead of offering it", async () => {
     await i18n.changeLanguage("en");
     expect(

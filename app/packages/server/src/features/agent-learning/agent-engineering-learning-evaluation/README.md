@@ -31,14 +31,14 @@ callback; preparation and journal creation occur only after explicit reviewed
 execution. Durable admission precedes each model call. A finally block closes
 the journal and releases the lease, including failed or revoked work.
 
-| Retained behavior                                                | Owner / entry                                           |
-| ---------------------------------------------------------------- | ------------------------------------------------------- |
-| Explicit principal/project consent and exclusive lifetime        | `harness-experiments` settings                          |
-| Immutable Song publication and withdrawal                        | `song-learning`                                         |
-| Current catalog bytes and complete package digest                | `orchestration-skills.readCatalogConfiguration`         |
-| Configured source, isolated native execution and cleanup         | `remote-models` / configured evaluation completion      |
-| Safe fixtures, split isolation, private grading and call budgets | `harness-experiments/evaluation`                        |
-| Digest-bound preview and explicit execution                      | App `skill-effectiveness` in existing skill/Song detail |
+| Retained behavior                                                | Owner / entry                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------ |
+| Explicit principal/project consent and exclusive lifetime        | `harness-experiments` settings                         |
+| Immutable Bot publication and withdrawal                         | `bot-learning`                                         |
+| Current catalog bytes and complete package digest                | `orchestration-skills.readCatalogConfiguration`        |
+| Configured source, isolated native execution and cleanup         | `remote-models` / configured evaluation completion     |
+| Safe fixtures, split isolation, private grading and call budgets | `harness-experiments/evaluation`                       |
+| Digest-bound preview and explicit execution                      | App `skill-effectiveness` in existing skill/Bot detail |
 
 `index.test.ts` uses the real consent/lease and evaluator with deterministic
 in-memory native sessions; it never invokes an actual provider. It covers no-call

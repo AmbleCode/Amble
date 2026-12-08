@@ -469,6 +469,7 @@ export const ManagerErrorCodeSchema = z.enum([
   "MANAGER_REQUEST_CONFLICT",
   "MANAGER_RESOLUTION_UNCERTAIN",
   "MANAGER_PLACEMENT_CHANGED",
+  "MANAGER_REVIEW_UNAVAILABLE",
 ]);
 export type ManagerErrorCode = z.infer<typeof ManagerErrorCodeSchema>;
 export const ManagerResultSchema = z.discriminatedUnion("ok", [

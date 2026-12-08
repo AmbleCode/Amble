@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "product": "terminal-appearance",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "2405cfa9d130475eb1efdde2e14bad99a1eb8bc658bd1a8c12593a37a595631a",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": []
+}

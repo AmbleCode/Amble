@@ -3,7 +3,7 @@ import {
   BOT_CHECKPOINT_LIMITS,
   type BotCheckpointSummary,
   type BotCheckpointTrigger,
-} from "@getpaseo/protocol/song-bot-checkpoints";
+} from "@getpaseo/protocol/bot-checkpoints";
 
 export { BOT_CHECKPOINT_LIMITS };
 
@@ -34,12 +34,12 @@ export interface BotCheckpointHostPorts {
 }
 
 export type BotCheckpointsErrorCode =
-  | "SONG_BOT_CHECKPOINTS_DENIED"
-  | "SONG_BOT_CHECKPOINTS_INVALID"
-  | "SONG_BOT_CHECKPOINTS_UNAVAILABLE"
-  | "SONG_BOT_CHECKPOINTS_UNSAFE_ROOT"
-  | "SONG_BOT_CHECKPOINTS_LIMIT"
-  | "SONG_BOT_CHECKPOINTS_NOT_FOUND";
+  | "BOT_CHECKPOINTS_DENIED"
+  | "BOT_CHECKPOINTS_INVALID"
+  | "BOT_CHECKPOINTS_UNAVAILABLE"
+  | "BOT_CHECKPOINTS_UNSAFE_ROOT"
+  | "BOT_CHECKPOINTS_LIMIT"
+  | "BOT_CHECKPOINTS_NOT_FOUND";
 
 export class BotCheckpointsError extends Error {
   constructor(readonly code: BotCheckpointsErrorCode) {

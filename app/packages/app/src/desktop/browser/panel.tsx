@@ -13,6 +13,7 @@ import {
   type PanelIconProps,
   type PanelDescriptorContext,
 } from "@/panels/panel-registry";
+import { browserTabLabel } from "@/panels/tab-labels";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { isUnreachableLocalPreviewError } from "./unreachable-preview-error";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -186,20 +187,6 @@ function useIdleStoppedState(input: {
   ]);
 }
 
-function getBrowserLabel(input: { title: string; url: string }): string {
-  const title = input.title.trim();
-  if (title) {
-    return title;
-  }
-
-  try {
-    const parsed = new URL(input.url);
-    return parsed.hostname || input.url;
-  } catch {
-    return input.url;
-  }
-}
-
 function createBrowserTabIcon(faviconUrl: string | null) {
   return function BrowserTabIcon({ size, color }: PanelIconProps) {
     const source = useMemo(() => (faviconUrl ? { uri: faviconUrl } : undefined), []);
@@ -224,9 +211,9 @@ function useBrowserPanelDescriptor(
   const previewName = usePreviewTargetName({ ...context, browserTitle: browser?.title });
   const host = useHosts().find((entry) => entry.serverId === context.serverId);
   const computerName = host ? hostDisplayName(host) : context.serverId;
-  const url = browser?.url ?? (previewName ? "" : "https://example.com");
+  const url = browser?.url ?? (previewName ? "" : "about:blank");
   const icon = createBrowserTabIcon(browser?.faviconUrl ?? null);
-  const label = previewName ?? getBrowserLabel({ title: browser?.title ?? "", url });
+  const label = previewName ?? browserTabLabel({ title: browser?.title ?? "", url });
 
   return {
     label,

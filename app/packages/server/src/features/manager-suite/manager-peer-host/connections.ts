@@ -103,15 +103,34 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
     value.epoch++;
     ports.changed(value.link.binding);
   }
+  async function refreshExecution(value: Connection): Promise<void> {
+    try {
+      value.execution?.assertCurrent();
+    } catch (error) {
+      if (!ports.currentExecution) throw error;
+      const execution = await ports.currentExecution(value.link.binding);
+      currentLink(value.link);
+      execution?.assertCurrent();
+      if (
+        managerPeerDigest(execution?.execution ?? null) !==
+        managerPeerDigest(value.execution?.execution ?? null)
+      )
+        throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
+      value.execution = execution;
+    }
+  }
   async function renew(value: Connection) {
     currentLink(value.link);
-    value.execution?.assertCurrent();
+    // The execution capture is a cached observation with its own freshness window. A long
+    // content read can outlive it while the channel lease is still renewable; refresh the
+    // capture rather than retiring a lane whose proof is current.
+    await refreshExecution(value);
     const startedAt = Date.now();
     const result = await value.heartbeat.request(`lease:${randomUUID()}`, {
       operation: "issuerLease",
     });
     currentLink(value.link);
-    value.execution?.assertCurrent();
+    await refreshExecution(value);
     if (
       connections.get(value.link.binding.grantId) !== value ||
       result.evidence?.kind !== "issuerLease" ||

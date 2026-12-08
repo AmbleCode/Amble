@@ -21,6 +21,8 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import {
   chmodSync,
   cpSync,
@@ -34,7 +36,6 @@ import {
 } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createServer } from "node:net";
 
 if (process.platform === "win32") {
@@ -110,9 +111,11 @@ function createInstallation(name: string, version: string): Installation {
   mkdirSync(cliDir, { recursive: true });
   cpSync(join(repoRoot, "packages/cli/package.json"), join(cliDir, "package.json"));
   cpSync(join(repoRoot, "packages/cli/dist"), join(cliDir, "dist"), { recursive: true });
-  cpSync(join(repoRoot, "packages/server/node_modules/node-pty"), join(modules, "node-pty"), {
-    recursive: true,
-  });
+  // npm may hoist node-pty above the server package; resolve the installed copy instead.
+  const nodePtyDirectory = dirname(
+    createRequire(join(repoRoot, "packages/server/package.json")).resolve("node-pty/package.json"),
+  );
+  cpSync(nodePtyDirectory, join(modules, "node-pty"), { recursive: true });
 
   const taken = new Set(["@getpaseo/server", "@getpaseo/cli", "node-pty"]);
   for (const source of [
@@ -502,17 +505,17 @@ try {
     console.log("✓ obsolete closed, current usable, copies cleaned up\n");
   }
 
-  console.log("Test 5: a worker from a newer Paseo is left running and reported");
+  console.log("Test 5: a worker from a newer Amble is left running and reported");
   const newer = await leaveWorkerWithProtocol(a, currentProtocolVersion + 1, "newer");
   await startDaemon(b);
   const listed = await run(b, ["terminal", "ls", "--all", "--json"]);
   assert.notEqual(listed.exitCode, 0, "terminal ls fails");
-  assert.match(listed.stdout + listed.stderr, /held by a newer Paseo \(v0\.98\.0/);
+  assert.match(listed.stdout + listed.stderr, /held by a newer Amble \(v0\.98\.0/);
   const created = await run(b, ["terminal", "create", "--cwd", workDir, "--json"]);
   assert.notEqual(created.exitCode, 0, "terminal create fails");
-  assert.match(created.stdout + created.stderr, /held by a newer Paseo/);
+  assert.match(created.stdout + created.stderr, /held by a newer Amble/);
   const status = await paseo(b, ["daemon", "status", "--home", paseoHome]);
-  assert.match(status.stdout, /terminals: Terminals are held by a newer Paseo/);
+  assert.match(status.stdout, /terminals: Terminals are held by a newer Amble/);
   assert(isAlive(newer.terminal.pid), "its program keeps running");
   assert.deepEqual(
     workerRecords().map((record) => record.pid),

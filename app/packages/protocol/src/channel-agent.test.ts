@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ChannelAgentConnectionConfigSchema,
@@ -571,5 +572,56 @@ describe("Telegram forum topic RPCs (ADR-0205)", () => {
       features: {},
     });
     if (parsed.success) expect(parsed.data.features?.channelAgentTelegramTopics).toBeUndefined();
+  });
+});
+
+describe("channel agent private key field", () => {
+  const accepts = (value: string) =>
+    ChannelAgentConnectionConfigSchema.safeParse({
+      ...config,
+      platform: "google-chat",
+      allowedUserIds: ["u"],
+      allowedChannelIds: ["c"],
+      publicWebhookUrl: "https://bot.example/api/channel-agent/bot-1",
+      credentials: {
+        platform: "google-chat",
+        projectNumber: "1234567890",
+        serviceAccountEmail: "bot@p.iam.gserviceaccount.com",
+        privateKey: value,
+      },
+    }).success;
+  const dashes = "-".repeat(5);
+  const begin = `${dashes}BEGIN PRIVATE KEY${dashes}`;
+  const end = `${dashes}END PRIVATE KEY${dashes}`;
+  // Filler in the accepted alphabet, not key material.
+  const body = "Ab0+/=".repeat(30);
+  const wrap = (first: string, middle: string, last: string) => `${first}\n${middle}\n${last}`;
+
+  it("accepts a wrapped body with or without trailing whitespace", () => {
+    expect(accepts(wrap(begin, body, end))).toBe(true);
+    expect(accepts(`${wrap(begin, body, end)}\n`)).toBe(true);
+  });
+
+  it("rejects anything that is not exactly one wrapped body", () => {
+    const bad = [
+      "not a key",
+      body,
+      wrap(begin, "", end),
+      wrap(begin, `${body}!`, end),
+      ` ${wrap(begin, body, end)}`,
+      `${wrap(begin, body, end)}x`,
+      wrap(begin.slice(1), body, end),
+      wrap(begin, body, end.slice(0, -1)),
+      wrap(begin.replace("PRIVATE", "RSA PRIVATE"), body, end),
+      wrap(begin.toLowerCase(), body, end),
+    ];
+    for (const value of bad) expect(accepts(value)).toBe(false);
+  });
+});
+
+describe("channel agent source", () => {
+  it("holds no literal PEM markers for app bundles to carry", () => {
+    const source = readFileSync(new URL("./channel-agent.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/-{5}(?:BEGIN|END) /);
   });
 });

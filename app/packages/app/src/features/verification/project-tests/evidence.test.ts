@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, dirname, resolve, basename } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createRequire as requireFrom } from "node:module";
 import { TEST_EVIDENCE_SCRIPT } from "./evidence-script";
 import {
   parseTestEvidence,
@@ -334,7 +335,8 @@ describe("selected Playwright receipts", () => {
 
 it("consumes the installed Vitest structured reporter from a real npm child", () => {
   const cwd = mkdtempSync(join(tmpdir(), "amble-vitest-evidence-"));
-  const vitestRoot = join(process.cwd(), "../../../node_modules/vitest");
+  // The installed Vitest, wherever the workspace keeps its node_modules.
+  const vitestRoot = dirname(requireFrom(import.meta.url).resolve("vitest/package.json"));
   writeFileSync(
     join(cwd, "package.json"),
     JSON.stringify({
@@ -375,7 +377,8 @@ it("consumes the installed Vitest structured reporter from a real npm child", ()
     { id: "failure-1", label: "Failed check 1", file: "one.test.mjs" },
   ]);
   expect(JSON.stringify(receipt)).not.toContain("AssertionError");
-});
+  // The child has its own 20 s budget; the outer test must not cut it short at 5 s.
+}, 30_000);
 
 it("invalidates observed source edits without clearing another run or pretending a denied read succeeded", () => {
   const scope = { serverId: "h", cwd: "/watched", workspaceId: "w" };

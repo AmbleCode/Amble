@@ -1,4 +1,4 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { OwnerApprovalApplier } from "../owner-approvals/index.js";
 import {
   applyChordsBotAssignment,
@@ -19,7 +19,7 @@ export interface SpaceGrantPayload {
 const STAMP = "space-grant:";
 
 /** What the bot may use now. A change to it after preparing makes the approval stale. */
-export function spaceGrantStamp(document: SongBotDocument, dotId: string): string {
+export function spaceGrantStamp(document: BotDocument, dotId: string): string {
   const bot = document.bots.find((row) => row.id === dotId);
   if (!bot) throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_SYNCED");
   const authorized = [...(bot.authorizedSpaceIds ?? (bot.spaceId ? [bot.spaceId] : []))].sort();

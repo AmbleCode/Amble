@@ -23,7 +23,10 @@ vi.mock("@/components/ui/loading-spinner", () => ({ LoadingSpinner: () => null }
 vi.mock("@/components/settings/headings/settings-info-tip", () => ({
   SettingsInfoTip: () => null,
 }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => window.innerWidth < 600 }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => window.innerWidth < 600,
+}));
 vi.mock("@/features/account-billing/account", () => ({
   getAccountBridge: () => ({ request: async () => ({ phase: "connected", userId: "tester" }) }),
   getAccountAccessToken: async () => "fixture-access",

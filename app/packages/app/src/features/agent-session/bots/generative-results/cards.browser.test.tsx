@@ -6,7 +6,7 @@ import {
   type BarChartArgs,
   type FormArgs,
   type TableArgs,
-} from "@getpaseo/protocol/song-generative-results";
+} from "@getpaseo/protocol/bot-generative-results";
 import { BarChartCard, TableCard } from "./cards";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";
@@ -139,7 +139,7 @@ test("a form sends nothing until its required fields are filled", async () => {
 
 const threeDays = { days: 3 };
 const read = vi.fn(async () => {
-  throw new Error("SONG_RUN_AUDIT_DENIED");
+  throw new Error("BOT_RUN_AUDIT_DENIED");
 });
 const reader: ActivityReportPort = { read, botName: (id) => id, now: () => 0 };
 

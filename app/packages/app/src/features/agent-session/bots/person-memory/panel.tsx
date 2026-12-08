@@ -4,10 +4,10 @@ import { StyleSheet } from "react-native-unistyles";
 import { Plus, RefreshCw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type {
-  SongKnowledgeAnyRequest,
-  SongKnowledgeResult,
-  SongPersonFact,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeAnyRequest,
+  BotKnowledgeResult,
+  BotPersonFact,
+} from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
@@ -24,7 +24,7 @@ import {
 export interface BotsPersonFactsPort {
   /** False while the computer is offline or too old to know shared facts. */
   supported(serverId: string): boolean;
-  request(serverId: string, request: SongKnowledgeAnyRequest): Promise<SongKnowledgeResult>;
+  request(serverId: string, request: BotKnowledgeAnyRequest): Promise<BotKnowledgeResult>;
 }
 
 const MAX_FACT = 4000;
@@ -95,7 +95,7 @@ function FactEditor({
   onSave,
   onCancel,
 }: {
-  fact?: SongPersonFact;
+  fact?: BotPersonFact;
   busy: boolean;
   onSave(text: string): void;
   onCancel(): void;
@@ -146,15 +146,15 @@ function FactRow({
   onToggle,
   onForget,
 }: {
-  fact: SongPersonFact;
+  fact: BotPersonFact;
   first: boolean;
   busy: boolean;
   editing: boolean;
-  onEdit(fact: SongPersonFact): void;
-  onSave(fact: SongPersonFact, text: string): void;
+  onEdit(fact: BotPersonFact): void;
+  onSave(fact: BotPersonFact, text: string): void;
   onCancel(): void;
-  onToggle(fact: SongPersonFact, enabled: boolean): void;
-  onForget(fact: SongPersonFact): void;
+  onToggle(fact: BotPersonFact, enabled: boolean): void;
+  onForget(fact: BotPersonFact): void;
 }) {
   const { t } = useTranslation();
   const edit = useCallback(() => onEdit(fact), [onEdit, fact]);
@@ -257,7 +257,7 @@ function PersonFactsLive({
   }, [model]);
   const cancel = useCallback(() => setEditing(null), []);
   const edit = useCallback(
-    (fact: SongPersonFact) => {
+    (fact: BotPersonFact) => {
       model.dismissFailure();
       setEditing(fact.id);
     },
@@ -270,16 +270,16 @@ function PersonFactsLive({
     [model],
   );
   const saveEdit = useCallback(
-    async (fact: SongPersonFact, text: string) => {
+    async (fact: BotPersonFact, text: string) => {
       if (await model.save({ text, enabled: fact.enabled, fact })) setEditing(null);
     },
     [model],
   );
   const toggle = useCallback(
-    (fact: SongPersonFact, enabled: boolean) => void model.save({ text: fact.text, enabled, fact }),
+    (fact: BotPersonFact, enabled: boolean) => void model.save({ text: fact.text, enabled, fact }),
     [model],
   );
-  const forget = useCallback((fact: SongPersonFact) => void model.remove(fact), [model]);
+  const forget = useCallback((fact: BotPersonFact) => void model.remove(fact), [model]);
   const reload = useCallback(() => void model.load(), [model]);
   const trailing = useMemo(
     () => (

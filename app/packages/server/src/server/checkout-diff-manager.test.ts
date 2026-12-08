@@ -1,4 +1,4 @@
-﻿// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtemp, writeFile, rm, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -167,7 +167,8 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
       expect(updates).toHaveLength(0);
       await writeFile(join(cwd, "x.ts"), "const value = 2;\n");
       await expect.poll(() => updates.length, { timeout: 10_000 }).toBe(1);
-      expect(updates[0].files[1].hunks[0].lines).toContainEqual(
+      const changed = updates[0].files.find((file) => file.path === "x.ts");
+      expect(changed?.hunks[0]?.lines).toContainEqual(
         expect.objectContaining({ type: "add", content: "const value = 2;" }),
       );
     } finally {

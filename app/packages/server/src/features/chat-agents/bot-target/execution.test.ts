@@ -136,7 +136,7 @@ function harness(): Harness {
     },
     isBot: async (agentId, dotId) => state.bound && agentId === BOT && dotId === DOT,
     assertBotsRunning: async () => {
-      if (state.paused) throw new Error("SONG_RUNTIME_PAUSED");
+      if (state.paused) throw new Error("BOT_RUNTIME_PAUSED");
     },
     providerAnswersOthers: () => state.answersOthers,
     audit: async (input) => {

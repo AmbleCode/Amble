@@ -49,8 +49,8 @@ export async function groundBotsResearch(
     deps,
   );
   deps.assertAuthorized();
-  if (signal.aborted) throw new Error("SONG_RESEARCH_CANCELLED");
-  if (output.toolCalls?.length) throw new Error("SONG_RESEARCH_GROUNDING_INVALID");
+  if (signal.aborted) throw new Error("BOT_RESEARCH_CANCELLED");
+  if (output.toolCalls?.length) throw new Error("BOT_RESEARCH_GROUNDING_INVALID");
   let raw: unknown;
   try {
     raw = JSON.parse(
@@ -60,10 +60,10 @@ export async function groundBotsResearch(
         .replace(/\s*```$/, ""),
     );
   } catch {
-    throw new Error("SONG_RESEARCH_GROUNDING_INVALID");
+    throw new Error("BOT_RESEARCH_GROUNDING_INVALID");
   }
   const parsed = evidenceSchema.safeParse(raw);
-  if (!parsed.success) throw new Error("SONG_RESEARCH_GROUNDING_INVALID");
+  if (!parsed.success) throw new Error("BOT_RESEARCH_GROUNDING_INVALID");
   const cited = [...parsed.data.brief.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1]));
   const listed = new Set(parsed.data.citations);
   if (
@@ -71,6 +71,6 @@ export async function groundBotsResearch(
     cited.some((index) => !listed.has(index)) ||
     [...listed].some((index) => index > input.sources.length || !cited.includes(index))
   )
-    throw new Error("SONG_RESEARCH_GROUNDING_INVALID");
+    throw new Error("BOT_RESEARCH_GROUNDING_INVALID");
   return { ...parsed.data, citations: [...listed] };
 }

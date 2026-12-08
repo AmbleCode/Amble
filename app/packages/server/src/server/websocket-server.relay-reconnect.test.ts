@@ -519,6 +519,25 @@ function holdSessionCleanup(session: (typeof sessionMock.instances)[number]): {
   return { finish };
 }
 
+function isPairedHubStatusRequest(message: unknown): boolean {
+  if (!message || typeof message !== "object") return false;
+  const request = message as { type?: unknown; requestId?: unknown };
+  return (
+    request.type === "hub.management.daemon.get_status.request" &&
+    request.requestId === "paired-hub-status"
+  );
+}
+
+async function waitForPairedHubStatus(session: {
+  handleMessage: { mock: { calls: unknown[][] } };
+}) {
+  await vi.waitFor(() => {
+    expect(
+      session.handleMessage.mock.calls.some(([message]) => isPairedHubStatusRequest(message)),
+    ).toBe(true);
+  });
+}
+
 describe("relay external socket reconnect behavior", () => {
   test("closes only a hello socket when post-admission setup throws", async () => {
     const server = createServer();
@@ -614,6 +633,44 @@ describe("relay external socket reconnect behavior", () => {
   beforeEach(() => {
     sessionMock.instances.length = 0;
     vi.useFakeTimers();
+  });
+
+  test("a paired network owner admitted over the LAN listener manages the Hub relationship", async () => {
+    const server = createServer();
+    const socket = new MockSocket();
+    try {
+      // The LAN listener admits a paired device and hands its encrypted socket to this server
+      // with the paired principal and its owner grants (bootstrap.ts, attestedRoute "lan").
+      await server.attachExternalSocket(
+        socket,
+        { transport: "relay" },
+        {
+          attestedRoute: "lan",
+          principalId: "paired-device-owner",
+          permissions: OWNER_PERMISSIONS,
+          isRemote: true,
+        },
+      );
+      socket.emit("message", JSON.stringify(createHelloMessage("paired-device-owner-client")));
+      await vi.waitFor(() => expect(sessionMock.instances).toHaveLength(1));
+      const session = sessionMock.instances[0];
+      expect(session.args.permissions).toEqual(OWNER_PERMISSIONS);
+
+      socket.emit(
+        "message",
+        JSON.stringify({
+          type: "session",
+          message: {
+            type: "hub.management.daemon.get_status.request",
+            requestId: "paired-hub-status",
+          },
+        }),
+      );
+
+      await waitForPairedHubStatus(session);
+    } finally {
+      await server.close();
+    }
   });
 
   afterEach(() => {
@@ -1176,6 +1233,7 @@ describe("relay external socket reconnect behavior", () => {
     expect(serverInfo.features?.stableProjectIdentity).toBe(true);
     expect(serverInfo.features?.canonicalSubmittedPrompts).toBe(true);
     expect(serverInfo.features?.providersSnapshotCwd).toBe(true);
+    expect(serverInfo.features?.daemonToolsConfig).toBe(true);
     expect(serverInfo.features?.hopliteProvider).toBe(false);
     expect(serverInfo.features?.fxProvider).toBe(false);
     expect(serverInfo.features?.pluginLogs).toBe(true);
@@ -1185,6 +1243,7 @@ describe("relay external socket reconnect behavior", () => {
     expect(serverInfo.features?.["terminal-size-ownership"]).toBe(true);
     expect(serverInfo.features?.["terminal-palette-ownership"]).toBe(true);
     expect(serverInfo.features?.["terminal-grapheme-widths"]).toBe(true);
+    expect(serverInfo.features?.agentMessageQueue).toBe(true);
     expect(serverInfo.features?.agentTurnIdentity).toBeUndefined();
     expect(serverInfo.permissions).toEqual(OWNER_PERMISSIONS);
     await server.close();

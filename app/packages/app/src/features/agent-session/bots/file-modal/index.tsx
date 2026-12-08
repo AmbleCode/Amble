@@ -42,7 +42,7 @@ export function useBotsFileModal(input: {
           workspaceRoot,
           path: buildAbsoluteExplorerPath({ workspaceRoot, entryPath: loc.path }),
           kind: media,
-          label: loc.path.split(/[\/]/).findLast(Boolean) ?? loc.path,
+          label: loc.path.split(/[/]/).findLast(Boolean) ?? loc.path,
         });
         return;
       }
@@ -70,7 +70,7 @@ export function useBotsFileModal(input: {
         : null,
     [basePane, close, location, open],
   );
-  const fileName = location?.path.split(/[\/]/).findLast(Boolean) ?? "";
+  const fileName = location?.path.split(/[/]/).findLast(Boolean) ?? "";
   const modal = modalPane ? (
     <AdaptiveModalSheet
       visible

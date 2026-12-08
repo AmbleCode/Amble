@@ -62,7 +62,7 @@ The labeled **Customize** sidebar row opens `/customize`, with Skills, Plugins,
 Integrations and Extensions composing their existing owners. Full and Simplified,
 including compact navigation, use the shared resolved rows. The new `customize`
 ID is hidden in fresh defaults, retaining Search, New, Projects, Artifacts,
-Scheduled and Song. Settings > Appearance > Sidebar can enable and reorder
+Scheduled and Bot. Settings > Appearance > Sidebar can enable and reorder
 Customize. Existing saved/legacy preferences
 without the ID receive an appended visible row; explicit saved order and
 visibility remain intact.
@@ -81,7 +81,7 @@ the shared release reservation. See the
 
 ## Sidebar defaults and customization (2026-10-22)
 
-Fresh settings show Search, New, Projects, Artifacts, Scheduled and Song. The
+Fresh settings show Search, New, Projects, Artifacts, Scheduled and Bot. The
 later owner clarification temporarily disables the icon-only Customize sidebar
 shortcut in both interfaces. Settings > Appearance > Sidebar retains visibility
 and ordering controls, with saved layouts and availability gates owned by their
@@ -241,7 +241,7 @@ All projects is in the mobile workspace header beside the service chooser.
 
 ## Application sidebar
 
-Fresh installations persist Search, New, Projects, Artifacts, Scheduled and Song
+Fresh installations persist Search, New, Projects, Artifacts, Scheduled and Bot
 in that order. Activity, History and Customize start hidden and remain available
 through Appearance's sidebar controls. Existing settings, including an empty
 saved preference list or a legacy settings blob, retain their prior layout.

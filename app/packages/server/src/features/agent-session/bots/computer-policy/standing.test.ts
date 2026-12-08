@@ -57,7 +57,7 @@ describe("BotsComputerStandingAnswers", () => {
     const { answers } = store();
     for (const kind of ["pay", "share", "credential_change", "other"] as const) {
       await expect(answers.grant("always", key({ kind }))).rejects.toThrow(
-        "SONG_COMPUTER_POLICY_UNAVAILABLE",
+        "BOT_COMPUTER_POLICY_UNAVAILABLE",
       );
     }
   });
@@ -89,13 +89,13 @@ describe("BotsComputerStandingAnswers", () => {
     for (let index = 0; index < 64; index += 1)
       await answers.grant("always", key({ host: `host-${index}.example` }));
     await expect(answers.grant("always", key({ host: "one-too-many.example" }))).rejects.toThrow(
-      "SONG_COMPUTER_LIMIT",
+      "BOT_COMPUTER_LIMIT",
     );
   });
 
   it("an unreadable file is unavailable, never an empty list", async () => {
     const { answers } = store({ version: 1, always: "corrupt" });
-    await expect(answers.list("agent-1")).rejects.toThrow("SONG_COMPUTER_POLICY_UNAVAILABLE");
+    await expect(answers.list("agent-1")).rejects.toThrow("BOT_COMPUTER_POLICY_UNAVAILABLE");
     await expect(answers.matches(key())).resolves.toBeNull();
   });
 

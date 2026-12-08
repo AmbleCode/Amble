@@ -69,16 +69,14 @@ test("a retired Developer-role share is refused and stored rows stay Owner-only"
   const f = fixture();
   await expect(
     f.service.execute(f.owner, { ...publish, minimumRole: "developer", projectId: "approved" }),
-  ).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+  ).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   expect((await f.service.execute(f.developer, { action: "list" })).records).toEqual([]);
 });
 test("Developer writes and revoked/malformed requests fail before persistence", async () => {
   const f = fixture();
-  await expect(f.service.execute(f.developer, publish)).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+  await expect(f.service.execute(f.developer, publish)).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   f.revoke();
-  await expect(f.service.execute(f.owner, null as never)).rejects.toThrow(
-    "SONG_SPECIALISTS_DENIED",
-  );
+  await expect(f.service.execute(f.owner, null as never)).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   expect(f.load).not.toHaveBeenCalled();
   expect(f.save).not.toHaveBeenCalled();
 });
@@ -88,7 +86,7 @@ test("CAS and stable retries prevent duplicate updates and stale resurrection", 
   expect(await f.service.execute(f.owner, publish)).toEqual(first);
   expect(f.save).toHaveBeenCalledTimes(1);
   await expect(f.service.execute(f.owner, { ...publish, name: "different" })).rejects.toThrow(
-    "SONG_SPECIALISTS_CONFLICT",
+    "BOT_SPECIALISTS_CONFLICT",
   );
   const stop = {
     action: "unpublish",
@@ -101,7 +99,7 @@ test("CAS and stable retries prevent duplicate updates and stale resurrection", 
     (await f.service.execute(f.developer, { action: "read", id: "researcher" })).records,
   ).toEqual([]);
   await expect(f.service.execute(f.owner, { ...publish, requestId: "stale" })).rejects.toThrow(
-    "SONG_SPECIALISTS_CONFLICT",
+    "BOT_SPECIALISTS_CONFLICT",
   );
   const results = await Promise.allSettled(
     [1, 2].map((n) =>
@@ -120,7 +118,7 @@ test("revocation during disk read fences returned content and queued writes", as
     return value;
   });
   await expect(f.service.execute(f.owner, { action: "list" })).rejects.toThrow(
-    "SONG_SPECIALISTS_DENIED",
+    "BOT_SPECIALISTS_DENIED",
   );
   expect(f.save).toHaveBeenCalledTimes(1);
 });
@@ -128,10 +126,10 @@ test("corrupt state and failed storage preserve unavailable rather than fabricat
   const f = fixture();
   f.corrupt();
   await expect(f.service.execute(f.owner, { action: "list" })).rejects.toThrow(
-    "SONG_SPECIALISTS_UNAVAILABLE",
+    "BOT_SPECIALISTS_UNAVAILABLE",
   );
   const g = fixture();
   g.save.mockRejectedValueOnce(new Error("private path or credentials"));
-  await expect(g.service.execute(g.owner, publish)).rejects.toThrow("SONG_SPECIALISTS_UNAVAILABLE");
+  await expect(g.service.execute(g.owner, publish)).rejects.toThrow("BOT_SPECIALISTS_UNAVAILABLE");
   expect((await g.service.execute(g.owner, { action: "list" })).records).toEqual([]);
 });
