@@ -715,10 +715,12 @@ test.each([false, true])(
     const registry = registryWith();
     const fixture = await mount(1440, "light", "populated", landing, registry);
     try {
-      if (landing)
-        await expect
-          .element(page.getByTestId("library-chat-composer"))
-          .not.toHaveTextContent("Select model");
+      if (landing) {
+        const composer = page.getByTestId("library-chat-composer");
+        await expect.element(composer).not.toHaveTextContent("Select model");
+        // The composer measures its shortcut hint before giving it room beside the input.
+        await expect.element(composer.getByText(/to focus$/)).toHaveStyle({ opacity: "0.5" });
+      }
       const before = fixture.container.innerHTML;
       await act(async () => {
         registry.register(
