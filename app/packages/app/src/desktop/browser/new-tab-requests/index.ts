@@ -100,7 +100,7 @@ export function resolveBrowserNewTabRequest(input: {
 export function useDesktopBrowserNewTabRequests(input: {
   enabled: boolean;
   workspaceLayout: WorkspaceLayout | null | undefined;
-  openUrl: (url: string, profileId?: string) => void;
+  onRequest: (request: BrowserNewTabRequest) => void;
   onBlocked?: (code: PreviewScreenBlockCode) => void;
 }): void {
   const { onBlocked } = input;
@@ -116,8 +116,11 @@ export function useDesktopBrowserNewTabRequests(input: {
       onBlocked?.(change.code);
       return;
     }
-    const source = readDesktopBrowserNewTabRequest(payload);
-    input.openUrl(change.url, source?.profileId);
+    const request = resolveBrowserNewTabRequest({
+      payload,
+      workspaceLayout: input.workspaceLayout,
+    });
+    if (request) input.onRequest(request);
   });
 
   useEffect(() => {
