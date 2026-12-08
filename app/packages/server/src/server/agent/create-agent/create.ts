@@ -763,14 +763,18 @@ function resolveMcpInitialCwd(
   });
 }
 
-async function resolveMcpProviderCreateConfig(params: {
+interface McpProviderCreateInput {
   dependencies: CreateAgentCommandDependencies;
   input: CreateAgentFromMcpInput;
   provider: string;
   resolvedCwd: string;
   parentAgent: ManagedAgent | null;
   savedModeId: string | undefined;
-}): Promise<{ modeId?: string; providerOptions?: ProviderOptions }> {
+}
+
+async function resolveMcpProviderCreateConfig(
+  params: McpProviderCreateInput,
+): Promise<{ modeId?: string; providerOptions?: ProviderOptions }> {
   const passthroughConfig = params.input.config;
   const explicitMode = params.input.mode ?? passthroughConfig?.modeId;
   const parent = params.parentAgent ? modeStateOfAgent(params.parentAgent) : null;
@@ -829,25 +833,7 @@ async function resolveMcpProviderCreateConfig(params: {
     unattended: params.input.unattended ?? false,
   });
   const requestedMode = selection?.modeId ?? explicitMode;
-  const { providerSnapshotManager, agentManager } = params.dependencies;
-  // Without a caller or an explicit actor there is nothing to hold to a tier (owner-only host).
-  if (modeActor) {
-    const targetModes =
-      requestedMode !== undefined && modeActor.kind === "agent"
-        ? (selection?.modes ??
-          (await providerSnapshotManager
-            .listModes?.({ provider: params.provider, cwd: params.resolvedCwd })
-            .catch(() => undefined)))
-        : undefined;
-    assertActorMayCreateWith({
-      actor: modeActor,
-      lookup: agentManager,
-      provider: params.provider,
-      modeId: requestedMode,
-      modes: targetModes,
-      featureValues: mergeMcpProviderOptions(params.input),
-    });
-  }
+  if (modeActor) await assertMcpCreatorMode(params, modeActor, requestedMode, selection?.modes);
   if (
     params.input.routing &&
     requiredCeiling !== undefined &&
@@ -856,6 +842,30 @@ async function resolveMcpProviderCreateConfig(params: {
   )
     throw new AgentModeEscalationError(resolved.modeId ?? "provider default");
   return resolved;
+}
+
+async function assertMcpCreatorMode(
+  params: McpProviderCreateInput,
+  modeActor: ModeChangeActor,
+  requestedMode: string | undefined,
+  selectedModes: readonly AgentMode[] | undefined,
+): Promise<void> {
+  const { providerSnapshotManager, agentManager } = params.dependencies;
+  const targetModes =
+    requestedMode !== undefined && modeActor.kind === "agent"
+      ? (selectedModes ??
+        (await providerSnapshotManager
+          .listModes?.({ provider: params.provider, cwd: params.resolvedCwd })
+          .catch(() => undefined)))
+      : undefined;
+  assertActorMayCreateWith({
+    actor: modeActor,
+    lookup: agentManager,
+    provider: params.provider,
+    modeId: requestedMode,
+    modes: targetModes,
+    featureValues: mergeMcpProviderOptions(params.input),
+  });
 }
 
 function selectRoutingCreationMode(

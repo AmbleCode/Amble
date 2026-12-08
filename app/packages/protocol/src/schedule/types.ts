@@ -95,7 +95,7 @@ export const ScheduleRunSchema = z.object({
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
 export const StoredScheduleSchema = z.object({
-  /** Host-only sender restriction for this saved schedule. */
+  /** Optional routing sender restriction exposed on schedule details and omitted from summaries. */
   routingEntryBlocked: z.boolean().optional(),
   id: z.string(),
   name: z.string().nullable(),

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import pino from "pino";
 import { ScheduleSession } from "./schedule-session.js";

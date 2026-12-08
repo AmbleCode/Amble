@@ -313,10 +313,10 @@ async function fixture(
       hold = true;
       holdPermission = permission;
     },
-    async send(prompt = "First request", options?: AgentRunOptions) {
+    async send(prompt = "First request", runOptions?: AgentRunOptions) {
       return manager.runAgent(agent.id, prompt, {
         clientMessageId: randomUUID(),
-        ...options,
+        ...runOptions,
       });
     },
   };
@@ -824,7 +824,7 @@ test.each([
       await f.manager.setAgentMode(f.agent.id, sourceMode, { kind: "owner-connection" });
     const routing = f.routing!.coordinator;
     const list = routing.list();
-    routing.saveList({ ...list, entries: [...list.entries].reverse() });
+    routing.saveList({ ...list, entries: list.entries.toReversed() });
     await f.send("Return to Claude", ownerRoutingAdmission);
     expect(f.live()?.config).toMatchObject({ provider: "p0", modeId: expected });
   },
@@ -922,7 +922,7 @@ test.each([
 async function createRoutedWorker(f: Awaited<ReturnType<typeof fixture>>, kind: "mcp" | "session") {
   const routing = f.routing!.coordinator;
   const list = routing.list();
-  routing.saveList({ ...list, entries: [...list.entries].reverse() });
+  routing.saveList({ ...list, entries: list.entries.toReversed() });
   const { snapshot } = await createAgentCommand(
     {
       agentManager: f.manager,
