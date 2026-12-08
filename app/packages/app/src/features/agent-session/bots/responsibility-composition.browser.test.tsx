@@ -26,6 +26,7 @@ interface AgentObservation {
 }
 interface Features {
   botResponsibilities: boolean;
+  botSync: boolean;
   botConnections: boolean;
   botConnectionsV2: boolean;
 }
@@ -190,6 +191,7 @@ function host(chat: DotChat, model: string, supported = true) {
   };
   const features: Features = {
     botResponsibilities: supported,
+    botSync: true,
     botConnections: true,
     botConnectionsV2: true,
   };
@@ -334,6 +336,7 @@ async function prepareSave() {
   await page
     .getByRole("textbox", { name: "Next check", exact: true })
     .fill(new Date(Date.now() + 3600_000).toISOString());
+  await page.getByRole("button", { name: "Limits and sources", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Budget expiry", exact: true })
     .fill(new Date(Date.now() + 7200_000).toISOString());
