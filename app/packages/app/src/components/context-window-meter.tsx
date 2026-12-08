@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: retain composable context indicators and details alongside the usage surfaces.
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Keyboard, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -314,7 +314,10 @@ export function ContextWindowMeter({
   const { finePointer } = usePointerCapabilities();
   const opensSheet = isCompact || (isWeb && !finePointer);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const openSheet = useCallback(() => setIsSheetOpen(true), []);
+  const openSheet = useCallback(() => {
+    if (isNative) Keyboard.dismiss();
+    setIsSheetOpen(true);
+  }, []);
   const closeSheet = useCallback(() => setIsSheetOpen(false), []);
   const percentage = getUsagePercentage(maxTokens, usedTokens);
   const { containerStyle, ring, percentageLabel } = useMeterIndicator({

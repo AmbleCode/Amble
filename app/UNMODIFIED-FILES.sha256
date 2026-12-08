@@ -311,6 +311,7 @@ f6c19ab9bbcc1b949bd359640c8bec38aa1efac048e5d76d856d3b36471ba187  app/packages/a
 bb779e0695e631ef232cade794157a171f35b4e60dd651961b9eaa929161aef7  app/packages/app/e2e/mobile/agent-device/native-compact-workspace-scripts.android.ad
 7af403afd4b739d35615f52acccc6dd6761053e1c5e6d32a4459c4a2238a6919  app/packages/app/e2e/mobile/agent-device/native-composer-command-selection.ios.ad
 fce9a94033572f42ac3c11e55ff84e3536486f056abeb97d90d6bac842460aa5  app/packages/app/e2e/mobile/agent-device/native-composer-fullscreen.ios.ad
+f1f2059f91b4d518c6af8d3b21f7957ed4376fe3085ca6f0786cae8667b8289c  app/packages/app/e2e/mobile/agent-device/native-context-meter-keyboard.ios.ad
 8c3fd977480199e211bde7638a7640930f557959e0294bbf551038eec05edbf9  app/packages/app/e2e/mobile/agent-device/native-inline-tool-scroll-preconditions.md
 b99256377ff747a1db48bdd13b4eb07789d74b3b5e75538bc3482bf00804ca11  app/packages/app/e2e/mobile/agent-device/native-inline-tool-scroll.ios.yaml
 72f133791877c027e7ad0d98a62c0bd450f4a7a1193065b65101fe50179fba7f  app/packages/app/e2e/mobile/agent-device/native-question-option-preview-preconditions.md
