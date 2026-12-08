@@ -254,7 +254,7 @@ ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/a
 3c75cd4ae87764a9ee940d2483003e012a20e5808f05c940b1875a4248e4da8e  app/packages/app/e2e/browser/subagent-origin-pane.spec.ts
 e2a93f454782dde7b29b19a67ca461ef5460382cfadf50ed368e89a40aefa6bc  app/packages/app/e2e/browser/terminal-activity-indicators.spec.ts
 72d2755f34ada5a0cd6bde6fc3abc843b4c3624311599676c0551abad2f891d0  app/packages/app/e2e/browser/terminal-alternate-screen.spec.ts
-3cb5bf4f7128230414fa4b5a5c1adb4830d2c38cf922a9bb27e67e20203813b8  app/packages/app/e2e/browser/terminal-find.spec.ts
+1712cfef6dde84d7effa4579dd2783cd70a851f7a3fdcb58f80b167b1d9df83c  app/packages/app/e2e/browser/terminal-find.spec.ts
 4bf2b0427ca438ef4e9126e15dea392ee81c499c5e767307aa149f53d962a2f5  app/packages/app/e2e/browser/terminal-font-family.spec.ts
 049b31c837c0ae81e3220bba7169177b7aa194a357568cd36c989b3bf6905486  app/packages/app/e2e/browser/terminal-keystroke-stress.spec.ts
 ec0819b75079259a9436c5e6aeb837f24cd113eba08f40b0a7baa7543c456752  app/packages/app/e2e/browser/terminal-performance.spec.ts
