@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
 import { useToast } from "@/contexts/toast-api-context";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginDisplayName, pluginListQueryKey } from "@/plugins/plugin-list";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { pluginErrorText } from "./error-text";
@@ -52,7 +54,8 @@ export function usePluginActions(serverId: string) {
       try {
         if (action === "remove") {
           await client.removePlugin(plugin.id);
-          // A failed update belonged to this installation, not to a later one with the same ID.
+          // A failed update or saved client approval belonged to this installation, not a later one.
+          pluginExecutionApprovals.clearPlugin(serverId, plugin.id);
           dismissFailedOperation(serverId, plugin.id);
           queryClient.setQueryData<PluginListItem[]>(pluginListQueryKey(serverId), (plugins) =>
             plugins?.filter((candidate) => candidate.id !== plugin.id),

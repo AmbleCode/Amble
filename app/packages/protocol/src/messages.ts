@@ -10574,6 +10574,8 @@ export const PluginCatalogGetResponseSchema = z.object({
         /** SHA-256 of `clientBundle`, hex encoded. */
         clientBundleHash: z.string().optional(),
         requirements: PluginRequirementsSchema.optional(),
+        /** True for Amble's own plugins and add-ons, which run without asking. Old hosts omit it. */
+        ambleOwned: z.boolean().optional(),
       }),
     ),
   }),

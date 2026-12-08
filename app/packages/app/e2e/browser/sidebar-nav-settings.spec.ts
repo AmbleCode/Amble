@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import type { Page } from "@playwright/test";
 import { openAddProjectFlow, addProjectFlow } from "../support/helpers/add-project-flow";
@@ -9,7 +10,11 @@ import {
   expectCompactSidebarOpen,
 } from "../support/helpers/usage-sidebar-item";
 import { gotoAppShell } from "../support/helpers/app";
-import { SHOWCASE_PLUGIN_ID, installSidebarPlugins } from "../support/helpers/plugin-sidebar-items";
+import {
+  SHOWCASE_PLUGIN_ID,
+  approveSidebarPluginsInUi,
+  installSidebarPlugins,
+} from "../support/helpers/plugin-sidebar-items";
 import {
   expectFooterIconRow,
   expectFooterSeparator,
@@ -227,6 +232,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       { key: "import", visible: false },
     ]);
     await gotoAppShell(page);
+    await approveSidebarPluginsInUi(page);
 
     await test.step("the Footer card lists only the footer rows", async () => {
       await openSidebarNavSettings(page);

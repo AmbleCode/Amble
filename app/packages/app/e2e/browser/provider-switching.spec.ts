@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { Locator } from "@playwright/test";
@@ -19,6 +20,7 @@ import {
 } from "../support/helpers/composer";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample } from "../support/helpers/plugin-fixture";
 import { userScrollsTimelineToHistoryStart } from "../support/helpers/timeline-pagination";
 
@@ -266,6 +268,7 @@ test.describe.serial("Provider switching in chat", () => {
 
     try {
       await openAgentRoute(page, workspace);
+      await approveClientPluginsInUi(page, [DIRECT_PROVIDER.pluginId]);
       await expectComposerVisible(page);
       await expectComposerMode(page, "Load test");
 
@@ -461,6 +464,7 @@ test.describe.serial("Provider switching in chat", () => {
 
     try {
       await openAgentRoute(page, workspace);
+      await approveClientPluginsInUi(page, [DIRECT_PROVIDER.pluginId]);
       await expectComposerVisible(page);
 
       await submitMessage(page, runningPrompt);
@@ -513,6 +517,7 @@ test.describe.serial("Provider switching in chat", () => {
 
     try {
       await openAgentRoute(page, workspace);
+      await approveClientPluginsInUi(page, [DIRECT_PROVIDER.pluginId]);
       await expectComposerVisible(page);
       await submitMessage(page, "Run a one-minute mock turn first.");
       await expectAgentReadyToInterrupt(page);
@@ -567,6 +572,7 @@ test.describe.serial("Provider switching in chat", () => {
 
     try {
       await openAgentRoute(page, workspace);
+      await approveClientPluginsInUi(page, [DIRECT_PROVIDER.pluginId]);
       await expectComposerVisible(page);
 
       await submitMessageWithButton(page, preSwitchPrompt);

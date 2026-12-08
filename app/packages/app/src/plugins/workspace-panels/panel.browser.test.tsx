@@ -11,6 +11,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SheetBottomInset } from "@/components/adaptive-modal-sheet";
 import { PaneProvider, type PaneContextValue } from "@/panels/pane-context";
+import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import { pluginWorkspaceLayoutSource } from "@/plugins/workspace-layout";
 import {
@@ -131,6 +132,7 @@ function agentDescriptor(): Agent {
 function installPanelPlugin(context: "workspace" | "agent") {
   const client = createFakeClient();
   setHostRuntimeClient(SERVER_ID, client);
+  pluginExecutionApprovals.setDecision(SERVER_ID, PLUGIN_ID, "approved");
   const registrationCall =
     context === "agent"
       ? `client.addAgentPanel({ id: "decision", title: "Decision", icon: "File", Component: Placeholder });`
@@ -264,6 +266,7 @@ describe("PluginPanel bottom safe-area inset (browser)", () => {
     root = null;
     container = null;
     pluginRegistry.removeHost(SERVER_ID);
+    pluginExecutionApprovals.clearHost(SERVER_ID);
     seedSessionHosts([]);
   });
 

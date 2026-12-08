@@ -12,6 +12,7 @@ import { getFilePanelChoice } from "@/file-panels/choice/registry";
 import { filePanelRegistration } from "@/panels/file-panel";
 import { PaneFocusProvider, PaneProvider, type PaneContextValue } from "@/panels/pane-context";
 import { registerPanel } from "@/panels/panel-registry";
+import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import { pluginPanelRegistration } from "@/plugins/workspace-panels/panel";
 import {
@@ -340,6 +341,7 @@ function buildBundle(versionLabel: string): string {
 }
 
 function installTestPlugin(client: DaemonClient, versionLabel = "v1") {
+  pluginExecutionApprovals.setDecision(SERVER_ID, PLUGIN_ID, "approved");
   pluginRegistry.installCatalog(
     SERVER_ID,
     [
@@ -413,6 +415,7 @@ describe("PluginTab.setTitle browser integration", () => {
     root.unmount();
     hostElement.remove();
     pluginRegistry.removeHost(SERVER_ID);
+    pluginExecutionApprovals.clearHost(SERVER_ID);
     seedSessionHosts([]);
   });
 

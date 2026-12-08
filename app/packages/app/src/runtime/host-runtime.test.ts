@@ -601,6 +601,7 @@ function createPairingStore(
     serverIdForHost?: (host: HostProfile) => string;
     storage?: HostRuntimeStorage;
     probeSecurityFloor?: "legacy" | "protected";
+    onHostTrustReset?: (serverId: string) => void;
   } = {},
 ): HostRuntimeStore {
   const recordRelayDial = (host: HostProfile, connection: HostConnection): void => {
@@ -612,6 +613,7 @@ function createPairingStore(
   };
   return new HostRuntimeStore({
     storage: input.storage ?? createMemoryHostRuntimeStorage(),
+    onHostTrustReset: input.onHostTrustReset,
     deps: {
       createClient: ({ host, connection }) => {
         recordRelayDial(host, connection);
@@ -5936,5 +5938,34 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
     expect(seenProbes).not.toContainEqual(expect.objectContaining({ endpoint: "metro-host:8081" }));
     expect(store.getHosts()).toHaveLength(0);
+  });
+
+  it("resets host trust on host removal and relay identity key replacement", async () => {
+    const resetHosts: string[] = [];
+    const store = createPairingStore({
+      onHostTrustReset: (serverId) => resetHosts.push(serverId),
+    });
+    const offerUrl = (key: string) =>
+      encodeOfferUrl(makeOffer({ serverId: "srv_rotated", daemonPublicKeyB64: key }));
+
+    const initialImport = store.importConnectionLink(offerUrl("old-daemon-key"), "openProject");
+    await vi.waitFor(() => expect(store.getPendingHostConfirmation()).not.toBeNull());
+    store.answerHostConfirmation(store.getPendingHostConfirmation()!.id, true);
+    await initialImport;
+    // A computer with no saved profile has nothing to keep trust from.
+    expect(resetHosts).toEqual(["srv_rotated"]);
+    resetHosts.length = 0;
+
+    await store.importConnectionLink(offerUrl("old-daemon-key"), "openProject");
+    expect(resetHosts).toEqual([]);
+
+    const rotatedImport = store.importConnectionLink(offerUrl("new-daemon-key"), "openProject");
+    await vi.waitFor(() => expect(store.getPendingHostConfirmation()?.kind).toBe("keyChanged"));
+    store.answerHostConfirmation(store.getPendingHostConfirmation()!.id, true);
+    await rotatedImport;
+    expect(resetHosts).toEqual(["srv_rotated"]);
+
+    await store.removeHost("srv_rotated");
+    expect(resetHosts).toEqual(["srv_rotated", "srv_rotated"]);
   });
 });
