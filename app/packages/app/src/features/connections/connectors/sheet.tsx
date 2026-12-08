@@ -1,24 +1,33 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { ConnectorRow } from "@getpaseo/protocol/connectors";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { Button } from "@/components/ui/button";
-import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { openExternalUrl } from "@/utils/open-external-url";
 import { AppMarkTile } from "./icons";
 import {
+  connectorAuthModes,
+  connectorClientKept,
+  connectorConnectRequest,
   connectorErrorText,
-  connectorHost,
-  connectorKeyHintHost,
-  connectorRequirements,
+  connectorMenuActions,
+  connectorPrimaryAction,
+  connectorStage,
   connectorStatus,
   connectorText,
-  riskTextKey,
+  parseCallbackPort,
+  type ConnectorAuthMode,
+  type ConnectorMenuAction,
 } from "./model";
+import {
+  ConnectorDetails,
+  ConnectorFooter,
+  ConnectorPermissions,
+  connectorHint,
+} from "./sheet-sections";
+import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
 import { ConnectorTools } from "./tools-section";
@@ -27,49 +36,95 @@ type Translate = ReturnType<typeof useTranslation>["t"];
 const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
   connectorText(t, key, values);
 
-/** One app: what it needs, how to connect it, and the lifecycle actions the host offers. */
+/** While a sign-in is open in the host's browser the sheet re-reads the app this often. */
+export const SIGN_IN_POLL_MS = 3000;
+
+function initialMode(row: ConnectorRow): ConnectorAuthMode {
+  const { account, definition } = row;
+  const modes = connectorAuthModes(definition);
+  if (account.authKind) {
+    const own: ConnectorAuthMode = account.authKind === "oauth2" ? "oauth2" : "key";
+    if (modes.includes(own)) return own;
+  }
+  return modes[0] ?? "oauth2";
+}
+
+/**
+ * One app, one next step. The footer carries the single main action for the app's state
+ * (Connect, Check sign-in, Sign in again, Test connection) and a menu for everything else.
+ * Server and scope detail stays behind a toggle.
+ */
 export function ConnectorSheet({
   row,
   serverId,
   computerName,
+  oauthOptions = false,
   active,
   pending,
   feedback,
   onClose,
   onManage,
+  onRecheck,
   onOpenAccount,
 }: {
   row: ConnectorRow;
   /** The selected computer; its tool list is shown once the app is connected (ADR-0334). */
   serverId?: string;
   computerName: string;
+  /**
+   * COMPAT(connectorOauthOptions): the host takes a fixed return port and reuses the client it
+   * kept. Without it the sheet never offers or sends either.
+   */
+  oauthOptions?: boolean;
   active: boolean;
   pending: boolean;
   feedback: ConnectorFeedback | null;
   onClose(): void;
   onManage(input: Omit<ConnectorsManageInput, "connectorId">): void;
+  /** Re-reads the app list without changing anything; used while a sign-in is open. */
+  onRecheck?(): void;
   /** Present when this app also has an account connection on the same page. */
   onOpenAccount?(): void;
 }) {
   const { t } = useTranslation();
   const { definition, account } = row;
+  const stage = connectorStage(account);
   const status = connectorStatus(account);
-  const [authMode, setAuthMode] = useState<"oauth2" | "key">(
-    definition.authKinds.includes("oauth2") ? "oauth2" : "key",
-  );
+  const modes = useMemo(() => connectorAuthModes(definition), [definition]);
+  const [mode, setMode] = useState<ConnectorAuthMode>(() => initialMode(row));
+  const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
-  const [clientId, setClientId] = useState("");
+  // The host reports the client ID it kept (never a secret), so the field starts filled.
+  const [clientId, setClientId] = useState(() => (oauthOptions ? (account.clientId ?? "") : ""));
   const [clientSecret, setClientSecret] = useState("");
+  const [portText, setPortText] = useState(() =>
+    oauthOptions && account.callbackPort ? String(account.callbackPort) : "",
+  );
+  const kept = connectorClientKept(definition, account, oauthOptions);
+  const [differentClient, setDifferentClient] = useState(false);
+  const reusingKeptClient = kept && !differentClient;
+  const chooseDifferentClient = useCallback(() => setDifferentClient(true), []);
+  const port = useMemo(() => parseCallbackPort(portText), [portText]);
   const header = useMemo(() => ({ title: definition.name }), [definition.name]);
-  const requirements = useMemo(() => connectorRequirements(definition), [definition]);
   const busy = pending || !active;
-  const connectedish = account.state !== "not-connected";
-  const canRemove = connectedish || account.keySaved || account.managedServer;
-  const canTest = connectedish || account.keySaved;
-  const isOauth = account.authKind === "oauth2" || authMode === "oauth2";
-  const oauthReady = !definition.requiresOwnOAuthClient || clientId.trim().length > 0;
-  const keyReady = key.trim().length > 0;
-  const connectLabel = (name: string) => tx(t, "connectOAuth", { name });
+  const formOpen = stage === "setup" || stage === "reconnect" || reconnecting;
+  const primary = connectorPrimaryAction(account, mode, reconnecting);
+  const menuActions = useMemo(() => connectorMenuActions(account), [account]);
+
+  const request = useMemo(
+    () =>
+      connectorConnectRequest(definition, {
+        mode,
+        key,
+        clientId,
+        clientSecret,
+        port,
+        reusingKeptClient,
+        oauthOptions,
+      }),
+    [clientId, clientSecret, definition, key, mode, oauthOptions, port, reusingKeptClient],
+  );
+  const ready = request !== null;
 
   const manage = useCallback(
     (input: Omit<ConnectorsManageInput, "connectorId">) => {
@@ -77,210 +132,169 @@ export function ConnectorSheet({
     },
     [active, pending, onManage],
   );
-  const remove = useCallback(async () => {
-    const confirmed = await confirmDialog({
-      title: tx(t, "removeConfirmTitle", { name: definition.name }),
-      message: tx(t, "removeConfirmBody"),
-      confirmLabel: tx(t, "remove"),
-      destructive: true,
-    });
-    if (confirmed) onManage({ action: "delete" });
-  }, [definition.name, onManage, t]);
+
+  // A saved result closes the form and forgets what was typed; a failed one keeps both.
+  useEffect(() => {
+    if (!feedback?.ok) return;
+    setReconnecting(false);
+    setKey("");
+    setClientSecret("");
+  }, [feedback]);
+
+  // Sign-in finishes on the computer, outside this sheet, so watch for it while it is open.
+  useEffect(() => {
+    if (stage !== "waiting" || !active || !onRecheck) return undefined;
+    const timer = setInterval(onRecheck, SIGN_IN_POLL_MS);
+    return () => clearInterval(timer);
+  }, [stage, active, onRecheck]);
+
+  const submit = useCallback(() => {
+    if (request) manage(request);
+  }, [manage, request]);
+
+  const confirmAndManage = useCallback(
+    async (action: "disconnect" | "delete") => {
+      const remove = action === "delete";
+      const confirmed = await confirmDialog({
+        title: tx(t, remove ? "removeConfirmTitle" : "disconnectConfirmTitle", {
+          name: definition.name,
+        }),
+        message: remove
+          ? tx(t, "removeConfirmBody")
+          : tx(t, "disconnectConfirmBody", { name: definition.name }),
+        confirmLabel: tx(t, remove ? "remove" : "disconnect"),
+        destructive: true,
+      });
+      if (confirmed) onManage({ action });
+    },
+    [definition.name, onManage, t],
+  );
+
+  const selectMenu = useCallback(
+    (action: ConnectorMenuAction) => {
+      switch (action) {
+        case "test":
+        case "refresh":
+          manage({ action });
+          return;
+        case "reconnect":
+        case "start-over":
+          setReconnecting(true);
+          return;
+        case "cancel-sign-in":
+          manage({ action: "disconnect" });
+          return;
+        case "disconnect":
+          void confirmAndManage("disconnect");
+          return;
+        case "remove":
+          void confirmAndManage("delete");
+          return;
+      }
+    },
+    [confirmAndManage, manage],
+  );
+
+  const runPrimary = useCallback(() => {
+    if (primary.kind === "check") onRecheck?.();
+    else if (primary.kind === "test") manage({ action: "test" });
+    else submit();
+  }, [manage, onRecheck, primary.kind, submit]);
+
+  const primaryDisabled =
+    busy ||
+    (primary.kind !== "check" && primary.kind !== "test" && !ready) ||
+    (primary.kind === "check" && !onRecheck);
+  const primaryLabel =
+    primary.kind === "none" ? "" : tx(t, primary.labelKey, { name: definition.name });
+  const footer = useMemo(
+    () =>
+      primary.kind === "none" && menuActions.length === 0 ? undefined : (
+        <ConnectorFooter
+          primaryKind={primary.kind}
+          primaryLabel={primaryLabel}
+          primaryDisabled={primaryDisabled}
+          loading={pending}
+          onPrimary={runPrimary}
+          menuActions={menuActions}
+          mode={mode}
+          title={definition.name}
+          menuDisabled={busy}
+          onMenuSelect={selectMenu}
+        />
+      ),
+    [
+      busy,
+      definition.name,
+      menuActions,
+      mode,
+      pending,
+      primary.kind,
+      primaryDisabled,
+      primaryLabel,
+      runPrimary,
+      selectMenu,
+    ],
+  );
+
+  const hint = connectorHint(t, {
+    stage,
+    account,
+    reconnecting,
+    name: definition.name,
+    computer: computerName,
+  });
 
   return (
     <AdaptiveModalSheet
       header={header}
       visible
       onClose={onClose}
+      footer={footer}
       desktopMaxWidth={560}
       testID={`connector-sheet-${definition.id}`}
     >
       <View style={styles.sheet} accessibilityLiveRegion="polite">
         <View style={styles.identity}>
           <AppMarkTile id={definition.id} name={definition.name} size="sheet" />
-          <StatusBadge label={tx(t, status.key)} variant={status.tone} />
-        </View>
-        <Text style={styles.body}>{definition.description}</Text>
-        <Text style={styles.muted}>{tx(t, "endpoint", { host: connectorHost(definition) })}</Text>
-        {requirements.length > 0 ? (
-          <View style={styles.block}>
-            <Text style={styles.heading}>{tx(t, "requirements")}</Text>
-            {requirements.map((requirement) => (
-              <Text
-                key={`${requirement.key}-${JSON.stringify(requirement.values)}`}
-                style={styles.body}
-              >
-                {tx(t, requirement.key, requirement.values)}
-              </Text>
-            ))}
+          <View style={styles.identityText}>
+            <StatusBadge label={tx(t, status.key)} variant={status.tone} />
+            <Text style={styles.body}>{definition.description}</Text>
           </View>
-        ) : null}
-        <Text style={styles.muted}>
-          {definition.kindHints.map((kind) => tx(t, riskTextKey(kind))).join(" · ")}
-        </Text>
+        </View>
         {feedback && !feedback.ok && feedback.code ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {connectorErrorText(t, feedback.code)}
           </Text>
         ) : null}
-        {feedback?.ok && account.state === "pending" ? (
-          <Text style={styles.muted}>{tx(t, "pendingHint", { computer: computerName })}</Text>
+        {hint ? <Text style={styles.muted}>{hint}</Text> : null}
+        {formOpen ? (
+          <ConnectorSetup
+            definition={definition}
+            mode={mode}
+            modes={modes}
+            onMode={setMode}
+            computerName={computerName}
+            busy={busy}
+            clientId={clientId}
+            keptClientId={reusingKeptClient ? account.clientId : undefined}
+            onUseDifferentClient={chooseDifferentClient}
+            oauthOptions={oauthOptions}
+            portText={portText}
+            portInvalid={port.kind === "invalid"}
+            fixedPort={port.kind === "port" ? port.port : undefined}
+            onPort={setPortText}
+            onClientId={setClientId}
+            onClientSecret={setClientSecret}
+            onKey={setKey}
+            onSubmit={submit}
+          />
         ) : null}
-
-        {account.state === "not-connected" ? (
-          <View style={styles.block}>
-            {definition.authKinds.length > 1 ? (
-              <View style={styles.row}>
-                <Button
-                  size="sm"
-                  variant={authMode === "oauth2" ? "default" : "outline"}
-                  onPress={() => setAuthMode("oauth2")}
-                  disabled={busy}
-                >
-                  {tx(t, "connectOAuth", { name: definition.name })}
-                </Button>
-                <Button
-                  size="sm"
-                  variant={authMode === "key" ? "default" : "outline"}
-                  onPress={() => setAuthMode("key")}
-                  disabled={busy}
-                >
-                  {tx(t, "connectKey")}
-                </Button>
-              </View>
-            ) : null}
-            {isOauth ? (
-              <View style={styles.block}>
-                {definition.requiresOwnOAuthClient ? (
-                  <>
-                    <Field label={tx(t, "clientId")}>
-                      <FormTextInput
-                        size="sm"
-                        initialValue=""
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        secureTextEntry={false}
-                        accessibilityLabel={tx(t, "clientId")}
-                        onChangeText={setClientId}
-                        editable={!busy}
-                      />
-                    </Field>
-                    <Field label={tx(t, "clientSecret")}>
-                      <FormTextInput
-                        size="sm"
-                        initialValue=""
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        secureTextEntry
-                        accessibilityLabel={tx(t, "clientSecret")}
-                        onChangeText={setClientSecret}
-                        editable={!busy}
-                      />
-                    </Field>
-                  </>
-                ) : (
-                  <Text style={styles.muted}>{tx(t, "oauthOn", { computer: computerName })}</Text>
-                )}
-                <Button
-                  onPress={() =>
-                    manage({
-                      action: "connect",
-                      ...(clientId.trim() ? { clientId: clientId.trim() } : {}),
-                      ...(clientSecret.trim() ? { clientSecret: clientSecret.trim() } : {}),
-                    })
-                  }
-                  disabled={busy || !oauthReady}
-                >
-                  {connectLabel(definition.name)}
-                </Button>
-              </View>
-            ) : (
-              <View style={styles.block}>
-                <Field label={tx(t, "keyLabel", { name: definition.name })}>
-                  <FormTextInput
-                    size="sm"
-                    initialValue=""
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    secureTextEntry
-                    accessibilityLabel={tx(t, "keyLabel", { name: definition.name })}
-                    onChangeText={setKey}
-                    editable={!busy}
-                    placeholder={tx(t, "keyLabel", { name: definition.name })}
-                  />
-                </Field>
-                <Text style={styles.muted}>{tx(t, "keyHint")}</Text>
-                {definition.apiKey ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => void openExternalUrl(definition.apiKey!.hintUrl)}
-                  >
-                    {tx(t, "keyAt", { host: connectorKeyHintHost(definition) })}
-                  </Button>
-                ) : null}
-                <Button
-                  onPress={() => manage({ action: "connect", key: key.trim() })}
-                  disabled={busy || !keyReady}
-                >
-                  {tx(t, "connectKey")}
-                </Button>
-              </View>
-            )}
-          </View>
-        ) : (
-          <View style={styles.row}>
-            {canTest ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onPress={() => manage({ action: "test" })}
-                disabled={busy}
-              >
-                {tx(t, "test")}
-              </Button>
-            ) : null}
-            {account.authKind === "oauth2" ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onPress={() => manage({ action: "refresh" })}
-                disabled={busy}
-              >
-                {tx(t, "refreshSignIn")}
-              </Button>
-            ) : null}
-            {connectedish ? (
-              <Button
-                size="sm"
-                variant="outline"
-                onPress={() => manage({ action: "disconnect" })}
-                disabled={busy}
-              >
-                {tx(t, "disconnect")}
-              </Button>
-            ) : null}
-          </View>
-        )}
-        {canRemove ? (
-          <Button size="sm" variant="ghost" onPress={() => void remove()} disabled={busy}>
-            {tx(t, "remove")}
-          </Button>
-        ) : null}
-        {account.state === "connected" && !account.verified ? (
-          <Text style={styles.muted}>{tx(t, "testUnsupported")}</Text>
-        ) : null}
-        {serverId && account.state === "connected" ? (
+        <ConnectorPermissions definition={definition} />
+        {serverId && stage === "connected" ? (
           <ConnectorTools serverId={serverId} row={row} computerName={computerName} />
         ) : null}
-        <Button size="sm" variant="ghost" onPress={() => void openExternalUrl(definition.docsUrl)}>
-          {tx(t, "docs")}
-        </Button>
-        {onOpenAccount ? (
-          <Button size="sm" variant="ghost" onPress={onOpenAccount}>
-            {tx(t, "openAccount")}
-          </Button>
-        ) : null}
+        <ConnectorDetails definition={definition} onOpenAccount={onOpenAccount} />
       </View>
     </AdaptiveModalSheet>
   );
@@ -288,17 +302,26 @@ export function ConnectorSheet({
 
 const styles = StyleSheet.create((theme) => ({
   sheet: { gap: theme.spacing[4] },
-  block: { gap: theme.spacing[3] },
-  identity: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
-  row: {
+  identity: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
+    alignItems: "flex-start",
     gap: theme.spacing[3],
   },
-  heading: { color: theme.colors.foreground, fontSize: theme.fontSize.base, fontWeight: "600" },
-  body: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
-  muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  identityText: {
+    flex: 1,
+    minWidth: 0,
+    gap: theme.spacing[2],
+    alignItems: "flex-start",
+  },
+  body: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    lineHeight: 20,
+  },
+  muted: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 18,
+  },
   error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
 }));

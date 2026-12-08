@@ -3964,6 +3964,7 @@ export class VoiceAssistantWebSocketServer {
         connectors: Boolean(this.connectors),
         connectorAgentApps: Boolean(this.connectors), // COMPAT(connectorAgentApps): ADR-0333
         connectorTools: Boolean(this.connectors), // COMPAT(connectorTools): ADR-0334
+        connectorOauthOptions: Boolean(this.connectors), // COMPAT(connectorOauthOptions)
         mcpAppsReadOnly: true,
         serviceConnections: true,
         cliToolDiscovery: Boolean(this.connectedCliAgents),
