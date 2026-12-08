@@ -4,6 +4,7 @@ import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import { connectToDaemon } from "../../utils/client.js";
 import type { CommandOptions, ListResult, CommandError } from "../../output/index.js";
 import {
+  findPermissionRequest,
   permitResponseSchema,
   toPermissionResponseItem,
   type PermissionResponseItem,
@@ -68,20 +69,8 @@ export function createDenyCommand(connect: PermitClientConnector = connectToDaem
       if (options.all) {
         permissionsToDeny = pendingPermissions;
       } else {
-        // Find permission by ID prefix
-        const permission = pendingPermissions.find(
-          (p) => p.id === reqId || p.id.startsWith(reqId!),
-        );
-        if (!permission) {
-          await client.close();
-          const error: CommandError = {
-            code: "PERMISSION_NOT_FOUND",
-            message: `Permission request not found: ${reqId}`,
-            details: `Available requests: ${pendingPermissions.map((p) => p.id.slice(0, 8)).join(", ")}`,
-          };
-          throw error;
-        }
-        permissionsToDeny = [permission];
+        // The catch below closes the connection when no single request matches.
+        permissionsToDeny = [findPermissionRequest(pendingPermissions, reqId!)];
       }
 
       // Deny permissions
