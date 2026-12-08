@@ -240,6 +240,7 @@ export const fr: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archiver l’agent actuel",
       freshDraft: "Archiver cet agent et démarrer un nouveau brouillon",
+      sendLater: "Programmer ce message pour une heure ou le retour de l’usage",
     },
     github: {
       searching: "Recherche…",
@@ -347,6 +348,26 @@ export const fr: TranslationResources = {
       loadMore: "Charger plus",
       clearSearch: "Effacer la recherche",
     },
+  },
+  waiting: {
+    title: "En attente",
+    subtitle: "Discussions qui attendent une heure ou le retour de l’usage",
+    connecting: "Connexion à vos ordinateurs",
+    emptyTitle: "Rien n’est en attente",
+    emptyDescription:
+      "Les discussions qui attendent une heure ou le retour de l’usage apparaissent ici.",
+    loadFailed: "Impossible de charger les discussions en attente",
+  },
+  sendLater: {
+    title: "Envoyer plus tard",
+    cancel: "Annuler",
+    submit: "Programmer",
+    scheduling: "Programmation...",
+    whenLabel: "Quand",
+    whenHint: "Un délai (2h, 45m), une heure (9:30 pm), une date (2026-12-10) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 ou reset",
+    whenInvalid: "Utilisez 2h, 9:30 pm, 2026-12-10 ou reset.",
+    open: "Envoyer plus tard",
   },
   agentList: {
     fallbackTitle: "Nouvelle session",
@@ -1449,6 +1470,7 @@ export const fr: TranslationResources = {
       sessions: "Historique",
       search: "Recherche",
       schedules: "Planifications",
+      waiting: "En attente",
     },
     worktreeSetup: {
       title: "Configurer les scripts de worktree",

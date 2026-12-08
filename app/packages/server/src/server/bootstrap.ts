@@ -9,6 +9,7 @@ import { startFirstBootLicenseCheck } from "../features/plugin-inventory/curated
 import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
+import { resolveModelRetirement } from "@getpaseo/protocol/model-retirement";
 import { applyMcpRegistryWrite } from "../features/mcp/mcp-servers/index.js";
 import {
   createCodeIntelligenceAccessResolver,
@@ -237,6 +238,7 @@ import {
   routingEntryVisibleToCaller,
 } from "../features/routing/amble-routing/index.js";
 import { createAutoRestart } from "../features/routing/auto-restart/index.js";
+import { UsageResetResolver } from "../features/providers/usage-resets/index.js";
 import {
   AgentRestartRecovery,
   createRestartRecovery,
@@ -1991,6 +1993,13 @@ async function assemblePaseoDaemon({
       ),
   });
   let chatUnloadWork: ChatUnloadWork | undefined;
+  const usageResets = new UsageResetResolver({
+    usageSource: ({ agentId }) => pluginRuntime.cachedAgentUsageWindows(agentId),
+  });
+  ambleRouting.coordinator.withLiveUsage({
+    connections: () => usageResets.liveConnections(),
+    read: (connectionId) => usageResets.liveUsage(connectionId),
+  });
   const agentManager: AgentManager = new AgentManager({
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
@@ -2007,6 +2016,7 @@ async function assemblePaseoDaemon({
     providerDefinitions: initialAgentManagerState.providerDefinitions,
     registry: agentStorage,
     ambleRouting: ambleRouting.coordinator.withAccounts(credentialPool.runtime),
+    usageResets,
     credentialPoolBridge: credentialPool.runtime,
     timeline,
     appendSystemPrompt: config.appendSystemPrompt,
@@ -2576,6 +2586,14 @@ async function assemblePaseoDaemon({
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
     admitDueRun: (schedule) => autoRestart.service.admitDueRun(schedule),
+    continuationAttachment: (schedule, scheduledFor) =>
+      autoRestart.service.continuationAttachment(schedule, scheduledFor),
+    resolveReset: (input) => usageResets.resolve(input),
+    resolveModelRetirement: async (provider, model) =>
+      resolveModelRetirement(
+        await providerSnapshotManager.listModels({ provider, wait: false }),
+        model,
+      ),
   });
   const autoRestart = createAutoRestart({
     home: config.paseoHome,
@@ -3681,6 +3699,8 @@ async function assemblePaseoDaemon({
     terminalManager,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     scheduleService: senderSchedules.recording(scheduleService, runtime.callerAgentId),
+    // `get_usage_status` answers from what the usage registry already holds; it never fetches.
+    usageStatus: (agentId) => pluginRuntime.cachedAgentUsageWindows(agentId),
     providerSnapshotManager,
     getPeerRuntime: () => wsServer?.getPeerRuntime(),
     ambleRoutingProvider: (callerAgentId) =>
@@ -3693,6 +3713,8 @@ async function assemblePaseoDaemon({
       )
         ? ambleRouting.coordinator.providerEntry()
         : null,
+    routingUsageForProvider: (providerId) =>
+      ambleRouting.coordinator.connectionUsageFor(providerId),
     daemonConfigStore,
     github,
     workspaceGitService,

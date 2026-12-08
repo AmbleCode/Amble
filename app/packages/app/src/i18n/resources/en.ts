@@ -235,6 +235,7 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      sendLater: "Queue this message for a time or for when usage resets",
     },
     github: {
       searching: "Searching...",
@@ -341,6 +342,25 @@ export const en = {
       loadMore: "Load more",
       clearSearch: "Clear search",
     },
+  },
+  waiting: {
+    title: "Waiting",
+    subtitle: "Chats waiting for a time or for usage to return",
+    connecting: "Connecting to your computers",
+    emptyTitle: "Nothing is waiting",
+    emptyDescription: "Chats waiting for a time or for usage to return appear here.",
+    loadFailed: "Could not load waiting chats",
+  },
+  sendLater: {
+    title: "Send later",
+    cancel: "Cancel",
+    submit: "Schedule",
+    scheduling: "Scheduling...",
+    whenLabel: "When",
+    whenHint: "A delay (2h, 45m), a time (9:30 pm), a date (2026-12-10) or reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 or reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 or reset.",
+    open: "Send later",
   },
   agentList: {
     fallbackTitle: "New session",
@@ -1430,6 +1450,7 @@ export const en = {
       sessions: "History",
       search: "Search",
       schedules: "Schedules",
+      waiting: "Waiting",
     },
     worktreeSetup: {
       title: "Set up worktree scripts",

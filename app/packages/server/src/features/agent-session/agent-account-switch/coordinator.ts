@@ -3,21 +3,34 @@
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
 import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 import {
+  LYRE_ROUTING_BACKUPS_LABEL,
+  parseRoutingBackupIds,
+} from "@getpaseo/protocol/amble-routing";
+import {
+  FORK_LOST_LINE,
   chooseSafeMode,
   describeRoutingConnection,
+  formatResetTime,
   parseLimitInfo,
   routingCreationLabels,
   routingLabels,
   stripRoutingLabels,
   switchFailedNotice,
   type AmbleRoutingCoordinator,
+  type LimitInfo,
   type RoutingConnection,
   type RoutingEnrollment,
   type RoutingStart,
   type RoutingTarget,
   type SwitchMode,
 } from "../../routing/amble-routing/index.js";
-import type { AutoRestartPort, LimitedAccount } from "../../routing/auto-restart/index.js";
+import type {
+  AutoRestartPort,
+  AutoRestartRequest,
+  LimitedAccount,
+} from "../../routing/auto-restart/index.js";
+import { waitsOnLimit, type LimitPolicy } from "@getpaseo/protocol/limit-policy";
+import type { UsageResetResolver } from "../../providers/usage-resets/index.js";
 import { SWITCH_LOOP_LIMIT, SWITCH_LOOP_WINDOW_MS, SwitchLoopGuard } from "./switch-loop-guard.js";
 import {
   buildAccountForkContext,
@@ -60,6 +73,7 @@ import {
   type AgentSessionConfig,
   type AgentStreamEvent,
   type AgentTimelineItem,
+  type ProviderLimitSignal,
 } from "../../../server/agent/agent-sdk-types.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
 import type { AgentTimeline } from "../../../server/agent/timeline/index.js";
@@ -114,6 +128,8 @@ export interface AccountSwitchHost {
   readonly agents: ReadonlyMap<string, ActiveManagedAgent>;
   readonly ambleRouting: AmbleRoutingCoordinator | undefined;
   readonly autoRestart?: AutoRestartPort;
+  /** When a connection has usage again, for a limit failure whose text did not say. */
+  readonly usageResets?: UsageResetResolver;
   readonly clients: ReadonlyMap<string, AgentClient>;
   readonly foregroundRunOwners: WeakMap<PendingForegroundRun, { amended?: boolean }>;
   readonly logger: Logger;
@@ -142,6 +158,7 @@ export interface AccountSwitchHost {
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
+    limit?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null>;
   getAgent(id: string): ManagedAgent | null;
   getProviderAvailability(provider: AgentProvider): Promise<ProviderAvailability>;
@@ -164,7 +181,11 @@ export interface AccountSwitchHost {
   requireSessionAgent(id: string): ActiveManagedAgent;
   runLifecycleMutation<T>(agentId: string, mutation: () => Promise<T>): Promise<T>;
   setLabels(agentId: string, labels: Record<string, string>): Promise<void>;
-  shouldFailoverDirectKey(agent: ActiveManagedAgent, error: string): boolean;
+  shouldFailoverDirectKey(
+    agent: ActiveManagedAgent,
+    error: string,
+    limit?: ProviderLimitSignal,
+  ): boolean;
   streamAgent(
     agentId: string,
     prompt: AgentPromptInput,
@@ -540,8 +561,8 @@ export class AccountSwitchCoordinator {
     };
   }
 
-  connectionFailureDescription(name: string, failure: string): string {
-    const kind = classifyProviderFailure(failure)?.kind;
+  connectionFailureDescription(name: string, failure: string, limit?: ProviderLimitSignal): string {
+    const kind = limit?.kind ?? classifyProviderFailure(failure)?.kind;
     if (kind === "billing") return `“${name}” has no remaining credits.`;
     if (kind === "usage") return `“${name}” has reached its usage limit.`;
     if (kind === "rate") return `“${name}” has reached a rate limit.`;
@@ -552,23 +573,31 @@ export class AccountSwitchCoordinator {
     return this.host.providerDefinitions.get(provider)?.label?.trim() || provider;
   }
 
+  private failureResetAt(failure: string, limit?: ProviderLimitSignal): number | null {
+    return limit?.resetsAt ?? classifyProviderFailure(failure, Date.now(), limit)?.resetAt ?? null;
+  }
+
   async failoverAfterTurnFailure(
     agent: ActiveManagedAgent,
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
     autonomous = false,
+    limit?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null> {
-    if (
-      this.host.agents.get(agent.id) !== agent ||
-      !this.host.shouldFailoverDirectKey(agent, failure)
-    )
+    if (this.host.agents.get(agent.id) !== agent) return null;
+    const held = this.heldByLimitPolicy(agent, failure, limit);
+    if (held) {
+      await this.holdOnLimit(agent, failure, continuation, options, held, limit);
       return null;
-    if (this.isRouted(agent.id)) return this.routingFailover(agent, failure, continuation, options);
+    }
+    if (!this.host.shouldFailoverDirectKey(agent, failure, limit)) return null;
+    if (this.isRouted(agent.id))
+      return this.routingFailover(agent, failure, continuation, options, limit);
     const assertCurrent = await this.admitAccountFailover(agent, continuation, options);
     if (!assertCurrent) return null;
     const previousName = this.connectionName(agent.provider);
-    const failureDetail = classifyProviderFailure(failure);
+    const failureDetail = classifyProviderFailure(failure, Date.now(), limit);
     const model = agent.runtimeInfo?.model ?? agent.config.model ?? undefined;
     const plan = planPoolRecovery({
       message: failure,
@@ -578,7 +607,7 @@ export class AccountSwitchCoordinator {
       retriedSame: continuation.retriedSame?.has(agent.provider) === true,
       refreshTried: continuation.refreshedPooled?.has(agent.provider) === true,
     });
-    const limitInfo = parseLimitInfo({ message: failure, now: Date.now() });
+    const limitInfo = await this.limitWithReset(agent, failure, limit);
     (continuation.failureLimits ??= new Map()).set(agent.provider, limitInfo);
     this.switchLoop.noteLimit(agent.id, agent.provider, limitInfo);
     if (plan.action === "defer-fallback") {
@@ -646,8 +675,8 @@ export class AccountSwitchCoordinator {
       rank,
     );
     const nextName = nextKey ? this.connectionName(nextKey) : null;
-    const reason = this.connectionFailureDescription(previousName, failure);
-    const resetAt = classifyProviderFailure(failure)?.resetAt ?? null;
+    const reason = this.connectionFailureDescription(previousName, failure, limit);
+    const resetAt = this.failureResetAt(failure, limit);
     const resetHint = resetAt
       ? ` The provider's reported reset is about ${new Date(resetAt).toISOString()}.`
       : "";
@@ -717,12 +746,14 @@ export class AccountSwitchCoordinator {
       this.switchLoop.record(agent.id, from, nextKey);
       continuation.switching = false;
       if (this.host.accountContinuations.get(agent.id) !== continuation) return null;
+      // A different key id forks the chat, so say what the replacement leaves behind.
+      const lost = nextKey === from ? "" : ` ${FORK_LOST_LINE}`;
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",
         level: "info",
         message: autonomous
-          ? `Switched to “${nextName}”. Continuing the interrupted work.`
-          : `Switched to “${nextName}”. Continuing the interrupted request.`,
+          ? `Switched to “${nextName}”. Continuing the interrupted work.${lost}`
+          : `Switched to “${nextName}”. Continuing the interrupted request.${lost}`,
       });
       return this.host.requireSessionAgent(agent.id);
     } catch (error) {
@@ -795,6 +826,26 @@ export class AccountSwitchCoordinator {
   }
 
   /**
+   * The failure's limit. A usage limit whose text carries no time takes the reset from the
+   * account's live usage windows or usage report (`features/providers/usage-resets`).
+   */
+  private async limitWithReset(
+    agent: ActiveManagedAgent,
+    failure: string,
+    signal?: ProviderLimitSignal,
+  ): Promise<LimitInfo> {
+    const info = parseLimitInfo({ message: failure, now: Date.now(), signal });
+    if (info.reason !== "usage" || info.resetsAt !== undefined || !this.host.usageResets)
+      return info;
+    const resolved = await this.host.usageResets.resolve({
+      connectionId: agent.provider,
+      agentId: agent.id,
+      failure: { message: failure },
+    });
+    return resolved ? { ...info, resetsAt: resolved.resetsAt } : info;
+  }
+
+  /**
    * Every connection this request tried, when each failed on a limit or sign-in. Null when one
    * failed for anything else, so waiting for a reset is not the answer.
    */
@@ -820,16 +871,17 @@ export class AccountSwitchCoordinator {
     agent: ActiveManagedAgent,
     continuation: AccountContinuation,
     options: AgentRunOptions | undefined,
-    source: "routing" | "automatic",
+    source: AutoRestartRequest["source"],
     limitedAccounts: () => LimitedAccount[] | null,
   ): Promise<void> {
     const autoRestart = this.host.autoRestart;
     if (!autoRestart || agent.config.internal) return;
     if (options?.suppressRoutineCompletion || options?.deferSystemNotifications) return;
+    if (!waitsOnLimit(this.limitPolicy(agent))) return;
     const isCurrent = () =>
       this.host.accountContinuations.get(agent.id) === continuation &&
       this.host.agents.get(agent.id) === agent &&
-      this.accountSwitchingEnabled(agent.id, agent.labels);
+      (source === "same-account" || this.accountSwitchingEnabled(agent.id, agent.labels));
     const accounts = limitedAccounts();
     if (!accounts) return;
     await autoRestart.plan({
@@ -839,6 +891,84 @@ export class AccountSwitchCoordinator {
       accounts,
       isCurrent,
     });
+  }
+
+  /** The chat's "When a limit is hit" policy; null when Auto Restart is off or none applies. */
+  private limitPolicy(agent: ActiveManagedAgent): LimitPolicy | null {
+    const autoRestart = this.host.autoRestart;
+    if (!autoRestart) return null;
+    const switching = this.accountSwitchingEnabled(agent.id, agent.labels);
+    if (!autoRestart.limitPolicy) return switching ? "switch-then-wait" : null;
+    return autoRestart.limitPolicy({
+      labels: agent.labels,
+      workspaceId: agent.workspaceId ?? null,
+      switching,
+    });
+  }
+
+  /**
+   * The policy, when it rather than switching answers this failure: a usage limit on a chat set
+   * to wait or ask, or on a chat with no switching list. Request throttling, billing and sign-in
+   * failures are left to the ordinary paths.
+   */
+  private heldByLimitPolicy(
+    agent: ActiveManagedAgent,
+    failure: string,
+    signal?: ProviderLimitSignal,
+  ): LimitPolicy | null {
+    if (
+      agent.config.internal ||
+      classifyProviderFailure(failure, Date.now(), signal)?.kind !== "usage"
+    )
+      return null;
+    const policy = this.limitPolicy(agent);
+    if (!policy || policy === "wait" || policy === "ask") return policy;
+    return this.host.shouldFailoverDirectKey(agent, failure, signal) ? null : policy;
+  }
+
+  /** Whether a failed turn is one this coordinator acts on: a switch, or a limit policy. */
+  handlesTurnFailure(
+    agent: ActiveManagedAgent,
+    failure: string,
+    signal?: ProviderLimitSignal,
+  ): boolean {
+    return (
+      this.host.shouldFailoverDirectKey(agent, failure, signal) ||
+      this.heldByLimitPolicy(agent, failure, signal) !== null
+    );
+  }
+
+  /** The chat stays on its account: wait for the reset, or say when it is and let them choose. */
+  private async holdOnLimit(
+    agent: ActiveManagedAgent,
+    failure: string,
+    continuation: AccountContinuation,
+    options: AgentRunOptions | undefined,
+    policy: LimitPolicy,
+    signal?: ProviderLimitSignal,
+  ): Promise<void> {
+    if (!waitsOnLimit(policy) && policy !== "ask") return;
+    const limit = await this.limitWithReset(agent, failure, signal);
+    const name = this.connectionName(agent.provider);
+    if (policy === "ask") {
+      const back =
+        limit.resetsAt !== undefined
+          ? ` Usage returns at ${formatResetTime(limit.resetsAt, { now: Date.now() })}.`
+          : " The provider did not say when usage returns.";
+      await this.host.appendTimelineItem(agent.id, {
+        type: "notification",
+        level: "info",
+        message: `“${name}” has reached its usage limit.${back} Send a message to continue, or switch the account.`,
+      });
+      return;
+    }
+    await this.planAutoRestart(agent, continuation, options, "same-account", () => [
+      {
+        name,
+        reason: "usage",
+        ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+      },
+    ]);
   }
 
   /**
@@ -852,9 +982,9 @@ export class AccountSwitchCoordinator {
     event: Extract<AgentStreamEvent, { type: "turn_failed" }>,
   ): void {
     const failure = turnFailureText(event);
-    if (!this.host.shouldFailoverDirectKey(agent, failure)) return;
+    if (!this.handlesTurnFailure(agent, failure, event.limit)) return;
     this.host.trackBackgroundTask(
-      this.failoverAfterAutonomousTurnFailure(agent, failure).catch((error) => {
+      this.failoverAfterAutonomousTurnFailure(agent, failure, event.limit).catch((error) => {
         this.host.logger.warn(
           { agentId: agent.id, ...keySwitchErrorDiagnostic(error) },
           "agent.key_failover_autonomous_failed",
@@ -866,13 +996,14 @@ export class AccountSwitchCoordinator {
   async failoverAfterAutonomousTurnFailure(
     agent: ActiveManagedAgent,
     failure: string,
+    signal?: ProviderLimitSignal,
   ): Promise<void> {
     if (this.host.accountContinuations.has(agent.id)) return;
-    if (
-      this.host.agents.get(agent.id) !== agent ||
-      !this.host.shouldFailoverDirectKey(agent, failure)
-    )
-      return;
+    if (this.host.agents.get(agent.id) !== agent) return;
+    // A wait policy plans a continuation even when the chat has no switching list; the
+    // foreground path already handles that, and an autonomous turn must reach it too.
+    const held = this.heldByLimitPolicy(agent, failure, signal);
+    if (!held && !this.host.shouldFailoverDirectKey(agent, failure, signal)) return;
     const continuation: AccountContinuation = {
       providers: new Set(this.host.providerDefinitions.keys()),
       attempted: new Set(),
@@ -886,7 +1017,14 @@ export class AccountSwitchCoordinator {
     this.host.accountContinuations.set(agent.id, continuation);
     let switched: ActiveManagedAgent | null = null;
     try {
-      switched = await this.failoverAfterTurnFailure(agent, failure, continuation, undefined, true);
+      switched = await this.failoverAfterTurnFailure(
+        agent,
+        failure,
+        continuation,
+        undefined,
+        true,
+        signal,
+      );
     } finally {
       if (this.host.accountContinuations.get(agent.id) === continuation)
         this.retireAccountContinuation(agent.id);
@@ -1025,7 +1163,12 @@ export class AccountSwitchCoordinator {
       usedServices: new Set<string>(),
     };
     const current = this.describeRoutingConnection(agent.provider)?.service;
-    return current ? { ...chat, usedServices: new Set([...chat.usedServices, current]) } : chat;
+    const backupEntryIds = parseRoutingBackupIds(agent.labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
+    return {
+      ...chat,
+      ...(backupEntryIds.length > 0 ? { backupEntryIds } : {}),
+      ...(current ? { usedServices: new Set([...chat.usedServices, current]) } : {}),
+    };
   }
 
   /** The routing entry's connection as the routing feature sees it. */
@@ -1042,21 +1185,28 @@ export class AccountSwitchCoordinator {
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
+    signal?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null> {
     const routing = this.host.ambleRouting;
     if (!routing) return null;
     const assertCurrent = await this.admitAccountFailover(agent, continuation, options);
     if (!assertCurrent) return null;
+    const limit = await this.limitWithReset(agent, failure, signal);
     const chat = this.routingChatState(agent);
     const attempted = (continuation.routingAttempted ??= new Set<string>());
     const limited = (continuation.routingLimited ??= new Set<string>());
-    const plan = routing.planFailover({ chat, attempted, limited, failure: { message: failure } });
+    const plan = routing.planFailover({
+      chat,
+      attempted,
+      limited,
+      failure: {
+        message: failure,
+        ...(signal ? { signal } : {}),
+        ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+      },
+    });
     if (plan.kind === "ignore") return null;
-    this.switchLoop.noteLimit(
-      agent.id,
-      agent.provider,
-      parseLimitInfo({ message: failure, now: Date.now() }),
-    );
+    this.switchLoop.noteLimit(agent.id, agent.provider, limit);
     if (plan.kind === "stop") {
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",
@@ -1666,6 +1816,7 @@ export class AccountSwitchCoordinator {
     try {
       while (true) {
         continuation.failure = undefined;
+        continuation.failureLimit = undefined;
         const outcome = yield* this.forwardAccountAttempt(agentId, stream);
         const agent = continuation.agent;
         const current = this.rebasedAccountInput(continuation, prompt, options);
@@ -1676,6 +1827,7 @@ export class AccountSwitchCoordinator {
                 continuation.failure,
                 continuation,
                 current.options,
+                continuation.failureLimit,
               )
             : null;
         if (!replacement) {
@@ -1809,9 +1961,15 @@ export class AccountSwitchCoordinator {
   rememberAccountStartFailure(
     params: { agent: ActiveManagedAgent; accountContinuation?: AccountContinuation },
     message: string,
+    signal?: ProviderLimitSignal | null,
   ): void {
-    if (params.accountContinuation && this.host.shouldFailoverDirectKey(params.agent, message))
+    if (
+      params.accountContinuation &&
+      this.handlesTurnFailure(params.agent, message, signal ?? undefined)
+    ) {
       params.accountContinuation.failure = message;
+      if (signal) params.accountContinuation.failureLimit = signal;
+    }
   }
 }
 

@@ -9,12 +9,14 @@ import type {
   AgentPromptInput,
   AgentRunOptions,
   AgentStreamEvent,
+  ProviderLimitSignal,
   SteerActiveTurnOptions,
   SteerResult,
 } from "../../../agent-sdk-types.js";
 
 import { toDiagnosticErrorMessage } from "../../diagnostic-utils.js";
 
+import { readOpenCodeSessionLimitSignal } from "../../account-switching/limit-signal.js";
 import { usageFromV2 } from "./mapping.js";
 import { latestTurnMetrics } from "./metrics.js";
 
@@ -50,7 +52,12 @@ function isExecutionEvent(event: { type: string }): event is ExecutionEvent {
 type TurnResolution =
   | { outcome: "succeeded" }
   | { outcome: "interrupted" }
-  | { outcome: "failed"; error: string };
+  | ({ outcome: "failed" } & TurnFailure);
+
+interface TurnFailure {
+  error: string;
+  limit?: ProviderLimitSignal;
+}
 
 /** OpenCode >= 2.2.2 stamps `time.busy` on execution start; `@opencode/client` 2.0.10 omits it. */
 function sessionBusyTime(info: SessionInfo): number | undefined {
@@ -70,10 +77,13 @@ function isTurnFinalized(info: SessionInfo, turn: Turn): boolean {
   return true;
 }
 
-function readErrorMessage(value: unknown): string | undefined {
+/** The failure an OpenCode session error describes; `at` is when OpenCode recorded it. */
+function readFailure(value: unknown, at?: number): TurnFailure | undefined {
   if (!value || typeof value !== "object") return undefined;
   const message: unknown = Reflect.get(value, "message");
-  return typeof message === "string" && message.length > 0 ? message : undefined;
+  if (typeof message !== "string" || message.length === 0) return undefined;
+  const limit = readOpenCodeSessionLimitSignal(value, at);
+  return { error: message, ...(limit ? { limit } : {}) };
 }
 
 /**
@@ -81,24 +91,27 @@ function readErrorMessage(value: unknown): string | undefined {
  * checks `idle.error.message` (OpenCode 2.1+) first, then the latest assistant step's error
  * (OpenCode 2.0.10-2.0.x), stopping at the prior turn boundary.
  */
-function extractFailureMessage(tailDescending: readonly SessionMessageInfo[]): string {
+function extractFailure(tailDescending: readonly SessionMessageInfo[]): TurnFailure {
   let seenIdle = false;
   for (const message of tailDescending) {
     if (message.type === "idle") {
       if (seenIdle) break;
       seenIdle = true;
-      const idleError = readErrorMessage(Reflect.get(message, "error"));
-      if (idleError) return idleError;
+      const idleFailure = readFailure(Reflect.get(message, "error"), message.time.created);
+      if (idleFailure) return idleFailure;
       continue;
     }
     if (message.type === "assistant") {
-      const assistantError = readErrorMessage(message.error);
-      if (assistantError) return assistantError;
+      const assistantFailure = readFailure(
+        message.error,
+        message.time.completed ?? message.time.created,
+      );
+      if (assistantFailure) return assistantFailure;
       continue;
     }
     if (message.type === "user") break;
   }
-  return FALLBACK_EXECUTION_ERROR;
+  return { error: FALLBACK_EXECUTION_ERROR };
 }
 
 async function waitForTurnOrPoll(
@@ -345,8 +358,10 @@ export class SessionTurns {
     const execution = this.execution;
     if (!execution) return null;
     if (execution.type === "session.execution.succeeded") return { outcome: "succeeded" };
-    if (execution.type === "session.execution.failed")
-      return { outcome: "failed", error: execution.data.error.message };
+    if (execution.type === "session.execution.failed") {
+      const failure = readFailure(execution.data.error);
+      return { outcome: "failed", error: execution.data.error.message, ...failure };
+    }
     if (
       execution.type === "session.execution.interrupted" &&
       (execution.data.reason !== "shutdown" || turn.requestDenied || turn.interruptRequested)
@@ -354,14 +369,14 @@ export class SessionTurns {
       return { outcome: "interrupted" };
     return null;
   }
-  private async readFailureMessage(): Promise<string> {
+  private async readPersistedFailure(): Promise<TurnFailure> {
     const page = await this.options
       .client()
       .message.list(
         { sessionID: this.options.id, order: "desc", limit: 5 },
         { signal: this.options.signal },
       );
-    return extractFailureMessage(page.data);
+    return extractFailure(page.data);
   }
   private async resolvePersistedOutcome(
     turn: Turn,
@@ -388,12 +403,12 @@ export class SessionTurns {
       return null;
     }
     if (info.outcome === "failed") {
-      const error = await this.readFailureMessage();
+      const failure = await this.readPersistedFailure();
       if (revision !== this.revision) {
         this.logReconcileReturn("revision_changed_after_failure_read", turn);
         return "stale";
       }
-      return { outcome: "failed", error };
+      return { outcome: "failed", ...failure };
     }
     if (info.outcome === "interrupted") return { outcome: "interrupted" };
     return { outcome: "succeeded" };
@@ -429,6 +444,7 @@ export class SessionTurns {
         provider: "opencode",
         turnId: turn.id,
         error: resolution.error,
+        ...(resolution.limit ? { limit: resolution.limit } : {}),
       });
     }
     if (reconcileFailed) this.options.scheduleReconcile();

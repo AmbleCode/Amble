@@ -27,10 +27,13 @@ import {
 import { createBotsPagesHost } from "../pages-host/index.js";
 import { cancelBotsAgentRun } from "./cancel-run.js";
 import {
+  BOTS_USAGE_HOLD_KIND,
   FileBotsRuntimePersistence,
+  FileBotsUsageHoldStore,
   BotsRuntimeService,
   BotsUsageHold,
   createBotsScheduleAdmission,
+  usageHoldDescription,
   type BotsRuntimeActiveOperation,
 } from "../runtime/index.js";
 import {
@@ -114,6 +117,7 @@ import { createChordsMemoryBinding } from "../memory-binding/index.js";
 import {
   createFileReflectionLedger,
   createRunReflectionMount,
+  createUpkeepModelPort,
   createBotsRunReflectionRpc,
   type ReflectionMount,
   type ReflectionTurnSignal,
@@ -899,7 +903,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   );
   // Bots background-wake admission: a globally paused runtime or a provider out of usage defers
   // the wake without spending its due cursor or run budget. The observer learns how the run ended.
-  const botsUsageHold = new BotsUsageHold({
+  const botsUsageHold: BotsUsageHold = new BotsUsageHold({
     now: () => Date.now(),
     classify: classifyProviderAccountFailure,
     isBotAgent: (agentId) => botsRuntime.isBotAgent(agentId),
@@ -910,6 +914,32 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         provider: agent.provider,
         model: agent.runtimeInfo?.model ?? agent.config.model ?? null,
       };
+    },
+    // The failure's own time, else the account's live usage window or usage report.
+    resetsAt: async (_provider, _observedAt, { agentId, messages }) => {
+      for (const message of messages) {
+        const reset = await agentManager.resolveUsageReset(agentId, message);
+        if (reset !== null) return reset;
+      }
+      return null;
+    },
+    store: new FileBotsUsageHoldStore(config.paseoHome),
+    // Shown on the Bot's chat as background work; Stop lets the next wake try again now.
+    publish: (agentId, hold) => {
+      const key = { agentId, namespace: "usage-hold" as const, id: "provider" };
+      if (!hold) {
+        agentManager.removeDaemonBackgroundWork(key);
+        return;
+      }
+      agentManager.setDaemonBackgroundWork({
+        ...key,
+        kind: BOTS_USAGE_HOLD_KIND,
+        description: usageHoldDescription(hold, Date.now()),
+        startedAt: new Date().toISOString(),
+        countsAsRunning: false,
+        nextRunAt: new Date(hold.resumesAt).toISOString(),
+        stop: async () => botsUsageHold.release(agentId),
+      });
     },
     diagnostic: (code) => logger.info({ code }, "Bots provider usage held"),
   });
@@ -1620,6 +1650,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           if (result.disposition !== "turn_started")
             throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
+        // The Bot's own `lyre.upkeep.model`, for this one turn; its chosen model is put back after.
+        useUpkeepModel: createUpkeepModelPort({
+          getAgent: (agentId) => agentManager.getAgent(agentId),
+          listModels: (provider) => providerSnapshotManager.listModels({ provider, wait: false }),
+          setModel: (agentId, model) => agentManager.setAgentModel(agentId, model),
+        }),
         ledger: createFileReflectionLedger({
           directory: path.join(config.paseoHome, "bot", "run-reflection"),
           diagnostic: (code) => logger.warn({ code }, "Chords run reflection ledger"),

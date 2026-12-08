@@ -239,6 +239,7 @@ export const es: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archivar el agente actual",
       freshDraft: "Archive este agente y comience un nuevo borrador",
+      sendLater: "Programa este mensaje para una hora o cuando vuelva el uso",
     },
     github: {
       searching: "Búsqueda...",
@@ -347,6 +348,25 @@ export const es: TranslationResources = {
       loadMore: "Cargar más",
       clearSearch: "Borrar búsqueda",
     },
+  },
+  waiting: {
+    title: "En espera",
+    subtitle: "Chats que esperan una hora o que vuelva el uso",
+    connecting: "Conectando con tus ordenadores",
+    emptyTitle: "No hay nada en espera",
+    emptyDescription: "Aquí aparecen los chats que esperan una hora o que vuelva el uso.",
+    loadFailed: "No se pudieron cargar los chats en espera",
+  },
+  sendLater: {
+    title: "Enviar más tarde",
+    cancel: "Cancelar",
+    submit: "Programar",
+    scheduling: "Programando...",
+    whenLabel: "Cuándo",
+    whenHint: "Un retraso (2h, 45m), una hora (9:30 pm), una fecha (2026-12-10) o reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 o reset",
+    whenInvalid: "Usa 2h, 9:30 pm, 2026-12-10 o reset.",
+    open: "Enviar más tarde",
   },
   agentList: {
     fallbackTitle: "Nueva sesión",
@@ -1456,6 +1476,7 @@ export const es: TranslationResources = {
       sessions: "Historial",
       search: "Buscar",
       schedules: "Horarios",
+      waiting: "En espera",
     },
     worktreeSetup: {
       title: "Configurar secuencias de comandos del árbol de trabajo",

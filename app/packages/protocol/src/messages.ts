@@ -103,6 +103,7 @@ import { AgentProviderSchema } from "./provider-manifest.js";
 import { HostPlatformSchema, type HostPlatform } from "./host-directory.js";
 import { ProviderPaseoToolsPolicySchema } from "./provider-config.js";
 import { TOOL_CALL_ICON_NAMES } from "./agent-types.js";
+import { HostLimitPolicySchema } from "./limit-policy.js";
 import { WORKSPACE_LABEL_COLORS } from "./workspace-labels.js";
 import {
   ChatCreateRequestSchema,
@@ -840,6 +841,9 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(autoRestart): optional; presence advertises the host setting. Absent hosts have no
     // Auto Restart.
     autoRestart: z.boolean().optional(),
+    // COMPAT(whenUsageRunsOut): optional; presence advertises "When a limit is hit". Absent hosts only
+    // continue chats with a switching list, after it is spent.
+    whenUsageRunsOut: HostLimitPolicySchema.optional(),
     // COMPAT(idleRuntimeCleanupSetting): added in v0.13.0, keep optional while old daemons are supported.
     // Persisted host-wide value, applied live by the daemon.
     idleRuntimeCleanup: z.boolean().optional(),
@@ -908,6 +912,7 @@ export const MutableDaemonConfigPatchSchema = z
     // COMPAT(idleChatUnload): optional; 0 is Off. Absent hosts never unload visible idle chats.
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
+    whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
     resumePrompt: z.string().optional(),
@@ -6356,6 +6361,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
         botsWireNames: z.boolean().optional(),
         scheduleAt: z.boolean().optional(),
+        // COMPAT(scheduleAtReset): optional; true only when the host understands a one-time run
+        // tied to a connection's usage window. Remove after 2027-12-05.
+        scheduleAtReset: z.boolean().optional(),
         // COMPAT(botRunTarget): optional; true only when this host and client both
         // understand a scheduled run's `runOn` placement. Remove after 2027-11-25
         // and once the supported peer floor advertises it.

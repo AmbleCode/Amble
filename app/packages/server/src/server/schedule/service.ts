@@ -4,9 +4,14 @@ import {
   assertScheduleWithinCeiling,
 } from "../../features/agent-session/agent-mode-guard/index.js";
 import {
+  INTERRUPTED_SCHEDULE_RUN_ERROR,
   isSpentAutoRestart,
   scheduleBackgroundKind,
 } from "../../features/routing/auto-restart/index.js";
+import {
+  reconcileReset,
+  type ResolvedUsageReset,
+} from "../../features/providers/usage-resets/index.js";
 import {
   ScheduleBotsCoordinator,
   ScheduleDeferredError,
@@ -28,7 +33,8 @@ export type {
   ScheduleResponsibilityAdmission,
   ScheduleResponsibilityLease,
 };
-import { formatSystemNotificationPrompt } from "../agent/agent-messages/index.js";
+import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import type { ModelRetirement } from "@getpaseo/protocol/model-retirement";
 import { randomUUID } from "node:crypto";
 import { buildTaskModePrompt, parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { stat } from "node:fs/promises";
@@ -62,6 +68,7 @@ import {
 export type { ScheduleRunReceipt, ScheduleRunReceiptRetryResult } from "./run-receipts.js";
 import {
   ScheduleLiveRunAttempt,
+  scheduleRunClientMessageId,
   type AuthorizeScheduleRunCancellation,
 } from "./live-run-cancellation.js";
 export type {
@@ -69,6 +76,12 @@ export type {
   ScheduleRunCancellationScope,
 } from "./live-run-cancellation.js";
 import { foldFeatureValues } from "../agent/option-controls.js";
+import {
+  buildScheduleSendDetails,
+  buildScheduledNotification,
+  buildScheduledPrompt,
+  type ScheduleSendTrigger,
+} from "./send-details.js";
 import type {
   CreateScheduleInput,
   ScheduleExecutionResult,
@@ -82,6 +95,12 @@ import type {
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
+
+/** `atReset` follows a chat's connection, so it needs that chat as its target. */
+function assertCadenceTarget(cadence: StoredSchedule["cadence"], target: ScheduleTarget): void {
+  if (cadence.type === "atReset" && target.type !== "agent")
+    throw new Error("SCHEDULE_ATRESET_AGENT_TARGET_REQUIRED");
+}
 
 // A run failed because its target no longer exists: the agent was deleted or
 // archived, or a new-agent cwd was removed. These are permanent, so the schedule
@@ -138,12 +157,17 @@ function advanceNextRunAtPast(
   nextRunAt: Date,
   now: Date,
 ): Date {
-  if (cadence.type === "at") return nextRunAt;
+  if (isOneShotCadence(cadence)) return nextRunAt;
   let next = nextRunAt;
   while (next.getTime() <= now.getTime()) {
     next = computeNextRunAt(cadence, next);
   }
   return next;
+}
+
+/** `at` and `atReset` run once; every other cadence keeps producing occurrences. */
+function isOneShotCadence(cadence: StoredSchedule["cadence"]): boolean {
+  return cadence.type === "at" || cadence.type === "atReset";
 }
 
 function trimOptionalName(value: string | null | undefined): string | null {
@@ -322,7 +346,7 @@ function shouldRetainScheduleRunBackingDirectory(
 }
 
 function shouldCompleteSchedule(schedule: StoredSchedule, now: Date): boolean {
-  if (schedule.cadence.type === "at" && countCompletedRuns(schedule) > 0) return true;
+  if (isOneShotCadence(schedule.cadence) && countCompletedRuns(schedule) > 0) return true;
   if (schedule.expiresAt && new Date(schedule.expiresAt).getTime() <= now.getTime()) {
     return true;
   }
@@ -483,6 +507,27 @@ export interface ScheduleServiceOptions {
   recordRunReceipt?: (receipt: ScheduleRunReceipt) => Promise<void>;
   /** Asked before a due schedule is sent; false removes it unsent (Auto Restart). */
   admitDueRun?: (schedule: StoredSchedule) => Promise<boolean>;
+  /**
+   * The extra attachment an Auto Restart continuation carries when it fires: what was interrupted,
+   * the reset it waited on, and the parent's unfinished children. Null for every other schedule.
+   */
+  continuationAttachment?: (
+    schedule: StoredSchedule,
+    scheduledFor: string | null,
+  ) => Promise<AgentAttachment | null>;
+  /**
+   * Answers "when does this chat's connection have usage again?" for `atReset` schedules. Read-only:
+   * it never contacts a provider. A tick that cannot resolve waits rather than firing early.
+   */
+  resolveReset?: (input: {
+    connectionId: string;
+    agentId: string;
+  }) => Promise<ResolvedUsageReset | null>;
+  /**
+   * Answers whether a saved model has retired and what replaces it, from the provider catalogue.
+   * A run whose saved model retired starts on the replacement instead of failing. Read-only.
+   */
+  resolveModelRetirement?: (provider: string, model: string) => Promise<ModelRetirement | null>;
   /** COMPAT(botRunTarget): per-run placement owner. Absent keeps every run on this computer. */
   runTarget?: BotRunTargetService;
 }
@@ -553,6 +598,8 @@ export class ScheduleService {
   private readonly agentManager: ScheduleAgentManager;
   private readonly agentStorage: AgentStorage;
   private readonly createAgent: BoundCreateAgentCommand;
+  private readonly resolveModelRetirement: ScheduleServiceOptions["resolveModelRetirement"];
+  private readonly announcedRetirements = new Set<string>();
   private readonly createDirectoryWorkspace: (
     input: ScheduleWorkspaceCreateInput,
   ) => Promise<PersistedWorkspaceRecord>;
@@ -570,6 +617,8 @@ export class ScheduleService {
   private readonly liveRunAttempts = new Map<string, ScheduleLiveRunAttempt>();
   private readonly recordRunReceipt: ScheduleServiceOptions["recordRunReceipt"];
   private readonly admitDueRun: ScheduleServiceOptions["admitDueRun"];
+  private readonly continuationAttachment: ScheduleServiceOptions["continuationAttachment"];
+  private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
   private readonly heartbeatStops = new Map<string, () => Promise<void>>();
   private recovering = false;
@@ -585,6 +634,7 @@ export class ScheduleService {
     );
     this.agentStorage = options.agentStorage;
     this.createAgent = options.createAgent;
+    this.resolveModelRetirement = options.resolveModelRetirement;
     this.createDirectoryWorkspace = options.createDirectoryWorkspace;
     this.createPaseoWorktreeWorkspace = options.createPaseoWorktreeWorkspace;
     this.archiveWorkspace = options.archiveWorkspace;
@@ -592,6 +642,8 @@ export class ScheduleService {
     this.runner = options.runner;
     this.recordRunReceipt = options.recordRunReceipt;
     this.admitDueRun = options.admitDueRun;
+    this.continuationAttachment = options.continuationAttachment;
+    this.resolveReset = options.resolveReset;
     this.runTarget = options.runTarget;
     this.botsCoordinator = new ScheduleBotsCoordinator({
       logger: this.logger,
@@ -663,6 +715,7 @@ export class ScheduleService {
     const prompt = normalizePrompt(input.prompt, input.taskMode);
     this.runTarget?.validate({ target: input.target, runOn: input.runOn });
     validateScheduleCadence(input.cadence);
+    assertCadenceTarget(input.cadence, input.target);
     await this.botsCoordinator.assertCreate(input);
     return this.createScheduleRecord(input, {
       name: trimOptionalName(input.name),
@@ -686,6 +739,7 @@ export class ScheduleService {
     const runOnCreate = input.runOnCreate ?? input.cadence.type === "every";
     let nextRunAt = now;
     if (input.cadence.type === "at") nextRunAt = new Date(input.cadence.at);
+    else if (input.cadence.type === "atReset") nextRunAt = new Date(input.cadence.anchorResetsAt);
     else if (!runOnCreate) nextRunAt = computeNextRunAt(input.cadence, now);
     return {
       name: fields.name,
@@ -718,6 +772,7 @@ export class ScheduleService {
     const prompt = normalizePrompt(input.prompt, input.taskMode);
     this.runTarget?.validate({ target: input.target, runOn: input.runOn });
     validateScheduleCadence(input.cadence);
+    assertCadenceTarget(input.cadence, input.target);
     await this.botsCoordinator.assertCreateOrReplace(input, name);
     if (name === null) {
       return this.createScheduleRecord(input, { name, prompt, target: input.target });
@@ -967,6 +1022,7 @@ export class ScheduleService {
       if (input.cadence !== undefined) {
         const cadence = mergeScheduleCadenceTimezone(updated.cadence, input.cadence);
         validateScheduleCadence(cadence);
+        assertCadenceTarget(cadence, updated.target);
         const nextRunAt =
           updated.status === "active" ? computeNextRunAt(cadence, now).toISOString() : null;
         updated = { ...updated, cadence, nextRunAt };
@@ -1163,13 +1219,20 @@ export class ScheduleService {
     const now = this.now();
     const schedules = await this.store.list();
     await this.botsCoordinator.tick(now);
-    for (const schedule of schedules) {
+    for (const listed of schedules) {
+      let schedule = listed;
+      if (schedule.status === "active" && schedule.cadence.type === "atReset") {
+        const synced = await this.syncResetSchedule(schedule, now);
+        // No usage reading yet: hold rather than fire at a guessed time.
+        if (!synced.resolved) continue;
+        schedule = synced.schedule;
+      }
       if (schedule.status !== "active" || !schedule.nextRunAt) {
         continue;
       }
       if (this.runningScheduleIds.has(schedule.id)) {
         if (
-          schedule.cadence.type !== "at" &&
+          !isOneShotCadence(schedule.cadence) &&
           new Date(schedule.nextRunAt).getTime() <= now.getTime()
         ) {
           await this.skipOverlappingFire(schedule.id, now);
@@ -1194,6 +1257,57 @@ export class ScheduleService {
       }
       await this.runSchedule(schedule, now);
     }
+  }
+
+  /**
+   * Reconciles an `atReset` schedule with the connection's live usage window. A later end by more
+   * than the tolerance is a rollover and is followed; an earlier end is the provider revising the
+   * window and is followed too. `resolved: false` means no reading yet: the caller holds the run
+   * instead of firing at a guessed time.
+   */
+  private async syncResetSchedule(
+    schedule: StoredSchedule,
+    now: Date,
+  ): Promise<{ schedule: StoredSchedule; resolved: boolean }> {
+    if (schedule.cadence.type !== "atReset" || schedule.target.type !== "agent")
+      return { schedule, resolved: false };
+    if (!this.resolveReset) return { schedule, resolved: false };
+    let resolved: ResolvedUsageReset | null = null;
+    try {
+      resolved = await this.resolveReset({
+        connectionId: schedule.cadence.connectionId,
+        agentId: schedule.target.agentId,
+      });
+    } catch {
+      resolved = null;
+    }
+    if (!resolved) return { schedule, resolved: false };
+    const anchor = Date.parse(schedule.cadence.anchorResetsAt);
+    const resetsAt = reconcileReset(
+      Number.isFinite(anchor) ? anchor : undefined,
+      resolved.resetsAt,
+    ).resetsAt;
+    const at = new Date(resetsAt).toISOString();
+    if (schedule.nextRunAt === at && schedule.cadence.anchorResetsAt === at) {
+      return { schedule, resolved: true };
+    }
+    let updated: StoredSchedule | null = null;
+    await this.store.update(schedule.id, (current) => {
+      if (
+        current.status !== "active" ||
+        current.cadence.type !== "atReset" ||
+        current.target.type !== "agent"
+      )
+        return current;
+      updated = {
+        ...current,
+        cadence: { ...current.cadence, anchorResetsAt: at },
+        nextRunAt: at,
+        updatedAt: now.toISOString(),
+      };
+      return updated;
+    });
+    return { schedule: updated ?? schedule, resolved: true };
   }
 
   /**
@@ -1272,7 +1386,7 @@ export class ScheduleService {
         error,
       };
       let nextRunAt: string | null = schedule.nextRunAt;
-      if (!options.manual && schedule.cadence.type !== "at") {
+      if (!options.manual && !isOneShotCadence(schedule.cadence)) {
         nextRunAt = advanceNextRunAtPast(
           schedule.cadence,
           computeNextRunAt(schedule.cadence, new Date(scheduledFor)),
@@ -1287,7 +1401,7 @@ export class ScheduleService {
         updatedAt: now.toISOString(),
         runs: [...schedule.runs, run],
       };
-      return schedule.cadence.type === "at" && !options.manual
+      return isOneShotCadence(schedule.cadence) && !options.manual
         ? { ...next, status: "completed" as const }
         : next;
     });
@@ -1307,7 +1421,7 @@ export class ScheduleService {
       if (
         schedule.status !== "active" ||
         !schedule.nextRunAt ||
-        schedule.cadence.type === "at" ||
+        isOneShotCadence(schedule.cadence) ||
         new Date(schedule.nextRunAt).getTime() > now.getTime() ||
         shouldCompleteSchedule(schedule, now)
       ) {
@@ -1396,7 +1510,7 @@ export class ScheduleService {
           ...runningRun,
           status: "failed",
           endedAt: now.toISOString(),
-          error: "Daemon restarted before the scheduled run completed",
+          error: INTERRUPTED_SCHEDULE_RUN_ERROR,
         };
         updated = { ...updated, runs };
         dirty = true;
@@ -1410,7 +1524,7 @@ export class ScheduleService {
       }
 
       if (
-        updated.cadence.type !== "at" &&
+        !isOneShotCadence(updated.cadence) &&
         updated.status === "active" &&
         updated.nextRunAt &&
         !isUnstartedSingleRunForExistingAgent(updated) &&
@@ -1539,6 +1653,10 @@ export class ScheduleService {
     },
   ): Promise<void> {
     const manual = options?.manual === true;
+    let trigger: ScheduleSendTrigger = "schedule";
+    if (manual) trigger = "manual";
+    else if (options?.eventContext) trigger = "event";
+    else if (schedule.cadence.type === "atReset") trigger = "usage-reset";
     const cancellationActivity = this.cancellationActivity;
     // Reserve before store I/O; persisted history cannot prove a run is still alive.
     this.runningScheduleIds.add(schedule.id);
@@ -1590,7 +1708,7 @@ ${options.eventContext}`,
             : scheduleWithRun;
           const result = this.runner
             ? await this.runner(executing, runId)
-            : await this.executeSchedule(executing, runId, manual, cancellationActivity);
+            : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
           await this.finishRun({
             scheduleId: schedule.id,
             runId,
@@ -1650,7 +1768,7 @@ ${options.eventContext}`,
 
       const scheduledFor = schedule.nextRunAt;
       const isFinalRun =
-        schedule.cadence.type === "at" ||
+        isOneShotCadence(schedule.cadence) ||
         (schedule.maxRuns !== null && countCompletedRuns(schedule) + 1 >= schedule.maxRuns);
       const nextRunAt = isFinalRun
         ? null
@@ -1813,7 +1931,7 @@ ${options.eventContext}`,
     const assertCanRun = () => {
       runOptions.assertCanRun?.();
       lease?.assertCanRun();
-      if (lease || schedule.cadence.type === "at") {
+      if (lease || isOneShotCadence(schedule.cadence)) {
         // Synchronous turn admission below has no replace/steer fallback.
         const current = this.agentManager.getAgent(agent.id);
         const foreground = this.agentManager.getCurrentForegroundRun?.(agent.id);
@@ -1832,12 +1950,14 @@ ${options.eventContext}`,
     };
     await assertAdmissionCurrent();
     return {
-      ...(lease || schedule.cadence.type === "at" ? { replaceRunning: false } : dispatchOptions),
+      ...(lease || isOneShotCadence(schedule.cadence)
+        ? { replaceRunning: false }
+        : dispatchOptions),
       runOptions: {
         ...runOptions,
         ...lease?.runOptions,
         ...(lease ? { suppressRoutineCompletion: true, deferSystemNotifications: true } : {}),
-        ...(lease || schedule.cadence.type === "at"
+        ...(lease || isOneShotCadence(schedule.cadence)
           ? { assertCanRun, assertAdmissionCurrent }
           : {}),
         goalUserRequest: false,
@@ -1880,7 +2000,8 @@ ${options.eventContext}`,
     runId: string,
     agentId: string,
     manual: boolean,
-    cancellationActivity?: object,
+    cancellationActivity: object | undefined,
+    trigger: ScheduleSendTrigger,
   ): Promise<ScheduleExecutionResult> {
     const lease = await this.botsCoordinator.acquireExecutionLease(schedule.id, runId);
     const record = await this.agentStorage.get(agentId);
@@ -1927,11 +2048,21 @@ ${options.eventContext}`,
           agentId,
           (await this.inspect(schedule.id)).prompt,
         );
-    const wrappedPrompt = formatSystemNotificationPrompt(
-      [buildScheduleFireBody(schedule, runId), checklist?.notice].filter(Boolean).join("\n\n"),
-    );
+    const body = [buildScheduleFireBody(schedule, runId), checklist?.notice]
+      .filter(Boolean)
+      .join("\n\n");
     const savedRun = schedule.runs.find((run) => run.id === runId);
     if (!savedRun) throw new Error("SCHEDULE_RUN_TARGET_CHANGED");
+    const sendDetails = buildScheduleSendDetails({
+      scheduleId: schedule.id,
+      scheduleName: schedule.name,
+      runId,
+      messageId: scheduleRunClientMessageId(schedule.id, runId),
+      scheduledFor: savedRun.scheduledFor,
+      sentAt: savedRun.startedAt,
+      trigger,
+      cadence: schedule.cadence,
+    });
     const attempt = new ScheduleLiveRunAttempt(
       {
         scheduleId: schedule.id,
@@ -1945,10 +2076,11 @@ ${options.eventContext}`,
     else this.liveRunAttempts.set(runId, attempt);
     try {
       const options = await this.existingAgentRunAdmission(schedule, agent, attempt, lease);
+      const continuation = await this.continuationAttachment?.(schedule, savedRun.scheduledFor);
       const dispatch = await startAgentRun(
         attempt.controller(this.agentManager),
         agent.id,
-        wrappedPrompt,
+        buildScheduledNotification(body, sendDetails, continuation ? [continuation] : undefined),
         this.logger,
         options,
       );
@@ -2041,6 +2173,7 @@ ${options.eventContext}`,
     runId: string,
     manual = false,
     cancellationActivity?: object,
+    trigger: ScheduleSendTrigger = "schedule",
   ): Promise<ScheduleExecutionResult> {
     if (schedule.target.type === "agent") {
       return this.executeExistingAgentSchedule(
@@ -2049,6 +2182,7 @@ ${options.eventContext}`,
         schedule.target.agentId,
         manual,
         cancellationActivity,
+        trigger,
       );
     }
 
@@ -2074,7 +2208,11 @@ ${options.eventContext}`,
         workspaceId: workspace.workspaceId,
         agentId: null,
       });
-      const runConfig = { ...config, cwd: workspace.cwd };
+      const runConfig = {
+        ...config,
+        cwd: workspace.cwd,
+        ...(await this.retiredModelOverride(schedule.id, config)),
+      };
       const created = await this.createAgent({
         kind: "mcp",
         // Authority was checked against the creator's ceiling just above.
@@ -2106,9 +2244,27 @@ ${options.eventContext}`,
       if (created.initialPromptError) {
         throw created.initialPromptError;
       }
-      const result = await this.agentManager.runAgent(agent.id, schedule.prompt, {
-        ...scheduleRunOptions(schedule),
-      });
+      const savedRun = schedule.runs.find((run) => run.id === runId);
+      const sendDetails = savedRun
+        ? buildScheduleSendDetails({
+            scheduleId: schedule.id,
+            scheduleName: schedule.name,
+            runId,
+            messageId: scheduleRunClientMessageId(schedule.id, runId),
+            scheduledFor: savedRun.scheduledFor,
+            sentAt: savedRun.startedAt,
+            trigger,
+            cadence: schedule.cadence,
+          })
+        : null;
+      const result = await this.agentManager.runAgent(
+        agent.id,
+        sendDetails ? buildScheduledPrompt(schedule.prompt, sendDetails) : schedule.prompt,
+        {
+          ...scheduleRunOptions(schedule),
+          ...(sendDetails ? { clientMessageId: sendDetails.messageId } : {}),
+        },
+      );
       const waitResult = await this.agentManager.waitForAgentEvent(agent.id, {
         waitForActive: true,
       });
@@ -2153,6 +2309,33 @@ ${options.eventContext}`,
         return (await this.createPaseoWorktreeWorkspace({ cwd: config.cwd, firstAgentContext }))
           .workspace;
     }
+  }
+
+  /**
+   * A saved model that has retired runs on its replacement. The saved schedule is left as written;
+   * the host says so once per schedule and model so the log is not repeated every run.
+   */
+  private async retiredModelOverride(
+    scheduleId: string,
+    config: Extract<ScheduleTarget, { type: "new-agent" }>["config"],
+  ): Promise<{ model?: string }> {
+    if (!config.model || !this.resolveModelRetirement) return {};
+    let retirement: ModelRetirement | null = null;
+    try {
+      retirement = await this.resolveModelRetirement(config.provider, config.model);
+    } catch {
+      return {};
+    }
+    if (!retirement?.to) return {};
+    const key = `${scheduleId}:${retirement.from}`;
+    if (!this.announcedRetirements.has(key)) {
+      this.announcedRetirements.add(key);
+      this.logger.info(
+        { scheduleId, from: retirement.from, to: retirement.to, retiresAt: retirement.retiresAt },
+        "Schedule model retired; running on its replacement",
+      );
+    }
+    return { model: retirement.to };
   }
 
   private async assertNewAgentCwdDirectory(cwd: string): Promise<void> {

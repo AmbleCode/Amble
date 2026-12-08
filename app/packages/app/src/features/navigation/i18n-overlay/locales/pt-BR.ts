@@ -19,6 +19,8 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
@@ -34,6 +36,8 @@ export const ptBRDelta = {
   voicePreview: voicePreviewResources["pt-BR"],
   botsHeadings: botsHeadingsResources["pt-BR"],
   replySpeed: replySpeedResources["pt-BR"],
+  connectionUsage: connectionUsageResources["pt-BR"],
+  modelCatalogue: modelCatalogueResources["pt-BR"],
   reactions: messageReactionsResources["pt-BR"],
   computerControl: computerControlResources["pt-BR"],
   appBadge: appBadgeResources["pt-BR"],

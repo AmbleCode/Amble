@@ -153,6 +153,7 @@ import {
   toDiagnosticErrorMessage,
   truncateForDiagnostic,
 } from "./diagnostic-utils.js";
+import { readGoogleLimitSignal } from "./account-switching/limit-signal.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
 import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 
@@ -2431,12 +2432,14 @@ export class ACPAgentSession implements AgentSession, ACPClient {
           return;
         }
         const summary = summarizeACPRequestError(error);
+        const limit = readGoogleLimitSignal(error) ?? undefined;
         this.finishTurn({
           type: "turn_failed",
           provider: this.provider,
           error: summary.message,
           code: summary.code,
           diagnostic: this.collectDiagnostic(summary.diagnostic ?? summary.message),
+          ...(limit ? { limit } : {}),
           turnId,
         });
       })
@@ -3610,13 +3613,16 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       );
       if (this.activeForegroundTurnId) {
         this.synthesizeCanceledToolCalls();
+        const diagnostic = stderrChunks.join("").trim();
+        const limit = readGoogleLimitSignal(diagnostic) ?? undefined;
         this.finishTurn({
           type: "turn_failed",
           provider: this.provider,
           error:
             this.streamFailure?.message ??
             `ACP agent exited unexpectedly (${code ?? "null"}${signal ? `, ${signal}` : ""})`,
-          diagnostic: stderrChunks.join("").trim() || undefined,
+          diagnostic: diagnostic || undefined,
+          ...(limit ? { limit } : {}),
           turnId: this.activeForegroundTurnId,
         });
       }

@@ -26,6 +26,7 @@ import {
   type ProviderSelectorProvider,
 } from "@/provider-selection/provider-selection";
 import { filterSelectableModels } from "@/provider-selection/model-catalog";
+import { applyConnectionUsage, useConnectionUsage } from "@/usage/connection-usage";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useDraftProviderOptions } from "@/hooks/use-draft-provider-options";
@@ -1308,24 +1309,29 @@ export const AgentControls = memo(function AgentControls({
     () => buildAgentProviderModels(effectiveProvider, models),
     [effectiveProvider, models],
   );
+  const connectionUsage = useConnectionUsage(serverId);
 
   const agentModelSelectorProviders = useMemo(() => {
     if (supportsProviderSwitching && snapshotEntries && snapshotEntries.length > 0) {
       const selectable = buildSelectableProviderSelectorProviders(snapshotEntries, {
         selectedProvider: effectiveProvider ?? null,
       });
-      if (selectable.length > 0) return selectable;
+      if (selectable.length > 0) return applyConnectionUsage(selectable, connectionUsage);
     }
-    return buildAgentModelSelectorProviders({
-      selectedEntry: snapshotSelectedEntry,
-      definitions: agentProviderDefinitions,
-      models: agentProviderModels,
-      continueEntries: snapshotEntries,
-      continueSupported,
-    });
+    return applyConnectionUsage(
+      buildAgentModelSelectorProviders({
+        selectedEntry: snapshotSelectedEntry,
+        definitions: agentProviderDefinitions,
+        models: agentProviderModels,
+        continueEntries: snapshotEntries,
+        continueSupported,
+      }),
+      connectionUsage,
+    );
   }, [
     agentProviderDefinitions,
     agentProviderModels,
+    connectionUsage,
     continueSupported,
     effectiveProvider,
     snapshotEntries,

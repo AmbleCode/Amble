@@ -237,6 +237,7 @@ export const ar: TranslationResources = {
     clientCommands: {
       archiveAgent: "أرشفة الوكيل الحالي",
       freshDraft: "أرشفة هذا الوكيل وابدأ مسودة جديدة",
+      sendLater: "ضع هذه الرسالة في قائمة الانتظار لوقت محدد أو عند عودة الاستخدام",
     },
     github: {
       searching: "جارٍ البحث...",
@@ -342,6 +343,25 @@ export const ar: TranslationResources = {
       loadMore: "تحميل المزيد",
       clearSearch: "مسح البحث",
     },
+  },
+  waiting: {
+    title: "قيد الانتظار",
+    subtitle: "محادثات تنتظر وقتًا أو عودة الاستخدام",
+    connecting: "جارٍ الاتصال بأجهزتك",
+    emptyTitle: "لا شيء في الانتظار",
+    emptyDescription: "تظهر هنا المحادثات التي تنتظر وقتًا أو عودة الاستخدام.",
+    loadFailed: "تعذّر تحميل المحادثات المنتظرة",
+  },
+  sendLater: {
+    title: "إرسال لاحقًا",
+    cancel: "إلغاء",
+    submit: "جدولة",
+    scheduling: "جارٍ الجدولة...",
+    whenLabel: "متى",
+    whenHint: "تأخير (2h، 45m)، وقت (9:30 pm)، تاريخ (2026-12-10) أو reset.",
+    whenPlaceholder: "2h، 9:30 pm، 2026-12-10 أو reset",
+    whenInvalid: "استخدم 2h، 9:30 pm، 2026-12-10 أو reset.",
+    open: "إرسال لاحقًا",
   },
   agentList: {
     fallbackTitle: "جلسة جديدة",
@@ -1419,6 +1439,7 @@ export const ar: TranslationResources = {
       sessions: "السجل",
       search: "بحث",
       schedules: "الجداول",
+      waiting: "قيد الانتظار",
     },
     worktreeSetup: {
       title: "إعداد البرامج النصية لشجرة العمل",

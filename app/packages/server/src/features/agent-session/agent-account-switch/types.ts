@@ -7,6 +7,7 @@ import type {
   AgentPromptContentBlock,
   AgentPromptInput,
   AgentSteerOptions,
+  ProviderLimitSignal,
 } from "../../../server/agent/agent-sdk-types.js";
 import type {
   AgentInitializationAdmission,
@@ -65,6 +66,8 @@ export interface AccountContinuation {
   startedAt?: number;
   switching: boolean;
   failure?: string;
+  /** A structured limit the failed turn reported, preferred over `failure` text. */
+  failureLimit?: ProviderLimitSignal;
   agent?: ActiveManagedAgent;
   /** Accepted in-turn steers, oldest first. The newest is the current intent on replacement. */
   steers: { prompt: AgentPromptInput; options?: AgentSteerOptions }[];

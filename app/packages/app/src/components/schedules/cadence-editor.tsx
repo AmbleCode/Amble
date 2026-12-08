@@ -81,7 +81,10 @@ function buildCronCadence(expression: string, timeZone: string): CronCadence {
  * cron controls under Advanced; one controller keeps both in step.
  */
 export interface CadenceController {
+  /** A fixed one-time run: only its time is shown, and it cannot be retimed here. */
   oneShotAt: string | null;
+  /** A run tied to the connection's usage window: shown, never rewritten here. */
+  isReset: boolean;
   presetValue: string | null;
   presetDisplay: SelectFieldDisplay;
   onPresetChange: (presetId: string) => void;
@@ -120,6 +123,7 @@ export function useCadenceController({
 }: CadenceEditorProps): CadenceController {
   const deviceTimeZone = useMemo(getDeviceTimeZone, []);
   const normalizedValue = normalizeScheduleFormCadence(value, deviceTimeZone);
+  const isReset = normalizedValue.type === "atReset";
   const oneShotAt = normalizedValue.type === "at" ? normalizedValue.at : null;
   const initialCronExpression = normalizedValue.type === "cron" ? normalizedValue.expression : "";
   const initialSelection = resolveRepeatSelection(initialCronExpression);
@@ -141,8 +145,8 @@ export function useCadenceController({
   const localCronError = trimmedCron ? validateCron(trimmedCron) : null;
   const effectiveError = error ?? localCronError;
   const selection = resolveRepeatSelection(trimmedCron);
-  const showTime = repeatShapeHasTime(selection.shape);
-  const showRawCron = selection.shape === "custom" || cronRevealed;
+  const showTime = !isReset && repeatShapeHasTime(selection.shape);
+  const showRawCron = !isReset && (selection.shape === "custom" || cronRevealed);
   // A partial or out-of-range time must be visible and must block submit; it never rewrites the
   // cadence, so silence here would submit the previous expression as if the edit were accepted.
   const timeError = showTime && parseTime(timeText) === null ? "Enter a time like 09:00" : null;
@@ -151,9 +155,12 @@ export function useCadenceController({
   }, [onTimeErrorChange, timeError]);
   // The description reads the stored expression, not the in-progress time: a rejected time edit
   // must not look like a cadence that was accepted.
-  const preview = effectiveError
-    ? null
-    : (describeCron({ type: "cron", expression: trimmedCron, timezone: timeZone }) ?? trimmedCron);
+  let preview: string | null;
+  if (isReset) preview = "When usage resets";
+  else if (effectiveError) preview = null;
+  else
+    preview =
+      describeCron({ type: "cron", expression: trimmedCron, timezone: timeZone }) ?? trimmedCron;
 
   const currentCadence = useMemo<CronCadence>(
     () => buildCronCadence(trimmedCron, timeZone),
@@ -186,10 +193,10 @@ export function useCadenceController({
 
   const emit = useCallback(
     (expression: string, nextTimeZone: string) => {
-      if (oneShotAt !== null) return;
+      if (oneShotAt !== null || isReset) return;
       onChange(buildCronCadence(expression, nextTimeZone));
     },
-    [onChange, oneShotAt],
+    [isReset, onChange, oneShotAt],
   );
 
   const handlePresetChange = useCallback(
@@ -259,6 +266,7 @@ export function useCadenceController({
 
   return {
     oneShotAt,
+    isReset,
     presetValue: selectedPresetId === "custom" ? null : selectedPresetId,
     presetDisplay: selectedPresetDisplay,
     onPresetChange: handlePresetChange,
@@ -270,7 +278,7 @@ export function useCadenceController({
     timeZone,
     timeZoneOptions,
     onTimeZoneChange: handleTimeZoneChange,
-    showCronToggle: selection.shape !== "custom",
+    showCronToggle: !isReset && selection.shape !== "custom",
     cronRevealed,
     onToggleCronRevealed: handleToggleCronRevealed,
     showCronField: showRawCron,
@@ -278,7 +286,7 @@ export function useCadenceController({
     onCronChange: handleCronChange,
     cronResetKey,
     preview,
-    error: effectiveError,
+    error: isReset ? null : effectiveError,
   };
 }
 
@@ -298,6 +306,13 @@ export function CadenceFields({
         <Text testID="schedule-one-shot-time">
           {formatCadence({ type: "at", at: controller.oneShotAt })}
         </Text>
+      </Field>
+    );
+  }
+  if (controller.isReset) {
+    return (
+      <Field label="Run once">
+        <Text testID="schedule-reset-cadence">When usage resets</Text>
       </Field>
     );
   }
@@ -383,7 +398,7 @@ export function CadenceCronEditor({
     () => ({ expanded: controller.cronRevealed }),
     [controller.cronRevealed],
   );
-  if (controller.oneShotAt !== null) return null;
+  if (controller.oneShotAt !== null || controller.isReset) return null;
   return (
     <View style={styles.stack}>
       {controller.showCronToggle ? (

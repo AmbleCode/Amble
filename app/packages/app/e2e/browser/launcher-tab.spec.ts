@@ -328,7 +328,14 @@ test.describe("Tab transitions (no flash)", () => {
   }) => {
     const isolatedWorkspace = await withWorkspace({ prefix: "launcher-no-flash-" });
     await isolatedWorkspace.navigateTo();
+    // A fresh workspace already shows a New tab panel, so count the tabs: sampling must not start
+    // until the shortcut's own tab is there.
+    const tabs = page
+      .locator('[data-testid^="workspace-tab-"][role="button"][aria-selected]')
+      .filter({ visible: true });
+    await expect(tabs).toHaveCount(1);
     await pressNewTabShortcut(page);
+    await expect(tabs).toHaveCount(2);
     await expect(
       page.getByTestId("workspace-new-tab-panel").filter({ visible: true }),
     ).toBeVisible();

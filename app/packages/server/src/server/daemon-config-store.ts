@@ -67,6 +67,8 @@ const HOST_PREFERENCE_DEFAULTS = {
   unloadChatsUnderMemoryPressure: false,
   idleChatUnloadAfterMinutes: 2,
   autoRestart: false,
+  // "When a limit is hit": no default and no workspace choice until the owner makes one.
+  whenUsageRunsOut: {},
 } as const;
 const HOST_PREFERENCE_KEYS = [
   ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
@@ -405,6 +407,7 @@ const RELOADABLE_PATHS = [
   "daemon.unloadChatsUnderMemoryPressure",
   "daemon.idleChatUnloadAfterMinutes",
   "daemon.autoRestart",
+  "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
   "daemon.terminalProfiles",
@@ -450,6 +453,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.unloadChatsUnderMemoryPressure", "unloadChatsUnderMemoryPressure"],
   ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
   ["daemon.autoRestart", "autoRestart"],
+  ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
   ["daemon.terminalProfiles", "terminalProfiles"],
@@ -1104,6 +1108,9 @@ export class DaemonConfigStore {
           ? { ...mcpRest, servers: configPatch.mcp.servers }
           : mcpRest;
     }
+    // The patch carries the whole "When a limit is hit" choice, so a removed choice is removed.
+    if (configPatch.whenUsageRunsOut !== undefined)
+      merged.whenUsageRunsOut = configPatch.whenUsageRunsOut;
     merged.providers = withNormalizedProvidersShownModels(merged.providers);
     syncToolsConfigOnMerged(merged, this.current, patch);
     if (speechPatch !== undefined) Object.assign(merged, this.readPatchedSpeech(speechPatch));

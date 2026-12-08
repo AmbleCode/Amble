@@ -44,6 +44,7 @@ import {
 } from "./service.js";
 import { ScheduleStore } from "./store.js";
 import { scheduleRunClientMessageId } from "./live-run-cancellation.js";
+import { parseAgentMessage } from "../agent/agent-messages/index.js";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { ForegroundPromptStart } from "../agent/agent-run-state.js";
 import type {
@@ -1257,16 +1258,29 @@ describe("ScheduleService", () => {
       const savedRun = (await service.inspect(schedule.id)).runs[0]!;
 
       expect(steerOrReplace).toHaveBeenCalledTimes(1);
-      expect(steerOrReplace.mock.calls[0]).toEqual([
-        agent.id,
-        expect.stringContaining(`Schedule fired (id=${schedule.id}, run=`),
-        {
-          ...(taskMode ? { taskMode } : {}),
-          goalUserRequest: false,
-          clientMessageId: scheduleRunClientMessageId(schedule.id, savedRun.id),
-        },
-        expect.any(ForegroundPromptStart),
-      ]);
+      const [calledAgentId, promptArg, optionsArg] = steerOrReplace.mock.calls[0]!;
+      expect(calledAgentId).toBe(agent.id);
+      // One marked message, so its echo and replay read as the schedule and not as a user row.
+      const message = parseAgentMessage(promptArg as string);
+      expect(message?.source).toEqual({ kind: "schedule" });
+      expect(message?.text).toContain(`Schedule fired (id=${schedule.id}, run=`);
+      const details = JSON.parse(message!.text.split("\n\n").at(-1)!) as Record<string, unknown>;
+      expect(details).toMatchObject({
+        version: 1,
+        scheduleId: schedule.id,
+        runId: savedRun.id,
+        messageId: scheduleRunClientMessageId(schedule.id, savedRun.id),
+        trigger: "manual",
+        usageWindowResetsAt: null,
+      });
+      expect(details.sentAt).toBe(savedRun.startedAt);
+      expect(details.lateByMs).toBe(0);
+      expect(optionsArg).toEqual({
+        ...(taskMode ? { taskMode } : {}),
+        goalUserRequest: false,
+        clientMessageId: scheduleRunClientMessageId(schedule.id, savedRun.id),
+      });
+      expect(steerOrReplace.mock.calls[0]![3]).toBeInstanceOf(ForegroundPromptStart);
     },
   );
 
@@ -1355,6 +1369,46 @@ describe("ScheduleService", () => {
     expect(storedAgent?.title).toBe("Audit flaky checkout flow");
   });
 
+  test("a run whose saved model retired starts on the replacement and leaves the schedule as saved", async () => {
+    const manager = new AgentManager({
+      logger: createTestLogger(),
+      clients: createTestAgentClients(),
+      registry: agentStorage,
+    });
+    const createAgent = vi.spyOn(manager, "createAgent");
+    const resolveModelRetirement = vi.fn(async (_provider: string, model: string) =>
+      model === "old-model"
+        ? { from: "old-model", to: "new-model", retiresAt: "2026-11-01T00:00:00.000Z" }
+        : null,
+    );
+    const service = createScheduleService({
+      paseoHome: tempDir,
+      logger: createTestLogger(),
+      agentManager: manager,
+      agentStorage,
+      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+      now: () => now,
+      resolveModelRetirement,
+    });
+    const created = await service.create({
+      prompt: "Check the build",
+      cadence: { type: "cron", expression: "0 9 * * *" },
+      target: {
+        type: "new-agent",
+        config: { provider: "claude", cwd: tempDir, model: "old-model" },
+      },
+    });
+    await service.runOnce(created.id);
+    await service.runOnce(created.id);
+    expect(createAgent.mock.calls.map(([config]) => config.model)).toEqual([
+      "new-model",
+      "new-model",
+    ]);
+    expect(resolveModelRetirement).toHaveBeenCalledWith("claude", "old-model");
+    const saved = await service.inspect(created.id);
+    expect(saved.target).toMatchObject({ config: { model: "old-model" } });
+  });
+
   test("persists both modes and applies the saved task intent and provider mode on every new run", async () => {
     const manager = new AgentManager({
       logger: createTestLogger(),
@@ -1385,15 +1439,32 @@ describe("ScheduleService", () => {
     await service.runOnce(created.id);
     await service.runOnce(created.id);
     expect(runAgent).toHaveBeenCalledTimes(2);
+    const scheduledText = (call: unknown[]): string => {
+      const blocks = call[1] as Array<{ type: string; text: string; mimeType?: string }>;
+      return blocks[0]!.text;
+    };
     for (const call of runAgent.mock.calls) {
-      expect(call).toEqual([expect.any(String), prompt, { taskMode: "plan" }]);
+      expect(call[0]).toEqual(expect.any(String));
+      expect(scheduledText(call)).toBe(prompt);
+      const blocks = call[1] as Array<{ type: string; text: string }>;
+      expect(JSON.parse(blocks[1]!.text)).toMatchObject({
+        scheduleId: created.id,
+        trigger: "manual",
+      });
+      expect(call[2]).toMatchObject({
+        taskMode: "plan",
+        clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
+      });
     }
     expect(createAgent.mock.calls.every(([config]) => config.modeId === "default")).toBe(true);
     const debugPrompt = buildTaskModePrompt({ text: "Review the project", mode: "debug" });
     await service.update({ id: created.id, taskMode: "debug", newAgentConfig: { modeId: "plan" } });
     await service.runOnce(created.id);
-    expect(runAgent).toHaveBeenLastCalledWith(expect.any(String), debugPrompt, {
+    const lastCall = runAgent.mock.calls.at(-1)!;
+    expect(scheduledText(lastCall)).toBe(debugPrompt);
+    expect(lastCall[2]).toMatchObject({
       taskMode: "debug",
+      clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
     });
     expect(createAgent.mock.calls.at(-1)?.[0].modeId).toBe("plan");
     await service.update({ id: created.id, name: "Renamed" });
@@ -2096,7 +2167,13 @@ describe("ScheduleService", () => {
 
     expect(createdInputs).toHaveLength(1);
     expect(createdInputs[0].initialPrompt).toBeUndefined();
-    expect(runPrompts).toEqual(["/compact"]);
+    expect(runPrompts).toHaveLength(1);
+    const blocks = runPrompts[0] as Array<{ type: string; text: string }>;
+    expect(blocks[0]).toEqual({ type: "text", text: "/compact" });
+    expect(JSON.parse(blocks[1]!.text)).toMatchObject({
+      scheduleId: created.id,
+      trigger: "schedule",
+    });
     const inspected = await service.inspect(created.id);
     expect(inspected.runs[0]).toMatchObject({
       status: "succeeded",
@@ -2461,15 +2538,25 @@ describe("ScheduleService", () => {
       private turnCount = 0;
       private readonly subscribers = new Set<(event: AgentStreamEvent) => void>();
 
-      async run(prompt: AgentPromptInput, _options?: AgentRunOptions): Promise<AgentRunResult> {
+      private textOf(prompt: AgentPromptInput): string {
+        if (typeof prompt === "string") return prompt;
+        return prompt
+          .flatMap((block) => (block.type === "text" && !("mimeType" in block) ? [block.text] : []))
+          .join("\n");
+      }
+
+      async run(prompt: AgentPromptInput, options?: AgentRunOptions): Promise<AgentRunResult> {
         const turnId = `run-${++this.turnCount}`;
-        const textPrompt = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
         this.emit({ type: "turn_started", provider: this.provider, turnId });
         this.emit({
           type: "timeline",
           provider: this.provider,
           turnId,
-          item: { type: "user_message", text: textPrompt },
+          item: {
+            type: "user_message",
+            text: this.textOf(prompt),
+            ...(options?.clientMessageId ? { clientMessageId: options.clientMessageId } : {}),
+          },
         });
         this.emit({
           type: "timeline",
@@ -2490,16 +2577,22 @@ describe("ScheduleService", () => {
         };
       }
 
-      async startTurn(prompt: AgentPromptInput): Promise<{ turnId: string }> {
+      async startTurn(
+        prompt: AgentPromptInput,
+        options?: AgentRunOptions,
+      ): Promise<{ turnId: string }> {
         const turnId = `turn-${++this.turnCount}`;
-        const textPrompt = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
         setImmediate(() => {
           this.emit({ type: "turn_started", provider: this.provider, turnId });
           this.emit({
             type: "timeline",
             provider: this.provider,
             turnId,
-            item: { type: "user_message", text: textPrompt },
+            item: {
+              type: "user_message",
+              text: this.textOf(prompt),
+              ...(options?.clientMessageId ? { clientMessageId: options.clientMessageId } : {}),
+            },
           });
           this.emit({
             type: "timeline",
@@ -5087,5 +5180,146 @@ describe("ScheduleService", () => {
     });
     expect(recordRunReceipt).not.toHaveBeenCalled();
     expect(getAgent).not.toHaveBeenCalled();
+  });
+});
+
+describe("ScheduleService atReset cadence", () => {
+  let tempDir: string;
+  let agentStorage: AgentStorage;
+  let now: Date;
+  const HOUR = 3_600_000;
+  const AGENT = "44444444-4444-4444-8444-444444444444";
+
+  beforeEach(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), "schedule-reset-test-"));
+    await mkdir(join(tempDir, "agents"), { recursive: true });
+    agentStorage = new AgentStorage(join(tempDir, "agents"), createTestLogger());
+    await agentStorage.initialize();
+    now = new Date("2026-02-01T00:00:00.000Z");
+  });
+
+  afterEach(async () => {
+    await agentStorage.flush();
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  function serviceWith(resolveReset: ScheduleServiceOptions["resolveReset"], runner: () => void) {
+    return createScheduleService({
+      paseoHome: tempDir,
+      logger: createTestLogger(),
+      agentManager: new AgentManager({ logger: createTestLogger() }),
+      agentStorage,
+      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+      now: () => now,
+      resolveReset,
+      runner: async () => {
+        runner();
+        return { agentId: AGENT, output: "sent" };
+      },
+    });
+  }
+
+  async function createResetSchedule(service: ScheduleService, anchor: number) {
+    return service.create({
+      prompt: "Ship the release",
+      cadence: {
+        type: "atReset",
+        connectionId: "p0",
+        anchorResetsAt: new Date(anchor).toISOString(),
+      },
+      target: { type: "agent", agentId: AGENT },
+    });
+  }
+
+  test("holds an unknown reset instead of firing at the anchor", async () => {
+    let resolved: number | null = null;
+    let runs = 0;
+    const service = serviceWith(
+      async () => null,
+      () => {
+        runs += 1;
+      },
+    );
+    const created = await createResetSchedule(service, now.getTime() + HOUR);
+    expect(created.nextRunAt).toBe(new Date(now.getTime() + HOUR).toISOString());
+
+    now = new Date(now.getTime() + 2 * HOUR);
+    await service.tick();
+    expect(runs).toBe(0);
+    expect((await service.inspect(created.id)).status).toBe("active");
+
+    resolved = now.getTime() + HOUR;
+    const target = resolved;
+    const service2 = serviceWith(
+      async () => ({ resetsAt: target, source: "live-window" }),
+      () => {
+        runs += 1;
+      },
+    );
+    await service2.tick();
+    expect(runs).toBe(0);
+    expect((await service2.inspect(created.id)).nextRunAt).toBe(new Date(target).toISOString());
+
+    now = new Date(target + 1_000);
+    await service2.tick();
+    expect(runs).toBe(1);
+    expect((await service2.inspect(created.id)).status).toBe("completed");
+  });
+
+  test("follows a materially later end as a rollover", async () => {
+    const resolved = now.getTime() + 5 * HOUR;
+    let runs = 0;
+    const service = serviceWith(
+      async () => ({ resetsAt: resolved, source: "live-window" }),
+      () => {
+        runs += 1;
+      },
+    );
+    const created = await createResetSchedule(service, now.getTime() + 3 * HOUR);
+
+    await service.tick();
+    expect((await service.inspect(created.id)).nextRunAt).toBe(new Date(resolved).toISOString());
+    expect(runs).toBe(0);
+
+    now = new Date(resolved + 1_000);
+    await service.tick();
+    expect(runs).toBe(1);
+  });
+
+  test("follows an earlier revision and fires then", async () => {
+    const resolved = now.getTime() + HOUR;
+    let runs = 0;
+    const service = serviceWith(
+      async () => ({ resetsAt: resolved, source: "usage-source" }),
+      () => {
+        runs += 1;
+      },
+    );
+    const created = await createResetSchedule(service, now.getTime() + 3 * HOUR);
+
+    await service.tick();
+    expect((await service.inspect(created.id)).nextRunAt).toBe(new Date(resolved).toISOString());
+
+    now = new Date(resolved + 1_000);
+    await service.tick();
+    expect(runs).toBe(1);
+  });
+
+  test("requires a chat as the target", async () => {
+    const service = serviceWith(
+      async () => null,
+      () => undefined,
+    );
+    await expect(
+      service.create({
+        prompt: "No chat",
+        cadence: {
+          type: "atReset",
+          connectionId: "p0",
+          anchorResetsAt: new Date(now.getTime() + HOUR).toISOString(),
+        },
+        target: { type: "new-agent", config: { provider: "mock", cwd: tempDir } },
+      }),
+    ).rejects.toThrow("SCHEDULE_ATRESET_AGENT_TARGET_REQUIRED");
   });
 });
