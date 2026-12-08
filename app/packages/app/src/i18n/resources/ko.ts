@@ -2464,6 +2464,11 @@ export const ko: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "닫기",
+    olderRelayDevice: {
+      title: "기기 업데이트 필요",
+      description:
+        "이전 버전의 Amble을 사용하는 기기가 릴레이를 통해 연결을 시도했습니다. 해당 기기에서 Amble을 업데이트하세요.",
+    },
   },
   contextWindow: {
     noData: "컨텍스트 데이터 없음",

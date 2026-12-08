@@ -2506,6 +2506,11 @@ export const fr: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Ignorer",
+    olderRelayDevice: {
+      title: "Un appareil doit être mis à jour",
+      description:
+        "Un appareil avec une ancienne version d’Amble a tenté de se connecter via le relais. Mettez Amble à jour sur cet appareil.",
+    },
   },
   contextWindow: {
     noData: "Aucune donnée de contexte",

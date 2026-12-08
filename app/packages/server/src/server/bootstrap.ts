@@ -4560,6 +4560,7 @@ async function assemblePaseoDaemon({
                     logger: relaySecurityLogger,
                     requireProtectedMode: () =>
                       daemonConfigStore.get().relay?.requireProtectedSecurity !== false,
+                    onOlderPeerRefused: () => wsServer?.noteOlderRelayDeviceRefused(),
                   },
                   async (secured) => {
                     if (!wsServer) throw new Error("WebSocket server is not ready");

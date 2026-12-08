@@ -2492,6 +2492,11 @@ export const ptBR: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Dispensar",
+    olderRelayDevice: {
+      title: "Um dispositivo precisa ser atualizado",
+      description:
+        "Um dispositivo com uma versão antiga do Amble tentou se conectar pelo relay. Atualize o Amble nesse dispositivo.",
+    },
   },
   contextWindow: {
     noData: "Sem dados de contexto",

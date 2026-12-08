@@ -2508,6 +2508,11 @@ export const es: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Despedir",
+    olderRelayDevice: {
+      title: "Un dispositivo necesita actualizarse",
+      description:
+        "Un dispositivo con una versión anterior de Amble intentó conectarse a través del relé. Actualiza Amble en ese dispositivo.",
+    },
   },
   contextWindow: {
     noData: "No hay datos de contexto",

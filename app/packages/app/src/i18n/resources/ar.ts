@@ -2452,6 +2452,11 @@ export const ar: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "رفض",
+    olderRelayDevice: {
+      title: "جهاز يحتاج إلى تحديث",
+      description:
+        "حاول جهاز يعمل بإصدار أقدم من Amble الاتصال عبر المُرحِّل. حدّث Amble على ذلك الجهاز.",
+    },
   },
   contextWindow: {
     noData: "لا توجد بيانات للسياق",

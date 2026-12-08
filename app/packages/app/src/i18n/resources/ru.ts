@@ -2493,6 +2493,11 @@ export const ru: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Закрыть",
+    olderRelayDevice: {
+      title: "Требуется обновить устройство",
+      description:
+        "Устройство со старой версией Amble пыталось подключиться через ретранслятор. Обновите Amble на этом устройстве.",
+    },
   },
   contextWindow: {
     noData: "Нет данных о контексте",

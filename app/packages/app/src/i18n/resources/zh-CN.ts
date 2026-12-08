@@ -2428,6 +2428,10 @@ export const zhCN: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "关闭",
+    olderRelayDevice: {
+      title: "有设备需要更新",
+      description: "一台使用旧版 Amble 的设备尝试通过中继连接。请在该设备上更新 Amble。",
+    },
   },
   contextWindow: {
     noData: "暂无上下文数据",
