@@ -17,6 +17,12 @@ export function useAccountSignedIn(enabled = true): boolean {
 }
 
 export function useAccountSignedInState(enabled = true): AccountSignedInState {
+  const state = useAccountServiceState(enabled);
+  return state === "unconfigured" ? "signed-out" : state;
+}
+
+/** Also tells a build without account services apart, where signing in cannot work. */
+export function useAccountServiceState(enabled = true): AccountSignedInState | "unconfigured" {
   const generation = useSyncExternalStore(
     subscribeAccountSession,
     getAccountSessionGeneration,
@@ -35,7 +41,10 @@ export function useAccountSignedInState(enabled = true): AccountSignedInState {
     queryFn: async () => {
       const status = bridge ? await requestAccountStatus() : undefined;
       if (generation !== getAccountSessionGeneration()) throw new Error("ACCOUNT_AUTH_REQUIRED");
-      return status?.phase === "connected" && !!status.userId;
+      if (status?.phase === "unconfigured") return "unconfigured" as const;
+      return status?.phase === "connected" && status.userId
+        ? ("signed-in" as const)
+        : ("signed-out" as const);
     },
   });
   // The shared poller owns the 5 s cadence, foreground pause and sign-in/out ticks.
@@ -48,6 +57,5 @@ export function useAccountSignedInState(enabled = true): AccountSignedInState {
   // A generation change selects a new query immediately, before effects run.
   // Failed reads must not keep the previous successful connected result visible.
   if (!bridge || query.isError) return "signed-out";
-  if (query.data === undefined) return "unknown";
-  return query.data === true ? "signed-in" : "signed-out";
+  return query.data ?? "unknown";
 }
