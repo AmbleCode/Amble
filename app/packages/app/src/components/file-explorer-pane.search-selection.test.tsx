@@ -17,7 +17,9 @@ const explorer = vi.hoisted(() => {
     [".", { path: ".", entries: [entry("a.ts"), entry("b.ts"), entry("c.ts")] }],
   ]);
   const session = {
-    fileExplorer: new Map([["workspace", { directories, isLoading: false }]]),
+    fileExplorer: new Map([
+      ["workspace", { directories, isLoading: false, history: [], currentPath: "." }],
+    ]),
     serverInfo: { features: {} },
   };
   return { state: { sessions: { host: session } } };
