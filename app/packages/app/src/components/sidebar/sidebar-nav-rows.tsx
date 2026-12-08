@@ -120,7 +120,8 @@ function SidebarActionRow({
 }) {
   const { t } = useTranslation();
   const handlePress = useCallback(() => {
-    onBeforeNavigate?.();
+    // Search opens over the current screen, so canceling it returns to the open sidebar.
+    if (action.id !== "search") onBeforeNavigate?.();
     action.onPress();
   }, [action, onBeforeNavigate]);
   return (
