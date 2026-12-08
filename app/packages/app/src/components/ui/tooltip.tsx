@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Modal } from "@/components/ui/modal";
 import {
   Children,
@@ -49,6 +50,8 @@ interface TooltipContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   triggerRef: React.RefObject<TooltipTriggerElement | null>;
+  triggerRect: Rect | null;
+  measureTrigger: () => void;
   enabled: boolean;
   openOnPress: boolean;
   /** A mouse-like pointer drives the UI, so entering and leaving the trigger opens and closes it. */
@@ -86,6 +89,11 @@ if (isWeb && typeof window !== "undefined") {
 
 function shouldOpenOnFocus(): boolean {
   return !isWeb || lastInputWasKeyboard;
+}
+
+function containsKeyboardFocus(element: HTMLElement): boolean {
+  const focused = element.ownerDocument.activeElement;
+  return focused !== null && focused.matches(":focus-visible") && element.contains(focused);
 }
 
 function isCallable(fn: unknown): fn is (...args: unknown[]) => void {
@@ -126,11 +134,7 @@ function useControllableOpenState({
   return [value, setValue];
 }
 
-function measureElement(element: TooltipTriggerElement): Promise<Rect> {
-  if (isWeb && element instanceof HTMLElement) {
-    const { x, y, width, height } = element.getBoundingClientRect();
-    return Promise.resolve({ x, y, width, height });
-  }
+function measureNativeTrigger(element: TooltipTriggerElement): Promise<Rect> {
   if ("measureInWindow" in element) {
     return new Promise((resolve) => {
       element.measureInWindow((x, y, width, height) => {
@@ -254,6 +258,7 @@ export function Tooltip({
   enabledOnMobile?: boolean;
 }>): ReactElement {
   const triggerRef = useRef<TooltipTriggerElement>(null);
+  const [triggerRect, setTriggerRect] = useState<Rect | null>(null);
   const [isOpen, setIsOpen] = useControllableOpenState({
     open,
     defaultOpen,
@@ -274,17 +279,60 @@ export function Tooltip({
     if (!active && isOpen) setIsOpen(false);
   }, [active, isOpen, setIsOpen]);
 
+  const measureTrigger = useCallback(() => {
+    const element = triggerRef.current;
+    if (!(element instanceof HTMLElement)) return;
+    const { x, y, width, height } = element.getBoundingClientRect();
+    setTriggerRect({ x, y, width, height });
+  }, []);
+
+  useEffect(() => {
+    if (!isWeb) return;
+    if (!isOpen || !enabled) {
+      setTriggerRect(null);
+      return;
+    }
+
+    const handleScroll = (event: Event) => {
+      const element = triggerRef.current;
+      const containsTrigger =
+        element instanceof HTMLElement &&
+        event.target instanceof Node &&
+        event.target.contains(element);
+      if (containsTrigger && containsKeyboardFocus(element)) {
+        measureTrigger();
+      } else if (containsTrigger || opensOnPress) {
+        setIsOpen(false);
+      }
+    };
+
+    // Element scroll events do not bubble.
+    window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", handleScroll, true);
+  }, [enabled, isOpen, measureTrigger, opensOnPress, setIsOpen]);
+
   const value = useMemo<TooltipContextValue>(
     () => ({
       open: isOpen,
       setOpen: setIsOpen,
       triggerRef,
+      triggerRect,
+      measureTrigger,
       enabled,
       openOnPress: opensOnPress,
       opensOnHover,
       delayDuration,
     }),
-    [isOpen, setIsOpen, enabled, opensOnPress, opensOnHover, delayDuration],
+    [
+      isOpen,
+      setIsOpen,
+      triggerRect,
+      measureTrigger,
+      enabled,
+      opensOnPress,
+      opensOnHover,
+      delayDuration,
+    ],
   );
 
   return <TooltipContext.Provider value={value}>{children}</TooltipContext.Provider>;
@@ -360,9 +408,15 @@ export function TooltipTrigger({
   const handleHoverOut = useCallback(
     (e?: unknown) => {
       if (isCallable(onHoverOut)) onHoverOut(e);
-      if (ctx.opensOnHover) close();
+      if (!ctx.opensOnHover) return;
+      const element = ctx.triggerRef.current;
+      if (isWeb && element instanceof HTMLElement && containsKeyboardFocus(element)) {
+        clearOpenTimer();
+        return;
+      }
+      close();
     },
-    [ctx.opensOnHover, onHoverOut, close],
+    [ctx.opensOnHover, ctx.triggerRef, onHoverOut, clearOpenTimer, close],
   );
 
   const handleFocus = useCallback(
@@ -481,22 +535,46 @@ export function TooltipContent({
   maxWidth?: number;
 }>): ReactElement | null {
   const ctx = useTooltipContext("TooltipContent");
-  const [triggerRect, setTriggerRect] = useState<Rect | null>(null);
+  const { measureTrigger } = ctx;
+  const [webTriggerVisible, setWebTriggerVisible] = useState(false);
+  const [nativeTriggerRect, setNativeTriggerRect] = useState<Rect | null>(null);
+  const triggerRect = isWeb ? ctx.triggerRect : nativeTriggerRect;
   const [contentSize, setContentSize] = useState<{ width: number; height: number } | null>(null);
   const [position, setPosition] = useState<SurfacePosition | null>(null);
 
   useEffect(() => {
+    if (!isWeb) return;
+    const trigger = ctx.triggerRef.current;
+    if (!ctx.open || !ctx.enabled || !(trigger instanceof HTMLElement)) {
+      setWebTriggerVisible(false);
+      return;
+    }
+
+    // The portal is outside the scroll pane. Observe the trigger so clipping
+    // hides the tooltip without clearing the keyboard focus that opened it.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      if (entry.isIntersecting) measureTrigger();
+      setWebTriggerVisible(entry.isIntersecting);
+    });
+    observer.observe(trigger);
+    return () => observer.disconnect();
+  }, [ctx.enabled, ctx.open, ctx.triggerRef, measureTrigger]);
+
+  useEffect(() => {
     if (!ctx.open || !ctx.enabled || !ctx.triggerRef.current) {
-      setTriggerRect(null);
+      setNativeTriggerRect(null);
       setContentSize(null);
       setPosition(null);
-      return () => {};
+      return;
     }
+
+    if (isWeb) return;
 
     let cancelled = false;
 
-    void measureElement(ctx.triggerRef.current).then((rect) => {
-      if (!cancelled) setTriggerRect(rect);
+    void measureNativeTrigger(ctx.triggerRef.current).then((rect) => {
+      if (!cancelled) setNativeTriggerRect(rect);
       return undefined;
     });
 
@@ -539,8 +617,7 @@ export function TooltipContent({
 
   const handleDismiss = useCallback(() => ctx.setOpen(false), [ctx]);
 
-  // A tooltip opened by a tap has no pointer leaving to close it, and the web measures its anchor
-  // once. It closes on a tap elsewhere, and when the page scrolls it would sit over other content.
+  // A tooltip opened by a tap has no pointer leaving to close it. A tap elsewhere closes it.
   const closesOnTouchDismiss = isWeb && ctx.openOnPress && ctx.open;
   useEffect(() => {
     if (!closesOnTouchDismiss) return;
@@ -551,15 +628,13 @@ export function TooltipContent({
       }
       handleDismiss();
     };
-    window.addEventListener("scroll", handleDismiss, { capture: true, passive: true });
     window.addEventListener("pointerdown", dismissOutsideTrigger, { capture: true });
     return () => {
-      window.removeEventListener("scroll", handleDismiss, { capture: true });
       window.removeEventListener("pointerdown", dismissOutsideTrigger, { capture: true });
     };
   }, [closesOnTouchDismiss, ctx.triggerRef, handleDismiss]);
 
-  if (!ctx.open || !ctx.enabled) return null;
+  if (!ctx.open || !ctx.enabled || (isWeb && !webTriggerVisible)) return null;
 
   // On web, avoid React Native's <Modal/> implementation (it uses <dialog> and can
   // steal focus / disrupt hover). Rendering via Portal + position:fixed keeps the

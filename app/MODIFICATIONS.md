@@ -32,6 +32,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/file-observation.md`
 - `docs/forge-providers.md`
 - `docs/glossary.md`
+- `docs/hover.md`
 - `docs/hub.md`
 - `docs/i18n.md`
 - `docs/markdown-renderer.md`
@@ -402,6 +403,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/text-input/text-input.native.tsx`
 - `packages/app/src/components/ui/toolbar-label-trigger.tsx`
 - `packages/app/src/components/ui/tooltip.test.tsx`
+- `packages/app/src/components/ui/tooltip.tsx`
 - `packages/app/src/components/welcome-screen.tsx`
 - `packages/app/src/components/workspace-hover-card.tsx`
 - `packages/app/src/components/workspace-setup-dialog.tsx`
