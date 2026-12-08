@@ -241,7 +241,7 @@ async function createHarness() {
     }
   };
 
-  return { workdir, clients, agentManager, spawn, catalog, remote, bridge, refused };
+  return { workdir, clients, agentManager, spawn, catalog, remote, bridge, refused, providers };
 }
 
 const onMac = (settings?: Record<string, unknown>, labels?: Record<string, string>) => ({
@@ -321,6 +321,18 @@ describe("limitHelperFreedom", () => {
     const off = h.catalog(caller.id, ["limitHelperFreedom"]);
     expect(await h.refused(off.executeTool("create_agent", wider))).toBe(false);
     expect(h.remote.createAgent).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not rank another computer's mode from this computer's catalog", async () => {
+    const h = await createHarness();
+    const caller = await h.spawn("plan");
+    h.providers.listModes.mockResolvedValue([
+      { id: "read-only", label: "Read only", permissionTier: "planning" },
+    ]);
+    const call = crossHostCreate({ provider: "claude", settings: { modeId: "read-only" } });
+    expect(await h.refused(h.catalog(caller.id).executeTool("cross_host_agent", call))).toBe(true);
+    expect(h.providers.listModes).not.toHaveBeenCalled();
+    expect(h.bridge.requestAgent).not.toHaveBeenCalled();
   });
 
   it("refuses an unnamed mode on another provider, and can be turned off", async () => {

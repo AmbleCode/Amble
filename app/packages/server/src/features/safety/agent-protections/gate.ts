@@ -246,6 +246,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
         provider,
         modeId: request.settings?.modeId,
         inheritFromSameProvider: true,
+        isRemote: true,
       });
       const inherit =
         request.settings?.modeId === undefined &&
