@@ -276,10 +276,14 @@ export async function scriptAgentUsage(page: Page): Promise<AgentUsageScript> {
 export async function expectTrackingRows(details: Locator, focusable: string[]): Promise<void> {
   await expect(details.getByRole("checkbox")).toHaveCount(0);
   await expect(details.locator('[data-testid^="usage-pin-glyph"]')).toHaveCount(0);
-  // The only other focusables are Task limits' inputs, which stay mounted, hidden, while closed.
+  // The only other focusables are Task limits' fields, which stay mounted, hidden, while closed.
+  // Each is the wrapper of one input and is named by it; anything else shows up as its markup.
   const inputs = details.locator('[tabindex]:not([role="button"])');
   const inputNames = await inputs.evaluateAll((nodes) =>
-    nodes.map((node) => node.getAttribute("aria-label") ?? node.outerHTML),
+    nodes.map((node) => {
+      const wrapped = node.querySelectorAll("input");
+      return (wrapped.length === 1 && wrapped[0]!.getAttribute("aria-label")) || node.outerHTML;
+    }),
   );
   expect(inputNames).toEqual([
     "Task running time in seconds",
