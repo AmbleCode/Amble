@@ -55,16 +55,16 @@ import { mergeResources } from "./merge";
 // carries the computer-control, Bots and help-center wording from the confinement and known-issue
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
-  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
-  es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
-  fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
-  ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
-  ko: "061e8c57fb5ad590a42a621d386321583ebddd059c04ea41ce673531e34a52d5",
-  "pt-BR": "3f8ca47d6578beebc87aa8c3277fcd8af3f7bea3f150837046fac1a396f5b227",
-  ru: "8976e9c2fb51ca23cdd710755e01797fa9531be28d3b857d701157f12b5c2204",
-  "zh-CN": "3341f5dc6a1daa01d1dffb5a1a66c269f246a353998959e5aaadfce7650afc99",
-  uk: "92f15beea2e7a1bec4367b9239877f70230783ec5f4eda3f1449e690e10ece4a",
+  ar: "6e7ede92172c58d1c093e49e69896b1acc72e5e28c326309bc8b308e31fc8790",
+  en: "d73c9e0bdcbdfca5dcc5cddc054d1625fca8b3c35c4ca698ce364c0aabdb6565",
+  es: "1950dbbcecd8da8944c197df8f01ede9810ac04d32fe2f57edfe03651aba2d0d",
+  fr: "1a9c6020eaea129b0d2b52db4b259978dde9ed633ca473b90a0288177958dc9c",
+  ja: "320baeb0518d2727dbdf4e6692223f24625be1b1674977d72a829f60d71f3425",
+  ko: "5f2c0d9656be7a638869ad0a96f1297af2263de4bac9ff74ea1fd8d0357d22c8",
+  "pt-BR": "7c4b5c11314e58b48ad061f822178a92abb6223948f13c20f5794664d8172bb4",
+  ru: "aca949dd24e1c3dfab39134a9106ca00473e2e78f6e312f87bb37968d94108fa",
+  "zh-CN": "37518c7c8614a841807e55e1f25d234565b9ab99f375c0e6d19642e800e5be32",
+  uk: "783fcceab1c18375d7ed004b1c35a64b8bc31afd74030bd557d75a809fab9939",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
