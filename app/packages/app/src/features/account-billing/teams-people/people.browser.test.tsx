@@ -273,6 +273,7 @@ test.each([390, 1100])(
             theme={toPluginTheme(width < 500 ? lightTheme : darkTheme)}
             layout={width < 500 ? compactLayout : desktopLayout}
             host={taskHost}
+            openScreen={openScreen}
             params={screenParams}
           />
         </QueryClientProvider>,
