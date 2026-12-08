@@ -142,7 +142,6 @@ import {
   type AppLanguage,
   type SupportedLocale,
 } from "@/i18n/locales";
-import { retryLanguage } from "@/i18n/provider";
 import { PairDeviceHeaderAction } from "@/devices";
 import {
   HostRemoteDesktopPage,
@@ -1973,13 +1972,9 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
 
   const handleLanguageChange = useCallback(
     (language: AppLanguage) => {
-      if (language === settings.language) {
-        retryLanguage(language);
-        return;
-      }
       void updateSettings({ language });
     },
-    [settings.language, updateSettings],
+    [updateSettings],
   );
 
   const handlePlaybackTest = useCallback(async () => {

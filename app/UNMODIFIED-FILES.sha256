@@ -174,7 +174,6 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
 ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
-47602573bb639095b684075dff1e4262854cd9200c9945f82437564bd624f77c  app/packages/app/e2e/browser/plugin-composer-pill-items.spec.ts
 da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 6360a2b3fa615fc39b2f1521bbb54e681d4e2fdd5e9be5b4810c1544949b1781  app/packages/app/e2e/browser/plugin-file-panel-picker.spec.ts
@@ -189,7 +188,6 @@ b1f692b59d3b18a9805695e25047ad39eb52b66b5c6da50b6a50a0a76e9d5834  app/packages/a
 7821a21e970e3d98e02eecf840076c0dc737fd843a2e17c36c780689ad1052d2  app/packages/app/e2e/browser/plugin-settings.spec.ts
 a4ec8b67f71c54612c7a74e2194686b72e22247c82a892c4660cd71c91122057  app/packages/app/e2e/browser/plugin-sidebar-items.spec.ts
 bd13c69e68d587b0b9a9192cbd4740e7ce12c08fb0c8609bb6ceac68160ae532  app/packages/app/e2e/browser/plugin-subscription-examples.spec.ts
-ab51bef88fb75cd082b707dd5f36676ae72258acfd703fc3a7998f02fad7a8e2  app/packages/app/e2e/browser/plugin-tab-set-title.spec.ts
 e59105c6bddae92dda8cd4afe3e1926111dc6faf9664d37f06f3c09d9c93ebca  app/packages/app/e2e/browser/plugin-theme.spec.ts
 1ec9c720044af2b3705e1952ea4a1d34dd4f3cd24b2783110c24460cdddecf75  app/packages/app/e2e/browser/plugin-timeline.spec.ts
 00187e7611c99f52174119196694cc9cb9040adb75b8e98428503032ddda87ba  app/packages/app/e2e/browser/plugin-workspace-row-badges.spec.ts
@@ -2071,7 +2069,6 @@ fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/a
 8eb0c193e3db0117b1a646a0918a60785ee87e798870b527e03d8898a64734f3  app/packages/app/src/panels/file/state.ts
 685b41d737d97385e5a68357a3871fbb20593583ae6c3bef274018895c4c43f6  app/packages/app/src/panels/lazy-panel.browser.test.tsx
 17ee216df8e327df64f84fe5080971d8cd337a24ab6bdce4b0d97c948dcf15b4  app/packages/app/src/panels/lazy-panel.tsx
-a5e03e3cd01cd69e167def02ec9e250f2e1e879a52c72d2b7b55d66c21394966  app/packages/app/src/panels/new-tab-panel.browser.test.tsx
 1abef371665a6e3f700c9ddc69f1616718aecd463b9e7da48433816525a7c9bf  app/packages/app/src/panels/pane-context.test.ts
 8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
 4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
@@ -2212,7 +2209,6 @@ b738de7b3e1bb2ae61cd57ade7ea45ebdc3b0171d4690a8855a122a2a4fba311  app/packages/a
 b3b9da45084408353e63c9d9719f687d2cfd3ea51ea3fdd59f391f1c9787f60d  app/packages/app/src/plugins/subscriptions.ts
 93d55d1ebdc7aec31769a7a70296d5150a02273adcb0a2904eee5463f025e08c  app/packages/app/src/plugins/surface-contribution.test.ts
 ee392cb286bdb7e5b34de7cf73b4caa83f1e191a5c1cb899892c28ad14580aea  app/packages/app/src/plugins/surface-contribution.ts
-2424826026c96d0933ba859f9e9e63b7abac0b6271c914192de0596b0a90d085  app/packages/app/src/plugins/surface-screen.browser.test.tsx
 692181e2b9db5e9ef9972588d072235f39f4c974d60d66eb8209f4434c5ab3b2  app/packages/app/src/plugins/theme.test.ts
 78192a909c74ced57fc6314ba1bc2303608a87924531ddceac2b5957e4826a21  app/packages/app/src/plugins/themes/index.ts
 45a87977499bcb6349cb449c0413a6fac344af40fcd3c82c9595feaf2689425f  app/packages/app/src/plugins/timeline/index.ts
@@ -2227,8 +2223,6 @@ e983cf244b2602d3af2605f2c7f8cbcb9584309d0c3b5a6f29819cbc6eb1d7ce  app/packages/a
 805332d9a286738be3a6d8bc4d5ff148e26b8d4b706e3650614d4d1db8149628  app/packages/app/src/plugins/workspace-layout/internal/workspace.ts
 e7d43f36601622f65bac8b9b88124b1ba2e8bc9aebbd535d64926c729572f267  app/packages/app/src/plugins/workspace-panels/locations.test.ts
 56950c26acc434404801a770044c52531d331dfbed5440363cab65d0ee268042  app/packages/app/src/plugins/workspace-panels/locations.ts
-747e0340cae9568b1f42d1b0f0398672427fed833c11759d0cc0bd6e2cfd018a  app/packages/app/src/plugins/workspace-panels/panel.browser.test.tsx
-53bff9ff68ad0a0f5b0f224265a0fdfa3305f68acfbaffee825af27e0bf80fb9  app/packages/app/src/plugins/workspace-panels/panel.test.tsx
 3aebf27eb0b207152681d5221c27a65cdb00fd8bb4e15018641f4982c90bcac6  app/packages/app/src/plugins/workspace-panels/panel.tsx
 4237c1c6baf21fa0093e920566ac58eb45f08bb7150569814317e1c77d83b257  app/packages/app/src/plugins/workspace-panels/resolution.test.ts
 f93b051842a2a0e0e3b900e018ef2465012acb5a601ad36ce519f9cc195e001f  app/packages/app/src/plugins/workspace-panels/resolution.ts
@@ -2401,7 +2395,6 @@ a2bc8ed286e762581803329ce9d9f18745dc21d83630fb6341af169f82d3fc2b  app/packages/a
 9fad40b9dbe4692a34445bbf2336ef66607b40f010236b5cb584ebc4b2b61dc1  app/packages/app/src/screens/settings/voice/voice-settings.test.ts
 0b4af5b34a2c9e3ceca44ec907aad2e910a6c61e0acd3bf9833d7797426dd23d  app/packages/app/src/screens/workspace/adaptive-workspace-chrome.tsx
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
-eac47a9c63bab5802f7dd2bce00070ea087037de21cff675922fcbde22547deb  app/packages/app/src/screens/workspace/explorer-sidebar/active-panel-min-width.test.ts
 5010189716ba54c7e8857ff442e465c6d4308d1f1cbcdbf4b41b92fe2a0f1001  app/packages/app/src/screens/workspace/explorer-sidebar/active-panel-min-width.ts
 3ca9d014ef51e2dc4756f14b73c1a7d5c0406960d2bab8edcc8d3c8773a9430e  app/packages/app/src/screens/workspace/explorer-sidebar/frame-props.ts
 7d28870470b308d721ec7d1ddadef4f3c74cfa818e0b74c858b409050e469ccc  app/packages/app/src/screens/workspace/explorer-sidebar/frame.browser.test.tsx
@@ -2869,7 +2862,6 @@ f144f154ca591311a9cd711fa41f30270c0fd566def81f728bef69b8918c5264  app/packages/a
 ac200388a42938f42d06cef7ec49d3bea667053e637feff5327ccb3be57506d8  app/packages/app/src/workspace-switcher/internal/session.test.ts
 49b7907da34fd7f7ea09efaf4e62420f02bbde5d79932d0654a8328b7cf65217  app/packages/app/src/workspace-switcher/internal/session.ts
 4c5cff628f5bf61f5f7e6c8d308a3103acd41c03401d6a2662f112f4d351e062  app/packages/app/src/workspace-switcher/internal/snapshot.ts
-20c967d77e971152b498540690fb630871c2161430557c7e2553a07753873ea8  app/packages/app/src/workspace-switcher/internal/workspace-switcher-hud.tsx
 792ced68e44cd9be5b36e2eb707dc2622bda1bd35acfbc242384e8d0c3e7b63f  app/packages/app/src/workspace-switcher/mru.ts
 d8c084a6f9bf2f9d78af4c774a1d3f502cd70d4c4e307742a8b7d0abb7200337  app/packages/app/src/workspace-tabs/agent-visibility.test.ts
 4510e92c64395220829ec13ccabdc3971d9fd3bfcbd285578937c63a9ad528d4  app/packages/app/src/workspace-tabs/close/index.ts
@@ -2879,7 +2871,6 @@ d8c084a6f9bf2f9d78af4c774a1d3f502cd70d4c4e307742a8b7d0abb7200337  app/packages/a
 a85cc6112aa252d46ec539bff0d69e4e5bc63c4e49d5a5eb62c4eba88b703906  app/packages/app/src/workspace-tabs/compact-sheet.ts
 c602d5891f47f3a74506c96c1717072fdf2b3897ca8d46aa7a36b31319b380c6  app/packages/app/src/workspace-tabs/explorer-sidebar.test.ts
 9cb4e45d20f9fffd7df929ba423f728cf80284bc69c86ecfd837e6368b9ebf0c  app/packages/app/src/workspace-tabs/identity.test.ts
-1ad39bee37d37e7a682fc7f8172f108b44747f278cbbd4da8146517d97a94508  app/packages/app/src/workspace-tabs/launcher/index.test.tsx
 470527dce70205489335cce9496a61265477aec69c6da646a4b77a6db9a494a3  app/packages/app/src/workspace-tabs/layout-mode-publisher.tsx
 c4d5bd650e5828d14c123ec170b4350efe107b7a0873a873a8b4db5d17570c4f  app/packages/app/src/workspace-tabs/model.test.ts
 974bdc68d5c80931dfeafe443fc0f8cfd7eb06f76c6ac91f71d5f6e5c459dbb8  app/packages/app/src/workspace-tabs/navigation.test.ts

@@ -549,7 +549,6 @@ test("reused Explorer panels and keyed workspace panels deliver params, identity
     await withPluginInstalled(example.directory, async () => {
       await page.setViewportSize(WIDE);
       await openAgentRoute(page, workspace);
-      await approveClientPluginsInUi(page, ["workspace-layout"]);
 
       await test.step("parameterless launcher hides panels with required params and keeps parameterless ones", async () => {
         await expectNewTabLauncherPanelAvailability(page, {
@@ -745,7 +744,6 @@ test("plugin panel minWidth widens desktop Explorer non-destructively, respects 
     await withPluginInstalled(example.directory, async () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await openAgentRoute(page, workspace);
-      await approveClientPluginsInUi(page, ["workspace-layout"]);
 
       await test.step("workspace panel minWidth: 480 widens Explorer and restores 320px on Files", async () => {
         await runCommand(page, "Open wide board");

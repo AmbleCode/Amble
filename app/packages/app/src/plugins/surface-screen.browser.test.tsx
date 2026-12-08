@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -16,7 +17,6 @@ import {
 } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { seedSessionHosts } from "@/test/seed-session";
-import { pluginExecutionApprovals } from "./execution-approval";
 import { pluginRegistry } from "./registry";
 import { PluginSurfaceScreenView } from "./surface-screen";
 
@@ -74,7 +74,6 @@ function createFakeClient() {
 function installScreenPlugin() {
   const client = createFakeClient();
   setHostRuntimeClient(SERVER_ID, client);
-  pluginExecutionApprovals.setDecision(SERVER_ID, PLUGIN_ID, "approved");
   pluginRegistry.installCatalog(
     SERVER_ID,
     [
@@ -171,7 +170,6 @@ describe("PluginSurfaceScreen bottom safe-area inset (browser)", () => {
     root = null;
     container = null;
     pluginRegistry.removeHost(SERVER_ID);
-    pluginExecutionApprovals.clearHost(SERVER_ID);
     seedSessionHosts([]);
   });
 

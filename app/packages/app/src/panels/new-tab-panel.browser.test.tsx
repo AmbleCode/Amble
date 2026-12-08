@@ -1,14 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { i18n } from "@/i18n/i18next";
 import { PaneFocusProvider, PaneProvider } from "@/panels/pane-context";
 import { ensurePanelsRegistered } from "@/panels/register-panels";
-import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import { NewTabLauncherProvider } from "@/workspace-tabs/launcher";
 import { newTabPanelRegistration } from "./new-tab-panel";
@@ -78,7 +77,6 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     document.body.appendChild(host);
     root = createRoot(host);
 
-    pluginExecutionApprovals.setDecision(SERVER_ID, "launcher-plugin", "approved");
     pluginRegistry.installCatalog(
       SERVER_ID,
       [
@@ -107,7 +105,6 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     act(() => root.unmount());
     host.remove();
     pluginRegistry.removeHost(SERVER_ID);
-    pluginExecutionApprovals.clearHost(SERVER_ID);
     vi.unstubAllGlobals();
   });
 
@@ -118,15 +115,13 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
       root.render(
         <QueryClientProvider client={queryClient}>
           <I18nextProvider i18n={i18n}>
-            <CoreRegistriesProvider>
-              <PaneFocusProvider value={PANE_FOCUS_VALUE}>
-                <PaneProvider value={PANE_VALUE}>
-                  <NewTabLauncherProvider value={LAUNCHER_VALUE}>
-                    <NewTabPanel />
-                  </NewTabLauncherProvider>
-                </PaneProvider>
-              </PaneFocusProvider>
-            </CoreRegistriesProvider>
+            <PaneFocusProvider value={PANE_FOCUS_VALUE}>
+              <PaneProvider value={PANE_VALUE}>
+                <NewTabLauncherProvider value={LAUNCHER_VALUE}>
+                  <NewTabPanel />
+                </NewTabLauncherProvider>
+              </PaneProvider>
+            </PaneFocusProvider>
           </I18nextProvider>
         </QueryClientProvider>,
       );

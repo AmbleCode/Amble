@@ -659,6 +659,7 @@ import {
   ProjectDirectoryRequestError,
 } from "./project-directory-service.js";
 import { runGitCommand } from "../utils/run-git-command.js";
+import { resolveRepositoryDefaultBranch } from "../utils/worktree-base-ref.js";
 import { CreateAgentLifecycleDispatch } from "./agent/create-agent-lifecycle-dispatch.js";
 import { resolveWorktreeSourceCwd } from "./workspace-source.js";
 import {
@@ -5228,7 +5229,10 @@ export class Session {
           workspaces: this.workspaceRegistry,
           agents: this.agentManager,
           agentStorage: this.agentStorage,
-          git: this.workspaceGitService,
+          git: {
+            getSnapshot: (cwd, options) => this.workspaceGitService.getSnapshot(cwd, options),
+            resolveDefaultBranch: (cwd) => resolveRepositoryDefaultBranch(cwd),
+          },
           authority: context,
           supportsOriginReasons: () => this.supports(CLIENT_CAPS.workspaceCleanupOriginReasons),
           logger: this.sessionLogger,

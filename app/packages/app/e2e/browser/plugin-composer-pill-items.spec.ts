@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,7 +8,6 @@ import { gotoAppShell } from "../support/helpers/app";
 import { openCommandCenter } from "../support/helpers/command-center";
 import { buildAgentRoute } from "../support/helpers/mock-agent";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
-import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
@@ -655,7 +655,6 @@ test("declarative addComposerPillItem + ComposerPill and imperative pill fixes w
 
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
-    await approveClientPluginsInUi(page, [PLUGIN_ID]);
     await page.goto(buildAgentRoute(workspace.workspaceId, agent.id));
 
     const actionPill = page.getByRole("button", { name: "Run check action", exact: true });

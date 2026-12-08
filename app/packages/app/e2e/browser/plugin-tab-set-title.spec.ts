@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,7 +8,6 @@ import { openCommandCenter } from "../support/helpers/command-center";
 import { openFileExplorer, openFileFromExplorer } from "../support/helpers/file-explorer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
-import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 
 const PLUGIN_ID = "tab-set-title-e2e";
@@ -190,7 +190,6 @@ test("PluginTab.setTitle updates and resets tab labels in main pane, Explorer, a
       workspaceId: workspace.workspaceId,
       agentId: workspace.agentId,
     });
-    await approveClientPluginsInUi(page, [PLUGIN_ID]);
 
     await test.step("main pane workspace panel sets, trims, clears, and resets title + tooltip", async () => {
       await runCommand(page, "Open status panel");

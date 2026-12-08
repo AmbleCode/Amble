@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { sourceFilePanel } from "@/file-panels/catalog";
 import type { PluginFilePanel } from "@/file-panels/panels";
@@ -54,6 +55,7 @@ function createTestPlugin(): InstalledPlugin {
       addComposerPill: () => ({ update: () => {}, remove: () => {} }),
       addHeaderButton: () => ({ update: () => {}, remove: () => {} }),
       hosts: {} as never,
+      people: {} as never,
     },
   );
   return {

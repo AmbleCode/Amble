@@ -71,7 +71,7 @@ function ImagePanel({ file }: BuiltinFilePanelProps) {
 }
 
 /** PDF: Amble's pane reads and renders the bytes itself; they never enter the source editor. */
-function PdfPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+function PdfPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
   // The pane reads under the workspace directory the session already holds.
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
@@ -80,7 +80,7 @@ function PdfPanel({ params, workspaceId, host }: PluginFilePanelProps) {
 }
 
 /** Office, Apple and EPUB readers share the bounded live-file pane and its reader chrome. */
-function DocumentReaderPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+function DocumentReaderPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
   );
@@ -90,7 +90,7 @@ function DocumentReaderPanel({ params, workspaceId, host }: PluginFilePanelProps
 }
 
 /** Spreadsheets keep their own workbook reader, editing and Preview/Source owners. */
-function SpreadsheetPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+function SpreadsheetPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
   );

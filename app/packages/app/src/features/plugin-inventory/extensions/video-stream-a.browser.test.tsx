@@ -13,6 +13,8 @@ import { fixtureDocument } from "../../../../../../extensions/video-editor/clien
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream A (timeline interaction): real pointer drags and key presses against the mounted
 // panel. The mocked host applies every operation with the real editor reducer, so the
 // timeline re-renders from what the project actually became. Move/trim are asserted both
@@ -126,6 +128,7 @@ async function mount(options: { dark?: boolean; compact?: boolean } = {}) {
             context="workspace"
             workspaceId={`ws-${workspaceCounter}`}
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" } as never}
           />

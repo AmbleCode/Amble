@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import type { NewTabSelection } from "@/workspace-tabs/new-tab";
 import { buildPluginWorkspaceTabLaunchItems } from "./index";
@@ -16,7 +16,6 @@ const fakeDaemon = {
 
 describe("buildPluginWorkspaceTabLaunchItems", () => {
   beforeEach(() => {
-    pluginExecutionApprovals.setDecision(SERVER_ID, "launcher-plugin", "approved");
     pluginRegistry.installCatalog(
       SERVER_ID,
       [
@@ -69,7 +68,6 @@ describe("buildPluginWorkspaceTabLaunchItems", () => {
 
   afterEach(() => {
     pluginRegistry.removeHost(SERVER_ID);
-    pluginExecutionApprovals.clearHost(SERVER_ID);
     vi.restoreAllMocks();
   });
 

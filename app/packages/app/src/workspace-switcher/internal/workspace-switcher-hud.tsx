@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   memo,
   useCallback,
@@ -389,10 +390,10 @@ const WorkspaceSwitcherRow = memo(function WorkspaceSwitcherRow({
   let backdrop: SurfaceBackdrop = "surface0";
   let rowStateStyle = null;
   if (selected) {
-    backdrop = "surfaceSelected";
+    backdrop = "surface2";
     rowStateStyle = styles.rowSelected;
   } else if (isHovered) {
-    backdrop = "surfaceHover";
+    backdrop = "surface1";
     rowStateStyle = styles.rowHovered;
   }
   const showBranch = Boolean(
@@ -541,13 +542,13 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
   },
   rowHovered: {
-    backgroundColor: theme.colors.surfaceHover,
+    backgroundColor: theme.colors.surface1,
   },
   rowSelected: {
-    backgroundColor: theme.colors.surfaceSelected,
+    backgroundColor: theme.colors.surface2,
   },
   rowPressed: {
-    backgroundColor: theme.colors.surfaceSelected,
+    backgroundColor: theme.colors.surface2,
   },
   leadingSlot: {
     width: PROJECT_ICON_SIZE,
@@ -638,7 +639,7 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 0,
   },
   keycapSelected: {
-    borderColor: theme.colors.borderFocus,
+    borderColor: theme.colors.borderAccent,
     backgroundColor: theme.colors.surface0,
   },
   keycapText: {
