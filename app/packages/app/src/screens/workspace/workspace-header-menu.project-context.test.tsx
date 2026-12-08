@@ -27,6 +27,7 @@ vi.mock("lucide-react-native", () => ({
   Copy: () => null,
   Ellipsis: () => null,
   Globe: () => null,
+  Hammer: () => null,
   Import: () => null,
   PackageSearch: () => null,
   Settings: () => null,
@@ -51,13 +52,27 @@ vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: 
 vi.mock("@/utils/host-routes", () => ({ buildSettingsHostSectionRoute: () => "/settings" }));
 vi.mock("@/screens/workspace/scripts", () => ({ useWorkspaceScriptsMenuPages: () => null }));
 vi.mock("@/plugins", () => ({ usePluginWorkspaceMenu: () => null }));
+// A workspace whose computer offers every workspace tool, so only the switch hides the entry.
+vi.mock("@/stores/session-store", () => ({
+  useSessionStore: (select: (state: unknown) => unknown) =>
+    select({
+      sessions: {
+        host: {
+          workspaces: new Map([["workspace", {}]]),
+          serverInfo: {
+            features: { workspaceBoard: true, workspaceEnvironments: true, workspaceCleanup: true },
+          },
+        },
+      },
+    }),
+}));
 vi.mock("@/features/agent-session/compare-implementations", () => ({
   ComparisonMenuItem: () => null,
 }));
 
 afterEach(cleanup);
 
-it("offers Review result and no Project context entry", () => {
+it("offers Review result and no Project context or Workspace tools entry", () => {
   const noop = () => {};
   const props = {
     normalizedServerId: "host",
@@ -76,4 +91,5 @@ it("offers Review result and no Project context entry", () => {
   render(<WorkspaceHeaderMenuDesktop {...props} />);
   expect(screen.getByTestId("workspace-header-review-packet")).toBeTruthy();
   expect(screen.queryByTestId("workspace-header-project-context")).toBeNull();
+  expect(screen.queryByTestId("workspace-header-workspace-tools")).toBeNull();
 });

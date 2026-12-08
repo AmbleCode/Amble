@@ -58,17 +58,18 @@ import { mergeResources } from "./merge";
 // main. Every locale removes the same 60 strings (the curated skill marketplace, Workspace tools,
 // failure responsibility and preview feedback screens) and adds the same 29 (search inside file
 // contents and multi-file selection). No remaining string changed.
+// Re-pinned after restoring workspace.menu.workspaceTools and workspace.tools in all ten locales.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "8e5718c2334359d92cb5aa1312bf8334b5773696d84051ced404ae74af50828c",
-  en: "b8d06f07eeaaa7762a3f2c5c069d92b0ed9738e72245f95e8f73efb3b5a48e30",
-  es: "f8e8f035595ce05e75be9420842218be787aa17a1b5c2bcad5bf8b58c899e377",
-  fr: "64de51b69f287c761f430b979c9d23c482d773a5ca34e2ab29f3bf2ecc3a386e",
-  ja: "663c7ed94030dbde165b3e04125fa7ca46240f654d3335fbb834b9bef9e13990",
-  ko: "3af904b29283e64508f2d203eb773f120cd7c27d7eb47e482536e66aa35fff69",
-  "pt-BR": "ceffa529790cf7f1a501119bf979def48827ce0664c89c593e54e35d5aff52bb",
-  ru: "4478364167b13d021be9e215b0eefa79a18f539e95991a97560a6c58d6a91d3d",
-  "zh-CN": "5763d8e92847c0baeb831411093267b896bd62c72b03ae1ff531655e5b469108",
-  uk: "e1f8ae0ea23d209707070cbcf7824909320455040ddbb7b12fdf8ff881e26324",
+  ar: "cbacd0d19e00682e8dc2ef581637756be1ee2360f6809645c575aa8330ddd7fd",
+  en: "2d90ae5ca5c25e299098d61979d178c560ef38c1f4a95815e976ead1b3c955c3",
+  es: "f87317cacbb8d3ee5189bfa60165b1321807db5910b19479abbd383c2ad6ca7c",
+  fr: "1213bf1878e59155ba10feedc18bebecc54a0227dfe30dfef8e73853bf4b0e04",
+  ja: "2b8605a534d193817bd95366fb463368ef9c4d52f8243a1d83602c799a27419d",
+  ko: "022fe95f96f346baedb4bfb7f40e5c0ecd337a2b75c51fa79f11afc1fc0b93fc",
+  "pt-BR": "07e3f22215ff19dd39972db95aa8134b11046346cb893814939516d1f5a58c69",
+  ru: "1a00355b3149465f82122cde0be5b7dbb08054459cb1c8e78ec90145abe57e1a",
+  "zh-CN": "529d594e01645cad2c794eace9beb8a6708b99aad8f58e61ee9b1a28989ce89f",
+  uk: "00a6aa4ba5c466974dd1133748bb04f923944f36b5069a701586d0f7c0a5748c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

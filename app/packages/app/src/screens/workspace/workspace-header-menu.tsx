@@ -47,6 +47,7 @@ import {
 import { usePluginWorkspaceMenu } from "@/plugins";
 import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
 import { PROJECT_CONTEXT_SHOWN } from "@/features/knowledge-and-memory/project-context/shown";
+import { WorkspaceToolsMenuItem } from "@/features/workspaces/workspace-management/menu-item";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -252,6 +253,7 @@ export function WorkspaceHeaderMenuDesktop({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" width={220} testID="workspace-header-menu">
         <WorkspaceHeaderWorkspaceActionItems {...props} />
+        <WorkspaceToolsMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -417,6 +419,7 @@ export function WorkspaceHeaderMenuMobile({
           </DropdownMenuItem>
         ) : null}
         <WorkspaceHeaderWorkspaceActionItems {...workspaceActions} />
+        <WorkspaceToolsMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <DropdownMenuSeparator />
         <DropdownMenuItem
