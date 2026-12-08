@@ -101,18 +101,25 @@ export function resolveNodeExecPath(): string {
       // electron-builder uses productName for helpers, independent of executableName.
       // Builds before the Amble rename used "Amble Helper", and before the Amble rename
       // "Amble Studio Helper".
+      // The Plugin Helper is the one signed to load plugins' native code. The Store build signs
+      // every helper alike and keeps the plain one.
       for (const name of MAC_HELPER_PRODUCT_NAMES) {
-        const helperPath = path.posix.join(
-          bundleRoot,
-          "Contents",
-          "Frameworks",
-          `${name} Helper.app`,
-          "Contents",
-          "MacOS",
-          `${name} Helper`,
-        );
-        if (existsSync(helperPath)) {
-          return helperPath;
+        const mas = (process as NodeJS.Process & { mas?: boolean }).mas === true;
+        for (const helper of mas
+          ? [`${name} Helper`]
+          : [`${name} Helper (Plugin)`, `${name} Helper`]) {
+          const helperPath = path.posix.join(
+            bundleRoot,
+            "Contents",
+            "Frameworks",
+            `${helper}.app`,
+            "Contents",
+            "MacOS",
+            helper,
+          );
+          if (existsSync(helperPath)) {
+            return helperPath;
+          }
         }
       }
     }
