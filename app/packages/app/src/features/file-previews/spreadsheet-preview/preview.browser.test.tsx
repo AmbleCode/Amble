@@ -34,6 +34,8 @@ vi.mock("@/stores/session-store", async () => {
     sessions: {
       test: {
         client: fixture,
+        agentStreamHead: new Map(),
+        agentStreamTail: new Map(),
         workspaces: new Map([["workspace", { workspaceDirectory: "/project" }]]),
         serverInfo: {
           features: {
@@ -601,6 +603,7 @@ test("ignores a late read after changing files and reports malformed workbooks",
       }),
   );
   const view = render(pane());
+  await expect.poll(() => fixture.readFile.mock.calls).toEqual([["/project", "report.xlsx"]]);
   fixture.readFile.mockRejectedValueOnce(new Error("Second file denied"));
   view.rerender(pane("private.xlsx"));
   await expect.element(page.getByText("Second file denied")).toBeVisible();
