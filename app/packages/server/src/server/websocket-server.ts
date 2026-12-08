@@ -803,7 +803,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly daemonRuntimeConfig: DaemonRuntimeConfig | undefined;
   private readonly agentManager: AgentManager;
   private readonly agentStorage: AgentStorage;
-  private readonly messageReceipts: MessageReceipts;
+  public readonly messageReceipts: MessageReceipts;
   private readonly sharedQueue: SharedPendingQueue;
   private readonly sharedQueueStaging: SharedQueueStaging;
   private readonly sharedQueueImageLifetime = new AbortController();
