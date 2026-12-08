@@ -4649,7 +4649,7 @@ d4a7c983180e4901e7a36cbeff4eb3124d0ce75181b4db218a6c9f09be753c42  app/packages/s
 af4d61860b1ad0d0c1a82f9fd023d303f04aa4d3db91eb6a34121e3df70b7e54  app/packages/server/src/server/agent/providers/mock-load-test-agent.test.ts
 4676c4a5c00ae5e5d46d7532690e81bf9d9ef12b04470881ef40b4f1f7f56734  app/packages/server/src/server/agent/providers/mock-load-test-agent.ts
 64ca8a310c443e88ffbcdca3f4c54d259520287b09cc9198bfdc6a8ddc8577db  app/packages/server/src/server/agent/providers/mock-slow-provider.ts
-206308759d0a9252e33f0d52a10d8024bd05520e73ec6a532fef35a0370a041e  app/packages/server/src/server/agent/providers/model-label.ts
+ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/server/src/server/agent/providers/model-label.ts
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
 b4b2ce6cf53f4b3261385bbdf7a68492527331fd5a93c3da8b242dc2a932d1f7  app/packages/server/src/server/agent/providers/omp/agent.diagnostic.test.ts
 b264e0ac4e98376e9545e64c3d4fd1353fd0f800a54b5fbf27f0fecd8955936c  app/packages/server/src/server/agent/providers/omp/agent.history-purpose.test.ts
@@ -4751,7 +4751,7 @@ dbe8f5784fe92cb907af5d194c00c0750d808494e3a12456cb983ca7055b2e6b  app/packages/s
 9b8dfaafca3f40aa37320dcf34dabb0143353e97c655d7c55bb7eacaebd35343  app/packages/server/src/server/agent/providers/opencode/v2/streaming.test.ts
 6dbbb4b1ab4ee1c15cd14902379ed9bd2f8590d6872ade8a5decf8c4b4b59f2e  app/packages/server/src/server/agent/providers/opencode/v2/usage.test.ts
 916707722e8f3b273c1017aea81b80d7a8feef884956a13965e3d593da4b677b  app/packages/server/src/server/agent/providers/opencode/v2/usage.ts
-f8b54c5d8af73c522dace916563d189040a819c8784a5f16d22fe2c427fda8b7  app/packages/server/src/server/agent/providers/pi/agent.test.ts
+f8d090cc06d3ba41fcee77bef9ed93950c27f0896daac9357463267afcbb785b  app/packages/server/src/server/agent/providers/pi/agent.test.ts
 0f3258467c5f7a63611096d8d231ee1c1e0488e6a1817fe50825ae45ebbccd22  app/packages/server/src/server/agent/providers/pi/cli-runtime.test.ts
 54cffec3234f5abf91d88ac7f1eb55d152199e1b5ede62494323f3e2c4087f2c  app/packages/server/src/server/agent/providers/pi/extension-ui-answer.ts
 3978c708b8090ed8702a2aaa30a9ce1a3188754d20ea04ec1a9ad28593e3ed05  app/packages/server/src/server/agent/providers/pi/extensions/child-session.ts
