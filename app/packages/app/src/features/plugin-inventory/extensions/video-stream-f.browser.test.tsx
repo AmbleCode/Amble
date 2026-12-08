@@ -9,6 +9,8 @@ import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 import { storedAssetUrls } from "./video-asset-urls.test-support";
 
+const openScreen = () => undefined;
+
 // Stream F: media bin, recording, drag and drop, projects, history and the export dialog,
 // rendered by the real panel in Chromium with the RPC layer mocked.
 
@@ -185,6 +187,7 @@ async function mount(options: { dark: boolean; compact?: boolean }) {
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />

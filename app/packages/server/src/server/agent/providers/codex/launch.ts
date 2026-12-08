@@ -10,6 +10,7 @@ import {
 import {
   createProviderEnv,
   checkProviderLaunchAvailable,
+  defaultProviderExecutableError,
   resolveProviderLaunch,
   type ProviderRuntimeSettings,
   type ResolvedProviderLaunch,
@@ -95,8 +96,13 @@ export async function resolveCodexLaunchPrefix(runtimeSettings?: ProviderRuntime
   const launch = await resolveCodexLaunch(runtimeSettings);
   const availability = await checkCodexLaunchAvailable(launch);
   if (!availability.available) {
-    throw new Error(
+    if (launch.source === "override") {
+      throw new Error(`Codex command '${launch.command}' not found`);
+    }
+    throw await defaultProviderExecutableError(
+      launch.command,
       "Codex binary not found. Install the Codex CLI (https://github.com/openai/codex) and ensure it is available in your shell PATH.",
+      () => findCodexMicrosoftStoreBinary(false),
     );
   }
   return {

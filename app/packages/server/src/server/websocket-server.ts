@@ -43,7 +43,6 @@ import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loa
 import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
 import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
-import { HOST_ROUTE_OPCODE } from "@getpaseo/protocol/binary-frames/index";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
 import {
@@ -135,7 +134,12 @@ import {
   wrapSessionMessage,
 } from "./messages.js";
 import { NetworkTunnelService } from "./network-tunnel/index.js";
-import { asUint8Array, decodeBinaryFrame } from "@getpaseo/protocol/binary-frames/index";
+import {
+  asUint8Array,
+  decodeBinaryFrame,
+  HOST_ROUTE_OPCODE,
+  PluginFrameOpcode,
+} from "@getpaseo/protocol/binary-frames/index";
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
 import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
 import {
@@ -399,6 +403,8 @@ function createFallbackWorkspaceGitSnapshot(cwd: string): WorkspaceGitRuntimeSna
       isPaseoOwnedWorktree: false,
       isDirty: null,
       baseRef: null,
+      defaultBaseRef: null,
+      baseRefBranch: null,
       aheadBehind: null,
       upstreamRef: null,
       aheadOfOrigin: null,
@@ -450,7 +456,6 @@ function createFallbackWorkspaceGitService(): WorkspaceGitService {
       return deriveProjectSlug(cwd, snapshot.git.isGit ? snapshot.git.remoteUrl : null);
     },
     resolveRepoRoot: async (cwd: string) => cwd,
-    resolveDefaultBranch: async () => "main",
     resolveRepoRemoteUrl: async () => null,
     refresh: async () => {},
     requestWorkingTreeWatch: async () => ({
@@ -807,7 +812,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly daemonRuntimeConfig: DaemonRuntimeConfig | undefined;
   private readonly agentManager: AgentManager;
   private readonly agentStorage: AgentStorage;
-  private readonly messageReceipts: MessageReceipts;
+  public readonly messageReceipts: MessageReceipts;
   private readonly sharedQueue: SharedPendingQueue;
   private readonly sharedQueueStaging: SharedQueueStaging;
   private readonly sharedQueueImageLifetime = new AbortController();
@@ -4376,16 +4381,31 @@ export class VoiceAssistantWebSocketServer {
       }
       return true;
     }
-    void Promise.resolve(activeConnection.session.handleBinaryFrame(decodedFrame, ws)).catch(
-      (error: unknown) => {
-        this.handleRawMessageError({
-          ws,
-          data: buffer,
-          error,
-          log: activeConnection.connectionLogger,
-        });
-      },
-    );
+    let handling: Promise<void>;
+    if (decodedFrame.kind === "plugin") {
+      const { frame } = decodedFrame;
+      if (frame.opcode !== PluginFrameOpcode.Input) return true;
+      handling = this.dispatchSessionMessage(ws, activeConnection, {
+        type: "session",
+        message: {
+          type: "plugin.rpc.invoke.request",
+          requestId: frame.requestId,
+          pluginId: frame.pluginId,
+          method: frame.method,
+          input: frame.payload,
+        },
+      });
+    } else {
+      handling = activeConnection.session.handleBinaryFrame(decodedFrame, ws);
+    }
+    void Promise.resolve(handling).catch((error: unknown) => {
+      this.handleRawMessageError({
+        ws,
+        data: buffer,
+        error,
+        log: activeConnection.connectionLogger,
+      });
+    });
     return true;
   }
 
@@ -4686,6 +4706,7 @@ export class VoiceAssistantWebSocketServer {
       activeConnection.connectionLogger.warn(
         {
           requestType: message.message.type,
+          ...getPluginRpcLogFields(message.message),
           durationMs: Math.round(durationMs),
           ...(timings ? { phasesMs: finishRequestTimings(timings, endedAt) } : {}),
           inflightRequests: activeConnection.session.getRuntimeMetrics().inflightRequests,
@@ -5462,6 +5483,19 @@ function stringifyCloseReason(reason: unknown): string | null {
   }
   const text = String(reason);
   return text.length > 0 ? text : null;
+}
+
+/** Every plugin RPC shares one request type; name the plugin and method so a slow one can be found. */
+function getPluginRpcLogFields(
+  message: Extract<WSInboundMessage, { type: "session" }>["message"],
+): { pluginId: string; method: string } | null {
+  if (
+    message.type === "plugin.rpc.invoke.request" ||
+    message.type === "plugin.rpc.subscribe.request"
+  ) {
+    return { pluginId: message.pluginId, method: message.method };
+  }
+  return null;
 }
 
 function getControlRpcLogInfo(

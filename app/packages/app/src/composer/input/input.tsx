@@ -88,8 +88,11 @@ import { useIosHardwareKeyboardSubmit } from "@/hooks/use-ios-hardware-keyboard-
 import { formatShortcut, type ShortcutKey } from "@/utils/format-shortcut";
 import { getShortcutOs } from "@/utils/shortcut-platform";
 import type { MessageInputKeyboardActionKind } from "@/keyboard/actions";
+import { supportsConfigurableComposerSendKeys } from "@/keyboard";
 import { isImeComposingKeyboardEvent } from "@/utils/keyboard-ime";
-import { getIsElectron, isNative, isWeb } from "@/constants/platform";
+import { getIsElectron, isWeb } from "@/constants/platform";
+import { composerMinInputHeight } from "@/constants/presentation";
+import { supportsTouchHaptics } from "@/constants/touch-timing";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useComposerKeyboardScope } from "@/composer/keyboard-scope";
 import { RenderProfile } from "@/utils/render-profiler";
@@ -249,11 +252,9 @@ export interface MessageInputRef {
   getNativeElement?: () => HTMLElement | null;
 }
 
-const MIN_INPUT_HEIGHT_MOBILE = 30;
-const MIN_INPUT_HEIGHT_DESKTOP = 46;
 const DEFAULT_MAX_INPUT_HEIGHT = 160;
 const MAX_INPUT_VIEWPORT_RATIO = 0.5;
-const MIN_INPUT_HEIGHT = isWeb ? MIN_INPUT_HEIGHT_DESKTOP : MIN_INPUT_HEIGHT_MOBILE;
+const MIN_INPUT_HEIGHT = composerMinInputHeight;
 type WebTextInputKeyPressEvent = NativeSyntheticEvent<
   TextInputKeyPressEventData & {
     metaKey?: boolean;
@@ -1906,7 +1907,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     });
 
     const handleLongPressSend = useCallback(() => {
-      if (alternateSendAction && isNative) {
+      if (alternateSendAction && supportsTouchHaptics) {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       }
       handleAlternateSendAction();
@@ -1933,12 +1934,12 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       [onSelectionChangeCallback],
     );
 
-    const shouldHandleWebKeyPress = isWeb;
-    const shouldSubmitOnEnter = isWeb && !isCompact;
+    const shouldHandleKeyPress = supportsConfigurableComposerSendKeys;
+    const shouldSubmitOnEnter = supportsConfigurableComposerSendKeys && !isCompact;
 
     const handleDesktopKeyPress = useCallback(
       (event: WebTextInputKeyPressEvent) => {
-        if (!shouldHandleWebKeyPress) return;
+        if (!shouldHandleKeyPress) return;
         handleDesktopKeyPressImpl(event, {
           onKeyPressCallback,
           input: getComposerInputSnapshot(
@@ -1958,7 +1959,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         });
       },
       [
-        shouldHandleWebKeyPress,
+        shouldHandleKeyPress,
         onKeyPressCallback,
         shouldSubmitOnEnter,
         sendShortcut,
@@ -2245,7 +2246,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             editable={!isDictating && !isRealtimeVoiceForCurrentAgent && !disabled}
             scrollEnabled={isComposerScrollEnabled}
             autoFocus={false}
-            onKeyPress={shouldHandleWebKeyPress ? handleDesktopKeyPress : undefined}
+            onKeyPress={shouldHandleKeyPress ? handleDesktopKeyPress : undefined}
             onSelectionChange={handleSelectionChange}
             onPasteImages={onPasteImages}
             onPasteError={handlePasteError}
@@ -2253,7 +2254,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             compact={isCompact}
             onRenderedLinesChange={setRenderedLines}
             focusHintVisible={isFocusHintAllowed({
-              isWeb,
+              isWeb: supportsConfigurableComposerSendKeys,
               isCompact,
               isFullscreen,
               isInputFocused,
@@ -2282,7 +2283,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         isRealtimeVoiceForCurrentAgent,
         disabled,
         isComposerScrollEnabled,
-        shouldHandleWebKeyPress,
+        shouldHandleKeyPress,
         handleDesktopKeyPress,
         handleSelectionChange,
         onPasteImages,

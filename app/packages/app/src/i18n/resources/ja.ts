@@ -203,6 +203,7 @@ export const ja: TranslationResources = {
       addFile: "ファイルをアップロード",
       addIssueOrPr: "イシューまたはPRを追加",
       addIssueOrPr_mr: "イシューまたはMRを追加",
+      attachPluginSource: "{{source}}を添付",
       dropImagesHere: "ここに画像をドロップ",
       dropFilesHere: "ここにファイルをドロップ",
       openImage: "画像添付ファイルを開く",
@@ -1494,6 +1495,8 @@ export const ja: TranslationResources = {
         select: "選択",
         archive: "アーカイブ",
         archiveWorkspace: "ワークスペースをアーカイブ",
+        markAsRead: "既読にする",
+        markAsUnread: "未読にする",
         hideFromSidebar: "サイドバーから非表示",
         archiving: "アーカイブ中...",
         hiding: "非表示にしています...",
@@ -2346,6 +2349,9 @@ export const ja: TranslationResources = {
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "このパネルを表示できません",
+    },
     draft: {
       newAgent: "新しいエージェント",
       creatingAgent: "エージェントを作成中",
@@ -3099,6 +3105,8 @@ export const ja: TranslationResources = {
         newTab: "新しいタブ",
         closeCurrentTab: "現在のタブを閉じる",
         jumpToWorkspace: "ワークスペースにジャンプ",
+        switchRecentWorkspace: "最近のワークスペースを切り替え",
+        switchRecentWorkspaceReverse: "最近のワークスペースを切り替え（逆順）",
         jumpToTab: "タブにジャンプ",
         previousWorkspace: "前のワークスペース",
         nextWorkspace: "次のワークスペース",
@@ -3719,6 +3727,18 @@ export const ja: TranslationResources = {
         saving: "保存中...",
         cancel: "キャンセル",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "最近のワークスペース",
+    empty: "最近のワークスペースはありません",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "移動",
+      jump: "ジャンプ",
+      releaseKey: "{{modifier}}を離す",
+      switch: "切り替え",
+      cancel: "キャンセル",
     },
   },
 } as const;

@@ -37,6 +37,7 @@ import {
 import { ExplorerSidebarDock } from "@/screens/workspace/explorer-sidebar";
 import { ForgeShorthandProvider } from "@/git/forge-shorthand";
 import { ExplorerFrame } from "./explorer-sidebar/frame";
+import { useExplorerActivePanelMinWidth } from "./explorer-sidebar/active-panel-min-width";
 import { WorkspaceTabDragScope } from "@/components/workspace-tab-drag-scope";
 import {
   WorkspaceComposerEditingSessionsProvider,
@@ -4363,10 +4364,22 @@ function WorkspaceScreenContent({
     </DesktopCenterColumnChrome>
   );
 
+  const explorerPane = useMemo(
+    () =>
+      workspaceLayout && explorerSidebarPaneId
+        ? findPaneById(workspaceLayout.root, explorerSidebarPaneId)
+        : null,
+    [workspaceLayout, explorerSidebarPaneId],
+  );
+  const explorerMinWidth = useExplorerActivePanelMinWidth({
+    serverId: normalizedServerId,
+    workspaceId: normalizedWorkspaceId,
+    pane: explorerPane,
+    tabs: uiTabs,
+  });
+
   const sharedExplorer = useMemo(() => {
-    if (!workspaceLayout || !explorerSidebarPaneId || !persistenceKey) return null;
-    const explorerPane = findPaneById(workspaceLayout.root, explorerSidebarPaneId);
-    if (!explorerPane) return null;
+    if (!explorerPane || !persistenceKey) return null;
     const dock = (
       <ExplorerSidebarDock
         pane={explorerPane}
@@ -4404,13 +4417,13 @@ function WorkspaceScreenContent({
         isWorkspaceActive={isRouteFocused}
         persistenceKey={persistenceKey}
         isOpen={isExplorerSidebarShowing && !desktopFocusModeEnabled}
+        minWidth={explorerMinWidth}
       >
         {dock}
       </ExplorerFrame>
     );
   }, [
-    workspaceLayout,
-    explorerSidebarPaneId,
+    explorerPane,
     persistenceKey,
     isMobile,
     handleDetachTab,
@@ -4441,6 +4454,7 @@ function WorkspaceScreenContent({
     buildDesktopPaneContentModel,
     explorerControls.dockAction,
     desktopFocusModeEnabled,
+    explorerMinWidth,
   ]);
 
   const { revealDirectory } = useFileExplorerActions({

@@ -204,6 +204,7 @@ export const fr: TranslationResources = {
       addFile: "Importer un fichier",
       addIssueOrPr: "Ajouter un ticket ou une PR",
       addIssueOrPr_mr: "Ajouter un ticket ou une MR",
+      attachPluginSource: "Joindre {{source}}",
       dropImagesHere: "Déposez des images ici",
       dropFilesHere: "Déposez des fichiers ici",
       openImage: "Ouvrir l’image jointe",
@@ -1509,6 +1510,8 @@ export const fr: TranslationResources = {
         select: "Sélectionner",
         archive: "Archiver",
         archiveWorkspace: "Archiver l’espace de travail",
+        markAsRead: "Marquer comme lu",
+        markAsUnread: "Marquer comme non lu",
         hideFromSidebar: "Masquer de la barre latérale",
         archiving: "Archivage…",
         hiding: "Masquage…",
@@ -2376,6 +2379,9 @@ export const fr: TranslationResources = {
     archiveFinishedRetry: "Réessayer ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Impossible d'afficher ce panneau",
+    },
     draft: {
       newAgent: "Nouvel agent",
       creatingAgent: "Création de l’agent",
@@ -3141,6 +3147,8 @@ export const fr: TranslationResources = {
         newTab: "Nouvel onglet",
         closeCurrentTab: "Fermer l’onglet actuel",
         jumpToWorkspace: "Aller à l’espace de travail",
+        switchRecentWorkspace: "Basculer vers un espace de travail récent",
+        switchRecentWorkspaceReverse: "Basculer vers un espace de travail récent (sens inverse)",
         jumpToTab: "Aller à l’onglet",
         previousWorkspace: "Espace de travail précédent",
         nextWorkspace: "Espace de travail suivant",
@@ -3769,6 +3777,18 @@ export const fr: TranslationResources = {
         saving: "Enregistrement…",
         cancel: "Annuler",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Espaces de travail récents",
+    empty: "Aucun espace de travail récent",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "parcourir",
+      jump: "accéder",
+      releaseKey: "Relâcher {{modifier}}",
+      switch: "ouvrir",
+      cancel: "annuler",
     },
   },
 };

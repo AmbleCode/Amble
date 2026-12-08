@@ -8,6 +8,7 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
@@ -79,6 +80,7 @@ interface ComposerTrackBarProps {
   trailingMeasure?: ReactNode;
   trailingKey?: string;
   onTrailingVisibilityChange?: (visible: boolean) => void;
+  trackViewportRef?: RefObject<View | null>;
 }
 interface ComposerTrackLayoutProps extends ComposerTrackBarProps {
   themeMeasureKey: string;
@@ -96,6 +98,7 @@ function ComposerTrackLayout({
   trailingMeasure,
   trailingKey = "",
   onTrailingVisibilityChange,
+  trackViewportRef,
   themeMeasureKey,
   gap,
 }: ComposerTrackLayoutProps): ReactElement {
@@ -141,6 +144,7 @@ function ComposerTrackLayout({
   return (
     <View style={styles.bar} dataSet={CHAT_COLUMN_RAIL_DATASET} pointerEvents="box-none">
       <View
+        ref={trackViewportRef}
         style={[
           styles.trackViewport,
           // The pinned controls are absolutely positioned, so they add no height of their own.

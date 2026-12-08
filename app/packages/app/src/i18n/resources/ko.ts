@@ -202,6 +202,7 @@ export const ko: TranslationResources = {
       addFile: "파일 업로드",
       addIssueOrPr: "이슈 또는 PR 추가",
       addIssueOrPr_mr: "이슈 또는 MR 추가",
+      attachPluginSource: "{{source}} 첨부",
       dropImagesHere: "여기에 이미지를 끌어다 놓으세요",
       dropFilesHere: "여기에 파일을 끌어다 놓으세요",
       openImage: "이미지 첨부 열기",
@@ -1486,6 +1487,8 @@ export const ko: TranslationResources = {
         select: "선택",
         archive: "보관",
         archiveWorkspace: "워크스페이스 보관",
+        markAsRead: "읽음으로 표시",
+        markAsUnread: "읽지 않음으로 표시",
         hideFromSidebar: "사이드바에서 숨기기",
         archiving: "보관하는 중...",
         hiding: "숨기는 중...",
@@ -2335,6 +2338,9 @@ export const ko: TranslationResources = {
     archiveFinishedRetry: "다시 시도 ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "이 패널을 표시할 수 없습니다",
+    },
     draft: {
       newAgent: "새 에이전트",
       creatingAgent: "에이전트 생성 중",
@@ -3085,6 +3091,8 @@ export const ko: TranslationResources = {
         newTab: "새 탭",
         closeCurrentTab: "현재 탭 닫기",
         jumpToWorkspace: "워크스페이스로 이동",
+        switchRecentWorkspace: "최근 워크스페이스 전환",
+        switchRecentWorkspaceReverse: "최근 워크스페이스 전환(역순)",
         jumpToTab: "탭으로 이동",
         previousWorkspace: "이전 워크스페이스",
         nextWorkspace: "다음 워크스페이스",
@@ -3700,6 +3708,18 @@ export const ko: TranslationResources = {
         saving: "저장하는 중...",
         cancel: "취소",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "최근 워크스페이스",
+    empty: "최근 워크스페이스 없음",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "이동",
+      jump: "바로가기",
+      releaseKey: "{{modifier}} 떼기",
+      switch: "전환",
+      cancel: "취소",
     },
   },
 };

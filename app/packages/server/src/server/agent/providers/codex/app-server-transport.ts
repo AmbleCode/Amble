@@ -345,6 +345,10 @@ export class CodexAppServerClient {
     return this.pending.size > 0 || this.activeProviderRequests > 0;
   }
 
+  isDisposed(): boolean {
+    return this.disposed;
+  }
+
   request(
     method: string,
     params?: unknown,

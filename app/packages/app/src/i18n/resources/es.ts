@@ -203,6 +203,7 @@ export const es: TranslationResources = {
       addFile: "Upload file",
       addIssueOrPr: "Agregar problema oPR",
       addIssueOrPr_mr: "Agregar problema o MR",
+      attachPluginSource: "Adjuntar {{source}}",
       dropImagesHere: "Suelta imágenes aquí",
       dropFilesHere: "Drop files here",
       openImage: "Abrir imagen adjunta",
@@ -1516,6 +1517,8 @@ export const es: TranslationResources = {
         select: "Seleccionar",
         archive: "Archivo",
         archiveWorkspace: "Archivar espacio de trabajo",
+        markAsRead: "Marcar como leído",
+        markAsUnread: "Marcar como no leído",
         hideFromSidebar: "Ocultar de la barra lateral",
         archiving: "Archivando...",
         hiding: "Ocultación...",
@@ -2379,6 +2382,9 @@ export const es: TranslationResources = {
     archiveFinishedRetry: "Reintentar ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "No se puede mostrar este panel",
+    },
     draft: {
       newAgent: "Nuevo agente",
       creatingAgent: "Agente creador",
@@ -3138,6 +3144,8 @@ export const es: TranslationResources = {
         newTab: "Nueva pestaña",
         closeCurrentTab: "Cerrar pestaña actual",
         jumpToWorkspace: "Saltar al espacio de trabajo",
+        switchRecentWorkspace: "Cambiar de espacio de trabajo reciente",
+        switchRecentWorkspaceReverse: "Cambiar de espacio de trabajo reciente (inverso)",
         jumpToTab: "Saltar a la pestaña",
         previousWorkspace: "Espacio de trabajo anterior",
         nextWorkspace: "Siguiente espacio de trabajo",
@@ -3757,6 +3765,18 @@ export const es: TranslationResources = {
         saving: "Guardando...",
         cancel: "Cancelar",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Espacios de trabajo recientes",
+    empty: "No hay espacios de trabajo recientes",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "alternar",
+      jump: "ir",
+      releaseKey: "Soltar {{modifier}}",
+      switch: "cambiar",
+      cancel: "cancelar",
     },
   },
 };

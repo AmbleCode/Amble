@@ -730,6 +730,7 @@ function ListedPluginLayout({
   categoryLabels: readonly string[];
   authorPluginCount: number;
 }) {
+  const { i18n } = useTranslation();
   const hero = (
     <>
       <View style={styles.heroHeader}>
@@ -758,7 +759,7 @@ function ListedPluginLayout({
           <Alert size="sm" variant="error" title={model.updateError} />
         </View>
       ) : null}
-      <MediaStrip urls={listingImages(listing)} />
+      <MediaStrip urls={listingImages(listing, i18n.language)} />
     </>
   );
 

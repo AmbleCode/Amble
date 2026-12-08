@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -28,6 +29,7 @@ import { runBrowserPermissionsRegression } from "./browser-permissions.electron.
 import { runSettingsMemoryRegression } from "./settings-memory.electron.mjs";
 
 import { seedPluginLinks, runPluginLinksRegression } from "./plugin-links.electron.mjs";
+import { runWorkspaceSwitcherDesktopRegression } from "./workspace-switcher.electron.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const desktopDir = path.resolve(scriptDir, "..");
@@ -1623,6 +1625,21 @@ async function main() {
       console.log("Desktop browser focus isolation regression passed.");
       return;
     }
+    if (process.env.PASEO_DESKTOP_WORKSPACE_SWITCHER_ONLY === "1") {
+      const callerAgentId = await createCallerAgent(daemonPort);
+      client = await connectBrowserToolClient(daemonPort, callerAgentId);
+      const workspaceSwitcher = await runWorkspaceSwitcherDesktopRegression({
+        page,
+        call: (name, args) => callBrowserTool(client, name, args),
+        serverId: status.serverId,
+        workspaceIds,
+        targetUrl: new URL(FOCUS_FIXTURE_PATH, target.url).toString(),
+        evaluateMain: (expression) => evaluateDesktopWindow(inspectorPort, expression),
+      });
+      writeJson(path.join(artifactDir, "result.json"), { workspaceSwitcher });
+      console.log("Desktop workspace switcher Electron regression passed.");
+      return;
+    }
     if (process.env.PASEO_DESKTOP_PLUGIN_LINKS_ONLY === "1") {
       const pluginLinks = await checkPluginLinks();
       writeJson(path.join(artifactDir, "result.json"), { pluginLinks });
@@ -1666,6 +1683,14 @@ async function main() {
       artifactDir,
     });
     const focusIsolation = await checkFocusIsolation(client, callerAgentId, typingAgent);
+    const workspaceSwitcher = await runWorkspaceSwitcherDesktopRegression({
+      page,
+      call: (name, args) => callBrowserTool(client, name, args),
+      serverId: status.serverId,
+      workspaceIds,
+      targetUrl: new URL(FOCUS_FIXTURE_PATH, target.url).toString(),
+      evaluateMain: (expression) => evaluateDesktopWindow(inspectorPort, expression),
+    });
     const permissions = await checkPermissions(client);
     const pluginLinks = await checkPluginLinks();
     const routingClient = await connectBrowserToolClient(daemonPort, typingAgent.agentId);
@@ -1684,6 +1709,7 @@ async function main() {
     writeJson(path.join(artifactDir, "result.json"), {
       ...report,
       focusIsolation,
+      workspaceSwitcher,
       permissions,
       settingsMemory,
       pluginLinks,

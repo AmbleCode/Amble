@@ -16,6 +16,10 @@ const execFileAsync = promisify(execFile);
 const execAsync = promisify(exec);
 const tscPath = createRequire(import.meta.url).resolve("typescript/bin/tsc");
 
+interface PackedArtifact {
+  files: { path: string }[];
+}
+
 async function typecheckPlugin(directory: string): Promise<void> {
   const configPath = path.join(directory, "tsconfig.json");
   try {
@@ -69,7 +73,9 @@ describe("plugin scaffold", () => {
     const { stdout } = await execAsync("npm pack --dry-run --ignore-scripts --json", {
       cwd: directory,
     });
-    const [artifact] = JSON.parse(stdout) as { files: { path: string }[] }[];
+    // npm 11 and earlier print an array of packed packages, npm 12 an object keyed by package name.
+    const packed = JSON.parse(stdout) as PackedArtifact[] | Record<string, PackedArtifact>;
+    const [artifact] = Object.values(packed);
     expect(artifact.files.map((file) => file.path)).toEqual(
       expect.arrayContaining(["OVERVIEW.md", "OVERVIEW.zh-CN.md", "amble-plugin.json"]),
     );
@@ -95,14 +101,17 @@ describe("plugin scaffold", () => {
       const cliPackageJson = JSON.parse(
         await readFile(new URL("../../../package.json", import.meta.url), "utf8"),
       ) as { version: string };
-      expect(JSON.parse(await readFile(path.join(directory, "amble-plugin.json"), "utf8"))).toEqual(
-        {
-          id: "hello-plugin",
-          $comment: expect.stringContaining('"icon": "assets/icon.png"'),
-          media: [],
-          requirements: { amble: `>=${cliPackageJson.version}` },
-        },
-      );
+      const manifest = JSON.parse(
+        await readFile(path.join(directory, "amble-plugin.json"), "utf8"),
+      ) as { id: string; $comment: string; media: unknown[]; requirements: { amble: string } };
+      expect(manifest).toEqual({
+        id: "hello-plugin",
+        $comment: expect.stringContaining('"icon": "assets/icon.png"'),
+        media: [],
+        requirements: { amble: `>=${cliPackageJson.version}` },
+      });
+      expect(manifest.$comment).toContain("Settings -> Language -> English");
+      expect(manifest.$comment).toContain("translations.<locale>.media");
       expect(JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"))).toEqual({
         name: "hello-plugin",
         private: true,

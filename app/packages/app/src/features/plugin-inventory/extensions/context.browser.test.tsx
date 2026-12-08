@@ -11,6 +11,8 @@ import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 import { Icon as HostIcon } from "@/plugins/icons";
 
+const openScreen = () => undefined;
+
 // Project the host's actual Lucide geometry onto browser SVG primitives.
 vi.mock("lucide-react-native", async () => {
   const icon = await vi.importActual<{ default: React.ElementType }>(
@@ -267,6 +269,7 @@ test.each([
             context="workspace"
             workspaceId="ws-1"
             host={HOST}
+            openScreen={openScreen}
             theme={toPluginTheme(mode === "dark" ? darkTheme : lightTheme)}
             layout={compact ? COMPACT_LAYOUT : DESKTOP_LAYOUT}
           />,
@@ -467,6 +470,7 @@ test("compact Context distinguishes unavailable, empty and failed read states wh
           context="workspace"
           workspaceId="ws-1"
           host={HOST}
+          openScreen={openScreen}
           theme={toPluginTheme(lightTheme)}
           layout={COMPACT_LAYOUT}
         />,
@@ -539,6 +543,7 @@ test("a mismatched source count keeps the retained excerpt readable without prom
           context="workspace"
           workspaceId="ws-mismatch"
           host={HOST}
+          openScreen={openScreen}
           theme={toPluginTheme(lightTheme)}
           layout={COMPACT_LAYOUT}
         />,
@@ -602,6 +607,7 @@ test("search preserves 100 near-limit excerpts while typing a nine-character que
           context="workspace"
           workspaceId="ws-full"
           host={HOST}
+          openScreen={openScreen}
           theme={toPluginTheme(darkTheme)}
           layout={DESKTOP_LAYOUT}
         />,
@@ -658,6 +664,7 @@ test("compact long excerpts remain keyboard-scrollable with enlarged text and ex
           context="workspace"
           workspaceId="ws-long"
           host={HOST}
+          openScreen={openScreen}
           theme={toPluginTheme(lightTheme)}
           layout={COMPACT_LAYOUT}
         />,

@@ -8,7 +8,7 @@ import { spawnSync as defaultSpawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { userInfo as defaultUserInfo } from "node:os";
 import { basename } from "node:path";
-import { stripAppImageRuntimeEnv } from "@getpaseo/server/process";
+import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
 import defaultLog from "electron-log/main";
 
 const DEFAULT_RESOLVE_TIMEOUT_MS = 30_000;
@@ -414,7 +414,7 @@ function resolveShellEnv({ deps, timeoutMs }: ResolveShellEnvInput): ResolvedShe
   delete shellEnv.PASEO_DESKTOP_MANAGED;
   delete shellEnv.LYRE_SUPERVISED;
   delete shellEnv.PASEO_SUPERVISED;
-  stripAppImageRuntimeEnv(shellEnv, { platform: deps.platform });
+  stripLinuxDesktopRuntimeEnv(shellEnv, { platform: deps.platform });
 
   deps.logger.info("[login-shell-env] start", {
     shell,
