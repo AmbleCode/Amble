@@ -276,10 +276,17 @@ export async function scriptAgentUsage(page: Page): Promise<AgentUsageScript> {
 export async function expectTrackingRows(details: Locator, focusable: string[]): Promise<void> {
   await expect(details.getByRole("checkbox")).toHaveCount(0);
   await expect(details.locator('[data-testid^="usage-pin-glyph"]')).toHaveCount(0);
-  const outsideButtons = await details
-    .locator("[tabindex]")
-    .evaluateAll((nodes) => nodes.filter((n) => n.getAttribute("role") !== "button").length);
-  expect(outsideButtons).toBe(0);
+  // The only other focusables are Task limits' inputs, which stay mounted, hidden, while closed.
+  const inputs = details.locator('[tabindex]:not([role="button"])');
+  const inputNames = await inputs.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("aria-label") ?? node.outerHTML),
+  );
+  expect(inputNames).toEqual([
+    "Task running time in seconds",
+    "Task reported cost stop in USD",
+    "Cost warning in USD",
+  ]);
+  for (const input of await inputs.all()) await expect(input).toBeHidden();
   // A row's name goes on with its percent and reset: "Track Claude Session in composer, 31% ...".
   const names = await details
     .locator('[data-testid^="usage-report-"] [tabindex]')
