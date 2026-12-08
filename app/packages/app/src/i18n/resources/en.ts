@@ -2482,6 +2482,11 @@ export const en = {
   },
   sidebarCallout: {
     dismiss: "Dismiss",
+    olderRelayDevice: {
+      title: "Device needs an update",
+      description:
+        "A device with an older Amble tried to connect over the relay. Update Amble on that device.",
+    },
   },
   contextWindow: {
     noData: "No context data",

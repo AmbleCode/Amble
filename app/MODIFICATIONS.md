@@ -1223,6 +1223,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/features/menu.test.ts`
 - `packages/desktop/src/features/menu.ts`
 - `packages/desktop/src/features/notifications.ts`
+- `packages/desktop/src/features/opener.test.ts`
+- `packages/desktop/src/features/opener.ts`
 - `packages/desktop/src/features/session-permissions.ts`
 - `packages/desktop/src/features/stamped-icon.ts`
 - `packages/desktop/src/integrations/cli-install/install.ts`
@@ -1346,6 +1348,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
+- `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
+- `packages/react-native-enriched-markdown/vendor-grammars.mjs`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
 - `packages/relay/src/e2ee.ts`
@@ -1580,6 +1584,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/checkout-git-utils.ts`
 - `packages/server/src/server/cli-agent-logs.test.ts`
 - `packages/server/src/server/config-environment.ts`
+- `packages/server/src/server/config-relay.test.ts`
 - `packages/server/src/server/config.test.ts`
 - `packages/server/src/server/config.ts`
 - `packages/server/src/server/connected-hosts/hosts.e2e.test.ts`
