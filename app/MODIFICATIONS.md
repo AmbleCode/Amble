@@ -172,6 +172,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/startup-dsl.ts`
 - `packages/app/e2e/support/helpers/subagents.ts`
 - `packages/app/e2e/support/helpers/usage-reports.ts`
+- `packages/app/e2e/support/helpers/usage-sidebar-item.ts`
 - `packages/app/e2e/support/helpers/with-workspace.ts`
 - `packages/app/e2e/support/helpers/workspace.ts`
 - `packages/app/e2e/support/metro-warmup.mjs`

@@ -493,7 +493,6 @@ ef412b3a16b75b6da799d015d77af17440980ca8fd77d2ecc2a1e75832903009  app/packages/a
 f8ef45524d0de67af2682763ac990bf50a87ebc465908e0604682064a0f0c541  app/packages/app/e2e/support/helpers/timeline-scroll-smoothness.ts
 c2f170e38ffd63bf08de6a834963deba6500f0b14bf8605ad96de6cab0efe854  app/packages/app/e2e/support/helpers/tool-call-gate.ts
 06eec688c1774f0612f3156d0e092e0c622acbe535499a116cbe0c6d50a8ed56  app/packages/app/e2e/support/helpers/usage-login.ts
-d006fa5b13b2379c189b8e0cc6843eb1ece1b60b257cb7c3e1a13e3e24b5871e  app/packages/app/e2e/support/helpers/usage-sidebar-item.ts
 bd05c8bae929399add9e76899b1bfcd7ddc1816da9ce44890892c8cea0acf056  app/packages/app/e2e/support/helpers/versioned-host-daemon.ts
 477a51ee000a4b5fc1fb60c1af72c0e594ea72c3a316e72d575cfa9bd7b45f78  app/packages/app/e2e/support/helpers/voice-settings.ts
 65c952b2d50b19ebfecc63cff43f0773d391ea0fde36e295eefd44bcb15eee86  app/packages/app/e2e/support/helpers/workspace-archive-undo.ts
