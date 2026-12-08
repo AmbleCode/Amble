@@ -2072,6 +2072,7 @@ fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/a
 8eb0c193e3db0117b1a646a0918a60785ee87e798870b527e03d8898a64734f3  app/packages/app/src/panels/file/state.ts
 685b41d737d97385e5a68357a3871fbb20593583ae6c3bef274018895c4c43f6  app/packages/app/src/panels/lazy-panel.browser.test.tsx
 17ee216df8e327df64f84fe5080971d8cd337a24ab6bdce4b0d97c948dcf15b4  app/packages/app/src/panels/lazy-panel.tsx
+a5e03e3cd01cd69e167def02ec9e250f2e1e879a52c72d2b7b55d66c21394966  app/packages/app/src/panels/new-tab-panel.browser.test.tsx
 1abef371665a6e3f700c9ddc69f1616718aecd463b9e7da48433816525a7c9bf  app/packages/app/src/panels/pane-context.test.ts
 8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
 4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
