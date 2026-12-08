@@ -91,7 +91,7 @@ export const ukCurrent = {
       },
     },
     plugins: {
-      gallery: { actions: { autoUpdate: "?????????? ???????????" } },
+      gallery: { actions: { autoUpdate: "Оновлювати автоматично" } },
       title: "Плагіни",
       screens: {
         open: "Відкрити",
