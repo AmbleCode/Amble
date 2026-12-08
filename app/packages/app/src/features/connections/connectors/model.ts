@@ -373,7 +373,7 @@ export function connectorPermissionKinds(definition: ConnectorDefinition): Conne
 }
 
 export function permissionTextKey(kind: ConnectorRiskKind): string {
-  return `perm_${kind}`;
+  return kind === "other" ? "perm_miscellaneous" : `perm_${kind}`;
 }
 
 const SCOPE_KEYS: Record<string, string> = {
