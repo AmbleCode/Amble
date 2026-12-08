@@ -581,14 +581,18 @@ function SidebarFooter({
               onLayout={handleRowLayout}
               testID="sidebar-footer-bottom-line"
             >
-              <View style={styles.footerHostSlot}>
-                <SidebarHostPicker
-                  label={labels.hosts}
-                  onAddHost={handleAddHost}
-                  onOpenHostSettings={handleOpenHostSettings}
-                  compact
-                />
-              </View>
+              {overflow.includes("hosts") ? (
+                <View style={styles.footerSpacer} />
+              ) : (
+                <View style={styles.footerHostSlot}>
+                  <SidebarHostPicker
+                    label={labels.hosts}
+                    onAddHost={handleAddHost}
+                    onOpenHostSettings={handleOpenHostSettings}
+                    compact
+                  />
+                </View>
+              )}
               {settingsControl}
               {addProjectControl}
               {trailingControls}

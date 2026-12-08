@@ -216,7 +216,6 @@ a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/a
 94fb013b479d856d8f356f085c4adfce250b024cc9c058dcac3f340cb4f2ee7a  app/packages/app/e2e/browser/settings-i18n.spec.ts
 648bd13290c2729c9805bbee29f8b1a504928ff19b6a2e635fed82724372ebbd  app/packages/app/e2e/browser/settings-toggle-tab-regression.spec.ts
 9783e293146b42be8dc6db8cb8a5339b08332c1385671eb49a5388b49f4d7655  app/packages/app/e2e/browser/sidebar-context-menu.spec.ts
-7a32727f210183283877aef43c196241aa29a09ad19b054ae00e7b48bd3e61f4  app/packages/app/e2e/browser/sidebar-footer-overflow.spec.ts
 e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/app/e2e/browser/sidebar-host-filter-multi.spec.ts
 590719f8c3267109131444aae1776d1634124061beacfe8994f1ec626dd53a21  app/packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts
 98cba2872d0ce084a39b020671e945076ba6fa8f2ccf5592c914d28a809be861  app/packages/app/e2e/browser/sidebar-model-b.spec.ts
@@ -225,7 +224,6 @@ e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/a
 94637784e38baf2454a101c00e0047a758fd76aa42e6514752de4c836923a1af  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
 00c79f92d78934a19725bc18631c1d221249d8c512ccb3e7c9bc34b39168c64e  app/packages/app/e2e/browser/sidebar-sort-old-daemon.spec.ts
 11498be72c2968a579a50de93313bb8c6e3b3ec600e39d1053f0c8dd684c5450  app/packages/app/e2e/browser/sidebar-title-width.spec.ts
-0c32dafe41c5f0ad6fe730600cbc7315507384a4f1a5fecf413d520907faad3a  app/packages/app/e2e/browser/sidebar-touch-laptop.spec.ts
 3400a99632d20ce6ecfe987e86c9be67b6352e52460e8fd612b69d7bb4848ce4  app/packages/app/e2e/browser/sidebar-views.spec.ts
 6e117846719a20256b5f6f2efff60a269ed5ccf1307d03371181309f4be2ed25  app/packages/app/e2e/browser/sidebar-workspace-archive-shortcut.spec.ts
 e3d8ac561cf6643b13940c8bc28a53d1368d2f47009d074fc095a7b2a5144b76  app/packages/app/e2e/browser/sidebar-workspace-mark-unread.spec.ts
@@ -477,7 +475,6 @@ e4748f8c89c467a5f11a607febeea642f488357612f96d5a07c148f409e15e3e  app/packages/a
 e9fb472f1e384973737716b202b1c31fd6b04a2840a070d9918d77281d030371  app/packages/app/e2e/support/helpers/shared-stylesheet.ts
 51dee9d707f4e8f3b91a504e2c08baeaa414bfcc1bf82fb1bc746b94a195ecfd  app/packages/app/e2e/support/helpers/sheet-layout.ts
 f66e0a3977a909c00ce5fb1658ff41db7a6bdb50d026c172069702389673bdcb  app/packages/app/e2e/support/helpers/sheet.ts
-696e5fb401cc60192c0e4774d597c0753ff313802cbbb1ea45ae94117653a11e  app/packages/app/e2e/support/helpers/sidebar-footer-overflow.ts
 68ef187e370ef1df7f67647a509568ef0ec50ed4b112e501cef9fa1d8189d00b  app/packages/app/e2e/support/helpers/sidebar-views.ts
 54e05af93da54c07cdb06e3f9001e727b4a9707da0233861806969437646b09c  app/packages/app/e2e/support/helpers/sidebar.ts
 b38eb2c76b60d51effb65fac8f184bc41329955f0ec18a23f0a0ac09b67b54da  app/packages/app/e2e/support/helpers/speech-env.ts
@@ -1175,7 +1172,6 @@ edaf900254977c1f1da406d69c1504fce8c6ab832bd983495f77fc9e755434c5  app/packages/a
 268ea4720bfa9378aaee5b27cf14243d0d6cd2d4208c57b52cb42a724b400a85  app/packages/app/src/components/sidebar-callout.test.tsx
 3b70500b2a3d65ee04fd641699ff7765a50b9802be28275a8e56d6e7a9c956f8  app/packages/app/src/components/sidebar-callout.tsx
 250113b2aea61bdabcea459b62351f1b1aed5c68b50006ddff5457af740362cc  app/packages/app/src/components/sidebar-footer-layout.test.ts
-0d243a1d5e3ab9ee860739292964fe96ee6469e182a81f05c68f35ddcf09a094  app/packages/app/src/components/sidebar-footer-layout.ts
 08f1827bfd7501fea356b817871d24b700a735cc3f478fef3f90b19a80e3cf4d  app/packages/app/src/components/sidebar-resize-handle-layout.test.ts
 acd5a06a7423494dd9531121f828290d37841fa64c7138a9c72f3a07d12cdd81  app/packages/app/src/components/sidebar-resize-handle-layout.ts
 29e04553623567b2ea7c38a3cff44b61771eb48e54ecaa74663dfb2f0cc6aea2  app/packages/app/src/components/sidebar-resize-handle.tsx

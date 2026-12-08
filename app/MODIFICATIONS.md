@@ -123,9 +123,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sessions-search-hosts.spec.ts`
 - `packages/app/e2e/browser/sessions-search.spec.ts`
 - `packages/app/e2e/browser/settings-navigation.spec.ts`
+- `packages/app/e2e/browser/sidebar-footer-overflow.spec.ts`
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
+- `packages/app/e2e/browser/sidebar-touch-laptop.spec.ts`
 - `packages/app/e2e/browser/sidebar-workspace.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
@@ -164,6 +166,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`
 - `packages/app/e2e/support/helpers/seed-client.ts`
 - `packages/app/e2e/support/helpers/settings.ts`
+- `packages/app/e2e/support/helpers/sidebar-footer-overflow.ts`
 - `packages/app/e2e/support/helpers/sidebar-nav-settings.ts`
 - `packages/app/e2e/support/helpers/spawn-node.ts`
 - `packages/app/e2e/support/helpers/startup-dsl.ts`
@@ -358,6 +361,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/settings/index.tsx`
 - `packages/app/src/components/settings/notifications-section.tsx`
 - `packages/app/src/components/settings/panel-visibility.tsx`
+- `packages/app/src/components/sidebar-footer-layout.ts`
 - `packages/app/src/components/sidebar-workspace-list.tsx`
 - `packages/app/src/components/sidebar/display-preferences/menu.tsx`
 - `packages/app/src/components/sidebar/display-preferences/model.ts`
