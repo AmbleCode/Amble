@@ -51,7 +51,6 @@ async function runClientSlashCommand(page: Page, command: "/quit" | "/clear"): P
   await expect(input).toBeEditable({ timeout: 30_000 });
   await input.fill(command);
   await expect(input).toHaveValue(command);
-  page.once("dialog", (dialog) => dialog.accept());
   await input.press("Enter");
 }
 
@@ -60,7 +59,6 @@ async function selectClientSlashCommand(page: Page, query: string, label: string
   await expect(input).toBeEditable({ timeout: 30_000 });
   await input.fill(query);
   await expect(page.getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 });
-  page.once("dialog", (dialog) => dialog.accept());
   await input.press("Enter");
 }
 
@@ -98,13 +96,13 @@ async function expectAgentArchivedInSessions(page: Page, title: string): Promise
   await expectSessionRowArchived(page, title);
 }
 
-async function cancelClientSlashCommand(page: Page, command: "/quit" | "/clear") {
-  const input = composerLocator(page);
-  await input.fill(command);
-  const dialog = page.waitForEvent("dialog");
-  page.once("dialog", (confirmation) => confirmation.dismiss());
-  await input.press("Enter");
-  expect((await dialog).message()).toContain("Archive agent?");
+function recordDialogs(page: Page): string[] {
+  const messages: string[] = [];
+  page.on("dialog", (dialog) => {
+    messages.push(dialog.message());
+    void dialog.dismiss();
+  });
+  return messages;
 }
 
 async function expectReplacementDraftMatchesPreviousSetup(page: Page): Promise<void> {
@@ -155,13 +153,15 @@ async function waitForReplacementAgentId(page: Page, oldAgentId: string): Promis
 
 test.describe("Client slash commands", () => {
   for (const command of ["/quit", "/clear"] as const) {
-    test(`cancel ${command} keeps the agent, tab and composer input`, async ({ page }) => {
-      await withOpenReadyMockAgent(page, { title: `Cancel ${command}` }, async ({ agentId }) => {
-        const input = composerLocator(page);
-        await cancelClientSlashCommand(page, command);
-        await expectWorkspaceTabVisible(page, agentId);
-        await expect(input).toHaveValue(command);
-        await expect(input).toBeEditable();
+    test(`${command} archives the agent immediately without asking`, async ({ page }) => {
+      const title = `Immediate ${command}`;
+      await withOpenReadyMockAgent(page, { title }, async ({ agentId }) => {
+        const dialogs = recordDialogs(page);
+        await runClientSlashCommand(page, command);
+        await expectWorkspaceTabHidden(page, agentId);
+        if (command === "/clear") await expect(composerLocator(page)).toHaveValue("");
+        await expectAgentArchivedInSessions(page, title);
+        expect(dialogs).toEqual([]);
       });
     });
   }
@@ -173,7 +173,7 @@ test.describe("Client slash commands", () => {
     });
   });
 
-  test("slash quit selected from autocomplete archives after confirmation", async ({ page }) => {
+  test("slash quit selected from autocomplete archives immediately", async ({ page }) => {
     await withOpenReadyMockAgent(
       page,
       { title: "Slash quit autocomplete e2e" },
