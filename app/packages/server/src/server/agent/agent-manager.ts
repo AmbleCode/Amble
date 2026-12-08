@@ -4925,7 +4925,10 @@ export class AgentManager {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    admission?: Pick<
+      AgentReloadOptions,
+      "directKeyAdmission" | "initializationAdmission" | "routingEntryOwner"
+    >,
   ): Promise<void> {
     return this.accountSwitch.continueOnRouting(agentId, start, admission);
   }
@@ -5077,6 +5080,8 @@ export class AgentManager {
       hasInFlightRun: (agentId) => manager.hasInFlightRun(agentId),
       hydrateTimelineFromProvider: (agentId) => manager.hydrateTimelineFromProvider(agentId),
       recordTimeline: (agentId, item, options) => manager.recordTimeline(agentId, item, options),
+      mayApplyOwnedRoutingEntry: (agent) =>
+        !agent.owner && !manager.workspaceShare?.isShared(agent.id),
       reloadAgentSession: (agentId, overrides, options) =>
         manager.reloadAgentSession(agentId, overrides, options),
       requireAgent: (id) => manager.requireAgent(id),

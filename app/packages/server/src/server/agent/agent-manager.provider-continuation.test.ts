@@ -36,6 +36,7 @@ const PROVIDERS: Record<
   { label: string; source: string; enabled: boolean; available: boolean; failsToStart?: boolean }
 > = {
   p0: { label: "Codex one", source: "codex", enabled: true, available: true },
+  p1: { label: "Codex alternate", source: "codex", enabled: true, available: true },
   p2: { label: "Claude two", source: "claude", enabled: true, available: true },
   p3: { label: "Disabled three", source: "gemini", enabled: false, available: true },
   p4: { label: "Offline four", source: "opencode", enabled: true, available: false },
@@ -47,6 +48,11 @@ async function fixture(
     currentMode?: string;
     modes?: Record<string, { id: string; colorTier?: string }[]>;
     routed?: boolean;
+    startSavedMode?: string;
+    nextEntry?: { provider: string; savedMode?: string };
+    shared?: boolean;
+    unavailableCatalog?: string;
+    failover?: boolean;
     instructionDelivery?: Record<string, { status: string }>;
   } = {},
 ) {
@@ -85,6 +91,15 @@ async function fixture(
               request: { id: "perm-1", provider: this.provider, kind: "tool", name: "Read file" },
               turnId,
             });
+          return;
+        }
+        if (options.failover && this.provider === "p0") {
+          this.emit({
+            type: "turn_failed",
+            provider: this.provider,
+            turnId,
+            error: "Rate limit exceeded",
+          });
           return;
         }
         this.emit({
@@ -158,6 +173,7 @@ async function fixture(
           return definition.available;
         },
         async fetchCatalog() {
+          if (options.unavailableCatalog === provider) throw new Error("unreadable catalog");
           return { models: [], modes: options.modes?.[provider] ?? [] };
         },
         async createSession(config) {
@@ -179,6 +195,7 @@ async function fixture(
         enabled: definition.enabled,
         label: definition.label,
         directKeySource: definition.source,
+        ...(provider === "p0" || provider === "p1" ? { cliAccountKey: "test-home" } : {}),
       },
     ]),
   );
@@ -203,14 +220,34 @@ async function fixture(
         }
       : {}),
   });
+  if (options.shared) manager.setWorkspaceShareAuthority({ isShared: () => true });
   if (routing) {
     routing.service.handle({
       type: "lyre.routing.list.save.request",
       requestId: "save",
       list: {
+        ...(options.failover ? { returnToTopWhenReset: false } : {}),
         entries: [
-          { id: "e1", providerId: "p0", label: "Codex one", modelId: "m0" },
-          { id: "e2", providerId: "p2", label: "Claude two", modelId: "m2" },
+          ...(options.nextEntry
+            ? [
+                {
+                  id: "next",
+                  providerId: options.nextEntry.provider,
+                  modelId: "new-model",
+                  defaultModeId: options.nextEntry.savedMode,
+                },
+              ]
+            : []),
+          {
+            id: "e1",
+            providerId: "p0",
+            label: "Codex one",
+            modelId: "m0",
+            defaultModeId: options.startSavedMode,
+          },
+          ...(options.nextEntry?.provider === "p2"
+            ? []
+            : [{ id: "e2", providerId: "p2", label: "Claude two", modelId: "m2" }]),
         ],
         allowedServices: [manager.describeRoutingConnection("p2")?.service ?? ""],
       },
@@ -264,8 +301,11 @@ async function fixture(
       hold = true;
       holdPermission = permission;
     },
-    async send(prompt = "First request") {
-      return manager.runAgent(agent.id, prompt, { clientMessageId: randomUUID() });
+    async send(prompt = "First request", routingEntryOwner?: () => boolean) {
+      return manager.runAgent(agent.id, prompt, {
+        clientMessageId: randomUUID(),
+        routingEntryOwner,
+      });
     },
   };
 }
@@ -573,4 +613,171 @@ test("a chat already on Amble Routing is not moved onto it again", async () => {
   const start = f.manager.resolveRoutingStart("priority");
   await expect(f.manager.continueOnRouting(f.agent.id, start!)).rejects.toThrow(/SAME_PROVIDER/);
   expect(f.creates).toHaveLength(1);
+});
+
+const ownerRoutingAdmission = { routingEntryOwner: () => true };
+const routingModes = [{ id: "default" }, { id: "plan" }, { id: "bypassPermissions" }];
+
+test.each(["p1", "p2"])(
+  "an owner turn moves onto %s with its saved model and mode",
+  async (provider) => {
+    const f = await fixture({
+      routed: true,
+      currentMode: "default",
+      modes: { p0: routingModes, [provider]: routingModes },
+      nextEntry: { provider, savedMode: "bypassPermissions" },
+    });
+    await f.send("Move to the preferred entry", ownerRoutingAdmission.routingEntryOwner);
+    expect(f.live()?.config).toMatchObject({
+      provider,
+      model: "new-model",
+      modeId: "bypassPermissions",
+    });
+    expect(f.creates).toHaveLength(provider === "p1" ? 1 : 2);
+  },
+);
+
+test.each([
+  { name: "planning", currentMode: "plan", expected: "plan", savedMode: "bypassPermissions" },
+  { name: "read-only", currentMode: "read-only", expected: "plan", savedMode: "bypassPermissions" },
+  { name: "removed mode", currentMode: "default", expected: "default", savedMode: "removed" },
+  { name: "no saved mode", currentMode: "default", expected: "default", savedMode: undefined },
+  {
+    name: "unknown caller",
+    currentMode: "default",
+    expected: "default",
+    savedMode: "bypassPermissions",
+    unknownCaller: true,
+  },
+  {
+    name: "shared chat",
+    currentMode: "default",
+    expected: "default",
+    savedMode: "bypassPermissions",
+    shared: true,
+  },
+])(
+  "a routing fork preserves the safe mapping for $name",
+  async ({ currentMode, expected, savedMode, unknownCaller, shared }) => {
+    const f = await fixture({
+      routed: true,
+      currentMode,
+      modes: { p0: [...routingModes, { id: "read-only" }], p2: routingModes },
+      nextEntry: { provider: "p2", savedMode },
+      shared,
+    });
+    await f.send(
+      "Move to the preferred entry",
+      unknownCaller ? undefined : ownerRoutingAdmission.routingEntryOwner,
+    );
+    expect(f.live()?.config).toMatchObject({ provider: "p2", modeId: expected });
+  },
+);
+
+test("an unreadable routing catalogue never launches a fork in the provider default", async () => {
+  const f = await fixture({
+    routed: true,
+    currentMode: "default",
+    modes: { p0: routingModes },
+    nextEntry: { provider: "p2", savedMode: "bypassPermissions" },
+    unavailableCatalog: "p2",
+  });
+  await f.send("Keep the current connection", ownerRoutingAdmission.routingEntryOwner);
+  expect(f.creates).toHaveLength(1);
+  expect(f.live()?.provider).toBe("p0");
+});
+
+test("an owner continuing on the same connection applies both saved entry settings", async () => {
+  const f = await fixture({ currentMode: "default", modes: { p0: routingModes } });
+  await f.manager.continueOnRouting(
+    f.agent.id,
+    {
+      providerId: "p0",
+      modelId: "new-model",
+      modeId: "bypassPermissions",
+      strategy: "priority",
+      enrollment: { entryId: "e1", service: "codex", strategy: "priority" },
+    },
+    ownerRoutingAdmission,
+  );
+  expect(f.live()?.config).toMatchObject({
+    provider: "p0",
+    model: "new-model",
+    modeId: "bypassPermissions",
+  });
+});
+
+test("an owner continuing across services can apply the saved entry mode", async () => {
+  const f = await fixture({
+    currentMode: "default",
+    modes: { p0: routingModes, p2: [{ id: "bypassPermissions" }] },
+  });
+  await f.manager.continueOnRouting(
+    f.agent.id,
+    {
+      providerId: "p2",
+      modelId: "new-model",
+      modeId: "bypassPermissions",
+      strategy: "priority",
+      enrollment: { entryId: "e2", service: "claude", strategy: "priority" },
+    },
+    ownerRoutingAdmission,
+  );
+  expect(f.live()?.config).toMatchObject({
+    provider: "p2",
+    model: "new-model",
+    modeId: "bypassPermissions",
+  });
+});
+
+test("staying on a routing entry preserves a manual mode change", async () => {
+  const f = await fixture({
+    routed: true,
+    currentMode: "default",
+    modes: { p0: routingModes },
+    startSavedMode: "bypassPermissions",
+  });
+  await f.manager.setAgentMode(f.agent.id, "plan", { kind: "owner-connection" });
+  await f.send("Stay on this entry", ownerRoutingAdmission.routingEntryOwner);
+  expect(f.live()?.currentModeId).toBe("plan");
+  expect(f.creates).toHaveLength(1);
+});
+
+test("an owner turn that hits a rate limit adopts the failover entry's saved settings", async () => {
+  const f = await fixture({
+    routed: true,
+    failover: true,
+    currentMode: "default",
+    modes: { p0: routingModes, p2: routingModes },
+    nextEntry: { provider: "p2", savedMode: "bypassPermissions" },
+  });
+  await f.send("Fail over during this owner turn", ownerRoutingAdmission.routingEntryOwner);
+  expect(f.live()?.config).toMatchObject({
+    provider: "p2",
+    model: "new-model",
+    modeId: "bypassPermissions",
+  });
+});
+
+test("a same-service resume maps a planning mode that the target no longer offers", async () => {
+  const f = await fixture({
+    routed: true,
+    currentMode: "plan",
+    modes: { p0: routingModes, p1: [{ id: "read-only" }, { id: "bypassPermissions" }] },
+    nextEntry: { provider: "p1", savedMode: "bypassPermissions" },
+  });
+  await f.send("Resume in a restricted mode", ownerRoutingAdmission.routingEntryOwner);
+  expect(f.live()?.config).toMatchObject({ provider: "p1", modeId: "read-only" });
+});
+
+test("continuing on the current connection keeps the baseline for an unverified caller", async () => {
+  const f = await fixture({ currentMode: "default", modes: { p0: routingModes } });
+  await f.manager.continueOnRouting(f.agent.id, {
+    providerId: "p0",
+    modelId: "new-model",
+    modeId: "bypassPermissions",
+    strategy: "priority",
+    enrollment: { entryId: "e1", service: "codex", strategy: "priority" },
+  });
+  expect(f.live()?.config).toMatchObject({ provider: "p0", model: "m0", modeId: "default" });
 });

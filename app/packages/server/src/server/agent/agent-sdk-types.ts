@@ -270,6 +270,8 @@ export interface AgentImageInputFiles {
 }
 
 export interface AgentRunOptions {
+  /** Host-only owner authority for applying routing entry settings. */
+  routingEntryOwner?: (() => boolean) | undefined;
   /** Trusted explicit full local-owner input; never a wire field or recovery substitute. */
   durableLocalOwner?: true;
   /** Host-only native operation, never a generated prompt or an account failover request. */

@@ -10,6 +10,7 @@ export type HostOnlyRunOption =
   | "notificationSource"
   | "suppressRoutineCompletion"
   | "deferSystemNotifications"
+  | "routingEntryOwner"
   | "durableLocalOwner"
   | "managedGoalContinuation"
   | "goalUserRequest"
@@ -41,6 +42,7 @@ export function providerRunOptions<T extends AgentRunOptions>(
     notificationSource: _notificationSource,
     suppressRoutineCompletion: _suppressRoutineCompletion,
     deferSystemNotifications: _deferSystemNotifications,
+    routingEntryOwner: _routingEntryOwner,
     durableLocalOwner: _durableLocalOwner,
     managedGoalContinuation: _managedGoalContinuation,
     goalUserRequest: _goalUserRequest,

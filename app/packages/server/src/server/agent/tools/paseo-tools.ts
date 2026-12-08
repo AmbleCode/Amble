@@ -311,6 +311,7 @@ import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-confi
 import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
 
 export interface PaseoToolHostDependencies {
+  routingEntryOwner?: true | undefined;
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
    * "log" logs once per name and keeps the first registration. Default: "throw" only when
@@ -2470,6 +2471,9 @@ function createToolCatalog(
       detached: resolvedArgs.detached,
       callerAgentId,
       modeActor,
+      ...(scope === "top-level" && options.routingEntryOwner
+        ? { routingEntryOwner: true as const }
+        : {}),
       callerContext,
     };
   }

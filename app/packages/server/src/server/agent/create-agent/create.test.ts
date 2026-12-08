@@ -570,3 +570,104 @@ test.each(["session", "mcp"] as const)(
     expect(createAgent.mock.calls[0]?.[2]?.labels).toEqual({ topic: "x" });
   },
 );
+
+test.each([
+  { kind: "session", owner: true, saved: "bypassPermissions", expected: "bypassPermissions" },
+  { kind: "session", owner: true, saved: "removed", expected: "default" },
+  { kind: "mcp", owner: true, saved: "bypassPermissions", expected: "bypassPermissions" },
+  { kind: "mcp", owner: true, saved: "removed", expected: "default" },
+  {
+    kind: "mcp",
+    owner: true,
+    saved: "bypassPermissions",
+    explicit: "default",
+    expected: "default",
+  },
+  { kind: "mcp", saved: "bypassPermissions", expected: undefined },
+  { kind: "mcp", parentMode: "plan", saved: "bypassPermissions", expected: "read-only" },
+  { kind: "mcp", parentMode: "read-only", saved: "bypassPermissions", expected: "plan" },
+  {
+    kind: "mcp",
+    parentMode: "plan",
+    saved: "bypassPermissions",
+    explicit: "bypassPermissions",
+    denied: true,
+  },
+] as const)("routed creation resolves entry mode for %j", async (scenario) => {
+  const modes = [
+    { id: "default" },
+    { id: "plan" },
+    { id: "read-only" },
+    { id: "bypassPermissions" },
+  ];
+  const snapshot = { id: "child", provider: "codex", cwd: process.cwd() } as ManagedAgent;
+  const parent = {
+    id: "parent",
+    provider: "claude",
+    cwd: process.cwd(),
+    currentModeId: "parentMode" in scenario ? scenario.parentMode : undefined,
+  } as ManagedAgent;
+  const createAgent = vi.fn(async () => snapshot);
+  const dependencies: Parameters<typeof createAgentCommand>[0] = {
+    agentManager: {
+      createAgent,
+      getAgent: (id: string) => (id === "parent" ? parent : snapshot),
+      resolveRoutingStart: () => ({
+        providerId: "codex",
+        modelId: "saved-model",
+        modeId: scenario.saved,
+        strategy: "priority",
+        enrollment: { entryId: "entry", service: "codex", strategy: "priority" },
+      }),
+    } as unknown as AgentManager,
+    agentStorage: {} as Parameters<typeof createAgentCommand>[0]["agentStorage"],
+    logger,
+    providerSnapshotManager: {
+      async resolveCreateConfig(input) {
+        return {
+          modeId: input.selectMode ? input.selectMode(modes) : input.requestedMode,
+          providerOptions: undefined,
+        };
+      },
+    },
+  };
+  const creation = createAgentCommand(
+    dependencies,
+    scenario.kind === "session"
+      ? {
+          kind: "session",
+          routingEntryOwner: () => scenario.owner,
+          workspaceId: "workspace",
+          config: { provider: "amble-routing", cwd: process.cwd() },
+          labels: {},
+          provisionalTitle: null,
+          firstAgentContext: { attachments: [] },
+        }
+      : {
+          kind: "mcp",
+          provider: "amble-routing",
+          routingEntryOwner: "owner" in scenario ? true : undefined,
+          mode: "explicit" in scenario ? scenario.explicit : undefined,
+          callerAgentId: "parentMode" in scenario ? parent.id : undefined,
+          workspaceId: "workspace",
+          cwd: process.cwd(),
+          title: "Routed child",
+          notifyOnFinish: false,
+        },
+  );
+  if ("denied" in scenario) {
+    await expect(creation).rejects.toThrow(/AGENT_MODE_ESCALATION_DENIED/);
+    expect(createAgent).not.toHaveBeenCalled();
+  } else {
+    await creation;
+    expect(createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: "codex",
+        model: "saved-model",
+        modeId: scenario.expected,
+      }),
+      undefined,
+      expect.objectContaining({ routing: expect.objectContaining({ entryId: "entry" }) }),
+    );
+  }
+});

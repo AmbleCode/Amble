@@ -179,11 +179,11 @@ was tried or is unavailable. The earliest reset is 3:40 PM. Your message is save
 
 ## Permission mode on a fork
 
-Mode ids differ per service, so a cross-service fork chooses the target's mode itself. The chat's
+The safe mapping selects a mode from the target service's own catalogue. The chat's
 current mode is ranked by how much it asks before acting (plan or read-only 4, ask-first 3,
 accept-edits or workspace-write 2, bypass or full access 1; an unrecognised id counts as ask-first;
 a provider's `colorTier` is used for ids the host does not know). The target's catalog is read
-before anything is closed and the **least permissive mode that is at least as restrictive** is used.
+before anything is closed and the closest mode that is at least as restrictive is used.
 If the target has no such mode, or none the host recognises, the switch is refused with
 `LYRE_ROUTING_SWITCH_FAILED` and the chat stays where it is. The provider's own default mode is
 never used. A chat with no mode set has nothing to preserve.
@@ -194,18 +194,17 @@ is the owner's explicit opt-in for exactly that case: the target's catalog must 
 must be empty, the chat then runs in the provider's own default, and the chat gets an info notice
 `LYRE_ROUTING_DEFAULT_MODE: <connection> has no permission modes, so it runs in its own default
 approvals, as you allowed for this entry.` The opt-in never applies when the catalog read failed or
-when the provider lists modes that are all looser than the chat's; those switches stay refused. A new routed chat starts in the entry
-provider's default mode, because the picker entry has no modes of its own.
+when the provider lists modes that are all looser than the chat's. A saved entry mode takes
+precedence over this opt-in.
 
 ## Starting mode per entry
 
-`AmbleRoutingEntry.defaultModeId` (optional) is the permission mode a new routed chat starts in
-when it begins on that entry. It replaces the picker's mode for **owner-session creation only**:
-`routeSessionCreation` sets it and `createAgentCommand` keeps it only if the provider's
-`listModes` still offers it, otherwise the chat starts in the provider's default. MCP, Hub and
-schedule creation never receive it, so an agent cannot gain a looser mode than its own tier through
-routing (`assertActorMayCreateWith` still governs those). Forks and `continueOnRouting` ignore it
-and keep the mapping above. Clients that predate the field ignore it and drop nothing else.
+An entry's saved permission mode applies on verified owner creation and moves onto that
+entry. A routing switch still safely maps planning or read-only mode, and staying on the
+same entry preserves manual changes. A missing saved mode uses the existing behaviour.
+If the saved mode is unavailable, a switch uses the safe mapping. Creation chooses a
+verified approval mode where available. An explicit MCP creation mode takes priority,
+subject to the existing caller checks and the planning or read-only ceiling.
 
 ## Cooldowns
 

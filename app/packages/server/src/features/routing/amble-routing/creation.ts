@@ -20,7 +20,7 @@ export interface RoutingEnrollment {
 export interface RoutingStart {
   providerId: string;
   modelId: string | undefined;
-  /** The entry's saved default permission mode; applied to owner-session creation only. */
+  /** The entry's saved default permission mode. */
   modeId?: string | undefined;
   strategy: AmbleRoutingStrategy;
   enrollment: RoutingEnrollment;
@@ -49,6 +49,7 @@ export interface RoutedCreation<T> {
   input: T;
   /** Set only when the request asked for `amble-routing`. */
   routing: RoutingEnrollment | undefined;
+  savedModeId?: string | undefined;
 }
 
 /**
@@ -122,5 +123,6 @@ export function routeMcpCreation<
       provider: start.modelId ? `${start.providerId}/${start.modelId}` : start.providerId,
     },
     routing: start.enrollment,
+    ...(start.modeId ? { savedModeId: start.modeId } : {}),
   };
 }

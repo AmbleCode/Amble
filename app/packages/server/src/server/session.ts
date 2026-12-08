@@ -2903,6 +2903,7 @@ export class Session {
             if (!start) throw new AmbleRoutingCreationError();
             this.assertRemoteProviderAllowed(start.providerId);
             return agentManager.continueOnRouting(agentId, start, {
+              routingEntryOwner: () => this.isRoutingEntryOwner(),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(start.providerId),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             });
@@ -5772,6 +5773,10 @@ export class Session {
   /** True when this session may read and edit host speech settings and local models. */
   public allowsSpeechSettings(): boolean {
     return this.hostSettings.allowsSpeechSettings();
+  }
+
+  private isRoutingEntryOwner(): boolean {
+    return this.isOwnerClient() && isLocalOwnerPrincipalId(this.principalId);
   }
 
   /** The Owner's own connection: not a plugin, a routed computer or a narrowed grant. */
@@ -9631,6 +9636,7 @@ export class Session {
         },
         {
           kind: "session",
+          routingEntryOwner: msg.callerAgentId ? undefined : () => this.isRoutingEntryOwner(),
           unattended,
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
@@ -15309,6 +15315,7 @@ export class Session {
               goalAuthorityForAgent: (targetId) =>
                 this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
               goalUserRequest: !msg.sourceAgentId,
+              routingEntryOwner: msg.sourceAgentId ? undefined : () => this.isRoutingEntryOwner(),
             },
             logger: this.sessionLogger,
           });

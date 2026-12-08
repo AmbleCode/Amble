@@ -2,8 +2,8 @@
  * Mapping a permission mode onto another service's modes when a routed chat forks to it.
  *
  * Mode ids are service-specific, so the closest equivalent is chosen by how much the mode asks
- * before acting. A switch must never leave the chat with fewer approvals than it had, and must
- * never fall back to the service's own default (which may be broader).
+ * before acting. The safe mapping preserves the current approval level without relying on the
+ * target service's default.
  */
 export interface ModeCandidate {
   id: string;
