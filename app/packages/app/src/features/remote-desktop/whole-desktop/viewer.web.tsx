@@ -40,6 +40,16 @@ import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
 import { styles } from "./styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
+import {
+  DesktopKeyBar,
+  DesktopKeyboardTools,
+  type KeyboardToolSender,
+  type KeyboardToolsAdmission,
+  type KeyboardToolsLauncherState,
+} from "./keyboard-tools";
+import { createViewerKeyboardInput, type ViewerKeyboardInput } from "./keyboard-tools/viewer-input";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { useDesktopKeyBarChoice } from "./keyboard-tools/key-bar-preference";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
 import { useDesktopAgentReturnAction, useDesktopAgentReturnScope } from "./agent-return-web";
@@ -657,6 +667,8 @@ interface DesktopViewerProps {
   source?: DesktopSource | null;
   panelInstanceId?: string;
   embedded?: boolean;
+  /** The computer's operating system, when known: a Mac pastes with Command. */
+  hostPlatform?: string | null;
   onScreenChange?: (screenId: string) => void;
   onRouteChange?: (mode: "native" | "legacy", screenId?: string) => void;
 }
@@ -686,6 +698,7 @@ function DesktopViewerForHost({
   viewerClient,
   source,
   panelInstanceId,
+  hostPlatform,
   onScreenChange,
   stopBeforeOpen,
 }: DesktopViewerForHostProps) {
@@ -712,8 +725,11 @@ function DesktopViewerForHost({
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
+    setShowKeyboardTools,
   } = useDesktopViewerViewingPreferences(serverId);
+  const compactViewer = useIsCompactFormFactor();
   const {
+    showKeyboardTools,
     fit,
     zoom,
     pointerMode,
@@ -734,6 +750,9 @@ function DesktopViewerForHost({
   const root = useRef<View>(null);
   const stopOwnedSession = useRef<() => Promise<void>>(async () => {});
   const setInputSuspended = useRef<(suspended: boolean) => void>(() => {});
+  // The one place that can hand a key to this viewer's input route; the key bar and the
+  // Keyboard tools sheet reach the host only through it.
+  const keyboardInput = useRef<ViewerKeyboardInput | null>(null);
   const [fullscreenActive, setFullscreenActive] = useState(false);
   const [showFullscreenHint, setShowFullscreenHint] = useState(false);
   const nativeVideo = useRef<HTMLVideoElement | null>(null);
@@ -1011,6 +1030,7 @@ function DesktopViewerForHost({
       if (stopPromise) return stopPromise;
       disposed = true;
       if (nativeSessionOwner.current?.owner === effectOwner) nativeSessionOwner.current = null;
+      if (keyboardInput.current?.owner === effectOwner) keyboardInput.current = null;
       if (reportSessionOwner.current?.owner === effectOwner)
         reportSessionOwner.current.ended = true;
       if (qualityOwner.current === effectOwner) qualityOwner.current = null;
@@ -1048,6 +1068,7 @@ function DesktopViewerForHost({
       terminal = true;
       calibration?.dispose();
       if (nativeSessionOwner.current?.owner === effectOwner) nativeSessionOwner.current = null;
+      if (keyboardInput.current?.owner === effectOwner) keyboardInput.current = null;
       if (reportSessionOwner.current?.owner === effectOwner)
         reportSessionOwner.current.ended = true;
       setNativeSessionId(null);
@@ -1367,6 +1388,20 @@ function DesktopViewerForHost({
             return;
           routeInput(mapInput(event));
         };
+        const keyInputAdmitted = () =>
+          !disposed &&
+          !terminal &&
+          currentEffectOwner.current === effectOwner &&
+          panelActiveRef.current &&
+          liveReported &&
+          mediaConnected &&
+          inputDetachers.length > 0;
+        keyboardInput.current = createViewerKeyboardInput({
+          owner: effectOwner,
+          generation: `${serverId}:${session.sessionId}`,
+          admitted: keyInputAdmitted,
+          route: sendNativeInput,
+        });
         const attachInput = () => {
           if (
             disposed ||
@@ -1685,6 +1720,72 @@ function DesktopViewerForHost({
     onReconnect: reconnectBitrate,
     onApplied: saveLiveBitrate,
   });
+  const keyBar = useDesktopKeyBarChoice({
+    hostId: serverId,
+    compact: compactViewer,
+    optIn: showKeyboardTools,
+  });
+  const keyboardGeneration =
+    ownsNativeSession && protocol === "native" && nativeSessionId
+      ? `${serverId}:${nativeSessionId}`
+      : null;
+  const keyboardAdmission = useMemo<KeyboardToolsAdmission>(
+    () => ({
+      generation: keyboardGeneration,
+      connected,
+      controlAllowed: control && controlAllowed,
+      ready: keyBar.enabled && live && panelActive && clientActive && !fullscreenActive,
+    }),
+    [
+      keyboardGeneration,
+      connected,
+      control,
+      controlAllowed,
+      keyBar.enabled,
+      live,
+      panelActive,
+      clientActive,
+      fullscreenActive,
+    ],
+  );
+  const keyboardAdmissionRef = useRef(keyboardAdmission);
+  keyboardAdmissionRef.current = keyboardAdmission;
+  const getKeyboardAdmission = useCallback((): KeyboardToolsAdmission => {
+    const current = keyboardAdmissionRef.current;
+    const input = keyboardInput.current;
+    const currentGeneration = input?.generation ?? null;
+    return {
+      ...current,
+      generation: currentGeneration,
+      ready:
+        current.ready && Boolean(input?.admitted()) && currentGeneration === current.generation,
+    };
+  }, []);
+  const sendKeyboardKey = useCallback<KeyboardToolSender>(
+    (event, generation) => keyboardInput.current?.send(event, generation) ?? false,
+    [],
+  );
+  // A tap on the bar moves focus off the video; give it back so a hardware keyboard keeps working.
+  const returnFocusToVideo = useCallback(() => nativeVideo.current?.focus(), []);
+  const renderKeyBar = useCallback(
+    ({ open, expanded }: KeyboardToolsLauncherState) => (
+      <DesktopKeyBar
+        admission={keyboardAdmission}
+        getAdmission={getKeyboardAdmission}
+        sendKey={sendKeyboardKey}
+        expanded={expanded}
+        onOpenTools={open}
+        onKeySent={returnFocusToVideo}
+        hostPlatform={hostPlatform}
+      />
+    ),
+    [keyboardAdmission, getKeyboardAdmission, sendKeyboardKey, returnFocusToVideo, hostPlatform],
+  );
+  const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } = keyBar;
+  const toggleKeyboardTools = useCallback(() => {
+    if (keyBarByDefault) toggleKeyBarDefault();
+    else setShowKeyboardTools((value) => !value);
+  }, [keyBarByDefault, toggleKeyBarDefault, setShowKeyboardTools]);
   const toggleControl = useCallback(() => setControl((value) => !value), []);
   const toggleLocalCursor = useCallback(
     () => setShowLocalCursor((value) => !value),
@@ -2020,6 +2121,11 @@ function DesktopViewerForHost({
                       setSwapMouseButtons={setSwapMouseButtons}
                       setReverseScrolling={setReverseScrolling}
                     />
+                    {keyBar.byDefault && protocol === "native" && control && (
+                      <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
+                        Show keyboard tools
+                      </DropdownMenuItem>
+                    )}
                     {pointerMode === "trackpad" && (
                       <TrackpadSensitivityControl
                         value={viewingPreference.trackpadSensitivity}
@@ -2273,6 +2379,21 @@ function DesktopViewerForHost({
           onDrag={toggleTrackpadDrag}
         />
       )}
+      <DesktopKeyboardTools
+        visible={
+          keyBar.enabled &&
+          protocol === "native" &&
+          control &&
+          live &&
+          panelActive &&
+          !fullscreenActive
+        }
+        admission={keyboardAdmission}
+        getAdmission={getKeyboardAdmission}
+        sendKey={sendKeyboardKey}
+        shortcutModifier={hostPlatform === "macos" ? "Meta" : undefined}
+        launcher={renderKeyBar}
+      />
       <FullscreenExitEdges
         active={fullscreenActive && panelActive}
         scopeKey={JSON.stringify([viewingKey, nativeSessionId, fullscreenActive, panelActive])}
