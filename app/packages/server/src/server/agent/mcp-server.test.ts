@@ -1099,6 +1099,7 @@ describe("browser MCP tools", () => {
           agentId: "agent-1",
           cwd: REPO_CWD,
           workspaceId: BROWSER_WORKSPACE_ID,
+          source: "agent-tool",
           command: { command: "list_tabs", args: {} },
         },
       ]);
@@ -1166,6 +1167,7 @@ describe("browser MCP tools", () => {
           agentId: "agent-1",
           cwd: REPO_CWD,
           workspaceId: BROWSER_WORKSPACE_ID,
+          source: "agent-tool",
           command: {
             command: "screenshot",
             args: {
@@ -1331,6 +1333,7 @@ describe("browser MCP tools", () => {
       agentId: "agent-1",
       cwd: REPO_CWD,
       workspaceId: BROWSER_WORKSPACE_ID,
+      source: "agent-tool",
       command: { command: "list_tabs", args: {} },
     });
     expect(response.content).toEqual([
