@@ -525,9 +525,7 @@ test("playback loops the in/out range", async () => {
   const base = fixtureDocument();
   serve({ ...base, range: { in: 1, out: 2 } });
   await mount();
-  await act(async () => {
-    await page.getByRole("button", { name: "Play", exact: true }).click();
-  });
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect.poll(playheadSeconds).toBeGreaterThan(0.9);
   const seen = [playheadSeconds()];
   const playhead = allByLabelPrefix("Playhead ")[0]!;
@@ -543,9 +541,7 @@ test("playback loops the in/out range", async () => {
         timeout: 3500,
       })
       .toBe(true);
-    await act(async () => {
-      await page.getByRole("button", { name: "Pause", exact: true }).click();
-    });
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
     expect(Math.max(...seen)).toBeLessThan(2.5);
     expect(Math.min(...seen)).toBeGreaterThan(0.9);
   } finally {
