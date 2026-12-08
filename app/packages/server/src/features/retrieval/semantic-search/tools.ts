@@ -29,7 +29,7 @@ export function registerSemanticSearchToolsInScope(
     {
       title: "Semantic project search",
       description:
-        "Search an explicitly enabled local project index. Optional mode hybrid combines exact identifiers, paths/text and semantic vectors; exact makes no query embedding request; absent mode preserves semantic-only retrieval. Returns current authorized source with path, lines and revision. Disabled/setup/partial/provider failures are explicit; never configures or indexes. Ask the user to open Project context > Semantic search for explicit setup/indexing. Scores rank results, not confidence or proof of completeness.",
+        "Search an explicitly enabled local project index. Optional mode hybrid combines exact identifiers, paths/text and semantic vectors; exact makes no query embedding request; absent mode preserves semantic-only retrieval. Returns current authorized source with path, lines and revision. Disabled/setup/partial/provider failures are explicit; never configures or indexes. Setup and indexing need the user's explicit action; this app version shows no screen for them, so say so. Scores rank results, not confidence or proof of completeness.",
       inputSchema: ToolInput,
     },
     async (input, context) => {
