@@ -1,0 +1,81 @@
+import type { AgentRunOptions } from "../../../server/agent/agent-sdk-types.js";
+
+/** What is kept on disk about a sender, so the checks still run after a host restart. */
+export interface QueuedSender {
+  /** A paired device's principal. Absent for this computer's own owner. */
+  principalId?: string;
+  reasoningSummary?: "auto" | "none";
+}
+
+/** Far more than any queue holds; the oldest fall back to what is on disk. */
+export const MAX_LIVE_SENDERS = 500;
+
+/**
+ * Gives a queued message's turn the options a direct send would have had. While the host stays
+ * up the sending session builds them; after a restart what was kept on disk is used.
+ */
+export function createQueuedTurnOptions(input: {
+  readSender(agentId: string, messageId: string): Promise<QueuedSender | undefined>;
+  /** Throws when a paired sender may no longer run a turn on this chat. */
+  assertSenderAllowed(agentId: string, principalId: string): void;
+}) {
+  const live = new Map<string, () => AgentRunOptions>();
+  const keyOf = (agentId: string, messageId: string) => `${agentId}\n${messageId}`;
+
+  async function optionsFor(
+    agentId: string,
+    messageId: string,
+  ): Promise<AgentRunOptions | undefined> {
+    const build = live.get(keyOf(agentId, messageId));
+    if (build) return build();
+    const sender = await input.readSender(agentId, messageId);
+    if (!sender) return undefined;
+    const { principalId, reasoningSummary } = sender;
+    return {
+      goalUserRequest: true,
+      ...(reasoningSummary ? { reasoningSummary } : {}),
+      ...(principalId
+        ? {
+            restartPrincipalId: principalId,
+            assertCanRun: () => input.assertSenderAllowed(agentId, principalId),
+          }
+        : {}),
+    };
+  }
+
+  return {
+    remember(agentId: string, messageId: string, build: () => AgentRunOptions): void {
+      live.set(keyOf(agentId, messageId), build);
+      for (const oldest of live.keys()) {
+        if (live.size <= MAX_LIVE_SENDERS) break;
+        live.delete(oldest);
+      }
+    },
+
+    /** The options for one turn carrying these messages. Every sender's check applies. */
+    async forBatch(agentId: string, messageIds: readonly string[]): Promise<AgentRunOptions> {
+      const found: AgentRunOptions[] = [];
+      for (const messageId of messageIds) {
+        const options = await optionsFor(agentId, messageId);
+        if (options) found.push(options);
+      }
+      const [first] = found;
+      if (!first) return {};
+      const guards = found.flatMap((options) => options.assertCanRun ?? []);
+      const paired = found.find((options) => options.restartPrincipalId);
+      const merged: AgentRunOptions = { ...first };
+      if (paired) {
+        merged.restartPrincipalId = paired.restartPrincipalId;
+        delete merged.durableLocalOwner;
+      }
+      if (guards.length > 0) {
+        merged.assertCanRun = () => {
+          for (const guard of guards) guard();
+        };
+      }
+      return merged;
+    },
+  };
+}
+
+export type QueuedTurnOptions = ReturnType<typeof createQueuedTurnOptions>;

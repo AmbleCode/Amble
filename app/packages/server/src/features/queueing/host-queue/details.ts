@@ -9,7 +9,12 @@ export const MAX_KEPT_DETAILS = 500;
 const DetailsSchema = QueuedMessageDetailsSchema.pick({
   deviceName: true,
   editedBy: true,
-}).extend({ editedAt: z.string().optional() });
+}).extend({
+  editedAt: z.string().optional(),
+  // Kept for the host only; never sent to clients.
+  principalId: z.string().optional(),
+  reasoningSummary: z.enum(["auto", "none"]).optional(),
+});
 
 const FileSchema = z.array(
   z.object({ agentId: z.string(), messageId: z.string(), details: DetailsSchema }),

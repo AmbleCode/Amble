@@ -76,7 +76,12 @@ import {
   createQueuedMessageDetails,
   type QueuedMessageDetailsStore,
 } from "../features/queueing/host-queue/details.js";
+import { assertRemoteTurnAuthority } from "../features/models/model-lending/remote-turn-authority.js";
 import { createQueueRetry } from "../features/queueing/host-queue/retry.js";
+import {
+  createQueuedTurnOptions,
+  type QueuedTurnOptions,
+} from "../features/queueing/host-queue/turn-options.js";
 import { queuedRunOptions } from "../features/queueing/host-queue/task-mode.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
 import {
@@ -810,6 +815,7 @@ export class VoiceAssistantWebSocketServer {
   readonly agentMessages: AgentMessageDelivery;
   private readonly queueRetry: ReturnType<typeof createQueueRetry>;
   readonly queuedDetails: QueuedMessageDetailsStore;
+  readonly queuedTurns: QueuedTurnOptions;
   /** Synced agent queues. Callers evict an agent's partition when it is archived or deleted. */
   readonly agentQueue: AgentQueueBackend;
   private readonly creationService: CreationService;
@@ -1084,6 +1090,24 @@ export class VoiceAssistantWebSocketServer {
       join(paseoHome, "queued-message-details.json"),
       (err) => this.logger.warn({ err }, "Failed to keep queued message details"),
     );
+    this.queuedTurns = createQueuedTurnOptions({
+      readSender: async (agentId, messageId) => {
+        const kept = await this.queuedDetails.read(agentId, messageId);
+        if (!kept?.principalId && !kept?.reasoningSummary) return undefined;
+        return { principalId: kept.principalId, reasoningSummary: kept.reasoningSummary };
+      },
+      assertSenderAllowed: (agentId, principalId) =>
+        assertRemoteTurnAuthority({
+          provider: agentManager.getAgent(agentId)?.config.provider,
+          definition: (id) =>
+            this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[id],
+          principalId,
+          revalidate: this.revalidatePrincipal,
+          admittedToManage:
+            this.revalidatePrincipal?.(principalId)?.permissions.includes("daemon.manage") === true,
+          hubExecution: false,
+        }),
+    });
     this.agentMessages = createAgentMessageDelivery({
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
       paseoHome,
@@ -1150,6 +1174,9 @@ export class VoiceAssistantWebSocketServer {
           unarchive: batch.unarchive,
           logger: this.logger,
         };
+        const senderOptions = await this.queuedTurns.forBatch(batch.recipientId, batch.messageIds);
+        // A switch starts its own turn, so the senders are checked before the chat moves.
+        if (batch.providerSwitch) senderOptions.assertCanRun?.();
         const dispatch = batch.providerSwitch
           ? await runQueuedProviderSwitch({
               ...send,
@@ -1163,6 +1190,7 @@ export class VoiceAssistantWebSocketServer {
               runOptions: {
                 clientMessageId: batch.messageIds[0],
                 ...queuedRunOptions(batch.prompt),
+                ...senderOptions,
               },
             });
         if (dispatch.disposition === "turn_started")
@@ -1181,7 +1209,15 @@ export class VoiceAssistantWebSocketServer {
     });
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
-      describe: (agentId, messageId) => this.queuedDetails.read(agentId, messageId),
+      describe: async (agentId, messageId) => {
+        const kept = await this.queuedDetails.read(agentId, messageId);
+        if (!kept) return undefined;
+        const { deviceName, editedBy, editedAt } = kept;
+        return {
+          ...(deviceName ? { deviceName } : {}),
+          ...(editedBy ? { editedBy, editedAt } : {}),
+        };
+      },
       onError: (err, { agentId }) =>
         this.logger.error({ err, agentId }, "Failed to emit agent queue update"),
     });
@@ -2958,6 +2994,7 @@ export class VoiceAssistantWebSocketServer {
       messageReceipts: this.messageReceipts,
       agentMessages: this.agentMessages,
       queuedDetails: this.queuedDetails,
+      queuedTurns: this.queuedTurns,
       agentQueue: this.agentQueue,
       creationService: this.creationService,
       projectRegistry: this.projectRegistry,

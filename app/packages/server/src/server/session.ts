@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
+import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
 import { readQueuedImage } from "../features/queueing/host-queue/image.js";
 import {
   allowsFileTransfer as fileTransferAllowed,
@@ -926,6 +927,7 @@ export interface SessionOptions {
   messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   agentMessages: AgentMessageDelivery;
   queuedDetails?: QueuedMessageDetailsStore;
+  queuedTurns?: QueuedTurnOptions;
   agentQueue?: AgentQueueBackend;
   creationService: Pick<CreationService, "create" | "subscribe">;
   projectRegistry: ProjectRegistry;
@@ -2126,6 +2128,7 @@ export class Session {
   private readonly messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   private readonly agentMessages: AgentMessageDelivery;
   private readonly queuedDetails: QueuedMessageDetailsStore | undefined;
+  private readonly queuedTurns: QueuedTurnOptions | undefined;
   private readonly agentQueue: AgentQueueBackend;
   private readonly ownsAgentQueue: boolean;
   private readonly createAgentLifecycleDispatch: CreateAgentLifecycleDispatch;
@@ -2224,6 +2227,7 @@ export class Session {
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
     this.queuedDetails = options.queuedDetails;
+    this.queuedTurns = options.queuedTurns;
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
     this.creationService = options.creationService;
@@ -15131,6 +15135,7 @@ export class Session {
       request,
       admit: async () => {
         await this.prepareAgentMessage(agentId, msg.text);
+        if (msg.messageId) await this.keepQueuedSender(agentId, msg.messageId, {});
         const receipt = await this.agentMessages.enqueue({
           recipientId: agentId,
           messageId: msg.messageId,
@@ -15147,6 +15152,56 @@ export class Session {
         });
       },
     });
+  }
+
+  /** Remembers who queued a message, for its row and for the turn that will carry it. */
+  private async keepQueuedSender(
+    agentId: string,
+    messageId: string,
+    msg: Partial<
+      Pick<
+        Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
+        "queuedMessage" | "reasoningSummary"
+      >
+    >,
+  ): Promise<void> {
+    const { deviceName, editedBy } = msg.queuedMessage ?? {};
+    const { reasoningSummary } = msg;
+    const paired =
+      this.isRemote && !isLocalOwnerPrincipalId(this.principalId) ? this.principalId : undefined;
+    const kept = {
+      ...(deviceName ? { deviceName } : {}),
+      ...(editedBy ? { editedBy, editedAt: new Date().toISOString() } : {}),
+      ...(reasoningSummary ? { reasoningSummary } : {}),
+      ...(paired ? { principalId: paired } : {}),
+    };
+    if (Object.keys(kept).length > 0) await this.queuedDetails?.record(agentId, messageId, kept);
+    this.queuedTurns?.remember(agentId, messageId, () =>
+      this.queuedTurnOptions(agentId, reasoningSummary),
+    );
+  }
+
+  /** What a direct send would give the turn, built when the queued turn starts. */
+  private queuedTurnOptions(
+    agentId: string,
+    reasoningSummary: AgentRunOptions["reasoningSummary"],
+  ): AgentRunOptions {
+    const options: AgentRunOptions = {
+      ...this.remoteTurnRunOptions(agentId),
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
+      goalUserRequest: true,
+      ...(reasoningSummary ? { reasoningSummary } : {}),
+    };
+    // The rest only a still-connected session can vouch for; the message is delivered either way.
+    if (this.isCleanedUp) return options;
+    return {
+      ...options,
+      imageValidationSignal: this.imageValidationSignal(),
+      imageInputOwnershipSignal: this.imageValidationSignal(),
+      resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
+      goalAuthorityForAgent: (targetId) =>
+        this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
+    };
   }
 
   /** What a queued message saves: images a client sent inline become uploaded files. */
@@ -15238,20 +15293,15 @@ export class Session {
         | { messageId: string; activeTurnBehavior: AgentMessageBehavior; guidance: string }
         | undefined;
       const enqueue = async () => {
+        const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
           await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
-          if (msg.messageId && msg.queuedMessage) {
-            const { deviceName, editedBy } = msg.queuedMessage;
-            await this.queuedDetails?.record(agentId, msg.messageId, {
-              ...(deviceName ? { deviceName } : {}),
-              ...(editedBy ? { editedBy, editedAt: new Date().toISOString() } : {}),
-            });
-          }
+          await this.keepQueuedSender(agentId, queuedId, msg);
         }
         const receipt = await this.agentMessages.enqueue({
           recipientId: agentId,
-          messageId: msg.messageId,
+          messageId: queuedId,
           fingerprint,
           text: msg.text,
           attachments: await this.queuedAttachments(msg),
