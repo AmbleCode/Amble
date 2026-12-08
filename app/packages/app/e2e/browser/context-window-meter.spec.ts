@@ -462,7 +462,8 @@ test("context details support keyboard entry and dismiss when the viewport moves
   await page.setViewportSize(DESKTOP);
   await openAgent(page, agent);
   await submitMessageWithButton(page, "withhold synthetic user message until interrupted");
-  const stop = page.getByRole("button", { name: /stop|cancel/i }).first();
+  // Exact name: the open details have a Task limits button that also says "stop".
+  const stop = page.getByRole("button", { name: /^(stop|canceling) agent$/i });
   await expect(stop).toBeVisible();
   const [claude] = claudeAndCodexReports();
   usage.answerNext([onPersonalLogin(claude!)]);
@@ -510,7 +511,8 @@ test("context details stay open while the chat streams", async ({ page }) => {
     await openAgentRoute(page, session);
     await expectComposerVisible(page);
     await submitMessageWithButton(page, "Stream while the context details are open.");
-    const stop = page.getByRole("button", { name: /stop|cancel/i }).first();
+    // Exact name: the open details have a Task limits button that also says "stop".
+    const stop = page.getByRole("button", { name: /^(stop|canceling) agent$/i });
     await expect(stop).toBeVisible();
     const details = await pressContextWindowMeter(page, /^Context window/);
     await expect(stop).toBeVisible();
