@@ -82,6 +82,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/background-reconnect.spec.ts`
 - `packages/app/e2e/browser/changes-first-edit.spec.ts`
 - `packages/app/e2e/browser/changes-pane.spec.ts`
+- `packages/app/e2e/browser/chat-outline.spec.ts`
 - `packages/app/e2e/browser/claude-workflow-subagent.real.spec.ts`
 - `packages/app/e2e/browser/client-slash-commands.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`

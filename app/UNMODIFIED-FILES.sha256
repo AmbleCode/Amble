@@ -87,7 +87,6 @@ c306f7db64a7cabcfc6ff4d489c9684a312b2eb2ac3f9dcc2a8cb66f0621239b  app/packages/a
 10ffc21f43c5bb40600c4988e9bdd41a96e1867ec1019b757f182a0a54081057  app/packages/app/e2e/browser/builtin-plugin-settings.spec.ts
 c713d09019240cab2dce79d81baa7639fbaad311ac8c0737f688161ccbf90806  app/packages/app/e2e/browser/changes-shortcut-placement.spec.ts
 fe6bc179fc701f1728a4009ac18d268c21bea48486c9ecb01e1e11cca384ea8b  app/packages/app/e2e/browser/chat-find.spec.ts
-05e750980dfd2d59d8429af74fdf0fc713ea931c9a9922ede6b5cb44b2e24449  app/packages/app/e2e/browser/chat-outline.spec.ts
 54ce0439fce71306cf4facc73d3c221aee010a714a993efbc3d1592735a1f576  app/packages/app/e2e/browser/claude-workflow-project-inspection.real.spec.ts
 ed69651d135699b59eb7a70dba3b364ac386fc3e1d806282ed25445433bdfbbb  app/packages/app/e2e/browser/codex-plan-approval.spec.ts
 e5688c010eb507c10f6e274b17aeb1a0bea8a7d0699ebec167bdca86e6ae0115  app/packages/app/e2e/browser/codex-speed.spec.ts
