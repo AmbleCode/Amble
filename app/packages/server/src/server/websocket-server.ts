@@ -3632,6 +3632,8 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(dangerousCommandPolicy): the owner can read and switch the dangerous-command
         // check from this computer's Settings; absent means no switch on older hosts.
         dangerousCommandPolicy: true,
+        // COMPAT(agentProtections): the owner can read and switch what agents may do.
+        agentProtections: true,
         // COMPAT(containerInventory): the host can list the machine's running Docker/Podman containers.
         containerInventory: true,
         // COMPAT(hostApps): the owner-facing stream-app picker can only browse hosts that list apps.

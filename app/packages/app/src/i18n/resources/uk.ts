@@ -49,6 +49,7 @@ import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
 import { dangerousCommandsResources } from "./dangerous-commands";
+import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
@@ -152,6 +153,7 @@ const ukBase = {
   credentialPool: credentialPoolResources["uk"],
   heartbeatTiming: heartbeatTimingResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
+  agentProtections: agentProtectionsResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
   executionLocation: executionLocationResources["uk"],
   ambleRouting: ambleRoutingResources["uk"],

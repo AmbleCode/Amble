@@ -3311,7 +3311,7 @@ describe("create_agent MCP tool", () => {
 
     try {
       const parent = await agentManager.createAgent(
-        { provider: "claude", cwd: existingCwd },
+        { provider: "claude", cwd: existingCwd, modeId: "bypassPermissions" },
         undefined,
         { workspaceId: "wks_parent" },
       );
@@ -3370,13 +3370,25 @@ describe("create_agent MCP tool", () => {
     });
 
     const tool = registeredTool(server, "create_agent");
+    await expect(
+      tool.handler({
+        ...detachedCurrentWorkspace(),
+        title: "Detached",
+        provider: "codex/gpt-5.4",
+        initialPrompt: "Take over",
+        labels: {
+          [PARENT_AGENT_ID_LABEL]: "spoofed-parent",
+          source: "handoff",
+        },
+      }),
+    ).rejects.toThrow(/labels Amble manages/);
+
     await tool.handler({
       ...detachedCurrentWorkspace(),
       title: "Detached",
       provider: "codex/gpt-5.4",
       initialPrompt: "Take over",
       labels: {
-        [PARENT_AGENT_ID_LABEL]: "spoofed-parent",
         source: "handoff",
       },
     });
@@ -4927,7 +4939,7 @@ describe("send_agent_prompt MCP tool", () => {
 
     try {
       const parent = await agentManager.createAgent(
-        { provider: "claude", cwd: existingCwd },
+        { provider: "claude", cwd: existingCwd, modeId: "bypassPermissions" },
         undefined,
         { workspaceId: "wks_parent" },
       );
@@ -5515,7 +5527,7 @@ describe("finish notifications for a child that ends its turn with work pending"
       logger,
     });
     const parent = await agentManager.createAgent(
-      { provider: "claude", cwd: existingCwd },
+      { provider: "claude", cwd: existingCwd, modeId: "bypassPermissions" },
       undefined,
       { workspaceId: "wks_parent" },
     );
@@ -6264,9 +6276,27 @@ describe("account switch MCP tools", () => {
     expect(managerSpies.continueOnProvider).not.toHaveBeenCalled();
   });
 
-  it("moves another agent through the same-chat Fork operation", async () => {
+  it("refuses to move an agent the caller did not start", async () => {
     const { server, managerSpies } = await setup({ callerAgentId: "caller-1" });
     managerSpies.getAgent.mockImplementation((id: string) => ({ ...agent(), id }));
+
+    await expect(
+      registeredTool(server, "switch_agent_account").handler({
+        agentId: "agent-1",
+        provider: "codex",
+        model: "gpt-5.4",
+      }),
+    ).rejects.toThrow(/descendant agent/);
+    expect(managerSpies.continueOnProvider).not.toHaveBeenCalled();
+  });
+
+  it("moves another agent through the same-chat Fork operation", async () => {
+    const { server, managerSpies } = await setup({ callerAgentId: "caller-1" });
+    managerSpies.getAgent.mockImplementation((id: string) => ({
+      ...agent(),
+      id,
+      labels: id === "agent-1" ? { [PARENT_AGENT_ID_LABEL]: "caller-1" } : {},
+    }));
 
     const response = await registeredTool(server, "switch_agent_account").handler({
       agentId: "agent-1",
@@ -8768,7 +8798,7 @@ describe("local durable finish subscription MCP wiring", () => {
         const child = await manager.createAgent(
           { provider: "codex", cwd: existingCwd },
           undefined,
-          { workspaceId: "wks_parent" },
+          { workspaceId: "wks_parent", labels: { [PARENT_AGENT_ID_LABEL]: parent.id } },
         );
         const server = await createAgentMcpServer({
           agentManager: manager,

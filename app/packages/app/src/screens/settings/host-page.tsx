@@ -55,6 +55,7 @@ import {
 } from "@/runtime/host-runtime";
 import { HostOptionsCard } from "./host-options-card";
 import { HostPermissionOptionsCard } from "./host-permission-options";
+import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
 import {
@@ -485,6 +486,8 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostOptionsCard serverId={serverId} />
 
       <HostPermissionOptionsCard serverId={serverId} />
+
+      <AgentProtectionsSettingsSection serverId={serverId} />
 
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 

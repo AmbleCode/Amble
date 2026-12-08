@@ -57,6 +57,8 @@ export interface AgentAccountSwitchOptions {
   ): void;
   manager: SwitchManager;
   callerAgentId?: string;
+  /** Refuses a target the caller may not manage. */
+  assertMayManage?: (agentId: string) => Promise<void>;
   ensureLoaded(agentId: string): Promise<AccountSwitchTarget>;
   listProviders(): Promise<AccountSwitchProvider[]>;
   logger: pino.Logger;
@@ -265,6 +267,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
       model?: string;
     }) => {
       const agentId = resolveTarget(requested);
+      await options.assertMayManage?.(agentId);
       await options.ensureLoaded(agentId);
       try {
         if (agentId === callerAgentId && manager.hasInFlightRun(agentId)) {

@@ -12,6 +12,7 @@ import { ko as paseoKo } from "@/i18n/resources/ko";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
@@ -38,6 +39,7 @@ export const koDelta = {
   shareIn: shareInResources["ko"],
   sharedChat: sharedChatResources["ko"],
   dangerousCommands: dangerousCommandsResources["ko"],
+  agentProtections: agentProtectionsResources["ko"],
   credentialPool: credentialPoolResources["ko"],
   heartbeatTiming: heartbeatTimingResources.ko,
   projectRemovalSchedules: projectRemovalSchedulesResources["ko"],

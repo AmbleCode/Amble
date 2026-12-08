@@ -12,6 +12,7 @@ import { es as paseoEs } from "@/i18n/resources/es";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
@@ -38,6 +39,7 @@ export const esDelta = {
   shareIn: shareInResources["es"],
   sharedChat: sharedChatResources["es"],
   dangerousCommands: dangerousCommandsResources["es"],
+  agentProtections: agentProtectionsResources["es"],
   credentialPool: credentialPoolResources["es"],
   heartbeatTiming: heartbeatTimingResources.es,
   projectRemovalSchedules: projectRemovalSchedulesResources["es"],

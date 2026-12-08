@@ -30,13 +30,21 @@ import {
   type AgentCreateConfigParent,
   type AgentMode,
   type AgentModelDefinition,
+  type AgentOptionControl,
   type AgentProvider,
+  type AgentSessionConfig,
   type FetchCatalogOptions,
   type ProviderSnapshotEntry,
   type ProviderCatalog as AgentProviderCatalog,
   type ProviderRefreshContext,
   type ProviderUsageEnvironment,
 } from "./agent-sdk-types.js";
+import {
+  classifyModePrivilege,
+  isDefaultAgentCreateConfigUnattended,
+  mergeAgentModeMetadata,
+  type AgentModePrivilege,
+} from "./create-agent-mode.js";
 import { ProviderCatalogCache } from "./provider-catalog-cache.js";
 import {
   raceProviderRefreshAbort,
@@ -1019,6 +1027,57 @@ export class ProviderSnapshotManager {
   async listModes(input: ProviderSnapshotProviderOptions): Promise<AgentMode[]> {
     const entry = await this.getReadyProvider(input);
     return entry.modes ?? [];
+  }
+
+  /**
+   * How much freedom a mode and its options give, for the agent caller policy. Everything here is
+   * read only by that policy: how create settings are resolved is unchanged.
+   */
+  classifyMode(input: {
+    provider: AgentProvider;
+    cwd: string;
+    modeId: string | null;
+    providerOptions?: ProviderOptions;
+    controls?: AgentOptionControl[];
+    availableModes?: readonly AgentMode[];
+    useDefaultModeFallback?: boolean;
+  }): AgentModePrivilege {
+    const definition = this.generation.definitions[input.provider];
+    const snapshotTarget = resolveProviderSnapshotTarget(input.cwd);
+    const snapshotModes = this.targets
+      .get(snapshotTarget.snapshotCwd)
+      ?.snapshot.records.find(({ entry }) => entry.provider === input.provider)?.entry.modes;
+    const availableModes = mergeAgentModeMetadata(
+      input.availableModes,
+      mergeAgentModeMetadata(snapshotModes, definition?.modes),
+    );
+    const config: AgentSessionConfig = {
+      provider: input.provider,
+      cwd: input.cwd,
+      ...(input.modeId ? { modeId: input.modeId } : {}),
+      ...(input.providerOptions ? { providerOptions: input.providerOptions } : {}),
+    };
+    const unattendedInput = {
+      modeId: input.modeId,
+      config,
+      controls: input.controls,
+      availableModes,
+    };
+    const isUnattended =
+      (definition
+        ? definition.isCreateConfigUnattended(unattendedInput)
+        : isDefaultAgentCreateConfigUnattended(unattendedInput)) ||
+      // Codex options that stop asking or leave the sandbox count as unattended.
+      ((definition?.derivedFromProviderId ?? input.provider) === "codex" &&
+        (input.providerOptions?.approval_policy === "never" ||
+          input.providerOptions?.sandbox_mode === "danger-full-access"));
+    return classifyModePrivilege({
+      provider: input.provider,
+      modeId: input.modeId,
+      isUnattended,
+      availableModes,
+      defaultModeId: input.useDefaultModeFallback ? definition?.defaultModeId : undefined,
+    });
   }
 
   async resolveDefaultModel(input: ResolveDefaultModelOptions): Promise<string | undefined> {

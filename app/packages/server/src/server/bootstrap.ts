@@ -393,6 +393,10 @@ import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer } from "./agent/mcp-server.js";
 import {
+  currentAgentProtections,
+  loadAgentProtections,
+} from "../features/safety/agent-protections/index.js";
+import {
   createPaseoToolCatalog,
   createPaseoAgentToolManifest,
   type PaseoToolHostDependencies,
@@ -1031,6 +1035,8 @@ async function assemblePaseoDaemon({
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
   const daemonVersion = config.daemonVersion ?? resolveDaemonVersion(import.meta.url);
   const initialMutableConfig = createInitialMutableDaemonConfig(config);
+  // Read before any agent tool can ask, so a saved choice applies from the first call.
+  await loadAgentProtections(config.paseoHome);
   let localSpeech: ReturnType<typeof createSpeechService> | null = null;
   const configuredVoice = createConfiguredManagedVoice(config);
   const managedVoice = createVoiceInputRuntime({
@@ -3532,6 +3538,7 @@ async function assemblePaseoDaemon({
       if (!wsServer) throw new Error("Daemon is not accepting host operations");
       return wsServer.toolHosts();
     },
+    agentProtections: () => currentAgentProtections(config.paseoHome),
     agentManager,
     agentStorage,
     chatUnloading: {

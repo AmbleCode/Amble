@@ -12,6 +12,7 @@ import { z } from "zod";
 import { ensureValidJson } from "../../../server/json-utils.js";
 import type { PaseoToolDefinition } from "../../../server/agent/tools/types.js";
 import type { CrossHostAgentBridge } from "../cross-host-agent-bridge/index.js";
+import type { AgentProtectionGate } from "../../safety/agent-protections/index.js";
 import type { ConnectedCliAgentService } from "../../providers/connected-cli-agents/index.js";
 import {
   resolveSendableSourceFile,
@@ -30,6 +31,7 @@ export interface CrossHostAgentToolCaller {
   workspaceId?: string;
   cwd?: string;
   provider: string;
+  currentModeId?: string | null;
 }
 
 export interface CrossHostAgentToolsPort {
@@ -38,6 +40,8 @@ export interface CrossHostAgentToolsPort {
   resolveCaller: () => CrossHostAgentToolCaller | null | undefined;
   /** Enforces the calling agent's own tier before a request reaches the other computer. */
   assertMayCreate: (input: { provider: string; modeId?: string }) => void;
+  /** The Owner's agent protections; may add the settings the request must be sent with. */
+  checkRequest?: AgentProtectionGate["checkCrossHostRequest"];
 }
 
 export interface CrossHostAgentToolsScope {
@@ -136,9 +140,10 @@ export function registerCrossHostAgentToolsInScope(
         provider: input.provider ?? caller.provider,
         modeId: input.settings?.modeId,
       });
+      const request = port.checkRequest ? await port.checkRequest(input, caller) : input;
       const result = await port.bridge.requestAgent(
         CrossHostAgentRequestSchema.parse({
-          ...input,
+          ...request,
           requestId: input.requestId ?? randomUUID(),
         }),
         { agentId: callerAgentId, workspaceId: caller.workspaceId },
