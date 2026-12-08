@@ -306,12 +306,14 @@ test("phone V1 keeps the saved project choice visible but unavailable beside wor
 
 function expectWithin(element: Element, boundary: DOMRect) {
   const box = element.getBoundingClientRect();
+  // Names the element and both boxes, for layouts that differ between platforms.
+  const where = `${element.outerHTML.slice(0, 200)} box=${JSON.stringify(box)} within=${JSON.stringify(boundary)}`;
   expect(box.width).toBeGreaterThan(0);
   expect(box.height).toBeGreaterThan(0);
-  expect(box.left).toBeGreaterThanOrEqual(boundary.left - 1);
-  expect(box.right).toBeLessThanOrEqual(boundary.right + 1);
-  expect(box.top).toBeGreaterThanOrEqual(boundary.top - 1);
-  expect(box.bottom).toBeLessThanOrEqual(boundary.bottom + 1);
+  expect(box.left, where).toBeGreaterThanOrEqual(boundary.left - 1);
+  expect(box.right, where).toBeLessThanOrEqual(boundary.right + 1);
+  expect(box.top, where).toBeGreaterThanOrEqual(boundary.top - 1);
+  expect(box.bottom, where).toBeLessThanOrEqual(boundary.bottom + 1);
 }
 
 async function expectPreviewMenuFits(selectedName: string, longName: string) {

@@ -152,8 +152,14 @@ for (const [mode, width, height] of [
     await expect.element(page.getByTestId("attachment-lightbox")).toBeVisible();
     expect(document.querySelector('[aria-modal="true"]')).toBe(modal);
     expect(fixture.readFile).toHaveBeenCalledWith("C:/project", `output/picker-${mode}.png`);
-    const image = document.querySelector('[data-testid="attachment-lightbox-image"] img')!;
-    await expect.poll(() => (image as HTMLImageElement).naturalWidth).toBe(390);
+    // The lightbox can be visible a frame before its image element exists.
+    await expect
+      .poll(
+        () =>
+          document.querySelector<HTMLImageElement>('[data-testid="attachment-lightbox-image"] img')
+            ?.naturalWidth,
+      )
+      .toBe(390);
     const close = page.getByTestId("attachment-lightbox-close");
     await page.getByTestId("attachment-lightbox-canvas").hover();
     await expect.element(close).toBeVisible();
