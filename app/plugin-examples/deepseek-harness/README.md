@@ -1,6 +1,6 @@
 # DeepSeek Harness provider (optional preview)
 
-This server-only Amble (formerly Amble) plugin registers DeepSeek Harness through `runAcpProvider`.
+This server-only Amble plugin registers DeepSeek Harness through `runAcpProvider`.
 Use an Amble host containing the resume-only ACP fix from this integration. The manifest's
 `>=0.10.0` foundation range is not evidence that a different host includes that fix.
 The example is not builtin, automatically installed or enabled.
