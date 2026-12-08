@@ -543,6 +543,12 @@ for (const theme of ["light", "dark"] as const)
       const visibleControls = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].filter(
         (control) => control.getBoundingClientRect().height > 0,
       );
+      for (const button of dialog.querySelectorAll<HTMLElement>(
+        '[data-testid^="design-context-add-"]',
+      ))
+        expect(button.getBoundingClientRect().right, button.dataset.testid).toBeLessThanOrEqual(
+          button.parentElement!.getBoundingClientRect().right + 1,
+        );
       for (const control of visibleControls) {
         const rect = control.getBoundingClientRect();
         const name = control.outerHTML.slice(0, 400);
