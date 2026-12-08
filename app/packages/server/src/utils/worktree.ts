@@ -2507,10 +2507,14 @@ async function adoptPluginWorktree(
   const resolvedBaseRef =
     changeRequestRemote &&
     (source.kind === "checkout-change-request" || source.kind === "checkout-github-pr")
-      ? ((await resolveRemoteBranchBaseRef(cwd, {
-          remote: changeRequestRemote,
-          branch: source.baseRefName,
-        }, runGitCommand)) ?? undefined)
+      ? ((await resolveRemoteBranchBaseRef(
+          cwd,
+          {
+            remote: changeRequestRemote,
+            branch: source.baseRefName,
+          },
+          runGitCommand,
+        )) ?? undefined)
       : undefined;
   const metadata = await resolveWorktreeMetadata({ cwd, source, branchName, resolvedBaseRef });
   await writePaseoWorktreeMetadata(normalizedPath, {
@@ -2830,7 +2834,8 @@ async function prepareWorktreeBranchOffAtRepositoryRoot(
   source: Extract<WorktreeSource, { kind: "branch-off" }>,
   previous?: PreparedWorktreeBranchOff,
 ): Promise<PreparedWorktreeBranchOff> {
-  const baseRef = previous?.baseRef ?? (await resolveBaseRefInput(cwd, source.baseBranch, runGitCommand));
+  const baseRef =
+    previous?.baseRef ?? (await resolveBaseRefInput(cwd, source.baseBranch, runGitCommand));
   const branchExists = await localBranchExists(cwd, source.branchName);
   const checkoutRef = branchExists ? source.branchName : (source.startPoint ?? baseRef);
   if (!previous) {
@@ -2937,10 +2942,14 @@ async function resolveWorktreeSourcePlan({
           source,
           branchName: localBranchName,
           resolvedBaseRef:
-            (await resolveRemoteBranchBaseRef(cwd, {
-              remote: servingRemote,
-              branch: source.baseRefName,
-            }, runGitCommand)) ?? undefined,
+            (await resolveRemoteBranchBaseRef(
+              cwd,
+              {
+                remote: servingRemote,
+                branch: source.baseRefName,
+              },
+              runGitCommand,
+            )) ?? undefined,
         });
         return {
           branchName: localBranchName,

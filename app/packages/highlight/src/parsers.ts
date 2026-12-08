@@ -87,24 +87,26 @@ const dockerfileLanguage = legacy(() => dockerFile);
 // Console transcript support (only `$ ` prompt lines are highlighted) contains Apache-2.0 work
 // by keefeere (Chechulin Serhii). Modified by Amble. The plain shell and Dockerfile languages
 // are defined above.
-const consoleLanguage = once(() => StreamLanguage.define({
-  startState(indentUnit) {
-    return { command: false, indentUnit, shellState: shell.startState?.(indentUnit) };
-  },
-  token(stream, state) {
-    if (stream.sol()) {
-      state.command = Boolean(stream.match(/^[ \t]*\$(?:[ \t]+|$)/));
-      // Each prompt starts a new command; output must not inherit shell string state.
-      state.shellState = shell.startState?.(state.indentUnit);
-      if (state.command) return null;
-    }
-    if (!state.command) {
-      stream.skipToEnd();
-      return null;
-    }
-    return shell.token(stream, state.shellState);
-  },
-}));
+const consoleLanguage = once(() =>
+  StreamLanguage.define({
+    startState(indentUnit) {
+      return { command: false, indentUnit, shellState: shell.startState?.(indentUnit) };
+    },
+    token(stream, state) {
+      if (stream.sol()) {
+        state.command = Boolean(stream.match(/^[ \t]*\$(?:[ \t]+|$)/));
+        // Each prompt starts a new command; output must not inherit shell string state.
+        state.shellState = shell.startState?.(state.indentUnit);
+        if (state.command) return null;
+      }
+      if (!state.command) {
+        stream.skipToEnd();
+        return null;
+      }
+      return shell.token(stream, state.shellState);
+    },
+  }),
+);
 const diffLanguage = legacy(() => ({
   ...diff,
   token(stream, state) {

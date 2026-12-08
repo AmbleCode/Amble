@@ -8,8 +8,10 @@ const modelsDir = path.resolve("/profiles/Zoë 語/models");
 describe("enterSherpaModelsDir", () => {
   it("moves into the models folder and returns the path below it", () => {
     const visited: string[] = [];
-    const result = enterSherpaModelsDir(modelsDir, path.join(modelsDir, "stt", "tokens.txt"), (dir) =>
-      visited.push(dir),
+    const result = enterSherpaModelsDir(
+      modelsDir,
+      path.join(modelsDir, "stt", "tokens.txt"),
+      (dir) => visited.push(dir),
     );
 
     expect(result).toBe(path.join("stt", "tokens.txt"));

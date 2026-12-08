@@ -741,7 +741,10 @@ export function AdaptiveModalSheet(props: AdaptiveModalSheetProps) {
   // A web portal escapes its hidden panel. Unmount its presentation in the inactive commit
   // so a chat that freezes on the next commit cannot strand the overlay above another screen.
   return !dismissesWithPanel || panelActive ? (
-    <AdaptiveModalSheetPresentation {...props} onDismiss={dismissesWithPanel ? finishDismissal : onDismiss} />
+    <AdaptiveModalSheetPresentation
+      {...props}
+      onDismiss={dismissesWithPanel ? finishDismissal : onDismiss}
+    />
   ) : null;
 }
 
