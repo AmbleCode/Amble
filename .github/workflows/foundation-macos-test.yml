@@ -273,9 +273,9 @@ jobs:
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
           release="$GITHUB_WORKSPACE/app/packages/desktop/release"
-          export LYRE_ASC_KEY="$APPLE_API_KEY"
-          export LYRE_ASC_KEY_ID="$APPLE_API_KEY_ID"
-          export LYRE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
+          export AMBLE_ASC_KEY="$APPLE_API_KEY"
+          export AMBLE_ASC_KEY_ID="$APPLE_API_KEY_ID"
+          export AMBLE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
           node scripts/notarize-macos-artifacts.mjs \
             --app "$release/$app_directory/Lyre Foundation.app" \
             --zip "$release/Amble-$version-$EXPECTED_ARCH.zip" \

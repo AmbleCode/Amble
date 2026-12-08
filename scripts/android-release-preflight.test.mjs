@@ -326,3 +326,12 @@ test('the macOS legal audit requires the same notices as the other desktop audit
   const listed = mac.split('const names = [')[1].split('].sort();')[0];
   assert.deepEqual(listed.split(',').map((name) => name.slice(1, -1)).sort(), [...legalNames].sort());
 });
+
+test('the macOS notarization step hands over the key under names the script reads', () => {
+  const workflow = readFileSync('.github/workflows/foundation-macos-test.yml', 'utf8');
+  const script = readFileSync('scripts/notarize-macos-artifacts.mjs', 'utf8');
+  const resolver = script.slice(script.indexOf('function resolveInputs'), script.indexOf('function requireFile'));
+  const exported = [...workflow.matchAll(/export ([A-Z_]*ASC_[A-Z_]+)=/g)].map((match) => match[1]);
+  assert.equal(exported.length, 3);
+  for (const name of exported) assert.ok(resolver.includes(`'${name}'`), `${name} is not read`);
+});
