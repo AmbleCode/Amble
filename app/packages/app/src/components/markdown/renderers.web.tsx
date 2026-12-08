@@ -20,6 +20,8 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { AssistantFileLinkMenu } from "@/assistant-file-links";
 import { MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE } from "@/assistant-selection-copy/markup";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { getIsElectron } from "@/constants/platform";
+import { isHttpUrl } from "@/utils/http-url";
 import { isSafeMarkdownLink } from "./link-safety";
 import { useForgeShorthand } from "@/git/forge-shorthand";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -133,8 +135,17 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
     anchorProps.onClick?.(event);
   });
   const onAuxClick = useStableEvent((event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
     event.stopPropagation();
+    // A middle-click on a web address is the browser's own to handle. The desktop app allows
+    // no new window, so there it opens the way a click does. Every other link stays put.
+    if (event.button === 1 && isHttpUrl(forgeUrl ?? anchorProps.href)) {
+      if (getIsElectron()) {
+        event.preventDefault();
+        anchorProps.onClick?.(event);
+      }
+      return;
+    }
+    event.preventDefault();
   });
   // Selection copy pastes a link the app recognized as the text the reply showed.
   const recognized = isRecognizedLink(link);
