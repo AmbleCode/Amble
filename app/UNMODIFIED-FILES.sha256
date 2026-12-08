@@ -3790,7 +3790,6 @@ c996aed3008fcf4fe848abd322dce77e8ef69c82f8879b0316c01b034700a3fe  app/packages/r
 4f0e7f033e9afe4fd5a8695eb991a3c48e7b3cbda4d09d5aa2e783f8dc7382ed  app/packages/react-native-enriched-markdown/cpp/highlight/HighlightGrammars.hpp
 cd2d22d281dc072e1c0bc439a4c76e5e1dc2f099866780ab1a4134c5799d11ba  app/packages/react-native-enriched-markdown/cpp/highlight/code_highlight_podspec.rb
 881d9f9b8b993744002b6ca513eb3fdd93233fa40549bcfd75ee07d2662d8fbb  app/packages/react-native-enriched-markdown/cpp/highlight/gen-registry.mjs
-ee678fcfea9b00dd315c52d2a6e0f997d7ba6e6574cba70c053eacb8989c451b  app/packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json
 2ce8a6eac17e26e64e9b63df0312ea1495242f8687c27e7ab9d909c14e3976fe  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_queries.h
 d052ab3bea7053b919ef62af97a5806ce530c05873af642c8d9441f37c42c414  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_registry.cpp
 cc1e582b0fee28e885dc29502b2576922249a9a13dd775f13ffcae9ac542e618  app/packages/react-native-enriched-markdown/cpp/md4c/md4c.c
@@ -4380,7 +4379,6 @@ bbcdf03e251d2fb454bc4ead49b27c9f762f5f8433191a31bbbda5057621ee99  app/packages/r
 1ff734034d1328fdc390709b34c8c1f8335406e0cb5649c69151edb24952ccd3  app/packages/react-native-enriched-markdown/src/web/utils.ts
 4e56f35e90572d1669e7dfa792b813e07a49bca346600cb37f377ae6d9a63fdb  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.d.ts
 04e3c5b69dbff6a870b56c216b15b19326a57b7545e1086d7d7b5846b3a315b8  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.js
-ddf28f7f9e8cebb993075fb6938745419118499dd4b6001273e9624ef20cbc19  app/packages/react-native-enriched-markdown/vendor-grammars.mjs
 e3c1f06b68890cacb07c009a6c7d6b487d0f753d756b48ced8d0b6ee87ea7d81  app/packages/react-native-enriched-markdown/vendor-ratex.mjs
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/relay/LICENSE
 74d69461af9727aa3fb70b37ee50ae54e467e1eebf26fb0356453557094137e7  app/packages/relay/src/base64.ts

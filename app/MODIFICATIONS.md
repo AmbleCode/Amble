@@ -1346,6 +1346,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
+- `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
+- `packages/react-native-enriched-markdown/vendor-grammars.mjs`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
 - `packages/relay/src/e2ee.ts`
