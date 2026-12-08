@@ -290,7 +290,7 @@ a2d43fabcfa49a3b48a74fc1bc8ae02dd84a07ead4f96a3263ab086a65644e28  app/packages/a
 42a67415b10bf56c07e5093cc47dba502b984e3cc54236e71078af41453b3fe7  app/packages/app/e2e/browser/workspace-scripts-menu-resize.spec.ts
 c5a41abd786bbcdb2b6b0da7c804a9ffb3935e2d12ba81302b55cdc0d0925b93  app/packages/app/e2e/browser/workspace-setup-runtime.spec.ts
 80c19fafb27bb78e37675363c6501d739dfed095d53f4f282871ef0cd6aa02a2  app/packages/app/e2e/browser/workspace-setup-streaming.spec.ts
-db67a327379e3f56126f59acea003412861bb94439ff2f1ccce90b84f462e10b  app/packages/app/e2e/browser/workspace-split-header.spec.ts
+cd0776791a4539c2e1dbd789a7d8c78336775c53819e2090171f7735b8d12cde  app/packages/app/e2e/browser/workspace-split-header.spec.ts
 9ec2a20a9d21e40d8834634af5c464222832359d573b3671efe07f3291e53505  app/packages/app/e2e/browser/workspace-switcher.spec.ts
 db49b9326dc3783b2c82d8d23eda3629e683b2ffab3992ef3fbc4f162379ddc6  app/packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
