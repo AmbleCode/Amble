@@ -191,6 +191,9 @@ jobs:
               fi ;;
             app-e2e-*)
               n=${SUITE##*-}
+              # A cold web bundle takes about two minutes on these runners, the default limit of each
+              # warm-up request, so some shards ran no tests (48008933790). This bounds setup only.
+              export E2E_METRO_WARMUP_TIMEOUT_MS=300000
               # Playwright's own sharding. Retries stay off: CI reports first-attempt results, so a
               # flaky spec is a failure to fix, not a pass on the second try.
               if [ -n "${E2E_SPEC:-}" ]; then
