@@ -1,23 +1,31 @@
 import { useEffect } from "react";
 
 /**
- * Where an edited message came from, so queueing it again puts it back there. It lives only as
- * long as the edit: sending, queueing or emptying the composer ends it.
+ * What an edit of a queued message remembers, so queueing it again puts it back where it was and
+ * says who edited it. It lives only as long as the edit: sending, queueing or emptying the
+ * composer ends it.
  */
-const places = new Map<string, string>();
+export interface EditPlace {
+  /** The row it goes back in front of; the end of the queue when it was last. */
+  insertBeforeId?: string;
+  /** The device that first queued it. */
+  deviceName?: string;
+}
+
+const places = new Map<string, EditPlace>();
 
 const keyOf = (serverId: string, agentId: string) => `${serverId}\n${agentId}`;
 
 export function rememberEditPlace(
   serverId: string,
   agentId: string,
-  insertBeforeId: string | undefined,
+  place: EditPlace | undefined,
 ): void {
-  if (insertBeforeId) places.set(keyOf(serverId, agentId), insertBeforeId);
+  if (place) places.set(keyOf(serverId, agentId), place);
   else places.delete(keyOf(serverId, agentId));
 }
 
-export function takeEditPlace(serverId: string, agentId: string): string | undefined {
+export function takeEditPlace(serverId: string, agentId: string): EditPlace | undefined {
   const key = keyOf(serverId, agentId);
   const place = places.get(key);
   places.delete(key);
@@ -31,8 +39,30 @@ export function useForgetEditPlace(serverId: string, agentId: string, empty: boo
   }, [agentId, empty, serverId]);
 }
 
-/** The id of the row after this one, which an edit of it goes back in front of. */
-export function rowAfter(rows: readonly { id: string }[], id: string): string | undefined {
-  const index = rows.findIndex((row) => row.id === id);
-  return index < 0 ? undefined : rows[index + 1]?.id;
+/** The place of this row: in front of the next one, keeping its device name. */
+export function placeOfRow(
+  items: readonly { id: string; deviceName?: string }[],
+  id: string,
+): EditPlace | undefined {
+  const index = items.findIndex((item) => item.id === id);
+  if (index < 0) return undefined;
+  const insertBeforeId = items[index + 1]?.id;
+  const deviceName = items[index]?.deviceName;
+  return {
+    ...(insertBeforeId ? { insertBeforeId } : {}),
+    ...(deviceName ? { deviceName } : {}),
+  };
+}
+
+/** What goes on the wire when a message is queued, freshly or after an edit. */
+export function queuedDetails(
+  thisDevice: string,
+  edit: EditPlace | undefined,
+): { deviceName: string; insertBeforeId?: string; editedBy?: string } {
+  if (!edit) return { deviceName: thisDevice };
+  return {
+    deviceName: edit.deviceName ?? thisDevice,
+    editedBy: thisDevice,
+    ...(edit.insertBeforeId ? { insertBeforeId: edit.insertBeforeId } : {}),
+  };
 }

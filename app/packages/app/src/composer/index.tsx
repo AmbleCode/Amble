@@ -164,6 +164,7 @@ import {
   useForgetEditPlace,
 } from "@/features/queueing/host-queue/edit-place";
 import { holdMessage } from "@/features/queueing/host-queue/hold";
+import { QueuePanel } from "@/features/queueing/host-queue/panel";
 import { HeldQueueTrack } from "@/features/queueing/host-queue/track";
 import {
   RecentPromptsPicker,
@@ -2059,7 +2060,7 @@ function ComposerContentImpl({
       orchestration?: TaskModeOrchestrationHint,
     ) => {
       const targetAgentId = agentIdRef.current;
-      const insertBeforeId = takeEditPlace(serverId, targetAgentId);
+      const edit = takeEditPlace(serverId, targetAgentId);
       const isOnline = () =>
         getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus === "online";
       // Offline, readiness is unknown; the host checks again when the message reaches it.
@@ -2069,7 +2070,7 @@ function ComposerContentImpl({
         client,
         isOnline,
         agentId: targetAgentId,
-        insertBeforeId,
+        edit,
         text: appCommands.expand(text) ?? text,
         taskMode: submittedTaskMode,
         ...(orchestration ? { orchestration } : {}),
@@ -2084,7 +2085,7 @@ function ComposerContentImpl({
         },
       }).catch((error: unknown) => {
         // The composer gets the message back, still headed for where it was edited from.
-        rememberEditPlace(serverId, targetAgentId, insertBeforeId);
+        rememberEditPlace(serverId, targetAgentId, edit);
         throw error;
       });
       if (kept === "device") {
@@ -3206,26 +3207,28 @@ function ComposerContentImpl({
           dataSet={isFullscreen ? undefined : CHAT_COLUMN_RAIL_DATASET}
         >
           <View style={inputAreaContentStyle}>
-            {!isFullscreen && hasAgent && hostHasMessageQueue ? (
-              <ComposerQueueTrack
-                serverId={serverId}
-                agentId={agentId}
-                sendBehavior={appSettings.sendBehavior}
-                providerLabel={providerLabel}
-                onRestore={handleRestoreQueuedMessage}
-                onAlreadySending={handleQueuedMessageAlreadySending}
-                onError={handleQueueError}
-              />
-            ) : null}
             {!isFullscreen && hasAgent ? (
-              <HeldQueueTrack
-                serverId={serverId}
-                agentId={agentId}
-                online={isConnected}
-                onEdit={handleEditHeldMessage}
-                onSendNow={handleSendHeldMessage}
-                onCancel={handleCancelHeldMessage}
-              />
+              <QueuePanel serverId={serverId} agentId={agentId}>
+                {hostHasMessageQueue ? (
+                  <ComposerQueueTrack
+                    serverId={serverId}
+                    agentId={agentId}
+                    sendBehavior={appSettings.sendBehavior}
+                    providerLabel={providerLabel}
+                    onRestore={handleRestoreQueuedMessage}
+                    onAlreadySending={handleQueuedMessageAlreadySending}
+                    onError={handleQueueError}
+                  />
+                ) : null}
+                <HeldQueueTrack
+                  serverId={serverId}
+                  agentId={agentId}
+                  online={isConnected}
+                  onEdit={handleEditHeldMessage}
+                  onSendNow={handleSendHeldMessage}
+                  onCancel={handleCancelHeldMessage}
+                />
+              </QueuePanel>
             ) : null}
             {isFullscreen ? null : stagedSwitchBannerNode}
             {!isFullscreen && sendErrorNode}

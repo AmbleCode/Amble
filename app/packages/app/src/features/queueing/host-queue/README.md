@@ -14,5 +14,9 @@ host holds.
 - `device-label.ts`, `device-name.ts`: the name a queued message carries, shown on rows queued
   from another device.
 - `edit-place.ts`: an edited message queued again goes back where it was.
+- `panel.tsx`, `pill.tsx`, `disclosure-state.ts`: one open/close control, with the count, over
+  everything waiting.
+- `message.tsx`: a long queued message expands in place.
+- `device-line.ts`: the line naming the device that queued, and who edited.
 - `pending.ts`: asks the host whether a chat still has a waiting message, so bulk archiving
   leaves it open.

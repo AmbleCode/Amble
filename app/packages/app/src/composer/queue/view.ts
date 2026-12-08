@@ -3,7 +3,7 @@ import type { PaseoAgentQueueItem } from "@getpaseo/client";
 import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import type { TFunction } from "i18next";
 import type { AgentQueueSnapshot } from "@/agent-queue";
-import { otherDeviceName } from "@/features/queueing/host-queue/device-name";
+import { deviceLabel } from "@/features/queueing/host-queue/device-line";
 
 export interface QueueRowView {
   id: string;
@@ -59,9 +59,8 @@ function presentSender(
   if (sender.kind === "user") {
     // A task mode travels as framing in the text; the row shows what the person wrote.
     const preview = parseTaskModePrompt(item.text).text;
-    const device = otherDeviceName(item.deviceName);
-    if (!device) return { icon: null, label: null, preview };
-    return { icon: "device", label: t("heldQueue.fromDevice", { device }), preview };
+    const label = deviceLabel(item, t);
+    return { icon: label ? "device" : null, label, preview };
   }
   if (sender.kind === "change_request_update") {
     const isMergeRequest = sender.url.includes("/merge_requests/");

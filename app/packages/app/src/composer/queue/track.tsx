@@ -24,8 +24,9 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { SendBehavior } from "@/composer/input/state";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
-import { rememberEditPlace, rowAfter } from "@/features/queueing/host-queue/edit-place";
+import { placeOfRow, rememberEditPlace } from "@/features/queueing/host-queue/edit-place";
 import { QueuedImages } from "@/features/queueing/host-queue/images";
+import { QueueMessageText } from "@/features/queueing/host-queue/message";
 import { useSessionStore } from "@/stores/session-store";
 import { ICON_SIZE } from "@/styles/theme";
 import {
@@ -93,12 +94,12 @@ export function ComposerQueueTrack({
         messageId,
         restore: (message) => {
           onRestore(message);
-          rememberEditPlace(serverId, agentId, rowAfter(view.rows, messageId));
+          rememberEditPlace(serverId, agentId, placeOfRow(queue.items, messageId));
         },
         alreadySending: onAlreadySending,
       }).catch(onError);
     },
-    [agentId, model, onRestore, onAlreadySending, onError, serverId, view.rows],
+    [agentId, model, onRestore, onAlreadySending, onError, serverId, queue.items],
   );
   const handleCancel = useCallback(
     (messageId: string) => {
@@ -210,11 +211,7 @@ function QueueRow({
             </Text>
           </View>
         ) : null}
-        {row.preview ? (
-          <Text style={styles.preview} numberOfLines={2} ellipsizeMode="tail">
-            {row.preview}
-          </Text>
-        ) : null}
+        {row.preview ? <QueueMessageText text={row.preview} /> : null}
         <QueuedImages messageId={row.id} />
         {row.attachmentLabel ? (
           <View style={styles.meta}>
@@ -332,10 +329,6 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 1,
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
-  },
-  preview: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
   },
   actions: {
     flexDirection: "row",

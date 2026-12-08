@@ -76,7 +76,7 @@ export interface ComposerSendClient {
       /** Task intent for this request; a host without the field ignores it. */
       taskMode?: PromptTaskModeId;
       activeTurnBehavior?: AgentActiveTurnBehavior;
-      queuedMessage?: { deviceName?: string; insertBeforeId?: string };
+      queuedMessage?: { deviceName?: string; insertBeforeId?: string; editedBy?: string };
       images?: Array<{ data: string; mimeType: string }>;
       attachments: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
     },
@@ -470,7 +470,7 @@ export type EnqueueComposerAgentMessageInput = Omit<
   | "reasoningSummary"
 > & {
   /** Kept beside the message by a host with `queuedMessageDetails`. */
-  queuedMessage?: { deviceName?: string; insertBeforeId?: string };
+  queuedMessage?: { deviceName?: string; insertBeforeId?: string; editedBy?: string };
 };
 
 /**

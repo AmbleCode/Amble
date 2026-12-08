@@ -9,6 +9,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
 import { useHeld, type HeldMessage } from "./hold";
 import { ImageStrip } from "./images";
+import { QueueMessageText } from "./message";
 import { imagesOf } from "./previews";
 
 const ThemedArrowUp = withUnistyles(ArrowUp);
@@ -60,11 +61,7 @@ function HeldRow({
         <Text style={styles.status} numberOfLines={2}>
           {status}
         </Text>
-        {message.text ? (
-          <Text style={styles.preview} numberOfLines={2} ellipsizeMode="tail">
-            {message.text}
-          </Text>
-        ) : null}
+        {message.text ? <QueueMessageText text={message.text} /> : null}
         <ImageStrip images={imagesOf(message.attachments)} />
         {message.attachments.length > 0 ? (
           <Text style={styles.status}>
@@ -117,5 +114,4 @@ const styles = StyleSheet.create((theme) => ({
   },
   body: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
   status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  preview: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
 }));

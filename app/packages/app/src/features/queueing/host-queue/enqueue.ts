@@ -6,6 +6,7 @@ import { composerSubmissionText } from "@/composer/provider-commands";
 import { useSessionStore } from "@/stores/session-store";
 import { generateMessageId } from "@/types/stream";
 import { readDeviceName } from "./device-name";
+import { queuedDetails, type EditPlace } from "./edit-place";
 import { holdMessage, readHeld, type HeldTarget } from "./hold";
 import { hostCanKeep } from "./policy";
 import { rememberQueuedImages } from "./previews";
@@ -19,11 +20,11 @@ export async function queueFromComposer(
     serverId: string;
     client: EnqueueComposerAgentMessageInput["client"] | null;
     isOnline: () => boolean;
-    /** Where an edited message goes back to. */
-    insertBeforeId?: string;
+    /** Set when this queues an edit of a waiting message. */
+    edit?: EditPlace;
   },
 ): Promise<"host" | "device" | "nothing"> {
-  const { serverId, client, isOnline, insertBeforeId, ...message } = input;
+  const { serverId, client, isOnline, edit, ...message } = input;
   if (!composerSubmissionText(message.text) && message.attachments.length === 0) return "nothing";
   const target: HeldTarget = { serverId, agentId: message.agentId };
   const taskMode = message.taskMode ?? "agent";
@@ -35,6 +36,7 @@ export async function queueFromComposer(
       attachments: message.attachments,
       taskMode,
       ...(message.orchestration ? { orchestration: message.orchestration } : {}),
+      ...(edit ? { edit } : {}),
     });
     return "device" as const;
   };
@@ -48,10 +50,7 @@ export async function queueFromComposer(
       ...message,
       client,
       messageId: id,
-      queuedMessage: {
-        deviceName: await readDeviceName(),
-        ...(insertBeforeId ? { insertBeforeId } : {}),
-      },
+      queuedMessage: queuedDetails(await readDeviceName(), edit),
     });
   } catch (error) {
     // The connection dropped under the send. The same id makes a later handover safe.

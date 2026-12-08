@@ -3,9 +3,13 @@ import type { TaskModeOrchestrationHint } from "@getpaseo/client/internal/task-m
 import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
 import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import type { ComposerAttachment } from "@/attachments/types";
+import type { EditPlace } from "./edit-place";
 
 /** A message this device keeps only until it can hand it to the host. */
+
 export interface HeldMessage {
+  /** Set when it is an edit of a message that was waiting on the host. */
+  edit?: EditPlace;
   /** The message id it will carry to the host, so handing it over twice adds nothing. */
   id: string;
   text: string;

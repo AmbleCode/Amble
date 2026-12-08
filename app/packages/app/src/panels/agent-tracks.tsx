@@ -12,6 +12,7 @@ import {
 } from "@/features/agent-session/agent-artifacts";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
 import { ComputerControlPill } from "@/features/safety/computer-use";
+import { useQueuePill } from "@/features/queueing/host-queue/pill";
 import { ComposerTrackBar } from "@/composer/tracks";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
@@ -67,6 +68,7 @@ export const AgentTracks = memo(function AgentTracks({
   });
   const { tabId, openFileInWorkspace } = usePaneContext();
   const hasAgentArtifacts = useAgentArtifactsAvailable(serverId, agentId);
+  const queuePill = useQueuePill(serverId, agentId);
   const backgroundWorkCount = useSessionStore((state) => {
     const session = state.sessions[serverId];
     const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
@@ -76,15 +78,16 @@ export const AgentTracks = memo(function AgentTracks({
     () => createHostBackgroundWorkModel(serverId, agentId),
     [serverId, agentId],
   );
-  // Background tasks sit at the row's right edge, outside the scrolling rail.
+  // Background tasks and the queue sit at the row's right edge, outside the scrolling rail.
   const pinnedPills = useMemo(
     () =>
-      backgroundWorkCount > 0 ? (
+      queuePill || backgroundWorkCount > 0 ? (
         <View style={styles.pinned}>
           <BackgroundWorkTrack model={backgroundModel} count={backgroundWorkCount} />
+          {queuePill}
         </View>
       ) : null,
-    [backgroundModel, backgroundWorkCount],
+    [backgroundModel, backgroundWorkCount, queuePill],
   );
   const isCompact = useIsCompactFormFactor();
   const openInSidePane = useSettings((settings) => settings.openInSidePane);

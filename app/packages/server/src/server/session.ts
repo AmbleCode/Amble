@@ -15214,9 +15214,11 @@ export class Session {
         if (!msg.sourceAgentId) {
           await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
-          if (msg.messageId && msg.queuedMessage?.deviceName) {
+          if (msg.messageId && msg.queuedMessage) {
+            const { deviceName, editedBy } = msg.queuedMessage;
             await this.queuedDetails?.record(agentId, msg.messageId, {
-              deviceName: msg.queuedMessage.deviceName,
+              ...(deviceName ? { deviceName } : {}),
+              ...(editedBy ? { editedBy, editedAt: new Date().toISOString() } : {}),
             });
           }
         }

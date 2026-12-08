@@ -2853,6 +2853,8 @@ export const QueuedMessageDetailsSchema = z.object({
   deviceName: z.string().max(64).optional(),
   /** Queue it in front of this waiting message, such as where an edited one came from. */
   insertBeforeId: z.string().optional(),
+  /** Set when this is an edit of a waiting message: the device that edited it. */
+  editedBy: z.string().max(64).optional(),
 });
 
 export const SendAgentMessageRequestSchema = z.object({
@@ -3587,6 +3589,9 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   providerSwitch: QueuedProviderSwitchSchema.optional(),
   // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
   deviceName: z.string().optional(),
+  editedBy: z.string().optional(),
+  /** When the host received the edit. */
+  editedAt: z.string().optional(),
 });
 
 export type QueuedAgentMessagePayload = z.infer<typeof QueuedAgentMessagePayloadSchema>;

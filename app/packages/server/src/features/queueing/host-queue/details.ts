@@ -6,11 +6,16 @@ import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 /** Far more than any queue holds; the oldest records fall away. */
 export const MAX_KEPT_DETAILS = 500;
 
+const DetailsSchema = QueuedMessageDetailsSchema.pick({
+  deviceName: true,
+  editedBy: true,
+}).extend({ editedAt: z.string().optional() });
+
 const FileSchema = z.array(
-  z.object({ agentId: z.string(), messageId: z.string(), details: QueuedMessageDetailsSchema }),
+  z.object({ agentId: z.string(), messageId: z.string(), details: DetailsSchema }),
 );
 
-export type QueuedMessageDetails = z.infer<typeof QueuedMessageDetailsSchema>;
+export type QueuedMessageDetails = z.infer<typeof DetailsSchema>;
 
 /** Kept beside the host queue so its own storage stays as upstream defines it. */
 export function createQueuedMessageDetails(filePath: string, onError: (error: unknown) => void) {

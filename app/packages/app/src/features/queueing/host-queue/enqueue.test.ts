@@ -38,7 +38,7 @@ describe("queueFromComposer", () => {
   });
 
   it("sends an edited message back to where it was", async () => {
-    await queueFromComposer({ ...base, insertBeforeId: "next" });
+    await queueFromComposer({ ...base, edit: { insertBeforeId: "next" } });
     expect(enqueue).toHaveBeenCalledWith(
       expect.objectContaining({
         queuedMessage: expect.objectContaining({ insertBeforeId: "next" }),
