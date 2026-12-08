@@ -21,6 +21,9 @@ import { chatToOpen } from "./data";
 import { conversationBotPanel } from "./conversation-slot";
 import { createBotPanelPreference, type BotPanelPreference } from "./panel-preference";
 import type { BotPanelSources } from "./use-bot-panel-sources";
+import { CommandCenterProvider } from "@/command-center/provider";
+import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { KeyboardShiftProvider } from "@/keyboard/shift";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 const OUT = "../../../../../../../../output/chords-one-chat-20261106";
@@ -468,18 +471,22 @@ async function mount(width: number, mode: "light" | "dark", options: HarnessOpti
       [selected, agents, notes, sources],
     );
     return (
-      <>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <DotsWorkspace
-          snapshot={snapshot}
-          actions={actions}
-          retry={noop}
-          copyBackup={noop}
-          reloadSaved={noop}
-          renderConversation={renderConversation}
-          conversationKey={selected}
-        />
-      </>
+      <CommandCenterProvider>
+        <KeyboardActionDispatcherProvider>
+          <KeyboardShiftProvider>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <DotsWorkspace
+              snapshot={snapshot}
+              actions={actions}
+              retry={noop}
+              copyBackup={noop}
+              reloadSaved={noop}
+              renderConversation={renderConversation}
+              conversationKey={selected}
+            />
+          </KeyboardShiftProvider>
+        </KeyboardActionDispatcherProvider>
+      </CommandCenterProvider>
     );
   }
   await act(async () => root.render(<Harness />));
