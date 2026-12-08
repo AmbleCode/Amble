@@ -4,9 +4,9 @@ import type { PromptTaskMode } from "@getpaseo/protocol/task-mode";
 import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import type { ComposerAttachment } from "@/attachments/types";
 import type { EditPlace } from "./edit-place";
+import { dropHeldRecord, loadHeldRecords, localAttachmentIds, saveHeldRecord } from "./persist";
 
-/** A message this device keeps only until it can hand it to the host. */
-
+/** A message this device keeps until it can hand it to the host, across app restarts. */
 export interface HeldMessage {
   /** Set when it is an edit of a message that was waiting on the host. */
   edit?: EditPlace;
@@ -18,6 +18,8 @@ export interface HeldMessage {
   orchestration?: TaskModeOrchestrationHint;
   attempts: number;
   error: string | null;
+  /** Orders the messages of a chat, here and after a restart. */
+  heldAt: number;
 }
 
 export interface HeldTarget {
@@ -64,23 +66,52 @@ function write(key: string, messages: HeldMessage[]): void {
 }
 
 /** Keeps the message's local files from being collected while it waits here. */
-export function holdMessage(
-  target: HeldTarget,
-  message: Omit<HeldMessage, "attempts" | "error">,
-  position = Number.MAX_SAFE_INTEGER,
-): void {
-  const key = heldKey(target);
+function retain(message: HeldMessage): void {
   releases.set(
     message.id,
-    message.attachments.flatMap((attachment) =>
-      attachment.kind === "image"
-        ? [retainAttachmentForGarbageCollection(attachment.metadata.id)]
-        : [],
-    ),
+    localAttachmentIds(message.attachments).map(retainAttachmentForGarbageCollection),
   );
+}
+
+/** A time that sorts between the neighbours the message is placed between. */
+function timeBetween(before: HeldMessage | undefined, after: HeldMessage | undefined): number {
+  if (before && after) return (before.heldAt + after.heldAt) / 2;
+  if (after) return after.heldAt - 1;
+  return Math.max(Date.now(), (before?.heldAt ?? 0) + 1);
+}
+
+export function holdMessage(
+  target: HeldTarget,
+  message: Omit<HeldMessage, "attempts" | "error" | "heldAt">,
+  position = Number.MAX_SAFE_INTEGER,
+): void {
   const next = [...readHeld(target)];
-  next.splice(position, 0, { ...message, attempts: 0, error: null });
-  write(key, next);
+  const at = Math.min(position, next.length);
+  const held: HeldMessage = {
+    ...message,
+    attempts: 0,
+    error: null,
+    heldAt: timeBetween(next[at - 1], next[at]),
+  };
+  retain(held);
+  next.splice(at, 0, held);
+  write(heldKey(target), next);
+  void saveHeldRecord({ ...target, message: held });
+}
+
+/** Brings back what was still waiting when the app last closed. */
+export async function restoreHeld(): Promise<void> {
+  for (const { serverId, agentId, message } of await loadHeldRecords()) {
+    const target = { serverId, agentId };
+    const current = readHeld(target);
+    if (current.some((held) => held.id === message.id)) continue;
+    const restored: HeldMessage = { ...message, attempts: 0, error: null };
+    retain(restored);
+    write(
+      heldKey(target),
+      [...current, restored].sort((left, right) => left.heldAt - right.heldAt),
+    );
+  }
 }
 
 export function updateHeld(
@@ -101,6 +132,7 @@ export function releaseHeld(target: HeldTarget, messageId: string): HeldMessage 
   if (!found) return null;
   for (const release of releases.get(messageId) ?? []) release();
   releases.delete(messageId);
+  void dropHeldRecord(messageId);
   write(
     heldKey(target),
     current.filter((message) => message.id !== messageId),

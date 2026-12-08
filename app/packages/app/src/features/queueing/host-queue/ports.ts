@@ -12,8 +12,10 @@ import {
 import { createMessageSubmissionWriter } from "@/composer/submission/writer";
 import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-store";
 import type { HeldPorts } from "./deliver";
+import { removedElsewhere } from "./persist";
 import { readDeviceName } from "./device-name";
 import { queuedDetails } from "./edit-place";
+import { removedElsewhere } from "./persist";
 import { updateHeld, type HeldMessage, type HeldTarget } from "./hold";
 import { hostCanKeep } from "./policy";
 import { rememberQueuedImages } from "./previews";
@@ -75,6 +77,8 @@ export function createHeldPorts(owner: HeldPortsOwner): HeldPorts {
         .isActive;
     },
     async queueOnHost(target, message) {
+      // Another window may have handed it over or cancelled it. Returning drops it here too.
+      if (await removedElsewhere(message.id)) return;
       const send = readSend(target);
       rememberQueuedImages(message.id, message.attachments);
       await enqueueComposerAgentMessage({
@@ -89,6 +93,7 @@ export function createHeldPorts(owner: HeldPortsOwner): HeldPorts {
       });
     },
     async sendDirect(target, message) {
+      if (await removedElsewhere(message.id)) return;
       const { serverId, agentId } = target;
       const send = readSend(target);
       const staged = send.stagedProviderSwitch;

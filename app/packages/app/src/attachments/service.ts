@@ -10,6 +10,7 @@ import {
 import type { UploadedFileAttachment } from "@getpaseo/protocol/messages";
 import {
   collectRetainedAttachmentIds,
+  collectSourcedAttachmentIds,
   retainAttachmentForGarbageCollection,
 } from "@/attachments/gc-retention";
 import { getAttachmentStore } from "@/attachments/store";
@@ -328,6 +329,9 @@ export async function garbageCollectAttachments(input: {
     }
     const referencedIds = new Set(input.referencedIds);
     for (const id of collectRetainedAttachmentIds()) {
+      referencedIds.add(id);
+    }
+    for (const id of await collectSourcedAttachmentIds()) {
       referencedIds.add(id);
     }
     for (const id of persistedDuringGarbageCollection) {

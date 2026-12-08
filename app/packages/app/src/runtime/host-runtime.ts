@@ -152,6 +152,7 @@ import {
 import { schedulesQueryBaseKey } from "@/schedules/aggregated-schedules";
 import { createHeldDelivery, type HeldDelivery } from "@/features/queueing/host-queue/deliver";
 import { configureDeviceName } from "@/features/queueing/host-queue/device-name";
+import { restoreHeld } from "@/features/queueing/host-queue/hold";
 import { createHeldPorts } from "@/features/queueing/host-queue/ports";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import {
@@ -2355,6 +2356,9 @@ export class HostRuntimeStore {
   private readonly queueDeviceName = configureDeviceName((serverId) =>
     this.getHosts().find((host) => host.serverId === serverId),
   );
+  private readonly restoredHeld = restoreHeld()
+    .then(() => this.heldMessages.flushAll())
+    .catch((error: unknown) => console.warn("[held-queue] Could not restore messages", error));
   private readonly heldMessages = createHeldDelivery(
     createHeldPorts({
       isOnline: (serverId) =>

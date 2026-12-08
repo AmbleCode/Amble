@@ -225,6 +225,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/attachments/attachment-file-system.ts`
 - `packages/app/src/attachments/attachment-pill-content.tsx`
 - `packages/app/src/attachments/file-types.ts`
+- `packages/app/src/attachments/gc-retention.ts`
 - `packages/app/src/attachments/selected-file.ts`
 - `packages/app/src/attachments/service.test.ts`
 - `packages/app/src/attachments/service.ts`
