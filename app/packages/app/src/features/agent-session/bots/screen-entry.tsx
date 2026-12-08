@@ -1,5 +1,10 @@
-import { DeferredContent } from "@/components/deferred-content";
+import { DeferredContent, preloadDeferredContent } from "@/components/deferred-content";
 import { loadBotsScreen } from "./screen-loader";
+
+/** Fetches the Bots workspace ahead of the first visit. */
+export function preloadBotsScreen(): Promise<void> {
+  return preloadDeferredContent(loadBotsScreen);
+}
 
 /**
  * The Bots workspace is large and only needed on its own route, so the public

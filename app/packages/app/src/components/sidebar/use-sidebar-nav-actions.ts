@@ -13,6 +13,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AmbleBotIcon } from "@/components/icons/amble-bot-icon";
+import { usePreloadBots } from "@/components/sidebar/use-preload-bots";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { canCreateWorktreeForProjectKind } from "@/projects/host-projects";
 import { useHostFeature } from "@/runtime/host-features";
@@ -53,6 +54,7 @@ export interface SidebarNavAction {
 export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNavAction> {
   const { t } = useTranslation();
   const pathname = usePathname();
+  usePreloadBots();
 
   const activeWorkspaceSelection = useActiveWorkspaceSelection();
   const activeWorkspaceServerId = activeWorkspaceSelection?.serverId ?? null;
