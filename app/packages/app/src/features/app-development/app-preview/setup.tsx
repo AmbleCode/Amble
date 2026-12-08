@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useMutation } from "@tanstack/react-query";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,23 @@ interface PreviewSetupProps {
   repoRoot: string;
   disabled: boolean;
   onApply(scripts: ProjectScriptDraft[]): void;
+}
+
+/** Project settings' preview setup: offered while the project has no scripts, and only fills them. */
+export function ProjectPreviewSetup<Draft extends { scripts: ProjectScriptDraft[] }>({
+  draft,
+  setDraft,
+  ...props
+}: Omit<PreviewSetupProps, "onApply"> & {
+  draft: Draft;
+  setDraft: Dispatch<SetStateAction<Draft>>;
+}) {
+  const apply = useCallback(
+    (scripts: ProjectScriptDraft[]) =>
+      setDraft((current) => (current.scripts.length === 0 ? { ...current, scripts } : current)),
+    [setDraft],
+  );
+  return draft.scripts.length === 0 ? <PreviewSetup {...props} onApply={apply} /> : null;
 }
 
 /** Proposals are drafts only; the owning settings form performs its revision-checked save. */

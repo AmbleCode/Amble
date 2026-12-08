@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { fileSearchResources } from "./file-search";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
 
@@ -597,6 +598,7 @@ export const en = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.en,
       filter: {
         placeholder: "Search files",
         clear: "Clear search",

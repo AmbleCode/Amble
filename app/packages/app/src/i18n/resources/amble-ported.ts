@@ -347,10 +347,6 @@ export const enPorted = {
       },
     },
   },
-  previewFeedback: {
-    select: "Select to change",
-    cancel: "Cancel selection",
-  },
   settings: {
     addons: {
       title: "Add-ons",
@@ -948,10 +944,6 @@ export const arPorted = {
         closeFinishedChatsFailed: "تعذّر إغلاق بعض المحادثات المكتملة ({{count}})",
       },
     },
-  },
-  previewFeedback: {
-    select: "اختر للتغيير",
-    cancel: "إلغاء الاختيار",
   },
   settings: {
     addons: {
@@ -1555,10 +1547,6 @@ export const esPorted = {
         closeFinishedChatsFailed: "No se pudieron cerrar algunos chats terminados ({{count}})",
       },
     },
-  },
-  previewFeedback: {
-    select: "Selecciona para cambiar",
-    cancel: "Cancelar la selección",
   },
   settings: {
     addons: {
@@ -2168,10 +2156,6 @@ export const frPorted = {
       },
     },
   },
-  previewFeedback: {
-    select: "Sélectionner pour modifier",
-    cancel: "Annuler la sélection",
-  },
   settings: {
     addons: {
       title: "Modules complémentaires",
@@ -2779,10 +2763,6 @@ export const jaPorted = {
       },
     },
   },
-  previewFeedback: {
-    select: "選択すると変更できます",
-    cancel: "選択を解除",
-  },
   settings: {
     addons: {
       title: "アドオン",
@@ -3384,10 +3364,6 @@ export const koPorted = {
         closeFinishedChatsFailed: "일부 완료된 채팅을 닫지 못했습니다 ({{count}})",
       },
     },
-  },
-  previewFeedback: {
-    select: "선택하면 변경됩니다",
-    cancel: "선택 취소",
   },
   settings: {
     addons: {
@@ -3992,10 +3968,6 @@ export const ptBRPorted = {
         closeFinishedChatsFailed: "Não foi possível fechar alguns chats concluídos ({{count}})",
       },
     },
-  },
-  previewFeedback: {
-    select: "Selecione para alterar",
-    cancel: "Cancelar a seleção",
   },
   settings: {
     addons: {
@@ -4602,10 +4574,6 @@ export const ruPorted = {
       },
     },
   },
-  previewFeedback: {
-    select: "Select to change",
-    cancel: "Cancel selection",
-  },
   settings: {
     addons: {
       title: "Дополнения",
@@ -5201,10 +5169,6 @@ export const zhCNPorted = {
         closeFinishedChatsFailed: "部分已完成的聊天无法关闭 ({{count}})",
       },
     },
-  },
-  previewFeedback: {
-    select: "选择以更改",
-    cancel: "取消选择",
   },
   settings: {
     addons: {

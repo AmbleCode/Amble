@@ -1255,3 +1255,18 @@ describe("file panels", () => {
     }
   });
 });
+
+describe("plugin dictation audio", () => {
+  it("hands add-ons the audio hook the app advertises", () => {
+    expect(() =>
+      evaluatePluginClientBundle(
+        "dictation",
+        bundle(`
+          const sdk = require("@getpaseo/plugin/client");
+          if (typeof sdk.useDictationAudioSource !== "function")
+            throw new Error("no recording hook");
+        `),
+      ),
+    ).not.toThrow();
+  });
+});

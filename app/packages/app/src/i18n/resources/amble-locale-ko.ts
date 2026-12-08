@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -1798,6 +1799,7 @@ export const koLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ko,
       sort: {
         name: "이름",
         modified: "수정일",

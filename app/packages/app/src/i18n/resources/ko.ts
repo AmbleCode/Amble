@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -599,6 +600,7 @@ export const ko: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ko,
       filter: {
         placeholder: "파일 검색",
         clear: "검색 지우기",

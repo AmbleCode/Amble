@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -598,6 +599,7 @@ export const zhCN: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["zh-CN"],
       filter: {
         placeholder: "搜索文件",
         clear: "清除搜索",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -21,6 +22,7 @@ function ExplorerFrameBase({
   isWorkspaceActive,
   persistenceKey,
   minWidth,
+  side = "right",
 }: ExplorerFrameProps) {
   const [containerWidth, setContainerWidth] = useState(0);
   const measureContainer = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
@@ -55,6 +57,7 @@ function ExplorerFrameBase({
     overlay,
     resizeEnabled,
     onResize,
+    side,
   });
   return (
     <RetainedPanelActivity active={active}>

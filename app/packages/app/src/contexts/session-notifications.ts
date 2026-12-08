@@ -9,6 +9,7 @@ import {
   senderOfAgentLabels,
   type NotificationSender,
 } from "@/features/navigation/notification-avatars";
+import { deliverAttentionNotification } from "@/features/navigation/notifications/digest";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import {
   normalizeNotificationPreferences,
@@ -179,11 +180,16 @@ export function deliverAgentAttentionOsNotification(input: {
     return false;
   }
 
-  void input.sendNotification({
-    title: notification.title,
-    body: notification.body,
-    data: notification.data,
-    ...agentNotificationSender(input.session, input.params.agentId),
+  // A finished turn waits for the completion digest when this device asked for one.
+  deliverAttentionNotification({
+    reason: input.params.reason,
+    payload: {
+      title: notification.title,
+      body: notification.body,
+      data: notification.data,
+      ...agentNotificationSender(input.session, input.params.agentId),
+    },
+    send: input.sendNotification,
   });
   return true;
 }

@@ -8,6 +8,7 @@ import { createChordsClientBridge } from "@/features/agent-session/bots/extensio
 import * as pluginUiRuntime from "./react-native/ui";
 import { useRevealedText } from "@/hooks/use-revealed-text";
 import { useSettings } from "./settings/use-settings";
+import { createPluginDictationCapture } from "./dictation-capture";
 /**
  * Runtime modules that heavier features contribute to plugins by specifier. The app registers
  * them at startup so evaluating a plugin never imports their UI in lightweight runtimes.
@@ -231,6 +232,7 @@ export function runPluginClientBundle(
     signal,
   );
   removals.add(chords.dispose);
+  const dictation = createPluginDictationCapture(runtime.hosts);
   let setupComplete = false;
   let stopped = false;
   function trackButton(
@@ -738,6 +740,7 @@ export function runPluginClientBundle(
           useSettings(definition, id),
         openExternalUrl,
         usePeopleAccount: runtime.people.useAccount,
+        useDictationAudioSource: dictation.useDictationAudioSource,
         getPaseoClient: (serverId: string) => runtime.hosts.getPaseoClient(serverId),
         useHosts: () =>
           React.useSyncExternalStore(
@@ -785,6 +788,7 @@ export function runPluginClientBundle(
     }
   } catch (error) {
     stopped = true;
+    void dictation.dispose();
     try {
       void Promise.resolve(
         typeof entryCleanup === "function" ? entryCleanup() : entryCleanup,
@@ -803,8 +807,11 @@ export function runPluginClientBundle(
   const cleanup = async () => {
     if (stopped) return;
     stopped = true;
+    // Recording ends first, so a slow add-on cleanup cannot keep the microphone open.
+    const recordingStopped = dictation.dispose();
     try {
       await cleanupEntry();
+      await recordingStopped;
     } finally {
       for (const remove of removals) remove();
     }

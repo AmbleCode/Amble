@@ -58,6 +58,7 @@ beforeEach(async () => {
   composerHostEdges.storage.clear();
   composerHostEdges.dispatch.mockClear();
   composerHostEdges.features.clear();
+  composerHostEdges.launchModel = null;
   composerHostEdges.schedules.clear();
   composerHostEdges.hosts = savedComputers;
   // The model this person chose last, without which the screen sends nothing.
@@ -354,4 +355,19 @@ test("a composer closed while its message is prepared creates nothing and says s
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await expect.element(page.getByText(/NEW_WORKSPACE_SUBMIT_INTERRUPTED/).first()).toBeVisible();
   expect(composerHostEdges.dispatch).not.toHaveBeenCalled();
+});
+
+test("a model chosen for a new chat applies to it without replacing the usual choice", async () => {
+  await page.viewport(390, 900);
+  composerHostEdges.launchModel = "gpt-6.1-mini";
+  const usual = composerHostEdges.storage.get(CREATE_AGENT_PREFERENCES_STORAGE_KEY);
+  await show("chosen-model-draft", "library-chat");
+  await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Hello");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await vi.waitFor(() => expect(composerHostEdges.dispatch).toHaveBeenCalled());
+  expect(JSON.stringify(composerHostEdges.dispatch.mock.calls[0]?.[0])).toContain("gpt-6.1-mini");
+  const after = composerHostEdges.storage.get(CREATE_AGENT_PREFERENCES_STORAGE_KEY);
+  expect(JSON.parse(after ?? "{}").providerPreferences).toEqual(
+    JSON.parse(usual ?? "{}").providerPreferences,
+  );
 });

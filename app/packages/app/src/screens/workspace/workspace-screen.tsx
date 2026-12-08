@@ -3,7 +3,11 @@ import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useAgentPreviewDesktopTargets } from "@/features/remote-desktop/agent-preview-desktop";
 import { useWorkspaceContextTools } from "@/features/knowledge-and-memory/project-context";
 import { MobilePreviewBar, MobileWorkspaceTools } from "@/features/navigation/product-navigation";
-import { launchWorkspacePreview, openStudioPreview } from "@/features/app-development/app-preview";
+import {
+  launchWorkspacePreview,
+  openStudioPreview,
+  useExplorerSidebarSide,
+} from "@/features/app-development/app-preview";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useTerminalAutoOpenFilter } from "@/features/navigation/detached-window-tabs";
 import { useGithubPanelAvailability } from "@/git/repository-panel";
@@ -912,18 +916,23 @@ function WorkspacePanelSurface({
   children,
   tabIds,
   workspaceKey,
+  explorerSide,
 }: {
   workspaceKey: string;
   launcher: NewTabLauncher;
   children: ReactNode;
   tabIds: readonly string[];
+  explorerSide: "left" | "right";
 }) {
   const isCompact = useIsCompactFormFactor();
   return (
     <WorkspaceComposerEditingSessionsProvider workspaceKey={workspaceKey} tabIds={tabIds}>
       <NewTabLauncherProvider value={launcher}>
         <SheetHostScope enabled={!isCompact}>
-          <View style={styles.threePaneRow}>{children}</View>
+          {/* Reversing the row moves the dock without remounting it. */}
+          <View style={explorerSide === "left" ? styles.threePaneRowReversed : styles.threePaneRow}>
+            {children}
+          </View>
         </SheetHostScope>
       </NewTabLauncherProvider>
     </WorkspaceComposerEditingSessionsProvider>
@@ -1143,18 +1152,28 @@ function useLastMainPane(input: {
   return lastMainPaneRef;
 }
 
-/** The docked explorer beside the center column takes the top-right window-chrome corner. */
+/** The docked explorer beside the center column takes the window-chrome corner on its side. */
 function DesktopCenterColumnChrome({
   explorerOpen,
+  explorerSide,
   focusModeEnabled,
   children,
 }: {
   explorerOpen: boolean;
+  explorerSide: "left" | "right";
   focusModeEnabled: boolean;
   children: ReactNode;
 }) {
   return (
-    <WindowChromeRegion corners={explorerOpen && !focusModeEnabled ? "top-left" : "both"}>
+    <WindowChromeRegion
+      corners={
+        explorerOpen && !focusModeEnabled
+          ? explorerSide === "left"
+            ? "top-right"
+            : "top-left"
+          : "both"
+      }
+    >
       <View style={styles.centerColumn}>{children}</View>
     </WindowChromeRegion>
   );
@@ -1484,6 +1503,10 @@ function WorkspaceScreenContent({
   const showMobileAgent = usePanelStore((state) => state.showMobileAgent);
 
   const isExplorerSidebarShowing = useIsExplorerSidebarOpen({
+    isCompact: isMobile,
+    workspaceKey: persistenceKey,
+  });
+  const explorerSide = useExplorerSidebarSide({
     isCompact: isMobile,
     workspaceKey: persistenceKey,
   });
@@ -3791,6 +3814,7 @@ function WorkspaceScreenContent({
     openProjectContext,
     openReviewPacket,
     sheets: contextToolsSheets,
+    withReviewEntry,
   } = useWorkspaceContextTools({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
@@ -3845,6 +3869,7 @@ function WorkspaceScreenContent({
     compact: isMobile,
     focusMode: desktopFocusModeEnabled,
     expanded: isExplorerSidebarShowing,
+    side: explorerSide,
     onToggle: handleToggleExplorerSidebar,
   });
   const headerRight = useMemo(
@@ -4319,6 +4344,7 @@ function WorkspaceScreenContent({
   ) : (
     <DesktopCenterColumnChrome
       explorerOpen={isExplorerSidebarShowing}
+      explorerSide={explorerSide}
       focusModeEnabled={desktopFocusModeEnabled}
     >
       {rendersDesktopSplitContent ? null : (
@@ -4409,6 +4435,7 @@ function WorkspaceScreenContent({
         onReorderTabsInPane={handleReorderTabsInPane}
         buildPaneContentModel={buildDesktopPaneContentModel}
         headerAction={explorerControls.dockAction}
+        side={explorerSide}
       />
     );
     return (
@@ -4418,6 +4445,7 @@ function WorkspaceScreenContent({
         persistenceKey={persistenceKey}
         isOpen={isExplorerSidebarShowing && !desktopFocusModeEnabled}
         minWidth={explorerMinWidth}
+        side={explorerSide}
       >
         {dock}
       </ExplorerFrame>
@@ -4455,6 +4483,7 @@ function WorkspaceScreenContent({
     explorerControls.dockAction,
     desktopFocusModeEnabled,
     explorerMinWidth,
+    explorerSide,
   ]);
 
   const { revealDirectory } = useFileExplorerActions({
@@ -4557,6 +4586,7 @@ function WorkspaceScreenContent({
           launcher={newTabLauncher}
           workspaceKey={workspacePanelKey}
           tabIds={workspacePanelTabIds}
+          explorerSide={explorerSide}
         >
           <FloatingPanelPortalHostNameProvider hostName={workspaceFloatingPanelPortalHostName}>
             <WorkspaceTabDragScope
@@ -4620,7 +4650,7 @@ function WorkspaceScreenContent({
     </RenderProfile>
   );
 
-  return (
+  return withReviewEntry(
     <PostRestoreOverlayShell
       isHoldingHandoff={isHoldingHandoff}
       revealHolds={revealHolds}
@@ -4641,7 +4671,7 @@ function WorkspaceScreenContent({
         <DetachedPanelsReturnButton active={isRouteVisible} onReturn={handleReattachPanels} />
         {renderedWorkspaceScreen}
       </WorkspaceMarkdownLinks>
-    </PostRestoreOverlayShell>
+    </PostRestoreOverlayShell>,
   );
 }
 
@@ -4722,6 +4752,13 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minHeight: 0,
     flexDirection: "row",
+    alignItems: "stretch",
+  },
+  threePaneRowReversed: {
+    zIndex: 0,
+    flex: 1,
+    minHeight: 0,
+    flexDirection: "row-reverse",
     alignItems: "stretch",
   },
   centerColumn: {

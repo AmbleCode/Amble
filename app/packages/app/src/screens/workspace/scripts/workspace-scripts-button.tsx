@@ -37,6 +37,7 @@ import { openServiceUrl } from "@/utils/open-service-url";
 import { stripUrlProtocol, type WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useToast } from "@/contexts/toast-context";
+import { ServicePublicLinkItem } from "./public-link-item";
 import type { Theme } from "@/styles/theme";
 import { HEADER_CONTROL_HEIGHT } from "@/components/ui/control-geometry";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-color";
@@ -661,6 +662,7 @@ function ScriptRow({
           {showTunnelSection ? <ServiceTunnelRows script={script} actions={actions} /> : null}
         </View>
       ) : null}
+      <ServicePublicLinkItem script={script} actions={actions} />
     </View>
   );
 }

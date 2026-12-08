@@ -69,6 +69,9 @@ import {
   getClientPreviewBridge,
 } from "@/features/mobile-viewer/client-preview/shell/index";
 import { AgeAssuranceGate } from "@/features/account-billing/age-assurance";
+import { DesktopInvitationLinkListener } from "@/features/pairing/invitation-link";
+import { RendererHealthReporter } from "@/diagnostics/renderer-health";
+import { PublicLinkSheetHost } from "@/features/remote-routes/public-links/sheet-host";
 import { WorkspacePreviewIdleHost } from "@/screens/workspace/workspace-preview-idle-host";
 import { WorkspaceToolsModelsProvider } from "@/features/workspaces/workspace-management/shell/index";
 import { HostLockStateReporter } from "@/features/host-presence/locked-host";
@@ -785,6 +788,9 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
       <VoiceProvider>
         <DesktopWindowControlsSync />
         <OfferLinkListener />
+        <DesktopInvitationLinkListener />
+        <RendererHealthReporter />
+        <PublicLinkSheetHost />
         <HostSessionManager />
         <HostLockStateReporter />
         {/* Registers this computer's capture engine with the daemon. Without it the host reports

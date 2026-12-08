@@ -1,0 +1,95 @@
+/** @vitest-environment jsdom */
+import React, { type ReactNode } from "react";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { WorkspaceHeaderMenuDesktop } from "./workspace-header-menu";
+
+const Passthrough = vi.hoisted(
+  () =>
+    ({ children }: { children?: ReactNode }) =>
+      children ?? null,
+);
+vi.mock("@/components/ui/dropdown-menu", () => ({
+  DropdownMenu: Passthrough,
+  DropdownMenuContent: Passthrough,
+  DropdownMenuTrigger: () => null,
+  DropdownMenuLabel: Passthrough,
+  DropdownMenuSeparator: () => null,
+  DropdownMenuItem: ({ testID }: { testID?: string }) => <div data-testid={testID} />,
+}));
+vi.mock("react-native", () => ({ View: Passthrough }));
+vi.mock("react-native-unistyles", () => ({
+  StyleSheet: { create: () => ({}) },
+  withUnistyles: () => () => null,
+}));
+vi.mock("lucide-react-native", () => ({
+  Archive: () => null,
+  Copy: () => null,
+  Ellipsis: () => null,
+  Globe: () => null,
+  Hammer: () => null,
+  Import: () => null,
+  PackageSearch: () => null,
+  Settings: () => null,
+}));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => {} }) }));
+vi.mock("@/features/navigation/product-navigation", () => ({
+  WorkspaceOpenAppMenuItem: () => null,
+}));
+vi.mock("@/features/pairing/pair-device", () => ({ ShareAppDropdownItem: () => null }));
+vi.mock("@/components/ui/icon-button-chrome", () => ({
+  extraMutedIconColorMapping: () => ({}),
+  iconButtonChromeGlyphSize: () => 16,
+  iconButtonChromeStyle: () => [],
+  useIconButtonChromeStyle: () => [],
+}));
+vi.mock("@/components/terminal-profile-icon", () => ({ TerminalProfileIcon: () => null }));
+vi.mock("@/hooks/use-active-workspace-archive", () => ({
+  useActiveWorkspaceArchive: () => null,
+}));
+vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: null }) }));
+vi.mock("@/utils/host-routes", () => ({ buildSettingsHostSectionRoute: () => "/settings" }));
+vi.mock("@/screens/workspace/scripts", () => ({ useWorkspaceScriptsMenuPages: () => null }));
+vi.mock("@/plugins", () => ({ usePluginWorkspaceMenu: () => null }));
+// A workspace whose computer offers every workspace tool, so only the switch hides the entry.
+vi.mock("@/stores/session-store", () => ({
+  useSessionStore: (select: (state: unknown) => unknown) =>
+    select({
+      sessions: {
+        host: {
+          workspaces: new Map([["workspace", {}]]),
+          serverInfo: {
+            features: { workspaceBoard: true, workspaceEnvironments: true, workspaceCleanup: true },
+          },
+        },
+      },
+    }),
+}));
+vi.mock("@/features/agent-session/compare-implementations", () => ({
+  ComparisonMenuItem: () => null,
+}));
+
+afterEach(cleanup);
+
+it("offers Review result and no Project context or Workspace tools entry", () => {
+  const noop = () => {};
+  const props = {
+    normalizedServerId: "host",
+    normalizedWorkspaceId: "workspace",
+    currentBranchName: null,
+    showWorkspaceSetup: false,
+    importAgentDisabled: false,
+    copyPathDisabled: false,
+    onOpenImportSheet: noop,
+    onOpenProjectContext: noop,
+    onOpenReviewPacket: noop,
+    onCopyWorkspacePath: noop,
+    onCopyBranchName: noop,
+    onOpenSetupTab: noop,
+  } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuDesktop>;
+  render(<WorkspaceHeaderMenuDesktop {...props} />);
+  expect(screen.getByTestId("workspace-header-review-packet")).toBeTruthy();
+  expect(screen.queryByTestId("workspace-header-project-context")).toBeNull();
+  expect(screen.queryByTestId("workspace-header-workspace-tools")).toBeNull();
+});

@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -1512,6 +1513,7 @@ export const esLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.es,
       sort: {
         size: "Tamaño",
       },

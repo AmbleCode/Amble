@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 719,
+  "total": 715,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -189,7 +189,7 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/components/message.tsx": {
-      "eslint(complexity)": 2
+      "eslint(complexity)": 1
     },
     "packages/app/src/components/model-browser.tsx": {
       "eslint(complexity)": 1
@@ -479,7 +479,7 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/workspace-tabs/identity.ts": {
-      "eslint(complexity)": 4
+      "eslint(complexity)": 3
     },
     "packages/cli/src/commands/cloud/index.test.ts": {
       "eslint(max-nested-callbacks)": 3
@@ -947,9 +947,6 @@
     "packages/server/src/server/agent/providers/omp/usage-reference.ts": {
       "paseo(no-sync-io)": 2
     },
-    "packages/server/src/server/agent/providers/opencode/v2/shared-bridge-plugin.mjs": {
-      "eslint(complexity)": 1
-    },
     "packages/server/src/server/agent/providers/pi/continuation.ts": {
       "paseo(no-sync-io)": 5
     },
@@ -969,9 +966,6 @@
       "eslint(complexity)": 3
     },
     "packages/server/src/server/config.ts": {
-      "eslint(complexity)": 1
-    },
-    "packages/server/src/server/daemon-config-store.test.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/server/daemon-config-store.ts": {

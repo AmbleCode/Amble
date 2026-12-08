@@ -44,6 +44,8 @@ import { LocalDaemonSection } from "@/desktop/components/desktop-updates-section
 import { ConnectedDevicesView } from "@/devices";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
+import { HostWakeSection } from "./host-wake-section";
+import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   getHostRuntimeStore,
@@ -483,6 +485,8 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
     <View>
       <HostStatusBadges serverId={serverId} />
       <HostConnectionError serverId={serverId} />
+      <HostWakeSection key={host.serverId} host={host} />
+      <PublicLinkMigrationNotice serverId={serverId} />
 
       {/* The Daemon tab keeps the recovery action for a computer that is asleep: the card sends
           the packet from cached state and renders only while this computer is not connected. */}
