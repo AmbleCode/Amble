@@ -280,6 +280,7 @@ jobs:
             --app "$release/$app_directory/Lyre Foundation.app" \
             --zip "$release/Amble-$version-$EXPECTED_ARCH.zip" \
             --dmg "$release/Amble-$version-$EXPECTED_ARCH.dmg" \
+            --defer-distribution-check \
             2>&1 | tee "$EVIDENCE/notarization.log"
           cd app
           builder="$(node -p "require('app-builder-bin').appBuilderPath")"

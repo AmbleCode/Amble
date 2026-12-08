@@ -387,6 +387,22 @@ jobs:
           node scripts/foundation-desktop-updates.mjs "$RUNNER_TEMP/release" "$RUNNER_TEMP/upload" "$VERSION" --platforms "$platforms" \
             | tee "$RUNNER_TEMP/staged-release.json"
           echo "expected=$(node -e 'const r=require(process.argv[1]);process.stdout.write(String(r.assets.length))' "$RUNNER_TEMP/staged-release.json")" >> "$GITHUB_OUTPUT"
+      # syspolicy_check cannot pass on hosted Macs, so the Mac build defers it. The approver runs
+      # it on a physical Mac and records the result, bound to each image's SHA-256, in the
+      # approval comment. Nothing is drafted or published without it.
+      - name: Require the disk image distribution check from a physical Mac
+        if: inputs.build_macos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/approvals" > "$RUNNER_TEMP/approvals.json"
+          mapfile -d '' images < <(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.dmg' -type f -print0 | sort -z)
+          test "${#images[@]}" -eq 2
+          node scripts/notarize-macos-artifacts.mjs require-distribution-check \
+            --approvals "$RUNNER_TEMP/approvals.json" "${images[@]}"
       - name: Verify the exact public extension file allowlist and bytes
         env:
           VERSION: ${{ needs.verify.outputs.version }}
