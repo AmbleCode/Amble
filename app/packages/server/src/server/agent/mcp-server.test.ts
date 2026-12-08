@@ -7643,11 +7643,14 @@ describe("update_schedule MCP tool", () => {
       prompt: "new prompt",
     });
 
-    expect(update).toHaveBeenCalledWith({
-      id: "schedule-1",
-      name: "updated name",
-      prompt: "new prompt",
-    });
+    expect(update).toHaveBeenCalledWith(
+      {
+        id: "schedule-1",
+        name: "updated name",
+        prompt: "new prompt",
+      },
+      true,
+    );
   });
 
   it("converts every to cadence", async () => {
@@ -7668,10 +7671,13 @@ describe("update_schedule MCP tool", () => {
       every: "10m",
     });
 
-    expect(update).toHaveBeenCalledWith({
-      id: "schedule-1",
-      cadence: { type: "cron", expression: "*/10 * * * *" },
-    });
+    expect(update).toHaveBeenCalledWith(
+      {
+        id: "schedule-1",
+        cadence: { type: "cron", expression: "*/10 * * * *" },
+      },
+      true,
+    );
   });
 
   it("passes timezone through cron update_schedule input", async () => {
@@ -7693,14 +7699,17 @@ describe("update_schedule MCP tool", () => {
       timezone: "Europe/Zurich",
     });
 
-    expect(update).toHaveBeenCalledWith({
-      id: "schedule-1",
-      cadence: {
-        type: "cron",
-        expression: "0 9 * * 1-5",
-        timezone: "Europe/Zurich",
+    expect(update).toHaveBeenCalledWith(
+      {
+        id: "schedule-1",
+        cadence: {
+          type: "cron",
+          expression: "0 9 * * 1-5",
+          timezone: "Europe/Zurich",
+        },
       },
-    });
+      true,
+    );
   });
 
   it("accepts a blank cron field when updating every cadence", async () => {
@@ -7722,10 +7731,13 @@ describe("update_schedule MCP tool", () => {
       cron: "",
     });
 
-    expect(update).toHaveBeenCalledWith({
-      id: "schedule-1",
-      cadence: { type: "cron", expression: "*/10 * * * *" },
-    });
+    expect(update).toHaveBeenCalledWith(
+      {
+        id: "schedule-1",
+        cadence: { type: "cron", expression: "*/10 * * * *" },
+      },
+      true,
+    );
   });
 
   it.each([
@@ -7759,10 +7771,13 @@ describe("update_schedule MCP tool", () => {
 
     await invokeToolWithParsedInput(tool, input);
 
-    expect(update).toHaveBeenCalledWith({
-      id: "schedule-1",
-      cadence,
-    });
+    expect(update).toHaveBeenCalledWith(
+      {
+        id: "schedule-1",
+        cadence,
+      },
+      true,
+    );
   });
 
   it("rejects both every and cron", async () => {
@@ -7888,15 +7903,18 @@ describe("update_schedule MCP tool", () => {
       clearExpires: true,
     });
 
-    expect(update).toHaveBeenCalledWith({
-      id: "schedule-1",
-      maxRuns: null,
-      expiresAt: null,
-      newAgentConfig: {
-        model: null,
-        modeId: null,
+    expect(update).toHaveBeenCalledWith(
+      {
+        id: "schedule-1",
+        maxRuns: null,
+        expiresAt: null,
+        newAgentConfig: {
+          model: null,
+          modeId: null,
+        },
       },
-    });
+      true,
+    );
   });
 
   it("rejects conflicting model and expiry inputs", async () => {
