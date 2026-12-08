@@ -391,6 +391,7 @@ import {
 } from "./agent/timeline/index.js";
 import { type DaemonDatabase } from "./database/index.js";
 import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-recovery/index.js";
+import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer } from "./agent/mcp-server.js";
@@ -470,6 +471,7 @@ import type {
   AgentSkillSelection,
   FirstAgentContext,
   PluginSource,
+  RecoveredDatabaseNotice,
   TerminalProfile,
 } from "@getpaseo/protocol/messages";
 import type {
@@ -991,7 +993,9 @@ export async function createPaseoDaemon(
   await mkdir(config.paseoHome, { recursive: true });
   // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
   await migrateLegacyBotsData(config.paseoHome, logger);
-  const { database } = await openDaemonDatabaseOrQuarantine({
+  // The recovery itself reports no time; the daemon notes when it learned of it.
+  const recoveredAt = new Date().toISOString();
+  const { database, quarantined } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
     modules: [timelineSchema, agentMessageQueueSchema],
     logger: rootLogger.child({ module: "database" }),
@@ -1007,6 +1011,9 @@ export async function createPaseoDaemon(
       database,
       timeline,
       agentMessageQueueStore,
+      recoveredDatabase: quarantined
+        ? toRecoveredDatabaseNotice(quarantined, recoveredAt)
+        : undefined,
     });
   } catch (error) {
     await timeline.close();
@@ -1024,6 +1031,8 @@ interface PaseoDaemonAssembly {
   database: DaemonDatabase;
   timeline: AgentTimeline;
   agentMessageQueueStore: AgentMessageQueueStore;
+  /** Set when this run replaced an unreadable database; shown to managing clients. */
+  recoveredDatabase?: RecoveredDatabaseNotice;
 }
 
 async function assemblePaseoDaemon({
@@ -1034,6 +1043,7 @@ async function assemblePaseoDaemon({
   database,
   timeline,
   agentMessageQueueStore,
+  recoveredDatabase,
 }: PaseoDaemonAssembly): Promise<PaseoDaemon> {
   const bootstrapStart = performance.now();
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
@@ -4122,6 +4132,7 @@ async function assemblePaseoDaemon({
                 daemonStatusRpc: dependencies.serverFeatureOverrides?.daemonStatusRpc,
                 relayConfig: dependencies.serverFeatureOverrides?.relayConfig,
                 lockedHost,
+                recoveredDatabase,
                 webAccess,
                 computerUse,
                 messageReactions,
