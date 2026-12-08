@@ -62,6 +62,7 @@ import {
 } from "./model";
 import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
+import { SpaceLinkRow } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
 import type { BotsChatSyncPorts } from "./chat-sync";
@@ -748,11 +749,7 @@ export function DotSettings({
                 />
               </View>
               {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
-                <SpaceLinkRow
-                  spaceId={item.id}
-                  serverId={computerServerId}
-                  linkSpace={actions.linkSpace}
-                />
+                <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
               )}
             </View>
           ))}
@@ -1125,63 +1122,6 @@ export function Specialists({
         spaces={data.spaces}
         defaultPolicy={data.policy}
       />
-    </View>
-  );
-}
-
-/**
- * A ticked Space that has no computer yet. The Bot's chats can only reach pages of Spaces linked
- * to the computer the Bot runs on, so the notice carries the link itself instead of sending the
- * person to Space settings: one press links this Space to that computer. The button states the
- * destination, and linking still sends only the Space name and description.
- */
-function SpaceLinkRow({
-  spaceId,
-  serverId,
-  linkSpace,
-}: {
-  spaceId: string;
-  serverId: string | null;
-  linkSpace?: (spaceId: string, serverId: string) => Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const styles = useChordsStyles();
-  const [state, setState] = useState<"idle" | "linking" | "failed">("idle");
-  const handleLink = useCallback(async () => {
-    if (!linkSpace || !serverId) return;
-    setState("linking");
-    try {
-      await linkSpace(spaceId, serverId);
-      setState("idle");
-    } catch {
-      setState("failed");
-    }
-  }, [linkSpace, serverId, spaceId]);
-  return (
-    <View style={styles.section}>
-      <Text style={styles.muted}>
-        {t("botsActions.spaceNotLinked", { code: "BOT_PAGES_SPACE_NOT_LINKED" })}
-      </Text>
-      {linkSpace && serverId ? (
-        <View style={styles.between}>
-          <Button
-            loading={state === "linking"}
-            onPress={handleLink}
-            size="sm"
-            testID={`link-space-${spaceId}`}
-            variant="outline"
-          >
-            {t("Link Space")}
-          </Button>
-        </View>
-      ) : null}
-      {state === "failed" ? (
-        <Text style={styles.muted}>
-          {t(
-            "Could not link this Space. Check the computer connection and retry. DOTS_HOST_LINK_FAILED",
-          )}
-        </Text>
-      ) : null}
     </View>
   );
 }
