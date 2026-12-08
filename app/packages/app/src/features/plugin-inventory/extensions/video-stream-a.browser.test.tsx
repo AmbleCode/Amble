@@ -528,19 +528,29 @@ test("playback loops the in/out range", async () => {
   await act(async () => {
     await page.getByRole("button", { name: "Play", exact: true }).click();
   });
-  const seen: number[] = [];
-  for (let sample = 0; sample < 14; sample += 1) {
-    await settle(250);
-    seen.push(playheadSeconds());
-  }
-  await act(async () => {
-    await page.getByRole("button", { name: "Pause" }).click();
+  await expect.poll(playheadSeconds).toBeGreaterThan(0.9);
+  const seen = [playheadSeconds()];
+  const playhead = allByLabelPrefix("Playhead ")[0]!;
+  const observer = new MutationObserver(() => {
+    const position = playheadSeconds();
+    if (position !== seen.at(-1)) seen.push(position);
   });
-  // Without looping the playhead would run on past 2 s; with it, it stays near [1, 2] and wraps.
-  expect(Math.max(...seen)).toBeLessThan(2.5);
-  expect(Math.min(...seen)).toBeGreaterThan(0.9);
-  const wraps = seen.filter((value, index) => index > 0 && value < seen[index - 1]! - 0.3).length;
-  expect(wraps).toBeGreaterThanOrEqual(1);
+  observer.observe(playhead, { attributes: true, attributeFilter: ["aria-label"] });
+  try {
+    // Follow the actual playhead frames through a wrap instead of sampling by timer.
+    await expect
+      .poll(() => seen.some((value, index) => index > 0 && value < seen[index - 1]! - 0.3), {
+        timeout: 3500,
+      })
+      .toBe(true);
+    await act(async () => {
+      await page.getByRole("button", { name: "Pause", exact: true }).click();
+    });
+    expect(Math.max(...seen)).toBeLessThan(2.5);
+    expect(Math.min(...seen)).toBeGreaterThan(0.9);
+  } finally {
+    observer.disconnect();
+  }
 });
 
 test("light theme and compact layout keep the toolbar and timeline usable", async () => {
