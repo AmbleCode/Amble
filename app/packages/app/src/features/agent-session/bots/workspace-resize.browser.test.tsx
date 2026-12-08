@@ -1,3 +1,4 @@
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
@@ -20,21 +21,11 @@ function createActions(repository: ReturnType<typeof createDotsRepository>) {
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 // A lifecycle probe: unlike the production sheet, the marker remains mounted
 // while hidden, so leaving compact must actually unmount this owner.
-vi.mock("@/components/adaptive-modal-sheet", async (original) => {
-  const actual = await original<typeof import("@/components/adaptive-modal-sheet")>();
-  return {
-    ...actual,
-    AdaptiveModalSheet: ({
-      header,
-      visible,
-      children,
-    }: {
-      header: { title: string };
-      visible: boolean;
-      children: React.ReactNode;
-    }) => <div data-sheet-owner={header.title}>{visible ? children : null}</div>,
-  };
-});
+// Keep the real sheet exports without awaiting a manual mock during module evaluation.
+vi.mock("@/components/adaptive-modal-sheet", { spy: true });
+vi.mocked(AdaptiveModalSheet).mockImplementation(({ header, visible, children }) => (
+  <div data-sheet-owner={header?.title}>{visible ? children : null}</div>
+));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: nativeStyles } = await import("react-native");
