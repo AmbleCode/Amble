@@ -1580,6 +1580,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/checkout-git-utils.ts`
 - `packages/server/src/server/cli-agent-logs.test.ts`
 - `packages/server/src/server/config-environment.ts`
+- `packages/server/src/server/config-relay.test.ts`
 - `packages/server/src/server/config.test.ts`
 - `packages/server/src/server/config.ts`
 - `packages/server/src/server/connected-hosts/hosts.e2e.test.ts`

@@ -38,9 +38,10 @@ separately.
   computer, restricting that access is your responsibility.
 - A client with full access to a daemon is a trusted operator of the user account the daemon runs
   as.
-- Traffic that goes through a relay is encrypted between the client and the daemon. Older peers can
-  still negotiate a legacy mode that has no replay protection, unless the daemon sets
-  `daemon.relay.requireProtectedSecurity`. See
+- Traffic that goes through a relay is encrypted between the client and the daemon. The daemon
+  requires the protected mode, which has replay protection, so some older versions of Amble cannot
+  connect through a relay until they are updated. Setting `daemon.relay.requireProtectedSecurity` to `false` admits them in a
+  legacy mode without that protection. See
   [relay endpoint security](app/docs/relay-endpoint-security.md).
 - Agents, plugins, extensions and project scripts run code on your computer. Do not rely on Amble
   to sandbox them. Install and run only what you trust.

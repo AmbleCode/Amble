@@ -365,7 +365,7 @@ async function waitForCapturedLog(
       "--live-reload=false",
       "--show-interactive-dev-session=false",
     ];
-    if (options.useLocalRelay) {
+    if (options.useLocalRelay !== false) {
       relayArgs.push("--var", "PASEO_RELAY_UPSTREAM:");
     }
     relayProcess = spawn(
@@ -826,7 +826,7 @@ async function waitForCapturedLog(
     }
   }, 120000);
 
-  test("daemon connects to relay and client ping/pong works through relay", async () => {
+  test("daemon connects to relay and client ping/pong works through relay when protected security is opted out", async () => {
     process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
@@ -837,6 +837,7 @@ async function waitForCapturedLog(
       logger,
       relayEnabled: true,
       relayEndpoint: `127.0.0.1:${relayPort}`,
+      relayRequireProtectedSecurity: false,
     });
 
     try {
@@ -845,9 +846,19 @@ async function waitForCapturedLog(
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
+        relayRequireProtectedSecurity: daemon.config.relayRequireProtectedSecurity,
         appBaseUrl: daemon.config.appBaseUrl,
       });
-      const { serverId, daemonPublicKeyB64 } = decodeOfferFromFragmentUrl(offerUrl);
+      const offer = ConnectionOfferSchema.parse(
+        JSON.parse(
+          Buffer.from(
+            offerUrl.slice(offerUrl.indexOf("#offer=") + "#offer=".length),
+            "base64url",
+          ).toString("utf8"),
+        ),
+      );
+      expect(offer.minimumSecurityMode).toBeUndefined();
+      const { serverId, daemonPublicKeyB64 } = offer;
 
       const stableClientId = `cid_test_${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
       const ws = new WebSocket(
@@ -1042,7 +1053,7 @@ async function waitForCapturedLog(
     }
   }, 90000);
 
-  test("daemon requiring protected security rejects a legacy relay client and admits an updated one", async () => {
+  test("daemon defaults to requiring protected security: rejects a legacy relay client and admits an updated one", async () => {
     process.env.PASEO_PRIMARY_LAN_IP = "192.168.1.12";
 
     const { logger, lines } = createCapturingLogger();
@@ -1053,7 +1064,6 @@ async function waitForCapturedLog(
       logger,
       relayEnabled: true,
       relayEndpoint: `127.0.0.1:${relayPort}`,
-      relayRequireProtectedSecurity: true,
     });
 
     try {
@@ -1160,6 +1170,7 @@ async function waitForCapturedLog(
         logger,
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relayPort}`,
+        relayRequireProtectedSecurity: false,
       });
 
       try {
@@ -1278,6 +1289,7 @@ async function waitForCapturedLog(
       logger,
       relayEnabled: true,
       relayEndpoint: `127.0.0.1:${relayPort}`,
+      relayRequireProtectedSecurity: false,
     });
 
     try {
@@ -1286,6 +1298,7 @@ async function waitForCapturedLog(
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
+        relayRequireProtectedSecurity: daemon.config.relayRequireProtectedSecurity,
         appBaseUrl: daemon.config.appBaseUrl,
       });
       const { serverId, daemonPublicKeyB64 } = decodeOfferFromFragmentUrl(offerUrl);
@@ -1424,6 +1437,7 @@ async function waitForCapturedLog(
       logger,
       relayEnabled: true,
       relayEndpoint: `127.0.0.1:${relayPort}`,
+      relayRequireProtectedSecurity: false,
     });
 
     try {
@@ -1432,6 +1446,7 @@ async function waitForCapturedLog(
         relayEnabled: daemon.config.relayEnabled,
         relayEndpoint: daemon.config.relayEndpoint,
         relayPublicEndpoint: daemon.config.relayPublicEndpoint,
+        relayRequireProtectedSecurity: daemon.config.relayRequireProtectedSecurity,
         appBaseUrl: daemon.config.appBaseUrl,
       });
       const { serverId, daemonPublicKeyB64 } = decodeOfferFromFragmentUrl(offerUrl);
