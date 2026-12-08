@@ -6,6 +6,8 @@ import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
+import { WindowChromeSafeArea } from "@/utils/desktop-window";
 import { HeaderToggleButton } from "@/components/headers/header-toggle-button";
 import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import {
@@ -17,6 +19,7 @@ import {
   HEADER_INNER_HEIGHT,
   HEADER_INNER_HEIGHT_MOBILE,
   HEADER_TOP_PADDING_MOBILE,
+  getIsElectronRuntime,
 } from "@/constants/layout";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { useTopBand } from "@/window-layout";
@@ -29,6 +32,8 @@ interface CompactHeaderProps {
   /** The leading island: the sidebar menu, or a back button. */
   navigation: "menu" | "back";
   inDesktopTitlebar?: boolean;
+  /** The screen header owns its drag region and window control clearance. */
+  standalone?: boolean;
   /** Back button action. Defaults to navigating back. */
   onBack?: () => void;
   title?: string;
@@ -53,6 +58,7 @@ interface CompactHeaderProps {
 export function CompactHeader({
   navigation,
   inDesktopTitlebar = false,
+  standalone = false,
   onBack,
   title,
   titleTestID,
@@ -76,7 +82,7 @@ export function CompactHeader({
     [usesTitlebarHeight, insets.top, insets.left, insets.right],
   );
 
-  return (
+  const header = (
     <IconButtonChromeProvider value="header-island">
       <View style={rootStyle}>
         <View
@@ -101,6 +107,14 @@ export function CompactHeader({
         </View>
       </View>
     </IconButtonChromeProvider>
+  );
+
+  if (!standalone || !getIsElectronRuntime()) return header;
+  return (
+    <WindowChromeSafeArea placement="inline" testID="compact-screen-header">
+      <TitlebarDragRegion />
+      {header}
+    </WindowChromeSafeArea>
   );
 }
 

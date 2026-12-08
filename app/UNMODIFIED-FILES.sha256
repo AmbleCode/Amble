@@ -1314,7 +1314,6 @@ c0c998b548eb1ec56af3dec23cddc914ad9c28ae3b56e62a9e927c5d94bf918e  app/packages/a
 481860b79377587bdbbf9fec1a939b2becdf8a36e4a818d32f550f05dbe8aab3  app/packages/app/src/components/ui/floating-panel-hosts.test.ts
 d272fc38d7fb10358c7b9052b82d41631b6aa27f48f3f37b94c6dea87ba23d26  app/packages/app/src/components/ui/floating-panel-hosts.ts
 3feddb92664b8008c0d1f7a96bcc2e5d1affaae1dceefe17184c149c00bacc92  app/packages/app/src/components/ui/floating-panel-overlap.browser.test.tsx
-c0213c09e4f26332ce62c01604fa90c711ff5fe64c64a62c0e9712d47792fb2f  app/packages/app/src/components/ui/floating-panel-portal.tsx
 13565b8770df2b5c5d526a3c9f30e6bfbfc251448ad7edfb71b2137000098504  app/packages/app/src/components/ui/floating.tsx
 d3fdcd9c4938c4a3436d160dd2b9daf5b357697e9532defb376d1911f8e8d9f6  app/packages/app/src/components/ui/form-field.tsx
 cd0751f0cb36f0de384eb3a88b05a7b8239674933d75e5513733ebe528543d44  app/packages/app/src/components/ui/highlighted-text-segments.test.ts
@@ -2174,7 +2173,6 @@ b738de7b3e1bb2ae61cd57ade7ea45ebdc3b0171d4690a8855a122a2a4fba311  app/packages/a
 b3b9da45084408353e63c9d9719f687d2cfd3ea51ea3fdd59f391f1c9787f60d  app/packages/app/src/plugins/subscriptions.ts
 047600227368a2598e1b5181940adcd7f737311c093fe9a9066c72b622d6733b  app/packages/app/src/plugins/surface-contribution.test.ts
 ee392cb286bdb7e5b34de7cf73b4caa83f1e191a5c1cb899892c28ad14580aea  app/packages/app/src/plugins/surface-contribution.ts
-7bbaae4a69aa827441c262917c1e7a43738df112225bc42053b905c80c9a3f6c  app/packages/app/src/plugins/surface-screen.tsx
 4fd05763a456a3559eecc743f4db0efe8a0ae7d3b2043d58be0f25fd7d878154  app/packages/app/src/plugins/theme.test.ts
 78192a909c74ced57fc6314ba1bc2303608a87924531ddceac2b5957e4826a21  app/packages/app/src/plugins/themes/index.ts
 45a87977499bcb6349cb449c0413a6fac344af40fcd3c82c9595feaf2689425f  app/packages/app/src/plugins/timeline/index.ts

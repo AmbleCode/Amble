@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { router, useLocalSearchParams } from "expo-router";
 import type { PluginIcon, PluginScreenParams, PluginScreenProps } from "@getpaseo/plugin/client";
 import type { PluginTheme } from "@getpaseo/plugin";
@@ -248,6 +249,7 @@ export function PluginSurfaceScreen() {
       {compact ? (
         <CompactHeader
           navigation="back"
+          standalone
           onBack={close}
           title={title}
           titleTestID="plugin-surface-title"
