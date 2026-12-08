@@ -25,6 +25,7 @@ import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
+import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
@@ -36,6 +37,7 @@ export const jaLocalePorted = {
   botsApprovalCard: botsApprovalCardResources["ja"],
   botsHandoffCard: botsHandoffCardResources["ja"],
   botsStanding: botsStandingResources["ja"],
+  workspaceCleanup: workspaceCleanupResources["ja"],
   botsPets: botsPetsResources["ja"],
   chatHistory: chatHistoryResources["ja"],
   botsPersonMemory: botsPersonMemoryResources["ja"],

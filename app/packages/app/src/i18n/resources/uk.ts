@@ -52,6 +52,7 @@ import { heartbeatTimingResources } from "./heartbeat-timing";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
+import { workspaceCleanupResources } from "./workspace-cleanup";
 import { ambleRoutingResources } from "./amble-routing";
 // Contains Apache-2.0 work by keefeere. Modified by Amble.
 // Copyright (c) 2025-present Mohamed Boudra. Ukrainian contribution by Chechulin Serhii.
@@ -122,6 +123,7 @@ const ukBase = {
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsStanding: botsStandingResources["uk"],
+  workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],

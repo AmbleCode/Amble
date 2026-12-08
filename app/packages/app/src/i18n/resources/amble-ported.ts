@@ -24,6 +24,7 @@ import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
+import { workspaceCleanupResources } from "./workspace-cleanup";
 // Ported from earlier Amble resources: only keys that the current source reads.
 // Added in addition to the core resources; merged by mergeResources.
 export const enPorted = {
@@ -32,6 +33,7 @@ export const enPorted = {
   botsApprovalCard: botsApprovalCardResources["en"],
   botsHandoffCard: botsHandoffCardResources["en"],
   botsStanding: botsStandingResources["en"],
+  workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
   chatHistory: chatHistoryResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
