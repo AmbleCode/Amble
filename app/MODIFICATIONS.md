@@ -541,6 +541,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/resolve.ts`
 - `packages/app/src/file-panels/settings/rows.test.ts`
 - `packages/app/src/file-panels/settings/rows.ts`
+- `packages/app/src/file-panels/source/panel.tsx`
 - `packages/app/src/git/actions-split-button.tsx`
 - `packages/app/src/git/check-presentation-copy.ts`
 - `packages/app/src/git/commits-section/commit-row.tsx`

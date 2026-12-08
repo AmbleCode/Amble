@@ -1654,7 +1654,6 @@ ca45ad3fd6ae6c55fe39370e9b8a52747cac381274802ab5ef2b8945658241f2  app/packages/a
 2f8a238a4b250af11c541155b4759aecf5c5e5420beb7839b0d88c8f84205415  app/packages/app/src/file-panels/source/editor/view.web.tsx
 effa96e1c17497706f81bddfc646014d0476e772a47508932472aa48537b977d  app/packages/app/src/file-panels/source/find/index.web.tsx
 3eb0285e7cce3dfddce659741e5bda827b62a1a5f5cef0ed83ad890b3eedc7a7  app/packages/app/src/file-panels/source/find/model.web.ts
-db9638dcee868b6b68b2e8dc68f4700a6fe59dff850b41563f1c387c5d0176e3  app/packages/app/src/file-panels/source/panel.tsx
 f58483438b01194f439f5fd3fe93ac9dd20f0747e3d5e5de521d4f73319c7208  app/packages/app/src/file-panels/source/readonly/presentation.test.ts
 d223bfd7521561704dbc274f703c8858fd39749c8bfbc95f3231ee91663c4173  app/packages/app/src/file-panels/source/readonly/presentation.ts
 dedebc738842d92f77216e5a53366dbf327f8e3bbac67c55a69d1f62d5e18588  app/packages/app/src/file-panels/source/readonly/source-lines.test.ts
