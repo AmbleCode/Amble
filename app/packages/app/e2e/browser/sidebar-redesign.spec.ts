@@ -203,10 +203,16 @@ test("light theme, reduced motion, resizing and a short window", async ({
   await expect(visible(page, "menu-button")).toBeVisible();
   await visible(page, "menu-button").click();
   await expect(visible(page, "sidebar-settings")).toBeVisible();
-  // A 640px CSS viewport exercises the same reflow boundary as 200% zoom on a 1280px window.
+  // A 640px CSS viewport is 200% zoom on a 1280px window: still wide enough to dock the sidebar.
   await page.setViewportSize({ width: 640, height: 450 });
+  await expect(visible(page, "sidebar-close")).toBeInViewport();
+  await expect(visible(page, "sidebar-settings")).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("zoom-docked.png") });
+  // Below 600 points the sidebar becomes an overlay drawer.
+  await page.setViewportSize({ width: 599, height: 450 });
   await openMobileAgentSidebar(page);
-  await expectCompactDrawerFlush(page, 640);
+  await expectCompactDrawerFlush(page, 599);
   await expect(visible(page, "sidebar-settings")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("zoom-reflow.png") });
   // The compact drawer folds its own top navigation so the project list keeps the height.
