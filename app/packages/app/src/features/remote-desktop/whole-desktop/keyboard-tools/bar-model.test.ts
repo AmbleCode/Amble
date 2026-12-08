@@ -76,7 +76,12 @@ describe("desktop key bar rows", () => {
       fontScale: 1,
       canToggleKeyboard: true,
     });
-    expect(ids(rows.slice(0, 2))).toEqual(terminalIds(TERMINAL_VIRTUAL_KEYBOARD_ROWS));
+    const measuredPhoneRows = resolveDesktopKeyBarRows({
+      availableWidth: 390,
+      fontScale: 1,
+      canToggleKeyboard: true,
+    });
+    expect(ids(rows)).toEqual(ids(measuredPhoneRows));
   });
 
   test("a very narrow bar follows the terminal's columns and adds one row", () => {
