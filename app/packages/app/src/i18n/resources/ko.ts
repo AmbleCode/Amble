@@ -2294,7 +2294,7 @@ export const ko: TranslationResources = {
     empty: "표시할 변경 사항이 없습니다",
   },
   serviceUrl: {
-    title: "서비스 URL 열기",
+    title: "링크 열기",
     message: "{{url}}을(를) 열까요?",
     inPaseo: "Amble에서",
     externalBrowser: "외부 브라우저",

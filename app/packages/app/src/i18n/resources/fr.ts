@@ -2335,7 +2335,7 @@ export const fr: TranslationResources = {
     empty: "Aucune modification à afficher",
   },
   serviceUrl: {
-    title: "Ouvrir l’URL du service",
+    title: "Ouvrir le lien",
     message: "Ouvrir {{url}} ?",
     inPaseo: "Dans Amble",
     externalBrowser: "Navigateur externe",

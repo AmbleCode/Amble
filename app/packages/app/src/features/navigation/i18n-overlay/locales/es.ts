@@ -421,7 +421,7 @@ export const esDelta = {
     },
   },
   serviceUrl: {
-    title: "Abrir URL del servicio",
+    title: "Abrir enlace",
     message: "¿Abrir {{url}}?",
     inPaseo: "En Amble",
   },

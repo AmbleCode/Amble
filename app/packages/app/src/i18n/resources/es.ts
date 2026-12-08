@@ -2338,7 +2338,7 @@ export const es: TranslationResources = {
     empty: "No hay cambios para mostrar",
   },
   serviceUrl: {
-    title: "Servicio abiertoURL",
+    title: "Abrir enlace",
     message: "¿Abrir{{url}}?",
     inPaseo: "EnAmble",
     externalBrowser: "Navegador externo",

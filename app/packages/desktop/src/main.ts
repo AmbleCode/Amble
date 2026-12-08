@@ -170,6 +170,7 @@ import {
   type AttachedBrowserInput,
 } from "./features/browser-access/browser-webviews/attached-registration.js";
 import {
+  buildBrowserLinkMenuItems,
   flushPendingBrowserLinks,
   installBrowserWindowOpenHandler,
   type BrowserLinkHost,
@@ -337,9 +338,17 @@ function showBrowserWebviewContextMenu(
   win: BrowserWindow,
   contents: Electron.WebContents,
   params: Electron.ContextMenuParams,
+  links: { sourceContents: Electron.WebContents; host: BrowserLinkHost },
 ): void {
+  const linkItems = buildBrowserLinkMenuItems({
+    linkUrl: params.linkURL,
+    sourceContents: links.sourceContents,
+    host: links.host,
+    openExternal: (url) => void shell.openExternal(url),
+    copy: (text) => clipboard.writeText(text),
+  });
   const menu = Menu.buildFromTemplate([
-    ...buildStandardContextMenuItems(contents, params),
+    ...buildStandardContextMenuItems(contents, params, linkItems),
     ...(app.isPackaged
       ? []
       : [
@@ -388,8 +397,11 @@ const browserLinkHost = {
   pending: pendingBrowserWindowOpenRequests,
 };
 
-function browserLinkHostForWindow(mainWindow: BrowserWindow): BrowserLinkHost {
-  return {
+function browserLinkHostForWindow(
+  mainWindow: BrowserWindow,
+  sourceContents: Electron.WebContents,
+): BrowserLinkHost {
+  const host: BrowserLinkHost = {
     ...browserLinkHost,
     getBrowserId: getPaseoBrowserIdForWebContents,
     send: (payload) => mainWindow.webContents.send(BROWSER_NEW_TAB_REQUEST_EVENT, payload),
@@ -399,10 +411,14 @@ function browserLinkHostForWindow(mainWindow: BrowserWindow): BrowserLinkHost {
       applyProxiedWebContentsPolicy(popupContents, browserProxy.manager);
       registerBrowserWebviewNavigationGuards(popupContents);
       popupContents.on("context-menu", (_event, params) => {
-        showBrowserWebviewContextMenu(popupWindow, popupContents, params);
+        showBrowserWebviewContextMenu(popupWindow, popupContents, params, {
+          sourceContents,
+          host,
+        });
       });
     },
   };
+  return host;
 }
 
 // In dev mode, detect git worktrees and isolate each instance so multiple
@@ -1192,13 +1208,13 @@ async function createWindow(
     contents.once("destroyed", () => {
       pendingBrowserWindowOpenRequests.delete(contents.id);
     });
-    installBrowserWindowOpenHandler({
-      contents,
-      sourceContents: contents,
-      host: browserLinkHostForWindow(mainWindow),
-    });
+    const linkHost = browserLinkHostForWindow(mainWindow, contents);
+    installBrowserWindowOpenHandler({ contents, sourceContents: contents, host: linkHost });
     contents.on("context-menu", (_contextMenuEvent, params) => {
-      showBrowserWebviewContextMenu(mainWindow, contents, params);
+      showBrowserWebviewContextMenu(mainWindow, contents, params, {
+        sourceContents: contents,
+        host: linkHost,
+      });
     });
     registerBrowserWebviewNavigationGuards(contents);
     bindPrivatePreviewGuest(mainWindow.webContents.id, contents);

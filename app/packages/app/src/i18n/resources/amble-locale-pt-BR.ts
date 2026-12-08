@@ -2436,7 +2436,7 @@ export const ptBRLocalePorted = {
     empty: "Nenhuma alteração para exibir",
   },
   serviceUrl: {
-    title: "Abrir URL do serviço",
+    title: "Abrir link",
     dontAskAgain: "Não perguntar novamente",
   },
   downloads: {

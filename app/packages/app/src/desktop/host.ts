@@ -226,6 +226,12 @@ export interface DesktopBrowserNewTabRequestEvent {
   sourceBrowserId: string;
   url: string;
   profileId?: string;
+  /** Middle or Ctrl click. */
+  background?: true;
+  /** A person's click or key press led to this window. */
+  userInitiated?: true;
+  /** The person chose "Open Link in New Tab". */
+  inApp?: true;
 }
 
 export interface DesktopAttachedBrowserRegistration {
