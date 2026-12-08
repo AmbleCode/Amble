@@ -11187,6 +11187,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentBackgroundWorkUpdateMessageSchema,
   typeof AgentQueueSyncResponseMessageSchema,
   typeof AgentQueueWithdrawResponseMessageSchema,
+  typeof AgentQueueImageResponseMessageSchema,
   typeof AgentQueuePromoteResponseMessageSchema,
   typeof AgentQueueUpdateMessageSchema,
   typeof SetAgentTimelineSubscriptionResponseMessageSchema,
