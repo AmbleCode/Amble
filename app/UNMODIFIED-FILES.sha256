@@ -2358,12 +2358,7 @@ a2bc8ed286e762581803329ce9d9f18745dc21d83630fb6341af169f82d3fc2b  app/packages/a
 9fad40b9dbe4692a34445bbf2336ef66607b40f010236b5cb584ebc4b2b61dc1  app/packages/app/src/screens/settings/voice/voice-settings.test.ts
 0b4af5b34a2c9e3ceca44ec907aad2e910a6c61e0acd3bf9833d7797426dd23d  app/packages/app/src/screens/workspace/adaptive-workspace-chrome.tsx
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
-d5907452f0eb5b2b9d01169bd74464a2b4e6c1dd4d01bedadac7c3248fa59c3c  app/packages/app/src/screens/workspace/explorer-sidebar/frame-props.ts
 fef77a7f316cc32187b47ff6ed7969c9327a861eba13f2b6fc8edd50edb014c4  app/packages/app/src/screens/workspace/explorer-sidebar/frame.browser.test.tsx
-aa7fbcfb9684516caf9e578f92f8222482b1f6a4e186280a26db0c7628eb4942  app/packages/app/src/screens/workspace/explorer-sidebar/frame.tsx
-737e782ef065d535505503f490c9373bee84a1a2cf41498882a7b1c48e546643  app/packages/app/src/screens/workspace/explorer-sidebar/geometry-types.ts
-728f1b0cd2fc26265c870dbbad08a6e02c1c863512b039cc2c08423ab74764ca  app/packages/app/src/screens/workspace/explorer-sidebar/geometry.tsx
-d692aa3015d6a925ecaaca3937a3848d6bf4657c094de52391ae0ed98328786d  app/packages/app/src/screens/workspace/explorer-sidebar/geometry.web.tsx
 e572341044d78f2ba9a9adc1ad55f72f738165c47a2f29c4577ba58e656d2725  app/packages/app/src/screens/workspace/post-restore-reveal-holds.test.tsx
 8ca98b893595211f726f04479b611984dffd491a46a3293882679ec723a7e9b8  app/packages/app/src/screens/workspace/post-restore-reveal-holds.tsx
 4e215b7e2f56bc78671c6b70b61ea3af1febea14153a711d47a6ee4af233e720  app/packages/app/src/screens/workspace/scripts/index.ts
@@ -2391,7 +2386,6 @@ affb0a57b773340e134e853904c8dd3df307f3d087cb4719095cd40fa5083f88  app/packages/a
 6e429605168e6633404d0470595e5f5cc1a513d4f01f0d402313c305d4c71c9d  app/packages/app/src/screens/workspace/workspace-draft-agent-config.ts
 492040038ab2c45c9df5501aa2b5c00499b6c6fb6d1d68277e89718d40d43cdc  app/packages/app/src/screens/workspace/workspace-draft-pane-focus.test.ts
 d943eb931efac0160911b387b03a8a7462852086b1e1d60b996b125da8297c47  app/packages/app/src/screens/workspace/workspace-draft-pane-focus.ts
-aaf2c9a44bb6dc48d33a85646828d259215786f60c5efec45dbd79e7c3419c34  app/packages/app/src/screens/workspace/workspace-explorer-toggle.tsx
 8e86c9144b6931d3873a5b5d87e5ab975b44fc39b1a184c77dceab292cb3eca6  app/packages/app/src/screens/workspace/workspace-file-open-command.test.ts
 a536e1d4c1c5f6c22af100b40b3ce887242ec57d51beab4a8c390a5797239fb5  app/packages/app/src/screens/workspace/workspace-file-open-command.ts
 9dff1516af5a7d23f59525123233cfe747ae65c9ff4194f97f01a76017a3abd5  app/packages/app/src/screens/workspace/workspace-header-source.ts
