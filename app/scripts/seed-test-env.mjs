@@ -132,11 +132,6 @@ export function emptyHome(home) {
   }
 }
 
-/** True when a managed home has not been created yet (used to seed only a first run). */
-export function homeIsMissing(home) {
-  return !existsSync(home);
-}
-
 function parseArguments(argv) {
   const options = {};
   for (let index = 0; index < argv.length; index++) {

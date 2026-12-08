@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
-import { serviceCommand, serviceEnvironment, windowsDevConfig } from "./dev-service.mjs";
+import {
+  seedFirstRun,
+  serviceCommand,
+  serviceEnvironment,
+  windowsDevConfig,
+} from "./dev-service.mjs";
 
 test("paseo.json dev services contain no POSIX env prefixes", async () => {
   const config = JSON.parse(await readFile(join(import.meta.dirname, "..", "paseo.json"), "utf8"));
@@ -24,7 +29,13 @@ test("service environment keeps the defaults the shell commands had", () => {
 test("Windows desktop runs the PowerShell launcher without the real install's home", () => {
   const plan = serviceCommand(
     "desktop",
-    { AMBLE_HOME: "C:/real", LYRE_HOME: "C:/real", PASEO_HOME: "C:/real", LYRE_CLOUD_CONTROL_URL: "x", PATH: "p" },
+    {
+      AMBLE_HOME: "C:/real",
+      LYRE_HOME: "C:/real",
+      PASEO_HOME: "C:/real",
+      LYRE_CLOUD_CONTROL_URL: "x",
+      PATH: "p",
+    },
     "win32",
   );
   assert.equal(plan.command, "powershell.exe");
@@ -32,12 +43,41 @@ test("Windows desktop runs the PowerShell launcher without the real install's ho
   assert.deepEqual(plan.env, { PATH: "p" });
 });
 
+test("no launcher passes the real install's home to a development service", () => {
+  const real = { AMBLE_HOME: "/real", LYRE_HOME: "/real", PASEO_HOME: "/real" };
+  const plan = serviceCommand("daemon", { ...real, PASEO_WORKTREE_PATH: "/w" }, "linux");
+  assert.equal(plan.replaceEnv, true);
+  assert.equal(plan.env.AMBLE_HOME, undefined);
+  assert.equal(plan.env.LYRE_HOME, undefined);
+  assert.equal(plan.env.PASEO_HOME, join("/w", ".dev", "paseo-home"));
+});
+
+test("a first run fills the home that the service reads", () => {
+  const seeded = [];
+  const options = (platform) => ({ platform, seed: ({ home }) => seeded.push(home) });
+  const env = { AMBLE_HOME: "/real", PASEO_WORKTREE_PATH: "/nowhere" };
+  assert.equal(seedFirstRun("daemon", env, options("win32")), true);
+  assert.equal(seedFirstRun("desktop", env, options("win32")), true);
+  assert.equal(seedFirstRun("desktop", env, options("linux")), true);
+  assert.deepEqual(
+    seeded,
+    ["paseo-home", "amble-home", "paseo-home"].map((name) => join("/nowhere", ".dev", name)),
+  );
+});
+
 test("POSIX hosts keep the bash launchers", () => {
   assert.equal(serviceCommand("desktop", {}, "linux").command, "bash");
 });
 
 test("assigned service ports are recorded in the managed home config", () => {
-  const config = windowsDevConfig({ version: 1, daemon: { cors: { allowedOrigins: ["http://localhost:8081"] } } }, "6800", "8100");
+  const config = windowsDevConfig(
+    { version: 1, daemon: { cors: { allowedOrigins: ["http://localhost:8081"] } } },
+    "6800",
+    "8100",
+  );
   assert.equal(config.daemon.listen, "127.0.0.1:6800");
-  assert.deepEqual(config.daemon.cors.allowedOrigins, ["http://localhost:8081", "http://localhost:8100"]);
+  assert.deepEqual(config.daemon.cors.allowedOrigins, [
+    "http://localhost:8081",
+    "http://localhost:8100",
+  ]);
 });

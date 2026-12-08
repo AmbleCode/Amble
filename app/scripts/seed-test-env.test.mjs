@@ -15,7 +15,6 @@ import { seedFirstRun } from "./dev-service.mjs";
 import {
   assertSeedableHome,
   defaultSeedHome,
-  homeIsMissing,
   liveDaemonPid,
   SeedRefusal,
   seedTestEnvironment,
@@ -107,19 +106,24 @@ test("an unreadable pid file is refused rather than guessed", () => {
   }
 });
 
-test("a first run seeds only a home that does not exist yet", () => {
+test("a first run seeds only a home that has not been used", () => {
   const root = fakeCheckout();
   const seeded = [];
-  const seed = (options) => seeded.push(options.home);
+  const options = { root, platform: "linux", seed: ({ home }) => seeded.push(home) };
+  const home = path.join(root, ".dev", "paseo-home");
   try {
-    assert.equal(seedFirstRun({}, root, seed), true);
-    assert.deepEqual(seeded, [path.join(root, ".dev", "amble-home")]);
-    mkdirSync(path.join(root, ".dev", "amble-home"));
-    assert.equal(seedFirstRun({}, root, seed), false);
-    assert.equal(seeded.length, 1);
-    assert.equal(seedFirstRun({ AMBLE_DEV_NO_SEED: "1" }, fakeCheckout(), seed), false);
-    assert.equal(seedFirstRun({ PASEO_HOME: "/mine" }, fakeCheckout(), seed), false);
-    assert.equal(homeIsMissing(path.join(root, ".dev", "paseo-home")), true);
+    assert.equal(seedFirstRun("daemon", {}, options), true);
+    assert.deepEqual(seeded, [home]);
+    mkdirSync(home);
+    writeFileSync(path.join(home, "config.json"), "{}");
+    assert.equal(seedFirstRun("daemon", {}, options), true);
+    writeFileSync(path.join(home, "keep.txt"), "data");
+    assert.equal(seedFirstRun("daemon", {}, options), false);
+    assert.equal(seeded.length, 2);
+    rmSync(home, { recursive: true });
+    assert.equal(seedFirstRun("daemon", { AMBLE_DEV_NO_SEED: "1" }, options), false);
+    const kept = { AMBLE_DEV_KEEP_ENV: "1", PASEO_HOME: "/mine" };
+    assert.equal(seedFirstRun("daemon", kept, options), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

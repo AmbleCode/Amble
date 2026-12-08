@@ -6,11 +6,11 @@
 // recognized" (exit 9009) before anything starts. This launcher sets the environment itself and
 // picks the launcher that works on the host, so the same `paseo.json` entry runs everywhere.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { homeIsMissing, seedTestEnvironment } from "./seed-test-env.mjs";
+import { seedTestEnvironment } from "./seed-test-env.mjs";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -27,6 +27,14 @@ const SERVICES = {
 // A development daemon started from a chat or terminal inherits the real install's home and
 // cloud settings. They take precedence over the development home, so they are dropped here.
 const INHERITED_INSTALL_ENV = /^(AMBLE|LYRE|PASEO)_(HOME|DEV_ROOT|LISTEN|CLOUD_.*|FLY_BOTS_.*)$/;
+
+/** The environment without the real install's settings (`AMBLE_DEV_KEEP_ENV=1` keeps them). */
+function withoutInstallEnv(env) {
+  if (env.AMBLE_DEV_KEEP_ENV) return { ...env };
+  return Object.fromEntries(
+    Object.entries(env).filter(([key]) => !INHERITED_INSTALL_ENV.test(key)),
+  );
+}
 
 export function serviceEnvironment(name, env, cwd = process.cwd()) {
   const service = SERVICES[name];
@@ -96,16 +104,14 @@ export function serviceCommand(name, env, platform = process.platform) {
     return {
       command: "bash",
       args: [path.join(appRoot, service.script)],
-      env: serviceEnvironment(name, env),
+      env: { ...withoutInstallEnv(env), ...serviceEnvironment(name, env) },
+      replaceEnv: true,
     };
   }
   if (service.windowsScript) {
     // The Windows desktop launcher manages its own home under `.dev` and refuses a custom home
     // without a matching config, so it gets a clean environment rather than the POSIX one.
-    const clean = { ...env };
-    if (!env.AMBLE_DEV_KEEP_ENV) {
-      for (const key of Object.keys(clean)) if (INHERITED_INSTALL_ENV.test(key)) delete clean[key];
-    }
+    const clean = withoutInstallEnv(env);
     if (env.PASEO_PORT) clean.EXPO_PORT = env.PASEO_PORT;
     applyServicePorts(
       { ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "", PASEO_HOME: "" }) },
@@ -133,23 +139,36 @@ export function serviceCommand(name, env, platform = process.platform) {
   return {
     command: bash,
     args: [path.join(appRoot, service.script)],
-    env: serviceEnvironment(name, env),
+    env: { ...withoutInstallEnv(env), ...serviceEnvironment(name, env) },
+    replaceEnv: true,
   };
 }
 
+/** A home that has never been used: absent, or holding only the recorded service ports. */
+function homeIsUnused(home) {
+  return !existsSync(home) || readdirSync(home).every((entry) => entry === "config.json");
+}
+
 /**
- * A first run starts with the example projects, Bots and chats. Only a home that does not exist yet
- * is seeded: an existing home is never reseeded implicitly (use `npm run dev:seed`), a custom home
- * is the person's own, and `AMBLE_DEV_NO_SEED=1` keeps the first run empty.
+ * A first run starts with the example projects, Bots and chats. It fills the home the service
+ * reads. A used home is never reseeded implicitly (use `npm run dev:seed`), a home kept with
+ * `AMBLE_DEV_KEEP_ENV` is the person's own, and `AMBLE_DEV_NO_SEED=1` keeps the first run empty.
  */
-export function seedFirstRun(env, root = appRoot, seed = seedTestEnvironment) {
-  if (env.AMBLE_DEV_NO_SEED === "1" || env.AMBLE_HOME || env.LYRE_HOME || env.PASEO_HOME)
+export function seedFirstRun(
+  name,
+  env,
+  { root = appRoot, platform = process.platform, seed = seedTestEnvironment } = {},
+) {
+  const own = withoutInstallEnv(env);
+  if (own.AMBLE_DEV_NO_SEED === "1" || own.AMBLE_HOME || own.LYRE_HOME || own.PASEO_HOME)
     return false;
-  const base = env.PASEO_WORKTREE_PATH || root;
-  const homes = ["amble-home", "paseo-home"].map((name) => path.join(base, ".dev", name));
-  if (!homes.every(homeIsMissing)) return false;
+  const base = own.PASEO_WORKTREE_PATH || root;
+  // The Windows desktop launcher manages `amble-home`; the other launchers use `paseo-home`.
+  const folder = platform === "win32" && SERVICES[name].windowsScript ? "amble-home" : "paseo-home";
+  const home = path.join(base, ".dev", folder);
+  if (!homeIsUnused(home)) return false;
   try {
-    seed({ home: homes[0] }, { root: base, env });
+    seed({ home }, { root: base, env: own });
     return true;
   } catch (error) {
     console.error(`Skipped the example data: ${error.message}`);
@@ -159,6 +178,8 @@ export function seedFirstRun(env, root = appRoot, seed = seedTestEnvironment) {
 
 function main() {
   const name = process.argv[2];
+  // Before planning: planning records the service ports in the home that seeding rebuilds.
+  if (name === "daemon" || name === "desktop") seedFirstRun(name, process.env);
   let plan;
   try {
     plan = serviceCommand(name, process.env);
@@ -166,7 +187,6 @@ function main() {
     console.error(error.message);
     process.exit(1);
   }
-  if (name === "daemon" || name === "desktop") seedFirstRun(process.env);
   const child = spawn(plan.command, plan.args, {
     cwd: appRoot,
     env: plan.replaceEnv ? plan.env : { ...process.env, ...plan.env },
