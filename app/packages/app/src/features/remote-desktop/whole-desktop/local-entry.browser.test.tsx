@@ -105,7 +105,9 @@ vi.mock("lucide-react-native", async () => {
     RefreshCw: refresh.default,
   };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-svg")>()),
+  default: (props: Record<string, unknown>) => createElement("svg", props),
   // Project the real Lucide geometry onto browser SVG primitives in this fixture.
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),

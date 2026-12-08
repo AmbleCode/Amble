@@ -9,6 +9,7 @@ vi.mock("@/features/app-development/app-preview", async () => ({
   ...(await import("../../app-development/app-preview/default-script")),
   isPerClientPreview: () => false,
   PREVIEW_INSTANCE_UNSUPPORTED_MESSAGE: "",
+  closeStudioPreviewsForHost: () => 0,
   openStudioPreview: async () => undefined,
   startProjectPreview: async () => undefined,
   launchWorkspacePreview: async () => undefined,
