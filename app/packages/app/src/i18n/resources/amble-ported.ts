@@ -21,6 +21,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -55,6 +56,7 @@ export const enPorted = {
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
   agentBrowserPreview: agentBrowserPreviewResources["en"],
+  browserAgentAccess: browserAgentAccessResources["en"],
   botsKnowledge: botsKnowledgeResources["en"],
   botsSettings: botsSettingsResources["en"],
   idleChatUnload: {

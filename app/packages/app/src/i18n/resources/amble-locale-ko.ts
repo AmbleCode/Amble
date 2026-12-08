@@ -21,6 +21,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +62,7 @@ export const koLocalePorted = {
   botsLearning: botsLearningResources["ko"],
   botsTeach: botsTeachResources["ko"],
   agentBrowserPreview: agentBrowserPreviewResources["ko"],
+  browserAgentAccess: browserAgentAccessResources["ko"],
   botsKnowledge: botsKnowledgeResources["ko"],
   botsSettings: botsSettingsResources["ko"],
   helpCenter: {

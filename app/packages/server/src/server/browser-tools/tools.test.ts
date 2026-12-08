@@ -41,8 +41,14 @@ class FakeBrowserBroker {
     this.response = response;
   }
 
+  public readonly sources: Array<BrowserToolsExecuteInput["source"]> = [];
+
   public async execute(input: BrowserToolsExecuteInput): Promise<BrowserToolsResponsePayload> {
-    this.calls.push(input);
+    // Every call from these tools is marked as an agent's, so the owner's access policy applies; the
+    // routing tests below compare the rest of the input.
+    const { source, ...rest } = input;
+    this.sources.push(source);
+    this.calls.push(rest);
     return this.response;
   }
 }
@@ -604,6 +610,13 @@ describe("registerBrowserTools", () => {
       "browser_resize",
       "browser_close_tab",
     ]);
+  });
+
+  test("every browser tool call is marked as an agent tool call", async () => {
+    const harness = new BrowserToolHarness();
+    await harness.execute("browser_list_tabs", {});
+    await harness.execute("browser_snapshot", { browserId: BROWSER_ID });
+    expect(harness.broker.sources).toEqual(["agent-tool", "agent-tool"]);
   });
 
   test("list tabs sends workspace in the request envelope", async () => {
