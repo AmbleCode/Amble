@@ -83,7 +83,19 @@ jobs:
       - name: Typecheck
         env:
           NODE_OPTIONS: '--max-old-space-size=6144'
-        run: npm run typecheck
+        # With parallel checkers the app peaks near all 16 GB of this runner, which can stop the
+        # runner from responding. It runs on one thread; every other workspace runs as before.
+        run: |
+          set -euo pipefail
+          npm run typecheck --workspace=@getpaseo/app -- --singleThreaded
+          others=$(npm query .workspace | node -e '
+            const list = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            for (const { name, scripts } of list) {
+              if (name !== "@getpaseo/app" && scripts?.typecheck) console.log(`--workspace=${name}`);
+            }
+          ')
+          [ -n "$others" ]
+          npm run typecheck $others
       - name: Protocol tests
         run: npm run test --workspace=@getpaseo/protocol -- --maxWorkers=1
       - name: Highlighter tests
