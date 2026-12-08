@@ -284,6 +284,14 @@ export function createHostResolver(input: {
             if (!agent)
               throw new HostOperationRejectedError(new Error(`Agent ${requestedId} not found`));
             const agentId = agent.id;
+            // Human sends retain the established mode RPC on older connected hosts.
+            // Agent sends apply their requested mode when the recipient dispatches the batch.
+            if (!input.callerAgentId && args.sessionMode !== undefined) {
+              await client.setAgentMode(agentId, args.sessionMode as string);
+            }
+            await context.beforeRemotePromptSend?.(agentId).catch((error) => {
+              throw new HostOperationRejectedError(error);
+            });
             const receipt = await client
               .sendMessage(agentId, args.prompt as string, {
                 sessionMode: input.callerAgentId

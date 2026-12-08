@@ -194,6 +194,17 @@ export function WorkspacePaneContent({
     [isPaneFocused, isWorkspaceFocused, onFocusPane],
   );
 
+  const panel = isIdlePreviewTab(paneContextValue) ? (
+    <WorkspacePreviewActivity
+      workspaceKey={`${paneContextValue.serverId}:${paneContextValue.workspaceId}`}
+      tabId={paneContextValue.tabId}
+    >
+      <Component key={key} />
+    </WorkspacePreviewActivity>
+  ) : (
+    <Component key={key} />
+  );
+
   return (
     <RenderProfile
       id={`WorkspacePaneContent:${paneContextValue.target.kind}:${paneContextValue.tabId}`}
@@ -213,16 +224,7 @@ export function WorkspacePaneContent({
                 onError={logPanelRenderError}
                 renderError={renderPanelError}
               >
-                {isIdlePreviewTab(paneContextValue) ? (
-                  <WorkspacePreviewActivity
-                    workspaceKey={`${paneContextValue.serverId}:${paneContextValue.workspaceId}`}
-                    tabId={paneContextValue.tabId}
-                  >
-                    <Component key={key} />
-                  </WorkspacePreviewActivity>
-                ) : (
-                  <Component key={key} />
-                )}
+                {panel}
               </RenderErrorBoundary>
             </ComposerEditingScope>
           </UnifiedScriptSurfaceProvider>

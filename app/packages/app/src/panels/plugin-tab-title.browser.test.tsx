@@ -635,13 +635,11 @@ describe("PluginTab.setTitle browser integration", () => {
       return (
         <PortalProvider>
           <PresentationProbe tab={STABLE_SETTERS_TAB} />
-          <CoreRegistriesProvider>
-            <PaneProvider value={paneContext}>
-              <PaneFocusProvider value={FOCUS_VALUE}>
-                <PluginPanel />
-              </PaneFocusProvider>
-            </PaneProvider>
-          </CoreRegistriesProvider>
+          <PaneProvider value={paneContext}>
+            <PaneFocusProvider value={FOCUS_VALUE}>
+              <PluginPanel />
+            </PaneFocusProvider>
+          </PaneProvider>
         </PortalProvider>
       );
     }

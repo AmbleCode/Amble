@@ -750,7 +750,6 @@ function TabChip({
     middleClickRef,
     isWeb && supportsWindowTabDragging() && tab.target.kind !== "native_preview",
   );
-  const isCompact = useIsCompactFormFactor();
   const revealsWithoutHover = useRevealsWithoutHover();
   const [hovered, setHovered] = useState(false);
   // An active tab in a pane that does not have focus stays legible but quiet: it keeps the fill of

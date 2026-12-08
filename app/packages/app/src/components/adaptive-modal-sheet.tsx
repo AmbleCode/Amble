@@ -33,7 +33,6 @@ import {
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { getIsElectron, isWeb } from "@/constants/platform";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSafeAreaInset } from "@/components/ui/bottom-safe-area-inset";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { AdaptiveTextInput } from "@/components/adaptive-text-input";

@@ -916,7 +916,7 @@ export function CommandCenter() {
     isCompact ? COMMAND_CENTER_LIST_METRICS.compact : COMMAND_CENTER_LIST_METRICS.desktop,
     interaction,
   );
-  const showBottomSheet = isCompact && isNative;
+  const showBottomSheet = isCompact && usesCompactBottomSheet;
   const modalLayer = useGlobalOverlayLayer("modal", state.open);
   const { sheetRef, handleSheetChange, handleSheetDismiss } = useIsolatedBottomSheetVisibility({
     visible: state.open,

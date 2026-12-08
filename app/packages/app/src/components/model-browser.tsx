@@ -79,7 +79,7 @@ import { useProviderIcon } from "@/components/provider-icons";
 import { resolveHostPlatformIcon } from "@/components/icons/platform-mark-icons";
 import { useHosts } from "@/runtime/host-runtime";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { isNative, isWeb } from "@/constants/platform";
+import { isNative } from "@/constants/platform";
 import { usesDesktopPopoverSpacing } from "@/constants/presentation";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
