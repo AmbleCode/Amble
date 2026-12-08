@@ -52,7 +52,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.5);
   // Search and collapse share the first row, giving projects the header space.
   // Footer controls remain at the window bottom.
-  const collapseBounds = await visible(page, "sidebar-collapse").boundingBox();
+  const collapseBounds = await visible(page, "sidebar-close").boundingBox();
   const searchBounds = await visible(page, "sidebar-search").boundingBox();
   const projectBounds = await visible(page, "sidebar-project-workspace-list-scroll").boundingBox();
   const footerBounds = await visible(page, "sidebar-footer-actions").boundingBox();
@@ -89,7 +89,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
 
   // Collapse on Library and reload: the Library route must preserve the saved panel preference
   // instead of force-opening the desktop agent list on mount.
-  await visible(page, "sidebar-collapse").click();
+  await visible(page, "sidebar-close").click();
   await expect(visible(page, "sidebar-search")).toBeHidden();
   await expect(visible(page, "menu-button")).toBeVisible();
   await page.reload();
@@ -104,7 +104,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   // History persistence also holds.
   await visible(page, "sidebar-sessions").click();
   await expect(page).toHaveURL(/\/sessions$/);
-  await visible(page, "sidebar-collapse").click();
+  await visible(page, "sidebar-close").click();
   await expect(visible(page, "sidebar-search")).toBeHidden();
   await page.reload();
   await expect(visible(page, "sidebar-search")).toBeHidden();
@@ -198,7 +198,7 @@ test("light theme, reduced motion, resizing and a short window", async ({
   await row.scrollIntoViewIfNeeded();
   await expect(row).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("short-window.png") });
-  await visible(page, "sidebar-collapse").click();
+  await visible(page, "sidebar-close").click();
   await expect(visible(page, "sidebar-search")).toBeHidden();
   await expect(visible(page, "menu-button")).toBeVisible();
   await visible(page, "menu-button").click();

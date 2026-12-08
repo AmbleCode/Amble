@@ -14,7 +14,7 @@ test("sidebar collapse has one owner and compact keeps both distinct openers", a
   const workspace = await withWorkspace({ prefix: "sidebar-controls-long-project-name-" });
   await page.setViewportSize({ width: 1280, height: 800 });
   await workspace.navigateTo();
-  const collapse = page.getByTestId("sidebar-collapse").filter({ visible: true });
+  const collapse = page.getByTestId("sidebar-close").filter({ visible: true });
   const menu = page.getByTestId("menu-button").filter({ visible: true });
   await expect(collapse).toBeVisible();
   await expect(menu).toHaveCount(0);
