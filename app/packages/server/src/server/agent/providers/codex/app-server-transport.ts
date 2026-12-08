@@ -278,7 +278,6 @@ export class CodexAppServerClient {
     };
 
     child.stdout.on("error", (error) => void this.failTransport(error));
-    child.stdin.on("error", (error) => void this.failTransport(error));
 
     child.stderr.on("data", (chunk) => {
       this.stderrBuffer += chunk.toString();
@@ -297,7 +296,7 @@ export class CodexAppServerClient {
     child.stdin.on("error", (error) => {
       // During startup, close owns the final stderr and exit reason. The startup
       // coordinator's deadline also covers a child that closes stdin and stays alive.
-      if (!isInitializing()) this.terminateAfterStreamFailure(error);
+      if (!isInitializing()) void this.failTransport(error);
     });
 
     const reportExit = (code: number | null, signal: NodeJS.Signals | null) => {
