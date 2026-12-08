@@ -1,3 +1,4 @@
+import { homedir } from "node:os";
 import { isAbsolute as isPosixAbsolute } from "node:path/posix";
 import { isAbsolute as isWindowsAbsolute } from "node:path/win32";
 import { resolve } from "node:path";
@@ -33,8 +34,8 @@ export function isSameOrDescendantPath(basePath: string, candidatePath: string):
   );
 }
 
-/** Shorten home directory in path */
-export function shortenHomePath(path: string, home = process.env.HOME): string {
+/** Shorten home directory in path. `HOME` is usually unset on Windows, so ask the system too. */
+export function shortenHomePath(path: string, home = process.env.HOME || homedir()): string {
   if (!home) return path;
   const windows = process.platform === "win32";
   const base = home.replace(windows ? /[\\/]+$/ : /\/+$/, "");
