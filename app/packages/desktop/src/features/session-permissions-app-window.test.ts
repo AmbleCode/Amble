@@ -98,6 +98,22 @@ describe("the app window's permissions", () => {
     expect(session.asks("media", { ...frame, mediaTypes: ["audio"] })).toBe(false);
   });
 
+  it("hands the app's own mail and Amble links to another program, from its page only", () => {
+    const session = appWindowSession();
+    const open = (externalURL: string, isMainFrame = true) =>
+      session.asks("openExternal", {
+        isMainFrame,
+        requestingUrl: "paseo://app/settings",
+        externalURL,
+      });
+    expect(open("mailto:support@lyrestudio.net?subject=Hello")).toBe(true);
+    expect(open("lyre://pair#offer=abc")).toBe(true);
+    for (const url of ["file:///etc/hosts", "ms-settings:privacy", "ssh://a@b", "not a url"]) {
+      expect(open(url)).toBe(false);
+    }
+    expect(open("mailto:someone@example.com", false)).toBe(false);
+  });
+
   it("gives nothing to another page", () => {
     const session = appWindowSession();
     const elsewhere = { getType: () => "window", getURL: () => "https://example.com/" };

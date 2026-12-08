@@ -39,6 +39,8 @@ export const APP_WINDOW_PERMISSION_NEEDS = {
   ],
   // Scanning a pairing code.
   camera: true,
+  // Links the app's own page hands to another program: support mail and Amble's own links.
+  externalSchemes: ["mailto:", "lyre:"],
   // Previews embedded in the app's page.
   subframe: ["fullscreen", "clipboard-sanitized-write"],
 } as const;
@@ -48,6 +50,7 @@ interface AppSessionPermissionOptions {
   mainFrame?: readonly string[];
   camera?: boolean;
   subframe?: readonly string[];
+  externalSchemes?: readonly string[];
 }
 
 const configuredSessionPolicies = new WeakMap<object, SessionPermissionPolicyKind>();
@@ -109,6 +112,10 @@ function isEmbeddedInApp(input: {
   // Electron passes no contents for a cross-origin frame's check, only the embedding origin.
   const embedder = input.webContents ? input.webContents.getURL?.() : input.embeddingOrigin;
   return extractOrigin(embedder) === input.trustedOrigin;
+}
+
+function isAllowedExternalUrl(url: string | undefined, schemes: ReadonlySet<string>): boolean {
+  return !!url && URL.canParse(url) && schemes.has(new URL(url).protocol);
 }
 
 function isAllowedMediaRequest(mediaTypes: unknown, camera: boolean): boolean {
@@ -173,6 +180,7 @@ export function installAppSessionPermissions(
   const camera = options.camera === true;
   const mainFrame = new Set<string>([...APP_ALLOWED_PERMISSIONS, ...(options.mainFrame ?? [])]);
   const subframe = new Set<string>(options.subframe);
+  const externalSchemes = new Set<string>(options.externalSchemes);
 
   targetSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
     if (!details.isMainFrame) {
@@ -223,6 +231,11 @@ export function installAppSessionPermissions(
       })
     ) {
       callback(false);
+      return;
+    }
+    if (permission === "openExternal") {
+      const { externalURL } = details as { externalURL?: string };
+      callback(isAllowedExternalUrl(externalURL, externalSchemes));
       return;
     }
     if (permission === "media") {
