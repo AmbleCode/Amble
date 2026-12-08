@@ -14,15 +14,35 @@ import { DesktopViewer } from "./viewer.native";
 const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
 
 // The pane toolbar imports the dropdown menu back, so loading the original menu below would
-// wait on itself. The viewer draws no pane toolbar.
-vi.mock("@/components/ui/pane-content-toolbar", () => ({
-  PaneContentToolbar: () => null,
-  ToolbarControls: () => null,
-  ToolbarButton: () => null,
-  paneContentToolbarIconSize: () => 16,
-  paneContentToolbarTrailingPadding: () => 0,
-  paneContentToolbarIconButtonStyle: () => null,
-}));
+// wait on itself. Sheet headers draw their buttons with it, so those stay real buttons.
+vi.mock("@/components/ui/pane-content-toolbar", async () => {
+  const ReactModule = await import("react");
+  return {
+    PaneContentToolbar: () => null,
+    ToolbarControls: () => null,
+    ToolbarButton: (props: {
+      children?: React.ReactNode;
+      label: string;
+      disabled?: boolean;
+      onPress?: () => void;
+      testID?: string;
+    }) =>
+      ReactModule.createElement(
+        "button",
+        {
+          type: "button",
+          "aria-label": props.label,
+          disabled: props.disabled,
+          onClick: props.onPress,
+          "data-testid": props.testID,
+        },
+        props.children,
+      ),
+    paneContentToolbarIconSize: () => 16,
+    paneContentToolbarTrailingPadding: () => 0,
+    paneContentToolbarIconButtonStyle: () => null,
+  };
+});
 vi.mock("lucide-react-native", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const { Maximize, MonitorX, MoreHorizontal, Minus, Plus } =
@@ -1645,7 +1665,9 @@ test("denied desktop access never attaches a phone viewer or enables input", asy
   });
   await render();
   await press("Start viewing");
-  await vi.waitFor(() => expect(container.textContent).toContain("requires Amble Pro"));
+  await vi.waitFor(() =>
+    expect(container.textContent).toContain("requires Amble Premium or above"),
+  );
   expect(fixture.attach).not.toHaveBeenCalled();
   expect(fixture.input).not.toHaveBeenCalled();
   await act(async () => root.unmount());
