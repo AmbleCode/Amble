@@ -334,7 +334,7 @@ function ScopedContext({
           value={section}
           size={size}
           onValueChange={changeSection}
-          style={styles.tabControl}
+          wrap
         />
         <CompactSectionHelp compact={isCompact} section={section} />
       </View>
@@ -753,7 +753,6 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomWidth: 1,
     borderColor: theme.colors.border,
   },
-  tabControl: { flexWrap: "wrap" },
   footer: { justifyContent: "flex-end" },
   hidden: { display: "none" },
   body: {
