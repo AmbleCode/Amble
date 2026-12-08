@@ -3342,9 +3342,8 @@ dbe19d4515a33937e39cb844c132c926e422d5293198db1fce58c2bdd1c061aa  app/packages/p
 9ce4e51b92e821d0b2d198fbdc2152d5e6c48a9ae82fed8d36088b24c9ca0306  app/packages/plugin/src/refs.ts
 1a33c6fa9182ecdd55013365333b5e68cbf206a3c85c58bf966bcd3376d6e8f4  app/packages/plugin/src/server/acp-internal/elicitation.test.ts
 0b0e2aef0b6918b07c69225eb85db9913e5b25945fb66da480073956b35bc410  app/packages/plugin/src/server/acp-internal/tool-call-detail.ts
-6929b57294267b4d475d2ea8e02136f6298ea4d999129d149386b4869b69e7d2  app/packages/plugin/src/server/acp.test.ts
+cc106533b48aedf7bd93b7884aaad7b4f320bdc17d478cc7b4dd3da06444a87c  app/packages/plugin/src/server/acp.test.ts
 f751d603d6df4159b20deca8973a9aa170b5f32f88d52389669f9b5d7323ec10  app/packages/plugin/src/server/notifications.ts
-89c22dcc9a3a2deb6c9715924c81c35c52d19f2b1b09148dc280d7f64bf457fc  app/packages/plugin/src/server/process.test.ts
 567c45d3d0897674721cea9f23c9ef1bd30e2399e01861db4bb178d5cfd44559  app/packages/plugin/src/server/tunnel.ts
 81011246b2316bc61a3f18a6618c9707e09bc86a18f8cf4e6f8bad1298c70c0e  app/packages/plugin/src/server/worktree.ts
 fb0742af783f60a7c6af568e496f52f39d873e8b55da9b89b2dcd3fbeb594d45  app/packages/plugin/src/settings.ts
@@ -5101,7 +5100,7 @@ ed96c9530d6584d0265798a3e9a4493989ad32e0faf9cad1a7fdba41278fa2af  app/packages/s
 c3cdde2070dcece0df0e0c03c9cf99ffcf58054c91ca0f58f6c4e1eb8b67498c  app/packages/server/src/server/persisted-config-edit.test.ts
 0fb4d142269edc90fb626b41e39f346a34266bdb76fe4fe0d22e4b9f12c6a988  app/packages/server/src/server/persistence-hooks.test.ts
 34c576a9549e00f773ea8251c4d5b4817afeafa536ff96d2f2792b86c4cc93e8  app/packages/server/src/server/plugins/agent-tools.test.ts
-5f4e15771ae428148c8e08ccdb3b9ba0bbd1de2712c441002dc616dbec4460e6  app/packages/server/src/server/plugins/closed-provider-session.e2e.test.ts
+72894131df46b11c0585da363b5c408a1273186da010585ab486f5972bc72150  app/packages/server/src/server/plugins/closed-provider-session.e2e.test.ts
 9cdc246a79834f538caee2c2c15f91cd1b97db900e895ec47edcd92b26e41ffe  app/packages/server/src/server/plugins/compiler-esbuild.ts
 fc36be49841397f7954e5b25ef77fa4375b645b5e96f215031c9e5a08dcb9fb6  app/packages/server/src/server/plugins/compiler-imports.ts
 cfb85c5a0a20115ae1348a40db9788bdaff111f5424c88a1498c9ee7437a0581  app/packages/server/src/server/plugins/daemon-transport.test.ts
@@ -5718,7 +5717,7 @@ ab2dfc3943544487fc2e5222bec16d8f6e4796431f99c913954517d620545c43  app/plugins/mu
 1999cab712ef124eb1a8fd0aacee9709241ecd1e47b18c0e65202e3747f59977  app/plugins/muse-provider/server/catalog.ts
 eb8ff22188fc0cbf567c08cc0f379ab2d0299996619100c4e096f567b034fd03  app/plugins/muse-provider/server/children.ts
 a2f1697d44a1ef4b8eb2f1fc2ef1caf8f198482207509d54c6f2fbbc10f7a2f7  app/plugins/muse-provider/server/commands.ts
-df9eb91d06d6afdcb5282080309c6626a1906fa2debeb53c42c2f743e7046bec  app/plugins/muse-provider/server/connection.ts
+24e433c9e33773abdda14e7780c6f260d8c909b343dcc77eaedadc2c50c15bac  app/plugins/muse-provider/server/connection.ts
 4bc493816f98da930c87a88fd123be84f48635e94349e5a72ccd960170267a05  app/plugins/muse-provider/server/errors.ts
 7e2b36ddec7b1ac5862fb0068b8524266f838e1f658b60db66b0b9e4346b7625  app/plugins/muse-provider/server/msp.d.ts
 1d8acd80a76b7b8a32054c122f1e092b8e5f66d95f45fdc05d4645946c58ec4d  app/plugins/muse-provider/server/options.ts
@@ -5731,7 +5730,7 @@ b652f757d7c2c13716b7a252b4e9ad07d470e4b3c8ced2a697cf38c5963b8284  app/plugins/mu
 d0b0abe52fdcd85af1d5381e884b431f084d362f335fa40e2d62d735a0d5f9ec  app/plugins/muse-provider/server/updates.ts
 e2f307674544054fb5e77113cb33468f8574e3211cacbe25abc18e83ca5419c9  app/plugins/muse-provider/server/usage.ts
 f3a1bfe9858f783dca75929eaab6013114c1a6ba4d8d4f4379ab075dea2d38dc  app/plugins/muse-provider/server/wire.ts
-ae1af9441a240c17314693cf932c83a49dc9bb3a0327b18da6b08368e347455e  app/plugins/muse-provider/test/fake-muse.mjs
+b91b79eae2f6d67531fbeb1d9ae416e29d930802044e044947f5ce7fbc2e30c9  app/plugins/muse-provider/test/fake-muse.mjs
 aece34030a252e04a09a17f925ae235e2e4241e71fbf81973bd6579720c663aa  app/plugins/muse-provider/test/fixtures/README.md
 f6651c04cbf64896470ef6782bab80763aa664c931d41b6633e5ddc11e994a93  app/plugins/muse-provider/test/fixtures/auto-review-unavailable.ndjson
 2807089bbbc3c77d052ee8e154f85c76e85cc3ac66f694d8570302b1fe32bbbd  app/plugins/muse-provider/test/fixtures/catalog-controls.ndjson
@@ -5760,7 +5759,7 @@ a8750e6f10fcb274ffa778cd997b3037d1de676b51efd9f7d80ebf6225407592  app/plugins/mu
 fe41ce92432a0dca16e87887f2ac8f28e52af734b9cbc7032fa1dcef5d487917  app/plugins/muse-provider/test/fixtures/text-reasoning.ndjson
 a36828fa63e5d611a0a80f62991d26115c70cd54a24ceb8f5fe18f101017a84b  app/plugins/muse-provider/test/fixtures/tools-edit.ndjson
 191175873713afc84e7e99ab6b1ba92105f522857dab830900071660b8127cc3  app/plugins/muse-provider/test/fixtures/unsafe-path.ndjson
-1fc7b1811ee65627572649eb04aa61b5c7cc6c2b2022867f27b84a893ca19f05  app/plugins/muse-provider/test/provider.test.ts
+4afe7310020572b6b0ea50b6580dad514949b709d8bf02686a75e65d301002f3  app/plugins/muse-provider/test/provider.test.ts
 0c3337f139e5a3253271e5695af3123c1fe10d7960c9e3163204ce0458fa622d  app/plugins/opencode-go-usage-source/icon.svg
 5f2e6bad4ab3ce160807107aaa84f1e9cfbc62b83c82745911bb35f2b5316d7e  app/plugins/opencode-go-usage-source/index.server.ts
 9868df3ecc6fde34494df43532f623fe537cc6c5c4b730333ee8ada8692c0727  app/plugins/opencode-go-usage-source/server/console.ts

@@ -1258,6 +1258,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/plugin/src/server/lifecycle.ts`
 - `packages/plugin/src/server/process-internal/windows-command.test.ts`
 - `packages/plugin/src/server/process-internal/windows-command.ts`
+- `packages/plugin/src/server/process.test.ts`
 - `packages/plugin/src/server/process.ts`
 - `packages/plugin/src/server/provider.test.ts`
 - `packages/plugin/src/server/provider.ts`
