@@ -20,6 +20,7 @@ import {
   moveAgentProfileUp,
   openAgentProfileEditor,
   openAgentProfileSettings,
+  openAgentProfilesFromSettings,
   openCompactAgentProfileSettings,
   openCreateAgentProfileEditor,
   removeAgentProfile,
@@ -297,7 +298,7 @@ test.describe("Agent profiles settings", () => {
       });
 
       await test.step("confirming browser Back leaves Agent profiles and discards the draft", async () => {
-        await page.getByRole("button", { name: "Agent profiles", exact: true }).click();
+        await openAgentProfilesFromSettings(page);
         await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
         await openAgentProfileEditor(page, "UI work");
         await fillAgentProfileName(page, "Discard on browser back");

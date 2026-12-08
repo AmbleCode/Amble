@@ -142,10 +142,19 @@ export async function openAgentProfileSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await gotoAppShell(page);
   await openSettings(page);
-  // Amble lists Agent profiles under AI & agents (Agent software), not as its own rail row.
-  await openSettingsHostSection(page, serverId, "agent-profiles");
+  await openAgentProfilesFromSettings(page);
   await expectAppRoute(page, buildSettingsHostSectionRoute(serverId, "agent-profiles"));
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
+}
+
+/**
+ * Amble lists Agent profiles under AI & agents (Agent software), not as its own rail row.
+ * Follow the in-app link: loading the address instead would leave browser Back to reload
+ * the previous document, where the in-app unsaved-draft guard cannot run.
+ */
+export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
+  await openSettingsHostSection(page, getServerId(), "ai");
+  await page.getByTestId("host-page-agent-profiles-row").click();
 }
 
 /** Reach agent profiles on a compact viewport so Open project -> Settings -> Agent profiles are pushed. */
