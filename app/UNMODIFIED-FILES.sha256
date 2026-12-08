@@ -2871,7 +2871,7 @@ ac200388a42938f42d06cef7ec49d3bea667053e637feff5327ccb3be57506d8  app/packages/a
 4c5cff628f5bf61f5f7e6c8d308a3103acd41c03401d6a2662f112f4d351e062  app/packages/app/src/workspace-switcher/internal/snapshot.ts
 20c967d77e971152b498540690fb630871c2161430557c7e2553a07753873ea8  app/packages/app/src/workspace-switcher/internal/workspace-switcher-hud.tsx
 792ced68e44cd9be5b36e2eb707dc2622bda1bd35acfbc242384e8d0c3e7b63f  app/packages/app/src/workspace-switcher/mru.ts
-f31f7cb66d0f2cac87fa6e0b099de169b19d6eccf6b42f1b30936f94c02d7957  app/packages/app/src/workspace-tabs/agent-visibility.test.ts
+d8c084a6f9bf2f9d78af4c774a1d3f502cd70d4c4e307742a8b7d0abb7200337  app/packages/app/src/workspace-tabs/agent-visibility.test.ts
 4510e92c64395220829ec13ccabdc3971d9fd3bfcbd285578937c63a9ad528d4  app/packages/app/src/workspace-tabs/close/index.ts
 28742a069021c3a77599ce1e2d1232a0b51918ef68acdda530132ed8ce0fc045  app/packages/app/src/workspace-tabs/close/internal/bulk.test.ts
 05d84162909745f012cf107e6dcaff3ad826db522ea589775a2b5b697e77a610  app/packages/app/src/workspace-tabs/close/internal/command.test.ts
