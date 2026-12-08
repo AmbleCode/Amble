@@ -44,6 +44,7 @@ import { LocalDaemonSection } from "@/desktop/components/desktop-updates-section
 import { ConnectedDevicesView } from "@/devices";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
+import { HostWakeSection } from "./host-wake-section";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   getHostRuntimeStore,
@@ -481,6 +482,7 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
     <View>
       <HostStatusBadges serverId={serverId} />
       <HostConnectionError serverId={serverId} />
+      <HostWakeSection key={host.serverId} host={host} />
 
       <HostOptionsCard serverId={serverId} />
 
