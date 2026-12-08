@@ -161,18 +161,15 @@ export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
-/** Reach agent profiles on a compact viewport so Open project -> Settings -> Agent profiles are pushed. */
+/** Compact viewport: pushes Open project -> Settings -> AI & agents -> Agent profiles. */
 export async function openCompactAgentProfileSettings(page: Page): Promise<void> {
-  const serverId = getServerId();
   await gotoAppShell(page);
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
   await expect(settingsButton).toBeVisible({ timeout: 30_000 });
   await settingsButton.click();
   await expect(page).toHaveURL(/\/settings(?:\?|$)/, { timeout: 30_000 });
-  await page.getByRole("button", { name: "Agent profiles", exact: true }).click();
-  await expectAppRoute(page, buildSettingsHostSectionRoute(serverId, "agent-profiles"));
-  await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
+  await openAgentProfilesFromSettings(page);
 }
 
 export async function expectNoAgentProfiles(page: Page): Promise<void> {

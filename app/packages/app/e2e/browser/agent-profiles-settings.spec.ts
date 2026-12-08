@@ -329,7 +329,7 @@ test.describe("Agent profiles settings", () => {
     ]);
 
     try {
-      // Narrow viewport pushes Open project -> Settings -> Agent profiles onto history.
+      // History: Open project -> Settings -> AI & agents -> Agent profiles.
       await page.setViewportSize({ width: 390, height: 844 });
       await openCompactAgentProfileSettings(page);
       const profilesUrl = page.url();
@@ -337,27 +337,27 @@ test.describe("Agent profiles settings", () => {
       await openAgentProfileEditor(page, "UI work");
       await fillAgentProfileName(page, "Unsaved multi-step edit");
 
-      await test.step("canceling a two-step Back jump keeps Agent profiles, draft, and Settings in history", async () => {
-        await browserHistoryJumpWithConfirm(page, -2, "dismiss");
+      await test.step("canceling a multi-step Back jump keeps Agent profiles, draft, and Settings in history", async () => {
+        await browserHistoryJumpWithConfirm(page, -3, "dismiss");
         await expect(page).toHaveURL(profilesUrl, { timeout: 15_000 });
         await expect(page.getByTestId("agent-profile-edit-modal")).toBeVisible();
         await expectAgentProfileNameDraft(page, "Unsaved multi-step edit");
       });
 
-      await test.step("canceling a two-step Back jump after reload still restores the Agent profiles URL", async () => {
+      await test.step("canceling a multi-step Back jump after reload still restores the Agent profiles URL", async () => {
         await page.reload();
         await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
         await openAgentProfileEditor(page, "UI work");
         await fillAgentProfileName(page, "Post-reload draft");
 
-        await browserHistoryJumpWithConfirm(page, -2, "dismiss");
+        await browserHistoryJumpWithConfirm(page, -3, "dismiss");
         await expect(page).toHaveURL(profilesUrl, { timeout: 15_000 });
         await expect(page.getByTestId("agent-profile-edit-modal")).toBeVisible();
         await expectAgentProfileNameDraft(page, "Post-reload draft");
       });
 
-      await test.step("confirming a two-step Back jump lands directly on the selected destination", async () => {
-        await browserHistoryJumpWithConfirm(page, -2, "accept");
+      await test.step("confirming a multi-step Back jump lands directly on the selected destination", async () => {
+        await browserHistoryJumpWithConfirm(page, -3, "accept");
         await expect(page).toHaveURL(/\/open-project/, { timeout: 15_000 });
         await expect(page.getByTestId("agent-profile-edit-modal")).toHaveCount(0, {
           timeout: 30_000,
