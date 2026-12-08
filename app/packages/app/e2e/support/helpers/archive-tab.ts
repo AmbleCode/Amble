@@ -164,7 +164,10 @@ export async function resetSeededPageState(page: Page): Promise<void> {
   await page.goto("/");
   await page.evaluate(
     ({ daemon: seededDaemon, preferences: seededPreferences }) => {
+      // The saved settings stay: they hold the sidebar rows this spec turned on.
+      const settings = localStorage.getItem("@paseo:app-settings");
       localStorage.clear();
+      if (settings) localStorage.setItem("@paseo:app-settings", settings);
       localStorage.setItem("@paseo:e2e", "1");
       localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
       localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
