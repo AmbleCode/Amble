@@ -6,6 +6,15 @@ import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 vi.mock("@/features/app-development/app-preview", async () => ({
+  MobileDevelopmentIndicator: () => null,
+  PreviewErrorCodes: {},
+  PreviewTargetsPanel: () => null,
+  cancelPreviewScreenshot: () => null,
+  requestPreviewScreenshot: () => null,
+  useAppDiagnosis: () => ({}),
+  useAttachScreenshot: () => undefined,
+  usePreviewCaptureStore: () => undefined,
+  useWorkspaceCommandSelection: () => undefined,
   ...(await import("../../app-development/app-preview/default-script")),
   isPerClientPreview: () => false,
   PREVIEW_INSTANCE_UNSUPPORTED_MESSAGE: "",

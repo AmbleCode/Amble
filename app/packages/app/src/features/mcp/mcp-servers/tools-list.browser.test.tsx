@@ -4,6 +4,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
 
+// Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
+vi.mock("@/components/ui/menu/menu-surface", () => ({
+  MenuSurface: () => null,
+  useMenuSurface: () => null,
+  isSubPageOpen: () => false,
+}));
+vi.mock("@/components/ui/menu/menu-item", () => ({
+  MenuCheckboxItem: () => null,
+  MenuHint: () => null,
+  MenuItem: () => null,
+  MenuLabel: () => null,
+  MenuPage: () => null,
+  MenuSeparator: () => null,
+  MenuTextField: () => null,
+  menuRowContentInset: () => 0,
+}));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 
 // Real English copy resolved from the shipped resource, so a screenshot review reads

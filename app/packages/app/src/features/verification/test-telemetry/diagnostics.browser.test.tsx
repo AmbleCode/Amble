@@ -13,7 +13,10 @@ type DiagnosticSheetProps = ComponentProps<
 >;
 const fixture = vi.hoisted(() => ({ exports: [] as string[] }));
 
-vi.mock("@/desktop/host", () => ({ isElectronRuntime: () => true }));
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
+  isElectronRuntime: () => true,
+}));
 vi.mock("@/utils/app-version", () => ({ resolveAppVersion: () => "0.1.8-test" }));
 vi.mock("@/constants/build-profile", () => ({ isDevelopmentBuild: false, isProfileBuild: false }));
 vi.mock("expo-router", () => ({ usePathname: () => "/library" }));

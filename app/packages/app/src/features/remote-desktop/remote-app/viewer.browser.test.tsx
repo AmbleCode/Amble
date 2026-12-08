@@ -30,6 +30,7 @@ vi.mock("@/keyboard/keyboard-action-dispatcher-context", () => ({
   useKeyboardActionDispatcher: () => ({ dispatch: vi.fn(() => false) }),
 }));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
+  getLastWorkspaceSelection: () => null,
   useActiveWorkspaceSelection: () => null,
   navigateToWorkspace: vi.fn(),
   navigateToLastWorkspace: vi.fn(() => false),
@@ -94,8 +95,8 @@ const fixture = vi.hoisted(() => ({
   ) => Promise<StreamWindowSizeResult>,
 }));
 
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
