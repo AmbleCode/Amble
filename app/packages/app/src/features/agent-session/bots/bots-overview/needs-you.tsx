@@ -97,7 +97,7 @@ export function NeedsYou({
         name,
         open: select(item.dot.id),
         openLabel: t("Open bot: {{name}}", { name }),
-        testID: `song-needs-${item.dot.id}`,
+        testID: `bot-needs-${item.dot.id}`,
       };
     });
     const rooms = openProject
@@ -111,7 +111,7 @@ export function NeedsYou({
               name,
               open: () => openProject(team.project.id),
               openLabel: t("Open project {{name}}", { name }),
-              testID: `song-needs-project-${team.project.id}`,
+              testID: `bot-needs-project-${team.project.id}`,
             },
           ];
         })
@@ -124,7 +124,7 @@ export function NeedsYou({
   if (!hasBots) return null;
   if (!entries.length) {
     return (
-      <View style={hubStyles.clear} testID="song-hub-clear">
+      <View style={hubStyles.clear} testID="bot-hub-clear">
         <ClearIcon size={22} />
         <View style={hubStyles.clearText}>
           <Text style={styles.botRowName}>{t("You're all caught up")}</Text>
@@ -136,7 +136,7 @@ export function NeedsYou({
     );
   }
   return (
-    <View style={hubStyles.section} testID="song-hub-needs">
+    <View style={hubStyles.section} testID="bot-hub-needs">
       <View style={hubStyles.sectionHeader}>
         <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
           {t("Needs you")}

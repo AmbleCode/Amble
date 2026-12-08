@@ -3,19 +3,19 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongKnowledgePolicy,
-  SongKnowledgeRequest,
-  SongKnowledgeResult,
-  SongKnowledgeSnapshot,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgePolicy,
+  BotKnowledgeRequest,
+  BotKnowledgeResult,
+  BotKnowledgeSnapshot,
+} from "@getpaseo/protocol/bot-knowledge";
 import { BotsKnowledgePanel } from "./panel";
 import { emptyDotsData } from "../model";
-import { BotsLearningSetup, SONG_DISTILLATION_TASK } from "./learning";
+import { BotsLearningSetup, BOT_DISTILLATION_TASK } from "./learning";
 import type {
-  SongLearningConfiguration,
-  SongLearningRequest,
-  SongLearningResult,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningConfiguration,
+  BotLearningRequest,
+  BotLearningResult,
+} from "@getpaseo/protocol/bot-learning";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 
@@ -88,7 +88,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
   };
   const data = { ...emptyDotsData(), dots: [dot], chats: [chatA, chatB] };
   const request = vi.fn(
-    async (_server: string, input: SongKnowledgeRequest): Promise<SongKnowledgeResult> => {
+    async (_server: string, input: BotKnowledgeRequest): Promise<BotKnowledgeResult> => {
       if (input.action === "snapshot")
         return {
           type: "snapshot",
@@ -114,7 +114,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
             proposals: [],
           },
         };
-      throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+      throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
     },
   );
   const prepareResearch = vi.fn(async () => undefined);
@@ -242,7 +242,7 @@ test.each([
       draftId: "draft",
       dotId: "dot",
     };
-    let configuration: SongLearningConfiguration = {
+    let configuration: BotLearningConfiguration = {
       dotId: "dot",
       revision: 0,
       learningAgentId: null,
@@ -250,7 +250,7 @@ test.each([
       scheduleId: null,
     };
     const request = vi.fn(
-      async (_server: string, input: SongLearningRequest): Promise<SongLearningResult> => {
+      async (_server: string, input: BotLearningRequest): Promise<BotLearningResult> => {
         if (input.action === "status")
           return {
             type: "status",
@@ -302,7 +302,7 @@ test.each([
     try {
       await act(async () => render(true));
       await click("Prepare learning conversation");
-      expect(prepareAgent).toHaveBeenCalledWith(target, SONG_DISTILLATION_TASK);
+      expect(prepareAgent).toHaveBeenCalledWith(target, BOT_DISTILLATION_TASK);
       expect(request.mock.calls.some(([, input]) => input.action === "configure")).toBe(false);
       await click("Learning conversation (No learning agent)");
       await click("Independent learner");
@@ -330,7 +330,7 @@ test.each([
         )
         .toBeVisible();
       await click("Review learning schedule");
-      expect(reviewSchedule).toHaveBeenCalledWith(target, "learner", SONG_DISTILLATION_TASK);
+      expect(reviewSchedule).toHaveBeenCalledWith(target, "learner", BOT_DISTILLATION_TASK);
       await click("Save learning setup");
       await expect
         .poll(() => request.mock.calls.filter(([, input]) => input.action === "configure").length)
@@ -373,7 +373,7 @@ test.each([
       createdAt: 100,
       method: "agent-reported" as const,
     };
-    const state: SongKnowledgeSnapshot = {
+    const state: BotKnowledgeSnapshot = {
       generation: 0,
       binding: {
         agentId: "agent",
@@ -447,7 +447,7 @@ test.each([
       ],
     };
     const request = vi.fn(
-      async (_serverId: string, input: SongKnowledgeRequest): Promise<SongKnowledgeResult> => {
+      async (_serverId: string, input: BotKnowledgeRequest): Promise<BotKnowledgeResult> => {
         if (input.action === "snapshot")
           return { type: "snapshot", snapshot: structuredClone(state) };
         if (input.action === "read_capture")
@@ -471,7 +471,7 @@ test.each([
         }
         if (input.action === "recall_memories")
           return { type: "context", text: "Explicit reviewed memory context" };
-        throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+        throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
       },
     );
     const prepareResearch = vi.fn(async () => undefined);
@@ -615,7 +615,7 @@ test.each([
       );
       expect(request.mock.calls.some(([, input]) => input.action === "apply_skill")).toBe(false);
       await page.screenshot({
-        path: `../../../../../../../../output/song-knowledge-20261018/learning-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-knowledge-20261018/learning-${width}-${mode}.png`,
         element: container,
       });
       await page.getByRole("button", { name: "Memories", exact: true }).click();
@@ -649,7 +649,7 @@ test.each([
         }),
       );
       await page.screenshot({
-        path: `../../../../../../../../output/song-knowledge-20261018/memories-${width}-${mode}.png`,
+        path: `../../../../../../../../output/bot-knowledge-20261018/memories-${width}-${mode}.png`,
         element: container,
       });
       expect(container.scrollWidth).toBeLessThanOrEqual(width);
@@ -674,7 +674,7 @@ test("the skill shortcut opens reviewed learning without enabling or recording a
     agentId: "agent",
   };
   const request = vi.fn(
-    async (): Promise<SongKnowledgeResult> => ({
+    async (): Promise<BotKnowledgeResult> => ({
       type: "snapshot",
       snapshot: {
         generation: 0,
@@ -735,7 +735,7 @@ test("Teach this Bot in the Learning tab stages into the unsent composer and iss
     agentId: "agent",
   };
   const request = vi.fn(
-    async (): Promise<SongKnowledgeResult> => ({
+    async (): Promise<BotKnowledgeResult> => ({
       type: "snapshot",
       snapshot: {
         generation: 0,
@@ -852,7 +852,7 @@ test("Memories shows a memory-off state, a plain empty state and filters long li
     origin,
     updatedAt: 5,
   });
-  const snapshot = (memories: unknown[]): SongKnowledgeSnapshot =>
+  const snapshot = (memories: unknown[]): BotKnowledgeSnapshot =>
     ({
       generation: 0,
       binding: {
@@ -871,7 +871,7 @@ test("Memories shows a memory-off state, a plain empty state and filters long li
   let current = snapshot([]);
   const ports = {
     request: vi.fn(
-      async (): Promise<SongKnowledgeResult> => ({ type: "snapshot", snapshot: current }),
+      async (): Promise<BotKnowledgeResult> => ({ type: "snapshot", snapshot: current }),
     ),
     supports: () => true,
     createId: () => "id",
@@ -917,8 +917,8 @@ test("Memories shows a memory-off state, a plain empty state and filters long li
 
 // ---- Presentation, states and learning fixes (2026-11-25) ----
 interface Scenario {
-  snapshot: Partial<SongKnowledgeSnapshot>;
-  handler?: (input: SongKnowledgeRequest) => SongKnowledgeResult | undefined;
+  snapshot: Partial<BotKnowledgeSnapshot>;
+  handler?: (input: BotKnowledgeRequest) => BotKnowledgeResult | undefined;
   ports?: Partial<React.ComponentProps<typeof BotsKnowledgePanel>["ports"]>;
   width?: number;
   mode?: "light" | "dark";
@@ -935,9 +935,9 @@ const knowledgeOrigin = {
 } as never;
 const memoryOrigin = { ...(knowledgeOrigin as object), method: "explicit-save" } as never;
 function bindingFor(
-  policy: Partial<SongKnowledgePolicy>,
+  policy: Partial<BotKnowledgePolicy>,
   enrollment: { enabled: boolean; epoch: string | null; sequence: number | null },
-): SongKnowledgeSnapshot["binding"] {
+): BotKnowledgeSnapshot["binding"] {
   return {
     agentId: "agent",
     dotId: "dot",
@@ -972,15 +972,15 @@ async function mount(scenario: Scenario) {
     memories: [],
     proposals: [],
     ...scenario.snapshot,
-  } as SongKnowledgeSnapshot;
-  const request = vi.fn(async (_server: string, input: SongKnowledgeRequest) => {
+  } as BotKnowledgeSnapshot;
+  const request = vi.fn(async (_server: string, input: BotKnowledgeRequest) => {
     const custom = scenario.handler?.(input);
     if (custom) return custom;
     if (input.action === "snapshot") {
       if (scenario.failReads) throw new Error(scenario.failReads);
-      return { type: "snapshot", snapshot: structuredClone(snapshot) } as SongKnowledgeResult;
+      return { type: "snapshot", snapshot: structuredClone(snapshot) } as BotKnowledgeResult;
     }
-    throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+    throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
   });
   const ports = {
     request,
@@ -1020,7 +1020,7 @@ async function mount(scenario: Scenario) {
     },
   };
 }
-const policyBinding = (policy: Partial<SongKnowledgePolicy>) =>
+const policyBinding = (policy: Partial<BotKnowledgePolicy>) =>
   bindingFor(policy, { enabled: true, epoch: "e", sequence: 0 });
 const startLearningButton = () =>
   page.getByRole("button", { name: "Start a new learning conversation", exact: true });
@@ -1072,7 +1072,7 @@ test("a computer that cannot read conversation state is reported as unavailable 
     await ui.tab("Learning");
     const status = page.getByTestId("learning-status");
     await expect.element(status).toHaveTextContent(/unavailable on this computer/);
-    await expect.element(status).toHaveTextContent(/SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE/);
+    await expect.element(status).toHaveTextContent(/BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE/);
     await expect.element(status).toHaveTextContent(/Update Amble on this computer or reconnect it/);
     expect(startLearningButton().elements()).toHaveLength(0);
   } finally {
@@ -1135,7 +1135,7 @@ test("a lost memory save keeps the person's text and offers keep-mine or save-as
           },
         } as never;
       if (input.action === "save_memory") {
-        if (input.expectedRevision !== stored.revision) throw new Error("SONG_KNOWLEDGE_CONFLICT");
+        if (input.expectedRevision !== stored.revision) throw new Error("BOT_KNOWLEDGE_CONFLICT");
         stored = memory(stored.revision + 1, input.text);
         return { type: "memory", memory: stored } as never;
       }
@@ -1170,14 +1170,14 @@ test("a lost memory save keeps the person's text and offers keep-mine or save-as
 });
 
 test("a denied read says what happened and the next step, with the code", async () => {
-  const denied = await mount({ snapshot: {}, failReads: "SONG_KNOWLEDGE_DENIED" });
+  const denied = await mount({ snapshot: {}, failReads: "BOT_KNOWLEDGE_DENIED" });
   try {
     await expect
       .element(page.getByTestId("knowledge-state"))
       .toHaveTextContent(/Access to these records was denied/);
     await expect
       .element(page.getByTestId("knowledge-state"))
-      .toHaveTextContent(/SONG_KNOWLEDGE_DENIED/);
+      .toHaveTextContent(/BOT_KNOWLEDGE_DENIED/);
   } finally {
     await denied.done();
   }
@@ -1248,7 +1248,7 @@ for (const [width, mode] of [
     try {
       const shot = (name: string) =>
         page.screenshot({
-          path: `../../../../../../../../output/song-knowledge-20261125/${name}-${width}-${mode}.png`,
+          path: `../../../../../../../../output/bot-knowledge-20261125/${name}-${width}-${mode}.png`,
           element: ui.container,
         });
       await expect.element(page.getByText("Saved research", { exact: true })).toBeVisible();

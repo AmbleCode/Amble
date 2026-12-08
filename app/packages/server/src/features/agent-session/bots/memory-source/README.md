@@ -11,4 +11,4 @@ Authority for a read is the Bot being live, authorized, not paused and with memo
 (`memoryAllowed`). A revoked answer deletes the copy; a failed one keeps it until it is a day old.
 
 The host calls `start()` once and `dispose()` at teardown. State is
-`<paseoHome>/song/memory-sources/sources.json`.
+`<paseoHome>/bot/memory-sources/sources.json`.

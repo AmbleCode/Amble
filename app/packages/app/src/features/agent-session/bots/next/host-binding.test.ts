@@ -9,6 +9,7 @@ import {
   deviceRooms,
   seamAgentsOf,
   seamQuestionsOf,
+  seamRequestsOf,
 } from "./host-binding";
 
 function dot(id: string, patch: Partial<Dot> = {}): Dot {
@@ -130,6 +131,10 @@ describe("what the seams are told about loaded agents", () => {
       },
       { id: "q2", agentId: "a", question: "Which?", createdAt: 5_000, input: choices },
       { id: "q3", agentId: "a", question: "First?", createdAt: 5_000, input: two },
+    ]);
+    // Everything else is listed only to open its chat, with none of its input.
+    expect(seamRequestsOf(pending, new Map([["a", agent("a")]]))).toEqual([
+      { id: "tool", agentId: "a", summary: "Bash", createdAt: 5_000 },
     ]);
     expect(answerKeyOf(undefined)).toBeNull();
     expect(answerKeyOf({ questions: [{ question: "No header" }] })).toBeNull();

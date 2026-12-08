@@ -171,6 +171,43 @@ vi.mock("react-native", () => ({
       typeof children === "function" ? children({ pressed: false, hovered: false }) : children,
     ),
   ActivityIndicator: () => React.createElement("span", { "data-testid": "activity-indicator" }),
+  Animated: {
+    View: ({ children, style }: { children?: React.ReactNode; style?: React.CSSProperties }) =>
+      React.createElement("div", { style }, children),
+    Text: ({ children, style }: { children?: React.ReactNode; style?: React.CSSProperties }) =>
+      React.createElement("span", { style }, children),
+    Value: class AnimatedValue {
+      constructor(public value: number) {}
+      setValue(value: number) {
+        this.value = value;
+      }
+      interpolate() {
+        return this;
+      }
+      addListener() {
+        return "animated-value";
+      }
+      removeListener() {}
+      stopAnimation() {}
+    },
+    timing: () => ({
+      start: (callback?: (result: { finished: boolean }) => void) => callback?.({ finished: true }),
+      stop() {},
+      reset() {},
+    }),
+    loop: () => ({
+      start: (callback?: (result: { finished: boolean }) => void) => callback?.({ finished: true }),
+      stop() {},
+    }),
+    sequence: () => ({
+      start: (callback?: (result: { finished: boolean }) => void) => callback?.({ finished: true }),
+      stop() {},
+    }),
+    parallel: () => ({
+      start: (callback?: (result: { finished: boolean }) => void) => callback?.({ finished: true }),
+      stop() {},
+    }),
+  },
   // Reanimated registers FlatList when it loads; the stub below keeps it out of this suite.
   FlatList: () => null,
 }));

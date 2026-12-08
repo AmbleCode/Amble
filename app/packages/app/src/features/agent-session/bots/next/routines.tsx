@@ -43,7 +43,7 @@ function client(serverId: string) {
 function enrollmentFor(chat: DotChat, dot: Dot, isCurrent: () => boolean) {
   return async () => {
     const target = botsConversationTarget(chat, dot);
-    if (!target) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+    if (!target) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
     const runtime = getHostRuntimeStore();
     const validated = await validateBotsConversationTarget(target, {
       getClient: (id) => runtime.getClient(id),
@@ -135,7 +135,7 @@ function EditRoutineForm({
       .scheduleInspect({ id: routineId })
       .then((inspected) => {
         if (!current) return;
-        if (inspected.error || !inspected.schedule) throw new Error("SONG_SCHEDULE_UNAVAILABLE");
+        if (inspected.error || !inspected.schedule) throw new Error("BOT_SCHEDULE_UNAVAILABLE");
         setSchedule(inspected.schedule);
         return;
       })

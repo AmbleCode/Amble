@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-organization",
+  "observedAt": "2026-12-06T21:33:43.633Z",
+  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "steps": [
+    "Install from source form submitted with the extracted ZIP folder",
+    "Plugin row shown and not failed",
+    "Plugin page opened and screenshot taken"
+  ],
+  "pluginRowText": "A Amble Organization Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization",
+  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins A Amble Organization amble-organization Turn Bots into a company: a CEO, coordinators and workers with goals and advisory budgets. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-organization\\amble-organization",
+  "consoleErrors": [
+    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
+    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  ],
+  "pageErrors": [],
+  "screenshot": {
+    "sha256": "023f140a346dc12e4e0fea0ac59c76d564628bae34baa4891b5351978ce14cb4",
+    "committed": false,
+    "note": "The screenshot shows local file paths and is kept outside the repository."
+  },
+  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+}

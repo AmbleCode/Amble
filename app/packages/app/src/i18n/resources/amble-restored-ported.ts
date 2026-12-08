@@ -21,7 +21,7 @@ export const enRestored = {
   idleChatUnload: {
     action: "Unload from memory",
   },
-  musicBots: {
+  bots: {
     newBot: "New bot",
     deleteBot: "Delete bot",
     hostBrowserUnavailable:
@@ -835,7 +835,7 @@ export const arRestored = {
   idleChatUnload: {
     action: "إلغاء التحميل من الذاكرة",
   },
-  musicBots: {
+  bots: {
     newBot: "بوت جديد",
     deleteBot: "حذف البوت",
     hostBrowserUnavailable:
@@ -1643,7 +1643,7 @@ export const esRestored = {
   idleChatUnload: {
     action: "Descargar de la memoria",
   },
-  musicBots: {
+  bots: {
     newBot: "Nuevo bot",
     deleteBot: "Eliminar bot",
     hostBrowserUnavailable:
@@ -2475,7 +2475,7 @@ export const frRestored = {
   idleChatUnload: {
     action: "Décharger de la mémoire",
   },
-  musicBots: {
+  bots: {
     newBot: "Nouveau bot",
     deleteBot: "Supprimer le bot",
     hostBrowserUnavailable:
@@ -3310,7 +3310,7 @@ export const jaRestored = {
   idleChatUnload: {
     action: "メモリからアンロード",
   },
-  musicBots: {
+  bots: {
     newBot: "新しいボット",
     deleteBot: "ボットを削除",
     hostBrowserUnavailable:
@@ -4137,7 +4137,7 @@ export const koRestored = {
   idleChatUnload: {
     action: "메모리에서 언로드",
   },
-  musicBots: {
+  bots: {
     newBot: "새 봇",
     deleteBot: "봇 삭제",
     hostBrowserUnavailable:
@@ -4955,7 +4955,7 @@ export const ptBRRestored = {
   idleChatUnload: {
     action: "Descarregar da memória",
   },
-  musicBots: {
+  bots: {
     newBot: "Novo bot",
     deleteBot: "Excluir bot",
     hostBrowserUnavailable:
@@ -5779,7 +5779,7 @@ export const ruRestored = {
   idleChatUnload: {
     action: "Выгрузить из памяти",
   },
-  musicBots: {
+  bots: {
     newBot: "Новый бот",
     deleteBot: "Удалить бота",
     hostBrowserUnavailable:
@@ -6600,7 +6600,7 @@ export const zhCNRestored = {
   idleChatUnload: {
     action: "从内存中卸载",
   },
-  musicBots: {
+  bots: {
     newBot: "新建机器人",
     deleteBot: "删除机器人",
     hostBrowserUnavailable:

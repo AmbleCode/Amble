@@ -10,7 +10,7 @@ const INERT_SUBSESSION = {
 };
 
 const COMPOSED_SUBSESSIONS = [
-  "songSession",
+  "botSession",
   "remoteModelsSession",
   "nativePreviewSession",
   "aiGatewaySession",

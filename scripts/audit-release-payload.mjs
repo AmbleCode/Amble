@@ -45,7 +45,7 @@ function isBuiltinCompilerDeclaration(name, size, read) {
 // Never print content or follow filesystem links; findings require human review.
 export function auditReleasePayload(
   root,
-  { asarModule = createRequire(import.meta.url)('@electron/asar') } = {},
+  { asarModule = createRequire(import.meta.url)('@electron/asar'), architecture } = {},
 ) {
   const asar = asarModule;
   const findings = [];
@@ -70,7 +70,7 @@ export function auditReleasePayload(
     try {
       const bytes = read();
       const text = bytes.toString('utf8');
-      const native = nativeBundlePolicy.inspectNativeBundle(bytes, name);
+      const native = nativeBundlePolicy.inspectNativeBundle(bytes, name, architecture);
       if (native) nativeBundleFiles++;
       else textFiles++;
       for (const kind of sensitiveTextKinds(text)) add(name, `possible ${kind}`);

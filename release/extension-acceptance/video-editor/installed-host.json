@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "video-editor",
+  "version": "0.1.0",
+  "archive": "video-editor-0.1.0.zip",
+  "archiveSha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
+  "observedAt": "2026-12-06T22:22:09.021Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"video-editor\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"tool\",\n    \"interface\"\n  ],\n  \"agentToolCount\": 22,\n  \"category\": \"addon\",\n  \"name\": \"Video editor\",\n  \"description\": \"Edit imported footage in the workspace panel, with Amble agents operating the same project.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"video-editor\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"tool\",\n      \"interface\"\n    ],\n    \"agentToolCount\": 22,\n    \"category\": \"addon\",\n    \"name\": \"Video editor\",\n    \"description\": \"Edit imported footage in the workspace panel, with Amble agents operating the same project.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-video-editor\\\\video-editor\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs video-editor",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:22:09.753Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:22:19.119Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload video-editor",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable video-editor",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable video-editor",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove video-editor",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                      REVISION          DIRECTORY                                                                                   ERROR                                   \nvideo-editor          disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-video-editor\\video-editor                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

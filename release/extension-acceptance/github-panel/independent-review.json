@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "product": "github-panel",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": []
+}

@@ -3,6 +3,7 @@
 // host's knowledge requests. Nothing here is a second mechanism, and no part of it goes to the
 // current layout.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -188,14 +189,14 @@ const NOTHING = () => undefined;
 function knowledgeRequests(action?: string): Array<Record<string, unknown>> {
   return sent
     .filter(
-      ([method, request]) => method === "songKnowledge" && (!action || request.action === action),
+      ([method, request]) => method === "botKnowledge" && (!action || request.action === action),
     )
     .map(([, request]) => request);
 }
 
 beforeEach(() => {
   sent = [];
-  features = { songKnowledge: true };
+  features = { botKnowledge: true };
   openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
@@ -203,7 +204,7 @@ beforeEach(() => {
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
       features,
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -214,11 +215,12 @@ beforeEach(() => {
         chats: CHATS,
       },
     }),
-    songKnowledge: async (request: Record<string, unknown>) => {
-      sent.push(["songKnowledge", request]);
+    botKnowledge: async (request: Record<string, unknown>) => {
+      sent.push(["botKnowledge", request]);
       if (request.action === "list_skills") return { type: "skills", skills: [] };
       return { type: "snapshot" };
     },
+    scheduleList: async () => ({ schedules: [], error: null }),
     fetchAgent: async (request: { agentId: string }) => ({
       agent: { id: request.agentId, workspaceId: "w", archivedAt: null, pendingPermissions: [] },
     }),
@@ -273,20 +275,22 @@ async function mount(width = 1440) {
   const data = device();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={width < 600 ? "writer" : null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={width < 600 ? "writer" : null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {
@@ -349,7 +353,7 @@ describe("Memories and research", () => {
     features = {};
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-research").click();
-    await expect.element(page.getByText(/SONG_KNOWLEDGE_UNAVAILABLE/u)).toBeVisible();
+    await expect.element(page.getByText(/BOT_KNOWLEDGE_UNAVAILABLE/u)).toBeVisible();
     expect(knowledgeRequests().filter((request) => request.action !== "snapshot")).toEqual([]);
   });
 });

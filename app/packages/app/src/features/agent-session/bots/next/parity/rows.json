@@ -24,7 +24,7 @@
       "title": "The security review of approval answers and host writes is closed",
       "met": false,
       "evidence": [],
-      "missing": "Approval answers and Bot writes were reviewed and their fixes landed, but later slices added things the review never covered: scoped memory writes, the Bot activity Stop, team-chat reads, routine Run now, and the screens that show connections. The host-side questions the review left to the owner (the person claim on an answer, cancel without a per-agent check) are still open. The security review is not closed."
+      "missing": "Approval answers and Bot writes were reviewed and their fixes landed, but later slices added things the review never covered: scoped memory writes, the Bot activity Stop, team-chat reads, routine Run now, and the screens that show connections. The host-side questions the review left to the owner (the person claim on an answer, cancel without a per-agent check) are still open. Needs you now also lists plan and tool permissions, to open their chat only, which the review has not seen. The security review is not closed."
     },
     {
       "id": "P3",
@@ -37,8 +37,12 @@
       "id": "P4",
       "title": "The end-to-end specs pass with the switch on and off",
       "met": false,
-      "evidence": ["e2e:bots-main-paths.spec.ts", "e2e:bots-next-needs-you.spec.ts"],
-      "missing": "The main-paths spec has only run with the switch off. The switch-on spec covers Needs you and Home only. The older conversation spec still fails on stale selectors before it reaches Send. First Send, schedule Pause/Run now and the phone swipe have no switch-on run."
+      "evidence": [
+        "e2e:bots-main-paths.spec.ts",
+        "e2e:bots-next-journeys.spec.ts",
+        "e2e:bots-next-needs-you.spec.ts"
+      ],
+      "missing": "The main-paths spec and the older conversation spec have only run with the switch off. With the switch on, separate specs pass the same journeys; the two older specs drive the current layout's controls and have no switch-on run."
     },
     {
       "id": "P5",
@@ -276,7 +280,12 @@
         "bots:owner-approvals/connection-action-card-model.test.ts",
         "bots:owner-approvals/connection-action-card.browser.test.tsx"
       ],
-      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "mounts": [
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../conversation-panel"
+        }
+      ],
       "missing": "",
       "caveat": "The card lives in the shared chat panel. No test drives it under the new frame."
     },
@@ -291,8 +300,14 @@
         "bots:connections/standing-model.test.ts"
       ],
       "mounts": [
-        { "file": "bots:next/bot-settings-ports.tsx", "has": "computer/settings-host" },
-        { "file": "bots:computer/computer-settings.tsx", "has": "rules-editor" }
+        {
+          "file": "bots:next/bot-settings-ports.tsx",
+          "has": "computer/settings-host"
+        },
+        {
+          "file": "bots:computer/computer-settings.tsx",
+          "has": "rules-editor"
+        }
       ],
       "missing": "",
       "caveat": "Reached through the Bot panel's Computer group. No test drives it under the new frame."
@@ -307,8 +322,14 @@
         "bots:computer/autoreview-model.test.ts"
       ],
       "mounts": [
-        { "file": "bots:next/bot-settings-ports.tsx", "has": "computer/settings-host" },
-        { "file": "bots:computer/computer-settings.tsx", "has": "auto-review" }
+        {
+          "file": "bots:next/bot-settings-ports.tsx",
+          "has": "computer/settings-host"
+        },
+        {
+          "file": "bots:computer/computer-settings.tsx",
+          "has": "auto-review"
+        }
       ],
       "missing": "",
       "caveat": "Reached through the Bot panel's Computer group. No test drives it under the new frame."
@@ -342,7 +363,12 @@
       "status": "covered",
       "basis": "shared-owner",
       "tests": ["bots:model-selection.test.ts", "bots:model-readiness.test.ts"],
-      "mounts": [{ "file": "bots:next/bot-settings-ports.tsx", "has": "../model-picker" }],
+      "mounts": [
+        {
+          "file": "bots:next/bot-settings-ports.tsx",
+          "has": "../model-picker"
+        }
+      ],
       "missing": "",
       "caveat": "The picker is the shared one, mounted through the Bot panel's form."
     },
@@ -352,7 +378,12 @@
       "status": "covered",
       "basis": "shared-owner",
       "tests": ["bots:capability-controls.test.tsx", "bots:model.test.ts"],
-      "mounts": [{ "file": "bots:next/bot-panel.tsx", "has": "../dot-home" }],
+      "mounts": [
+        {
+          "file": "bots:next/bot-panel.tsx",
+          "has": "../dot-home"
+        }
+      ],
       "missing": "",
       "caveat": "Part of the shared long form the Bot panel mounts."
     },
@@ -442,8 +473,14 @@
       ],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/bot-settings-ports.tsx", "has": "ConnectedBotPaneSections" },
-        { "file": "bots:bot-dock/pane-sections.tsx", "has": "CheckInsSection" }
+        {
+          "file": "bots:next/bot-settings-ports.tsx",
+          "has": "ConnectedBotPaneSections"
+        },
+        {
+          "file": "bots:bot-dock/pane-sections.tsx",
+          "has": "CheckInsSection"
+        }
       ],
       "caveat": "Run frequency is the Schedule group of the shared pane sections the Bot panel mounts. The new layout's New Bot offers no run schedule choice by design. No test drives it under the new frame."
     },
@@ -520,8 +557,14 @@
       ],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/chat.tsx", "has": "../start-composer" },
-        { "file": "bots:start-composer.tsx", "has": "StarterTour" }
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../start-composer"
+        },
+        {
+          "file": "bots:start-composer.tsx",
+          "has": "StarterTour"
+        }
       ],
       "caveat": "The tour is part of the start composer the new chat mounts for a Bot with no chats. Its suites drive it; no new-layout test presses a starter."
     },
@@ -559,8 +602,14 @@
       "tests": ["bots:person-memory/panel.browser.test.tsx", "bots:person-memory/model.test.ts"],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/amble-tools.tsx", "has": "PERSON_FACTS_PORT" },
-        { "file": "bots:utility-pages/memories-page.tsx", "has": "BotsPersonFacts" }
+        {
+          "file": "bots:next/amble-tools.tsx",
+          "has": "PERSON_FACTS_PORT"
+        },
+        {
+          "file": "bots:utility-pages/memories-page.tsx",
+          "has": "BotsPersonFacts"
+        }
       ],
       "caveat": "Person memory is the Owner's own list on the Memories & research page the Amble tools sheet opens. No test drives it under the new frame."
     },
@@ -598,22 +647,32 @@
       "tests": ["bots:memory-source/section.browser.test.tsx", "bots:memory-source/model.test.ts"],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/tool-review.tsx", "has": "BotsConnectionsPanel" },
-        { "file": "bots:connections/panel.tsx", "has": "BotAppMemorySection" }
+        {
+          "file": "bots:next/tool-review.tsx",
+          "has": "BotsConnectionsPanel"
+        },
+        {
+          "file": "bots:connections/panel.tsx",
+          "has": "BotAppMemorySection"
+        }
       ],
       "caveat": "The memory source section is part of the connections panel the tool review mounts, and shows when the computer advertises it. No test drives it under the new frame."
     },
     {
       "id": "R44",
       "title": "Connections catalog and presets",
-      "status": "partial",
+      "status": "accepted",
       "basis": "",
       "tests": [
         "bots:connections/catalog-model.test.ts",
         "bots:connections/presets.browser.test.tsx",
         "bots:next/tool-review.browser.test.tsx"
       ],
-      "missing": "Apps are added in the computer's Connections settings (the tool review has the button, the normal Amble flow). The catalog and presets sections exist in this tree but neither layout mounts them, so there is nothing to reach here until the owner decides whether they ship."
+      "missing": "The catalog and presets sections exist in this tree but neither layout mounts them. Apps are added in the computer's Connections settings, which lists every preset app except Parallel Search; that one is added by hand as an MCP server, because the settings list only takes apps with a validated connection.",
+      "decision": {
+        "date": "2026-12-08",
+        "text": "Add ready-made app connections only if they improve on the computer's Connections settings. Compared: no concrete improvement, so they stay out."
+      }
     },
     {
       "id": "R45",
@@ -646,8 +705,14 @@
       "tests": ["bots:slack-tools/review.browser.test.tsx", "bots:slack-tools/model.test.ts"],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/upkeep.tsx", "has": "BotsSlackAssociation" },
-        { "file": "bots:connections/slack-association.tsx", "has": "BotsSlackToolsReview" }
+        {
+          "file": "bots:next/upkeep.tsx",
+          "has": "BotsSlackAssociation"
+        },
+        {
+          "file": "bots:connections/slack-association.tsx",
+          "has": "BotsSlackToolsReview"
+        }
       ],
       "caveat": "The review is part of the Slack association the Apps place mounts for the Bot's computer. No test drives it under the new frame; the association's own mounting is tested there."
     },
@@ -674,7 +739,12 @@
         "bots:computer/credential-handoff-card.browser.test.tsx",
         "server:features/browser-access/site-logins/code.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../computer" }],
+      "mounts": [
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../computer"
+        }
+      ],
       "missing": "",
       "caveat": "Not run against a live Bot browser or cloud desktop under the new layout."
     },
@@ -716,19 +786,19 @@
     {
       "id": "R53",
       "title": "Project rooms, Coordinator, room transcript",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/chats.browser.test.tsx",
         "bots:project-room/transcript-model.test.ts",
         "bots:project-room/room-transcript.browser.test.tsx"
       ],
-      "missing": "Opening a team chat shows its Coordinator's chat, which is the room transcript. The room destination with its items (the project's Space items beside the transcript) opens only in the current layout from the Projects place."
+      "missing": ""
     },
     {
       "id": "R54",
       "title": "Board list and headings",
-      "status": "partial",
+      "status": "accepted",
       "basis": "new-side",
       "tests": [
         "bots:board-list-model.test.ts",
@@ -736,7 +806,11 @@
         "bots:next/bots-list.browser.test.tsx",
         "bots:next/bot-order.test.ts"
       ],
-      "missing": "One hand-ordered list mixing Bots, team chats and projects is not reproduced: the new layout keeps project headings (with a drag among each heading's Bots) and the Chats list for team chats. Recorded as a design default chosen overnight; the owner can overrule."
+      "missing": "One hand-ordered list mixing Bots, team chats and projects is not reproduced: the new layout keeps project headings (with a drag among each heading's Bots) and the Chats list for team chats.",
+      "decision": {
+        "date": "2026-12-08",
+        "text": "Accept the new layout without one mixed hand-ordered list."
+      }
     },
     {
       "id": "R55",
@@ -744,7 +818,12 @@
       "status": "covered",
       "basis": "layout-independent",
       "tests": ["bots:agent-discovery/observer.test.ts", "bots:agent-discovery/reconcile.test.ts"],
-      "mounts": [{ "file": "bots:runtime.tsx", "has": "agent-discovery" }],
+      "mounts": [
+        {
+          "file": "bots:runtime.tsx",
+          "has": "agent-discovery"
+        }
+      ],
       "missing": ""
     },
     {
@@ -771,7 +850,12 @@
         "bots:native-editor/document.browser.test.tsx"
       ],
       "missing": "",
-      "mounts": [{ "file": "bots:next/spaces-place.tsx", "has": "PageDocument" }],
+      "mounts": [
+        {
+          "file": "bots:next/spaces-place.tsx",
+          "has": "PageDocument"
+        }
+      ],
       "caveat": "The editor and page frame are Amble's page document, mounted by the Spaces place. The new-layout test opens a page but does not drive typing in the editor."
     },
     {
@@ -780,7 +864,12 @@
       "status": "covered",
       "basis": "layout-independent",
       "tests": ["bots:pinned-pet-windows.browser.test.tsx", "bots:pets/pet-behavior.test.ts"],
-      "mounts": [{ "file": "bots:next/entry.tsx", "has": "../pets" }],
+      "mounts": [
+        {
+          "file": "bots:next/entry.tsx",
+          "has": "../pets"
+        }
+      ],
       "missing": ""
     },
     {
@@ -819,8 +908,14 @@
       "tests": ["bots:access.test.tsx", "bots:screen.test.tsx"],
       "missing": "",
       "mounts": [
-        { "file": "bots:screen.tsx", "has": "return <BotsLayoutChoice />;" },
-        { "file": "bots:screen.tsx", "has": "loadNextBotsScreen" }
+        {
+          "file": "bots:screen.tsx",
+          "has": "return <BotsLayoutChoice />;"
+        },
+        {
+          "file": "bots:screen.tsx",
+          "has": "loadNextBotsScreen"
+        }
       ],
       "caveat": "Both layouts are chosen only after the access gate, inside the one Bots route. screen.test.tsx proves the new layout's chunk is not requested while access is loading, unavailable or viewer, and is once access is allowed and the device previews it."
     },
@@ -848,10 +943,22 @@
       ],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/chat.tsx", "has": "../conversation-panel" },
-        { "file": "bots:conversation-panel.tsx", "has": "songTeachRecorder" },
-        { "file": "bots:computer/computer-pane.tsx", "has": "TeachRecorderControls" },
-        { "file": "bots:knowledge/panel.tsx", "has": "BotsTeachSection" }
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../conversation-panel"
+        },
+        {
+          "file": "bots:conversation-panel.tsx",
+          "has": "botTeachRecorder"
+        },
+        {
+          "file": "bots:computer/computer-pane.tsx",
+          "has": "TeachRecorderControls"
+        },
+        {
+          "file": "bots:knowledge/panel.tsx",
+          "has": "BotsTeachSection"
+        }
       ],
       "caveat": "The recorder sits in the Watch pane the new chat mounts, and its lessons are reviewed in the knowledge panel now mounted. No test drives them under the new frame."
     },
@@ -876,8 +983,12 @@
       "title": "End-to-end journeys (conversation, first Send, Needs you, schedule, phone swipe)",
       "status": "partial",
       "basis": "new-side",
-      "tests": ["e2e:bots-main-paths.spec.ts", "e2e:bots-next-needs-you.spec.ts"],
-      "missing": "The main-paths spec has only run with the switch off. Switch-on specs cover Needs you and Home only. First Send, schedule Pause/Run now, the phone swipe and the older conversation spec have no switch-on run."
+      "tests": [
+        "e2e:bots-main-paths.spec.ts",
+        "e2e:bots-next-journeys.spec.ts",
+        "e2e:bots-next-needs-you.spec.ts"
+      ],
+      "missing": "With the switch on, a new spec passes first Send and continue, a waiting plan from Needs you, schedule Pause/Run now, the phone swipe and Home. The main-paths and older conversation specs themselves have only run with the switch off."
     },
     {
       "id": "R66",
@@ -891,7 +1002,7 @@
         "server:features/browser-access/site-logins/code.test.ts",
         "server:server/agent/tools/cross-host-tools.test.ts"
       ],
-      "missing": "These suites are layout independent but this gate does not run them, and the last recorded CI runs of the server suites were red (see the status file's green-up table)."
+      "missing": "The server Bots suites passed on a local Windows run on 2026-12-08. They have not run on GitHub Actions since the recorded red runs, and this gate does not run them."
     },
     {
       "id": "R67",
@@ -904,7 +1015,12 @@
         "bots:draft-policy/two-devices.test.ts",
         "bots:draft-policy/review.browser.test.tsx"
       ],
-      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../draft-policy" }],
+      "mounts": [
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../draft-policy"
+        }
+      ],
       "missing": ""
     },
     {
@@ -956,7 +1072,12 @@
         "bots:generative-results/model.test.ts",
         "app:tool-calls/detail-level/grouping.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "mounts": [
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../conversation-panel"
+        }
+      ],
       "missing": "",
       "caveat": "Cards live in the shared chat panel. No test drives them under the new frame."
     },
@@ -971,7 +1092,12 @@
         "bots:timeline/offer-row.browser.test.tsx",
         "bots:computer/timeline-card.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "mounts": [
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../conversation-panel"
+        }
+      ],
       "missing": "",
       "caveat": "Rows live in the shared chat panel. No test drives them under the new frame."
     },
@@ -985,7 +1111,12 @@
         "bots:runtime/persona-host.test.ts",
         "bots:runtime/persona-mascot.test.tsx"
       ],
-      "mounts": [{ "file": "bots:next/frame.tsx", "has": "../mascot-status" }],
+      "mounts": [
+        {
+          "file": "bots:next/frame.tsx",
+          "has": "../mascot-status"
+        }
+      ],
       "missing": ""
     },
     {
@@ -998,7 +1129,12 @@
         "server:features/agent-session/bots/agent-tools/hardening-tools.test.ts",
         "server:server/agent/tools/legacy-bot-tool-names.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/chat.tsx", "has": "../conversation-panel" }],
+      "mounts": [
+        {
+          "file": "bots:next/chat.tsx",
+          "has": "../conversation-panel"
+        }
+      ],
       "missing": ""
     },
     {
@@ -1013,8 +1149,14 @@
         "bots:next/amble-tools.browser.test.tsx"
       ],
       "mounts": [
-        { "file": "bots:runtime.tsx", "has": "agent-discovery" },
-        { "file": "bots:next/amble-tools.tsx", "has": "restore" }
+        {
+          "file": "bots:runtime.tsx",
+          "has": "agent-discovery"
+        },
+        {
+          "file": "bots:next/amble-tools.tsx",
+          "has": "restore"
+        }
       ],
       "missing": ""
     },
@@ -1025,8 +1167,14 @@
       "basis": "shared-owner",
       "tests": ["bots:roster-menu/export-bot.test.ts"],
       "mounts": [
-        { "file": "bots:next/bot-tiles.tsx", "has": "../roster-menu" },
-        { "file": "bots:roster-menu/use-roster-actions.ts", "has": "exportBot" }
+        {
+          "file": "bots:next/bot-tiles.tsx",
+          "has": "../roster-menu"
+        },
+        {
+          "file": "bots:roster-menu/use-roster-actions.ts",
+          "has": "exportBot"
+        }
       ],
       "missing": ""
     },
@@ -1081,8 +1229,14 @@
       ],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/bot-settings-ports.tsx", "has": "ConnectedBotPaneSections" },
-        { "file": "bots:bot-dock/pane-sections.tsx", "has": "CheckInsSection" }
+        {
+          "file": "bots:next/bot-settings-ports.tsx",
+          "has": "ConnectedBotPaneSections"
+        },
+        {
+          "file": "bots:bot-dock/pane-sections.tsx",
+          "has": "CheckInsSection"
+        }
       ],
       "caveat": "The trigger editor is reached from the check-ins section of the shared pane sections the Bot panel mounts. No test drives it under the new frame."
     },
@@ -1099,8 +1253,14 @@
         "server:features/agent-session/bots/agent-tools/control-tools.test.ts"
       ],
       "mounts": [
-        { "file": "bots:next/entry.tsx", "has": "/settings/bots" },
-        { "file": "bots:settings-page/page.tsx", "has": "runtime" }
+        {
+          "file": "bots:next/entry.tsx",
+          "has": "/settings/bots"
+        },
+        {
+          "file": "bots:settings-page/page.tsx",
+          "has": "runtime"
+        }
       ],
       "missing": ""
     },
@@ -1141,7 +1301,12 @@
         "bots:browser-policy/index.test.ts",
         "bots:next/host-binding.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/host-binding.ts", "has": "resolve-computer" }],
+      "mounts": [
+        {
+          "file": "bots:next/host-binding.ts",
+          "has": "resolve-computer"
+        }
+      ],
       "missing": ""
     },
     {
@@ -1154,7 +1319,12 @@
         "server:features/agent-session/bots/bot-isolation-setting/index.test.ts",
         "server:features/agent-session/bots/bot-isolation/service.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/entry.tsx", "has": "/settings/bots" }],
+      "mounts": [
+        {
+          "file": "bots:next/entry.tsx",
+          "has": "/settings/bots"
+        }
+      ],
       "missing": ""
     },
     {
@@ -1168,7 +1338,12 @@
         "app:screens/settings/bots-page-access.test.tsx",
         "app:screens/settings/bots-destination.test.ts"
       ],
-      "mounts": [{ "file": "bots:next/entry.tsx", "has": "/settings/bots" }],
+      "mounts": [
+        {
+          "file": "bots:next/entry.tsx",
+          "has": "/settings/bots"
+        }
+      ],
       "missing": ""
     },
     {
@@ -1201,11 +1376,26 @@
       ],
       "missing": "",
       "mounts": [
-        { "file": "bots:next/knowledge-place.tsx", "has": "BotsKnowledgePanel" },
-        { "file": "bots:knowledge/panel.tsx", "has": "BotsTeachSection" },
-        { "file": "bots:knowledge/panel.tsx", "has": "BotsSkillPublication" },
-        { "file": "bots:knowledge/panel.tsx", "has": "BotsKnowledgeCleanup" },
-        { "file": "bots:knowledge/panel.tsx", "has": "BotsLearningSetup" }
+        {
+          "file": "bots:next/knowledge-place.tsx",
+          "has": "BotsKnowledgePanel"
+        },
+        {
+          "file": "bots:knowledge/panel.tsx",
+          "has": "BotsTeachSection"
+        },
+        {
+          "file": "bots:knowledge/panel.tsx",
+          "has": "BotsSkillPublication"
+        },
+        {
+          "file": "bots:knowledge/panel.tsx",
+          "has": "BotsKnowledgeCleanup"
+        },
+        {
+          "file": "bots:knowledge/panel.tsx",
+          "has": "BotsLearningSetup"
+        }
       ],
       "caveat": "Teach, learn from chats, skill publication and clean-up are sections of the panel the new layout now mounts. Their suites drive them; no new-layout test presses them."
     },
@@ -1234,7 +1424,12 @@
         "server:features/agent-session/bots/coordinator/tracker.test.ts"
       ],
       "missing": "",
-      "mounts": [{ "file": "bots:next/spaces-place.tsx", "has": "PageDocument" }],
+      "mounts": [
+        {
+          "file": "bots:next/spaces-place.tsx",
+          "has": "PageDocument"
+        }
+      ],
       "caveat": "The tracker page renders in the same room editor the Spaces place mounts. The new-layout test does not open a tracker page."
     }
   ],

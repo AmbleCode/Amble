@@ -158,7 +158,8 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
     t: (key: string, values: Record<string, string> = {}) =>
       key === "common.actions.close"

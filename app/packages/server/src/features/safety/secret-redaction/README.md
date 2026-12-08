@@ -33,4 +33,4 @@ Apache-2.0 source, add that NOTICE attribution and mark the change.
 
 Matching is shape-based and best effort; a clean result does not prove text holds no secret.
 Wired: `mcp-network-admission` (`redactMcpError`), `bots/run-audit` (`redactAuditText`),
-`provider-keys` (registry), the daemon logger (`log-options.ts`: message, string fields and serialized errors), remote-model diagnostics, cloud checkpoint context carry, song MCP errors, teach-recorder descriptions and workspace board task titles and notes. `amble-routing` keeps its own excerpt cleaner by design (its credential-handling test allows only its own imports). The app package keeps its own URL-stripping redactors.
+`provider-keys` (registry), the daemon logger (`log-options.ts`: message, string fields and serialized errors), remote-model diagnostics, cloud checkpoint context carry, bot MCP errors, teach-recorder descriptions and workspace board task titles and notes. `amble-routing` keeps its own excerpt cleaner by design (its credential-handling test allows only its own imports). The app package keeps its own URL-stripping redactors.

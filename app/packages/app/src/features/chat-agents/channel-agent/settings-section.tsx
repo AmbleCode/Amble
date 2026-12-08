@@ -1376,15 +1376,15 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
           This computer receives signed webhook calls from your Nextcloud server; the callback is
           required. List people by their Nextcloud user ID (what appears after `users/`) and rooms
           by their Talk room token. A room answers only when the bot is mentioned by name; list
-          direct-message room tokens above so Amble can tell those apart. Replies use Talk's bot
-          message API.
+          direct-message room tokens above so Amble can tell those apart. Replies use Talk&apos;s
+          bot message API.
         </Text>
       ) : null}
       {draft.platform === "synology-chat" ? (
         <Text style={settingsStyles.rowHint}>
           Synology Chat is direct messages only. Create an outgoing webhook with a token and an
-          incoming webhook URL, point the outgoing webhook at this computer's callback, and list
-          people by their numeric Synology user ID. No room IDs are needed.
+          incoming webhook URL, point the outgoing webhook at this computer&apos;s callback, and
+          list people by their numeric Synology user ID. No room IDs are needed.
         </Text>
       ) : null}
       {draft.platform === "telegram" ? (

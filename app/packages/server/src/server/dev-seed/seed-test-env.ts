@@ -11,7 +11,7 @@ import { access, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import pino from "pino";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { BotsStateSchema } from "../../features/agent-session/bots/bot-sync/service.js";
 import { FileBotsPersistence } from "../../features/agent-session/bots/bot-sync/persistence.js";
 import { FileBotRunScheduleStore } from "../../features/agent-session/bots/bot-run-schedule/store.js";
@@ -19,7 +19,8 @@ import { FileBotsPagesPersistence } from "../../features/agent-session/bots/page
 import { FileBotsKnowledgePersistence } from "../../features/agent-session/bots/knowledge/persistence.js";
 import { BotsKnowledgeStateSchema } from "../../features/agent-session/bots/knowledge/contracts.js";
 import { AgentStorage, type StoredAgentRecord } from "../agent/agent-storage.js";
-import { createAgentDurableTimelineStore } from "../agent/agent-durable-timeline-store.js";
+import { createStoredAgentTimeline, timelineSchema } from "../agent/timeline/index.js";
+import { openDaemonDatabase } from "../database/index.js";
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
 import { ScheduleStore } from "../schedule/store.js";
 import { deriveProjectKey } from "../project-key.js";
@@ -339,9 +340,13 @@ function agentWriter(context: SeedContext, roots: Map<string, ProjectRoot>) {
   const { home, logger, iso } = context;
   const agentsDir = path.join(home, "agents");
   const storage = new AgentStorage(agentsDir, logger);
-  const timeline = createAgentDurableTimelineStore(
-    path.join(agentsDir, ".timeline", "canonical.v1.sqlite"),
-  );
+  // The daemon's own database, where it keeps every conversation's history.
+  const database = openDaemonDatabase({
+    path: path.join(home, "paseo.db"),
+    modules: [timelineSchema],
+    logger,
+  });
+  const timeline = createStoredAgentTimeline(database);
   const ids: string[] = [];
   const write = async (input: AgentInput) => {
     const target = roots.get(input.project)!;
@@ -370,14 +375,17 @@ function agentWriter(context: SeedContext, roots: Map<string, ProjectRoot>) {
       ...(input.lastError ? { lastError: input.lastError } : {}),
     } as StoredAgentRecord);
     let offset = input.turns.length * 2 + 1;
-    for (const item of timelineFor(input.turns)) {
-      await timeline.appendCommitted(input.id, item, {
+    await timeline.importHistory(
+      { agentId: input.id },
+      timelineFor(input.turns).map((item) => ({
+        item,
+        provider: SAMPLE_PROVIDER,
         timestamp: iso(input.minutesAgo + offset--),
-      });
-    }
+      })),
+    );
     ids.push(input.id);
   };
-  return { write, ids, close: () => timeline.close() };
+  return { write, ids, close: () => database.close() };
 }
 
 type Row = Record<string, unknown>;
@@ -385,7 +393,7 @@ type Row = Record<string, unknown>;
 /** A Bot's first chat is its own agent, carrying the descriptor the host reads to list Bots. */
 function descriptorLabels(context: SeedContext, botId: string, bot: BotSeed) {
   return {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId: botId,
       name: bot.name,
@@ -475,7 +483,7 @@ async function seedBotRecords(
   botIds: Map<string, string>,
 ) {
   const { home, epoch } = context;
-  const botsDir = path.join(home, "song", "bots");
+  const botsDir = path.join(home, "bot", "bots");
   await new FileBotsPersistence(botsDir).save(
     BotsStateSchema.parse({ generation: 1, document: botDocument }),
     () => {},
@@ -572,7 +580,7 @@ const MEMORIES = [
  */
 async function seedMemory(context: SeedContext, librarian: string) {
   const { home, epoch } = context;
-  await new FileBotsPagesPersistence(path.join(home, "song", "pages")).save("owner", {
+  await new FileBotsPagesPersistence(path.join(home, "bot", "pages")).save("owner", {
     version: 1,
     spaces: [SPACE],
     pages: [],
@@ -631,7 +639,7 @@ async function seedMemory(context: SeedContext, librarian: string) {
     })),
     proposals: [],
   });
-  await new FileBotsKnowledgePersistence(path.join(home, "song", "knowledge")).save(
+  await new FileBotsKnowledgePersistence(path.join(home, "bot", "knowledge")).save(
     "owner",
     knowledge,
   );

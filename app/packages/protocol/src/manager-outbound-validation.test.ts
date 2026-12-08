@@ -19,7 +19,6 @@ const response = {
 
 describe("Receiving Manager canonical response boundary", () => {
   it("receives a genuine boolean failure result through the SDK's validation entry", () => {
-    // A successful read also lists the unknown variants it skipped: none here.
     expect(validateWSOutboundMessage(response)).toEqual({
       success: true,
       data: response,

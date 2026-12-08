@@ -31,7 +31,11 @@ const DAY = 24 * HOUR;
 // ---------------------------------------------------------------------------------------------
 // Fake host
 
-type ClientCall = { agentId: string; provider: string; model?: string };
+interface ClientCall {
+  agentId: string;
+  provider: string;
+  model?: string;
+}
 
 interface HarnessOptions {
   continueSupported?: boolean;
@@ -492,8 +496,8 @@ async function mount(width: number, mode: "light" | "dark", options: HarnessOpti
 
 async function openBot(name: string) {
   // The sidebar always lists the bots; the overview grid is only the first screen.
-  const row = page.getByRole("button", { name: `Open bot ${name}`, exact: true });
-  if (row.query()) await row.click();
+  const botRow = page.getByRole("button", { name: `Open bot ${name}`, exact: true });
+  if (botRow.query()) await botRow.click();
   else await page.getByRole("button", { name: `Open bot: ${name}`, exact: true }).click();
 }
 const toggle = () => page.getByTestId("bot-panel-toggle");
@@ -521,8 +525,8 @@ test("selecting a bot opens its current chat; no control starts a second chat", 
     await openBot("Growth: SEO and content");
     await expect.element(page.getByTestId("shell-chat-s1")).toBeVisible();
     // The sidebar stays the main list of bots; no per-bot chat list replaces it.
-    await expect.element(page.getByTestId("song-board")).toBeVisible();
-    await expect.element(page.getByTestId("song-bot-scope-navigation")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-board")).toBeVisible();
+    await expect.element(page.getByTestId("bot-scope-navigation")).not.toBeInTheDocument();
     for (const gone of ["New chat", "Recent chats", "Load more chats"])
       await expect.element(page.getByText(gone, { exact: true })).not.toBeInTheDocument();
     await expect
@@ -806,7 +810,7 @@ test("a refused move leaves the chat on its provider and explains why", async ()
 async function shot(name: string, width: number, mode: string) {
   // Park the pointer on neutral chrome; an open sheet covers it, and then there is no hover to park.
   await page
-    .getByTestId("song-current-title")
+    .getByTestId("bot-current-title")
     .hover({ timeout: 1000 })
     .catch(() => undefined);
   await page.screenshot({ path: `${OUT}/one-chat-${name}-${width}-${mode}.png` });
@@ -877,8 +881,11 @@ vi.mock("react-native-svg", async () => {
     "Ellipse",
     "Defs",
     "ClipPath",
+    "LinearGradient",
+    "RadialGradient",
+    "Stop",
   ].map((name) => {
-    const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();
+    const tag = name === "Svg" ? "svg" : name.charAt(0).toLowerCase() + name.slice(1);
     const Component = ({
       children,
       testID,

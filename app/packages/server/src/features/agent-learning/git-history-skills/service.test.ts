@@ -123,7 +123,7 @@ function fixture(initial = snapshot()) {
       const preview = previewFor(request);
       return {
         ...preview,
-        files: preview.files.map((file) => ({ ...file, status: previewStatus })),
+        files: preview.files.map((file) => Object.assign({}, file, { status: previewStatus })),
       };
     },
   );

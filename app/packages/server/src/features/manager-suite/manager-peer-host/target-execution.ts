@@ -261,18 +261,21 @@ export function createManagerTargetExecution(ports: {
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
     }
     const scope = await validatePacket(grant, packet, authority);
-    const assertCurrent = () => {
+    const assertCurrent = async () => {
       scope.assertCurrent();
       peer.assertCurrent();
       const stored = ports.host().store.getTask(current.task.id, authority.principalKey);
-      const cursor = ports.agents.fetchTimeline(witness.agentId);
+      // Queued read: settle first, then read, so no publication can overtake an earlier write.
+      await ports.agents.awaitTimelineSettled(witness.agentId);
+      const cursor = await ports.agents.getTimelineHead(witness.agentId);
       if (
         stored?.task.revision !== current.task.revision ||
         managerPeerDigest(
           managerConversationBinding(ports.agents.getAgent(witness.agentId)?.persistence),
         ) !== managerPeerDigest(witness.conversation) ||
+        !cursor ||
         cursor.epoch !== timeline.epoch ||
-        cursor.window.nextSeq - 1 !== timeline.sequence
+        cursor.seq !== timeline.sequence
       )
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
       for (const output of packet.sourceTask.deliverables.filter(
@@ -288,7 +291,7 @@ export function createManagerTargetExecution(ports: {
             Math.max(output.sizeBytes, 1),
           );
     };
-    assertCurrent();
+    await assertCurrent();
     const evidence = ManagerPeerExecutionEvidenceSchema.parse({
       version: 1,
       kind: "execution-review",

@@ -86,7 +86,7 @@ test("the source editor refuses an edit past 100,000 characters and keeps the pa
   await input.fill("x".repeat(100_001));
   await vi.waitFor(() =>
     expect(props.onNotice).toHaveBeenCalledWith(
-      "This edit exceeds 100,000 characters. (SONG_EDITOR_TOO_LARGE)",
+      "This edit exceeds 100,000 characters. (BOT_EDITOR_TOO_LARGE)",
     ),
   );
   expect(props.onChange).not.toHaveBeenCalledWith("x".repeat(100_001));
@@ -102,6 +102,6 @@ test("a page frame has a Back button and a title over its content", async () => 
   );
   await expect.element(screen.getByRole("heading", { name: "Scheduled & activity" })).toBeVisible();
   await expect.element(screen.getByText("Body")).toBeVisible();
-  await screen.getByTestId("song-page-back").click();
+  await screen.getByTestId("bot-page-back").click();
   expect(onBack).toHaveBeenCalledTimes(1);
 });

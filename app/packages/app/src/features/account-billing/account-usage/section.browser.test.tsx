@@ -305,7 +305,7 @@ test("Free refresh shows exhaustion, retains dated balances on failure and hides
   reader.mockResolvedValue({
     ...report,
     meters: report.meters.map((meter) =>
-      meter.id === "voice" ? { ...meter, used: 300, remaining: 0 } : meter,
+      meter.id === "voice" ? Object.assign({}, meter, { used: 300, remaining: 0 }) : meter,
     ),
   });
   await page.getByRole("button", { name: "Refresh account usage", exact: true }).click();

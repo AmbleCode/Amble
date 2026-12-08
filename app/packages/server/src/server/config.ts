@@ -22,12 +22,14 @@ import type {
 } from "./agent/provider-launch-config.js";
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
 import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
+import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
 import { hashDaemonPassword } from "./auth.js";
 import { resolveSpeechConfig } from "./speech/speech-config-resolver.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import { mergeHostnames, parseHostnamesEnv, type HostnamesConfig } from "./hostnames.js";
 import { resolveHostRemoteAccessPolicy } from "../features/remote-routes/remote-access/configuration/index.js";
 import { resolveGitProcessPolicy } from "../utils/git-process-scheduler.js";
+import { normalizeDaemonToolGroups, type ResolvedDaemonToolsConfig } from "./tools-config.js";
 
 export {
   loadPersistedConfig,
@@ -126,6 +128,8 @@ export type CliConfigOverrides = Partial<{
   listen: string;
   relayEnabled: boolean;
   relayUseTls: boolean;
+  toolsEnabled: boolean;
+  // COMPAT(legacyMcpCliFlags): added in v0.18.2, remove after 2027-06-01.
   mcpEnabled: boolean;
   mcpInjectIntoAgents: boolean;
   webUiEnabled: boolean;
@@ -365,6 +369,8 @@ interface ResolvedVoiceLlm {
   model: string | null;
 }
 
+// Modified by Amble: Paseo removed the service proxy for tunnel providers (v0.19.0). Amble keeps
+// it, and its public links, until the tunnels follow-up retires it, so its config still resolves.
 function resolveServiceProxyPublicBaseUrl(value: string | null): string | null {
   if (value === null) {
     return null;
@@ -447,7 +453,7 @@ function resolveCorsAllowedOrigins(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string[] {
   const envCorsOrigins = env.PASEO_CORS_ORIGINS
-    ? env.PASEO_CORS_ORIGINS.split(",").map((s) => s.trim())
+    ? env.PASEO_CORS_ORIGINS.split(",").map((s: string) => s.trim())
     : [];
   const persistedCorsOrigins = persisted.daemon?.cors?.allowedOrigins ?? [];
   return Array.from(
@@ -540,8 +546,37 @@ function resolveUsageEnabled(persisted: ReturnType<typeof loadPersistedConfig>):
   return persisted.daemon?.usage?.enabled !== false;
 }
 
-function resolveBrowserToolsEnabled(persisted: ReturnType<typeof loadPersistedConfig>): boolean {
-  return persisted.daemon?.browserTools?.enabled ?? false;
+function resolveToolsEnabledFromCli(cli: CliConfigOverrides | undefined): boolean | undefined {
+  if (cli?.toolsEnabled !== undefined) return cli.toolsEnabled;
+  // COMPAT(legacyMcpCliFlags): added in v0.18.2, remove after 2027-06-01.
+  if (cli?.mcpEnabled === false || cli?.mcpInjectIntoAgents === false) return false;
+  if (cli?.mcpInjectIntoAgents === true) return true;
+  return undefined;
+}
+
+function resolveToolsEnabledFromPersisted(
+  persisted: ReturnType<typeof loadPersistedConfig>,
+): boolean {
+  const explicit = persisted.daemon?.tools?.enabled;
+  if (explicit !== undefined) return explicit;
+  // COMPAT(legacyToolsConfig): added in v0.18.2, remove after 2027-06-01.
+  const legacyMcp = persisted.daemon?.mcp;
+  if (legacyMcp?.enabled === false || legacyMcp?.injectIntoAgents === false) return false;
+  return true;
+}
+
+function resolveToolsConfig(
+  cli: CliConfigOverrides | undefined,
+  persisted: ReturnType<typeof loadPersistedConfig>,
+): ResolvedDaemonToolsConfig {
+  const enabled = resolveToolsEnabledFromCli(cli) ?? resolveToolsEnabledFromPersisted(persisted);
+  return {
+    enabled,
+    groups: normalizeDaemonToolGroups(
+      persisted.daemon?.tools?.groups,
+      persisted.daemon?.browserTools?.enabled,
+    ),
+  };
 }
 
 /**
@@ -562,13 +597,19 @@ function resolveStaticLoadConfigSettings(
   cli: CliConfigOverrides | undefined,
   persisted: ReturnType<typeof loadPersistedConfig>,
 ) {
+  const tools = resolveToolsConfig(cli, persisted);
+  // COMPAT(legacyToolsConfig): added in v0.18.2, remove after 2027-06-01.
+  const mcpEnabled =
+    cli?.mcpEnabled ??
+    (persisted.daemon?.tools?.enabled !== undefined ? true : persisted.daemon?.mcp?.enabled) ??
+    true;
   return {
-    mcpEnabled: cli?.mcpEnabled ?? persisted.daemon?.mcp?.enabled ?? true,
-    mcpInjectIntoAgents:
-      cli?.mcpInjectIntoAgents ?? persisted.daemon?.mcp?.injectIntoAgents ?? true,
+    tools,
+    mcpEnabled,
+    mcpInjectIntoAgents: tools.enabled,
     usageEnabled: resolveUsageEnabled(persisted),
     hostDisplayName: persisted.daemon?.displayName,
-    browserToolsEnabled: resolveBrowserToolsEnabled(persisted),
+    browserToolsEnabled: tools.groups.browser,
     autoArchiveAfterMerge: persisted.daemon?.autoArchiveAfterMerge ?? false,
     appendSystemPrompt: resolveAppendSystemPrompt(persisted),
     ...resolveProfileLists(persisted),
@@ -594,6 +635,7 @@ export type ResolvedDaemonSettings = Pick<
   | "corsAllowedOrigins"
   | "hostnames"
   | "trustedProxies"
+  | "tools"
   | "mcpEnabled"
   | "mcpInjectIntoAgents"
   | "usageEnabled"
@@ -664,6 +706,7 @@ export function resolveConfigFromPersisted(
     serviceProxy: resolveServiceProxyConfig(env, persisted),
     webUi: resolveWebUiConfig(paseoHome, env, cli, persisted),
     auth: resolveAuthConfig(env, persisted),
+    deprecatedConfigWarnings: resolveDeprecatedServiceProxyWarnings(env, persisted),
     openai,
     speech,
     voiceLlmProvider: voiceLlm.provider,
@@ -679,6 +722,28 @@ export function resolveConfigFromPersisted(
       startupPersisted: persisted,
     },
   };
+}
+
+/** Warnings for settings the daemon still parses but no longer honours. */
+function resolveDeprecatedServiceProxyWarnings(
+  env: NodeJS.ProcessEnv,
+  persisted: PersistedConfig,
+): string[] {
+  const warnings: string[] = [];
+  if (persisted.daemon?.serviceProxy !== undefined)
+    warnings.push(
+      "`daemon.serviceProxy` was removed in favor of tunnel providers and is now ignored.",
+    );
+  const envKeys = [
+    "PASEO_SERVICE_PROXY_ENABLED",
+    "PASEO_SERVICE_PROXY_LISTEN",
+    "PASEO_SERVICE_PROXY_PUBLIC_BASE_URL",
+  ].filter((key) => env[key] !== undefined);
+  if (envKeys.length > 0)
+    warnings.push(
+      `${envKeys.join(", ")} were removed in favor of tunnel providers and are now ignored.`,
+    );
+  return warnings;
 }
 
 export function resolveReloadableConfig(
@@ -777,6 +842,7 @@ function resolveCoreDaemonOverridePaths(
   if (cli?.listen !== undefined || env.PASEO_LISTEN !== undefined) {
     paths.push("daemon.listen");
   }
+  if (cli?.toolsEnabled !== undefined) paths.push("daemon.tools.enabled");
   if (cli?.mcpEnabled !== undefined) paths.push("daemon.mcp.enabled");
   if (cli?.mcpInjectIntoAgents !== undefined) paths.push("daemon.mcp.injectIntoAgents");
   // Hostname sources append instead of replacing one another, so a launch value
@@ -875,6 +941,6 @@ function resolveSpeechOverrideControlledPaths(
 function resolveRestartRecoveryConfig(agents: PersistedConfig["agents"]) {
   return {
     resumeOnStartup: agents?.resumeOnStartup ?? false,
-    resumePrompt: agents?.resumePrompt ?? "Resume working.",
+    resumePrompt: agents?.resumePrompt ?? DEFAULT_RESUME_PROMPT,
   };
 }

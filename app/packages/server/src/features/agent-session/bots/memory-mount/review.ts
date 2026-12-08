@@ -1,16 +1,16 @@
 import type {
-  SongChordsMemoryProposal,
-  SongChordsMemoryRequest,
-  SongChordsMemoryResult,
-} from "@getpaseo/protocol/song-chords-memory";
+  BotChordsMemoryProposal,
+  BotChordsMemoryRequest,
+  BotChordsMemoryResult,
+} from "@getpaseo/protocol/bot-chords-memory";
 import {
   AgentMemoryError,
   type MemoryProposal,
 } from "../../../knowledge-and-memory/project-lessons/index.js";
 import type { ChordsMemoryBotBinding, ChordsMemoryMount } from "./index.js";
 
-export type ChordsMemoryReviewRequest = SongChordsMemoryRequest;
-export type ChordsMemoryReviewRow = SongChordsMemoryProposal;
+export type ChordsMemoryReviewRequest = BotChordsMemoryRequest;
+export type ChordsMemoryReviewRow = BotChordsMemoryProposal;
 
 const row = (proposal: MemoryProposal): ChordsMemoryReviewRow => ({
   id: proposal.id,
@@ -60,7 +60,7 @@ export function createChordsMemoryReviewRpc(deps: {
     async execute(
       access: { ownerAllowed(): boolean },
       request: ChordsMemoryReviewRequest,
-    ): Promise<SongChordsMemoryResult> {
+    ): Promise<BotChordsMemoryResult> {
       try {
         if (!access.ownerAllowed()) throw new AgentMemoryError("DENIED");
         const bound = await deps.resolveBot(request.botId);
@@ -72,7 +72,7 @@ export function createChordsMemoryReviewRpc(deps: {
             (item) => item.agentId === request.botId && item.decision === "pending",
           );
         };
-        let outcome: SongChordsMemoryResult["outcome"] = null;
+        let outcome: BotChordsMemoryResult["outcome"] = null;
         let rereadRequired = false;
         if (request.action === "decide") {
           // Only the displayed pending proposal of this bot can be decided.
@@ -110,7 +110,7 @@ export function createChordsMemoryReviewRpc(deps: {
         return { proposals: proposals.map(row), outcome, rereadRequired };
       } catch (error) {
         if (error instanceof AgentMemoryError)
-          throw new Error(`SONG_CHORDS_MEMORY_${error.code}`, { cause: error });
+          throw new Error(`BOT_CHORDS_MEMORY_${error.code}`, { cause: error });
         throw error;
       }
     },

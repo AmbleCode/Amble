@@ -33,8 +33,8 @@ export function liveOptions(visible: boolean) {
 
 /** The pushes the host already sends, and the kinds each makes stale. */
 const PUSH_KINDS: Record<string, readonly Kind[]> = {
-  "song.pets.changed": ["bots"],
-  "song.runtime.call-ended": ["activity", "conversations"],
+  "bot.pets.changed": ["bots"],
+  "bot.runtime.call-ended": ["activity", "conversations"],
   agent_update: ["activity", "conversations", "needsYou"],
   agent_stream: ["conversations"],
   agent_permission_request: ["approvals", "needsYou"],

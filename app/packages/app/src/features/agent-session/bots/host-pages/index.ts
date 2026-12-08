@@ -1,4 +1,4 @@
-import type { SongPagesRequest, SongPagesResult } from "@getpaseo/protocol/song-pages";
+import type { BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
@@ -7,7 +7,7 @@ import { useSessionStore } from "@/stores/session-store";
 export function supportsBotsPages(serverId: string): boolean {
   const session = useSessionStore.getState().sessions[serverId];
   return (
-    hostSupportsFeature(session?.serverInfo, "songPages") &&
+    hostSupportsFeature(session?.serverInfo, "botPages") &&
     isHostRuntimeConnected(getHostRuntimeStore().getSnapshot(serverId))
   );
 }
@@ -15,16 +15,16 @@ export function supportsBotsPages(serverId: string): boolean {
 /** Keep every operation on the explicitly chosen computer through its existing client. */
 export async function requestBotsPages(
   serverId: string,
-  request: SongPagesRequest,
-): Promise<SongPagesResult> {
-  if (!supportsBotsPages(serverId)) throw new Error("SONG_PAGES_UNAVAILABLE");
+  request: BotPagesRequest,
+): Promise<BotPagesResult> {
+  if (!supportsBotsPages(serverId)) throw new Error("BOT_PAGES_UNAVAILABLE");
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
-  if (!client) throw new Error("SONG_PAGES_UNAVAILABLE");
-  const result = await client.songPages(request);
+  if (!client) throw new Error("BOT_PAGES_UNAVAILABLE");
+  const result = await client.botPages(request);
   // A committed write may exist even if its connection disappears. The caller
   // retains its request/review identity and must recover it, never infer a retry.
   if (!supportsBotsPages(serverId) || runtime.getClient(serverId) !== client)
-    throw new Error("SONG_PAGES_RESULT_UNCERTAIN");
+    throw new Error("BOT_PAGES_RESULT_UNCERTAIN");
   return result;
 }

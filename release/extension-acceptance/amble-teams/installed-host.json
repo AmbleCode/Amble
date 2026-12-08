@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-teams",
+  "version": "0.1.0-preview.6",
+  "archive": "amble-teams-0.1.0-preview.6.zip",
+  "archiveSha256": "babc45f6a88e64a07dba2a68f6b24d5b69231696d9df0be290d030855aaf76fe",
+  "observedAt": "2026-12-06T22:21:26.984Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"amble-teams\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-teams\\\\amble-teams\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"plugin\",\n  \"name\": \"Amble Teams\",\n  \"description\": \"Send tasks to people and coordinate agents in Amble.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-teams\\\\amble-teams\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"amble-teams\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-teams\\\\amble-teams\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"plugin\",\n    \"name\": \"Amble Teams\",\n    \"description\": \"Send tasks to people and coordinate agents in Amble.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-amble-teams\\\\amble-teams\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs amble-teams",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:21:27.952Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:21:31.109Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload amble-teams",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                    REVISION          DIRECTORY                                                                                 ERROR                                   \namble-teams           running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable amble-teams",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                    REVISION          DIRECTORY                                                                                 ERROR                                   \namble-teams           disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable amble-teams",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                    REVISION          DIRECTORY                                                                                 ERROR                                   \namble-teams           running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove amble-teams",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                    REVISION          DIRECTORY                                                                                 ERROR                                   \namble-teams           disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-amble-teams\\amble-teams                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

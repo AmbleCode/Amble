@@ -45,7 +45,7 @@ export function hostUnavailable(): ApiError {
 
 /**
  * A host refusal as the shared screens read it. Host errors carry a code as their message
- * (`SONG_BOTS_DENIED`); the code is kept, and so is the sentence when the host wrote one.
+ * (`BOTS_DENIED`); the code is kept, and so is the sentence when the host wrote one.
  */
 export function fromHostError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;

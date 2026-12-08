@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
 import { projectDisplayNameFromProjectId } from "@/utils/project-display-name";
+import { compareNames, compareText } from "@/utils/collation";
 
 export interface WorkspaceStructureHostPlacement {
   serverId: string;
@@ -95,10 +96,8 @@ export function buildWorkspaceStructureProjects(input: {
     }))
     .sort(
       (left, right) =>
-        left.projectName.localeCompare(right.projectName, undefined, {
-          numeric: true,
-          sensitivity: "base",
-        }) || left.viewKey.localeCompare(right.viewKey),
+        compareNames(left.projectName, right.projectName) ||
+        compareText(left.viewKey, right.viewKey),
     );
 }
 
@@ -320,10 +319,8 @@ function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V): V {
 
 function compareWorkspaceStructureItems(left: WorkspaceSortItem, right: WorkspaceSortItem): number {
   return (
-    left.workspaceName.localeCompare(right.workspaceName, undefined, {
-      numeric: true,
-      sensitivity: "base",
-    }) || left.workspaceKey.localeCompare(right.workspaceKey)
+    compareNames(left.workspaceName, right.workspaceName) ||
+    compareText(left.workspaceKey, right.workspaceKey)
   );
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import {
   CHORDS_MEMORY_SCOPE_PREFIX,
   chordsMemoryScopeKey,
@@ -9,7 +9,7 @@ import {
 } from "./index.js";
 
 const labels = {
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId: "writer",
     name: "Writer",

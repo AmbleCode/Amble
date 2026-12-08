@@ -7,6 +7,7 @@ import { VideoEditorPanel } from "../../../../../../extensions/video-editor/clie
 import { exportComposition } from "../../../../../../extensions/video-editor/client/export/render-export";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
+import { storedAssetUrls } from "./video-asset-urls.test-support";
 
 // Stream F: media bin, recording, drag and drop, projects, history and the export dialog,
 // rendered by the real panel in Chromium with the RPC layer mocked.
@@ -682,8 +683,8 @@ function loadVideo(blob: Blob): Promise<HTMLVideoElement> {
     const video = document.createElement("video");
     video.muted = true;
     video.preload = "auto";
-    video.onloadedmetadata = () => resolve(video);
-    video.onerror = () => reject(new Error("video failed to load"));
+    video.addEventListener("loadedmetadata", () => resolve(video));
+    video.addEventListener("error", () => reject(new Error("video failed to load")));
     video.src = URL.createObjectURL(blob);
   });
 }
@@ -736,15 +737,15 @@ test("fast export: WebCodecs plus our muxer produce a seekable WebM of the right
   expect(video.duration).toBeGreaterThan(1.8);
   expect(video.duration).toBeLessThan(2.3);
   await new Promise<void>((resolve) => {
-    video.onseeked = () => resolve();
+    video.addEventListener("seeked", () => resolve());
     video.currentTime = 1.2;
   });
   expect(Math.abs(video.currentTime - 1.2)).toBeLessThan(0.2);
 });
 
 test("fast export carries the offline audio mix as Opus", async () => {
-  const wav = new Blob([wavBytes(1.5, 440) as BlobPart], { type: "audio/wav" });
-  const url = URL.createObjectURL(wav);
+  const tone = wavBytes(1.5, 440);
+  const assetUrls = storedAssetUrls((key) => (key === "assets/tone/tone.wav" ? tone : undefined));
   const doc = titleDocument({
     assets: [
       {
@@ -752,7 +753,7 @@ test("fast export carries the offline audio mix as Opus", async () => {
         kind: "audio",
         name: "tone.wav",
         mime: "audio/wav",
-        bytes: wav.size,
+        bytes: tone.length,
         duration: 1.5,
         width: null,
         height: null,
@@ -779,13 +780,14 @@ test("fast export carries the offline audio mix as Opus", async () => {
   const engines: string[] = [];
   const result = await exportComposition({
     document: doc,
-    resolveUrl: async () => url,
+    resolveUrl: (stored) => assetUrls.resolve(stored),
     fps: 10,
     format: "webm",
     width: 320,
     height: 180,
     onEngine: (engine) => engines.push(engine),
   });
+  assetUrls.dispose();
   expect(engines).toEqual(["fast"]);
   const context = new AudioContext();
   const decoded = await context.decodeAudioData(await result.blob.arrayBuffer());

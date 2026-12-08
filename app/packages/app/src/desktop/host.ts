@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { IdentityColorName } from "@/styles/identity-colors";
 import type {
   OwnerEnrollmentInvitation,
   OwnerConnectionOffer,
@@ -7,6 +8,7 @@ import type {
   OwnerLanOffer,
 } from "@getpaseo/protocol/owner-lan";
 import type { Team, TeamBan, TeamInvitation, TeamMember } from "@getpaseo/protocol/team-access";
+import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import { Platform } from "react-native";
 import type {
   PreviewLanConfiguration,
@@ -252,7 +254,8 @@ export type DesktopBrowserProxyStatus = "idle" | "connecting" | "ready" | "recon
 
 export interface DesktopBrowserProxyStatusSnapshot {
   serverId: string;
-  partition: string;
+  /** Host session partitions keyed by browser profile slug. */
+  profilePartitions: Record<string, string>;
   status: DesktopBrowserProxyStatus;
   error: string | null;
   socksPort: number | null;
@@ -263,7 +266,44 @@ export interface DesktopBrowserProxyTicketRequestEvent {
   serverId: string;
 }
 
+// Amble's browser-profile catalog (chain step 103). Amble's profiles bridge (`profiles`) still owns
+// browser profiles; replacing it with this catalog is the browser-profiles follow-up.
+export type BrowserProfileColor = IdentityColorName;
+
+export interface BrowserProfileEntry {
+  slug: string;
+  name: string;
+  color: BrowserProfileColor | null;
+}
+
+export interface BrowserProfileCatalogEntry {
+  slug: string;
+  name: string;
+  color: BrowserProfileColor;
+}
+
+export type BrowserProfileMutationError = "duplicate" | "reserved" | "invalid" | "not_found" | "io";
+
+export type BrowserProfileMutationResult =
+  | { ok: true; profile: BrowserProfileCatalogEntry }
+  | { ok: false; code: BrowserProfileMutationError };
+
+export type BrowserProfileRemoveResult =
+  | { ok: true }
+  | { ok: false; code: "reserved" | "invalid" | "not_found" | "io" };
+
 export interface DesktopBrowserBridge {
+  listProfiles?: () => Promise<BrowserProfileCatalogEntry[]>;
+  createProfile?: (input: {
+    name: string;
+    color?: BrowserProfileColor;
+  }) => Promise<BrowserProfileMutationResult>;
+  renameProfile?: (input: {
+    slug: string;
+    name: string;
+    color: BrowserProfileColor;
+  }) => Promise<BrowserProfileMutationResult>;
+  removeProfile?: (input: { slug: string }) => Promise<BrowserProfileRemoveResult>;
   profiles?: import("@/features/browser-access/browser-profiles").BrowserProfilesBridge;
   switchProfileGuest?: (
     input: import("@/features/browser-access/browser-profiles").BrowserProfileGuestSwitchRequest,
@@ -295,13 +335,11 @@ export interface DesktopBrowserBridge {
   clearProfile?: (legacyBrowserIds: string[], hostServerIds?: string[]) => Promise<void>;
   ensureHostProxy?: (input: {
     serverId: string;
-    target: DesktopBrowserProxyTarget;
+    target: HostTransportSpec;
+    profileSlug?: string;
     forceReconnect?: boolean;
   }) => Promise<DesktopBrowserProxyStatusSnapshot>;
-  updateHostProxyTarget?: (input: {
-    serverId: string;
-    target: DesktopBrowserProxyTarget;
-  }) => Promise<void>;
+  updateHostProxyTarget?: (input: { serverId: string; target: HostTransportSpec }) => Promise<void>;
   getHostProxyStatus?: (serverId: string) => Promise<DesktopBrowserProxyStatusSnapshot | null>;
   releaseHostProxy?: (serverId: string) => Promise<void>;
   deliverProxyTicket?: (input: {

@@ -1,4 +1,4 @@
-import { SongPagesResultSchema } from "@getpaseo/protocol/song-pages";
+import { BotPagesResultSchema } from "@getpaseo/protocol/bot-pages";
 import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
 import type { DotsData } from "../model";
 export interface BotsTimelineContext {
@@ -34,7 +34,7 @@ export function unwrapBotsToolResult(value: unknown): unknown {
 }
 export function botsSavedPageResult(name: string, detail?: ToolCallDetail) {
   if (!isBotsPageTimelineTool(name) || detail?.type !== "unknown") return null;
-  const parsed = SongPagesResultSchema.safeParse(unwrapBotsToolResult(detail.output));
+  const parsed = BotPagesResultSchema.safeParse(unwrapBotsToolResult(detail.output));
   if (!parsed.success) return null;
   const result = parsed.data;
   if (result.type === "page")

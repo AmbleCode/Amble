@@ -2,10 +2,10 @@
 // legal/licenses/openbot-e888463-MIT.txt). Modified by Amble: the
 // controls and their order are Amble's own.
 import type {
-  SongComputerWhatIf,
-  SongComputerWhatIfControl,
-  SongComputerWhatIfStep,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerWhatIf,
+  BotComputerWhatIfControl,
+  BotComputerWhatIfStep,
+} from "@getpaseo/protocol/bot-computer";
 import { classifyBotsComputerAction } from "../approval-order/action-kind.js";
 import { evaluateBotApproval } from "../approval-order/precedence.js";
 import { evaluateComputerChain, type ComputerPolicy } from "./evaluator.js";
@@ -32,7 +32,7 @@ function hostOf(url: string): string | null {
  * gate applies them. Pure: nothing is opened, granted, asked or recorded. It cannot foresee a saved
  * "Always allow here" answer or the auto-reviewer, which only ever act on a step marked `asks`.
  */
-export function explainComputerAction(input: ComputerWhatIfInput): SongComputerWhatIf {
+export function explainComputerAction(input: ComputerWhatIfInput): BotComputerWhatIf {
   const { policy, step, url } = input;
   const kind = classifyBotsComputerAction({
     action: step,
@@ -52,11 +52,11 @@ export function explainComputerAction(input: ComputerWhatIfInput): SongComputerW
   });
   const rules = evaluateComputerChain(policy, step === "navigate" ? "navigate" : "interact", [url]);
 
-  const steps: SongComputerWhatIfStep[] = [];
+  const steps: BotComputerWhatIfStep[] = [];
   let stopped = false;
   const add = (
-    control: SongComputerWhatIfControl,
-    result: SongComputerWhatIfStep["result"],
+    control: BotComputerWhatIfControl,
+    result: BotComputerWhatIfStep["result"],
     rule?: number | null,
   ) => {
     steps.push({
@@ -73,7 +73,7 @@ export function explainComputerAction(input: ComputerWhatIfInput): SongComputerW
   add("ask_first", policy.preview === true ? "asks" : "passes");
 
   const stoppedBy = steps.find((entry) => entry.result === "stops")?.control;
-  let verdict: SongComputerWhatIf["verdict"] = "runs";
+  let verdict: BotComputerWhatIf["verdict"] = "runs";
   if (stoppedBy === "never_allowed") verdict = "never";
   else if (stoppedBy === "sign_in") verdict = "owner_does_it";
   else if (stoppedBy === "rules") verdict = "blocked";

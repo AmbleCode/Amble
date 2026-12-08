@@ -89,7 +89,7 @@ function continueWithReceipt({ addContext, say }: ConnectionsPortInput): Continu
     await addContext(
       target,
       receiptText(fresh.action),
-      `[song-connection-receipt:${fresh.action.id}:${fresh.action.digest}]`,
+      `[bot-connection-receipt:${fresh.action.id}:${fresh.action.digest}]`,
     );
     say(
       "Tool receipt added to the existing unsent conversation draft. Open the conversation to review and send.",
@@ -104,7 +104,7 @@ export function buildConnectionsPanelPorts(input: ConnectionsPortInput): BotsCon
     supports: supportsBotsConnections,
     supportsSources: (serverId) =>
       getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features
-        ?.songConnectionsV2 === true,
+        ?.botConnectionsV2 === true,
     confirm: confirmDialog,
     appMemory: { supports: supportsBotsAppMemory, request: requestBotsAppMemory },
     manageTools: input.manageTools,
@@ -126,7 +126,7 @@ export function stageIntoUnsentMessage(isCurrent: () => boolean) {
         hasTarget: (value) => hasBotsComposerTarget(dotsRepository.getSnapshot().data, value),
         getClient: (serverId) => runtime.getClient(serverId),
         isConnected: (serverId) => isHostRuntimeConnected(runtime.getSnapshot(serverId)),
-        saveSong: () => dotsRepository.flush(),
+        saveBot: () => dotsRepository.flush(),
         hydrate: async (value) => {
           await useDraftStore.getState().hydrateDraftInput({ draftKey: buildDraftStoreKey(value) });
         },

@@ -6,6 +6,12 @@ import { ExpandableBadge } from "./message";
 
 const compactState = vi.hoisted(() => ({ compact: true }));
 
+// The unit project resolves the web shimmer by extension; this suite covers the native mask.
+vi.mock(
+  "@/components/label-shimmer",
+  async () => await vi.importActual("@/components/label-shimmer/index.tsx"),
+);
+
 // The native branch of the shimmer is what regressed, so the platform has to read as native
 // before `message.tsx` is imported.
 vi.mock("@/constants/platform", () => ({ isWeb: false, isNative: true }));
@@ -72,6 +78,19 @@ vi.mock("@react-native-masked-view/masked-view", () => ({
     </div>
   ),
 }));
+vi.mock("react-native-reanimated", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-reanimated")>()),
+  useReducedMotion: () => false,
+}));
+vi.mock("@/components/indicator-motion", () => ({ useIndicatorMotion: () => "moving" }));
+vi.mock("@/components/indicator-motion/clock", async () => {
+  const { Animated } = await import("react-native");
+  const value = new Animated.Value(0);
+  return {
+    sharedIndicatorClock: { cycle: () => value },
+    useRunningClock: () => undefined,
+  };
+});
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {
@@ -100,18 +119,22 @@ const ROW = { width: 320, height: 48 };
  * own measurement callback is invoked through that.
  */
 function measureLabelRow(container: HTMLElement): HTMLElement {
+  let row: HTMLElement | null = null;
   for (const node of Array.from(container.querySelectorAll("*"))) {
     const handler = (node as unknown as Record<string, unknown>).__reactLayoutHandler;
-    if (typeof handler === "function") {
-      act(() => {
-        (handler as (event: unknown) => void)({
-          nativeEvent: { layout: { x: 0, y: 0, ...ROW } },
-        });
+    if (typeof handler !== "function") continue;
+    act(() => {
+      (handler as (event: unknown) => void)({
+        nativeEvent: { layout: { x: 0, y: 0, ...ROW } },
       });
-      return node as HTMLElement;
-    }
+    });
+    const element = node as HTMLElement;
+    if (!row && element.style.flexDirection) row = element;
   }
-  throw new Error("the label row never asked to be measured");
+  if (!row) {
+    throw new Error("the label row never asked to be measured");
+  }
+  return row;
 }
 
 function renderLoadingBadge(compact: boolean) {

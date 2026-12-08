@@ -100,7 +100,7 @@ async function rollback(
   createdDirectories: string[],
 ): Promise<void> {
   await deleteExplorerEntry({ root, relativePath: filePath }).catch(() => undefined);
-  for (const directory of [...createdDirectories].reverse()) {
+  for (const directory of [...createdDirectories].toReversed()) {
     if (await isEmptyDirectory(root, directory).catch(() => false)) {
       await deleteExplorerEntry({ root, relativePath: directory }).catch(() => undefined);
     }

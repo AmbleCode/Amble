@@ -56,7 +56,7 @@ function hostRemainsCurrent(
     isHostRuntimeConnected(current) &&
     current?.clientGeneration === clientGeneration &&
     current?.connectionEpoch === connectionEpoch &&
-    client?.getLastServerInfoMessage()?.features?.songResponsibilities === true
+    client?.getLastServerInfoMessage()?.features?.botResponsibilities === true
   );
 }
 function canonicalTargetRemainsCurrent(target: ResponsibilitySelection) {
@@ -135,7 +135,7 @@ function isInspectableChat(chat: DotChat | null): chat is InspectableChat {
 function useHostSupportFacts(serverId: string) {
   const version = useSessionStore((state) => state.sessions[serverId]?.serverInfo?.version ?? null);
   const features = useSessionStore((state) => state.sessions[serverId]?.serverInfo?.features);
-  return { version, ownerSession: features?.songBotSync === true || features?.songPages === true };
+  return { version, ownerSession: features?.botSync === true || features?.botPages === true };
 }
 
 /** Canonical agent inspection and transport composition; the panel owns only its form journal. */
@@ -179,7 +179,7 @@ export function BotsResponsibilityManagement(props: {
     target: ResponsibilitySelection;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const supported = features?.songResponsibilities === true;
+  const supported = features?.botResponsibilities === true;
   const { version, ownerSession } = useHostSupportFacts(serverId);
   useEffect(() => {
     if (!props.visible || !online || !supported || !client || !isInspectableChat(chat)) return;
@@ -196,7 +196,7 @@ export function BotsResponsibilityManagement(props: {
           agent.workspaceId !== chat.workspaceId ||
           agent.archivedAt
         )
-          throw new Error("SONG_RESPONSIBILITY_TARGET_UNAVAILABLE");
+          throw new Error("BOT_RESPONSIBILITY_TARGET_UNAVAILABLE");
         setInspection({
           scope,
           target: {
@@ -213,7 +213,7 @@ export function BotsResponsibilityManagement(props: {
       .catch(() => {
         if (active && latest.current.current() && currentScope.current === scope)
           setError(
-            "Could not inspect this conversation. Reconnect its computer and reopen Responsibilities. SONG_RESPONSIBILITY_TARGET_UNAVAILABLE",
+            "Could not inspect this conversation. Reconnect its computer and reopen Responsibilities. BOT_RESPONSIBILITY_TARGET_UNAVAILABLE",
           );
       });
     return () => {
@@ -235,31 +235,31 @@ export function BotsResponsibilityManagement(props: {
     };
     const assertCurrent = () => {
       if (!isCurrent())
-        throw new ResponsibilityNotAdmittedError("SONG_RESPONSIBILITY_TARGET_CHANGED");
+        throw new ResponsibilityNotAdmittedError("BOT_RESPONSIBILITY_TARGET_CHANGED");
     };
     return {
       drafts,
       isCurrent,
       sourceRulesSupported: () =>
-        isCurrent() && client?.getLastServerInfoMessage()?.features?.songSourceRules === true,
+        isCurrent() && client?.getLastServerInfoMessage()?.features?.botSourceRules === true,
       authorityKey: () =>
         JSON.stringify([
           scope,
-          client?.getLastServerInfoMessage()?.features?.songResponsibilities,
-          client?.getLastServerInfoMessage()?.features?.songConnectionsV2,
-          client?.getLastServerInfoMessage()?.features?.songSourceRules,
+          client?.getLastServerInfoMessage()?.features?.botResponsibilities,
+          client?.getLastServerInfoMessage()?.features?.botConnectionsV2,
+          client?.getLastServerInfoMessage()?.features?.botSourceRules,
         ]),
       confirm: (input) => confirmDialog({ ...input, destructive: false }),
       execute: async (request) => {
         assertCurrent();
-        const result = await client!.songResponsibilities(request);
-        if (!isCurrent()) throw new Error("SONG_RESPONSIBILITY_UNKNOWN");
+        const result = await client!.botResponsibilities(request);
+        if (!isCurrent()) throw new Error("BOT_RESPONSIBILITY_UNKNOWN");
         return result;
       },
       connections: async (request) => {
         assertCurrent();
         const result = await requestBotsConnections(serverId, request);
-        if (!isCurrent()) throw new Error("SONG_RESPONSIBILITY_UNKNOWN");
+        if (!isCurrent()) throw new Error("BOT_RESPONSIBILITY_UNKNOWN");
         return result;
       },
       exactStop: async (selection, record) => {
@@ -275,7 +275,7 @@ export function BotsResponsibilityManagement(props: {
           record.activeWake?.scheduleId !== record.scheduleId ||
           !record.activeWake.runId
         )
-          throw new ResponsibilityNotAdmittedError("SONG_RESPONSIBILITY_TARGET_CHANGED");
+          throw new ResponsibilityNotAdmittedError("BOT_RESPONSIBILITY_TARGET_CHANGED");
         const result = await stopExactBotsScheduleRun({
           target: { ...target, draftId: chat!.draftId },
           scheduleId: record.scheduleId,
@@ -284,13 +284,13 @@ export function BotsResponsibilityManagement(props: {
           isCurrent,
           confirm: (input) => confirmDialog(input),
         });
-        if (!isCurrent()) throw new Error("SONG_RESPONSIBILITY_STOP_UNKNOWN");
+        if (!isCurrent()) throw new Error("BOT_RESPONSIBILITY_STOP_UNKNOWN");
         if (
           result.kind !== "not_requested" &&
           result.kind !== "observed" &&
           result.kind !== "inspected"
         )
-          throw new Error("SONG_SCHEDULE_STOP_INSPECTION_REQUIRED");
+          throw new Error("BOT_SCHEDULE_STOP_INSPECTION_REQUIRED");
       },
       openConversation: async () => {
         if (isCurrent() && chat) await latest.current.openConversation(chat, isCurrent);
@@ -327,8 +327,8 @@ export function BotsResponsibilityManagement(props: {
       ports={ports}
       online={online}
       supported={supported}
-      sourcesSupported={features?.songConnectionsV2 === true}
-      sourceRulesSupported={features?.songSourceRules === true}
+      sourcesSupported={features?.botConnectionsV2 === true}
+      sourceRulesSupported={features?.botSourceRules === true}
       runOnSupported={features?.botRunTarget === true}
       active={props.visible}
       summary={props.summary}

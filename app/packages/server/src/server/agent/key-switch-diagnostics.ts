@@ -38,7 +38,8 @@ export async function stillBusyAfterSettling(
   assertCurrent: () => void,
 ): Promise<boolean> {
   const deadline = Date.now() + SETTLE_MS;
-  while ((await safety?.()) === "busy") {
+  while (true) {
+    if ((await safety?.()) !== "busy") break;
     if (Date.now() >= deadline) return true;
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     assertCurrent();

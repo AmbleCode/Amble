@@ -111,20 +111,18 @@ function fakeHost(options: Options = {}) {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: ["daemon.manage"],
-      features: { songRuntime: true, ...options.features },
+      features: { botRuntime: true, ...options.features },
     }),
     fetchAgent: vi.fn(
       call("fetchAgent", () => ({
         agent: { id: AGENT, workspaceId: "w", archivedAt: null, pendingPermissions: [] },
       })),
     ),
-    songBots: vi.fn(
-      call("songBots", () => ({ type: "document", generation: 1, document: DOCUMENT })),
-    ),
-    songRuntime: vi.fn(call("songRuntime", () => ({ durability: "confirmed", enrollment: null }))),
-    songResponsibilities: vi.fn(
+    bots: vi.fn(call("bots", () => ({ type: "document", generation: 1, document: DOCUMENT }))),
+    botRuntime: vi.fn(call("botRuntime", () => ({ durability: "confirmed", enrollment: null }))),
+    botResponsibilities: vi.fn(
       call(
-        "songResponsibilities",
+        "botResponsibilities",
         (request: { action: string; recordId?: string; target: { agentId: string } }) => {
           // Each chat's owner answers only for its own agent.
           const mine = (entry: { target: { agentId: string } }) =>
@@ -156,8 +154,8 @@ function fakeHost(options: Options = {}) {
         },
       ),
     ),
-    songTracking: vi.fn(
-      call("songTracking", () => ({ type: "list", trackings: options.trackings ?? [] })),
+    botTracking: vi.fn(
+      call("botTracking", () => ({ type: "list", trackings: options.trackings ?? [] })),
     ),
     scheduleList: vi.fn(call("scheduleList", () => ({ requestId: "r", error: null, schedules }))),
     scheduleInspect: vi.fn(
@@ -226,7 +224,7 @@ function writes(sent: Array<[string, unknown]>): string[] {
     .filter(
       (method) =>
         /^schedule(Pause|Resume|Delete|RunOnce|Update|Create)$/.test(method) ||
-        method === "songRuntime",
+        method === "botRuntime",
     );
 }
 
@@ -237,7 +235,7 @@ afterEach(() => {
   bindSeamHost(null);
 });
 
-const ALL = { songResponsibilities: true, songTracking: true, botRunTarget: true };
+const ALL = { botResponsibilities: true, botTracking: true, botRunTarget: true };
 
 describe("the routines list", () => {
   it("shows schedules, check-ins, responsibilities and tracked pages as one list in one order", async () => {
@@ -292,15 +290,15 @@ describe("the routines list", () => {
     });
     const { routines: rows } = await routines.listRoutines("");
     expect(rows.map((row) => row.id)).toEqual(["r1"]);
-    expect(client.songResponsibilities).not.toHaveBeenCalled();
-    expect(client.songTracking).not.toHaveBeenCalled();
+    expect(client.botResponsibilities).not.toHaveBeenCalled();
+    expect(client.botTracking).not.toHaveBeenCalled();
   });
 
   it("reads responsibilities the way their panel opens and changes nothing", async () => {
     const { sent } = fakeHost({ features: ALL, records: [record("resp-1")] });
     await routines.listRoutines("");
     const asked = sent
-      .filter(([method]) => method === "songResponsibilities")
+      .filter(([method]) => method === "botResponsibilities")
       .map(([, request]) => request as { action: string; recordId?: string });
     // Only the owner's two reads: the control list, then each readable record by its id.
     expect(new Set(asked.map((request) => request.action))).toEqual(
@@ -323,7 +321,7 @@ describe("the routines list", () => {
           revision: 2,
           status: "waiting",
           desiredState: "paused",
-          code: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          code: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         },
       ],
     });
@@ -460,12 +458,12 @@ describe("a refused change", () => {
     } as never);
     await expect(routines.resumeRoutine("", "r1")).rejects.toMatchObject({
       status: 409,
-      code: "SONG_SCHEDULE_OUTCOME_UNKNOWN",
+      code: "BOT_SCHEDULE_OUTCOME_UNKNOWN",
       message: expect.stringContaining("This Bot already has 20 routines running."),
     });
     const before = writes(sent).length;
     await expect(routines.pauseRoutine("", "r1")).rejects.toMatchObject({
-      code: "SONG_SCHEDULE_OUTCOME_UNKNOWN",
+      code: "BOT_SCHEDULE_OUTCOME_UNKNOWN",
     });
     expect(writes(sent)).toHaveLength(before);
     expect(uncertainSchedules.has("host:r1")).toBe(true);
@@ -496,7 +494,7 @@ describe("Run now", () => {
     expect(await bindings.runRoutine("", "r1")).toEqual({ accepted: true, runId: "run-new" });
     expect(yes).toHaveBeenCalledTimes(1);
     expect(yes).toHaveBeenCalledWith({ id: "r1", name: "Routine r1" });
-    expect(writes(sent)).toEqual(["songRuntime", "scheduleRunOnce"]);
+    expect(writes(sent)).toEqual(["botRuntime", "scheduleRunOnce"]);
   });
 
   it("is never run for a responsibility or a tracked page", async () => {
@@ -521,9 +519,9 @@ describe("what the seams may ask the responsibilities and tracking owners", () =
     const used = { responsibilities: new Set<string>(), tracking: new Set<string>() };
     for (const file of readdirSync(folder).filter((name) => name.endsWith(".ts"))) {
       const text = readFileSync(path.join(folder, file), "utf8");
-      for (const match of text.matchAll(/songResponsibilities\(\s*\{\s*action:\s*"(\w+)"/g))
+      for (const match of text.matchAll(/botResponsibilities\(\s*\{\s*action:\s*"(\w+)"/g))
         used.responsibilities.add(match[1]!);
-      for (const match of text.matchAll(/songTracking\(\s*\{\s*action:\s*"(\w+)"/g))
+      for (const match of text.matchAll(/botTracking\(\s*\{\s*action:\s*"(\w+)"/g))
         used.tracking.add(match[1]!);
     }
     expect([...used.responsibilities].sort()).toEqual(["control_snapshot", "snapshot"]);
@@ -532,7 +530,7 @@ describe("what the seams may ask the responsibilities and tracking owners", () =
     let calls = 0;
     for (const name of readdirSync(folder).filter((file) => file.endsWith(".ts"))) {
       const text = readFileSync(path.join(folder, name), "utf8");
-      calls += text.match(/\.(songResponsibilities|songTracking)\(/g)?.length ?? 0;
+      calls += text.match(/\.(botResponsibilities|botTracking)\(/g)?.length ?? 0;
     }
     expect(calls).toBe(3);
   });

@@ -23,7 +23,10 @@ interface Harness {
   saveSettings: ReturnType<typeof vi.fn>;
 }
 
-async function startHarness(tcp: boolean): Promise<Harness> {
+async function startHarness(
+  tcp: boolean,
+  options: { onBotSwitchedOff?: (agentId: string) => void } = {},
+): Promise<Harness> {
   let settings: ComputerUseSettings = { enabled: false, appAllowlist: [] };
   const saveSettings = vi.fn((next: ComputerUseSettings) => {
     settings = next;
@@ -48,9 +51,13 @@ async function startHarness(tcp: boolean): Promise<Harness> {
     createComputerUseRoutes({
       service,
       saveSettings,
-      bots: createBotComputerAccess("unused.json", "linux"),
+      bots: createBotComputerAccess(
+        path.join(os.tmpdir(), `amble-bots-${randomUUID()}.json`),
+        "win32",
+      ),
       listBotChoices: async () => [],
       listInstalledApps: async () => ["Finder", "TextEdit"],
+      ...(options.onBotSwitchedOff ? { onBotSwitchedOff: options.onBotSwitchedOff } : {}),
     }),
   );
   const server = http.createServer(app);
@@ -166,6 +173,27 @@ test("computer-use setter rejects an unknown field instead of ignoring it", asyn
     expect(response.status).toBe(400);
     expect(JSON.parse(response.body)).toEqual({ code: "COMPUTER_USE_REQUEST_INVALID" });
     expect(harness.saveSettings).not.toHaveBeenCalled();
+  } finally {
+    await harness.close();
+  }
+});
+
+test("switching a Bot off withdraws what it already asked for", async () => {
+  const onBotSwitchedOff = vi.fn();
+  const harness = await startHarness(false, { onBotSwitchedOff });
+  try {
+    const on = await harness.request(
+      { agentId: "bot-1", enabled: true },
+      { method: "POST", path: "/bots" },
+    );
+    expect(on.status).toBe(200);
+    expect(onBotSwitchedOff).not.toHaveBeenCalled();
+    const off = await harness.request(
+      { agentId: "bot-1", enabled: false },
+      { method: "POST", path: "/bots" },
+    );
+    expect(off.status).toBe(200);
+    expect(onBotSwitchedOff).toHaveBeenCalledExactlyOnceWith("bot-1");
   } finally {
     await harness.close();
   }

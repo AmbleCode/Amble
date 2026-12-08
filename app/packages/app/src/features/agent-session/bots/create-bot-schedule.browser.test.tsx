@@ -59,7 +59,7 @@ const computer = vi.hoisted(() => ({ saved: new Map<string, unknown>() }));
 vi.mock("@/stores/session-store", () => {
   const state = () => ({
     sessions: {
-      new: { serverInfo: { features: { songChatCreation: true } } },
+      new: { serverInfo: { features: { botChatCreation: true } } },
       old: { serverInfo: { features: {} } },
     },
   });
@@ -68,7 +68,7 @@ vi.mock("@/stores/session-store", () => {
 });
 vi.mock("@/runtime/host-runtime", () => {
   const client = {
-    songBots: async (request: { action: string; botId: string; saved?: unknown }) => {
+    bots: async (request: { action: string; botId: string; saved?: unknown }) => {
       if (request.action === "set_run_schedule") computer.saved.set(request.botId, request.saved);
       return {
         type: "run_schedule",
@@ -83,7 +83,7 @@ vi.mock("@/runtime/host-features", () => ({
   hostSupportsFeature: (info: { features?: Record<string, boolean> } | undefined, key: string) =>
     info?.features?.[key] === true,
   useHostFeature: (serverId: string, key: string) =>
-    serverId === "new" && key === "songChatCreation",
+    serverId === "new" && key === "botChatCreation",
 }));
 
 const OUT = "../../../../../../../output/bots-settings-20261129";
@@ -149,7 +149,7 @@ test.each([390, 1280])("New Bot chooses its run schedule at %ipx", async (width)
   await expect
     .element(page.getByTestId("bot-run-schedule-unavailable"))
     .toHaveTextContent("Choose a computer to set how often this Bot runs on its own.");
-  await page.getByTestId("song-create-bot-name").fill("Researcher");
+  await page.getByTestId("bot-create-bot-name").fill("Researcher");
   await chooseComputer("Studio PC");
   await expect.element(page.getByText("Every hour (default)")).toBeVisible();
   await expect
@@ -165,10 +165,10 @@ test.each([390, 1280])("New Bot chooses its run schedule at %ipx", async (width)
   await page.getByTestId("schedule-cadence-preset-every-minute").click();
   await settle();
   await expect.element(page.getByText("Bots can run at most once every 15 minutes.")).toBeVisible();
-  await expect.element(page.getByTestId("song-create-bot-submit")).toBeDisabled();
+  await expect.element(page.getByTestId("bot-create-bot-submit")).toBeDisabled();
 
   await chooseSchedule("off");
-  await page.getByTestId("song-create-bot-submit").click();
+  await page.getByTestId("bot-create-bot-submit").click();
   expect(create).toHaveBeenLastCalledWith(
     expect.objectContaining({ name: "Researcher", runSchedule: { type: "off" } }),
   );
@@ -177,14 +177,14 @@ test.each([390, 1280])("New Bot chooses its run schedule at %ipx", async (width)
 
 test("a computer that cannot create the choice is shown none", async () => {
   await show(390);
-  await page.getByTestId("song-create-bot-name").fill("Researcher");
+  await page.getByTestId("bot-create-bot-name").fill("Researcher");
   await chooseComputer("Old laptop");
   await expect
     .element(page.getByTestId("bot-run-schedule-unavailable"))
     .toHaveTextContent("Update Amble on Old laptop to set how often this Bot runs on its own.");
   await expect.element(page.getByTestId("bot-run-schedule")).not.toBeInTheDocument();
   await page.screenshot({ path: `${OUT}/new-bot-older-computer-390.png` });
-  await page.getByTestId("song-create-bot-submit").click();
+  await page.getByTestId("bot-create-bot-submit").click();
   expect(create.mock.calls[0]?.[0]).not.toHaveProperty("runSchedule");
 });
 
@@ -230,20 +230,20 @@ test.each([390, 1280])(
   async (width) => {
     const onClose = vi.fn();
     await show(width, onClose);
-    const submit = page.getByTestId("song-create-bot-submit");
+    const submit = page.getByTestId("bot-create-bot-submit");
     // No name, no Bot: the hint says why and Create stays off.
     await expect.element(submit).toBeDisabled();
     await expect
-      .element(page.getByTestId("song-create-bot-name-field"))
+      .element(page.getByTestId("bot-create-bot-name-field"))
       .toHaveTextContent("Give this bot a name to create it.");
-    await page.getByTestId("song-create-bot-name").fill("   ");
+    await page.getByTestId("bot-create-bot-name").fill("   ");
     await expect.element(submit).toBeDisabled();
     // Cancel closes without creating anything.
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(create).not.toHaveBeenCalled();
 
-    await page.getByTestId("song-create-bot-name").fill("  Researcher  ");
+    await page.getByTestId("bot-create-bot-name").fill("  Researcher  ");
     await expect.element(submit).toBeEnabled();
     await submit.click();
     expect(create).toHaveBeenCalledTimes(1);

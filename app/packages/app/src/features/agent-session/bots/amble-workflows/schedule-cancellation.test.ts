@@ -81,7 +81,7 @@ test.each([
   "a nonexact or ended receipt %j cannot be stopped",
   (changed) => {
     expect(() => assertBotsStoppableRun(schedule, { ...run, ...changed }, target)).toThrow(
-      "SONG_SCHEDULE_RUN_TARGET_CHANGED",
+      "BOT_SCHEDULE_RUN_TARGET_CHANGED",
     );
   },
 );
@@ -92,7 +92,7 @@ test.each([
   { scheduledFor: "2026-10-18T10:00:02.000Z" },
 ])("confirmation cannot carry an earlier receipt into changed identity %j", (changed) => {
   expect(() => assertBotsStoppableRun(schedule, { ...run, ...changed }, target, run)).toThrow(
-    "SONG_SCHEDULE_RUN_TARGET_CHANGED",
+    "BOT_SCHEDULE_RUN_TARGET_CHANGED",
   );
 });
 
@@ -104,7 +104,7 @@ test.each([
   { requestId: "" },
 ])("a denied or uncorrelated reply %j has no positive disposition", (changed) => {
   expect(() => botsScheduleStopReply({ ...reply, ...changed }, "schedule", "run")).toThrow(
-    "SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN",
+    "BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN",
   );
 });
 

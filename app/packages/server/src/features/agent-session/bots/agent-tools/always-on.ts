@@ -1,4 +1,4 @@
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import {
   ALWAYS_ON_PROMPT,
   defaultAlwaysOnSchedule,
@@ -7,7 +7,7 @@ import {
 } from "./setup.js";
 
 /** Agent label that opts a UI-created bot out of the default always-on schedule. */
-export const ALWAYS_ON_OPT_OUT_LABEL = "lyre.song.always-on";
+export const ALWAYS_ON_OPT_OUT_LABEL = "lyre.bots.always-on";
 
 export type AlwaysOnOutcome =
   | "scheduled"
@@ -122,12 +122,12 @@ export function ensureAlwaysOnForAgent(input: {
 export async function applyChatRunSchedule(input: {
   agentId: string;
   dotId: string;
-  choice: SongRunSchedule | undefined;
+  choice: BotRunSchedule | undefined;
   getAgent: Parameters<typeof ensureAlwaysOnForAgent>[0]["getAgent"];
   scheduleService: AlwaysOnScheduleService;
   setLabels(agentId: string, labels: Record<string, string>): Promise<void>;
   /** The Bot's saved schedule on this computer. Throws when it cannot be read. */
-  saved?(dotId: string): Promise<SongRunSchedule | undefined>;
+  saved?(dotId: string): Promise<BotRunSchedule | undefined>;
   log: AlwaysOnPorts["log"];
 }): Promise<void> {
   const { agentId, dotId } = input;
@@ -160,8 +160,8 @@ export async function applyChatRunSchedule(input: {
   } catch (error) {
     throw new Error(
       isCapReached(error)
-        ? "This computer already has the most scheduled Bot runs it allows. Pause or delete one, then send again. (SONG_AGENT_ALWAYS_ON_CAP_REACHED)"
-        : `The scheduled run you chose could not be set. (SONG_AGENT_SCHEDULE_INVALID) ${describeSetupFailure(error)}`,
+        ? "This computer already has the most scheduled Bot runs it allows. Pause or delete one, then send again. (BOT_AGENT_ALWAYS_ON_CAP_REACHED)"
+        : `The scheduled run you chose could not be set. (BOT_AGENT_SCHEDULE_INVALID) ${describeSetupFailure(error)}`,
       { cause: error },
     );
   }

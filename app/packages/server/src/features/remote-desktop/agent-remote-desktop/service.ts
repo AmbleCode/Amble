@@ -33,14 +33,14 @@ export type AgentRemoteDesktopCode =
   | "ARD_SNAPSHOT_UNAVAILABLE"
   | "ARD_TOO_LARGE";
 
-export type AgentRemoteDesktopFailure = {
+export interface AgentRemoteDesktopFailure {
   ok: false;
   code: AgentRemoteDesktopCode;
   /** Present for `ARD_RATE_LIMITED`. */
   retryAfterMs?: number;
   /** Present for `ARD_SNAPSHOT_UNAVAILABLE`. */
   reason?: NativeSnapshotUnavailableReason;
-};
+}
 
 /** The calling agent as proven by the host's MCP catalog, never by tool arguments. */
 export interface AgentCaller {
@@ -49,7 +49,7 @@ export interface AgentCaller {
   ownerLevel: boolean;
   /** A host-run project agent (not an external or remote-peer caller). */
   hostRun: boolean;
-  /** A Bots/Song-managed agent. ADR-0109 #6: refused. */
+  /** A Bots/Bot-managed agent. ADR-0109 #6: refused. */
   botManaged: boolean;
   /**
    * Arrived over a relayed (metered) connection, for example from an agent on another computer. Such a session needs a
@@ -541,10 +541,12 @@ export class AgentRemoteDesktopService {
         (value) => {
           clearTimeout(timer);
           resolve(value);
+          return undefined;
         },
         (error: unknown) => {
           clearTimeout(timer);
           reject(error);
+          return undefined;
         },
       );
     });

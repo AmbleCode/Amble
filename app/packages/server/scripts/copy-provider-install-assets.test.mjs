@@ -2,8 +2,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import assert from "node:assert/strict";
-import test from "node:test";
+import { expect, test } from "vitest";
 import { copyProviderInstallAssets } from "./copy-provider-install-assets.mjs";
 
 test("existing packaging copies the exact public manifest helper, types and seven locks", async () => {
@@ -28,13 +27,12 @@ test("existing packaging copies the exact public manifest helper, types and seve
       );
     }
     copyProviderInstallAssets({ packageRoot: root });
-    assert.deepEqual((await readdir(path.join(target, "manifest"))).sort(), [
+    expect((await readdir(path.join(target, "manifest"))).sort()).toEqual([
       "index.d.mts",
       "index.mjs",
     ]);
     for (const name of ["index.mjs", "index.d.mts"]) {
-      assert.deepEqual(
-        await readFile(path.join(target, "manifest", name)),
+      expect(await readFile(path.join(target, "manifest", name))).toEqual(
         await readFile(path.join(source, "manifest", name)),
       );
     }
@@ -53,22 +51,19 @@ test("existing packaging copies the exact public manifest helper, types and seve
         "node_modules/fixture": { version: "1.0.0" },
       },
     });
-    assert.deepEqual(createProviderInstallManifest(lock, recipe), {
+    expect(createProviderInstallManifest(lock, recipe)).toEqual({
       dependencies: recipe.dependencies,
       private: true,
       overrides: recipe.overrides,
     });
-    assert.throws(
-      () => createProviderInstallManifest(lock, { ...recipe, version: "2.0.0" }),
+    expect(() => createProviderInstallManifest(lock, { ...recipe, version: "2.0.0" })).toThrow(
       /PROVIDER_INSTALL_FAILED/,
     );
-    assert.deepEqual(
-      (await readdir(path.join(target, "assets"))).sort(),
+    expect((await readdir(path.join(target, "assets"))).sort()).toEqual(
       assets.map((id) => `${id}.json`).sort(),
     );
     for (const id of assets) {
-      assert.equal(
-        await readFile(path.join(target, "assets", `${id}.json`), "utf8"),
+      expect(await readFile(path.join(target, "assets", `${id}.json`), "utf8")).toEqual(
         await readFile(path.join(source, "assets", `${id}.json`), "utf8"),
       );
     }

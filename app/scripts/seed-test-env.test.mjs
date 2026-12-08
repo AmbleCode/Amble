@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { seedFirstRun } from "./dev-service.mjs";
 import {
@@ -129,17 +130,38 @@ test("a first run seeds only a home that has not been used", () => {
   }
 });
 
+const withoutTimes = (text) => text.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z|\b1\d{12}\b/g, "T");
+
+// The daemon database holds each conversation's history. Compare its rows, not its bytes.
+function databaseRows(file) {
+  const database = new DatabaseSync(file);
+  try {
+    const tables = database
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+      .all();
+    return tables.map(({ name }) => ({
+      table: name,
+      rows: database
+        .prepare(`SELECT * FROM "${name}"`)
+        .all()
+        // Each history gets a fresh random epoch when it is first written.
+        .map((row) => withoutTimes(JSON.stringify("epoch" in row ? { ...row, epoch: "-" } : row)))
+        .sort(),
+    }));
+  } finally {
+    database.close();
+  }
+}
+
 function snapshot(dir) {
   const files = {};
   const walk = (current) => {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (!/\.sqlite/.test(entry.name)) {
-        const text = readFileSync(full, "utf8").replace(
-          /\d{4}-\d\d-\d\dT[\d:.]+Z|\b1\d{12}\b/g,
-          "T",
-        );
+      else if (entry.name === "paseo.db") files[entry.name] = databaseRows(full);
+      else if (!/\.sqlite|^paseo\.db-(?:wal|shm)$/.test(entry.name)) {
+        const text = withoutTimes(readFileSync(full, "utf8"));
         const relative = path.relative(dir, full);
         // The schedule store names each file with a fresh random id; compare their contents.
         if (relative.startsWith("schedules")) {
@@ -178,6 +200,8 @@ test(
       assert.equal(first.summary.projects.length >= 3, true);
       const before = snapshot(home);
       assert.ok(Object.keys(before).some((file) => file.endsWith("bots.json")));
+      const history = before["paseo.db"].find(({ table }) => table === "timeline_rows");
+      assert.ok(history.rows.length > 0, "the seeded chats have history");
       writeFileSync(path.join(home, "stray.txt"), "left over from a run");
       const second = seedTestEnvironment({ home, projectsRoot }, { root: appRoot, env });
       assert.deepEqual(second.summary, first.summary);

@@ -11,7 +11,7 @@ MIT-licensed work, Copyright (c) 2025 Nous Research:
 - `store.ts`: `settings.json` and `guidance.json`, 0600 and atomic. A missing, invalid or
   previous-release file reads as Manual.
 - `log.ts`: append-only hash chain and anchor (`decisions.log`, `head.json`).
-- `rpc.ts`: Owner-only `autoreview_*` actions on `song.computer.request`.
+- `rpc.ts`: Owner-only `autoreview_*` actions on `bot.computer.request`.
 - `provider.ts`: the Owner's configured provider list and the no-tool call.
 
 The reviewer is consulted from `bots/computer-actions` and `bots/connections` only after layers 1

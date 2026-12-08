@@ -47,6 +47,8 @@ export interface AmbleToolsProps {
   showBotsSettings(): void;
   /** The surfaces that stay in the current layout for now. */
   openInCurrent(): void;
+  /** Shows a project's shared room. */
+  openRoom(projectId: string): void;
   /** The computers Spaces can sync with. */
   hosts: readonly { serverId: string; label: string; available?: boolean }[];
   /** Shows a chat a page started in its Bot's place. */
@@ -71,6 +73,7 @@ export function AmbleTools({
   showMemory,
   showBotsSettings,
   openInCurrent,
+  openRoom,
   hosts,
   openChat,
   notify,
@@ -160,10 +163,13 @@ export function AmbleTools({
     },
     [showRoutines],
   );
-  const openShared = useCallback(() => {
-    setTool(null);
-    openInCurrent();
-  }, [openInCurrent]);
+  const openShared = useCallback(
+    (projectId: string) => {
+      setTool(null);
+      openRoom(projectId);
+    },
+    [openRoom],
+  );
   const showSpace = useCallback((spaceId: string) => {
     dotsRepository.change((current) => ({
       ...current,
@@ -254,7 +260,7 @@ export function AmbleTools({
             showRoutines={openRoutines}
             showSpace={showSpace}
             openChat={openSpaceChat}
-            openInCurrent={openShared}
+            openRoom={openShared}
             settingsRequest={settingsRequest}
             settingsRequestHandled={settingsHandled}
           />

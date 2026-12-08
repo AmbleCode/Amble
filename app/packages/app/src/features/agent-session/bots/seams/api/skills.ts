@@ -6,7 +6,7 @@
 // a Bot proposes it and the person decides (the learning review in Bot knowledge, then the skill
 // catalog's own reviewed apply). Every write a shared screen can ask for is refused below, and
 // nothing in this module sends a request that changes a skill, a proposal or a memory.
-import type { SongKnowledgeSkill } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSkill } from "@getpaseo/protocol/bot-knowledge";
 import { maskForDisplay } from "../../check-ins/model";
 import type {
   ListSkillsParams,
@@ -19,12 +19,12 @@ import { hostFeature } from "../principal";
 import { boundAgentOf, page, readBotsDocument } from "./shared";
 
 /** One skill as a screen addresses it: its id, with its project when it belongs to one. */
-export function skillKey(skill: Pick<SongKnowledgeSkill, "id" | "projectId">): string {
+export function skillKey(skill: Pick<BotKnowledgeSkill, "id" | "projectId">): string {
   return skill.projectId ? `${skill.projectId}:${skill.id}` : skill.id;
 }
 
 interface FoundSkill {
-  skill: SongKnowledgeSkill;
+  skill: BotKnowledgeSkill;
   /** Bots that offer it, with the agent each one's skills were read from. */
   bots: { botId: string; agentId: string }[];
 }
@@ -34,16 +34,16 @@ interface FoundSkill {
  * does not keep skills, a refusal) offers none here; one Bot never hides another's.
  */
 async function everySkill(host: SeamHost): Promise<FoundSkill[]> {
-  if (!hostFeature("songKnowledge")) return [];
+  if (!hostFeature("botKnowledge")) return [];
   const { document } = await readBotsDocument(host);
   const found = new Map<string, FoundSkill>();
   for (const bot of document.bots) {
     const agentId = boundAgentOf(document, bot.id);
     if (!agentId) continue;
-    let skills: readonly SongKnowledgeSkill[] = [];
+    let skills: readonly BotKnowledgeSkill[] = [];
     try {
       const result = await askHost(
-        (client) => client.songKnowledge({ action: "list_skills", agentId }),
+        (client) => client.botKnowledge({ action: "list_skills", agentId }),
         host,
       );
       if (result.type === "skills") skills = result.skills;
@@ -98,7 +98,7 @@ export async function getSkill(_organizationId: string, skillId: string): Promis
   }
   const result = await askHost(
     (client) =>
-      client.songKnowledge({
+      client.botKnowledge({
         action: "read_skill",
         agentId: first.agentId,
         skillId: found.skill.id,

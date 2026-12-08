@@ -157,7 +157,7 @@ function fixture() {
     manager: {
       getAgent: vi.fn(() => ({ ...state })),
       getCurrentForegroundRun: vi.fn(() => foreground),
-      getSongRunIdentity: vi.fn(() => native),
+      getBotRunIdentity: vi.fn(() => native),
       getTaskBudget: vi.fn(() => ({ ...budget })),
       fetchTimeline: vi.fn(() => structuredClone(page)),
       subscribe: vi.fn((listener) => {
@@ -333,7 +333,7 @@ describe("actual runtime owner projections", () => {
     expect(f.session.startTurn).not.toHaveBeenCalled();
     expect(f.session.run).not.toHaveBeenCalled();
     await f.runtime.assertResponseCurrent(result);
-    expect(f.runtime.responseCurrent(result)).toBe(true);
+    expect(await f.runtime.responseCurrent(result)).toBe(true);
     expect(f.ports.manager.fetchTimeline).toHaveBeenCalledWith("agent", {
       direction: "tail",
       limit: 64,
@@ -494,7 +494,7 @@ describe("native event progress and explicit diagnostics", () => {
     change?.(null, [{ path: ".lyre/review-presets.json", type: "update" }]);
     expect(read).toHaveBeenCalledTimes(reads);
     expect(source.observed()).toBeNull();
-    expect(f.runtime.responseCurrent(observed)).toBe(false);
+    expect(await f.runtime.responseCurrent(observed)).toBe(false);
     f.failure(4);
     f.failure(5);
     f.failure(6);
@@ -503,7 +503,7 @@ describe("native event progress and explicit diagnostics", () => {
     expect(refreshed.snapshot?.advisories.every((warning) => warning.state !== "active")).toBe(
       true,
     );
-    expect(f.runtime.responseCurrent(initial)).toBe(false);
+    expect(await f.runtime.responseCurrent(initial)).toBe(false);
     await expect(f.runtime.assertResponseCurrent(observed)).rejects.toThrow(
       "AGENT_ENGINEERING_RUNTIME_CHANGED",
     );
@@ -737,9 +737,9 @@ describe("exact installed diagnostic egress proofs", () => {
       expected: inspected.report.runtime,
     });
     await f.runtime.assertResponseCurrent(result);
-    expect(f.runtime.responseCurrent(result)).toBe(true);
+    expect(await f.runtime.responseCurrent(result)).toBe(true);
     diagnostic.retireNativeReport();
-    expect(f.runtime.responseCurrent(result)).toBe(false);
+    expect(await f.runtime.responseCurrent(result)).toBe(false);
     await expect(f.runtime.assertResponseCurrent(result)).rejects.toThrow(
       "PROVIDER_CONFORMANCE_ACCESS_CHANGED",
     );
@@ -768,12 +768,12 @@ describe("exact installed diagnostic egress proofs", () => {
     const denied = expect(reply).rejects.toThrow("PROVIDER_CONFORMANCE_ACCESS_CHANGED");
     await entered.promise;
     diagnostic.replaceSelection();
-    expect(f.runtime.responseCurrent(inspected)).toBe(false);
+    expect(await f.runtime.responseCurrent(inspected)).toBe(false);
     release.resolve();
     await denied;
     expect(diagnostic.read).not.toHaveBeenCalled();
     const fresh = await f.runtime.execute({ action: "provider.inspect" });
-    expect(f.runtime.responseCurrent(fresh)).toBe(true);
+    expect(await f.runtime.responseCurrent(fresh)).toBe(true);
     f.runtime.dispose();
   });
   it("does not borrow a newly selected connection for a previous no-selection report", async () => {
@@ -784,7 +784,7 @@ describe("exact installed diagnostic egress proofs", () => {
     if (inspected.action !== "provider.inspect") throw new Error("Expected provider");
     expect(inspected.report?.capabilities.every((row) => !row.diagnosticAvailable)).toBe(true);
     diagnostic.replaceSelection();
-    expect(f.runtime.responseCurrent(inspected)).toBe(false);
+    expect(await f.runtime.responseCurrent(inspected)).toBe(false);
     await expect(f.runtime.assertResponseCurrent(inspected)).rejects.toThrow(
       "PROVIDER_CONFORMANCE_ACCESS_CHANGED",
     );
@@ -809,7 +809,7 @@ describe("runtime authorization and source boundaries", () => {
     await expect(f.runtime.assertResponseCurrent(result)).rejects.toThrow(
       "AGENT_ENGINEERING_RUNTIME_CHANGED",
     );
-    expect(f.runtime.responseCurrent(result)).toBe(false);
+    expect(await f.runtime.responseCurrent(result)).toBe(false);
     f.setForeground({ clientMessageId: "request1", turnId: "turn1" });
     f.updateState({ ...f.state(), workspaceId: "other" });
     await expect(f.runtime.execute({ action: "run.inspect" })).rejects.toThrow(
@@ -825,7 +825,7 @@ describe("runtime authorization and source boundaries", () => {
     const f = fixture(),
       result = await f.runtime.execute({ action: "progress.inspect" });
     f.changeSource();
-    expect(f.runtime.responseCurrent(result)).toBe(false);
+    expect(await f.runtime.responseCurrent(result)).toBe(false);
     await expect(f.runtime.assertResponseCurrent(result)).rejects.toThrow(
       "AGENT_ENGINEERING_RUNTIME_CHANGED",
     );
@@ -833,7 +833,7 @@ describe("runtime authorization and source boundaries", () => {
       "AGENT_ENGINEERING_RUNTIME_UNBOUND_RESULT",
     );
     f.runtime.dispose();
-    expect(f.runtime.responseCurrent(result)).toBe(false);
+    expect(await f.runtime.responseCurrent(result)).toBe(false);
   });
   it("does not accept a late failed/canceled foreground result as the next request's settlement", async () => {
     const f = fixture();
@@ -896,7 +896,7 @@ describe("runtime authorization and source boundaries", () => {
     f.failure(2);
     f.failure(3);
     f.emit({ type: "timeline_replacement", agentId: "agent", epoch: "new-epoch" });
-    expect(f.runtime.responseCurrent(earlier)).toBe(false);
+    expect(await f.runtime.responseCurrent(earlier)).toBe(false);
     await expect(f.runtime.assertResponseCurrent(earlier)).rejects.toThrow(
       "AGENT_ENGINEERING_RUNTIME_CHANGED",
     );

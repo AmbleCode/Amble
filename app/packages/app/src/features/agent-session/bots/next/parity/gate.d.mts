@@ -1,4 +1,4 @@
-export type ParityStatus = "covered" | "partial" | "not-covered";
+export type ParityStatus = "covered" | "partial" | "not-covered" | "accepted";
 export type ParityBasis = "new-side" | "shared-owner" | "layout-independent";
 
 export interface ParityRow {
@@ -10,6 +10,7 @@ export interface ParityRow {
   mounts?: { file: string; has: string }[];
   missing: string;
   caveat?: string;
+  decision?: { date: string; text: string };
 }
 
 export interface ParityPrecondition {

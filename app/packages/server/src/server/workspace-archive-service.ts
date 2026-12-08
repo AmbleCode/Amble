@@ -36,6 +36,7 @@ import {
   assertArchiveEffect,
   assertWorktreeArchiveSafe,
   createWorktreeIdentityGuard,
+  DirtyWorktreeArchiveError,
   restorableAgentIds,
 } from "../features/workspaces/workspace-management/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
@@ -103,14 +104,13 @@ export interface ArchiveResult {
   archivedAgentIds: string[];
   archivedWorkspaceIds: string[];
   removedDirectory: boolean;
-  // Set when the record archived but its worktree directory was left on
-  // disk because no ownership proof held for it. The directory is never
-  // deleted in that case; the path and reason surface here and in the log.
+  // The path and reason when archive could not safely remove the worktree.
   directoryLeftBehind?: { path: string; reason: string };
 }
 
 export interface ArchiveByScopeRequest {
   scope: ArchiveScope;
+  force?: boolean;
   requestId: string;
   confirmDiscardUncommittedChanges?: true;
   uncommittedChangesFingerprint?: string;
@@ -160,6 +160,8 @@ interface BackingDirectory {
   paseoWorktreesRoot: string | null;
   worktreeManagerPluginId: string | null;
   untrustedSource: UntrustedWorkspaceSource | null;
+  /** Active workspaces nested inside this one; their files are not this archive's to discard. */
+  nestedWorkspacePaths?: readonly string[];
 }
 
 interface ArchiveTarget {
@@ -223,9 +225,33 @@ async function archiveByScopeWithPriority(
     const targetWorkspaceIds = target.workspaceIds;
     const retainBackingDirectory = request.retainBackingDirectory === true;
 
-    const validatedGitDir = retainBackingDirectory
-      ? null
-      : await assertWorktreeArchiveSafe(target.backing, request);
+    let validatedGitDir: string | null;
+    try {
+      validatedGitDir = retainBackingDirectory
+        ? null
+        : await assertWorktreeArchiveSafe(target.backing, request);
+    } catch (error) {
+      // A worktree whose Git administration cannot be read still archives its records; only
+      // the directory decision changes. A workspace scope refuses outright so its record stays.
+      if (!(error instanceof DirtyWorktreeArchiveError) || !error.statusCheckFailed) throw error;
+      if (request.scope.kind !== "worktree") throw error;
+      if (request.force !== true) {
+        return {
+          archivedAgentIds: [],
+          archivedWorkspaceIds: [],
+          removedDirectory: false,
+          ...(target.backing
+            ? {
+                directoryLeftBehind: {
+                  path: target.backing.path,
+                  reason: "Git could not check the worktree for uncommitted changes.",
+                },
+              }
+            : {}),
+        };
+      }
+      validatedGitDir = null;
+    }
 
     await assertArchiveEffect(dependencies);
 
@@ -270,7 +296,11 @@ async function archiveByScopeWithPriority(
       if (target.backing !== null && !retainBackingDirectory) {
         const removal = await maybeRemoveDirectory(
           dependencies,
-          { requestId: request.requestId, checkpoint },
+          {
+            requestId: request.requestId,
+            force: request.force === true || request.confirmDiscardUncommittedChanges === true,
+            checkpoint,
+          },
           target,
           archivedWorkspaceIds,
           validatedGitDir,
@@ -384,9 +414,19 @@ async function resolveArchiveTarget(
         ...activeOnCheckout.map((workspace) => workspace.workspaceId),
       ]),
     );
+    // Archiving this workspace leaves its nested active workspaces in place; their files are
+    // not the outer archive's to discard.
+    const nestedWorkspacePaths = activeWorkspaces
+      .map((workspace) => workspace.worktreeRoot ?? workspace.cwd)
+      .filter(
+        (candidate) =>
+          resolve(candidate) !== resolve(backing.path) &&
+          isRealpathInsideRoot(backing.path, candidate),
+      );
     return {
       backing: {
         ...backing,
+        nestedWorkspacePaths,
         untrustedSource: firstUntrustedSource(
           isArchived ? null : backing.untrustedSource,
           activeOnCheckout,
@@ -579,9 +619,27 @@ async function archiveTargetRecords(
   return { archivedAgents, archivedWorkspaceIds };
 }
 
+function directoryWithoutOwnership(
+  dependencies: ArchiveDependencies,
+  request: { requestId: string },
+  backing: ArchiveTarget["backing"],
+): { removedDirectory: boolean; directoryLeftBehind?: { path: string; reason: string } } {
+  // Missing ownership proof for a worktree-backed directory: the record
+  // still archives, but the directory is left in place and surfaced.
+  // Never delete an unproven directory.
+  if (!backing?.expectsPaseoOwnership) return { removedDirectory: false };
+  const reason =
+    "no ownership proof (not under the Amble worktrees root, no paseo/worktree.json marker, no registry record)";
+  dependencies.sessionLogger?.warn(
+    { targetPath: backing.path, requestId: request.requestId },
+    `Worktree directory left in place during archive: ${reason}`,
+  );
+  return { removedDirectory: false, directoryLeftBehind: { path: backing.path, reason } };
+}
+
 async function maybeRemoveDirectory(
   dependencies: ArchiveDependencies,
-  request: { requestId: string; checkpoint: () => void },
+  request: { requestId: string; force: boolean; checkpoint: () => void },
   target: ArchiveTarget,
   archivedWorkspaceIds: string[],
   validatedGitDir: string | null,
@@ -590,24 +648,8 @@ async function maybeRemoveDirectory(
   directoryLeftBehind?: { path: string; reason: string };
 }> {
   const backing = target.backing;
-  if (!backing?.isPaseoOwnedWorktree) {
-    // Missing ownership proof for a worktree-backed directory: the record
-    // still archives, but the directory is left in place and surfaced.
-    // Never delete an unproven directory.
-    if (backing?.expectsPaseoOwnership) {
-      const reason =
-        "no ownership proof (not under the Amble worktrees root, no paseo/worktree.json marker, no registry record)";
-      dependencies.sessionLogger?.warn(
-        { targetPath: backing.path, requestId: request.requestId },
-        `Worktree directory left in place during archive: ${reason}`,
-      );
-      return {
-        removedDirectory: false,
-        directoryLeftBehind: { path: backing.path, reason },
-      };
-    }
-    return { removedDirectory: false };
-  }
+  if (!backing?.isPaseoOwnedWorktree)
+    return directoryWithoutOwnership(dependencies, request, backing);
 
   const identityIsCurrent = createWorktreeIdentityGuard(backing, validatedGitDir, () =>
     // Git errors can contain untrusted paths from a changed marker. Retain only
@@ -617,7 +659,7 @@ async function maybeRemoveDirectory(
       "Worktree identity changed during archive; workspace archived and directory retained",
     ),
   );
-  if (!(await identityIsCurrent())) return { removedDirectory: false };
+  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
 
   const archivedWorkspaceIdSet = new Set(archivedWorkspaceIds);
   const teardownTargets = target.teardownTargets.filter((teardownTarget) =>
@@ -675,7 +717,9 @@ async function maybeRemoveDirectory(
   // Last chance to keep the directory. Teardown commands already ran, so a cancel here restores
   // a workspace whose teardown hooks fired; that beats deleting what the user asked to keep.
   request.checkpoint();
-  if (!(await identityIsCurrent())) return { removedDirectory: false };
+  // Without a validated identity there is nothing to compare; an explicit force already
+  // accepted a worktree whose Git administration is missing.
+  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
   try {
     await assertArchiveEffect(dependencies);
     await deletePaseoWorktree({
@@ -692,6 +736,7 @@ async function maybeRemoveDirectory(
       worktreeManagers: dependencies.worktreeManagers,
       worktreeManagerPluginId: backing.worktreeManagerPluginId,
       removeReason: "archive",
+      force: request.force,
       untrusted: untrustedBacking,
     });
     dependencies.workspaceGitService.invalidateWorktrees();
@@ -702,7 +747,13 @@ async function maybeRemoveDirectory(
       { err: error, targetPath: backing.path, requestId: request.requestId },
       "Worktree disk removal failed during archive; workspace already archived",
     );
-    return { removedDirectory: false };
+    return {
+      removedDirectory: false,
+      directoryLeftBehind: {
+        path: backing.path,
+        reason: error instanceof Error ? error.message : String(error),
+      },
+    };
   }
 }
 

@@ -2,6 +2,7 @@
 // chats and the Bot's schedules are listed, a row opens its chat or its routine, work in progress
 // can be stopped through the guarded hand-off stop, and nothing else is written.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -204,7 +205,7 @@ beforeEach(() => {
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
       features: {},
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -283,20 +284,22 @@ async function mount(width = 1440) {
   const data = device();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={width < 600 ? "writer" : null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={width < 600 ? "writer" : null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {

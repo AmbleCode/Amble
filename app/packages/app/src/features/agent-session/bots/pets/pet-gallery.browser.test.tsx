@@ -82,7 +82,7 @@ async function mount(onChoose: (choice: string) => void, choice?: string) {
 }
 
 async function pick(file: File) {
-  const input = document.querySelector<HTMLInputElement>('[data-testid="song-pet-import-input"]')!;
+  const input = document.querySelector<HTMLInputElement>('[data-testid="bot-pet-import-input"]')!;
   Object.defineProperty(input, "files", { value: [file], configurable: true });
   await act(async () => {
     input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -93,17 +93,17 @@ test("the gallery lists pets a page at a time, searches, and saves a choice", as
   expect(OFFERED_PETS.length).toBeGreaterThan(18);
   const onChoose = vi.fn();
   await mount(onChoose);
-  const tiles = () => document.querySelectorAll('[data-testid^="song-pet-"][role="button"]');
+  const tiles = () => document.querySelectorAll('[data-testid^="bot-pet-"][role="button"]');
   const first = OFFERED_PETS[0]!;
-  await expect.element(page.getByTestId(`song-pet-${first.slug}`)).toBeVisible();
+  await expect.element(page.getByTestId(`bot-pet-${first.slug}`)).toBeVisible();
   const before = tiles().length;
-  await page.getByTestId("song-pet-more").click();
+  await page.getByTestId("bot-pet-more").click();
   await vi.waitFor(() => expect(tiles().length).toBeGreaterThan(before));
 
   await page.getByPlaceholder("Search pets").fill("no pet is called this");
   await expect.element(page.getByText("No pets match.")).toBeVisible();
   await page.getByPlaceholder("Search pets").fill(first.displayName);
-  await page.getByTestId(`song-pet-${first.slug}`).click();
+  await page.getByTestId(`bot-pet-${first.slug}`).click();
   expect(onChoose).toHaveBeenCalledWith(petChoiceId(first.slug));
   expect(fake.close).toHaveBeenCalled();
 });
@@ -114,7 +114,7 @@ test("importing a sheet that is not a pet sheet says why and chooses nothing", a
   fake.prepared = { ok: false, problem: "grid" };
   await pick(new File(["x"], "drawing.png", { type: "image/png" }));
   await expect
-    .element(page.getByTestId("song-pet-import-problem"))
+    .element(page.getByTestId("bot-pet-import-problem"))
     .toHaveTextContent(/not laid out as a pet sheet/);
   expect(onChoose).not.toHaveBeenCalled();
   expect(fake.upload).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ test("importing a sheet this device cannot keep says why and chooses nothing", a
   fake.imported = { ok: false, problem: "limit" };
   await pick(new File(["x"], "cat.webp", { type: "image/webp" }));
   await expect
-    .element(page.getByTestId("song-pet-import-problem"))
+    .element(page.getByTestId("bot-pet-import-problem"))
     .toHaveTextContent(/as many pets as this device keeps/);
   expect(onChoose).not.toHaveBeenCalled();
 });
@@ -138,5 +138,5 @@ test("an imported pet is chosen and copied to the person's computers", async () 
   await vi.waitFor(() => expect(onChoose).toHaveBeenCalledWith(customChoiceId("mine-1")));
   expect(fake.upload).toHaveBeenCalledTimes(1);
   expect(fake.close).toHaveBeenCalled();
-  expect(page.getByTestId("song-pet-import-problem").query()).toBeNull();
+  expect(page.getByTestId("bot-pet-import-problem").query()).toBeNull();
 });

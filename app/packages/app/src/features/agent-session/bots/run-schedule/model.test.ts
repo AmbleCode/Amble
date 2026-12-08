@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { SongBotRunSchedule } from "@getpaseo/protocol/song-bots";
+import type { BotRunScheduleSettings } from "@getpaseo/protocol/bots";
 import { DEFAULT_RUN_SCHEDULE, runScheduleProblem, runScheduleSummary } from "./model";
 import { createBotRunSchedules } from "./store";
 import { resolveBotRunSchedule, saveBotRunSchedule, type RunScheduleHost } from "./sync";
@@ -49,7 +49,7 @@ function device() {
   return { saved, local };
 }
 function computer() {
-  const rows = new Map<string, SongBotRunSchedule>();
+  const rows = new Map<string, BotRunScheduleSettings>();
   const state = { online: true };
   const host: RunScheduleHost = {
     read: async (dotId) => {

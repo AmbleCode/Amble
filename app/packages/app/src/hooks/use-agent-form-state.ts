@@ -21,7 +21,6 @@ import { filterSelectableModels, findModelByReference } from "@/provider-selecti
 import { OptimisticFormPreferences } from "@/create-agent-preferences/optimistic-preferences";
 import { applyAgentProfilePreferences } from "@/create-agent-preferences/preferences";
 import { useProvidersSnapshot } from "./use-providers-snapshot";
-import { useRetiredHostedModelNotice } from "@/features/models/retired-hosted-models";
 import { useDraftKeyOrder } from "@/features/connections/direct-provider-connections/computer-order/index";
 import { useHostFeature } from "@/runtime/host-features";
 import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
@@ -43,7 +42,6 @@ import {
   type FormInitialValues,
   type FormState,
   type ProviderModelsByProvider,
-  hasRetiredHostedReference,
 } from "@/provider-selection/resolve-agent-form";
 import { openAgentForm, type AgentFormCatalog } from "@/provider-selection/agent-form-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
@@ -148,7 +146,11 @@ function buildProviderModelsByProvider(
   for (const entry of snapshotEntries ?? []) {
     map.set(
       entry.provider,
-      entry.status === "ready" ? filterSelectableModels(entry.models ?? null) : null,
+      entry.status === "ready"
+        ? entry.models === undefined
+          ? null
+          : filterSelectableModels(entry.models)
+        : null,
     );
   }
   return map;
@@ -180,16 +182,66 @@ async function persistProviderPreferences(input: {
   );
 }
 
+/** Whether the model list is still being resolved for a connected, healthy provider. */
+function resolveModelSelectionLoading(input: {
+  isConnected: boolean;
+  selectedProviderHasError: boolean;
+  resolutionStatus: string;
+  snapshotIsLoading: boolean;
+  selectedProviderIsLoading: boolean;
+}): boolean {
+  if (!input.isConnected || input.selectedProviderHasError) return false;
+  return (
+    input.resolutionStatus === "pending" ||
+    input.snapshotIsLoading ||
+    input.selectedProviderIsLoading
+  );
+}
+
+/** The snapshot entry for the selected provider, when there is one. */
+function selectSnapshotEntry<T extends { provider: string }>(
+  entries: readonly T[] | undefined,
+  provider: string | null | undefined,
+): T | null {
+  if (!provider) return null;
+  return entries?.find((entry) => entry.provider === provider) ?? null;
+}
+
+/** Clears a local override once the persisted preference catches up with it. */
+function usePreferenceOverlayReconciliation(input: {
+  preferences: FormPreferences;
+  autoKeyFailoverOverride: boolean | null;
+  keyOrderOverride: string[] | null;
+  setAutoKeyFailoverOverride: (value: boolean | null) => void;
+  setKeyOrderOverride: (value: string[] | null) => void;
+}): void {
+  const {
+    preferences,
+    autoKeyFailoverOverride,
+    keyOrderOverride,
+    setAutoKeyFailoverOverride,
+    setKeyOrderOverride,
+  } = input;
+  useEffect(() => {
+    if (autoKeyFailoverOverride === preferences.autoKeyFailover) {
+      setAutoKeyFailoverOverride(null);
+    }
+  }, [autoKeyFailoverOverride, preferences.autoKeyFailover, setAutoKeyFailoverOverride]);
+  useEffect(() => {
+    if (
+      keyOrderOverride &&
+      JSON.stringify(keyOrderOverride) === JSON.stringify(preferences.keyOrder)
+    ) {
+      setKeyOrderOverride(null);
+    }
+  }, [keyOrderOverride, preferences.keyOrder, setKeyOrderOverride]);
+}
+
 export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFormStateResult {
   const { serverId, initialValues, workingDir, isVisible = true, isCreateFlow = true } = options;
 
   const { preferences, isLoading: isPreferencesLoading, updatePreferences } = useFormPreferences();
   const [autoKeyFailoverOverride, setAutoKeyFailoverOverride] = useState<boolean | null>(null);
-  useRetiredHostedModelNotice(
-    isCreateFlow &&
-      !isPreferencesLoading &&
-      hasRetiredHostedReference({ initialValues, preferences }),
-  );
   const autoKeyFailover = autoKeyFailoverOverride ?? preferences.autoKeyFailover === true;
   const keyOrderSupported = useHostFeature(serverId, "providerKeyOrder");
   const keySelectionSupported = useHostFeature(serverId, "providerKeySelection");
@@ -208,19 +260,13 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
   useEffect(() => {
     preferenceOverlayRef.current.reconcile(preferences);
   }, [preferences]);
-  useEffect(() => {
-    if (autoKeyFailoverOverride === preferences.autoKeyFailover) {
-      setAutoKeyFailoverOverride(null);
-    }
-  }, [autoKeyFailoverOverride, preferences.autoKeyFailover]);
-  useEffect(() => {
-    if (
-      keyOrderOverride &&
-      JSON.stringify(keyOrderOverride) === JSON.stringify(preferences.keyOrder)
-    ) {
-      setKeyOrderOverride(null);
-    }
-  }, [keyOrderOverride, preferences.keyOrder]);
+  usePreferenceOverlayReconciliation({
+    preferences,
+    autoKeyFailoverOverride,
+    keyOrderOverride,
+    setAutoKeyFailoverOverride,
+    setKeyOrderOverride,
+  });
 
   const updateCurrentPreferences = useCallback(
     async (
@@ -345,10 +391,7 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
     );
   }, [hiddenModelsByScope, snapshotEntries, isConnected, serverId, formState.provider]);
   const snapshotSelectedEntry = useMemo(
-    () =>
-      formState.provider
-        ? ((snapshotEntries ?? []).find((entry) => entry.provider === formState.provider) ?? null)
-        : null,
+    () => selectSnapshotEntry(snapshotEntries, formState.provider),
     [formState.provider, snapshotEntries],
   );
   const snapshotSelectedProviderModels = filterSelectableModels(
@@ -373,9 +416,15 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
   const modelSelectorProviders = snapshotModelSelectorProviders;
   const availableModels = snapshotSelectedProviderModels;
   const modeOptions = snapshotSelectedProviderModes;
-  const isModelSelectionLoading =
-    isConnected &&
-    (resolution.status === "pending" || snapshotIsLoading || selectedProviderIsLoading);
+  const selectedProviderHasError =
+    snapshotSelectedEntry?.status === "error" || snapshotSelectedEntry?.status === "unavailable";
+  const isModelSelectionLoading = resolveModelSelectionLoading({
+    isConnected,
+    selectedProviderHasError,
+    resolutionStatus: resolution.status,
+    snapshotIsLoading,
+    selectedProviderIsLoading,
+  });
   const isAllModelsLoading = isModelSelectionLoading;
 
   useEffect(() => {

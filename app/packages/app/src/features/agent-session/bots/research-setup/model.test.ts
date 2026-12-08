@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import type { SongResearchStatus } from "@getpaseo/protocol/song-research";
+import type { BotResearchStatus } from "@getpaseo/protocol/bot-research";
 import { prepareBotsResearchRun } from "./model";
-const status: SongResearchStatus = {
+const status: BotResearchStatus = {
   type: "status",
   target: { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" },
   stamp: {
@@ -44,5 +44,5 @@ it.each([
   { searchServer: "unregistered" },
   { queries: "" },
 ])("rejects unsaved/invalid/unauthorized research edits: %j", (change) => {
-  expect(() => prepareBotsResearchRun({ ...input, ...change })).toThrow("SONG_RESEARCH_INVALID");
+  expect(() => prepareBotsResearchRun({ ...input, ...change })).toThrow("BOT_RESEARCH_INVALID");
 });

@@ -3,11 +3,11 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
-  SongOwnerApprovalAnswer,
-  SongOwnerApprovalRow,
-  SongOwnerApprovalsRequest,
-  SongOwnerApprovalsResult,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalAnswer,
+  BotOwnerApprovalRow,
+  BotOwnerApprovalsRequest,
+  BotOwnerApprovalsResult,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import { Button } from "@/components/ui/button";
 import { ApprovalAnswerGroup, type ApprovalAnswer } from "./answer-group";
 
@@ -19,12 +19,12 @@ export interface OwnerApprovalHost {
 export interface OwnerApprovalPorts {
   /** Hosts without owner approvals are skipped, never shown as an empty list. */
   supported(hostId: string): boolean;
-  request(hostId: string, request: SongOwnerApprovalsRequest): Promise<SongOwnerApprovalsResult>;
+  request(hostId: string, request: BotOwnerApprovalsRequest): Promise<BotOwnerApprovalsResult>;
 }
 interface HostRows {
   hostId: string;
   name: string;
-  rows: SongOwnerApprovalRow[];
+  rows: BotOwnerApprovalRow[];
   error: string | null;
 }
 
@@ -35,13 +35,13 @@ function ApprovalRow({
   onDecide,
 }: {
   hostId: string;
-  row: SongOwnerApprovalRow;
+  row: BotOwnerApprovalRow;
   disabled: boolean;
   onDecide(
     hostId: string,
     approvalId: string,
     decision: "approve" | "decline",
-    answer?: SongOwnerApprovalAnswer,
+    answer?: BotOwnerApprovalAnswer,
   ): Promise<void>;
 }) {
   const { t } = useTranslation();
@@ -125,7 +125,7 @@ export function OwnerApprovalsPanel({
           hostId: host.hostId,
           name: host.name,
           rows: [],
-          error: error instanceof Error ? error.message : "SONG_OWNER_APPROVAL_UNAVAILABLE",
+          error: error instanceof Error ? error.message : "BOT_OWNER_APPROVAL_UNAVAILABLE",
         });
       }
     }
@@ -154,7 +154,7 @@ export function OwnerApprovalsPanel({
       hostId: string,
       approvalId: string,
       decision: "approve" | "decline",
-      answer?: SongOwnerApprovalAnswer,
+      answer?: BotOwnerApprovalAnswer,
     ) => {
       setBusyId(approvalId);
       try {
@@ -170,7 +170,7 @@ export function OwnerApprovalsPanel({
           ),
         );
       } catch (error) {
-        const code = error instanceof Error ? error.message : "SONG_OWNER_APPROVAL_UNAVAILABLE";
+        const code = error instanceof Error ? error.message : "BOT_OWNER_APPROVAL_UNAVAILABLE";
         setState((current) =>
           current.map((entry) => (entry.hostId === hostId ? { ...entry, error: code } : entry)),
         );

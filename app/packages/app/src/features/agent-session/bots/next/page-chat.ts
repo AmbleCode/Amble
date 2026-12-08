@@ -23,7 +23,7 @@ export type PageChatFailure =
 /** Which words the person needs for a preparation that threw. */
 export function pageChatFailure(error: unknown): PageChatFailure {
   const code = error instanceof Error ? error.message : "";
-  if (code === "SONG_CREATION_HOST_LINK_REQUIRED") return "host-link";
+  if (code === "BOT_CREATION_HOST_LINK_REQUIRED") return "host-link";
   if (code === "DOTS_SOURCE_INVALID") return "source";
   if (code === "DOTS_MODEL_UNAVAILABLE") return "model-unavailable";
   if (code === "DOTS_PROFILE_UNAVAILABLE") return "profile-unavailable";
@@ -46,7 +46,7 @@ export async function preparePageChat(
     { dot, task, page, source: selected.taskSources?.[dot.id] },
     {
       createId: generateDraftId,
-      saveSong: () => repository.flush(),
+      saveBot: () => repository.flush(),
       ...frameDraftSteps(dot),
       recordDraft: async (draftId) => {
         const chat: DotChat = {

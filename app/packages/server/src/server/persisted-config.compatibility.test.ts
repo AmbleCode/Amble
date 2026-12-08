@@ -117,6 +117,7 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "terminalProfiles",
   "agentProfiles",
   "previewIdle",
+  "tools",
 ];
 
 function knownDaemonKeys(): string[] {

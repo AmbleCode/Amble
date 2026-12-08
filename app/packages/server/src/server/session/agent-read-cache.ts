@@ -79,7 +79,7 @@ export function sharedAgentReadCache<V>(
   return cache as unknown as AgentReadCache<V>;
 }
 
-type Subagents = ReturnType<AgentManager["listProviderSubagents"]>;
+type Subagents = Awaited<ReturnType<AgentManager["listProviderSubagents"]>>;
 
 const draftCaches = new WeakMap<object, ReadCache<AgentSlashCommand[]>>();
 

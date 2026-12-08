@@ -32,7 +32,7 @@ test("account default is scoped to verified same-account admission, not every co
   expect(service.available("manually-paired-owner")).toBe(false);
   for (const caller of ["manually-paired-owner", "developer", `account:${userB}`])
     await expect(service.execute(access(caller), userA, { action: "list" })).rejects.toThrow(
-      "SONG_SPECIALISTS_DENIED",
+      "BOT_SPECIALISTS_DENIED",
     );
   expect(persistence).not.toHaveBeenCalled();
   await service.execute(access(`account:${userA}`), userA, publish);
@@ -45,7 +45,7 @@ test("account default is scoped to verified same-account admission, not every co
   ).toEqual([]);
   await expect(
     service.execute(access(`account:${userA}`), userA, { action: "list" }),
-  ).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+  ).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   owner = userA;
   expect(
     (await service.execute(access(`account:${userA}`), userA, { action: "list" })).records,
@@ -56,7 +56,7 @@ test("account default is scoped to verified same-account admission, not every co
       minimumRole: "developer",
       projectId: "project",
     }),
-  ).rejects.toThrow("SONG_SPECIALISTS_INVALID");
+  ).rejects.toThrow("BOT_SPECIALISTS_INVALID");
 });
 
 test("account replacement or revocation during persistence suppresses content", async () => {
@@ -82,6 +82,6 @@ test("account replacement or revocation during persistence suppresses content", 
   await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
   current = false;
   finish(null);
-  await expect(pending).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+  await expect(pending).rejects.toThrow("BOT_SPECIALISTS_DENIED");
   expect(save).not.toHaveBeenCalled();
 });

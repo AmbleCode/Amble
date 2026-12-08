@@ -92,7 +92,7 @@ test("account comparison fits themed compact and desktop views beside the accoun
   };
   const request = vi.fn<AccountBridge["request"]>(async () => status);
   const bridge = makeBridge(request);
-  const reference = "LYRE1 360BA0B7 832F7D49 56832096 503B0A69 73D25700 67049CBE F7A44A34 6AD7A21C";
+  const reference = "LYRE1 C033D72A 46A57276 4CF3D768 443C6612 617A6FC5 6FDB9BDB 20A1918C 34A94EA1";
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);

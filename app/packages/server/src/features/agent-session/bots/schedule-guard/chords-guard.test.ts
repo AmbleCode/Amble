@@ -95,14 +95,14 @@ test("an unwritable audit fails the run once-noticed and never counts toward aut
   notices.length = 0;
   const audit = {
     startRun: async () => {
-      throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+      throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     },
     failRun: async () => {},
   };
   const g = guard(true, audit as never);
   for (let i = 0; i < 12; i += 1) {
     await expect(g.beforeRun(schedule(), `r${i}`, { manual: false })).rejects.toThrow(
-      "SONG_RUN_AUDIT_UNAVAILABLE",
+      "BOT_RUN_AUDIT_UNAVAILABLE",
     );
     expect(
       await g.afterRun(schedule(), `r${i}`, { manual: false, outcome: "failed", error: "x" }),

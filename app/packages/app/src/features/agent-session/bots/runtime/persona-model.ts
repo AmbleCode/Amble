@@ -1,4 +1,4 @@
-import type { SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import {
   botsPersonaHostStatus,
   botsPersonaSnapshot,
@@ -9,7 +9,7 @@ import {
 export interface BotsPersonaPorts {
   read(dotId: string, targets: readonly BotsPersonaTarget[]): readonly BotsPersonaObservation[];
   subscribe(listener: () => void): () => void;
-  request(hostId: string): Promise<SongRuntimeResult>;
+  request(hostId: string): Promise<BotRuntimeResult>;
   load?(): Promise<unknown>;
 }
 
@@ -23,7 +23,7 @@ export function createBotsPersonaModel(
   let observations: readonly BotsPersonaObservation[] = [];
   const results = new Map<
     string,
-    { scope: string; result: SongRuntimeResult | null; failed: boolean }
+    { scope: string; result: BotRuntimeResult | null; failed: boolean }
   >();
   let snapshot = botsPersonaSnapshot([]);
   const listeners = new Set<() => void>();

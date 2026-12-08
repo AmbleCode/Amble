@@ -7,9 +7,13 @@ import { createDotsRepository } from "../repository";
 import { emptyHostDocument } from "../host-sync/document";
 import { useHostLinks } from "../host-sync/links";
 import { BotsHostSyncOwner, hostSyncClaimCount } from "../host-sync/owner";
+// oxlint-disable-next-line import/default -- a ?raw import is the file\'s text
 import entrySource from "./entry.tsx?raw";
+// oxlint-disable-next-line import/default -- a ?raw import is the file\'s text
 import mountSource from "./host-sync-mount.tsx?raw";
+// oxlint-disable-next-line import/default -- a ?raw import is the file\'s text
 import screenSource from "../screen.tsx?raw";
+// oxlint-disable-next-line import/default -- a ?raw import is the file\'s text
 import workspaceSource from "../workspace.tsx?raw";
 
 const fixture = vi.hoisted(() => ({
@@ -54,19 +58,19 @@ const memory = () => {
 };
 
 function computer(id: string) {
-  const songBots = vi.fn(async () => ({
+  const bots = vi.fn(async () => ({
     type: "document" as const,
     generation: 0,
     document: emptyHostDocument(),
   }));
-  const client = { songBots };
+  const client = { bots };
   fixture.hosts.push({ serverId: id });
   fixture.runtimes[id] = { client, connectionEpoch: 1, online: true };
   fixture.sessions[id] = {
     client,
-    serverInfo: { permissions: ["daemon.manage"], features: { songBotSync: true } },
+    serverInfo: { permissions: ["daemon.manage"], features: { botSync: true } },
   };
-  return songBots;
+  return bots;
 }
 
 const mounts: Root[] = [];
@@ -98,7 +102,7 @@ test("the new layout's sync mount links a computer and reads its Bots", async ()
   await settle();
   expect(kinds()).toEqual({ one: "linked" });
   expect(host).toHaveBeenCalledWith({ action: "get" });
-  expect(document.querySelector('[data-testid="song-host-sync"]')).not.toBeNull();
+  expect(document.querySelector('[data-testid="bot-host-sync"]')).not.toBeNull();
 });
 
 test("two layouts present at once run one sync, and the other takes over when it leaves", async () => {

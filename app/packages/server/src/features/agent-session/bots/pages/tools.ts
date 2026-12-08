@@ -5,7 +5,7 @@ import type { BotsPagesService } from "./service.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 export interface BotsPageToolPort {
@@ -101,14 +101,14 @@ export function registerBotsPageToolsInScope(
       async (raw, context) => {
         let needsSpaceId = false;
         try {
-          if (!caller) throw new BotsPagesError("SONG_PAGES_DENIED");
+          if (!caller) throw new BotsPagesError("BOT_PAGES_DENIED");
           // Defense in depth for providers calling the handler directly rather than the catalog parser.
           const parsed = definition.schema.safeParse(raw);
-          if (!parsed.success) throw new BotsPagesError("SONG_PAGES_INVALID");
+          if (!parsed.success) throw new BotsPagesError("BOT_PAGES_INVALID");
           const input = parsed.data as Record<string, unknown>;
           const access = await port.resolveAccess(caller);
           if (access?.actor !== "agent" || access.agentId !== caller)
-            throw new BotsPagesError("SONG_PAGES_DENIED");
+            throw new BotsPagesError("BOT_PAGES_DENIED");
           const request: Record<string, unknown> = { ...input, action: definition.action };
           if (definition.action !== "list_spaces" && definition.action !== "get_review")
             request.spaceId =
@@ -142,13 +142,13 @@ export function registerBotsPageToolsInScope(
             structuredContent,
           };
         } catch (error) {
-          const code = error instanceof BotsPagesError ? error.code : "SONG_PAGES_UNAVAILABLE";
+          const code = error instanceof BotsPagesError ? error.code : "BOT_PAGES_UNAVAILABLE";
           const structuredContent =
             error instanceof BotsPagesReviewWaitError
               ? { code, reviewId: error.reviewId, digest: error.digest, proposalRetained: true }
               : { code };
           let text: string = code;
-          if (code === "SONG_PAGES_DENIED")
+          if (code === "BOT_PAGES_DENIED")
             text = `${code}: ${needsSpaceId ? NO_DEFAULT_SPACE : NO_PAGE_ACCESS}`;
           return { content: [{ type: "text", text }], structuredContent, isError: true };
         }

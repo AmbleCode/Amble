@@ -68,7 +68,7 @@ def safe_name(name):
     return name
 
 
-def read_safe(root, name):
+def read_safe(root, name, limit=None):
     safe_name(name)
     target = root / name
     for component in [root, *target.relative_to(root).parents, target]:
@@ -78,7 +78,7 @@ def read_safe(root, name):
     if not target.resolve().is_relative_to(root.resolve()) or not target.is_file():
         raise DeliveryError("DELIVERY_SOURCE_MISSING: " + name)
     before = target.stat()
-    if before.st_size > MAX_MEMBER:
+    if before.st_size > (MAX_MEMBER if limit is None else limit):
         raise DeliveryError("DELIVERY_MEMBER_OVERSIZED: " + name)
     content = target.read_bytes()
     after = target.stat()

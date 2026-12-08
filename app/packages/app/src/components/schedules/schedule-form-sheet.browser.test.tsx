@@ -50,8 +50,8 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-vi.mock("@/hooks/use-settings", async (original) => ({
-  ...(await original<typeof import("@/hooks/use-settings")>()),
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
   useAppSettings: () => ({
     settings: { managerViewEnabled: true },
     updateSettings: vi.fn(),

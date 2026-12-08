@@ -18,9 +18,9 @@ export function BadScreen() {
   const raw = host.client as unknown as DaemonClient;
   void currentSeamHost();
   void raw.respondToPermission("agent", "request", { behavior: "allow" }, { answeredBy: "person" });
-  void raw.songOwnerApprovals({ action: "decide", approvalId: "a", decision: "approve" });
-  void raw.songComputer({ action: "policy_write" });
-  void raw.songConnections({ action: "decide_action" });
+  void raw.botOwnerApprovals({ action: "decide", approvalId: "a", decision: "approve" });
+  void raw.botComputer({ action: "policy_write" });
+  void raw.botConnections({ action: "decide_action" });
   void deleteBot("", "writer", takePersonPress());
   return null;
 }

@@ -36,7 +36,7 @@ function ProjectItem({
     [assignProject, dotId, project.id, member],
   );
   return (
-    <MenuItem onSelect={select} testID={`song-roster-project-${dotId}-${project.id}`}>
+    <MenuItem onSelect={select} testID={`bot-roster-project-${dotId}-${project.id}`}>
       {member
         ? t("Remove from {{project}}", { project: project.name })
         : t("Add to {{project}}", { project: project.name })}
@@ -94,7 +94,7 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
               placeholder={t("Bot name")}
               accessibilityLabel={t("Name for {{name}}", { name })}
               autoFocus
-              testID={`song-roster-rename-field-${dot.id}`}
+              testID={`bot-roster-rename-field-${dot.id}`}
             />
             {renameError ? (
               <Text accessibilityRole="alert" style={styles.error}>
@@ -106,7 +106,7 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
             <MenuItem
               onSelect={saveName}
               closeOnSelect={Boolean(draftName.trim())}
-              testID={`song-roster-rename-save-${dot.id}`}
+              testID={`bot-roster-rename-save-${dot.id}`}
             >
               {t("Save name")}
             </MenuItem>
@@ -146,47 +146,47 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
       pages={allPages}
       sheetTitle={name}
       width={240}
-      testID={`song-roster-menu-${dot.id}`}
+      testID={`bot-roster-menu-${dot.id}`}
     >
-      <MenuItem onSelect={open} testID={`song-roster-open-${dot.id}`}>
+      <MenuItem onSelect={open} testID={`bot-roster-open-${dot.id}`}>
         {t("Open")}
       </MenuItem>
-      <MenuItem onSelect={newTask} testID={`song-roster-new-task-${dot.id}`}>
+      <MenuItem onSelect={newTask} testID={`bot-roster-new-task-${dot.id}`}>
         {t("New task with this bot")}
       </MenuItem>
-      <MenuSubTrigger id="rename" testID={`song-roster-rename-${dot.id}`}>
+      <MenuSubTrigger id="rename" testID={`bot-roster-rename-${dot.id}`}>
         {t("Rename")}
       </MenuSubTrigger>
-      <MenuItem onSelect={changePet} testID={`song-roster-pet-${dot.id}`}>
+      <MenuItem onSelect={changePet} testID={`bot-roster-pet-${dot.id}`}>
         {t("Change pet")}
       </MenuItem>
-      <MenuItem onSelect={exportBot} testID={`song-roster-export-${dot.id}`}>
+      <MenuItem onSelect={exportBot} testID={`bot-roster-export-${dot.id}`}>
         {t("Export bot package")}
       </MenuItem>
       {actions.togglePin ? (
-        <MenuItem onSelect={togglePin} testID={`song-roster-pin-${dot.id}`}>
+        <MenuItem onSelect={togglePin} testID={`bot-roster-pin-${dot.id}`}>
           {actions.isPinned?.(dot.id) ? t("Unpin") : t("Pin to top")}
         </MenuItem>
       ) : null}
       {actions.hide ? (
-        <MenuItem onSelect={hide} testID={`song-roster-hide-${dot.id}`}>
+        <MenuItem onSelect={hide} testID={`bot-roster-hide-${dot.id}`}>
           {t("Hide from list")}
         </MenuItem>
       ) : null}
       {scheduleState ? (
-        <MenuItem onSelect={toggleSchedule} testID={`song-roster-schedule-${dot.id}`}>
+        <MenuItem onSelect={toggleSchedule} testID={`bot-roster-schedule-${dot.id}`}>
           {scheduleState === "paused"
             ? t("Resume {{name}}'s schedule", { name })
             : t("Pause {{name}}'s schedule", { name })}
         </MenuItem>
       ) : null}
       {assignProject && projects?.length ? (
-        <MenuSubTrigger id="projects" testID={`song-roster-projects-${dot.id}`}>
+        <MenuSubTrigger id="projects" testID={`bot-roster-projects-${dot.id}`}>
           {t("Projects for {{name}}", { name })}
         </MenuSubTrigger>
       ) : null}
       <MenuSeparator />
-      <MenuItem destructive onSelect={remove} testID={`song-roster-remove-${dot.id}`}>
+      <MenuItem destructive onSelect={remove} testID={`bot-roster-remove-${dot.id}`}>
         {t("Remove bot")}
       </MenuItem>
     </MenuSurface>
@@ -211,7 +211,7 @@ export function BotRosterRow({
   const compact = useIsCompactFormFactor();
   const label = t("More actions for {{name}}", { name: botLabel(dot, t("Unnamed bot")) });
   return (
-    <View style={styles.frame} testID={`song-roster-frame-${dot.id}`}>
+    <View style={styles.frame} testID={`bot-roster-frame-${dot.id}`}>
       <ContextMenu>
         <ContextMenuTrigger contextOnly enabledOnMobile={false} style={styles.rowSlot}>
           {children}
@@ -223,7 +223,7 @@ export function BotRosterRow({
           accessibilityRole="button"
           accessibilityLabel={label}
           style={compact ? styles.moreTouch : styles.more}
-          testID={`song-roster-more-${dot.id}`}
+          testID={`bot-roster-more-${dot.id}`}
         >
           <MoreHorizontal size={16} color={styles.moreIcon.color} />
         </MenuTrigger>

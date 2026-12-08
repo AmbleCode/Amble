@@ -286,7 +286,7 @@ test("revocation after claim denies runner and records uncertain attempt without
     record = await f.reserve();
   f.admission();
   f.advance();
-  f.begin.mockRejectedValue(new Error("SONG_RESPONSIBILITY_STALE"));
+  f.begin.mockRejectedValue(new Error("BOT_RESPONSIBILITY_STALE"));
   await f.service.tick();
   await f.service.tick();
   expect(f.runner).not.toHaveBeenCalled();

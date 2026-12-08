@@ -3,7 +3,7 @@ import { ClaudeAgentClient } from "../../../../server/agent/providers/claude/age
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import type { AgentSession } from "../../../../server/agent/agent-sdk-types.js";
 import { BotsNativeMcpAuthority } from "../native-mcp/index.js";
-import { SONG_SLACK_TOOL_NAMES, verifyBotsSlackToolProfile } from "./profile.js";
+import { BOT_SLACK_TOOL_NAMES, verifyBotsSlackToolProfile } from "./profile.js";
 
 test("the actual Claude create/resume final options erase native tools, settings, helpers, plugins and overrides", async () => {
   const queryFactory = vi.fn(() => {
@@ -48,14 +48,14 @@ test("the actual Claude create/resume final options erase native tools, settings
       await client.createSession(config, {
         agentId: "new",
         mcpIsolation: "amble-only",
-        songSlackTools: true,
+        botSlackTools: true,
       }),
     );
     sessions.push(
       await client.resumeSession(
         { provider: "claude", sessionId: "history", metadata: { cwd: process.cwd() } },
         config,
-        { agentId: "old", mcpIsolation: "amble-only", songSlackTools: true },
+        { agentId: "old", mcpIsolation: "amble-only", botSlackTools: true },
       ),
     );
     for (const session of sessions) {
@@ -64,12 +64,12 @@ test("the actual Claude create/resume final options erase native tools, settings
       ).buildOptions("bypassPermissions");
       expect(verifyBotsSlackToolProfile(options)).toBe(true);
       expect(options.model).toBe(config.model);
-      expect(SONG_SLACK_TOOL_NAMES.has("review_space_page")).toBe(false);
-      expect(SONG_SLACK_TOOL_NAMES.has("search_bot_public_sources")).toBe(true);
-      expect(SONG_SLACK_TOOL_NAMES.has("create_agent")).toBe(false);
-      expect(await session.verifySongSlackToolProfile?.()).toBe(true);
+      expect(BOT_SLACK_TOOL_NAMES.has("review_space_page")).toBe(false);
+      expect(BOT_SLACK_TOOL_NAMES.has("search_bot_public_sources")).toBe(true);
+      expect(BOT_SLACK_TOOL_NAMES.has("create_agent")).toBe(false);
+      expect(await session.verifyBotSlackToolProfile?.()).toBe(true);
       await session.close();
-      expect(await session.verifySongSlackToolProfile?.()).toBe(false);
+      expect(await session.verifyBotSlackToolProfile?.()).toBe(false);
     }
     expect(queryFactory).not.toHaveBeenCalled();
   } finally {
@@ -89,15 +89,15 @@ test("a private profile requires exact host-owned launch and its independent cur
   const config = { provider: "claude" as const, cwd: "." };
   const prepared = await authority.prepare("slack", config);
   authority.remember("slack", prepared.config, prepared.managed, prepared.slackProfile);
-  const context = { songSlackTools: true as const };
+  const context = { botSlackTools: true as const };
   authority.configureContext({ ...prepared.config }, context);
   expect(context).toEqual({});
   authority.configureContext(prepared.config, context);
-  expect(context).toEqual({ songSlackTools: true, mcpIsolation: "amble-only" });
+  expect(context).toEqual({ botSlackTools: true, mcpIsolation: "amble-only" });
   const normalProof = { verifyNativeMcpIsolation: async () => true } as unknown as AgentSession;
   expect(await authority.register(normalProof, prepared.config)).toBe(false);
   const check = vi.fn(async () => true);
-  const session = { verifySongSlackToolProfile: check } as unknown as AgentSession;
+  const session = { verifyBotSlackToolProfile: check } as unknown as AgentSession;
   expect(await authority.register(session, prepared.config)).toBe(true);
   expect(await authority.isSuppressed("slack", session)).toBe(true);
   expect(await authority.isSlackVerified("slack", session)).toBe(true);
@@ -117,7 +117,7 @@ test("revocation while native proof is held cannot admit the old launch", async 
   const config = { provider: "claude" as const, cwd: "." };
   authority.remember("slack", config, true, true);
   const session = {
-    verifySongSlackToolProfile: () =>
+    verifyBotSlackToolProfile: () =>
       new Promise<boolean>((resolve) => {
         finish = resolve;
       }),

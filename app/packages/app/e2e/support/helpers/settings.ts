@@ -71,9 +71,24 @@ export type SettingsSection = keyof typeof SECTION_LABELS;
 
 type HostSection = Parameters<typeof buildSettingsHostSectionRoute>[1];
 
+/**
+ * The settings sidebar groups its rows under collapsible "This device" and "Computers" scopes;
+ * only the active route's scope starts open. Open a scope before reaching for its rows.
+ */
+export async function ensureSettingsScopeOpen(
+  page: Page,
+  scope: "this-device" | "computer",
+): Promise<void> {
+  const header = page.locator(`[data-testid="settings-scope-${scope}"]:visible`).first();
+  if ((await header.count()) === 0) return;
+  if ((await header.getAttribute("aria-expanded")) === "false") await header.click();
+  await expect(header).toHaveAttribute("aria-expanded", "true");
+}
+
 export async function openSettingsSection(page: Page, section: SettingsSection): Promise<void> {
   const sidebar = page.getByTestId("settings-sidebar");
   await expect(sidebar).toBeVisible();
+  await ensureSettingsScopeOpen(page, "this-device");
 
   await sidebar.getByRole("button", { name: SECTION_LABELS[section], exact: true }).click();
   await expectAppRoute(page, buildSettingsSectionRoute(section as SettingsSectionSlug));
@@ -83,6 +98,7 @@ export async function revealSettingsSidebarSection(
   page: Page,
   section: SettingsSection,
 ): Promise<number> {
+  await ensureSettingsScopeOpen(page, "this-device");
   await page
     .getByRole("navigation", { name: "Settings" })
     .getByRole("button", { name: SECTION_LABELS[section], exact: true })
@@ -104,6 +120,7 @@ export async function expectSettingsSidebarScrollSettled(
 }
 
 export async function selectSettingsHostSectionsRapidly(page: Page): Promise<void> {
+  await ensureSettingsScopeOpen(page, "computer");
   for (let selection = 0; selection < 5; selection += 1) {
     await page
       .getByRole("navigation", { name: "Settings" })
@@ -195,6 +212,7 @@ export async function expectSettingsDetailScrollOffset(page: Page, offset: numbe
 export async function openSettingsHost(page: Page, serverId: string): Promise<void> {
   // Host sections are now flat top-level rows under the Host group. Navigate by
   // clicking the Connections section row; the picker only matters when >1 host.
+  await ensureSettingsScopeOpen(page, "computer");
   await page.getByTestId("settings-host-section-connections").click();
   await expectHostSettingsUrl(page, serverId);
   await expect(page.getByTestId("host-page-connections-card")).toBeVisible();
@@ -206,6 +224,7 @@ export async function openSettingsHostSection(
   section: HostSection,
 ): Promise<void> {
   const route = buildSettingsHostSectionRoute(serverId, section);
+  await ensureSettingsScopeOpen(page, "computer");
   const item = page.getByTestId(`settings-host-section-${section}`);
   // Amble keeps some host sections (e.g. usage) routable but out of the settings sidebar.
   if ((await item.count()) === 0) await page.goto(route);
@@ -230,6 +249,7 @@ export async function expectSettingsHeader(page: Page, title: string): Promise<v
 export async function openAddHostFlow(page: Page): Promise<void> {
   // "Add host" is now an item inside the host picker (a Combobox); open the
   // picker first, then pick it. The picker renders whenever a host exists.
+  await ensureSettingsScopeOpen(page, "computer");
   await page.getByTestId("settings-host-picker").click();
   await page.getByTestId("settings-add-host").click();
   await expect(page.getByText("Add connection", { exact: true })).toBeVisible();
@@ -266,8 +286,37 @@ export async function expectAddHostFieldDrawnAsInput(page: Page, testId: string)
   await expect(field).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 }
 
-export async function toggleHostAdvanced(page: Page): Promise<void> {
-  await page.getByTestId("direct-host-advanced-toggle").click();
+function directConnectionModeSegment(page: Page, mode: "Form" | "URI") {
+  return page.getByTestId("direct-mode").getByRole("button", { name: mode, exact: true });
+}
+
+export async function selectDirectConnectionMode(page: Page, mode: "Form" | "URI"): Promise<void> {
+  await directConnectionModeSegment(page, mode).click();
+  await expectDirectConnectionMode(page, mode);
+}
+
+export async function expectDirectConnectionMode(page: Page, mode: "Form" | "URI"): Promise<void> {
+  await expect(directConnectionModeSegment(page, mode)).toHaveAttribute("aria-selected", "true");
+}
+
+export async function expectDirectFormModeDisabled(page: Page): Promise<void> {
+  await expect(directConnectionModeSegment(page, "Form")).toBeDisabled();
+}
+
+export async function connectDirectHost(page: Page): Promise<void> {
+  await page.getByTestId("direct-host-submit").click();
+  await expect(page.getByTestId("add-host-modal")).toHaveCount(0, { timeout: 30_000 });
+}
+
+export async function connectDirectHostExpectingPassword(page: Page, host: string): Promise<void> {
+  await page.getByTestId("direct-host-submit").click();
+  await expect(page.getByText(`Password for ${host}`, { exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+}
+
+export async function fillDirectHostPromptPassword(page: Page, password: string): Promise<void> {
+  await page.getByRole("textbox", { name: "Host password", exact: true }).fill(password);
 }
 
 export async function openCompactSettings(page: Page, expectedStartRoute: string): Promise<void> {
@@ -324,11 +373,13 @@ export async function seedSavedSettingsHosts(
 }
 
 export async function selectSettingsHost(page: Page, serverId: string): Promise<void> {
+  await ensureSettingsScopeOpen(page, "computer");
   await page.locator('[data-testid="settings-host-picker"]:visible').click();
   await page.locator(`[data-testid="settings-host-picker-item-${serverId}"]:visible`).click();
 }
 
 export async function expectSettingsHostPickerLabel(page: Page, label: string): Promise<void> {
+  await ensureSettingsScopeOpen(page, "computer");
   await expect(
     page.getByTestId("settings-host-picker").getByText(label, { exact: true }),
   ).toBeVisible();
@@ -355,6 +406,7 @@ export async function expectSettingsSidebarSections(
   sections: SettingsSection[],
 ): Promise<void> {
   const sidebar = page.getByTestId("settings-sidebar");
+  await ensureSettingsScopeOpen(page, "this-device");
   for (const section of sections) {
     await expect(
       sidebar.getByRole("button", { name: SECTION_LABELS[section], exact: true }),
@@ -430,6 +482,10 @@ export async function fillDirectHostAddress(page: Page, host: string, port: stri
   await page.getByRole("textbox", { name: "Port", exact: true }).fill(port);
 }
 
+export async function pasteIntoDirectHost(page: Page, text: string): Promise<void> {
+  await page.getByRole("textbox", { name: "Host", exact: true }).fill(text);
+}
+
 export async function toggleDirectHostSsl(page: Page): Promise<void> {
   await page.getByRole("checkbox", { name: "Use SSL", exact: true }).click();
 }
@@ -445,6 +501,12 @@ export async function expectDirectHostUriValue(page: Page, uri: string): Promise
 
 export async function expectDirectHostUriHidden(page: Page): Promise<void> {
   await expect(page.getByTestId("direct-host-uri-input")).toHaveCount(0);
+}
+
+/** The whole form shows above Cancel and Connect, with nothing cut off by the footer. */
+export async function expectDirectFormFullyVisible(page: Page): Promise<void> {
+  await expect(page.getByTestId("direct-password-input")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("direct-password-visibility-toggle")).toBeInViewport({ ratio: 1 });
 }
 
 export async function expectDiagnosticsContent(page: Page): Promise<void> {
@@ -649,6 +711,8 @@ export async function expectRetiredSidebarSectionsAbsent(page: Page): Promise<vo
   const sidebar = page.getByTestId("settings-sidebar");
   await expect(sidebar).toBeVisible();
 
+  await ensureSettingsScopeOpen(page, "this-device");
+  await ensureSettingsScopeOpen(page, "computer");
   // App group rows remain top-level.
   await expect(sidebar.getByRole("button", { name: "General", exact: true })).toBeVisible();
   await expect(sidebar.getByRole("button", { name: "Diagnostics", exact: true })).toBeVisible();
@@ -680,6 +744,7 @@ export async function expectLocalHostEntryFirst(page: Page, _serverId: string): 
   // open) that surfaces the local host by its label. The per-row connection
   // endpoint only appears on dropdown rows in the multi-host case, which this
   // fixture does not exercise.
+  await ensureSettingsScopeOpen(page, "computer");
   const picker = sidebar.getByTestId("settings-host-picker");
   await expect(picker).toBeVisible();
   await expect(picker.getByText(TEST_HOST_LABEL, { exact: true })).toBeVisible();
@@ -790,6 +855,7 @@ export async function changeSettingsTypography(page: Page): Promise<void> {
   await expect(input).toHaveValue("18");
   await expect(input).toHaveCSS("font-size", "18px");
   await expect(page.getByText("Code size", { exact: true })).toHaveCSS("font-size", "18px");
+  await ensureSettingsScopeOpen(page, "computer");
   const navigation = page.getByRole("navigation", { name: "Settings" });
   await expect(navigation.getByText("Appearance", { exact: true })).toHaveCSS("font-size", "18px");
   await expect(navigation.getByText("Providers", { exact: true })).toHaveCSS("font-size", "18px");

@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/constants/platform", () => ({ getIsElectron: () => state.electron }));
 // These cases cover native tabs only; the host-browser choice has its own suite.
-vi.mock("../host-capabilities", () => ({ supportsSongHostBrowser: () => false }));
+vi.mock("../host-capabilities", () => ({ supportsBotHostBrowser: () => false }));
 vi.mock("@/desktop/browser/store", () => ({
   useBrowserStore: {
     persist: { hasHydrated: () => state.browserHydrated },
@@ -57,7 +57,7 @@ test("unsupported old hosts never receive desktop/app RPCs; partial source error
       available: false,
     },
   ]);
-  expect(result.notes.join(" ")).toContain("SONG_COMPUTER_DESKTOP_UNAVAILABLE");
+  expect(result.notes.join(" ")).toContain("BOT_COMPUTER_DESKTOP_UNAVAILABLE");
   expect(result.notes.join(" ")).not.toContain("Private native diagnostic");
 });
 
@@ -72,13 +72,9 @@ test("terminal availability revocation is checked again before returning scoped 
     () => false,
     () => enabled,
   );
-  await expect(adapter.terminals("workspace")).rejects.toThrow(
-    "SONG_COMPUTER_TERMINAL_UNAVAILABLE",
-  );
+  await expect(adapter.terminals("workspace")).rejects.toThrow("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
   expect(listTerminals).toHaveBeenCalledWith(undefined, undefined, { workspaceId: "workspace" });
-  await expect(adapter.terminals("workspace")).rejects.toThrow(
-    "SONG_COMPUTER_TERMINAL_UNAVAILABLE",
-  );
+  await expect(adapter.terminals("workspace")).rejects.toThrow("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
   expect(listTerminals).toHaveBeenCalledOnce();
 });
 

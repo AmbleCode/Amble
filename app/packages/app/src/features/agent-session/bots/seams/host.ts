@@ -14,17 +14,17 @@ import { ApiError, fromHostError, hostUnavailable, outcomeUnknown } from "./erro
 export const SEAM_CLIENT_METHODS = [
   "getLastServerInfoMessage",
   "fetchAgent",
-  "songBots",
-  "songOwnerApprovals",
-  "songRuntime",
-  "songKnowledge",
+  "bots",
+  "botOwnerApprovals",
+  "botRuntime",
+  "botKnowledge",
   // Read only here: what a Bot's responsibilities and tracked pages say. Their changes are made in
   // their own panels, never by a shared screen.
-  "songResponsibilities",
-  "songTracking",
+  "botResponsibilities",
+  "botTracking",
   // Read only here (`access_read`): which connections a computer has and which each Bot has on.
   // Changing them stays in Amble's own connection settings, which ask the host themselves.
-  "songBotAccess",
+  "botAccess",
   "scheduleList",
   "scheduleInspect",
   "scheduleCreate",
@@ -99,6 +99,19 @@ export interface SeamBotRemoval {
   remove: (botId: string) => Promise<void>;
 }
 
+/**
+ * A permission an agent is waiting on that is not a question (a plan, a tool or a mode change).
+ * Listed so the person can open its chat; nothing outside the chat can answer it.
+ */
+export interface SeamRequest {
+  /** The pending permission request's id. */
+  id: string;
+  agentId: string;
+  /** What it asks, in the request's own words. */
+  summary: string;
+  createdAt: number;
+}
+
 /** The host the shared screens work with. */
 export interface SeamHost {
   serverId: string;
@@ -107,6 +120,8 @@ export interface SeamHost {
   agents?: () => readonly SeamAgent[];
   /** Questions agents are waiting on, from loaded agents only. */
   questions?: () => readonly SeamQuestion[];
+  /** The other permissions loaded agents are waiting on, to list only. */
+  requests?: () => readonly SeamRequest[];
   /** Amble's Delete bot with its question; without it a shared screen cannot delete a Bot. */
   removeBot?: SeamBotRemoval;
   /** This device's projects as team chats; without it no team chat is listed. */
@@ -163,6 +178,7 @@ export function bindSeamHost(host: SeamHost | null): void {
         client: narrowClient(host.client),
         ...(host.agents ? { agents: host.agents } : {}),
         ...(host.questions ? { questions: host.questions } : {}),
+        ...(host.requests ? { requests: host.requests } : {}),
         ...(host.botOrder ? { botOrder: host.botOrder } : {}),
         ...(host.rooms ? { rooms: host.rooms } : {}),
         ...(host.confirmRoutineRun ? { confirmRoutineRun: host.confirmRoutineRun } : {}),
@@ -217,7 +233,7 @@ export async function askHost<Result>(
 
 /**
  * Sends one change to a host: the one the operation pinned, which must still be bound, else
- * nothing is sent (`HOST_CHANGED`). A refusal the host names (`SONG_BOTS_DENIED`) is certain and
+ * nothing is sent (`HOST_CHANGED`). A refusal the host names (`BOTS_DENIED`) is certain and
  * keeps its code. Anything else once the request may have left, a dropped connection or a host
  * swapped while it was out, is an uncertain outcome (`unknownCode`, 409): the screen checks before
  * trying again and never repeats the change by itself.

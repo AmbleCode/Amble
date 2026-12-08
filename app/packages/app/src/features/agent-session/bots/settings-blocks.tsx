@@ -26,7 +26,7 @@ export function BotsConnectionsBlock({
       <Text accessibilityRole="header" style={styles.title}>
         {t("Connections")}
       </Text>
-      <View style={styles.section} testID="song-settings-connections">
+      <View style={styles.section} testID="bot-settings-connections">
         <Text style={styles.muted}>
           {t(
             "Bots use the connections set up on the computer they run on. Manage them there, then choose what Bots may use.",
@@ -109,7 +109,7 @@ export function BotsAdvancedRows({
         </SettingsDisclosureRow>
       ) : null}
       {onClearChatLinks && hasChats ? (
-        <Button variant="outline" onPress={onClearChatLinks} testID="song-settings-clear-links">
+        <Button variant="outline" onPress={onClearChatLinks} testID="bot-settings-clear-links">
           {t("Clear chat links…")}
         </Button>
       ) : null}

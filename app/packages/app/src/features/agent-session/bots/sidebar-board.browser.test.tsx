@@ -13,6 +13,8 @@ import type { BotsScopedFooterActions } from "./footer-scope";
 const appearance = vi.hoisted(() => ({ mode: "dark" }));
 function noop() {}
 const manageConnections = vi.fn();
+// Confirmation answers no unless a test says yes.
+const confirmAction = vi.fn(async (_input: unknown) => false);
 const conversationArea = <div style={{ padding: 24, flex: 1 }}>Conversation area</div>;
 const chat = (draftId: string, dotId: string, title: string, createdAt: number) => ({
   draftId,
@@ -78,7 +80,7 @@ async function mount(
         ...emptyDotsData(),
         selectedDotId: "seo",
         dots: [
-          { id: "job", name: "Song: auto job applier", instructions: "", spaceId: null },
+          { id: "job", name: "Bot: auto job applier", instructions: "", spaceId: null },
           {
             id: "seo",
             name: "Growth: SEO and content",
@@ -126,7 +128,7 @@ async function mount(
         {
           change: repository.change,
           createId: () => "created",
-          confirm: async () => false,
+          confirm: (input) => confirmAction(input),
           prepareChat: noop,
           schedules: noop,
           knowledge: noop,
@@ -166,17 +168,17 @@ async function mount(
 test("sidebar lists bots and projects like a message board", async () => {
   const cleanup = await mount(1440);
   try {
-    await expect.element(page.getByTestId("song-board")).toBeVisible();
-    await expect.element(page.getByTestId("song-board-project-p1")).toBeVisible();
-    await expect.element(page.getByTestId("song-board-bot-seo")).toBeVisible();
-    await expect.element(page.getByTestId("song-group-avatar").first()).toBeVisible();
+    await expect.element(page.getByTestId("bot-board")).toBeVisible();
+    await expect.element(page.getByTestId("bot-board-project-p1")).toBeVisible();
+    await expect.element(page.getByTestId("bot-board-bot-seo")).toBeVisible();
+    await expect.element(page.getByTestId("bot-group-avatar").first()).toBeVisible();
     // One list: no separate Bots/Projects tabs, no New chat, no Recent chats.
     for (const gone of ["Bots", "Projects", "New chat", "RECENT CHATS"])
       await expect.element(page.getByText(gone, { exact: true })).not.toBeInTheDocument();
     for (const id of ["schedules", "knowledge", "settings"])
-      await expect.element(page.getByTestId(`song-footer-${id}`)).toBeVisible();
+      await expect.element(page.getByTestId(`bot-footer-${id}`)).toBeVisible();
     // Clear chat links moved into the Chords settings panel.
-    await expect.element(page.getByTestId("song-footer-clear-links")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-footer-clear-links")).not.toBeInTheDocument();
     await expect.element(page.getByText("More", { exact: true })).not.toBeInTheDocument();
     await shot("1-root");
   } finally {
@@ -188,18 +190,18 @@ test("reordering a bot chat saves the Messages position without opening it", asy
   const cleanup = await mount(1440);
   try {
     const rowIds = () =>
-      Array.from(document.querySelectorAll('[data-testid^="song-board-row-"]')).map((element) =>
+      Array.from(document.querySelectorAll('[data-testid^="bot-board-row-"]')).map((element) =>
         element.getAttribute("data-testid"),
       );
     expect(rowIds()).toEqual([
-      "song-board-row-project-p1",
-      "song-board-row-bot-seo",
-      "song-board-row-bot-videos",
-      "song-board-row-project-p2",
-      "song-board-row-bot-job",
+      "bot-board-row-project-p1",
+      "bot-board-row-bot-seo",
+      "bot-board-row-bot-videos",
+      "bot-board-row-project-p2",
+      "bot-board-row-bot-job",
     ]);
     const source = page
-      .getByRole("button", { name: "Reorder Song: auto job applier", exact: true })
+      .getByRole("button", { name: "Reorder Bot: auto job applier", exact: true })
       .element() as HTMLElement;
     source.focus();
     source.dispatchEvent(
@@ -217,15 +219,15 @@ test("reordering a bot chat saves the Messages position without opening it", asy
     );
     await vi.waitFor(() =>
       expect(rowIds()).toEqual([
-        "song-board-row-project-p1",
-        "song-board-row-bot-seo",
-        "song-board-row-bot-job",
-        "song-board-row-bot-videos",
-        "song-board-row-project-p2",
+        "bot-board-row-project-p1",
+        "bot-board-row-bot-seo",
+        "bot-board-row-bot-job",
+        "bot-board-row-bot-videos",
+        "bot-board-row-project-p2",
       ]),
     );
-    await expect.element(page.getByTestId("song-board")).toBeVisible();
-    await expect.element(page.getByTestId("song-bot-scope-navigation")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-board")).toBeVisible();
+    await expect.element(page.getByTestId("bot-scope-navigation")).not.toBeInTheDocument();
     await shot("10-reordered");
   } finally {
     await cleanup();
@@ -236,13 +238,13 @@ test("pointer drag moves a bot chat over another row and saves the order", async
   const cleanup = await mount(1440);
   try {
     const rowIds = () =>
-      Array.from(document.querySelectorAll('[data-testid^="song-board-row-"]')).map((element) =>
+      Array.from(document.querySelectorAll('[data-testid^="bot-board-row-"]')).map((element) =>
         element.getAttribute("data-testid"),
       );
     const source = page
-      .getByRole("button", { name: "Reorder Song: auto job applier", exact: true })
+      .getByRole("button", { name: "Reorder Bot: auto job applier", exact: true })
       .element();
-    const target = page.getByTestId("song-board-row-bot-seo").element();
+    const target = page.getByTestId("bot-board-row-bot-seo").element();
     const from = centerOf(source);
     const to = centerOf(target);
     await act(async () => {
@@ -264,14 +266,14 @@ test("pointer drag moves a bot chat over another row and saves the order", async
     });
     await vi.waitFor(() =>
       expect(rowIds()).toEqual([
-        "song-board-row-project-p1",
-        "song-board-row-bot-job",
-        "song-board-row-bot-seo",
-        "song-board-row-bot-videos",
-        "song-board-row-project-p2",
+        "bot-board-row-project-p1",
+        "bot-board-row-bot-job",
+        "bot-board-row-bot-seo",
+        "bot-board-row-bot-videos",
+        "bot-board-row-project-p2",
       ]),
     );
-    await expect.element(page.getByTestId("song-bot-scope-navigation")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-scope-navigation")).not.toBeInTheDocument();
   } finally {
     await cleanup();
   }
@@ -281,33 +283,33 @@ test("project room shows the org chart in the sidebar and keeps the main sidebar
   const cleanup = await mount(1440);
   try {
     await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
-    await expect.element(page.getByTestId("song-project-room")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-room")).toBeVisible();
     // No bot is running, so the header shows the Coordinator for the room.
-    await expect.element(page.getByTestId("song-project-room-header")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-room-header")).toBeVisible();
     await expect
-      .element(page.getByTestId("song-project-room-working").getByRole("button"))
+      .element(page.getByTestId("bot-project-room-working").getByRole("button"))
       .toBeVisible();
 
     // Project settings moved into the sidebar: there is no separate Manage project button.
     await expect
       .element(page.getByRole("button", { name: "Manage project", exact: true }))
       .not.toBeInTheDocument();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
     await expect
       .element(page.getByRole("textbox", { name: "Bots project name", exact: true }))
       .toBeVisible();
     await expect.element(page.getByText("Org chart", { exact: true })).toBeVisible();
-    await expect.element(page.getByTestId("song-project-org-bot-seo")).toBeVisible();
-    await expect.element(page.getByTestId("song-project-org-bot-videos")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-org-bot-seo")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-org-bot-videos")).toBeVisible();
     // The org chart already lists the members, so the sidebar has no separate member list,
     // and the org chart comes before the project name and the Pages row.
-    await expect.element(page.getByTestId("song-project-room-bots")).not.toBeInTheDocument();
-    await expect.element(page.getByTestId("song-project-pages-row")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-room-bots")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-pages-row")).toBeVisible();
     await shot("2-project-room");
 
     // The main sidebar stays; no per-bot chat list replaces it, and no Back is needed.
-    await expect.element(page.getByTestId("song-board")).toBeVisible();
-    await expect.element(page.getByTestId("song-bot-scope-navigation")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-board")).toBeVisible();
+    await expect.element(page.getByTestId("bot-scope-navigation")).not.toBeInTheDocument();
     await shot("3-bot-in-project");
   } finally {
     await cleanup();
@@ -318,35 +320,35 @@ test("project sidebar opens Pages from a row and Back returns to settings", asyn
   const cleanup = await mount(1440);
   try {
     await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
-    await expect.element(page.getByTestId("song-project-room")).toBeVisible();
-    await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-room")).toBeVisible();
+    await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
     await expect
       .element(page.getByText("Growth Coordinator", { exact: true }).first())
       .toBeVisible();
     // Bots look pages up with tools; there is no per-chat page picker.
     await expect.element(page.getByText("Page to include")).not.toBeInTheDocument();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
-    await expect.element(page.getByTestId("song-project-pages")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-pages")).not.toBeInTheDocument();
 
-    await page.getByTestId("song-project-pages-row").click();
-    await expect.element(page.getByTestId("song-project-pages")).toBeVisible();
+    await page.getByTestId("bot-project-pages-row").click();
+    await expect.element(page.getByTestId("bot-project-pages")).toBeVisible();
     await expect.element(page.getByText("Editorial calendar")).toBeVisible();
     await shot("8-coordinator-and-pages");
 
-    await page.getByTestId("song-project-pages-back").click();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
-    await expect.element(page.getByTestId("song-project-pages")).not.toBeInTheDocument();
+    await page.getByTestId("bot-project-pages-back").click();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-pages")).not.toBeInTheDocument();
 
-    await page.getByTestId("song-project-sidebar-close").click();
-    await expect.element(page.getByTestId("song-project-sidebar")).not.toBeInTheDocument();
-    await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
-    await page.getByTestId("song-project-settings-toggle").click();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
+    await page.getByTestId("bot-project-sidebar-close").click();
+    await expect.element(page.getByTestId("bot-project-sidebar")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
+    await page.getByTestId("bot-project-settings-toggle").click();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
 
-    await page.getByTestId("song-project-pages-row").click();
-    await page.getByTestId("song-project-page-calendar").click();
-    await expect.element(page.getByTestId("song-conversation-landing")).not.toBeInTheDocument();
-    await expect.element(page.getByTestId("song-project-pages")).toBeVisible();
+    await page.getByTestId("bot-project-pages-row").click();
+    await page.getByTestId("bot-project-page-calendar").click();
+    await expect.element(page.getByTestId("bot-conversation-landing")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-pages")).toBeVisible();
     await shot("9-page-open");
   } finally {
     await cleanup();
@@ -363,8 +365,8 @@ test("project sidebar lists the Coordinator's chats like a bot's Chats group", a
   });
   try {
     await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
-    await expect.element(page.getByTestId("song-project-chats")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-chats")).toBeVisible();
     await expect.element(page.getByTestId("coordinator-chat-list")).toBeVisible();
     expect(asked).toContain("coordinator-p1");
   } finally {
@@ -387,11 +389,11 @@ test("Bot tools follow the open scope: a Bot uses its own, a room its Coordinato
   let cleanup = await mount(1440, null, footer);
   try {
     // An open Bot: its settings bar opens that Bot's own Memories & research and chats.
-    await page.getByTestId("song-board-bot-seo").click();
+    await page.getByTestId("bot-board-bot-seo").click();
     await page.getByRole("button", { name: "More actions for Growth: SEO and content" }).click();
     // The roster's Change pet opens the Bot's settings, where the pet picker lives.
     await page.getByText("Change pet").click();
-    await page.getByTestId("song-settings-memories-open").click();
+    await page.getByTestId("bot-settings-memories-open").click();
     expect(memoriesFor).toHaveBeenLastCalledWith("seo");
     expect(asked).toContain("seo");
     expect(asked).not.toContain("coordinator-p1");
@@ -403,13 +405,13 @@ test("Bot tools follow the open scope: a Bot uses its own, a room its Coordinato
   try {
     // A project room: its sidebar asks for the Coordinator's chats, never a member's.
     await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
     await vi.waitFor(() => expect(asked).toContain("coordinator-p1"));
     expect(asked.filter((id) => id !== "coordinator-p1")).toEqual([]);
 
     // The footer opens the global Scheduled & activity page, not one Bot's schedules.
-    await page.getByTestId("song-footer-schedules").click();
-    await expect.element(page.getByTestId("song-activity-page")).toBeVisible();
+    await page.getByTestId("bot-footer-schedules").click();
+    await expect.element(page.getByTestId("bot-activity-page")).toBeVisible();
     expect(schedulesFor).not.toHaveBeenCalled();
   } finally {
     await cleanup();
@@ -423,7 +425,7 @@ test("on a phone the menu button opens the main menu from the overview and retur
     const menu = page.getByRole("button", { name: "Toggle Bots navigation", exact: true });
     // The open Bot's menu button returns to the Bots overview first.
     await menu.click();
-    await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
+    await expect.element(page.getByTestId("bots-overview")).toBeVisible();
     expect(mainMenu).not.toHaveBeenCalled();
     // From the overview, the same button opens the app's main menu.
     await menu.click();
@@ -437,8 +439,8 @@ test("project sidebar has no Chats group when the Coordinator has no connected c
   const cleanup = await mount(1440, null, { renderConnectedFor: () => null });
   try {
     await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
-    await expect.element(page.getByTestId("song-project-sidebar")).toBeVisible();
-    await expect.element(page.getByTestId("song-project-chats")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-chats")).not.toBeInTheDocument();
   } finally {
     await cleanup();
   }
@@ -447,10 +449,10 @@ test("project sidebar has no Chats group when the Coordinator has no connected c
 test("a settings button closes the popup before opening what lies under it", async () => {
   const cleanup = await mount(1440);
   try {
-    await page.getByTestId("song-footer-settings").click();
-    await expect.element(page.getByTestId("song-settings-connections")).toBeVisible();
+    await page.getByTestId("bot-footer-settings").click();
+    await expect.element(page.getByTestId("bot-settings-connections")).toBeVisible();
     await page.getByRole("button", { name: "Manage connections" }).click();
-    await expect.element(page.getByTestId("song-settings-connections")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-settings-connections")).not.toBeInTheDocument();
     expect(manageConnections).toHaveBeenCalledTimes(1);
   } finally {
     await cleanup();
@@ -462,11 +464,15 @@ test("plus menu adds a bot or a project", async () => {
   const confirm = vi.fn(async () => true);
   const cleanup = await mount(1440, null, undefined, { confirm });
   try {
-    await page.getByTestId("song-board-add").click();
+    await page.getByTestId("bot-board-add").click();
     await shot("6-add-menu");
-    await page.getByTestId("song-board-new-project").click();
+    await page.getByTestId("bot-board-new-project").click();
     expect(confirm).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ title: "Create project?", destructive: false }),
+      expect.objectContaining({
+        title: "Create project?",
+        confirmLabel: "Create project",
+        destructive: false,
+      }),
     );
     await expect.element(page.getByText("Project settings")).toBeVisible();
     await shot("7-new-project");
@@ -479,7 +485,7 @@ test("compact width keeps the same flow", async () => {
   const cleanup = await mount(390);
   try {
     await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-    await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
+    await expect.element(page.getByTestId("bots-overview")).toBeVisible();
     await shot("5-compact-root");
   } finally {
     await cleanup();

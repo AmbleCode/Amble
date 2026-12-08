@@ -3,6 +3,7 @@
 // chat. Before a chat is sent, that is the same start composer the current layout uses; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
+import { BotsBrowserPanelContext } from "../browser-panel";
 import { ArrowLeft, Monitor, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
@@ -126,6 +127,7 @@ function useWatchComputer(data: DotsData, dot: Dot, selection: BotsConversationS
   return {
     open: view.open,
     close: view.close,
+    show: view.show,
     started,
     hasBrowser,
     toggle,
@@ -230,7 +232,7 @@ export async function prepareFrameChat(
     { dot, task, page, allowEmptyTask: true, allowUnnamedDot: true },
     {
       createId: () => draftId,
-      saveSong: () => repository.flush(),
+      saveBot: () => repository.flush(),
       ...frameDraftSteps(dot),
       recordDraft: async (id) => {
         if (
@@ -352,7 +354,7 @@ export function BotsChat({
   const disabled = !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
   const isCurrentChat = useCallback(() => true, []);
   const getSnapshot = useCallback(() => repository.getSnapshot(), []);
-  const saveSong = useCallback(() => repository.flush(), []);
+  const saveBot = useCallback(() => repository.flush(), []);
   const changeText = useCallback(
     (text: string) =>
       void repository.change((snapshot) => ({
@@ -385,6 +387,9 @@ export function BotsChat({
   // Watch: the Bot's computer (its screen, terminal and what it did) beside this chat, as the
   // current layout shows it.
   const watch = useWatchComputer(data, dot, selection);
+  // A transcript card that needs the person in the Bot's browser opens the side pane in place.
+  const showWatch = watch.show;
+  const browserPanel = useMemo(() => ({ show: () => showWatch(dot.id) }), [showWatch, dot.id]);
   const openComputerSettings = useCallback(
     () => showBotPanel(dot.id, "computer"),
     [dot.id, showBotPanel],
@@ -493,23 +498,25 @@ export function BotsChat({
         </View>
       </View>
       {selection ? (
-        <BotsConversationPanel
-          key={selection.draftId}
-          selection={selection}
-          active
-          isCurrent={isCurrentChat}
-          onDestination={receivePanelDestination}
-          onClose={closeChat}
-          openWorkspace={openCurrent}
-          botName={dot.name}
-          readAloud={dot.readAloud === true}
-          voice={dot.voice}
-          browserOpen={watch.open}
-          deviceBrowser={deviceBrowserFor(dot)}
-          hasBrowser={watch.hasBrowser}
-          onCloseBrowser={watch.close}
-          onOpenComputerSettings={openComputerSettings}
-        />
+        <BotsBrowserPanelContext.Provider value={browserPanel}>
+          <BotsConversationPanel
+            key={selection.draftId}
+            selection={selection}
+            active
+            isCurrent={isCurrentChat}
+            onDestination={receivePanelDestination}
+            onClose={closeChat}
+            openWorkspace={openCurrent}
+            botName={dot.name}
+            readAloud={dot.readAloud === true}
+            voice={dot.voice}
+            browserOpen={watch.open}
+            deviceBrowser={deviceBrowserFor(dot)}
+            hasBrowser={watch.hasBrowser}
+            onCloseBrowser={watch.close}
+            onOpenComputerSettings={openComputerSettings}
+          />
+        </BotsBrowserPanelContext.Provider>
       ) : (
         <View style={styles.fill}>
           <BotsStartComposer
@@ -522,7 +529,7 @@ export function BotsChat({
             prepareChat={prepareChat}
             getSnapshot={getSnapshot}
             change={repository.change}
-            saveSong={saveSong}
+            saveBot={saveBot}
             onDestination={receiveStartDestination}
             isCurrent={isCurrentChat}
             onChangeText={changeText}

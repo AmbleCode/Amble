@@ -1,8 +1,8 @@
 import type {
-  SongSlackToolGrant,
-  SongSlackToolsRequest,
-  SongSlackToolsResult,
-} from "@getpaseo/protocol/song-slack-tools";
+  BotSlackToolGrant,
+  BotSlackToolsRequest,
+  BotSlackToolsResult,
+} from "@getpaseo/protocol/bot-slack-tools";
 import type { BotsPagesService } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { BotsConnectionsService } from "../connections/index.js";
@@ -16,9 +16,9 @@ import type {
   BotsSlackToolGrantPorts,
   BotsSlackToolContext,
 } from "../workflows/index.js";
-import { SONG_SLACK_TOOL_NAMES } from "./profile.js";
+import { BOT_SLACK_TOOL_NAMES } from "./profile.js";
 export {
-  SONG_SLACK_TOOL_NAMES,
+  BOT_SLACK_TOOL_NAMES,
   applyBotsSlackToolProfile,
   verifyBotsSlackToolProfile,
 } from "./profile.js";
@@ -91,7 +91,7 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
   const ownerAccess = (context: BotsSlackToolContext, signal?: AbortSignal) => ({
     ownerId: context.binding.ownerId,
     actor: "owner" as const,
-    callerId: `song-slack-${context.target.creationId}`,
+    callerId: `bot-slack-${context.target.creationId}`,
     authorize: async () => !signal?.aborted && (await sameContext(context)),
     authorizeAgent: async (agentId: string) =>
       agentId === context.target.agentId && !signal?.aborted && (await baseAuthorize(context)),
@@ -156,13 +156,13 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
   };
   const validate = async (
     access: BotsWorkflowsAccess,
-    grant: SongSlackToolGrant,
+    grant: BotSlackToolGrant,
     signal?: AbortSignal,
   ) => {
     if (signal?.aborted || !(await access.authorize()) || access.ownerId !== "owner")
-      throw new Error("SONG_SLACK_TOOLS_DENIED");
+      throw new Error("BOT_SLACK_TOOLS_DENIED");
     if (!(await ports.models()).some((model) => model.id === grant.model))
-      throw new Error("SONG_SLACK_TOOLS_MODEL_UNAVAILABLE");
+      throw new Error("BOT_SLACK_TOOLS_MODEL_UNAVAILABLE");
     const spaces = await ports.pages.execute(
       { ...access, actor: "owner" },
       { action: "list_spaces" },
@@ -172,8 +172,8 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
       spaces.type !== "spaces" ||
       grant.spaceIds.some((id) => !spaces.spaces.some((space) => space.id === id))
     )
-      throw new Error("SONG_SLACK_TOOLS_SPACE_DENIED");
-    if (signal?.aborted || !(await access.authorize())) throw new Error("SONG_SLACK_TOOLS_DENIED");
+      throw new Error("BOT_SLACK_TOOLS_SPACE_DENIED");
+    if (signal?.aborted || !(await access.authorize())) throw new Error("BOT_SLACK_TOOLS_DENIED");
   };
   const workflowPorts: BotsSlackToolGrantPorts = {
     models: ports.models,
@@ -208,11 +208,11 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
         target,
       );
       if (signal.aborted || !(await sameContext(context)))
-        throw new Error("SONG_SLACK_TOOLS_REVOKED");
+        throw new Error("BOT_SLACK_TOOLS_REVOKED");
     },
     async admit(context, signal) {
       if (!(await baseAuthorize(context)) || signal.aborted)
-        throw new Error("SONG_SLACK_TOOLS_DENIED");
+        throw new Error("BOT_SLACK_TOOLS_DENIED");
       const access = ownerAccess(context, signal);
       await ports.runtime.enrollAgent(access, context.target.agentId, context.target.dotId);
       await ports.runtime.assertAgentAllowed(context.target.agentId, access.ownerId);
@@ -237,8 +237,7 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
         pageBindingRevision: result.binding.revision,
         connectedApps: context.grant.connectedApps,
       });
-      if (!(await authorize(context)) || signal.aborted)
-        throw new Error("SONG_SLACK_TOOLS_REVOKED");
+      if (!(await authorize(context)) || signal.aborted) throw new Error("BOT_SLACK_TOOLS_REVOKED");
     },
   };
   const adapter: SlackChatToolAdmission = {
@@ -248,7 +247,7 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
       ports.workflows.authorizeToolChat(connection, job, conversation),
   };
   const toolWithinGrant = (context: BotsSlackToolContext, name: string, input: unknown) => {
-    if (!SONG_SLACK_TOOL_NAMES.has(name)) return false;
+    if (!BOT_SLACK_TOOL_NAMES.has(name)) return false;
     if (
       ["create_space_page", "edit_space_page"].includes(name) &&
       context.grant.pageMode !== "write"
@@ -312,9 +311,9 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
     },
     execute: (
       access: BotsWorkflowsAccess,
-      request: SongSlackToolsRequest,
+      request: BotSlackToolsRequest,
       signal?: AbortSignal,
-    ): Promise<SongSlackToolsResult> => ports.workflows.executeTools(access, request, signal),
+    ): Promise<BotSlackToolsResult> => ports.workflows.executeTools(access, request, signal),
     async authorizeScopedAgent(scope: BotsAgentScope) {
       try {
         const context = await ports.workflows.getToolTarget(scope.agentId);
@@ -337,9 +336,9 @@ export function createBotsSlackToolsHost(ports: BotsSlackToolsHostPorts) {
       const context = await ports.workflows.getToolTarget(agentId);
       if (!context) return;
       if (!toolWithinGrant(context, name, _input) || !(await authorize(context)))
-        throw new Error("SONG_SLACK_TOOLS_DENIED");
+        throw new Error("BOT_SLACK_TOOLS_DENIED");
       await ports.runtime.assertAgentAllowed(agentId, context.binding.ownerId);
-      if (!(await authorize(context))) throw new Error("SONG_SLACK_TOOLS_REVOKED");
+      if (!(await authorize(context))) throw new Error("BOT_SLACK_TOOLS_REVOKED");
     },
   };
 }

@@ -51,13 +51,13 @@ describe("inspectAndroidSelections", () => {
     });
   });
   test("Expo support keeps module remapping and computed includes denied", async () => {
-    for (const settings of [
+    for (const settingsText of [
       `plugins { id("expo-autolinking-settings") }\ninclude ':app'\nproject(':app').projectDir = file('../../outside')`,
       `plugins { id("expo-autolinking-settings") }\ninclude projectModules`,
       `plugins { id("expo-autolinking-settings") }\nif (enabled) { include ':app' }`,
     ]) {
       const { root, filesystem } = fixture({
-        "android/settings.gradle": settings,
+        "android/settings.gradle": settingsText,
         "android/app/build.gradle": build,
       });
       expect(

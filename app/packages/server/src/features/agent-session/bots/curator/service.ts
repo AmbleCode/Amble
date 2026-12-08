@@ -3,7 +3,7 @@ import type {
   BotCuratorCandidate,
   BotCuratorProposal,
   BotCuratorResult,
-} from "@getpaseo/protocol/song-bot-curator";
+} from "@getpaseo/protocol/bot-curator";
 import {
   BOT_CURATOR_ARCHIVE_DAYS,
   BOT_CURATOR_STALE_DAYS,
@@ -83,7 +83,7 @@ export class BotsCuratorService {
     try {
       return await this.ports.listSkills();
     } catch {
-      throw new BotCuratorError("SONG_BOT_CURATOR_UNAVAILABLE");
+      throw new BotCuratorError("BOT_CURATOR_UNAVAILABLE");
     }
   }
 
@@ -105,7 +105,7 @@ export class BotsCuratorService {
   }
 
   async run(): Promise<{ proposed: BotCuratorProposal[]; skipped: number }> {
-    if (!this.settings().enabled) throw new BotCuratorError("SONG_BOT_CURATOR_DENIED");
+    if (!this.settings().enabled) throw new BotCuratorError("BOT_CURATOR_DENIED");
     const preview = await this.preview();
     const proposed: BotCuratorProposal[] = [];
     for (const candidate of preview.candidates) {
@@ -127,7 +127,7 @@ export class BotsCuratorService {
       try {
         proposed.push(await this.ports.submitArchiveProposal(skill));
       } catch {
-        throw new BotCuratorError("SONG_BOT_CURATOR_UNAVAILABLE");
+        throw new BotCuratorError("BOT_CURATOR_UNAVAILABLE");
       }
     }
     return { proposed, skipped: preview.skipped.length };

@@ -200,15 +200,11 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
         throw new WorkflowError("denied");
       await assertAdmission();
       const live = options.agentManager.getAgent(result.agentId);
-      return live &&
-        options.agentManager
-          .getTimeline(result.agentId)
-          .some(
-            (item) =>
-              item.type === "user_message" && item.clientMessageId === result.requestIdentity,
-          )
-        ? "started"
-        : "admitted";
+      if (!live) return "admitted";
+      const started = (await options.agentManager.getTimeline(result.agentId)).some(
+        (item) => item.type === "user_message" && item.clientMessageId === result.requestIdentity,
+      );
+      return started ? "started" : "admitted";
     },
     persistLimits: async (agentId, limits, assertCurrent) => {
       await assertCurrent();

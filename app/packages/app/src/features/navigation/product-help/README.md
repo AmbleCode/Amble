@@ -130,7 +130,7 @@ closing it changes no route, selected work, drafts or running task. Reopening
 starts a fresh help query. The other ? actions and host version hints remain.
 
 The bundled catalog now contains 55 guides in ten topics: Getting started,
-Computers & access, Projects & workspaces, AI & agents, Song & Spaces, Previews,
+Computers & access, Projects & workspaces, AI & agents, Bot & Spaces, Previews,
 sharing & publishing, Files/Git/terminals, Activity & schedules, Settings & add-ons,
 and Troubleshooting & support. Each article supplies an introduction, numbered
 steps and concrete recovery. The original eleven translated answers remain the
@@ -159,7 +159,7 @@ installed native-sheet acceptance.
 
 Reading Help needs no account, host connection, provider, permission request or
 inference. It creates no backend, route or agent. The future support assistant is
-outside this work. Newer Tasks, environment and Song capabilities are described
+outside this work. Newer Tasks, environment and Bot capabilities are described
 conditionally and remain gated by their existing host, platform and permission
 owners. See the current
 [implementation and verification record](../../../../../../docs/implementation/help-support-v019-20261022.md)

@@ -8,9 +8,9 @@
 // host listed for that approval; the host checks it again. A typed answer goes only to a request
 // the host itself still lists as a question, never to a tool, plan or other permission.
 import type {
-  SongOwnerApprovalAnswer,
-  SongOwnerApprovalRow,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalAnswer,
+  BotOwnerApprovalRow,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import type {
   Approval,
   ApprovalDecision,
@@ -41,9 +41,11 @@ import { botByAgent, iso, page, readBotsDocument } from "./shared";
 
 /** Owner-approval ids carry this prefix, so a decision goes back to the owner that issued it. */
 export const OWNER_APPROVAL = "owner:";
+/** Marks a request listed only to open its chat. */
+const CHAT_REQUEST = "chat:";
 
 const offered = new Map<string, readonly ApprovalDecision[]>();
-const listed = new Map<string, SongOwnerApprovalRow>();
+const listed = new Map<string, BotOwnerApprovalRow>();
 /** The Bot each listed approval is for, as the last read worked it out. */
 const listedBots = new Map<string, string>();
 /** Approvals a shared screen cannot draw, from the last read: they are answered in their chat. */
@@ -61,7 +63,7 @@ export function offeredDecisions(approvalId: string): readonly ApprovalDecision[
   return offered.get(approvalId) ?? [];
 }
 
-function decisionsOf(row: SongOwnerApprovalRow): ApprovalDecision[] {
+function decisionsOf(row: BotOwnerApprovalRow): ApprovalDecision[] {
   const decisions: ApprovalDecision[] = offersOnce(row) ? ["allow_once", "deny"] : ["deny"];
   if (row.answers?.includes("conversation")) decisions.push("allow_conversation");
   if (row.answers?.includes("always")) decisions.push("allow_always");
@@ -69,7 +71,7 @@ function decisionsOf(row: SongOwnerApprovalRow): ApprovalDecision[] {
 }
 
 /** A host that lists no answers offers Approve and Decline, which is Allow once and Deny. */
-function offersOnce(row: SongOwnerApprovalRow): boolean {
+function offersOnce(row: BotOwnerApprovalRow): boolean {
   return !row.answers || row.answers.includes("once");
 }
 
@@ -79,7 +81,7 @@ function offersOnce(row: SongOwnerApprovalRow): boolean {
  * unless the host listed both standing answers for this row: a screen never draws an answer the
  * host did not offer, though with only one listed it draws neither (the chat's card offers it).
  */
-function policyOf(row: SongOwnerApprovalRow): NonNullable<Approval["action"]["policy"]> {
+function policyOf(row: BotOwnerApprovalRow): NonNullable<Approval["action"]["policy"]> {
   const offers = decisionsOf(row);
   const both = offers.includes("allow_conversation") && offers.includes("allow_always");
   return { behaviour: "ask", source: "default", reason: "", closed: !both };
@@ -91,7 +93,7 @@ function policyOf(row: SongOwnerApprovalRow): NonNullable<Approval["action"]["po
  * a Bots list that cannot be read, is no Bot's ("") and is never shown as another Bot's.
  */
 async function botsOfTargets(
-  rows: readonly SongOwnerApprovalRow[],
+  rows: readonly BotOwnerApprovalRow[],
   host: SeamHost,
 ): Promise<(targetBotId: string | null) => string> {
   if (!rows.some((row) => row.targetBotId)) return () => "";
@@ -108,7 +110,7 @@ async function botsOfTargets(
   };
 }
 
-function approvalOf(row: SongOwnerApprovalRow, botId: string): Approval {
+function approvalOf(row: BotOwnerApprovalRow, botId: string): Approval {
   return {
     id: `${OWNER_APPROVAL}${row.id}`,
     status: "pending",
@@ -149,14 +151,14 @@ export async function listApprovals(
   _personId: string,
   params?: ListApprovalsParams,
 ): Promise<ApprovalPage> {
-  if (!hostFeature("songOwnerApprovals")) return { approvals: [], nextCursor: null };
+  if (!hostFeature("botOwnerApprovals")) return { approvals: [], nextCursor: null };
   const host = requireHost();
   const { approvals } = await askHost(
-    (client) => client.songOwnerApprovals({ action: "list" }),
+    (client) => client.botOwnerApprovals({ action: "list" }),
     host,
   );
   const botOf = await botsOfTargets(approvals, host);
-  const toApproval = (row: SongOwnerApprovalRow) => approvalOf(row, botOf(row.targetBotId));
+  const toApproval = (row: BotOwnerApprovalRow) => approvalOf(row, botOf(row.targetBotId));
   offered.clear();
   listed.clear();
   listedBots.clear();
@@ -179,6 +181,47 @@ export async function listApprovals(
 export function listApprovalsInChat(): Approval[] {
   if (!listedOn || currentSeamHost() !== listedOn) return [];
   return [...inChat];
+}
+
+/**
+ * The permissions Bots' chats are waiting on that are not questions: a plan, a tool, a mode change.
+ * Each is answered only by its chat's own card. None is ever offered or listed for a decision here,
+ * so `decideApproval` refuses its id.
+ */
+export async function listRequestsInChat(): Promise<Approval[]> {
+  const requests = currentSeamHost()?.requests?.() ?? [];
+  if (requests.length === 0) return [];
+  const bots = botByAgent((await readBotsDocument()).document);
+  return requests.flatMap((request) => {
+    const botId = bots.get(request.agentId);
+    if (!botId) return [];
+    return [
+      {
+        id: `${CHAT_REQUEST}${request.id}`,
+        status: "pending" as const,
+        decision: null,
+        result: null,
+        createdAt: iso(request.createdAt) ?? new Date(0).toISOString(),
+        decidedAt: null,
+        consumedAt: null,
+        completedAt: null,
+        action: {
+          botId,
+          toolRef: "chat",
+          effect: "other",
+          scope: "",
+          threadId: request.agentId,
+          args: { summary: request.summary },
+          policy: {
+            behaviour: "ask" as const,
+            source: "default" as const,
+            reason: "",
+            closed: true,
+          },
+        },
+      },
+    ];
+  });
 }
 
 /**
@@ -246,7 +289,7 @@ const NOT_OFFERED = "APPROVAL_DECISION_NOT_OFFERED";
 /** The host's request for a decision the person picked. `handled` is never one. */
 function ownerDecision(decision: ApprovalDecision): {
   decision: "approve" | "decline";
-  answer?: SongOwnerApprovalAnswer;
+  answer?: BotOwnerApprovalAnswer;
 } {
   if (decision === "deny") return { decision: "decline" };
   if (decision === "allow_once") return { decision: "approve" };
@@ -279,9 +322,9 @@ export async function decideApproval(
   }
   const { decision, answer } = ownerDecision(request.decision);
   const result = await sendToHost(
-    "SONG_OWNER_APPROVAL_OUTCOME_UNKNOWN",
+    "BOT_OWNER_APPROVAL_OUTCOME_UNKNOWN",
     (client) =>
-      client.songOwnerApprovals({
+      client.botOwnerApprovals({
         action: "decide",
         approvalId: row.id,
         decision,

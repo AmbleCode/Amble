@@ -50,7 +50,7 @@ describe("the Bots home folder is hidden from Projects", () => {
 
   it("hides an earlier Bots home and one computer's copy in the Projects screen", () => {
     setWorkspaces([]);
-    const projects = [project("old", "C:\\Users\\me\\song\\Chords\\")];
+    const projects = [project("old", "C:\\Users\\me\\bot\\Chords\\")];
     const { result } = renderHook(() => useWithoutBotsHome(projects));
     expect(result.current).toEqual([]);
     expect(

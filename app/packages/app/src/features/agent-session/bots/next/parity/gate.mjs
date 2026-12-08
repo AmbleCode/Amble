@@ -10,15 +10,17 @@
 //   "shared-owner" needs a proof that the new layout mounts the owner, "layout-independent" needs
 //   neither because nothing about the layout touches the behaviour;
 // - a row that is not "covered" must say what is missing;
+// - "accepted" is a gap the owner has decided to ship with: it says what is missing and records the
+//   decision with its date, and only then stops blocking;
 // - a row may leave the gate only through `outOfGate`, with its reason, and only while the gate
 //   itself proves the reason: for a screen no layout mounts, no source file outside its own folder
 //   imports it, so the day something mounts it the row has to come back;
-// - parity is reached only when every row is covered and every precondition is met.
+// - parity is reached only when every row is covered or accepted and every precondition is met.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-export const STATUSES = ["covered", "partial", "not-covered"];
+export const STATUSES = ["covered", "partial", "not-covered", "accepted"];
 export const BASES = ["new-side", "shared-owner", "layout-independent"];
 
 /** Test locations that count as "the new layout's own tests" for a `new-side` row. */
@@ -84,6 +86,16 @@ function checkBasis(row, errors) {
     errors.push(`${row.id}: shared-owner needs a mount proof`);
 }
 
+function checkDecision(row, errors) {
+  const decided =
+    /^\d{4}-\d{2}-\d{2}$/.test(row.decision?.date ?? "") &&
+    (row.decision?.text ?? "").trim().length > 20;
+  if (row.status === "accepted" && !decided)
+    errors.push(`${row.id}: accepted needs the owner's decision and its date`);
+  if (row.status !== "accepted" && row.decision !== undefined)
+    errors.push(`${row.id}: only an accepted row records a decision`);
+}
+
 function checkRow(manifest, repoRoot, row, errors) {
   const where = row.id;
   if (!STATUSES.includes(row.status)) errors.push(`${where}: unknown status "${row.status}"`);
@@ -101,6 +113,7 @@ function checkRow(manifest, repoRoot, row, errors) {
     errors.push(`${where}: a covered row cannot list what is missing`);
   if (row.status !== "covered" && missing === "")
     errors.push(`${where}: ${row.status} needs a statement of what is missing`);
+  checkDecision(row, errors);
   checkMounts(manifest, repoRoot, row, errors);
   if (row.status === "covered") checkBasis(row, errors);
 }
@@ -211,20 +224,23 @@ export function validate(manifest, repoRoot) {
 }
 
 export function summarize(manifest) {
-  const counts = { covered: 0, partial: 0, "not-covered": 0 };
+  const counts = { covered: 0, partial: 0, "not-covered": 0, accepted: 0 };
   const basis = { "new-side": 0, "shared-owner": 0, "layout-independent": 0 };
   for (const row of manifest.rows) {
     if (row.status in counts) counts[row.status] += 1;
     if (row.status === "covered" && row.basis in basis) basis[row.basis] += 1;
   }
+  const blocking = manifest.rows.filter(
+    (row) => row.status !== "covered" && row.status !== "accepted",
+  );
   const openPreconditions = manifest.preconditions.filter((pre) => !pre.met);
   return {
     total: manifest.rows.length,
     counts,
     basis,
-    blockingRows: manifest.rows.filter((row) => row.status !== "covered").map((row) => row.id),
+    blockingRows: blocking.map((row) => row.id),
     openPreconditions: openPreconditions.map((pre) => pre.id),
-    reached: counts.partial === 0 && counts["not-covered"] === 0 && openPreconditions.length === 0,
+    reached: blocking.length === 0 && openPreconditions.length === 0,
   };
 }
 
@@ -242,14 +258,14 @@ export function renderReport(manifest, errors, date) {
     "",
     `**Verdict: ${sum.reached ? "parity reached" : "NOT at parity"}.**`,
     "",
-    `- Rows: ${sum.total}. Covered ${sum.counts.covered}, partially covered ${sum.counts.partial}, not covered ${sum.counts["not-covered"]}.`,
+    `- Rows: ${sum.total}. Covered ${sum.counts.covered}, partially covered ${sum.counts.partial}, not covered ${sum.counts["not-covered"]}, accepted by the owner ${sum.counts.accepted}.`,
     `- Covered rows by evidence: ${sum.basis["new-side"]} proven by the new layout's own tests, ${sum.basis["shared-owner"]} by a shared owner the new layout mounts, ${sum.basis["layout-independent"]} layout independent.`,
     `- Open preconditions: ${sum.openPreconditions.length === 0 ? "none" : sum.openPreconditions.join(", ")}.`,
     `- Manifest problems: ${errors.length}.`,
     "",
     "## What this gate checks, and what it does not",
     "",
-    "It checks that all 93 plan rows are listed (a row outside the gate is listed with its reason), that every cited test and mount file exists, that a row marked covered names a basis and a proof, and that a row that is not covered says what is missing. It does not run any test. A passing run of the cited tests is the owner's CI result, and no full-suite result with the switch on exists yet.",
+    "It checks that all 93 plan rows are listed (a row outside the gate is listed with its reason), that every cited test and mount file exists, that a row marked covered names a basis and a proof, and that a row that is not covered says what is missing, and that an accepted gap records the owner's decision. It does not run any test. A passing run of the cited tests is the owner's CI result, and no full-suite result with the switch on exists yet.",
     "",
     "## Out of the gate",
     "",
@@ -278,8 +294,19 @@ export function renderReport(manifest, errors, date) {
     "| Row | Behaviour | Status | What is missing |",
     "| --- | --- | --- | --- |",
     ...manifest.rows
-      .filter((row) => row.status !== "covered")
+      .filter((row) => sum.blockingRows.includes(row.id))
       .map((row) => `| ${row.id} | ${cell(row.title)} | ${row.status} | ${cell(row.missing)} |`),
+    "",
+    `## Gaps the owner accepted (${sum.counts.accepted})`,
+    "",
+    "| Row | Behaviour | Decided | Decision | What is not there |",
+    "| --- | --- | --- | --- | --- |",
+    ...manifest.rows
+      .filter((row) => row.status === "accepted")
+      .map(
+        (row) =>
+          `| ${row.id} | ${cell(row.title)} | ${row.decision?.date} | ${cell(row.decision?.text)} | ${cell(row.missing)} |`,
+      ),
     "",
     "## Every row",
     "",

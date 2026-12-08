@@ -33,7 +33,7 @@ async function run(verdict: "run" | "ordinary") {
     agentStorage,
     providerSnapshotManager: {},
   } as unknown as ScheduleServiceOptions);
-  service.setSongAdmission(async () => verdict);
+  service.setBotAdmission(async () => verdict);
   onTestFinished(async () => {
     await service.stop();
     await agentStorage.flush();

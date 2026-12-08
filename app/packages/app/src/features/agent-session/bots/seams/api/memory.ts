@@ -3,7 +3,7 @@
 // it belongs to (`formedByBotId`). A memory is changed or removed where it is kept, against the
 // revision that was read, as Amble's memory page does. A new one is written only inside a scope:
 // it belongs to one Bot, which the place that names the scope has chosen.
-import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import type {
   ListMemoriesParams,
   Memory,
@@ -39,7 +39,7 @@ export function memoryScope(): string | null {
   return scopedBotId;
 }
 
-function memoryOf(memory: SongSpecialistMemory, botId: string): Memory {
+function memoryOf(memory: BotSpecialistMemory, botId: string): Memory {
   const at = iso(memory.updatedAt) ?? new Date(0).toISOString();
   const byPerson = memory.origin.method === "explicit-save";
   return {
@@ -67,7 +67,7 @@ export async function listMemories(
   _personId: string,
   params?: ListMemoriesParams,
 ): Promise<MemoryPage> {
-  if (!hostFeature("songKnowledge")) return { memories: [], nextCursor: null };
+  if (!hostFeature("botKnowledge")) return { memories: [], nextCursor: null };
   const { document } = await readBotsDocument();
   const memories: Memory[] = [];
   const scope = scopedBotId;
@@ -75,7 +75,7 @@ export async function listMemories(
     if (scope && bot.id !== scope) continue;
     const agentId = boundAgentOf(document, bot.id);
     if (!agentId) continue;
-    const result = await askHost((client) => client.songKnowledge({ action: "snapshot", agentId }));
+    const result = await askHost((client) => client.botKnowledge({ action: "snapshot", agentId }));
     if (result.type !== "snapshot") continue;
     for (const memory of result.snapshot.memories) {
       if (!memory.deleted) memories.push(memoryOf(memory, bot.id));
@@ -89,14 +89,14 @@ export async function listMemories(
 async function findMemory(
   memoryId: string,
   host: SeamHost,
-): Promise<{ memory: SongSpecialistMemory; agentId: string; botId: string }> {
-  if (hostFeature("songKnowledge")) {
+): Promise<{ memory: BotSpecialistMemory; agentId: string; botId: string }> {
+  if (hostFeature("botKnowledge")) {
     const { document } = await readBotsDocument(host);
     for (const bot of document.bots) {
       const agentId = boundAgentOf(document, bot.id);
       if (!agentId) continue;
       const result = await askHost(
-        (client) => client.songKnowledge({ action: "snapshot", agentId }),
+        (client) => client.botKnowledge({ action: "snapshot", agentId }),
         host,
       );
       if (result.type !== "snapshot") continue;
@@ -118,9 +118,9 @@ export async function updateMemory(
   const host = requireHost();
   const { memory, agentId, botId } = await findMemory(memoryId, host);
   const result = await sendToHost(
-    "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+    "BOT_KNOWLEDGE_OUTCOME_UNKNOWN",
     (client) =>
-      client.songKnowledge({
+      client.botKnowledge({
         action: "save_memory",
         agentId,
         memoryId,
@@ -132,7 +132,7 @@ export async function updateMemory(
     host,
   );
   if (result.type !== "memory") {
-    throw new ApiError("The memory could not be saved.", 409, "SONG_KNOWLEDGE_CONFLICT");
+    throw new ApiError("The memory could not be saved.", 409, "BOT_KNOWLEDGE_CONFLICT");
   }
   return memoryOf(result.memory, botId);
 }
@@ -146,9 +146,9 @@ export async function deleteMemory(
   const host = requireHost();
   const { memory, agentId } = await findMemory(memoryId, host);
   await sendToHost(
-    "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+    "BOT_KNOWLEDGE_OUTCOME_UNKNOWN",
     (client) =>
-      client.songKnowledge({
+      client.botKnowledge({
         action: "delete_memory",
         agentId,
         memoryId,
@@ -188,7 +188,7 @@ export async function createMemory(
     );
   }
   const host = requireHost();
-  if (!hostFeature("songKnowledge")) throw notAvailable("Memory on this computer");
+  if (!hostFeature("botKnowledge")) throw notAvailable("Memory on this computer");
   const { document } = await readBotsDocument(host);
   if (!document.bots.some((bot) => bot.id === botId)) throw botNotFound(botId);
   const agentId = boundAgentOf(document, botId);
@@ -203,9 +203,9 @@ export async function createMemory(
   const memoryId = unknownCreates.get(key) ?? newId();
   unknownCreates.set(key, memoryId);
   const result = await sendToHost(
-    "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+    "BOT_KNOWLEDGE_OUTCOME_UNKNOWN",
     (client) =>
-      client.songKnowledge({
+      client.botKnowledge({
         action: "save_memory",
         agentId,
         memoryId,
@@ -217,7 +217,7 @@ export async function createMemory(
     host,
   );
   if (result.type !== "memory") {
-    throw new ApiError("The memory could not be saved.", 409, "SONG_KNOWLEDGE_CONFLICT");
+    throw new ApiError("The memory could not be saved.", 409, "BOT_KNOWLEDGE_CONFLICT");
   }
   unknownCreates.delete(key);
   return memoryOf(result.memory, botId);

@@ -52,7 +52,8 @@ describe("bot write guard for <workspace>/.lyre", () => {
     await denied("notes/../.amble/store/x");
     await denied("  .amble/store/x");
     await denied(".AMBLE/store/x");
-    await denied(".amble./store/x");
+    // NTFS drops the trailing dot; POSIX treats `.amble.` as a different directory.
+    if (windows) await denied(".amble./store/x");
   });
 
   test("denies case variants of .lyre", async () => {

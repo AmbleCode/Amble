@@ -35,7 +35,7 @@ vi.mock("react-native-svg", async () => {
   );
   const components = Object.fromEntries(entries);
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  // The global alias points react-native-svg at this file, so a plain import here resolves back
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
   // to this mock and never settles; read the real stand-in instead.
   const stub = await vi.importActual<Record<string, unknown>>(
     "../../../../../test-stubs/react-native-svg",
@@ -254,14 +254,14 @@ test("Project settings keep assignments, Spaces, drafts and removal after the ro
       .element(page.getByRole("textbox", { name: "Bots project name", exact: true }))
       .toBeVisible();
     await expect.element(page.getByText("Org chart", { exact: true })).toBeVisible();
-    await expect.element(page.getByTestId("song-project-org-coordinator")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-org-coordinator")).toBeVisible();
     await click("Add bots");
-    await expect.element(page.getByTestId("song-project-picker-bot-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-picker-bot-writer")).toBeVisible();
     await expect.element(page.getByText("Keep instructions", { exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "Writer", exact: true }).click();
     await page.getByRole("checkbox", { name: "Researcher", exact: true }).click();
     await click("Done");
-    await expect.element(page.getByTestId("song-project-org-bot-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-org-bot-writer")).toBeVisible();
     await click("Bot actions: Writer");
     await page.getByRole("menuitem", { name: "Edit Writer role", exact: true }).click();
     expect(editDot).toHaveBeenCalledWith("writer");
@@ -314,7 +314,7 @@ test("Project settings keep assignments, Spaces, drafts and removal after the ro
     expect(board.data.projects).toEqual([]);
     expect(board.data.tasks).toEqual(initial.tasks);
     expect(board.data.chats).toEqual(initial.chats);
-    // A new project makes its own new Space, so it asks first.
+    // A new project makes its own Space, so it asks first; this person says yes.
     confirm.mockResolvedValueOnce(true);
     await click("New project");
     expect(confirm).toHaveBeenLastCalledWith(

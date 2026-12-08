@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-organization",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "774dbb9174d4007e2197b91d06e7e995024f051d125c78ee294596fc8306db19",
+  "kind": "owner-approval",
+  "statedBy": "Jonathan Bakhit",
+  "recordedOn": "2026-12-06",
+  "statement": "all of them are fine to release",
+  "ownerReportedTrying": "none of the external parts",
+  "notLookedAt": [
+    "running it with an agent provider that has Amble tools enabled"
+  ],
+  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+}

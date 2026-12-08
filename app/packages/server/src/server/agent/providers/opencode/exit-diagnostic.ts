@@ -17,7 +17,7 @@ export function appendOutputTail(current: string, chunk: string): string {
  * so unrelated stderr cannot trigger an account switch or leak a credential.
  */
 export function openCodeExitAccountDiagnostic(tail: string): string | undefined {
-  const lines = tail.slice(-RECENT_WINDOW).split(/\r?\n/).reverse();
+  const lines = tail.slice(-RECENT_WINDOW).split(/\r?\n/).toReversed();
   for (const line of lines) {
     const text = line.trim();
     if (!text || !classifyProviderAccountFailure(text)) continue;

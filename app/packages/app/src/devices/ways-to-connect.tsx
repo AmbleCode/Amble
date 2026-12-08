@@ -7,15 +7,27 @@ import { useConnectMethodRows } from "@/features/pairing/connect-methods";
 import { PairDeviceModal } from "./pair-device-modal";
 import { CONNECTIVITY_DOCS_URL } from "./pair-device-section";
 
+export interface WaysToConnectProps {
+  serverId: string;
+  /** When provided, tapping Relay delegates to the caller (e.g., to advance inside an existing sheet) instead of opening a stacked modal. */
+  onOpenRelay?: () => void;
+}
+
 /**
  * The ways to connect: Relay, which pairs through a sheet, and Amble's Add connection methods.
  * The Tailscale switch is left out: it opens a raw TCP listener, which Amble does not allow.
  */
-export function WaysToConnect({ serverId }: { serverId: string }) {
+export function WaysToConnect({ serverId, onOpenRelay }: WaysToConnectProps) {
   const { t } = useTranslation();
   const [pairing, setPairing] = useState(false);
   const methodRows = useConnectMethodRows();
-  const openPairing = useCallback(() => setPairing(true), []);
+  const openPairing = useCallback(() => {
+    if (onOpenRelay) {
+      onOpenRelay();
+      return;
+    }
+    setPairing(true);
+  }, [onOpenRelay]);
   const closePairing = useCallback(() => setPairing(false), []);
   const docsLink = useMemo(
     () => ({
@@ -33,12 +45,14 @@ export function WaysToConnect({ serverId }: { serverId: string }) {
         <RelaySetupRow serverId={serverId} onPress={openPairing} testID="devices-relay" />
         {methodRows}
       </SettingsCard>
-      <PairDeviceModal
-        serverId={serverId}
-        visible={pairing}
-        onClose={closePairing}
-        testID="devices-relay-pairing"
-      />
+      {onOpenRelay ? null : (
+        <PairDeviceModal
+          serverId={serverId}
+          visible={pairing}
+          onClose={closePairing}
+          testID="devices-relay-pairing"
+        />
+      )}
     </SettingsSection>
   );
 }

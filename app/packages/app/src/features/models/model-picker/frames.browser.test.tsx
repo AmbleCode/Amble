@@ -102,6 +102,9 @@ vi.mock("@/agent-profiles", () => ({
 
 vi.mock("@/features/connections/direct-provider-connections", async () => ({
   ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+  // Pure source helpers the model entries read from the barrel.
+  ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
+  ...(await import("@/features/connections/direct-provider-connections/key-sources")),
   useCreateProviderConnection: () => undefined,
 }));
 

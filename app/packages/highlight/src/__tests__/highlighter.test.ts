@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Shell/console regressions contain Apache-2.0 work by keefeere. Modified by Amble.
 import { describe, it, expect, vi } from "vitest";
-import { setImmediate } from "node:timers/promises";
-import { highlightCodeWithBudget, HIGHLIGHT_MAX_SOURCE_BYTES } from "../budgeted-highlighter.js";
+
 import type { HighlightToken } from "../types.js";
 import { highlightCode, highlightCodeInSteps, highlightLine } from "../highlighter.js";
 import { getParserForFile } from "../parsers.js";

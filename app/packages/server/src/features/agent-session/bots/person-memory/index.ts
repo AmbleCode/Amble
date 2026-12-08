@@ -1,7 +1,4 @@
-import type {
-  SongKnowledgeResult,
-  SongPersonMemoryRequest,
-} from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeResult, BotPersonMemoryRequest } from "@getpaseo/protocol/bot-knowledge";
 import {
   OWNER_FACT_PROJECT,
   UserProfileMemory,
@@ -14,7 +11,7 @@ import {
 } from "../../../knowledge-and-memory/project-lessons/index.js";
 import { BotsKnowledgeError, type BotsKnowledgeFailure } from "../knowledge/contracts.js";
 
-type PersonFactsResult = Extract<SongKnowledgeResult, { type: "person-facts" }>;
+type PersonFactsResult = Extract<BotKnowledgeResult, { type: "person-facts" }>;
 
 /** The delivered person-level text is bounded on its own, like a Bot's own memory text. */
 export const MAX_PERSON_FACTS_BYTES = 8192;
@@ -46,16 +43,16 @@ export function renderPersonFactsText(entries: Pick<MemoryEntry, "text">[]): {
 }
 
 const FAILURES: Partial<Record<string, BotsKnowledgeFailure>> = {
-  DENIED: "SONG_KNOWLEDGE_DENIED",
-  CONFLICT: "SONG_KNOWLEDGE_CONFLICT",
-  LIMIT: "SONG_KNOWLEDGE_LIMIT",
-  INVALID: "SONG_KNOWLEDGE_INVALID",
-  CANCELLED: "SONG_KNOWLEDGE_CANCELLED",
+  DENIED: "BOT_KNOWLEDGE_DENIED",
+  CONFLICT: "BOT_KNOWLEDGE_CONFLICT",
+  LIMIT: "BOT_KNOWLEDGE_LIMIT",
+  INVALID: "BOT_KNOWLEDGE_INVALID",
+  CANCELLED: "BOT_KNOWLEDGE_CANCELLED",
 };
 function toFailure(error: unknown): Error {
   if (error instanceof BotsKnowledgeError) return error;
   return new BotsKnowledgeError(
-    (error instanceof AgentMemoryError && FAILURES[error.code]) || "SONG_KNOWLEDGE_UNAVAILABLE",
+    (error instanceof AgentMemoryError && FAILURES[error.code]) || "BOT_KNOWLEDGE_UNAVAILABLE",
   );
 }
 const firstLine = (text: string) => text.trim().split(/\r?\n/, 1)[0]!.trim().slice(0, 120);
@@ -101,7 +98,7 @@ export function createPersonMemory(deps: {
     /** Owner session only: the caller's `authorize` is the session's own owner check. */
     async execute(
       session: { authorize(): Promise<boolean> },
-      request: SongPersonMemoryRequest,
+      request: BotPersonMemoryRequest,
     ): Promise<PersonFactsResult> {
       try {
         const access = accessFor(() => session.authorize());

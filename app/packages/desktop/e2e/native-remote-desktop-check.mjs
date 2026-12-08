@@ -108,6 +108,8 @@ export async function runNativeDesktopCheck(input, chromium) {
   const browser = await chromium.connectOverCDP(input.cdp, { timeout: 10_000 });
   let stage = "viewer";
   let ownedPage = null;
+  let failure = null;
+  let result = null;
   try {
     const candidates = browser.contexts().flatMap((context) => context.pages());
     const pages = candidates.filter((page) => page.url() === input.viewerUrl);
@@ -168,7 +170,7 @@ export async function runNativeDesktopCheck(input, chromium) {
       frameMatches(deniedFrame?.samples, palette[3])
     )
       throw new Error("TEST_VIEW_ONLY_INPUT_LEAK");
-    return {
+    result = {
       status: "pass",
       code: "NATIVE_DESKTOP_ACCEPTED",
       stage: "complete",
@@ -187,7 +189,7 @@ export async function runNativeDesktopCheck(input, chromium) {
     };
   } catch (error) {
     error.testStage = stage;
-    throw error;
+    failure = error;
   } finally {
     try {
       if (ownedPage) {
@@ -200,11 +202,15 @@ export async function runNativeDesktopCheck(input, chromium) {
         );
       }
     } catch {
-      throw Object.assign(new Error("TEST_SESSION_CLEANUP_FAILED"), { testStage: "cleanup" });
+      failure = Object.assign(new Error("TEST_SESSION_CLEANUP_FAILED"), {
+        testStage: "cleanup",
+      });
     } finally {
       await browser.close();
     }
   }
+  if (failure) throw failure;
+  return result;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

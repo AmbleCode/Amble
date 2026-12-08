@@ -68,13 +68,13 @@ async function mount(node: React.ReactNode) {
 
 function client(overrides: Partial<BotsHermesClient> = {}): BotsHermesClient {
   return {
-    songBotCheckpoints: vi.fn(async () => {
+    botCheckpoints: vi.fn(async () => {
       throw new Error("unused");
     }),
-    songBotCurator: vi.fn(async () => {
+    botCurator: vi.fn(async () => {
       throw new Error("unused");
     }),
-    songBotImport: vi.fn(async () => {
+    botImport: vi.fn(async () => {
       throw new Error("unused");
     }),
     ...overrides,
@@ -82,7 +82,7 @@ function client(overrides: Partial<BotsHermesClient> = {}): BotsHermesClient {
 }
 
 test("Import preview shows a paused draft, lists excluded credential-looking files and creates nothing", async () => {
-  const songBotImport = vi.fn(async () => ({
+  const botImport = vi.fn(async () => ({
     type: "draft" as const,
     draft: {
       name: "Researcher",
@@ -94,16 +94,16 @@ test("Import preview shows a paused draft, lists excluded credential-looking fil
       excluded: [{ name: ".env", reason: "credential_looking_filename" as const }],
     },
   }));
-  const fake = client({ songBotImport });
+  const fake = client({ botImport });
   const container = await mount(<BotImportPanel client={fake} />);
   // Nothing typed: the panel says so and never asks the computer.
   await page.getByTestId("bot-import-preview").click();
   await expect.element(page.getByText("botImport.empty")).toBeVisible();
-  expect(songBotImport).not.toHaveBeenCalled();
+  expect(botImport).not.toHaveBeenCalled();
 
   await page.getByTestId("bot-import-json").fill('{"name":"Researcher"}');
   await page.getByTestId("bot-import-preview").click();
-  expect(songBotImport).toHaveBeenCalledWith({ action: "preview", json: '{"name":"Researcher"}' });
+  expect(botImport).toHaveBeenCalledWith({ action: "preview", json: '{"name":"Researcher"}' });
   await expect.element(page.getByText("Researcher", { exact: true })).toBeVisible();
   await expect.element(page.getByText("botImport.paused:1")).toBeVisible();
   await expect.element(page.getByText("botImport.excluded:1")).toBeVisible();
@@ -112,13 +112,13 @@ test("Import preview shows a paused draft, lists excluded credential-looking fil
   expect(container.textContent).toContain("notes.md");
   expect(container.textContent).not.toContain(".env");
   // Preview is the only request: no create, schedule, skill or grant call exists on this panel.
-  expect(songBotImport).toHaveBeenCalledTimes(1);
+  expect(botImport).toHaveBeenCalledTimes(1);
 });
 
 test("Import preview reports an unreadable package", async () => {
   const fake = client({
-    songBotImport: vi.fn(async () => {
-      throw new Error("SONG_BOT_IMPORT_INVALID");
+    botImport: vi.fn(async () => {
+      throw new Error("BOT_IMPORT_INVALID");
     }),
   });
   await mount(<BotImportPanel client={fake} />);
@@ -137,7 +137,7 @@ test("a checkpoint restores only after Show, Restore and a second confirmation",
     bytes: 10,
   };
   const calls: string[] = [];
-  const songBotCheckpoints = vi.fn(async (request: { action: string }) => {
+  const botCheckpoints = vi.fn(async (request: { action: string }) => {
     calls.push(request.action);
     switch (request.action) {
       case "get_settings":
@@ -164,10 +164,10 @@ test("a checkpoint restores only after Show, Restore and a second confirmation",
       default:
         throw new Error(request.action);
     }
-  }) as unknown as BotsHermesClient["songBotCheckpoints"];
+  }) as unknown as BotsHermesClient["botCheckpoints"];
   await mount(
     <BotCheckpointsPanel
-      client={client({ songBotCheckpoints })}
+      client={client({ botCheckpoints })}
       bots={[{ agentId: "agent", name: "Writer" }]}
     />,
   );
@@ -183,7 +183,7 @@ test("a checkpoint restores only after Show, Restore and a second confirmation",
   await page.getByTestId("bot-checkpoint-restore-confirm").click();
   await expect.element(page.getByText("botCheckpoints.restored:1")).toBeVisible();
   expect(calls.filter((action) => action === "restore")).toHaveLength(1);
-  expect(songBotCheckpoints).toHaveBeenCalledWith({
+  expect(botCheckpoints).toHaveBeenCalledWith({
     action: "restore",
     botId: "agent",
     checkpointId: "cp-0000001",
@@ -198,7 +198,7 @@ test("checkpoints say so when there is no Bot with a chat on this computer", asy
 
 test("Skill upkeep previews stale skills, pins one, runs only when on, and asks to restore", async () => {
   let pinned = false;
-  const songBotCurator = vi.fn(async (request: { action: string }) => {
+  const botCurator = vi.fn(async (request: { action: string }) => {
     switch (request.action) {
       case "get_settings":
       case "save_settings":
@@ -237,33 +237,33 @@ test("Skill upkeep previews stale skills, pins one, runs only when on, and asks 
       default:
         throw new Error(request.action);
     }
-  }) as unknown as BotsHermesClient["songBotCurator"];
-  await mount(<BotCuratorPanel client={client({ songBotCurator })} />);
+  }) as unknown as BotsHermesClient["botCurator"];
+  await mount(<BotCuratorPanel client={client({ botCurator })} />);
   await expect.element(page.getByText("old-skill", { exact: true })).toBeVisible();
   await expect.element(page.getByText("botCurator.skipped:1")).toBeVisible();
   // Off: the run button is unavailable.
   await expect.element(page.getByTestId("bot-curator-run")).toBeDisabled();
   await page.getByText("botCurator.pin", { exact: true }).click();
-  expect(songBotCurator).toHaveBeenCalledWith(
+  expect(botCurator).toHaveBeenCalledWith(
     expect.objectContaining({ action: "pin", skillName: "old-skill", projectId: "p" }),
   );
   // The computer's answer, read again after the pin, keeps it pinned.
   await expect.element(page.getByText("botCurator.unpin", { exact: true })).toBeVisible();
   await page.getByText("botCurator.restore", { exact: true }).click();
-  expect(songBotCurator).toHaveBeenCalledWith({ action: "request_restore", proposalId: "prop-1" });
+  expect(botCurator).toHaveBeenCalledWith({ action: "request_restore", proposalId: "prop-1" });
   await expect.element(page.getByText("botCurator.restoreQueued")).toBeVisible();
   await userEvent.keyboard("{Escape}");
 });
 
 test("the section shows each panel only for an Owner on a computer that offers it", async () => {
   session.client = client({
-    songBotCheckpoints: vi.fn(async () => ({
+    botCheckpoints: vi.fn(async () => ({
       type: "settings" as const,
       settings: { enabled: false, limits: { maxFiles: 1, maxBytes: 1 } },
-    })) as unknown as BotsHermesClient["songBotCheckpoints"],
+    })) as unknown as BotsHermesClient["botCheckpoints"],
   });
   session.owner = true;
-  session.features = { songBotImport: true };
+  session.features = { botImport: true };
   const container = await mount(<BotsHermesSection serverId="host" bots={[]} />);
   await expect.element(page.getByTestId("bots-hermes-import")).toBeVisible();
   expect(container.querySelector('[data-testid="bots-hermes-checkpoints"]')).toBeNull();
@@ -278,7 +278,7 @@ test("the section shows each panel only for an Owner on a computer that offers i
 
   // A non-Owner never sees them, even on a computer that offers them.
   session.owner = false;
-  session.features = { songBotImport: true, songBotCheckpoints: true, songBotCurator: true };
+  session.features = { botImport: true, botCheckpoints: true, botCurator: true };
   const viewer = await mount(<BotsHermesSection serverId="host" bots={[]} />);
   expect(viewer.textContent).toBe("");
 });

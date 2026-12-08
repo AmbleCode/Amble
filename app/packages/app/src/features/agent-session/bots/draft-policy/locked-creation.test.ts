@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { createLockedBotsCreationLoader } from "./locked-creation";
 import { createBotsDraftPolicyRepository } from "./repository";
 import { createBotsSendReviews } from "./review-repository";
@@ -17,7 +17,7 @@ function memory() {
     },
   };
 }
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft",
   dotId: "dot",
   spaceIds: ["space"],
@@ -64,11 +64,11 @@ test("a retry resends the Bot request the first send locked", async () => {
 
 test("a Bot draft with no locked request is refused, never sent as an ordinary chat", async () => {
   await expect((await setup({ policy: policy(true) }))("draft", "host")).rejects.toThrow(
-    "SONG_CREATION_REVIEW_REQUIRED",
+    "BOT_CREATION_REVIEW_REQUIRED",
   );
   await expect(
     (await setup({ policy: policy(true), locked: false }))("draft", "host"),
-  ).rejects.toThrow("SONG_CREATION_REVIEW_REQUIRED");
+  ).rejects.toThrow("BOT_CREATION_REVIEW_REQUIRED");
 });
 
 test("an ordinary draft and an identity-only Bot draft send no Bot request", async () => {

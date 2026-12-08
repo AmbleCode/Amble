@@ -49,7 +49,7 @@ const SEAMS_FOR_SHARED = new Set([
 const SEAM_BINDINGS = "bindings";
 // Names that only the host side holds. A shared source that spells one is reaching past the seams.
 const HOST_NAMES =
-  /\b(?:DaemonClient|SeamClient|SeamHost|bindSeamHost|currentSeamHost|requireHost|askHost|sendToHost|respondToPermission|songOwnerApprovals|songComputer|songConnections|answeredBy|notePersonPress|pressedByPerson|takePersonPress|spendPersonPress|askToDeleteBot|spendBotDeleteConfirmation)\b|["'](?:decide_action|policy_write)["']/g;
+  /\b(?:DaemonClient|SeamClient|SeamHost|bindSeamHost|currentSeamHost|requireHost|askHost|sendToHost|respondToPermission|botOwnerApprovals|botComputer|botConnections|answeredBy|notePersonPress|pressedByPerson|takePersonPress|spendPersonPress|askToDeleteBot|spendBotDeleteConfirmation)\b|["'](?:decide_action|policy_write)["']/g;
 const DAEMON_CLIENT = /^@getpaseo\/client(?:\/|$)|daemon-client/;
 
 const SPECIFIER_PATTERNS = [
@@ -121,7 +121,16 @@ function boundaryProblems(file: string, source: string): string[] {
     const problem = importProblem(file, specifier);
     return problem ? [`${label}: imports ${specifier} (${problem})`] : [];
   });
-  const names = [...new Set([...source.matchAll(HOST_NAMES)].map((match) => match[0]))].map(
+  // The path of a sibling import is a file name, not a use of the host: a shared model file can
+  // share its name with a host method. The imports themselves are judged above.
+  const code = importSpecifiers(source)
+    .filter((specifier) => specifier.startsWith(".") && isAllowedImport(file, specifier))
+    .reduce(
+      (text, specifier) =>
+        text.replaceAll(`"${specifier}"`, '""').replaceAll(`'${specifier}'`, "''"),
+      source,
+    );
+  const names = [...new Set([...code.matchAll(HOST_NAMES)].map((match) => match[0]))].map(
     (name) => `${label}: names ${name}`,
   );
   return [...imports, ...names];
@@ -140,6 +149,21 @@ describe("shared Bots sources", () => {
       .filter((file) => SOURCE_EXTENSIONS.test(file) && !GUARDS.has(path.basename(file)))
       .flatMap((file) => boundaryProblems(file, readFileSync(file, "utf8")));
     expect(outside).toEqual([]);
+  });
+
+  it("still catch a host name beside an import of a file that shares it", () => {
+    const screen = path.join(BASE, "mobile/app/screen.tsx");
+    const sibling = 'import type { BotComputer } from "./botComputer";';
+    expect(boundaryProblems(screen, sibling)).toEqual([]);
+    expect(boundaryProblems(screen, `${sibling} void raw.botComputer({});`)).toEqual([
+      "mobile/app/screen.tsx: names botComputer",
+    ]);
+    expect(boundaryProblems(screen, 'import { botComputer } from "./botComputer";')).toEqual([
+      "mobile/app/screen.tsx: names botComputer",
+    ]);
+    expect(boundaryProblems(screen, 'void client["botComputer"]({});')).toEqual([
+      "mobile/app/screen.tsx: names botComputer",
+    ]);
   });
 
   it("catch every way a screen could reach the host, as a deliberately bad screen shows", () => {
@@ -165,10 +189,10 @@ describe("shared Bots sources", () => {
         "mobile/app/bad-screen.tsx: names currentSeamHost",
         "mobile/app/bad-screen.tsx: names respondToPermission",
         "mobile/app/bad-screen.tsx: names answeredBy",
-        "mobile/app/bad-screen.tsx: names songOwnerApprovals",
-        "mobile/app/bad-screen.tsx: names songComputer",
+        "mobile/app/bad-screen.tsx: names botOwnerApprovals",
+        "mobile/app/bad-screen.tsx: names botComputer",
         'mobile/app/bad-screen.tsx: names "policy_write"',
-        "mobile/app/bad-screen.tsx: names songConnections",
+        "mobile/app/bad-screen.tsx: names botConnections",
         'mobile/app/bad-screen.tsx: names "decide_action"',
         "mobile/app/bad-screen.tsx: names takePersonPress",
       ].sort(),

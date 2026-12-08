@@ -3,6 +3,7 @@
 // the chat's place while no Bot is open; on a phone its message box leads the Bots tab. The Bot
 // panel opens in the right pane, or in the chat's place where there is none.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -215,19 +216,21 @@ async function mount(
   const openInCurrent = vi.fn();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <SharedScreenTheme>
-          <BotsFrame
-            data={saved()}
-            hostId={null}
-            linkedBotId={null}
-            turnOff={turnOff}
-            openInCurrent={openInCurrent}
-            {...props}
-          />
-        </SharedScreenTheme>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <SharedScreenTheme>
+            <BotsFrame
+              data={saved()}
+              hostId={null}
+              linkedBotId={null}
+              turnOff={turnOff}
+              openInCurrent={openInCurrent}
+              {...props}
+            />
+          </SharedScreenTheme>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {
@@ -275,7 +278,7 @@ describe("the new Bots layout", () => {
       expect(testId("bots-next-frame-medium")).not.toBeNull();
       expect(testId("bots-next-column")).not.toBeNull();
       // No Bot is open, so Home is: the message box, then Needs you.
-      await expect.element(page.getByTestId("song-home-start")).toBeVisible();
+      await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
       expect(testId("bots-next-home")).not.toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
       expect(testId("bots-next-right")).toBeNull();
@@ -296,7 +299,7 @@ describe("the new Bots layout", () => {
       expect(testId("bots-next-column")).not.toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
       const column = testId("bots-next-column")!;
-      expect(column.contains(testId("song-home-start"))).toBe(true);
+      expect(column.contains(testId("bot-home-start"))).toBe(true);
       expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
       // The Chats tab is the shared Chats list (its search field), no longer a placeholder.
@@ -515,14 +518,14 @@ describe("the new Bots layout", () => {
   for (const width of [1440, 390]) {
     it(`${width}px: Home's Continue opens the chosen Bot's chat with the message, sending nothing`, async () => {
       const { openInCurrent } = await mount({}, width);
-      const input = page.getByTestId("song-home-input");
-      await expect.element(page.getByTestId("song-home-continue")).toBeDisabled();
+      const input = page.getByTestId("bot-home-input");
+      await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
       // Nothing is chosen for the person: a message alone does not go anywhere.
       await input.fill("Draft the launch note");
-      await expect.element(page.getByTestId("song-home-continue")).toBeDisabled();
+      await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
       await input.fill("@Writer Draft the launch note");
-      await expect.element(page.getByTestId("song-home-continue")).toBeEnabled();
-      await page.getByTestId("song-home-continue").click();
+      await expect.element(page.getByTestId("bot-home-continue")).toBeEnabled();
+      await page.getByTestId("bot-home-continue").click();
       // The chat opens here, with the message in its composer and nothing sent.
       expect(openInCurrent).not.toHaveBeenCalled();
       await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
@@ -538,7 +541,7 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(testId("bots-next-home")).toBeNull();
     await page.getByTestId("bots-next-open-home").click();
-    await expect.element(page.getByTestId("song-home-start")).toBeVisible();
+    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
     // With no computer that keeps Bots, Home's Needs you says so rather than asking one.
     await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
     await page.getByRole("button", { name: "Back to chat" }).click();

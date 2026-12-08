@@ -4,7 +4,7 @@ Public entry: `index.ts`. Stage 9, ADR-0186. Two Amble-owned pieces that share o
 
 - `roster.ts`: who is in a room, read from the Owner's Bots document (the project's `dotIds` plus `coordinator-<projectId>`), with each
   Bot's own live conversations. An agent whose descriptor label names another Bot is never counted. Membership is a grouping only.
-- `transcript.ts`: the Owner's attributed room transcript behind the optional `song.room-transcript.request`. Owner authority is checked
+- `transcript.ts`: the Owner's attributed room transcript behind the optional `bot.room-transcript.request`. Owner authority is checked
   before the document, before any conversation, and after the reads; each conversation must pass the hand-off tool's authority at the
   start and the end. Bounded window, entries, members and time; one page per request with a cursor; never starts a provider; stored
   nowhere. No Bot tool reaches it.

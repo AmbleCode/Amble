@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chatHistoryTabTargetStorageSchema } from "@/features/conversations/chat-history-source";
+import { chatHistoryTabTargetStorageSchema } from "@/features/conversations/chat-history-source/target";
 import { z } from "zod";
 import type { SplitNode, WorkspaceLayout } from "./workspace-layout-actions";
 

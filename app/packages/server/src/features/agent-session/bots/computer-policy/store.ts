@@ -4,7 +4,7 @@ import path from "node:path";
 import { parseComputerPolicy, type ComputerPolicy } from "./evaluator.js";
 
 export class ComputerPolicyStoreError extends Error {
-  constructor(readonly code: "SONG_COMPUTER_POLICY_UNAVAILABLE" | "SONG_COMPUTER_POLICY_CONFLICT") {
+  constructor(readonly code: "BOT_COMPUTER_POLICY_UNAVAILABLE" | "BOT_COMPUTER_POLICY_CONFLICT") {
     super(code);
     this.name = "ComputerPolicyStoreError";
   }
@@ -15,7 +15,7 @@ export interface ComputerPolicyStore {
   get(agentId: string): Promise<ComputerPolicy | null>;
   /**
    * Replaces the bot's policy and returns it with the next revision. `expectedRevision` makes a
-   * concurrent edit fail with SONG_COMPUTER_POLICY_CONFLICT instead of silently winning.
+   * concurrent edit fail with BOT_COMPUTER_POLICY_CONFLICT instead of silently winning.
    */
   set(
     agentId: string,
@@ -26,7 +26,7 @@ export interface ComputerPolicyStore {
 
 const MAX_BOTS = 512;
 const MAX_BYTES = 4 * 1024 * 1024;
-const unavailable = () => new ComputerPolicyStoreError("SONG_COMPUTER_POLICY_UNAVAILABLE");
+const unavailable = () => new ComputerPolicyStoreError("BOT_COMPUTER_POLICY_UNAVAILABLE");
 
 /**
  * Host-private policy file, `<directory>/policies.json`. COMPAT(botComputerPolicy): added in
@@ -88,7 +88,7 @@ export class FileComputerPolicyStore implements ComputerPolicyStore {
       const all = await this.load();
       const previous = all[agentId];
       if (expectedRevision !== undefined && (previous?.revision ?? 0) !== expectedRevision)
-        throw new ComputerPolicyStoreError("SONG_COMPUTER_POLICY_CONFLICT");
+        throw new ComputerPolicyStoreError("BOT_COMPUTER_POLICY_CONFLICT");
       if (!previous && Object.keys(all).length >= MAX_BOTS) throw unavailable();
       const next = parseComputerPolicy({ ...policy, revision: (previous?.revision ?? 0) + 1 });
       if (!next) throw unavailable();

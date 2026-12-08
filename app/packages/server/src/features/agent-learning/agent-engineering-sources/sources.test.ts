@@ -35,9 +35,13 @@ async function fixture() {
     agentsDir: path.join(root, "agents"),
     claudeDir: path.join(root, "claude"),
     codexDir: path.join(root, "codex"),
+    installDirs: [path.join(root, "agents"), path.join(root, "claude")],
   };
   for (const folder of [
-    ...Object.values(targets),
+    targets.sourceDir,
+    targets.agentsDir,
+    targets.claudeDir,
+    targets.codexDir,
     path.join(workspace, ".agents", "skills", "react"),
     path.join(workspace, "src"),
     path.join(workspace, "docs"),

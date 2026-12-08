@@ -67,7 +67,7 @@ export function useKnowledgeHost({
       await prepareBotsLearningDraft(
         { data: dotsRepository.getSnapshot().data, target, task },
         {
-          saveSong: saveBots,
+          saveBot: saveBots,
           createId: generateDraftId,
           prepareCreation: prepareBotsCreationDraft,
           savePolicy: saveBotsDraftPolicy,
@@ -163,7 +163,7 @@ export function useKnowledgeHost({
             botId: target.agentId,
             draftId,
           });
-          if (!result.teachDraft) throw new Error("SONG_TEACH_DRAFT_NOT_FOUND");
+          if (!result.teachDraft) throw new Error("BOT_TEACH_DRAFT_NOT_FOUND");
           return result.teachDraft;
         },
         delete: async (target, draftId) => {

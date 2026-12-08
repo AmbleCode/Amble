@@ -63,6 +63,7 @@ import type {
   ProviderRefreshContext,
 } from "../agent-sdk-types.js";
 import { buildProviderRegistry } from "../provider-registry.js";
+import { reloadProviderHistory } from "../test-utils/provider-history-reload.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { buildStringCommandShellInvocation } from "../../../utils/string-command-shell.js";
 import { asInternals } from "../../test-utils/class-mocks.js";
@@ -3580,6 +3581,92 @@ describe("ACPAgentSession", () => {
     expect(asInternals<ACPSessionInternals>(session).acpMcpServers()).toEqual([]);
   });
 
+  test("gates HTTP MCP servers and supportsHttpMcpServers on agentCapabilities.mcpCapabilities.http without breaking stdio MCP", async () => {
+    const newSession = vi.fn().mockResolvedValue({
+      sessionId: "acp-http-cap-session",
+      modes: null,
+      models: null,
+      configOptions: [],
+    });
+
+    class CapabilityTestSession extends ACPAgentSession {
+      constructor(
+        private readonly httpCap: boolean | undefined,
+        config: AgentSessionConfig,
+      ) {
+        super(config, {
+          provider: "test-acp",
+          logger: createTestLogger(),
+          defaultCommand: ["test-acp", "serve"],
+          defaultModes: [],
+          capabilities: {
+            supportsStreaming: true,
+            supportsSessionPersistence: true,
+            supportsDynamicModes: true,
+            supportsMcpServers: true,
+            supportsReasoningStream: true,
+            supportsToolInvocations: true,
+          },
+        });
+      }
+
+      protected override async spawnProcess(): Promise<SpawnedACPProcess> {
+        return {
+          child: createProbeChildStub(),
+          connection: {
+            newSession,
+          } as unknown as ClientSideConnection,
+          initialize: {
+            protocolVersion: PROTOCOL_VERSION,
+            agentCapabilities:
+              this.httpCap === undefined ? {} : { mcpCapabilities: { http: this.httpCap } },
+          },
+        };
+      }
+    }
+
+    const mcpServers: AgentSessionConfig["mcpServers"] = {
+      paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1" },
+      local: { type: "stdio", command: "node", args: ["mcp.js"] },
+    };
+
+    const unsupported = new CapabilityTestSession(false, {
+      provider: "test-acp",
+      cwd: "/tmp/paseo-acp-test",
+      mcpServers,
+    });
+    await unsupported.initializeNewSession();
+
+    expect(unsupported.capabilities.supportsMcpServers).toBe(true);
+    expect(unsupported.capabilities.supportsHttpMcpServers).toBe(false);
+    expect(newSession).toHaveBeenLastCalledWith({
+      cwd: "/tmp/paseo-acp-test",
+      mcpServers: [{ name: "local", command: "node", args: ["mcp.js"], env: [] }],
+    });
+
+    const supported = new CapabilityTestSession(true, {
+      provider: "test-acp",
+      cwd: "/tmp/paseo-acp-test",
+      mcpServers,
+    });
+    await supported.initializeNewSession();
+
+    expect(supported.capabilities.supportsMcpServers).toBe(true);
+    expect(supported.capabilities.supportsHttpMcpServers).toBe(true);
+    expect(newSession).toHaveBeenLastCalledWith({
+      cwd: "/tmp/paseo-acp-test",
+      mcpServers: [
+        {
+          type: "http",
+          name: "paseo",
+          url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+          headers: [],
+        },
+        { name: "local", command: "node", args: ["mcp.js"], env: [] },
+      ],
+    });
+  });
+
   test("summarizes JSON-RPC error details without stringifying objects", () => {
     const summary = summarizeACPRequestError(
       new RequestError(-32603, "Internal error", {
@@ -5208,6 +5295,54 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
     ]);
   });
 
+  test("reload picks up a new turn when the agent replays prompts without message ids", async () => {
+    const replayOf = async (turns: ReadonlyArray<readonly [string, string]>) => {
+      let session!: ACPAgentSession;
+      const loadSession = async () => {
+        for (const [question, answer] of turns) {
+          await session.sessionUpdate({
+            sessionId: "session-1",
+            update: {
+              sessionUpdate: "user_message_chunk",
+              content: { type: "text", text: question },
+            } as SessionUpdate,
+          });
+          await session.sessionUpdate({
+            sessionId: "session-1",
+            update: {
+              sessionUpdate: "agent_message_chunk",
+              content: { type: "text", text: answer },
+            } as SessionUpdate,
+          });
+        }
+        return { sessionId: "session-1", modes: null, models: null, configOptions: [] };
+      };
+      ({ session } = makeTestSession({
+        capabilities: { loadSession: true },
+        handle: { sessionId: "session-1", provider: "test-acp" },
+        loadSession,
+      }));
+      await session.initializeResumedSession();
+      const history: AgentStreamEvent[] = [];
+      for await (const event of session.streamHistory()) history.push(event);
+      return history;
+    };
+    const before = [
+      ["first", "one"],
+      ["second", "two"],
+    ] as const;
+
+    const reload = await reloadProviderHistory(
+      await replayOf(before),
+      await replayOf([...before, ["third", "three"]]),
+    );
+
+    expect(reload.result).toBe("appended");
+    expect(
+      reload.items.flatMap((item) => (item.type === "user_message" ? [item.messageId] : [])),
+    ).toEqual(["session-1:prompt:0", "session-1:prompt:1", "session-1:prompt:2"]);
+  });
+
   test("coalesces an ID-less text and image user message during loadSession replay", async () => {
     let session!: ACPAgentSession;
     const loadSession = async () => {
@@ -5256,7 +5391,8 @@ describe("ACP session/load invariant — cwd and mcpServers always passed", () =
       {
         type: "timeline",
         provider: session.provider,
-        item: { type: "user_message", text: "hey[image]" },
+        // Named by its place in the replay so provider-history sync can match it.
+        item: { type: "user_message", text: "hey[image]", messageId: "session-1:prompt:0" },
       },
       {
         type: "timeline",
@@ -6061,7 +6197,8 @@ describe("ACPAgentSession interrupt settlement and hung-cancel retirement (#3256
       resumeMode: "load",
       responsiveDelayMs: 60,
     });
-    const session = createLiveSession(dir, scriptPath, { interruptGraceMs: 500 });
+    // The default grace: a short one expires on a slow runner and retires the child under test.
+    const session = createLiveSession(dir, scriptPath);
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
 

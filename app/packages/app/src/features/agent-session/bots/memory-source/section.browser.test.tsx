@@ -3,15 +3,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongBotMemorySourceRequest,
-  SongBotMemorySourceResult,
-  SongBotMemorySourceView,
-} from "@getpaseo/protocol/song-bot-memory-source";
+  BotMemorySourceRequest,
+  BotMemorySourceResult,
+  BotMemorySourceView,
+} from "@getpaseo/protocol/bot-memory-source";
 import type {
-  SongConnectionCatalog,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionCatalog,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { BotAppMemorySection } from "./section";
@@ -43,7 +43,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 
 const target = { serverId: "host", agentId: "agent", workspaceId: "workspace", dotId: "dot" };
-const catalog: SongConnectionCatalog = {
+const catalog: BotConnectionCatalog = {
   serverName: "mail",
   revision: 3,
   configRevision: "a".repeat(64),
@@ -53,7 +53,7 @@ const catalog: SongConnectionCatalog = {
   tools: [],
   resources: [{ uri: "mail://inbox", name: "Inbox", enabled: true }],
 };
-function view(patch: Partial<SongBotMemorySourceView> = {}): SongBotMemorySourceView {
+function view(patch: Partial<BotMemorySourceView> = {}): BotMemorySourceView {
   return {
     agentId: "agent",
     serverName: "mail",
@@ -69,27 +69,24 @@ function view(patch: Partial<SongBotMemorySourceView> = {}): SongBotMemorySource
     ...patch,
   };
 }
-const result = (source: SongBotMemorySourceView | null): SongBotMemorySourceResult => ({
+const result = (source: BotMemorySourceView | null): BotMemorySourceResult => ({
   type: "source",
   source,
 });
 
 let root: Root;
 let container: HTMLDivElement;
-type Request = (
-  serverId: string,
-  value: SongBotMemorySourceRequest,
-) => Promise<SongBotMemorySourceResult>;
+type Request = (serverId: string, value: BotMemorySourceRequest) => Promise<BotMemorySourceResult>;
 type Connections = (
   serverId: string,
-  value: SongConnectionsRequest,
-) => Promise<SongConnectionsResult>;
+  value: BotConnectionsRequest,
+) => Promise<BotConnectionsResult>;
 const request = vi.fn<Request>();
 const connections = vi.fn<Connections>();
 const confirm = vi.fn(async () => true);
 const ports = { supports: () => true, request, connections };
 
-async function show(shown: SongConnectionCatalog | null = catalog) {
+async function show(shown: BotConnectionCatalog | null = catalog) {
   await act(async () =>
     root.render(
       <BotAppMemorySection

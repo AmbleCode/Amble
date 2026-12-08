@@ -14,9 +14,9 @@ import { ApiError, declined, notAvailable } from "../errors";
 import { currentSeamHost, requireHost, sendToHost, type SeamAgent, type SeamRoom } from "../host";
 import { principal } from "../principal";
 import { roomConversationId, roomProjectOf } from "../room-id";
-import { chatAgentOnHost, page, readBotsDocument, type SongChat } from "./shared";
+import { chatAgentOnHost, page, readBotsDocument, type BotChat } from "./shared";
 
-function summaryOf(chat: SongChat, agent: SeamAgent | undefined): ConversationSummary {
+function summaryOf(chat: BotChat, agent: SeamAgent | undefined): ConversationSummary {
   const createdAt = new Date(chat.createdAt).toISOString();
   return {
     id: chat.draftId,

@@ -56,6 +56,13 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
   useEffect(() => {
     if (supported && online) void refresh();
   }, [refresh, supported, online]);
+  const options = useMemo(
+    () => [
+      { id: "none", value: "", label: "General chat (no project)" },
+      ...projects.map((project) => ({ id: project.id, value: project.id, label: project.name })),
+    ],
+    [projects],
+  );
   if (!supported || !client) return null;
 
   const save = async (enabled: boolean) => {
@@ -94,13 +101,6 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
       setBusy(false);
     }
   };
-  const options = useMemo(
-    () => [
-      { id: "none", value: "", label: "General chat (no project)" },
-      ...projects.map((project) => ({ id: project.id, value: project.id, label: project.name })),
-    ],
-    [projects],
-  );
   return (
     <SettingsCard>
       <SettingsRow

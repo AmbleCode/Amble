@@ -139,11 +139,13 @@ export class StartupCleanupOwner {
         if (this.entries.get(entry.key) === entry) this.entries.delete(entry.key);
         // Retain a weak tombstone: a late factory result from this retired
         // generation must still fail registration after its native key is freed.
+        return undefined;
       },
       () => {
         // Failed closure keeps its exact session and identity. A subsequent
         // attempt retries this closure before it can reserve a replacement.
         entry.closing = undefined;
+        return undefined;
       },
     );
     entry.closing = operation;

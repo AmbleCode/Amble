@@ -46,7 +46,7 @@ import * as teams from "./api/teams";
 import { authClient } from "./auth";
 import { loadApprovalInbox, loadApprovalSettings } from "./barrel";
 import { ApiError } from "./errors";
-import { changeBotsDocument, type SongChat } from "./api/shared";
+import { changeBotsDocument, type BotChat } from "./api/shared";
 import * as approvalBindings from "./bindings/approvals";
 import * as botBindings from "./bindings/bots";
 import {
@@ -55,6 +55,7 @@ import {
   type SeamClient,
   type SeamHost,
   type SeamQuestion,
+  type SeamRequest,
 } from "./host";
 import {
   askToDeleteBot,
@@ -213,13 +214,14 @@ interface PendingRequest {
 interface FakeOptions {
   permissions?: string[];
   questions?: SeamQuestion[];
+  requests?: SeamRequest[];
   /** What the host lists as pending; by default each question above, as a question. */
   pending?: PendingRequest[];
   removeBot?: SeamHost["removeBot"];
   /** The frame's naming of the Bot New Bot started. */
   nameNewBot?: SeamHost["nameNewBot"];
   /** More chats in the host's Bots document. */
-  chats?: SongChat[];
+  chats?: BotChat[];
   serverId?: string;
   /** The owner approvals the host lists, in place of the usual two. */
   approvals?: unknown[];
@@ -260,9 +262,9 @@ function fakeHost(options: FakeOptions = {}) {
     getLastServerInfoMessage: () => ({
       permissions: options.permissions ?? ["daemon.manage", "automation.manage", "workspace.write"],
       features: options.features ?? {
-        songOwnerApprovals: true,
-        songKnowledge: true,
-        songRuntime: true,
+        botOwnerApprovals: true,
+        botKnowledge: true,
+        botRuntime: true,
       },
     }),
     fetchAgent: vi.fn(
@@ -275,9 +277,9 @@ function fakeHost(options: FakeOptions = {}) {
         },
       })),
     ),
-    songBots: vi.fn(
+    bots: vi.fn(
       record(
-        "songBots",
+        "bots",
         async (request: { action: string; expectedGeneration?: number; document?: unknown }) => {
           if (request.action === "save") {
             if (request.expectedGeneration !== generation) return { type: "conflict", generation };
@@ -288,17 +290,17 @@ function fakeHost(options: FakeOptions = {}) {
         },
       ),
     ),
-    songOwnerApprovals: vi.fn(
-      record("songOwnerApprovals", async (request: { action: string; decision?: string }) => ({
+    botOwnerApprovals: vi.fn(
+      record("botOwnerApprovals", async (request: { action: string; decision?: string }) => ({
         approvals: request.action === "list" ? (options.approvals ?? APPROVAL_ROWS) : [],
         outcome: outcomeOf(request),
       })),
     ),
-    songRuntime: vi.fn(
-      record("songRuntime", async () => ({ durability: "confirmed", enrollment: null })),
+    botRuntime: vi.fn(
+      record("botRuntime", async () => ({ durability: "confirmed", enrollment: null })),
     ),
-    songKnowledge: vi.fn(
-      record("songKnowledge", async (request: { action: string; agentId: string }) => {
+    botKnowledge: vi.fn(
+      record("botKnowledge", async (request: { action: string; agentId: string }) => {
         if (request.action === "list_skills") {
           return {
             type: "skills",
@@ -431,12 +433,13 @@ function fakeHost(options: FakeOptions = {}) {
     client: client as unknown as SeamClient,
     agents: () => [],
     questions: () => options.questions ?? [],
+    requests: () => options.requests ?? [],
     ...(options.removeBot ? { removeBot: options.removeBot } : {}),
     ...(options.nameNewBot ? { nameNewBot: options.nameNewBot } : {}),
   };
   bindSeamHost(host);
   const saved = () =>
-    sent.filter(([method, request]) => method === "songBots" && hasAction(request, "save"));
+    sent.filter(([method, request]) => method === "bots" && hasAction(request, "save"));
   return { client, sent, saved, current: () => current, host };
 }
 
@@ -520,7 +523,7 @@ describe("approvals", () => {
     );
     expect(decided).toMatchObject({ id: "owner:a2", status: "approved", decision: "allow_always" });
     // The wider answer goes to the owner that asked, as that answer: no rule, grant or policy.
-    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(changes(sent)).toEqual(["botOwnerApprovals:decide"]);
     expect(sent.at(-1)?.[1]).toEqual({
       action: "decide",
       approvalId: "a2",
@@ -565,7 +568,7 @@ describe("approvals", () => {
       approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, press()),
     ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
     expect(approvals.offeredDecisions("owner:a1")).toEqual([]);
-    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(changes(sent)).toEqual(["botOwnerApprovals:decide"]);
   });
 
   it("never sends Allow once for an approval the host gave no Allow once", async () => {
@@ -603,7 +606,7 @@ describe("approvals", () => {
     // Inside its own handler, the press still answers.
     notePersonPress();
     await approvalBindings.decideApproval("", "me", "owner:a1", { decision: "deny" });
-    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(changes(sent)).toEqual(["botOwnerApprovals:decide"]);
   });
 
   it("answer nothing while reading the inbox, the attention list or the settings", async () => {
@@ -666,6 +669,36 @@ describe("approvals", () => {
       approvals.respondToQuestion("", "me", "gone", { response: "x" }, press()),
     ).rejects.toMatchObject({ status: 404 });
     expect(changes(sent)).toEqual(["respondToPermission", "respondToPermission"]);
+  });
+
+  it("list a plan or tool permission under its chat, with no way to answer it", async () => {
+    const { sent } = fakeHost({
+      requests: [
+        { id: "p-plan", agentId: AGENT_A, summary: "Ship it", createdAt: 7_000 },
+        { id: "p-other", agentId: "not-a-bots-agent", summary: "Elsewhere", createdAt: 7_000 },
+      ],
+      pending: [{ id: "p-plan", kind: "plan", input: { plan: "Ship it" } }],
+    });
+    const inbox = await loadApprovalInbox();
+    expect(inbox.inChat.requests.filter((row) => row.id.startsWith("chat:"))).toMatchObject([
+      { id: "chat:p-plan", action: { args: { summary: "Ship it" } } },
+    ]);
+    expect(inbox.requests.map((row) => row.id)).not.toContain("chat:p-plan");
+    expect(inbox.questions).toEqual([]);
+    for (const decision of ["allow_once", "deny", "allow_always"] as const) {
+      await expect(
+        approvals.decideApproval("", "me", "chat:p-plan", { decision }, press()),
+      ).rejects.toThrow("does not offer that answer");
+    }
+    for (const id of ["p-plan", "chat:p-plan"]) {
+      await expect(
+        approvals.respondToQuestion("", "me", id, { response: "yes" }, press()),
+      ).rejects.toMatchObject({ name: "ApiError" });
+      await expect(approvals.dismissQuestion("", "me", id, press())).rejects.toMatchObject({
+        name: "ApiError",
+      });
+    }
+    expect(changes(sent)).toEqual([]);
   });
 
   it("answer only what the host lists as a question, never a tool permission or a plan", async () => {
@@ -791,7 +824,7 @@ describe("approvals", () => {
       approvals.decideApproval("", "me", "owner:a2", { decision: "deny" }, stale),
     ).rejects.toMatchObject(refused);
     vi.useRealTimers();
-    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(changes(sent)).toEqual(["botOwnerApprovals:decide"]);
   });
 
   it("send what the person pressed for on a kit control, and nothing a script pressed", async () => {
@@ -801,7 +834,7 @@ describe("approvals", () => {
       approvalBindings.decideApproval("", "me", "owner:a2", { decision: "deny" }),
     );
     await onPress?.();
-    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(changes(sent)).toEqual(["botOwnerApprovals:decide"]);
     // The same press does not answer a second approval.
     await approvals.listApprovals("", "me");
     await expect(
@@ -814,7 +847,7 @@ describe("approvals", () => {
     await expect(scripted?.({ nativeEvent: { isTrusted: false } })).rejects.toMatchObject({
       code: "PERSON_PRESS_REQUIRED",
     });
-    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(changes(sent)).toEqual(["botOwnerApprovals:decide"]);
   });
 
   it("are decided only from the seam's own decision calls, which only screens import", () => {
@@ -973,11 +1006,11 @@ describe("Bot changes", () => {
 
   it("apply a change once more to a newer document, and report a second clash", async () => {
     const { client, saved } = fakeHost();
-    const songBots = client.songBots as unknown as Loose;
-    const realGet = songBots.getMockImplementation()!;
+    const hostBots = client.bots as unknown as Loose;
+    const realGet = hostBots.getMockImplementation()!;
     let reads = 0;
     // The first read is stale by one generation, as if the computer saved in between.
-    songBots.mockImplementation(async (request) => {
+    hostBots.mockImplementation(async (request) => {
       if (request.action === "get" && reads++ === 0) {
         const answer = (await realGet(request)) as { generation: number };
         return { ...answer, generation: answer.generation - 1 };
@@ -994,7 +1027,7 @@ describe("Bot changes", () => {
       saved().map(([, request]) => (request as { expectedGeneration: number }).expectedGeneration),
     ).toEqual([3, 4]);
 
-    songBots.mockImplementation(async (request) =>
+    hostBots.mockImplementation(async (request) =>
       request.action === "save" ? { type: "conflict", generation: 9 } : realGet(request),
     );
     await expect(
@@ -1004,17 +1037,17 @@ describe("Bot changes", () => {
         roleDescription: "",
         visibility: "private",
       }),
-    ).rejects.toMatchObject({ status: 409, code: "SONG_BOTS_CONFLICT" });
+    ).rejects.toMatchObject({ status: 409, code: "BOTS_CONFLICT" });
   });
 
   it("leave the decision to the host, which may refuse, and call a lost answer uncertain", async () => {
     const { client } = fakeHost({ permissions: [] });
-    client.songBots.mockImplementationOnce(async () => ({
+    client.bots.mockImplementationOnce(async () => ({
       type: "document",
       generation: 4,
       document: document(),
     }));
-    client.songBots.mockRejectedValueOnce(new Error("SONG_BOTS_DENIED"));
+    client.bots.mockRejectedValueOnce(new Error("BOTS_DENIED"));
     // No standing to manage Bots on this host: the change is still sent, and the host says no.
     await expect(
       bots.updateBot("", "scout", {
@@ -1023,14 +1056,14 @@ describe("Bot changes", () => {
         roleDescription: "",
         visibility: "private",
       }),
-    ).rejects.toMatchObject({ status: 403, code: "SONG_BOTS_DENIED" });
-    expect(client.songBots).toHaveBeenLastCalledWith(expect.objectContaining({ action: "save" }));
-    client.songBots.mockImplementationOnce(async () => ({
+    ).rejects.toMatchObject({ status: 403, code: "BOTS_DENIED" });
+    expect(client.bots).toHaveBeenLastCalledWith(expect.objectContaining({ action: "save" }));
+    client.bots.mockImplementationOnce(async () => ({
       type: "document",
       generation: 4,
       document: document(),
     }));
-    client.songBots.mockRejectedValueOnce(new Error("socket closed"));
+    client.bots.mockRejectedValueOnce(new Error("socket closed"));
     await expect(
       bots.updateBot("", "scout", {
         name: "S",
@@ -1038,7 +1071,7 @@ describe("Bot changes", () => {
         roleDescription: "",
         visibility: "private",
       }),
-    ).rejects.toMatchObject({ status: 409, code: "SONG_BOTS_OUTCOME_UNKNOWN" });
+    ).rejects.toMatchObject({ status: 409, code: "BOTS_OUTCOME_UNKNOWN" });
   });
 
   it("refuse a model chosen here, an isolated Bot and a Bot that runs elsewhere", async () => {
@@ -1206,8 +1239,8 @@ describe("routines", () => {
       instruction: "Check the inbox",
       title: "Inbox",
     });
-    expect(changes(sent)).toEqual(["songRuntime:enroll_agent", "scheduleCreate"]);
-    expect(sent.find(([method]) => method === "songRuntime")?.[1]).toEqual({
+    expect(changes(sent)).toEqual(["botRuntime:enroll_agent", "scheduleCreate"]);
+    expect(sent.find(([method]) => method === "botRuntime")?.[1]).toEqual({
       action: "enroll_agent",
       agentId: AGENT_A,
       dotId: "writer",
@@ -1251,14 +1284,14 @@ describe("routines", () => {
     await routines.deleteRoutine("", "r1");
     expect(changes(sent)).toEqual([
       "schedulePause",
-      "songRuntime:enroll_agent",
+      "botRuntime:enroll_agent",
       "scheduleResume",
-      "songRuntime:enroll_agent",
+      "botRuntime:enroll_agent",
       "scheduleRunOnce",
       "scheduleDelete",
     ]);
     await expect(routines.runRoutine("", "busy")).rejects.toMatchObject({
-      code: "SONG_SCHEDULE_STILL_RUNNING",
+      code: "BOT_SCHEDULE_STILL_RUNNING",
     });
     await expect(routines.pauseRoutine("", "orphan")).rejects.toMatchObject({ status: 404 });
     expect(changes(sent)).toHaveLength(6);
@@ -1279,11 +1312,11 @@ describe("routines", () => {
     client.schedulePause.mockRejectedValueOnce(new Error("socket closed"));
     await expect(routines.pauseRoutine("", "r3")).rejects.toMatchObject({
       status: 409,
-      code: "SONG_SCHEDULE_OUTCOME_UNKNOWN",
+      code: "BOT_SCHEDULE_OUTCOME_UNKNOWN",
     });
     const before = changes(sent).length;
     await expect(routines.resumeRoutine("", "r3")).rejects.toMatchObject({
-      code: "SONG_SCHEDULE_OUTCOME_UNKNOWN",
+      code: "BOT_SCHEDULE_OUTCOME_UNKNOWN",
     });
     await expect(routines.deleteRoutine("", "r3")).rejects.toMatchObject({ status: 409 });
     expect(changes(sent)).toHaveLength(before);
@@ -1409,14 +1442,14 @@ describe("a memory added to one Bot", () => {
     const { client } = fakeHost();
     clear = memory.scopeMemoriesTo("writer");
     const tried = () =>
-      (client.songKnowledge as unknown as Loose).mock.calls
+      (client.botKnowledge as unknown as Loose).mock.calls
         .map(([request]) => request as unknown as { action: string; memoryId: string })
         .filter((request) => request.action === "save_memory")
         .map((request) => request.memoryId);
-    (client.songKnowledge as unknown as Loose).mockRejectedValueOnce(new Error("socket closed"));
+    (client.botKnowledge as unknown as Loose).mockRejectedValueOnce(new Error("socket closed"));
     await expect(memory.createMemory("", "me", { content: "Be kind." })).rejects.toMatchObject({
       status: 409,
-      code: "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+      code: "BOT_KNOWLEDGE_OUTCOME_UNKNOWN",
     });
     await memory.createMemory("", "me", { content: "Be kind." });
     const [first, second] = tried();
@@ -1496,8 +1529,8 @@ describe("skills, read and never written", () => {
 
   it("keeps a Bot whose skills cannot be read from hiding another's", async () => {
     const { client } = fakeHost();
-    (client.songKnowledge as unknown as Loose).mockRejectedValueOnce(
-      new Error("SONG_KNOWLEDGE_DENIED"),
+    (client.botKnowledge as unknown as Loose).mockRejectedValueOnce(
+      new Error("BOT_KNOWLEDGE_DENIED"),
     );
     const { skills: listed } = await skills.listSkills("");
     expect(listed.map((skill) => skill.botIds)).toEqual([["scout"]]);

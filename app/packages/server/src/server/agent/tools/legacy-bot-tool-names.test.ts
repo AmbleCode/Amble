@@ -30,9 +30,9 @@ describe("former Song and Chords tool names", () => {
     const current = Object.values(LEGACY_BOT_TOOL_NAMES);
     expect(new Set(current).size).toBe(current.length);
     for (const [former, now] of Object.entries(LEGACY_BOT_TOOL_NAMES)) {
-      expect(former).toMatch(/(song|chords)/);
+      expect(former).toMatch(/(song|music|chords)/);
       expect(now).toMatch(/bots?/);
-      expect(now).not.toMatch(/(song|chords)/);
+      expect(now).not.toMatch(/(song|music|chords)/);
       expect(LEGACY_BOT_TOOL_NAMES[now]).toBeUndefined();
     }
   });

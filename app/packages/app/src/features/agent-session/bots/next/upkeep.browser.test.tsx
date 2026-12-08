@@ -4,6 +4,7 @@
 // edit or delete is offered, and the host is never sent a write for a skill. Skill upkeep (the
 // curator) sits under Skills only.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -203,7 +204,7 @@ const NOTHING = () => undefined;
 /** The requests that changed something in Bot knowledge. */
 function knowledgeWrites(): string[] {
   return sent
-    .filter(([method]) => method === "songKnowledge")
+    .filter(([method]) => method === "botKnowledge")
     .map(([, request]) => String(request.action))
     .filter((action) => !["snapshot", "list_skills", "read_skill"].includes(action));
 }
@@ -212,7 +213,7 @@ beforeEach(() => {
   sent = [];
   asked.answer = true;
   asked.titles = [];
-  features = { songKnowledge: true };
+  features = { botKnowledge: true };
   openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
@@ -220,7 +221,7 @@ beforeEach(() => {
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
       features,
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -234,8 +235,8 @@ beforeEach(() => {
         chats: CHATS,
       },
     }),
-    songKnowledge: async (request: Record<string, unknown>) => {
-      sent.push(["songKnowledge", request]);
+    botKnowledge: async (request: Record<string, unknown>) => {
+      sent.push(["botKnowledge", request]);
       const agentId = String(request.agentId);
       switch (request.action) {
         case "snapshot":
@@ -281,6 +282,7 @@ beforeEach(() => {
           return { type: "snapshot" };
       }
     },
+    scheduleList: async () => ({ schedules: [], error: null }),
     fetchAgent: async (request: { agentId: string }) => ({
       agent: { id: request.agentId, workspaceId: "w", archivedAt: null, pendingPermissions: [] },
     }),
@@ -330,20 +332,22 @@ async function mount(width = 1440) {
   const data = device();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={width < 600 ? "writer" : null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={width < 600 ? "writer" : null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {

@@ -150,14 +150,14 @@ function fakeHost(options: FakeOptions = {}) {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: options.permissions ?? ["daemon.manage", "automation.manage", "workspace.write"],
-      features: options.features ?? { songOwnerApprovals: true, songKnowledge: true },
+      features: options.features ?? { botOwnerApprovals: true, botKnowledge: true },
     }),
-    songBots: vi.fn(async (request: { action: string }) => {
-      calls.push(`songBots:${request.action}`);
+    bots: vi.fn(async (request: { action: string }) => {
+      calls.push(`bots:${request.action}`);
       return { type: "document", generation: 4, document: document() };
     }),
-    songOwnerApprovals: vi.fn(async (request: { action: string }) => {
-      calls.push(`songOwnerApprovals:${request.action}`);
+    botOwnerApprovals: vi.fn(async (request: { action: string }) => {
+      calls.push(`botOwnerApprovals:${request.action}`);
       return {
         approvals: [
           {
@@ -184,9 +184,9 @@ function fakeHost(options: FakeOptions = {}) {
         outcome: null,
       };
     }),
-    songRuntime: vi.fn(),
-    songKnowledge: vi.fn(async (request: { action: string; agentId: string }) => {
-      calls.push(`songKnowledge:${request.action}:${request.agentId}`);
+    botRuntime: vi.fn(),
+    botKnowledge: vi.fn(async (request: { action: string; agentId: string }) => {
+      calls.push(`botKnowledge:${request.action}:${request.agentId}`);
       return {
         type: "snapshot",
         snapshot: {
@@ -513,7 +513,7 @@ describe("conversations", () => {
     fakeHost({ rooms: [room] });
     await expect(getConversation("", "room:other")).rejects.toMatchObject({ status: 404 });
     // A host with no team chats lists none; reading sent no change.
-    expect(calls.filter((call) => !call.startsWith("songBots:get"))).toEqual([]);
+    expect(calls.filter((call) => !call.startsWith("bots:get"))).toEqual([]);
     bindSeamHost(null);
     fakeHost();
     expect((await listConversations("")).conversations.some((row) => row.id === "room:p1")).toBe(
@@ -544,7 +544,7 @@ describe("Needs you", () => {
     expect(offeredDecisions("owner:a2")).toEqual(["allow_once", "deny", "allow_always"]);
     expect(offeredDecisions("owner:unknown")).toEqual([]);
     // Reading never decides anything: it lists, then reads which Bot each approval is for.
-    expect(calls).toEqual(["songOwnerApprovals:list", "songBots:get"]);
+    expect(calls).toEqual(["botOwnerApprovals:list", "bots:get"]);
   });
 
   it("gives shared screens only the answers the host listed to draw, with the host's own words", async () => {
@@ -751,7 +751,7 @@ describe("memories", () => {
       ["m-1", "person", "Keep it plain."],
       ["m-2", "person", "Keep it plain."],
     ]);
-    expect(calls).toContain(`songKnowledge:snapshot:${AGENT_A}`);
+    expect(calls).toContain(`botKnowledge:snapshot:${AGENT_A}`);
   });
 
   it("are empty on a host without Bot knowledge", async () => {
@@ -804,8 +804,8 @@ describe("host refusals", () => {
 
   it("carry the host's code", async () => {
     const { client } = fakeHost();
-    client.songBots.mockRejectedValueOnce(new Error("SONG_BOTS_DENIED"));
-    await expect(listBots("")).rejects.toMatchObject({ status: 403, code: "SONG_BOTS_DENIED" });
+    client.bots.mockRejectedValueOnce(new Error("BOTS_DENIED"));
+    await expect(listBots("")).rejects.toMatchObject({ status: 403, code: "BOTS_DENIED" });
   });
 });
 

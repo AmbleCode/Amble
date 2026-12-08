@@ -1,20 +1,20 @@
 import { z } from "zod";
 import {
-  SongResponsibilitiesRequestSchema,
-  SongResponsibilitiesResultSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilitiesResult,
-  type SongResponsibility,
-  type SongResponsibilityControl,
-  type SongResponsibilityControlReceipt,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequestSchema,
+  BotResponsibilitiesResultSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilitiesResult,
+  type BotResponsibility,
+  type BotResponsibilityControl,
+  type BotResponsibilityControlReceipt,
+} from "@getpaseo/protocol/bot-responsibilities";
 import {
-  SongConnectionsResultSchema,
-  type SongConnectionCatalog,
-  type SongConnectionSnapshot,
-  type SongConnectionsRequest,
-  type SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsResultSchema,
+  type BotConnectionCatalog,
+  type BotConnectionSnapshot,
+  type BotConnectionsRequest,
+  type BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import {
   ResponsibilityFormSchema,
   ResponsibilitySelectionSchema,
@@ -31,11 +31,11 @@ import {
 import type { ResponsibilityDraftStore } from "./storage";
 
 type Mutation = Exclude<
-  SongResponsibilitiesRequest,
+  BotResponsibilitiesRequest,
   { action: "snapshot" | "control_snapshot" | "recover" }
 >;
 const PendingSchema = z.strictObject({
-  request: SongResponsibilitiesRequestSchema,
+  request: BotResponsibilitiesRequestSchema,
   digest: z.string().regex(/^[a-f0-9]{64}$/),
 });
 const JournalSchema = z.strictObject({
@@ -62,8 +62,8 @@ const JournalSchema = z.strictObject({
 type Journal = z.infer<typeof JournalSchema>;
 
 export interface ResponsibilityPorts {
-  execute(request: SongResponsibilitiesRequest): Promise<SongResponsibilitiesResult>;
-  connections(request: SongConnectionsRequest): Promise<SongConnectionsResult>;
+  execute(request: BotResponsibilitiesRequest): Promise<BotResponsibilitiesResult>;
+  connections(request: BotConnectionsRequest): Promise<BotConnectionsResult>;
   drafts: ResponsibilityDraftStore;
   /** Includes current canonical selection, online/capability gates and owner authorization. */
   isCurrent(): boolean;
@@ -72,7 +72,7 @@ export interface ResponsibilityPorts {
   sourceRulesSupported?(): boolean;
   confirm(input: { title: string; message: string; confirmLabel: string }): Promise<boolean>;
   now?(): number;
-  exactStop?(selection: ResponsibilitySelection, record: SongResponsibility): Promise<void>;
+  exactStop?(selection: ResponsibilitySelection, record: BotResponsibility): Promise<void>;
   openConversation?(selection: ResponsibilitySelection): Promise<void>;
   openConnections?(selection: ResponsibilitySelection): void | Promise<void>;
   openSchedules?(selection: ResponsibilitySelection): void | Promise<void>;
@@ -91,16 +91,16 @@ export interface ResponsibilityState {
   notice: string | null;
   form: ResponsibilityForm;
   editor: Journal["editor"];
-  records: SongResponsibility[];
-  controls: SongResponsibilityControl[];
+  records: BotResponsibility[];
+  controls: BotResponsibilityControl[];
   controlsReady: boolean;
   privateErrors: Record<string, string>;
   nextRequestId: string | null;
   pending: Journal["pending"];
   recovery: "not_found" | "prepared" | "committed" | "retired" | null;
   review: Mutation | null;
-  connections: SongConnectionSnapshot | null;
-  catalog: SongConnectionCatalog | null;
+  connections: BotConnectionSnapshot | null;
+  catalog: BotConnectionCatalog | null;
   toolSchema: {
     name: string;
     inputSchema: string;
@@ -110,9 +110,9 @@ export interface ResponsibilityState {
   drafts: Journal["drafts"];
 }
 
-const safeCode = (error: unknown, fallback = "SONG_RESPONSIBILITY_UNAVAILABLE") => {
+const safeCode = (error: unknown, fallback = "BOT_RESPONSIBILITY_UNAVAILABLE") => {
   const code = error instanceof Error ? error.message : "";
-  return /^SONG_[A-Z_]{1,100}$/.test(code) ? code : fallback;
+  return /^BOT_[A-Z_]{1,100}$/.test(code) ? code : fallback;
 };
 
 // Host source sealing canonicalizes JSON keys; argument order is not a scope change.
@@ -217,7 +217,7 @@ export function createResponsibilityModel(
       (error) =>
         publish({
           savingDraft: false,
-          draftError: safeCode(error, "SONG_RESPONSIBILITY_DRAFT_WRITE_FAILED"),
+          draftError: safeCode(error, "BOT_RESPONSIBILITY_DRAFT_WRITE_FAILED"),
         }),
     );
     return work;
@@ -225,29 +225,29 @@ export function createResponsibilityModel(
   const retain = () => {
     void persist().catch(() => undefined);
   };
-  function assertRecord(record: Pick<SongResponsibility, "id" | "target">, expectedId?: string) {
+  function assertRecord(record: Pick<BotResponsibility, "id" | "target">, expectedId?: string) {
     if (
       record.target.dotId !== target.dotId ||
       record.target.serverId !== target.serverId ||
       record.target.workspaceId !== target.workspaceId ||
       record.target.agentId !== target.agentId
     )
-      throw new Error("SONG_RESPONSIBILITY_DENIED");
-    if (expectedId && record.id !== expectedId) throw new Error("SONG_RESPONSIBILITY_DENIED");
+      throw new Error("BOT_RESPONSIBILITY_DENIED");
+    if (expectedId && record.id !== expectedId) throw new Error("BOT_RESPONSIBILITY_DENIED");
   }
-  const readResult = (raw: SongResponsibilitiesResult, expectedId?: string) => {
-    const result = SongResponsibilitiesResultSchema.parse(raw);
+  const readResult = (raw: BotResponsibilitiesResult, expectedId?: string) => {
+    const result = BotResponsibilitiesResultSchema.parse(raw);
     if (result.type === "snapshot")
       result.records.forEach((record) => assertRecord(record, expectedId));
     else if (result.type === "controls") {
       result.controls.forEach((control) => assertRecord(control));
       if (new Set(result.controls.map((control) => control.id)).size !== result.controls.length)
-        throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+        throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
     } else if (result.type === "control_receipt") assertRecord(result.control, expectedId);
     else if (result.record) assertRecord(result.record, expectedId);
     return result;
   };
-  const controlFor = (record: SongResponsibility): SongResponsibilityControl => ({
+  const controlFor = (record: BotResponsibility): BotResponsibilityControl => ({
     id: record.id,
     target: record.target,
     revision: record.revision,
@@ -264,7 +264,7 @@ export function createResponsibilityModel(
       privateErrors: {},
       review: null,
     });
-  const applyControl = (control: SongResponsibilityControl) => {
+  const applyControl = (control: BotResponsibilityControl) => {
     const existing = state.controls.find((entry) => entry.id === control.id);
     const latest = existing && existing.revision > control.revision ? existing : control;
     publish({
@@ -273,7 +273,7 @@ export function createResponsibilityModel(
       records: state.records.filter((entry) => entry.id !== control.id),
     });
   };
-  const applyRecord = (record: SongResponsibility) => {
+  const applyRecord = (record: BotResponsibility) => {
     const existing = state.controls.find((entry) => entry.id === record.id);
     if (existing && existing.revision > record.revision) return;
     const privateErrors = { ...state.privateErrors };
@@ -285,7 +285,7 @@ export function createResponsibilityModel(
     });
   };
   const hidePrivate = (id: string) => {
-    const code = "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE" as const;
+    const code = "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE" as const;
     publish({
       records: state.records.filter((record) => record.id !== id),
       controls: state.controls.map((control) =>
@@ -304,7 +304,7 @@ export function createResponsibilityModel(
         if (raw !== null) {
           const saved = JournalSchema.parse(JSON.parse(raw));
           if (responsibilityDraftKey(saved.selection) !== key)
-            throw new Error("SONG_RESPONSIBILITY_DRAFT_INVALID");
+            throw new Error("BOT_RESPONSIBILITY_DRAFT_INVALID");
           if (
             saved.pending &&
             (saved.pending.request.action === "snapshot" ||
@@ -312,7 +312,7 @@ export function createResponsibilityModel(
               saved.pending.request.action === "recover" ||
               responsibilityIntentDigest(saved.pending.request) !== saved.pending.digest)
           )
-            throw new Error("SONG_RESPONSIBILITY_DRAFT_INVALID");
+            throw new Error("BOT_RESPONSIBILITY_DRAFT_INVALID");
           if (
             saved.pending?.request.action === "create" &&
             responsibilityDraftKey({
@@ -321,7 +321,7 @@ export function createResponsibilityModel(
               model: selection.model,
             }) !== key
           )
-            throw new Error("SONG_RESPONSIBILITY_DRAFT_INVALID");
+            throw new Error("BOT_RESPONSIBILITY_DRAFT_INVALID");
           publish({
             form: saved.form,
             editor: saved.editor,
@@ -332,7 +332,7 @@ export function createResponsibilityModel(
         stored = raw;
         publish({ ready: true, draftError: null });
       } catch (error) {
-        publish({ draftError: safeCode(error, "SONG_RESPONSIBILITY_DRAFT_INVALID") });
+        publish({ draftError: safeCode(error, "BOT_RESPONSIBILITY_DRAFT_INVALID") });
       } finally {
         hydration = null;
       }
@@ -342,9 +342,9 @@ export function createResponsibilityModel(
   function presentRefreshFailure(error: unknown, token: string) {
     if (current(token)) {
       const code = safeCode(error);
-      if (code === "SONG_RESPONSIBILITY_DENIED") clearPresented();
+      if (code === "BOT_RESPONSIBILITY_DENIED") clearPresented();
       else if (
-        code === "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE" &&
+        code === "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE" &&
         state.pending &&
         "id" in state.pending.request
       )
@@ -362,7 +362,7 @@ export function createResponsibilityModel(
       if (!current(token) || !state.ready) return;
       const result = readResult(await ports.execute({ action: "control_snapshot", target }));
       if (!current(token)) return;
-      if (result.type !== "controls") throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+      if (result.type !== "controls") throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
       publish({
         controls: result.controls,
         controlsReady: true,
@@ -382,13 +382,13 @@ export function createResponsibilityModel(
             details.records.length !== 1 ||
             details.records[0]!.revision < control.revision
           )
-            throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+            throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
           applyRecord(details.records[0]!);
           publish({ nextRequestId: details.nextRequestId });
         } catch (error) {
           if (!current(token)) return;
           const code = safeCode(error);
-          if (code === "SONG_RESPONSIBILITY_DENIED") throw error;
+          if (code === "BOT_RESPONSIBILITY_DENIED") throw error;
           publish({ privateErrors: { ...state.privateErrors, [control.id]: code } });
         }
       }
@@ -400,7 +400,7 @@ export function createResponsibilityModel(
     }
   }
   function acceptControlReceipt(
-    result: SongResponsibilityControlReceipt,
+    result: BotResponsibilityControlReceipt,
     pending: NonNullable<Journal["pending"]>,
   ) {
     const request = pending.request;
@@ -411,7 +411,7 @@ export function createResponsibilityModel(
       result.control.id !== request.id ||
       result.control.revision < request.expectedRevision
     )
-      throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+      throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
     applyControl(result.control);
     publish({ recovery: result.status, nextRequestId: result.nextRequestId });
   }
@@ -461,10 +461,10 @@ export function createResponsibilityModel(
         });
       return;
     }
-    if (result.type !== "recovery") throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+    if (result.type !== "recovery") throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
     publish({ recovery: result.status, nextRequestId: result.nextRequestId });
     if (result.status === "committed") {
-      if (!result.record) throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+      if (!result.record) throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
       applyRecord(result.record);
       await confirmPending(pending, "Original request confirmed");
     }
@@ -494,17 +494,17 @@ export function createResponsibilityModel(
           });
         return;
       }
-      if (result.type !== "responsibility") throw new Error("SONG_RESPONSIBILITY_INVALID_RESPONSE");
+      if (result.type !== "responsibility") throw new Error("BOT_RESPONSIBILITY_INVALID_RESPONSE");
       applyRecord(result.record);
       publish({ nextRequestId: result.nextRequestId });
       await confirmPending(pending, "Responsibility saved");
     } catch (error) {
       if (!current(token)) return;
-      if (safeCode(error) === "SONG_RESPONSIBILITY_DENIED") clearPresented();
-      else if (safeCode(error) === "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE" && "id" in request)
+      if (safeCode(error) === "BOT_RESPONSIBILITY_DENIED") clearPresented();
+      else if (safeCode(error) === "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE" && "id" in request)
         hidePrivate(request.id);
       if (error instanceof ResponsibilityNotAdmittedError) {
-        publish({ pending: null, error: safeCode(error, "SONG_RESPONSIBILITY_NOT_ADMITTED") });
+        publish({ pending: null, error: safeCode(error, "BOT_RESPONSIBILITY_NOT_ADMITTED") });
         try {
           await persist();
         } catch (failure) {
@@ -515,7 +515,7 @@ export function createResponsibilityModel(
         publish({
           pending,
           recovery: null,
-          error: safeCode(error, "SONG_RESPONSIBILITY_OUTCOME_UNKNOWN"),
+          error: safeCode(error, "BOT_RESPONSIBILITY_OUTCOME_UNKNOWN"),
         });
     }
   }
@@ -551,7 +551,7 @@ export function createResponsibilityModel(
       await dispatch(reviewed, token);
     } catch (error) {
       if (current(token))
-        publish({ error: safeCode(error, "SONG_RESPONSIBILITY_DRAFT_WRITE_FAILED") });
+        publish({ error: safeCode(error, "BOT_RESPONSIBILITY_DRAFT_WRITE_FAILED") });
     } finally {
       if (current(token)) publish({ busy: false });
     }
@@ -574,7 +574,7 @@ export function createResponsibilityModel(
     ) {
       publish({
         error:
-          "The saved responsibility changed. Your draft is retained; reload the saved version before reviewing. (SONG_RESPONSIBILITY_REVISION_CHANGED)",
+          "The saved responsibility changed. Your draft is retained; reload the saved version before reviewing. (BOT_RESPONSIBILITY_REVISION_CHANGED)",
       });
       return;
     }
@@ -613,22 +613,22 @@ export function createResponsibilityModel(
             requestId: state.nextRequestId,
             ...fields,
           };
-    const parsed = SongResponsibilitiesRequestSchema.safeParse(intent);
+    const parsed = BotResponsibilitiesRequestSchema.safeParse(intent);
     if (
       !parsed.success ||
       parsed.data.action === "snapshot" ||
       parsed.data.action === "control_snapshot" ||
       parsed.data.action === "recover"
     ) {
-      publish({ error: "SONG_RESPONSIBILITY_INVALID" });
+      publish({ error: "BOT_RESPONSIBILITY_INVALID" });
       return;
     }
     publish({ review: parsed.data, error: null });
   }
   function stateChangeReview(
     action: "pause" | "resume" | "complete",
-    record: SongResponsibility | undefined,
-    control: SongResponsibilityControl,
+    record: BotResponsibility | undefined,
+    control: BotResponsibilityControl,
   ) {
     let label = "Complete";
     if (action === "pause") label = "Pause";
@@ -655,7 +655,7 @@ export function createResponsibilityModel(
     const control = state.controls.find((entry) => entry.id === id);
     if (!control || (!record && action === "resume")) return;
     const token = stamp();
-    const request = SongResponsibilitiesRequestSchema.safeParse({
+    const request = BotResponsibilitiesRequestSchema.safeParse({
       action,
       id,
       expectedRevision: control.revision,
@@ -691,7 +691,7 @@ export function createResponsibilityModel(
     const token = stamp();
     publish({ busy: true, error: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({ action: "snapshot", target: connectionTarget }),
       );
       if (!current(token)) return;
@@ -701,7 +701,7 @@ export function createResponsibilityModel(
         result.snapshot.target.workspaceId !== connectionTarget.workspaceId ||
         result.snapshot.target.agentId !== connectionTarget.agentId
       )
-        throw new Error("SONG_RESPONSIBILITY_DENIED");
+        throw new Error("BOT_RESPONSIBILITY_DENIED");
       publish({ connections: result.snapshot });
     } catch (error) {
       if (current(token)) publish({ error: safeCode(error) });
@@ -715,12 +715,12 @@ export function createResponsibilityModel(
     const token = stamp();
     publish({ busy: true, error: null, catalog: null, toolSchema: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({ action: "read_catalog", target: connectionTarget, serverName }),
       );
       if (!current(token)) return;
       if (result.type !== "catalog" || result.catalog.serverName !== serverName)
-        throw new Error("SONG_RESPONSIBILITY_DENIED");
+        throw new Error("BOT_RESPONSIBILITY_DENIED");
       publish({ catalog: result.catalog });
     } catch (error) {
       if (current(token)) publish({ error: safeCode(error) });
@@ -735,7 +735,7 @@ export function createResponsibilityModel(
     const token = stamp();
     publish({ busy: true, error: null, toolSchema: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({
           action: "describe_tool",
           target: connectionTarget,
@@ -750,7 +750,7 @@ export function createResponsibilityModel(
         result.catalogRevision !== catalog.revision ||
         result.configRevision !== catalog.configRevision
       )
-        throw new Error("SONG_RESPONSIBILITY_DENIED");
+        throw new Error("BOT_RESPONSIBILITY_DENIED");
       publish({
         toolSchema: {
           name,
@@ -766,10 +766,10 @@ export function createResponsibilityModel(
     }
   }
   function captureSourceReady(
-    server: SongConnectionSnapshot["servers"][number] | undefined,
-    catalog: SongConnectionCatalog,
-  ): server is SongConnectionSnapshot["servers"][number] & {
-    capabilities: NonNullable<SongConnectionSnapshot["servers"][number]["capabilities"]>;
+    server: BotConnectionSnapshot["servers"][number] | undefined,
+    catalog: BotConnectionCatalog,
+  ): server is BotConnectionSnapshot["servers"][number] & {
+    capabilities: NonNullable<BotConnectionSnapshot["servers"][number]["capabilities"]>;
   } {
     return !(
       !server?.capabilities ||
@@ -785,13 +785,13 @@ export function createResponsibilityModel(
     );
   }
   function readCaptureOperation(
-    server: SongConnectionSnapshot["servers"][number] & {
-      capabilities: NonNullable<SongConnectionSnapshot["servers"][number]["capabilities"]>;
+    server: BotConnectionSnapshot["servers"][number] & {
+      capabilities: NonNullable<BotConnectionSnapshot["servers"][number]["capabilities"]>;
     },
-    catalog: SongConnectionCatalog,
+    catalog: BotConnectionCatalog,
   ) {
     let operation: Extract<
-      SongConnectionsRequest,
+      BotConnectionsRequest,
       { action: "capture_monitor_source" }
     >["operation"];
     try {
@@ -830,11 +830,11 @@ export function createResponsibilityModel(
     }
   }
   function assertCapturedSource(
-    result: SongConnectionsResult,
-    catalog: SongConnectionCatalog,
-    operation: Extract<SongConnectionsRequest, { action: "capture_monitor_source" }>["operation"],
+    result: BotConnectionsResult,
+    catalog: BotConnectionCatalog,
+    operation: Extract<BotConnectionsRequest, { action: "capture_monitor_source" }>["operation"],
     expiresAt: number,
-  ): asserts result is Extract<SongConnectionsResult, { type: "monitor-source" }> {
+  ): asserts result is Extract<BotConnectionsResult, { type: "monitor-source" }> {
     if (
       result.type !== "monitor-source" ||
       result.source.serverName !== catalog.serverName ||
@@ -846,14 +846,14 @@ export function createResponsibilityModel(
       result.source.expiresAt !== expiresAt ||
       canonicalJson(result.source.operation) !== canonicalJson(operation)
     )
-      throw new Error("SONG_RESPONSIBILITY_DENIED");
+      throw new Error("BOT_RESPONSIBILITY_DENIED");
   }
   async function captureSource() {
     if (!canEditForm() || !state.catalog || state.form.sources.length >= 32) return;
     const catalog = state.catalog;
     const server = state.connections?.servers.find((entry) => entry.name === catalog.serverName);
     if (!captureSourceReady(server, catalog)) {
-      publish({ error: "SONG_RESPONSIBILITY_SOURCE_SETUP_REQUIRED" });
+      publish({ error: "BOT_RESPONSIBILITY_SOURCE_SETUP_REQUIRED" });
       return;
     }
     const token = stamp();
@@ -866,7 +866,7 @@ export function createResponsibilityModel(
     if (!operation) return;
     publish({ busy: true, error: null });
     try {
-      const result = SongConnectionsResultSchema.parse(
+      const result = BotConnectionsResultSchema.parse(
         await ports.connections({
           action: "capture_monitor_source",
           target: connectionTarget,
@@ -1075,13 +1075,13 @@ export function createResponsibilityModel(
       try {
         const raw = await ports.drafts.read(key);
         if (raw !== stored && raw !== JSON.stringify(journal()))
-          throw new Error("SONG_RESPONSIBILITY_DRAFT_CONFLICT");
+          throw new Error("BOT_RESPONSIBILITY_DRAFT_CONFLICT");
         stored = raw;
         publish({ draftError: null });
         if (!state.ready) await hydrate();
         else await persist();
       } catch (error) {
-        publish({ draftError: safeCode(error, "SONG_RESPONSIBILITY_DRAFT_WRITE_FAILED") });
+        publish({ draftError: safeCode(error, "BOT_RESPONSIBILITY_DRAFT_WRITE_FAILED") });
       }
     },
     async stop(id: string) {
@@ -1101,7 +1101,7 @@ export function createResponsibilityModel(
         if (current(token))
           publish({ notice: "Inspect the original run to confirm its current state" });
       } catch (error) {
-        if (current(token)) publish({ error: safeCode(error, "SONG_RESPONSIBILITY_STOP_UNKNOWN") });
+        if (current(token)) publish({ error: safeCode(error, "BOT_RESPONSIBILITY_STOP_UNKNOWN") });
       } finally {
         if (current(token)) publish({ busy: false });
       }
@@ -1113,7 +1113,7 @@ export function createResponsibilityModel(
         await ports.openConversation?.(selection);
       } catch (error) {
         if (current(token))
-          publish({ error: safeCode(error, "SONG_RESPONSIBILITY_NAVIGATION_UNAVAILABLE") });
+          publish({ error: safeCode(error, "BOT_RESPONSIBILITY_NAVIGATION_UNAVAILABLE") });
       }
     },
     async openConnections() {
@@ -1123,7 +1123,7 @@ export function createResponsibilityModel(
         await ports.openConnections?.(selection);
       } catch (error) {
         if (current(token))
-          publish({ error: safeCode(error, "SONG_RESPONSIBILITY_NAVIGATION_UNAVAILABLE") });
+          publish({ error: safeCode(error, "BOT_RESPONSIBILITY_NAVIGATION_UNAVAILABLE") });
       }
     },
     async openSchedules() {
@@ -1133,7 +1133,7 @@ export function createResponsibilityModel(
         await ports.openSchedules?.(selection);
       } catch (error) {
         if (current(token))
-          publish({ error: safeCode(error, "SONG_RESPONSIBILITY_NAVIGATION_UNAVAILABLE") });
+          publish({ error: safeCode(error, "BOT_RESPONSIBILITY_NAVIGATION_UNAVAILABLE") });
       }
     },
   };

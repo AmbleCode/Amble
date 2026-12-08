@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { reconcileHostBotsAgents, type DiscoveredBotsAgent } from "./agent-discovery/reconcile";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
 import { botConversationRouteFor } from "./notification-route";
@@ -35,7 +35,7 @@ function receiverAgent(agentId: string, dotId = "receiver"): DiscoveredBotsAgent
     provider: "codex",
     model: null,
     labels: {
-      [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
         dotId,
         name: "Receiver",

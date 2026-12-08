@@ -105,6 +105,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeSnapshot: () => ({ activeConnection: fixture.connection }),
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
+  useHosts: () => [],
 }));
 vi.mock("./consent", async () => {
   const { create } = await import("zustand");

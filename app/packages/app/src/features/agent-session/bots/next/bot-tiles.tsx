@@ -145,6 +145,7 @@ export function BotTilesProvider({
         onRoster(
           setSchedulePaused(id, paused).then((changed) => {
             if (!changed) throw new Error("DOTS_SCHEDULE_UNSAVED");
+            return undefined;
           }),
           "Could not change this Bot's schedule. Nothing changed. DOTS_SCHEDULE_UNSAVED",
         ),

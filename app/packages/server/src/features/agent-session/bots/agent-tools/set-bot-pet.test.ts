@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPetsError } from "../pet-library/index.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -9,7 +9,7 @@ function descriptor(dotId: string, name: string) {
   return { version: 1 as const, dotId, name, instructions: `You are ${name}`, createdAt: 1 };
 }
 
-function document(): SongBotDocument {
+function document(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -24,12 +24,12 @@ function document(): SongBotDocument {
 
 const LIBRARY = [{ id: "yoimiya", name: "Yoimiya" }];
 
-function fixture(options: { libraryDown?: boolean; document?: SongBotDocument } = {}) {
+function fixture(options: { libraryDown?: boolean; document?: BotDocument } = {}) {
   let generation = 0;
   let current = options.document ?? document();
   const store = {
     read: vi.fn(async () => ({ generation, document: structuredClone(current) })),
-    write: vi.fn(async (expected: number, next: SongBotDocument) => {
+    write: vi.fn(async (expected: number, next: BotDocument) => {
       if (expected !== generation) return { type: "conflict" as const, generation };
       generation += 1;
       current = structuredClone(next);
@@ -38,20 +38,21 @@ function fixture(options: { libraryDown?: boolean; document?: SongBotDocument } 
   };
   const pets = {
     execute: vi.fn(async (access: { actor: string }, request: { action: string }) => {
-      if (options.libraryDown) throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+      if (options.libraryDown) throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
       expect(access.actor).toBe("owner");
       expect(request.action).toBe("list");
       return {
         type: "list" as const,
-        pets: LIBRARY.map((pet) => ({
-          ...pet,
-          mime: "image/png" as const,
-          width: 1536,
-          height: 1872,
-          bytes: 10,
-          revision: "0".repeat(64),
-          createdAt: 1,
-        })),
+        pets: LIBRARY.map((pet) =>
+          Object.assign({}, pet, {
+            mime: "image/png" as const,
+            width: 1536,
+            height: 1872,
+            bytes: 10,
+            revision: "0".repeat(64),
+            createdAt: 1,
+          }),
+        ),
       };
     }),
   };
@@ -66,7 +67,7 @@ function fixture(options: { libraryDown?: boolean; document?: SongBotDocument } 
           ["agent-b", "dot-b", "B"],
         ].map(([agentId, dotId, name]) => ({
           agentId,
-          labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor(dotId, name)) },
+          labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor(dotId, name)) },
           title: name,
           status: "idle",
           provider: "codex",
@@ -121,7 +122,7 @@ test("a Bot cannot change another Bot's pet", async () => {
     tools(f.port, "agent-b")
       .get("set_bot_pet")!
       .handler({ agentId: "agent-a", petId: "yoimiya" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.store.write).not.toHaveBeenCalled();
 });
 
@@ -148,7 +149,7 @@ test("an unreadable library fails closed with its own code", async () => {
     tools(f.port, "owner")
       .get("set_bot_pet")!
       .handler({ agentId: "agent-a", petId: "yoimiya" }, {}),
-  ).rejects.toThrow("SONG_PETS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_PETS_UNAVAILABLE");
   expect(f.store.write).not.toHaveBeenCalled();
 });
 
@@ -183,6 +184,6 @@ test("a caller that loses authority is denied", async () => {
     tools(f.port, "owner")
       .get("set_bot_pet")!
       .handler({ agentId: "agent-a", petId: "yoimiya" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.store.write).not.toHaveBeenCalled();
 });

@@ -23,6 +23,7 @@ import {
   resolveRelayWakingDelayMs,
 } from "./liveness-policy.js";
 import type { HostAdd, HostUpdate, HostDirectory } from "@getpaseo/protocol/hosts";
+import type { DaemonClientsSnapshot, HelloClientInfo } from "@getpaseo/protocol/daemon-clients";
 import type { PluginListingDetail, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
 import { legacyUsageIcon } from "./legacy-usage-icons.js";
 import { subscribeTimeline, type TimelineMessage } from "./timeline-subscription/index.js";
@@ -35,7 +36,22 @@ import {
   type TimelineSubscription,
 } from "./connection/index.js";
 import { CreationClient } from "./creation/index.js";
-import type { CreationSnapshot, PromptTaskMode } from "@getpaseo/protocol/messages";
+import type {
+  CreationSnapshot,
+  PromptTaskMode,
+  QueuedAgentMessagePayload,
+} from "@getpaseo/protocol/messages";
+import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+import {
+  type CollectionState,
+  SyncedStoreRegistry,
+  type SyncBackoff,
+  type SyncPersistence,
+  type SyncRequestOptions,
+  type SyncResponse,
+  SyncRpcError,
+  type SyncStore,
+} from "./sync/index.js";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { z } from "zod";
 import type { SessionEventSubscription, WSOutboundMessage } from "@getpaseo/protocol/messages";
@@ -43,6 +59,11 @@ import type { WirePath } from "@getpaseo/protocol/validation/unknown-variants";
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
 import type { ScheduleRunOn } from "@getpaseo/protocol/schedule/types";
 import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import {
+  botsWireToCurrent,
+  botsWireToLegacy,
+  withLegacyCapabilityIds,
+} from "@getpaseo/protocol/bots-compat-aliases";
 import type { AgentAttentionNotificationPayload } from "@getpaseo/protocol/agent-attention-notification";
 import { MAX_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
 import type {
@@ -52,6 +73,7 @@ import type {
   RestartRequestedStatusPayloadSchema,
   ShutdownRequestedStatusPayloadSchema,
   DaemonUpdateResponseSchema,
+  ActiveTurnBehavior,
   AgentActiveTurnBehavior,
   ServerInfoStatusPayload,
   TerminalDefaultColors,
@@ -136,6 +158,8 @@ import type {
   DaemonConfigReloadResponse,
   DiagnosticsResponse,
   AgentRewindResponseMessage,
+  AgentProviderSwitchRequest,
+  AgentProviderSwitchResponseMessage,
   ListTerminalsResponse,
   CreateTerminalResponse,
   SubscribeTerminalResponse,
@@ -229,25 +253,25 @@ import type {
   BrowserAutomationExecuteResponse,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
-import {
-  ArchivedWorkspaceEntrySchema,
-  normalizeUsageReportWire,
-} from "@getpaseo/protocol/messages";
+// Kept out of the static graph: the CLI's thin commands and the lean host client must start
+// without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
 import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
-import { AmbleClientRpc } from "./features/amble-client/index.js";
-import { AgentMessageRejectedError } from "./features/amble-client/index.js";
-import { isRelayQuotaReason } from "./features/amble-client/index.js";
-import { supportsUsageAgentScope } from "./features/amble-client/index.js";
+import { AmbleClientHost } from "./features/amble-client/host.js";
+import { AgentMessageRejectedError } from "./features/amble-client/agent-errors.js";
+import { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
+import { supportsUsageAgentScope } from "./features/amble-client/host.js";
 export {
   AgentMessageRejectedError,
   AgentProviderContinuationError,
-} from "./features/amble-client/index.js";
-export { isRelayQuotaReason, resolveReconnectDelayMs } from "./features/amble-client/index.js";
-export { supportsUsageAgentScope } from "./features/amble-client/index.js";
+} from "./features/amble-client/agent-errors.js";
+export {
+  isRelayQuotaReason,
+  resolveReconnectDelayMs,
+} from "./features/amble-client/reconnect-policy.js";
+export { supportsUsageAgentScope } from "./features/amble-client/host.js";
 import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
-import { FILE_UPLOAD_TIMEOUT_MS } from "@getpaseo/protocol/file-upload";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -480,6 +504,8 @@ export interface DaemonClientConfig {
   createPluginClientBundleStore?: (serverId: string) => PluginClientBundleStore;
   clientType?: "mobile" | "browser" | "cli" | "mcp" | "hub";
   appVersion?: string;
+  clientInfo?: HelloClientInfo;
+  hostLink?: boolean;
   runtimeGeneration?: number | null;
   password?: string;
   localCredential?: () => string | undefined | Promise<string | undefined>;
@@ -525,6 +551,10 @@ export interface DaemonClientConfig {
    * processes a wakeup per client every 10 s.
    */
   livenessHeartbeat?: boolean;
+  /** Keeps synced resource state between subscriptions. Defaults to 64 entries in memory. */
+  syncPersistence?: SyncPersistence;
+  /** Retry delays after a synced resource fails. Defaults to 1 s doubling up to 30 s. */
+  syncBackoff?: Partial<SyncBackoff>;
 }
 export interface DaemonClientTrace {
   isEnabled(): boolean;
@@ -539,6 +569,7 @@ export interface AgentMessageReceipt {
   guidance?: string;
   /** Ephemeral `/btw` reply; never part of the agent timeline. */
   sideAnswer?: string;
+  messageId?: string;
 }
 
 export interface SendMessageOptions {
@@ -580,6 +611,36 @@ function agentMessageOptions(options?: SendMessageOptions, supportsReasoningSumm
   };
 }
 
+export interface SwitchAgentProviderOptions {
+  provider: AgentProvider;
+  model?: string | null;
+  modeId?: string | null;
+  thinkingOptionId?: string | null;
+  providerOptions?: Record<string, unknown>;
+  text: string;
+  messageId?: string;
+  images?: Array<{ data: string; mimeType: string }>;
+  attachments?: AgentProviderSwitchRequest["attachments"];
+  /** Wait in the host's message queue and switch after the running turn ends. */
+  activeTurnBehavior?: "queue";
+}
+
+export interface SwitchAgentProviderResult {
+  agent?: AgentSnapshotPayload;
+  /** Set when the host queued the switch instead of running it. */
+  deliveryStatus?: "queued";
+}
+
+export class AgentProviderSwitchError extends Error {
+  constructor(
+    message: string,
+    readonly agent?: AgentSnapshotPayload,
+  ) {
+    super(message);
+    this.name = "AgentProviderSwitchError";
+  }
+}
+
 export interface AgentAttentionRequiredNotification {
   isOwnPrompt?: boolean;
   agentId: string;
@@ -592,7 +653,7 @@ export interface AgentAttentionRequiredNotification {
 type AgentConfigOverrides = Partial<Omit<AgentSessionConfig, "provider" | "cwd">>;
 
 export interface CreateAgentRequestOptions extends AgentConfigOverrides {
-  song?: SongCreationIntent;
+  bot?: BotCreationIntent;
   reasoningSummary?: "auto" | "none";
   agentId?: string;
   onEvent?: (snapshot: CreationSnapshot) => void;
@@ -1180,6 +1241,20 @@ export type CorrelatedResponsePayload<TType extends CorrelatedResponseType> =
 export type AgentBackgroundWorkListPayload =
   CorrelatedResponsePayload<"agent.background_work.list.response">;
 export type AgentBackgroundWorkItem = AgentBackgroundWorkListPayload["items"][number];
+export type AgentQueueItem = QueuedAgentMessagePayload;
+export interface AgentQueueListResult {
+  held: boolean;
+  items: AgentQueueItem[];
+}
+export type AgentQueueStore = SyncStore<CollectionState<AgentQueueItem, { held: boolean }>>;
+export type AgentQueueWithdrawPayload = CorrelatedResponsePayload<"agent.queue.withdraw.response">;
+export type AgentQueueWithdrawResult =
+  | { withdrawn: true; item: AgentQueueItem }
+  | { withdrawn: false; reason: "not_found" | "already_dispatching" };
+export type AgentQueuePromotePayload = CorrelatedResponsePayload<"agent.queue.promote.response">;
+export type AgentQueuePromoteResult =
+  | { promoted: true }
+  | { promoted: false; reason: "not_found" | "already_dispatching" };
 
 type PluginCatalogResponseEntry =
   CorrelatedResponsePayload<"plugin.catalog.get.response">["plugins"][number];
@@ -1267,10 +1342,16 @@ const RECONNECT_STABLE_MS = 30_000;
  * normal exponential backoff.
  */
 const DEFAULT_SESSION_RPC_TIMEOUT_MS = 60_000;
+// Allow the daemon's 120-second run-start wait to finish and return its result.
+const SEND_AGENT_MESSAGE_TIMEOUT_MS = 150_000;
 // The daemon allows 90s per provider; retain its result through the delivery margin.
 const RECENT_PROVIDER_SESSIONS_TIMEOUT_MS = 100_000;
 const PUSH_TOKEN_REVOCATION_TIMEOUT_MS = 2_000;
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000;
+// An app coming back to the foreground replaces a connect attempt that has been in flight this
+// long (including a credential lookup that never resolved). A younger attempt is left alone so a
+// resume during a normal handshake does not restart it.
+const FOREGROUND_STALE_ATTEMPT_MS = 3_000;
 const DEFAULT_LIVENESS_TIMEOUT_MS = 5000;
 const LIVENESS_HEARTBEAT_INTERVAL_MS = 10_000;
 // The ping is an E2EE-channel message the relay cannot answer, so every beat wakes the host and
@@ -1533,7 +1614,7 @@ export interface ReadProjectPreviewPlanInput {
   requestId?: string;
 }
 
-export class DaemonClientCore extends AmbleClientRpc {
+export class DaemonClientCore extends AmbleClientHost {
   private readonly codec: DaemonProtocolCodec;
   private readonly providerSnapshotUpdates = new ProviderSnapshotUpdates({
     active: (message) => this.owned.owns(message),
@@ -1574,6 +1655,14 @@ export class DaemonClientCore extends AmbleClientRpc {
     },
     failed: (error) => this.logger.error({ err: error }, "Subscription failed"),
   });
+  private readonly syncStores: SyncedStoreRegistry;
+  /**
+   * A synced resource partition. Collections fold themselves; streams take a reducer. The store is
+   * inert until subscribed and shares one host subscription with every store of the same key.
+   */
+  readonly sync: SyncedStoreRegistry["store"];
+  /** The current state of a synced resource partition, without keeping a subscription. */
+  readonly readSync: SyncedStoreRegistry["read"];
   protected transport: DaemonTransport | null = null;
   private chunkedTransport: ChunkedTransport | null = null;
   private helloAuth: HelloAuth;
@@ -1591,6 +1680,7 @@ export class DaemonClientCore extends AmbleClientRpc {
   private connectTimeout: ReturnType<typeof setTimeout> | null = null;
   private connectAttempt: AbortController | null = null;
   private connectDeadlineAt: number | null = null;
+  private connectAttemptStartedAt = 0;
   private pendingGenericTransportErrorTimeout: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempt = 0;
   // First failed relay upgrade that read as "relay waking" (502/503/504); cleared on connect.
@@ -1666,6 +1756,23 @@ export class DaemonClientCore extends AmbleClientRpc {
   constructor(private config: DaemonClientConfig) {
     super();
     this.codec = config.protocolCodec ?? leanProtocolCodec;
+    this.syncStores = new SyncedStoreRegistry({
+      host: {
+        // Synced resources are generic over their message names; their wire schemas validate them.
+        request: (message, responseType, options) =>
+          this.sendCorrelatedSessionRequest({
+            requestId: options?.requestId,
+            timeout: options?.timeout,
+            message: message as unknown as SessionInboundMessage,
+            responseType: responseType as CorrelatedResponseType,
+          }) as unknown as Promise<SyncResponse>,
+        observe: (request) => this.observeSync(request),
+      },
+      persistence: config.syncPersistence,
+      backoff: config.syncBackoff,
+    });
+    this.sync = this.syncStores.store.bind(this.syncStores);
+    this.readSync = this.syncStores.read.bind(this.syncStores);
     this.logger = config.logger ?? consoleLogger;
     this.relaySecurityFloorValue = config.e2ee?.minimumMode;
     this.relayPeerProtocol = config.e2ee?.peerProtocol;
@@ -1730,17 +1837,17 @@ export class DaemonClientCore extends AmbleClientRpc {
     }
 
     this.shouldReconnect = true;
-    this.connectPromise = new Promise((resolve, reject) => {
+    const connection = new Promise<void>((resolve, reject) => {
       this.connectResolve = resolve;
       this.connectReject = reject;
-      this.attemptConnect();
     });
-
-    return this.connectPromise;
+    this.connectPromise = connection;
+    this.attemptConnect();
+    return connection;
   }
 
-  private async attemptConnect(): Promise<void> {
-    if (this.isClosingOrDisposed()) {
+  private attemptConnect(): void {
+    if (this.connectionState.status === "disposed") {
       this.rejectConnect(new Error("Daemon client is disposed"));
       return;
     }
@@ -1752,6 +1859,12 @@ export class DaemonClientCore extends AmbleClientRpc {
     if (this.connectionState.status === "connecting") {
       return;
     }
+    void this.openConnectionAttempt("CONNECT_REQUEST");
+  }
+
+  private async openConnectionAttempt(
+    trigger: "CONNECT_REQUEST" | "STALE_CONNECT_ON_FOREGROUND",
+  ): Promise<void> {
     // This attempt supersedes any retry the last disconnect scheduled. Left
     // armed, that retry would tear down the connection this attempt opens.
     if (this.reconnectTimeout) {
@@ -1762,14 +1875,24 @@ export class DaemonClientCore extends AmbleClientRpc {
     this.connectAttempt?.abort();
     const attempt = new AbortController();
     this.connectAttempt = attempt;
+    this.connectAttemptStartedAt = Date.now();
+    // The app sees "connecting" while credentials and lazy chunks load; the socket deadline
+    // starts after the resolved auth so a slow lookup does not consume the handshake's time.
+    this.updateConnectionState(
+      { status: "connecting", attempt: this.reconnectAttempt },
+      { event: "CONNECT_REQUEST" },
+    );
+    // Retire the old transport before credential lookup can yield: a socket from the previous
+    // attempt must not deliver frames into this one.
+    this.disposeTransport(
+      1001,
+      trigger === "STALE_CONNECT_ON_FOREGROUND" ? "Stale connection attempt" : "Reconnecting",
+    );
     try {
       const resolution = resolveConnectionAuth(this.config);
       const selected = resolution instanceof Promise ? await resolution : resolution;
       if (!this.isCurrentConnectAttempt(attempt)) return;
       this.helloAuth = selected.helloAuth;
-      // Reconnect can overlap with browser close/error delivery ordering.
-      // Always dispose previous transport before constructing the next one.
-      this.disposeTransport();
       this.beginConnectAttempt(attempt);
       if (!this.isCurrentConnectAttempt(attempt)) return;
       const loading = this.loadConnectModules();
@@ -1803,7 +1926,6 @@ export class DaemonClientCore extends AmbleClientRpc {
       this.attachConnectTransport(transport);
     } catch (error) {
       if (!this.isCurrentConnectAttempt(attempt)) return;
-      this.resetConnectTimeout();
       const message = error instanceof Error ? error.message : "Failed to connect";
       this.lastErrorValue = message;
       this.scheduleReconnect({
@@ -2059,6 +2181,7 @@ export class DaemonClientCore extends AmbleClientRpc {
     this.providerSnapshotUpdates.clear();
     this.clearWaiters(new Error("Daemon client closed"));
     await this.diffStreams.close();
+    this.syncStores.clear();
     await this.owned.close();
     this.creations.close();
     this.rejectPendingSendQueue(new Error("Daemon client closed"));
@@ -2083,30 +2206,63 @@ export class DaemonClientCore extends AmbleClientRpc {
     if (this.isClosingOrDisposed()) {
       return;
     }
-    if (!this.shouldReconnect) {
-      this.shouldReconnect = true;
-    }
+    this.shouldReconnect = true;
+    // A foreground check is also a fresh start: the next drop retries at the base delay instead
+    // of continuing the background backoff (iOS suspends timers, so the count can be misleading).
+    const verify = options?.verify === true;
+    if (verify) this.reconnectAttempt = 0;
     if (this.connectionState.status === "connected") {
-      if (options?.verify) return this.verifyConnectionOnForeground();
-      return;
+      return verify ? this.verifyConnectionOnForeground() : undefined;
     }
-    if (this.connectionState.status === "connecting") {
-      // iOS can suspend timers while a handshake is in flight. Check wall time
-      // on return instead of waiting out the old timer's remaining execution time.
-      if (
-        !options?.verify ||
-        this.connectDeadlineAt === null ||
-        Date.now() < this.connectDeadlineAt
-      )
-        return;
-      this.expireConnectAttempt();
-    }
-    if (this.connectPromise) {
-      this.attemptConnect();
-      return;
-    }
+    if (this.reconcileConnectAttempt(verify)) return;
     void this.connect().catch((error: unknown) =>
       this.logger.debug({ err: error }, "Connection attempt ended"),
+    );
+  }
+
+  /**
+   * Settles what a call does with a connect attempt already in progress. Returns true when the
+   * attempt was shared, replaced or expired (so no new connect starts), false to start one.
+   */
+  private reconcileConnectAttempt(verify: boolean): boolean {
+    // iOS can suspend timers while a handshake is in flight, so wall time, not the timer, decides.
+    if (
+      this.connectionState.status === "connecting" &&
+      this.connectDeadlineAt !== null &&
+      Date.now() >= this.connectDeadlineAt
+    ) {
+      this.expireConnectAttempt();
+    }
+    const attemptInFlight = this.connectAttempt !== null;
+    const beforeSocket = attemptInFlight && this.transport === null;
+    if (
+      verify &&
+      this.isForegroundStaleAttempt() &&
+      (this.connectionState.status === "connecting" || beforeSocket)
+    ) {
+      void this.openConnectionAttempt("STALE_CONNECT_ON_FOREGROUND");
+      return true;
+    }
+    if (!verify && beforeSocket) {
+      // A plain foreground call supersedes a lookup that has not reached the socket yet.
+      void this.openConnectionAttempt("CONNECT_REQUEST");
+      return true;
+    }
+    if (this.connectionState.status === "connecting") return true;
+    if (!this.connectPromise) return false;
+    if (verify && attemptInFlight) {
+      // A young credential lookup or chunk load is shared with the foreground check.
+      return true;
+    }
+    this.attemptConnect();
+    return true;
+  }
+
+  /** True when an in-flight attempt is old enough that a foreground check should replace it. */
+  private isForegroundStaleAttempt(): boolean {
+    return (
+      this.connectAttempt !== null &&
+      Date.now() - this.connectAttemptStartedAt >= FOREGROUND_STALE_ATTEMPT_MS
     );
   }
 
@@ -2144,6 +2300,39 @@ export class DaemonClientCore extends AmbleClientRpc {
       });
       if (!result.subscriptionId) throw new Error("Host omitted subscription identity");
       const snapshot = { ...result.directory, subscriptionId: result.subscriptionId };
+      accept(snapshot);
+      return snapshot;
+    });
+  }
+  async listConnectedClients(options?: {
+    includeInternal?: boolean;
+  }): Promise<DaemonClientsSnapshot> {
+    const result = await this.sendCorrelatedSessionRequest({
+      message: {
+        type: "daemon.clients.list.request",
+        ...(options?.includeInternal ? { includeInternal: true } : {}),
+      },
+      responseType: "daemon.clients.list.response",
+    });
+    return { sessions: result.sessions };
+  }
+  observeConnectedClients(options?: {
+    includeInternal?: boolean;
+  }): OwnedSubscription<DaemonClientsSnapshot> {
+    return this.owned.observe(async (accept) => {
+      const result = await this.sendCorrelatedSessionRequest({
+        message: {
+          type: "daemon.clients.list.request",
+          observe: true,
+          ...(options?.includeInternal ? { includeInternal: true } : {}),
+        },
+        responseType: "daemon.clients.list.response",
+      });
+      if (!result.subscriptionId) throw new Error("Host omitted subscription identity");
+      const snapshot = {
+        sessions: result.sessions,
+        subscriptionId: result.subscriptionId,
+      };
       accept(snapshot);
       return snapshot;
     });
@@ -2413,7 +2602,12 @@ export class DaemonClientCore extends AmbleClientRpc {
     }
   }
   private sendSessionPayload(payload: SessionInboundMessage): Promise<void> {
-    const wire = this.legacyProviderOptions()?.prepare(payload) ?? payload;
+    const prepared = this.legacyProviderOptions()?.prepare(payload) ?? payload;
+    // COMPAT(botsWireNames): a host that does not advertise the Bots names is sent the 0.2.3 names.
+    const wire =
+      this.lastServerInfoMessage?.features?.botsWireNames === true
+        ? prepared
+        : botsWireToLegacy(prepared);
     return this.sendJsonMessage("session", payload.type, { type: "session", message: wire }, () => {
       if (!("requestId" in payload) || typeof payload.requestId !== "string") return;
       for (const waiter of this.waiters) {
@@ -3333,6 +3527,7 @@ export class DaemonClientCore extends AmbleClientRpc {
       filter: { archivedForWorkspaceId: options.workspaceId },
       page: options.page,
     });
+    const { ArchivedWorkspaceEntrySchema } = await import("@getpaseo/protocol/messages");
     const entries = ArchivedWorkspaceEntrySchema.array()
       .max(200)
       .safeParse(payload.archivedEntries);
@@ -3470,6 +3665,8 @@ export class DaemonClientCore extends AmbleClientRpc {
   listProjectSuggestions(options?: ProjectSuggestionsOptions): Promise<ProjectSuggestionsPayload> {
     return this.sendNamespacedCorrelatedSessionRequest<"project.suggestions.response">({
       requestId: options?.requestId,
+      // Provider session discovery can take 90 seconds before the daemon resolves project roots.
+      timeout: 120_000,
       message: {
         type: "project.suggestions.request",
         ...(options?.providers ? { providers: options.providers } : {}),
@@ -3600,17 +3797,69 @@ export class DaemonClientCore extends AmbleClientRpc {
     });
   }
 
+  private requireWorkspaceScriptTunnels(): void {
+    if (!this.isConnected) {
+      throw this.unavailableError();
+    }
+    // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
+    if (this.getLastServerInfoMessage()?.features?.workspaceScriptTunnels !== true) {
+      throw Object.assign(new Error("Update the daemon to open tunnels for workspace services"), {
+        code: "unsupported_capability",
+      });
+    }
+  }
+
+  async openWorkspaceScriptTunnel(
+    input: { workspaceId: string; scriptName: string; providerId: string },
+    requestId?: string,
+  ): Promise<
+    Extract<SessionOutboundMessage, { type: "workspace.script.tunnel.open.response" }>["payload"]
+  > {
+    this.requireWorkspaceScriptTunnels();
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      timeout: 35_000,
+      message: { type: "workspace.script.tunnel.open.request", ...input },
+      responseType: "workspace.script.tunnel.open.response",
+    });
+  }
+
+  async closeWorkspaceScriptTunnel(
+    input: { workspaceId: string; scriptName: string },
+    requestId?: string,
+  ): Promise<
+    Extract<SessionOutboundMessage, { type: "workspace.script.tunnel.close.response" }>["payload"]
+  > {
+    this.requireWorkspaceScriptTunnels();
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "workspace.script.tunnel.close.request", ...input },
+      responseType: "workspace.script.tunnel.close.response",
+    });
+  }
+
   async archiveWorkspace(
     workspaceId: string,
     requestId?: string,
-    confirmation?: {
-      confirmDiscardUncommittedChanges: true;
-      uncommittedChangesFingerprint: string;
+    options?: {
+      confirmDiscardUncommittedChanges?: true;
+      uncommittedChangesFingerprint?: string;
+      force?: boolean;
     },
   ): Promise<ArchiveWorkspacePayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "archive_workspace_request", workspaceId, ...confirmation },
+      message: {
+        type: "archive_workspace_request",
+        workspaceId,
+        ...(options?.confirmDiscardUncommittedChanges === true
+          ? { confirmDiscardUncommittedChanges: true }
+          : {}),
+        ...(options?.uncommittedChangesFingerprint
+          ? { uncommittedChangesFingerprint: options.uncommittedChangesFingerprint }
+          : {}),
+        ...(options?.force === true ? { force: true } : {}),
+      },
       responseType: "archive_workspace_response",
       // Archive may wait for a queued checkout operation and then run teardown/manager removal,
       // each bounded on the daemon; wait for the terminal response or transport disconnect.
@@ -3788,7 +4037,7 @@ export class DaemonClientCore extends AmbleClientRpc {
         "Legacy git/worktreeName agent placement was removed. Use createWorkspace({ source, agent, idempotencyKey }) or create a workspace first and pass workspaceId.",
       );
     }
-    this.requireSongCreation(options.song);
+    this.requireBotCreation(options.bot);
     if (options.taskMode === "manager") this.requireManagerCreation();
     if (options.background !== undefined) this.requireBackgroundCreation(options);
     if (options.metadata !== undefined) this.requireEntityMetadata();
@@ -3880,21 +4129,21 @@ export class DaemonClientCore extends AmbleClientRpc {
 
     return status.agent;
   }
-  /** COMPAT(songChatCreation): older hosts advertise `songCreation` but start an ordinary chat. */
-  private requireSongCreation(song: SongCreationIntent | undefined): void {
-    if (song && this.lastServerInfoMessage?.features?.songChatCreation !== true)
-      throw new Error("SONG_CREATION_UNAVAILABLE");
+  /** COMPAT(botChatCreation): older hosts advertise `botCreation` but start an ordinary chat. */
+  private requireBotCreation(bot: BotCreationIntent | undefined): void {
+    if (bot && this.lastServerInfoMessage?.features?.botChatCreation !== true)
+      throw new Error("BOT_CREATION_UNAVAILABLE");
   }
 
   /** Optional first-turn payload: only sent when the caller actually supplied it. */
   private createAgentContentFields(options: CreateAgentRequestOptions): Record<string, unknown> {
-    this.requireSongCreation(options.song);
+    this.requireBotCreation(options.bot);
     return {
       ...(this.lastServerInfoMessage?.features?.agentReasoningSummary === true &&
       options.reasoningSummary !== undefined
         ? { reasoningSummary: options.reasoningSummary }
         : {}),
-      ...(options.song ? { song: options.song } : {}),
+      ...(options.bot ? { bot: options.bot } : {}),
       ...(options.taskMode ? { taskMode: options.taskMode } : {}),
       ...(options.env ? { env: options.env } : {}),
       ...(options.initialPrompt ? { initialPrompt: options.initialPrompt } : {}),
@@ -4520,6 +4769,101 @@ export class DaemonClientCore extends AmbleClientRpc {
     }
   }
 
+  async listAgentQueue(
+    agentId: string,
+    options: SyncRequestOptions = {},
+  ): Promise<AgentQueueListResult> {
+    this.assertAgentMessageQueueSupported();
+    const { items, meta } = await this.readSync(AgentQueueCollection, { agentId }, options);
+    return { held: meta.held, items: [...items] };
+  }
+
+  /** The agent's queue, kept current while subscribed. */
+  agentQueue(agentId: string): AgentQueueStore {
+    this.assertAgentMessageQueueSupported();
+    return this.sync(AgentQueueCollection, { agentId });
+  }
+
+  // A failed subscription request that is not a host answer means the connection is unusable.
+  private observeSync<T extends { subscriptionId: string }>(
+    request: (accept: (value: T) => void) => Promise<T>,
+  ): OwnedSubscription<T> {
+    let resetSource = false;
+    return this.owned.observe(
+      async (accept) => {
+        resetSource = false;
+        try {
+          return await request(accept);
+        } catch (error) {
+          resetSource =
+            !(error instanceof DaemonRpcError) &&
+            !(error instanceof SyncRpcError) &&
+            this.isConnected;
+          throw error;
+        }
+      },
+      undefined,
+      () => {
+        if (resetSource) {
+          this.disposeTransport(1001, "Subscription request failed");
+          this.scheduleReconnect({ reason: "Subscription request failed" });
+        }
+      },
+    );
+  }
+
+  async withdrawAgentQueueItem(
+    agentId: string,
+    messageId: string,
+    options: { requestId?: string; timeout?: number } = {},
+  ): Promise<AgentQueueWithdrawResult> {
+    this.assertAgentMessageQueueSupported();
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"agent.queue.withdraw.response">({
+        requestId: options.requestId,
+        timeout: options.timeout,
+        message: { type: "agent.queue.withdraw.request", agentId, messageId },
+      });
+    if (payload.error) throw new Error(payload.error);
+    if (payload.withdrawn) {
+      if (!payload.item) throw new Error("Missing withdrawn queue item.");
+      return { withdrawn: true, item: payload.item };
+    }
+    if (!payload.reason) throw new Error("Missing queue withdraw failure reason.");
+    return { withdrawn: false, reason: payload.reason };
+  }
+
+  async promoteAgentQueueItem(
+    agentId: string,
+    messageId: string,
+    activeTurnBehavior: ActiveTurnBehavior,
+    options: { requestId?: string; timeout?: number } = {},
+  ): Promise<AgentQueuePromoteResult> {
+    this.assertAgentMessageQueueSupported();
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"agent.queue.promote.response">({
+        requestId: options.requestId,
+        timeout: options.timeout,
+        message: {
+          type: "agent.queue.promote.request",
+          agentId,
+          messageId,
+          activeTurnBehavior,
+        },
+      });
+    if (payload.error) throw new Error(payload.error);
+    if (payload.promoted) return { promoted: true };
+    if (!payload.reason) throw new Error("Missing queue promote failure reason.");
+    return { promoted: false, reason: payload.reason };
+  }
+
+  private assertAgentMessageQueueSupported(): void {
+    // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
+    if (this.lastServerInfoMessage?.features?.agentMessageQueue !== true) {
+      throw new Error("Update the host to view or manage an agent's message queue.");
+    }
+  }
+
   async fetchProviderSubagentTimeline(
     parentAgentId: string,
     subagentId: string,
@@ -4706,6 +5050,7 @@ export class DaemonClientCore extends AmbleClientRpc {
     const payload = await this.sendRequest({
       requestId,
       message,
+      timeout: SEND_AGENT_MESSAGE_TIMEOUT_MS,
       options: { skipQueue: true },
       select: (msg) => {
         if (msg.type !== "send_agent_message_response") {
@@ -4727,6 +5072,63 @@ export class DaemonClientCore extends AmbleClientRpc {
       ...(payload.sideAnswer !== undefined ? { sideAnswer: payload.sideAnswer } : {}),
       ...(payload.activeTurnBehavior ? { activeTurnBehavior: payload.activeTurnBehavior } : {}),
       ...(payload.guidance ? { guidance: payload.guidance } : {}),
+      ...(payload.messageId ? { messageId: payload.messageId } : {}),
+    };
+  }
+
+  async switchAgentProvider(
+    agentId: string,
+    options: SwitchAgentProviderOptions,
+  ): Promise<SwitchAgentProviderResult> {
+    if (this.lastServerInfoMessage?.features?.providerSwitching !== true) {
+      throw new Error("Update the Amble host to switch providers in an existing chat.");
+    }
+    // An older host drops the field and switches right away, so require the queue.
+    if (options.activeTurnBehavior === "queue") this.assertAgentMessageQueueSupported();
+    const requestId = this.createRequestId();
+    const messageId = options.messageId ?? crypto.randomUUID();
+    const message = this.codec.parseInbound({
+      type: "agent.provider.switch.request",
+      requestId,
+      agentId,
+      provider: options.provider,
+      ...(options.model !== undefined ? { model: options.model } : {}),
+      ...(options.modeId !== undefined ? { modeId: options.modeId } : {}),
+      ...(options.thinkingOptionId !== undefined
+        ? { thinkingOptionId: options.thinkingOptionId }
+        : {}),
+      ...(options.providerOptions !== undefined
+        ? { providerOptions: options.providerOptions }
+        : {}),
+      text: options.text,
+      messageId,
+      images: options.images,
+      attachments: options.attachments,
+      ...(options.activeTurnBehavior ? { activeTurnBehavior: options.activeTurnBehavior } : {}),
+    });
+    const payload: AgentProviderSwitchResponseMessage["payload"] = await this.sendRequest({
+      requestId,
+      message,
+      options: { skipQueue: true },
+      select: (msg) => {
+        if (msg.type !== "agent.provider.switch.response") {
+          return null;
+        }
+        if (msg.payload.requestId !== requestId) {
+          return null;
+        }
+        return msg.payload;
+      },
+    });
+    if (!payload.accepted) {
+      throw new AgentProviderSwitchError(
+        payload.error ?? "switchAgentProvider rejected",
+        payload.agent,
+      );
+    }
+    return {
+      ...(payload.agent ? { agent: payload.agent } : {}),
+      ...(payload.deliveryStatus ? { deliveryStatus: payload.deliveryStatus } : {}),
     };
   }
 
@@ -4835,12 +5237,29 @@ export class DaemonClientCore extends AmbleClientRpc {
     }
   }
 
-  async setAgentMode(agentId: string, modeId: string): Promise<AgentProviderNotice | null> {
+  private expectedProviderWireField(options?: {
+    expectedProvider?: AgentProvider;
+  }): { expectedProvider: AgentProvider } | Record<string, never> {
+    if (
+      options?.expectedProvider &&
+      this.lastServerInfoMessage?.features?.providerSwitching === true
+    ) {
+      return { expectedProvider: options.expectedProvider };
+    }
+    return {};
+  }
+
+  async setAgentMode(
+    agentId: string,
+    modeId: string,
+    options?: { expectedProvider?: AgentProvider },
+  ): Promise<AgentProviderNotice | null> {
     const requestId = this.createRequestId();
     const message = this.codec.parseInbound({
       type: "set_agent_mode_request",
       agentId,
       modeId,
+      ...this.expectedProviderWireField(options),
       requestId,
     });
     const payload = await this.sendRequest({
@@ -4863,12 +5282,17 @@ export class DaemonClientCore extends AmbleClientRpc {
     return payload.notice ?? null;
   }
 
-  async setAgentModel(agentId: string, modelId: string | null): Promise<void> {
+  async setAgentModel(
+    agentId: string,
+    modelId: string | null,
+    options?: { expectedProvider?: AgentProvider },
+  ): Promise<void> {
     const requestId = this.createRequestId();
     const message = this.codec.parseInbound({
       type: "set_agent_model_request",
       agentId,
       modelId,
+      ...this.expectedProviderWireField(options),
       requestId,
     });
     const payload = await this.sendRequest({
@@ -4890,13 +5314,19 @@ export class DaemonClientCore extends AmbleClientRpc {
     }
   }
 
-  async setAgentFeature(agentId: string, featureId: string, value: unknown): Promise<void> {
+  async setAgentFeature(
+    agentId: string,
+    featureId: string,
+    value: unknown,
+    options?: { expectedProvider?: AgentProvider },
+  ): Promise<void> {
     const requestId = this.createRequestId();
     const message = this.codec.parseInbound({
       type: "set_agent_feature_request",
       agentId,
       featureId,
       value,
+      ...this.expectedProviderWireField(options),
       requestId,
     });
     const payload = await this.sendRequest({
@@ -4925,6 +5355,7 @@ export class DaemonClientCore extends AmbleClientRpc {
   async setAgentOptions(
     agentId: string,
     patch: Record<string, unknown>,
+    options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null> {
     const legacy = this.legacyProviderOptions();
     if (legacy) {
@@ -4932,11 +5363,11 @@ export class DaemonClientCore extends AmbleClientRpc {
       const pending = this.legacyResetControls(agentId, patch);
       const controls = pending ? await pending : [];
       for (const [featureId, value] of legacy.featureWrites(patch, controls)) {
-        await this.setAgentFeature(agentId, featureId, value);
+        await this.setAgentFeature(agentId, featureId, value, options);
       }
       return null;
     }
-    return this.applyAgentConfig(agentId, { options: patch });
+    return this.applyAgentConfig(agentId, { options: patch }, options);
   }
 
   /**
@@ -4956,12 +5387,14 @@ export class DaemonClientCore extends AmbleClientRpc {
   async setAgentThinkingOption(
     agentId: string,
     thinkingOptionId: string | null,
+    options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null> {
     const requestId = this.createRequestId();
     const message = this.codec.parseInbound({
       type: "set_agent_thinking_request",
       agentId,
       thinkingOptionId,
+      ...this.expectedProviderWireField(options),
       requestId,
     });
     const payload = await this.sendRequest({
@@ -4994,6 +5427,7 @@ export class DaemonClientCore extends AmbleClientRpc {
   async applyAgentConfig(
     agentId: string,
     config: AgentConfigApply,
+    options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null> {
     let wireConfig = config;
     const legacy = this.legacyProviderOptions();
@@ -5007,6 +5441,7 @@ export class DaemonClientCore extends AmbleClientRpc {
       type: "agent.config.apply.request",
       agentId,
       config: wireConfig,
+      ...this.expectedProviderWireField(options),
       requestId,
     });
     const payload = await this.sendRequest({
@@ -5883,6 +6318,7 @@ export class DaemonClientCore extends AmbleClientRpc {
       scope?: "workspace" | "worktree";
       confirmDiscardUncommittedChanges?: true;
       uncommittedChangesFingerprint?: string;
+      force?: boolean;
     },
     requestId?: string,
   ): Promise<PaseoWorktreeArchivePayload> {
@@ -5901,6 +6337,7 @@ export class DaemonClientCore extends AmbleClientRpc {
         ...(input.uncommittedChangesFingerprint
           ? { uncommittedChangesFingerprint: input.uncommittedChangesFingerprint }
           : {}),
+        ...(input.force ? { force: true } : {}),
       },
       responseType: "paseo_worktree_archive_response",
       // Archive may wait for a queued checkout operation and then run teardown/manager removal,
@@ -5938,7 +6375,7 @@ export class DaemonClientCore extends AmbleClientRpc {
 
   /** The host must support everything the request asks for; nothing is sent otherwise. */
   private assertWorkspaceCreateSupported(input: CreateWorkspaceRequestOptions): void {
-    this.requireSongCreation(input.agent?.song);
+    this.requireBotCreation(input.agent?.bot);
     if (input.agent?.taskMode === "manager") this.requireManagerCreation();
     if (input.background !== undefined || input.callerAgentId) this.requireBackgroundWorkspaces();
     if (input.agent?.background !== undefined)
@@ -6335,7 +6772,9 @@ export class DaemonClientCore extends AmbleClientRpc {
         requestId,
       },
       responseType: "file.upload.response",
-      timeout: FILE_UPLOAD_TIMEOUT_MS,
+      // The upload's own deadline starts when the last frame is sent (onSent below): a slow uplink
+      // can spend longer than an RPC wait streaming chunks and must not be abandoned meanwhile.
+      timeout: 0,
       options: { skipQueue: true },
     });
     let responseDeadline: ReturnType<typeof setTimeout> | null = null;
@@ -6352,7 +6791,7 @@ export class DaemonClientCore extends AmbleClientRpc {
         },
         send: async (frame) => {
           if (uploadTransport?.sendAsync) await uploadTransport.sendAsync(frame);
-          else this.sendBinaryFrame(frame);
+          else await this.sendBinaryFrame(frame);
         },
         // Without bufferedAmount backpressure (React Native / Android OkHttp), a correlated
         // ping/pong confirms each window drained before the outbound queue can overflow.
@@ -6413,6 +6852,30 @@ export class DaemonClientCore extends AmbleClientRpc {
     return this.sendNamespacedCorrelatedSessionRequest<"network.tunnel.create_ticket.response">({
       requestId,
       message: { type: "network.tunnel.create_ticket.request" },
+    });
+  }
+
+  private requireTunnelProviders(): void {
+    if (!this.isConnected) {
+      throw this.unavailableError();
+    }
+    // COMPAT(tunnelProviders): added in v0.18.0, remove gate after 2027-06-01.
+    if (this.getLastServerInfoMessage()?.features?.tunnelProviders !== true) {
+      throw Object.assign(new Error("Update the daemon to use tunnel providers"), {
+        code: "unsupported_capability",
+      });
+    }
+  }
+
+  async listTunnelProviders(
+    requestId?: string,
+  ): Promise<
+    Extract<SessionOutboundMessage, { type: "tunnel.providers.list.response" }>["payload"]
+  > {
+    this.requireTunnelProviders();
+    return this.sendNamespacedCorrelatedSessionRequest<"tunnel.providers.list.response">({
+      requestId,
+      message: { type: "tunnel.providers.list.request" },
     });
   }
 
@@ -6936,6 +7399,7 @@ export class DaemonClientCore extends AmbleClientRpc {
           },
         });
       if (payload.error) throw new Error(payload.error);
+      const { normalizeUsageReportWire } = await import("@getpaseo/protocol/messages");
       const reports = payload.reports.map(
         (entry): UsageReportEntry => ({
           ...entry,
@@ -6949,6 +7413,18 @@ export class DaemonClientCore extends AmbleClientRpc {
       active = false;
       unsubscribe();
     }
+  }
+
+  // COMPAT(agentResolveUsageReport): shipped in 0.9.7-beta.55, remove after 2027-04-30.
+  // Reached only through getAgentUsageReport on a host without usageAgentScope.
+  async resolveAgentUsageReport(options: {
+    agentId: string;
+    requestId?: string;
+  }): Promise<AgentResolveUsageReportPayload> {
+    return this.sendNamespacedCorrelatedSessionRequest({
+      requestId: options.requestId,
+      message: { type: "agent.resolve_usage_report.request", agentId: options.agentId },
+    });
   }
 
   /**
@@ -8001,8 +8477,14 @@ export class DaemonClientCore extends AmbleClientRpc {
         clientType: this.config.clientType ?? "cli",
         protocolVersion: 1,
         ...(auth ? { auth } : {}),
-        capabilities: { ...DEFAULT_CLIENT_CAPABILITIES, ...this.config.capabilities },
+        // COMPAT(botsWireNames): a 0.2.3 host only recognizes the former capability ids.
+        capabilities: withLegacyCapabilityIds({
+          ...DEFAULT_CLIENT_CAPABILITIES,
+          ...this.config.capabilities,
+        }),
         ...(this.config.appVersion ? { appVersion: this.config.appVersion } : {}),
+        ...(this.config.clientInfo ? { clientInfo: this.config.clientInfo } : {}),
+        ...(this.config.hostLink ? { hostLink: true } : {}),
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to send hello message";
@@ -8018,6 +8500,7 @@ export class DaemonClientCore extends AmbleClientRpc {
     this.chunkedTransport?.close();
     this.chunkedTransport = null;
     this.owned.disconnected();
+    this.syncStores.disconnected();
     this.diffStreams.disconnected();
     this.providerSnapshotUpdates.clear();
     this.stopLivenessHeartbeat();
@@ -8119,7 +8602,8 @@ export class DaemonClientCore extends AmbleClientRpc {
       sizeUnit: rawBytesLength === undefined ? "utf16-code-units" : "bytes",
     });
     try {
-      parsedJson = JSON.parse(payload);
+      // COMPAT(botsWireNames): a 0.2.3 host spells Bots messages with their former names.
+      parsedJson = botsWireToCurrent(JSON.parse(payload));
     } catch {
       this.traceInstant("paseo.ws.json.invalid");
       return;
@@ -8422,8 +8906,12 @@ export class DaemonClientCore extends AmbleClientRpc {
     // Attempt now instead of after the backoff delay. Failures of that attempt back off as usual.
     immediate?: boolean;
   }): void {
+    // One failed attempt consumes one backoff step. An error followed by the same transport's
+    // close must not arm the retry twice and double the delay.
+    if (this.isRetryAlreadyArmed()) return;
     this.connectAttempt?.abort();
     this.connectAttempt = null;
+    this.resetConnectTimeout();
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);
       this.reconnectTimeout = null;
@@ -8439,6 +8927,7 @@ export class DaemonClientCore extends AmbleClientRpc {
     this.noteRelayWaking(reason);
 
     this.owned.disconnected();
+    this.syncStores.disconnected();
     this.diffStreams.disconnected();
     this.providerSnapshotUpdates.clear();
 
@@ -8603,6 +9092,11 @@ export class DaemonClientCore extends AmbleClientRpc {
       },
     );
   }
+  /** True when a retry is armed for an attempt that has already ended. */
+  private isRetryAlreadyArmed(): boolean {
+    return this.reconnectTimeout !== null && this.connectAttempt === null;
+  }
+
   private armReconnectTimer(): void {
     const attempt = this.reconnectAttempt;
     const baseDelay = this.config.reconnect?.baseDelayMs ?? DEFAULT_RECONNECT_BASE_DELAY_MS;
@@ -8714,6 +9208,7 @@ export class DaemonClientCore extends AmbleClientRpc {
             ...DEFAULT_CLIENT_CAPABILITIES,
             ...this.config.capabilities,
           });
+          this.syncStores.connected();
           this.creations.reconnect();
           this.flushPendingSendQueue();
           this.resolveConnect();

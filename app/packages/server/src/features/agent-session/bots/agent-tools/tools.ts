@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import type { SongAgentDescriptor } from "@getpaseo/protocol/song-creation";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import type { BotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import {
   applyChordsBotAssignment,
@@ -53,7 +53,7 @@ import {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 
@@ -65,7 +65,7 @@ type Register = (
 function assertBotAssignmentScope(input: ChordsBotAssignmentInput, ownedSpaceIds: Set<string>) {
   const spaceIds = [...(input.authorizeSpaceIds ?? []), ...(input.revokeSpaceIds ?? [])];
   if (input.spaceId !== undefined || spaceIds.some((spaceId) => !ownedSpaceIds.has(spaceId))) {
-    throw new Error("SONG_AGENT_SETUP_DENIED");
+    throw new Error("BOT_AGENT_SETUP_DENIED");
   }
   if (!input.addProjectIds?.length && !input.removeProjectIds?.length && spaceIds.length === 0) {
     throw new Error("CHORDS_BOT_ASSIGNMENT_INVALID");
@@ -88,7 +88,7 @@ export interface BotsAgentToolsPort {
   assertRuntimeReady(): Promise<void>;
   launch(
     input: BotsAgentSetupInput,
-    descriptor: SongAgentDescriptor,
+    descriptor: BotAgentDescriptor,
     onCreated: Parameters<BotsAgentSetupPorts["launch"]>[2],
     signal?: AbortSignal,
   ): Promise<void>;
@@ -100,7 +100,7 @@ export interface BotsAgentToolsPort {
   publish: BotsAgentSetupPorts["publish"];
   schedule?: BotsAgentSetupPorts["schedule"];
   candidates(): Promise<{ workspaceId?: string; agents: Candidate[] }>;
-  /** Host-owned Chords definitions and project/Space assignments from `song.bots`. */
+  /** Host-owned Chords definitions and project/Space assignments from `bot.bots`. */
   assignments?: BotAssignmentStore;
   /** Real removal only: delete the removed Bot's schedules. Never called for archive/pause. */
   removeBotSchedules?(dotId: string): Promise<{ deleted: number }>;
@@ -126,7 +126,7 @@ export interface BotsAgentToolsPort {
   liveBrowser?: {
     requestHelp(botId: string, reason: string, signal?: AbortSignal): Promise<LiveHelpResult>;
   };
-  /** COMPAT(songRunRecall): read-only recall of the bot's own conversation. Absent = tool not registered. */
+  /** COMPAT(botRunRecall): read-only recall of the bot's own conversation. Absent = tool not registered. */
   recall?: ChordsRunRecall;
   /** ADR-0349: the Bot's copy from the one app source its Owner chose. Absent = no tool. */
   memorySource?: {
@@ -134,7 +134,7 @@ export interface BotsAgentToolsPort {
   };
   /** ADR-0108 owner-agent control of Chords. Absent on a host without the owner approvals. */
   control?: ChordsControlPort;
-  /** COMPAT(songChordsMemory): Memory proposal/recall tools; absent on a host without the mount. */
+  /** COMPAT(botChordsMemory): Memory proposal/recall tools; absent on a host without the mount. */
   memory?: {
     registerTools(
       scope: { callerAgentId?: string; agentSchemas?: boolean },
@@ -151,7 +151,7 @@ export function registerBotsAgentToolsInScope(
 ) {
   if (!scope.agentSchemas || !port || scope.voiceOnly) return;
   const caller = () => {
-    if (!scope.callerAgentId) throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!scope.callerAgentId) throw new Error("BOT_AGENT_SETUP_DENIED");
     return scope.callerAgentId;
   };
   const assignmentStore = () => {
@@ -161,17 +161,16 @@ export function registerBotsAgentToolsInScope(
   async function resolveBot(callerAgentId: string, agentId: string) {
     const { agents } = await port!.candidates();
     const target = agents.find((agent) => agent.agentId === agentId && !agent.archived);
-    const descriptor = target ? readSongAgentDescriptor(target.labels) : null;
+    const descriptor = target ? readBotAgentDescriptor(target.labels) : null;
     if (!target || !descriptor) throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_FOUND");
-    if (!(await port!.authorize(callerAgentId, agentId)))
-      throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!(await port!.authorize(callerAgentId, agentId))) throw new Error("BOT_AGENT_SETUP_DENIED");
     return { target, dotId: descriptor.dotId };
   }
   /** Applies what `assign_bot` may change at once to the conversations' page access. */
   async function applyPageAccess(change: {
     agentId: string;
     dotId: string;
-    document: SongBotDocument;
+    document: BotDocument;
     revoked: string[] | undefined;
     /** A Bot's grant of a Space it created. It reaches this conversation and links no Space. */
     granted: string[];
@@ -181,24 +180,19 @@ export function registerBotsAgentToolsInScope(
     if (granted.length)
       await port!.syncPages?.grant({ agentId, dotId, document, spaceIds: granted });
   }
-  function grantSummary(
-    bot: string,
-    names: string[],
-    document: SongBotDocument,
-    spaceIds: string[],
-  ) {
+  function grantSummary(bot: string, names: string[], document: BotDocument, spaceIds: string[]) {
     const notice = port!.syncPages?.notice(document, spaceIds) ?? "";
     return `Let ${bot} use ${names.join(", ")}${notice}`;
   }
   async function writeAssignment(
     callerAgentId: string,
     agentId: string,
-    mutate: (document: SongBotDocument) => SongBotDocument,
+    mutate: (document: BotDocument) => BotDocument,
   ) {
     const store = assignmentStore();
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (!(await port!.authorize(callerAgentId, agentId)))
-        throw new Error("SONG_AGENT_SETUP_DENIED");
+        throw new Error("BOT_AGENT_SETUP_DENIED");
       const state = await store.read();
       const next = mutate(state.document);
       const result = await store.write(state.generation, next);
@@ -220,13 +214,13 @@ export function registerBotsAgentToolsInScope(
     {
       title: "Create Bot",
       description:
-        'Set up a reusable Bots background bot and start its first task using ordinary Amble agent creation. Reuse requestId unchanged after an uncertain result; never replay the first task. title/instructions define the bot; provider, labels and settings work like create_agent. Completion notifications default OFF: the Bot keeps its own conversation and Activity, so it never writes a finish message into the creator\'s chat. Set notifyOnFinish true only when the creator genuinely needs that message. The bot runs in its own hidden background workspace, not in a user project workspace, and works only through Amble\'s built-in Chromium browser; workspace context is used only when the user explicitly provides it. Omitted provider uses existing Amble orchestration selection. New bots are ALWAYS ON by default: when you omit schedule, the bot gets an hourly same-agent schedule at a stable per-bot minute (cron "<minute> * * * *", host time zone, no maxRuns or expiry; prompt: read your instructions and latest notes, do new work, record it, summarize). Pass your own schedule to use a different cadence, or alwaysOn:false to opt out (the receipt shows alwaysOn:"opted-out"). If the per-owner enabled-schedule cap is reached the bot is still created without a schedule and the receipt reports SONG_AGENT_ALWAYS_ON_CAP_REACHED; change or stop the cadence later with update_schedule or pause_schedule. A schedule runs in this SAME canonical agent with its current model, history, permission and pause owners. Its returned scheduleId is managed afterwards with the ordinary list_schedules, inspect_schedule, update_schedule (cron, timezone, prompt, maxRuns, expiry), pause_schedule, resume_schedule, run_schedule_once, schedule_logs and delete_schedule tools; they need the same Bots-bot authority. No account, Space, browser, posting or connection grants are added. The host must be online. The returned agentId works with update_agent, send_agent_prompt, get_agent_status, get_agent_activity, cancel_agent, kill_agent and archive_agent. Inspect recovered/incomplete setup before continuing; do not assume work or a schedule started.',
+        'Set up a reusable Bots background bot and start its first task using ordinary Amble agent creation. Reuse requestId unchanged after an uncertain result; never replay the first task. title/instructions define the bot; provider, labels and settings work like create_agent. Completion notifications default OFF: the Bot keeps its own conversation and Activity, so it never writes a finish message into the creator\'s chat. Set notifyOnFinish true only when the creator genuinely needs that message. The bot runs in its own hidden background workspace, not in a user project workspace, and works only through Amble\'s built-in Chromium browser; workspace context is used only when the user explicitly provides it. Omitted provider uses existing Amble orchestration selection. New bots are ALWAYS ON by default: when you omit schedule, the bot gets an hourly same-agent schedule at a stable per-bot minute (cron "<minute> * * * *", host time zone, no maxRuns or expiry; prompt: read your instructions and latest notes, do new work, record it, summarize). Pass your own schedule to use a different cadence, or alwaysOn:false to opt out (the receipt shows alwaysOn:"opted-out"). If the per-owner enabled-schedule cap is reached the bot is still created without a schedule and the receipt reports BOT_AGENT_ALWAYS_ON_CAP_REACHED; change or stop the cadence later with update_schedule or pause_schedule. A schedule runs in this SAME canonical agent with its current model, history, permission and pause owners. Its returned scheduleId is managed afterwards with the ordinary list_schedules, inspect_schedule, update_schedule (cron, timezone, prompt, maxRuns, expiry), pause_schedule, resume_schedule, run_schedule_once, schedule_logs and delete_schedule tools; they need the same Bots-bot authority. No account, Space, browser, posting or connection grants are added. The host must be online. The returned agentId works with update_agent, send_agent_prompt, get_agent_status, get_agent_activity, cancel_agent, kill_agent and archive_agent. Inspect recovered/incomplete setup before continuing; do not assume work or a schedule started.',
       inputSchema: BotsAgentSetupInputSchema,
     },
     async (raw, context) => {
       const agentId = caller();
       // A Coordinator proposes roles and asks the person; it never creates a bot itself.
-      if (await isCoordinator(agentId)) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (await isCoordinator(agentId)) throw new Error("BOT_AGENT_SETUP_DENIED");
       const receipt = await port.service.create(
         agentId,
         raw,
@@ -254,14 +248,14 @@ export function registerBotsAgentToolsInScope(
     },
     async () => {
       const source = caller();
-      if (!(await port.authorize(source))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await port.authorize(source))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const { agents } = await port.candidates();
-      const songs = [];
+      const bots = [];
       for (const agent of agents) {
-        const descriptor = readSongAgentDescriptor(agent.labels);
+        const descriptor = readBotAgentDescriptor(agent.labels);
         if (!descriptor || agent.archived) continue;
         if (!(await port.authorize(source, agent.agentId))) continue;
-        songs.push({
+        bots.push({
           ...descriptor,
           agentId: agent.agentId,
           workspaceId: agent.workspaceId ?? null,
@@ -271,8 +265,8 @@ export function registerBotsAgentToolsInScope(
           model: agent.model ?? null,
         });
       }
-      if (!(await port.authorize(source))) throw new Error("SONG_AGENT_SETUP_DENIED");
-      return { content: [], structuredContent: { agents: songs } };
+      if (!(await port.authorize(source))) throw new Error("BOT_AGENT_SETUP_DENIED");
+      return { content: [], structuredContent: { agents: bots } };
     },
   );
   /** A project Coordinator is a Bot caller: it never holds owner authority over Bots, Spaces or runtime. */
@@ -285,9 +279,9 @@ export function registerBotsAgentToolsInScope(
     const callerAgentId = caller();
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId && !agent.archived);
-    if (!self) throw new Error("SONG_AGENT_SETUP_DENIED");
-    if (!readSongAgentDescriptor(self.labels) && !(await isCoordinator(callerAgentId)))
-      throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!self) throw new Error("BOT_AGENT_SETUP_DENIED");
+    if (!readBotAgentDescriptor(self.labels) && !(await isCoordinator(callerAgentId)))
+      throw new Error("BOT_AGENT_SETUP_DENIED");
     return callerAgentId;
   }
   register(
@@ -418,7 +412,7 @@ export function registerBotsAgentToolsInScope(
       async (raw, context) => {
         const source = await requireBotCaller();
         const parsed = RequestBrowserHelpInputSchema.safeParse(raw);
-        if (!parsed.success) throw new Error("SONG_LIVE_INVALID");
+        if (!parsed.success) throw new Error("BOT_LIVE_INVALID");
         return {
           content: [],
           structuredContent: await liveBrowser.requestHelp(
@@ -433,21 +427,21 @@ export function registerBotsAgentToolsInScope(
   /** ADR-0108: a Chords bot never reads or changes its own runtime, grants or structure. */
   async function requireOwnerAgent(): Promise<string> {
     const callerAgentId = caller();
-    if (!(await port!.authorize(callerAgentId))) throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!(await port!.authorize(callerAgentId))) throw new Error("BOT_AGENT_SETUP_DENIED");
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId);
-    if (!self || readSongAgentDescriptor(self.labels) || (await isCoordinator(callerAgentId)))
-      throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!self || readBotAgentDescriptor(self.labels) || (await isCoordinator(callerAgentId)))
+      throw new Error("BOT_AGENT_SETUP_DENIED");
     return callerAgentId;
   }
   /** ADR-0118: project grouping is metadata; a Bot may create and join projects, never grant. */
   async function callerIdentity(): Promise<ChordsCallerIdentity> {
     const callerAgentId = caller();
-    if (!(await port!.authorize(callerAgentId))) throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!(await port!.authorize(callerAgentId))) throw new Error("BOT_AGENT_SETUP_DENIED");
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId && !agent.archived);
-    if (!self) throw new Error("SONG_AGENT_SETUP_DENIED");
-    const descriptor = readSongAgentDescriptor(self.labels);
+    if (!self) throw new Error("BOT_AGENT_SETUP_DENIED");
+    const descriptor = readBotAgentDescriptor(self.labels);
     const coordinator = descriptor ? null : await port!.coordinator?.identify(callerAgentId);
     if (coordinator) {
       const row = (await port!.assignments?.read())?.document.bots.find(
@@ -473,7 +467,7 @@ export function registerBotsAgentToolsInScope(
     const { agents } = await port!.candidates();
     const rows: ChordsProjectMemberRow[] = [];
     for (const agent of agents) {
-      const descriptor = readSongAgentDescriptor(agent.labels);
+      const descriptor = readBotAgentDescriptor(agent.labels);
       if (!descriptor || agent.archived) continue;
       if (!(await port!.authorize(callerAgentId, agent.agentId))) continue;
       rows.push({
@@ -528,8 +522,8 @@ export function registerBotsAgentToolsInScope(
     },
     async () => {
       const source = caller();
-      if (!(await port.authorize(source))) throw new Error("SONG_AGENT_SETUP_DENIED");
-      let document: SongBotDocument | null = null;
+      if (!(await port.authorize(source))) throw new Error("BOT_AGENT_SETUP_DENIED");
+      let document: BotDocument | null = null;
       let generation = 0;
       let assignmentStatus: "ready" | "unavailable" = "unavailable";
       try {
@@ -543,7 +537,7 @@ export function registerBotsAgentToolsInScope(
       const { agents } = await port.candidates();
       const bots = [];
       for (const agent of agents) {
-        const descriptor = readSongAgentDescriptor(agent.labels);
+        const descriptor = readBotAgentDescriptor(agent.labels);
         if (!descriptor || agent.archived) continue;
         if (!(await port.authorize(source, agent.agentId))) continue;
         bots.push({
@@ -603,7 +597,7 @@ export function registerBotsAgentToolsInScope(
         ownGrants = input.authorizeSpaceIds ?? [];
       }
       const { dotId, target } = await resolveBot(source, input.agentId);
-      const descriptor = readSongAgentDescriptor(target.labels);
+      const descriptor = readBotAgentDescriptor(target.labels);
       const seed = descriptor
         ? {
             id: descriptor.dotId,
@@ -711,7 +705,7 @@ export function registerBotsAgentToolsInScope(
         if (!targetId) throw new Error("CHORDS_BOT_ASSIGNMENT_INVALID");
         // A Bot changes only its own icon; another Bot's pet stays with the owner (ADR-0118).
         if (identity.kind === "bot" && targetId !== source)
-          throw new Error("SONG_AGENT_SETUP_DENIED");
+          throw new Error("BOT_AGENT_SETUP_DENIED");
         const { dotId, target } = await resolveBot(source, targetId);
         let petName: string | null = null;
         if (parsed.data.petId !== null) {
@@ -726,11 +720,11 @@ export function registerBotsAgentToolsInScope(
             if (!entry) throw new ChordsBotAssignmentError("CHORDS_BOT_ASSIGNMENT_INVALID");
             petName = entry.name;
           } catch (error) {
-            if (error instanceof BotsPetsError) throw new Error(error.code);
+            if (error instanceof BotsPetsError) throw new Error(error.code, { cause: error });
             throw error;
           }
         }
-        const descriptor = readSongAgentDescriptor(target.labels);
+        const descriptor = readBotAgentDescriptor(target.labels);
         const seed = descriptor
           ? { id: descriptor.dotId, name: descriptor.name, instructions: descriptor.instructions }
           : null;
@@ -801,7 +795,7 @@ export function registerBotsAgentToolsInScope(
       const dotId = parsed.data.botId!;
       const { agents } = await port!.candidates();
       const live = agents.some(
-        (agent) => !agent.archived && readSongAgentDescriptor(agent.labels)?.dotId === dotId,
+        (agent) => !agent.archived && readBotAgentDescriptor(agent.labels)?.dotId === dotId,
       );
       if (live) throw new ChordsBotAssignmentError("CHORDS_BOT_STILL_ACTIVE");
       await requireSyncedBot(dotId);

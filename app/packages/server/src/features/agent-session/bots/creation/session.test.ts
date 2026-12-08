@@ -1,6 +1,6 @@
 /**
  * The host step between a Bot chat started in the app and its first prompt, through a real session
- * and agent manager: the create request's `song` field connects the new conversation to the Owner's
+ * and agent manager: the create request's `bot` field connects the new conversation to the Owner's
  * Bot connections, or no prompt is sent.
  */
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { Session, type SessionOptions } from "../../../../server/session.js";
 import { OWNER_PERMISSIONS } from "../../../../server/authorization/index.js";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
@@ -53,7 +53,7 @@ const CAPABILITIES = {
 } as const;
 const AGENT = "00000000-0000-4000-8000-000000000b07";
 
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft-one",
   dotId: "dot-one",
   spaceIds: ["space-one"],
@@ -169,23 +169,16 @@ async function fixture(
   const reserve = vi.fn(
     async (..._args: Parameters<NonNullable<BotsSessionServices["creation"]>["reserve"]>) => {
       events.push("reserve");
-      if (options.failAt === "reserve") throw new Error("SONG_CONNECTIONS_DENIED");
+      if (options.failAt === "reserve") throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
-  const readThreadStamp = createBotsThreadStampReader({
-    agents: agentManager,
-    saved: {
-      getCommittedSnapshot: async () => {
-        throw new Error("no saved history in this test");
-      },
-    },
-  });
+  const readThreadStamp = createBotsThreadStampReader({ agents: agentManager });
   const stamps: { epoch: string; sequence: number }[] = [];
   const admit = vi.fn(
     async (...args: Parameters<NonNullable<BotsSessionServices["creation"]>["admit"]>) => {
       events.push("admit");
       if (options.readStamp) stamps.push(await readThreadStamp(args[1].agentId));
-      if (options.failAt === "admit") throw new Error("SONG_CREATION_DENIED");
+      if (options.failAt === "admit") throw new Error("BOT_CREATION_DENIED");
     },
   );
   const emitted: SessionOutboundMessage[] = [];
@@ -234,8 +227,8 @@ async function fixture(
     tts: null,
     providerSnapshotManager: createProviderSnapshotManagerStub().manager,
     terminalManager: null,
-    songPages: { service: {} as never, authorizeAgent: async () => true },
-    songCapabilities: (options.creation === false
+    botPages: { service: {} as never, authorizeAgent: async () => true },
+    botCapabilities: (options.creation === false
       ? {}
       : { creation: { reserve, admit } }) as BotsSessionServices,
   } as unknown as SessionOptions);
@@ -260,7 +253,7 @@ async function fixture(
 describe("a Bot chat started in the app", () => {
   test("is reserved before it exists and connected before its first prompt", async () => {
     const f = await fixture();
-    await f.create({ song: intent });
+    await f.create({ bot: intent });
     await vi.waitFor(() => expect(f.events).toContain("first-prompt"));
     expect(f.status()).toMatchObject({ status: "agent_created" });
     expect(f.events).toEqual(["reserve", "provider-session", "admit", "first-prompt"]);
@@ -278,7 +271,7 @@ describe("a Bot chat started in the app", () => {
 
   test("reads a fresh history when connected on a host that does not save timelines", async () => {
     const f = await fixture({ readStamp: true });
-    await f.create({ song: intent });
+    await f.create({ bot: intent });
     await vi.waitFor(() => expect(f.events).toContain("first-prompt"));
     expect(f.status()).toMatchObject({ status: "agent_created" });
     expect(f.stamps).toEqual([{ epoch: expect.any(String), sequence: 0 }]);
@@ -286,7 +279,7 @@ describe("a Bot chat started in the app", () => {
 
   test("without Bot connections is admitted but never reserved for them", async () => {
     const f = await fixture();
-    await f.create({ song: { ...intent, managedConnections: false } });
+    await f.create({ bot: { ...intent, managedConnections: false } });
     await vi.waitFor(() => expect(f.events).toContain("first-prompt"));
     expect(f.reserve).not.toHaveBeenCalled();
     expect(f.events).toEqual(["provider-session", "admit", "first-prompt"]);
@@ -294,7 +287,7 @@ describe("a Bot chat started in the app", () => {
 
   test("sends no prompt and leaves no usable chat when the host cannot connect it", async () => {
     const f = await fixture({ failAt: "admit" });
-    await f.create({ song: intent });
+    await f.create({ bot: intent });
     expect(f.status()).toMatchObject({ status: "agent_create_failed" });
     expect(f.events).not.toContain("first-prompt");
     expect(f.agentManager.listAgents()).toEqual([]);
@@ -304,7 +297,7 @@ describe("a Bot chat started in the app", () => {
 
   test("starts no agent when it cannot be reserved", async () => {
     const f = await fixture({ failAt: "reserve" });
-    await f.create({ song: intent });
+    await f.create({ bot: intent });
     expect(f.status()).toMatchObject({ status: "agent_create_failed" });
     expect(f.events).toEqual(["reserve"]);
     expect(f.agentManager.listAgents()).toEqual([]);
@@ -323,7 +316,7 @@ describe("a Bot chat started in the app", () => {
     ],
   ])("is refused, never made an ordinary chat, for %s", async (_name, options, extra) => {
     const f = await fixture(options);
-    await f.create({ song: intent, ...extra });
+    await f.create({ bot: intent, ...extra });
     expect(f.status()).toMatchObject({ status: "agent_create_failed" });
     expect(f.events).toEqual([]);
     expect(f.agentManager.listAgents()).toEqual([]);
@@ -346,7 +339,7 @@ describe("a Bot chat that cannot be connected or archived", () => {
       services: () => ({
         reserve: async () => {},
         admit: async () => {
-          throw new Error("SONG_CREATION_CONNECT_FAILED");
+          throw new Error("BOT_CREATION_CONNECT_FAILED");
         },
       }),
       allowed: () => true,
@@ -358,13 +351,13 @@ describe("a Bot chat that cannot be connected or archived", () => {
         throw stuck;
       },
       logger: { error },
-    }).plan({ song: intent }, undefined, "workspace-one")!;
-    await expect(plan.admit(plan.agentId)).rejects.toThrow("SONG_CREATION_CONNECT_FAILED");
+    }).plan({ bot: intent }, undefined, "workspace-one")!;
+    await expect(plan.admit(plan.agentId)).rejects.toThrow("BOT_CREATION_CONNECT_FAILED");
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0]?.[0]).toEqual({
       err: stuck,
       agentId: plan.agentId,
-      code: "SONG_CREATION_ARCHIVE_FAILED",
+      code: "BOT_CREATION_ARCHIVE_FAILED",
     });
   });
 });
@@ -386,21 +379,21 @@ describe("a new workspace whose first chat is a Bot chat", () => {
   const chat = { kind: "chat" };
 
   test("is allowed from the Owner's own new chat", () => {
-    expect(() => step().assertWorkspace({ agent: { song: intent }, source: chat })).not.toThrow();
+    expect(() => step().assertWorkspace({ agent: { bot: intent }, source: chat })).not.toThrow();
   });
 
   test.each([
-    ["a host that cannot connect Bot chats", false, { agent: { song: intent }, source: chat }],
-    ["a worktree", true, { agent: { song: intent }, source: { kind: "worktree" } }],
-    ["an agent's request", true, { agent: { song: intent }, callerAgentId: "a", source: chat }],
-    ["a chosen agent id", true, { agent: { song: intent, agentId: "x" }, source: chat }],
+    ["a host that cannot connect Bot chats", false, { agent: { bot: intent }, source: chat }],
+    ["a worktree", true, { agent: { bot: intent }, source: { kind: "worktree" } }],
+    ["an agent's request", true, { agent: { bot: intent }, callerAgentId: "a", source: chat }],
+    ["a chosen agent id", true, { agent: { bot: intent, agentId: "x" }, source: chat }],
     [
       "another computer",
       true,
-      { agent: { song: intent, crossHostOrchestration: true }, source: chat },
+      { agent: { bot: intent, crossHostOrchestration: true }, source: chat },
     ],
   ])("is refused before the workspace is made for %s", (_name, allowed, request) => {
-    expect(() => step(allowed).assertWorkspace(request)).toThrow("SONG_CREATION_DENIED");
+    expect(() => step(allowed).assertWorkspace(request)).toThrow("BOT_CREATION_DENIED");
   });
 
   test("leaves an ordinary workspace alone", () => {

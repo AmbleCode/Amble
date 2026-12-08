@@ -95,6 +95,17 @@ const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
 /** The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`. */
 const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
 
+/** A chat a shared screen asked for: a team chat's room, a Bot's chat, or a chat by its own id. */
+function conversationRoute(params: SharedLocation["params"]): FrameRoute | null {
+  const { channelId, agentId } = params;
+  const roomId = roomProjectOf(channelId ?? "");
+  if (roomId) return { kind: "open-room", projectId: roomId };
+  if (!channelId) return null;
+  return agentId
+    ? { kind: "open-chat", botId: agentId, channelId }
+    : { kind: "open-conversation", channelId };
+}
+
 /**
  * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
  * tabs; a Bot's page opens that Bot beside its chat; a Bot's setup opens that Bot with its Bot
@@ -116,12 +127,8 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
   if (top.view === "bot-setup" && top.params.botId)
     return { kind: "bot-panel", botId: top.params.botId };
-  const roomId = top.view === "conversation" ? roomProjectOf(top.params.channelId ?? "") : null;
-  if (roomId) return { kind: "open-room", projectId: roomId };
-  if (top.view === "conversation" && top.params.agentId && top.params.channelId)
-    return { kind: "open-chat", botId: top.params.agentId, channelId: top.params.channelId };
-  if (top.view === "conversation" && top.params.channelId)
-    return { kind: "open-conversation", channelId: top.params.channelId };
+  const chat = top.view === "conversation" ? conversationRoute(top.params) : null;
+  if (chat) return chat;
   if (top.view === "new-conversation") return { kind: "new-chat" };
   if (top.view === "new-bot") return { kind: "new-bot" };
   if (ROUTINE_VIEWS.has(top.view)) return { kind: "routines" };

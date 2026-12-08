@@ -15,7 +15,7 @@ import { win32 } from "node:path";
 
 export interface WindowsLaunchOptions {
   cwd: string;
-  env: NodeJS.ProcessEnv;
+  env: Record<string, string | undefined>;
 }
 
 export const POSITIVE_TTL_MS = 60_000;

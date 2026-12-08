@@ -373,20 +373,24 @@ async function sourceServiceConnectionsFixture() {
   let releaseCurrent = () => {};
   const close = async () => {
     releaseCurrent();
+    let failure: unknown = null;
     try {
       if (connection) await connection.close();
       else await wire?.close();
+    } catch (error) {
+      failure = error;
     } finally {
       service?.dispose();
       store.close();
-      const target = path.resolve(directory);
-      if (
-        path.dirname(target) !== path.resolve(os.tmpdir()) ||
-        !path.basename(target).startsWith("amble-manager-source-metadata-")
-      )
-        throw new Error("Unexpected Source metadata cleanup");
-      await rm(target, { recursive: true, force: true });
     }
+    const target = path.resolve(directory);
+    if (
+      path.dirname(target) !== path.resolve(os.tmpdir()) ||
+      !path.basename(target).startsWith("amble-manager-source-metadata-")
+    )
+      throw new Error("Unexpected Source metadata cleanup");
+    await rm(target, { recursive: true, force: true });
+    if (failure) throw failure;
   };
   try {
     const identity = store.bindResolution(

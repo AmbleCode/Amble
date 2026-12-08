@@ -10,14 +10,14 @@ import officeCoral from "../../../../assets/dots/office-coral.png";
 import officeSky from "../../../../assets/dots/office-sky.png";
 import officeSlate from "../../../../assets/dots/office-slate.png";
 import officeLime from "../../../../assets/dots/office-lime.png";
-import musicRose from "../../../../assets/dots/music-rose.png";
-import musicTeal from "../../../../assets/dots/music-teal.png";
-import musicButter from "../../../../assets/dots/music-butter.png";
-import musicLilac from "../../../../assets/dots/music-lilac.png";
-import musicCoral from "../../../../assets/dots/music-coral.png";
-import musicSky from "../../../../assets/dots/music-sky.png";
-import musicSlate from "../../../../assets/dots/music-slate.png";
-import musicLime from "../../../../assets/dots/music-lime.png";
+import botRose from "../../../../assets/dots/bot-rose.png";
+import botTeal from "../../../../assets/dots/bot-teal.png";
+import botButter from "../../../../assets/dots/bot-butter.png";
+import botLilac from "../../../../assets/dots/bot-lilac.png";
+import botCoral from "../../../../assets/dots/bot-coral.png";
+import botSky from "../../../../assets/dots/bot-sky.png";
+import botSlate from "../../../../assets/dots/bot-slate.png";
+import botLime from "../../../../assets/dots/bot-lime.png";
 import makerSky from "../../../../assets/dots/maker-sky.png";
 import photoTeal from "../../../../assets/dots/photo-teal.png";
 import designLilac from "../../../../assets/dots/design-lilac.png";
@@ -34,6 +34,7 @@ import creatureStone from "../../../../assets/dots/creature-stone.png";
 import creatureBlackCat from "../../../../assets/dots/creature-black-cat.png";
 import creatureRam from "../../../../assets/dots/creature-ram.png";
 import creaturePenguin from "../../../../assets/dots/creature-penguin.png";
+import { PERSISTED_PET_CHARACTER_IDS } from "@getpaseo/protocol/bots-compat-aliases";
 import { MASCOT_POOL, COMMON_COUNT, RARE_COUNT, pickMascot } from "./mascot-pick";
 
 // The four MIT-licensed originals (Copyright (c) Atai Barkai) first, then three sets of eight Amble plush characters.
@@ -50,14 +51,14 @@ const retainedCommonCharacters = [
   officeSky,
   officeSlate,
   officeLime,
-  musicRose,
-  musicTeal,
-  musicButter,
-  musicLilac,
-  musicCoral,
-  musicSky,
-  musicSlate,
-  musicLime,
+  botRose,
+  botTeal,
+  botButter,
+  botLilac,
+  botCoral,
+  botSky,
+  botSlate,
+  botLime,
   makerSky,
   photoTeal,
   designLilac,
@@ -102,14 +103,7 @@ const COMMON_IDS = [
   "office-sky",
   "office-slate",
   "office-lime",
-  "music-rose",
-  "music-teal",
-  "music-butter",
-  "music-lilac",
-  "music-coral",
-  "music-sky",
-  "music-slate",
-  "music-lime",
+  ...PERSISTED_PET_CHARACTER_IDS,
   "maker-sky",
   "photo-teal",
   "design-lilac",

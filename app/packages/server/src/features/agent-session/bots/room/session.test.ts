@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { SessionInboundMessage } from "@getpaseo/protocol/messages";
 import {
-  SongRoomTranscriptRequestSchema,
-  SongRoomTranscriptResultSchema,
-} from "@getpaseo/protocol/song-room-transcript";
+  BotRoomTranscriptRequestSchema,
+  BotRoomTranscriptResultSchema,
+} from "@getpaseo/protocol/bot-room-transcript";
 import { requiredPermissionForInbound } from "../../../../server/authorization/operation-permissions.js";
 import {
   createBotsSessionHandler,
@@ -15,7 +15,7 @@ import {
 import { createRoomTranscript } from "./transcript.js";
 
 const label = (dotId: string) => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,
@@ -24,7 +24,7 @@ const label = (dotId: string) => ({
   }),
 });
 const bot = (id: string, name: string) =>
-  ({ id, name, instructions: "i", spaceId: null }) as unknown as SongBotDocument["bots"][number];
+  ({ id, name, instructions: "i", spaceId: null }) as unknown as BotDocument["bots"][number];
 
 function service() {
   const readDocument = vi.fn(async () => ({
@@ -55,7 +55,7 @@ function service() {
 }
 
 const request = {
-  type: "song.room-transcript.request",
+  type: "bot.room-transcript.request",
   requestId: "r1",
   request: { action: "read", projectId: "p" },
 } as SessionInboundMessage;
@@ -74,15 +74,15 @@ function handlerFor(owner: boolean, mounted = true) {
   return { ...s, handler, emit };
 }
 
-// COMPAT(songRoomTranscript, ADR-0186)
+// COMPAT(botRoomTranscript, ADR-0186)
 describe("room transcript at the session", () => {
   it("serves the Owner an attributed transcript", async () => {
     const f = handlerFor(true);
     await f.handler.dispatch(request);
     const sent = f.emit.mock.calls[0]![0];
-    expect(sent.type).toBe("song.room-transcript.response");
+    expect(sent.type).toBe("bot.room-transcript.response");
     expect(sent.payload.error).toBeNull();
-    expect(SongRoomTranscriptResultSchema.parse(sent.payload.result).entries[0]).toMatchObject({
+    expect(BotRoomTranscriptResultSchema.parse(sent.payload.result).entries[0]).toMatchObject({
       kind: "reply",
       botName: "Research Bot",
       text: "Found it.",
@@ -91,7 +91,7 @@ describe("room transcript at the session", () => {
 
   it("denies a Viewer before the host reads anything", async () => {
     const f = handlerFor(false);
-    await expect(f.handler.dispatch(request)).rejects.toThrow("SONG_ROOM_TRANSCRIPT_DENIED");
+    await expect(f.handler.dispatch(request)).rejects.toThrow("BOT_ROOM_TRANSCRIPT_DENIED");
     expect(f.readDocument).not.toHaveBeenCalled();
     expect(f.readTail).not.toHaveBeenCalled();
     expect(f.emit).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe("room transcript at the session", () => {
 
   it("denies when the host did not mount the feature", async () => {
     const f = handlerFor(true, false);
-    await expect(f.handler.dispatch(request)).rejects.toThrow("SONG_ROOM_TRANSCRIPT_DENIED");
+    await expect(f.handler.dispatch(request)).rejects.toThrow("BOT_ROOM_TRANSCRIPT_DENIED");
   });
 
   it("reports a host code and never message text", async () => {
@@ -112,16 +112,16 @@ describe("room transcript at the session", () => {
     expect(sent.payload).toEqual({
       requestId: "r1",
       result: null,
-      error: "SONG_ROOM_TRANSCRIPT_NOT_FOUND",
+      error: "BOT_ROOM_TRANSCRIPT_NOT_FOUND",
     });
   });
 
   it("is advertised only to an Owner session that has the service", () => {
     const flag = (owner: boolean, mounted: boolean) =>
       botsSessionFeatureFlags({
-        allowsSongPages: () => owner,
-        allowsSongCapability: (feature) => owner && (feature !== "roomTranscript" || mounted),
-      }).songRoomTranscript;
+        allowsBotPages: () => owner,
+        allowsBotCapability: (feature) => owner && (feature !== "roomTranscript" || mounted),
+      }).botRoomTranscript;
     expect(flag(true, true)).toBe(true);
     expect(flag(true, false)).toBe(false);
     expect(flag(false, true)).toBe(false);
@@ -133,11 +133,11 @@ describe("room transcript at the session", () => {
 
   it("has a strict request: the client names a project and a page, never Bots or conversations", () => {
     expect(
-      SongRoomTranscriptRequestSchema.safeParse({ action: "read", projectId: "p", botIds: ["x"] })
+      BotRoomTranscriptRequestSchema.safeParse({ action: "read", projectId: "p", botIds: ["x"] })
         .success,
     ).toBe(false);
     expect(
-      SongRoomTranscriptRequestSchema.safeParse({ action: "read", projectId: "p", agentId: "x" })
+      BotRoomTranscriptRequestSchema.safeParse({ action: "read", projectId: "p", agentId: "x" })
         .success,
     ).toBe(false);
   });

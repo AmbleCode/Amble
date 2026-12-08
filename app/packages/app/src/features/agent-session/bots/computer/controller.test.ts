@@ -160,7 +160,7 @@ test.each(["hidden", "disconnected", "client-replaced", "target-changed"] as con
     if (change === "target-changed")
       f.select({ ...f.target, binding: { ...f.target.binding, serverId: "other-host" } });
     gate.resolve();
-    await expect(pending).rejects.toThrow(/SONG_COMPUTER_/);
+    await expect(pending).rejects.toThrow(/BOT_COMPUTER_/);
     expect(f.openSource).not.toHaveBeenCalled();
   },
 );
@@ -173,11 +173,11 @@ test("desktop, Quick Access and missing browser sources never fall back to anoth
   ]) {
     const target = { ...f.target, binding: { ...f.target.binding, source } };
     f.select(target);
-    await expect(f.actions.openSource(target)).rejects.toThrow("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+    await expect(f.actions.openSource(target)).rejects.toThrow("BOT_COMPUTER_SOURCE_UNAVAILABLE");
   }
   f.browsers.mockReturnValue([]);
   f.select(f.target);
-  await expect(f.actions.openSource(f.target)).rejects.toThrow("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+  await expect(f.actions.openSource(f.target)).rejects.toThrow("BOT_COMPUTER_SOURCE_UNAVAILABLE");
   expect(f.openSource).not.toHaveBeenCalled();
   expect(f.client.sources).not.toHaveBeenCalled();
 });
@@ -186,18 +186,14 @@ test("files require the explicitly saved workspace; no computer or chat-derived 
   const f = fixture();
   const noWorkspace = { ...f.target, binding: { ...f.target.binding, workspaceId: null } };
   f.select(noWorkspace);
-  await expect(f.actions.openFiles(noWorkspace)).rejects.toThrow(
-    "SONG_COMPUTER_WORKSPACE_REQUIRED",
-  );
+  await expect(f.actions.openFiles(noWorkspace)).rejects.toThrow("BOT_COMPUTER_WORKSPACE_REQUIRED");
   expect(f.openWorkspace).not.toHaveBeenCalled();
   f.select(f.target);
   vi.mocked(f.client.workspaces).mockResolvedValue({
     items: [{ id: "conversation-workspace", name: "Unrelated conversation", projectName: "Other" }],
     nextCursor: null,
   });
-  await expect(f.actions.openFiles(f.target)).rejects.toThrow(
-    "SONG_COMPUTER_WORKSPACE_UNAVAILABLE",
-  );
+  await expect(f.actions.openFiles(f.target)).rejects.toThrow("BOT_COMPUTER_WORKSPACE_UNAVAILABLE");
   expect(f.openWorkspace).not.toHaveBeenCalled();
 });
 
@@ -218,14 +214,14 @@ test("terminal scope is checked on listing and refreshed again before exact exis
     { id: "terminal", name: "Moved terminal", workspaceId: "other-workspace" },
   ]);
   await expect(f.actions.openTerminal(f.target, "terminal")).rejects.toThrow(
-    "SONG_COMPUTER_TERMINAL_UNAVAILABLE",
+    "BOT_COMPUTER_TERMINAL_UNAVAILABLE",
   );
   expect(f.openWorkspace).not.toHaveBeenCalled();
   vi.mocked(f.client.terminals).mockResolvedValueOnce([
     { id: "terminal", name: "Old host response" },
   ]);
   await expect(f.actions.listTerminals(f.target)).rejects.toThrow(
-    "SONG_COMPUTER_TERMINAL_SCOPE_UNAVAILABLE",
+    "BOT_COMPUTER_TERMINAL_SCOPE_UNAVAILABLE",
   );
   await f.actions.openTerminal(f.target, "terminal");
   expect(f.openWorkspace).toHaveBeenCalledWith(f.target, {
@@ -257,6 +253,6 @@ test("opening a saved device browser verifies workspace and current nonprivate t
   expect(f.openSource).toHaveBeenCalledWith(f.target, f.target.binding.source);
   expect(f.client.sources).not.toHaveBeenCalled();
   f.browsers.mockReturnValue([]);
-  await expect(f.actions.openSource(f.target)).rejects.toThrow("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+  await expect(f.actions.openSource(f.target)).rejects.toThrow("BOT_COMPUTER_SOURCE_UNAVAILABLE");
   expect(f.openSource).toHaveBeenCalledOnce();
 });

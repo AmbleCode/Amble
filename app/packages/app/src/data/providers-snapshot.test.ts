@@ -66,7 +66,7 @@ const nativeRequire = createRequire(require.resolve("react-native/package.json")
 const { AbortController: NativeAbortController }: { AbortController: typeof AbortController } =
   nativeRequire("abort-controller/dist/abort-controller");
 
-function createStorage(onWrite: () => void = () => {}) {
+function createStorage(onWrite: (key: string) => void = () => {}) {
   const values = new Map<string, string>();
   return {
     async getItem(key: string) {
@@ -74,7 +74,7 @@ function createStorage(onWrite: () => void = () => {}) {
     },
     async setItem(key: string, value: string) {
       values.set(key, value);
-      onWrite();
+      onWrite(key);
     },
     async removeItem(key: string) {
       values.delete(key);
@@ -165,7 +165,9 @@ describe.each([
     async ({ abortOnWrite, hasBody, hasReference }) => {
       const controller = new Controller();
       let writes = 0;
-      const storage = createStorage(() => {
+      const storage = createStorage((key) => {
+        // The boundaries are the stored snapshots, not the cache's own index of them.
+        if (!key.startsWith("@paseo/provider-snapshot/")) return;
         writes += 1;
         if (writes === abortOnWrite) controller.abort();
       });

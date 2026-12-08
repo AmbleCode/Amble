@@ -30,6 +30,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => null,
   useHosts: () => [],
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
 }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
 vi.mock("@/workspace/desktop-open-targets", () => ({

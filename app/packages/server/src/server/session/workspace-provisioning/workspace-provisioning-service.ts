@@ -48,6 +48,17 @@ export interface ImportWorkspaceResult<T> {
   createdWorkspace: PersistedWorkspaceRecord | null;
 }
 
+interface CreateDirectoryWorkspaceContext {
+  expectsInitialAgent?: boolean;
+  workspaceId?: string;
+  metadata?: Record<string, JsonValue>;
+  background?: boolean;
+  callerWorkspaceId?: string;
+  inheritWorktreeProject?: boolean;
+  origin?: "bot-run" | "automation-run";
+  assertCurrent?(): void;
+}
+
 export interface CreateWorktreeWorkspaceInput {
   assertCurrent?(): void;
   sourceCwd: string;
@@ -80,15 +91,7 @@ export interface WorkspaceProvisioningService extends AmbleWorkspaceProvisioning
     cwd: string,
     title?: string | null,
     projectId?: string,
-    context?: {
-      expectsInitialAgent?: boolean;
-      workspaceId?: string;
-      metadata?: Record<string, JsonValue>;
-      background?: boolean;
-      callerWorkspaceId?: string;
-      origin?: "bot-run" | "automation-run";
-      assertCurrent?(): void;
-    },
+    context?: CreateDirectoryWorkspaceContext,
   ): Promise<PersistedWorkspaceRecord>;
   createWorkspaceForWorktree(
     input: CreateWorktreeWorkspaceInput,
@@ -269,29 +272,33 @@ export function createWorkspaceProvisioningService(deps: {
     cwd: string,
     title?: string | null,
     projectId?: string,
-    context?: {
-      expectsInitialAgent?: boolean;
-      workspaceId?: string;
-      metadata?: Record<string, JsonValue>;
-      background?: boolean;
-      callerWorkspaceId?: string;
-      origin?: "bot-run" | "automation-run";
-      assertCurrent?(): void;
-    },
+    context?: CreateDirectoryWorkspaceContext,
   ): Promise<PersistedWorkspaceRecord> {
     const normalizedCwd = resolve(cwd);
     context?.assertCurrent?.();
     const checkout = await workspaceGitService.getCheckout(normalizedCwd);
     context?.assertCurrent?.();
-    const project = projectId
-      ? await refreshProjectKind(
-          await requireActiveProject(projectId),
-          normalizedCwd,
-          checkout,
-          context?.assertCurrent,
-        )
-      : // COMPAT(workspaceCreateMissingProjectId): added in v0.1.107, remove after 2027-01-15.
-        await findOrCreateProjectForDirectory(normalizedCwd);
+    let project: PersistedProjectRecord;
+    if (projectId) {
+      project = await refreshProjectKind(
+        await requireActiveProject(projectId),
+        normalizedCwd,
+        checkout,
+        context?.assertCurrent,
+      );
+    } else if (
+      context?.inheritWorktreeProject &&
+      checkout.isPaseoOwnedWorktree &&
+      checkout.mainRepoRoot
+    ) {
+      project = await resolveSourceProjectForWorktree({
+        sourceCwd: normalizedCwd,
+        repoRoot: checkout.mainRepoRoot,
+      });
+    } else {
+      // COMPAT(workspaceCreateMissingProjectId): added in v0.1.107, remove after 2027-01-15.
+      project = await findOrCreateProjectForDirectory(normalizedCwd);
+    }
     const create = async () => {
       const baseMetadata =
         checkout.isGit && checkout.isPaseoOwnedWorktree

@@ -150,6 +150,10 @@ const UNAVAILABLE_MESSAGES = {
   request_pending: "Another app request is already waiting for the person. Wait for it to finish.",
   no_prompt_surface:
     "There is no open Amble window to ask the person in. Tell them to add the app in Settings > Computer use.",
+  protected_app:
+    "Amble's own windows, processes and approval prompts can never be controlled, so this was refused. Do not ask for Amble again and do not try another way to reach it.",
+  not_an_application:
+    "That is a window title, not an application. Call desktop_list_apps and use an application name it reports.",
 } as const;
 
 function describeAccessResult(result: AppAccessResult): string {

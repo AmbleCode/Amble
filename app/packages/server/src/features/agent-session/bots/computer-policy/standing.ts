@@ -55,7 +55,7 @@ export interface BotsComputerStandingEntry {
 }
 
 export class BotsComputerStandingError extends Error {
-  constructor(readonly code: "SONG_COMPUTER_POLICY_UNAVAILABLE" | "SONG_COMPUTER_LIMIT") {
+  constructor(readonly code: "BOT_COMPUTER_POLICY_UNAVAILABLE" | "BOT_COMPUTER_LIMIT") {
     super(code);
     this.name = "BotsComputerStandingError";
   }
@@ -79,7 +79,7 @@ export class FileBotsComputerStandingPersistence implements BotsComputerStanding
       return JSON.parse(await readFile(this.file, "utf8")) as unknown;
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return null;
-      throw new BotsComputerStandingError("SONG_COMPUTER_POLICY_UNAVAILABLE");
+      throw new BotsComputerStandingError("BOT_COMPUTER_POLICY_UNAVAILABLE");
     }
   }
   async save(value: unknown) {
@@ -90,7 +90,7 @@ export class FileBotsComputerStandingPersistence implements BotsComputerStanding
       await rename(temporary, this.file);
     } catch {
       await rm(temporary, { force: true }).catch(() => undefined);
-      throw new BotsComputerStandingError("SONG_COMPUTER_POLICY_UNAVAILABLE");
+      throw new BotsComputerStandingError("BOT_COMPUTER_POLICY_UNAVAILABLE");
     }
   }
 }
@@ -115,7 +115,7 @@ export class BotsComputerStandingAnswers {
     const raw = await this.persistence.load();
     if (raw === null) return [];
     const parsed = FileSchema.safeParse(raw);
-    if (!parsed.success) throw new BotsComputerStandingError("SONG_COMPUTER_POLICY_UNAVAILABLE");
+    if (!parsed.success) throw new BotsComputerStandingError("BOT_COMPUTER_POLICY_UNAVAILABLE");
     return parsed.data.always;
   }
 
@@ -153,9 +153,9 @@ export class BotsComputerStandingAnswers {
   ): Promise<void> {
     return this.serial(async () => {
       if (key.kind !== "delete" && key.kind !== "send" && key.kind !== "post")
-        throw new BotsComputerStandingError("SONG_COMPUTER_POLICY_UNAVAILABLE");
+        throw new BotsComputerStandingError("BOT_COMPUTER_POLICY_UNAVAILABLE");
       if (!standingAllowed(key.kind))
-        throw new BotsComputerStandingError("SONG_COMPUTER_POLICY_UNAVAILABLE");
+        throw new BotsComputerStandingError("BOT_COMPUTER_POLICY_UNAVAILABLE");
       if (scope === "conversation") {
         this.conversation.set(this.conversationKey(key), {
           id: randomUUID(),
@@ -172,7 +172,7 @@ export class BotsComputerStandingAnswers {
       }
       const always = await this.loadAlways();
       const rest = always.filter((entry) => !this.covers(entry, key));
-      if (rest.length >= MAX_ALWAYS) throw new BotsComputerStandingError("SONG_COMPUTER_LIMIT");
+      if (rest.length >= MAX_ALWAYS) throw new BotsComputerStandingError("BOT_COMPUTER_LIMIT");
       rest.push({
         id: randomUUID(),
         agentId: key.agentId,

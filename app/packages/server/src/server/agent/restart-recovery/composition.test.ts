@@ -15,6 +15,7 @@ import {
   type RestartRecoveryContinuationOptions,
   type RestartRecoveryExecution,
   type RestartRecoveryGuard,
+  RESTART_RECOVERY_PROMPT,
 } from "./index.js";
 
 function deferred() {
@@ -160,6 +161,7 @@ async function fixture(historyPromotion = false) {
       return record;
     },
     isRunning: () => running,
+    prompt: () => RESTART_RECOVERY_PROMPT,
     restore,
     authorize: async (saved) => {
       authorizations++;

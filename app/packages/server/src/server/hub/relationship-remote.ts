@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WebSocket } from "ws";
 import { z } from "zod";
 import { webSocketProxyAgent } from "../network/index.js";
@@ -231,7 +232,8 @@ export class DirectHubRelationshipRemote implements HubRelationshipRemote {
       stopHeartbeat();
       if (settled) return;
       settled = true;
-      events.closed(code, reason.toString());
+      if (reason === undefined) events.closed(code);
+      else events.closed(code, reason.toString());
     });
     socket.once("error", fail);
     return socket;

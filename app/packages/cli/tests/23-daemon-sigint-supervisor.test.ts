@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -159,7 +160,11 @@ try {
         resumeOnStartup: true,
         resumePrompt,
         providers: {
-          antigravity: { command: [process.execPath, provider, eventsPath] },
+          "fixture-acp": {
+            extends: "acp",
+            label: "Fixture ACP",
+            command: [process.execPath, provider, eventsPath],
+          },
         },
       },
     }),
@@ -169,9 +174,9 @@ try {
   if (process.platform === "win32") {
     await interruptForeground(daemon);
   } else {
-    const idle = await daemon.client.createAgent({ provider: "antigravity", cwd });
-    const running = await daemon.client.createAgent({ provider: "antigravity", cwd });
-    const crashing = await daemon.client.createAgent({ provider: "antigravity", cwd });
+    const idle = await daemon.client.createAgent({ provider: "fixture-acp", cwd });
+    const running = await daemon.client.createAgent({ provider: "fixture-acp", cwd });
+    const crashing = await daemon.client.createAgent({ provider: "fixture-acp", cwd });
     const opened = (await readEvents()).filter((event) => event.type === "session");
     const sessions = [idle, running, crashing].map((agent) => {
       const handle = agent.persistence?.sessionId;
@@ -180,14 +185,20 @@ try {
       return session;
     });
 
-    // Exit just this provider while the host is up to prove failure reporting remains active.
+    // Exit a provider with an active turn, while the host is up, to prove failure
+    // reporting remains active. An idle ACP process exit is not a failure.
+    await daemon.client.sendMessage(crashing.id, "Hold the turn open.");
+    await waitFor(async () => {
+      const { agent } = (await daemon!.client.fetchAgent(crashing.id)) ?? {};
+      if (agent?.status === "running") return agent;
+    }, "crashing ACP turn did not start");
     process.kill(sessions[2].pid, "SIGTERM");
     await waitFor(async () => {
       const { agent } = (await daemon!.client.fetchAgent(crashing.id)) ?? {};
       if (agent?.status === "error" && agent.attentionReason === "error") return agent;
     }, "unexpected provider exit did not raise error attention");
     const failure = await daemon.client.fetchAgentTimeline(crashing.id, { limit: 20 });
-    assert.match(JSON.stringify(failure.entries), /\[System Error\].*ACP process exited/);
+    assert.match(JSON.stringify(failure.entries), /\[System Error\].*ACP agent exited/);
     console.log("Unexpected ACP exit raised error attention and added a timeline entry.");
 
     await daemon.client.sendMessage(running.id, "Hold the turn open.");
@@ -210,7 +221,12 @@ try {
     console.log("Foreground SIGINT reached the supervisor. The worker and ACP processes exited.");
 
     daemon = await startSupervisor();
-    const restoredIdle = (await daemon.client.fetchAgentTimeline(idle.id)).agent;
+    // The stored timeline is served without reopening the agent.
+    const storedIdle = (await daemon.client.fetchAgentTimeline(idle.id)).agent;
+    assert.equal(storedIdle?.status, "closed");
+    assert.equal(storedIdle?.requiresAttention, false);
+    await daemon.client.refreshAgent(idle.id);
+    const restoredIdle = (await daemon.client.fetchAgent(idle.id))?.agent;
     assert.equal(restoredIdle?.status, "idle");
     assert.equal(restoredIdle?.requiresAttention, false);
     await waitFor(async () => {
@@ -220,6 +236,7 @@ try {
     assert.deepEqual(
       (await readEvents()).filter((event) => event.type === "prompt"),
       [
+        { type: "prompt", sessionId: sessions[2].sessionId, text: "Hold the turn open." },
         { type: "prompt", sessionId: sessions[1].sessionId, text: "Hold the turn open." },
         { type: "prompt", sessionId: sessions[1].sessionId, text: resumePrompt },
       ],

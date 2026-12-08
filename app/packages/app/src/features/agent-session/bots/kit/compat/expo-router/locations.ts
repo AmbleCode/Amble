@@ -100,7 +100,7 @@ export function readSharedLocation(href: string): ReadLocation | null {
   const existing = readBotsLocation(href);
   if (existing) return { kind: "bots", location: existing };
   try {
-    const url = new URL(href, "https://song.invalid");
+    const url = new URL(href, "https://bot.invalid");
     if (url.pathname !== "/dots") return null;
     const view = url.searchParams.get("view");
     if (!view || !VIEWS.has(view)) return null;

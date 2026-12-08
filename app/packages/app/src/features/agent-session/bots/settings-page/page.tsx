@@ -101,7 +101,7 @@ function ComputerBotsSettings({ serverId, hostName }: { serverId: string; hostNa
   const { availability, state, model } = useBotAccess(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const hostIds = useMemo(() => [serverId], [serverId]);
-  const runtimeSupported = useHostFeatureMap(hostIds, "songRuntime").get(serverId) === true;
+  const runtimeSupported = useHostFeatureMap(hostIds, "botRuntime").get(serverId) === true;
   const runtimeHosts = useMemo(
     () => [{ hostId: serverId, name: hostName, online: connected, supported: runtimeSupported }],
     [serverId, hostName, connected, runtimeSupported],

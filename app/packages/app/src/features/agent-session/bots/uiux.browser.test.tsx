@@ -17,10 +17,17 @@ import {
   ChordsContributionRegistry,
   ChordsTheme,
 } from "./extensions/index";
-import { BotsSettingsContent } from "./song-settings";
+import { BotsSettingsContent } from "./bot-settings";
 import { PageDocument, SpaceLibrary } from "./space-workspace";
 import type { DotsAccess } from "./access-policy";
-import React, { act, useState, useSyncExternalStore, useCallback } from "react";
+import React, {
+  act,
+  useState,
+  useSyncExternalStore,
+  useCallback,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { expect, test, vi } from "vitest";
@@ -30,7 +37,7 @@ import { Specialists, type DotsWorkspaceActions } from "./dot-home";
 import { createDotsRepository } from "./repository";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
 import { botsRestoreKey } from "./startup-view";
-import { useBotsRestoring } from "./use-song-restoring";
+import { useBotsRestoring } from "./use-bot-restoring";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 const OUT = "../../../../../../../output/chords-uiux-20261105";
@@ -38,6 +45,48 @@ const longName =
   "Research and planning for the international launch and all future product updates";
 function noop() {}
 const noConversations: Readonly<Record<string, unknown>> = {};
+
+function BotsUiFrameOuter({
+  queryClient,
+  children,
+}: {
+  queryClient: QueryClient;
+  children: ReactNode;
+}) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AddHostProvider>
+        <CommandCenterProvider>
+          <KeyboardActionDispatcherProvider>
+            <KeyboardShiftProvider>{children}</KeyboardShiftProvider>
+          </KeyboardActionDispatcherProvider>
+        </CommandCenterProvider>
+      </AddHostProvider>
+    </QueryClientProvider>
+  );
+}
+
+function BotsUiFrameInner({
+  access,
+  registry,
+  children,
+}: {
+  access: DotsAccess;
+  registry: ComponentProps<typeof ChordsExtensionEnvironment>["registry"];
+  children: ReactNode;
+}) {
+  return (
+    <ToastProvider>
+      <ChordsExtensionEnvironment access={access} visible registry={registry}>
+        <ChordsTheme
+          scope={{ access, visible: true, serverId: "computer", registry, selection: {} }}
+        >
+          {children}
+        </ChordsTheme>
+      </ChordsExtensionEnvironment>
+    </ToastProvider>
+  );
+}
 
 async function expectCompactFooter() {
   const boxes: DOMRect[] = [];
@@ -195,7 +244,7 @@ async function mount(
           prepareChat={prepareChat}
           getSnapshot={repository.getSnapshot}
           change={repository.change}
-          saveSong={async () => {
+          saveBot={async () => {
             await repository.flush();
           }}
           onDestination={noop}
@@ -208,63 +257,43 @@ async function mount(
       ),
     };
     return (
-      <QueryClientProvider client={queryClient}>
-        <AddHostProvider>
-          <CommandCenterProvider>
-            <KeyboardActionDispatcherProvider>
-              <KeyboardShiftProvider>
-                <ToastProvider>
-                  <ChordsExtensionEnvironment access={access} visible registry={registry}>
-                    <ChordsTheme
-                      scope={{
-                        access,
-                        visible: true,
-                        serverId: "computer",
-                        registry,
-                        selection: {},
-                      }}
-                    >
-                      <ReducedMotionConfig mode={ReduceMotion.Always} />
-                      {standalone === "settings" && (
-                        <BotsSettingsContent data={snapshot.data} actions={actions} active />
-                      )}
-                      {standalone === "page" && (
-                        <PageDocument
-                          page={snapshot.data.pages[0]}
-                          data={snapshot.data}
-                          actions={actions}
-                          compact={width === 390}
-                        />
-                      )}
-                      {standalone === "space" && (
-                        <SpaceLibrary
-                          space={snapshot.data.spaces[0]}
-                          data={snapshot.data}
-                          actions={actions}
-                          settings={noop}
-                        />
-                      )}
-                      {standalone === true && (
-                        <Specialists data={snapshot.data} actions={actions} edit={edit} />
-                      )}
-                      {standalone === false && (
-                        <DotsWorkspace
-                          snapshot={snapshot}
-                          restoring={state === "fresh" && restoring}
-                          actions={actions}
-                          retry={noop}
-                          copyBackup={noop}
-                          reloadSaved={noop}
-                        />
-                      )}
-                    </ChordsTheme>
-                  </ChordsExtensionEnvironment>
-                </ToastProvider>
-              </KeyboardShiftProvider>
-            </KeyboardActionDispatcherProvider>
-          </CommandCenterProvider>
-        </AddHostProvider>
-      </QueryClientProvider>
+      <BotsUiFrameOuter queryClient={queryClient}>
+        <BotsUiFrameInner access={access} registry={registry}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          {standalone === "settings" && (
+            <BotsSettingsContent data={snapshot.data} actions={actions} active />
+          )}
+          {standalone === "page" && (
+            <PageDocument
+              page={snapshot.data.pages[0]}
+              data={snapshot.data}
+              actions={actions}
+              compact={width === 390}
+            />
+          )}
+          {standalone === "space" && (
+            <SpaceLibrary
+              space={snapshot.data.spaces[0]}
+              data={snapshot.data}
+              actions={actions}
+              settings={noop}
+            />
+          )}
+          {standalone === true && (
+            <Specialists data={snapshot.data} actions={actions} edit={edit} />
+          )}
+          {standalone === false && (
+            <DotsWorkspace
+              snapshot={snapshot}
+              restoring={state === "fresh" && restoring}
+              actions={actions}
+              retry={noop}
+              copyBackup={noop}
+              reloadSaved={noop}
+            />
+          )}
+        </BotsUiFrameInner>
+      </BotsUiFrameOuter>
     );
   }
   const container = document.createElement("div");
@@ -310,7 +339,7 @@ test.each([
             expect(newBot.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
         }
         // Park the pointer on neutral chrome so captures do not inherit a prior row hover.
-        await page.getByTestId("song-current-title").hover();
+        await page.getByTestId("bot-current-title").hover();
         await page.screenshot({ path: `${OUT}/after-${state}-${width}-${mode}.png` });
         if (width === 390 && state === "empty") {
           await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
@@ -323,9 +352,9 @@ test.each([
               exact: true,
             })
             .click();
-          await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
+          await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
           await expect
-            .element(page.getByTestId("song-current-title"))
+            .element(page.getByTestId("bot-current-title"))
             .toHaveTextContent(state === "unnamed" ? "Unnamed bot" : longName);
           expect(fixture.container.scrollWidth).toBeLessThanOrEqual(width);
           await expect.element(page.getByTestId("library-chat-composer")).toBeVisible();
@@ -335,11 +364,11 @@ test.each([
           await expect
             .element(page.getByTestId("library-chat-composer"))
             .not.toHaveTextContent("Select model");
-          await page.getByTestId("song-current-title").hover();
+          await page.getByTestId("bot-current-title").hover();
           await page.screenshot({ path: `${OUT}/after-landing-${state}-${width}-${mode}.png` });
           if (width === 390) {
             await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-            await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
+            await expect.element(page.getByTestId("bots-overview")).toBeVisible();
             await expectCompactFooter();
             await page.screenshot({
               path: `${OUT}/after-navigation-${state}-${width}-${mode}.png`,
@@ -574,7 +603,7 @@ test.each([
       await expect
         .element(page.getByTestId("library-chat-composer"))
         .not.toHaveTextContent("Select model");
-      await page.getByTestId("song-current-title").hover();
+      await page.getByTestId("bot-current-title").hover();
       await page.screenshot({ path: `${OUT}/after-landing-plugin-${width}-${mode}.png` });
     } finally {
       await fixture.cleanup();
@@ -928,7 +957,7 @@ test("the first Send from a Bot with no chats creates its chat and keeps the com
   // The neutral "Opening conversation…" state replaces the composer; it must never appear.
   let restoringShown = false;
   const watch = new MutationObserver(() => {
-    if (fixture.container.querySelector('[data-testid="song-restoring"]')) restoringShown = true;
+    if (fixture.container.querySelector('[data-testid="bot-restoring"]')) restoringShown = true;
   });
   watch.observe(fixture.container, { childList: true, subtree: true });
   try {

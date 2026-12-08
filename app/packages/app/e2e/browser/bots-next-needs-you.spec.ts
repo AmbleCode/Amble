@@ -11,7 +11,7 @@ interface PendingClient {
   fetchAgent(options: {
     agentId: string;
   }): Promise<{ agent: { pendingPermissions?: { kind?: string }[] } } | null>;
-  songBots(request: { action: "get" }): Promise<{ document?: { chats: { agentId?: string }[] } }>;
+  bots(request: { action: "get" }): Promise<{ document?: { chats: { agentId?: string }[] } }>;
 }
 
 async function seedBots(page: Page, serverId: string) {
@@ -24,7 +24,7 @@ async function seedBots(page: Page, serverId: string) {
       localStorage.setItem("amble.bots-next-needs-you.e2e", "seeded");
       localStorage.setItem(
         "@paseo:app-settings",
-        JSON.stringify({ songEnabled: true, theme: "dark", experienceMode: "developer" }),
+        JSON.stringify({ botEnabled: true, theme: "dark", experienceMode: "developer" }),
       );
       localStorage.setItem(
         "amble-dots-v1",
@@ -108,9 +108,7 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
   await expect
     .poll(
       async () =>
-        ((await client.songBots({ action: "get" })).document?.chats ?? []).map(
-          (chat) => chat.agentId,
-        ),
+        ((await client.bots({ action: "get" })).document?.chats ?? []).map((chat) => chat.agentId),
       { timeout: 45_000 },
     )
     .toContain(agentId);
@@ -170,10 +168,10 @@ test("Home in the new layout opens the chosen Bot's chat with the message ready,
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
   await page.getByTestId("bots-next-open-home").click();
   const home = page.getByTestId("bots-next-home");
-  await expect(home.getByTestId("song-home-continue")).toBeDisabled();
-  await home.getByTestId("song-home-input").fill("@Planner Draft the launch note");
-  await expect(home.getByTestId("song-home-continue")).toBeEnabled();
-  await home.getByTestId("song-home-continue").click();
+  await expect(home.getByTestId("bot-home-continue")).toBeDisabled();
+  await home.getByTestId("bot-home-input").fill("@Planner Draft the launch note");
+  await expect(home.getByTestId("bot-home-continue")).toBeEnabled();
+  await home.getByTestId("bot-home-continue").click();
 
   // The new layout's own chat has the message, unsent.
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });

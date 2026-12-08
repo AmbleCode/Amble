@@ -20,7 +20,7 @@ export function BotTerminalView(props: {
       style={styles.frame}
       accessible={false}
       aria-label={props.label}
-      testID="song-computer-pane-terminal-view"
+      testID="bot-computer-pane-terminal-view"
     >
       <TerminalPane
         serverId={props.serverId}

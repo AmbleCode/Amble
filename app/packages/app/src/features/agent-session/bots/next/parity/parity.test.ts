@@ -78,9 +78,10 @@ describe("the parity list", () => {
     }
   });
 
-  it("keeps the gap the status file records for the mixed board list", () => {
-    expect(row(manifest, "R54").status).toBe("partial");
+  it("keeps the gap in the mixed board list written beside the owner's decision on it", () => {
+    expect(row(manifest, "R54").status).toBe("accepted");
     expect(row(manifest, "R54").missing).toContain("hand-ordered list");
+    expect(row(manifest, "R54").decision?.date).toBe("2026-12-08");
   });
 
   it("records the rows that slices moved: each is covered with a proof, or says what is missing", () => {
@@ -103,22 +104,24 @@ describe("the parity list", () => {
       "R43",
       "R45",
       "R47",
+      "R53",
       "R56",
       "R63",
       "R90",
       "R91",
     ])
       expect(row(manifest, id).status, id).toBe("covered");
-    // The catalog and presets sections are mounted by neither layout: partial, with the reason.
-    expect(row(manifest, "R44").status).toBe("partial");
+    // The catalog and presets sections are mounted by neither layout: the owner left them out.
+    expect(row(manifest, "R44").status).toBe("accepted");
     expect(row(manifest, "R44").missing).toContain("neither layout mounts");
   });
 
   it("counts the rows by status", () => {
     const sum = summarize(manifest);
     expect(sum.total).toBe(92);
-    expect(sum.counts.covered + sum.counts.partial + sum.counts["not-covered"]).toBe(92);
-    expect(sum.blockingRows).toHaveLength(sum.counts.partial + sum.counts["not-covered"]);
+    const blocking = sum.counts.partial + sum.counts["not-covered"];
+    expect(sum.counts.covered + sum.counts.accepted + blocking).toBe(92);
+    expect(sum.blockingRows).toHaveLength(blocking);
   });
 
   it("writes a report that lists every row and every gap", () => {
@@ -181,10 +184,26 @@ describe("the gate refuses a claim it cannot back", () => {
   it("reports a covered row that still lists a gap, and a gap with no words", () => {
     const bad = copy();
     row(bad, "R2").missing = "Something is missing.";
-    row(bad, "R44").missing = "  ";
+    row(bad, "R53").status = "partial";
+    row(bad, "R53").missing = "  ";
     const errors = validate(bad, appRoot);
     expect(errors).toContain("R2: a covered row cannot list what is missing");
-    expect(errors).toContain("R44: partial needs a statement of what is missing");
+    expect(errors).toContain("R53: partial needs a statement of what is missing");
+  });
+
+  it("lets a gap stop blocking only with the owner's dated decision", () => {
+    const green = allGreen();
+    row(green, "R40").status = "accepted";
+    row(green, "R40").missing = "One part is missing.";
+    expect(validate(green, appRoot)).toContain(
+      "R40: accepted needs the owner's decision and its date",
+    );
+    row(green, "R40").decision = { date: "2026-01-01", text: "Ship without that one part." };
+    expect(validate(green, appRoot).filter((error) => error.startsWith("R40"))).toEqual([]);
+    expect(summarize(green).reached).toBe(true);
+    row(green, "R40").status = "partial";
+    expect(validate(green, appRoot)).toContain("R40: only an accepted row records a decision");
+    expect(summarize(green).reached).toBe(false);
   });
 
   it("reports a covered row with no basis", () => {

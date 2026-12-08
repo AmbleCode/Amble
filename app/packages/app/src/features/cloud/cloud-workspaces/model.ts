@@ -583,8 +583,9 @@ export function openCloudComputersModel(options: {
     const idle = () => retired || (!acting && !state.busy);
     if (idle()) return Promise.resolve(true);
     return new Promise((resolve) => {
+      const stopTimer = () => clearTimeout(timer);
       const finish = (value: boolean) => {
-        clearTimeout(timer);
+        stopTimer();
         listeners.delete(check);
         resolve(value);
       };

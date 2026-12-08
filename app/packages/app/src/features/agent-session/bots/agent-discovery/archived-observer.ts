@@ -81,7 +81,7 @@ export function observeArchivedBots(repository: DotsRepository, now = Date.now) 
     for (const { dotId } of candidates) nextHistory.set(dotId, now() + RECHECK_MS);
     let archived: Awaited<ReturnType<typeof archivedBotHistories>> = null;
     try {
-      const receipts = repository.getSnapshot().data.hostSongImports ?? [];
+      const receipts = repository.getSnapshot().data.hostBotImports ?? [];
       archived = await archivedBotHistories(listedBots(), receipts);
     } catch {
       // Unreadable is not archived.

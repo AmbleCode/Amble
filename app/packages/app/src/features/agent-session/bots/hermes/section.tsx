@@ -5,7 +5,7 @@ import { BotCuratorPanel } from "./curator-panel";
 import { BotImportPanel } from "./import-panel";
 import { HermesPanel } from "./panel-shell";
 
-type HermesFeature = "songBotCheckpoints" | "botDailyCopies" | "songBotCurator" | "songBotImport";
+type HermesFeature = "botCheckpoints" | "botDailyCopies" | "botCurator" | "botImport";
 
 /** Whether the host advertises `feature`. */
 function useHermesFeature(serverId: string, feature: HermesFeature): boolean {
@@ -34,7 +34,7 @@ export function BotsCheckpointsSection({
   bots: CheckpointBotChoice[];
 }) {
   const isOwner = useHermesOwner(serverId);
-  const checkpoints = useHermesFeature(serverId, "songBotCheckpoints");
+  const checkpoints = useHermesFeature(serverId, "botCheckpoints");
   const dailyCopies = useHermesFeature(serverId, "botDailyCopies");
   const client = useHostRuntimeClient(serverId);
   if (!isOwner || !client || !checkpoints) return null;
@@ -52,7 +52,7 @@ export function BotsCheckpointsSection({
 /** Skill upkeep (the curator). Owner-only, and only on a host that advertises it. */
 export function BotsCuratorSection({ serverId }: { serverId: string }) {
   const isOwner = useHermesOwner(serverId);
-  const curator = useHermesFeature(serverId, "songBotCurator");
+  const curator = useHermesFeature(serverId, "botCurator");
   const client = useHostRuntimeClient(serverId);
   if (!isOwner || !client || !curator) return null;
   return (
@@ -65,7 +65,7 @@ export function BotsCuratorSection({ serverId }: { serverId: string }) {
 /** Import preview. Owner-only, and only on a host that advertises it. */
 export function BotsImportSection({ serverId }: { serverId: string }) {
   const isOwner = useHermesOwner(serverId);
-  const importPreview = useHermesFeature(serverId, "songBotImport");
+  const importPreview = useHermesFeature(serverId, "botImport");
   const client = useHostRuntimeClient(serverId);
   if (!isOwner || !client || !importPreview) return null;
   return (

@@ -86,7 +86,7 @@ export function BringYourOwnCloud() {
           layout="stacked"
           testID="byoc-step-connect"
         >
-          <Button size={compact ? "md" : "sm"} variant="default" onPress={addHost}>
+          <Button size={compact ? "md" : "sm"} variant="secondary" onPress={addHost}>
             {t("ambleCloud.byoc.connect")}
           </Button>
         </SettingsRow>

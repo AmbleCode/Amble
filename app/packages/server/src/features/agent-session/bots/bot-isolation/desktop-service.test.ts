@@ -4,7 +4,7 @@ import { BotDesktopDeniedError, createBotDesktopService } from "./desktop-servic
 
 const owner = { ownerAllowed: () => true };
 
-describe("song bot desktop service", () => {
+describe("bot bot desktop service", () => {
   it("denies a non-owner before touching the port", async () => {
     const desktop = createFakeDesktop();
     const service = createBotDesktopService(desktop);

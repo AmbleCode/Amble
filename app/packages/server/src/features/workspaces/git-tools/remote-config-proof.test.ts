@@ -109,9 +109,10 @@ test("retains actual absent system/global/worktree locations and exact trusted c
   expect(proof.files.filter((file) => !file.exists).map((file) => file.file)).toEqual(
     expect.arrayContaining([f.global, f.system, path.join(f.context.gitDir, "config.worktree")]),
   );
-  expect(proof.keys.slice(-5)).toEqual([
+  expect(proof.keys.slice(-6)).toEqual([
     "core.quotepath",
     "core.fsmonitor",
+    "safe.barerepository",
     "core.fsmonitor",
     "core.editor",
     "sequence.editor",

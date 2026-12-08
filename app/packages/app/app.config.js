@@ -8,12 +8,14 @@ const withAndroidAsyncStorageSize = require("./plugins/with-android-async-storag
 const withAndroidIgnoreBoldText = require("./plugins/with-android-ignore-bold-text");
 const withAndroidOptionalCamera = require("./plugins/with-android-optional-camera");
 const withAndroidProfileable = require("./plugins/with-android-profileable");
+const withAndroidSplashWindowBackground = require("./plugins/with-android-splash-window-background");
 const withFdroidAutolinking = require("./plugins/with-fdroid-autolinking");
 const withPasteInput = require("./plugins/with-paste-input");
 const withClientPreview = require("./plugins/with-client-preview");
 const withLegalAssets = require("./plugins/with-legal-assets");
 const withIosPodDeploymentTarget = require("./plugins/with-ios-pod-deployment-target");
 const withWatchCompanion = require("./plugins/with-watch-companion");
+const withNotificationAvatars = require("./plugins/with-notification-avatars");
 const withAndroidReleaseCompatibility = require("./plugins/with-android-release-compatibility");
 const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
 const withGoogleSignIn = require("./plugins/with-google-sign-in");
@@ -160,10 +162,11 @@ export default applyAmbleIdentity({
             ? "Amble uses your local network to connect to your computer."
             : "Amble uses your local network to connect to your computer and, when you allow it, to wake that computer.",
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
-        // Leave the optional export-compliance declaration absent so App Store
-        // Connect asks its encryption questions for each uploaded build. Amble
-        // includes NaCl and SRP; this is not a claim that encryption is absent.
-        // See docs/releases/export-review-handoff-2026-10-01.md.
+        // Answers App Store Connect's per-build encryption questions. Amble does
+        // encrypt (NaCl, SRP, TLS), using standard algorithms only, and is not
+        // offered in France, so Apple asks for no export documentation. Revisit
+        // this before adding another kind of encryption or offering it in France.
+        ITSAppUsesNonExemptEncryption: false,
       },
       bundleIdentifier: variant.iosBundleIdentifier,
       ...(variant.googleServiceInfoPlist
@@ -239,7 +242,13 @@ export default applyAmbleIdentity({
           dark: { backgroundColor: "#000000" },
         },
       ],
+      withAndroidSplashWindowBackground,
       ...buildProfile.notificationPlugins,
+      // Bot pictures on notifications (iOS extension + Android receiver); needs expo-notifications.
+      ...(process.env.LYRE_NOTIFICATION_AVATARS === "1" &&
+      buildProfile.notificationPlugins.length > 0
+        ? [withNotificationAvatars]
+        : []),
       ...buildProfile.purchasePlugins,
       ["expo-audio", { microphonePermission: microphonePurpose }],
       ["expo-gradle-jvmargs", { xmx: "4096m", maxMetaspace: "1024m" }],

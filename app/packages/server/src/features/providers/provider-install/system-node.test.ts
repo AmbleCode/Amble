@@ -9,7 +9,12 @@ import {
   type ProbeRunner,
 } from "./system-node.js";
 
-type Call = { executable: string; args: string[]; cwd: string; env: NodeJS.ProcessEnv };
+interface Call {
+  executable: string;
+  args: string[];
+  cwd: string;
+  env: NodeJS.ProcessEnv;
+}
 
 /** A fake machine: `files` exist, and `nodes` maps each node executable to what it reports. */
 function machine(input: {

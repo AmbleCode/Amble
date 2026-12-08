@@ -5,7 +5,7 @@ import {
   botStorageFolders,
   isBotProjectRoot,
   primeBotsFolderMarkers,
-} from "../../../server/session/workspace-provisioning/song-bot-directory.js";
+} from "../../../server/session/workspace-provisioning/bot-directory.js";
 import type {
   PersistedProjectRecord,
   ProjectRegistry,

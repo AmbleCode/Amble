@@ -27,8 +27,8 @@ export interface ProjectsPlaceProps {
   showSpace(spaceId: string): void;
   /** Shows a chat in its Bot's place. */
   openChat(chat: DotChat): void;
-  /** For what is not in the new layout yet, such as a project's shared room. */
-  openInCurrent(): void;
+  /** Shows a project's shared room. */
+  openRoom(projectId: string): void;
   /** Opens this project's settings once, as a project heading's menu asks. */
   settingsRequest?: string | null;
   settingsRequestHandled?(): void;
@@ -37,22 +37,17 @@ export interface ProjectsPlaceProps {
 const noChat = () => undefined;
 const noComposer = () => null;
 
-export function ProjectsPlace({
-  data,
-  showBot,
-  showBotPanel,
-  showRoutines,
-  showSpace,
-  openChat,
-  openInCurrent,
-  settingsRequest,
-  settingsRequestHandled,
-}: ProjectsPlaceProps) {
+/** What the project board and a project's settings may do, over the device Bots store. */
+export function useProjectActions(
+  data: DotsData,
+  openChat: (chat: DotChat) => void,
+  showRoutines: (botId: string) => void,
+): DotsWorkspaceActions {
   const openTasks = useCallback(
     (_kind: "responsibilities", dotId: string) => showRoutines(dotId),
     [showRoutines],
   );
-  const actions = useMemo<DotsWorkspaceActions>(
+  return useMemo<DotsWorkspaceActions>(
     () => ({
       change: repository.change,
       createId: generateDraftId,
@@ -74,7 +69,20 @@ export function ProjectsPlace({
     }),
     [data, openChat, openTasks, showRoutines],
   );
-  const openRoom = useCallback(() => openInCurrent(), [openInCurrent]);
+}
+
+export function ProjectsPlace({
+  data,
+  showBot,
+  showBotPanel,
+  showRoutines,
+  showSpace,
+  openChat,
+  openRoom,
+  settingsRequest,
+  settingsRequestHandled,
+}: ProjectsPlaceProps) {
+  const actions = useProjectActions(data, openChat, showRoutines);
   return (
     <View style={local.root} testID="bots-next-projects">
       <ProjectBoard

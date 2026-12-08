@@ -122,6 +122,7 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
     showMemory: vi.fn(),
     showBotsSettings: vi.fn(),
     openInCurrent: vi.fn(),
+    openRoom: vi.fn(),
     hosts: [],
     openChat: vi.fn(),
     notify: vi.fn(),

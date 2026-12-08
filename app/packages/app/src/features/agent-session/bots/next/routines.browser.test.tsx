@@ -4,6 +4,7 @@
 // read, and responsibilities and tracked pages are listed but changed where they keep their own
 // controls. The form is Amble's own schedule form.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -265,9 +266,9 @@ beforeEach(() => {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
-      features: { songRuntime: true, songResponsibilities: true, songTracking: true },
+      features: { botRuntime: true, botResponsibilities: true, botTracking: true },
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -281,12 +282,12 @@ beforeEach(() => {
         chats: CHATS,
       },
     }),
-    songRuntime: call("songRuntime", () => ({ durability: "confirmed", enrollment: null })),
+    botRuntime: call("botRuntime", () => ({ durability: "confirmed", enrollment: null })),
     fetchAgent: call("fetchAgent", (request: { agentId: string }) => ({
       agent: { id: request.agentId, workspaceId: "w", archivedAt: null, pendingPermissions: [] },
     })),
-    songResponsibilities: call(
-      "songResponsibilities",
+    botResponsibilities: call(
+      "botResponsibilities",
       (request: { action: string; recordId?: string; target: { agentId: string } }) => {
         const mine = request.target.agentId === WRITER_AGENT;
         const target = {
@@ -334,7 +335,7 @@ beforeEach(() => {
         };
       },
     ),
-    songTracking: call("songTracking", (request: { botId: string }) => ({
+    botTracking: call("botTracking", (request: { botId: string }) => ({
       type: "list",
       trackings:
         request.botId === WRITER_AGENT
@@ -438,20 +439,22 @@ async function mount(width = 1440) {
   const data = device();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={width < 600 ? "writer" : null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={width < 600 ? "writer" : null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {
@@ -526,7 +529,7 @@ describe("the routines place", () => {
     await page.getByText("Run now").click();
     await expect.poll(() => writes()).toEqual(["scheduleRunOnce"]);
     expect(confirmRun).toHaveBeenCalledTimes(2);
-    expect(didSend("songRuntime")).toBe(true);
+    expect(didSend("botRuntime")).toBe(true);
   });
 
   it("Delete asks once, deletes once and returns to the list", async () => {
@@ -574,7 +577,7 @@ describe("the routines place", () => {
     // Run on is that form's field; the place only lets it show (it appears where offered).
     expect(testId("fake-schedule-form")?.dataset.runOn).toBe("true");
     await page.getByTestId("fake-schedule-form-submit").click();
-    await expect.poll(() => didSend("songRuntime")).toBe(true);
+    await expect.poll(() => didSend("botRuntime")).toBe(true);
     await page.getByTestId("fake-schedule-form-close").click();
     expect(testId("fake-schedule-form")).toBeNull();
     await expect.element(page.getByText("Weekly r1")).toBeVisible();

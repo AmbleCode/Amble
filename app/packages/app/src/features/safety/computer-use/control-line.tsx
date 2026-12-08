@@ -1,6 +1,13 @@
-// The line above the composer while a chat's agent controls an application on the host, with Stop.
-// Read every few seconds while the turn runs, Stop takes the line away at once, and a
-// Stop that did not reach the host brings the line back saying so.
+// The pill above the composer while a chat's agent controls an application on the host, with Stop.
+// Adapted from Hermes Conduit's phone line (MIT, kaishi00/hermes-conduit, commits 0ff235133,
+// 8794223f6): read every few seconds while the turn runs, Stop takes the pill away at once, and a
+// Stop that did not reach the host brings it back saying so. No Conduit code is used.
+//
+// It is a pill in the composer track bar, not a strip of its own. The bar is absolute at the bottom
+// of the stream container, so a sibling strip in normal flow lands under the bar's pills; joining
+// the row is the layout fix. Stop sits inside the pill (the same shape as the background-work
+// notice) so taking control back stays one press, and the label narrows the sentence the full
+// line already gave.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
@@ -8,8 +15,9 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { Monitor, Square } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { Button } from "@/components/ui/button";
+import { composerPillStyles } from "@/composer/pill-styles";
 import { useFetchQuery } from "@/data/query";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
@@ -17,10 +25,14 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 
 export const COMPUTER_CONTROL_REFRESH_MS = 4000;
 
+/** Wide enough for a desktop app name, narrow enough that a pathological one truncates. */
+const PILL_MAX_WIDTH = 340;
+
 const ThemedMonitor = withUnistyles(Monitor);
+const ThemedSquare = withUnistyles(Square);
 const mutedColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
-export function ComputerControlLine({ serverId, agentId }: { serverId: string; agentId: string }) {
+export function ComputerControlPill({ serverId, agentId }: { serverId: string; agentId: string }) {
   const client = useHostRuntimeClient(serverId);
   const offered = useSessionStore((state) => {
     const features = state.sessions[serverId]?.serverInfo?.features;
@@ -37,7 +49,7 @@ export function ComputerControlLine({ serverId, agentId }: { serverId: string; a
   );
   if (!client || !offered || !running) return null;
   return (
-    <ControlStrip
+    <ControlPill
       key={`${serverId}:${agentId}`}
       client={client}
       serverId={serverId}
@@ -47,7 +59,7 @@ export function ComputerControlLine({ serverId, agentId }: { serverId: string; a
   );
 }
 
-function ControlStrip({
+function ControlPill({
   client,
   serverId,
   agentId,
@@ -68,7 +80,7 @@ function ControlStrip({
       if (response.error) throw new Error(response.error);
     },
     onMutate: async () => {
-      // A read that started before Stop must not bring the line back.
+      // A read that started before Stop must not bring the pill back.
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, null);
     },
@@ -97,47 +109,48 @@ function ControlStrip({
   }, [app, mutate]);
   if (!app) return null;
   const failed = stop.isError && stop.variables === app;
+  const fullLine = computer
+    ? t("computerControl.line", { app, computer })
+    : t("computerControl.lineNoComputer", { app });
+  const stopLabel = computer
+    ? t("computerControl.stopAction", { app, computer })
+    : t("computerControl.stopActionNoComputer", { app });
   return (
-    <View style={styles.strip} testID="computer-control-line">
+    <View style={[composerPillStyles.body, styles.pill]} testID="computer-control-line">
       <ThemedMonitor size={ICON_SIZE.sm} uniProps={mutedColor} />
-      <View style={styles.words} accessibilityLiveRegion="polite">
-        <Text style={styles.line}>
-          {computer
-            ? t("computerControl.line", { app, computer })
-            : t("computerControl.lineNoComputer", { app })}
+      <View style={styles.words}>
+        <Text
+          style={[composerPillStyles.label, failed && styles.failed]}
+          numberOfLines={1}
+          accessibilityLabel={failed ? `${fullLine}. ${t("computerControl.failed")}` : fullLine}
+          accessibilityLiveRegion="polite"
+          testID={failed ? "computer-control-failed" : "computer-control-label"}
+        >
+          {failed ? t("computerControl.failed") : t("computerControl.pill", { app })}
         </Text>
-        {failed ? (
-          <Text style={styles.failed} testID="computer-control-failed">
-            {t("computerControl.failed")}
-          </Text>
-        ) : null}
       </View>
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={Square}
-        onPress={press}
+      <ToolbarButton
+        label={stopLabel}
+        tooltip={t("computerControl.hint")}
         accessibilityHint={t("computerControl.hint")}
+        hitSlop={10}
+        round
+        onPress={press}
+        style={styles.stop}
         testID="computer-control-stop"
       >
-        {t("computerControl.stop")}
-      </Button>
+        <ThemedSquare size={ICON_SIZE.xs} uniProps={mutedColor} />
+      </ToolbarButton>
     </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  strip: {
-    width: "100%",
-    maxWidth: theme.contentMaxWidth,
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[1],
-  },
-  words: { flex: 1, minWidth: 0 },
-  line: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-  failed: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
+  // A compact pane has less room than the bar's desktop rail, so the cap follows the breakpoint.
+  pill: { maxWidth: { xs: 280, md: PILL_MAX_WIDTH } },
+  words: { flexShrink: 1, minWidth: 0 },
+  failed: { color: theme.colors.destructive },
+  // A glyph target, not a control with its own frame: the pill is already the frame. The size
+  // override keeps the touch area inside the pill's 32px height; `hitSlop` carries the rest.
+  stop: { width: 20, height: 20 },
 }));

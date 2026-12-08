@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type {
-  SongTracking,
-  SongTrackingRequest,
-  SongTrackingResult,
-} from "@getpaseo/protocol/song-tracking";
+  BotTracking,
+  BotTrackingRequest,
+  BotTrackingResult,
+} from "@getpaseo/protocol/bot-tracking";
 import { botsTrackingResources } from "@/i18n/resources/bots-tracking";
 import { TrackingPanel } from "./panel";
 import { useTrackings } from "./use-trackings";
@@ -28,12 +28,12 @@ const BOT = "11111111-1111-4111-8111-111111111111";
 const EN = botsTrackingResources.en;
 
 const host = vi.hoisted(() => ({
-  trackings: [] as SongTracking[],
-  calls: [] as SongTrackingRequest[],
+  trackings: [] as BotTracking[],
+  calls: [] as BotTrackingRequest[],
   fail: null as string | null,
 }));
 
-const tracking = (patch: Partial<SongTracking> = {}): SongTracking => ({
+const tracking = (patch: Partial<BotTracking> = {}): BotTracking => ({
   id: "t1",
   botId: BOT,
   title: "Fare watch",
@@ -52,7 +52,7 @@ const tracking = (patch: Partial<SongTracking> = {}): SongTracking => ({
 });
 
 const client = {
-  async songTracking(request: SongTrackingRequest): Promise<SongTrackingResult> {
+  async botTracking(request: BotTrackingRequest): Promise<BotTrackingResult> {
     host.calls.push(request);
     if (host.fail) throw new Error(host.fail);
     if (request.action === "list") return { type: "list", trackings: host.trackings };
@@ -74,7 +74,7 @@ const client = {
     if (request.action === "request_sign_in")
       return { type: "sign_in", id: request.id, status: "requested" };
     const current = host.trackings.find((entry) => entry.id === request.id);
-    if (!current) throw new Error("SONG_TRACKING_NOT_FOUND");
+    if (!current) throw new Error("BOT_TRACKING_NOT_FOUND");
     const next =
       request.action === "set_status"
         ? {
@@ -111,7 +111,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
-async function mount(width: number, trackings: SongTracking[] = []) {
+async function mount(width: number, trackings: BotTracking[] = []) {
   host.trackings = trackings;
   host.calls.length = 0;
   host.fail = null;
@@ -228,7 +228,7 @@ for (const width of [1440, 390]) {
           at: Date.now(),
           outcome: "needs_sign_in",
           route: null,
-          code: "SONG_TRACKING_SIGN_IN",
+          code: "BOT_TRACKING_SIGN_IN",
           summary: "The page asks for a sign-in.",
           notified: false,
           truncated: false,
@@ -239,7 +239,7 @@ for (const width of [1440, 390]) {
     expect(text(container)).toContain(EN.needsSignIn);
     expect(text(container)).toContain(EN.needsSignInHint);
     expect(text(container)).toContain("The page asks for a sign-in.");
-    expect(text(container)).not.toContain("SONG_TRACKING_SIGN_IN");
+    expect(text(container)).not.toContain("BOT_TRACKING_SIGN_IN");
     expect(text(container)).not.toContain("Code:");
     expect(text(container)).not.toContain("Next check");
     const pill = container.querySelector<HTMLElement>('[data-testid="tracking-t1-state"]')!;
@@ -311,7 +311,7 @@ for (const width of [1440, 390]) {
 test("a host refusal is shown plainly and changes nothing", async () => {
   const container = await mount(1440, [tracking()]);
   await settle();
-  host.fail = "SONG_TRACKING_DENIED";
+  host.fail = "BOT_TRACKING_DENIED";
   await press(container, EN.now);
   await settle();
   expect(text(container)).toContain(EN.errDenied);
@@ -320,7 +320,7 @@ test("a host refusal is shown plainly and changes nothing", async () => {
 
 test("a host without Trackings shows the unavailable note, never a list", async () => {
   host.trackings = [];
-  host.fail = "SONG_TRACKING_UNAVAILABLE";
+  host.fail = "BOT_TRACKING_UNAVAILABLE";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(390, 900);
   const container = document.createElement("div");

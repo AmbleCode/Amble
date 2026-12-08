@@ -1,7 +1,7 @@
-# Song connections
+# Bot connections
 
 Public entry: `index.ts`, `BotsConnectionsPanel({data,chat,dot,ports,onClose,active?})`.
-Root mounts this in the existing Song settings/modal owner and supplies the
+Root mounts this in the existing Bot settings/modal owner and supplies the
 authenticated selected-computer transport. No runtime, provider, host manager or
 credential service is constructed by the panel.
 
@@ -14,7 +14,7 @@ silently changes targets. Unselected targets stay hidden and inactive. An offlin
 selected target retains its review with actions disabled and reconnect guidance.
 `supports(serverId)` must reflect current online/capability status, with the parent
 rerendering on connection changes. The port remains a current check even before
-that render. Retention ends when the owning Song surface actually unmounts; host
+that render. Retention ends when the owning Bot surface actually unmounts; host
 receipts remain durable through the host service.
 
 The panel preserves the connection/tool Enabled and independent Ask first
@@ -40,7 +40,7 @@ The host snapshot is authoritative for global/specialist ceilings and all tool
 switches. A saved preference does not prove enrollment or enforcement. The panel
 reports unavailable provider/native sessions explicitly; unsupported Codex native
 MCP suppression must not be represented as an enabled managed connection. Existing
-ordinary Song chat/page/knowledge/voice flows retain their owners.
+ordinary Bot chat/page/knowledge/voice flows retain their owners.
 
 `list_history` exposes metadata only, including after page grants are revoked.
 Reviewed terminal-record retirement frees bounded host capacity while retired
@@ -68,7 +68,7 @@ message negotiation/authorization, integrated composition and ledger admission.
 October 19 presentation refactor: `panel.tsx` retains conversation selection and
 the exact-target mounted boundary. `panel-state.ts` keeps presentation state,
 current activity/ports references and confirmation-generation checks around the
-existing `useSongConnectionsModel`; it adds no request or polling owner.
+existing `useBotConnectionsModel`; it adds no request or polling owner.
 `panel-sections.tsx` renders policy, recovery, server/tool, action and history
 controls with memoized callbacks that include their reviewed revision inputs.
 Schema disclosure and notices remain above the individual sections so replacing
@@ -82,7 +82,7 @@ once per fixture and keep live online/activity closures; theme setup stays in
 its existing fixture owner.
 
 Scoped lint and formatting pass for these four presentation files; receipts are
-under `output/song-connections-20261019/style`. Model/unit, browser, app/desktop
+under `output/bot-connections-20261019/style`. Model/unit, browser, app/desktop
 types and architecture verification remain pending admission for these inputs.
 
 ## Apps live in the computer's Connections page (2026-11-26)

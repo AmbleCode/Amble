@@ -2,6 +2,7 @@
 // a row opening its Bot's chat or the project's Coordinator, and New chat. Nothing is written to a
 // computer from the list; a team is never given a member by opening it.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -181,7 +182,7 @@ function bind(data: () => DotsData) {
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
       features: {},
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -267,20 +268,22 @@ async function mount(
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {
@@ -288,6 +291,9 @@ async function mount(
     container.remove();
   };
 }
+
+const coordinatorIsSaved = () =>
+  dotsRepository.getSnapshot().data.dots.some((row) => row.id === COORDINATOR);
 
 function testId(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -375,9 +381,7 @@ describe("the Chats places", () => {
       .getByTestId("bots-next-conversations-place")
       .getByText("Launch", { exact: true })
       .click();
-    await expect
-      .poll(() => dotsRepository.getSnapshot().data.dots.some((row) => row.id === COORDINATOR))
-      .toBe(true);
+    await expect.poll(coordinatorIsSaved).toBe(true);
     // Nothing was added to the project, and no computer was written to.
     expect(dotsRepository.getSnapshot().data.projects?.[0]?.dotIds).toEqual(["writer", "scout"]);
     expect(writes()).toEqual([]);
@@ -401,5 +405,98 @@ describe("the Chats places", () => {
       .element(page.getByTestId("bots-next-new-conversation-place"))
       .not.toBeInTheDocument();
     expect(writes()).toEqual([]);
+  });
+});
+
+const CHECK_IN = {
+  id: "s1",
+  name: "Check-in: Launch brief",
+  prompt: "p",
+  cadence: { type: "cron", expression: "0 * * * *", timezone: "UTC" },
+  target: { type: "agent", agentId: WRITER_AGENT },
+  status: "active",
+  createdAt: "2026-11-22T00:00:00.000Z",
+  updatedAt: "2026-11-22T00:00:00.000Z",
+  nextRunAt: "2026-11-22T10:00:00.000Z",
+  lastRunAt: null,
+  pausedAt: null,
+  expiresAt: null,
+  maxRuns: null,
+};
+
+/** The computer holds one check-in of Writer's whose last result needs the person. */
+function addCheckIn() {
+  Object.assign(world.client as object, {
+    scheduleList: async () => ({ requestId: "r", error: null, schedules: [CHECK_IN] }),
+    scheduleLogs: async () => ({
+      requestId: "r",
+      error: null,
+      runs: [
+        {
+          id: "run",
+          scheduledFor: "2026-11-22T09:00:00.000Z",
+          startedAt: "2026-11-22T09:00:00.000Z",
+          endedAt: "2026-11-22T09:00:30.000Z",
+          status: "succeeded",
+          agentId: WRITER_AGENT,
+          output: "Looked.\nNeeds you: Reply to Dana",
+          error: null,
+        },
+      ],
+    }),
+  });
+}
+
+// A wide window shows Chats in a place beside the column; on a phone it is the tab itself.
+async function openTeamRoom(phone = false) {
+  const list = phone ? page : page.getByTestId("bots-next-conversations-place");
+  await list.getByText("Launch", { exact: true }).click();
+  await expect.element(page.getByTestId("fake-conversation")).toHaveTextContent(COORDINATOR_AGENT);
+}
+
+describe("a project's room", () => {
+  it("1440px: the Coordinator's chat under the room header, with the project's items beside it", async () => {
+    addCheckIn();
+    await mount();
+    await page.getByTestId("bots-next-open-chats").click();
+    await openTeamRoom();
+    await expect.element(page.getByTestId("bot-project-room-header")).toHaveTextContent("Launch");
+    await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-pages-row")).toBeInTheDocument();
+    await expect.element(page.getByText("Reply to Dana")).toBeInTheDocument();
+    await expect.element(page.getByTestId("fake-conversation")).toBeVisible();
+    // The pane closes fully and the header's button brings it back.
+    await page.getByTestId("bot-project-sidebar-close").click();
+    await expect.element(page.getByTestId("bots-next-room-pane")).not.toBeInTheDocument();
+    await page.getByTestId("bot-project-settings-toggle").click();
+    await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
+    expect(writes()).toEqual([]);
+  });
+
+  it("390px: the pane takes the chat's place and closing it returns to the same chat", async () => {
+    addCheckIn();
+    await mount(390, device(), "conversations");
+    await openTeamRoom(true);
+    await expect.element(page.getByTestId("bot-project-room-header")).toBeVisible();
+    expect(testId("bots-next-room-pane")).toBeNull();
+    const chatNode = testId("fake-conversation");
+    await page.getByTestId("bot-project-settings-toggle").click();
+    await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
+    await expect.element(page.getByText("Reply to Dana")).toBeInTheDocument();
+    await expect.element(page.getByTestId("fake-conversation")).not.toBeVisible();
+    await page.getByTestId("bot-project-sidebar-close").click();
+    await expect.element(page.getByTestId("fake-conversation")).toBeVisible();
+    // The chat stayed mounted, so a draft in it would still be there.
+    expect(testId("fake-conversation")).toBe(chatNode);
+    expect(writes()).toEqual([]);
+  });
+
+  it("an ordinary Bot's chat is not a room", async () => {
+    await mount();
+    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByText("Notes").click();
+    await expect.element(page.getByTestId("fake-conversation")).toHaveTextContent(WRITER_AGENT);
+    expect(testId("bot-project-room")).toBeNull();
+    expect(testId("bots-next-room-pane")).toBeNull();
   });
 });

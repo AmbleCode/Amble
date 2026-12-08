@@ -71,31 +71,30 @@ export function createVerificationRunJournal(storage: StateStorage): Verificatio
     return attempt;
   };
   const mutate = (update: () => VerificationRun[], isCurrent: () => boolean) => {
-    const operation = queue
-      .then(async () => {
-        await ready();
-        if (!isCurrent()) return false;
-        const previousForgotten = [...forgotten];
-        const next = boundVerificationRuns(update());
-        let raw = JSON.stringify({ version: 1, entries: next, forgotten });
-        while (raw.length > MAX_STORAGE_CHARS && next.length) {
-          next.pop();
-          raw = JSON.stringify({ version: 1, entries: next, forgotten });
-        }
-        while (raw.length > MAX_STORAGE_CHARS && forgotten.length) {
-          forgotten.pop();
-          raw = JSON.stringify({ version: 1, entries: next, forgotten });
-        }
-        try {
-          await storage.setItem(VERIFICATION_RUNS_STORAGE_KEY, raw);
-        } catch (error) {
-          forgotten = previousForgotten;
-          throw error;
-        }
-        rows = next;
-        return isCurrent();
-      })
-      .catch(() => false);
+    const operation = (async () => {
+      await queue;
+      await ready();
+      if (!isCurrent()) return false;
+      const previousForgotten = [...forgotten];
+      const next = boundVerificationRuns(update());
+      let raw = JSON.stringify({ version: 1, entries: next, forgotten });
+      while (raw.length > MAX_STORAGE_CHARS && next.length) {
+        next.pop();
+        raw = JSON.stringify({ version: 1, entries: next, forgotten });
+      }
+      while (raw.length > MAX_STORAGE_CHARS && forgotten.length) {
+        forgotten.pop();
+        raw = JSON.stringify({ version: 1, entries: next, forgotten });
+      }
+      try {
+        await storage.setItem(VERIFICATION_RUNS_STORAGE_KEY, raw);
+      } catch (error) {
+        forgotten = previousForgotten;
+        throw error;
+      }
+      rows = next;
+      return isCurrent();
+    })().catch(() => false);
     queue = operation;
     return operation;
   };

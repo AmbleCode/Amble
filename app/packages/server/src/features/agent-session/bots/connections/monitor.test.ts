@@ -3,10 +3,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
-  SongConnectionMonitorSource,
-  SongConnectionTarget,
-  SongConnectionContentResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionMonitorSource,
+  BotConnectionTarget,
+  BotConnectionContentResult,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   BotsConnectionsError,
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 async function fixture(resourcesOnly = false) {
   let state: BotsConnectionsState | null = null;
-  let reservation: SongConnectionTarget | null = null;
+  let reservation: BotConnectionTarget | null = null;
   let current: BotsConnectionMonitorContext | null = null;
   let allowed = true;
   let now = Date.now();
@@ -143,7 +143,7 @@ async function fixture(resourcesOnly = false) {
     if (result.type !== "monitor-source") throw new Error("source");
     return result.source;
   };
-  const context = (sources: SongConnectionMonitorSource[]) => {
+  const context = (sources: BotConnectionMonitorSource[]) => {
     const next: BotsConnectionMonitorContext = {
       responsibilityId: "responsibility",
       revision: 1,
@@ -152,14 +152,14 @@ async function fixture(resourcesOnly = false) {
       sources,
       authorize: async () => allowed,
       assertCurrent: () => {
-        if (!allowed) throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
-        if (current !== next) throw new BotsConnectionsError("SONG_CONNECTIONS_CHANGED");
+        if (!allowed) throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
+        if (current !== next) throw new BotsConnectionsError("BOT_CONNECTIONS_CHANGED");
       },
     };
     current = next;
     return next;
   };
-  const prepare = async (source: SongConnectionMonitorSource, sequence: number) => {
+  const prepare = async (source: BotConnectionMonitorSource, sequence: number) => {
     const result = await service.prepareMonitorRead(agent, current!, source, sequence);
     if (result.type !== "action") throw new Error("action");
     return result.action;
@@ -283,7 +283,7 @@ it("keeps identical result fingerprints stable across different action/check/wak
 it("denies direct rule preparation and a missing actual monitor-context port before any source action", async () => {
   const f = await ruleFixture();
   await expect(f.service.prepareMonitorRead(f.agent, f.current, f.sources[0]!, 1)).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
   await expect(
     f.run(
@@ -298,10 +298,10 @@ it("denies direct rule preparation and a missing actual monitor-context port bef
       },
       f.agent,
     ),
-  ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   f.ports.monitorContext = undefined;
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
   expect(f.getState().actions).toHaveLength(0);
   expect(f.call).not.toHaveBeenCalled();
@@ -313,7 +313,7 @@ it.each(["cold-native", "ordinary-fallback"] as const)(
     if (kind === "cold-native") f.ports.nativeMcpSuppressed = () => false;
     else f.ports.monitorContext = async () => null;
     await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-      kind === "cold-native" ? "SONG_CONNECTIONS_DENIED" : "SONG_CONNECTIONS_CHANGED",
+      kind === "cold-native" ? "BOT_CONNECTIONS_DENIED" : "BOT_CONNECTIONS_CHANGED",
     );
     expect(f.getState().ruleChecks).toHaveLength(0);
     expect(f.call).not.toHaveBeenCalled();
@@ -323,7 +323,7 @@ it("does not dispatch an expired unassigned check or replace an already assigned
   const expired = await ruleFixture();
   expired.advance(60_001);
   await expect(expired.service.checkRuleSources(expired.agent, expired.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_EXPIRED",
   );
   expect(expired.getState().ruleChecks).toHaveLength(0);
   expect(expired.call).not.toHaveBeenCalled();
@@ -331,7 +331,7 @@ it("does not dispatch an expired unassigned check or replace an already assigned
   await f.service.checkRuleSources(f.agent, f.current);
   f.current.rule = { ...f.current.rule!, checkId: "replacement" };
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_CONFLICT",
+    "BOT_CONNECTIONS_CONFLICT",
   );
   expect(f.call).toHaveBeenCalledOnce();
 });
@@ -367,7 +367,7 @@ it("fences the actual rule send after final async authorization when collection 
   };
   // The persisted row is unknown; delivery of any non-result row after the deadline is fenced as expired.
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_EXPIRED",
   );
   expect(send).not.toHaveBeenCalled();
   expect(f.getState().actions[0]!.status).toBe("unknown");
@@ -385,11 +385,11 @@ it("cannot mark a result timely when its persistence resolves beyond the immutab
     }
   };
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_EXPIRED",
   );
   expect(f.getState().ruleChecks[0]!.assignments[0]!.committedAt).toBeNull();
   expect(f.getState().actions[0]!.status).toBe("unknown");
-  expect(f.getState().actions[0]!.code).toBe("SONG_CONNECTIONS_UNKNOWN");
+  expect(f.getState().actions[0]!.code).toBe("BOT_CONNECTIONS_UNKNOWN");
   expect(f.call).toHaveBeenCalledOnce();
 });
 it("retains pending approval and never dispatches it after the original check deadline", async () => {
@@ -406,12 +406,12 @@ it("retains pending approval and never dispatches it after the original check de
   const current = f.context([source]);
   current.rule = { ...f.current.rule!, sourceSlots: [{ slot: "slot-0", sourceSeal: source.seal }] };
   await expect(f.service.checkRuleSources(f.agent, current)).rejects.toThrow(
-    "SONG_CONNECTIONS_APPROVAL_REQUIRED",
+    "BOT_CONNECTIONS_APPROVAL_REQUIRED",
   );
   const assignment = f.getState().ruleChecks[0]!.assignments[0]!;
   f.advance(60_001);
   await expect(f.service.checkRuleSources(f.agent, current)).rejects.toThrow(
-    "SONG_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_EXPIRED",
   );
   expect(f.getState().ruleChecks[0]!.assignments[0]!.actionId).toBe(assignment.actionId);
   expect(f.call).not.toHaveBeenCalled();
@@ -420,19 +420,19 @@ it("retains Unknown through repeated collection and service recreation with no r
   const f = await ruleFixture();
   f.call.mockRejectedValueOnce(new Error("lost source acknowledgement"));
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_UNKNOWN",
+    "BOT_CONNECTIONS_UNKNOWN",
   );
   const actionId = f.getState().ruleChecks[0]!.assignments[0]!.actionId;
   f.service.dispose();
   const restored = f.make();
   await expect(restored.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_UNKNOWN",
+    "BOT_CONNECTIONS_UNKNOWN",
   );
   expect(f.getState().ruleChecks[0]!.assignments[0]!.actionId).toBe(actionId);
   expect(f.getState().actions[0]!.status).toBe("unknown");
   expect(f.call).toHaveBeenCalledOnce();
 });
-const ineligibleRuleResults: Array<[string, SongConnectionContentResult]> = [
+const ineligibleRuleResults: Array<[string, BotConnectionContentResult]> = [
   ["error", { text: "failed", isError: true, truncated: false }],
   ["truncated", { text: "some", isError: false, truncated: true }],
   ["incomplete", { text: "some", isError: false, truncated: false, incomplete: true }],
@@ -446,10 +446,10 @@ it.each(ineligibleRuleResults)(
     const f = await ruleFixture();
     f.ports.call = async () => result;
     await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-      "SONG_CONNECTIONS_UNAVAILABLE",
+      "BOT_CONNECTIONS_UNAVAILABLE",
     );
     await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-      "SONG_CONNECTIONS_UNAVAILABLE",
+      "BOT_CONNECTIONS_UNAVAILABLE",
     );
     expect(f.getState().actions).toHaveLength(1);
   },
@@ -458,7 +458,7 @@ it("rejects a partial catalog despite successful assigned data, and accepts comp
   const f = await ruleFixture();
   f.catalog().partial = true;
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_UNAVAILABLE",
+    "BOT_CONNECTIONS_UNAVAILABLE",
   );
   expect(f.call).toHaveBeenCalledOnce();
   const structured = await ruleFixture();
@@ -497,24 +497,24 @@ it("pins unacknowledged observations, rejects invented acknowledgements, and per
   const action = f.getState().actions[0]!;
   await expect(
     f.run({ action: "retire_actions", throughSequence: action.sequence }),
-  ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+  ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   const ack = ruleAck(result);
   await expect(
     f.service.acknowledgeRuleCheck(f.owner, {
       ...ack,
       observations: ack.observations.map((row) => ({ ...row, fingerprint: "e".repeat(64) })),
     }),
-  ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+  ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   expect(f.getState().ruleChecks[0]!.acknowledgement).toBeNull();
   await f.service.acknowledgeRuleCheck(f.owner, ack);
   await f.service.acknowledgeRuleCheck(f.owner, ack);
   await expect(
     f.service.acknowledgeRuleCheck(f.owner, { ...ack, completionId: "different" }),
-  ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+  ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   await f.run({ action: "retire_actions", throughSequence: action.sequence });
   await f.service.acknowledgeRuleCheck(f.owner, ack);
   await expect(f.service.checkRuleSources(f.agent, f.current)).rejects.toThrow(
-    "SONG_CONNECTIONS_RETIRED",
+    "BOT_CONNECTIONS_RETIRED",
   );
   expect(f.call).toHaveBeenCalledOnce();
 });
@@ -567,7 +567,7 @@ it("checks the captured durable checkpoint guard at ack commit and retires old o
   expect(f.getState().ruleChecks[0]!.acknowledgement).toBeNull();
   ack.allowed = true;
   await f.service.acknowledgeRuleCheck(f.owner, ack);
-  expect(() => result.assertCurrent()).toThrow("SONG_CONNECTIONS_CHANGED");
+  expect(() => result.assertCurrent()).toThrow("BOT_CONNECTIONS_CHANGED");
   const fresh = await f.service.checkRuleSources(f.agent, f.current);
   expect(() => fresh.assertCurrent()).not.toThrow();
   expect(f.call).toHaveBeenCalledOnce();
@@ -599,7 +599,7 @@ it.each([
       ...ruleAck(result),
       [field]: "x".repeat(length),
     }),
-  ).rejects.toThrow("SONG_CONNECTIONS_INVALID");
+  ).rejects.toThrow("BOT_CONNECTIONS_INVALID");
   expect(f.getState().ruleChecks[0]!.acknowledgement).toBeNull();
 });
 it("retains the checkpoint/current-owner guard through an awaited acknowledgement write", async () => {
@@ -646,7 +646,7 @@ it("preserves arbitrary acknowledgement writer uncertainty without reporting a c
 it("real guarded file persistence denies revocation during staging and preserves exact original bytes", async () => {
   const f = await ruleFixture();
   const baseline = f.getState();
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-guarded-ack-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-guarded-ack-"));
   try {
     const persistence = new FileBotsConnectionsPersistence(directory);
     await persistence.save("owner", baseline);
@@ -707,13 +707,13 @@ async function completedMonitor() {
   };
 }
 const outputDenials = {
-  wake: "SONG_CONNECTIONS_DENIED",
-  generation: "SONG_CONNECTIONS_CHANGED",
-  config: "SONG_CONNECTIONS_CHANGED",
-  global: "SONG_CONNECTIONS_CHANGED",
-  tool: "SONG_CONNECTIONS_CHANGED",
-  expiry: "SONG_CONNECTIONS_EXPIRED",
-  abort: "SONG_CONNECTIONS_DENIED",
+  wake: "BOT_CONNECTIONS_DENIED",
+  generation: "BOT_CONNECTIONS_CHANGED",
+  config: "BOT_CONNECTIONS_CHANGED",
+  global: "BOT_CONNECTIONS_CHANGED",
+  tool: "BOT_CONNECTIONS_CHANGED",
+  expiry: "BOT_CONNECTIONS_EXPIRED",
+  abort: "BOT_CONNECTIONS_DENIED",
 } as const;
 async function invalidateOutput(
   f: Awaited<ReturnType<typeof fixture>>,
@@ -863,7 +863,7 @@ it.each(["owner", "agent"] as const)(
     const f = await completedMonitor();
     f.ports.monitorContext = async () => null;
     await expect(f.service.execute(f[actor], f.request)).rejects.toThrow(
-      actor === "owner" ? "SONG_CONNECTIONS_DENIED" : "SONG_CONNECTIONS_CHANGED",
+      actor === "owner" ? "BOT_CONNECTIONS_DENIED" : "BOT_CONNECTIONS_CHANGED",
     );
     expect(f.call).toHaveBeenCalledTimes(1);
   },
@@ -873,7 +873,7 @@ it("fails closed when an untyped monitor context omits the required synchronous 
   const f = await completedMonitor();
   delete (f.currentContext as Partial<BotsConnectionMonitorContext>).assertCurrent;
   await expect(f.service.assertDelivery(f.agent, f.request, f.result)).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
   expect(f.call).toHaveBeenCalledTimes(1);
 });
@@ -903,14 +903,14 @@ async function waitForSend(gate: ReturnType<typeof heldOutput>, output: Promise<
   ]);
 }
 it.each([
-  [false, "wake", "SONG_CONNECTIONS_DENIED"],
-  [false, "config", "SONG_CONNECTIONS_CHANGED"],
-  [false, "expiry", "SONG_CONNECTIONS_DENIED"],
-  [false, "global", "SONG_CONNECTIONS_DENIED"],
-  [false, "tool", "SONG_CONNECTIONS_CHANGED"],
-  [true, "wake", "SONG_CONNECTIONS_DENIED"],
-  [true, "config", "SONG_CONNECTIONS_CHANGED"],
-  [true, "expiry", "SONG_CONNECTIONS_DENIED"],
+  [false, "wake", "BOT_CONNECTIONS_DENIED"],
+  [false, "config", "BOT_CONNECTIONS_CHANGED"],
+  [false, "expiry", "BOT_CONNECTIONS_DENIED"],
+  [false, "global", "BOT_CONNECTIONS_DENIED"],
+  [false, "tool", "BOT_CONNECTIONS_CHANGED"],
+  [true, "wake", "BOT_CONNECTIONS_DENIED"],
+  [true, "config", "BOT_CONNECTIONS_CHANGED"],
+  [true, "expiry", "BOT_CONNECTIONS_DENIED"],
 ] as const)(
   "resource=%s denies final send after async authorization and %s loss",
   async (resource, kind, code) => {
@@ -1072,7 +1072,7 @@ it("clears the shared send proof while an actual refresh is pending then admits 
     const pending = authorize!();
     try {
       await refresh.entered;
-      expect(check).toThrow("SONG_CONNECTIONS_CHANGED");
+      expect(check).toThrow("BOT_CONNECTIONS_CHANGED");
     } finally {
       refresh.release();
     }
@@ -1098,7 +1098,7 @@ it("denies dispatch for new misleading readOnlyHint tools until exact owner appr
   expect(action.status).toBe("pending");
   await expect(
     f.run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, f.agent),
-  ).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+  ).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
   await expect(
     f.run(
       {
@@ -1109,7 +1109,7 @@ it("denies dispatch for new misleading readOnlyHint tools until exact owner appr
       },
       f.agent,
     ),
-  ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   expect(f.call).not.toHaveBeenCalled();
 });
 
@@ -1136,7 +1136,7 @@ it("retains legacy false choices privately but requires durable owner review bef
   expect(pending.status).toBe("pending");
   await expect(
     f.run({ action: "run_action", actionId: pending.id, expectedDigest: pending.digest }, f.agent),
-  ).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+  ).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
   expect(f.call).not.toHaveBeenCalled();
   await f.run({
     action: "decide_action",
@@ -1216,10 +1216,10 @@ it("survives restart with stable seals and rejects expired grants and replaced c
     revision: "replacement-account",
     servers: { mail: { type: "http", url: "https://registered.test/mcp" } },
   });
-  await expect(f.prepare(source, 1)).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+  await expect(f.prepare(source, 1)).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
   f.expire();
   await expect(f.service.validateMonitorSources(f.owner, [source])).rejects.toThrow(
-    "SONG_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_EXPIRED",
   );
   await expect(f.prepare(source, 1)).rejects.toThrow();
   expect(f.call).not.toHaveBeenCalled();
@@ -1227,7 +1227,7 @@ it("survives restart with stable seals and rejects expired grants and replaced c
 
 it("resource-only servers require explicit exact URI review and use only the resource port", async () => {
   const f = await fixture(true);
-  await expect(f.capture("", "mail://inbox")).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+  await expect(f.capture("", "mail://inbox")).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   await f.run({
     action: "set_resource",
     serverName: "mail",
@@ -1300,11 +1300,11 @@ it("never falls back to ordinary grants when the host recognizes a stale wake", 
     receipts: [{ actionId: action.id, effect: { sequence: 1 } }],
   });
   f.ports.monitorContext = async () => {
-    throw new Error("SONG_RESPONSIBILITY_STALE");
+    throw new Error("BOT_RESPONSIBILITY_STALE");
   };
   await expect(
     f.run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, f.agent),
-  ).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+  ).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
   expect(f.call).not.toHaveBeenCalled();
 });
 
@@ -1320,10 +1320,10 @@ it("admits a cold qualified source before initialization but denies actual prepa
   expect(guard).not.toThrow();
   expect(native).not.toHaveBeenCalled();
   await expect(f.service.validatePrelaunchMonitorSources(f.agent, [source])).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
   f.context([source]);
-  await expect(f.prepare(source, 1)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+  await expect(f.prepare(source, 1)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   expect(native).toHaveBeenCalled();
   expect(f.call).not.toHaveBeenCalled();
 });
@@ -1356,7 +1356,7 @@ it.each(["global", "tool"] as const)(
     expect(() => {
       guard();
       append();
-    }).toThrow("SONG_CONNECTIONS_CHANGED");
+    }).toThrow("BOT_CONNECTIONS_CHANGED");
     expect(append).not.toHaveBeenCalled();
     expect(f.call).not.toHaveBeenCalled();
   },
@@ -1382,7 +1382,7 @@ it.each(["revision", "same-revision-content"] as const)(
     expect(() => {
       guard();
       append();
-    }).toThrow("SONG_CONNECTIONS_CHANGED");
+    }).toThrow("BOT_CONNECTIONS_CHANGED");
     expect(append).not.toHaveBeenCalled();
     expect(f.call).not.toHaveBeenCalled();
   },
@@ -1400,7 +1400,7 @@ it("retains immutable source expiry after validation through the synchronous app
   expect(() => {
     guard();
     append();
-  }).toThrow("SONG_CONNECTIONS_EXPIRED");
+  }).toThrow("BOT_CONNECTIONS_EXPIRED");
   expect(append).not.toHaveBeenCalled();
   expect(f.call).not.toHaveBeenCalled();
 });
@@ -1438,7 +1438,7 @@ it("invalidates the retained guard before an action metadata write settles", asy
     expect(() => {
       guard();
       append();
-    }).toThrow("SONG_CONNECTIONS_CHANGED");
+    }).toThrow("BOT_CONNECTIONS_CHANGED");
     expect(append).not.toHaveBeenCalled();
   } finally {
     release();
@@ -1456,7 +1456,7 @@ it("rejects invalidation during awaited prelaunch qualification rather than reca
     return true;
   };
   await expect(f.service.validatePrelaunchMonitorSources(f.owner, [source])).rejects.toThrow(
-    "SONG_CONNECTIONS_CHANGED",
+    "BOT_CONNECTIONS_CHANGED",
   );
   expect(f.call).not.toHaveBeenCalled();
 });
@@ -1475,7 +1475,7 @@ it.each(["agent", "registry", "dispose"] as const)(
     else if (invalidation === "registry") pending = f.service.invalidateRegistry();
     else pending = f.service.dispose();
     expect(guard).toThrow(
-      invalidation === "dispose" ? "SONG_CONNECTIONS_DENIED" : "SONG_CONNECTIONS_CHANGED",
+      invalidation === "dispose" ? "BOT_CONNECTIONS_DENIED" : "BOT_CONNECTIONS_CHANGED",
     );
     await pending;
   },
@@ -1514,18 +1514,18 @@ it("fails closed on missing prelaunch qualification and changed grants/config af
   const source = await f.capture();
   f.ports.nativeMcpSuppressed = () => false;
   await expect(f.service.validatePrelaunchMonitorSources(f.owner, [source])).rejects.toThrow(
-    "SONG_CONNECTIONS_UNSUPPORTED",
+    "BOT_CONNECTIONS_UNSUPPORTED",
   );
   f.ports.prelaunchMcpQualified = async () => false;
   await expect(f.service.validatePrelaunchMonitorSources(f.owner, [source])).rejects.toThrow(
-    "SONG_CONNECTIONS_UNSUPPORTED",
+    "BOT_CONNECTIONS_UNSUPPORTED",
   );
   f.ports.prelaunchMcpQualified = async () => {
     f.ports.getBinding = async () => null;
     return true;
   };
   await expect(f.service.validatePrelaunchMonitorSources(f.owner, [source])).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
   const g = await fixture();
   await g.enableRead();
@@ -1539,7 +1539,7 @@ it("fails closed on missing prelaunch qualification and changed grants/config af
     return true;
   };
   await expect(g.service.validatePrelaunchMonitorSources(g.owner, [other])).rejects.toThrow(
-    "SONG_CONNECTIONS_CHANGED",
+    "BOT_CONNECTIONS_CHANGED",
   );
   expect(f.call).not.toHaveBeenCalled();
   expect(g.call).not.toHaveBeenCalled();
@@ -1571,7 +1571,7 @@ it("accepts complete coverage only from current-wake committed exact source rece
   const source = await f.capture();
   const context = f.context([source]);
   await expect(f.service.assertMonitorCoverage(f.agent, context)).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
   const action = await f.prepare(source, 1);
   await f.run(
@@ -1584,7 +1584,7 @@ it("accepts complete coverage only from current-wake committed exact source rece
   const otherWake = f.context([source]);
   otherWake.wakeId = "other-wake";
   await expect(f.service.assertMonitorCoverage(f.agent, otherWake)).rejects.toThrow(
-    "SONG_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_DENIED",
   );
 });
 
@@ -1627,7 +1627,7 @@ it("denies complete coverage for pending, unknown, error, partial and truncated 
       );
     }
     await expect(f.service.assertMonitorCoverage(f.agent, context)).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
   }
 });
@@ -1682,13 +1682,13 @@ it("retains unknown/pending/unacknowledged-rule effects and compact replay fence
   expect(f.getState().actions.find((row) => row.id === pending.id)?.status).toBe("pending");
   expect(f.getState().actions.find((row) => row.id === pinnedRuleId)?.status).toBe("result");
   expect(f.getState().ruleChecks[0]!.acknowledgement).toBeNull();
-  await expect(f.prepare(read, 3)).rejects.toThrow("SONG_CONNECTIONS_RETIRED");
+  await expect(f.prepare(read, 3)).rejects.toThrow("BOT_CONNECTIONS_RETIRED");
   await expect(f.run({ action: "read_action", actionId: oldId }, f.agent)).rejects.toThrow(
-    "SONG_CONNECTIONS_RETIRED",
+    "BOT_CONNECTIONS_RETIRED",
   );
   expect((await f.prepare(uncertain, 1)).id).toBe(unknown.id);
-  await expect(f.prepare(uncertain, 306)).rejects.toThrow("SONG_CONNECTIONS_UNKNOWN");
-  await expect(f.prepare(send, 1)).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+  await expect(f.prepare(uncertain, 306)).rejects.toThrow("BOT_CONNECTIONS_UNKNOWN");
+  await expect(f.prepare(send, 1)).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   const effects = f.call.mock.calls.length;
   await f.run(
     { action: "run_action", actionId: unknown.id, expectedDigest: unknown.digest },
@@ -1697,7 +1697,7 @@ it("retains unknown/pending/unacknowledged-rule effects and compact replay fence
   expect(f.call).toHaveBeenCalledTimes(effects);
   await expect(
     f.run({ action: "retire_actions", throughSequence: unknown.sequence }),
-  ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+  ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   // The observed first run needed 26.969s for 305 complete service round trips.
   // Keep this bounded retention case separate from the 10s denial-test default;
   // it verifies capacity/replay correctness, not a throughput threshold.

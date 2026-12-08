@@ -9,7 +9,10 @@ import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../server/agent/agent-storage.js";
 import { startAgentRun } from "../../../server/agent/agent-prompt.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
-import { createProviderSnapshotManagerStub } from "../../../server/test-utils/session-stubs.js";
+import {
+  createProviderSnapshotManagerStub,
+  createAgentMessageDeliveryStub,
+} from "../../../server/test-utils/session-stubs.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
   completeSourceInference,
@@ -67,6 +70,7 @@ test.each([false, true])(
       agentManager: manager,
       agentStorage: storage,
       providerSnapshotManager: createProviderSnapshotManagerStub().manager,
+      agentMessages: () => createAgentMessageDeliveryStub(),
       logger,
     });
     const client = new Client({ name: "side-question-test", version: "1" });
@@ -87,7 +91,7 @@ test.each([false, true])(
       await vi.waitFor(() => expect(entered).toBe(true));
     }
     const turn = manager.getAgent(agent.id)!.activeTurnId;
-    const history = manager.getTimeline(agent.id);
+    const history = await manager.getTimeline(agent.id);
     const started = onStartTurn.mock.calls.length;
     const response = await client.callTool({
       name: "send_agent_prompt",
@@ -100,7 +104,7 @@ test.each([false, true])(
       answer: "A separate answer",
     });
     expect(manager.getAgent(agent.id)!.activeTurnId).toBe(turn);
-    expect(manager.getTimeline(agent.id)).toEqual(history);
+    expect(await manager.getTimeline(agent.id)).toEqual(history);
     expect(onStartTurn).toHaveBeenCalledTimes(started);
     allowed = false;
     const calls = vi.mocked(completeSourceInference).mock.calls.length;

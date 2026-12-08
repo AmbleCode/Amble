@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Phase 2: Daemon Command Tests
@@ -121,17 +122,23 @@ try {
     console.log("✓ daemon --help shows subcommands\n");
   }
 
-  // Test 2: non-interactive pairing keeps relay disabled by default
+  // Test 2: non-interactive pairing still requires a running daemon and owner approval
   {
-    console.log("Test 2: daemon pair requires explicit relay consent");
-    const result = await daemonCommand(["pair"]);
-    assert.strictEqual(result.exitCode, 1, "daemon pair should require relay consent");
+    console.log("Test 2: daemon pair requires owner approval and a running daemon");
+    const unapproved = await daemonCommand(["pair"]);
+    assert.strictEqual(unapproved.exitCode, 1, "daemon pair should require owner approval");
     assert(
-      result.stderr.includes("Relay pairing is disabled"),
-      "output should explain that relay pairing is disabled",
+      unapproved.stderr.includes("OWNER_APPROVAL_REQUIRED"),
+      "output should ask for the owner's reviewed approval",
+    );
+    const result = await daemonCommand(["pair", "--full-host", "--device-name", "test-device"]);
+    assert.strictEqual(result.exitCode, 1, "daemon pair still needs a running daemon");
+    assert(
+      result.stderr.includes("Start the daemon before approving a device"),
+      "output should explain that owner approval needs a running daemon",
     );
     assert(!result.stdout.includes("#offer="), "output should not include a pairing offer");
-    console.log("✓ daemon pair requires explicit relay consent\n");
+    console.log("✓ daemon pair requires owner approval and a running daemon\n");
   }
 
   // Test 3: daemon status reports stopped when daemon not running
@@ -145,17 +152,14 @@ try {
     console.log("✓ daemon status reports stopped when not running\n");
   }
 
-  // Test 4: daemon pair --json exposes the machine-readable disabled state
+  // Test 4: daemon pair --json exposes the owner-approval requirement
   {
-    console.log("Test 4: daemon pair --json reports relay disabled");
+    console.log("Test 4: daemon pair --json requires owner approval");
     const result = await daemonCommand(["pair", "--json"]);
-    assert.strictEqual(result.exitCode, 1, "daemon pair --json should require relay consent");
-    const errorLine = result.stderr.split("\n").find((line) => line.startsWith("{"));
-    assert(errorLine, "stderr should include a structured error");
-    const error = JSON.parse(errorLine);
-    assert.strictEqual(error.code, "RELAY_DISABLED", "error should identify relay state");
+    assert.strictEqual(result.exitCode, 1, "daemon pair --json should require owner approval");
+    assert.match(result.stderr, /OWNER_APPROVAL_REQUIRED/, "stderr should name the approval gate");
     assert(!result.stdout.includes("#offer="), "output should not include a pairing offer");
-    console.log("✓ daemon pair --json reports relay disabled\n");
+    console.log("✓ daemon pair --json requires owner approval\n");
   }
 
   // Test 5: daemon status --json outputs valid JSON
@@ -247,7 +251,15 @@ try {
           const statusResult = await daemonCommand(["status", "--host", listen, "--json"]);
           const statusPayload =
             statusResult.exitCode === 0 ? JSON.parse(statusResult.stdout) : null;
-          const pairingResult = await daemonCommand(["pair", "--host", listen, "--json"]);
+          const pairingResult = await daemonCommand([
+            "pair",
+            "--host",
+            listen,
+            "--full-host",
+            "--device-name",
+            "test-device",
+            "--json",
+          ]);
           return { statusResult, statusPayload, pairingResult };
         },
         (result) =>
@@ -291,7 +303,7 @@ try {
       const nestedReload = await daemonCommand(["reload", "--host", listen, "--json"]);
       assert.strictEqual(nestedReload.exitCode, 0, nestedReload.stderr);
       assert.deepStrictEqual(JSON.parse(nestedReload.stdout), {
-        restartCommand: `paseo daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `amble daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],
         restartRequiredPaths: [],
         overrideControlledPaths: ["daemon.listen"],
@@ -304,7 +316,7 @@ try {
       });
       assert.strictEqual(aliasReload.exitCode, 0, aliasReload.stderr);
       assert.deepStrictEqual(JSON.parse(aliasReload.stdout), {
-        restartCommand: `paseo daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `amble daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],
         restartRequiredPaths: [],
         overrideControlledPaths: [],
@@ -313,7 +325,7 @@ try {
       const yamlReload = await daemonCommand(["reload", "--host", listen, "--format", "yaml"]);
       assert.strictEqual(yamlReload.exitCode, 0, yamlReload.stderr);
       assert.deepStrictEqual(YAML.parse(yamlReload.stdout), {
-        restartCommand: `paseo daemon restart --host ${JSON.stringify(listen)}`,
+        restartCommand: `amble daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: [],
         restartRequiredPaths: [],
         overrideControlledPaths: [],
@@ -330,11 +342,20 @@ try {
           "utf-8",
         );
         const foreignPairing = await runLocalPaseo(
-          ["daemon", "pair", "--home", foreignHome, "--json"],
+          [
+            "daemon",
+            "pair",
+            "--home",
+            foreignHome,
+            "--full-host",
+            "--device-name",
+            "test-device",
+            "--json",
+          ],
           { PASEO_HOME: foreignHome },
         );
         assert.strictEqual(foreignPairing.exitCode, 1);
-        assert.match(foreignPairing.stderr, /RELAY_DISABLED/);
+        assert.match(foreignPairing.stderr, /OWNER_APPROVAL_UNAVAILABLE/);
         assert(!foreignPairing.stdout.includes("#offer="));
       } finally {
         await rm(foreignHome, { recursive: true, force: true });
@@ -345,9 +366,9 @@ try {
     console.log("✓ daemon status probes live relay state over local IPC\n");
   }
 
-  // Test 9: explicit offline relay consent persists for subsequent pairing
+  // Test 9: owner approval is required before any offer, including offline consent
   {
-    console.log("Test 9: daemon pair --relay persists offline relay consent");
+    console.log("Test 9: owner approval is required before any pairing offer");
     const configPath = join(paseoHome, "config.json");
     const config = JSON.parse(await readFile(configPath, "utf-8"));
     config.daemon = {
@@ -356,23 +377,23 @@ try {
     };
     await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
 
-    const pairing = await daemonCommand(["pair", "--relay", "--json"]);
+    const unapproved = await daemonCommand(["pair", "--relay", "--json"]);
+    assert.strictEqual(unapproved.exitCode, 1, "unapproved pairing must fail");
+    assert.match(unapproved.stderr, /OWNER_APPROVAL_REQUIRED/);
+    assert(!unapproved.stdout.includes("#offer="), "no offer without owner approval");
 
-    assert.strictEqual(
-      pairing.exitCode,
-      0,
-      `persisted relay pairing should succeed while stopped: ${pairing.stderr}`,
-    );
-    const payload = JSON.parse(pairing.stdout);
-    assert.strictEqual(payload.relayEnabled, true, "pairing should preserve persisted relay state");
-    assert.match(payload.url, /#offer=/, "pairing should include the offline offer");
-    const persistedRelay = await daemonCommand(["config", "get", "daemon.relay.enabled", "--json"]);
-    assert.strictEqual(persistedRelay.exitCode, 0, persistedRelay.stderr);
-    assert.strictEqual(JSON.parse(persistedRelay.stdout).value, true);
-    const subsequentPairing = await daemonCommand(["pair", "--json"]);
-    assert.strictEqual(subsequentPairing.exitCode, 0, subsequentPairing.stderr);
-    assert.match(JSON.parse(subsequentPairing.stdout).url, /#offer=/);
-    console.log("✓ daemon pair --relay persists offline consent for subsequent pairing\n");
+    const approved = await daemonCommand([
+      "pair",
+      "--relay",
+      "--full-host",
+      "--device-name",
+      "test-device",
+      "--json",
+    ]);
+    assert.strictEqual(approved.exitCode, 1, "offline pairing still needs a running daemon");
+    assert.match(approved.stderr, /OWNER_APPROVAL_UNAVAILABLE/);
+    assert(!approved.stdout.includes("#offer="), "no offer from a stopped daemon");
+    console.log("✓ owner approval is required before any pairing offer\n");
   }
 } finally {
   // Best-effort daemon cleanup in case assertions fail before explicit stop.

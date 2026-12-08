@@ -3,6 +3,7 @@
 // offered; a question is answered only when the host still lists it as a question, so a tool's
 // permission can never be allowed from here.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -152,7 +153,7 @@ function answered() {
   return sent.filter(
     ([method, request]) =>
       method === "respondToPermission" ||
-      (method === "songOwnerApprovals" && (request as { action: string }).action !== "list"),
+      (method === "botOwnerApprovals" && (request as { action: string }).action !== "list"),
   );
 }
 
@@ -181,9 +182,9 @@ beforeEach(() => {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: ["daemon.manage", "workspace.write"],
-      features: { songOwnerApprovals: true },
+      features: { botOwnerApprovals: true },
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -254,8 +255,8 @@ beforeEach(() => {
         },
       };
     },
-    songOwnerApprovals: async (request: { action: string; approvalId?: string }) => {
-      sent.push(["songOwnerApprovals", request]);
+    botOwnerApprovals: async (request: { action: string; approvalId?: string }) => {
+      sent.push(["botOwnerApprovals", request]);
       if (request.action === "decide") {
         if (decideRefusal) throw new Error(decideRefusal);
         approvals = approvals.filter((row) => row.id !== request.approvalId);
@@ -346,21 +347,23 @@ async function mountAtNeedsYou(
   const render = (loading: boolean) =>
     act(async () =>
       root.render(
-        <QueryClientProvider client={client}>
-          <ReducedMotionConfig mode={ReduceMotion.Always} />
-          <BottomSheetModalProvider>
-            <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                loading={loading}
-                linkedBotId={null}
-                turnOff={NOTHING}
-                openInCurrent={NOTHING}
-              />
-            </SharedScreenTheme>
-          </BottomSheetModalProvider>
-        </QueryClientProvider>,
+        <CommandCenterProvider>
+          <QueryClientProvider client={client}>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <BottomSheetModalProvider>
+              <SharedScreenTheme>
+                <BotsFrame
+                  data={data}
+                  hostId="host"
+                  loading={loading}
+                  linkedBotId={null}
+                  turnOff={NOTHING}
+                  openInCurrent={NOTHING}
+                />
+              </SharedScreenTheme>
+            </BottomSheetModalProvider>
+          </QueryClientProvider>
+        </CommandCenterProvider>,
       ),
     );
   await render(options.loading ?? false);
@@ -509,8 +512,8 @@ describe("Needs you in the new layout", () => {
       .element(page.getByTestId("bots-next-open-home"))
       .toHaveTextContent("Home · 3 need you");
     // Home's message box answers nothing either: it opens a chat, it does not send.
-    await page.getByTestId("song-home-input").fill("@Scout Try the corner store");
-    await page.getByTestId("song-home-continue").click();
+    await page.getByTestId("bot-home-input").fill("@Scout Try the corner store");
+    await page.getByTestId("bot-home-continue").click();
     // The message is in Scout's composer, unsent, and nothing was answered.
     await expect
       .element(page.getByTestId("fake-text-request"))
@@ -533,7 +536,7 @@ describe("Needs you in the new layout", () => {
     await page.getByRole("button", { name: "Allow once" }).first().click();
     await expect.poll(answered).toHaveLength(1);
     expect(answered()).toEqual([
-      ["songOwnerApprovals", { action: "decide", approvalId: "a1", decision: "approve" }],
+      ["botOwnerApprovals", { action: "decide", approvalId: "a1", decision: "approve" }],
     ]);
     await expect.poll(() => page.getByText("Use the browser on example.com").query()).toBeNull();
     // The press is spent: an answer sent after it, as an effect would send one, is refused.
@@ -638,7 +641,7 @@ describe("Needs you in the new layout", () => {
     await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
     // Pin a Bot from its menu, then open another one: presses that answer nothing.
     await page.getByRole("button", { name: "More actions for Scout" }).click();
-    await page.getByTestId("song-roster-pin-scout").click();
+    await page.getByTestId("bot-roster-pin-scout").click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     await expect(
       answers.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
@@ -852,7 +855,7 @@ describe("Needs you: the four answers", () => {
       await expect.poll(answered).toHaveLength(1);
       expect(answered()).toEqual([
         [
-          "songOwnerApprovals",
+          "botOwnerApprovals",
           { action: "decide", approvalId: "a2", decision: "approve", answer: "conversation" },
         ],
       ]);
@@ -879,14 +882,14 @@ describe("Needs you: the four answers", () => {
     await userEvent.keyboard("{Enter}");
     await expect.poll(answered).toHaveLength(1);
     expect(answered()[0]).toEqual([
-      "songOwnerApprovals",
+      "botOwnerApprovals",
       { action: "decide", approvalId: "a2", decision: "approve", answer: "always" },
     ]);
   });
 
   it("keeps the request when the host refuses the answer", async () => {
     approvals = [scoutApproval()];
-    decideRefusal = "SONG_OWNER_APPROVAL_DENIED";
+    decideRefusal = "BOT_OWNER_APPROVAL_DENIED";
     await mountAtNeedsYou();
     await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
     buttonsNamed("More choices")[0]!.click();

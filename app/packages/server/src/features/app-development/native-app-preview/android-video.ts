@@ -123,7 +123,9 @@ export async function startAndroidNativeVideo(input: {
   if (
     !/^emulator-[0-9]{1,5}$/.test(serial) ||
     !input.adbExecutable ||
-    /[\0\r\n]/.test(input.adbExecutable) ||
+    input.adbExecutable.includes("\0") ||
+    input.adbExecutable.includes("\r") ||
+    input.adbExecutable.includes("\n") ||
     /\.(bat|cmd)$/i.test(input.adbExecutable)
   )
     throw new Error("NATIVE_INPUT_INVALID");
@@ -217,6 +219,7 @@ export async function startAndroidNativeVideo(input: {
     session.assertAuthorized("frame");
   };
   const done = (async () => {
+    let settledFailure: unknown = null;
     try {
       for await (const chunk of child.stdout) {
         if (controller.signal.aborted) break;
@@ -228,8 +231,8 @@ export async function startAndroidNativeVideo(input: {
       }
       if (failure) throw failure;
     } catch (error) {
-      if (failure) throw failure;
-      if (!controller.signal.aborted) throw error;
+      if (failure) settledFailure = failure;
+      else if (!controller.signal.aborted) settledFailure = error;
     } finally {
       clearInterval(guard);
       clearTimeout(deadline);
@@ -238,14 +241,16 @@ export async function startAndroidNativeVideo(input: {
       child.off("error", onError);
       child.off("exit", onExit);
       child.stderr.off("data", onStderr);
+      let cleanupFailure: unknown = null;
       try {
         await cleanup;
       } catch {
-        throw new Error("NATIVE_COMMAND_CLEANUP_FAILED");
-      } finally {
-        session.stop("NATIVE_SESSION_CLOSED");
+        cleanupFailure = new Error("NATIVE_COMMAND_CLEANUP_FAILED");
       }
+      session.stop("NATIVE_SESSION_CLOSED");
+      if (cleanupFailure) settledFailure = cleanupFailure;
     }
+    if (settledFailure) throw settledFailure;
   })();
   return { stop, done };
 }

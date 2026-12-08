@@ -7,12 +7,12 @@ import { boardEntries } from "../board-list-model";
 import { resolveBotsSettingsServerId } from "../computer/resolve-computer";
 import type { DotsData } from "../model";
 import { projectCoordinatorId, projectSummary } from "../project-board/model";
-import type { SeamAgent, SeamQuestion, SeamRoom } from "../seams/host";
+import type { SeamAgent, SeamQuestion, SeamRequest, SeamRoom } from "../seams/host";
 
 export interface FrameHostCandidate {
   serverId: string;
   online: boolean;
-  /** The host keeps a Bots document (`songBotSync`), which the new layout reads. */
+  /** The host keeps a Bots document (`botSync`), which the new layout reads. */
   botsDocument: boolean;
 }
 
@@ -101,6 +101,28 @@ export function seamQuestionsOf(
     });
   }
   return found;
+}
+
+/**
+ * Every other pending permission of a loaded agent. Needs you lists these with a way to the chat;
+ * they carry no input, so there is nothing here an answer could be built from.
+ */
+export function seamRequestsOf(
+  pending: ReadonlyMap<string, PendingPermission>,
+  agents: ReadonlyMap<string, Agent>,
+): SeamRequest[] {
+  return [...pending.values()].flatMap(({ agentId, request }) => {
+    if (request.kind === "question") return [];
+    const agent = agents.get(agentId);
+    return [
+      {
+        id: request.id,
+        agentId,
+        summary: request.title || request.description || request.name,
+        createdAt: (agent?.attentionTimestamp ?? agent?.updatedAt)?.getTime() ?? 0,
+      },
+    ];
+  });
 }
 
 /**

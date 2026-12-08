@@ -1,7 +1,7 @@
-import type { SongConnectionsResult } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionsResult } from "@getpaseo/protocol/bot-connections";
 
 /** A held action's approval-answer fields are dropped for a client that has not advertised them. */
-function withoutApprovalAnswers(result: SongConnectionsResult): SongConnectionsResult {
+function withoutApprovalAnswers(result: BotConnectionsResult): BotConnectionsResult {
   if (result.type === "snapshot") {
     const { standing: _standing, ...snapshot } = result.snapshot;
     return { ...result, snapshot };
@@ -13,18 +13,18 @@ function withoutApprovalAnswers(result: SongConnectionsResult): SongConnectionsR
 
 /**
  * Keep the previous strict Connections response shape until a peer opts in: V2 fields for a client
- * without `songConnectionsV2`, approval-answer fields (ADR-0171, ADR-0173) for one without `songApprovalAnswers`.
+ * without `botConnectionsV2`, approval-answer fields (ADR-0171, ADR-0173) for one without `botApprovalAnswers`.
  */
 export function legacyBotsConnectionsResult(
-  full: SongConnectionsResult,
+  full: BotConnectionsResult,
   support: { v2: boolean; approvalAnswers: boolean },
-): SongConnectionsResult {
+): BotConnectionsResult {
   const result = support.approvalAnswers ? full : withoutApprovalAnswers(full);
   if (support.v2) return result;
   return legacyV2Result(result);
 }
 
-function legacyV2Result(result: SongConnectionsResult): SongConnectionsResult {
+function legacyV2Result(result: BotConnectionsResult): BotConnectionsResult {
   if (result.type === "catalog") {
     const { resources: _resources, ...catalog } = result.catalog;
     return { ...result, catalog };
@@ -52,6 +52,6 @@ function legacyV2Result(result: SongConnectionsResult): SongConnectionsResult {
       },
     };
   }
-  if (result.type === "monitor-source") throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+  if (result.type === "monitor-source") throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
   return result;
 }

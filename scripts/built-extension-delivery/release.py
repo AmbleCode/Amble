@@ -9,7 +9,7 @@ import urllib.request
 
 import delivery
 
-CATALOG = "app/packages/app/src/features/extensions/built-catalog.json"
+CATALOG = "app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json"
 REPOSITORY = "AmbleCode/amble-releases"
 CHECKS = {"sourceChecks", "installedHost", "viewingClient", "independentReview", "externalRequirements"}
 
@@ -23,6 +23,20 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def withheld_ids(policy, catalog):
+    """Products the owner has deliberately left out of this release's downloads.
+
+    Each entry must name a product that the catalog still shows as held, and carry a reason,
+    so a product cannot be dropped silently or while it is presented as available."""
+    held = {}
+    status = {p["id"]: p.get("status") for p in catalog}
+    for item in policy.get("withheldFromRelease", []):
+        require(item.get("reason") and item.get("releaseVersion"), "A withheld product needs a reason and a release.")
+        require(status.get(item["id"]) == "held", "A withheld product must be shown as held in the catalog: " + item["id"])
+        held[item["id"]] = item
+    return held
+
+
 def prepare(root, output, version):
     require(not output.exists(), "Use a new output directory.")
     policy = read_json(root / "scripts/built-extension-delivery/inventory.json")
@@ -32,12 +46,13 @@ def prepare(root, output, version):
     catalog = read_json(root / CATALOG)
     require({p["id"]: p["version"] for p in catalog} ==
             {p["id"]: p["version"] for p in report["products"]}, "Catalog/package inventory differs.")
+    withheld = withheld_ids(policy, catalog)
     output.mkdir(parents=True)
     packages = output / "packages"
     packages.mkdir()
     archives = []
     for product in report["products"]:
-        if product["blockers"] or product["delivery"] != "candidate":
+        if product["id"] in withheld or product["blockers"] or product["delivery"] != "candidate":
             continue
         current = delivery.capture(root / product["directory"], snapshots[product["id"]].keys())
         require(current == snapshots[product["id"]], "Package changed during preparation.")
@@ -50,8 +65,9 @@ def prepare(root, output, version):
             "inputSha256": delivery.digest(delivery.canonical(inputs)),
             "products": report["products"], "archives": archives}
     delivery.write_json(output / "release-plan.json", plan)
-    print(json.dumps({"prepared": len(archives), "required": len(catalog),
-                      "held": [p["id"] for p in report["products"] if p["blockers"]]}))
+    print(json.dumps({"prepared": len(archives), "required": len(catalog) - len(withheld),
+                      "held": [p["id"] for p in report["products"] if p["blockers"]],
+                      "withheld": sorted(withheld)}))
     return plan
 
 
@@ -72,18 +88,22 @@ def check(root, prepared, acceptance_path, version):
     catalog = read_json(root / CATALOG)
     require({p["id"]: p["version"] for p in catalog} ==
             {p["id"]: p["version"] for p in report["products"]}, "Catalog inventory changed.")
-    blocked = [p["id"] for p in report["products"] if p["blockers"] or p["compatibilityGaps"]
-               or p["distributionGaps"] or p["delivery"] != "candidate"]
+    withheld = withheld_ids(policy, catalog)
+    blocked = [p["id"] for p in report["products"] if p["id"] not in withheld and (
+        p["blockers"] or p["compatibilityGaps"] or p["distributionGaps"] or p["delivery"] != "candidate")]
     require(not blocked, "Downloads still held or incompatible: " + ", ".join(blocked))
     archives = {a["id"]: a for a in plan["archives"]}
-    require(len(archives) == len(plan["archives"]) == len(catalog) and
-            set(archives) == {p["id"] for p in catalog}, "Missing or duplicate extension downloads.")
+    shipped = {p["id"] for p in catalog} - set(withheld)
+    require(len(archives) == len(plan["archives"]) == len(shipped) and
+            set(archives) == shipped, "Missing or duplicate extension downloads.")
     require(acceptance_path.is_file(), "Exact package installed/client/review acceptance is missing.")
     acceptance = read_json(acceptance_path)
     require(acceptance.get("schemaVersion") == 1 and acceptance.get("releaseVersion") == version and
             acceptance.get("inputSha256") == plan["inputSha256"], "Acceptance has stale inputs.")
     require(set(acceptance.get("products", {})) == set(archives), "Acceptance omits a product.")
     for product in plan["products"]:
+        if product["id"] in withheld:
+            continue
         archive = archives[product["id"]]
         require(archive["archive"] == product["id"] + "-" + product["version"] + ".zip",
                 "Archive filename differs from product identity.")
@@ -139,11 +159,14 @@ def verify_staged(root, prepared, acceptance, output, version):
     plan = check(root, prepared, acceptance, version)
     files = public_files(plan, prepared, version)
     require({p.name for p in output.iterdir()} == set(files), "Unexpected public extension files.")
+    archives = {archive["archive"] for archive in plan["archives"]}
     for name, content in files.items():
-        require(delivery.read_safe(output, name) == content, "Public staged bytes changed: " + name)
+        # A finished archive is a whole package, so the package limit applies rather than the per-file one.
+        limit = delivery.MAX_TOTAL if name in archives else delivery.MAX_MEMBER
+        require(delivery.read_safe(output, name, limit) == content, "Public staged bytes changed: " + name)
 
 
-def verify_public(output, version, fetch=None):
+def verify_public(output, version, fetch=None, prerelease=False):
     manifest = read_json(output / "amble-extensions.json")
     require(manifest.get("schemaVersion") == 1 and manifest.get("releaseVersion") == version and
             len(manifest.get("extensions", [])) > 0, "Public extension manifest is missing or empty.")
@@ -158,8 +181,9 @@ def verify_public(output, version, fetch=None):
             return content
     fetch = fetch or download
     release = json.loads(fetch(f"https://api.github.com/repos/{REPOSITORY}/releases/tags/v{version}"))
-    require(release.get("tag_name") == "v" + version and release.get("draft") is False and release.get("prerelease") is False,
+    require(release.get("tag_name") == "v" + version and release.get("draft") is False,
             "Published release is missing or still a draft.")
+    require(release.get("prerelease") is prerelease, "Published release has the wrong pre-release state.")
     published = release.get("assets", [])
     for artifact in output.iterdir():
         require(artifact.is_file() and not artifact.is_symlink(), "Unexpected public staging member.")
@@ -180,6 +204,7 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--acceptance", type=Path,
                         default=delivery.ROOT / "release/built-extension-acceptance.json")
+    parser.add_argument("--prerelease", action="store_true", help="verify-public: the release is a pre-release")
     args = parser.parse_args()
     delivery.safe_name(args.version)
     require(args.command not in {"check", "stage", "verify-staged"} or args.prepared, "Prepared input is required.")
@@ -197,7 +222,7 @@ def main():
     elif args.command == "verify-staged":
         verify_staged(delivery.ROOT, args.prepared, args.acceptance, args.output, args.version)
     else:
-        verify_public(args.output, args.version)
+        verify_public(args.output, args.version, prerelease=args.prerelease)
 
 
 if __name__ == "__main__":

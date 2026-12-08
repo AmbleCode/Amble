@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { requiresAmbleMarkdownRenderer } from "./compatibility";
-import { prepareMarkdownSource } from "./source";
 
 describe("Amble Markdown compatibility", () => {
   it.each([String.raw`Inline \(x^2\)`, String.raw`\[x^2\]`, "$$x^2$$"])(

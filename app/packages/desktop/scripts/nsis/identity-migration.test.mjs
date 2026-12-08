@@ -438,15 +438,15 @@ test("a deleted Desktop shortcut stays deleted and the old uninstaller is remove
 
 test("a true uninstall removes the startup entries under every product name, not an upgrade", () => {
   const un = installerNsh.slice(installerNsh.indexOf("!macro customUnInstall\n"));
-  const block = un.slice(0, un.indexOf("${IfNot} ${isUpdated}") + 1200);
+  const block = new Set(un.slice(0, un.indexOf("${IfNot} ${isUpdated}") + 1200));
   assert.match(un, /\$\{IfNot\} \$\{isUpdated\}/);
   for (const name of ["Amble", "Lyre", "Lyre Studio", "Lyre Foundation"]) {
     assert.ok(
-      block.includes(`CurrentVersion\\Run" "electron.app.${name}"`),
+      block.has(`CurrentVersion\\Run" "electron.app.${name}"`),
       `Run value ${name} is removed`,
     );
     assert.ok(
-      block.includes(`StartupApproved\\Run" "electron.app.${name}"`),
+      block.has(`StartupApproved\\Run" "electron.app.${name}"`),
       `approval record ${name} is removed`,
     );
   }

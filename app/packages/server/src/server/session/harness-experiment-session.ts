@@ -20,7 +20,7 @@ type HarnessMessage = Extract<
 >;
 
 const DENIED = "HARNESS_EXPERIMENT_DENIED";
-const KNOWN = [DENIED, "HARNESS_EXPERIMENT_CONFLICT"];
+const KNOWN = new Set([DENIED, "HARNESS_EXPERIMENT_CONFLICT"]);
 
 /** Per-project harness experiment choice. Authenticated before the request is parsed. */
 export class HarnessExperimentSession {
@@ -89,7 +89,7 @@ export class HarnessExperimentSession {
       } as SessionOutboundMessage);
     } catch (error) {
       const code =
-        error instanceof Error && KNOWN.includes(error.message)
+        error instanceof Error && KNOWN.has(error.message)
           ? error.message
           : "HARNESS_EXPERIMENT_UNAVAILABLE";
       emit({

@@ -31,9 +31,9 @@ function bind(options: Options = {}) {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: ["daemon.manage"],
-      features: options.features ?? { songBotAccess: true, songKnowledge: true },
+      features: options.features ?? { botAccess: true, botKnowledge: true },
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -58,9 +58,9 @@ function bind(options: Options = {}) {
         ],
       },
     }),
-    songBotAccess: async (request: Record<string, unknown>) => {
-      sent.push(["songBotAccess", request]);
-      if (options.refuse) throw new Error("SONG_CONNECTIONS_DENIED");
+    botAccess: async (request: Record<string, unknown>) => {
+      sent.push(["botAccess", request]);
+      if (options.refuse) throw new Error("BOT_CONNECTIONS_DENIED");
       return {
         type: "bot-access",
         access: {
@@ -86,8 +86,8 @@ function bind(options: Options = {}) {
         },
       };
     },
-    songKnowledge: async (request: Record<string, unknown>) => {
-      sent.push(["songKnowledge", request]);
+    botKnowledge: async (request: Record<string, unknown>) => {
+      sent.push(["botKnowledge", request]);
       if (request.action === "list_skills")
         return { type: "skills", skills: [{ id: "recap", name: "Recap", revision: DIGEST }] };
       return { type: "snapshot" };
@@ -109,7 +109,7 @@ describe("the computer's connections as apps", () => {
       { id: "mail", title: "mail", on: true },
       { id: "old", title: "old", on: false },
     ]);
-    expect(sent).toEqual([["songBotAccess", { action: "access_read" }]]);
+    expect(sent).toEqual([["botAccess", { action: "access_read" }]]);
   });
 
   it("lists none when the computer offers no connection settings, or refuses the person", async () => {
@@ -213,13 +213,13 @@ describe("the Apps seams stay read only", () => {
 
   it("send only the read to the computer's connection settings, and no skill write", () => {
     // The one request to the connection settings is `access_read`, in the shared reader.
-    const reads = [...source("shared.ts").matchAll(/songBotAccess\(\{([^}]*)\}\)/g)].map((match) =>
+    const reads = [...source("shared.ts").matchAll(/botAccess\(\{([^}]*)\}\)/g)].map((match) =>
       match[1]!.trim(),
     );
     expect(reads).toEqual(['action: "access_read"']);
     for (const file of readdirSync(path.join(HERE, "api"))) {
       const text = readFileSync(path.join(HERE, "api", file), "utf8");
-      expect(text, file).not.toMatch(/access_set_|songConnections\(/);
+      expect(text, file).not.toMatch(/access_set_|botConnections\(/);
     }
     // Apps and grants hold no client call of their own: they read through the shared reader.
     for (const name of ["apps.ts", "bot-grants.ts"]) {

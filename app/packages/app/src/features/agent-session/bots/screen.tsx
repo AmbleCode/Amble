@@ -60,17 +60,17 @@ import { useKnowledgeHost } from "./knowledge/host-ports";
 import { BotsPageFrame } from "./page-frame";
 import { BotsConnectionsPanel } from "./connections";
 import { buildConnectionsPanelPorts } from "./connections/host-ports";
+import { BotsBrowserPanelContext } from "./browser-panel";
 
 import { BotsResponsibilityManagement } from "./responsibility-composition";
 import {
   BotComputerSettingsHost,
   resolveBotsSurfaceServerId,
-  resolveDotComputerServerId,
-  botsDeviceBrowsers,
   openAgentBrowser,
   findAgentBrowser,
 } from "./computer";
-import { autoBindOnChatStart } from "./computer/auto-select";
+import { useBotComputerAutoBind } from "./computer/use-auto-bind";
+import { useBotsSaveRecovery } from "./save-recovery";
 import {
   agentBrowserPorts,
   botsBrowserAvailable,
@@ -81,7 +81,7 @@ import { BotsRuntimeSettings } from "./runtime-settings";
 import { BotsDotPersona } from "./persona/index";
 import { BotsRestorePanel } from "./restore";
 import { flushBotsPageBeforeLeaving } from "./page-sync";
-import { useBotsRestoring } from "./use-song-restoring";
+import { useBotsRestoring } from "./use-bot-restoring";
 import { botsRestoreKey } from "./startup-view";
 import { useBotsKnowledgeReviews } from "./knowledge-reviews";
 import { RetainedPanel } from "@/components/retained-panel";
@@ -129,7 +129,7 @@ import { BotsModelPicker } from "./model-picker";
 import { BotsConversationHeaderControls } from "./conversation-header-controls";
 import { BotsCallPanel } from "./call-panel";
 import { selectBotsModel, botsModelSelectionKey } from "./model-selection";
-import { createPageActions, moveBotToComputer, setComputerBinding } from "./actions";
+import { createPageActions, moveBotToComputer } from "./actions";
 import { useHostLinks } from "./host-sync/links";
 import { exportDotPage } from "./export";
 import { DotsWorkspace, type BotsHeaderContent, type BotsConversationControls } from "./workspace";
@@ -275,8 +275,8 @@ function DotsScreenContent() {
   const mainActive = focused && (activePanel === null || !mobile);
   const hosts = useHosts();
   const hostIds = hosts.map((host) => host.serverId);
-  const hostFeatures = useHostFeatureMap(hostIds, "songPages");
-  const runtimeFeatures = useHostFeatureMap(hostIds, "songRuntime");
+  const hostFeatures = useHostFeatureMap(hostIds, "botPages");
+  const runtimeFeatures = useHostFeatureMap(hostIds, "botRuntime");
   const hostConnections = useHostRuntimeConnectionStatuses(hostIds);
   const runtimeHosts = useMemo(() => {
     const data = snapshot.data;
@@ -300,25 +300,7 @@ function DotsScreenContent() {
         supported: runtimeFeatures.get(host.serverId) === true,
       }));
   }, [snapshot.data, hosts, hostConnections, runtimeFeatures]);
-  // A bot's workspace and browser are filled when its chat runs, with no panel open: the chat's
-  // own (hidden) workspace, then the Amble browser the computer offers. Saved choices stay.
-  useEffect(() => {
-    if (!snapshot.ready) return;
-    const { dots, chats } = snapshot.data;
-    for (const dot of dots) {
-      const serverId = resolveDotComputerServerId(dot, chats);
-      const chat = [...chats]
-        .reverse()
-        .find((row) => row.dotId === dot.id && row.serverId === serverId && row.workspaceId);
-      const next = autoBindOnChatStart({
-        saved: dot.computerBinding ?? null,
-        serverId,
-        chatWorkspaceId: chat?.workspaceId ?? null,
-        browsers: (binding) => botsDeviceBrowsers({ dotId: dot.id, binding }),
-      });
-      if (next) repository.change((current) => setComputerBinding(current, dot.id, next));
-    }
-  }, [snapshot.ready, snapshot.data]);
+  useBotComputerAutoBind(snapshot);
   const selectedDot = snapshot.data.dots.find(
     (dot) => dot.id === (settingsDotId ?? snapshot.data.selectedDotId),
   );
@@ -606,7 +588,7 @@ function DotsScreenContent() {
           hasTarget: (value) => hasBotsComposerTarget(repository.getSnapshot().data, value),
           getClient: (serverId) => runtime.getClient(serverId),
           isConnected: (serverId) => isHostRuntimeConnected(runtime.getSnapshot(serverId)),
-          saveSong: saveBots,
+          saveBot: saveBots,
           hydrate: async (value) => {
             await useDraftStore
               .getState()
@@ -688,7 +670,7 @@ function DotsScreenContent() {
             { chat, ...continuation },
             {
               ...ops,
-              saveSong: saveBots,
+              saveBot: saveBots,
               stage: async ({ serverId, agentId, text }) => {
                 const draftKey = buildDraftStoreKey({ serverId, agentId });
                 await useDraftStore.getState().hydrateDraftInput({ draftKey });
@@ -1122,7 +1104,7 @@ function DotsScreenContent() {
           page={page}
           getSnapshot={repository.getSnapshot}
           change={repository.change}
-          saveSong={saveBots}
+          saveBot={saveBots}
           isCurrent={startComposerIsCurrent}
           onDestination={receiveStartDestination}
           textRequest={composerTextRequest?.dotId === dot.id ? composerTextRequest : undefined}
@@ -1156,7 +1138,7 @@ function DotsScreenContent() {
           },
           {
             createId: () => composer?.draftId ?? generateDraftId(),
-            saveSong: saveBots,
+            saveBot: saveBots,
             preparePolicy: async (draftId) => {
               await prepareBotsCreationDraft(draftId, dot.id);
               const intent = makeBotsDraftPolicy(selected, dot, draftId);
@@ -1304,9 +1286,9 @@ function DotsScreenContent() {
           .then(() => undefined)
           .catch((error: unknown) => {
             if (composer) throw error;
-            if (error instanceof Error && error.message === "SONG_CREATION_HOST_LINK_REQUIRED")
+            if (error instanceof Error && error.message === "BOT_CREATION_HOST_LINK_REQUIRED")
               say(
-                "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared. SONG_CREATION_HOST_LINK_REQUIRED",
+                "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared. BOT_CREATION_HOST_LINK_REQUIRED",
               );
             else if (error instanceof Error && error.message === "DOTS_SOURCE_INVALID")
               say(
@@ -1345,8 +1327,6 @@ function DotsScreenContent() {
       startKeys,
       preparing,
       snapshot.data,
-      focused,
-      activePanel,
       mainActive,
       runtimeHosts,
       restorePorts,
@@ -1381,7 +1361,7 @@ function DotsScreenContent() {
       supports: supportsBotsPages,
       save: saveBots,
       exportConversation: (chat, spaceId) => {
-        if (!exportActionRef.current) throw Error("SONG_PAGES_UNAVAILABLE");
+        if (!exportActionRef.current) throw Error("BOT_PAGES_UNAVAILABLE");
         return exportActionRef.current(chat, spaceId);
       },
       isCurrent: (chat) => {
@@ -1402,38 +1382,7 @@ function DotsScreenContent() {
       },
     }),
   );
-  const recovery = useMemo(
-    () => ({
-      retry: () => void (snapshot.ready ? repository.flush() : repository.load()),
-      copyBackup: () => {
-        void Clipboard.setStringAsync(JSON.stringify(snapshot.data, null, 2)).then(
-          () => say("All Bots data copied, including pages and task drafts."),
-          () => say("Could not copy backup. Your edits are still here. DOTS_BACKUP_FAILED"),
-        );
-      },
-      reloadSaved: () => {
-        const confirmedData = repository.getSnapshot().data;
-        void (async () => {
-          if (
-            await confirmDialog({
-              title: "Load saved Bots?",
-              message:
-                "This replaces your current local edits with the saved version. Copy all Bots data first to keep a backup.",
-              confirmLabel: "Load saved version",
-              destructive: true,
-            })
-          ) {
-            if (repository.getSnapshot().data !== confirmedData)
-              say(
-                "Your edits changed while confirming. Choose Load saved version again to replace them.",
-              );
-            else await repository.reloadSaved();
-          }
-        })();
-      },
-    }),
-    [snapshot.ready, snapshot.data, say],
-  );
+  const recovery = useBotsSaveRecovery(snapshot, say);
 
   const selectedConversation =
     snapshot.data.tab === "dots" && snapshot.data.selectedDotId
@@ -1506,6 +1455,17 @@ function DotsScreenContent() {
     [conversation, conversationIsCurrent, saveBots, say],
   );
   const botsBrowser = useBotsBrowserView(botsSelection(conversation));
+  // A transcript card that needs the person in the Bot's browser opens the side pane in place.
+  const showBotsBrowser = botsBrowser.show;
+  const browserPanel = useMemo(
+    () => ({
+      show: () => {
+        const dotId = conversation?.selection.dotId;
+        if (dotId) showBotsBrowser(dotId);
+      },
+    }),
+    [showBotsBrowser, conversation?.selection.dotId],
+  );
   const openExportLibrary = useCallback(() => {
     void leaveToRoute(buildOpenProjectRoute());
   }, [leaveToRoute]);
@@ -1570,17 +1530,7 @@ function DotsScreenContent() {
         );
       },
     }),
-    [
-      footerActions,
-      openPanel,
-      conversation,
-      hosts,
-      workspaceActions,
-      focused,
-      activePanel,
-      saveBots,
-      leaveToRoute,
-    ],
+    [footerActions, openPanel, conversation, hosts, workspaceActions, saveBots, leaveToRoute],
   );
   // The header's computer button falls back to Bot settings at Computer; everything else is a panel.
   const openHeaderPanel = useCallback(
@@ -1679,34 +1629,34 @@ function DotsScreenContent() {
         botDot && target?.kind === "agent" && coordinatedProject(snapshot.data, botDot.id),
       );
       return (
-        <BotsConversationPanel
-          key={conversation.selection.draftId}
-          selection={conversation.selection}
-          active={controls.active && mainActive}
-          isCurrent={conversationIsCurrent}
-          onDestination={receiveConversationDestination}
-          onClose={closeSelectedConversation}
-          openWorkspace={openConversationWorkspace}
-          openSupportingWorkspace={openConversationSupportingWorkspace}
-          coordinated={coordinated}
-          readAloud={botDot?.readAloud === true}
-          voice={botDot?.voice}
-          botName={botDot?.name}
-          botSettings={controls.botSettings}
-          browserOpen={browserOpen}
-          deviceBrowser={deviceBrowserFor(botDot)}
-          hasBrowser={hasBrowser || agentBrowserFound}
-          onCloseBrowser={botsBrowser.close}
-          onOpenComputerSettings={() => controls.editDot(selection.dotId, "computer")}
-          headerActions={renderConversationActions()}
-          headerNotice={exportControl("notice")}
-        />
+        <BotsBrowserPanelContext.Provider value={browserPanel}>
+          <BotsConversationPanel
+            key={conversation.selection.draftId}
+            selection={conversation.selection}
+            active={controls.active && mainActive}
+            isCurrent={conversationIsCurrent}
+            onDestination={receiveConversationDestination}
+            onClose={closeSelectedConversation}
+            openWorkspace={openConversationWorkspace}
+            openSupportingWorkspace={openConversationSupportingWorkspace}
+            coordinated={coordinated}
+            readAloud={botDot?.readAloud === true}
+            voice={botDot?.voice}
+            botName={botDot?.name}
+            botSettings={controls.botSettings}
+            browserOpen={browserOpen}
+            deviceBrowser={deviceBrowserFor(botDot)}
+            hasBrowser={hasBrowser || agentBrowserFound}
+            onCloseBrowser={botsBrowser.close}
+            onOpenComputerSettings={() => controls.editDot(selection.dotId, "computer")}
+            headerActions={renderConversationActions()}
+            headerNotice={exportControl("notice")}
+          />
+        </BotsBrowserPanelContext.Provider>
       );
     },
     [
       conversation,
-      focused,
-      activePanel,
       mainActive,
       conversationIsCurrent,
       receiveConversationDestination,
@@ -1722,6 +1672,7 @@ function DotsScreenContent() {
       botsBrowser.open,
       botsBrowser.toggle,
       botsBrowser.close,
+      browserPanel,
     ],
   );
 
@@ -1763,7 +1714,7 @@ function DotsScreenContent() {
                     setActivePanel={setActivePanel}
                     openPanel={openPanel}
                     addContext={addContext}
-                    saveSong={saveBots}
+                    saveBot={saveBots}
                     say={say}
                     knowledgeReviews={knowledgeReviews}
                     startNewConversation={startNewConversation}
@@ -1837,7 +1788,7 @@ interface RetainedBotsPanelProps {
     text: string,
     marker?: string,
   ): ReturnType<typeof stageBotsConversationContext>;
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   say(message: string): void;
   knowledgeReviews: ReturnType<typeof useBotsKnowledgeReviews>;
   /** Shows the Bot's empty start composer. Sends nothing. */
@@ -1851,7 +1802,7 @@ function RetainedBotsPanel({
   setActivePanel,
   openPanel,
   addContext,
-  saveSong: saveBots,
+  saveBot: saveBots,
   say,
   knowledgeReviews,
   startNewConversation,
@@ -1996,7 +1947,7 @@ function RetainedBotsPanel({
           title={header.title}
           onBack={close}
           fill={panel.kind === "call"}
-          testID={`song-panel-${panel.kind}`}
+          testID={`bot-panel-${panel.kind}`}
         >
           {content}
         </BotsPageFrame>

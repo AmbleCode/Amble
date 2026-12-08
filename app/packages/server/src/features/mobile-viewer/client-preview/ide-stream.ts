@@ -122,7 +122,7 @@ export class IdeStreamRuntimes {
     if (this.probing) return;
     this.probing = true;
     try {
-      for (const [key, entry] of [...this.running]) {
+      for (const [key, entry] of this.running) {
         if (this.running.get(key) !== entry) continue;
         if (!(await this.ports.probe(entry.port)) && this.running.get(key) === entry)
           this.running.delete(key);

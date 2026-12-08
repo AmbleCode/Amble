@@ -100,7 +100,7 @@ export class LiveBrowserSessionService {
       await this.ports.control.release(botId, access.principalId).catch(() => undefined);
       throw error instanceof LiveBrowserError
         ? error
-        : new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+        : new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
     }
     return state;
   }
@@ -130,7 +130,7 @@ export class LiveBrowserSessionService {
   async input(access: LiveBrowserAccess, sessionId: string, input: unknown, event: unknown) {
     const live = await this.holderSession(access, sessionId, input);
     const parsed = InputSchema.safeParse(event);
-    if (!parsed.success) throw new LiveBrowserError("SONG_LIVE_INVALID");
+    if (!parsed.success) throw new LiveBrowserError("BOT_LIVE_INVALID");
     live.stream?.input(parsed.data);
   }
 
@@ -165,13 +165,13 @@ export class LiveBrowserSessionService {
       state.holder !== "human" ||
       state.heldBy !== access.principalId
     )
-      throw new LiveBrowserError("SONG_LIVE_NOT_HOLDER");
+      throw new LiveBrowserError("BOT_LIVE_NOT_HOLDER");
     if (!(await this.ports.grantActive(botId).catch(() => false))) {
       await this.revoke(botId);
-      throw new LiveBrowserError("SONG_LIVE_REVOKED");
+      throw new LiveBrowserError("BOT_LIVE_REVOKED");
     }
     // The stream may have been replaced or closed while the grant check awaited.
-    if (this.live.get(botId) !== live) throw new LiveBrowserError("SONG_LIVE_REVOKED");
+    if (this.live.get(botId) !== live) throw new LiveBrowserError("BOT_LIVE_REVOKED");
     return live;
   }
 
@@ -191,7 +191,7 @@ export class LiveBrowserSessionService {
       });
       if (this.live.get(botId) !== entry) {
         stream.close();
-        throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+        throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
       }
       entry.stream = stream;
     } catch (error) {
@@ -213,21 +213,21 @@ export class LiveBrowserSessionService {
   }
 
   private assertOwner(access: LiveBrowserAccess): void {
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
   }
 
   private parse(input: unknown): string {
     const parsed = BotSchema.safeParse(input);
-    if (!parsed.success) throw new LiveBrowserError("SONG_LIVE_INVALID");
+    if (!parsed.success) throw new LiveBrowserError("BOT_LIVE_INVALID");
     return parsed.data.botId;
   }
 
   private async assertGrant(botId: string): Promise<void> {
     if (!(await this.ports.grantActive(botId).catch(() => false)))
-      throw new LiveBrowserError("SONG_LIVE_REVOKED");
+      throw new LiveBrowserError("BOT_LIVE_REVOKED");
   }
 
   private assertFrame(frame: LiveFrame): void {
-    if (frame.dataBase64.length > MAX_BASE64) throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+    if (frame.dataBase64.length > MAX_BASE64) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
   }
 }

@@ -4,6 +4,7 @@
 // the only request sent to the host's connection settings is the read. Where connections are changed
 // (the Bot's settings, the current layout's tool review) is one press away.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -206,14 +207,14 @@ const NOTHING = () => undefined;
 /** Anything sent to the computer's connection settings besides the read. */
 function connectionWrites(): string[] {
   return sent
-    .filter(([method]) => method === "songBotAccess" || method === "songConnections")
+    .filter(([method]) => method === "botAccess" || method === "botConnections")
     .map(([, request]) => String(request.action))
     .filter((action) => action !== "access_read");
 }
 /** Anything sent that would change a skill. */
 function skillWrites(): string[] {
   return sent
-    .filter(([method]) => method === "songKnowledge")
+    .filter(([method]) => method === "botKnowledge")
     .map(([, request]) => String(request.action))
     .filter((action) => !["snapshot", "list_skills", "read_skill"].includes(action));
 }
@@ -221,7 +222,7 @@ function skillWrites(): string[] {
 beforeEach(() => {
   sent = [];
   hostMode = "allowed";
-  features = { songKnowledge: true, songBotAccess: true };
+  features = { botKnowledge: true, botAccess: true };
   openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
@@ -229,7 +230,7 @@ beforeEach(() => {
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
       features,
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -240,12 +241,12 @@ beforeEach(() => {
         chats: CHATS,
       },
     }),
-    songBotAccess: async (request: Record<string, unknown>) => {
-      sent.push(["songBotAccess", request]);
+    botAccess: async (request: Record<string, unknown>) => {
+      sent.push(["botAccess", request]);
       return access({ hostMode });
     },
-    songKnowledge: async (request: Record<string, unknown>) => {
-      sent.push(["songKnowledge", request]);
+    botKnowledge: async (request: Record<string, unknown>) => {
+      sent.push(["botKnowledge", request]);
       if (request.action === "list_skills")
         return {
           type: "skills",
@@ -253,6 +254,7 @@ beforeEach(() => {
         };
       return { type: "snapshot" };
     },
+    scheduleList: async () => ({ schedules: [], error: null }),
     fetchAgent: async (request: { agentId: string }) => ({
       agent: { id: request.agentId, workspaceId: "w", archivedAt: null, pendingPermissions: [] },
     }),
@@ -307,20 +309,22 @@ async function mount(width = 1440) {
   const data = device();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={width < 600 ? "writer" : null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={width < 600 ? "writer" : null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {

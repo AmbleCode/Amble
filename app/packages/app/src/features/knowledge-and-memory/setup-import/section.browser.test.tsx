@@ -169,6 +169,8 @@ test.each(["dark", "light"] as const)(
       expect(port.apply).toHaveBeenCalledWith(
         expect.objectContaining({ projectId: "project" }),
         "a".repeat(64),
+        // No skill guard findings, so applying acknowledges none.
+        false,
       );
       fireEvent.click(view.getByText("Back to draft"));
       expect((view.getByTestId("setup-import-content") as HTMLTextAreaElement).value).toContain(
@@ -213,6 +215,7 @@ test("MCP review excludes credential fields and copies only the inert reviewed p
         ],
       }),
       "a".repeat(64),
+      false,
     ),
   );
   expect(view.getByText("Copy reviewed Tools configuration")).toBeTruthy();
@@ -278,11 +281,11 @@ test("caller-owned reviewed draft survives form remount and still requires Previ
   const model = openSetupImport(port);
   const close = vi.spyOn(model, "close");
   model.selectProject(PROJECTS[0]!);
-  model.change("source", "Music reviewed proposal and exact digest");
-  model.change("namespace", "song-reviewed");
+  model.change("source", "Bot reviewed proposal and exact digest");
+  model.change("namespace", "bot-reviewed");
   model.change("text", "# Reviewed definition\nPreserve the person's edited draft.");
   const props = {
-    scopeKey: "song-review",
+    scopeKey: "bot-review",
     computerName: "Selected computer",
     projects: PROJECTS,
     port,
@@ -305,8 +308,9 @@ test("caller-owned reviewed draft survives form remount and still requires Previ
   fireEvent.click(second.getByTestId("setup-import-apply"));
   await waitFor(() =>
     expect(port.apply).toHaveBeenCalledWith(
-      expect.objectContaining({ projectId: "project", namespace: "song-reviewed" }),
+      expect.objectContaining({ projectId: "project", namespace: "bot-reviewed" }),
       "a".repeat(64),
+      false,
     ),
   );
   second.unmount();

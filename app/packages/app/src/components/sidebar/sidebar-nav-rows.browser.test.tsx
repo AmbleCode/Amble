@@ -199,14 +199,11 @@ test("a fresh sidebar follows Amble's default order with Projects after Search",
         row.getAttribute("data-testid"),
       ),
     ).toEqual([
+      // First install leads with the short default set; the rest stay hidden until chosen.
       "sidebar-search",
-      "sidebar-library",
-      "sidebar-activity",
-      "sidebar-artifacts",
-      "sidebar-shared-apps",
-      "sidebar-sessions",
-      "sidebar-schedules",
       "sidebar-global-new-workspace",
+      "sidebar-library",
+      "sidebar-schedules",
       "sidebar-dots",
     ]);
   } finally {

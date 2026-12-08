@@ -2,7 +2,9 @@
 import React, { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
+
+void i18n;
 import PreviewInvitationRoute from "@/app/preview";
 import { handleBackgroundPreviewInvitation } from "./index";
 import { clientPreviewInvitationLink } from "../../mobile-viewer/client-preview/invitation";

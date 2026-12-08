@@ -26,9 +26,9 @@ export function useBotsLearningSetup(ops: {
         !hasBotsComposerTarget(ops.getData(), target) ||
         !ops.online(target.serverId)
       )
-        throw new Error("SONG_LEARNING_TARGET_CHANGED");
+        throw new Error("BOT_LEARNING_TARGET_CHANGED");
       const client = ops.client(target.serverId);
-      if (!client) throw new Error("SONG_LEARNING_UNAVAILABLE");
+      if (!client) throw new Error("BOT_LEARNING_UNAVAILABLE");
       return client;
     },
     [ops],
@@ -57,7 +57,7 @@ export function useBotsLearningSetup(ops: {
           if (seen.has(link.agentId!)) continue;
           seen.add(link.agentId!);
           const result = await client.fetchAgent({ agentId: link.agentId!, timeout: 10000 });
-          if (check(target) !== client) throw new Error("SONG_LEARNING_TARGET_CHANGED");
+          if (check(target) !== client) throw new Error("BOT_LEARNING_TARGET_CHANGED");
           const agent = result?.agent;
           if (
             !agent ||
@@ -77,7 +77,7 @@ export function useBotsLearningSetup(ops: {
       listSchedules: async (target, learningAgentId) => {
         const client = check(target);
         const result = await client.scheduleList();
-        if (check(target) !== client) throw new Error("SONG_LEARNING_TARGET_CHANGED");
+        if (check(target) !== client) throw new Error("BOT_LEARNING_TARGET_CHANGED");
         return result.schedules
           .filter((row) => row.target.type === "agent" && row.target.agentId === learningAgentId)
           .map((row) => ({ id: row.id, label: row.name || row.id }));
@@ -87,11 +87,11 @@ export function useBotsLearningSetup(ops: {
         // Only the schedule the host reports for this Bot's learner may be changed.
         const known = await client.scheduleList();
         if (check(target) !== client || !known.schedules.some((row) => row.id === scheduleId))
-          throw new Error("SONG_LEARNING_TARGET_CHANGED");
+          throw new Error("BOT_LEARNING_TARGET_CHANGED");
         const result = await (enabled
           ? client.scheduleResume({ id: scheduleId })
           : client.schedulePause({ id: scheduleId }));
-        if (result.error) throw new Error("SONG_LEARNING_UNAVAILABLE");
+        if (result.error) throw new Error("BOT_LEARNING_UNAVAILABLE");
       },
       reviewSchedule: async (source, learningAgentId, task) => {
         const client = check(source);
@@ -104,10 +104,10 @@ export function useBotsLearningSetup(ops: {
               chat.agentId === learningAgentId &&
               chat.workspaceId,
           );
-        if (!link) throw new Error("SONG_LEARNING_TARGET_CHANGED");
+        if (!link) throw new Error("BOT_LEARNING_TARGET_CHANGED");
         const result = await client.fetchAgent({ agentId: learningAgentId, timeout: 10000 });
         if (check(source) !== client || result?.agent.workspaceId !== link.workspaceId)
-          throw new Error("SONG_LEARNING_TARGET_CHANGED");
+          throw new Error("BOT_LEARNING_TARGET_CHANGED");
         setSchedule({
           source,
           target: {
@@ -123,14 +123,14 @@ export function useBotsLearningSetup(ops: {
   );
   const close = useCallback(() => setSchedule(null), []);
   const validate = useCallback(async () => {
-    if (!schedule) throw new Error("SONG_LEARNING_TARGET_CHANGED");
+    if (!schedule) throw new Error("BOT_LEARNING_TARGET_CHANGED");
     const client = check(schedule.source);
     const result = await client.fetchAgent({ agentId: schedule.target.agentId, timeout: 10000 });
     if (
       check(schedule.source) !== client ||
       result?.agent.workspaceId !== schedule.target.workspaceId
     )
-      throw new Error("SONG_LEARNING_TARGET_CHANGED");
+      throw new Error("BOT_LEARNING_TARGET_CHANGED");
   }, [schedule, check]);
   return {
     ports,

@@ -146,7 +146,7 @@ const calls = {
   showRoutines: vi.fn(),
   showSpace: vi.fn(),
   openChat: vi.fn(),
-  openInCurrent: vi.fn(),
+  openRoom: vi.fn(),
 };
 
 function Place() {
@@ -192,19 +192,19 @@ describe("Projects in the new layout", () => {
   it("lists the project, and its settings hold the Tasks overview with a card for each assigned Bot", async () => {
     await mount();
     await expect.element(page.getByTestId("bots-next-projects")).toBeVisible();
-    await expect.element(page.getByTestId("song-project-launch")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-launch")).toBeVisible();
     await page.getByRole("button", { name: "Project settings: Launch" }).click();
     await expect.element(page.getByText("Tasks", { exact: true })).toBeInTheDocument();
-    await expect.element(page.getByTestId("song-project-tasks-writer")).toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-tasks-writer")).toBeInTheDocument();
     await expect
       .element(page.getByText("No saved agent conversation for this bot"))
       .toBeInTheDocument();
   });
 
-  it("opens a project's Space in the Spaces place, and its shared room in the current layout", async () => {
+  it("opens a project's Space in the Spaces place, and its shared room in this layout", async () => {
     await mount();
     await page.getByRole("button", { name: "Open project room: Launch" }).click();
-    expect(calls.openInCurrent).toHaveBeenCalledTimes(1);
+    expect(calls.openRoom).toHaveBeenCalledWith("launch");
     await page.getByRole("button", { name: "Project settings: Launch" }).click();
     await page.getByRole("button", { name: "Open project Space" }).click();
     expect(calls.showSpace).toHaveBeenCalledWith("notes");

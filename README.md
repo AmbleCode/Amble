@@ -23,6 +23,8 @@ Amble has a host daemon that starts and manages agent sessions on your computer,
 clients that talk to it: a desktop app, a phone, tablet and web app, and a command-line tool. Your
 projects stay on your computer. You choose how a client connects.
 
+**Try it:** [Download the latest release](https://github.com/AmbleCode/amble-releases/releases/latest) for Windows, macOS or Linux, or [build from source](#getting-started).
+
 <p align="center">
   <img src=".github/assets/workspace-agent-preview.webp" alt="An Amble workspace: an agent changes a demo restaurant site and runs its tests, with the live app preview beside the conversation" width="100%">
 </p>

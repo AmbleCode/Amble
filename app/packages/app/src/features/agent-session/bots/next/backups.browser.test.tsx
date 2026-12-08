@@ -199,7 +199,7 @@ describe("Backups, connections and advanced in the new layout", () => {
       await expect.element(page.getByTestId("bots-next-backups")).toBeVisible();
       await expect.element(page.getByText("Connections", { exact: true })).toBeVisible();
       await expect.element(page.getByText("Backup & restore")).toBeVisible();
-      await expect.element(page.getByTestId("song-settings-clear-links")).toBeVisible();
+      await expect.element(page.getByTestId("bot-settings-clear-links")).toBeVisible();
       await expect.element(page.getByText("Import computer Spaces")).toBeVisible();
     });
   }
@@ -215,19 +215,19 @@ describe("Backups, connections and advanced in the new layout", () => {
   it("Clear chat links asks first: no keeps the links, yes clears them", async () => {
     await mount();
     expect(chats()).toBe(1);
-    await page.getByTestId("song-settings-clear-links").click();
+    await page.getByTestId("bot-settings-clear-links").click();
     await expect.poll(() => owners.confirm.mock.calls.length).toBe(1);
     expect(owners.confirm.mock.calls[0]![0]).toMatchObject({ destructive: true });
     expect(chats()).toBe(1);
     owners.confirm.mockImplementation(async () => true);
-    await page.getByTestId("song-settings-clear-links").click();
+    await page.getByTestId("bot-settings-clear-links").click();
     await expect.poll(chats).toBe(0);
   });
 
   it("offers Clear chat links only while there are links", async () => {
     await mount(1200, false);
     await expect.element(page.getByTestId("bots-next-backups")).toBeVisible();
-    expect(document.querySelector('[data-testid="song-settings-clear-links"]')).toBeNull();
+    expect(document.querySelector('[data-testid="bot-settings-clear-links"]')).toBeNull();
   });
 
   it("imports the Spaces of the computer chosen, and nothing before one is chosen", async () => {

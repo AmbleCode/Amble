@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
 interface MemorySample {
+  cycle: number;
   heapUsed: number;
   heapTotal: number;
   rss: number;
@@ -23,6 +24,7 @@ interface Probe {
   agentsPerCycle: number;
   before: MemorySample;
   rounds: MemorySample[];
+  archived: MemorySample;
   afterArchive: MemorySample;
 }
 
@@ -51,26 +53,34 @@ test.each(["close", "archive", "resume", "idle-durable", "close-durable"])(
   "%s cycles release native session objects and measure retained host history",
   (mode) => {
     const result = probe(mode) as Probe;
-    for (const [index, round] of result.rounds.entries()) {
+    for (const round of result.rounds) {
       expect(round.liveAgents).toBe(0);
       expect(round.subscriptions).toBe(0);
       expect(round.reachableSessions).toBe(0);
-      expect(round.reportedTimelineItems).toBe(round.rows);
+      // The metric counts resident items of live agents; closed agents retain rows in memory.
+      expect(round.reportedTimelineItems).toBe(0);
       if (mode === "close" || mode === "resume") {
-        const histories = mode === "resume" ? 1 : index + 1;
+        const histories = mode === "resume" ? 1 : round.cycle;
         expect(round.rows).toBe(histories * result.agentsPerCycle * result.rowsPerAgent);
         expect(round.textBytes).toBe(histories * result.payloadBytesPerCycle);
       }
     }
-    if (mode === "archive" || mode.endsWith("-durable")) {
+    if (mode.endsWith("-durable")) {
       expect(result.rounds.at(-1)!.heapUsed - result.before.heapUsed).toBeLessThan(8 * 1024 * 1024);
       expect(result.rounds.at(-1)!.rows).toBe(0);
       expect(result.rounds.at(-1)!.reachableHistorySamples).toBe(0);
+    }
+    if (mode === "archive") {
+      // Archive keeps history for reading without its provider; deletion below releases it.
+      expect(result.rounds.at(-1)!.rows).toBeGreaterThan(0);
     }
     if (mode === "resume") {
       const stable = result.rounds.slice(2).map((round) => round.heapUsed);
       expect(Math.max(...stable) - Math.min(...stable)).toBeLessThan(8 * 1024 * 1024);
     }
+    if (!result.mode.endsWith("-durable") && result.mode !== "calibration")
+      expect(result.archived.rows).toBeGreaterThan(0);
+    expect(result.archived.reachableSessions).toBe(0);
     expect(result.afterArchive.rows).toBe(0);
     expect(result.afterArchive.reachableHistorySamples).toBe(0);
     expect(result.afterArchive.reachableSessions).toBe(0);

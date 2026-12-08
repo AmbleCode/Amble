@@ -56,6 +56,8 @@ export class SharedPendingQueue {
     private readonly dispatch?: SharedQueueDispatch,
     private readonly staging?: SharedQueueStaging,
     private readonly persistence?: SharedQueuePersistence,
+    /** Whether the conversation already holds this entry's message. Absent: never. */
+    private readonly wasSubmitted?: (entry: SharedQueueEntry) => Promise<boolean>,
   ) {
     const persisted = persistence?.load();
     if (persisted) {
@@ -413,14 +415,16 @@ export class SharedPendingQueue {
         : null;
       if (entry.attachmentCount > 0 && !payload)
         throw new Error("SHARED_QUEUE_ATTACHMENTS_PENDING");
-      if (!(await dispatch(entry, this.notificationSources.get(key), payload ?? null)))
-        throw new Error("SHARED_QUEUE_UNAVAILABLE");
-      this.entries.delete(key);
-      this.notificationSources.delete(key);
-      const releasedPayload = this.detachPayload(key);
-      this.rememberRetired(key, { sourceId: entry.sourceId, agentId: entry.agentId, id: entry.id });
-      this.changed();
-      void this.staging?.release(releasedPayload);
+      let accepted: boolean;
+      try {
+        accepted = await dispatch(entry, this.notificationSources.get(key), payload ?? null);
+      } catch (error) {
+        // The prompt may have been handed over before the failure. Sending it again would repeat it.
+        if (!(await this.alreadySubmitted(entry))) throw error;
+        accepted = true;
+      }
+      if (!accepted) throw new Error("SHARED_QUEUE_UNAVAILABLE");
+      this.retire(key, entry);
       return this.snapshot();
     } finally {
       this.dispatching.delete(key);
@@ -508,23 +512,33 @@ export class SharedPendingQueue {
           (await this.dispatch(entry, this.notificationSources.get(key), payload)) &&
           this.entries.get(key) === entry
         ) {
-          this.entries.delete(key);
-          this.notificationSources.delete(key);
-          const releasedPayload = this.detachPayload(key);
-          this.rememberRetired(key, {
-            sourceId: entry.sourceId,
-            agentId: entry.agentId,
-            id: entry.id,
-          });
-          this.changed();
-          void this.staging?.release(releasedPayload);
+          this.retire(key, entry);
         }
       } catch {
-        // Keep the entry for the next idle/reconnect pass.
+        // Keep the entry for the next idle/reconnect pass, unless the conversation already has it.
+        if (this.entries.get(key) === entry && (await this.alreadySubmitted(entry)))
+          this.retire(key, entry);
       } finally {
         this.dispatching.delete(key);
         this.dispatchingAgents.delete(entry.agentId);
       }
+    }
+  }
+  /** The entry's message reached the conversation: it leaves the queue and its payload is released. */
+  private retire(key: string, entry: SharedQueueEntry): void {
+    this.entries.delete(key);
+    this.notificationSources.delete(key);
+    const releasedPayload = this.detachPayload(key);
+    this.rememberRetired(key, { sourceId: entry.sourceId, agentId: entry.agentId, id: entry.id });
+    this.changed();
+    void this.staging?.release(releasedPayload);
+  }
+  private async alreadySubmitted(entry: SharedQueueEntry): Promise<boolean> {
+    try {
+      return (await this.wasSubmitted?.(entry)) === true;
+    } catch {
+      // Without the history, send again: a repeat is recoverable and a lost message is not.
+      return false;
     }
   }
   private rememberRetired(

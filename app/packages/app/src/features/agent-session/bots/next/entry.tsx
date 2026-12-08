@@ -5,6 +5,8 @@ import type { QueryKey } from "@tanstack/react-query";
 import { router as appRouter, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useBotsStrings } from "../kit/strings";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { queryClient } from "@/data/query-client";
@@ -23,8 +25,11 @@ import { ChordsExtensionEnvironment, ChordsTheme } from "../extensions/index";
 import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { NextBotsHostSync } from "./host-sync-mount";
-import { PetLibraryHosts } from "../pets";
-import { HostBotLookProvider } from "../pets/look-store";
+import { LookPreferenceProvider, PetLibraryHosts, useHostLookPreference } from "../pets";
+import { NotificationAvatarCopies } from "../notification-avatar-copies";
+import { useBotComputerAutoBind } from "../computer/use-auto-bind";
+import { BotsSaveRecovery, useBotsSaveRecovery } from "../save-recovery";
+import { HostBotLookProvider, useBotLookStore } from "../pets/look-store";
 import { reportSessionChanged } from "../seams/auth";
 import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
@@ -37,6 +42,7 @@ import {
   deviceRooms,
   seamAgentsOf,
   seamQuestionsOf,
+  seamRequestsOf,
 } from "./host-binding";
 import { leavePreviewForSession, setDeviceBotsLayout } from "./switch";
 
@@ -60,6 +66,8 @@ function useFrameHost(serverId: string | null) {
       agents: () => seamAgentsOf(session()?.agents ?? new Map()),
       questions: () =>
         seamQuestionsOf(session()?.pendingPermissions ?? new Map(), session()?.agents ?? new Map()),
+      requests: () =>
+        seamRequestsOf(session()?.pendingPermissions ?? new Map(), session()?.agents ?? new Map()),
       botOrder: () => deviceBotOrder(repository.getSnapshot().data),
       rooms: () => deviceRooms(repository.getSnapshot().data),
       removeBot: frameBotRemoval(t, (message) => toast?.error(message)),
@@ -89,6 +97,7 @@ function useFreshReads(visible: boolean) {
 }
 
 export function NextBotsScreen() {
+  const toast = useOptionalToast();
   const snapshot = useSyncExternalStore(
     repository.subscribe,
     repository.getSnapshot,
@@ -103,7 +112,7 @@ export function NextBotsScreen() {
   const hosts = useHosts();
   const hostIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
   const connections = useHostRuntimeConnectionStatuses(hostIds);
-  const botsDocument = useHostFeatureMap(hostIds, "songBotSync");
+  const botsDocument = useHostFeatureMap(hostIds, "botSync");
   const serverId = useMemo(
     () =>
       chooseFrameHost(
@@ -132,8 +141,19 @@ export function NextBotsScreen() {
   const loading = useSessionStore((state) =>
     serverId ? state.sessions[serverId]?.hasHydratedAgents !== true : false,
   );
-  // The look the current layout draws Bots with: the computer the shown Bot names, else the last.
-  const lookHost = useMemo(() => resolveBotsSurfaceServerId(snapshot.data), [snapshot.data]);
+  // The look the current layout draws Bots with: the computer the shown Bot names, else the last
+  // computer shown, else the first saved one. This grants no access.
+  const namedLookHost = useMemo(() => resolveBotsSurfaceServerId(snapshot.data), [snapshot.data]);
+  const rememberedLookHost = useBotLookStore((state) => state.lastHost);
+  const lookHost =
+    namedLookHost ??
+    (rememberedLookHost && hostIds.includes(rememberedLookHost)
+      ? rememberedLookHost
+      : (hostIds[0] ?? null));
+  const lookPreference = useHostLookPreference(lookHost);
+  useBotComputerAutoBind(snapshot);
+  const say = useCallback((message: string) => toast?.show(message), [toast]);
+  const recovery = useBotsSaveRecovery(snapshot, say);
 
   // `/dots?specialist=` opens that Bot; `/dots?view=` opens a shared screen in its place.
   const params = useLocalSearchParams<Record<string, string>>();
@@ -184,24 +204,37 @@ export function NextBotsScreen() {
     <ChordsExtensionEnvironment access="allowed" visible={visible}>
       <ChordsTheme scope={themeScope}>
         <HostBotLookProvider host={lookHost} active={visible}>
-          <PetLibraryHosts />
-          <NextBotsHostSync />
-          <SharedScreenTheme>
-            <BotsFrame
-              data={snapshot.data}
-              hostId={serverId}
-              loading={loading}
-              hosts={createHosts}
-              linkedBotId={linkedBot}
-              linkedPage={linkedPage}
-              linkedChat={linkedChat}
-              turnOff={turnOff}
-              openInCurrent={openInCurrent}
-              showBotsSettings={showBotsSettings}
-            />
-          </SharedScreenTheme>
+          <LookPreferenceProvider preference={lookPreference}>
+            <PetLibraryHosts />
+            <NotificationAvatarCopies dots={snapshot.data.dots} ready={snapshot.ready} />
+            <NextBotsHostSync />
+            <View style={styles.root}>
+              <BotsSaveRecovery
+                snapshot={snapshot}
+                retry={recovery.retry}
+                copyBackup={recovery.copyBackup}
+                reloadSaved={recovery.reloadSaved}
+              />
+              <SharedScreenTheme>
+                <BotsFrame
+                  data={snapshot.data}
+                  hostId={serverId}
+                  loading={loading}
+                  hosts={createHosts}
+                  linkedBotId={linkedBot}
+                  linkedPage={linkedPage}
+                  linkedChat={linkedChat}
+                  turnOff={turnOff}
+                  openInCurrent={openInCurrent}
+                  showBotsSettings={showBotsSettings}
+                />
+              </SharedScreenTheme>
+            </View>
+          </LookPreferenceProvider>
         </HostBotLookProvider>
       </ChordsTheme>
     </ChordsExtensionEnvironment>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1, minHeight: 0 } });

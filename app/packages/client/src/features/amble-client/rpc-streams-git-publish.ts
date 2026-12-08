@@ -87,13 +87,13 @@ import type {
   ReadProjectConfigPayload,
   ReadProjectPreviewPlanInput,
 } from "../../daemon-client.js";
-// From the core module, not the DaemonClient wrapper: the core imports this feature,
-// so a value import from the wrapper would evaluate `extends DaemonClientCore` too early.
-import { DaemonConnectionError } from "../../daemon-client-core.js";
+// The RPC layers extend the lean core and are loaded only through the full client
+// entry (`daemon-client.ts`), so the lean client's static graph stays schema-free.
+import { DaemonClientCore, DaemonConnectionError } from "../../daemon-client-core.js";
 
-import { AmbleClientHost, type DesktopBitrateJob, type DesktopBitrateUpdate } from "./host.js";
+import type { DesktopBitrateJob, DesktopBitrateUpdate } from "./host.js";
 
-export abstract class AmbleClientStreamsGitRpc extends AmbleClientHost {
+export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async approvePreviewAccess(input: PreviewAccessApproval): Promise<PreviewAccessInvitation> {
     this.requirePreviewAccessManagement();
     return this.sendCorrelatedSessionRequest({

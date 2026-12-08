@@ -22,7 +22,7 @@ export interface BotsResearchTopicSearchPort {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 
@@ -55,8 +55,8 @@ export function registerBotsTopicSearchTool(
     async (input, context) => {
       if (!agentId)
         return {
-          content: [{ type: "text", text: "SONG_RESEARCH_DENIED" }],
-          structuredContent: { code: "SONG_RESEARCH_DENIED" },
+          content: [{ type: "text", text: "BOT_RESEARCH_DENIED" }],
+          structuredContent: { code: "BOT_RESEARCH_DENIED" },
           isError: true,
         };
       let signal = AbortSignal.any([
@@ -67,9 +67,9 @@ export function registerBotsTopicSearchTool(
       let identity: string | undefined;
       let configuration: ReturnType<BotsResearchTopicSearchPort["configuration"]> | undefined;
       const check = () => {
-        if (signal.aborted) throw new Error("SONG_RESEARCH_CANCELLED");
+        if (signal.aborted) throw new Error("BOT_RESEARCH_CANCELLED");
         if (configuration && !port.configurationCurrent(configuration.revision))
-          throw new Error("SONG_RESEARCH_CHANGED");
+          throw new Error("BOT_RESEARCH_CHANGED");
       };
       const authorize = async () => {
         check();
@@ -78,14 +78,14 @@ export function registerBotsTopicSearchTool(
         const access = await publicPageWait(knowledge.resolveAccess(agentId), signal);
         check();
         if (!access || access.actor !== "agent" || access.agentId !== agentId)
-          throw new Error("SONG_RESEARCH_DENIED");
+          throw new Error("BOT_RESEARCH_DENIED");
         const result = await publicPageWait(
           knowledge.service.execute(access, { action: "snapshot", agentId }, signal),
           signal,
         );
         check();
         if (result.type !== "snapshot" || !result.snapshot.binding?.policy.research)
-          throw new Error("SONG_RESEARCH_DENIED");
+          throw new Error("BOT_RESEARCH_DENIED");
         const binding = result.snapshot.binding;
         const current = JSON.stringify([
           access.ownerId,
@@ -96,10 +96,10 @@ export function registerBotsTopicSearchTool(
           binding.policy,
           result.snapshot.generation,
         ]);
-        if (identity && identity !== current) throw new Error("SONG_RESEARCH_CHANGED");
+        if (identity && identity !== current) throw new Error("BOT_RESEARCH_CHANGED");
         identity = current;
         if (!(await publicPageWait(access.authorize(), signal)))
-          throw new Error("SONG_RESEARCH_DENIED");
+          throw new Error("BOT_RESEARCH_DENIED");
         check();
       };
       try {
@@ -109,7 +109,7 @@ export function registerBotsTopicSearchTool(
           port.beginOperation(agentId, signal).then((admitted) => {
             if (signal.aborted) {
               admitted.release();
-              throw new Error("SONG_RESEARCH_CANCELLED");
+              throw new Error("BOT_RESEARCH_CANCELLED");
             }
             lease = admitted;
             signal = AbortSignal.any([signal, admitted.signal]);
@@ -119,12 +119,12 @@ export function registerBotsTopicSearchTool(
         );
         await authorize();
         const parsed = schema.safeParse(input);
-        if (!parsed.success) throw new Error("SONG_RESEARCH_INVALID");
+        if (!parsed.success) throw new Error("BOT_RESEARCH_INVALID");
         configuration = port.configuration();
         check();
         const names = [...new Set(configuration.searchServers.map((server) => server.name))];
         const server = parsed.data.searchServer ?? (names.length === 1 ? names[0] : undefined);
-        if (!server || !names.includes(server)) throw new Error("SONG_RESEARCH_SEARCH_UNAVAILABLE");
+        if (!server || !names.includes(server)) throw new Error("BOT_RESEARCH_SEARCH_UNAVAILABLE");
         await authorize();
         const result = await publicPageWait(
           readParallelResearch(
@@ -156,11 +156,11 @@ export function registerBotsTopicSearchTool(
         };
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
-        let code = "SONG_RESEARCH_UNAVAILABLE";
-        if (signal.aborted) code = "SONG_RESEARCH_CANCELLED";
-        else if (/^SONG_RESEARCH_[A-Z_]+$/.test(message)) code = message;
-        else if (/^SONG_(?:KNOWLEDGE|RUNTIME)_(?:DENIED|PAUSED|CANCELLED)$/.test(message))
-          code = "SONG_RESEARCH_DENIED";
+        let code = "BOT_RESEARCH_UNAVAILABLE";
+        if (signal.aborted) code = "BOT_RESEARCH_CANCELLED";
+        else if (/^BOT_RESEARCH_[A-Z_]+$/.test(message)) code = message;
+        else if (/^BOT_(?:KNOWLEDGE|RUNTIME)_(?:DENIED|PAUSED|CANCELLED)$/.test(message))
+          code = "BOT_RESEARCH_DENIED";
         return {
           content: [{ type: "text", text: code }],
           structuredContent: { code },

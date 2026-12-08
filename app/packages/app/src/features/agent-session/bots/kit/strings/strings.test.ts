@@ -54,7 +54,7 @@ describe.each(Object.entries(LOCALES))("Bots strings in %s", (locale, table: Tab
     expect(same.length, `${locale} left in English: ${same.join(" | ")}`).toBeLessThanOrEqual(16);
   });
 
-  it("has no Song wording and no stray whitespace", () => {
+  it("has no Bot wording and no stray whitespace", () => {
     const banned = new RegExp(`\\b(${["So", "ngs?"].join("")}|${["mus", "ic"].join("")})\\b`, "i");
     for (const source of SOURCES) {
       const text = table[source] ?? "";
@@ -65,7 +65,7 @@ describe.each(Object.entries(LOCALES))("Bots strings in %s", (locale, table: Tab
 });
 
 describe("Bots strings: wording (R89)", () => {
-  it("has no Song wording in the English phrases", () => {
+  it("has no Bot wording in the English phrases", () => {
     const banned = new RegExp(`\\b${["So", "ngs?"].join("")}\\b`, "i");
     expect(SOURCES.filter((source) => banned.test(source))).toEqual([]);
   });

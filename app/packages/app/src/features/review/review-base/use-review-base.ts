@@ -4,9 +4,10 @@ import { reviewBaseScopeKey, type ReviewBaseScope } from "./model";
 import { useReviewBaseStore } from "./store";
 
 export function useReviewBaseSelection(scope: ReviewBaseScope) {
+  const { serverId, repositoryRoot, cwd, workspaceId } = scope;
   const scopeKey = useMemo(
-    () => reviewBaseScopeKey(scope),
-    [scope.serverId, scope.repositoryRoot, scope.cwd, scope.workspaceId],
+    () => reviewBaseScopeKey({ serverId, repositoryRoot, cwd, workspaceId }),
+    [serverId, repositoryRoot, cwd, workspaceId],
   );
   const selected = useReviewBaseStore((state) => state.selectedByScope[scopeKey] ?? null);
   const hydrated = useReviewBaseStore((state) => state.hydrated);

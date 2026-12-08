@@ -4,10 +4,10 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongKnowledgeCleanupPreview,
-  SongKnowledgeSnapshot,
-  SongSpecialistMemory,
-} from "@getpaseo/protocol/song-knowledge";
+  BotKnowledgeCleanupPreview,
+  BotKnowledgeSnapshot,
+  BotSpecialistMemory,
+} from "@getpaseo/protocol/bot-knowledge";
 import { BotsKnowledgeCleanup } from "./cleanup";
 import { MemoryConflict, MemoryConsent } from "./memory-notices";
 import type { BotsKnowledgeModel } from "./model";
@@ -53,7 +53,7 @@ async function mount(node: React.ReactNode) {
   return { container, render };
 }
 
-const memory = (patch: Partial<SongSpecialistMemory> = {}) =>
+const memory = (patch: Partial<BotSpecialistMemory> = {}) =>
   ({
     id: "m1",
     title: "Tone",
@@ -64,13 +64,13 @@ const memory = (patch: Partial<SongSpecialistMemory> = {}) =>
     origin: { method: "manual", agentId: "agent", createdAt: 1, dotId: "writer" },
     updatedAt: 1,
     ...patch,
-  }) as unknown as SongSpecialistMemory;
+  }) as unknown as BotSpecialistMemory;
 
 const target = { serverId: "host", agentId: "agent" } as Parameters<
   typeof BotsKnowledgeCleanup
 >[0]["target"];
 
-function preview(rows: SongSpecialistMemory[]): SongKnowledgeCleanupPreview {
+function preview(rows: BotSpecialistMemory[]): BotKnowledgeCleanupPreview {
   return {
     generation: 7,
     digest: "a".repeat(64),
@@ -79,10 +79,10 @@ function preview(rows: SongSpecialistMemory[]): SongKnowledgeCleanupPreview {
     captures: [],
     retainedPending: 2,
     retainedUnappliedSkills: 1,
-  } as SongKnowledgeCleanupPreview;
+  } as BotKnowledgeCleanupPreview;
 }
 
-function harness(result: SongKnowledgeCleanupPreview, answer: boolean) {
+function harness(result: BotKnowledgeCleanupPreview, answer: boolean) {
   const execute = vi.fn(async (request: { action: string }) =>
     request.action === "preview_cleanup"
       ? { type: "cleanup-preview", preview: result }
@@ -153,7 +153,7 @@ test("memory consent says in words whether memory is on and offers Turn on only 
       archive: [],
       memories: [],
       proposals: [],
-    }) as unknown as SongKnowledgeSnapshot;
+    }) as unknown as BotKnowledgeSnapshot;
   const view = await mount(
     <MemoryConsent snapshot={snapshot(false)} disabled={false} onTurnOn={onTurnOn} />,
   );

@@ -29,6 +29,8 @@ import {
 import { useBotSettingsPane } from "./use-bot-settings-pane";
 import { BotSettingsSwipeSurface } from "./settings-swipe";
 import { MascotChoiceProvider } from "./mascot-choice";
+import { NotificationAvatarCopies } from "./notification-avatar-copies";
+import { BotsSaveRecovery } from "./save-recovery";
 import { MascotStatusProvider } from "./mascot-status";
 import {
   LookPreferenceProvider,
@@ -104,12 +106,6 @@ function workspaceSaveLabel(status: DotsSnapshot["status"]): string {
   if (status === "saving") return "Saving…";
   if (status === "loading") return "Loading…";
   return "Changes need attention";
-}
-function workspaceSaveNotice(status: DotsSnapshot["status"], ready: boolean): string {
-  if (status === "conflict")
-    return "Bots changed in another window. Your edits are still here. Copy a backup before loading the saved version.";
-  if (ready) return "Could not save Bots. Your edits are still here. Retry or copy a backup.";
-  return "Could not load saved Bots. Existing data has been kept. Retry to load it.";
 }
 function useCloseDrawerOnEscape(enabled: boolean, close: () => void) {
   useEffect(() => {
@@ -845,7 +841,7 @@ export function DotsWorkspace({
           />
         ) : null,
       breadcrumb: destination ? (
-        <Text style={styles.breadcrumb} numberOfLines={1} testID="song-current-title">
+        <Text style={styles.breadcrumb} numberOfLines={1} testID="bot-current-title">
           {roomProject?.name.trim() || t(destination === "bots" ? "Bots" : "Projects")}
         </Text>
       ) : (
@@ -900,6 +896,7 @@ export function DotsWorkspace({
     <MascotChoiceProvider dots={data.dots}>
       <MascotStatusProvider dots={data.dots} chats={data.chats}>
         <PetLibraryHosts />
+        <NotificationAvatarCopies dots={data.dots} ready={ready} />
         <BotsHostSyncOwner repository={dotsRepository} />
         <BotPetHost
           dots={data.dots}
@@ -927,7 +924,7 @@ export function DotsWorkspace({
                 {header.status}
               </View>
             )}
-            <WorkspaceSaveRecovery
+            <BotsSaveRecovery
               snapshot={snapshot}
               retry={retry}
               copyBackup={copyBackup}
@@ -1023,9 +1020,31 @@ export function DotsWorkspace({
     </MascotChoiceProvider>
   );
   return (
-    <HostBotLookProvider host={lookHost} active={active}>
-      <LookPreferenceProvider preference={lookPreference}>
-        <BotMentionProvider router={mentionRouter}>{content}</BotMentionProvider>
+    <BotLookFrame
+      look={{ host: lookHost, active }}
+      preference={{ preference: lookPreference }}
+      mention={{ router: mentionRouter }}
+    >
+      {content}
+    </BotLookFrame>
+  );
+}
+
+function BotLookFrame({
+  look,
+  preference,
+  mention,
+  children,
+}: {
+  look: Omit<ComponentProps<typeof HostBotLookProvider>, "children">;
+  preference: Omit<ComponentProps<typeof LookPreferenceProvider>, "children">;
+  mention: Omit<ComponentProps<typeof BotMentionProvider>, "children">;
+  children: ReactNode;
+}) {
+  return (
+    <HostBotLookProvider {...look}>
+      <LookPreferenceProvider {...preference}>
+        <BotMentionProvider {...mention}>{children}</BotMentionProvider>
       </LookPreferenceProvider>
     </HostBotLookProvider>
   );
@@ -1356,7 +1375,7 @@ function WorkspaceMain({
     return (
       <View
         style={styles.main}
-        testID="song-restoring"
+        testID="bot-restoring"
         accessibilityRole="progressbar"
         accessibilityLabel={t("Opening conversation…")}
       >
@@ -1447,50 +1466,6 @@ function WorkspaceContent({
   );
 }
 
-function WorkspaceSaveRecovery({
-  snapshot,
-  retry,
-  copyBackup,
-  reloadSaved,
-}: {
-  snapshot: DotsSnapshot;
-  retry(): void;
-  copyBackup(): void;
-  reloadSaved(): void;
-}) {
-  const styles = useChordsStyles();
-  const { t } = useTranslation();
-  const { status, ready, code } = snapshot;
-  if (status !== "error" && status !== "conflict") return null;
-  return (
-    <View style={styles.notice}>
-      <Text accessibilityRole="alert" style={styles.error}>
-        {t(workspaceSaveNotice(status, ready))}
-      </Text>
-      <Text selectable style={styles.muted}>
-        {code}
-      </Text>
-      <View style={styles.row}>
-        {status !== "conflict" && (
-          <Button size="sm" variant="outline" onPress={retry}>
-            {t("Retry")}
-          </Button>
-        )}
-        {ready && (
-          <Button size="sm" variant="outline" onPress={copyBackup}>
-            {t("Copy all Bots data")}
-          </Button>
-        )}
-        {status === "conflict" && (
-          <Button size="sm" variant="outline" onPress={reloadSaved}>
-            {t("Load saved version")}
-          </Button>
-        )}
-      </View>
-    </View>
-  );
-}
-
 function WorkspaceBreadcrumb({ data }: { data: DotsData }) {
   const styles = useChordsStyles();
   const mobile = useIsCompactFormFactor();
@@ -1506,7 +1481,7 @@ function WorkspaceBreadcrumb({ data }: { data: DotsData }) {
       ? `${space?.name || t("Spaces")} / ${page?.title || t("Pages")}`
       : dotLabel;
   const title = (
-    <Text style={styles.breadcrumb} numberOfLines={1} testID="song-current-title">
+    <Text style={styles.breadcrumb} numberOfLines={1} testID="bot-current-title">
       {label}
     </Text>
   );

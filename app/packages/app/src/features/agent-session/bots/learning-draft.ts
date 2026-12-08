@@ -5,7 +5,7 @@ import type { BotsDraftPolicy } from "./draft-policy";
 import type { BotsKnowledgeTarget } from "./knowledge";
 
 export interface BotsLearningDraftPorts {
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   createId(): string;
   savePolicy(value: BotsDraftPolicy): Promise<void>;
   prepareCreation(draftId: string, dotId: string): Promise<void>;
@@ -29,7 +29,7 @@ export async function prepareBotsLearningDraft(
 ) {
   const { data, target, task } = input;
   const dot = data.dots.find((row) => row.id === target.dotId);
-  if (!dot || !hasBotsComposerTarget(data, target)) throw new Error("SONG_LEARNING_TARGET_CHANGED");
+  if (!dot || !hasBotsComposerTarget(data, target)) throw new Error("BOT_LEARNING_TARGET_CHANGED");
   if (data.chats.length >= 512) throw new Error("DOTS_CHAT_LIMIT");
   const authorized = new Set(authorizedSpaceIdsOf(dot));
   const spaces = data.spaces
@@ -40,14 +40,14 @@ export async function prepareBotsLearningDraft(
       spaceId: space.hostBinding!.spaceId ?? space.id,
       name: space.name,
     }));
-  if (!spaces.length) throw new Error("SONG_CREATION_HOST_LINK_REQUIRED");
+  if (!spaces.length) throw new Error("BOT_CREATION_HOST_LINK_REQUIRED");
   const defaultLocalSpaceId = spaces.some((space) => space.localId === dot.spaceId)
     ? dot.spaceId
     : null;
   const policy = { learning: true, memory: false, research: false, skillDelivery: false };
   const independent = { ...dot, modelBinding: null, profileBinding: null };
   const check = () => {
-    if (!ports.isCurrent()) throw new Error("SONG_LEARNING_TARGET_CHANGED");
+    if (!ports.isCurrent()) throw new Error("BOT_LEARNING_TARGET_CHANGED");
   };
   const step = async (operation: () => Promise<void>) => {
     check();
@@ -59,7 +59,7 @@ export async function prepareBotsLearningDraft(
     { dot: independent, task },
     {
       createId: ports.createId,
-      saveSong: () => step(ports.saveSong),
+      saveBot: () => step(ports.saveBot),
       preparePolicy: async (draftId) => {
         await step(() => ports.prepareCreation(draftId, dot.id));
         const snapshot: BotsDraftPolicy = {

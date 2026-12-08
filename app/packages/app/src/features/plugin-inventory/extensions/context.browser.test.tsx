@@ -16,9 +16,8 @@ vi.mock("lucide-react-native", async () => {
   const icon = await vi.importActual<{ default: React.ElementType }>(
     "lucide-react-native/icons/layers",
   );
-  // Provider icons resolve through this module too; keep the names they import.
-  const StubIcon = () => null;
-  return { Layers: icon.default, Bot: StubIcon, PackagePlus: StubIcon };
+  // Every other icon the host imports keeps the shared stand-in.
+  return { ...(await vi.importActual<object>("lucide-react-native")), Layers: icon.default };
 });
 vi.mock("react-native-svg", () => ({
   default: (props: Record<string, unknown>) => React.createElement("svg", props),

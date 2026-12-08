@@ -1,4 +1,4 @@
-import type { SongPage } from "@getpaseo/protocol/song-pages";
+import type { BotPage } from "@getpaseo/protocol/bot-pages";
 import type { Page } from "../model";
 
 const equal = (
@@ -7,7 +7,7 @@ const equal = (
 ) => a.title === b.title && a.content === b.content && a.parentId === b.parentId;
 export function classifyHostPage(
   local: Page | undefined,
-  remote: SongPage,
+  remote: BotPage,
   scope: { spaceId: string; serverId: string; hostSpaceId: string },
 ): "replace" | "unchanged" | "stale" | "conflict" {
   if (!local) return "replace";
@@ -28,9 +28,9 @@ export function classifyHostPage(
 /** Host revisions are immutable. An unchanged known revision needs metadata, not another full-content transfer. */
 export function reuseHostPageRevision(
   local: Page | undefined,
-  metadata: Omit<SongPage, "content">,
+  metadata: Omit<BotPage, "content">,
   scope: { spaceId: string; serverId: string; hostSpaceId: string },
-): SongPage | null {
+): BotPage | null {
   const base = local?.sharedBase;
   if (
     !local ||

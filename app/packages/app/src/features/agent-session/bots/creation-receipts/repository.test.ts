@@ -67,10 +67,10 @@ it("never replaces the same draft receipt with another host or agent", async () 
   const repository = createBotsCreationReceipts(storage);
   await repository.save(receipt);
   await expect(repository.save({ ...receipt, serverId: "other" })).rejects.toThrow(
-    "SONG_CREATION_RECEIPT_CONFLICT",
+    "BOT_CREATION_RECEIPT_CONFLICT",
   );
   await expect(repository.save({ ...receipt, agentId: "other" })).rejects.toThrow(
-    "SONG_CREATION_RECEIPT_CONFLICT",
+    "BOT_CREATION_RECEIPT_CONFLICT",
   );
   expect(repository.getState().pendingByDraftId.draft).toEqual(receipt);
 });

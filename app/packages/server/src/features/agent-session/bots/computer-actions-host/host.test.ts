@@ -64,7 +64,7 @@ function fixture(options: { bound?: boolean; recorded?: string } = {}) {
     },
   };
 }
-describe("Music computer host composition", () => {
+describe("Bot computer host composition", () => {
   it("projects canonical file/shell status without arguments, paths or output", () => {
     const event = canonicalComputerObservation(
       "agent",
@@ -119,7 +119,7 @@ describe("Music computer host composition", () => {
     f.host.service.dispose();
     f.pages.dispose();
   });
-  it("revoked Music callers never fall through to unrestricted raw browser tools", async () => {
+  it("revoked Bot callers never fall through to unrestricted raw browser tools", async () => {
     const f = fixture();
     f.revoke();
     expect(await f.host.tools.resolve("agent")).toBeNull();
@@ -137,7 +137,7 @@ describe("Music computer host composition", () => {
 
 const ownerAccess = { ownerId: "owner", actor: "owner" as const, authorize: async () => true };
 
-describe("the Owner's rules scope (Computer rules, SONG_COMPUTER_DENIED)", () => {
+describe("the Owner's rules scope (Computer rules, BOT_COMPUTER_DENIED)", () => {
   it("accepts a recorded Bot chat that has no Pages binding", async () => {
     const f = fixture({ bound: false, recorded: "dot" });
     expect(await f.host.rulesScope(ownerAccess, "agent")).toEqual({
@@ -183,9 +183,9 @@ describe("the Owner's rules scope (Computer rules, SONG_COMPUTER_DENIED)", () =>
     expect(await f.host.tools.isSpecialist("agent")).toBe(false);
     await expect(
       f.host.service.request(ownerAccess, { ...target, action: "status" }),
-    ).rejects.toThrow("SONG_COMPUTER_DENIED");
+    ).rejects.toThrow("BOT_COMPUTER_DENIED");
     expect(f.diagnose).toHaveBeenCalledWith({
-      code: "SONG_COMPUTER_DENIED",
+      code: "BOT_COMPUTER_DENIED",
       reason: "not_linked_to_this_computer",
       agentId: "agent",
     });

@@ -59,21 +59,21 @@ describe("When this Bot calls", () => {
     const view = render(<IncomingCallSettingField botId="writer" />);
     expect(view.getByText("When this Bot calls")).toBeTruthy();
     expect(view.getByTestId("selected").textContent).toBe("Don't ring");
-    expect(view.getByTestId("song-settings-incoming-call-off").textContent).toBe("Don't ring");
-    expect(view.getByTestId("song-settings-incoming-call-ring").textContent).toBe("Ring");
+    expect(view.getByTestId("bot-settings-incoming-call-off").textContent).toBe("Don't ring");
+    expect(view.getByTestId("bot-settings-incoming-call-ring").textContent).toBe("Ring");
     expect(view.getByText(/Rings on this device only while Amble is open/)).toBeTruthy();
   });
 
   it("rings for this Bot only, and Don't ring removes the saved choice", () => {
     const view = render(<IncomingCallSettingField botId="writer" />);
-    act(() => void fireEvent.click(view.getByTestId("song-settings-incoming-call-ring")));
+    act(() => void fireEvent.click(view.getByTestId("bot-settings-incoming-call-ring")));
     expect(useIncomingCallPrefsStore.getState().settings).toEqual({ writer: "ring" });
     expect(view.getByTestId("selected").textContent).toBe("Ring");
 
     const other = render(<IncomingCallSettingField botId="editor" />);
     expect(other.getAllByTestId("selected")[1]!.textContent).toBe("Don't ring");
 
-    act(() => void fireEvent.click(view.getAllByTestId("song-settings-incoming-call-off")[0]!));
+    act(() => void fireEvent.click(view.getAllByTestId("bot-settings-incoming-call-off")[0]!));
     expect(useIncomingCallPrefsStore.getState().settings).toEqual({});
   });
 

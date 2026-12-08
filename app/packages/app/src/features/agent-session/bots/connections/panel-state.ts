@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { SongConnectionAction } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionAction } from "@getpaseo/protocol/bot-connections";
 import {
   standingFailure,
   standingList,
@@ -112,7 +112,7 @@ export function useConnectionPresentation(
     if (isActive()) activity.current.ports.manageTools?.(target.serverId);
   }, [activity, isActive, target.serverId]);
   const continueConversation = useCallback(
-    (action: SongConnectionAction) => {
+    (action: BotConnectionAction) => {
       if (!isActive()) return;
       const revision = activity.current.revision;
       void activity.current.ports.continueConversation?.(target, action).catch(() => {
@@ -136,7 +136,7 @@ export function useConnectionPresentation(
       setTurningOff(null);
       if (result?.type === "snapshot") setStandingNote({ toolKey, kind: "off", code: "" });
       else {
-        const code = model.getSnapshot().error ?? "SONG_CONNECTIONS_UNAVAILABLE";
+        const code = model.getSnapshot().error ?? "BOT_CONNECTIONS_UNAVAILABLE";
         setStandingNote({ toolKey, kind: standingFailure(code), code });
       }
     },

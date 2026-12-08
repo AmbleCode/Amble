@@ -10,8 +10,8 @@
 // or run; a run waits for the last one to end; and a change whose outcome is unknown blocks the
 // next one until the routine's runs have been read again.
 import type { ScheduleSummary, StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import type { SongResponsibility } from "@getpaseo/protocol/song-responsibilities";
-import type { SongTracking } from "@getpaseo/protocol/song-tracking";
+import type { BotResponsibility } from "@getpaseo/protocol/bot-responsibilities";
+import type { BotTracking } from "@getpaseo/protocol/bot-tracking";
 import { isCheckInSchedule } from "../../check-ins/model";
 import { prepareBotsSchedule } from "../../amble-workflows/schedule-enrollment";
 import {
@@ -58,7 +58,7 @@ import {
   page,
   readBotsDocument,
   type BotsDocument,
-  type SongChat,
+  type BotChat,
 } from "./shared";
 
 /** The cadence in words, as a routine's row says when it runs. */
@@ -77,7 +77,7 @@ function advertises(host: SeamHost, feature: string): boolean {
   return features?.[feature] === true;
 }
 
-function conversationOf(chat: SongChat | undefined, agentId: string | null) {
+function conversationOf(chat: BotChat | undefined, agentId: string | null) {
   return {
     id: chat?.draftId ?? agentId ?? "",
     name: chat?.title ?? null,
@@ -114,7 +114,7 @@ function routineOf(
 }
 
 /** The chats on this host that have started, one per agent: where responsibilities and pages live. */
-function startedChats(document: BotsDocument, host: SeamHost): SongChat[] {
+function startedChats(document: BotsDocument, host: SeamHost): BotChat[] {
   const seen = new Set<string>();
   return document.chats.filter((chat) => {
     if (chat.serverId !== host.serverId || !chat.workspaceId || !chat.agentId) return false;
@@ -125,9 +125,9 @@ function startedChats(document: BotsDocument, host: SeamHost): SongChat[] {
 }
 
 function responsibilityRow(
-  chat: SongChat,
+  chat: BotChat,
   id: string,
-  record: SongResponsibility | null,
+  record: BotResponsibility | null,
   active: boolean,
 ): Routine {
   const agentId = chat.agentId ?? null;
@@ -152,9 +152,9 @@ function responsibilityRow(
 
 /** The readable record in an owner's answer to a snapshot of one record. */
 function recordOf(
-  answer: { type: string; records?: SongResponsibility[]; record?: SongResponsibility | null },
+  answer: { type: string; records?: BotResponsibility[]; record?: BotResponsibility | null },
   id: string,
-): SongResponsibility | undefined {
+): BotResponsibility | undefined {
   if (answer.type === "snapshot") return answer.records?.find((entry) => entry.id === id);
   return answer.type === "responsibility" ? (answer.record ?? undefined) : undefined;
 }
@@ -168,8 +168,8 @@ async function readResponsibilities(
   host: SeamHost,
   document: BotsDocument,
 ): Promise<{ row: Routine; scheduleId: string | null }[]> {
-  if (!advertises(host, "songResponsibilities")) return [];
-  const read = async (chat: SongChat) => {
+  if (!advertises(host, "botResponsibilities")) return [];
+  const read = async (chat: BotChat) => {
     const target = {
       dotId: chat.dotId,
       serverId: host.serverId,
@@ -178,7 +178,7 @@ async function readResponsibilities(
     };
     try {
       const controls = await askHost(
-        (client) => client.songResponsibilities({ action: "control_snapshot", target }),
+        (client) => client.botResponsibilities({ action: "control_snapshot", target }),
         host,
       );
       if (controls.type !== "controls") return [];
@@ -191,7 +191,7 @@ async function readResponsibilities(
           try {
             const answer = await askHost(
               (client) =>
-                client.songResponsibilities({ action: "snapshot", target, recordId: control.id }),
+                client.botResponsibilities({ action: "snapshot", target, recordId: control.id }),
               host,
             );
             const record = recordOf(answer, control.id);
@@ -211,7 +211,7 @@ async function readResponsibilities(
   return (await Promise.all(startedChats(document, host).map(read))).flat();
 }
 
-function trackedPageRow(chat: SongChat, tracking: SongTracking): Routine {
+function trackedPageRow(chat: BotChat, tracking: BotTracking): Routine {
   const minutes = tracking.intervalMinutes;
   return {
     id: `${TRACKED_PAGE_PREFIX}${tracking.id}`,
@@ -232,12 +232,12 @@ function trackedPageRow(chat: SongChat, tracking: SongTracking): Routine {
 
 /** Pages a Bot's agent watches, read with the panel's own list request. */
 async function readTrackedPages(host: SeamHost, document: BotsDocument): Promise<Routine[]> {
-  if (!advertises(host, "songTracking")) return [];
-  const read = async (chat: SongChat) => {
+  if (!advertises(host, "botTracking")) return [];
+  const read = async (chat: BotChat) => {
     const agentId = chat.agentId ?? "";
     try {
       const answer = await askHost(
-        (client) => client.songTracking({ action: "list", botId: agentId }),
+        (client) => client.botTracking({ action: "list", botId: agentId }),
         host,
       );
       if (answer.type !== "list") return [];
@@ -334,7 +334,7 @@ export async function listRoutineRuns(
   return { runs: items, nextCursor };
 }
 
-const OUTCOME_UNKNOWN = "SONG_SCHEDULE_OUTCOME_UNKNOWN";
+const OUTCOME_UNKNOWN = "BOT_SCHEDULE_OUTCOME_UNKNOWN";
 
 /** The key Amble's schedule controls use for a schedule on the bound computer. */
 function scheduleKey(routineId: string, host: SeamHost = requireHost()): string {
@@ -345,7 +345,7 @@ function scheduleKey(routineId: string, host: SeamHost = requireHost()): string 
  * Registers a Bot's chat with the host's Bots runtime before a routine is made, resumed or run,
  * after checking the chat's agent is still the one saved, exactly as Amble's schedule form does.
  */
-async function enrollChat(chat: SongChat, host: SeamHost): Promise<void> {
+async function enrollChat(chat: BotChat, host: SeamHost): Promise<void> {
   const agentId = chatAgentOnHost(chat, host);
   if (!chat.workspaceId) {
     throw new ApiError("This chat has not started yet.", 404, "CONVERSATION_NOT_STARTED");
@@ -374,7 +374,7 @@ async function enrollChat(chat: SongChat, host: SeamHost): Promise<void> {
 async function routineTarget(
   routineId: string,
   host: SeamHost,
-): Promise<{ schedule: StoredSchedule; chat: SongChat; document: BotsDocument }> {
+): Promise<{ schedule: StoredSchedule; chat: BotChat; document: BotsDocument }> {
   const [{ document }, inspected] = await Promise.all([
     readBotsDocument(host),
     askHost((client) => client.scheduleInspect({ id: routineId }), host),
@@ -459,7 +459,7 @@ export async function createRoutine(
     host,
   );
   if (!created.schedule) {
-    throw new ApiError(created.error ?? "The routine was not made.", 400, "SONG_SCHEDULE_REFUSED");
+    throw new ApiError(created.error ?? "The routine was not made.", 400, "BOT_SCHEDULE_REFUSED");
   }
   return { routine: routineOf(created.schedule, request.botId, document) };
 }
@@ -532,7 +532,7 @@ export async function runRoutine(
   refuseWhileUncertain(routineId, host);
   const { schedule, chat } = await routineTarget(routineId, host);
   if (schedule.runs.some((run) => run.status === "running" && !run.endedAt)) {
-    throw new ApiError("This routine is still running.", 409, "SONG_SCHEDULE_STILL_RUNNING");
+    throw new ApiError("This routine is still running.", 409, "BOT_SCHEDULE_STILL_RUNNING");
   }
   await enrollChat(chat, host);
   const result = await changeRoutine(

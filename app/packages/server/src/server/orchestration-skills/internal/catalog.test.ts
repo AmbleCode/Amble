@@ -80,8 +80,15 @@ async function fixture() {
     agentsDir: path.join(root, "agents"),
     claudeDir: path.join(root, "claude"),
     codexDir: path.join(root, "codex"),
+    installDirs: [path.join(root, "agents"), path.join(root, "claude")],
   };
-  for (const directory of Object.values(targets)) await mkdir(directory);
+  for (const directory of [
+    targets.sourceDir,
+    targets.agentsDir,
+    targets.claudeDir,
+    targets.codexDir,
+  ])
+    await mkdir(directory);
   await mkdir(path.join(targets.sourceDir, "amble-help"));
   await writeFile(
     path.join(targets.sourceDir, "amble-help", "SKILL.md"),

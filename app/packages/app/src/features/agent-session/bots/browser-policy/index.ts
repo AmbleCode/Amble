@@ -1,4 +1,4 @@
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 
 /**
  * Bots only browse in Amble's built-in Chromium (owner decision 2026-11-21). The optional "use my
@@ -8,5 +8,5 @@ import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
 export function usesBuiltInBrowserOnly(
   agent: { labels?: Record<string, string> | null } | null | undefined,
 ): boolean {
-  return Boolean(agent?.labels && readSongAgentDescriptor(agent.labels));
+  return Boolean(agent?.labels && readBotAgentDescriptor(agent.labels));
 }

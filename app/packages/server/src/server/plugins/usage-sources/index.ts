@@ -38,6 +38,8 @@ export interface UsageSource {
   resets?: UsageResetProvider;
   /** Provider IDs associated with this source, used for default visibility and scoped host discovery. */
   providers?: readonly string[];
+  /** "manual" fetches only on an explicit refresh; absent means "automatic". */
+  refresh?: "automatic" | "manual";
   discover(scope: UsageScope): Promise<unknown>;
   fetch(input: unknown): Promise<unknown>;
 }
@@ -94,18 +96,14 @@ interface MergeReportsOptions {
 /** Usage an agent's provider saw while working, in a usage source's canonical shapes. */
 export interface UsageObservation {
   sourceId: string;
-  /** Empty when usage moved by an unknown amount: the account's report is refetched instead. */
   windows: UsageWindow[];
   balances?: UsageBalance[];
   planLabel?: string;
 }
 
 // A failed fetch is retried sooner than a successful one is refreshed, doubling up to the TTL.
-// A source that was told to wait (Claude's 429 Retry-After) answers from its own wait until then,
-// so these retries never reach the vendor early.
+// A failure with `retryAt` is not retried before then.
 const ERROR_RETRY_MS = 30_000;
-// Refetches an observation asks for, at most this often per report.
-const OBSERVED_REFETCH_INTERVAL_MS = 60_000;
 
 export interface ListUsageReportsOptions {
   forceRefresh?: boolean;
@@ -121,7 +119,7 @@ const RATE_LIMIT_MAX_WAIT_MS = 24 * 3_600_000;
 const RATE_LIMIT_UNITS_MS: Record<string, number> = { s: 1_000, m: 60_000, h: 3_600_000 };
 
 /** How long a rate-limited account must be left alone; undefined when it was not limited. */
-export function rateLimitWaitMs(report: UsageReport): number | undefined {
+export function rateLimitWaitMs(report: UsageReportEntry["report"]): number | undefined {
   if (report.status === "unavailable")
     return report.problem.kind === "rejected" && report.problem.status === 429
       ? RATE_LIMIT_MIN_WAIT_MS
@@ -142,8 +140,10 @@ interface CachedUsage {
 
 /**
  * Groups discovered logins by account and caches their usage for five minutes (failures for
- * less). Usage an agent observes while working is merged into the cached report of its account
- * and announced to subscribers.
+ * less, or until the `retryAt` the source gave). Usage an agent observes while working is merged
+ * into the cached report of its account and announced to subscribers; it never fetches. A manual
+ * source is fetched only by `forceRefresh`, and its result answers every other request until the
+ * next one.
  */
 export class UsageSourceRegistry {
   private readonly sources = new Map<string, UsageSource>();
@@ -164,11 +164,6 @@ export class UsageSourceRegistry {
   private readonly observedAgents = new Map<
     string,
     { sessionKey: string; reports: Promise<Map<string, KnownReport>> }
-  >();
-  private readonly observedRefetchAt = new Map<string, number>();
-  private readonly observedRefetchTimers = new Map<
-    string,
-    { timer: ReturnType<typeof setTimeout>; known: KnownReport }
   >();
 
   constructor(
@@ -202,12 +197,6 @@ export class UsageSourceRegistry {
     deletePrefixed(this.successful, prefix);
     deletePrefixed(this.pending, prefix);
     deletePrefixed(this.failures, prefix);
-    deletePrefixed(this.observedRefetchAt, prefix);
-    for (const [key, entry] of this.observedRefetchTimers) {
-      if (!key.startsWith(prefix)) continue;
-      clearTimeout(entry.timer);
-      this.observedRefetchTimers.delete(key);
-    }
     this.observedAgents.clear();
   }
 
@@ -221,28 +210,21 @@ export class UsageSourceRegistry {
    * Merges usage an agent observed into the cached reports of the account it runs under, and
    * announces each one changed. Windows the observation does not name (per-model weekly limits)
    * keep their fetched values, and the cache keeps its fetch time, so the next refresh still
-   * fetches them. With no values, or no successful report to merge into, the report is refetched
-   * instead, at most once a minute. With no app listening, only reports a client already listed
-   * take the observation: nothing is discovered or fetched, so a busy host doesn't spend the
-   * vendor's rate limit in the background.
+   * fetches them. An observation carries data only: it never fetches, so an agent's work never
+   * spends the vendor's rate limit. With no successful report to merge into, it changes nothing.
+   * With no app listening, only reports a client already listed take the observation.
    */
   async observeUsage(agentId: string, observation: UsageObservation): Promise<void> {
-    const listening = this.listeners.size > 0;
-    const reports = listening
-      ? await this.observedReports(agentId)
-      : (this.byAgent.get(agentId) ?? new Map<string, KnownReport>());
-    const hasData =
-      observation.windows.length > 0 ||
-      (observation.balances?.length ?? 0) > 0 ||
-      observation.planLabel !== undefined;
+    const reports =
+      this.listeners.size > 0
+        ? await this.observedReports(agentId)
+        : (this.byAgent.get(agentId) ?? new Map<string, KnownReport>());
     for (const [id, report] of reports) {
       if (
-        report.source.id !== observation.sourceId ||
-        this.sources.get(report.source.id) !== report.source
+        report.source.id === observation.sourceId &&
+        this.sources.get(report.source.id) === report.source
       )
-        continue;
-      if (hasData && this.mergeObservation(id, observation)) continue;
-      if (listening) this.refetchObserved(id, this.known.get(id) ?? report);
+        this.mergeObservation(id, observation);
     }
   }
 
@@ -269,9 +251,7 @@ export class UsageSourceRegistry {
     return reports;
   }
 
-  /** Whether any cached report of the account took the observed values. */
-  private mergeObservation(id: string, observation: UsageObservation): boolean {
-    let merged = false;
+  private mergeObservation(id: string, observation: UsageObservation): void {
     for (const [cacheKey, cached] of this.cache) {
       const { entry } = cached;
       if (entry.id !== id || entry.report.status !== "available") continue;
@@ -279,50 +259,10 @@ export class UsageSourceRegistry {
       if (!report) continue;
       const at = new Date(this.now()).toISOString();
       const next: UsageReportEntry = { ...entry, fetchedAt: at, successfulAt: at, report };
-      this.cache.set(cacheKey, { at: cached.at, entry: next });
+      this.cache.set(cacheKey, { ...cached, entry: next });
       this.successful.set(cacheKey, { fetchedAt: at, report });
       this.announce(next);
-      merged = true;
     }
-    return merged;
-  }
-
-  private refetchObserved(id: string, known: KnownReport): void {
-    const last = this.observedRefetchAt.get(id);
-    const now = this.now();
-    const remaining = last === undefined ? 0 : OBSERVED_REFETCH_INTERVAL_MS - (now - last);
-    if (remaining > 0) {
-      const existing = this.observedRefetchTimers.get(id);
-      if (existing) {
-        existing.known = known;
-        return;
-      }
-      const pending = {
-        known,
-        timer: setTimeout(() => {
-          this.observedRefetchTimers.delete(id);
-          if (
-            this.listeners.size === 0 ||
-            this.sources.get(pending.known.source.id) !== pending.known.source
-          ) {
-            return;
-          }
-          this.refetchObserved(id, this.known.get(id) ?? pending.known);
-        }, remaining),
-      };
-      pending.timer.unref?.();
-      this.observedRefetchTimers.set(id, pending);
-      return;
-    }
-    const existing = this.observedRefetchTimers.get(id);
-    if (existing) {
-      clearTimeout(existing.timer);
-      this.observedRefetchTimers.delete(id);
-    }
-    this.observedRefetchAt.set(id, now);
-    void this.fetchId(id, known, true)
-      .then((entry) => this.announce(presentReport({ entry, known })))
-      .catch((error) => this.logger.warn({ err: error }, "Observed usage refetch failed"));
   }
 
   private announce(entry: UsageReportEntry): void {
@@ -693,7 +633,7 @@ export class UsageSourceRegistry {
   private activeCacheKeys(): Set<string> {
     return new Set(
       [this.known, this.defaults, ...this.byAgent.values()].flatMap((reports) =>
-        [...reports].map(([id, report]) => cacheIdentity(id, report)),
+        [...reports].map(([id, report]) => resultKey(id, report)),
       ),
     );
   }
@@ -863,18 +803,25 @@ export class UsageSourceRegistry {
             reports[0]!.fetchedAt,
           )
         : new Date(this.now()).toISOString(),
-      providers: reports.map((entry) => ({
-        providerId: entry.sourceId,
-        displayName: entry.account.label
-          ? `${entry.sourceLabel} (${entry.account.label})`
-          : entry.sourceLabel,
-        status: entry.report.status,
-        planLabel: entry.report.status === "available" ? (entry.report.planLabel ?? null) : null,
-        windows: entry.report.status === "available" ? entry.report.windows : [],
-        balances: entry.report.status === "available" ? (entry.report.balances ?? []) : [],
-        details: entry.report.status === "available" ? (entry.report.details ?? []) : [],
-        error: legacyError(entry.report, this.now()),
-      })),
+      providers: reports.flatMap((entry) => {
+        // COMPAT(providerUsageList): the legacy list has no status for a report nobody fetched.
+        if (entry.report.status === "not_fetched") return [];
+        return [
+          {
+            providerId: entry.sourceId,
+            displayName: entry.account.label
+              ? `${entry.sourceLabel} (${entry.account.label})`
+              : entry.sourceLabel,
+            status: entry.report.status,
+            planLabel:
+              entry.report.status === "available" ? (entry.report.planLabel ?? null) : null,
+            windows: entry.report.status === "available" ? entry.report.windows : [],
+            balances: entry.report.status === "available" ? (entry.report.balances ?? []) : [],
+            details: entry.report.status === "available" ? (entry.report.details ?? []) : [],
+            error: legacyError(entry.report, this.now()),
+          },
+        ];
+      }),
     };
   }
 
@@ -892,19 +839,24 @@ export class UsageSourceRegistry {
   ): boolean {
     const now = this.now();
     if (cached.retryAt !== undefined && now < cached.retryAt) return true;
-    if (!forceRefresh) return now - cached.at < this.freshFor(cacheKey, cached.entry);
+    if (!forceRefresh)
+      return (
+        now - cached.at <
+        this.freshFor(cacheKey, cached.entry, this.sources.get(cached.entry.sourceId))
+      );
     // A failure is never held against a forced refresh: the person may just have fixed it.
     return cached.entry.report.status === "available" && now - cached.at < this.forcedMinIntervalMs;
   }
 
   private fetchId(id: string, known: KnownReport, forceRefresh = false): Promise<UsageReportEntry> {
-    // Account identity groups cards; the ordered login set identifies a fetch result.
-    const cacheKey = cacheIdentity(id, known);
+    const cacheKey = resultKey(id, known);
     const cached = this.cache.get(cacheKey);
     if (cached && this.answersWithoutFetch(cacheKey, cached, forceRefresh))
       return Promise.resolve(cached.entry);
     const pending = this.pending.get(cacheKey);
     if (pending) return pending;
+    if (!forceRefresh && known.source.refresh === "manual")
+      return Promise.resolve(this.notFetched(id, known));
     const request = (async () => {
       const fetchedAt = new Date(this.now()).toISOString();
       const outcome = await this.fetchWithFallback(known);
@@ -936,7 +888,7 @@ export class UsageSourceRegistry {
         if (entry.report.status === "error")
           this.failures.set(cacheKey, (this.failures.get(cacheKey) ?? 0) + 1);
         else this.failures.delete(cacheKey);
-        this.writeCache(cacheKey, entry);
+        this.writeCache(cacheKey, entry, known.source);
       }
       return entry;
     })();
@@ -947,17 +899,52 @@ export class UsageSourceRegistry {
     return request;
   }
 
-  /** How long a cached entry answers: the TTL, or a backoff from 30s after consecutive errors. */
-  private freshFor(cacheKey: string, entry: UsageReportEntry): number {
+  /** A manual source's report before the user first refreshes it. */
+  private notFetched(id: string, known: KnownReport): UsageReportEntry {
+    return {
+      id,
+      sourceId: known.source.id,
+      sourceLabel: known.source.label,
+      icon: known.source.icon,
+      account: { label: known.label },
+      fetchedAt: new Date(this.now()).toISOString(),
+      report: { status: "not_fetched" },
+    };
+  }
+
+  /**
+   * How long a cached entry answers: the TTL, or a backoff from 30s after consecutive errors,
+   * extended to an error's `retryAt`. With several failed logins, the first one that may succeed
+   * decides. A manual source's entry answers until the next explicit refresh.
+   */
+  private freshFor(cacheKey: string, entry: UsageReportEntry, source?: UsageSource): number {
+    if (source?.refresh === "manual") return Number.POSITIVE_INFINITY;
     if (entry.report.status !== "error") return this.ttlMs;
     const failures = Math.max(1, this.failures.get(cacheKey) ?? 1);
-    return Math.min(this.ttlMs, ERROR_RETRY_MS * 2 ** (failures - 1));
+    const backoff = Math.min(this.ttlMs, ERROR_RETRY_MS * 2 ** (failures - 1));
+    const now = this.now();
+    const reports = entry.loginErrors?.map((login) => login.report) ?? [entry.report];
+    return Math.min(
+      ...reports.map((report) => {
+        if (report.status !== "error") return this.ttlMs;
+        const retryAt = report.retryAt === undefined ? Number.NaN : Date.parse(report.retryAt);
+        return Number.isNaN(retryAt) ? backoff : Math.max(backoff, retryAt - now);
+      }),
+    );
   }
 
   // Expired entries stay until their account goes: they answer while the next fetch runs.
-  private writeCache(id: string, entry: UsageReportEntry): void {
+  private writeCache(id: string, entry: UsageReportEntry, _source?: UsageSource): void {
     const at = this.now();
-    const wait = rateLimitWaitMs(entry.report);
+    // A source that gives an absolute `retryAt` owns the deadline; deriving a fresh
+    // relative wait from the same stale message would push it forward on every retry.
+    const declared =
+      entry.report.status === "error" && entry.report.retryAt !== undefined
+        ? Date.parse(entry.report.retryAt)
+        : Number.NaN;
+    const wait = Number.isNaN(declared)
+      ? rateLimitWaitMs(entry.report)
+      : Math.max(0, declared - at);
     this.cache.set(id, { at, entry, ...(wait === undefined ? {} : { retryAt: at + wait }) });
   }
 
@@ -1148,6 +1135,14 @@ function canonicalJson(value: unknown): string {
   );
 }
 
+// Account identity groups cards; the ordered login set identifies a fetch result. A manual
+// result belongs to the account: the user refreshed that card, and agents that join or leave the
+// account change its logins without making the result stale.
+function resultKey(id: string, known: KnownReport): string {
+  if (known.source.refresh === "manual") return id;
+  return cacheIdentity(id, known);
+}
+
 function cacheIdentity(id: string, known: KnownReport): string {
   return `${id}:${createHash("sha256")
     .update(canonicalJson(known.logins.map((login) => login.input)))
@@ -1161,6 +1156,7 @@ function presentReport({ entry, known }: PresentReportOptions): UsageReportEntry
     sourceLabel: known.source.label,
     icon: known.source.icon,
     account: { label: known.label },
+    ...(known.source.refresh === "manual" ? { refresh: "manual" as const } : {}),
     ...(entry.loginErrors
       ? {
           // Errors are emitted only when every ordered login failed, so positions match inputs.

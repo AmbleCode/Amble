@@ -14,7 +14,7 @@ import {
 } from "./host-capabilities";
 import { generateDraftId } from "@/stores/draft-keys";
 
-const STORAGE_KEY = "amble-song-runtime-v1";
+const STORAGE_KEY = "amble-bot-runtime-v1";
 // ADR-0108: the owner approves agent-prepared changes here, per computer.
 const approvalPorts = { supported: supportsBotsOwnerApprovals, request: requestBotsOwnerApprovals };
 /** Device intent survives reconnect; only host acknowledgements describe enforced pause. */
@@ -59,7 +59,7 @@ export function BotsRuntimeSettings({
               // Report that specific pre-request reason rather than a generic
               // failure so the person can see why nothing was written.
               throw new BotsRuntimePreflightError(
-                error instanceof Error ? error.message : "SONG_RUNTIME_UNAVAILABLE",
+                error instanceof Error ? error.message : "BOT_RUNTIME_UNAVAILABLE",
               );
             }
           }

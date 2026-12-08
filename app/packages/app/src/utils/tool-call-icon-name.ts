@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ToolCallDetail, ToolCallIconName } from "@getpaseo/protocol/agent-types";
 import { isPaseoToolName } from "@getpaseo/protocol/tool-name-normalization";
 
@@ -30,6 +31,10 @@ export function resolveToolCallIconName(toolName: string, detail?: ToolCallDetai
   }
   if (lowerName === "speak") {
     return "mic_vocal";
+  }
+  // A Bot asking the person to look at and act in the page it is driving.
+  if (/(?:^|__|[.:/])request_browser_help$/.test(lowerName)) {
+    return "eye";
   }
   if (isPaseoToolName(lowerName)) {
     return "paseo";

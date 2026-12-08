@@ -66,9 +66,11 @@ export function DeferredContent({
     void loadOnce(load).then(
       (Component) => {
         if (active) setState({ kind: "ready", Component });
+        return undefined;
       },
       () => {
         if (active) setState({ kind: "failed" });
+        return undefined;
       },
     );
     return () => {

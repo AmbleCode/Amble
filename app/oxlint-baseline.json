@@ -1,0 +1,1442 @@
+{
+  "version": 1,
+  "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
+  "oxlint": "1.61.0",
+  "total": 852,
+  "files": {
+    "extensions/amble-design/client/comments/bridge-protocol.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/comments/comments-panel.tsx": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/amble-design/client/create/preset-picker.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/gallery/gallery.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/gallery/thumbnail-queue.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "extensions/amble-design/client/gallery/thumbnail.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/revisions/revision-stage.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/state/session.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/studio/header.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/studio/studio.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/system/system-panel.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/client/ui/controls.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/shared/a11y.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/amble-design/shared/deck.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/amble-design/shared/design-md.ts": {
+      "eslint(complexity)": 3
+    },
+    "extensions/amble-design/shared/design-tokens.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/amble-design/shared/direct-edit.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/amble-design/shared/html-to-markdown.ts": {
+      "eslint(complexity)": 3
+    },
+    "extensions/amble-design/shared/html-tree.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/amble-design/shared/line-diff.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/amble-design/shared/pptx.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "extensions/amble-design/shared/tweaks.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/amble-notebooks/client/index.tsx": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/amble-notebooks/client/view.tsx": {
+      "eslint(complexity)": 1,
+      "eslint(max-nested-callbacks)": 1,
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/amble-organization/client/screen.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/audio/offline.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/audio/waveform.tsx": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/video-editor/client/captions/auto-captions.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/composition.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/export/dialog-model.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/export/fast-export.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/export/mp4-export.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "extensions/video-editor/client/export/mp4-muxer.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "extensions/video-editor/client/export/render-export.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/format.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/inspector/animate.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/inspector/audio.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/inspector/clip-draft.ts": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/video-editor/client/inspector/shape.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/inspector/style-controls.tsx": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/video-editor/client/layout/preview.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/layout/shell.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/layout/topbar.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/media/recorder.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/media/webm-duration.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/preview/handles.tsx": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/preview/use-preview.ts": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "extensions/video-editor/client/render/shapes.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/client/render/text-layout.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/color-math.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/editor.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/export-options.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/features/audio.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/video-editor/shared/features/master-audio.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/features/registry.test.ts": {
+      "eslint(max-nested-callbacks)": 3
+    },
+    "extensions/video-editor/shared/features/shapes.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/features/silence.test.ts": {
+      "eslint(max-nested-callbacks)": 10
+    },
+    "extensions/video-editor/shared/features/stream-e.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "extensions/video-editor/shared/features/svg.ts": {
+      "eslint(complexity)": 2
+    },
+    "extensions/video-editor/shared/features/text-animation.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/features/text.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/features/tracks.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "extensions/video-editor/shared/features/transition.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/package.ts": {
+      "eslint(complexity)": 1
+    },
+    "extensions/video-editor/shared/zip.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/e2e/browser/files-git-status.spec.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/app/e2e/browser/provider-toggle-remote-load.spec.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/app/e2e/browser/publish-acceptance.spec.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/e2e/browser/structured-review.spec.ts": {
+      "eslint(max-nested-callbacks)": 4
+    },
+    "packages/app/e2e/support/helpers/e2e-worker.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/e2e/support/helpers/usage-reports.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/e2e/support/helpers/workspace.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/add-project-flow/index.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/agent-skills/catalog-view.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/agent-skills/marketplace/detail.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/agent-skills/marketplace/skill-card.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/app/shared-app.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/adaptive-modal-sheet.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/context-window-details.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/context-window-meter.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/file-explorer-pane.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/hosts/computer-selector.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/import-session-sheet.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/markdown/link-text.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/message.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/components/model-browser.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/question-form-card.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/schedules/cadence-editor.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/schedules/schedule-form-sheet.tsx": {
+      "eslint(complexity)": 1,
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/schedules/schedule-templates.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/settings/search-select.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/settings/settings-disclosure.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/sidebar/project-group-header-row.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/components/sidebar/sidebar-header-row.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/ui/button.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/components/ui/combobox.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/composer/agent-controls/index.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/composer/index.tsx": {
+      "eslint(complexity)": 1,
+      "eslint-plugin-react-hooks(exhaustive-deps)": 3
+    },
+    "packages/app/src/composer/queue-actions/index.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/composer/queue-pill.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/composer/send-behavior/index.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/composer/side-answer-card.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/desktop/browser/pane/index.electron.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/account-billing/account/computer-picker/tile.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/account-billing/account/index.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/account-billing/account/oauth-redirect.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/account-billing/subscriptions/controller.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/account-billing/subscriptions/section.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/agent-session/agent-artifacts/composer-pill.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/agent-artifacts/upload-audio-player.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/agent-artifacts/upload-viewer.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/agent-artifacts/view.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/agent-intake/agent-intake-form.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/bots/agent-discovery/host-directory.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/computer/cloud-desktop.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/computer/computer-pane.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/bots/computer/live-browser.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/bots/computer/rules-editor.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/agent-session/bots/conversation-export-control.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/conversation-export.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/conversation-header-controls.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/conversation-panel.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/host-sync/controller.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/knowledge/learning.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/knowledge/panel.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/agent-session/bots/owner-approvals/approval-card.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/pets/host-pets-store.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/agent-session/bots/runtime/persona.tsx": {
+      "eslint(complexity)": 1,
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/bots/screen.tsx": {
+      "eslint(complexity)": 1,
+      "eslint-plugin-react-hooks(exhaustive-deps)": 2
+    },
+    "packages/app/src/features/agent-session/bots/space-workspace.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/agent-session/bots/workspace.tsx": {
+      "eslint(complexity)": 1,
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-bridge.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-cookies.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-http.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-rendered-bridge.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-rtc-viewer.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-rtc-viewer.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/app-development/app-preview/hosted-websocket.ts": {
+      "eslint(complexity)": 4
+    },
+    "packages/app/src/features/app-development/app-preview/mobile-development.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/native-preview-toolbar.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/app-development/app-preview/rtc-host-bridge.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/app-development/vscode-studio/composition/root-adapter.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/chat-agents/channel-agent/settings-section.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/chat-agents/channel-agent/setup-model.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/cloud/cloud-workspaces/model.test.ts": {
+      "eslint(max-nested-callbacks)": 12
+    },
+    "packages/app/src/features/cloud/temporary-containers/container-row.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/cloud/temporary-containers/page.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/connections/connectors/sheet.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/connections/direct-provider-connections/key-form.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/connections/direct-provider-connections/section.tsx": {
+      "eslint(complexity)": 1,
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/connections/service-connections/page.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/conversations/context-handoff/notice.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/conversations/hosted-conversation-shares/index.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/conversations/recent-prompts/picker.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/cross-host/cross-host-orchestration/agent-permission-response.test.ts": {
+      "eslint(max-nested-callbacks)": 3
+    },
+    "packages/app/src/features/cross-host/cross-host-orchestration/agent-permission-response.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/cross-host/orchestrate/mode-picker.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/diagnostics/error-history/error-history-section.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/diagnostics/render-resilience/diagram-load-retry.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/diagnostics/render-resilience/lightbox-failure.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/diagnostics/script-diagnostics/output.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/events-and-schedules/live-wire/panel.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/file-previews/archive-preview/tree.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/file-previews/chat-media-viewer/viewer.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/file-previews/local-video-preview/controls.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/file-previews/spreadsheet-preview/layout-view.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/file-previews/spreadsheet-preview/viewer.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/host-presence/hosts/host-connection-card.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/manager-suite/manager/task-detail.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mcp/mcp-servers/form-model.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/mcp/mcp-servers/paste-parser.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/mcp/mcp-servers/server-sheet.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mcp/mcp-servers/tools-list.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/app-launcher/folder-sheet.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/app-launcher/group-tile.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/app-launcher/mobile-target-picker.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/app-launcher/tile.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/client-preview/app-stream-viewer.tsx": {
+      "eslint(max-nested-callbacks)": 4,
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "packages/app/src/features/mobile-viewer/client-preview/section.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/mobile-viewer/client-preview/shared-app-tile.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/client-preview/simulator-native-owner.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/mobile-viewer/client-preview/simulator-view.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/mobile-viewer/watch-companion/controller.ts": {
+      "eslint(complexity)": 3
+    },
+    "packages/app/src/features/mobile-viewer/watch-companion/settings-section.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/navigation/activity/activity-screen.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/library/library-content.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/notifications/settings.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/pending-input/inbox.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/pending-input/permission-card.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/pending-input/site-login-card.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/product-navigation/mobile-host-card.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/navigation/product-navigation/workspace-tools.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/pairing/invitation-link/screen.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/pairing/pair-device/connection-settings.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/direct-pairing-dialog.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/join-host.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/nearby-host-row.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/network-choice-list.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/project-choice.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/section.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/pairing/pair-device/team-drawer.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/plugin-inventory/extensions/section.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/providers/connected-cli-agents/section.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/providers/connected-cli-agents/tools-catalog.tsx": {
+      "eslint(complexity)": 1,
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/providers/provider-setup/content.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/providers/provider-setup/use-installation.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/queueing/shared-queue/message.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/queueing/shared-queue/remote-attachments.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-desktop/host-apps/picker-sheet.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-desktop/remote-app/desktop.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-desktop/remote-app/launcher.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-desktop/remote-app/viewer.native.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-desktop/whole-desktop/screen.native.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/remote-desktop/whole-desktop/screen.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/remote-desktop/whole-desktop/source-chooser-fixture.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-desktop/whole-desktop/viewer.web.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/remote-routes/public-links/settings.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/review/review-base/selector.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/routing/amble-routing/amble-routing-panel.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/safety/computer-use/app-picker.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/safety/safety-reporting/form.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/safety/safety-reporting/report-button.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/store-publishing/store-publish/index.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/store-publishing/store-publish/release-review.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/store-publishing/store-publish/release-tools-model.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/store-publishing/store-publish/store-publish-toolkit.tsx": {
+      "eslint(complexity)": 1,
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/store-publishing/store-publish/web-release.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/features/verification/test-telemetry/schema.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/verification/two-machine-acceptance/live-panel.tsx": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/verification/two-machine-acceptance/runner.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/features/verification/verification-runs/persistence.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/verification/verification-runs/use-history.ts": {
+      "eslint(complexity)": 1,
+      "eslint-plugin-react-hooks(exhaustive-deps)": 2
+    },
+    "packages/app/src/features/workspaces/file-git-status/use-status.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/features/workspaces/terminal-appearance/settings/font-picker.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/native-tools/changes.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/native-tools/desktop-files.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/native-tools/view.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/git/repository-panel/branches.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/repository-panel/help/view.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/repository-panel/history-row.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/repository-panel/panel.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/repository-panel/toolbar.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/repository-panel/worktrees.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/git/use-working-diff.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/hooks/use-fork-agent.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/i18n/bots-pets-resources.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/i18n/bots-presets-resources.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/i18n/bots-standing-resources.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/i18n/bots-tracking-resources.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/i18n/connectors-resources.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/i18n/workspace-chrome-resources.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/app/src/notification-open/model.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/app/src/plugins/dictation-capture/index.ts": {
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
+    },
+    "packages/app/src/runtime/host-runtime.ts": {
+      "eslint(complexity)": 3
+    },
+    "packages/app/src/screens/settings-screen.tsx": {
+      "eslint(complexity)": 2,
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/screens/settings/appearance/appearance-section.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/screens/settings/stream-app-projects.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/screens/settings/voice/settings-detail-row.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/screens/workspace/workspace-pair-deck-entry.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/screens/workspace/workspace-screen.tsx": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/screens/workspace/workspace-scripts-button.tsx": {
+      "paseo(no-raw-pressable)": 1
+    },
+    "packages/app/src/screens/workspace/workspace-tab-menu.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/app/src/stores/model-visibility-store.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/app/src/subagents/cross-host-children.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/types/host-connection.ts": {
+      "eslint(complexity)": 3
+    },
+    "packages/app/src/utils/test-daemon-connection.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/workspace-tabs/detach.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/app/src/workspace-tabs/identity.ts": {
+      "eslint(complexity)": 4
+    },
+    "packages/cli/src/commands/cloud/index.test.ts": {
+      "eslint(max-nested-callbacks)": 3
+    },
+    "packages/client/src/features/amble-client/rpc-settings-bot-tools.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/client/src/native-preview/video.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/e2e/native-remote-desktop-check.mjs": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/e2e/native-remote-desktop-fixture.cjs": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/desktop/scripts/build-account-public-config.cjs": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/scripts/vendor-fastlane.mjs": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/src/features/account-billing/account/handlers.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/src/features/manager-suite/manager-peer-enrollment/service.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/desktop/src/features/mobile-viewer/client-preview/android-video-decoder.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/src/features/mobile-viewer/client-preview/simulator.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/src/features/navigation/detached-panels/index.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/desktop/src/features/providers/provider-install/handlers.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/src/integrations/supabase/billing.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/desktop/src/main.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/protocol/src/channel-agent.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/protocol/src/compat/sample-generator.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/protocol/src/compat/schema-compat.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-learning/git-history-skills/proposals.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/server/src/features/agent-learning/git-history-skills/sources.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/agent-account-switch/coordinator.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/server/src/features/agent-session/agent-mode-guard/features.test.ts": {
+      "eslint(max-nested-callbacks)": 5
+    },
+    "packages/server/src/features/agent-session/artifacts/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/artifacts/store.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/agent-session/bots/agent-tools/tools.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/autoreview-act/rpc.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/bot-escalation/handoff.test.ts": {
+      "eslint(max-nested-callbacks)": 3
+    },
+    "packages/server/src/features/agent-session/bots/bot-isolation/desktop-broker-client.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/bot-sync/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/checkpoints/service.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/agent-session/bots/computer-policy/basic-policy.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/computer-policy/rpc.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/connections/persistence.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/agent-session/bots/coordinator/tracker.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/live-browser/host.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/live-browser/interactive.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/server/src/features/agent-session/bots/responsibilities/persistence.ts": {
+      "paseo(no-sync-io)": 9
+    },
+    "packages/server/src/features/agent-session/bots/run-recall/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/run-reflection/ledger-file.ts": {
+      "paseo(no-sync-io)": 9
+    },
+    "packages/server/src/features/agent-session/bots/runtime/persistence.ts": {
+      "paseo(no-sync-io)": 9
+    },
+    "packages/server/src/features/agent-session/bots/session/features.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/session/index.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-session/bots/workflows/persistence.ts": {
+      "paseo(no-sync-io)": 9
+    },
+    "packages/server/src/features/agent-tools/agent-extension-tools/index.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/agent-tools/agent-memory/conversation-index.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/app-development/native-app-preview/android-adapter.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/app-development/native-app-preview/android-sdk-packages.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/server/src/features/app-development/native-app-preview/android-video-access-units.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/app-development/native-app-preview/control-session.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/app-development/native-app-preview/gradle-static.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/app-development/native-app-preview/ios-adapter.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/app-development/native-app-preview/managed-setup-control.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/app-development/native-app-preview/media-sessions.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/browser-access/password-managers/node-exec.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/browser-access/site-logins/store.ts": {
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/features/chat-agents/a2a-channel/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/chat-agents/channel-agent/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/cloud/cloud-runtime/egress-cli.ts": {
+      "paseo(no-sync-io)": 3
+    },
+    "packages/server/src/features/cloud/cloud-runtime/workspace.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/cloud/cloud-workspace-checkpoints/sync-grants.ts": {
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/features/connections/integration-context/connections.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/connections/integration-context/credential-reads.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/connections/integration-context/credentials.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/connections/integration-context/generation.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/connections/service-connections/oauth/clients.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/connections/service-connections/oauth/storage.ts": {
+      "paseo(no-sync-io)": 6
+    },
+    "packages/server/src/features/connections/service-connections/test-fixtures.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/conversations/context-handoff/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/events-and-schedules/event-responsibilities/persistence.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/features/events-and-schedules/event-workflows/persistence.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/features/events-and-schedules/schedule-webhooks/store.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/file-previews/image-input/build-native.mjs": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/file-previews/image-input/darwin-staging-files.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/file-previews/image-input/staging-files.ts": {
+      "paseo(no-sync-io)": 11
+    },
+    "packages/server/src/features/host-config/schema.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/host-presence/host-account/authorization.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/host-presence/host-account/host-id.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/host-presence/host-distribution/edition.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/host-presence/host-distribution/folder-access.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/host-presence/host-distribution/recipient-consent.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/knowledge-and-memory/project-config-files/index.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/manager-suite/manager-host/projects.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/manager-suite/manager-peer-host/connections.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/manager-suite/manager-peer-host/links-store.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/manager-suite/manager-peer/store.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/manager-suite/manager/database.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/mobile-viewer/client-preview/host.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/mobile-viewer/client-preview/team-downloads.ts": {
+      "paseo(no-sync-io)": 8
+    },
+    "packages/server/src/features/mobile-viewer/client-preview/teams.ts": {
+      "paseo(no-sync-io)": 6
+    },
+    "packages/server/src/features/mobile-viewer/client-preview/viewer-app-selection.ts": {
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/features/models/model-lending/daily-counter.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/models/model-lending/history.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/models/model-lending/store.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/pairing/account-access/store.ts": {
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/features/pairing/client-identity/snapshot.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/features/pairing/paired-device-management/index.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/plugin-inventory/curated-plugins/license-check.test.ts": {
+      "eslint(max-nested-callbacks)": 5
+    },
+    "packages/server/src/features/plugin-inventory/plugin-api-additions/idle-tasks.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/connected-cli-agents/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/credential-pool/external-credentials.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/providers/credential-pool/failure-policy.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/credential-pool/file-lock.ts": {
+      "paseo(no-sync-io)": 6
+    },
+    "packages/server/src/features/providers/credential-pool/hermes-import.ts": {
+      "paseo(no-sync-io)": 3
+    },
+    "packages/server/src/features/providers/credential-pool/oauth.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/credential-pool/pool.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/providers/credential-pool/projection.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/server/src/features/providers/credential-pool/projection.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/providers/credential-pool/seed.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/harness-experiments/evaluation/journal.ts": {
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/features/providers/provider-install/host.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/provider-install/installer.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/provider-install/prepare.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/provider-install/system-node.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/provider-install/terminal-path.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/providers/provider-keys/account-config-patch.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/providers/provider-keys/accounts.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/queueing/shared-queue/persistence.ts": {
+      "paseo(no-sync-io)": 6
+    },
+    "packages/server/src/features/queueing/shared-queue/staging.ts": {
+      "eslint(complexity)": 1,
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/remote-desktop/whole-desktop/store.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/remote-routes/public-links/store.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/features/remote-routes/remote-access/desktop-owner-ipc.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/remote-routes/remote-access/index.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/remote-routes/remote-access/owner-account-preview.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/server/src/features/remote-routes/remote-access/owner-overlay-store.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/routing/amble-routing/coordinator.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/routing/amble-routing/json-file.ts": {
+      "paseo(no-sync-io)": 8
+    },
+    "packages/server/src/features/safety/computer-use/ocu-transport.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/safety/mcp-network-admission/admission.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/safety/mcp-network-admission/fetch.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/store-publishing/local-publish/service.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/store-publishing/store-submission/credential-files.ts": {
+      "paseo(no-sync-io)": 12
+    },
+    "packages/server/src/features/store-publishing/store-submission/publish-cwd.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/voice/managed-voice/guest-ledger.ts": {
+      "paseo(no-sync-io)": 3
+    },
+    "packages/server/src/features/work-tracking/workspace-board/store.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/workspaces/file-git-status/read.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/features/workspaces/workspace-cleanup/test-support.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/features/workspaces/workspace-management/card-activity.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/features/workspaces/worktree-relationships/store.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/integrations/ag-ui/config.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/integrations/ag-ui/connection.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/integrations/ag-ui/credential-store.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/integrations/ag-ui/endpoint-policy.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/integrations/ag-ui/guarded-fetch.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/integrations/ag-ui/registration.test.ts": {
+      "eslint(max-nested-callbacks)": 2
+    },
+    "packages/server/src/integrations/ag-ui/run-processor.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/integrations/chat-platforms/nextcloud-talk.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/integrations/openai/remote-inference.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/server/src/integrations/store-in-process/completion.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/scripts/harness-evaluation.ts": {
+      "paseo(no-sync-io)": 8
+    },
+    "packages/server/src/server/agent/agent-manager.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/agent/multitask-team/task-queue-store.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/server/agent/providers/claude/continuation.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/server/agent/providers/claude/idle-runtime.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/server/agent/providers/omp/continuation.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/server/agent/providers/omp/usage-reference.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/agent/providers/opencode/v2/shared-bridge-plugin.mjs": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/agent/providers/pi/continuation.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/server/agent/restart-recovery/placement.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/agent/sent-attachment-archive.ts": {
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/server/agent/tools/paseo-tools.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/atomic-file.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/server/bootstrap.ts": {
+      "eslint(complexity)": 3
+    },
+    "packages/server/src/server/config.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/daemon-config-store.test.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/daemon-config-store.ts": {
+      "eslint(complexity)": 2
+    },
+    "packages/server/src/server/file-explorer/directory-snapshot/snapshot.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/file-explorer/service.ts": {
+      "eslint(complexity)": 1,
+      "paseo(no-sync-io)": 7
+    },
+    "packages/server/src/server/peer/claims-persistence.ts": {
+      "paseo(no-sync-io)": 6
+    },
+    "packages/server/src/server/peer/consent-persistence.ts": {
+      "paseo(no-sync-io)": 6
+    },
+    "packages/server/src/server/pid-lock.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/server/plugins/builtin/addons.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/plugins/plugin-process.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/plugins/tunnel-provider.e2e.test.ts": {
+      "eslint(max-nested-callbacks)": 1
+    },
+    "packages/server/src/server/private-files.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/schedule/service.test.ts": {
+      "eslint(max-nested-callbacks)": 8
+    },
+    "packages/server/src/server/schedule/service.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/service-proxy.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/session/workspace-provisioning/bot-directory.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/speech/providers/local/sherpa/native-runtime/check-package.cjs": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/server/speech/providers/local/sherpa/native-runtime/integrity.cjs": {
+      "paseo(no-sync-io)": 3
+    },
+    "packages/server/src/server/speech/providers/local/sherpa/parakeet-model-admission.ts": {
+      "paseo(no-sync-io)": 5
+    },
+    "packages/server/src/server/speech/providers/local/sherpa/sherpa-onnx-node-loader.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/server/store-submission/session.ts": {
+      "paseo(no-sync-io)": 9
+    },
+    "packages/server/src/server/websocket-server.ts": {
+      "eslint(complexity)": 4
+    },
+    "packages/server/src/server/workspace-registry-dedupe.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/server/workspace-service-hints.ts": {
+      "paseo(no-sync-io)": 4
+    },
+    "packages/server/src/server/worktree-bootstrap.ts": {
+      "eslint(complexity)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/claude.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/codex.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/copilot.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/cursor.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/grok.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/kimi.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/services/quota-fetcher/providers/minimax.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/utils/build-native.mjs": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/utils/git-owned-process.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/utils/project-process.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/utils/project-tool-directory.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/utils/windows-executable-resolver.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/server/src/utils/windows-launch.ts": {
+      "paseo(no-sync-io)": 2
+    },
+    "packages/server/src/utils/worktree.ts": {
+      "paseo(no-sync-io)": 1
+    },
+    "packages/vscode/src/extension-pair-tests.ts": {
+      "eslint(complexity)": 1
+    }
+  }
+}

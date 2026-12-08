@@ -53,10 +53,10 @@ describe("receipt-backed source rule decisions", () => {
         previous: first.baseline,
         observations: [{ ...observation(), seal: "replaced" }],
       }),
-    ).toThrow("SONG_RESPONSIBILITY_STALE");
+    ).toThrow("BOT_RESPONSIBILITY_STALE");
   });
   test("missing receipt coverage cannot be called unchanged", () => {
-    expect(() => compare([])).toThrow("SONG_RESPONSIBILITY_STALE");
+    expect(() => compare([])).toThrow("BOT_RESPONSIBILITY_STALE");
   });
   test("duplicate source slots/action reuse cannot manufacture full coverage", () => {
     expect(() =>
@@ -66,7 +66,7 @@ describe("receipt-backed source rule decisions", () => {
         previous: null,
         observations: [observation(), observation()],
       }),
-    ).toThrow("SONG_RESPONSIBILITY_STALE");
+    ).toThrow("BOT_RESPONSIBILITY_STALE");
   });
   test("late original/source withdrawal propagates from the retained guard", () => {
     const error = new Error("source-revoked");
@@ -131,13 +131,13 @@ describe("host-owned source-check cadence", () => {
         ...nextInput(),
         policy: { ...policy, everyMs: 1 },
       }),
-    ).toThrow("SONG_RESPONSIBILITY_INVALID");
+    ).toThrow("BOT_RESPONSIBILITY_INVALID");
     expect(() =>
       sourceRuleNextCheck({
         ...nextInput(),
         policy: { ...policy, maxUnchangedEveryMs: 30_000 },
       }),
-    ).toThrow("SONG_RESPONSIBILITY_INVALID");
+    ).toThrow("BOT_RESPONSIBILITY_INVALID");
   });
 });
 
@@ -187,7 +187,7 @@ test("duplicate configured slot identities are invalid before comparison", () =>
       previous: null,
       observations: [observation(), observation()],
     }),
-  ).toThrow("SONG_RESPONSIBILITY_INVALID");
+  ).toThrow("BOT_RESPONSIBILITY_INVALID");
 });
 test("alias slots cannot cause two observations of the same sealed source", () => {
   expect(() =>
@@ -197,7 +197,7 @@ test("alias slots cannot cause two observations of the same sealed source", () =
       previous: null,
       observations: [observation(), { ...observation(), slot: "alias", actionId: "other" }],
     }),
-  ).toThrow("SONG_RESPONSIBILITY_INVALID");
+  ).toThrow("BOT_RESPONSIBILITY_INVALID");
 });
 test("distinct sources cannot reuse one action as their two coverage receipts", () => {
   expect(() =>
@@ -210,7 +210,7 @@ test("distinct sources cannot reuse one action as their two coverage receipts", 
         { ...observation(), slot: "second", seal: "other-seal", effectSequence: 2 },
       ],
     }),
-  ).toThrow("SONG_RESPONSIBILITY_STALE");
+  ).toThrow("BOT_RESPONSIBILITY_STALE");
 });
 test("an already elapsed expiry is distinct from a future deadline with no remaining slot", () => {
   expect(
@@ -222,6 +222,6 @@ test("an already elapsed expiry is distinct from a future deadline with no remai
 });
 test("host cadence rejects a budget above the accepted responsibility limit", () => {
   expect(() => sourceRuleNextCheck({ ...nextInput(), maxWakes: 10_001 })).toThrow(
-    "SONG_RESPONSIBILITY_INVALID",
+    "BOT_RESPONSIBILITY_INVALID",
   );
 });

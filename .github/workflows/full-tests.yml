@@ -5,18 +5,34 @@ name: Full test suites
 # uploaded as run artifacts.
 on:
   workflow_dispatch:
+    inputs:
+      browser_file:
+        description: "Diagnostic: run one app browser test file alone (empty runs the matrix)"
+        required: false
+        default: ""
+      e2e_spec:
+        description: "Diagnostic: run one end-to-end spec (path under app/packages/app) alone (empty runs the matrix)"
+        required: false
+        default: ""
   push:
-    branches: ['release/**']
+    branches: ["release/**"]
 
 concurrency:
-  group: full-tests-${{ github.ref }}
+  # A diagnostic single-file or single-spec dispatch must not cancel the full run on the same branch.
+  group: full-tests-${{ github.ref }}-${{ inputs.browser_file }}-${{ inputs.e2e_spec }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 env:
-  NPM_VERSION: '11.18.0'
+  NPM_VERSION: "11.18.0"
+  # The browser project runs one file at a time, so one job cannot finish the suite inside the
+  # 90-minute limit. Split it across jobs by file; every file still runs exactly once.
+  APP_BROWSER_SHARDS: "6"
+  # The Playwright end-to-end specs (app/packages/app/e2e/browser, project "browser") run in their
+  # own jobs: each starts Metro once and one isolated daemon per Playwright worker.
+  APP_E2E_SHARDS: "6"
 
 jobs:
   suite:
@@ -37,7 +53,18 @@ jobs:
           - app-unit-1
           - app-unit-2
           - app-unit-3
-          - app-browser
+          - app-browser-1
+          - app-browser-2
+          - app-browser-3
+          - app-browser-4
+          - app-browser-5
+          - app-browser-6
+          - app-e2e-1
+          - app-e2e-2
+          - app-e2e-3
+          - app-e2e-4
+          - app-e2e-5
+          - app-e2e-6
           - cli
           - desktop
           - vscode
@@ -46,22 +73,33 @@ jobs:
         working-directory: app
     env:
       SUITE: ${{ matrix.suite }}
+      # A diagnostic dispatch runs in one job; the others skip every step instead of installing
+      # and building for nothing.
+      ACTIVE: >-
+        ${{ (!inputs.browser_file && !inputs.e2e_spec)
+        || (inputs.browser_file && matrix.suite == 'app-browser-1')
+        || (inputs.e2e_spec && matrix.suite == 'app-e2e-1') }}
       REPORTS: ${{ github.workspace }}/reports
-      CI: '1'
+      CI: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: env.ACTIVE == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: env.ACTIVE == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
       - name: Pin npm
+        if: env.ACTIVE == 'true'
         run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
       - name: Install
+        if: env.ACTIVE == 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Apply patches and prepare esbuild
+        if: env.ACTIVE == 'true'
         run: |
           set -euo pipefail
           npm run postinstall
@@ -69,23 +107,32 @@ jobs:
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
       - name: Build
+        if: env.ACTIVE == 'true'
         env:
-          NODE_OPTIONS: '--max-old-space-size=6144'
+          NODE_OPTIONS: "--max-old-space-size=6144"
         run: |
           set -euo pipefail
           npm run build:server
           npm run build:app-deps
       - name: Git identity for tests that commit
+        if: env.ACTIVE == 'true'
         run: |
           git config --global user.name 'Amble CI'
           git config --global user.email 'ci@example.invalid'
           git config --global init.defaultBranch main
       - name: Browser for browser-mode tests
-        if: matrix.suite == 'app-browser' || matrix.suite == 'vscode'
+        if: >-
+          env.ACTIVE == 'true' && (startsWith(matrix.suite, 'app-browser')
+          || startsWith(matrix.suite, 'app-e2e') || startsWith(matrix.suite, 'app-unit')
+          || matrix.suite == 'vscode' || matrix.suite == 'desktop')
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Run suite
+        if: env.ACTIVE == 'true'
         shell: bash
+        env:
+          BROWSER_FILE: ${{ inputs.browser_file }}
+          E2E_SPEC: ${{ inputs.e2e_spec }}
         run: |
           set -uo pipefail
           mkdir -p "$REPORTS"
@@ -94,8 +141,9 @@ jobs:
           run() {
             local name=$1 dir=$2
             shift 2
+            local reporter=${VITEST_REPORTER:-default}
             echo "::group::$name"
-            (cd "$dir" && npx --no-install vitest run "$@" --reporter=default \
+            (cd "$dir" && npx --no-install vitest run "$@" --reporter="$reporter" \
               --reporter=json --outputFile="$REPORTS/$name.json") || failed=1
             echo "::endgroup::"
           }
@@ -112,8 +160,46 @@ jobs:
             app-unit-*)
               n=${SUITE##*-}
               run "$SUITE" packages/app --project unit --shard="$n/3" --maxWorkers=2 ;;
-            app-browser)
-              run "$SUITE" packages/app --project browser --maxWorkers=1 ;;
+            app-browser-*)
+              n=${SUITE##*-}
+              # Name each finished file, so a timeout still shows where the run stopped.
+              export VITEST_REPORTER=verbose
+              if [ -n "${BROWSER_FILE:-}" ]; then
+                # Diagnostic: isolate one file on CI. No shard, so the file actually runs.
+                run "$SUITE" packages/app --project browser "$BROWSER_FILE" --maxWorkers=1
+              else
+                # One Vitest process per file. A shared browser pool wedges after a number of
+                # files (47474333919: six shards silent until the 90-minute limit, each at a
+                # different file; every one of those files passes alone). A fresh process per
+                # file bounds the damage to that file, and the 300s cap turns a wedge into a
+                # named failure instead of a silent 90-minute job timeout. It is a hang cap,
+                # not a raised test timeout.
+                files=$(cd packages/app && SHARD_INDEX="$n" SHARD_COUNT="$APP_BROWSER_SHARDS" \
+                  node ../../scripts/browser-shard.cjs)
+                echo "::group::$SUITE files"
+                printf '%s\n' "$files"
+                echo "::endgroup::"
+                while IFS= read -r file; do
+                  [ -z "$file" ] && continue
+                  report=$(printf '%s' "$file" | tr '/.' '__')
+                  echo "::group::$file"
+                  (cd packages/app && timeout --kill-after=10 300 npx --no-install vitest run --project browser \
+                    --maxWorkers=1 --reporter="$VITEST_REPORTER" \
+                    --reporter=json --outputFile="$REPORTS/$report.json" "$file") || failed=1
+                  echo "::endgroup::"
+                done <<< "$files"
+              fi ;;
+            app-e2e-*)
+              n=${SUITE##*-}
+              # Playwright's own sharding. Retries stay off: CI reports first-attempt results, so a
+              # flaky spec is a failure to fix, not a pass on the second try.
+              if [ -n "${E2E_SPEC:-}" ]; then
+                # Diagnostic: one spec alone, no shard.
+                selection=("$E2E_SPEC")
+              else
+                selection=(--shard="$n/$APP_E2E_SHARDS")
+              fi
+              (cd packages/app && PLAYWRIGHT_JSON_OUTPUT_NAME="$REPORTS/$SUITE.json"                 npx --no-install playwright test --project=browser "${selection[@]}"                 --retries=0 --reporter=list,json) || failed=1 ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
               (cd packages/cli && npm run test:local) || failed=1 ;;
@@ -128,10 +214,18 @@ jobs:
           esac
           exit "$failed"
       - name: Upload reports
-        if: always()
+        if: always() && env.ACTIVE == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-reports-${{ matrix.suite }}
           path: ${{ github.workspace }}/reports/*.json
           if-no-files-found: warn
+          retention-days: 7
+      - name: Upload end-to-end failure artifacts
+        if: failure() && startsWith(matrix.suite, 'app-e2e')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-results-${{ matrix.suite }}
+          path: app/packages/app/test-results
+          if-no-files-found: ignore
           retention-days: 7

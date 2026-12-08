@@ -1,7 +1,7 @@
 // What the seams share: paging in the shared screens' shape, times as ISO strings, the host's Bots
 // document with the agent each Bot's chats are bound to, and the one way the document is changed.
-import type { SongBotsResult } from "@getpaseo/protocol/song-bots";
-import type { SongBotAccessSnapshot } from "@getpaseo/protocol/song-connections";
+import type { BotsResult } from "@getpaseo/protocol/bots";
+import type { BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
 import { ApiError } from "../errors";
 import { askHost, currentSeamHost, requireHost, sendToHost, type SeamHost } from "../host";
 import { hostFeature } from "../principal";
@@ -22,23 +22,23 @@ export function iso(ms: number | null | undefined): string | null {
   return typeof ms === "number" && Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
-export type BotsDocument = Extract<SongBotsResult, { type: "document" }>["document"];
-export type SongBot = BotsDocument["bots"][number];
-export type SongChat = BotsDocument["chats"][number];
+export type BotsDocument = Extract<BotsResult, { type: "document" }>["document"];
+export type Bot = BotsDocument["bots"][number];
+export type BotChat = BotsDocument["chats"][number];
 
 /** The host's Bots document, from the host an operation pinned (the bound one by default). */
 export async function readBotsDocument(
   host: SeamHost = requireHost(),
 ): Promise<{ generation: number; document: BotsDocument }> {
-  const result = await askHost((client) => client.songBots({ action: "get" }), host);
+  const result = await askHost((client) => client.bots({ action: "get" }), host);
   if (result.type !== "document" && result.type !== "removed") {
-    throw new ApiError("The Bots list could not be read.", 409, "SONG_BOTS_UNREADABLE");
+    throw new ApiError("The Bots list could not be read.", 409, "BOTS_UNREADABLE");
   }
   return { generation: result.generation, document: result.document };
 }
 
 /** A Bot's chats, newest first. */
-export function chatsOf(document: Pick<BotsDocument, "chats">, botId: string): SongChat[] {
+export function chatsOf(document: Pick<BotsDocument, "chats">, botId: string): BotChat[] {
   return document.chats
     .filter((chat) => chat.dotId === botId)
     .sort((a, b) => b.createdAt - a.createdAt);
@@ -74,20 +74,19 @@ export async function changeBotsDocument(
     const { generation, document } = await readBotsDocument(host);
     const next = change(document);
     const result = await sendToHost(
-      "SONG_BOTS_OUTCOME_UNKNOWN",
-      (client) =>
-        client.songBots({ action: "save", expectedGeneration: generation, document: next }),
+      "BOTS_OUTCOME_UNKNOWN",
+      (client) => client.bots({ action: "save", expectedGeneration: generation, document: next }),
       host,
     );
     if (result.type === "document") return result.document;
     if (result.type !== "conflict") {
-      throw new ApiError("The Bots list could not be saved.", 409, "SONG_BOTS_UNREADABLE");
+      throw new ApiError("The Bots list could not be saved.", 409, "BOTS_UNREADABLE");
     }
   }
   throw new ApiError(
     "The Bots changed on this computer at the same time. Check them, then try again.",
     409,
-    "SONG_BOTS_CONFLICT",
+    "BOTS_CONFLICT",
   );
 }
 
@@ -101,10 +100,7 @@ export function newId(): string {
  * on another computer, or one that does not say which computer holds it is refused: a change is
  * only ever sent to the computer that holds the chat.
  */
-export function chatAgentOnHost(
-  chat: SongChat | undefined,
-  host: SeamHost = requireHost(),
-): string {
+export function chatAgentOnHost(chat: BotChat | undefined, host: SeamHost = requireHost()): string {
   if (!chat?.agentId) {
     throw new ApiError("This chat has not started yet.", 404, "CONVERSATION_NOT_STARTED");
   }
@@ -121,10 +117,10 @@ export function chatAgentOnHost(
 /** The bound computer's connection settings, or null when it offers none or will not say. */
 export async function readBotAccess(
   host: SeamHost | null = currentSeamHost(),
-): Promise<SongBotAccessSnapshot | null> {
-  if (!host || !hostFeature("songBotAccess")) return null;
+): Promise<BotAccessSnapshot | null> {
+  if (!host || !hostFeature("botAccess")) return null;
   try {
-    const result = await askHost((client) => client.songBotAccess({ action: "access_read" }), host);
+    const result = await askHost((client) => client.botAccess({ action: "access_read" }), host);
     return result.type === "bot-access" ? result.access : null;
   } catch {
     // A computer that refuses the person (not the Owner) shows no connections, not a broken page.
@@ -139,7 +135,7 @@ export type ConnectionState = "on" | "ask" | "off" | "blocked";
  * computer's and the Bot's mode all apply, and the narrowest one wins.
  */
 export function connectionStateFor(
-  access: SongBotAccessSnapshot,
+  access: BotAccessSnapshot,
   botId: string,
   name: string,
 ): ConnectionState | null {

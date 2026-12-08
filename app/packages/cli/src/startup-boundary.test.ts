@@ -72,7 +72,12 @@ async function analyzeEntryStaticGraph(entryRelPath: string): Promise<string[]> 
         name: "external-server-except-daemon-files",
         setup(buildContext) {
           buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
-            if (args.path === "@getpaseo/server/daemon-files") return null;
+            if (
+              args.path === "@getpaseo/server/daemon-files" ||
+              args.path === "@getpaseo/server/product-env"
+            ) {
+              return null;
+            }
             return { path: args.path, external: true };
           });
         },
@@ -110,6 +115,23 @@ describe("CLI startup import boundary", () => {
   );
 
   const distEntry = path.join(packageRoot, "dist/index.js");
+
+  it.skipIf(!existsSync(distEntry))(
+    "bundled CLI exposes a programmatic entry for desktop passthrough",
+    () => {
+      const runnerUrl = pathToFileURL(path.join(packageRoot, "dist/run.js")).href;
+      const script = `
+        import { runCli } from ${JSON.stringify(runnerUrl)};
+        process.exitCode = await runCli(["--help"]);
+      `;
+      const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+        encoding: "utf8",
+      });
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.stdout).toContain("Usage: amble");
+    },
+  );
 
   it.skipIf(!existsSync(distEntry))(
     "bundled dist/index.js serves --version without loading heavy modules at runtime",

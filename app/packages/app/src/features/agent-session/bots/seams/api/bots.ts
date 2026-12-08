@@ -2,7 +2,7 @@
 // app knows each Bot is doing. Per-Bot pause and notification level wait for the host to offer
 // them; until then a Bot reads as not paused, telling the person about everything.
 //
-// Changes go to the host as a whole Bots document (`song.bots save`), and the host checks them. A
+// Changes go to the host as a whole Bots document (`bot.bots save`), and the host checks them. A
 // shared screen never writes what gives a Bot access on the host: those fields are stripped from
 // everything a screen sends, and a copied Bot starts with none.
 import type {
@@ -45,7 +45,7 @@ import {
   page,
   readBotsDocument,
   type BotsDocument,
-  type SongBot,
+  type Bot as HostBot,
 } from "./shared";
 
 /** The Bot fields that give it access on the host. Only Amble's own Bot settings change them. */
@@ -67,7 +67,7 @@ export function stripAuthority<T extends object>(
 }
 
 /** A host Bot in the shared screens' shape. Authority fields stay on the host and are not read. */
-export function toBot(bot: SongBot, document: Pick<BotsDocument, "chats">, roster: Roster): Bot {
+export function toBot(bot: HostBot, document: Pick<BotsDocument, "chats">, roster: Roster): Bot {
   const { canManage } = principal();
   const lastChat = chatsOf(document, bot.id)[0];
   return {
@@ -202,13 +202,13 @@ async function botResponse(document: BotsDocument, botId: string): Promise<BotRe
 }
 
 /** What a screen may set on a Bot that Amble keeps: its name, title line and instructions. */
-function editsOf(fields: Partial<BotFields>): Partial<SongBot> {
+function editsOf(fields: Partial<BotFields>): Partial<HostBot> {
   if (fields.endpoint || fields.auth) throw notAvailable("A Bot that runs somewhere else");
   if (fields.isolated) throw notAvailable("An isolated Bot");
   if (fields.defaultModel !== undefined) {
     throw notAvailable("Choosing a Bot's model here (use Amble's model picker)");
   }
-  const edits: Partial<SongBot> = {};
+  const edits: Partial<HostBot> = {};
   if (typeof fields.name === "string") edits.name = fields.name.trim();
   if (typeof fields.title === "string") edits.identity = fields.title.trim();
   const instructions = fields.instructions ?? fields.roleDescription;
@@ -236,7 +236,7 @@ export async function createBot(
       instructions: edits.instructions ?? "",
     });
   }
-  const bot: SongBot = {
+  const bot: HostBot = {
     id: newId(),
     name: edits.name ?? "",
     instructions: edits.instructions ?? "",
@@ -256,7 +256,7 @@ async function nameStartedBot(
   fields: SeamNewBotFields,
 ): Promise<BotResponse> {
   const named = await name(fields);
-  const bot: SongBot = {
+  const bot: HostBot = {
     id: named.id,
     name: named.name,
     instructions: named.instructions,
@@ -296,7 +296,7 @@ export async function duplicateBot(_organizationId: string, botId: string): Prom
     const source = current.bots.find((row) => row.id === botId);
     if (!source) throw botNotFound(botId);
     const { composerDraftId: _draft, ...rest } = stripAuthority(source);
-    const copy: SongBot = {
+    const copy: HostBot = {
       ...rest,
       id,
       name: `${source.name} (copy)`.slice(0, 160),
@@ -329,7 +329,7 @@ export async function deleteBot(
   } catch (error) {
     const refusal = fromHostError(error);
     if (refusal.code) throw refusal;
-    throw outcomeUnknown("SONG_BOTS_REMOVE_OUTCOME_UNKNOWN");
+    throw outcomeUnknown("BOTS_REMOVE_OUTCOME_UNKNOWN");
   }
 }
 

@@ -51,7 +51,7 @@ test("creates exact computer-scoped access without transferring notes or borrowi
   expect(first).not.toHaveProperty("content");
   expect(botsCreationForHost(snapshot(), "computer-two", "write").defaultSpaceId).toBeNull();
   expect(() => botsCreationForHost(snapshot(), "unlinked-computer", "read")).toThrow(
-    "SONG_CREATION_HOST_LINK_REQUIRED",
+    "BOT_CREATION_HOST_LINK_REQUIRED",
   );
 });
 

@@ -46,7 +46,7 @@ export interface ParallelReadPort {
 }
 function parseSources(raw: unknown) {
   const parsed = resultSchema.safeParse(raw);
-  if (!parsed.success) throw new Error("SONG_RESEARCH_SOURCE_FAILED");
+  if (!parsed.success) throw new Error("BOT_RESEARCH_SOURCE_FAILED");
   const sources: ParallelSource[] = [];
   let partial = !!parsed.data.errors?.length || !!parsed.data.warnings?.length;
   for (const candidate of parsed.data.results) {
@@ -90,7 +90,7 @@ export async function readParallelResearch(
     input.urls.length > 5 ||
     input.urls.some((url) => !urlSchema.safeParse(url).success)
   )
-    throw new Error("SONG_RESEARCH_INVALID");
+    throw new Error("BOT_RESEARCH_INVALID");
   if (authorize) await authorize();
   check();
   const common = { search_queries: input.queries, session_id: input.sessionId };
@@ -139,6 +139,6 @@ export async function readParallelResearch(
     }
   }
   check();
-  if (!sources.length) throw new Error("SONG_RESEARCH_NO_SOURCES");
+  if (!sources.length) throw new Error("BOT_RESEARCH_NO_SOURCES");
   return { sources, limitations };
 }

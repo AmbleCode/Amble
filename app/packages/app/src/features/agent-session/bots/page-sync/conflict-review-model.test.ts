@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { Page } from "../model";
-import type { SongPage } from "@getpaseo/protocol/song-pages";
+import type { BotPage } from "@getpaseo/protocol/bot-pages";
 import { createBotsPageConflictReview } from "./conflict-review-model";
 
 const local: Page = {
@@ -20,7 +20,7 @@ const local: Page = {
     revision: 1,
   },
 };
-const remote: SongPage = {
+const remote: BotPage = {
   id: "page",
   spaceId: "remote-space",
   parentId: null,
@@ -95,7 +95,7 @@ it("wrong scope and late revoked reads cannot become a reviewable version", asyn
 });
 it("a late hidden read is ignored and canonical load failures retain the original exportable draft without retry", async () => {
   const f = fixture();
-  let resolve: (value: SongPage) => void = () => undefined;
+  let resolve: (value: BotPage) => void = () => undefined;
   f.readPage.mockImplementation(
     () =>
       new Promise((done) => {

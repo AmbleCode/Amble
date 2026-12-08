@@ -314,13 +314,13 @@ describe("the Bot panel in the new layout", () => {
           .element(page.getByTestId("bots-next-bot-thing-computer"))
           .toHaveTextContent("Studio Mac");
         // The long form is the editor: Bot settings with its name, Done and Delete.
-        const form = testId("song-bot-settings-pane")!;
+        const form = testId("bot-settings-pane")!;
         expect(form).not.toBeNull();
         expect(form.contains(testId("bots-next-bot-things"))).toBe(true);
         await expect.element(page.getByLabelText("Specialist name")).toHaveValue("Writer");
         await expect.element(page.getByRole("button", { name: "Done" })).toBeVisible();
         // The chats list is the form's own, read from the Bot's chat on its computer.
-        await expect.element(page.getByTestId("song-settings-chats")).toBeInTheDocument();
+        await expect.element(page.getByTestId("bot-settings-chats")).toBeInTheDocument();
       });
     }
   }
@@ -332,7 +332,7 @@ describe("the Bot panel in the new layout", () => {
     await expect
       .element(page.getByTestId("bots-next-bot-thing-computer"))
       .toHaveTextContent("No computer selected");
-    expect(testId("song-settings-chats")).toBeNull();
+    expect(testId("bot-settings-chats")).toBeNull();
   });
 
   it("each part opens its section of the form, or the current layout where it lives for now", async () => {
@@ -383,7 +383,7 @@ describe("the Bot panel in the new layout", () => {
         ],
       }),
     });
-    const form = testId("song-bot-settings-pane")!;
+    const form = testId("bot-settings-pane")!;
     // Only this Bot's newest chat is offered to checkpoint, never another Bot's.
     await expect
       .element(page.getByTestId("fake-checkpoints"))
@@ -394,7 +394,7 @@ describe("the Bot panel in the new layout", () => {
     const order = [...form.querySelectorAll("[data-testid]")].map((node) =>
       node.getAttribute("data-testid"),
     );
-    expect(order.indexOf("fake-checkpoints")).toBeGreaterThan(order.indexOf("song-settings-chats"));
+    expect(order.indexOf("fake-checkpoints")).toBeGreaterThan(order.indexOf("bot-settings-chats"));
     expect(order.indexOf("fake-import")).toBeGreaterThan(order.indexOf("fake-checkpoints"));
   });
 
@@ -483,10 +483,10 @@ describe("the Bot panel in the new layout", () => {
       group: "conversations",
       shownDraftId: "chat-1",
     });
-    await expect.element(page.getByTestId("song-settings-chats")).toBeVisible();
+    await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
     // The archived chat is hidden until asked for.
     expect(testId("bot-chat-row-chat-2")).toBeNull();
-    await page.getByTestId("song-settings-toggle-archived").click();
+    await page.getByTestId("bot-settings-toggle-archived").click();
     await expect.element(page.getByTestId("bot-chat-row-chat-2")).toBeVisible();
     await page.getByTestId("bot-chat-archive-chat-1").click();
     await expect.poll(() => owners.archiveChat.mock.calls.length).toBe(1);
@@ -508,26 +508,26 @@ describe("the look and pet chooser in the Bot panel", () => {
   for (const width of [1440, 390]) {
     it(`R25 ${width}px: a character is chosen from the palette, saved at once, and Automatic returns to the automatic pick`, async () => {
       await mount({}, width);
-      await expect.element(page.getByTestId("song-icon-picker")).toBeVisible();
+      await expect.element(page.getByTestId("bot-icon-picker")).toBeVisible();
       expect(mascotOf()).toBeUndefined();
-      await page.getByTestId("song-icon-picker-toggle").click();
+      await page.getByTestId("bot-icon-picker-toggle").click();
       const first = MASCOT_CHOICES[0]!;
-      await page.getByTestId(`song-icon-${first.id}`).click();
+      await page.getByTestId(`bot-icon-${first.id}`).click();
       await expect.poll(mascotOf).toBe(first.id);
-      await page.getByTestId("song-icon-picker-toggle").click();
-      await page.getByTestId("song-icon-automatic").click();
+      await page.getByTestId("bot-icon-picker-toggle").click();
+      await page.getByTestId("bot-icon-automatic").click();
       await expect.poll(mascotOf).toBeUndefined();
     });
   }
 
   it("R91 offers the pets gallery and the import from the same chooser, and a catalog pet is saved for this Bot", async () => {
     await mount();
-    await page.getByTestId("song-icon-picker-toggle").click();
-    await expect.element(page.getByTestId("song-pet-gallery")).toBeVisible();
-    expect(document.querySelector('[data-testid="song-pet-import-input"]')).not.toBeNull();
+    await page.getByTestId("bot-icon-picker-toggle").click();
+    await expect.element(page.getByTestId("bot-pet-gallery")).toBeVisible();
+    expect(document.querySelector('[data-testid="bot-pet-import-input"]')).not.toBeNull();
     const pet = OFFERED_PETS[0]!;
     await page.getByPlaceholder("Search pets").fill(pet.displayName);
-    await page.getByTestId(`song-pet-${pet.slug}`).click();
+    await page.getByTestId(`bot-pet-${pet.slug}`).click();
     await expect.poll(mascotOf).toBe(petChoiceId(pet.slug));
   });
 });

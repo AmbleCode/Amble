@@ -13,7 +13,7 @@ const MAX_BYTES = 128 * 1024;
 export class FileBotsAgentSetupPersistence implements BotsAgentSetupPersistence {
   constructor(private readonly directory: string) {}
   private file(key: string) {
-    if (!/^[a-f0-9]{64}$/.test(key)) throw new Error("SONG_AGENT_SETUP_INVALID");
+    if (!/^[a-f0-9]{64}$/.test(key)) throw new Error("BOT_AGENT_SETUP_INVALID");
     return path.join(this.directory, `${key}.json`);
   }
   async load(key: string): Promise<unknown | null> {
@@ -50,7 +50,7 @@ export class FileBotsAgentSetupPersistence implements BotsAgentSetupPersistence 
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new Error("SONG_AGENT_SETUP_UNAVAILABLE", { cause: error });
+      throw new Error("BOT_AGENT_SETUP_UNAVAILABLE", { cause: error });
     }
   }
   /** Every readable receipt. One that cannot be read is left out, so it proves nothing. */
@@ -62,7 +62,7 @@ export class FileBotsAgentSetupPersistence implements BotsAgentSetupPersistence 
       names = await fs.readdir(this.directory);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-      throw new Error("SONG_AGENT_SETUP_UNAVAILABLE", { cause: error });
+      throw new Error("BOT_AGENT_SETUP_UNAVAILABLE", { cause: error });
     }
     const receipts: BotsAgentSetupReceipt[] = [];
     for (const name of names) {
@@ -75,15 +75,15 @@ export class FileBotsAgentSetupPersistence implements BotsAgentSetupPersistence 
   }
   async save(key: string, receipt: BotsAgentSetupReceipt) {
     const validated = BotsAgentSetupReceiptSchema.parse(receipt);
-    if (validated.key !== key) throw new Error("SONG_AGENT_SETUP_INVALID");
+    if (validated.key !== key) throw new Error("BOT_AGENT_SETUP_INVALID");
     if (Buffer.byteLength(JSON.stringify(validated)) > MAX_BYTES)
-      throw new Error("SONG_AGENT_SETUP_LIMIT");
+      throw new Error("BOT_AGENT_SETUP_LIMIT");
     try {
       ensurePrivateDirectory(this.directory);
       await this.load(key);
       await writeJsonFileAtomic(this.file(key), validated);
     } catch {
-      throw new Error("SONG_AGENT_SETUP_UNAVAILABLE");
+      throw new Error("BOT_AGENT_SETUP_UNAVAILABLE");
     }
   }
 }

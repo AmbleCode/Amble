@@ -1,125 +1,22 @@
 import { expect, test, type Page } from "../support/fixtures";
-import type { SeedDaemonClient } from "../support/helpers/seed-client";
+import {
+  composer,
+  mockModel,
+  removeBotChatProject,
+  savedAgentId,
+  savedBots,
+  seedBots,
+  SIZES,
+  userMessages,
+  setWidth,
+  waitForHost,
+  type BotsJourneyClient,
+} from "../support/helpers/bots-journeys";
 import { getServerId } from "../support/helpers/server-id";
 import { swipeOpenMobileExplorer } from "../support/helpers/sidebar";
 
-// The main Bots paths end to end, at a wide and a phone width in both themes, so a rework of the
-// Bots screens can be checked against the same journeys before it replaces them.
-
-const SIZES = [
-  [1440, "dark"],
-  [390, "light"],
-] as const;
-
-type Theme = (typeof SIZES)[number][1];
-
-interface SeedBot {
-  id: string;
-  name: string;
-  instructions: string;
-  spaceId: null;
-  modelBinding?: { serverId: string; provider: string; model: string };
-}
-
-interface SeedChat {
-  draftId: string;
-  dotId: string;
-  pageId: null;
-  title: string;
-  createdAt: number;
-  serverId: string;
-  workspaceId: string;
-  agentId: string;
-}
-
-/** The daemon calls these journeys need beyond the shared seed client. */
-interface BotsJourneyClient {
-  fetchAgent(options: {
-    agentId: string;
-  }): Promise<{ agent: { id: string; pendingPermissions?: unknown[] } } | null>;
-  scheduleCreate(input: {
-    prompt: string;
-    name?: string;
-    cadence: { type: "cron"; expression: string };
-    target: { type: "agent"; agentId: string };
-    runOnCreate: boolean;
-  }): Promise<{ schedule: { id: string } | null; error: string | null }>;
-  scheduleInspect(input: {
-    id: string;
-  }): Promise<{ schedule: { status: string } | null; error: string | null }>;
-  scheduleLogs(input: { id: string }): Promise<{ runs: unknown[]; error: string | null }>;
-  scheduleDelete(input: { id: string }): Promise<{ error: string | null }>;
-}
-
-function mockModel(serverId: string) {
-  return { serverId, provider: "mock", model: "ten-second-stream" };
-}
-
-/** Seeds this browser's Bots data and appearance once; a reload keeps what the app saved. */
-async function seedBots(
-  page: Page,
-  input: {
-    theme: Theme;
-    dots: SeedBot[];
-    selectedDotId?: string | null;
-    tasks?: Record<string, string>;
-    chats?: SeedChat[];
-  },
-) {
-  // This worker owns its isolated daemon. Keep installed and development hosts out of discovery.
-  await page.route(/:(6767|6768|6770)\b/, (route) => route.abort());
-  await page.routeWebSocket(/:(6767|6768|6770)\b/, (socket) => socket.close());
-  await page.addInitScript(
-    ({ theme, dots, selectedDotId, tasks, chats }) => {
-      if (localStorage.getItem("amble.bots-main-paths.e2e")) return;
-      localStorage.setItem("amble.bots-main-paths.e2e", "seeded");
-      localStorage.setItem(
-        "@paseo:app-settings",
-        JSON.stringify({ songEnabled: true, theme, experienceMode: "developer" }),
-      );
-      localStorage.setItem(
-        "amble-dots-v1",
-        JSON.stringify({
-          version: 1,
-          spaces: [],
-          dots,
-          pages: [],
-          tab: "dots",
-          selectedDotId,
-          selectedSpaceId: null,
-          selectedPageId: null,
-          tasks,
-          query: "",
-          layout: "list",
-          sort: "recent",
-          chats,
-        }),
-      );
-    },
-    {
-      theme: input.theme,
-      dots: input.dots,
-      selectedDotId: input.selectedDotId ?? null,
-      tasks: input.tasks ?? {},
-      chats: input.chats ?? [],
-    },
-  );
-}
-
-/** Bots data can render before its computer connects; wait for this worker's daemon. */
-async function waitForHost(page: Page) {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.getByTestId("wide-shell")).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByRole("button", { name: "Hosts", exact: true })).toContainText(
-    "Connected",
-    { timeout: 45_000 },
-  );
-}
-
-async function useWidth(page: Page, width: number) {
-  await page.setViewportSize({ width, height: 900 });
-  await expect(page.getByTestId(width < 900 ? "compact-shell" : "wide-shell")).toBeVisible();
-}
+// The main Bots paths end to end in the previous layout, at a wide and a phone width in both themes.
+// The new layout runs the same journeys in `bots-next-journeys.spec.ts`.
 
 /** Back to the Bots home: the list's overview on a wide screen, the menu button on a phone. */
 async function goHome(page: Page, width: number) {
@@ -144,51 +41,6 @@ async function showBot(page: Page, name: string) {
     .click();
 }
 
-type JourneyTimelineClient = Pick<SeedDaemonClient, "fetchAgentTimeline">;
-
-/** The user messages the Bot's agent has received, read from its computer. */
-async function userMessages(client: JourneyTimelineClient, agentId: string): Promise<string[]> {
-  const timeline = await client.fetchAgentTimeline(agentId, {
-    direction: "tail",
-    projection: "projected",
-    limit: 0,
-    preferCached: false,
-  });
-  return timeline.entries.flatMap(({ item }) => (item.type === "user_message" ? [item.text] : []));
-}
-
-/** The Bot's saved chat once its computer has made the agent. */
-async function savedAgentId(page: Page): Promise<string> {
-  let agentId: unknown;
-  await expect
-    .poll(
-      async () => {
-        agentId = (await savedBots(page)).chats[0]?.agentId;
-        return typeof agentId === "string" && agentId.length > 0;
-      },
-      { timeout: 45_000 },
-    )
-    .toBe(true);
-  return agentId as string;
-}
-
-/** The first Send makes the Bot's chat in a new project on the computer; the journey removes it. */
-async function removeBotChatProject(page: Page, client: SeedDaemonClient): Promise<void> {
-  const workspaceId = (await savedBots(page)).chats[0]?.workspaceId;
-  const entry = (await client.fetchWorkspaces()).entries.find((row) => row.id === workspaceId);
-  if (entry) await client.removeProject(entry.projectId);
-}
-
-function composer(page: Page) {
-  return page.getByRole("textbox", { name: "Message agent...", exact: true }).filter({
-    visible: true,
-  });
-}
-
-async function savedBots(page: Page) {
-  return page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
-}
-
 for (const [width, theme] of SIZES) {
   test(`New bot asks for a name, creates the Bot and opens it (${width}px, ${theme})`, async ({
     page,
@@ -210,19 +62,19 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await waitForHost(page);
-    await useWidth(page, width);
+    await setWidth(page, width);
     await page
       .getByRole("button", { name: "New bot", exact: true })
       .filter({ visible: true })
       .first()
       .click();
     // New bot asks for a name first; Create stays off until there is one.
-    const submit = page.getByTestId("song-create-bot-submit");
+    const submit = page.getByTestId("bot-create-bot-submit");
     await expect(submit).toBeDisabled({ timeout: 30_000 });
-    await page.getByTestId("song-create-bot-name").fill("Researcher");
+    await page.getByTestId("bot-create-bot-name").fill("Researcher");
     await expect(submit).toBeEnabled();
     await submit.click();
-    await expect(page.getByTestId("song-create-bot")).toHaveCount(0);
+    await expect(page.getByTestId("bot-create-bot")).toHaveCount(0);
     await expect
       .poll(async () =>
         (await savedBots(page)).dots.some((dot: { name: string }) => dot.name === "Researcher"),
@@ -262,19 +114,19 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await waitForHost(page);
-    await useWidth(page, width);
+    await setWidth(page, width);
     await page
       .getByRole("button", { name: "New bot", exact: true })
       .filter({ visible: true })
       .first()
       .click();
     // New bot asks for a name first; Create stays off until there is one.
-    const submit = page.getByTestId("song-create-bot-submit");
+    const submit = page.getByTestId("bot-create-bot-submit");
     await expect(submit).toBeDisabled({ timeout: 30_000 });
-    await page.getByTestId("song-create-bot-name").fill("Researcher");
+    await page.getByTestId("bot-create-bot-name").fill("Researcher");
     await expect(submit).toBeEnabled();
     await submit.click();
-    await expect(page.getByTestId("song-create-bot")).toHaveCount(0);
+    await expect(page.getByTestId("bot-create-bot")).toHaveCount(0);
     await expect
       .poll(async () =>
         (await savedBots(page)).dots.some((dot: { name: string }) => dot.name === "Researcher"),
@@ -301,7 +153,7 @@ for (const [width, theme] of SIZES) {
     );
     await page.reload();
     await waitForHost(page);
-    await useWidth(page, width);
+    await setWidth(page, width);
     await showBot(page, "Researcher");
     await composer(page).fill("First request for the new Bot");
     const send = page.getByRole("button", { name: "Send message", exact: true }).filter({
@@ -349,7 +201,7 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await waitForHost(page);
-    await useWidth(page, width);
+    await setWidth(page, width);
     await showBot(page, "Planner");
     await composer(page).fill("Emit a synthetic plan approval");
     const send = page.getByRole("button", { name: "Send message", exact: true }).filter({
@@ -365,7 +217,7 @@ for (const [width, theme] of SIZES) {
 
     // Back on the Bots home, the waiting Bot is listed under Needs you with its question.
     await goHome(page, width);
-    const row = page.getByTestId("song-needs-planner");
+    const row = page.getByTestId("bot-needs-planner");
     await expect(row).toBeVisible({ timeout: 45_000 });
     await page.screenshot({ path: testInfo.outputPath(`needs-you-${width}.png`) });
     await row.getByRole("button", { name: /Answer/ }).click();
@@ -402,7 +254,7 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await waitForHost(page);
-    await useWidth(page, width);
+    await setWidth(page, width);
     await showBot(page, "Digest");
     await composer(page).fill("Start the digest");
     const send = page.getByRole("button", { name: "Send message", exact: true }).filter({
@@ -429,7 +281,7 @@ for (const [width, theme] of SIZES) {
         .filter({ visible: true })
         .first()
         .click();
-      const controls = page.getByTestId(`song-activity-schedule-controls-${scheduleId}`);
+      const controls = page.getByTestId(`bot-activity-schedule-controls-${scheduleId}`);
       await expect(controls).toBeVisible({ timeout: 45_000 });
       await controls.getByRole("button", { name: "Pause", exact: true }).click();
       await expect(controls.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
@@ -476,7 +328,7 @@ test("on a phone, a swipe from the right edge opens the open Bot's settings", as
   });
   await page.goto("/dots");
   await waitForHost(page);
-  await useWidth(page, 390);
+  await setWidth(page, 390);
   await showBot(page, "Writer");
   await expect(composer(page)).toBeVisible({ timeout: 45_000 });
   const name = page.getByRole("textbox", { name: "Specialist name", exact: true });

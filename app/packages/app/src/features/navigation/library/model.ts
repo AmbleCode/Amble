@@ -4,7 +4,7 @@ import type {
   SidebarWorkspaceEntry,
   SidebarWorkspacePlacement,
 } from "@/hooks/use-sidebar-workspaces-list";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { aggregateSidebarStateBuckets } from "@/utils/sidebar-agent-state";
 import type { ActivityAttentionBreakdown } from "@/features/navigation/activity/count";
 
@@ -515,11 +515,11 @@ export function botsOnlyWorkspaceKeys(
     const state = new Map<string, boolean>();
     for (const agent of host.agents.values()) {
       if (!agent.workspaceId) continue;
-      const isBots = !!readSongAgentDescriptor(agent.labels);
+      const isBots = !!readBotAgentDescriptor(agent.labels);
       state.set(agent.workspaceId, (state.get(agent.workspaceId) ?? true) && isBots);
     }
-    for (const [workspaceId, onlySong] of state) {
-      if (onlySong) keys.add(`${host.serverId}:${workspaceId}`);
+    for (const [workspaceId, onlyBot] of state) {
+      if (onlyBot) keys.add(`${host.serverId}:${workspaceId}`);
     }
   }
   return keys;

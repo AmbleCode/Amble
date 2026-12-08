@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { SongPagesRequest } from "@getpaseo/protocol/song-pages";
+import type { BotPagesRequest } from "@getpaseo/protocol/bot-pages";
 
 const host = vi.hoisted(() => ({
-  features: { songPages: true } as Record<string, boolean>,
+  features: { botPages: true } as Record<string, boolean>,
   connected: true,
-  client: null as null | { songPages: ReturnType<typeof vi.fn> },
+  client: null as null | { botPages: ReturnType<typeof vi.fn> },
 }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: {
@@ -25,12 +25,12 @@ vi.mock("@/runtime/host-runtime", () => ({
 
 import { requestBotsPages, supportsBotsPages } from "./index";
 
-const request = { action: "list_spaces" } as unknown as SongPagesRequest;
+const request = { action: "list_spaces" } as unknown as BotPagesRequest;
 
 beforeEach(() => {
-  host.features = { songPages: true };
+  host.features = { botPages: true };
   host.connected = true;
-  host.client = { songPages: vi.fn(async () => ({ type: "spaces", spaces: [] })) };
+  host.client = { botPages: vi.fn(async () => ({ type: "spaces", spaces: [] })) };
 });
 
 describe("Spaces pages on a chosen computer", () => {
@@ -49,33 +49,33 @@ describe("Spaces pages on a chosen computer", () => {
       type: "spaces",
       spaces: [],
     });
-    expect(host.client!.songPages).toHaveBeenCalledWith(request);
+    expect(host.client!.botPages).toHaveBeenCalledWith(request);
   });
 
   it("refuses before sending when the computer cannot handle pages", async () => {
     host.features = {};
-    await expect(requestBotsPages("host", request)).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
-    host.features = { songPages: true };
+    await expect(requestBotsPages("host", request)).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
+    host.features = { botPages: true };
     const client = host.client;
     host.client = null;
-    await expect(requestBotsPages("host", request)).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
-    expect(client!.songPages).not.toHaveBeenCalled();
+    await expect(requestBotsPages("host", request)).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
+    expect(client!.botPages).not.toHaveBeenCalled();
   });
 
   it("reports an uncertain result, never a retry, when the connection changes mid-request", async () => {
-    host.client!.songPages.mockImplementation(async () => {
+    host.client!.botPages.mockImplementation(async () => {
       host.connected = false;
       return { type: "spaces", spaces: [] };
     });
-    await expect(requestBotsPages("host", request)).rejects.toThrow("SONG_PAGES_RESULT_UNCERTAIN");
-    expect(host.client!.songPages).toHaveBeenCalledTimes(1);
+    await expect(requestBotsPages("host", request)).rejects.toThrow("BOT_PAGES_RESULT_UNCERTAIN");
+    expect(host.client!.botPages).toHaveBeenCalledTimes(1);
 
     host.connected = true;
     const first = host.client!;
-    first.songPages.mockImplementation(async () => {
-      host.client = { songPages: vi.fn() };
+    first.botPages.mockImplementation(async () => {
+      host.client = { botPages: vi.fn() };
       return { type: "spaces", spaces: [] };
     });
-    await expect(requestBotsPages("host", request)).rejects.toThrow("SONG_PAGES_RESULT_UNCERTAIN");
+    await expect(requestBotsPages("host", request)).rejects.toThrow("BOT_PAGES_RESULT_UNCERTAIN");
   });
 });

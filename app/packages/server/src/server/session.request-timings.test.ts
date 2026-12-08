@@ -117,6 +117,8 @@ test.each([
         admitLockedHostPrompt: vi.fn(),
         assertRemoteMessageAllowed: async () => {},
         remoteTurnRunOptions: () => ({}),
+        // No Manager host is composed here, so ordinary sends need no Manager admission.
+        managerHostContext: () => ({ delivery: { requestSignal: new AbortController().signal } }),
         remoteProviderInitializationAdmission: () => undefined,
         // The handler loads and titles the target conversation before it sends.
         prepareAgentMessage: vi.fn(async () => {}),

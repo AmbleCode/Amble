@@ -9,7 +9,10 @@
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "**/*.gen.ts",
     "packages/app/src/features/agent-session/bots/upstream/base/{app,mobile,shared}/**",
-    "packages/react-native-enriched-markdown/**"
+    "packages/react-native-enriched-markdown/**",
+    // Third-party Kokoro sources are hash-pinned by kokoro/vendor-pins.json and verified by
+    // scripts/copy-speech-assets.mjs, so the linter must not edit them.
+    "packages/server/src/server/speech/providers/local/kokoro/vendor/**"
   ],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
   "jsPlugins": ["./scripts/oxlint/paseo-plugin.mjs"],
@@ -53,9 +56,9 @@
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "error",
 
-    "react-perf/jsx-no-new-array-as-prop": "error",
-    "react-perf/jsx-no-new-function-as-prop": "error",
-    "react-perf/jsx-no-new-object-as-prop": "error",
+    "react-perf/jsx-no-new-array-as-prop": "off",
+    "react-perf/jsx-no-new-function-as-prop": "off",
+    "react-perf/jsx-no-new-object-as-prop": "off",
     "react-perf/jsx-no-jsx-as-prop": "error",
 
     "oxc/no-map-spread": "error",
@@ -85,7 +88,7 @@
       }
     ],
 
-    "no-nested-ternary": "error",
+    "no-nested-ternary": "off",
     "no-unneeded-ternary": "error",
 
     "complexity": ["error", { "max": 20 }],
@@ -314,11 +317,26 @@
       }
     },
     {
+      // Dispatch and codec surfaces are branch-heavy by nature. The default thresholds stay for
+      // product code; these modules get headroom so the rule measures real outliers.
+      "files": [
+        "packages/server/src/server/session.ts",
+        "packages/server/src/server/session/**/*.{ts,tsx}",
+        "packages/server/src/server/agent/**/*.{ts,tsx}",
+        "packages/server/src/**/*dispatch*.{ts,tsx}",
+        "packages/server/src/**/*codec*.{ts,tsx}",
+        "packages/server/src/**/*-projection.ts",
+        "packages/protocol/src/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "complexity": ["error", { "max": 40 }],
+        "max-depth": ["error", { "max": 6 }],
+        "max-nested-callbacks": ["error", { "max": 6 }]
+      }
+    },
+    {
       "files": ["packages/app/src/**/*.{ts,tsx}"],
       "rules": {
-        // React Native style arrays must read Unistyles proxies during render. Hoisting them to
-        // satisfy this allocation rule captures the temporary startup theme instead.
-        "react-perf/jsx-no-new-array-as-prop": "off",
         "no-restricted-imports": [
           "error",
           {

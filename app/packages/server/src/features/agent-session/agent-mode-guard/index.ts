@@ -20,4 +20,6 @@ export {
   type GuardModeState,
   type ModeChangeActor,
 } from "./guard.js";
+export { createQueuedModeActorVerifier } from "./queued-actor.js";
 export { promptSourceAgentId } from "./prompt-source.js";
+export { CROSS_HOST_SESSION_MODE_DENIED, agentFollowupModeRefusal } from "./followup-mode.js";

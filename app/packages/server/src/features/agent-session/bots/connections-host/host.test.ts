@@ -25,7 +25,7 @@ function fixture() {
     ],
   }));
   const host = createBotsConnectionsHost({
-    directory: "/unused-song-test-directory",
+    directory: "/unused-bot-test-directory",
     pages: { execute } as unknown as Pick<BotsPagesService, "execute">,
     authorizeAgent: async (id) => allowed && id === "agent",
     agentScope: async () => ({ ...scope }),
@@ -75,15 +75,13 @@ test("revocation or canonical workspace change while reading page grants denies 
     second.move();
     return { type: "bindings", bindings: [] };
   });
-  await expect(second.host.getBinding("owner", "agent")).rejects.toThrow(
-    "SONG_CONNECTIONS_CHANGED",
-  );
+  await expect(second.host.getBinding("owner", "agent")).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
   const third = fixture();
   third.execute.mockImplementationOnce(async () => {
     third.replacePrincipal();
     return { type: "bindings", bindings: [] };
   });
-  await expect(third.host.getBinding("owner", "agent")).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+  await expect(third.host.getBinding("owner", "agent")).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
 });
 
 test("canonical tool access stamps caller identity and rechecks current host authority", async () => {
@@ -102,8 +100,8 @@ test("canonical tool access stamps caller identity and rechecks current host aut
 
 test("unavailable or unexpected page lookup never supplies a revoked-binding cleanup proof", async () => {
   const f = fixture();
-  f.execute.mockRejectedValueOnce(new Error("SONG_PAGES_UNAVAILABLE"));
-  await expect(f.host.getBinding("owner", "agent")).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+  f.execute.mockRejectedValueOnce(new Error("BOT_PAGES_UNAVAILABLE"));
+  await expect(f.host.getBinding("owner", "agent")).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
   f.execute.mockResolvedValueOnce({ type: "unexpected" } as never);
-  await expect(f.host.getBinding("owner", "agent")).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+  await expect(f.host.getBinding("owner", "agent")).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
 });

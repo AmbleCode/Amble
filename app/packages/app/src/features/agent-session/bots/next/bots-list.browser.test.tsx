@@ -2,6 +2,7 @@
 // the Bot's face, its one status line and dot, and the roster menu, with Pin and Hide kept on this
 // device; the host's order gives way to the person's pins and this device's own order.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -119,15 +120,16 @@ beforeEach(async () => {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: ["daemon.manage"],
-      features: { songOwnerApprovals: true },
+      features: { botOwnerApprovals: true },
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: { version: 1, bots: hostBots, spaces: [], projects: [], chats: [] },
     }),
+    scheduleList: async () => ({ schedules: [], error: null }),
     // The writer waits on one approval.
-    songOwnerApprovals: async () => ({
+    botOwnerApprovals: async () => ({
       approvals: [
         {
           id: "a1",
@@ -191,23 +193,25 @@ async function mount(
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={link.bot ?? null}
-              linkedPage={link.page}
-              linkedChat={link.chat}
-              turnOff={NOTHING}
-              openInCurrent={NOTHING}
-              showBotsSettings={NOTHING}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={link.bot ?? null}
+                linkedPage={link.page}
+                linkedChat={link.chat}
+                turnOff={NOTHING}
+                openInCurrent={NOTHING}
+                showBotsSettings={NOTHING}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {
@@ -277,16 +281,16 @@ describe("the Bots list in the new layout", () => {
     ]);
     try {
       await mount(device());
-      const writer = page.getByTestId("song-bot-facts-writer");
+      const writer = page.getByTestId("bot-facts-writer");
       await expect.element(writer).toHaveTextContent("Stopped at your cost limit");
       await expect.element(writer).toHaveTextContent("Cost 1.20 USD");
       await expect.element(writer).toHaveTextContent("Schedule paused");
       await expect.element(writer).toHaveTextContent("Over your cost warning");
       // The project is the heading the Bot sits under, so the line does not repeat it.
-      expect(
-        document.querySelector('[data-testid="song-bot-facts-writer"]')?.textContent,
-      ).not.toContain("Launch");
-      await expect.element(page.getByTestId("song-bot-facts-scout")).toHaveTextContent("Next run");
+      expect(document.querySelector('[data-testid="bot-facts-writer"]')?.textContent).not.toContain(
+        "Launch",
+      );
+      await expect.element(page.getByTestId("bot-facts-scout")).toHaveTextContent("Next run");
     } finally {
       rowFacts.facts = new Map();
     }
@@ -303,11 +307,11 @@ describe("the Bots list in the new layout", () => {
     await mount(device());
     await expect.element(page.getByText("Ready when you are")).toBeVisible();
     await page.getByRole("button", { name: "More actions for Scout" }).click();
-    await page.getByTestId("song-roster-pin-scout").click();
+    await page.getByTestId("bot-roster-pin-scout").click();
     await expect.poll(tileNames).toEqual(["Scout", "Writer"]);
     expect(JSON.parse(saved[ROSTER_KEY]!)).toEqual({ version: 1, pinned: ["scout"], hidden: [] });
     await page.getByRole("button", { name: "More actions for Writer" }).click();
-    await page.getByTestId("song-roster-hide-writer").click();
+    await page.getByTestId("bot-roster-hide-writer").click();
     await expect.poll(tileNames).toEqual(["Scout"]);
     await page.getByTestId("bots-next-hidden").click();
     await page.getByTestId("bots-next-unhide-writer").click();
@@ -345,15 +349,15 @@ describe("the Bots list in the new layout", () => {
       await expect.element(page.getByText("Ready when you are")).toBeVisible();
       await page.getByRole("button", { name: "More actions for Scout" }).click();
       await expect
-        .element(page.getByTestId("song-roster-schedule-scout"))
+        .element(page.getByTestId("bot-roster-schedule-scout"))
         .toHaveTextContent("Pause Scout's schedule");
-      await page.getByTestId("song-roster-schedule-scout").click();
+      await page.getByTestId("bot-roster-schedule-scout").click();
       await page.getByRole("button", { name: "More actions for Writer" }).click();
       await expect
-        .element(page.getByTestId("song-roster-schedule-writer"))
+        .element(page.getByTestId("bot-roster-schedule-writer"))
         .toHaveTextContent("Resume Writer's schedule");
       rowFacts.changed = false;
-      await page.getByTestId("song-roster-schedule-writer").click();
+      await page.getByTestId("bot-roster-schedule-writer").click();
       expect(rowFacts.paused).toEqual([
         ["scout", true],
         ["writer", false],
@@ -375,8 +379,8 @@ describe("the Bots list in the new layout", () => {
     await mount(device());
     await expect.element(page.getByText("Ready when you are")).toBeVisible();
     await page.getByRole("button", { name: "More actions for Scout" }).click();
-    await expect.element(page.getByTestId("song-roster-pin-scout")).toBeVisible();
-    expect(document.querySelector('[data-testid="song-roster-schedule-scout"]')).toBeNull();
+    await expect.element(page.getByTestId("bot-roster-pin-scout")).toBeVisible();
+    expect(document.querySelector('[data-testid="bot-roster-schedule-scout"]')).toBeNull();
   });
 
   it("R1 a Bot's menu adds it to a project and removes it, through the Bots store", async () => {
@@ -391,15 +395,15 @@ describe("the Bots list in the new layout", () => {
     const members = (id: string) =>
       dotsRepository.getSnapshot().data.projects?.find((project) => project.id === id)?.dotIds;
     await page.getByRole("button", { name: "More actions for Writer" }).click();
-    await page.getByTestId("song-roster-projects-writer").click();
-    await page.getByTestId("song-roster-project-writer-ops").click();
+    await page.getByTestId("bot-roster-projects-writer").click();
+    await page.getByTestId("bot-roster-project-writer-ops").click();
     await expect.poll(() => members("ops")).toEqual(["writer"]);
     await page.getByRole("button", { name: "More actions for Scout" }).click();
-    await page.getByTestId("song-roster-projects-scout").click();
+    await page.getByTestId("bot-roster-projects-scout").click();
     await expect
-      .element(page.getByTestId("song-roster-project-scout-launch"))
+      .element(page.getByTestId("bot-roster-project-scout-launch"))
       .toHaveTextContent("Remove from Launch");
-    await page.getByTestId("song-roster-project-scout-launch").click();
+    await page.getByTestId("bot-roster-project-scout-launch").click();
     await expect.poll(() => members("launch")).toEqual([]);
     dotsRepository.change(() => emptyDotsData());
   });
@@ -408,8 +412,8 @@ describe("the Bots list in the new layout", () => {
     await mount(device());
     await expect.element(page.getByText("Ready when you are")).toBeVisible();
     await page.getByRole("button", { name: "More actions for Scout" }).click();
-    await expect.element(page.getByTestId("song-roster-pin-scout")).toBeVisible();
-    expect(document.querySelector('[data-testid="song-roster-projects-scout"]')).toBeNull();
+    await expect.element(page.getByTestId("bot-roster-pin-scout")).toBeVisible();
+    expect(document.querySelector('[data-testid="bot-roster-projects-scout"]')).toBeNull();
   });
 
   it("R25 Change pet in a Bot's menu opens that Bot's panel in this layout, where the chooser is", async () => {
@@ -417,7 +421,7 @@ describe("the Bots list in the new layout", () => {
     await expect.element(page.getByText("Ready when you are")).toBeVisible();
     expect(document.querySelector('[data-testid="bots-next-bot-panel"]')).toBeNull();
     await page.getByRole("button", { name: "More actions for Scout" }).click();
-    await page.getByTestId("song-roster-pet-scout").click();
+    await page.getByTestId("bot-roster-pet-scout").click();
     await expect.element(page.getByTestId("bots-next-bot-panel")).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Scout" })).toBeVisible();
   });
@@ -445,7 +449,7 @@ describe("the Bots list in the new layout", () => {
   it("opens New Bot from Home's Bot selector when there are no Bots", async () => {
     hostBots = [];
     await mount(device({ dots: [] }));
-    await page.getByTestId("song-bot-selector-new").click();
+    await page.getByTestId("bot-selector-new").click();
     await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
   });
 
@@ -593,6 +597,9 @@ async function dragWithKeyboard(name: string, steps: number, key: "ArrowUp" | "A
     new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true }),
   );
   await vi.waitFor(() => expect(source.getAttribute("aria-pressed")).toBe("true"));
+  // The keyboard sensor starts listening for arrows in a timer after the lift; an arrow sent
+  // before it has run is lost.
+  await new Promise((resolve) => setTimeout(resolve, 0));
   for (let step = 0; step < steps; step += 1) {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true }),

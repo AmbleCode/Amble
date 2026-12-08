@@ -10,8 +10,8 @@ import {
   type ChoicesArgs,
   type FormArgs,
   type GenerativeResult,
-} from "@getpaseo/protocol/song-generative-results";
-import type { SongRunAuditEntry } from "@getpaseo/protocol/song-run-audit";
+} from "@getpaseo/protocol/bot-generative-results";
+import type { BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 
 const MAX_DEPTH = 5;
 
@@ -207,7 +207,7 @@ export interface BotRunSummary {
 
 /** Runs per Bot since `since`, busiest first, from the host's own activity record. */
 export function summarizeRuns(
-  entries: readonly SongRunAuditEntry[],
+  entries: readonly BotRunAuditEntry[],
   since: number,
 ): BotRunSummary[] {
   const byBot = new Map<string, BotRunSummary>();

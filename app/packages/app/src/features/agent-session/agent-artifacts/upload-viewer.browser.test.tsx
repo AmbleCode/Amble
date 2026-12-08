@@ -24,6 +24,7 @@ import {
   type PaneContextValue,
 } from "@/panels/pane-context";
 import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-panel";
+import { WindowLayoutProvider } from "@/window-layout";
 import { RetainedChatContent } from "@/panels/retained-chat-content.web";
 import {
   createWorkspaceFileTabTarget,
@@ -67,6 +68,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   }),
   useHosts: () => fixture.hosts,
   useHostRuntimeIsConnected: () => fixture.connected,
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
 }));
 vi.mock("@/stores/session-store", () => {
   const client = {
@@ -77,24 +79,30 @@ vi.mock("@/stores/session-store", () => {
     writeFile: fixture.writeFile,
   };
   return {
-    useSessionStore: (selector: (state: unknown) => unknown) =>
-      selector({
-        sessions: {
-          server: {
-            serverInfo: {
-              features: {
-                uploadDownload: true,
-                workspaceSpreadsheetEditing: fixture.spreadsheetEditing,
-              },
-            },
-            client: fixture.connected ? client : null,
-            agents: new Map([["agent", { cwd: "/repo" }]]),
-            agentStreamTail: new Map([["agent", fixture.stream]]),
-            agentStreamHead: new Map(),
-          },
-        },
-      }),
+    useSessionStore: Object.assign((selector: (state: unknown) => unknown) => selector(state()), {
+      getState: state,
+      subscribe: () => () => undefined,
+    }),
   };
+  function state() {
+    return {
+      sessions: {
+        server: {
+          serverInfo: {
+            features: {
+              uploadDownload: true,
+              workspaceSpreadsheetEditing: fixture.spreadsheetEditing,
+            },
+          },
+          client: fixture.connected ? client : null,
+          agents: new Map([["agent", { cwd: "/repo" }]]),
+          agentDetails: new Map([["agent", { cwd: "/repo" }]]),
+          agentStreamTail: new Map([["agent", fixture.stream]]),
+          agentStreamHead: new Map(),
+        },
+      },
+    };
+  }
 });
 vi.mock("@/stores/download-store", () => ({
   buildDownloadUrl: vi.fn(),
@@ -103,7 +111,8 @@ vi.mock("@/stores/download-store", () => ({
     selector({ startDownload: fixture.download }),
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
-  useAttachmentPreviewUrl: () => null,
+  // The lightbox reads the preview's status even when it has no source.
+  useAttachmentPreviewUrl: () => ({ status: "idle" }),
 }));
 vi.mock("react-native-safe-area-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -347,24 +356,26 @@ function ArtifactTabs({
     </div>
   );
   return (
-    <div style={tabPaneStyle}>
-      {freezeConversation ? (
-        <RetainedPanelActivity active={!active}>
-          <RetainedChatContent>{conversation}</RetainedChatContent>
-        </RetainedPanelActivity>
-      ) : (
-        conversation
-      )}
-      {target ? (
-        <PaneProvider value={context}>
-          <PaneFocusProvider value={paneFocus}>
-            <RetainedPanel active={active}>
-              <FilePanel />
-            </RetainedPanel>
-          </PaneFocusProvider>
-        </PaneProvider>
-      ) : null}
-    </div>
+    <WindowLayoutProvider>
+      <div style={tabPaneStyle}>
+        {freezeConversation ? (
+          <RetainedPanelActivity active={!active}>
+            <RetainedChatContent>{conversation}</RetainedChatContent>
+          </RetainedPanelActivity>
+        ) : (
+          conversation
+        )}
+        {target ? (
+          <PaneProvider value={context}>
+            <PaneFocusProvider value={paneFocus}>
+              <RetainedPanel active={active}>
+                <FilePanel />
+              </RetainedPanel>
+            </PaneFocusProvider>
+          </PaneProvider>
+        ) : null}
+      </div>
+    </WindowLayoutProvider>
   );
 }
 

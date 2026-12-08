@@ -12,6 +12,7 @@ import {
   useAgentArtifactsAvailable,
 } from "@/features/agent-session/agent-artifacts";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
+import { ComputerControlPill } from "@/features/safety/computer-use";
 import {
   queueDisclosureScope,
   useHostQueueToggle,
@@ -166,6 +167,7 @@ export const AgentTracks = memo(function AgentTracks({
 
   return (
     <ComposerTrackBar queue={pinnedPills}>
+      <ComputerControlPill serverId={serverId} agentId={agentId} />
       {backgroundWorkCount > 0 ? <AutoRestartNotice model={backgroundModel} /> : null}
       {parentAgentId ? <ParentAgentPill serverId={serverId} parentAgentId={parentAgentId} /> : null}
       <AgentTaskList tasks={tasks} />

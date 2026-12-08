@@ -172,7 +172,7 @@ test("page continuation checkpoints current page then stages exact current conte
     { chat: { ...chat, pageId: "page" }, dot, page, task: "Revise" },
     {
       ...ops,
-      saveSong: async () => {
+      saveBot: async () => {
         effects.push("save");
       },
       stage,
@@ -207,7 +207,7 @@ test.each(["revoked", "wrong-page", "wrong-specialist", "stale", "save-failed"])
     const result = continueBotsPageConversation(input, {
       ...ops,
       stage,
-      saveSong: async () => {
+      saveBot: async () => {
         if (reason === "save-failed") throw new Error("DOTS_SAVE_REQUIRED");
       },
     });
@@ -263,8 +263,8 @@ test("exact-target context appends once, preserves attachments and checkpoints b
     hasTarget: () => true,
     getClient: () => client,
     isConnected: () => true,
-    saveSong: async () => {
-      effects.push("song");
+    saveBot: async () => {
+      effects.push("bot");
     },
     hydrate: async () => {
       effects.push("hydrate");
@@ -280,7 +280,7 @@ test("exact-target context appends once, preserves attachments and checkpoints b
   };
   const input = { target, text: "Reviewed source result", marker: "[receipt:one]" };
   expect(await stageBotsConversationContext(input, ops)).toBe("staged");
-  expect(effects).toEqual(["song", "hydrate", "authorize", "draft", "flush"]);
+  expect(effects).toEqual(["bot", "hydrate", "authorize", "draft", "flush"]);
   expect(draft.text).toBe("Existing unsent question\n\n[receipt:one]\nReviewed source result");
   expect(draft.attachments).toBe(attachments);
   expect(await stageBotsConversationContext(input, ops)).toBe("already-staged");
@@ -333,7 +333,7 @@ test.each([
         hasTarget: () => reason !== "missing-binding",
         getClient: () => client,
         isConnected: () => reason !== "disconnected",
-        saveSong: async () => {
+        saveBot: async () => {
           if (reason === "save-failed") throw new Error("DOTS_SAVE_REQUIRED");
         },
         hydrate: async () => {
@@ -365,7 +365,7 @@ test("a lost draft-flush acknowledgement retries the same receipt block without 
     hasTarget: () => true,
     getClient: () => client,
     isConnected: () => true,
-    saveSong: async () => {},
+    saveBot: async () => {},
     hydrate: async () => {},
     readDraft: () => ({ text, attachments: [] }),
     writeText,

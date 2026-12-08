@@ -36,7 +36,7 @@ export function BotsPageSyncStatus({
   if (!target || !actions.reconcileSpace) return null;
   const result = state.result;
   return (
-    <View style={styles.section} testID="song-page-sync-status">
+    <View style={styles.section} testID="bot-page-sync-status">
       <View style={styles.between}>
         <Text accessibilityLiveRegion="polite" style={styles.muted}>
           {t(labels[state.status])}

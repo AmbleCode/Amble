@@ -17,6 +17,7 @@ import {
   listPersonApprovalRules,
   listQuestions,
   listQuestionsInChat,
+  listRequestsInChat,
 } from "./api/approvals";
 import { listBots } from "./api/bots";
 import { PERSONAL_DEPLOYMENT } from "./api/organization-settings";
@@ -75,7 +76,7 @@ export interface ApprovalInbox {
 }
 
 export async function loadApprovalInbox(): Promise<ApprovalInbox> {
-  const [requests, questions, chatQuestions] = await Promise.all([
+  const [requests, questions, chatQuestions, chatRequests] = await Promise.all([
     everyPage(
       (page) => listApprovals(ORGANIZATION_ID, ME, page),
       (page) => page.approvals,
@@ -85,11 +86,12 @@ export async function loadApprovalInbox(): Promise<ApprovalInbox> {
       (page) => page.questions,
     ),
     listQuestionsInChat(),
+    listRequestsInChat(),
   ]);
   return {
     requests,
     questions,
-    inChat: { requests: listApprovalsInChat(), questions: chatQuestions },
+    inChat: { requests: [...listApprovalsInChat(), ...chatRequests], questions: chatQuestions },
   };
 }
 

@@ -52,7 +52,8 @@ export function useBotsBrowserView(selection: { dotId: string; draftId: string }
     setBrowserDotId((current) => (current === dotId ? null : dotId));
   }, []);
   const close = useCallback(() => setBrowserDotId(null), []);
-  return { open: browserDotId === selection?.dotId, toggle, close };
+  const show = useCallback((dotId: string) => setBrowserDotId(dotId), []);
+  return { open: browserDotId === selection?.dotId, toggle, show, close };
 }
 
 /** The lookups "open the agent's browser" needs for one chat; each reads the latest saved data. */

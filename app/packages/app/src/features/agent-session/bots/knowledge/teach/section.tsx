@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { SongKnowledgeSnapshot } from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -39,9 +39,9 @@ export function BotsTeachSection({
 }: {
   /** The Bot taught; its recorded steps (ADR-0182), if any, are offered below. */
   dotId?: string;
-  snapshot: SongKnowledgeSnapshot | null;
+  snapshot: BotKnowledgeSnapshot | null;
   addContext?: (text: string) => Promise<void>;
-  /** Durable Owner-only lessons (ADR-0162). Absent on a host without `songTeachDrafts`. */
+  /** Durable Owner-only lessons (ADR-0162). Absent on a host without `botTeachDrafts`. */
   teach?: TeachLessonPort;
   disabled: boolean;
   notify(message: string): void;
@@ -119,7 +119,7 @@ export function BotsTeachSection({
         notify(
           t("botsTeach.failed", {
             defaultValue:
-              "Could not prepare the teaching request. Your text is still here. (SONG_KNOWLEDGE_UNAVAILABLE)",
+              "Could not prepare the teaching request. Your text is still here. (BOT_KNOWLEDGE_UNAVAILABLE)",
           }),
         ),
       )
@@ -130,14 +130,14 @@ export function BotsTeachSection({
   const errorText: Record<TeachDraftError, string> = {
     secret: t("botsTeach.secret", {
       defaultValue:
-        "This looks like it contains a password, key or token. Remove it and say where the Bot should ask you for it instead. (SONG_TEACH_SECRET)",
+        "This looks like it contains a password, key or token. Remove it and say where the Bot should ask you for it instead. (BOT_TEACH_SECRET)",
     }),
     text_too_long: t("botsTeach.tooLong", {
-      defaultValue: "Keep the teaching to {{max}} characters. (SONG_TEACH_TEXT_TOO_LONG)",
+      defaultValue: "Keep the teaching to {{max}} characters. (BOT_TEACH_TEXT_TOO_LONG)",
       max: TEACH_TEXT_MAX,
     }),
     title_too_long: t("botsTeach.titleTooLong", {
-      defaultValue: "Keep the name to {{max}} characters. (SONG_TEACH_TITLE_TOO_LONG)",
+      defaultValue: "Keep the name to {{max}} characters. (BOT_TEACH_TITLE_TOO_LONG)",
       max: TEACH_TITLE_MAX,
     }),
     text_required: "",

@@ -3,6 +3,7 @@
 // Nothing here is a second mechanism: the requests are the host's connection requests, and adding an
 // app stays in the computer's Connections settings.
 import React, { act } from "react";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -222,7 +223,7 @@ function connectionHost() {
     ],
   });
   return async (request: Record<string, unknown>) => {
-    sent.push(["songConnections", request]);
+    sent.push(["botConnections", request]);
     if (request.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
     if (request.action === "read_catalog") return { type: "catalog", catalog };
     if (request.action === "set_tool") {
@@ -238,7 +239,7 @@ function connectionHost() {
       };
       return { type: "snapshot", snapshot: snapshot() };
     }
-    throw new Error("SONG_CONNECTIONS_DENIED");
+    throw new Error("BOT_CONNECTIONS_DENIED");
   };
 }
 
@@ -251,14 +252,14 @@ const NOTHING = () => undefined;
 function connectionRequests(action?: string): Array<Record<string, unknown>> {
   return sent
     .filter(
-      ([method, request]) => method === "songConnections" && (!action || request.action === action),
+      ([method, request]) => method === "botConnections" && (!action || request.action === action),
     )
     .map(([, request]) => request);
 }
 
 beforeEach(() => {
   sent = [];
-  features = { songKnowledge: true, songBotAccess: true, songConnections: true };
+  features = { botKnowledge: true, botAccess: true, botConnections: true };
   openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const connections = connectionHost();
@@ -267,7 +268,7 @@ beforeEach(() => {
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
       features,
     }),
-    songBots: async () => ({
+    bots: async () => ({
       type: "document",
       generation: 1,
       document: {
@@ -278,15 +279,16 @@ beforeEach(() => {
         chats: CHATS,
       },
     }),
-    songBotAccess: async (request: Record<string, unknown>) => {
-      sent.push(["songBotAccess", request]);
+    botAccess: async (request: Record<string, unknown>) => {
+      sent.push(["botAccess", request]);
       return {
         type: "bot-access",
         access: { revision: "a".repeat(64), host: { mode: "allowed" }, connections: [], bots: [] },
       };
     },
-    songKnowledge: async () => ({ type: "skills", skills: [] }),
-    songConnections: connections,
+    botKnowledge: async () => ({ type: "skills", skills: [] }),
+    botConnections: connections,
+    scheduleList: async () => ({ schedules: [], error: null }),
     fetchAgent: async (request: { agentId: string }) => ({
       agent: { id: request.agentId, workspaceId: "w", archivedAt: null, pendingPermissions: [] },
     }),
@@ -341,20 +343,22 @@ async function mount(width = 1440) {
   const data = device();
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={data}
-              hostId="host"
-              linkedBotId={width < 600 ? "writer" : null}
-              turnOff={NOTHING}
-              openInCurrent={openInCurrent}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
+      <CommandCenterProvider>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                linkedBotId={width < 600 ? "writer" : null}
+                turnOff={NOTHING}
+                openInCurrent={openInCurrent}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </CommandCenterProvider>,
     ),
   );
   cleanup = async () => {
@@ -423,9 +427,9 @@ describe("the tool review", () => {
   });
 
   it("asks nothing of a computer without Bots connection support, and says so", async () => {
-    features = { songKnowledge: true, songBotAccess: true };
+    features = { botKnowledge: true, botAccess: true };
     await openToolReview();
-    await expect.element(page.getByText(/SONG_CONNECTIONS_UNAVAILABLE/u)).toBeVisible();
+    await expect.element(page.getByText(/BOT_CONNECTIONS_UNAVAILABLE/u)).toBeVisible();
     expect(connectionRequests()).toEqual([]);
   });
 });

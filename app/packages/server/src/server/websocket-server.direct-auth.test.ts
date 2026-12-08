@@ -15,6 +15,7 @@ test("revoking a paired device closes its active direct sockets", () => {
     ["paired", { principalId: "paired", session, sockets: new Set([socket]) }],
   ]);
   server.syncBrowserToolsClientRegistration = vi.fn();
+  server.connectedClientsNotifier = { notify: vi.fn() };
   server.updatePrincipalPermissions("paired", []);
   expect(session.setPermissions).toHaveBeenCalledWith([]);
   expect(socket.close).toHaveBeenCalledWith(4003, "OWNER_ACCESS_REVOKED");
