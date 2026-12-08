@@ -50,10 +50,10 @@ test.each(["viewer", "agent"])("a %s is denied before the store is read", async 
   const f = memory("orb");
   await expect(
     f.service.execute({ actor, current: () => true }, { action: "look" }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   await expect(
     f.service.execute({ actor, current: () => true }, { action: "set_look", look: "pet" }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   expect(f.ports.load).not.toHaveBeenCalled();
   expect(f.ports.save).not.toHaveBeenCalled();
 });
@@ -70,10 +70,10 @@ test("a lost session denies a read and a write", async () => {
   const service = new BotLookService(persistence);
   await expect(
     service.execute({ actor: "owner", current: () => allowed }, { action: "look" }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   await expect(
     service.execute({ actor: "owner", current: () => false }, { action: "set_look", look: "orb" }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
 });
 
 test("an aborted session cannot read or publish", async () => {
@@ -81,7 +81,7 @@ test("an aborted session cannot read or publish", async () => {
   const controller = new AbortController();
   controller.abort();
   await expect(f.service.execute(owner, { action: "look" }, controller.signal)).rejects.toThrow(
-    "SONG_BOTS_DENIED",
+    "BOTS_DENIED",
   );
   expect(f.ports.load).not.toHaveBeenCalled();
 });
@@ -96,7 +96,7 @@ test("only the two look actions are accepted", async () => {
     { action: "look", look: "orb" },
     { action: "unknown" },
   ]) {
-    await expect(f.service.execute(owner, input)).rejects.toThrow("SONG_BOTS_INVALID");
+    await expect(f.service.execute(owner, input)).rejects.toThrow("BOTS_INVALID");
   }
   expect(f.ports.save).not.toHaveBeenCalled();
 });
@@ -110,9 +110,9 @@ test("a storage failure is a typed unavailable, never a changed value", async ()
       throw new Error("disk text that must not escape");
     },
   });
-  await expect(service.execute(owner, { action: "look" })).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
+  await expect(service.execute(owner, { action: "look" })).rejects.toThrow("BOTS_UNAVAILABLE");
   await expect(service.execute(owner, { action: "set_look", look: "orb" })).rejects.toThrow(
-    "SONG_BOTS_UNAVAILABLE",
+    "BOTS_UNAVAILABLE",
   );
 });
 

@@ -73,18 +73,18 @@ test("revocation during committed-history read prevents append and outgoing atte
 test("missing commit acknowledgment retains uncertainty without attention", async () => {
   const f = fixture(true);
   f.read.mockImplementation(async () => []);
-  await expect(f.run()).rejects.toThrow("SONG_RESPONSIBILITY_UNKNOWN");
+  await expect(f.run()).rejects.toThrow("BOT_RESPONSIBILITY_UNKNOWN");
   expect(f.notify).not.toHaveBeenCalled();
 });
 
 test("disposed writer cannot perform queued delivery", async () => {
   const f = fixture(true);
   f.writer.dispose();
-  await expect(f.run()).rejects.toThrow("SONG_RESPONSIBILITY_UNAVAILABLE");
+  await expect(f.run()).rejects.toThrow("BOT_RESPONSIBILITY_UNAVAILABLE");
   expect(f.append).not.toHaveBeenCalled();
 });
 
-test.each(["Song", "Music"])(
+test.each(["Bot", "Bot"])(
   "a receipt written with the former %s marker is not appended again",
   async (former) => {
     const f = fixture(true);

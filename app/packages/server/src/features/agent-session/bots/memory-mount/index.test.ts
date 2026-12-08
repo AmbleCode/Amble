@@ -115,7 +115,7 @@ describe("Chords Memory mount", () => {
           decision: "approve",
         },
       ),
-    ).rejects.toThrow("SONG_CHORDS_MEMORY_DENIED");
+    ).rejects.toThrow("BOT_CHORDS_MEMORY_DENIED");
     expect(h.f.applyCount).toBe(0);
     const decided = await h.review.execute(OWNER, {
       action: "decide",
@@ -146,7 +146,7 @@ describe("Chords Memory mount", () => {
         expectedDigest: "0".repeat(64),
         decision: "approve",
       }),
-    ).rejects.toThrow("SONG_CHORDS_MEMORY_REVIEW_CHANGED");
+    ).rejects.toThrow("BOT_CHORDS_MEMORY_REVIEW_CHANGED");
     expect(h.f.applyCount).toBe(0);
     // An unbound agent (not a Chords bot, or no host project) gets nothing.
     h.state.botProject = null;
@@ -378,14 +378,14 @@ describe("Chords Memory mount", () => {
   });
 });
 
-describe("older-peer behavior (COMPAT songChordsMemory)", () => {
+describe("older-peer behavior (COMPAT botChordsMemory)", () => {
   const session = (chordsMemory: boolean) => ({
-    allowsSongPages: () => false,
-    allowsSongCapability: (feature: string) => feature === "chordsMemory" && chordsMemory,
+    allowsBotPages: () => false,
+    allowsBotCapability: (feature: string) => feature === "chordsMemory" && chordsMemory,
   });
   test("flag is true only when the mount exists", () => {
-    expect(botsSessionFeatureFlags(session(true) as never).songChordsMemory).toBe(true);
-    expect(botsSessionFeatureFlags(session(false) as never).songChordsMemory).toBe(false);
+    expect(botsSessionFeatureFlags(session(true) as never).botChordsMemory).toBe(true);
+    expect(botsSessionFeatureFlags(session(false) as never).botChordsMemory).toBe(false);
   });
   test("a host without the mount registers no Memory tools", () => {
     const names: string[] = [];

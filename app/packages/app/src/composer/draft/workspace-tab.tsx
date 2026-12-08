@@ -56,7 +56,7 @@ import {
 import { openWorkspaceChanges } from "@/workspace-tabs/open-supporting-view";
 import { useSettings } from "@/hooks/use-settings";
 import { draftCreationKey } from "@/composer/draft/creation-key";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { loadLockedBotsCreation } from "@/features/agent-session/bots/draft-policy/index";
 
 interface AutoSubmitConfig {
@@ -175,7 +175,7 @@ async function submitDraftCreateRequest(input: {
   hostDisconnectedMessage: string;
   selectModelMessage: string;
   /** A Bot chat's locked request (ADR-0360); absent for every other chat. */
-  song?: SongCreationIntent;
+  bot?: BotCreationIntent;
 }): Promise<{ agentId: string | null; result: AgentSnapshotPayload }> {
   const {
     attempt,
@@ -212,7 +212,7 @@ async function submitDraftCreateRequest(input: {
   const mergedAttachments = [...attachmentsArray, ...(imagePayload.attachments ?? [])];
   const keyLabels = resolveDraftKeyLabels(composerState);
   const request = {
-    ...(input.song ? { song: input.song } : {}),
+    ...(input.bot ? { bot: input.bot } : {}),
     config,
     workspaceId,
     ...(keyLabels ? { labels: keyLabels } : {}),
@@ -508,9 +508,9 @@ export function WorkspaceDraftComposer({
           const result = await pendingAutoSubmit.agentCreation.result;
           return { agentId: result.id, result };
         }
-        const song = await loadLockedBotsCreation(draftId, serverId);
+        const bot = await loadLockedBotsCreation(draftId, serverId);
         return submitDraftCreateRequest({
-          ...(song ? { song } : {}),
+          ...(bot ? { bot } : {}),
           draftId,
           attempt,
           text,
@@ -631,6 +631,7 @@ export function WorkspaceDraftComposer({
         onOpenWorkspaceAttachment={handleOpenWorkspaceAttachment}
         onChangeAttachments={draftInput.setAttachments}
         cwd={composerState.workingDir}
+        getDraftRevision={draftInput.getRevision}
         clearDraft={draftInput.clear}
         editingSession={editingSession}
         autoFocus={shouldAutoFocusWorkspaceDraftComposer({ isPaneFocused, isSubmitting })}

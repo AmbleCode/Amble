@@ -11,7 +11,7 @@ export function readIsolateChordsBots(source: IsolateChordsBotsConfigSource): bo
   }
 }
 
-/** Shaped for `createSongBotPlacementService({ readIsolationPreference })`. */
+/** Shaped for `createBotPlacementService({ readIsolationPreference })`. */
 export function createIsolationPreferenceReader(
   source: IsolateChordsBotsConfigSource,
 ): () => Promise<boolean> {

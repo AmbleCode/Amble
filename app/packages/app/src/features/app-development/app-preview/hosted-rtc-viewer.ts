@@ -339,13 +339,12 @@ export async function openHostedRtcViewer(
           channel.close();
           for (const listener of closeListeners) listener(0);
         };
-        channel.onmessage = ({ data }) => {
+        channel.addEventListener("message", ({ data }) => {
           if (typeof data === "string" || data instanceof ArrayBuffer)
             for (const listener of listeners) listener(data);
           else closeChannel();
-        };
-        channel.onclose = closeChannel;
-        channel.onerror = closeChannel;
+        });
+        channel.addEventListener("error", closeChannel);
         const abort = () => closeChannel();
         abortSignal?.addEventListener("abort", abort, { once: true });
         try {
@@ -354,16 +353,16 @@ export async function openHostedRtcViewer(
               () => reject(new Error("PREVIEW_CONNECTION_TIMEOUT")),
               CONNECT_TIMEOUT,
             );
-            channel.onopen = () => {
+            channel.addEventListener("open", () => {
               console.info("[PreviewRtc] viewer data channel opened");
               clearTimeout(timeout);
               resolve();
-            };
-            channel.onclose = () => {
+            });
+            channel.addEventListener("close", () => {
               clearTimeout(timeout);
               closeChannel();
               reject(new Error("PREVIEW_DISCONNECTED"));
-            };
+            });
           });
         } catch (error) {
           closeChannel();

@@ -86,7 +86,7 @@ describe("hosted Studio parent boundary", () => {
 
     const channel = new MessageChannel();
     const denied = new Promise<unknown>((resolve) => {
-      channel.port2.onmessage = ({ data }) => resolve(data);
+      channel.port2.addEventListener("message", ({ data }) => resolve(data));
     });
     brokerPort!.postMessage(
       {

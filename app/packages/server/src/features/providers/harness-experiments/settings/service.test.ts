@@ -263,7 +263,7 @@ test("Harness² is a separate persisted selection and legacy responses retain th
     projectId: "p",
     version: 1,
     enabled: false,
-    supportedRuntimes: ["amble-ai", "remote-model"],
+    supportedRuntimes: ["remote-model"],
     lastReport: null,
   });
   const restarted = fixture(f.stored());
@@ -483,7 +483,7 @@ test.each(["adaptive", "harness2"] as const)(
       projectId: "p",
       version: 1,
       enabled: false,
-      supportedRuntimes: ["amble-ai", "remote-model"],
+      supportedRuntimes: ["remote-model"],
       lastReport: harness === "adaptive" ? savedReport : null,
     };
     expect(HarnessExperimentSnapshotSchema.parse(immediate)).toEqual(expectedV1);

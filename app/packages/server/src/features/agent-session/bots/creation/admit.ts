@@ -1,4 +1,4 @@
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import type { BotsConnectionsService } from "../connections/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
 import type { BotsSessionServices } from "../session/index.js";
@@ -9,7 +9,7 @@ export interface BotsCreationAdmitPorts {
   bind: ReturnType<typeof createBotsInitialAdmission>;
   connections: Pick<BotsConnectionsService, "enrollManagedAgent">;
   /** Creates the chat's run schedule, or throws when the chosen one cannot be created. */
-  schedule(agentId: string, dotId: string, choice: SongRunSchedule | undefined): Promise<void>;
+  schedule(agentId: string, dotId: string, choice: BotRunSchedule | undefined): Promise<void>;
 }
 
 /** Everything that connects a new Bot chat, in order, before its first prompt (ADR-0360). */

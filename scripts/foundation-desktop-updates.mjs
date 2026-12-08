@@ -37,22 +37,17 @@ export function expectedDesktopAssets(version) {
   return {
     windows: [installer, `Amble-Setup-${version}-x64.zip`],
     'macos/arm64': ['dmg', 'zip', 'dmg.blockmap', 'zip.blockmap'].map(
-      (ext) => `Amble-Foundation-${version}-arm64.${ext}`,
+      (ext) => `Amble-${version}-arm64.${ext}`,
     ),
     'macos/x64': ['dmg', 'zip', 'dmg.blockmap', 'zip.blockmap'].map(
-      (ext) => `Amble-Foundation-${version}-x64.${ext}`,
+      (ext) => `Amble-${version}-x64.${ext}`,
     ),
-    linux: [
-      'Amble-Foundation-x86_64.AppImage',
-      `Amble-Foundation-${version}-amd64.deb`,
-      `Amble-Foundation-${version}-x86_64.rpm`,
-      `Amble-Foundation-${version}-x64.tar.gz`,
-    ],
+    linux: linuxArtifactNames(version),
   };
 }
 
-// Keep the shipped URL working. This is now the single published Windows
-// installer, rather than a second copy beside the versioned producer artifact.
+// Keep the shipped URL working: the installer is published under its versioned name, which the
+// update feed names, and again byte for byte under this stable one, as earlier releases did.
 export const WINDOWS_INSTALLER_ALIAS = 'Amble-Setup.exe';
 
 /** The one producer artifact the alias is allowed to copy: the Windows x64 NSIS installer. */
@@ -68,13 +63,6 @@ export function publishedDesktopAssetName(version, name) {
     ...linuxArtifactCandidates(version).flat(),
   ];
   assert.ok(allowed.includes(name), 'DESKTOP_RELEASE_INVALID_ASSET: unknown producer artifact.');
-  if (name === windowsInstallerAliasSource(version)) return WINDOWS_INSTALLER_ALIAS;
-  for (const arch of ['arm64', 'x64']) {
-    for (const ext of ['dmg', 'dmg.blockmap']) {
-      if (name === `Amble-Foundation-${version}-${arch}.${ext}`)
-        return `Amble-Foundation-${arch}.${ext}`;
-    }
-  }
   return name;
 }
 
@@ -150,7 +138,8 @@ export function expectedPublicDesktopAssets(version, platforms, options = {}) {
           : platform === 'linux'
             ? 'latest-linux.yml'
             : 'latest.yml';
-      return [...binaries.map((name) => publishedDesktopAssetName(version, name)), feed];
+      const alias = platform === 'windows' ? [WINDOWS_INSTALLER_ALIAS] : [];
+      return [...binaries.map((name) => publishedDesktopAssetName(version, name)), ...alias, feed];
     }),
     'SHA256SUMS.txt',
   ];
@@ -247,27 +236,35 @@ export function stageDesktopUpdateRelease(
       }
     }
   }
-  // Exactly one stable public Windows installer is copied from its versioned producer.
-  assert.equal(
-    assets.filter((asset) => asset.name.endsWith('.exe')).length,
-    selected.includes('windows') ? 1 : 0,
-    'Expected one public Windows installer.',
+  if (selected.includes('windows')) {
+    const installer = assets.find((asset) => asset.name === windowsInstallerAliasSource(version));
+    assert.ok(installer);
+    assets.push({ ...installer, name: WINDOWS_INSTALLER_ALIAS });
+  }
+  // The versioned installer and its stable copy are the only public executables.
+  assert.deepEqual(
+    assets.filter((asset) => asset.name.endsWith('.exe')).map((asset) => asset.name),
+    selected.includes('windows')
+      ? [windowsInstallerAliasSource(version), WINDOWS_INSTALLER_ALIAS]
+      : [],
+    'Expected the versioned Windows installer and its stable copy.',
   );
   const manifests = {};
   if (selected.includes('macos')) {
     // Intel first for older readers; modern MacUpdater selects arm64 on Apple Silicon,
     // including Rosetta. Both architectures must be present before this feed exists.
-    const macFiles = macArchs
-      .slice()
-      .sort()
-      .reverse()
-      .map((arch) => {
-        const asset = assets.find(
-          (item) => item.name === `Amble-Foundation-${version}-${arch}.zip`,
-        );
-        assert.ok(asset);
-        return { url: asset.name, sha512: asset.sha512, size: asset.size };
-      });
+    // Zips are the update targets; the disk images follow, as the shipped feeds list them.
+    const macFiles = ['zip', 'dmg'].flatMap((ext) =>
+      macArchs
+        .slice()
+        .sort()
+        .reverse()
+        .map((arch) => {
+          const asset = assets.find((item) => item.name === `Amble-${version}-${arch}.${ext}`);
+          assert.ok(asset);
+          return { url: asset.name, sha512: asset.sha512, size: asset.size };
+        }),
+    );
     manifests['latest-mac.yml'] = {
       version,
       files: macFiles,
@@ -279,7 +276,7 @@ export function stageDesktopUpdateRelease(
   // Windows NsisUpdater resolves the "latest" channel to latest.yml and installs
   // the first .exe entry; the x64 NSIS installer is the release channel target.
   if (selected.includes('windows')) {
-    const windowsAsset = assets.find((item) => item.name === WINDOWS_INSTALLER_ALIAS);
+    const windowsAsset = assets.find((item) => item.name === windowsInstallerAliasSource(version));
     assert.ok(windowsAsset);
     manifests['latest.yml'] = {
       version,
@@ -289,19 +286,19 @@ export function stageDesktopUpdateRelease(
       releaseDate: now.toISOString(),
     };
   }
-  // Linux AppImageUpdater resolves the x64 "latest-linux" channel to
-  // latest-linux.yml and installs the AppImage entry. deb/rpm/tar.gz stay
-  // manual-download artifacts; they are staged but never referenced by a feed.
+  // The x64 Linux updaters read latest-linux.yml and take the entry matching their package
+  // type: AppImage, deb or rpm. The tar.gz is a manual download and is never referenced.
   if (selected.includes('linux')) {
-    const linuxAsset = assets.find(
-      (item) => item.name === publishedDesktopAssetName(version, linuxNames[0]),
-    );
-    assert.ok(linuxAsset);
+    const linuxFiles = linuxNames.slice(0, 3).map((name) => {
+      const asset = assets.find((item) => item.name === publishedDesktopAssetName(version, name));
+      assert.ok(asset);
+      return { url: asset.name, sha512: asset.sha512, size: asset.size };
+    });
     manifests['latest-linux.yml'] = {
       version,
-      files: [{ url: linuxAsset.name, sha512: linuxAsset.sha512, size: linuxAsset.size }],
-      path: linuxAsset.name,
-      sha512: linuxAsset.sha512,
+      files: linuxFiles,
+      path: linuxFiles[0].url,
+      sha512: linuxFiles[0].sha512,
       releaseDate: now.toISOString(),
     };
   }

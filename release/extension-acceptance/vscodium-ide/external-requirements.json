@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "vscodium-ide",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+  "kind": "owner-approval",
+  "statedBy": "Jonathan Bakhit",
+  "recordedOn": "2026-12-06",
+  "statement": "all of them are fine to release",
+  "ownerReportedTrying": "none of the external parts",
+  "notLookedAt": [
+    "installing the VSCodium desktop IDE and opening the workspace tab"
+  ],
+  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+}

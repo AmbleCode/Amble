@@ -102,5 +102,5 @@ it("reads a real AgentManager canonical page and cached runtime without runtime 
   expect(client.createSession).toHaveBeenCalledOnce();
   expect(client.resumeSession).not.toHaveBeenCalled();
   await runtime.assertResponseCurrent(record);
-  expect(runtime.responseCurrent(record)).toBe(true);
+  expect(await runtime.responseCurrent(record)).toBe(true);
 });

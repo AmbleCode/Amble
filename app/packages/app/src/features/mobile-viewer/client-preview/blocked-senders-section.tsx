@@ -21,13 +21,15 @@ export function BlockedSendersSection() {
     const revision = ++generation.current;
     void sharedAppBlocks
       .list()
-      .then((next) => {
-        if (generation.current !== revision) return;
-        setSenders(next);
+      .then((blocked) => {
+        if (generation.current !== revision) return undefined;
+        setSenders(blocked);
         setFailed(false);
+        return undefined;
       })
       .catch(() => {
         if (generation.current === revision) setFailed(true);
+        return undefined;
       });
   }, []);
   useEffect(() => {

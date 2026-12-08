@@ -1,5 +1,5 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop, react-perf/jsx-no-new-function-as-prop -- Synthetic fixtures swap props to prove disclosure state survives data changes. */
-import React, { act, useState } from "react";
+import React, { act, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -662,10 +662,11 @@ async function mount(
   let setProps: (next: (props: BotPanelProps) => BotPanelProps) => void = () => undefined;
   function Fixture() {
     const [props, set] = useState(initial);
+    const frame = useMemo(() => ({ x: 0, y: 0, width, height }), []);
     setProps = (next) => set((current) => next(current));
     return (
       <SafeAreaInsetsContext.Provider value={SAFE_INSETS}>
-        <SafeAreaFrameContext.Provider value={{ x: 0, y: 0, width, height }}>
+        <SafeAreaFrameContext.Provider value={frame}>
           <GestureHandlerRootView style={FILL}>
             <KeyboardActionDispatcherProvider>
               <BottomSheetModalProvider>
@@ -1303,9 +1304,9 @@ test.each([1440, 390] as const)(
       disclosure: { chat: true, earlier: true },
     });
     try {
-      const trigger = page.getByTestId("bot-panel-earlier-options-e1");
-      if (width === 390) expect(rect(trigger.element()).height).toBeGreaterThanOrEqual(43.5);
-      await trigger.click();
+      const earlierTrigger = page.getByTestId("bot-panel-earlier-options-e1");
+      if (width === 390) expect(rect(earlierTrigger.element()).height).toBeGreaterThanOrEqual(43.5);
+      await earlierTrigger.click();
       await page.getByText("Delete chat", { exact: true }).click();
       expect(handle.callbacks.onDeleteEarlierChat).toHaveBeenCalledWith("e1");
     } finally {

@@ -27,11 +27,13 @@ async function run(script, args) {
       shell: false,
     });
     child.once("error", reject);
-    child.once("exit", (code, signal) =>
-      code === 0
-        ? resolve()
-        : reject(new Error(`${path.basename(script)} failed (${signal ?? code})`)),
-    );
+    child.once("exit", (code, signal) => {
+      if (code === 0) {
+        resolve();
+        return;
+      }
+      reject(new Error(`${path.basename(script)} failed (${signal ?? code})`));
+    });
   });
 }
 
@@ -114,10 +116,11 @@ async function publishOnLockedWindowsDist(stagedDist, backupDist) {
       }
       await fs.rm(assertOwnedBuildPath(backupDist), { recursive: true, force: true });
     } catch (rollbackError) {
-      throw new AggregateError(
-        [error, rollbackError],
-        "Protocol output promotion and rollback failed",
-      );
+      const failure = new Error("Protocol output promotion and rollback failed", {
+        cause: rollbackError,
+      });
+      failure.errors = [error, rollbackError];
+      throw failure;
     }
     throw error;
   }

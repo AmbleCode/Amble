@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { resolveToolCallIconName } from "./tool-call-icon-name";
 
@@ -52,6 +53,23 @@ describe("resolveToolCallIconName", () => {
     });
 
     expect(icon).toBe("wrench");
+  });
+
+  it("uses the eye icon for a Bot's browser help request, not the product mark", () => {
+    expect(
+      resolveToolCallIconName("mcp__amble__request_browser_help", {
+        type: "unknown",
+        input: { reason: "Sign in" },
+        output: null,
+      }),
+    ).toBe("eye");
+    expect(
+      resolveToolCallIconName("mcp__lyre__request_browser_help", {
+        type: "unknown",
+        input: { reason: "Sign in" },
+        output: null,
+      }),
+    ).toBe("eye");
   });
 
   it("uses the plain-text icon a daemon notification names", () => {

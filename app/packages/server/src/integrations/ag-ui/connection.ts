@@ -153,7 +153,7 @@ export function createAgUiConnection(options: AgUiConnectionOptions): ProviderCo
   const sessions = new Map<string, Session>();
 
   const emit = (event: ProviderEvent) => {
-    for (const listener of [...listeners]) {
+    for (const listener of listeners) {
       try {
         listener(event);
       } catch {

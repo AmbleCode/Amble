@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import { BotsPageConflictReview, type BotsPageConflictPorts } from "./conflict-review";
 import type { Page } from "../model";
 import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
-import type { SongPage } from "@getpaseo/protocol/song-pages";
+import type { BotPage } from "@getpaseo/protocol/bot-pages";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 vi.mock("react-i18next", () => ({
@@ -65,7 +65,7 @@ const source: Page = {
     revision: 1,
   },
 };
-const remote: SongPage = {
+const remote: BotPage = {
   id: "page",
   spaceId: "remote-space",
   parentId: null,
@@ -133,7 +133,8 @@ test.each([
         .element()
         .getBoundingClientRect().height;
       // Same footer sizing as the specialist dialog: outline secondary is compact, primary is full size.
-      expect(cancelHeight).toBe(CONTROL_HEIGHTS.sm);
+      // Control heights are touch-sized below the md breakpoint (600px) and pointer-sized above.
+      expect(cancelHeight).toBe(CONTROL_HEIGHTS.sm[width < 600 ? "xs" : "md"]);
       expect(load.element().getBoundingClientRect().height).toBeGreaterThan(cancelHeight);
       expect(loadReviewed).not.toHaveBeenCalled();
       expect(confirm).not.toHaveBeenCalled();
@@ -151,7 +152,7 @@ test.each([
       await click("Download device draft");
       expect(exportDraft).toHaveBeenCalledWith(source);
       await page.screenshot({
-        path: `../../../../../../../output/song-parity-team-20261019/learning/conflict-review-${width}-${mode}.png`,
+        path: `../../../../../../../output/bot-parity-team-20261019/learning/conflict-review-${width}-${mode}.png`,
       });
       await load.click();
       expect(confirm).toHaveBeenCalledOnce();

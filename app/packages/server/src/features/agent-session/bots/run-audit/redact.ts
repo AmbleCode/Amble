@@ -1,5 +1,5 @@
 import { redactSecrets } from "../../../safety/secret-redaction/index.js";
-import { SONG_RUN_AUDIT_MAX_FIELD } from "./contracts.js";
+import { BOT_RUN_AUDIT_MAX_FIELD } from "./contracts.js";
 
 const SECRET_PATTERNS: readonly RegExp[] = [
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
@@ -34,7 +34,7 @@ export function maskCredentials(value: string): string {
 /** Strip control characters, mask credential-shaped text, and bound length. */
 export function redactAuditText(value: string): string {
   const text = maskCredentials(stripControls(value));
-  return text.length > SONG_RUN_AUDIT_MAX_FIELD
-    ? `${text.slice(0, SONG_RUN_AUDIT_MAX_FIELD)}...`
+  return text.length > BOT_RUN_AUDIT_MAX_FIELD
+    ? `${text.slice(0, BOT_RUN_AUDIT_MAX_FIELD)}...`
     : text;
 }

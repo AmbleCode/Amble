@@ -7,10 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type {
-  SongBotAccessRequest,
-  SongBotAccessSnapshot,
-} from "@getpaseo/protocol/song-connections";
+import type { BotAccessRequest, BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { dotsRepository } from "../device-store";
@@ -90,19 +87,23 @@ vi.mock("@/runtime/host-runtime", () => ({
   }),
   isHostRuntimeConnected: () => false,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  // Keep later helpers (such as hostSupportsFeature) real; this page's hosts support everything.
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  hostSupportsFeature: () => true,
   useHostFeatureMap: () => new Map([["host", true]]),
   useHostFeature: () => true,
   useHostFeatureAvailabilityMap: () => new Map(),
   selectHostFeature: () => true,
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/stores/session-store")>();
   const state = () => ({
     sessions: {
       host: {
         serverInfo: {
           permissions: ["daemon.manage"],
-          features: { songBotAccess: fixture.supported, songBotIsolation: true },
+          features: { botAccess: fixture.supported, botIsolation: true },
         },
         // Read by the app's attachment cleanup, which starts with the draft store.
         queuedMessages: new Map(),
@@ -115,7 +116,7 @@ vi.mock("@/stores/session-store", () => {
     getState: state,
     subscribe: () => () => undefined,
   });
-  return { useSessionStore, selectAgentTurnPresentation: () => null };
+  return { ...actual, useSessionStore, selectAgentTurnPresentation: () => null };
 });
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({
@@ -137,9 +138,9 @@ vi.mock("../host-capabilities", async (original) => ({
     durability: "confirmed",
     cleanup: [],
   }),
-  requestBotAccess: async (_serverId: string, request: SongBotAccessRequest) => {
+  requestBotAccess: async (_serverId: string, request: BotAccessRequest) => {
     fixture.requests.push(request);
-    const access = fixture.access as SongBotAccessSnapshot;
+    const access = fixture.access as BotAccessSnapshot;
     if (request.action === "access_set_host")
       fixture.access = {
         ...access,
@@ -180,7 +181,7 @@ beforeEach(async () => {
         connections: [{ name: "calendar", enabled: true }],
       },
     ],
-  } satisfies SongBotAccessSnapshot;
+  } satisfies BotAccessSnapshot;
   await dotsRepository.load();
   dotsRepository.change(() => ({
     ...emptyDotsData(),

@@ -44,7 +44,7 @@ canonical client request, allowing the parent to call the existing Manager's
 `readRunEvidenceAdmission`. The native token remains host-only. `readRun(runId)`
 returns `{record,nativeRunToken,nativeTurnId,taskCategory,elapsedMs}` only for a positively
 matched current scope and actual canonical request; missing mode/duration stays
-null. Learning sources can match Song's persisted exact prepare token, without a
+null. Learning sources can match Bot's persisted exact prepare token, without a
 timestamp or prompt join. Admission input never supplies `sourceAtEvent`.
 The optional actual Manager binding lookup also supports first inspection after
 settlement through exact accepted canonical turn/request receipts. Unobserved

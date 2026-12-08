@@ -47,13 +47,13 @@ const input = { topic: "Documented behavior", queries: ["official documentation"
 it("authenticates before parsing/search/model and bounds one to three queries", async () => {
   const f = fixture();
   f.revoke();
-  await expect(runBotsGroundedResearch(null, f.ports)).rejects.toThrow("SONG_RESEARCH_DENIED");
+  await expect(runBotsGroundedResearch(null, f.ports)).rejects.toThrow("BOT_RESEARCH_DENIED");
   expect(f.search).not.toHaveBeenCalled();
   expect(f.ground).not.toHaveBeenCalled();
   const g = fixture();
   await expect(
     runBotsGroundedResearch({ ...input, queries: ["a", "b", "c", "d"] }, g.ports),
-  ).rejects.toThrow("SONG_RESEARCH_INVALID");
+  ).rejects.toThrow("BOT_RESEARCH_INVALID");
   expect(g.search).not.toHaveBeenCalled();
 });
 it("deduplicates to five public sources, grounds only those sources, and keeps memory opt-in", async () => {
@@ -71,7 +71,7 @@ it("does not invent a configured search/model and still supports explicit source
   const f = fixture();
   delete f.ports.search;
   await expect(runBotsGroundedResearch(input, f.ports)).rejects.toThrow(
-    "SONG_RESEARCH_SEARCH_UNAVAILABLE",
+    "BOT_RESEARCH_SEARCH_UNAVAILABLE",
   );
   const result = await runBotsGroundedResearch(
     { ...input, urls: ["https://example.com/docs"] },
@@ -82,7 +82,7 @@ it("does not invent a configured search/model and still supports explicit source
   delete f.ports.ground;
   await expect(
     runBotsGroundedResearch({ ...input, urls: ["https://example.com/docs"] }, f.ports),
-  ).rejects.toThrow("SONG_RESEARCH_MODEL_UNAVAILABLE");
+  ).rejects.toThrow("BOT_RESEARCH_MODEL_UNAVAILABLE");
 });
 it("current revocation suppresses sources before model execution and suppresses late model output", async () => {
   const f = fixture();
@@ -90,29 +90,29 @@ it("current revocation suppresses sources before model execution and suppresses 
     f.revoke();
     return [{ url: "https://example.com" }];
   });
-  await expect(runBotsGroundedResearch(input, f.ports)).rejects.toThrow("SONG_RESEARCH_DENIED");
+  await expect(runBotsGroundedResearch(input, f.ports)).rejects.toThrow("BOT_RESEARCH_DENIED");
   expect(f.ground).not.toHaveBeenCalled();
   const g = fixture();
   g.ground.mockImplementation(async () => {
     g.revoke();
     return { brief: "must not escape", citations: [1], limitations: [] };
   });
-  await expect(runBotsGroundedResearch(input, g.ports)).rejects.toThrow("SONG_RESEARCH_DENIED");
+  await expect(runBotsGroundedResearch(input, g.ports)).rejects.toThrow("BOT_RESEARCH_DENIED");
 });
 it("denies memory before invoking a model, invalid citations and cancellation", async () => {
   const f = fixture();
   delete f.ports.readMemories;
   await expect(
     runBotsGroundedResearch({ ...input, includeMemories: true }, f.ports),
-  ).rejects.toThrow("SONG_RESEARCH_MEMORY_DENIED");
+  ).rejects.toThrow("BOT_RESEARCH_MEMORY_DENIED");
   expect(f.ground).not.toHaveBeenCalled();
   const g = fixture();
   g.ground.mockResolvedValue({ brief: "Claim with no source", citations: [5], limitations: [] });
   g.search.mockResolvedValue([{ url: "https://example.com" }]);
   await expect(runBotsGroundedResearch(input, g.ports)).rejects.toThrow(
-    "SONG_RESEARCH_GROUNDING_INVALID",
+    "BOT_RESEARCH_GROUNDING_INVALID",
   );
   await expect(
     runBotsGroundedResearch(input, { ...g.ports, signal: AbortSignal.abort() }),
-  ).rejects.toThrow("SONG_RESEARCH_CANCELLED");
+  ).rejects.toThrow("BOT_RESEARCH_CANCELLED");
 });

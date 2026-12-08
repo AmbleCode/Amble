@@ -49,14 +49,14 @@ export const sameBotsComputerBinding = (
 /** Exact saved destinations; selection never starts a provider, terminal, browser or stream. */
 export function createBotsComputerActions(ports: BotsComputerPorts) {
   const check = (target: BotsComputerTarget, expected?: BotsComputerClient): BotsComputerClient => {
-    if (!ports.current(target)) throw new Error("SONG_COMPUTER_TARGET_CHANGED");
+    if (!ports.current(target)) throw new Error("BOT_COMPUTER_TARGET_CHANGED");
     const client = ports.client(target.binding.serverId);
-    if (!ports.online(target.binding.serverId) || !client) throw new Error("SONG_COMPUTER_OFFLINE");
-    if (expected && client !== expected) throw new Error("SONG_COMPUTER_TARGET_CHANGED");
+    if (!ports.online(target.binding.serverId) || !client) throw new Error("BOT_COMPUTER_OFFLINE");
+    if (expected && client !== expected) throw new Error("BOT_COMPUTER_TARGET_CHANGED");
     return client;
   };
   const workspace = async (target: BotsComputerTarget, client: BotsComputerClient) => {
-    if (!target.binding.workspaceId) throw new Error("SONG_COMPUTER_WORKSPACE_REQUIRED");
+    if (!target.binding.workspaceId) throw new Error("BOT_COMPUTER_WORKSPACE_REQUIRED");
     const seen = new Set<string>();
     let cursor: string | undefined;
     for (let page = 0; page < 32; page++) {
@@ -64,12 +64,12 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
       check(target, client);
       const selected = result.items.find((item) => item.id === target.binding.workspaceId);
       if (selected) return selected;
-      if (!result.nextCursor) throw new Error("SONG_COMPUTER_WORKSPACE_UNAVAILABLE");
-      if (seen.has(result.nextCursor)) throw new Error("SONG_COMPUTER_DIRECTORY_CHANGED");
+      if (!result.nextCursor) throw new Error("BOT_COMPUTER_WORKSPACE_UNAVAILABLE");
+      if (seen.has(result.nextCursor)) throw new Error("BOT_COMPUTER_DIRECTORY_CHANGED");
       seen.add(result.nextCursor);
       cursor = result.nextCursor;
     }
-    throw new Error("SONG_COMPUTER_DIRECTORY_LIMIT");
+    throw new Error("BOT_COMPUTER_DIRECTORY_LIMIT");
   };
   const saved = async (target: BotsComputerTarget) => {
     const client = check(target);
@@ -82,7 +82,7 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
     const terminals = await client.terminals(target.binding.workspaceId!);
     check(target, client);
     if (terminals.some((item) => item.workspaceId === undefined))
-      throw new Error("SONG_COMPUTER_TERMINAL_SCOPE_UNAVAILABLE");
+      throw new Error("BOT_COMPUTER_TERMINAL_SCOPE_UNAVAILABLE");
     return terminals.filter((item) => item.workspaceId === target.binding.workspaceId);
   };
   return {
@@ -101,11 +101,11 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
       // Own an immutable snapshot through save, freshness reads and navigation.
       target = structuredClone(target);
       const source = target.binding.source;
-      if (!source) throw new Error("SONG_COMPUTER_SOURCE_REQUIRED");
-      // COMPAT(songHostBrowser): a daemon-owned headless browser has no native tab to focus; it
+      if (!source) throw new Error("BOT_COMPUTER_SOURCE_REQUIRED");
+      // COMPAT(botHostBrowser): a daemon-owned headless browser has no native tab to focus; it
       // is viewed through the live browser view once granted.
-      if (source.kind === "host-browser") throw new Error("SONG_COMPUTER_SOURCE_NOT_OPENABLE");
-      if (source.kind !== "device-browser") throw new Error("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+      if (source.kind === "host-browser") throw new Error("BOT_COMPUTER_SOURCE_NOT_OPENABLE");
+      if (source.kind !== "device-browser") throw new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE");
       const client = await saved(target);
       await workspace(target, client);
       const choices = ports.browsers(target);
@@ -114,7 +114,7 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
           (choice) => choice.available && JSON.stringify(choice.source) === JSON.stringify(source),
         )
       )
-        throw new Error("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+        throw new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE");
       check(target, client);
       ports.openSource(target, source);
     },
@@ -130,7 +130,7 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
       const client = await saved(target);
       const terminals = await listTerminals(target, client);
       if (!terminals.some((terminal) => terminal.id === terminalId))
-        throw new Error("SONG_COMPUTER_TERMINAL_UNAVAILABLE");
+        throw new Error("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
       check(target, client);
       ports.openWorkspace(target, { kind: "terminal", terminalId });
     },

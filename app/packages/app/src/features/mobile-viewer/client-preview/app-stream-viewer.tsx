@@ -203,7 +203,7 @@ export function AppStreamViewer({
 
     return () => {
       disposed = true;
-      for (const off of unsubscribes.reverse()) off();
+      for (const off of unsubscribes.toReversed()) off();
       inputDetachRef.current?.();
       inputDetachRef.current = null;
       const session = sessionRef.current;

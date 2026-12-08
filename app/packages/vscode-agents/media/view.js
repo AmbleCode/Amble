@@ -20,8 +20,7 @@
     configs = new Map(),
     pending = new Map();
   const key = (...parts) => JSON.stringify(parts);
-  // eslint-disable-next-line unicorn/require-post-message-target-origin -- VS Code bridge has no targetOrigin parameter.
-  const send = (action) => vscode.postMessage({ ...action, scopeKey: host.scopeKey });
+  const send = (action) => vscode.postMessage({ ...action, scopeKey: host.scopeKey }, []);
   const node = (tag, text, className) => {
     const el = document.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -785,8 +784,7 @@
     if (pane === "orchestration") renderConfig();
     renderPicker();
   }
-  // eslint-disable-next-line unicorn/require-post-message-target-origin -- VS Code bridge has no targetOrigin parameter.
-  $("connect").addEventListener("click", () => vscode.postMessage({ type: "connect" }));
+  $("connect").addEventListener("click", () => vscode.postMessage({ type: "connect" }, []));
   $("refresh").addEventListener("click", () => send({ type: "refresh" }));
   for (const id of ["search", "filter", "status-filter"])
     $(id).addEventListener("input", renderList);
@@ -797,7 +795,7 @@
   $("studio").addEventListener("click", () => send({ type: "openStudio" }));
   for (const id of ["welcome-studio", "setup-studio", "new-notice-studio", "catalog-studio"])
     $(id).addEventListener("click", () => send({ type: "openStudio" }));
-  $("welcome-connect").addEventListener("click", () => vscode.postMessage({ type: "connect" }));
+  $("welcome-connect").addEventListener("click", () => vscode.postMessage({ type: "connect" }, []));
   $("model-info-studio").addEventListener("click", () => send({ type: "openStudio" }));
   $("orchestration-studio").addEventListener("click", () => send({ type: "openStudio" }));
   $("desktop").addEventListener("click", () => send({ type: "openDesktop" }));
@@ -1102,6 +1100,5 @@
   });
   document.body.dataset.pane = "list";
   render();
-  // eslint-disable-next-line unicorn/require-post-message-target-origin -- VS Code bridge, not Window.
-  vscode.postMessage({ type: "ready" });
+  vscode.postMessage({ type: "ready" }, []);
 })();

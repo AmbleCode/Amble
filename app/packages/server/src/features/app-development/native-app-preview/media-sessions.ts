@@ -184,7 +184,9 @@ export class NativeMediaSessions {
     };
     this.live.set(owner.lease, record);
     const abort = () => {
-      void this.release(record).catch(() => {});
+      void this.release(record).catch(() => {
+        return undefined;
+      });
     };
     record.abort = abort;
     owner.lease.signal.addEventListener("abort", abort, { once: true });
@@ -303,7 +305,11 @@ export class NativeMediaSessions {
         record.encoded = encoded;
         record.captureLease = captureLease;
         captureLease = undefined;
-        void encoded.done.catch(() => {}).finally(abort);
+        void encoded.done
+          .catch(() => {
+            return undefined;
+          })
+          .finally(abort);
       } else {
         record.pump = createNativePreviewFramePump({
           adapter: this.deps.adapter,
@@ -315,7 +321,11 @@ export class NativeMediaSessions {
           },
         });
         captureLease = undefined;
-        void record.pump.done.catch(() => {}).finally(abort);
+        void record.pump.done
+          .catch(() => {
+            return undefined;
+          })
+          .finally(abort);
       }
       return [
         JSON.stringify({
@@ -347,7 +357,8 @@ export class NativeMediaSessions {
   private release(record: Record): Promise<void> {
     if (record.release) return record.release;
     // Assign before callbacks: closing RTC invokes its ended handler synchronously.
-    record.release = Promise.resolve().then(async () => {
+    record.release = (async () => {
+      await Promise.resolve();
       record.controller.abort();
       if (record.abort) record.owner.lease.signal.removeEventListener("abort", record.abort);
       if (this.live.get(record.owner.lease) === record) this.live.delete(record.owner.lease);
@@ -370,15 +381,16 @@ export class NativeMediaSessions {
           }
         }
       }
-      await record.pump?.done.catch(() => {});
-      await record.encoded?.done.catch(() => {});
+      await record.pump?.done.catch(() => void 0);
+      await record.encoded?.done.catch(() => void 0);
       try {
         await record.source?.close();
       } finally {
         record.releaseClient?.();
         record.releaseClient = undefined;
       }
-    });
+      return void 0;
+    })();
     return record.release;
   }
   private bindingOf(lease: NativePreviewLease): NativePreviewBinding {

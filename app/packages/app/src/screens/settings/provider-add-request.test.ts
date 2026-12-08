@@ -21,7 +21,9 @@ test.each([undefined, new Error("save failed")])(
     const refresh = vi.fn();
     await expect(
       addCatalogProvider({
-        save: () => Promise.reject(error),
+        save: async () => {
+          throw error;
+        },
         refresh,
         signal: new AbortController().signal,
       }),

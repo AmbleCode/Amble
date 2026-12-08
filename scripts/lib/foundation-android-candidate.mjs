@@ -54,6 +54,11 @@ const moduleOutputRoots = new Set([
   `${appPath}/modules/paseo-native-trace/android/build`,
   `${appPath}/modules/paseo-scroll/android/build`,
   'app/packages/expo-two-way-audio/android/build',
+  `${appPath}/modules/paseo-display-metrics/android/build`,
+  `${appPath}/modules/paseo-hardware-keyboard/android/build`,
+  `${appPath}/modules/paseo-press-feedback/android/build`,
+  `${appPath}/modules/paseo-terminal/android/build`,
+  'app/packages/react-native-enriched-markdown/android/build',
 ]);
 
 function verifyModuleOutput(path, root) {
@@ -160,6 +165,11 @@ export function expectedAndroid(sourcePreflight, abi) {
   };
 }
 
+// The generated template writes either `signingConfig x` or `signingConfig = x`; the Amble plugin accepts both.
+export function releaseSigningValue(releaseBlock) {
+  return releaseBlock.match(/^[ \t]+signingConfig[ \t]*=?[ \t]*(\S+)[ \t]*$/m)?.[1];
+}
+
 export function auditGeneratedAndroid(stage, expected) {
   const root = join(stage, appPath, 'android');
   const gradle = readFileSync(join(root, 'app/build.gradle'), 'utf8');
@@ -182,10 +192,10 @@ export function auditGeneratedAndroid(stage, expected) {
   assert.equal(blocks.length, 1, 'Unknown native release template.');
   assert.ok(!/[{}]/.test(blocks[0][2]), 'Nested native release template.');
   assert.equal((blocks[0][2].match(/\bsigningConfig\b/g) ?? []).length, 1);
-  const releaseSigning = blocks[0][2].match(/^[ \t]+signingConfig[ \t]+(\S+)[ \t]*$/m);
+  const releaseSigning = releaseSigningValue(blocks[0][2]);
   assert.ok(releaseSigning, 'Unknown native release signing line.');
   assert.ok(
-    ['null', 'ambleUploadSigning'].includes(releaseSigning[1]),
+    ['null', 'ambleUploadSigning'].includes(releaseSigning),
     'Release must be unsigned or use the Amble upload signer.',
   );
   const legal = join(root, 'app/src/main/assets/legal');
@@ -209,7 +219,7 @@ export function auditGeneratedAndroid(stage, expected) {
     assert.ok(overlay.expo.autolinking.android.exclude.includes('expo-iap'));
   }
   return {
-    releaseSigning: releaseSigning[1] === 'null' ? 'unsigned' : 'amble-upload',
+    releaseSigning: releaseSigning === 'null' ? 'unsigned' : 'amble-upload',
     legalFiles: legalNames.length,
     metroWorkers: 1,
   };

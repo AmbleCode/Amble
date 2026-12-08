@@ -1,15 +1,15 @@
 import {
-  SongBotsRequestSchema,
-  SongBotsResultSchema,
-  type SongBotsRequest,
-  type SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+  BotsRequestSchema,
+  BotsResultSchema,
+  type BotsRequest,
+  type BotsResult,
+} from "@getpaseo/protocol/bots";
 
 /** Any failure: an older host without the look action, a refused write, or a malformed answer. */
 export const BOT_LOOK_UNAVAILABLE = "BOT_LOOK_UNAVAILABLE";
 
 export interface BotLookHost {
-  songBots(request: SongBotsRequest): Promise<SongBotsResult>;
+  bots(request: BotsRequest): Promise<BotsResult>;
 }
 
 /**
@@ -18,7 +18,7 @@ export interface BotLookHost {
  */
 export async function readHostBotLook(host: BotLookHost): Promise<string | null> {
   try {
-    const result = SongBotsResultSchema.parse(await host.songBots({ action: "look" }));
+    const result = BotsResultSchema.parse(await host.bots({ action: "look" }));
     if (result.type !== "look") throw new Error(BOT_LOOK_UNAVAILABLE);
     return result.look;
   } catch {
@@ -29,8 +29,8 @@ export async function readHostBotLook(host: BotLookHost): Promise<string | null>
 /** Writes the computer's look and returns the value it accepted, exactly as stored. */
 export async function writeHostBotLook(host: BotLookHost, look: string): Promise<string> {
   try {
-    const request = SongBotsRequestSchema.parse({ action: "set_look", look });
-    const result = SongBotsResultSchema.parse(await host.songBots(request));
+    const request = BotsRequestSchema.parse({ action: "set_look", look });
+    const result = BotsResultSchema.parse(await host.bots(request));
     if (result.type !== "look" || result.look === null) throw new Error(BOT_LOOK_UNAVAILABLE);
     return result.look;
   } catch {

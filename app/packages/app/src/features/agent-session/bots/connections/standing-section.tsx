@@ -151,7 +151,7 @@ export function ConnectionStanding({ view }: ViewProps) {
       <Text style={styles.muted}>{t("botsStanding.list.hint")}</Text>
       {standing.support === "unavailable" && (
         <Text accessibilityRole="alert" style={styles.error} testID="standing-unavailable">
-          {t("botsStanding.list.unavailable", { code: "SONG_CONNECTIONS_UNAVAILABLE" })}
+          {t("botsStanding.list.unavailable", { code: "BOT_CONNECTIONS_UNAVAILABLE" })}
         </Text>
       )}
       {empty && (

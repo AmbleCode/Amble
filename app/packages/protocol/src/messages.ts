@@ -13,6 +13,16 @@ import {
   SidebarSyncExchangeResponseSchema,
 } from "./sidebar-sync.js";
 import { AgentMessageSchema } from "./agent-message.js";
+import { AgentQueueCollection } from "./sync/resources.js";
+import { DaemonPermissionSchema } from "./daemon-permissions.js";
+import {
+  HelloClientInfoSchema,
+  WSClientTypeSchema,
+  DaemonClientsListRequestSchema,
+  DaemonClientsListResponseSchema,
+  DaemonClientsChangedSchema,
+} from "./daemon-clients.js";
+export * from "./daemon-clients.js";
 import {
   HostsListRequestSchema,
   HostsAddRequestSchema,
@@ -43,6 +53,7 @@ import {
   TunnelExposureOpenResponseSchema,
   TunnelExposureCloseRequestSchema,
   TunnelExposureCloseResponseSchema,
+  WorkspaceScriptTunnelSchema,
 } from "./tunnels.js";
 export * from "./tunnels.js";
 import {
@@ -83,6 +94,7 @@ export {
 } from "./notification-preferences.js";
 import { z } from "zod";
 import { HostAppsListRequestSchema, HostAppsListResponseSchema } from "./host-apps.js";
+import { defineSyncCollectionSchemas } from "./sync/schemas.js";
 import { TerminalActivitySchema } from "./terminal-activity.js";
 import { CLIENT_CAPS } from "./client-capabilities.js";
 import { AGENT_LIFECYCLE_STATUSES } from "./agent-lifecycle.js";
@@ -316,113 +328,101 @@ import {
 } from "./owner-account-transfer.js";
 import { ProviderKeysRequestSchema, ProviderKeysResponseSchema } from "./provider-keys.js";
 import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
-import { SongPagesSessionRequestSchema, SongPagesSessionResponseSchema } from "./song-pages.js";
-import { SongBotsSessionRequestSchema, SongBotsSessionResponseSchema } from "./song-bots.js";
+import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
+import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
 import {
-  SongPetsChangedMessageSchema,
-  SongPetsSessionRequestSchema,
-  SongPetsSessionResponseSchema,
-} from "./song-pets.js";
+  BotPetsChangedMessageSchema,
+  BotPetsSessionRequestSchema,
+  BotPetsSessionResponseSchema,
+} from "./bot-pets.js";
 import {
-  SongTrackingSessionRequestSchema,
-  SongTrackingSessionResponseSchema,
-} from "./song-tracking.js";
+  BotTrackingSessionRequestSchema,
+  BotTrackingSessionResponseSchema,
+} from "./bot-tracking.js";
 import {
   AgUiProvidersSessionRequestSchema,
   AgUiProvidersSessionResponseSchema,
 } from "./ag-ui-providers.js";
 import {
-  SongRoomTranscriptSessionRequestSchema,
-  SongRoomTranscriptSessionResponseSchema,
-} from "./song-room-transcript.js";
+  BotRoomTranscriptSessionRequestSchema,
+  BotRoomTranscriptSessionResponseSchema,
+} from "./bot-room-transcript.js";
 import {
   EventTriggersSessionRequestSchema,
   EventTriggersSessionResponseSchema,
 } from "./event-triggers.js";
 import {
-  SongRunAuditSessionRequestSchema,
-  SongRunAuditSessionResponseSchema,
-} from "./song-run-audit.js";
+  BotRunAuditSessionRequestSchema,
+  BotRunAuditSessionResponseSchema,
+} from "./bot-run-audit.js";
 // COMPAT(botCheckpoints, ADR-0319): additive owner-only Bot working-file checkpoints.
 import {
   BotCheckpointsSessionRequestSchema,
   BotCheckpointsSessionResponseSchema,
-} from "./song-bot-checkpoints.js";
+} from "./bot-checkpoints.js";
 import {
-  SongBotMemorySourceSessionRequestSchema,
-  SongBotMemorySourceSessionResponseSchema,
-} from "./song-bot-memory-source.js";
+  BotMemorySourceSessionRequestSchema,
+  BotMemorySourceSessionResponseSchema,
+} from "./bot-memory-source.js";
 // COMPAT(botCurator, ADR-0319): additive owner-only deterministic Bot skill curator.
+import { BotCuratorSessionRequestSchema, BotCuratorSessionResponseSchema } from "./bot-curator.js";
+// COMPAT(botImport, ADR-0319): additive owner-only Bot package preview.
+import { BotImportSessionRequestSchema, BotImportSessionResponseSchema } from "./bot-import.js";
 import {
-  BotCuratorSessionRequestSchema,
-  BotCuratorSessionResponseSchema,
-} from "./song-bot-curator.js";
-// COMPAT(songBotImport, ADR-0319): additive owner-only Bot package preview.
+  BotSpecialistsSessionRequestSchema,
+  BotSpecialistsSessionResponseSchema,
+  BotAccountSpecialistsSessionRequestSchema,
+  BotAccountSpecialistsSessionResponseSchema,
+} from "./bot-specialists.js";
 import {
-  BotImportSessionRequestSchema,
-  BotImportSessionResponseSchema,
-} from "./song-bot-import.js";
+  BotKnowledgeSessionRequestSchema,
+  BotKnowledgeSessionResponseSchema,
+} from "./bot-knowledge.js";
+import { BotWorkflowsCallRequestSchema, BotWorkflowsCallResponseSchema } from "./bot-workflows.js";
 import {
-  SongSpecialistsSessionRequestSchema,
-  SongSpecialistsSessionResponseSchema,
-  SongAccountSpecialistsSessionRequestSchema,
-  SongAccountSpecialistsSessionResponseSchema,
-} from "./song-specialists.js";
+  BotConnectionsSessionRequestSchema,
+  BotConnectionsSessionResponseSchema,
+} from "./bot-connections.js";
+import { BotCreationIntentSchema } from "./bot-creation.js";
 import {
-  SongKnowledgeSessionRequestSchema,
-  SongKnowledgeSessionResponseSchema,
-} from "./song-knowledge.js";
-import {
-  SongWorkflowsCallRequestSchema,
-  SongWorkflowsCallResponseSchema,
-} from "./song-workflows.js";
-import {
-  SongConnectionsSessionRequestSchema,
-  SongConnectionsSessionResponseSchema,
-} from "./song-connections.js";
-import { SongCreationIntentSchema } from "./song-creation.js";
-import {
-  SongResponsibilitiesSessionRequestSchema,
-  SongResponsibilitiesSessionResponseSchema,
-} from "./song-responsibilities.js";
+  BotResponsibilitiesSessionRequestSchema,
+  BotResponsibilitiesSessionResponseSchema,
+} from "./bot-responsibilities.js";
 
 import {
-  SongRuntimeCallRequestSchema,
-  SongRuntimeCallResponseSchema,
-  SongRuntimeCallEndedSchema,
-} from "./song-runtime.js";
+  BotRuntimeCallRequestSchema,
+  BotRuntimeCallResponseSchema,
+  BotRuntimeCallEndedSchema,
+} from "./bot-runtime.js";
 import {
-  SongLearningSessionRequestSchema,
-  SongLearningSessionResponseSchema,
-} from "./song-learning.js";
-import { SongComputerCallRequestSchema, SongComputerCallResponseSchema } from "./song-computer.js";
+  BotLearningSessionRequestSchema,
+  BotLearningSessionResponseSchema,
+} from "./bot-learning.js";
+import { BotComputerCallRequestSchema, BotComputerCallResponseSchema } from "./bot-computer.js";
 import {
-  SongLiveBrowserCallRequestSchema,
-  SongLiveBrowserCallResponseSchema,
-} from "./song-live-browser.js";
+  BotLiveBrowserCallRequestSchema,
+  BotLiveBrowserCallResponseSchema,
+} from "./bot-live-browser.js";
+import { BotDesktopCallRequestSchema, BotDesktopCallResponseSchema } from "./bot-desktop.js";
 import {
-  SongBotDesktopCallRequestSchema,
-  SongBotDesktopCallResponseSchema,
-} from "./song-bot-desktop.js";
+  BotOwnerApprovalsCallRequestSchema,
+  BotOwnerApprovalsCallResponseSchema,
+} from "./bot-owner-approvals.js";
+// COMPAT(botChordsMemory): additive Chords bot Memory owner review messages.
 import {
-  SongOwnerApprovalsCallRequestSchema,
-  SongOwnerApprovalsCallResponseSchema,
-} from "./song-owner-approvals.js";
-// COMPAT(songChordsMemory): additive Chords bot Memory owner review messages.
+  BotChordsMemoryCallRequestSchema,
+  BotChordsMemoryCallResponseSchema,
+} from "./bot-chords-memory.js";
+// COMPAT(botRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
 import {
-  SongChordsMemoryCallRequestSchema,
-  SongChordsMemoryCallResponseSchema,
-} from "./song-chords-memory.js";
-// COMPAT(songRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
+  BotRunReflectionCallRequestSchema,
+  BotRunReflectionCallResponseSchema,
+} from "./bot-run-reflection.js";
+import { BotResearchCallRequestSchema, BotResearchCallResponseSchema } from "./bot-research.js";
 import {
-  SongRunReflectionCallRequestSchema,
-  SongRunReflectionCallResponseSchema,
-} from "./song-run-reflection.js";
-import { SongResearchCallRequestSchema, SongResearchCallResponseSchema } from "./song-research.js";
-import {
-  SongSlackToolsCallRequestSchema,
-  SongSlackToolsCallResponseSchema,
-} from "./song-slack-tools.js";
+  BotSlackToolsCallRequestSchema,
+  BotSlackToolsCallResponseSchema,
+} from "./bot-slack-tools.js";
 import {
   LocalModelInspectRequestSchema,
   LocalModelInspectResponseSchema,
@@ -464,7 +464,6 @@ export {
 // Mutable daemon config schemas (shared between server store and client)
 // ---------------------------------------------------------------------------
 
-import { DaemonPermissionSchema } from "./daemon-permissions.js";
 import { FileCheckpointRequestSchema, FileCheckpointResponseSchema } from "./file-checkpoints.js";
 import { FileDownloadRequestSchema, FileDownloadResponseSchema } from "./file-download.js";
 import {
@@ -729,6 +728,40 @@ const AutomaticProviderUpdateStatusSchema = z
       .max(10),
   })
   .passthrough();
+
+export {
+  BUILTIN_TOOL_GROUPS,
+  DEFAULT_DAEMON_TOOL_GROUPS,
+  type BuiltInToolGroup,
+} from "./tool-groups.js";
+
+export const MutableDaemonToolGroupsSchema = z
+  .object({
+    orchestration: z.boolean().optional(),
+    schedules: z.boolean().optional(),
+    changeRequests: z.boolean().optional(),
+    browser: z.boolean().optional(),
+  })
+  .passthrough();
+
+export const MutableDaemonToolsConfigSchema = z
+  .object({
+    enabled: z.boolean(),
+    groups: MutableDaemonToolGroupsSchema.optional(),
+  })
+  .passthrough();
+
+export const MutableDaemonToolsConfigPatchSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    groups: MutableDaemonToolGroupsSchema.optional(),
+  })
+  .passthrough();
+
+export type MutableDaemonToolGroups = z.infer<typeof MutableDaemonToolGroupsSchema>;
+export type MutableDaemonToolsConfig = z.infer<typeof MutableDaemonToolsConfigSchema>;
+export type MutableDaemonToolsConfigPatch = z.infer<typeof MutableDaemonToolsConfigPatchSchema>;
+
 const MutableRelayConfigSchema = z
   .object({
     enabled: z.boolean(),
@@ -747,6 +780,7 @@ export const MutableDaemonConfigSchema = z
     displayName: z.string().max(80).optional(),
     // COMPAT(relayConfig): added in v0.2.6, remove after 2027-01-31 when old daemons are unsupported.
     relay: MutableRelayConfigSchema.optional(),
+    // COMPAT(legacyToolsConfig): added in v0.18.2, keep while older clients read mcp.injectIntoAgents.
     mcp: z
       .object({
         enabled: z.boolean().optional(),
@@ -760,6 +794,8 @@ export const MutableDaemonConfigSchema = z
         servers: McpServerRegistrySchema.optional(),
       })
       .passthrough(),
+    // COMPAT(daemonToolsConfig): added in v0.18.2, optional while older daemons omit it.
+    tools: MutableDaemonToolsConfigSchema.optional(),
     hostnames: z.union([z.literal(true), z.array(z.string())]).optional(),
     cors: z
       .object({ allowedOrigins: z.array(z.string()) })
@@ -776,12 +812,13 @@ export const MutableDaemonConfigSchema = z
     catalogRefreshTimeoutMs: z.number().int().positive().optional(),
     // COMPAT(usageSetting): added in v0.14, remove after 2027-05-01.
     usage: z.object({ enabled: z.boolean() }).optional(),
+    // COMPAT(legacyToolsConfig): added in v0.18.2, keep while older clients read browserTools.enabled.
     browserTools: MutableBrowserToolsConfigSchema.default({ enabled: false }),
     providers: z.record(z.string(), MutableDaemonProviderConfigSchema).default({}),
     metadataGeneration: MutableMetadataGenerationConfigSchema.default({ providers: [] }),
     autoArchiveAfterMerge: z.boolean().default(false),
     enableTerminalAgentHooks: z.boolean().default(false),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     chordsBotsOnOwnComputer: z.boolean().optional(),
     // Absent on older hosts; presence advertises automatic provider CLI updates.
     autoUpdateProviderClis: z.boolean().optional(),
@@ -794,7 +831,7 @@ export const MutableDaemonConfigSchema = z
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
     loadOnlyVisibleChats: z.boolean().optional(),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     autoUnloadHiddenChats: z.boolean().optional(),
     hiddenChatUnloadGraceMinutes: z.number().int().min(1).max(1440).optional(),
     unloadChatsUnderMemoryPressure: z.boolean().optional(),
@@ -846,7 +883,10 @@ export const MutableDaemonConfigPatchSchema = z
       })
       .passthrough()
       .optional(),
+    // COMPAT(daemonToolsConfig): added in v0.18.2, optional while older clients omit it.
+    tools: MutableDaemonToolsConfigPatchSchema.optional(),
     usage: z.object({ enabled: z.boolean() }).optional(),
+    // COMPAT(legacyToolsConfig): added in v0.18.2, keep while older clients patch browserTools.enabled.
     browserTools: MutableBrowserToolsConfigSchema.partial().optional(),
     providers: z
       .record(z.string(), MutableDaemonProviderConfigSchema.partial().passthrough())
@@ -855,13 +895,13 @@ export const MutableDaemonConfigPatchSchema = z
     metadataGeneration: MutableMetadataGenerationConfigPatchSchema.optional(),
     autoArchiveAfterMerge: z.boolean().optional(),
     enableTerminalAgentHooks: z.boolean().optional(),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     chordsBotsOnOwnComputer: z.boolean().optional(),
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
     loadOnlyVisibleChats: z.boolean().optional(),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     autoUnloadHiddenChats: z.boolean().optional(),
     hiddenChatUnloadGraceMinutes: z.number().int().min(1).max(1440).optional(),
     unloadChatsUnderMemoryPressure: z.boolean().optional(),
@@ -1970,7 +2010,14 @@ export const UploadedImageSchema = z.object({
   path: z.string(),
 });
 
-const TimelineImageAttachmentSchema = z.object({ data: z.string(), mimeType: z.string() });
+const TimelineImageAttachmentSchema = z.object({
+  data: z.string(),
+  mimeType: z.string(),
+  id: z.string().optional(),
+  fileName: z.string().optional(),
+  size: z.number().int().nonnegative().optional(),
+  path: z.string().optional(),
+});
 
 /**
  * Task intent for one request, chosen in the composer.
@@ -2041,6 +2088,22 @@ export const AgentTimelineItemPayloadSchema: z.ZodType<AgentTimelineItem, unknow
     version: z.number(),
     data: JsonWireValueSchema,
   }),
+  z.object({
+    type: z.literal("provider_switch"),
+    fromProvider: AgentProviderSchema,
+    toProvider: AgentProviderSchema,
+    fromModel: z.string().nullable().optional(),
+    toModel: z.string().nullable().optional(),
+    fromSessionId: z.string().nullable().optional(),
+    toSessionId: z.string().nullable().optional(),
+    context: z.object({
+      includedItems: z.number().int().nonnegative(),
+      truncated: z.boolean(),
+      charCount: z.number().int().nonnegative(),
+      budgetChars: z.number().int().nonnegative(),
+      omittedReasons: z.array(z.string()).optional(),
+    }),
+  }),
 ]);
 export const AgentStreamEventPayloadSchema = z.discriminatedUnion("type", [
   z.object({
@@ -2079,6 +2142,7 @@ export const AgentStreamEventPayloadSchema = z.discriminatedUnion("type", [
     provider: AgentProviderSchema,
     item: AgentTimelineItemPayloadSchema,
     turnId: z.string().optional(),
+    turnMetrics: z.array(AgentMetricSchema).optional(),
   }),
   z.object({
     type: z.literal("permission_requested"),
@@ -2613,6 +2677,16 @@ export type ActiveTurnBehavior = z.infer<typeof ActiveTurnBehaviorSchema>;
 /** Any sender may also queue: wait until the recipient's running turn ends. */
 export const AgentActiveTurnBehaviorSchema = z.enum(["interrupt", "steer", "queue"]);
 export type AgentActiveTurnBehavior = z.infer<typeof AgentActiveTurnBehaviorSchema>;
+
+/** The provider a queued message moves its agent to, with the settings chosen for it. */
+export const QueuedProviderSwitchSchema = z.object({
+  provider: AgentProviderSchema,
+  model: z.string().nullable().optional(),
+  modeId: z.string().nullable().optional(),
+  thinkingOptionId: z.string().nullable().optional(),
+  providerOptions: z.record(z.string(), z.unknown()).optional(),
+});
+export type QueuedProviderSwitch = z.infer<typeof QueuedProviderSwitchSchema>;
 
 export const SendAgentMessageSchema = z.object({
   type: z.literal("send_agent_message"),
@@ -3192,8 +3266,8 @@ export type CreateAgentWorktreeTarget = z.infer<typeof CreateAgentWorktreeTarget
 export const CreateAgentRequestMessageSchema = z.object({
   /** Applies to the initial prompt only, independently of reasoning effort. */
   reasoningSummary: z.enum(["auto", "none"]).optional(),
-  /** Explicit owner-reviewed Song intent; absent preserves ordinary creation. */
-  song: SongCreationIntentSchema.optional(),
+  /** Explicit owner-reviewed Bot intent; absent preserves ordinary creation. */
+  bot: BotCreationIntentSchema.optional(),
   type: z.literal("create_agent_request"),
   confirmRemoteAgent: z.boolean().optional(),
   // A newer target host checks its own orchestration policy for this explicit
@@ -3467,6 +3541,72 @@ export const AgentBackgroundWorkStopRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+export const QueuedMessageSenderSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("user") }),
+  z.object({
+    kind: z.literal("agent_message"),
+    agentId: z.string(),
+    serverId: z.string().optional(),
+    title: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal("agent_notification"),
+    agentId: z.string(),
+    serverId: z.string().optional(),
+    title: z.string().optional(),
+    event: z.enum(["finished", "errored", "permission-required", "closed"]),
+  }),
+  z.object({
+    kind: z.literal("change_request_update"),
+    url: z.string(),
+  }),
+]);
+
+export type QueuedMessageSender = z.infer<typeof QueuedMessageSenderSchema>;
+
+export const QueuedAgentMessagePayloadSchema = z.object({
+  id: z.string(),
+  seq: z.number().int().positive(),
+  enqueuedAt: z.string(),
+  text: z.string(),
+  attachments: z.array(AgentAttachmentSchema).optional(),
+  sender: QueuedMessageSenderSchema,
+  held: z.boolean(),
+  state: z.enum(["queued", "dispatching"]),
+  // The message moves the agent to this provider before it runs.
+  providerSwitch: QueuedProviderSwitchSchema.optional(),
+});
+
+export type QueuedAgentMessagePayload = z.infer<typeof QueuedAgentMessagePayloadSchema>;
+
+export { AgentQueueCollection };
+
+const AgentQueueSyncSchemas = defineSyncCollectionSchemas({
+  resource: AgentQueueCollection,
+  args: z.object({ agentId: z.string() }),
+  item: QueuedAgentMessagePayloadSchema,
+  meta: z.object({ held: z.boolean() }),
+});
+
+export const AgentQueueSyncRequestMessageSchema = AgentQueueSyncSchemas.request;
+export const AgentQueueSyncResponseMessageSchema = AgentQueueSyncSchemas.response;
+export const AgentQueueUpdateMessageSchema = AgentQueueSyncSchemas.update;
+
+export const AgentQueueWithdrawRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.withdraw.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  requestId: z.string(),
+});
+
+export const AgentQueuePromoteRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.promote.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  activeTurnBehavior: ActiveTurnBehaviorSchema,
+  requestId: z.string(),
+});
+
 export const ProviderSubagentTimelineRequestMessageSchema = z.object({
   type: z.literal("agent.provider_subagents.timeline.get.request"),
   parentAgentId: z.string(),
@@ -3501,6 +3641,7 @@ export const SetAgentModeRequestMessageSchema = z.object({
   type: z.literal("set_agent_mode_request"),
   agentId: z.string(),
   modeId: z.string(),
+  expectedProvider: AgentProviderSchema.optional(),
   requestId: z.string(),
 });
 
@@ -3521,6 +3662,7 @@ export const SetAgentModelRequestMessageSchema = z.object({
   type: z.literal("set_agent_model_request"),
   agentId: z.string(),
   modelId: z.string().nullable(),
+  expectedProvider: AgentProviderSchema.optional(),
   requestId: z.string(),
 });
 
@@ -3533,6 +3675,7 @@ export const SetAgentThinkingRequestMessageSchema = z.object({
   type: z.literal("set_agent_thinking_request"),
   agentId: z.string(),
   thinkingOptionId: z.string().nullable(),
+  expectedProvider: AgentProviderSchema.optional(),
   requestId: z.string(),
 });
 
@@ -3546,6 +3689,7 @@ export const SetAgentFeatureRequestMessageSchema = z.object({
   agentId: z.string(),
   featureId: z.string(),
   value: z.unknown(),
+  expectedProvider: AgentProviderSchema.optional(),
   requestId: z.string(),
 });
 
@@ -3585,6 +3729,7 @@ export const AgentConfigApplyRequestMessageSchema = z.object({
   type: z.literal("agent.config.apply.request"),
   agentId: z.string(),
   config: AgentConfigApplySchema,
+  expectedProvider: AgentProviderSchema.optional(),
   requestId: z.string(),
 });
 
@@ -3645,6 +3790,24 @@ export const AgentRewindResponseMessageSchema = z.object({
     ok: z.boolean(),
     error: z.string().nullable(),
   }),
+});
+
+export const AgentProviderSwitchRequestSchema = z.object({
+  type: z.literal("agent.provider.switch.request"),
+  requestId: z.string(),
+  agentId: z.string(),
+  provider: AgentProviderSchema,
+  model: z.string().nullable().optional(),
+  modeId: z.string().nullable().optional(),
+  thinkingOptionId: z.string().nullable().optional(),
+  providerOptions: z.record(z.string(), z.unknown()).optional(),
+  text: z.string(),
+  messageId: z.string().min(1),
+  images: z.array(ImageAttachmentSchema).optional(),
+  attachments: AgentAttachmentsSchema,
+  // Switch when the running turn ends instead of now. Hosts before `features.agentMessageQueue`
+  // ignore it and refuse a running agent, so check the feature before sending it.
+  activeTurnBehavior: z.literal("queue").optional(),
 });
 
 export const UpdateAgentResponseMessageSchema = z.object({
@@ -4224,6 +4387,7 @@ export const PaseoWorktreeArchiveRequestSchema = z.object({
   // cwd resolves to the target directory, then removes the directory if it is
   // Amble-owned. Omitted/unknown values default to "workspace" for old-client safety.
   scope: z.enum(["workspace", "worktree"]).optional().default("workspace"),
+  force: z.boolean().optional(),
   // COMPAT(worktreeDiskDeletion): added in v0.1.97, ignored as of v0.1.97
   // (disk removal derived from scope + last-reference + ownership); field
   // retained for wire parse-compat, drop when floor >= v0.1.97.
@@ -4342,6 +4506,7 @@ export const ProjectGithubCloneRequestSchema = z.object({
 export const ArchiveWorkspaceRequestSchema = z.object({
   type: z.literal("archive_workspace_request"),
   workspaceId: z.string(),
+  force: z.boolean().optional(),
   requestId: z.string(),
   confirmDiscardUncommittedChanges: z.literal(true).optional(),
   uncommittedChangesFingerprint: z.string().optional(),
@@ -4786,6 +4951,21 @@ export const WorkspaceScriptStartRequestSchema = z.object({
 
 export const WorkspaceScriptStopRequestSchema = z.object({
   type: z.literal("workspace.script.stop.request"),
+  workspaceId: z.string(),
+  scriptName: z.string(),
+  requestId: z.string(),
+});
+
+export const WorkspaceScriptTunnelOpenRequestSchema = z.object({
+  type: z.literal("workspace.script.tunnel.open.request"),
+  workspaceId: z.string(),
+  scriptName: z.string(),
+  providerId: z.string().min(1).max(256),
+  requestId: z.string(),
+});
+
+export const WorkspaceScriptTunnelCloseRequestSchema = z.object({
+  type: z.literal("workspace.script.tunnel.close.request"),
   workspaceId: z.string(),
   scriptName: z.string(),
   requestId: z.string(),
@@ -5238,34 +5418,34 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   OwnerAccountTransferRequestSchema,
   ProviderKeysRequestSchema,
   ProviderPoolRequestSchema,
-  SongPagesSessionRequestSchema,
-  SongBotsSessionRequestSchema,
-  SongPetsSessionRequestSchema,
-  SongTrackingSessionRequestSchema,
+  BotPagesSessionRequestSchema,
+  BotsSessionRequestSchema,
+  BotPetsSessionRequestSchema,
+  BotTrackingSessionRequestSchema,
   AgUiProvidersSessionRequestSchema,
-  SongRoomTranscriptSessionRequestSchema,
+  BotRoomTranscriptSessionRequestSchema,
   EventTriggersSessionRequestSchema,
-  SongRunAuditSessionRequestSchema,
+  BotRunAuditSessionRequestSchema,
   BotCheckpointsSessionRequestSchema, // COMPAT(botCheckpoints, ADR-0319)
-  SongBotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
+  BotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionRequestSchema, // COMPAT(botCurator, ADR-0319)
-  BotImportSessionRequestSchema, // COMPAT(songBotImport, ADR-0319)
-  SongSpecialistsSessionRequestSchema,
-  SongKnowledgeSessionRequestSchema,
-  SongAccountSpecialistsSessionRequestSchema,
-  SongWorkflowsCallRequestSchema,
-  SongRuntimeCallRequestSchema,
-  SongLearningSessionRequestSchema,
-  SongComputerCallRequestSchema,
-  SongLiveBrowserCallRequestSchema,
-  SongBotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
-  SongOwnerApprovalsCallRequestSchema,
-  SongChordsMemoryCallRequestSchema,
-  SongRunReflectionCallRequestSchema, // COMPAT(songRunReflection)
-  SongResearchCallRequestSchema,
-  SongSlackToolsCallRequestSchema,
-  SongConnectionsSessionRequestSchema,
-  SongResponsibilitiesSessionRequestSchema,
+  BotImportSessionRequestSchema, // COMPAT(botImport, ADR-0319)
+  BotSpecialistsSessionRequestSchema,
+  BotKnowledgeSessionRequestSchema,
+  BotAccountSpecialistsSessionRequestSchema,
+  BotWorkflowsCallRequestSchema,
+  BotRuntimeCallRequestSchema,
+  BotLearningSessionRequestSchema,
+  BotComputerCallRequestSchema,
+  BotLiveBrowserCallRequestSchema,
+  BotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
+  BotOwnerApprovalsCallRequestSchema,
+  BotChordsMemoryCallRequestSchema,
+  BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
+  BotResearchCallRequestSchema,
+  BotSlackToolsCallRequestSchema,
+  BotConnectionsSessionRequestSchema,
+  BotResponsibilitiesSessionRequestSchema,
   PromptRefinementCancelSchema,
   PromptRefinementRequestSchema,
   AmbleRoutingUsageGetRequestSchema,
@@ -5273,6 +5453,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AmbleRoutingListGetRequestSchema,
   ...WorkspaceCleanupInboundMessageSchema.options,
   WorkspaceEnvironmentsRequestSchema,
+  DaemonClientsListRequestSchema,
   HostsListRequestSchema,
   HostsAddRequestSchema,
   HostsUpdateRequestSchema,
@@ -5327,6 +5508,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WorkspaceArchiveUndoRequestSchema,
   SetVoiceModeMessageSchema,
   SendAgentMessageRequestSchema,
+  AgentProviderSwitchRequestSchema,
   WaitForFinishRequestSchema,
   DaemonGetStatusRequestSchema,
   DaemonTailscaleSetRequestSchema,
@@ -5409,6 +5591,9 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProviderSubagentListRequestMessageSchema,
   AgentBackgroundWorkListRequestMessageSchema,
   AgentBackgroundWorkStopRequestMessageSchema,
+  AgentQueueSyncRequestMessageSchema,
+  AgentQueueWithdrawRequestMessageSchema,
+  AgentQueuePromoteRequestMessageSchema,
   ProviderSubagentTimelineRequestMessageSchema,
   SetAgentTimelineSubscriptionRequestMessageSchema,
   AgentForkContextRequestMessageSchema,
@@ -5506,6 +5691,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WorkspaceScriptExecutionGetRequestSchema,
   WorkspaceScriptStartRequestSchema,
   WorkspaceScriptStopRequestSchema,
+  WorkspaceScriptTunnelOpenRequestSchema,
+  WorkspaceScriptTunnelCloseRequestSchema,
   SubscribeTerminalRequestSchema,
   UnsubscribeTerminalRequestSchema,
   TerminalInputSchema,
@@ -6042,43 +6229,43 @@ export const ServerInfoStatusPayloadSchema = z
         // Absent/false peers receive no new RPC. Keep omission through 2027-10-18
         // and while the supported previous-host floor still requires it.
         scheduleRunCancellation: z.boolean().optional(),
-        // COMPAT(songPages): optional owner-scoped Song page store and exact agent grants.
-        // Missing peers keep device-only pages; they receive no Song RPC.
-        songPages: z.boolean().optional(),
-        // COMPAT(songBotSync): owner-only metadata sync; absent hosts retain local data through 2027-10-31.
-        songBotSync: z.boolean().optional(),
-        // COMPAT(songPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
+        // COMPAT(botPages): optional owner-scoped Bot page store and exact agent grants.
+        // Missing peers keep device-only pages; they receive no Bot RPC.
+        botPages: z.boolean().optional(),
+        // COMPAT(botSync): owner-only metadata sync; absent hosts retain local data through 2027-10-31.
+        botSync: z.boolean().optional(),
+        // COMPAT(botPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
         // Bot `mascot` choice. Absent hosts keep imported pets on the importing device.
-        songPetLibrary: z.boolean().optional(),
-        // COMPAT(songBotLook): the global Bot look is stored on this computer (owner decision
+        botPetLibrary: z.boolean().optional(),
+        // COMPAT(botLook): the global Bot look is stored on this computer (owner decision
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.
-        songBotLook: z.boolean().optional(),
-        // COMPAT(songTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
-        songTracking: z.boolean().optional(),
+        botLook: z.boolean().optional(),
+        // COMPAT(botTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
+        botTracking: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
         agUiProviders: z.boolean().optional(),
-        // COMPAT(songRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
-        songRoomTranscript: z.boolean().optional(),
+        // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
+        botRoomTranscript: z.boolean().optional(),
         // COMPAT(eventTriggers, ADR-0184): Owner-only event triggers. Absent hosts keep the Tasks hand-off.
         eventTriggers: z.boolean().optional(),
-        // COMPAT(songBotIsolation): optional; absent hosts run Chords bots on the host and the
+        // COMPAT(botIsolation): optional; absent hosts run Chords bots on the host and the
         // Performance switch is disabled with an explanation. Older clients ignore it.
-        songBotIsolation: z.boolean().optional(),
+        botIsolation: z.boolean().optional(),
         // COMPAT(botCloudDesktop): optional; set only by a host with a real desktop-session adapter.
         // Absent hosts show a truthful unavailable state and receive no desktop request.
         botCloudDesktop: z.boolean().optional(),
-        // COMPAT(songRunAudit): optional; absent hosts keep no Chords run audit.
-        songRunAudit: z.boolean().optional(),
+        // COMPAT(botRunAudit): optional; absent hosts keep no Chords run audit.
+        botRunAudit: z.boolean().optional(),
         // COMPAT(botRunAuditAsk, ADR-0348): optional; absent hosts cannot answer a question.
         botRunAuditAsk: z.boolean().optional(),
-        // COMPAT(songRunRecall): optional; absent hosts have no search_chords_history tool, so peers
+        // COMPAT(botRunRecall): optional; absent hosts have no search_chords_history tool, so peers
         // report it unavailable. Keep through 2027-11-04 and while the host floor requires it.
-        songRunRecall: z.boolean().optional(),
-        // COMPAT(songRunReflection): optional; absent hosts offer no end-of-run reflection.
-        songRunReflection: z.boolean().optional(),
+        botRunRecall: z.boolean().optional(),
+        // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
+        botRunReflection: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
-        songBotCheckpoints: z.boolean().optional(),
+        botCheckpoints: z.boolean().optional(),
         // COMPAT(botDailyCopies, ADR-0319): optional; absent hosts keep no daily Bot copies.
         botDailyCopies: z.boolean().optional(),
         // COMPAT(botMemorySource, ADR-0349): optional; absent hosts keep no memory from apps.
@@ -6086,55 +6273,60 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(chatBotTarget, ADR-0350): optional; absent hosts cannot send chat to a Bot.
         chatBotTarget: z.boolean().optional(),
         // COMPAT(botCurator, ADR-0319): optional; absent hosts offer no Bot skill curator.
-        songBotCurator: z.boolean().optional(),
-        // COMPAT(songBotImport, ADR-0319): optional; absent hosts cannot preview a Bot package.
-        songBotImport: z.boolean().optional(),
-        // COMPAT(songLiveBrowser): optional; absent hosts keep the static screenshot card (ADR-0103).
-        songLiveBrowser: z.boolean().optional(),
+        botCurator: z.boolean().optional(),
+        // COMPAT(botImport, ADR-0319): optional; absent hosts cannot preview a Bot package.
+        botImport: z.boolean().optional(),
+        // COMPAT(botLiveBrowser): optional; absent hosts keep the static screenshot card (ADR-0103).
+        botLiveBrowser: z.boolean().optional(),
+        // COMPAT(botLiveBrowserHelpCancel): optional; absent hosts cannot end a waiting help
+        // request without taking control, so the card offers no Cancel button.
+        botLiveBrowserHelpCancel: z.boolean().optional(),
         // COMPAT(agentBrowserPreview): optional; absent hosts show no browser preview (ADR-0362).
         agentBrowserPreview: z.boolean().optional(),
         // COMPAT(botLiveBrowserGeneration): optional; true only when the host and this client both
         // support the control generation on live-browser state and hand-back (ADR-0167).
         botLiveBrowserGeneration: z.boolean().optional(),
-        // COMPAT(songTeachRecorder): optional; true only when the host can record an Owner-held take-control
+        // COMPAT(botTeachRecorder): optional; true only when the host can record an Owner-held take-control
         // session and this client understands the result (ADR-0182).
-        songTeachRecorder: z.boolean().optional(),
-        // COMPAT(songTeachDrafts, ADR-0162): optional; true only when the host keeps Owner-only recorded
+        botTeachRecorder: z.boolean().optional(),
+        // COMPAT(botTeachDrafts, ADR-0162): optional; true only when the host keeps Owner-only recorded
         // lessons and this client understands the draft list/get/delete results.
-        songTeachDrafts: z.boolean().optional(),
-        // COMPAT(songOwnerApprovals): optional; absent hosts offer no agent-prepared Chords changes (ADR-0108).
-        songOwnerApprovals: z.boolean().optional(),
-        // COMPAT(songChordsMemory): optional; absent hosts mount no Chords bot Memory tools.
-        songChordsMemory: z.boolean().optional(),
-        // COMPAT(songHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
-        songHostBrowser: z.boolean().optional(),
-        songSpecialists: z.boolean().optional(),
-        songAccountSpecialists: z.boolean().optional(),
-        // COMPAT(Song): absent peers receive no new capability RPC or creation intent.
-        songKnowledge: z.boolean().optional(),
-        songWorkflows: z.boolean().optional(),
-        songConnections: z.boolean().optional(),
-        songConnectionsV2: z.boolean().optional(),
-        // COMPAT(songBotAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
-        songBotAccess: z.boolean().optional(),
-        songResponsibilities: z.boolean().optional(),
-        songSourceRules: z.boolean().optional(),
+        botTeachDrafts: z.boolean().optional(),
+        // COMPAT(botOwnerApprovals): optional; absent hosts offer no agent-prepared Chords changes (ADR-0108).
+        botOwnerApprovals: z.boolean().optional(),
+        // COMPAT(botChordsMemory): optional; absent hosts mount no Chords bot Memory tools.
+        botChordsMemory: z.boolean().optional(),
+        // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
+        botHostBrowser: z.boolean().optional(),
+        botSpecialists: z.boolean().optional(),
+        botAccountSpecialists: z.boolean().optional(),
+        // COMPAT(Bot): absent peers receive no new capability RPC or creation intent.
+        botKnowledge: z.boolean().optional(),
+        botWorkflows: z.boolean().optional(),
+        botConnections: z.boolean().optional(),
+        botConnectionsV2: z.boolean().optional(),
+        // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
+        botAccess: z.boolean().optional(),
+        botResponsibilities: z.boolean().optional(),
+        botSourceRules: z.boolean().optional(),
+        // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
+        botsWireNames: z.boolean().optional(),
         scheduleAt: z.boolean().optional(),
         // COMPAT(botRunTarget): optional; true only when this host and client both
         // understand a scheduled run's `runOn` placement. Remove after 2027-11-25
         // and once the supported peer floor advertises it.
         botRunTarget: z.boolean().optional(),
-        songCreation: z.boolean().optional(),
-        // COMPAT(songChatCreation, ADR-0360): added in v0.2.3. The host connects a new Bot chat named
-        // by `song` before its first prompt and creates its chosen run schedule. Hosts that advertise
-        // only `songCreation` drop `song`, so clients send it only with this flag.
-        songChatCreation: z.boolean().optional(),
-        // COMPAT(Song parity): never send these RPCs without the peer's individual flag.
-        songRuntime: z.boolean().optional(),
-        songLearning: z.boolean().optional(),
-        songComputerActions: z.boolean().optional(),
-        songResearch: z.boolean().optional(),
-        songSlackTools: z.boolean().optional(),
+        botCreation: z.boolean().optional(),
+        // COMPAT(botChatCreation, ADR-0360): added in v0.2.3. The host connects a new Bot chat named
+        // by `bot` before its first prompt and creates its chosen run schedule. Hosts that advertise
+        // only `botCreation` drop `bot`, so clients send it only with this flag.
+        botChatCreation: z.boolean().optional(),
+        // COMPAT(Bot parity): never send these RPCs without the peer's individual flag.
+        botRuntime: z.boolean().optional(),
+        botLearning: z.boolean().optional(),
+        botComputerActions: z.boolean().optional(),
+        botResearch: z.boolean().optional(),
+        botSlackTools: z.boolean().optional(),
         // COMPAT(mcpAppsReadOnly): optional owner-only declared MCP resource browser; absent hosts expose no mcp.apps.* RPC.
         mcpAppsReadOnly: z.boolean().optional(),
         // COMPAT(toolConnectionDiagnostics): optional owner-only saved-connection probe; absent hosts expose no tool.diagnostics.* RPC.
@@ -6379,6 +6571,8 @@ export const ServerInfoStatusPayloadSchema = z
         usageAgentScope: z.boolean().optional(),
         // COMPAT(usageResets): added 2026-09-29, remove gate after 2027-09-29.
         usageResets: z.boolean().optional(),
+        // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.
+        daemonToolsConfig: z.boolean().optional(),
         // COMPAT(providerInstallationInspection): `providerInstallation` (v0.17.0, remove gate
         // after 2027-05-13) is spelled apart here: Amble hosts have long used `providerInstallation`
         // for their managed install RPC, so a host that advertises only that has no inspection RPC.
@@ -6426,6 +6620,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(daemonStatusRpc): added in v0.1.76, remove gate after 2026-11-18.
         daemonStatusRpc: z.boolean().optional(),
         tailscale: z.boolean().optional(),
+        // COMPAT(connectedClients): added in v0.19.0, remove gate after 2027-06-01.
+        connectedClients: z.boolean().optional(),
         // COMPAT(daemonConfigReload): added in v0.4.0, remove gate after 2027-02-14.
         daemonConfigReload: z.boolean().optional(),
         // COMPAT(speechSettings): added in v0.12.0, remove gate after 2027-04-18.
@@ -6545,6 +6741,8 @@ export const ServerInfoStatusPayloadSchema = z
         integrationsContext: z.boolean().optional(),
         // COMPAT(pluginRegistry): added in v0.16.0, remove gate after 2027-05-15.
         pluginRegistry: z.boolean().optional(),
+        // COMPAT(pluginRegistryScorecards): added in v0.18.2, remove gate after 2027-06-01.
+        pluginRegistryScorecards: z.boolean().optional(),
         // COMPAT(pluginThemes): added in v0.5.0, remove gate after 2027-08-20.
         // A daemon that predates this flag keeps `addTheme` in the server bundle it compiles,
         // so a theme plugin cannot start there at all.
@@ -6557,6 +6755,10 @@ export const ServerInfoStatusPayloadSchema = z
         pluginNotifications: z.boolean().optional(),
         // COMPAT(tunnelProviders): added in v0.18.0, remove gate after 2027-06-01.
         tunnelProviders: z.boolean().optional(),
+        // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
+        // Daemons with tunnelProviders but not this flag neither report a script's tunnel
+        // nor close it when the service stops.
+        workspaceScriptTunnels: z.boolean().optional(),
         // COMPAT(usageReportUpdates): added in v0.18.2, remove gate after 2027-05-27.
         // Older hosts reject the `status.usage_report_changed` subscription, so subscribe only here.
         usageReportUpdates: z.boolean().optional(),
@@ -6597,6 +6799,11 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(nativeReview): new clients must not send review requests to an older host.
         nativeReview: z.boolean().optional(),
         promptRefinement: z.boolean().optional(),
+        // COMPAT(timelineRewindOperations): added in v0.18.0, remove gate after 2027-05-25.
+        // A conversation rewind arrives as `agent.timeline.rewind`, not a replacement.
+        timelineRewindOperations: z.boolean().optional(),
+        // COMPAT(providerSwitching): added in v0.18.0, remove gate after 2027-05-25.
+        providerSwitching: z.boolean().optional(),
         // COMPAT(agentTimelinePromptIndex): added in v0.2.X, drop the gate when floor >= v0.2.X.
         agentTimelinePromptIndex: z.boolean().optional(),
         // COMPAT(agentHistorySearch): added in v0.3.0, remove gate after 2027-02-07.
@@ -6739,6 +6946,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentActiveTurnBehaviors: z.boolean().optional(),
         // COMPAT(nonAgentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
         nonAgentMessageQueue: z.boolean().optional(),
+        // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
+        agentMessageQueue: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
@@ -6814,6 +7023,9 @@ export const ServerInfoStatusPayloadSchema = z
         dokployRuntime: z.boolean().optional(),
         // COMPAT(networkTunnel): added in v0.17.6, remove gate after 2027-05-26.
         networkTunnel: z.boolean().optional(),
+        // COMPAT(routedNetworkTunnel): added in v0.18.3, remove gate after 2027-06-01.
+        // Daemons without it reject `tunnel_hello` on routed host channels.
+        routedNetworkTunnel: z.boolean().optional(),
         // COMPAT(providerShownModels): added in v0.18.1, remove gate after 2027-05-28.
         providerShownModels: z.boolean().optional(),
         // COMPAT(uploadedImageAttachments): added in v0.18.2, remove gate after 2027-06-01.
@@ -6876,7 +7088,11 @@ export const AgentResumedStatusPayloadSchema = z
   .extend(AgentStatusWithTimelineSchema.shape);
 
 export const AgentRefreshedStatusPayloadSchema = z
-  .object({ status: z.literal("agent_refreshed") })
+  .object({
+    status: z.literal("agent_refreshed"),
+    /** The provider's history differs from the kept history, which Reload agent did not change. */
+    historyDiverged: z.boolean().optional(),
+  })
   .extend(AgentStatusWithTimelineSchema.shape);
 
 export const RestartRequestedStatusPayloadSchema = z.object({
@@ -6989,9 +7205,12 @@ export const WorkspaceScriptPayloadSchema = z.object({
   type: z.enum(["script", "service"]).optional().default("service"),
   hostname: z.string(),
   port: z.number().int().positive().nullable(),
+  // COMPAT(serviceProxyRemoved): added in v0.19.0, remove after 2027-06-01.
+  // Retained on the wire so older clients parse new daemon script payloads cleanly.
   localProxyUrl: z.string().nullable().optional(),
   publicProxyUrl: z.string().nullable().optional(),
   proxyUrl: z.string().nullable().optional().default(null),
+  tunnel: WorkspaceScriptTunnelSchema.nullable().optional(),
   lifecycle: WorkspaceScriptLifecycleSchema,
   health: WorkspaceScriptHealthSchema.nullable(),
   exitCode: z.number().nullable().optional().default(null),
@@ -7734,6 +7953,16 @@ export const WorkspaceScriptStopResponseMessageSchema = z.object({
   payload: WorkspaceScriptOperationPayloadSchema,
 });
 
+export const WorkspaceScriptTunnelOpenResponseMessageSchema = z.object({
+  type: z.literal("workspace.script.tunnel.open.response"),
+  payload: WorkspaceScriptOperationPayloadSchema,
+});
+
+export const WorkspaceScriptTunnelCloseResponseMessageSchema = z.object({
+  type: z.literal("workspace.script.tunnel.close.response"),
+  payload: WorkspaceScriptOperationPayloadSchema,
+});
+
 // COMPAT(desktopEditorBridge): added in v0.1.88, remove after 2026-12-03 once old clients no longer parse daemon editor RPC responses.
 export const LegacyListAvailableEditorsResponseMessageSchema = z.object({
   type: z.literal("list_available_editors_response"),
@@ -7756,6 +7985,8 @@ export const ArchiveWorkspaceResponseMessageSchema = z.object({
     workspaceId: z.string(),
     archivedAt: z.string().nullable(),
     error: z.string().nullable(),
+    removedDirectory: z.boolean().optional(),
+    directoryLeftBehind: z.object({ path: z.string(), reason: z.string() }).optional(),
     // An undo stopped this archive before it finished; `error` carries the reason.
     canceled: z.boolean().optional(),
     archiveRefusal: ArchiveDirtyWorktreeRefusalSchema.optional(),
@@ -7789,6 +8020,12 @@ export const AgentTimelineEntryPayloadSchema = z.object({
   turnMetrics: z.array(AgentMetricSchema).optional(),
 });
 
+/** Active rows anchored in `[retireFromSeq, seq)` left the conversation. `seq` is the retirement's own. */
+export const AgentTimelineRetirementSchema = z.object({
+  seq: z.number().int().nonnegative(),
+  retireFromSeq: z.number().int().nonnegative(),
+});
+
 export const FetchAgentTimelineResponseMessageSchema = z.object({
   type: z.literal("fetch_agent_timeline_response"),
   payload: z.object({
@@ -7815,6 +8052,11 @@ export const FetchAgentTimelineResponseMessageSchema = z.object({
     // COMPAT(historySnapshots): cached rows are display-only until an authoritative refresh.
     cached: z.boolean().optional(),
     cachedAt: z.iso.datetime().optional(),
+    // COMPAT(timelineRewindOperations): added in v0.18.0. Retirements whose seq lies in the page's
+    // span; apply them before the entries. Sent only to clients with the capability.
+    retirements: z.array(AgentTimelineRetirementSchema).optional(),
+    /** Seq of the latest active provider_switch marker, or 0 if never switched. */
+    activeSegmentStartSeq: z.number().int().nonnegative().optional(),
     error: z.string().nullable(),
   }),
 });
@@ -7825,6 +8067,18 @@ export const AgentTimelineReplacementMessageSchema = z.object({
     subscriptionId: z.string().optional(),
     agentId: z.string(),
     epoch: z.string(),
+  }),
+});
+
+/** A conversation rewind retired active rows. Apply it when `seq` follows the loaded end. */
+export const AgentTimelineRewindMessageSchema = z.object({
+  type: z.literal("agent.timeline.rewind"),
+  payload: z.object({
+    subscriptionId: z.string().optional(),
+    agentId: z.string(),
+    epoch: z.string(),
+    seq: z.number().int().nonnegative(),
+    retireFromSeq: z.number().int().nonnegative(),
   }),
 });
 
@@ -7941,6 +8195,34 @@ export const AgentBackgroundWorkUpdateMessageSchema = z.object({
     subscriptionId: z.string().optional(),
     agentId: z.string(),
     items: z.array(AgentBackgroundWorkItemSchema),
+  }),
+});
+
+export const AgentQueueMissReasonSchema = z.enum(["not_found", "already_dispatching"]);
+export type AgentQueueMissReason = z.infer<typeof AgentQueueMissReasonSchema>;
+
+export const AgentQueueWithdrawResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.withdraw.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    withdrawn: z.boolean(),
+    item: QueuedAgentMessagePayloadSchema.nullable().optional(),
+    reason: AgentQueueMissReasonSchema.nullable().optional(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const AgentQueuePromoteResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.promote.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    promoted: z.boolean(),
+    reason: AgentQueueMissReasonSchema.nullable().optional(),
+    error: z.string().nullable(),
   }),
 });
 
@@ -8190,11 +8472,27 @@ export const SendAgentMessageResponseMessageSchema = z.object({
     deliveryStatus: z.literal("queued").optional(),
     // Ephemeral reply to a `/btw` side question. Never part of the agent timeline.
     sideAnswer: z.string().optional(),
+    /** The queued message ID when admitted to the daemon queue. */
+    messageId: z.string().optional(),
     /** The behavior applied to a queued agent message. */
     activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
     /** What happens to a queued agent message, and how the sender can change it. */
     guidance: z.string().optional(),
     error: z.string().nullable(),
+  }),
+});
+
+export const AgentProviderSwitchResponseMessageSchema = z.object({
+  type: z.literal("agent.provider.switch.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    accepted: z.boolean(),
+    agent: AgentSnapshotPayloadSchema.optional(),
+    error: z.string().nullable(),
+    // Present when the switch was queued: it has not happened yet.
+    deliveryStatus: z.literal("queued").optional(),
+    messageId: z.string().optional(),
   }),
 });
 
@@ -9245,6 +9543,8 @@ export const PaseoWorktreeArchiveResponseSchema = z.object({
   payload: z.object({
     success: z.boolean(),
     removedAgents: z.array(z.string()).optional(),
+    removedDirectory: z.boolean().optional(),
+    directoryLeftBehind: z.object({ path: z.string(), reason: z.string() }).optional(),
     error: CheckoutErrorSchema.nullable(),
     requestId: z.string(),
     archiveRefusal: ArchiveDirtyWorktreeRefusalSchema.optional(),
@@ -9754,10 +10054,33 @@ const AvailableUsageReportSchema = z.object({
   balances: z.array(ProviderUsageBalanceSchema).optional(),
   details: z.array(ProviderUsageDetailSchema).optional(),
 });
+/**
+ * A failed fetch. `retryAt` is when the source says asking again can succeed, such as a vendor's
+ * rate limit ending; nothing polls the source before then except the user's Refresh.
+ */
+const UsageErrorReportSchema = z.object({
+  status: z.literal("error"),
+  error: z.string(),
+  retryAt: z.iso.datetime().optional(),
+});
 export const UsageReportSchema = z.discriminatedUnion("status", [
   AvailableUsageReportSchema,
   z.object({ status: z.literal("unavailable"), problem: UsageProblemSchema }),
-  z.object({ status: z.literal("error"), error: z.string() }),
+  UsageErrorReportSchema,
+]);
+/**
+ * When a usage source fetches. "manual" fetches only on the user's Refresh, never on a list,
+ * poll or observation. Absent means "automatic".
+ */
+export const UsageRefreshSchema = z.enum(["automatic", "manual"]);
+export type UsageRefresh = z.infer<typeof UsageRefreshSchema>;
+/**
+ * A report's latest outcome. `not_fetched` is a manual source the user has not refreshed since the
+ * daemon started; sources never return it.
+ */
+const UsageEntryReportSchema = z.discriminatedUnion("status", [
+  ...UsageReportSchema.options,
+  z.object({ status: z.literal("not_fetched") }),
 ]);
 export const UsageReportEntrySchema = z.object({
   id: z.string(),
@@ -9768,7 +10091,9 @@ export const UsageReportEntrySchema = z.object({
   icon: z.string().optional(),
   /** Host hint for whether this report starts shown until the user overrides it. Absent means true. */
   defaultEnabled: z.boolean().optional(),
-  report: UsageReportSchema,
+  /** Absent means "automatic". */
+  refresh: UsageRefreshSchema.optional(),
+  report: UsageEntryReportSchema,
   // Successful completion time; fetchedAt remains the attempt timestamp for ordering.
   successfulAt: z.string().optional(),
   lastSuccessful: z
@@ -9780,7 +10105,7 @@ export const UsageReportEntrySchema = z.object({
         harness: z.string(),
         report: z.discriminatedUnion("status", [
           z.object({ status: z.literal("unavailable"), problem: UsageProblemSchema }),
-          z.object({ status: z.literal("error"), error: z.string() }),
+          UsageErrorReportSchema,
         ]),
       }),
     )
@@ -9803,8 +10128,16 @@ export const UsageListReportsUpdateMessageSchema = z.object({
 // COMPAT(usageReportProblems): previous modern peers require windows for every
 // status and omit structured problems. Keep the wire additive through 2027-03-30.
 // Internal plugin/UI reports remain discriminated via UsageReportSchema above.
+// `not_fetched` is additive: a manual source nobody has refreshed yet. It is a wire
+// value only (sources never return it) and 0.2.3 reports never carry it.
+export const UsageReportWireStatusSchema = z.enum([
+  "available",
+  "unavailable",
+  "error",
+  "not_fetched",
+]);
 export const UsageReportWireSchema = z.object({
-  status: ProviderUsageStatusSchema,
+  status: UsageReportWireStatusSchema,
   planLabel: z.string().optional(),
   windows: z.array(ProviderUsageWindowSchema),
   balances: z.array(ProviderUsageBalanceSchema).optional(),
@@ -9839,7 +10172,14 @@ function usageWindowForPreviousClient(window: ProviderUsageWindow): ProviderUsag
 }
 
 /** Normalize a previous modern host without weakening the internal status union. */
-export function normalizeUsageReportWire(report: UsageReportWire): UsageReport {
+export function normalizeUsageReportWire(report: UsageReportWire & { status: "not_fetched" }): {
+  status: "not_fetched";
+};
+export function normalizeUsageReportWire(report: UsageReportWire): UsageReport;
+export function normalizeUsageReportWire(
+  report: UsageReportWire,
+): UsageReport | { status: "not_fetched" } {
+  if (report.status === "not_fetched") return { status: "not_fetched" };
   if (report.status === "error") return { status: "error", error: report.error ?? "" };
   if (report.status === "unavailable")
     return {
@@ -9865,7 +10205,10 @@ function usageProblemForPreviousClient(problem: UsageProblem): string {
 }
 
 /** Keep previous modern clients readable while sending additive typed problems. */
-export function toUsageReportWire(report: UsageReport): UsageReportWire {
+export function toUsageReportWire(
+  report: UsageReport | { status: "not_fetched" },
+): UsageReportWire {
+  if (report.status === "not_fetched") return { status: "not_fetched", windows: [] };
   if (report.status === "available")
     return {
       ...report,
@@ -10491,8 +10834,12 @@ export const MediaRelayTrickleResponseMessageSchema = z.object({
 // compiler to write into the declaration file (TS7056). The compiler checks this list against the
 // array below, so a message added to one and not the other fails to typecheck.
 type SessionOutboundMessageOptions = [
+  typeof DaemonClientsListResponseSchema,
+  typeof DaemonClientsChangedSchema,
   typeof HostWakeGrantResponseSchema,
   typeof WorkspaceScriptKeepRunningResponseMessageSchema,
+  typeof WorkspaceScriptTunnelOpenResponseMessageSchema,
+  typeof WorkspaceScriptTunnelCloseResponseMessageSchema,
   typeof FileCheckpointResponseSchema,
   typeof FileDownloadResponseSchema,
   typeof NativeArtifactExportResponseSchema,
@@ -10645,36 +10992,36 @@ type SessionOutboundMessageOptions = [
   typeof OwnerAccountTransferResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
-  typeof SongPagesSessionResponseSchema,
-  typeof SongBotsSessionResponseSchema,
-  typeof SongPetsSessionResponseSchema,
-  typeof SongPetsChangedMessageSchema,
-  typeof SongTrackingSessionResponseSchema,
+  typeof BotPagesSessionResponseSchema,
+  typeof BotsSessionResponseSchema,
+  typeof BotPetsSessionResponseSchema,
+  typeof BotPetsChangedMessageSchema,
+  typeof BotTrackingSessionResponseSchema,
   typeof AgUiProvidersSessionResponseSchema,
-  typeof SongRoomTranscriptSessionResponseSchema,
+  typeof BotRoomTranscriptSessionResponseSchema,
   typeof EventTriggersSessionResponseSchema,
-  typeof SongRunAuditSessionResponseSchema,
+  typeof BotRunAuditSessionResponseSchema,
   typeof BotCheckpointsSessionResponseSchema,
-  typeof SongBotMemorySourceSessionResponseSchema,
+  typeof BotMemorySourceSessionResponseSchema,
   typeof BotCuratorSessionResponseSchema,
   typeof BotImportSessionResponseSchema,
-  typeof SongSpecialistsSessionResponseSchema,
-  typeof SongKnowledgeSessionResponseSchema,
-  typeof SongAccountSpecialistsSessionResponseSchema,
-  typeof SongWorkflowsCallResponseSchema,
-  typeof SongRuntimeCallResponseSchema,
-  typeof SongRuntimeCallEndedSchema,
-  typeof SongLearningSessionResponseSchema,
-  typeof SongComputerCallResponseSchema,
-  typeof SongLiveBrowserCallResponseSchema,
-  typeof SongBotDesktopCallResponseSchema,
-  typeof SongOwnerApprovalsCallResponseSchema,
-  typeof SongChordsMemoryCallResponseSchema,
-  typeof SongRunReflectionCallResponseSchema,
-  typeof SongResearchCallResponseSchema,
-  typeof SongSlackToolsCallResponseSchema,
-  typeof SongConnectionsSessionResponseSchema,
-  typeof SongResponsibilitiesSessionResponseSchema,
+  typeof BotSpecialistsSessionResponseSchema,
+  typeof BotKnowledgeSessionResponseSchema,
+  typeof BotAccountSpecialistsSessionResponseSchema,
+  typeof BotWorkflowsCallResponseSchema,
+  typeof BotRuntimeCallResponseSchema,
+  typeof BotRuntimeCallEndedSchema,
+  typeof BotLearningSessionResponseSchema,
+  typeof BotComputerCallResponseSchema,
+  typeof BotLiveBrowserCallResponseSchema,
+  typeof BotDesktopCallResponseSchema,
+  typeof BotOwnerApprovalsCallResponseSchema,
+  typeof BotChordsMemoryCallResponseSchema,
+  typeof BotRunReflectionCallResponseSchema,
+  typeof BotResearchCallResponseSchema,
+  typeof BotSlackToolsCallResponseSchema,
+  typeof BotConnectionsSessionResponseSchema,
+  typeof BotResponsibilitiesSessionResponseSchema,
   typeof PromptRefinementResponseSchema,
   typeof AmbleRoutingUsageGetResponseSchema,
   typeof AmbleRoutingListSaveResponseSchema,
@@ -10786,6 +11133,7 @@ type SessionOutboundMessageOptions = [
   typeof FetchAgentResponseMessageSchema,
   typeof FetchAgentTimelineResponseMessageSchema,
   typeof AgentTimelineReplacementMessageSchema,
+  typeof AgentTimelineRewindMessageSchema,
   typeof AgentTimelineSearchResponseMessageSchema,
   typeof AgentTimelineListPromptsResponseMessageSchema,
   typeof ProviderSubagentListResponseMessageSchema,
@@ -10794,6 +11142,10 @@ type SessionOutboundMessageOptions = [
   typeof AgentBackgroundWorkListResponseMessageSchema,
   typeof AgentBackgroundWorkStopResponseMessageSchema,
   typeof AgentBackgroundWorkUpdateMessageSchema,
+  typeof AgentQueueSyncResponseMessageSchema,
+  typeof AgentQueueWithdrawResponseMessageSchema,
+  typeof AgentQueuePromoteResponseMessageSchema,
+  typeof AgentQueueUpdateMessageSchema,
   typeof SetAgentTimelineSubscriptionResponseMessageSchema,
   typeof AgentAttentionRequiredMessageSchema,
   typeof AgentForkContextResponseMessageSchema,
@@ -10807,6 +11159,7 @@ type SessionOutboundMessageOptions = [
   typeof WorkspaceClearAttentionResponseSchema,
   typeof WorkspaceMarkUnreadResponseSchema,
   typeof SendAgentMessageResponseMessageSchema,
+  typeof AgentProviderSwitchResponseMessageSchema,
   typeof SetVoiceModeResponseMessageSchema,
   typeof DaemonGetStatusResponseSchema,
   typeof DaemonTailscaleSetResponseSchema,
@@ -11121,8 +11474,12 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SessionOutboundMessageOptions,
   "type"
 > = z.discriminatedUnion("type", [
+  DaemonClientsListResponseSchema,
+  DaemonClientsChangedSchema,
   HostWakeGrantResponseSchema,
   WorkspaceScriptKeepRunningResponseMessageSchema,
+  WorkspaceScriptTunnelOpenResponseMessageSchema,
+  WorkspaceScriptTunnelCloseResponseMessageSchema,
   FileCheckpointResponseSchema,
   FileDownloadResponseSchema,
   NativeArtifactExportResponseSchema,
@@ -11275,36 +11632,36 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   OwnerAccountTransferResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
-  SongPagesSessionResponseSchema,
-  SongBotsSessionResponseSchema,
-  SongPetsSessionResponseSchema,
-  SongPetsChangedMessageSchema,
-  SongTrackingSessionResponseSchema,
+  BotPagesSessionResponseSchema,
+  BotsSessionResponseSchema,
+  BotPetsSessionResponseSchema,
+  BotPetsChangedMessageSchema,
+  BotTrackingSessionResponseSchema,
   AgUiProvidersSessionResponseSchema,
-  SongRoomTranscriptSessionResponseSchema,
+  BotRoomTranscriptSessionResponseSchema,
   EventTriggersSessionResponseSchema,
-  SongRunAuditSessionResponseSchema,
+  BotRunAuditSessionResponseSchema,
   BotCheckpointsSessionResponseSchema, // COMPAT(botCheckpoints, ADR-0319)
-  SongBotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
+  BotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionResponseSchema, // COMPAT(botCurator, ADR-0319)
-  BotImportSessionResponseSchema, // COMPAT(songBotImport, ADR-0319)
-  SongSpecialistsSessionResponseSchema,
-  SongKnowledgeSessionResponseSchema,
-  SongAccountSpecialistsSessionResponseSchema,
-  SongWorkflowsCallResponseSchema,
-  SongRuntimeCallResponseSchema,
-  SongRuntimeCallEndedSchema,
-  SongLearningSessionResponseSchema,
-  SongComputerCallResponseSchema,
-  SongLiveBrowserCallResponseSchema,
-  SongBotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
-  SongOwnerApprovalsCallResponseSchema,
-  SongChordsMemoryCallResponseSchema,
-  SongRunReflectionCallResponseSchema, // COMPAT(songRunReflection)
-  SongResearchCallResponseSchema,
-  SongSlackToolsCallResponseSchema,
-  SongConnectionsSessionResponseSchema,
-  SongResponsibilitiesSessionResponseSchema,
+  BotImportSessionResponseSchema, // COMPAT(botImport, ADR-0319)
+  BotSpecialistsSessionResponseSchema,
+  BotKnowledgeSessionResponseSchema,
+  BotAccountSpecialistsSessionResponseSchema,
+  BotWorkflowsCallResponseSchema,
+  BotRuntimeCallResponseSchema,
+  BotRuntimeCallEndedSchema,
+  BotLearningSessionResponseSchema,
+  BotComputerCallResponseSchema,
+  BotLiveBrowserCallResponseSchema,
+  BotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
+  BotOwnerApprovalsCallResponseSchema,
+  BotChordsMemoryCallResponseSchema,
+  BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
+  BotResearchCallResponseSchema,
+  BotSlackToolsCallResponseSchema,
+  BotConnectionsSessionResponseSchema,
+  BotResponsibilitiesSessionResponseSchema,
   PromptRefinementResponseSchema,
   AmbleRoutingUsageGetResponseSchema,
   AmbleRoutingListSaveResponseSchema,
@@ -11417,6 +11774,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   FetchAgentResponseMessageSchema,
   FetchAgentTimelineResponseMessageSchema,
   AgentTimelineReplacementMessageSchema,
+  AgentTimelineRewindMessageSchema,
   AgentTimelineSearchResponseMessageSchema,
   AgentTimelineListPromptsResponseMessageSchema,
   ProviderSubagentListResponseMessageSchema,
@@ -11425,6 +11783,10 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentBackgroundWorkListResponseMessageSchema,
   AgentBackgroundWorkStopResponseMessageSchema,
   AgentBackgroundWorkUpdateMessageSchema,
+  AgentQueueSyncResponseMessageSchema,
+  AgentQueueWithdrawResponseMessageSchema,
+  AgentQueuePromoteResponseMessageSchema,
+  AgentQueueUpdateMessageSchema,
   SetAgentTimelineSubscriptionResponseMessageSchema,
   AgentAttentionRequiredMessageSchema,
   AgentForkContextResponseMessageSchema,
@@ -11438,6 +11800,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WorkspaceClearAttentionResponseSchema,
   WorkspaceMarkUnreadResponseSchema,
   SendAgentMessageResponseMessageSchema,
+  AgentProviderSwitchResponseMessageSchema,
   SetVoiceModeResponseMessageSchema,
   DaemonGetStatusResponseSchema,
   DaemonTailscaleSetResponseSchema,
@@ -11816,6 +12179,12 @@ export type WorkspaceScriptExecutionGetRequest = z.infer<
 >;
 export type WorkspaceScriptStartRequest = z.infer<typeof WorkspaceScriptStartRequestSchema>;
 export type WorkspaceScriptStopRequest = z.infer<typeof WorkspaceScriptStopRequestSchema>;
+export type WorkspaceScriptTunnelOpenRequest = z.infer<
+  typeof WorkspaceScriptTunnelOpenRequestSchema
+>;
+export type WorkspaceScriptTunnelCloseRequest = z.infer<
+  typeof WorkspaceScriptTunnelCloseRequestSchema
+>;
 export type WorkspaceScriptListResponseMessage = z.infer<
   typeof WorkspaceScriptListResponseMessageSchema
 >;
@@ -11842,6 +12211,9 @@ export type AgentTimelineListPromptsResponseMessage = z.infer<
 export type AgentForkContextResponseMessage = z.infer<typeof AgentForkContextResponseMessageSchema>;
 export type CancelAgentResponseMessage = z.infer<typeof CancelAgentResponseMessageSchema>;
 export type SendAgentMessageResponseMessage = z.infer<typeof SendAgentMessageResponseMessageSchema>;
+export type AgentProviderSwitchResponseMessage = z.infer<
+  typeof AgentProviderSwitchResponseMessageSchema
+>;
 export type SetVoiceModeResponseMessage = z.infer<typeof SetVoiceModeResponseMessageSchema>;
 export type SetAgentModeResponseMessage = z.infer<typeof SetAgentModeResponseMessageSchema>;
 export type SetAgentModelResponseMessage = z.infer<typeof SetAgentModelResponseMessageSchema>;
@@ -11985,6 +12357,7 @@ export type ProjectSuggestionsResponse = z.infer<typeof ProjectSuggestionsRespon
 export type FetchAgentRequestMessage = z.infer<typeof FetchAgentRequestMessageSchema>;
 export type AgentForkContextRequestMessage = z.infer<typeof AgentForkContextRequestMessageSchema>;
 export type SendAgentMessageRequest = z.infer<typeof SendAgentMessageRequestSchema>;
+export type AgentProviderSwitchRequest = z.infer<typeof AgentProviderSwitchRequestSchema>;
 export type WaitForFinishRequest = z.infer<typeof WaitForFinishRequestSchema>;
 export type DictationStreamStartMessage = z.infer<typeof DictationStreamStartMessageSchema>;
 export type DictationStreamChunkMessage = z.infer<typeof DictationStreamChunkMessageSchema>;
@@ -12309,11 +12682,12 @@ export const WSHelloMessageSchema = z.object({
   type: z.literal("hello"),
   sessionPermissions: z.array(DaemonPermissionSchema).optional(),
   routed: z.boolean().optional(),
+  hostLink: z.boolean().optional(),
   producer: z
     .object({ serverId: z.string().min(1).max(256), sourceId: z.string().min(1).max(1024) })
     .optional(),
   clientId: z.string().min(1),
-  clientType: z.enum(["mobile", "browser", "cli", "mcp", "hub"]),
+  clientType: WSClientTypeSchema,
   protocolVersion: z.number().int(),
   auth: z
     .discriminatedUnion("kind", [
@@ -12322,6 +12696,8 @@ export const WSHelloMessageSchema = z.object({
     ])
     .optional(),
   appVersion: z.string().optional(),
+  // COMPAT(connectedClients): added in v0.19.0; older clients omit clientInfo and older daemons ignore it.
+  clientInfo: HelloClientInfoSchema.optional(),
   capabilities: z
     .object({
       voice: z.boolean().optional(),
@@ -12338,9 +12714,14 @@ export const WSHelloMessageSchema = z.object({
       [CLIENT_CAPS.compactProviderSnapshots]: z.boolean().optional(),
       [CLIENT_CAPS.providerSnapshotReferences]: z.boolean().optional(),
       [CLIENT_CAPS.timelineReplacementInvalidation]: z.boolean().optional(),
+      [CLIENT_CAPS.timelineRewindOperations]: z.boolean().optional(),
       [CLIENT_CAPS.timelineNotifications]: z.boolean().optional(),
       [CLIENT_CAPS.remoteModelLimitReached]: z.boolean().optional(),
       [CLIENT_CAPS.ambleProviderIds]: z.boolean().optional(),
+      [CLIENT_CAPS.pluginTimelineItems]: z.boolean().optional(),
+      [CLIENT_CAPS.timelineProviderSwitches]: z.boolean().optional(),
+      [CLIENT_CAPS.usageNotFetched]: z.boolean().optional(),
+      [CLIENT_CAPS.botsWireNames]: z.boolean().optional(),
       [CLIENT_CAPS.backgroundAgents]: z.boolean().optional(),
       [CLIENT_CAPS.workspaceCleanupOriginReasons]: z.boolean().optional(),
       [CLIENT_CAPS.browserHost]: BrowserAutomationHostCapabilitySchema.optional(),

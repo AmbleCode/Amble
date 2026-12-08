@@ -55,7 +55,7 @@ test.each(["adaptive", "harness2"] as const)(
       supportsToolInvocations: true,
     };
     const client: AgentClient = {
-      provider: "amble-ai",
+      provider: "remote-managed",
       capabilities,
       isAvailable: async () => true,
       createSession: async () => {
@@ -73,8 +73,12 @@ test.each(["adaptive", "harness2"] as const)(
       },
       fetchCatalog: async () => ({ models: [], modes: [{ id: "plan", label: "Plan" }] }),
     };
+    // Harness experiments run only on a managed remote model runtime; hosted Amble AI was removed.
     const manager = new AgentManager({
-      clients: { "amble-ai": client },
+      clients: { "remote-managed": client },
+      providerDefinitions: {
+        "remote-managed": { enabled: true, isRemoteModel: true, supportsHarnessExperiments: true },
+      },
       logger: createTestLogger(),
       agentStreamCoalesceWindowMs: 0,
     });
@@ -101,7 +105,7 @@ test.each(["adaptive", "harness2"] as const)(
     let agentId: string | undefined;
     try {
       const agent = await manager.createAgent(
-        { provider: "amble-ai", cwd, model: "fixture-model", modeId: "plan" },
+        { provider: "remote-managed", cwd, model: "fixture-model", modeId: "plan" },
         undefined,
         { workspaceId: "w" },
       );

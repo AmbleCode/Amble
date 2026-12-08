@@ -75,7 +75,7 @@ test("each action revalidates actual final native configuration and durable rese
 test("unreadable reservations deny both creation and action admission instead of degrading to ordinary", async () => {
   let corrupt = false;
   const authority = new BotsNativeMcpAuthority(async () => {
-    if (corrupt) throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+    if (corrupt) throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
     return true;
   });
   const launch = config();
@@ -83,11 +83,9 @@ test("unreadable reservations deny both creation and action admission instead of
   const session = native();
   await authority.register(session, launch);
   corrupt = true;
-  await expect(authority.prepare("managed", launch)).rejects.toThrow(
-    "SONG_CONNECTIONS_UNAVAILABLE",
-  );
+  await expect(authority.prepare("managed", launch)).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
   await expect(authority.isSuppressed("managed", session)).rejects.toThrow(
-    "SONG_CONNECTIONS_UNAVAILABLE",
+    "BOT_CONNECTIONS_UNAVAILABLE",
   );
 });
 
@@ -114,14 +112,14 @@ test("Claude strict isolation removes explicit subagent MCP and CLI overrides af
   expect(original.mcpServers).toHaveProperty("bypass");
   expect(original.agents.helper.mcpServers).toHaveLength(1);
   expect(() => isolateBotsClaudeMcp({ mcpServers: {} }, true)).toThrow(
-    "SONG_CONNECTIONS_GATEWAY_UNAVAILABLE",
+    "BOT_CONNECTIONS_GATEWAY_UNAVAILABLE",
   );
 });
 
 test("Codex empty native tables cannot be used as an enforcement claim", () => {
   expect(() => assertBotsCodexMcpIsolation(undefined)).not.toThrow();
   expect(() => assertBotsCodexMcpIsolation("amble-only")).toThrow(
-    "SONG_CONNECTIONS_PROVIDER_UNSUPPORTED",
+    "BOT_CONNECTIONS_PROVIDER_UNSUPPORTED",
   );
 });
 
@@ -132,7 +130,7 @@ test("unsupported adapters cannot enter managed initialization through capabilit
     assertBotsNativeMcpClient(
       unsupported as unknown as Parameters<typeof assertBotsNativeMcpClient>[0],
     ),
-  ).toThrow("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+  ).toThrow("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
   expect(createSession).not.toHaveBeenCalled();
   const assertNativeMcpIsolation = vi.fn();
   assertBotsNativeMcpClient({ assertNativeMcpIsolation });
@@ -152,7 +150,7 @@ test.each([
 ])("managed %s cannot create or dispatch unrestricted work", async (name) => {
   await expect(
     assertBotsManagedToolDispatch(name, {}, "managed", async () => true),
-  ).rejects.toThrow("SONG_CONNECTIONS_DELEGATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_DELEGATION_UNAVAILABLE");
   await expect(
     assertBotsManagedToolDispatch(name, {}, "ordinary", async () => false),
   ).resolves.toBeUndefined();
@@ -165,7 +163,7 @@ test("managed prompt/permission dispatch stays exact-agent; original-thread hear
       "managed",
       async () => true,
     ),
-  ).rejects.toThrow("SONG_CONNECTIONS_DELEGATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_DELEGATION_UNAVAILABLE");
   await expect(
     assertBotsManagedToolDispatch(
       "unload_agent",
@@ -181,7 +179,7 @@ test("managed prompt/permission dispatch stays exact-agent; original-thread hear
       "managed",
       async () => true,
     ),
-  ).rejects.toThrow("SONG_CONNECTIONS_DELEGATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_DELEGATION_UNAVAILABLE");
   await expect(
     assertBotsManagedToolDispatch(
       "send_agent_prompt",
@@ -197,7 +195,7 @@ test("managed prompt/permission dispatch stays exact-agent; original-thread hear
       "managed",
       async () => true,
     ),
-  ).rejects.toThrow("SONG_CONNECTIONS_DELEGATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_DELEGATION_UNAVAILABLE");
   const isManaged = vi.fn(async () => true);
   await assertBotsManagedToolDispatch(
     "create_heartbeat",

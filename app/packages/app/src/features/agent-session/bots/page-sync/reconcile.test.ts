@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { createPageActions, editPage, importHostPages, stagePageShare } from "../actions";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
-import type { SongPage, SongPagesRequest, SongPagesResult } from "@getpaseo/protocol/song-pages";
-const remote: SongPage = {
+import type { BotPage, BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
+const remote: BotPage = {
   id: "page",
   spaceId: "host-space",
   title: "Shared",
@@ -78,7 +78,7 @@ function fixture() {
   let current = importHostPages(data(), "space", "computer", [remote]).data;
   let live = true;
   const request = vi.fn(
-    async (_server: string, input: SongPagesRequest): Promise<SongPagesResult> =>
+    async (_server: string, input: BotPagesRequest): Promise<BotPagesResult> =>
       input.action === "list_pages"
         ? { type: "pages", pages: [remote] }
         : { type: "page", page: remote },
@@ -129,14 +129,14 @@ it("reports exact not-found during list/read as missing but never treats denial/
   f.ops.request.mockImplementation(async (_server, input) => {
     if (input.action === "list_pages")
       return { type: "pages", pages: [{ ...remote, revision: 2 }] };
-    throw Error("SONG_PAGES_NOT_FOUND");
+    throw Error("BOT_PAGES_NOT_FOUND");
   });
   expect((await f.actions.reconcileSpace("space"))?.missingPageIds).toEqual(["page"]);
   expect(f.ops.getData().pages[0].content).toBe("Original");
   f.ops.request.mockImplementation(async () => {
-    throw Error("SONG_PAGES_DENIED");
+    throw Error("BOT_PAGES_DENIED");
   });
-  await expect(f.actions.reconcileSpace("space")).rejects.toThrow("SONG_PAGES_DENIED");
+  await expect(f.actions.reconcileSpace("space")).rejects.toThrow("BOT_PAGES_DENIED");
   expect(f.ops.getData().pages[0].content).toBe("Original");
 });
 it("unchanged metadata polls do not reread every full document or resave device storage", async () => {

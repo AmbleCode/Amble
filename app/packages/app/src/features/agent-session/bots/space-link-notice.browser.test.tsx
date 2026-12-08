@@ -7,6 +7,8 @@ import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
+// The web build of the sheet; the native-only module draws nothing in a browser test.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 function noop() {}
 
 function buildProps() {
@@ -54,9 +56,9 @@ for (const width of [1100, 390]) {
     await act(async () => root.render(<DotSettings {...buildProps()} />));
     try {
       await act(async () => {
-        await page.getByTestId("song-settings-spaces-toggle").click();
+        await page.getByTestId("bot-settings-spaces-toggle").click();
       });
-      const notice = page.getByText("SONG_PAGES_SPACE_NOT_LINKED", { exact: false });
+      const notice = page.getByText("BOT_PAGES_SPACE_NOT_LINKED", { exact: false });
       await expect.element(notice).toBeVisible();
       expect(notice.elements()).toHaveLength(1);
       await expect.element(notice).toHaveTextContent("choose Link Space");
@@ -178,7 +180,7 @@ test("links an unlinked Space to the Bot's computer in one press", async () => {
   await act(async () => root.render(<DotSettings {...props} />));
   try {
     await act(async () => {
-      await page.getByTestId("song-settings-spaces-toggle").click();
+      await page.getByTestId("bot-settings-spaces-toggle").click();
     });
     // Only the ticked, unlinked Space offers the action.
     await expect.element(page.getByTestId("link-space-marketing")).toBeVisible();

@@ -13,7 +13,7 @@ export function botsRestoreKey(chat: Pick<DotChat, "dotId" | "draftId">): string
 }
 
 /**
- * Decides, synchronously from the saved Music links, what the selected specialist shows.
+ * Decides, synchronously from the saved Bot links, what the selected specialist shows.
  * A specialist that already has a saved conversation never flashes the empty-start intro
  * while its conversation opens; the intro appears only once that open has settled without
  * a conversation, the person closed it, or its computer is known to be unreachable.
@@ -33,6 +33,10 @@ export function resolveBotsStartup(input: {
   if (conversation === null) return "intro";
   const chat = latestBotsChat(data, data.selectedDotId);
   if (!chat || input.settled.has(botsRestoreKey(chat))) return "intro";
+  // The start composer saves its own unlinked chat as it sends. That chat is the intro being
+  // sent, not a conversation to open: restoring it would unmount the composer mid-send.
+  const dot = data.dots.find((row) => row.id === data.selectedDotId);
+  if (!chat.agentId && chat.draftId === dot?.composerDraftId) return "intro";
   if (chat.agentId && chat.serverId) {
     const status = input.hostStatus(chat.serverId);
     // Only a computer that is still connecting can yet deliver the conversation.

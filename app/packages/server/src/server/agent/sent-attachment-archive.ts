@@ -13,14 +13,14 @@ import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import { archivedBeyondAttachmentRetention } from "./attachment-retention.js";
 
 type UserMessage = Extract<AgentTimelineItem, { type: "user_message" }>;
-type StoredCopy = {
+interface StoredCopy {
   version: 1;
   clientMessageId: string;
   providerMessageId?: string;
   images?: UserMessage["images"];
   attachments?: UserMessage["attachments"];
   removedAttachmentCount?: number;
-};
+}
 
 const MAX_RECORD_BYTES = 20 * 1024 * 1024;
 const MAX_RECORDS_PER_AGENT_SWEEP = 100;

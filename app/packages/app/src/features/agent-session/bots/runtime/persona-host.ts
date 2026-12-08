@@ -60,7 +60,7 @@ export function createBotsPersonaPorts(voice: () => VoiceRuntimeSnapshot | null)
     request(hostId) {
       const session = useSessionStore.getState().sessions[hostId];
       if (session?.serverInfo?.permissions?.includes("daemon.manage") !== true)
-        return Promise.reject(new Error("SONG_RUNTIME_DENIED"));
+        return Promise.reject(new Error("BOT_RUNTIME_DENIED"));
       return requestBotsRuntime(hostId, { action: "status" });
     },
     read(dotId, targets: readonly BotsPersonaTarget[]) {
@@ -105,7 +105,7 @@ export function createBotsPersonaPorts(voice: () => VoiceRuntimeSnapshot | null)
           ]),
           online: isHostRuntimeConnected(host),
           authorized,
-          supported: client?.getLastServerInfoMessage()?.features?.songRuntime === true,
+          supported: client?.getLastServerInfoMessage()?.features?.botRuntime === true,
           agents: target.agentIds.map((agentId, index) => {
             if (!authorized || host?.agentDirectoryStatus !== "ready") return "unknown" as const;
             const agent = session.agents.get(agentId) ?? session.agentDetails.get(agentId);

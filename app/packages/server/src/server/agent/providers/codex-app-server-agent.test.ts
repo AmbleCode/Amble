@@ -46,6 +46,7 @@ import {
   normalizeCodexOutputSchema,
   toAgentUsage,
 } from "./codex-app-server-agent.js";
+import { AgentTimeline, type TimelineEntry } from "../timeline/index.js";
 
 interface CodexClientLike {
   request: (method: string, ...rest: unknown[]) => Promise<unknown>;
@@ -974,7 +975,6 @@ function createReopenableCodexAgent(threads: Record<string, unknown[]>, registry
 
   async function open(): Promise<void> {
     await manager.resumeAgentFromPersistence(handle, config, agentId);
-    await manager.hydrateTimelineFromProvider(agentId);
   }
 
   return {
@@ -992,7 +992,7 @@ function createReopenableCodexAgent(threads: Record<string, unknown[]>, registry
     // Cold-loads the agent, closes its runtime, and reopens it while Amble keeps its timeline.
     async loadCloseAndReopen(): Promise<AgentTimelineItem[]> {
       await open();
-      const projected = manager.getTimeline(agentId);
+      const projected = await manager.getTimeline(agentId);
       await manager.closeAgent(agentId);
       await open();
       return projected;
@@ -1066,6 +1066,10 @@ async function runCustomCodexProviderTurn(
 const fs = require("node:fs");
 
 const capturePath = process.env.PASEO_FAKE_CODEX_CAPTURE;
+if (process.argv.includes("--version")) {
+  console.log("codex-cli 0.128.0");
+  process.exit(0);
+}
 let buffer = "";
 
 fs.appendFileSync(capturePath, JSON.stringify({
@@ -1170,6 +1174,10 @@ async function withCustomCodexProviderHome<T>(
 const fs = require("node:fs");
 
 const capturePath = process.env.PASEO_FAKE_CODEX_CAPTURE;
+if (process.argv.includes("--version")) {
+  console.log("codex-cli 0.128.0");
+  process.exit(0);
+}
 let buffer = "";
 
 fs.appendFileSync(capturePath, JSON.stringify({ kind: "env", CODEX_HOME: process.env.CODEX_HOME }) + "\\n");
@@ -1289,6 +1297,10 @@ async function listCommandsFromFakeCodex(
   writeFileSync(
     fakeCodexPath,
     `
+if (process.argv.includes("--version")) {
+  console.log("codex-cli 0.120.0");
+  process.exit(0);
+}
 let buffer = "";
 
 function resultFor(method, params) {
@@ -1373,6 +1385,25 @@ describe("Codex app-server provider", () => {
     };
     return { owner, retained, prompt: [image] };
   }
+
+  test.each([
+    ["0.114.0", "auto"],
+    ["0.128.0", "auto-review"],
+  ])("reads the wrapped Codex version %s to select the default mode", async (version, mode) => {
+    const client = new CodexAppServerAgentClient(createTestLogger(), {
+      command: {
+        mode: "replace",
+        argv: [
+          process.execPath,
+          "-e",
+          "if (process.argv[1] === '--version') console.log(process.env.WRAPPED_CODEX_VERSION)",
+          "--",
+        ],
+      },
+      env: { WRAPPED_CODEX_VERSION: "codex-cli " + version },
+    });
+    await expect(client.resolveDefaultModeId({ config: createConfig({}) })).resolves.toBe(mode);
+  });
 
   test("getAvailableModes includes auto-review when the Codex version supports it", async () => {
     const session = createSession({}, { autoReviewEnabled: true });
@@ -2138,6 +2169,38 @@ describe("Codex app-server provider", () => {
         },
       });
       expect(Object.keys(startConfig ?? {})).toEqual(["mcp_servers"]);
+      appServer.completeTurn();
+      appServer.assertNoErrors();
+    } finally {
+      await session.close();
+    }
+  });
+
+  test("auto-approves paseo speak tool during active voice sessions without restricting enabled_tools", async () => {
+    const appServer = createFakeCodexAppServer();
+    const session = await createProviderWithFakeAppServer(appServer).createSession(
+      createConfig({
+        modeId: "auto",
+        mcpServers: {
+          paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1" },
+        },
+      }),
+      { voiceToolsEnabled: true },
+    );
+    try {
+      await session.startTurn("say hello");
+      const threadStart = appServer.requests().find((req) => req.method === "thread/start");
+      const startConfig = (threadStart?.params as { config?: Record<string, unknown> } | undefined)
+        ?.config;
+      expect(startConfig).toEqual({
+        "mcp_servers.paseo": {
+          url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+          tools: { speak: { approval_mode: "approve" } },
+        },
+      });
+      expect(startConfig).not.toHaveProperty("mcp_servers");
+      expect(startConfig?.["mcp_servers.paseo"]).not.toHaveProperty("enabled_tools");
+      expect(startConfig?.["mcp_servers.paseo"]).not.toHaveProperty("default_tools_approval_mode");
       appServer.completeTurn();
       appServer.assertNoErrors();
     } finally {
@@ -3083,6 +3146,34 @@ describe("Codex app-server provider", () => {
     }
   });
 
+  test("reload picks up a new Codex turn when the thread's user messages have no ids", async () => {
+    const idless = (text: string) => ({ type: "userMessage", content: [{ type: "text", text }] });
+    const turns: unknown[] = [
+      { id: "turn-1", items: [idless("Hello"), codexAgentItem("Hi there.")] },
+    ];
+    const codex = createReopenableCodexAgent({ "saved-thread": turns });
+    try {
+      await codex.manager.resumeAgentFromPersistence(codex.handle, codex.config, codex.agentId);
+      expect(await codex.manager.reconcileProviderHistory(codex.agentId)).toEqual({
+        kind: "unchanged",
+      });
+
+      turns.push({ id: "turn-2", items: [idless("Again"), codexAgentItem("Once more.")] });
+      expect(await codex.manager.reconcileProviderHistory(codex.agentId)).toEqual({
+        kind: "appended",
+      });
+
+      expect(await codex.manager.getTimeline(codex.agentId)).toEqual([
+        expect.objectContaining({ type: "user_message", messageId: "turn-1:prompt:0" }),
+        expect.objectContaining({ type: "assistant_message", text: "Hi there." }),
+        expect.objectContaining({ type: "user_message", messageId: "turn-2:prompt:0" }),
+        expect.objectContaining({ type: "assistant_message", text: "Once more." }),
+      ]);
+    } finally {
+      await codex.close();
+    }
+  });
+
   test("reopening an agent whose timeline Paseo still holds does not read Codex history", async () => {
     const codex = createReopenableCodexAgent({
       "saved-thread": [
@@ -3111,7 +3202,7 @@ describe("Codex app-server provider", () => {
         "thread/read",
       ]);
       expect(historyMethods(1)).toEqual(["thread/loaded/list", "thread/resume"]);
-      expect(codex.manager.getTimeline(codex.agentId)).toEqual(projected);
+      expect(await codex.manager.getTimeline(codex.agentId)).toEqual(projected);
     } finally {
       await codex.close();
     }
@@ -3165,7 +3256,7 @@ describe("Codex app-server provider", () => {
       expect(codex.latestAppServer().recordedRollbacks).toEqual([
         { threadId: "forked-thread", numTurns: 1 },
       ]);
-      expect(codex.manager.getTimeline(codex.agentId)).toEqual([
+      expect(await codex.manager.getTimeline(codex.agentId)).toEqual([
         expect.objectContaining({ type: "user_message", messageId: "user-1", text: "First" }),
         expect.objectContaining({ type: "assistant_message", text: "First answer." }),
       ]);
@@ -3218,19 +3309,19 @@ describe("Codex app-server provider", () => {
       appServer.completeTurn({ threadId: "saved-thread" });
       await run;
 
-      const toolCalls = codex.manager
-        .getTimeline(codex.agentId)
-        .filter((item) => item.type === "tool_call");
+      const toolCalls = (await codex.manager.getTimeline(codex.agentId)).filter(
+        (item) => item.type === "tool_call",
+      );
       expect(new Set(toolCalls.map((item) => item.callId))).toEqual(new Set(["spawn-child"]));
       expect(toolCalls.at(-1)).toMatchObject({ callId: "spawn-child", status: "completed" });
-      expect(codex.manager.getProviderSubagent(codex.agentId, "child-thread")).toMatchObject({
+      expect(await codex.manager.getProviderSubagent(codex.agentId, "child-thread")).toMatchObject({
         toolCallId: "spawn-child",
         status: "completed",
       });
       expect(
-        codex.manager
-          .fetchProviderSubagentTimeline(codex.agentId, "child-thread")
-          .rows.map((row) => row.item),
+        (await codex.manager.fetchProviderSubagentTimeline(codex.agentId, "child-thread")).rows.map(
+          (row) => row.item,
+        ),
       ).toEqual([
         expect.objectContaining({ type: "assistant_message", text: "Child started." }),
         expect.objectContaining({ type: "assistant_message", text: "Child replied." }),
@@ -3501,6 +3592,89 @@ describe("Codex app-server provider", () => {
     });
     appServer.assertNoErrors();
     await session.close();
+  });
+
+  test("a steered prompt's rewind reports the native turn the fork removed, and the timeline keeps what Codex kept", async () => {
+    const appServer = createFakeCodexAppServer({
+      initialize: () => ({ userAgent: "paseo/0.159.0 (Ubuntu 26.4.0; x86_64) (paseo; 0)" }),
+      "thread/read": () => ({
+        thread: { id: "thread-1", historyMode: "legacy", turns: [] },
+      }),
+      "thread/rollback": () => ({
+        __jsonRpcError: {
+          code: -32600,
+          message: "Invalid request: unknown variant `thread/rollback`",
+        },
+      }),
+    });
+    const session = new CodexAppServerAgentSession(
+      createConfig({ cwd: "/workspace/project" }),
+      null,
+      createTestLogger(),
+      async () => appServer.child,
+    );
+
+    await session.startTurn("remember zero");
+    emitCodexUserMessage(appServer, {
+      id: "codex-zero",
+      text: "remember zero",
+      turnId: "turn-zero",
+    });
+    appServer.completeTurn();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await session.startTurn("remember first");
+    emitCodexUserMessage(appServer, {
+      id: "codex-first",
+      text: "remember first",
+      turnId: "turn-first",
+    });
+    // A steer joins the running native turn.
+    emitCodexUserMessage(appServer, {
+      id: "codex-second",
+      text: "remember second",
+      turnId: "turn-first",
+    });
+    appServer.completeTurn();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+
+    const cut = await session.revertConversation({ messageId: "codex-second" });
+
+    expect(
+      appServer
+        .requests()
+        .filter((request) => request.method === "thread/fork")
+        .map((request) => (request.params as { beforeTurnId?: string }).beforeTurnId),
+    ).toEqual(["turn-first"]);
+    expect(cut).toEqual({ kind: "after", retainedMessageId: "codex-zero" });
+
+    const timeline = new AgentTimeline();
+    const scope = { agentId: "agent" };
+    await timeline.create(scope);
+    await timeline.append(scope, [
+      prompt("zero"),
+      { item: { type: "assistant_message", text: "reply zero" } },
+      prompt("first"),
+      prompt("second"),
+      { item: { type: "assistant_message", text: "reply second" } },
+    ]);
+    const intent = await timeline.beginRewind(scope, "second");
+    await timeline.recordRewindCut(scope, intent.id, cut);
+    await timeline.completeRewind(scope, intent.id);
+    expect((await timeline.readRows(scope)).map((row) => row.item)).toEqual([
+      { type: "user_message", text: "zero", messageId: "zero" },
+      { type: "assistant_message", text: "reply zero" },
+    ]);
+    appServer.assertNoErrors();
+    await session.close();
+
+    function prompt(name: string): TimelineEntry {
+      return {
+        item: { type: "user_message", text: name, messageId: name },
+        providerMessageId: `codex-${name}`,
+      };
+    }
   });
 
   test("keeps a background terminal controllable on its original thread after rewind", async () => {
@@ -4242,6 +4416,8 @@ describe("Codex app-server provider", () => {
       },
     ]);
 
+    // This wrapped CLI predates support for goals.
+    expect(commands.map((command) => command.name)).not.toContain("goal");
     expect(commands).toContainEqual({
       name: "project-skill-discovery-regression",
       description: "A skill discovered from this project.",
@@ -9035,13 +9211,17 @@ describe("Codex app-server provider", () => {
 
   test("reports only a child's server-reported reroute model for its current native turn", async () => {
     const session = createSession({ model: "requested-parent" });
-    const store = new ProviderSubagentStore();
+    const store = new ProviderSubagentStore(new AgentTimeline());
+    const applied: Promise<unknown>[] = [];
     session.subscribe((event) => {
       if (event.type === "provider_subagent")
-        store.apply("managed-parent", event.provider, event.event);
+        applied.push(store.apply("managed-parent", event.provider, event.event));
     });
-    const notify = async (method: string, params: unknown) =>
-      asInternals(session).handleNotification(method, params);
+    const notify = async (method: string, params: unknown) => {
+      await asInternals(session).handleNotification(method, params);
+      // The store writes through the async timeline; settle before asserting.
+      await Promise.all(applied.splice(0));
+    };
     await notify("item/completed", {
       threadId: "test-thread",
       item: {
@@ -9054,20 +9234,20 @@ describe("Codex app-server provider", () => {
         agentsStates: {},
       },
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toBeUndefined();
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toBeUndefined();
     await notify("thread/started", { thread: { id: "child", model: "configured-child" } });
     await notify("turn/started", {
       threadId: "child",
       turn: { id: "native-1", model: "extra-model" },
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toBeNull();
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toBeNull();
     await notify("model/rerouted", {
       threadId: "child",
       turnId: "native-1",
       fromModel: "requested-child",
       toModel: "actual-child",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toEqual({
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toEqual({
       modelId: "actual-child",
       turnId: "native-1",
     });
@@ -9086,20 +9266,24 @@ describe("Codex app-server provider", () => {
       turnId: "native-1",
       toModel: "actual-unrelated",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel?.modelId).toBe("actual-child");
-    expect(store.get("managed-parent", "sibling")?.reportedModel).toBeUndefined();
-    expect(store.get("managed-parent", "test-thread")).toBeNull();
-    expect(store.get("managed-parent", "unrelated")).toBeNull();
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe(
+      "actual-child",
+    );
+    expect((await store.get("managed-parent", "sibling"))?.reportedModel).toBeUndefined();
+    expect(await store.get("managed-parent", "test-thread")).toBeNull();
+    expect(await store.get("managed-parent", "unrelated")).toBeNull();
     // Duplicate turn announcements preserve the same report; a new turn clears it.
     await notify("turn/started", { threadId: "child", turn: { id: "native-1" } });
-    expect(store.get("managed-parent", "child")?.reportedModel?.modelId).toBe("actual-child");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe(
+      "actual-child",
+    );
     await notify("turn/started", { threadId: "child", turn: { id: "native-2" } });
     await notify("model/rerouted", {
       threadId: "child",
       turnId: "native-1",
       toModel: "stale-model",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toBeNull();
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toBeNull();
     await notify("turn/completed", {
       threadId: "child",
       turn: { id: "native-1", status: "completed" },
@@ -9109,7 +9293,7 @@ describe("Codex app-server provider", () => {
       turnId: "native-2",
       toModel: "actual-next",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toEqual({
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toEqual({
       modelId: "actual-next",
       turnId: "native-2",
     });
@@ -9122,26 +9306,34 @@ describe("Codex app-server provider", () => {
       turnId: "native-2",
       toModel: "late-model",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel?.modelId).toBe("actual-next");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe(
+      "actual-next",
+    );
   });
 
   test("replays a turn-bound report buffered before proven child registration", async () => {
     const session = createSession();
-    const store = new ProviderSubagentStore();
+    const store = new ProviderSubagentStore(new AgentTimeline());
+    const applied: Promise<unknown>[] = [];
     session.subscribe((event) => {
-      if (event.type === "provider_subagent") store.apply("parent", event.provider, event.event);
+      if (event.type === "provider_subagent")
+        applied.push(store.apply("parent", event.provider, event.event));
     });
-    await asInternals(session).handleNotification("turn/started", {
+    const notify = async (method: string, params: unknown) => {
+      await asInternals(session).handleNotification(method, params);
+      await Promise.all(applied.splice(0));
+    };
+    await notify("turn/started", {
       threadId: "child",
       turn: { id: "native-turn" },
     });
-    await asInternals(session).handleNotification("model/rerouted", {
+    await notify("model/rerouted", {
       threadId: "child",
       turnId: "native-turn",
       toModel: "actual-child",
     });
-    expect(store.list("parent")).toEqual([]);
-    await asInternals(session).handleNotification("item/completed", {
+    expect(await store.list("parent")).toEqual([]);
+    await notify("item/completed", {
       threadId: "test-thread",
       item: {
         type: "subAgentActivity",
@@ -9151,7 +9343,7 @@ describe("Codex app-server provider", () => {
         agentPath: "child",
       },
     });
-    expect(store.get("parent", "child")?.reportedModel).toEqual({
+    expect((await store.get("parent", "child"))?.reportedModel).toEqual({
       modelId: "actual-child",
       turnId: "native-turn",
     });

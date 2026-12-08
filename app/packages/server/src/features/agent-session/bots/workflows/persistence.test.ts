@@ -15,7 +15,7 @@ const record: BotsSlackRetirement = {
   revision: 1,
 };
 function fixture() {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-song-workflows-"));
+  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-bot-workflows-"));
   directories.push(directory);
   return { directory, persistence: new FileBotsWorkflowsPersistence(directory) };
 }
@@ -32,7 +32,7 @@ test("retirement survives active metadata replacement and cannot be changed or r
   const restored = new FileBotsWorkflowsPersistence(directory);
   expect(await restored.loadRetirement("agent", record.id)).toEqual(record);
   await expect(restored.retire({ ...record, revision: 2 })).rejects.toThrow(
-    "SONG_WORKFLOWS_CONFLICT",
+    "BOT_WORKFLOWS_CONFLICT",
   );
   expect(await restored.loadRetirement("agent", record.id)).toEqual(record);
   expect(await restored.loadRetirement("creation", record.id)).toBeNull();
@@ -47,10 +47,10 @@ test("per-ID paths are hashed and corrupt retirement bytes fail closed", async (
   const file = path.join(directory, files[0]!);
   writeFileSync(file, "{incomplete");
   await expect(persistence.loadRetirement("agent", "../retained-private-id")).rejects.toThrow(
-    "SONG_WORKFLOWS_UNAVAILABLE",
+    "BOT_WORKFLOWS_UNAVAILABLE",
   );
   await expect(persistence.retire({ ...record, id: "../retained-private-id" })).rejects.toThrow(
-    "SONG_WORKFLOWS_UNAVAILABLE",
+    "BOT_WORKFLOWS_UNAVAILABLE",
   );
 });
 
@@ -62,10 +62,10 @@ test("oversized retirement files and mismatched identities are refused", async (
   const file = path.join(directory, `retired-${digest}.json`);
   writeFileSync(file, "x".repeat(4097));
   await expect(persistence.loadRetirement("agent", record.id)).rejects.toThrow(
-    "SONG_WORKFLOWS_UNAVAILABLE",
+    "BOT_WORKFLOWS_UNAVAILABLE",
   );
   writeFileSync(file, JSON.stringify({ ...record, id: "someone-else" }));
   await expect(persistence.loadRetirement("agent", record.id)).rejects.toThrow(
-    "SONG_WORKFLOWS_UNAVAILABLE",
+    "BOT_WORKFLOWS_UNAVAILABLE",
   );
 });

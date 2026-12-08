@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { modelVisibilityScope, useModelVisibilityStore } from "@/stores/model-visibility-store";
 
@@ -26,8 +26,12 @@ export function useSyncHostHiddenModels(serverId: string | null): void {
 export function useSetHostModelVisible(serverId: string, provider: string) {
   const { config, patchConfig } = useDaemonConfig(serverId, ["providers"]);
   const setLocal = useModelVisibilityStore((state) => state.setModelVisible);
-  const current =
-    (config?.providers?.[provider] as { hiddenModels?: string[] } | undefined)?.hiddenModels ?? [];
+  const current = useMemo(
+    () =>
+      (config?.providers?.[provider] as { hiddenModels?: string[] } | undefined)?.hiddenModels ??
+      [],
+    [config, provider],
+  );
   return useCallback(
     (modelId: string, visible: boolean) => {
       const next = visible

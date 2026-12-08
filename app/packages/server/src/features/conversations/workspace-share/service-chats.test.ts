@@ -4,7 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
@@ -148,7 +148,7 @@ const kinds: Array<[string, Becomes]> = [
     "carries a Bot descriptor",
     (f) =>
       f.label(
-        SONG_AGENT_DESCRIPTOR_LABEL,
+        BOT_AGENT_DESCRIPTOR_LABEL,
         JSON.stringify({
           version: 1,
           dotId: "dot",

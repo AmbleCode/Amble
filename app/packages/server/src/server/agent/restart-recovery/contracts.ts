@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
 
 /** Host-only continuation intent; contains no prompt, credential or approval. */
 export const RestartRecoverySchema = z.object({
@@ -26,3 +27,13 @@ export const RESTART_RECOVERY_PROMPT =
   "permission requirements and ask again for any unresolved approval. If the task is " +
   "already complete, report its result.\n" +
   "</paseo-system>";
+
+/**
+ * The prompt that continues a recovered task. A resume prompt the user changed (set, not blank and
+ * not the shipped default) is sent exactly as written; otherwise the built-in prompt is sent.
+ */
+export function resolveRestartRecoveryPrompt(configured: string | undefined): string {
+  const trimmed = configured?.trim();
+  if (!configured || !trimmed || trimmed === DEFAULT_RESUME_PROMPT) return RESTART_RECOVERY_PROMPT;
+  return configured;
+}

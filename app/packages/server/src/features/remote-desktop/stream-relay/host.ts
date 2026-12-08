@@ -247,7 +247,7 @@ export class PrivateStreamRelayHost {
   /** Ends relayed leases when the host stops allowing them (plan downgrade, sign-out). */
   revokeRemoteIfDisallowed(): void {
     if (this.dependencies.remoteAllowed?.() !== false) return;
-    for (const token of [...this.remoteLeases]) this.sessions.revoke(token);
+    for (const token of this.remoteLeases) this.sessions.revoke(token);
   }
 
   private async openStream(

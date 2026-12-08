@@ -20,7 +20,7 @@ export function BotLookChooser() {
   const choosePet = useCallback(() => preference.set("pet"), [preference]);
   const chooseOrb = useCallback(() => preference.set("orb"), [preference]);
   return (
-    <View style={styles.root} testID="song-look-chooser">
+    <View style={styles.root} testID="bot-look-chooser">
       <Text accessibilityRole="header" style={styles.title}>
         {t("botsPets.look.title", { defaultValue: "How Bots look" })}
       </Text>
@@ -39,7 +39,7 @@ export function BotLookChooser() {
           Icon={Bot}
           selected={look.id === "pet"}
           onPress={choosePet}
-          testID="song-look-pet"
+          testID="bot-look-pet"
         />
         <ChoiceCard
           title={t("botsPets.look.orb", { defaultValue: "Orb" })}
@@ -49,11 +49,11 @@ export function BotLookChooser() {
           Icon={Circle}
           selected={look.id === "orb"}
           onPress={chooseOrb}
-          testID="song-look-orb"
+          testID="bot-look-orb"
         />
       </View>
       {look.raw !== null && !look.drawn ? (
-        <Text style={styles.hint} testID="song-look-unknown">
+        <Text style={styles.hint} testID="bot-look-unknown">
           {t("botsPets.look.unknown", {
             defaultValue:
               "A look saved by another version of Amble is not available here. Bots show as Pet until you choose one.",

@@ -55,7 +55,7 @@ export function createReviewBaseStore(storage: StateStorage) {
     function persist(): Promise<void> {
       // Serialize writes so an older disk write cannot replace a newer choice.
       writing = writing.then(async () => {
-        if (!(await loadDisk())) return;
+        if (!(await loadDisk())) return undefined;
         const revision = editRevision;
         try {
           await storage.setItem(
@@ -67,6 +67,7 @@ export function createReviewBaseStore(storage: StateStorage) {
         } catch {
           set({ storageError: true });
         }
+        return undefined;
       });
       return writing;
     }

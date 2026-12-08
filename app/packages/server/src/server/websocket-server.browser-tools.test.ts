@@ -11,7 +11,7 @@ import type {
 import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import type pino from "pino";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import type { AgentManager } from "./agent/agent-manager.js";
 import type { AgentStorage } from "./agent/agent-storage.js";
@@ -54,6 +54,13 @@ interface QueuedBrowserRequests {
 
 const harnesses: BrowserToolsDaemonHarness[] = [];
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
+
+// The client loads the outbound validator lazily inside its connect deadline. A cold test worker
+// transforms that large generated module on first use, which can take longer than the harness's
+// connect budget; load it once here so each case's deadline covers only its connection.
+beforeAll(async () => {
+  await import("@getpaseo/protocol/validation/ws-outbound");
+});
 
 afterEach(async () => {
   await Promise.all(harnesses.splice(0).map((harness) => harness.stop()));

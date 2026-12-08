@@ -1,7 +1,4 @@
-import type {
-  SongBotDesktopRequest,
-  SongBotDesktopResult,
-} from "@getpaseo/protocol/song-bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
 import type {
   BotDesktopEnsureResult,
   BotDesktopOpenResult,
@@ -54,7 +51,7 @@ const isText = (value: unknown, max: number): value is string =>
 
 /** Narrow check of the reply instead of a schema parse: the control service is a separate
  * deployment, so anything that is not exactly a known shape is treated as unavailable. */
-function readResult(value: unknown): SongBotDesktopResult | null {
+function readResult(value: unknown): BotDesktopResult | null {
   if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
   if (v.kind === "status" && typeof v.status === "object" && v.status !== null) {
@@ -119,7 +116,7 @@ const START_TIMEOUT_MS = 90_000;
 const READ_TIMEOUT_MS = 20_000;
 
 type Outcome =
-  | { kind: "result"; result: SongBotDesktopResult }
+  | { kind: "result"; result: BotDesktopResult }
   | {
       kind: "unavailable";
       reason: "NO_ENTITLEMENT" | "NO_RUNTIME" | "BACKEND_ERROR";
@@ -136,7 +133,7 @@ export function createBrokerBotDesktopSession(
 ): BotDesktopSessionPort {
   const fetcher = deps.fetcher ?? fetch;
 
-  async function call(request: SongBotDesktopRequest): Promise<Outcome> {
+  async function call(request: BotDesktopRequest): Promise<Outcome> {
     const token = deps.accessToken();
     if (!token) {
       return {

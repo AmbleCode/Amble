@@ -1,4 +1,4 @@
-import React, { act, type ReactNode } from "react";
+import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -35,6 +35,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => ({}),
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
+  useHosts: () => [],
 }));
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ show: fixture.toast, error: fixture.toast }),

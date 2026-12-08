@@ -4,7 +4,7 @@ import {
   type BotCuratorArchived,
   type BotCuratorCandidate,
   type BotCuratorProposal,
-} from "@getpaseo/protocol/song-bot-curator";
+} from "@getpaseo/protocol/bot-curator";
 
 export { BOT_CURATOR_ARCHIVE_DAYS, BOT_CURATOR_STALE_DAYS };
 
@@ -51,10 +51,10 @@ export interface BotCuratorHostPorts {
 }
 
 export type BotCuratorErrorCode =
-  | "SONG_BOT_CURATOR_DENIED"
-  | "SONG_BOT_CURATOR_INVALID"
-  | "SONG_BOT_CURATOR_UNAVAILABLE"
-  | "SONG_BOT_CURATOR_NOT_FOUND";
+  | "BOT_CURATOR_DENIED"
+  | "BOT_CURATOR_INVALID"
+  | "BOT_CURATOR_UNAVAILABLE"
+  | "BOT_CURATOR_NOT_FOUND";
 
 export class BotCuratorError extends Error {
   constructor(readonly code: BotCuratorErrorCode) {

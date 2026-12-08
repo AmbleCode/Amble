@@ -1,4 +1,4 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 
 /** A project Coordinator is identified by its bot id alone (see the app's `projectCoordinatorId`). */
 export const COORDINATOR_DOT_PREFIX = "coordinator-";
@@ -9,7 +9,7 @@ export const COORDINATOR_DOT_PREFIX = "coordinator-";
  * document gets an empty set, so it fails closed rather than falling back to every bot.
  */
 export function coordinatorHandoffScope(
-  document: Pick<SongBotDocument, "projects">,
+  document: Pick<BotDocument, "projects">,
   callerDotId: string,
 ): ReadonlySet<string> | null {
   if (!callerDotId.startsWith(COORDINATOR_DOT_PREFIX)) return null;

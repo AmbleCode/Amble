@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
+import { DEFAULT_BROWSER_PROFILE_SLUG, isNamedBrowserProfileSlug } from "../profiles";
 
 export type BrowserViewport =
   | { mode: "responsive" }
@@ -10,6 +11,7 @@ export type BrowserRoutingMode = "host" | "local";
 export const RESPONSIVE_BROWSER_VIEWPORT: BrowserViewport = { mode: "responsive" };
 
 export interface BrowserRecord {
+  profileSlug: string;
   browserId: string;
   url: string;
   title: string;
@@ -47,7 +49,22 @@ const BrowserViewportSchema = z.discriminatedUnion("mode", [
 
 const BrowserRoutingModeSchema = z.enum(["host", "local"]);
 
+function normalizeProfileSlug(value: string | undefined): string {
+  if (!value || value === DEFAULT_BROWSER_PROFILE_SLUG) {
+    return DEFAULT_BROWSER_PROFILE_SLUG;
+  }
+  return isNamedBrowserProfileSlug(value) ? value : DEFAULT_BROWSER_PROFILE_SLUG;
+}
+
+const BrowserProfileSlugSchema = z
+  .string()
+  .refine((value) => value === DEFAULT_BROWSER_PROFILE_SLUG || isNamedBrowserProfileSlug(value))
+  .optional()
+  .default(DEFAULT_BROWSER_PROFILE_SLUG)
+  .catch(DEFAULT_BROWSER_PROFILE_SLUG);
+
 export const BrowserRecordSchema = z.strictObject({
+  profileSlug: BrowserProfileSlugSchema,
   browserId: z.string(),
   url: z.string(),
   title: z.string(),
@@ -136,11 +153,14 @@ export function createBrowserRecord(input: {
   browserId: string;
   initialUrl: string | null | undefined;
   routingMode?: BrowserRoutingMode;
+  profileSlug?: string;
   now: number;
 }): BrowserRecord {
+  const url = input.initialUrl == null ? "about:blank" : normalizeBrowserUrl(input.initialUrl);
   return {
     browserId: input.browserId,
-    url: normalizeBrowserUrl(input.initialUrl),
+    profileSlug: normalizeProfileSlug(input.profileSlug),
+    url,
     title: "",
     isLoading: false,
     canGoBack: false,
@@ -171,15 +191,21 @@ export function applyBrowserPatch<S extends BrowserIndexState>(
   const nextViewport = patch.viewport
     ? normalizeBrowserViewport(patch.viewport)
     : existing.viewport;
+  const nextProfileSlug =
+    patch.profileSlug !== undefined
+      ? normalizeProfileSlug(patch.profileSlug)
+      : existing.profileSlug;
   const nextRecord: BrowserRecord = {
     ...existing,
     ...patch,
+    profileSlug: nextProfileSlug,
     viewport: nextViewport,
     url: normalizeBrowserUrl(patch.url ?? existing.url),
   };
 
   if (
     nextRecord.url === existing.url &&
+    nextRecord.profileSlug === existing.profileSlug &&
     nextRecord.title === existing.title &&
     nextRecord.isLoading === existing.isLoading &&
     nextRecord.audioMuted === existing.audioMuted &&

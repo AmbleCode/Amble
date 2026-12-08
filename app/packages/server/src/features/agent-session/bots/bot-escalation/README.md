@@ -1,8 +1,8 @@
 # Chords bot escalation and handoff
 
 Public entry: `index.ts`. Pure, dependency-injected policy and service modules; no tool is
-registered here. The host registers them through `registerSongAgentToolsInScope` (`ask_person`,
-`handoff_to_bot`) with ports built in `song-agent-tools/hardening.ts`.
+registered here. The host registers them through `registerBotAgentToolsInScope` (`ask_person`,
+`handoff_to_bot`) with ports built in `bot-agent-tools/hardening.ts`.
 
 ## ask_person (`escalation.ts`)
 
@@ -64,7 +64,7 @@ fail the handoff.
 
 ## Registration points (for the integration worker)
 
-Register inside `registerSongAgentToolsInScope` (`../song-agent-tools/tools.ts`), after the
+Register inside `registerBotAgentToolsInScope` (`../bot-agent-tools/tools.ts`), after the
 `if (!scope.agentSchemas || !port || scope.voiceOnly) return;` guard, so both tools inherit the
 caller binding (`caller()`), the voice-only exclusion and the Manager/Slack catalog exclusions.
 Do not register `ask_person` or the handoff tool outside that function.
@@ -76,7 +76,7 @@ Do not register `ask_person` or the handoff tool outside that function.
 2. Register `ask_person` (schema `AskPersonInputSchema`) and the handoff tool (schema
    `BotHandoffRequestSchema`). `ask_person` should be registered for every Chords bot caller,
    even when `port.assignments` is absent (before the `if (!port.assignments) return;` line).
-   Both must authorize the caller as a Chords bot via `readSongAgentDescriptor` on its labels.
+   Both must authorize the caller as a Chords bot via `readBotAgentDescriptor` on its labels.
 3. Add the names to `paseo-tools.ts` catalog entries and any tool allowlists/redaction lists.
 4. `context()` must derive depth/run counters from host state, never from tool arguments.
 

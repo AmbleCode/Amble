@@ -7,7 +7,7 @@ import type {
   ChoicesArgs,
   FormArgs,
   GenerativeFormField,
-} from "@getpaseo/protocol/song-generative-results";
+} from "@getpaseo/protocol/bot-generative-results";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";

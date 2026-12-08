@@ -1,13 +1,13 @@
 # Bots
 
 Bots (formerly Chords) is Amble's specialist and document view. It is part of the app and always
-on (owner decision 2026-11-15); there is no add-on listing or device switch. A saved `songEnabled`
+on (owner decision 2026-11-15); there is no add-on listing or device switch. A saved `botEnabled`
 value is retained and ignored. The existing `/dots` route, sidebar ID, `amble-dots-v1` device store,
 `chords-v1` plugin capability and `*_chords_*` tool names stay stable; code comments and
-component names still say Chords. Earlier records call this Song, Music or Chords.
+component names still say Chords. Earlier records call this Bot, Bot or Chords.
 MIT attribution remains in Legal and [upstream/LICENSE](upstream/LICENSE).
-The [feature audit](../../../../../../docs/implementation/song-feature-parity-20261018.md)
-and [completion record](../../../../../../docs/implementation/song-completion-20261018.md)
+The [feature audit](../../../../../../docs/implementation/bot-feature-parity-20261018.md)
+and [completion record](../../../../../../docs/implementation/bot-completion-20261018.md)
 distinguish source implementation, pending checks and live acceptance.
 
 Dot mascots keep the four original MIT characters as the active pool.
@@ -45,21 +45,21 @@ unchanged. See the [host slot guide](extensions/README.md) and
 
 Public entries are `index.ts` for the screen and `lifecycle/index.ts` for the
 app-lifetime observers. Both enforce current access before loading device data.
-The [v0.1.9 agent-tooling record](../../../../../../docs/implementation/song-agent-tooling-20261023.md)
-adds direct conversational Song setup through canonical agents. `agent-discovery/index.ts`
+The [v0.1.9 agent-tooling record](../../../../../../docs/implementation/bot-agent-tooling-20261023.md)
+adds direct conversational Bot setup through canonical agents. `agent-discovery/index.ts`
 observes the existing full-owner directory and retains exact conversation links,
 drafts, local edits and selections. Metadata adds no host authority or polling.
-The [model and integration review](../../../../../../docs/implementation/song-models-and-integration-20261019.md)
+The [model and integration review](../../../../../../docs/implementation/bot-models-and-integration-20261019.md)
 records direct per-specialist model choices, exact draft hydration and all 106
 checklist items. It records implemented source, explicit native/provider
 adaptations and the remaining live-acceptance limits.
 The imported specialist landing, separate settings, Spaces library, focused
 editor and page conversations follow the original UI within Amble's theme.
-The [October 19 UI comparison](../../../../../../docs/implementation/song-ui-parity-20261019.md)
+The [October 19 UI comparison](../../../../../../docs/implementation/bot-ui-parity-20261019.md)
 records the appearance reference, single shared header,
 bottom composer and prompt suggestions that fill its live draft. Compact navigation retains
 the existing adaptive sheet and all advanced feature owners.
-The owner's [footer and mobile-header clarification](../../../../../../docs/implementation/song-sidebar-footer-20261019.md)
+The owner's [footer and mobile-header clarification](../../../../../../docs/implementation/bot-sidebar-footer-20261019.md)
 retains inline New chat, Dots, Spaces and Recent chats. The bottom utilities
 follow the bottom list: More holds Scheduled & activity, Memories & research and
 Chords settings (the cog; Clear chat links lives inside that panel when links exist, so later
@@ -67,7 +67,7 @@ settings can be added there). Connections opens from Chords settings; the specia
 opens from the chat toolbar and specialist settings (owner decision 2026-10-31).
 Those utilities are one evenly spaced icon row on every device, with accessible names and, on
 desktop, translated hover/focus tooltips (owner decision 2026-11-26; the
-[October 22 compact-footer change](../../../../../../docs/implementation/song-footer-icons-20261022.md)
+[October 22 compact-footer change](../../../../../../docs/implementation/bot-footer-icons-20261022.md)
 had kept labeled buttons on phones). Phones and tablets use the larger touch size.
 The desktop icons follow the open scope: an open bot uses its own schedules,
 memories and settings; an open project room or a board row with an existing
@@ -75,8 +75,8 @@ Coordinator uses that Coordinator; every overview keeps the Chords-global owners
 `navigation.tsx` owns the independent Recent chats scroller, bounded Dots/Spaces
 list, fixed footer and grouped utility choices.
 `workspace.tsx` owns compact Back/Close and recent-chat depth. One phone header
-button opens Song; Main menu inside it returns through the existing panel owner
-after dismissal. Specialist titles use their actual name without a Song/ prefix.
+button opens Bot; Main menu inside it returns through the existing panel owner
+after dismissal. Specialist titles use their actual name without a Bot/ prefix.
 No saved data changes.
 
 New bot directly creates an unnamed bot with empty instructions and opens the existing
@@ -149,38 +149,38 @@ Amble Routing list in Settings > AI & agents > Routing. Running work, Responsibi
 schedules remain reachable from their existing workflow, connections and global Scheduled &
 activity owners. The bot panel and dock modules remain but no screen mounts them.
 
-Conversation history is hidden in Music navigation and the computer panel by owner
+Conversation history is hidden in Bot navigation and the computer panel by owner
 decision (2026-10-31), because its handler opens global History. The route, handler and
 saved navigation state remain. Restore those entry points when bot-scoped history
 exists; explicit uncertain/archived-conversation recovery guidance still names History.
 
 ## Reachable features and retained owners
 
-The [single-composer record](../../../../../../docs/implementation/song-single-composer-20261021.md)
+The [single-composer record](../../../../../../docs/implementation/bot-single-composer-20261021.md)
 documents direct first Send, Source, retained draft identities and background
 specialist instructions. The
-[October 20 continuity record](../../../../../../docs/implementation/song-conversation-continuity-20261020.md)
+[October 20 continuity record](../../../../../../docs/implementation/bot-conversation-continuity-20261020.md)
 documents the embedded canonical composer, pending creation and exact agent panel.
 `conversation-panel.tsx` supplies pane/focus/activity and retained editing scopes.
 Open workspace and supporting actions retain their real workspace owners;
 specialist switches preserve drafts and do not stop host work. MCP monitoring
 changes are preserved separately and are not enabled by this continuity change.
-The [background-work audit](../../../../../../docs/implementation/song-background-work-20261021.md)
+The [background-work audit](../../../../../../docs/implementation/bot-background-work-20261021.md)
 records exact model checks, scheduled-work admission and notification evidence,
 and the remaining generic source-event gap. Connections tool discovery does not
 establish an event subscription.
 
 | Capability                                                                        | Entry and owner                                                                   |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Identity, instructions, authorized Spaces and separate default destination        | Song specialist settings; device preferences grant no host authority              |
+| Identity, instructions, authorized Spaces and separate default destination        | Bot specialist settings; device preferences grant no host authority               |
 | Pages, hierarchy, search, sort, grid/list and local drafts                        | Spaces library and focused document workspace                                     |
 | Rich editing, source, shortcuts and Markdown files                                | Shared imported editor, generated offline native editor and device-file-save      |
 | Computer-linked Spaces and explicit page sharing                                  | Space actions and public host-pages adapter                                       |
 | Read/write grants, reviewed proposals, source conversation and revision conflicts | Page conversation/settings and canonical host page service                        |
 | Continue / New chat and recent conversations                                      | Existing durable composer, canonical agent/workspace lookup and public navigation |
 
-The [October 22 assistant-composer decision](../../../../../../docs/implementation/song-assistant-composer-20261022.md)
-scopes first and continued Song messages to Agent task behavior, without Task
+The [October 22 assistant-composer decision](../../../../../../docs/implementation/bot-assistant-composer-20261022.md)
+scopes first and continued Bot messages to Agent task behavior, without Task
 Mode or app-building starters. `start-composer.tsx` and `conversation-panel.tsx`
 provide the canonical composer's assistant purpose; model/provider choices,
 permissions, attachments, Source, saved drafts and host lifecycles retain their owners.
@@ -191,24 +191,24 @@ The decision record tracks passing focused checks and remaining validation gates
 
 | Capability                                                                        | Entry and owner                                                                                                                                                                         |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity, instructions, authorized Spaces and separate default destination        | Song specialist settings; device preferences grant no host authority                                                                                                                    |
+| Identity, instructions, authorized Spaces and separate default destination        | Bot specialist settings; device preferences grant no host authority                                                                                                                     |
 | Pages, hierarchy, search, sort, grid/list and local drafts                        | Spaces library and focused document workspace                                                                                                                                           |
 | Rich editing, source, shortcuts and Markdown files                                | Shared imported editor, generated offline native editor and device-file-save                                                                                                            |
 | Computer-linked Spaces and explicit page sharing                                  | Space actions and public host-pages adapter                                                                                                                                             |
 | Read/write grants, reviewed proposals, source conversation and revision conflicts | Page conversation/settings and canonical host page service                                                                                                                              |
 | Continue / New chat and recent conversations                                      | Existing durable composer, canonical agent/workspace lookup and public navigation                                                                                                       |
 | Direct model/profile and first-prompt grant review                                | Current host catalog, immutable model/profile draft intent and draft-policy, consumed by New Workspace                                                                                  |
-| Cited research, memories and reviewed learning                                    | knowledge panel and canonical Song research, knowledge and skill-delivery tools                                                                                                         |
+| Cited research, memories and reviewed learning                                    | knowledge panel and canonical Bot research, knowledge and skill-delivery tools                                                                                                          |
 | Review a memory in a project brief; prepare a skill                               | knowledge-reviews composes ProjectMemoryModel and SetupImportModel; Save/Preview/Apply stay explicit                                                                                    |
 | Per-tool Enabled / Ask first and immutable actions                                | connections panel, host registry and current native-session proof                                                                                                                       |
 | Slack specialist association                                                      | connections panel (`slack-association.tsx`) over the host broker; Bot schedules live in Scheduled & activity                                                                            |
 | Clear local conversation links                                                    | Reviewed reference cleanup; canonical agents, history and drafts remain                                                                                                                 |
 | Archive or delete one chat link                                                   | Chats list in Bot settings; Archive hides the host agent and keeps Amble history, Delete cancels its exact agent when reachable, then removes the Bots link while Amble history remains |
 
-Host services live in `server/src/features/agent-session/bots/pages`, `song-knowledge`,
-`song-connections`, `song-workflows`, `song-runtime`, `song-learning`,
-`song-computer-actions`, `song-research-runner` and `song-slack-tools`, with canonical `*-host` adapters. Shared
-requests live in the protocol package. Song adds no second runtime, filesystem
+Host services live in `server/src/features/agent-session/bots/pages`, `bot-knowledge`,
+`bot-connections`, `bot-workflows`, `bot-runtime`, `bot-learning`,
+`bot-computer-actions`, `bot-research-runner` and `bot-slack-tools`, with canonical `*-host` adapters. Shared
+requests live in the protocol package. Bot adds no second runtime, filesystem
 gateway, speech engine, Slack broker or orchestration core.
 
 The qualified Slack review in `slack-tools/index.tsx` preserves private canonical
@@ -243,7 +243,7 @@ from titles or replayed. Older attempts with no exact receipt still need History
 or manual recovery.
 
 Research, memory and learning preferences are ceilings; approved host policy is
-the authority for Song tools. Learning enrollment freezes at the first empty
+the authority for Bot tools. Learning enrollment freezes at the first empty
 canonical thread. Later enablement does not enroll earlier history. Proposals
 require review. Opening a brief/import review never saves, installs or sends.
 Hidden retained panels pause their polling and actions while keeping drafts and
@@ -251,9 +251,9 @@ uncertain-request identities.
 
 Managed connections require a qualified launch and current final-session proof.
 Claude uses final strict options; unsupported providers deny that mode. Ordinary
-Song provider choices remain available. Unrestricted child/remote dispatch is
+Bot provider choices remain available. Unrestricted child/remote dispatch is
 unavailable in managed mode. Provider shell/network/desktop permissions retain
-their owners; Song is not a sandbox. Revoked-binding cleanup exposes owner
+their owners; Bot is not a sandbox. Revoked-binding cleanup exposes owner
 metadata only and preserves permanent managed-launch reservations.
 
 Page review tools genuinely wait up to 30 seconds. Timeout retains the proposal
@@ -263,7 +263,7 @@ retains closed page outcomes and deleted-page fences as active capacity is freed
 The bounded recent/pending review list is not an unlimited archive browser.
 
 The device repository retains failed edits, invalid bytes and explicit conflict
-recovery. Song settings offers JSON backup download and reviewed device-copy import
+recovery. Bot settings offers JSON backup download and reviewed device-copy import
 with fresh IDs. Existing notes, selections, host grants and canonical history are
 preserved; imported data conveys no host authority. Page export saves actual
 Markdown through the device owner. Computer-version comparison shows both drafts
@@ -292,14 +292,14 @@ computer.
 
 ## Verification boundary
 
-The earlier October 19 Main validation records 190 passing unit tests across 25 Song
+The earlier October 19 Main validation records 190 passing unit tests across 25 Bot
 files, eight passing scheduler screening tests and passing scopes for all eight
-selected Song browser files across the recorded attempts. The final workflow
+selected Bot browser files across the recorded attempts. The final workflow
 file passed all 19 cases. Earlier failures remain recorded; this is not a new
 combined browser run or an aggregate host pass. The earlier host page48 pass
 retains its original input scope. Exact commands, results and remaining gates
 are in the completion record and release ledger. The later
-[parallel parity record](../../../../../../docs/implementation/song-parity-team-20261019.md)
+[parallel parity record](../../../../../../docs/implementation/bot-parity-team-20261019.md)
 owns the current runtime, research, learning, computer and shared integration
 checks; earlier results are reused only where their relevant inputs still match.
 

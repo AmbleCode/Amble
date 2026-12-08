@@ -22,7 +22,7 @@ it("only exposes canonical scoped record/proposal tools, never owner approvals, 
   const port = { service, resolveAccess };
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler">,
+    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
     handler: PaseoToolDefinition["handler"],
   ) => {
     tools.set(name, { name, ...config, handler });
@@ -41,10 +41,10 @@ it("only exposes canonical scoped record/proposal tools, never owner approvals, 
   ]);
   const forged = await tools.get("read_bot_knowledge")!.handler({ agentId: "foreign" }, {});
   expect(forged.isError).toBe(true);
-  expect(forged.structuredContent).toEqual({ code: "SONG_KNOWLEDGE_INVALID" });
+  expect(forged.structuredContent).toEqual({ code: "BOT_KNOWLEDGE_INVALID" });
   expect(persistence.load).not.toHaveBeenCalled();
   const denied = await tools.get("read_bot_knowledge")!.handler({}, {});
-  expect(denied.structuredContent).toEqual({ code: "SONG_KNOWLEDGE_DENIED" });
+  expect(denied.structuredContent).toEqual({ code: "BOT_KNOWLEDGE_DENIED" });
   resolveAccess.mockResolvedValue({
     ownerId: "o",
     actor: "agent",
@@ -58,7 +58,7 @@ it("reports a typed reason and next step when a proposal hits a limit, keeping t
   const tools = new Map<string, PaseoToolDefinition>();
   const service = {
     execute: vi.fn(async () => {
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_LIMIT", "pending_cap");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_LIMIT", "pending_cap");
     }),
   } as unknown as BotsKnowledgeService;
   const port = {
@@ -85,7 +85,7 @@ it("reports a typed reason and next step when a proposal hits a limit, keeping t
   );
   expect(refused.isError).toBe(true);
   expect(refused.structuredContent).toMatchObject({
-    code: "SONG_KNOWLEDGE_LIMIT",
+    code: "BOT_KNOWLEDGE_LIMIT",
     reason: "pending_cap",
   });
   expect(JSON.stringify(refused.content)).toMatch(/waiting for owner review/);

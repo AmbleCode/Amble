@@ -104,8 +104,8 @@ test("task and computer buttons call their owners", async () => {
   voiceState.consent = true;
   const view = await mount({ mode: "light", width: 700, agentId: "a1" });
   try {
-    await page.getByTestId("song-header-new-task").click();
-    await page.getByTestId("song-header-computer").click();
+    await page.getByTestId("bot-header-new-task").click();
+    await page.getByTestId("bot-header-computer").click();
     expect(calls.newTask).toBe(1);
     expect(calls.panel).toEqual(["computer:bot1"]);
   } finally {
@@ -118,7 +118,7 @@ test("the call button starts a call for this bot and ends it, with a live dot", 
   voiceState.value = voice;
   const first = await mount({ mode: "light", width: 700, agentId: "a1" });
   try {
-    await page.getByTestId("song-header-call").click();
+    await page.getByTestId("bot-header-call").click();
     expect(voice.startVoice).toHaveBeenCalledWith("s1", "a1");
   } finally {
     await first.cleanup();
@@ -132,9 +132,9 @@ test("the call button starts a call for this bot and ends it, with a live dot", 
   };
   const second = await mount({ mode: "dark", width: 700, agentId: "a1" });
   try {
-    await expect.element(page.getByTestId("song-header-call-live")).toBeVisible();
+    await expect.element(page.getByTestId("bot-header-call-live")).toBeVisible();
     await page.screenshot({ path: `${OUT}/header-in-call-dark-700.png` });
-    await page.getByTestId("song-header-call").click();
+    await page.getByTestId("bot-header-call").click();
     expect(voice.stopVoice).toHaveBeenCalled();
   } finally {
     await second.cleanup();
@@ -152,7 +152,7 @@ test("the call asks for the bot's computer voice, and never for a device-only on
     voiceState.value = voice;
     const view = await mount({ mode: "light", width: 390, agentId: "a1", savedVoice: saved });
     try {
-      await page.getByTestId("song-header-call").click();
+      await page.getByTestId("bot-header-call").click();
       if (expected) expect(voice.startVoice).toHaveBeenCalledWith("s1", "a1", expected);
       else expect(voice.startVoice).toHaveBeenCalledWith("s1", "a1");
     } finally {
@@ -166,14 +166,14 @@ test("the call button is disabled before the chat has an agent, or without conse
   voiceState.consent = true;
   const draft = await mount({ mode: "light", width: 700, agentId: null });
   try {
-    await expect.element(page.getByTestId("song-header-call")).toBeDisabled();
+    await expect.element(page.getByTestId("bot-header-call")).toBeDisabled();
   } finally {
     await draft.cleanup();
   }
   voiceState.consent = false;
   const blocked = await mount({ mode: "light", width: 700, agentId: "a1" });
   try {
-    await expect.element(page.getByTestId("song-header-call")).toBeDisabled();
+    await expect.element(page.getByTestId("bot-header-call")).toBeDisabled();
     expect(voiceState.value?.startVoice).not.toHaveBeenCalled();
   } finally {
     await blocked.cleanup();
@@ -181,7 +181,7 @@ test("the call button is disabled before the chat has an agent, or without conse
 }, 60_000);
 
 const OWNER_WITH_TRANSCRIPT = {
-  features: { songRoomTranscript: true },
+  features: { botRoomTranscript: true },
   permissions: ["daemon.manage"],
 };
 
@@ -190,7 +190,7 @@ test("a project Coordinator on a host with the transcript gets a button that ope
   setServerInfo(OWNER_WITH_TRANSCRIPT);
   const view = await mount({ mode: "light", width: 700, agentId: "a1", coordinatesRoom: true });
   try {
-    await page.getByTestId("song-header-transcript").click();
+    await page.getByTestId("bot-header-transcript").click();
     expect(calls.panel).toEqual(["transcript:bot1"]);
   } finally {
     setServerInfo(null);
@@ -203,14 +203,14 @@ test("no transcript button for another Bot, an older host or a session without O
   const cases: Array<[ServerInfoStub, boolean]> = [
     [OWNER_WITH_TRANSCRIPT, false],
     [{ features: {}, permissions: ["daemon.manage"] }, true],
-    [{ features: { songRoomTranscript: true }, permissions: ["workspace.read"] }, true],
+    [{ features: { botRoomTranscript: true }, permissions: ["workspace.read"] }, true],
     [null, true],
   ];
   for (const [serverInfo, coordinatesRoom] of cases) {
     setServerInfo(serverInfo);
     const view = await mount({ mode: "light", width: 700, agentId: "a1", coordinatesRoom });
     try {
-      expect(document.querySelector('[data-testid="song-header-transcript"]')).toBeNull();
+      expect(document.querySelector('[data-testid="bot-header-transcript"]')).toBeNull();
     } finally {
       await view.cleanup();
     }
@@ -225,7 +225,7 @@ for (const mode of ["light", "dark"] as const) {
       voiceState.consent = true;
       const view = await mount({ mode, width, agentId: "a1" });
       try {
-        await expect.element(page.getByTestId("song-header-controls")).toBeVisible();
+        await expect.element(page.getByTestId("bot-header-controls")).toBeVisible();
         await page.screenshot({ path: `${OUT}/header-${mode}-${width}.png` });
       } finally {
         await view.cleanup();

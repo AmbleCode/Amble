@@ -61,7 +61,7 @@ export function botsComputerClient(
         page: { limit: 200, ...(cursor ? { cursor } : {}) },
       });
       if (result.pageInfo.hasMore && !result.pageInfo.nextCursor)
-        throw new Error("SONG_COMPUTER_DIRECTORY_CHANGED");
+        throw new Error("BOT_COMPUTER_DIRECTORY_CHANGED");
       return {
         items: result.entries
           .filter((entry) => !entry.internal && !entry.archivingAt)
@@ -78,7 +78,7 @@ export function botsComputerClient(
         supports("streamWholeDesktop")
           ? client.getDesktopStatus().then((result) => {
               if (!supports("streamWholeDesktop"))
-                throw new Error("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+                throw new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE");
               const native = result.availability;
               return native.available && native.protocol === "native"
                 ? (native.screens ?? []).map((screen) => ({
@@ -91,7 +91,7 @@ export function botsComputerClient(
           : Promise.resolve([]),
         supports("streamRemoteApp")
           ? client.listStreamApps().then((result) => {
-              if (!supports("streamRemoteApp")) throw new Error("SONG_COMPUTER_SOURCE_UNAVAILABLE");
+              if (!supports("streamRemoteApp")) throw new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE");
               return result.sources.map((source) => ({
                 source: { kind: "host-app" as const, sourceId: source.sourceId },
                 label: `Quick Access · ${source.title}`,
@@ -108,8 +108,8 @@ export function botsComputerClient(
         else
           notes.push(
             index === 0
-              ? "Desktop sources could not be checked. Reconnect and refresh. SONG_COMPUTER_DESKTOP_UNAVAILABLE"
-              : "Quick Access sources could not be checked. Reconnect and refresh. SONG_COMPUTER_APPS_UNAVAILABLE",
+              ? "Desktop sources could not be checked. Reconnect and refresh. BOT_COMPUTER_DESKTOP_UNAVAILABLE"
+              : "Quick Access sources could not be checked. Reconnect and refresh. BOT_COMPUTER_APPS_UNAVAILABLE",
           );
       });
       if (!supports("streamWholeDesktop"))
@@ -119,9 +119,9 @@ export function botsComputerClient(
       return { items, notes };
     },
     async terminals(workspaceId) {
-      if (!terminalsAvailable()) throw new Error("SONG_COMPUTER_TERMINAL_UNAVAILABLE");
+      if (!terminalsAvailable()) throw new Error("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
       const result = await client.listTerminals(undefined, undefined, { workspaceId });
-      if (!terminalsAvailable()) throw new Error("SONG_COMPUTER_TERMINAL_UNAVAILABLE");
+      if (!terminalsAvailable()) throw new Error("BOT_COMPUTER_TERMINAL_UNAVAILABLE");
       return result.terminals.map((terminal) => ({
         id: terminal.id,
         name: terminal.title || terminal.name,

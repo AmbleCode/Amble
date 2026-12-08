@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { z } from "zod";
 import AsyncStorage from "@/storage/legacy-key-storage";
-import { SongBotDocumentSchema } from "@getpaseo/protocol/song-bots";
+import { BotDocumentSchema } from "@getpaseo/protocol/bots";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -17,11 +17,11 @@ import { adoptionPorts, loadOwnership, ownerFor } from "./ownership-storage";
 const ids = z.array(z.string().min(1).max(120)).max(512);
 const CacheSchema = z.strictObject({
   generation: z.number().int().safe().nonnegative(),
-  document: SongBotDocumentSchema,
+  document: BotDocumentSchema,
   tracked: z.strictObject({ bots: ids, spaces: ids, projects: ids, chats: ids }),
   migrated: z.boolean(),
 });
-const storageKey = (serverId: string) => `amble-music-host-sync-v1:${serverId}`;
+const storageKey = (serverId: string) => `amble-bot-host-sync-v1:${serverId}`;
 
 function storagePorts(serverId: string, repository: DotsRepository) {
   const key = storageKey(serverId);
@@ -29,7 +29,7 @@ function storagePorts(serverId: string, repository: DotsRepository) {
     async load() {
       await loadOwnership(storageKey);
       const raw = await AsyncStorage.getItem(key);
-      if (raw && raw.length > 4_000_000) throw new Error("SONG_BOTS_LIMIT");
+      if (raw && raw.length > 4_000_000) throw new Error("BOTS_LIMIT");
       return raw ? CacheSchema.parse(JSON.parse(raw)) : null;
     },
     async save(cache: HostSyncCache) {
@@ -58,7 +58,7 @@ function linkIsCurrent(serverId: string, client: HostClient, epoch: number): boo
     isHostRuntimeConnected(now) &&
     live?.client === client &&
     live.serverInfo?.permissions?.includes("daemon.manage") === true &&
-    live.serverInfo.features?.songBotSync === true
+    live.serverInfo.features?.botSync === true
   );
 }
 
@@ -89,7 +89,7 @@ function HostLinkRunner({
   const online = isHostRuntimeConnected(runtime);
   const info = session?.client === client ? session?.serverInfo : null;
   const owner = info?.permissions?.includes("daemon.manage") === true;
-  const supported = info?.features?.songBotSync === true && typeof client?.songBots === "function";
+  const supported = info?.features?.botSync === true && typeof client?.bots === "function";
   const linkable = !!client && online && owner && supported;
 
   const controller = useMemo(() => {
@@ -101,7 +101,7 @@ function HostLinkRunner({
       owns: ownerFor(serverId),
       adoption: adoptionPorts(serverId, repository),
       current: () => linkIsCurrent(serverId, client, epoch),
-      request: (input) => client.songBots(input),
+      request: (input) => client.bots(input),
     });
     // The link is rebuilt for a new connection; `linkable` already folds in the live checks.
   }, [linkable, client, epoch, repository, serverId]);

@@ -7,7 +7,7 @@ import type {
 } from "./types.js";
 
 export interface HostBotWorkspacePort {
-  /** Existing owner: provisions or reuses the hidden song/Chords/bot-* workspace. */
+  /** Existing owner: provisions or reuses the hidden bot/Chords/bot-* workspace. */
   provision(input: { botId: string; hostWorkspaceHint?: string }): Promise<{ workspaceId: string }>;
 }
 

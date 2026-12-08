@@ -348,9 +348,9 @@ export function createChannelAgentExecutionAdapter(
     },
     async cancel(conversation, expectedEventId) {
       if (expectedEventId) {
-        const latest = deps.agentManager
-          .getTimeline(conversation.agentId)
-          ?.findLast((item) => item.type === "user_message");
+        const latest = (await deps.agentManager.getTimeline(conversation.agentId)).findLast(
+          (item) => item.type === "user_message",
+        );
         if (
           !latest ||
           latest.type !== "user_message" ||

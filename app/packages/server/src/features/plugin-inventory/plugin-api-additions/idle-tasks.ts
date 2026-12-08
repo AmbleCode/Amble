@@ -104,7 +104,7 @@ export class IdleTaskScheduler {
 
   /** Runs every due task once. Exposed for tests and for the poll timer. */
   async tick(): Promise<void> {
-    for (const task of [...this.tasks.values()]) {
+    for (const task of this.tasks.values()) {
       if (this.stopped) return;
       if (this.tasks.get(task.name) !== task) continue;
       try {

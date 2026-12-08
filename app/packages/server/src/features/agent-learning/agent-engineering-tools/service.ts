@@ -100,6 +100,7 @@ export function createAgentEngineeringToolService(ports: AgentEngineeringToolDep
           assertCurrent() {
             if (
               disposed ||
+              !access.current() ||
               !session.responseCurrent(response) ||
               JSON.stringify(result) !== fingerprint
             )

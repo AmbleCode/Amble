@@ -75,10 +75,6 @@ import { getOverlayRoot, OverlayLayerProvider, useOverlayLayer } from "@/lib/ove
 import { density, densityIconBox } from "@/styles/density";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { buildDesktopFrameStyle } from "./combobox-frame-style";
-import {
-  INITIAL_COMBOBOX_SHEET_PRESENTATION,
-  trackComboboxSheetPresentation,
-} from "./combobox-sheet-visibility";
 
 const KEEP_VISIBLE_FROM_TOP = { minIndexForVisible: 0 } as const;
 
@@ -1698,17 +1694,6 @@ function DesktopComboboxBody(props: DesktopBodyProps): ReactElement | null {
       <GestureHandlerRootView style={styles.desktopOverlay}>{overlay}</GestureHandlerRootView>
     </Modal>
   );
-}
-
-function resolveComboboxCopy(
-  copy: Pick<ComboboxProps, "placeholder" | "emptyText" | "title">,
-  defaults: { placeholder: string; emptyText: string; title: string },
-) {
-  return {
-    resolvedPlaceholder: copy.placeholder ?? defaults.placeholder,
-    resolvedEmptyText: copy.emptyText ?? defaults.emptyText,
-    resolvedTitle: copy.title ?? defaults.title,
-  };
 }
 
 function filtersLocally(input: { searchable: boolean; remoteSearch?: boolean }): boolean {

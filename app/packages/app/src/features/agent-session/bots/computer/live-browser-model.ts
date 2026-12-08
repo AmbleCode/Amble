@@ -1,4 +1,4 @@
-import type { SongLiveControlState } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveControlState } from "@getpaseo/protocol/bot-live-browser";
 
 export const LIVE_POLL_VISIBLE_MS = 2000;
 export const LIVE_POLL_HIDDEN_MS = 10000;
@@ -32,7 +32,7 @@ export interface LiveViewModel {
 }
 
 export function liveViewModel(
-  state: SongLiveControlState,
+  state: BotLiveControlState,
   heldByYou: boolean,
   interactive: boolean,
 ): LiveViewModel {

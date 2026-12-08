@@ -64,7 +64,10 @@ export async function openRtcLocalPreviewChannel(input: {
           reject(new Error("PREVIEW_BUFFER_LIMIT"));
           return;
         }
-        ws.send(data, (error) => (error ? reject(error) : resolve()));
+        ws.send(data, (error) => {
+          if (error) reject(error);
+          else resolve();
+        });
       }),
     onMessage: (listener) => {
       messages.add(listener);

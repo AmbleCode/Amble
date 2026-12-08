@@ -1,11 +1,11 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import {
   ROOM_TRANSCRIPT_PAGE_DEFAULT,
   ROOM_TRANSCRIPT_TEXT_MAX,
-  SongRoomTranscriptRequestSchema,
+  BotRoomTranscriptRequestSchema,
   type RoomTranscriptEntry,
-  type SongRoomTranscriptResult,
-} from "@getpaseo/protocol/song-room-transcript";
+  type BotRoomTranscriptResult,
+} from "@getpaseo/protocol/bot-room-transcript";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 import { parseAgentMessage } from "../../../../server/agent/agent-messages/index.js";
 import { resolveRoom, type Room, type RoomAgentRecord } from "./roster.js";
@@ -18,8 +18,8 @@ const READ_CONCURRENCY = 4;
 
 export class RoomTranscriptError extends Error {
   constructor(readonly code: "DENIED" | "INVALID" | "NOT_FOUND" | "UNAVAILABLE") {
-    // The session reports `SONG_<FEATURE>_<CODE>` errors to the client unchanged.
-    super(`SONG_ROOM_TRANSCRIPT_${code}`);
+    // The session reports `BOT_<FEATURE>_<CODE>` errors to the client unchanged.
+    super(`BOT_ROOM_TRANSCRIPT_${code}`);
     this.name = "RoomTranscriptError";
   }
 }
@@ -32,7 +32,7 @@ export interface TranscriptRow {
 
 export interface RoomTranscriptPorts {
   /** The Owner's Bots document. A failure is `UNAVAILABLE`, never an empty room. */
-  readDocument(): Promise<Pick<SongBotDocument, "bots" | "projects" | "chats">>;
+  readDocument(): Promise<Pick<BotDocument, "bots" | "projects" | "chats">>;
   agents(): Promise<readonly RoomAgentRecord[]>;
   /**
    * Live Owner authority over this exact conversation (the same check the Bot tools use). A
@@ -170,9 +170,9 @@ export function createRoomTranscript(ports: RoomTranscriptPorts) {
     async read(
       access: { ownerAllowed(): boolean },
       rawRequest: unknown,
-    ): Promise<SongRoomTranscriptResult> {
+    ): Promise<BotRoomTranscriptResult> {
       if (!access.ownerAllowed()) throw new RoomTranscriptError("DENIED");
-      const parsed = SongRoomTranscriptRequestSchema.safeParse(rawRequest);
+      const parsed = BotRoomTranscriptRequestSchema.safeParse(rawRequest);
       if (!parsed.success) throw new RoomTranscriptError("INVALID");
       const request = parsed.data;
       const limit = request.limit ?? ROOM_TRANSCRIPT_PAGE_DEFAULT;

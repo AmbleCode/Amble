@@ -34,7 +34,7 @@ const message = (text: string, time: number): StreamItem => ({
   id: `message-${time}`,
   text,
   timestamp: new Date(time),
-  timelineCursor: { epoch: "epoch", seq: time },
+  timelineCursor: { epoch: "epoch", seq: time, anchorSeq: time },
 });
 
 describe("artifact library projection", () => {

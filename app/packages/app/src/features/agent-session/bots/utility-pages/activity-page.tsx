@@ -119,7 +119,7 @@ function ScheduleLine({
     <>
       <View
         style={[settingsStyles.row, settingsStyles.rowBorder, styles.scheduleRow]}
-        testID={`song-activity-schedule-${schedule.id}`}
+        testID={`bot-activity-schedule-${schedule.id}`}
       >
         <View style={styles.scheduleIcon}>
           <CalendarClock size={16} color={styles.iconColor.color} />
@@ -181,7 +181,7 @@ function BotActivityRow({
   if (running) lastText = t("Running now");
   else if (last) lastText = t("Last active {{time}}", { time: last });
   return (
-    <View style={settingsStyles.card} testID={`song-activity-bot-${dot.id}`}>
+    <View style={settingsStyles.card} testID={`bot-activity-bot-${dot.id}`}>
       <PressHighlight
         accessibilityRole="button"
         accessibilityLabel={t("Open bot {{name}}", { name })}
@@ -255,7 +255,7 @@ export function BotsActivityPage({
   );
   const runningCount = rows.filter((row) => row.running).length;
   return (
-    <View style={styles.page} testID="song-activity-page">
+    <View style={styles.page} testID="bot-activity-page">
       <View style={styles.summaryRow}>
         <Text style={styles.summary} accessibilityLiveRegion="polite">
           {t("{{count}} running now", { count: runningCount })}

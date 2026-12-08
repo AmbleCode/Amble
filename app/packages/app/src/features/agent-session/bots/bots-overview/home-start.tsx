@@ -100,7 +100,7 @@ export function HomeStart({
   if (!mentions) return null;
   const targetName = target ? target.name.trim() || t("Unnamed bot") : null;
   return (
-    <View style={styles.root} testID="song-home-start">
+    <View style={styles.root} testID="bot-home-start">
       <Text accessibilityRole="header" style={styles.title}>
         {t("What should your Bots do?")}
       </Text>
@@ -115,7 +115,7 @@ export function HomeStart({
           placeholderTextColor={styles.placeholder.color}
           accessibilityLabel={t("Message for your Bots")}
           style={styles.input}
-          testID="song-home-input"
+          testID="bot-home-input"
         />
         <View style={styles.actions}>
           <BotSelector
@@ -128,12 +128,12 @@ export function HomeStart({
             size="sm"
             onPress={submit}
             disabled={!target || !message}
-            testID="song-home-continue"
+            testID="bot-home-continue"
           >
             {t("Continue")}
           </Button>
         </View>
-        <Text style={styles.note} testID="song-home-note">
+        <Text style={styles.note} testID="bot-home-note">
           {targetName
             ? t("Opens {{name}}'s chat with this ready. Nothing is sent yet.", { name: targetName })
             : t("Choose a Bot, then write your message. Nothing is sent yet.")}
@@ -143,7 +143,7 @@ export function HomeStart({
         <MentionSuggestions bots={suggestions} pick={pickSuggestion} />
       ) : null}
       {problem ? (
-        <Text accessibilityRole="alert" style={styles.problem} testID="song-home-problem">
+        <Text accessibilityRole="alert" style={styles.problem} testID="bot-home-problem">
           {problem}
         </Text>
       ) : null}

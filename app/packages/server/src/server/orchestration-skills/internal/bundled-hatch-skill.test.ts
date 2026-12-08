@@ -23,6 +23,7 @@ async function bundledTargets(): Promise<SkillTargets> {
     agentsDir: path.join(home, "agents"),
     claudeDir: path.join(home, "claude"),
     codexDir: path.join(home, "codex"),
+    installDirs: [path.join(home, "agents"), path.join(home, "claude")],
   };
 }
 

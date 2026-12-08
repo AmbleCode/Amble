@@ -214,15 +214,17 @@ async function importProviderSessionNow(
 ): Promise<ImportedProviderSession> {
   const { provider, providerHandleId, labels } = input.request;
 
-  const matchingRecords = await input.agentStorage.listByProviderSession(
+  const currentRecords = await input.agentStorage.listByProviderSession(provider, providerHandleId);
+  const allMatchingRecords = await input.agentStorage.listByProviderSession(
     provider,
     providerHandleId,
+    { includePreviousSessions: true },
   );
-  const activeRecord = matchingRecords.find((record) => !record.archivedAt);
+  const activeRecord = allMatchingRecords.find((record) => !record.archivedAt);
   if (activeRecord) {
     throw new Error(`Provider session is already imported: ${providerHandleId}`);
   }
-  const archivedRecord = matchingRecords.find((record) => record.archivedAt);
+  const archivedRecord = currentRecords.find((record) => record.archivedAt);
   if (archivedRecord && input.request.preserveArchived) {
     throw new ImportSessionsRequestError(
       "provider_session_archived",
@@ -253,7 +255,7 @@ async function importProviderSessionNow(
       });
       return {
         snapshot,
-        timelineSize: input.agentManager.getTimeline(snapshot.id).length,
+        timelineSize: (await input.agentManager.getTimeline(snapshot.id)).length,
       };
     } catch (error) {
       await rollbackArchivedImport(input, archivedRecord, archivedRecord.archivedAt);
@@ -269,7 +271,7 @@ async function importProviderSessionNow(
     labels,
   });
   await unarchiveAgentState(input.agentStorage, input.agentManager, snapshot.id);
-  const timelineSize = input.agentManager.getTimeline(snapshot.id).length;
+  const timelineSize = (await input.agentManager.getTimeline(snapshot.id)).length;
   // Bulk intake persists history, then releases its idle provider runtime. Opening
   // an imported conversation resumes through the existing durable-agent loader.
   if (input.request.preserveArchived) await input.agentManager.closeAgent(snapshot.id);
@@ -309,6 +311,7 @@ async function resolveProviderSessionImportMutationKey(
     await input.agentStorage.listByProviderSession(
       input.request.provider,
       input.request.providerHandleId,
+      { includePreviousSessions: true },
     )
   ).at(0);
   return matchingRecord
@@ -390,6 +393,9 @@ async function collectImportedProviderSessions(
       continue;
     }
     collect(record.provider, record.persistence);
+    for (const previous of record.previousSessions ?? []) {
+      collect(previous.provider, previous);
+    }
   }
 
   return { handles, count: sessions.size };

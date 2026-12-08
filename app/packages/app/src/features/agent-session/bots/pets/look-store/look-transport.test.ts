@@ -6,12 +6,12 @@ import {
   type BotLookHost,
 } from "./look-transport";
 
-const host = (songBots: BotLookHost["songBots"]): BotLookHost => ({ songBots });
+const host = (bots: BotLookHost["bots"]): BotLookHost => ({ bots });
 
 test("a read asks only for the look and keeps the value", async () => {
-  const songBots = vi.fn(async () => ({ type: "look" as const, look: "orb" }));
-  expect(await readHostBotLook(host(songBots))).toBe("orb");
-  expect(songBots).toHaveBeenCalledExactlyOnceWith({ action: "look" });
+  const bots = vi.fn(async () => ({ type: "look" as const, look: "orb" }));
+  expect(await readHostBotLook(host(bots))).toBe("orb");
+  expect(bots).toHaveBeenCalledExactlyOnceWith({ action: "look" });
 });
 
 test("no stored look is null, not a default and not an error", async () => {
@@ -21,26 +21,26 @@ test("no stored look is null, not a default and not an error", async () => {
 });
 
 test("a write asks for the exact value and returns what the computer accepted", async () => {
-  const songBots = vi.fn(async () => ({ type: "look" as const, look: "orb" }));
-  expect(await writeHostBotLook(host(songBots), "orb")).toBe("orb");
-  expect(songBots).toHaveBeenCalledExactlyOnceWith({ action: "set_look", look: "orb" });
+  const bots = vi.fn(async () => ({ type: "look" as const, look: "orb" }));
+  expect(await writeHostBotLook(host(bots), "orb")).toBe("orb");
+  expect(bots).toHaveBeenCalledExactlyOnceWith({ action: "set_look", look: "orb" });
 });
 
 test("an unknown id the computer already holds passes through unchanged", async () => {
-  const songBots = vi.fn(async () => ({ type: "look" as const, look: "a-later-look" }));
-  expect(await readHostBotLook(host(songBots))).toBe("a-later-look");
+  const bots = vi.fn(async () => ({ type: "look" as const, look: "a-later-look" }));
+  expect(await readHostBotLook(host(bots))).toBe("a-later-look");
 });
 
 test("a refused, missing or malformed answer is one bare code", async () => {
   const answers = [
     vi.fn(async () => {
-      throw new Error("SONG_BOTS_DENIED with service text");
+      throw new Error("BOTS_DENIED with service text");
     }),
     vi.fn(async () => ({ type: "document", generation: 1, document: {} })),
     vi.fn(async () => null),
-  ] as unknown as BotLookHost["songBots"][];
-  for (const songBots of answers) {
-    await expect(readHostBotLook(host(songBots))).rejects.toThrow(BOT_LOOK_UNAVAILABLE);
+  ] as unknown as BotLookHost["bots"][];
+  for (const bots of answers) {
+    await expect(readHostBotLook(host(bots))).rejects.toThrow(BOT_LOOK_UNAVAILABLE);
   }
   await expect(
     writeHostBotLook(host(vi.fn(async () => ({ type: "look" as const, look: null }))), "orb"),
@@ -48,10 +48,8 @@ test("a refused, missing or malformed answer is one bare code", async () => {
 });
 
 test("an invalid look never reaches the computer", async () => {
-  const songBots = vi.fn(async () => ({ type: "look" as const, look: "orb" }));
-  await expect(writeHostBotLook(host(songBots), "")).rejects.toThrow(BOT_LOOK_UNAVAILABLE);
-  await expect(writeHostBotLook(host(songBots), "x".repeat(65))).rejects.toThrow(
-    BOT_LOOK_UNAVAILABLE,
-  );
-  expect(songBots).not.toHaveBeenCalled();
+  const bots = vi.fn(async () => ({ type: "look" as const, look: "orb" }));
+  await expect(writeHostBotLook(host(bots), "")).rejects.toThrow(BOT_LOOK_UNAVAILABLE);
+  await expect(writeHostBotLook(host(bots), "x".repeat(65))).rejects.toThrow(BOT_LOOK_UNAVAILABLE);
+  expect(bots).not.toHaveBeenCalled();
 });

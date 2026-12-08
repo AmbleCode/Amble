@@ -1,5 +1,5 @@
-import { SongBotRunScheduleSchema, type SongBotRunSchedule } from "@getpaseo/protocol/song-bots";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import { BotRunScheduleSettingsSchema, type BotRunScheduleSettings } from "@getpaseo/protocol/bots";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 
 interface RunScheduleStorage {
   getItem(key: string): Promise<string | null>;
@@ -17,9 +17,9 @@ export function createBotRunSchedules(storage: RunScheduleStorage) {
   // A Bot's first chat can open while its choice is still being written.
   const writing = new Map<string, Promise<unknown>>();
   const listeners = new Set<() => void>();
-  const read = async (dotId: string): Promise<SongBotRunSchedule | null> => {
+  const read = async (dotId: string): Promise<BotRunScheduleSettings | null> => {
     const saved = await storage.getItem(keyFor(dotId));
-    return saved === null ? null : SongBotRunScheduleSchema.parse(JSON.parse(saved));
+    return saved === null ? null : BotRunScheduleSettingsSchema.parse(JSON.parse(saved));
   };
   const queue = <T>(dotId: string, action: () => Promise<T>): Promise<T> => {
     const next = (writing.get(dotId) ?? Promise.resolve()).then(action);
@@ -29,24 +29,24 @@ export function createBotRunSchedules(storage: RunScheduleStorage) {
     );
     return next;
   };
-  const write = (dotId: string, saved: SongBotRunSchedule) =>
-    storage.setItem(keyFor(dotId), JSON.stringify(SongBotRunScheduleSchema.parse(saved)));
+  const write = (dotId: string, saved: BotRunScheduleSettings) =>
+    storage.setItem(keyFor(dotId), JSON.stringify(BotRunScheduleSettingsSchema.parse(saved)));
   return {
     /** Null when nothing was chosen. A saved value that cannot be read is an error, never a default. */
-    async load(dotId: string): Promise<SongBotRunSchedule | null> {
+    async load(dotId: string): Promise<BotRunScheduleSettings | null> {
       await writing.get(dotId);
       return read(dotId);
     },
     /** Keeps the computer's copy here. */
-    save(dotId: string, saved: SongBotRunSchedule): Promise<void> {
+    save(dotId: string, saved: BotRunScheduleSettings): Promise<void> {
       return queue(dotId, () => write(dotId, saved));
     },
     /** The person's choice on this device, dated after any copy it replaces. */
     choose(
       dotId: string,
-      runSchedule: SongRunSchedule,
+      runSchedule: BotRunSchedule,
       now = Date.now(),
-    ): Promise<SongBotRunSchedule> {
+    ): Promise<BotRunScheduleSettings> {
       return queue(dotId, async () => {
         const before = await read(dotId).catch(() => null);
         const saved = { runSchedule, updatedAt: Math.max(now, (before?.updatedAt ?? -1) + 1) };

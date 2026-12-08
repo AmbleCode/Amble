@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-notebooks",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "d5d5bc174a9fb98677f202ab30a4f406183700219fa778de67b383854f7161d0",
+  "kind": "owner-approval",
+  "statedBy": "Jonathan Bakhit",
+  "recordedOn": "2026-12-06",
+  "statement": "all of them are fine to release",
+  "ownerReportedTrying": "none of the external parts",
+  "notLookedAt": [
+    "the Notes panel beyond the automated checks"
+  ],
+  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+}

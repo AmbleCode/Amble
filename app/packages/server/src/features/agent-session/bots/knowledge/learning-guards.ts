@@ -1,4 +1,4 @@
-import type { SongResearchCapture } from "@getpaseo/protocol/song-knowledge";
+import type { BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
 import { maskCredentials } from "../run-audit/redact.js";
 
 /**
@@ -59,8 +59,8 @@ const clip = (value: string, max: number) =>
   value.length > max ? `${value.slice(0, max).trimEnd()}...` : value;
 
 /** Credential-masked, length-bounded copy for the analyst. Stored captures and digests are untouched. */
-export function boundEvidence(captures: SongResearchCapture[]): {
-  captures: SongResearchCapture[];
+export function boundEvidence(captures: BotResearchCapture[]): {
+  captures: BotResearchCapture[];
   truncated: boolean;
 } {
   let truncated = false;
@@ -69,24 +69,25 @@ export function boundEvidence(captures: SongResearchCapture[]): {
     if (masked.length > max) truncated = true;
     return clip(masked, max);
   };
-  const out: SongResearchCapture[] = [];
+  const out: BotResearchCapture[] = [];
   let bytes = 0;
   for (const capture of captures.slice(-LEARNING_EVIDENCE_MAX_CAPTURES)) {
     if (capture.draft.sources.length > LEARNING_EVIDENCE_MAX_SOURCES) truncated = true;
-    const next: SongResearchCapture = {
+    const next: BotResearchCapture = {
       ...capture,
       draft: {
         ...capture.draft,
         query: bound(capture.draft.query, 1000),
         brief: bound(capture.draft.brief, LEARNING_EVIDENCE_MAX_BRIEF),
-        sources: capture.draft.sources.slice(0, LEARNING_EVIDENCE_MAX_SOURCES).map((source) => ({
-          ...source,
-          title: bound(source.title, 300),
-          excerpt:
-            typeof source.excerpt === "string"
-              ? bound(source.excerpt, LEARNING_EVIDENCE_MAX_EXCERPT)
-              : source.excerpt,
-        })),
+        sources: capture.draft.sources.slice(0, LEARNING_EVIDENCE_MAX_SOURCES).map((source) =>
+          Object.assign({}, source, {
+            title: bound(source.title, 300),
+            excerpt:
+              typeof source.excerpt === "string"
+                ? bound(source.excerpt, LEARNING_EVIDENCE_MAX_EXCERPT)
+                : source.excerpt,
+          }),
+        ),
         limitations: capture.draft.limitations.map((row) => bound(row, 1000)),
       },
     };

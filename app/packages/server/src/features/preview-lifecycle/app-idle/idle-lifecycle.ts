@@ -119,11 +119,11 @@ export function createAppIdleLifecycle(deps: AppIdleDependencies) {
     setTimeoutMs(next: number): boolean {
       if (closed || stopStarted || state?.stoppedForIdle) return false;
       if (timeoutMs === next) return true;
-      const lastActivityAt = state ? state.deadlineAt - timeoutMs : undefined;
+      const previousActivityAt = state ? state.deadlineAt - timeoutMs : undefined;
       timeoutMs = next;
       generation++;
-      if (state && lastActivityAt !== undefined) {
-        const deadlineAt = lastActivityAt + timeoutMs;
+      if (state && previousActivityAt !== undefined) {
+        const deadlineAt = previousActivityAt + timeoutMs;
         const warningAt = deadlineAt - APP_IDLE_WARNING_MS;
         publish({
           ...state,

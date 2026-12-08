@@ -4,12 +4,12 @@ import path from "node:path";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
 import {
-  SONG_LIVE_RECORD_MAX_STEPS,
-  SongLiveBrowserRequestSchema,
-  SongLiveBrowserResultSchema,
+  BOT_LIVE_RECORD_MAX_STEPS,
+  BotLiveBrowserRequestSchema,
+  BotLiveBrowserResultSchema,
   downgradeLiveBrowserRecording,
-  type SongTeachDraft,
-} from "@getpaseo/protocol/song-live-browser";
+  type BotTeachDraft,
+} from "@getpaseo/protocol/bot-live-browser";
 import { collectorSource, parseCollectorBatch } from "./collector.js";
 import {
   buildStep,
@@ -454,7 +454,7 @@ function rig(
   };
 }
 function memoryDrafts(): TeachDraftStore {
-  interface Row extends SongTeachDraft {
+  interface Row extends BotTeachDraft {
     ownerId: string;
   }
   const rows = new Map<string, Row>();
@@ -590,9 +590,9 @@ describe("recorder service", () => {
     const opened = await r.recorder.getDraft(owner(), "bot-1", list[0]!.id);
     expect(opened.steps.map((step) => step.kind)).toEqual(["navigate", "click"]);
     const viewer = { ...owner("dev-2"), ownerAllowed: () => false };
-    await expect(r.recorder.listDrafts(viewer, "bot-1")).rejects.toThrow("SONG_LIVE_DENIED");
+    await expect(r.recorder.listDrafts(viewer, "bot-1")).rejects.toThrow("BOT_LIVE_DENIED");
     await expect(r.recorder.getDraft(owner("dev-2"), "bot-1", list[0]!.id)).rejects.toThrow(
-      "SONG_TEACH_DRAFT_NOT_FOUND",
+      "BOT_TEACH_DRAFT_NOT_FOUND",
     );
     await r.recorder.deleteDraft(owner(), "bot-1", list[0]!.id);
     expect(await r.recorder.listDrafts(owner(), "bot-1")).toEqual([]);
@@ -605,12 +605,12 @@ describe("recorder service", () => {
       supportsRecorder: () => true,
     };
     const r = rig();
-    await expect(r.recorder.start(viewer, "c", "bot-1")).rejects.toThrow("SONG_LIVE_DENIED");
+    await expect(r.recorder.start(viewer, "c", "bot-1")).rejects.toThrow("BOT_LIVE_DENIED");
     await expect(r.recorder.start(owner("dev-2"), "c", "bot-1")).rejects.toThrow(
-      "SONG_LIVE_NOT_HOLDER",
+      "BOT_LIVE_NOT_HOLDER",
     );
     const bot = rig({ holder: "bot" });
-    await expect(bot.recorder.start(owner(), "c", "bot-1")).rejects.toThrow("SONG_LIVE_NOT_HOLDER");
+    await expect(bot.recorder.start(owner(), "c", "bot-1")).rejects.toThrow("BOT_LIVE_NOT_HOLDER");
     for (const rigged of [r, bot]) expect(rigged.evaluate).not.toHaveBeenCalled();
     expect(r.recorder.state("bot-1", "dev-1")).toBeUndefined();
   });
@@ -619,14 +619,14 @@ describe("recorder service", () => {
     const r = rig();
     await r.recorder.start(owner(), "c", "bot-1");
     expect(r.recorder.state("bot-1", "dev-2")).toBeUndefined();
-    await expect(r.recorder.stop(owner("dev-2"), "bot-1")).rejects.toThrow("SONG_LIVE_NOT_HOLDER");
+    await expect(r.recorder.stop(owner("dev-2"), "bot-1")).rejects.toThrow("BOT_LIVE_NOT_HOLDER");
     expect(r.recorder.state("bot-1", "dev-1")?.active).toBe(true);
   });
 
   it("is unavailable, not degraded, where the host cannot withhold secrets", async () => {
     const r = rig({ supported: false });
     await expect(r.recorder.start(owner(), "c", "bot-1")).rejects.toThrow(
-      "SONG_LIVE_RECORD_UNAVAILABLE",
+      "BOT_LIVE_RECORD_UNAVAILABLE",
     );
     expect(r.evaluate).not.toHaveBeenCalled();
   });
@@ -634,15 +634,15 @@ describe("recorder service", () => {
   it("is unavailable when the collector cannot be installed or its reply is unreadable", async () => {
     await expect(
       rig({ pages: [new Error("boom")] }).recorder.start(owner(), "c", "bot-1"),
-    ).rejects.toThrow("SONG_LIVE_RECORD_UNAVAILABLE");
+    ).rejects.toThrow("BOT_LIVE_RECORD_UNAVAILABLE");
     await expect(
       rig({ pages: [{ nonsense: true }] }).recorder.start(owner(), "c", "bot-1"),
-    ).rejects.toThrow("SONG_LIVE_RECORD_UNAVAILABLE");
+    ).rejects.toThrow("BOT_LIVE_RECORD_UNAVAILABLE");
   });
 
   it("refuses when the Bot computer grant is gone", async () => {
     const r = rig({ grant: async () => false });
-    await expect(r.recorder.start(owner(), "c", "bot-1")).rejects.toThrow("SONG_LIVE_REVOKED");
+    await expect(r.recorder.start(owner(), "c", "bot-1")).rejects.toThrow("BOT_LIVE_REVOKED");
   });
 
   it("ends with the hold, keeps what was recorded for the same Owner only, and takes nothing taken after", async () => {
@@ -660,7 +660,7 @@ describe("recorder service", () => {
     await r.tick();
     expect(r.recorder.state("bot-1", "dev-1")).toMatchObject({ active: false, steps: 2 });
     expect(r.recorder.state("bot-1", "dev-2")).toBeUndefined();
-    await expect(r.recorder.stop(owner("dev-2"), "bot-1")).rejects.toThrow("SONG_LIVE_NOT_HOLDER");
+    await expect(r.recorder.stop(owner("dev-2"), "bot-1")).rejects.toThrow("BOT_LIVE_NOT_HOLDER");
     r.state.holder = "human";
     r.state.heldBy = "dev-1";
     const done = await r.recorder.stop(owner(), "bot-1");
@@ -686,7 +686,7 @@ describe("recorder service", () => {
   });
 
   it("bounds the recording: steps, bytes and time, and says it was cut", async () => {
-    const many = Array.from({ length: SONG_LIVE_RECORD_MAX_STEPS + 40 }, (_, i) =>
+    const many = Array.from({ length: BOT_LIVE_RECORD_MAX_STEPS + 40 }, (_, i) =>
       click(`Button ${i}`),
     );
     const r = rig({
@@ -695,7 +695,7 @@ describe("recorder service", () => {
     await r.recorder.start(owner(), "c", "bot-1");
     await r.tick();
     const done = await r.recorder.stop(owner(), "bot-1");
-    expect(done.steps.length).toBeLessThanOrEqual(SONG_LIVE_RECORD_MAX_STEPS);
+    expect(done.steps.length).toBeLessThanOrEqual(BOT_LIVE_RECORD_MAX_STEPS);
     expect(done.truncated).toBe(true);
     expect(JSON.stringify(done.steps).length).toBeLessThanOrEqual(24 * 1024);
     const clock = { at: 0 };
@@ -818,13 +818,13 @@ describe("host dispatch", () => {
     };
     await expect(
       h.request(viewer, { action: "record_start", botId: "bot-1" }, "s"),
-    ).rejects.toThrow("SONG_LIVE_DENIED");
+    ).rejects.toThrow("BOT_LIVE_DENIED");
     await expect(h.request(viewer, { action: "record_stop", botId: "bot-1" }, "s")).rejects.toThrow(
-      "SONG_LIVE_DENIED",
+      "BOT_LIVE_DENIED",
     );
     const old: LiveBrowserAccess = { principalId: "dev-1", ownerAllowed: () => true };
     await expect(h.request(old, { action: "record_start", botId: "bot-1" }, "s")).rejects.toThrow(
-      "SONG_LIVE_INVALID",
+      "BOT_LIVE_INVALID",
     );
   });
 
@@ -836,7 +836,7 @@ describe("host dispatch", () => {
     expect(result).not.toHaveProperty("recording");
     expect(result).not.toHaveProperty("recorded");
     const started = await h.request(owner(), { action: "record_start", botId: "bot-1" }, "s");
-    expect(SongLiveBrowserResultSchema.parse(started).recording).toMatchObject({ active: true });
+    expect(BotLiveBrowserResultSchema.parse(started).recording).toMatchObject({ active: true });
     const again = await h.request(old, { action: "state", botId: "bot-1" }, "s");
     expect(again).not.toHaveProperty("recording");
     const stopped = await h.request(owner(), { action: "record_stop", botId: "bot-1" }, "s");
@@ -875,7 +875,7 @@ describe("host dispatch", () => {
     };
     await expect(
       h.request(recorderOnly, { action: "teach_list", botId: "bot-1" }, "s"),
-    ).rejects.toThrow("SONG_LIVE_INVALID");
+    ).rejects.toThrow("BOT_LIVE_INVALID");
   });
 
   it("starts nothing when control is taken, and nothing by itself", async () => {
@@ -887,7 +887,7 @@ describe("host dispatch", () => {
   });
 
   it("downgrade projection removes the keys an older peer rejects", () => {
-    const result = SongLiveBrowserResultSchema.parse({
+    const result = BotLiveBrowserResultSchema.parse({
       state: {
         botId: "b",
         holder: "human",
@@ -909,10 +909,10 @@ describe("host dispatch", () => {
 
   it("the request schema accepts the two new actions and rejects extra fields", () => {
     expect(
-      SongLiveBrowserRequestSchema.safeParse({ action: "record_start", botId: "b" }).success,
+      BotLiveBrowserRequestSchema.safeParse({ action: "record_start", botId: "b" }).success,
     ).toBe(true);
     expect(
-      SongLiveBrowserRequestSchema.safeParse({ action: "record_stop", botId: "b", steps: [] })
+      BotLiveBrowserRequestSchema.safeParse({ action: "record_stop", botId: "b", steps: [] })
         .success,
     ).toBe(false);
   });
@@ -1006,7 +1006,7 @@ describe("lesson step shape", () => {
   });
 
   it("projects the v1 step list for a client that predates the lesson model", async () => {
-    const { downgradeRecordedSteps } = await import("@getpaseo/protocol/song-live-browser");
+    const { downgradeRecordedSteps } = await import("@getpaseo/protocol/bot-live-browser");
     expect(
       downgradeRecordedSteps([
         { kind: "scroll", value: "down:600" },

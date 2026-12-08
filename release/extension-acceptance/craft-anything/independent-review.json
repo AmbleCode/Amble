@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "product": "craft-anything",
+  "version": "0.1.0",
+  "archiveSha256": "4352282eaad2618db0dbfed0964861c5b8f57880814c3d555af80be2f056ab95",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": []
+}

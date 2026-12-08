@@ -14,13 +14,12 @@ import type {
   WorkspaceScriptExecutionDetail,
 } from "../../messages.js";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
-import type { ServiceProxySubsystem } from "../../service-proxy.js";
 import type { WorkspaceScriptRuntimeStore } from "../../workspace-script-runtime-store.js";
 import type { ScriptHealthState } from "../../script-health-monitor.js";
 import type {
   PersistedProjectRecord,
-  PersistedWorkspaceRecord,
   ProjectRegistry,
+  PersistedWorkspaceRecord,
   WorkspaceRegistry,
 } from "../../workspace-registry.js";
 import type {
@@ -31,7 +30,9 @@ import {
   buildWorkspaceScriptPayloads,
   readPaseoConfigForProjection,
 } from "../../script-status-projection.js";
+import { closeServiceTunnel, openServiceTunnel, type TunnelManager } from "../../tunnels/index.js";
 import { deriveProjectServiceSlug, deriveProjectSlug } from "../../workspace-git-metadata.js";
+import type { ServiceProxySubsystem } from "../../service-proxy.js";
 import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
 import {
   getScriptConfigs,
@@ -42,13 +43,9 @@ import {
 type WorkspaceScriptsPayload = WorkspaceDescriptorPayload["scripts"];
 
 /**
- * The service-proxy-backed scripts a workspace exposes: build the scripts payload
- * snapshot, publish a script_status_update to every client, and start a script.
- *
- * The workspace descriptor builder, the script-status emission path, and the
- * start-script RPC all funnel through one assembly of buildWorkspaceScriptPayloads'
- * inputs and one "scripts available on this daemon?" guard, instead of duplicating
- * that assembly and guard across the session.
+ * The configured scripts and services a workspace exposes: build the scripts
+ * payload snapshot, publish a script_status_update to every client, and
+ * launch/stop scripts.
  */
 export interface WorkspaceScriptsService {
   buildSnapshot(
@@ -78,21 +75,34 @@ export interface WorkspaceScriptsService {
     requireService?: boolean;
   }): Promise<WorkspaceScriptPayload>;
   keepRunning(input: { workspaceId: string; scriptName: string }): Promise<WorkspaceScriptPayload>;
+  /** Exposes a running service through a tunnel provider; the tunnel closes when the service stops. */
+  openTunnel(input: OpenWorkspaceScriptTunnelInput): Promise<WorkspaceScriptPayload>;
+  closeTunnel(input: { workspaceId: string; scriptName: string }): Promise<WorkspaceScriptPayload>;
   start(request: StartWorkspaceScriptRequest, options?: { requireService: boolean }): Promise<void>;
   dispose(): void;
 }
 
+export interface OpenWorkspaceScriptTunnelInput {
+  workspaceId: string;
+  scriptName: string;
+  providerId: string;
+}
+
 export function createWorkspaceScriptsService(deps: {
-  serviceProxy: ServiceProxySubsystem | null;
   scriptRuntimeStore: WorkspaceScriptRuntimeStore | null;
   terminalManager: TerminalManager | null;
-  workspaceRegistry: Pick<WorkspaceRegistry, "get">;
+  tunnelManager?: Pick<TunnelManager, "getExposure" | "expose" | "close"> | null;
+  /** Amble's service proxy; kept beside Amble's tunnels until the tunnels follow-up. */
+  serviceProxy?: ServiceProxySubsystem | null;
   projectRegistry: Pick<ProjectRegistry, "get">;
+  getDaemonTcpPort?: (() => number | null) | null;
+  serviceProxyPublicBaseUrl?: string | null;
+  workspaceRegistry: Pick<WorkspaceRegistry, "get">;
   workspaceRuntimeStore: Pick<WorkspaceRuntimeStore, "get">;
-  getDaemonTcpPort: (() => number | null) | null;
   getDaemonTcpHost: (() => string | null) | null;
-  serviceProxyPublicBaseUrl: string | null;
-  resolveScriptHealth: ((hostname: string) => ScriptHealthState | null) | null;
+  resolveScriptHealth:
+    | ((workspaceId: string, scriptName: string) => ScriptHealthState | null)
+    | null;
   getGlobalServicePorts: () => Promise<PaseoServicePortAllocation | undefined>;
   logger: pino.Logger;
   emit: (message: SessionOutboundMessage) => void;
@@ -109,15 +119,16 @@ export function createWorkspaceScriptsService(deps: {
   }) => import("../../../features/preview-lifecycle/app-idle/index.js").AppIdleActor;
 }): WorkspaceScriptsService {
   const {
-    serviceProxy,
     scriptRuntimeStore,
     terminalManager,
-    workspaceRegistry,
+    tunnelManager,
+    serviceProxy,
     projectRegistry,
-    workspaceRuntimeStore,
     getDaemonTcpPort,
-    getDaemonTcpHost,
     serviceProxyPublicBaseUrl,
+    workspaceRegistry,
+    workspaceRuntimeStore,
+    getDaemonTcpHost,
     resolveScriptHealth,
     getGlobalServicePorts,
     logger,
@@ -128,17 +139,19 @@ export function createWorkspaceScriptsService(deps: {
   } = deps;
   const verificationLifetime = new AbortController();
 
+  function resolveCurrentBranch(workspace: PersistedWorkspaceRecord): string | null {
+    const snapshot = workspaceRuntimeStore.get(workspace.cwd);
+    return snapshot?.git.currentBranch ?? workspace.branch ?? null;
+  }
+
   function resolveGitMetadata(
     workspace: PersistedWorkspaceRecord,
     project: { projectId: string; rootPath: string } | null,
   ) {
     const snapshot = workspaceRuntimeStore.get(workspace.cwd);
-    const currentBranch = snapshot?.git.currentBranch ?? workspace.branch ?? null;
+    const currentBranch = resolveCurrentBranch(workspace);
     if (project) {
-      return {
-        projectSlug: deriveProjectServiceSlug(project),
-        currentBranch,
-      };
+      return { projectSlug: deriveProjectServiceSlug(project), currentBranch };
     }
     return {
       projectSlug: deriveProjectSlug(
@@ -151,21 +164,27 @@ export function createWorkspaceScriptsService(deps: {
 
   async function buildSnapshot(
     workspace: PersistedWorkspaceRecord,
-    project: PersistedProjectRecord | null = null,
+    project?: PersistedProjectRecord | null,
   ): Promise<WorkspaceScriptsPayload> {
-    if (!serviceProxy || !scriptRuntimeStore) {
+    if (!scriptRuntimeStore) {
       return [];
     }
     const scripts = buildWorkspaceScriptPayloads({
       workspaceId: workspace.workspaceId,
-      workspaceDirectory: workspace.cwd,
       paseoConfig: await readPaseoConfigForProjection(workspace.cwd, logger),
-      serviceProxy,
       runtimeStore: scriptRuntimeStore,
+      tunnelManager,
+      workspaceDirectory: workspace.cwd,
+      serviceProxy,
       daemonPort: getDaemonTcpPort?.() ?? null,
       serviceProxyPublicBaseUrl,
-      gitMetadata: resolveGitMetadata(workspace, project),
-      resolveHealth: resolveScriptHealth ?? undefined,
+      gitMetadata: resolveGitMetadata(
+        workspace,
+        project === undefined ? await projectRegistry.get(workspace.projectId) : project,
+      ),
+      resolveHealth: resolveScriptHealth
+        ? (scriptName) => resolveScriptHealth(workspace.workspaceId, scriptName)
+        : undefined,
     });
     function projectIdleStatus(script: (typeof scripts)[number]) {
       if (script.type !== "service") return script;
@@ -189,10 +208,9 @@ export function createWorkspaceScriptsService(deps: {
     try {
       const workspace = await workspaceRegistry.get(workspaceId);
       if (!workspace) return;
-      const project = await projectRegistry.get(workspace.projectId);
       publishStatusUpdate({
         type: "script_status_update",
-        payload: { workspaceId, scripts: await buildSnapshot(workspace, project) },
+        payload: { workspaceId, scripts: await buildSnapshot(workspace) },
       });
     } catch (error) {
       logger.warn({ err: error, workspaceId }, "Failed to project workspace script status");
@@ -208,14 +226,13 @@ export function createWorkspaceScriptsService(deps: {
   }
 
   function requireAvailable(): {
-    serviceProxy: ServiceProxySubsystem;
     runtimeStore: WorkspaceScriptRuntimeStore;
     terminalManager: TerminalManager;
   } {
-    if (!terminalManager || !serviceProxy || !scriptRuntimeStore) {
+    if (!terminalManager || !scriptRuntimeStore) {
       throw new Error("Workspace scripts are not available on this daemon");
     }
-    return { serviceProxy, runtimeStore: scriptRuntimeStore, terminalManager };
+    return { runtimeStore: scriptRuntimeStore, terminalManager };
   }
 
   async function listExecutions(
@@ -270,8 +287,8 @@ export function createWorkspaceScriptsService(deps: {
             !available.terminalManager.getTerminal(runtime.terminalId)
           )
             return null;
-          const route = available.serviceProxy
-            .getWorkspaceHealthTargets(workspaceId)
+          const route = serviceProxy
+            ?.getWorkspaceHealthTargets(workspaceId)
             .find((entry) => entry.scriptName === script.scriptName);
           return route
             ? { hostname: route.hostname, port: route.port, terminalId: runtime.terminalId }
@@ -298,15 +315,16 @@ export function createWorkspaceScriptsService(deps: {
     const result = await spawnWorkspaceScript({
       repoRoot: workspace.cwd,
       workspaceId: workspace.workspaceId,
-      projectSlug: gitMetadata.projectSlug,
       branchName: gitMetadata.currentBranch,
       scriptName: input.scriptName,
-      daemonPort: getDaemonTcpPort?.() ?? null,
       daemonListenHost: getDaemonTcpHost?.() ?? null,
+      projectSlug: gitMetadata.projectSlug,
+      daemonPort: getDaemonTcpPort?.() ?? null,
       serviceProxyPublicBaseUrl,
-      serviceProxy: available.serviceProxy,
+      serviceProxy,
       runtimeStore: available.runtimeStore,
       terminalManager: available.terminalManager,
+      tunnelManager,
       globalServicePorts,
       logger,
       requireService: input.requireService,
@@ -405,6 +423,7 @@ export function createWorkspaceScriptsService(deps: {
     )
       throw new Error("CONFIGURED_SERVICE_REQUIRED");
     deps.appIdle?.finish(input, runtime.terminalId);
+    await closeServiceTunnel(tunnelManager, input.workspaceId, input.scriptName);
     // The launcher's terminal exit listener owns route removal and runtime state updates.
     await available.terminalManager.killTerminalAndWait(runtime.terminalId);
 
@@ -439,6 +458,71 @@ export function createWorkspaceScriptsService(deps: {
     );
     if (!script) throw new Error("PREVIEW_KEEP_RUNNING_DENIED");
     return script;
+  }
+
+  async function buildScriptPayload(
+    workspace: PersistedWorkspaceRecord,
+    scriptName: string,
+  ): Promise<WorkspaceScriptPayload> {
+    const script = (await buildSnapshot(workspace)).find(
+      (entry) => entry.scriptName === scriptName,
+    );
+    if (!script) {
+      throw new Error(`Script '${scriptName}' did not produce a status record`);
+    }
+    return script;
+  }
+
+  function requireTunnelManager(): Pick<TunnelManager, "expose" | "close"> {
+    if (!tunnelManager) {
+      throw new Error("Tunnel providers are not available on this daemon");
+    }
+    return tunnelManager;
+  }
+
+  async function openTunnel(
+    input: OpenWorkspaceScriptTunnelInput,
+  ): Promise<WorkspaceScriptPayload> {
+    const available = requireAvailable();
+    const tunnels = requireTunnelManager();
+    const workspace = await getWorkspace(input.workspaceId);
+    // Modified by Amble: a tunnel publishes the service, so the workspace automation guard applies.
+    await assertAutomationAllowed(workspace.workspaceId);
+    const runtime = available.runtimeStore.get(input);
+    if (
+      !runtime ||
+      runtime.type !== "service" ||
+      runtime.lifecycle !== "running" ||
+      typeof runtime.port !== "number"
+    ) {
+      throw new Error(`Service '${input.scriptName}' is not running`);
+    }
+    const snapshot = workspaceRuntimeStore.get(workspace.cwd);
+    await openServiceTunnel(tunnels, {
+      workspaceId: workspace.workspaceId,
+      scriptName: input.scriptName,
+      providerId: input.providerId,
+      port: runtime.port,
+      branchName: resolveCurrentBranch(workspace),
+      projectName: deriveProjectSlug(
+        workspace.cwd,
+        snapshot?.git.isGit ? snapshot.git.remoteUrl : null,
+      ),
+    });
+    void emitStatusUpdate(workspace.workspaceId, workspace.cwd);
+    return buildScriptPayload(workspace, input.scriptName);
+  }
+
+  async function closeTunnel(input: {
+    workspaceId: string;
+    scriptName: string;
+  }): Promise<WorkspaceScriptPayload> {
+    const tunnels = requireTunnelManager();
+    const workspace = await getWorkspace(input.workspaceId);
+    await assertAutomationAllowed(workspace.workspaceId);
+    await closeServiceTunnel(tunnels, workspace.workspaceId, input.scriptName);
+    void emitStatusUpdate(workspace.workspaceId, workspace.cwd);
+    return buildScriptPayload(workspace, input.scriptName);
   }
 
   async function start(
@@ -504,6 +588,8 @@ export function createWorkspaceScriptsService(deps: {
     launch,
     stop,
     keepRunning,
+    openTunnel,
+    closeTunnel,
     start,
     dispose: () => verificationLifetime.abort(),
   };

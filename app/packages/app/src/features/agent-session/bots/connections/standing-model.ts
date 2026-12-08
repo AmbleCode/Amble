@@ -1,14 +1,14 @@
 import type {
-  SongConnectionSnapshot,
-  SongConnectionStandingEntry,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionSnapshot,
+  BotConnectionStandingEntry,
+} from "@getpaseo/protocol/bot-connections";
 import { runAuditReference } from "../run-audit/model";
 
 /**
  * Pure presentation model for the Owner's standing approvals list (ADR-0173). The host decides what
  * is listed and enforces Turn off; this only groups, orders and words what the host sent.
  */
-export type StandingEntry = SongConnectionStandingEntry;
+export type StandingEntry = BotConnectionStandingEntry;
 
 export type StandingList =
   | { support: "none" }
@@ -16,7 +16,7 @@ export type StandingList =
   | { support: "listed"; entries: StandingEntry[] };
 
 /** `none` when the host sends no `standing` (an older host, or no standing store): the list is not drawn. */
-export function standingList(snapshot: SongConnectionSnapshot | null): StandingList {
+export function standingList(snapshot: BotConnectionSnapshot | null): StandingList {
   const standing = snapshot?.standing;
   if (!standing) return { support: "none" };
   if (standing.unavailable) return { support: "unavailable" };
@@ -58,4 +58,4 @@ export const standingLastUsed = (entry: StandingEntry): number | null => entry.l
 
 export type StandingFailure = "denied" | "failed";
 export const standingFailure = (code: string | null): StandingFailure =>
-  code === "SONG_CONNECTIONS_DENIED" ? "denied" : "failed";
+  code === "BOT_CONNECTIONS_DENIED" ? "denied" : "failed";

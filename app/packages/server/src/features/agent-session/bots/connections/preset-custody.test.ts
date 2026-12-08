@@ -82,13 +82,13 @@ describe("agent tools cannot add a connection or carry a credential", () => {
         structuredContent?: { code?: string };
       };
       expect(reply.isError, name).toBe(true);
-      expect(reply.structuredContent?.code, name).toMatch(/^SONG_CONNECTIONS_(DENIED|INVALID)$/);
+      expect(reply.structuredContent?.code, name).toMatch(/^BOT_CONNECTIONS_(DENIED|INVALID)$/);
     }
     // A valid request reaches the host's own identity resolution, which says no.
     const reply = (await handlers.get("list_bot_connections")!({}, {})) as {
       structuredContent?: { code?: string };
     };
-    expect(reply.structuredContent?.code).toBe("SONG_CONNECTIONS_DENIED");
+    expect(reply.structuredContent?.code).toBe("BOT_CONNECTIONS_DENIED");
     expect(port.resolveAccess).toHaveBeenCalledWith("agent-1");
   });
 });

@@ -160,7 +160,11 @@ function resolveCanonicalModelId(
 ): string {
   const normalizedModelId = normalizeSelectedModelId(modelId);
   if (!normalizedModelId || !availableModels) return normalizedModelId;
-  return findModelByReference(availableModels, normalizedModelId)?.id ?? "";
+  const model = findModelByReference(availableModels, normalizedModelId);
+  if (model) return model.id;
+  // COMPAT(default-model-id): added in v0.7.2, remove after 2026-12-06.
+  // Older drafts used "default" before providers exposed concrete model IDs.
+  return normalizedModelId === "default" ? resolveDefaultModelId(availableModels) : "";
 }
 
 export function resolveEffectiveModel(
@@ -355,22 +359,16 @@ function resolveModelField(input: {
     isRetiredHostedSelection({ model }) ? "" : normalizeSelectedModelId(model);
   const initialModel = savedModel(initialValues?.model);
   const preferredModel = savedModel(providerPrefs?.model);
-  // COMPAT(default-model-id): added in v0.7.2, remove after 2026-12-06.
-  // Older drafts used "default" before providers exposed concrete model IDs.
-  if ((initialModel || preferredModel) === "default" && availableModels?.length) {
-    return (
-      findModelByReference(availableModels, "default")?.id || resolveDefaultModelId(availableModels)
-    );
-  }
   if (initialModel) {
     return !availableModels
       ? initialModel
       : resolveCanonicalModelId(availableModels, initialModel) || initialModel;
   }
   if (preferredModel) {
-    return !availableModels
+    return !availableModels?.length
       ? preferredModel
-      : resolveCanonicalModelId(availableModels, preferredModel) || preferredModel;
+      : resolveCanonicalModelId(availableModels, preferredModel) ||
+          resolveDefaultModelId(availableModels);
   }
   return "";
 }
@@ -395,8 +393,11 @@ function resolveThinkingOption(input: {
   } = input;
   if (!provider) return "";
   if (userModified) return currentThinkingOptionId;
+  const initialModel = normalizeSelectedModelId(initialValues?.model);
+  const matchesInitialModel =
+    !initialModel || resolveCanonicalModelId(availableModels, initialModel) === modelId;
   const initialThinkingOptionId =
-    typeof initialValues?.thinkingOptionId === "string"
+    matchesInitialModel && typeof initialValues?.thinkingOptionId === "string"
       ? initialValues.thinkingOptionId.trim()
       : "";
   const preferredThinking = resolvePreferredThinkingOptionId({
@@ -427,6 +428,10 @@ export function resolveFormState(
     allowedProviderMap,
   });
 
+  const providerInitialValues =
+    initialValues?.provider && initialValues.provider !== result.provider
+      ? undefined
+      : initialValues;
   const providerDef = result.provider ? allowedProviderMap.get(result.provider) : undefined;
   const providerPrefs = result.provider
     ? preferences?.providerPreferences?.[result.provider]
@@ -436,7 +441,7 @@ export function resolveFormState(
     provider: result.provider,
     userModified: userModified.modeId,
     currentModeId: result.modeId,
-    initialValues,
+    initialValues: providerInitialValues,
     providerDef,
     providerPrefs,
   });
@@ -445,7 +450,7 @@ export function resolveFormState(
     provider: result.provider,
     userModified: userModified.model,
     currentModel: result.model,
-    initialValues,
+    initialValues: providerInitialValues,
     providerPrefs,
     availableModels,
   });
@@ -455,7 +460,7 @@ export function resolveFormState(
     userModified: userModified.thinkingOptionId,
     currentThinkingOptionId: result.thinkingOptionId,
     modelId: result.model,
-    initialValues,
+    initialValues: providerInitialValues,
     providerPrefs,
     availableModels,
   });
@@ -629,9 +634,14 @@ function completeResolution(
     state.form,
     action.allowedProviderMap,
   );
-  const nextState = { ...state, resolution: { status: "completed" } as const };
-  if (!hasFormStateChanged(state.form, resolved)) return nextState;
-  return { ...nextState, form: resolved };
+  const waitingForModels =
+    resolved.provider !== null && action.providerModelsByProvider.get(resolved.provider) === null;
+  const resolution = waitingForModels
+    ? PENDING_AGENT_FORM_RESOLUTION
+    : ({ status: "completed" } as const);
+  const form = hasFormStateChanged(state.form, resolved) ? resolved : state.form;
+  if (form === state.form && resolution.status === state.resolution.status) return state;
+  return { ...state, resolution, form };
 }
 
 function applyProfile(state: AgentFormReducerState, action: ApplyProfileAction) {
@@ -830,22 +840,4 @@ export function resolveAgentForm(
     default:
       throw new Error("unreachable");
   }
-}
-
-/**
- * True when saved settings, a schedule or a draft still name a retired hosted provider or
- * model, so the composer can say once that the default provider is used instead.
- */
-export function hasRetiredHostedReference(input: {
-  initialValues?: FormInitialValues;
-  preferences: FormPreferences | null;
-}): boolean {
-  const { initialValues, preferences } = input;
-  return (
-    isRetiredHostedSelection({ provider: initialValues?.provider, model: initialValues?.model }) ||
-    isRetiredHostedSelection({ provider: preferences?.provider }) ||
-    Object.entries(preferences?.providerPreferences ?? {}).some(([provider, prefs]) =>
-      isRetiredHostedSelection({ provider, model: prefs?.model }),
-    )
-  );
 }

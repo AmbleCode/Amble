@@ -92,7 +92,8 @@ vi.mock("@/desktop/browser/store", () => ({
     },
   },
 }));
-vi.mock("@/stores/workspace-layout-store", () => ({
+vi.mock("@/stores/workspace-layout-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/workspace-layout-store")>()),
   useWorkspaceLayoutStore: {
     getState: () => ({
       layoutByWorkspace: fixture.layouts,

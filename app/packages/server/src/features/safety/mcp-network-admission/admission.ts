@@ -170,7 +170,7 @@ async function resolveNames(
   try {
     return await publicPageWait((resolver ?? defaultResolve)(host, { allFamilies }), signal);
   } catch (error) {
-    if (error instanceof PublicPageError && error.code === "SONG_RESEARCH_CANCELLED")
+    if (error instanceof PublicPageError && error.code === "BOT_RESEARCH_CANCELLED")
       throw new McpNetworkError("MCP_NETWORK_CANCELLED");
     throw error;
   }

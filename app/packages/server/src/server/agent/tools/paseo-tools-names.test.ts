@@ -79,7 +79,15 @@ const AGENT_TOOL_NAMES = [
 ];
 
 const TOP_LEVEL_TOOL_NAMES = AGENT_TOOL_NAMES.filter(
-  (name) => !["app_build_status", "create_agents", "get_multitask_teams"].includes(name),
+  // Heartbeats target the calling agent's conversation; Amble scopes them to agents (v0.19).
+  (name) =>
+    ![
+      "app_build_status",
+      "create_agents",
+      "get_multitask_teams",
+      "create_heartbeat",
+      "delete_heartbeat",
+    ].includes(name),
 );
 
 test("the agent-scoped catalog exposes exactly its known tool names", () => {

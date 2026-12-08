@@ -1,8 +1,8 @@
 // Amble-owned chat RPCs: message reactions and the desktop-control line with Stop.
 // DaemonClient extends this class through AmbleClientRpc.
-import { AmbleClientSettingsSongRpc } from "./rpc-settings-song-tools.js";
+import { AmbleClientSettingsBotRpc } from "./rpc-settings-bot-tools.js";
 
-export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsSongRpc {
+export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc {
   private requireMessageReactions(): void {
     if (this.lastServerInfoMessage?.features?.messageReactions !== true) {
       throw new Error("MESSAGE_REACTION_UNAVAILABLE");

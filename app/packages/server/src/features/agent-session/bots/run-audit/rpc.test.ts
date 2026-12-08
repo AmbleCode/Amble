@@ -14,7 +14,7 @@ afterEach(async () => {
   for (const directory of roots.splice(0)) await rm(directory, { recursive: true, force: true });
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-run-audit-rpc-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-run-audit-rpc-"));
   roots.push(directory);
   const audit = new BotsRunAuditService(new FileBotsRunAuditPersistence(directory));
   for (let i = 0; i < 5; i += 1) {
@@ -53,7 +53,7 @@ test("an export is capped, returns CSV, and is itself audited", async () => {
   const audited = await f.audit.query(owner, { limit: 1 });
   expect(audited[0]).toMatchObject({ action: "audit.export", initiator: { kind: "person" } });
   await expect(f.audit.exportEntries(owner, { limit: 5001 })).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_INVALID",
+    code: "BOT_RUN_AUDIT_INVALID",
   });
 });
 
@@ -61,7 +61,7 @@ test("a denied owner reads nothing and writes no export row", async () => {
   const f = await fixture();
   await expect(
     f.rpc.execute({ ownerAllowed: () => false }, { action: "export", query: {} }),
-  ).rejects.toMatchObject({ code: "SONG_RUN_AUDIT_DENIED" });
+  ).rejects.toMatchObject({ code: "BOT_RUN_AUDIT_DENIED" });
   expect(await f.audit.query(owner, {})).toHaveLength(5);
 });
 
@@ -69,14 +69,14 @@ test("the raw-frame gate checks authority before parsing the payload", () => {
   const sent: unknown[] = [];
   const frame = {
     type: "session",
-    message: { type: "song.run-audit.request", requestId: "r1", request: "junk" },
+    message: { type: "bot.run-audit.request", requestId: "r1", request: "junk" },
   };
   const emit = (message: unknown) => void sent.push(message);
   expect(rejectBotsRunAuditFrame(frame, { ownerAllowed: () => false, emit })).toBe(true);
   expect(rejectBotsRunAuditFrame(frame, { ownerAllowed: () => true, emit })).toBe(true);
   expect(sent).toMatchObject([
-    { payload: { code: "SONG_RUN_AUDIT_DENIED" } },
-    { payload: { code: "SONG_RUN_AUDIT_INVALID" } },
+    { payload: { code: "BOT_RUN_AUDIT_DENIED" } },
+    { payload: { code: "BOT_RUN_AUDIT_INVALID" } },
   ]);
   const valid = {
     ...frame,

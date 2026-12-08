@@ -29,6 +29,7 @@ import {
 import { useBotSettingsPane } from "./use-bot-settings-pane";
 import { BotSettingsSwipeSurface } from "./settings-swipe";
 import { MascotChoiceProvider } from "./mascot-choice";
+import { NotificationAvatarCopies } from "./notification-avatar-copies";
 import { MascotStatusProvider } from "./mascot-status";
 import {
   LookPreferenceProvider,
@@ -845,7 +846,7 @@ export function DotsWorkspace({
           />
         ) : null,
       breadcrumb: destination ? (
-        <Text style={styles.breadcrumb} numberOfLines={1} testID="song-current-title">
+        <Text style={styles.breadcrumb} numberOfLines={1} testID="bot-current-title">
           {roomProject?.name.trim() || t(destination === "bots" ? "Bots" : "Projects")}
         </Text>
       ) : (
@@ -900,6 +901,7 @@ export function DotsWorkspace({
     <MascotChoiceProvider dots={data.dots}>
       <MascotStatusProvider dots={data.dots} chats={data.chats}>
         <PetLibraryHosts />
+        <NotificationAvatarCopies dots={data.dots} ready={ready} />
         <BotsHostLinks repository={dotsRepository} />
         <BotPetHost
           dots={data.dots}
@@ -1023,9 +1025,31 @@ export function DotsWorkspace({
     </MascotChoiceProvider>
   );
   return (
-    <HostBotLookProvider host={lookHost} active={active}>
-      <LookPreferenceProvider preference={lookPreference}>
-        <BotMentionProvider router={mentionRouter}>{content}</BotMentionProvider>
+    <BotLookFrame
+      look={{ host: lookHost, active }}
+      preference={{ preference: lookPreference }}
+      mention={{ router: mentionRouter }}
+    >
+      {content}
+    </BotLookFrame>
+  );
+}
+
+function BotLookFrame({
+  look,
+  preference,
+  mention,
+  children,
+}: {
+  look: Omit<ComponentProps<typeof HostBotLookProvider>, "children">;
+  preference: Omit<ComponentProps<typeof LookPreferenceProvider>, "children">;
+  mention: Omit<ComponentProps<typeof BotMentionProvider>, "children">;
+  children: ReactNode;
+}) {
+  return (
+    <HostBotLookProvider {...look}>
+      <LookPreferenceProvider {...preference}>
+        <BotMentionProvider {...mention}>{children}</BotMentionProvider>
       </LookPreferenceProvider>
     </HostBotLookProvider>
   );
@@ -1356,7 +1380,7 @@ function WorkspaceMain({
     return (
       <View
         style={styles.main}
-        testID="song-restoring"
+        testID="bot-restoring"
         accessibilityRole="progressbar"
         accessibilityLabel={t("Opening conversation…")}
       >
@@ -1506,7 +1530,7 @@ function WorkspaceBreadcrumb({ data }: { data: DotsData }) {
       ? `${space?.name || t("Spaces")} / ${page?.title || t("Pages")}`
       : dotLabel;
   const title = (
-    <Text style={styles.breadcrumb} numberOfLines={1} testID="song-current-title">
+    <Text style={styles.breadcrumb} numberOfLines={1} testID="bot-current-title">
       {label}
     </Text>
   );

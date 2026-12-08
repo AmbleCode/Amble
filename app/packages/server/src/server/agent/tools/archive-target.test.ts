@@ -45,6 +45,7 @@ function fixture(callerAgentId: string | undefined = "child") {
       getAgent: (id: string) => (storedOnly.has(id) ? null : (records.get(id) ?? null)),
       hasInFlightRun: (id: string) => running.has(id),
       archiveAgent,
+      archiveAgentForClient: archiveAgent,
       archiveSnapshot,
       cancelAgentRun,
       clearAgentAttention,

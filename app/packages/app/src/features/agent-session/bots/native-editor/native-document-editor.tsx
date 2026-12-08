@@ -136,7 +136,7 @@ function NativeEditorView({
     if (next.length <= 100000) current.onChange(next);
     else {
       sourceInput.current?.replaceText(current.page.content);
-      current.onNotice("This edit exceeds 100,000 characters. (SONG_EDITOR_TOO_LARGE)");
+      current.onNotice("This edit exceeds 100,000 characters. (BOT_EDITOR_TOO_LARGE)");
     }
   }, []);
   const fail = useCallback(() => setFailed(true), []);
@@ -170,7 +170,7 @@ function NativeEditorView({
           else
             void openExternalUrl(message.href).catch(() => {
               if (alive.current)
-                latest.current.onNotice("The link could not be opened. (SONG_EDITOR_LINK_FAILED)");
+                latest.current.onNotice("The link could not be opened. (BOT_EDITOR_LINK_FAILED)");
             });
           break;
       }
@@ -182,7 +182,7 @@ function NativeEditorView({
       <View style={styles.section}>
         <Text style={styles.muted}>
           Visual editing is unavailable. Markdown source preserves this document.
-          (SONG_EDITOR_UNAVAILABLE)
+          (BOT_EDITOR_UNAVAILABLE)
         </Text>
         <FormTextInput
           ref={sourceInput}
@@ -199,7 +199,7 @@ function NativeEditorView({
     <WebView
       ref={webview}
       source={html}
-      testID="song-native-document-editor"
+      testID="bot-native-document-editor"
       style={webviewStyle}
       // Match all origins so blocked URLs reach our deny callback, never the OS-link fallback.
       originWhitelist={editorOrigins}

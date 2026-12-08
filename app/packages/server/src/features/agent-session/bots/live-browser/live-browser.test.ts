@@ -83,10 +83,10 @@ describe("control state machine", () => {
       }),
     );
     expect(() => s.control.assertBotMayAct("bot1", "observe")).toThrow(
-      "SONG_LIVE_HUMAN_HAS_CONTROL",
+      "BOT_LIVE_HUMAN_HAS_CONTROL",
     );
     await s.control.release("bot1", "dev-1");
-    expect(() => s.control.assertBotMayAct("bot1", "input")).toThrow("SONG_LIVE_SNAPSHOT_REQUIRED");
+    expect(() => s.control.assertBotMayAct("bot1", "input")).toThrow("BOT_LIVE_SNAPSHOT_REQUIRED");
     s.control.assertBotMayAct("bot1", "observe");
     s.control.noteFreshSnapshot("bot1");
     s.control.assertBotMayAct("bot1", "input");
@@ -94,18 +94,18 @@ describe("control state machine", () => {
 
   it("refuses take-over when the audit row cannot be written", async () => {
     const s = setup({ auditFails: true });
-    expect(await codeOf(s.control.take("bot1", "dev-1"))).toBe("SONG_LIVE_AUDIT_UNAVAILABLE");
+    expect(await codeOf(s.control.take("bot1", "dev-1"))).toBe("BOT_LIVE_AUDIT_UNAVAILABLE");
     expect(s.control.get("bot1").holder).toBe("bot");
   });
 
   it("another person cannot take; any Owner can release even if audit fails", async () => {
     const s = setup();
     await s.control.take("bot1", "dev-1");
-    expect(await codeOf(s.control.take("bot1", "dev-2"))).toBe("SONG_LIVE_HELD_BY_OTHER");
+    expect(await codeOf(s.control.take("bot1", "dev-2"))).toBe("BOT_LIVE_HELD_BY_OTHER");
     s.audit.startRun.mockRejectedValueOnce(new Error("x"));
     // Any Owner may hand back, so a hold left on a closed device can be released elsewhere.
     await s.control.release("bot1", "dev-2");
-    expect(await codeOf(s.control.release("bot1", "dev-1"))).toBe("SONG_LIVE_NOT_HOLDER");
+    expect(await codeOf(s.control.release("bot1", "dev-1"))).toBe("BOT_LIVE_NOT_HOLDER");
     expect(s.control.get("bot1").holder).toBe("bot");
   });
 
@@ -130,7 +130,7 @@ describe("control state machine", () => {
     expect(st).toMatchObject({ holder: "bot", recoveryRequired: true });
     expect(st.request).toBeNull();
     expect(() => s.control.assertBotMayAct("bot1", "observe")).toThrow(
-      "SONG_LIVE_RECOVERY_REQUIRED",
+      "BOT_LIVE_RECOVERY_REQUIRED",
     );
     expect(s.saved.at(-1)).toEqual([]);
   });
@@ -140,10 +140,10 @@ describe("control state machine", () => {
     await s.control.init();
     expect(s.control.get("bot9")).toMatchObject({ holder: "bot", recoveryRequired: true });
     expect(() => s.control.assertBotMayAct("bot9", "observe")).toThrow(
-      "SONG_LIVE_RECOVERY_REQUIRED",
+      "BOT_LIVE_RECOVERY_REQUIRED",
     );
     await s.control.acknowledgeRecovery("bot9");
-    expect(() => s.control.assertBotMayAct("bot9", "input")).toThrow("SONG_LIVE_SNAPSHOT_REQUIRED");
+    expect(() => s.control.assertBotMayAct("bot9", "input")).toThrow("BOT_LIVE_SNAPSHOT_REQUIRED");
   });
 });
 
@@ -192,18 +192,16 @@ describe("control gate", () => {
 describe("session service", () => {
   it("checks Owner access before parsing", async () => {
     const s = setup();
-    expect(await codeOf(s.service.screenshot(denied, { junk: 1 }))).toBe("SONG_LIVE_DENIED");
-    expect(await codeOf(s.service.screenshot(owner(), { junk: 1 }))).toBe("SONG_LIVE_INVALID");
-    expect(await codeOf(() => s.service.state(denied, null))).toBe("SONG_LIVE_DENIED");
+    expect(await codeOf(s.service.screenshot(denied, { junk: 1 }))).toBe("BOT_LIVE_DENIED");
+    expect(await codeOf(s.service.screenshot(owner(), { junk: 1 }))).toBe("BOT_LIVE_INVALID");
+    expect(await codeOf(() => s.service.state(denied, null))).toBe("BOT_LIVE_DENIED");
   });
 
   it("passive screenshot needs an active grant", async () => {
     const s = setup();
     expect((await s.service.screenshot(owner(), { botId: "bot1" })).width).toBe(10);
     s.revokeGrant();
-    expect(await codeOf(s.service.screenshot(owner(), { botId: "bot1" }))).toBe(
-      "SONG_LIVE_REVOKED",
-    );
+    expect(await codeOf(s.service.screenshot(owner(), { botId: "bot1" }))).toBe("BOT_LIVE_REVOKED");
   });
 
   it("only the holder's session can pull frames and send input; frames honor ack", async () => {
@@ -211,10 +209,10 @@ describe("session service", () => {
     await s.service.take(owner(), "sess-1", { botId: "bot1" });
     s.handlers().onFrame(frame(7));
     expect(await codeOf(s.service.pullFrame(owner(), "sess-2", { botId: "bot1" }))).toBe(
-      "SONG_LIVE_NOT_HOLDER",
+      "BOT_LIVE_NOT_HOLDER",
     );
     expect(await codeOf(s.service.pullFrame(owner("dev-2"), "sess-1", { botId: "bot1" }))).toBe(
-      "SONG_LIVE_NOT_HOLDER",
+      "BOT_LIVE_NOT_HOLDER",
     );
     expect((await s.service.pullFrame(owner(), "sess-1", { botId: "bot1" }))?.frameId).toBe(7);
     expect(await s.service.pullFrame(owner(), "sess-1", { botId: "bot1" })).toBeNull();
@@ -232,13 +230,13 @@ describe("session service", () => {
     await s.service.input(owner(), "sess-1", { botId: "bot1" }, key);
     expect(s.stream.input).toHaveBeenCalledWith(key);
     expect(await codeOf(s.service.input(owner(), "sess-2", { botId: "bot1" }, key))).toBe(
-      "SONG_LIVE_NOT_HOLDER",
+      "BOT_LIVE_NOT_HOLDER",
     );
     expect(
       await codeOf(
         s.service.input(owner(), "sess-1", { botId: "bot1" }, { type: "mouse", action: "x" }),
       ),
-    ).toBe("SONG_LIVE_INVALID");
+    ).toBe("BOT_LIVE_INVALID");
   });
 
   it("revoke closes the stream, drops late frames and interrupts control", async () => {
@@ -248,7 +246,7 @@ describe("session service", () => {
     expect(s.stream.close).toHaveBeenCalled();
     s.handlers().onFrame(frame(9));
     expect(await codeOf(s.service.pullFrame(owner(), "sess-1", { botId: "bot1" }))).toBe(
-      "SONG_LIVE_NOT_HOLDER",
+      "BOT_LIVE_NOT_HOLDER",
     );
     expect(s.control.get("bot1")).toMatchObject({ holder: "bot", recoveryRequired: true });
   });
@@ -261,7 +259,7 @@ describe("session service", () => {
       await codeOf(
         s.service.input(owner(), "sess-1", { botId: "bot1" }, { type: "text", text: "a" }),
       ),
-    ).toBe("SONG_LIVE_REVOKED");
+    ).toBe("BOT_LIVE_REVOKED");
     expect(s.stream.input).not.toHaveBeenCalled();
     expect(s.stream.close).toHaveBeenCalled();
   });
@@ -287,7 +285,7 @@ describe("session service", () => {
       new Error("no chromium"),
     );
     expect(await codeOf(s.service.take(owner(), "sess-1", { botId: "bot1" }))).toBe(
-      "SONG_LIVE_UNAVAILABLE",
+      "BOT_LIVE_UNAVAILABLE",
     );
     expect(s.control.get("bot1").holder).toBe("bot");
   });

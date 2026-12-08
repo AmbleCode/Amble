@@ -755,7 +755,7 @@ test("a slow server keeps being polled, reports it after 30 seconds and stops on
   expect(onStatus).not.toHaveBeenCalledWith("Still waiting for the server to load up...");
   await vi.advanceTimersByTimeAsync(300_000);
   expect(
-    onStatus.mock.calls.filter(([status]) => /^Still waiting/.test(status as string)),
+    onStatus.mock.calls.filter(([status]) => (status as string).startsWith("Still waiting")),
   ).toHaveLength(1);
   vi.mocked(host.listWorkspaceScripts).mockResolvedValue({
     requestId: "list",

@@ -75,10 +75,16 @@ const GENERIC_FONT_FAMILIES = new Set([
   "fangsong",
 ]);
 
+function hasDisallowedFontCharacter(value: string): boolean {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 0x1f || code === 0x7f || ";{}<>/\\:()".includes(character);
+  });
+}
+
 export function isTerminalFontFamily(value: string): boolean {
   // Family names only. No paths, URLs, CSS declarations or control characters.
-  if (!value.trim() || value.length > 256 || /[\u0000-\u001f\u007f;{}<>/\\:()]/.test(value))
-    return false;
+  if (!value.trim() || value.length > 256 || hasDisallowedFontCharacter(value)) return false;
   const tokens: string[] = [];
   let quote = "",
     start = 0;

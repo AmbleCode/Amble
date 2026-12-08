@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { SongLiveBrowserResult, SongLiveRecorded } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveBrowserResult, BotLiveRecorded } from "@getpaseo/protocol/bot-live-browser";
 import { TeachRecorderControls, type TeachRecorderPort } from "./controls";
 import { BotsTeachSection } from "../knowledge/teach/section";
 import { clearRecordedSteps, readRecordedSteps } from "./model";
@@ -71,10 +71,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const result = (
-  over: Partial<SongLiveBrowserResult> = {},
-  holder = true,
-): SongLiveBrowserResult => ({
+const result = (over: Partial<BotLiveBrowserResult> = {}, holder = true): BotLiveBrowserResult => ({
   state: {
     botId: "bot-1",
     holder: holder ? "human" : "bot",
@@ -88,7 +85,7 @@ const result = (
   frame: null,
   ...over,
 });
-const recorded = (over: Partial<SongLiveRecorded> = {}): SongLiveRecorded => ({
+const recorded = (over: Partial<BotLiveRecorded> = {}): BotLiveRecorded => ({
   steps: [
     { kind: "navigate", url: "https://shop.example/cart", name: "Cart" },
     { kind: "click", role: "button", name: "Place order" },
@@ -241,7 +238,7 @@ test.each(SIZES)(
 test("a failed start says so with its code and records nothing", async () => {
   const recorder = port({
     start: vi.fn(async () => {
-      throw new Error("SONG_LIVE_RECORD_UNAVAILABLE");
+      throw new Error("BOT_LIVE_RECORD_UNAVAILABLE");
     }),
   });
   const { container } = await mount(
@@ -251,7 +248,7 @@ test("a failed start says so with its code and records nothing", async () => {
   );
   await userEvent.click(page.getByRole("button", { name: "Record my steps" }));
   await expect.element(page.getByRole("alert")).toBeVisible();
-  expect(container.textContent).toContain("Nothing was recorded. (SONG_LIVE_RECORD_UNAVAILABLE)");
+  expect(container.textContent).toContain("Nothing was recorded. (BOT_LIVE_RECORD_UNAVAILABLE)");
   expect(readRecordedSteps("bot-1")).toBeNull();
   await shot("record-failed-1440");
 });

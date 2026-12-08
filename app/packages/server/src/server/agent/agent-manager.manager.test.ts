@@ -6,7 +6,7 @@ import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import type { AgentClient, AgentSession, AgentSessionConfig } from "./agent-sdk-types.js";
-import { createAgentDurableTimelineStore } from "./agent-durable-timeline-store.js";
+import { AgentTimeline } from "./timeline/index.js";
 
 async function fixture(
   provider = "claude",
@@ -86,12 +86,12 @@ async function fixture(
     createSession: create,
     resumeSession: resume,
   };
-  const durable = createAgentDurableTimelineStore(path.join(directory, "timeline.sqlite"));
+  const timeline = new AgentTimeline();
   const manager = new AgentManager({
     clients: { [provider]: client },
     providerDefinitions: { [provider]: { enabled: true, applyToolPolicy: (config) => config } },
     registry: storage,
-    durableTimelineStore: durable,
+    timeline,
     logger,
   });
   if (options.nativeTools)
@@ -105,7 +105,7 @@ async function fixture(
     manager.prepareForShutdown();
     if (manager.getAgent(id)) await manager.closeAgent(id);
     await manager.flushForShutdown();
-    durable.close();
+    await timeline.close();
     if (
       path.dirname(directory) !== path.resolve(tmpdir()) ||
       !path.basename(directory).startsWith("amble-manager-core-")
@@ -113,7 +113,7 @@ async function fixture(
       throw new Error("Invalid temporary target");
     await rm(directory, { recursive: true, force: true });
   });
-  return { manager, storage, id, create, resume, durable, directory };
+  return { manager, storage, id, create, resume, timeline, directory };
 }
 
 test.each(["claude", "codex", "opencode", "custom-provider"])(
@@ -185,7 +185,6 @@ test("admitted context keys create fresh Manager native threads while ordinary n
     metadata: { cwd: original.cwd },
   };
   await h.storage.upsert({ ...original, persistence: ordinary });
-  await h.durable.ensureCommittedEpoch(h.id, "retained-epoch");
   const rows = [
     {
       seq: 1,
@@ -198,7 +197,7 @@ test("admitted context keys create fresh Manager native threads while ordinary n
       turnId: "ordinary-turn",
     },
   ];
-  await h.durable.bulkInsert(h.id, rows);
+  await h.timeline.create({ agentId: h.id }, { epoch: "retained-epoch", rows });
   const first = await h.manager.setManagerCoordinatorRole(
     h.id,
     true,
@@ -228,7 +227,9 @@ test("admitted context keys create fresh Manager native threads while ordinary n
     epoch: "retained-epoch",
     sequence: 1,
   });
-  expect(await h.durable.getCommittedRows(h.id)).toEqual(rows);
+  expect((await h.timeline.readRows({ agentId: h.id })).map((row) => row.item)).toEqual([
+    rows[0]!.item,
+  ]);
   const off = await h.manager.setManagerCoordinatorRole(h.id, false, { assertCurrent: () => {} });
   expect(h.resume).toHaveBeenCalledOnce();
   expect(off.persistence?.sessionId).toBe("legacy-ordinary");

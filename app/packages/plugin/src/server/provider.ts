@@ -476,6 +476,11 @@ export type ProviderInput =
       sessionId: string;
       changes: ProviderConfigChanges;
     }
+  /**
+   * Rewind to the supplied `token`. Completing the request (`request.completed`) guarantees the
+   * plugin rewound to that exact point (removing that prompt and everything after it for
+   * `"conversation"` and `"both"`).
+   */
   | {
       type: "session.revert";
       requestId: string;
@@ -1203,7 +1208,7 @@ export const ProviderInputSchema: z.ZodType<ProviderInput> = z.discriminatedUnio
       requestId: idSchema,
       sessionId: idSchema,
     })
-    .strict(),
+    .strip(),
   z
     .object({ type: z.literal("session.interrupt"), requestId: idSchema, sessionId: idSchema })
     .strip(),

@@ -1,8 +1,8 @@
-import { SongRunScheduleSchema, type SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import { BotRunScheduleSchema, type BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { describeCron, validateCron } from "@/utils/schedule-format";
 
 /** A new Bot runs every hour unless the person chooses otherwise (owner decision, ADR-0360). */
-export const DEFAULT_RUN_SCHEDULE: SongRunSchedule = { type: "hourly" };
+export const DEFAULT_RUN_SCHEDULE: BotRunSchedule = { type: "hourly" };
 
 /** The host refuses a Bot schedule that can run more often than this. */
 const FLOOR_MINUTES = 15;
@@ -34,16 +34,16 @@ function runsTooOften(expression: string): boolean {
 }
 
 /** Why a choice cannot be created, or null. The host stays the authority and checks it again. */
-export function runScheduleProblem(schedule: SongRunSchedule): string | null {
+export function runScheduleProblem(schedule: BotRunSchedule): string | null {
   if (schedule.type !== "cron") return null;
   const invalid = validateCron(schedule.expression);
   if (invalid) return invalid;
   if (runsTooOften(schedule.expression)) return "Bots can run at most once every 15 minutes.";
-  return SongRunScheduleSchema.safeParse(schedule).success ? null : "Enter a shorter schedule.";
+  return BotRunScheduleSchema.safeParse(schedule).success ? null : "Enter a shorter schedule.";
 }
 
 /** The choice in words, as shown before a Bot chat is sent. */
-export function runScheduleSummary(schedule: SongRunSchedule): string {
+export function runScheduleSummary(schedule: BotRunSchedule): string {
   if (schedule.type === "off") return "Off";
   if (schedule.type === "hourly") return "Every hour";
   const words =

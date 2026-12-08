@@ -1,9 +1,9 @@
 import {
-  SONG_LIVE_RECORD_MAX_STEPS,
-  SONG_LIVE_SELECTOR_BY,
-  type SongLiveRecordedStep,
-  type SongLiveSelector,
-} from "@getpaseo/protocol/song-live-browser";
+  BOT_LIVE_RECORD_MAX_STEPS,
+  BOT_LIVE_SELECTOR_BY,
+  type BotLiveRecordedStep,
+  type BotLiveSelector,
+} from "@getpaseo/protocol/bot-live-browser";
 import { containsPassphrase, redactSecrets } from "../../../safety/secret-redaction/index.js";
 import {
   SENSITIVE_NAME,
@@ -84,18 +84,18 @@ export function safeDescription(value: unknown, max: number): string {
  * A selector candidate. Selector text comes from attributes the page controls, so it is bounded and
  * dropped when it carries a credential shape. A selector never contains a field value.
  */
-export function safeSelectors(raw: unknown): SongLiveSelector[] | undefined {
+export function safeSelectors(raw: unknown): BotLiveSelector[] | undefined {
   if (!Array.isArray(raw)) return undefined;
-  const out: SongLiveSelector[] = [];
+  const out: BotLiveSelector[] = [];
   for (const entry of raw) {
     if (!entry || typeof entry !== "object") continue;
     const record = entry as { by?: unknown; selector?: unknown };
     if (typeof record.by !== "string" || typeof record.selector !== "string") continue;
-    if (!SONG_LIVE_SELECTOR_BY.includes(record.by as SongLiveSelector["by"])) continue;
+    if (!BOT_LIVE_SELECTOR_BY.includes(record.by as BotLiveSelector["by"])) continue;
     const selector = cleanSelector(record.selector, VALUE_MAX);
     if (!selector || selector.length < 2) continue;
     if (looksCredential(selector)) continue;
-    out.push({ by: record.by as SongLiveSelector["by"], selector });
+    out.push({ by: record.by as BotLiveSelector["by"], selector });
     if (out.length >= 8) break;
   }
   return out.length > 0 ? out : undefined;
@@ -147,10 +147,10 @@ export interface RawEvent {
 
 const KEYS = new Set(["Enter", "Escape", "Tab"]);
 
-function compact(step: SongLiveRecordedStep): SongLiveRecordedStep {
+function compact(step: BotLiveRecordedStep): BotLiveRecordedStep {
   return Object.fromEntries(
     Object.entries(step).filter(([, v]) => v !== undefined && v !== ""),
-  ) as unknown as SongLiveRecordedStep;
+  ) as unknown as BotLiveRecordedStep;
 }
 
 function clickStep(event: RawEvent, sensitive: boolean, role: string | undefined) {
@@ -225,9 +225,9 @@ export function typedValueOf(event: RawEvent): string | null {
  * that contains it is dropped. The value itself is never added to the step.
  */
 export function scrubStepValues(
-  step: SongLiveRecordedStep,
+  step: BotLiveRecordedStep,
   values: readonly string[],
-): SongLiveRecordedStep {
+): BotLiveRecordedStep {
   if (values.length === 0) return step;
   const scrub = (text: string | undefined): string | undefined => {
     if (!text) return text;
@@ -257,7 +257,7 @@ export function scrubStepValues(
 }
 
 /** A scroll distance, relative to where the page was when the step was built. */
-function scrollStep(event: RawEvent): SongLiveRecordedStep | null {
+function scrollStep(event: RawEvent): BotLiveRecordedStep | null {
   const raw = cleanText(event.value, 12);
   if (!/^-?\d{1,6}$/.test(raw)) return null;
   const delta = Number(raw);
@@ -273,7 +273,7 @@ function scrollStep(event: RawEvent): SongLiveRecordedStep | null {
  * One step from one raw page event, or null when nothing may be kept. Never throws: a failure here drops the event.
  * `authPage` drops everything that carries a value.
  */
-export function buildStep(event: RawEvent, authPage: boolean): SongLiveRecordedStep | null {
+export function buildStep(event: RawEvent, authPage: boolean): BotLiveRecordedStep | null {
   try {
     const sensitive = isSensitiveField(event.meta ?? {});
     const role = cleanText(event.role, 40) || undefined;
@@ -289,8 +289,8 @@ export function buildStep(event: RawEvent, authPage: boolean): SongLiveRecordedS
   }
 }
 
-export function stepsBytes(steps: readonly SongLiveRecordedStep[]): number {
+export function stepsBytes(steps: readonly BotLiveRecordedStep[]): number {
   return JSON.stringify(steps).length;
 }
 
-export const MAX_STEPS = SONG_LIVE_RECORD_MAX_STEPS;
+export const MAX_STEPS = BOT_LIVE_RECORD_MAX_STEPS;

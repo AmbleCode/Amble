@@ -13,7 +13,7 @@ afterEach(async () => {
   }
 });
 test("shared definitions survive a new service; malformed saved bytes remain untouched", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-song-sharing-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "amble-bot-sharing-"));
   roots.push(root);
   const persistence = new FileBotsSpecialistsPersistence(root);
   const access = { role: "owner" as const, current: () => true, allowsProject: async () => true };
@@ -33,7 +33,7 @@ test("shared definitions survive a new service; malformed saved bytes remain unt
   const file = path.join(root, "specialists.json");
   await writeFile(file, "{broken");
   await expect(reopened.execute(access, { action: "list" })).rejects.toThrow(
-    "SONG_SPECIALISTS_UNAVAILABLE",
+    "BOT_SPECIALISTS_UNAVAILABLE",
   );
   expect(await readFile(file, "utf8")).toBe("{broken");
 });

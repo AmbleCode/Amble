@@ -60,7 +60,7 @@ export async function refreshBotsChatMetadata(
     input.limit < 1 ||
     input.limit > 512
   )
-    throw Error("SONG_CHAT_SYNC_INVALID");
+    throw Error("BOT_CHAT_SYNC_INVALID");
   const chats = botsRecentChatLinks(input.chats, input.dotId, input.limit).map((chat) =>
     Object.assign({}, chat),
   );
@@ -74,7 +74,7 @@ export async function refreshBotsChatMetadata(
   };
   const check = (chat: DotChat) => {
     if (signal?.aborted || !ports.current(input.dotId, chat))
-      throw Error("SONG_CHAT_SYNC_TARGET_CHANGED");
+      throw Error("BOT_CHAT_SYNC_TARGET_CHANGED");
   };
   const read = async (chat: DotChat) => {
     check(chat);

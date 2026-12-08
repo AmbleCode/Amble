@@ -1,4 +1,4 @@
-# Song backup device-copy import
+# Bot backup device-copy import
 
 Public entry: `index.ts`. `BotsRestorePanel` receives the current repository,
 explicit confirmation and visible-target fence. It can download the current raw

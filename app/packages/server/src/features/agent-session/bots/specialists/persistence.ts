@@ -20,7 +20,7 @@ export class FileBotsSpecialistsPersistence implements BotsSpecialistsPersistenc
       return true;
     } catch (error) {
       if (!create && (error as NodeJS.ErrnoException).code === "ENOENT") return false;
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_UNAVAILABLE");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_UNAVAILABLE");
     }
   }
   async load(): Promise<unknown | null> {
@@ -47,13 +47,13 @@ export class FileBotsSpecialistsPersistence implements BotsSpecialistsPersistenc
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_UNAVAILABLE");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_UNAVAILABLE");
     }
   }
   async save(state: BotsSpecialistsState) {
     const bytes = JSON.stringify(state);
     if (Buffer.byteLength(bytes) > MAX_BYTES)
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_LIMIT");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_LIMIT");
     await this.directoryReady(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);
     try {

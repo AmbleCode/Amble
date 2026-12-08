@@ -408,10 +408,15 @@ function DiagnosticSubSheet({
   );
 }
 
+/** Shown with the code when a model refresh fails; the provider's own output never is. */
+const REFRESH_FAILED_CODE = "PROVIDER_REFRESH_FAILED";
+const REFRESH_FAILED_TEXT = "Couldn't refresh the models. The models found before are kept.";
+
 interface ProviderModalBodyProps {
   discoveredCount: number;
   additionalCount: number;
   providerSnapshotRefreshing: boolean;
+  /** The refresh failure's code, or null. Never the provider's own output. */
   providerErrorMessage: string | null;
   modelsRefreshing: boolean;
   searchActive: boolean;
@@ -530,7 +535,8 @@ function ProviderModalBody(props: ProviderModalBodyProps) {
     return (
       <View style={sheetStyles.emptyState}>
         <AlertTriangle size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
-        <Text style={sheetStyles.mutedText}>{providerErrorMessage}</Text>
+        <Text style={sheetStyles.mutedText}>{t(REFRESH_FAILED_TEXT)}</Text>
+        <Text style={sheetStyles.monoHint}>{providerErrorMessage}</Text>
         <Button variant="default" onPress={onRefresh} disabled={modelsRefreshing}>
           {modelsRefreshing
             ? t("settings.providers.models.retrying")
@@ -555,6 +561,13 @@ function ProviderModalBody(props: ProviderModalBodyProps) {
   }
   return (
     <>
+      {providerErrorMessage ? (
+        <View style={sheetStyles.refreshNotice}>
+          <AlertTriangle size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
+          <Text style={sheetStyles.mutedText}>{t(REFRESH_FAILED_TEXT)}</Text>
+          <Text style={sheetStyles.monoHint}>{providerErrorMessage}</Text>
+        </View>
+      ) : null}
       {filteredDiscovered.length > 0 ? (
         <View style={sheetStyles.section}>
           <SectionHeader
@@ -634,11 +647,30 @@ export function ProviderDiagnosticSheet({
     [config?.providers, provider],
   );
   const providerSnapshotRefreshing = providerEntry?.status === "loading";
+  // One refresh at a time per open sheet and provider. A result that arrives after the sheet
+  // closed, the provider changed or the sheet unmounted belongs to nobody and is dropped.
+  const refreshScope = `${serverId}|${provider}|${visible ? "open" : "closed"}`;
+  const refreshGeneration = useRef(0);
+  const pendingRefresh = useRef<number | null>(null);
+  const [refreshState, setRefreshState] = useState<{
+    scope: string;
+    status: "pending" | "failed";
+  } | null>(null);
+  useEffect(() => {
+    refreshGeneration.current += 1;
+    pendingRefresh.current = null;
+    setRefreshState(null);
+    return () => {
+      refreshGeneration.current += 1;
+      pendingRefresh.current = null;
+    };
+  }, [refreshScope]);
+  const localState = refreshState?.scope === refreshScope ? refreshState.status : null;
   const providerErrorMessage =
-    providerEntry?.status === "error"
-      ? (providerEntry.error ?? t("settings.providers.diagnostic.unknownError"))
+    localState === "failed" || (localState === null && providerEntry?.status === "error")
+      ? REFRESH_FAILED_CODE
       : null;
-  const modelsRefreshing = isRefreshing || providerSnapshotRefreshing;
+  const modelsRefreshing = isRefreshing || providerSnapshotRefreshing || localState === "pending";
 
   const stableDiscoveredRef = useRef<ProviderDiscoveredModelsCache | null>(null);
   const currentModels = providerEntry?.models;
@@ -646,7 +678,8 @@ export function ProviderDiagnosticSheet({
     serverId,
     provider,
     currentModels,
-    providerSnapshotRefreshing,
+    // A failed refresh keeps the models found before, as a refresh in progress does.
+    providerSnapshotRefreshing: providerSnapshotRefreshing || providerEntry?.status === "error",
     previousCache: stableDiscoveredRef.current,
   });
   stableDiscoveredRef.current = nextDiscoveredCache;
@@ -670,8 +703,20 @@ export function ProviderDiagnosticSheet({
   );
 
   const handleRefreshModels = useCallback(() => {
-    void refresh([provider]);
-  }, [provider, refresh]);
+    if (pendingRefresh.current !== null) return;
+    const generation = refreshGeneration.current;
+    pendingRefresh.current = generation;
+    setRefreshState({ scope: refreshScope, status: "pending" });
+    const settle = (status: "pending" | "failed" | null) => {
+      if (refreshGeneration.current !== generation) return;
+      pendingRefresh.current = null;
+      setRefreshState(status ? { scope: refreshScope, status } : null);
+    };
+    refresh([provider]).then(
+      () => settle(null),
+      () => settle("failed"),
+    );
+  }, [provider, refresh, refreshScope]);
 
   const handleOpenAddSheet = useCallback(() => setAddSheetOpen(true), []);
   const handleCloseAddSheet = useCallback(() => setAddSheetOpen(false), []);
@@ -761,6 +806,13 @@ export function ProviderDiagnosticSheet({
 }
 
 const sheetStyles = StyleSheet.create((theme) => ({
+  refreshNotice: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    paddingBottom: theme.spacing[3],
+  },
   mutedText: {
     fontSize: theme.fontSize.base,
     color: theme.colors.foregroundMuted,

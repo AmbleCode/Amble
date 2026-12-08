@@ -30,7 +30,8 @@ export async function withFileLock<T>(
       } catch (inner) {
         if ((inner as NodeJS.ErrnoException).code !== "ENOENT") throw inner;
       }
-      if (Date.now() >= deadline) throw new Error("Timed out waiting for the credential lock.");
+      if (Date.now() >= deadline)
+        throw new Error("Timed out waiting for the credential lock.", { cause: error });
       await new Promise((resolve) => setTimeout(resolve, poll));
     }
   }

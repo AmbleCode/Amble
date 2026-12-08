@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type {
-  SongLiveRecordedStep,
-  SongLiveRecordingSchema,
-  SongLiveRecordedSchema,
-  SongTeachDraft,
-  SongTeachDraftSummary,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveRecordedStep,
+  BotLiveRecordingSchema,
+  BotLiveRecordedSchema,
+  BotTeachDraft,
+  BotTeachDraftSummary,
+} from "@getpaseo/protocol/bot-live-browser";
 import type { z } from "zod";
 import { LiveBrowserError, type LiveBrowserAccess } from "../live-browser/contracts.js";
 import type { LiveBrowserControlState } from "../live-browser/contracts.js";
@@ -24,13 +24,13 @@ import {
   type RawEvent,
 } from "./redaction.js";
 
-export type Recording = z.infer<typeof SongLiveRecordingSchema>;
-export type Recorded = z.infer<typeof SongLiveRecordedSchema>;
+export type Recording = z.infer<typeof BotLiveRecordingSchema>;
+export type Recorded = z.infer<typeof BotLiveRecordedSchema>;
 type EndReason = Recorded["reason"];
 
 /** What `record_stop` returns: the v1-safe recording plus the Owner-only draft summary, when kept. */
 export interface TeachStopResult extends Recorded {
-  draft: SongTeachDraftSummary | null;
+  draft: BotTeachDraftSummary | null;
 }
 
 export const RECORD_POLL_MS = 400;
@@ -58,7 +58,7 @@ interface Session {
   connection: string;
   nonce: string;
   startedAt: number;
-  steps: SongLiveRecordedStep[];
+  steps: BotLiveRecordedStep[];
   truncated: boolean;
   lastUrl: string | null;
   authOrigin: string | null;
@@ -75,7 +75,7 @@ interface Session {
 interface Finished {
   principalId: string;
   recorded: Recorded;
-  draft: SongTeachDraftSummary | null;
+  draft: BotTeachDraftSummary | null;
   draftError: string | null;
   expiresAt: number;
 }
@@ -84,7 +84,7 @@ interface Finished {
  * Teach-by-recording (ADR-0182). One in-memory recording per bot, bound to the Owner who holds take control.
  * Nothing is written to disk or logged. The steps leave only in the reply to the same Owner's `record_stop`,
  * and are then reviewable text in that Owner's own composer. No agent tool, schedule or Bot can start,
- * read or stop a recording: the only entry is the Owner-checked `song.live-browser.request`.
+ * read or stop a recording: the only entry is the Owner-checked `bot.live-browser.request`.
  */
 export class TeachRecorder {
   private readonly sessions = new Map<string, Session>();
@@ -123,11 +123,11 @@ export class TeachRecorder {
     const existing = this.sessions.get(botId);
     if (existing) {
       if (existing.principalId === access.principalId) return;
-      throw new LiveBrowserError("SONG_LIVE_HELD_BY_OTHER");
+      throw new LiveBrowserError("BOT_LIVE_HELD_BY_OTHER");
     }
-    if (!this.ports.supported()) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
+    if (!this.ports.supported()) throw new LiveBrowserError("BOT_LIVE_RECORD_UNAVAILABLE");
     if (!(await this.ports.grantActive(botId).catch(() => false)))
-      throw new LiveBrowserError("SONG_LIVE_REVOKED");
+      throw new LiveBrowserError("BOT_LIVE_REVOKED");
     this.finished.delete(botId);
     const session: Session = {
       botId,
@@ -149,7 +149,7 @@ export class TeachRecorder {
     };
     // The first poll installs the collector. If it cannot, nothing is recorded and the Owner is told.
     const installed = await this.poll(session, "poll");
-    if (!installed) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
+    if (!installed) throw new LiveBrowserError("BOT_LIVE_RECORD_UNAVAILABLE");
     // The hold may have ended while the collector was installed.
     this.assertHolder(access, botId);
     this.sessions.set(botId, session);
@@ -162,26 +162,26 @@ export class TeachRecorder {
     const session = this.sessions.get(botId);
     if (session) {
       if (session.principalId !== access.principalId)
-        throw new LiveBrowserError("SONG_LIVE_NOT_HOLDER");
+        throw new LiveBrowserError("BOT_LIVE_NOT_HOLDER");
       await this.finish(session, "stopped", true);
     }
     const done = this.finished.get(botId);
     if (!done || done.principalId !== access.principalId)
-      throw new LiveBrowserError("SONG_LIVE_NOT_HOLDER");
+      throw new LiveBrowserError("BOT_LIVE_NOT_HOLDER");
     this.finished.delete(botId);
-    if (done.draftError) throw new LiveBrowserError("SONG_TEACH_STORAGE_UNAVAILABLE");
+    if (done.draftError) throw new LiveBrowserError("BOT_TEACH_STORAGE_UNAVAILABLE");
     return { ...done.recorded, draft: done.draft };
   }
 
   /** Owner-only drafts. The live-browser dispatcher has already checked `ownerAllowed()`. */
-  async listDrafts(access: LiveBrowserAccess, botId: string): Promise<SongTeachDraftSummary[]> {
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+  async listDrafts(access: LiveBrowserAccess, botId: string): Promise<BotTeachDraftSummary[]> {
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const drafts = this.ports.drafts;
-    if (!drafts) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
+    if (!drafts) throw new LiveBrowserError("BOT_LIVE_RECORD_UNAVAILABLE");
     try {
       return await drafts.list(access.principalId, botId);
     } catch {
-      throw new LiveBrowserError("SONG_TEACH_STORAGE_UNAVAILABLE");
+      throw new LiveBrowserError("BOT_TEACH_STORAGE_UNAVAILABLE");
     }
   }
 
@@ -189,28 +189,28 @@ export class TeachRecorder {
     access: LiveBrowserAccess,
     botId: string,
     draftId: string,
-  ): Promise<SongTeachDraft> {
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+  ): Promise<BotTeachDraft> {
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const drafts = this.ports.drafts;
-    if (!drafts) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
-    let draft: SongTeachDraft | null;
+    if (!drafts) throw new LiveBrowserError("BOT_LIVE_RECORD_UNAVAILABLE");
+    let draft: BotTeachDraft | null;
     try {
       draft = await drafts.get(access.principalId, botId, draftId);
     } catch {
-      throw new LiveBrowserError("SONG_TEACH_STORAGE_UNAVAILABLE");
+      throw new LiveBrowserError("BOT_TEACH_STORAGE_UNAVAILABLE");
     }
-    if (!draft) throw new LiveBrowserError("SONG_TEACH_DRAFT_NOT_FOUND");
+    if (!draft) throw new LiveBrowserError("BOT_TEACH_DRAFT_NOT_FOUND");
     return draft;
   }
 
   async deleteDraft(access: LiveBrowserAccess, botId: string, draftId: string): Promise<void> {
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const drafts = this.ports.drafts;
-    if (!drafts) throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
+    if (!drafts) throw new LiveBrowserError("BOT_LIVE_RECORD_UNAVAILABLE");
     const removed = await drafts.delete(access.principalId, botId, draftId).catch(() => {
-      throw new LiveBrowserError("SONG_TEACH_DELETE_FAILED");
+      throw new LiveBrowserError("BOT_TEACH_DELETE_FAILED");
     });
-    if (!removed) throw new LiveBrowserError("SONG_TEACH_DRAFT_NOT_FOUND");
+    if (!removed) throw new LiveBrowserError("BOT_TEACH_DRAFT_NOT_FOUND");
   }
 
   /** The Owner is handing control back: take what the page holds first, then end. */
@@ -249,10 +249,10 @@ export class TeachRecorder {
   }
 
   private assertHolder(access: LiveBrowserAccess, botId: string): void {
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const state = this.ports.control.get(botId);
     if (state.holder !== "human" || state.heldBy !== access.principalId)
-      throw new LiveBrowserError("SONG_LIVE_NOT_HOLDER");
+      throw new LiveBrowserError("BOT_LIVE_NOT_HOLDER");
   }
 
   private holdIntact(session: Session): boolean {
@@ -305,7 +305,7 @@ export class TeachRecorder {
     const auth = url ? isAuthPage(url.path, batch.hasPassword) : batch.hasPassword;
     if (batch.dropped > 0) session.truncated = true;
     if (batch.hidden === true) session.leftTab = true;
-    const add = (step: SongLiveRecordedStep | null) => {
+    const add = (step: BotLiveRecordedStep | null) => {
       if (!step) return;
       const previous = session.steps[session.steps.length - 1];
       if (
@@ -393,7 +393,7 @@ export class TeachRecorder {
       truncated: session.truncated,
       reason,
     };
-    let draft: SongTeachDraftSummary | null = null;
+    let draft: BotTeachDraftSummary | null = null;
     let draftError: string | null = null;
     if (this.ports.drafts) {
       try {
@@ -406,7 +406,7 @@ export class TeachRecorder {
         });
       } catch {
         // A storage failure never keeps an unredacted fallback: the steps stay in memory for this Owner.
-        draftError = "SONG_TEACH_STORAGE_UNAVAILABLE";
+        draftError = "BOT_TEACH_STORAGE_UNAVAILABLE";
       }
     }
     this.finished.set(session.botId, {

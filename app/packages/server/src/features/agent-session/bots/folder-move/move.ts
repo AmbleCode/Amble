@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readdir, rename, statfs } from "node:fs/promises";
 import path from "node:path";
 import type { StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
-import { claimBotsFolder } from "../../../../server/session/workspace-provisioning/song-bot-directory.js";
+import { claimBotsFolder } from "../../../../server/session/workspace-provisioning/bot-directory.js";
 import { areEquivalentPaths } from "../../../../utils/path.js";
 import {
   assertCopyMatches,
@@ -75,7 +75,7 @@ const PROGRESS_SAVE_MS = 2000;
 export const MOVE_BACK_REQUEST = "move-back";
 
 const places = (home: string, name: string) => ({
-  earlier: path.join(home, "song", "Chords", name),
+  earlier: path.join(home, "bot", "Chords", name),
   current: path.join(home, "Bots", name),
 });
 const stagingFor = (target: string) =>
@@ -430,7 +430,7 @@ async function recoverInterrupted(run: Run, touched: Set<string>): Promise<void>
 }
 
 async function earlierFolders(home: string): Promise<string[]> {
-  const root = path.join(home, "song", "Chords");
+  const root = path.join(home, "bot", "Chords");
   try {
     const entries = await readdir(root, { withFileTypes: true });
     return entries
@@ -474,7 +474,7 @@ export async function moveBotFolders(options: MoveOptions): Promise<MoveOutcome[
   const touched = new Set<string>();
   await recoverInterrupted(run, touched);
 
-  const request = path.join(run.home, "song", "bot-folders", MOVE_BACK_REQUEST);
+  const request = path.join(run.home, "bot", "bot-folders", MOVE_BACK_REQUEST);
   if (await present(request)) await moveAllBack(run, request, touched);
   else await moveAllForward(run, touched);
 

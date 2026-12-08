@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildAgentForkContextAttachment } from "../../activity-curator.js";
 import { readPiTranscript } from "./transcript.js";
 import { describe, expect, test } from "vitest";
@@ -6,6 +7,7 @@ import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamPiHistory, type PiCapturedUserMessageEntry } from "./history-mapper.js";
 import type { PiAgentMessage } from "./rpc-types.js";
 import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { reloadProviderHistory } from "../../test-utils/provider-history-reload.js";
 
 isolatePaseoHome();
 
@@ -299,6 +301,37 @@ test("replayed Pi images keep their position before the following reply", async 
   ).toEqual(["tool_call", expect.stringContaining("![Image]("), "Image read complete."]);
 });
 
+test("reload picks up a new turn from the transcript", async () => {
+  const records: unknown[] = [{ type: "session", version: 3, id: "session" }];
+  const addTurn = (n: number) => {
+    const parentId = n === 1 ? null : `a${n - 1}`;
+    records.push(
+      { type: "message", id: `u${n}`, parentId, message: { role: "user", content: `q${n}` } },
+      {
+        type: "message",
+        id: `a${n}`,
+        parentId: `u${n}`,
+        message: { role: "assistant", content: [{ type: "text", text: `a${n}` }] },
+      },
+    );
+  };
+  const replay = async () => {
+    const transcript = readPiTranscript(records.map((row) => JSON.stringify(row)).join("\n"));
+    return collectHistory(transcript.messages, transcript.userEntries);
+  };
+  addTurn(1);
+  addTurn(2);
+  const before = await replay();
+  addTurn(3);
+
+  const reload = await reloadProviderHistory(before, await replay());
+
+  expect(reload.result).toBe("appended");
+  expect(
+    reload.items.flatMap((item) => (item.type === "user_message" ? [item.messageId] : [])),
+  ).toEqual(["u1", "u2", "u3"]);
+});
+
 test("replays both sides of compaction with native IDs and isolates rewound branches", async () => {
   const records = [
     { type: "session", version: 3, id: "session" },
@@ -344,6 +377,59 @@ test("replays both sides of compaction with native IDs and isolates rewound bran
       { type: "custom", id: "r2", parentId: "a1", customType: "paseo_rewind" },
     ]).userEntries.map((entry) => entry.id),
   ).toEqual(["u1"]);
+});
+
+test("keeps saved messages when auto-title metadata has no ID", () => {
+  const userMessage = { role: "user", content: "hello" };
+  const rows = [
+    { type: "session", version: 3, id: "session" },
+    { type: "session_info", name: "Automatic title", autoTitle: true },
+    { type: "message", id: "u1", parentId: null, message: userMessage },
+    { type: "session_info", name: "Updated title", autoTitle: true },
+  ];
+
+  const history = readPiTranscript(rows.map((row) => JSON.stringify(row)).join("\n"));
+  expect(history.messages).toEqual([userMessage]);
+  expect(history.userEntries).toEqual([{ id: "u1", text: "hello" }]);
+});
+
+test("replays the active branch rooted at a model change without a parent ID", () => {
+  const userMessage = { role: "user", content: "after reopening" };
+  const rows = [
+    { type: "session", version: 3, id: "session" },
+    {
+      type: "message",
+      id: "old",
+      parentId: null,
+      message: { role: "user", content: "old branch" },
+    },
+    { type: "session_info", name: "Automatic title", autoTitle: true },
+    { type: "model_change", id: "model", provider: "test", modelId: "test-model" },
+    { type: "message", id: "u1", parentId: "model", message: userMessage },
+  ];
+
+  const history = readPiTranscript(rows.map((row) => JSON.stringify(row)).join("\n"));
+  expect(history.messages).toEqual([userMessage]);
+  expect(history.userEntries).toEqual([{ id: "u1", text: "after reopening" }]);
+});
+
+test("replays a message that Pi writes without a parent ID after an ID-less title", () => {
+  const userMessage = { role: "user", content: "after reopening" };
+  const rows = [
+    { type: "session", version: 3, id: "session" },
+    {
+      type: "message",
+      id: "old",
+      parentId: null,
+      message: { role: "user", content: "old branch" },
+    },
+    { type: "session_info", name: "Automatic title", autoTitle: true },
+    { type: "message", id: "u1", message: userMessage },
+  ];
+
+  const history = readPiTranscript(rows.map((row) => JSON.stringify(row)).join("\n"));
+  expect(history.messages).toEqual([userMessage]);
+  expect(history.userEntries).toEqual([{ id: "u1", text: "after reopening" }]);
 });
 
 test("preserves native custom entries and legacy linear messages without inventing native IDs", async () => {

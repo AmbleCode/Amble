@@ -2,7 +2,9 @@
 import React from "react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
+
+void i18n;
 import { clientPreviewInvitationLink } from "../../mobile-viewer/client-preview/invitation";
 import { ownerInvitationLink } from "../../remote-routes/remote-access/owner-invitation";
 import { RelayLinkLandingScreen } from "./landing-screen";

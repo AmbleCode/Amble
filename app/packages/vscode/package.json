@@ -1,7 +1,7 @@
 {
   "name": "amble-studio",
   "displayName": "Amble",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Amble in VS Code: your projects, conversations, Bots, app previews and remote desktop from your own Amble host.",
   "categories": [
     "AI",

@@ -7,6 +7,7 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { botsCheckInsResources } from "@/i18n/resources/bots-check-ins";
+import { usePaneCardStyle } from "../settings/pane-rows";
 import { timeLabel } from "../utility-pages/activity-model";
 import { runFrequencyLabel, type RunFrequencyPreset } from "../bot-dock/run-frequency";
 import {
@@ -86,8 +87,9 @@ export function CheckInsSection({
     [model],
   );
   const busy = model.pending !== null;
+  const cardStyle = usePaneCardStyle(styles.card, styles.plain);
   return (
-    <View style={styles.card} testID="bot-check-ins">
+    <View style={cardStyle} testID="bot-check-ins">
       <Text style={styles.hint}>{tx(t, "hint")}</Text>
       {model.phase === "loading" && <Text style={styles.hint}>{tx(t, "loading")}</Text>}
       {model.phase === "unavailable" && (
@@ -438,6 +440,12 @@ function CheckInForm({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // On the settings pane background: the card's spacing without its border and fill.
+  plain: {
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+  },
   card: {
     gap: theme.spacing[3],
     padding: theme.spacing[3],

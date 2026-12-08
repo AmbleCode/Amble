@@ -49,14 +49,15 @@ function useOverlayAdapters(onSaved: () => void) {
   const [message, setMessage] = useState("");
   const generation = useRef(0);
   useEffect(() => {
-    generation.current++;
+    const bumpGeneration = () => {
+      generation.current += 1;
+    };
+    bumpGeneration();
     setOpen(false);
     setState(null);
     setBusy(false);
     setMessage("");
-    return () => {
-      generation.current++;
-    };
+    return bumpGeneration;
   }, [request]);
   const run = useCallback(
     async (input: OwnerOverlayAdapterRequest) => {

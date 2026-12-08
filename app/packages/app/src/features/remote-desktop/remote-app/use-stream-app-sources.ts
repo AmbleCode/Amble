@@ -25,6 +25,7 @@ export function useStreamAppSources(serverId: string, enabled: boolean, revision
       void activeClient.listStreamApps().then(
         ({ sources }) => {
           if (!disposed && current === request) setState({ serverId, sources, failed: false });
+          return undefined;
         },
         () => {
           if (!disposed && current === request)
@@ -33,6 +34,7 @@ export function useStreamAppSources(serverId: string, enabled: boolean, revision
               sources: previous.serverId === serverId ? previous.sources : null,
               failed: true,
             }));
+          return undefined;
         },
       );
     };

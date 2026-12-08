@@ -91,7 +91,7 @@ function HostSetting({ serverId, field }: { serverId: string; field: Setting }) 
   const definition = settings[field];
   const connected = useHostRuntimeIsConnected(serverId);
   const isolationSupported = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.songBotIsolation === true,
+    (state) => state.sessions[serverId]?.serverInfo?.features?.botIsolation === true,
   );
   const isOwner = useSessionStore(
     (state) =>
@@ -125,7 +125,7 @@ function HostSetting({ serverId, field }: { serverId: string; field: Setting }) 
   const gated = field === "chordsBotsOnOwnComputer";
   if (!gated && typeof config?.[field] !== "boolean") return null;
   if (gated && !config) return null;
-  // COMPAT(songBotIsolation): an older host omits the feature; explain instead of hiding.
+  // COMPAT(botIsolation): an older host omits the feature; explain instead of hiding.
   // Absent value on a supporting host counts as on.
   const unsupported = gated && !isolationSupported;
   const ownerOnly = gated && isolationSupported && !isOwner;

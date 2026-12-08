@@ -9,7 +9,8 @@ import { OpenInFileManagerMenuItem } from "./menu-item";
 
 const localDeviceState = vi.hoisted(() => ({ value: true }));
 
-vi.mock("@/constants/platform", () => ({
+vi.mock("@/constants/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/platform")>()),
   getIsElectron: () => true,
 }));
 

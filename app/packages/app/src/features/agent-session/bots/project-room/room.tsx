@@ -25,7 +25,7 @@ function ProjectAvatar({
       accessibilityLabel={t("Open bot {{name}}", { name })}
       onPress={open}
       style={styles.avatar}
-      testID={`song-project-room-bot-${dotId}`}
+      testID={`bot-project-room-bot-${dotId}`}
     >
       <DotMascot identity={dotId} small />
     </PressHighlight>
@@ -71,9 +71,9 @@ export function BotsProjectRoom({
       ? [coordinatorId]
       : [];
   return (
-    <View style={styles.root} testID="song-project-room">
-      <View style={styles.header} testID="song-project-room-header">
-        <View style={styles.avatars} testID="song-project-room-working">
+    <View style={styles.root} testID="bot-project-room">
+      <View style={styles.header} testID="bot-project-room-header">
+        <View style={styles.avatars} testID="bot-project-room-working">
           {avatarIds.map((id, index) => (
             <View key={id} style={index ? styles.avatarOverlap : undefined}>
               <ProjectAvatar
@@ -88,7 +88,7 @@ export function BotsProjectRoom({
           {project.name.trim() || t("Untitled project")}
         </Text>
         {taskLabel ? (
-          <Text style={styles.task} numberOfLines={1} testID="song-project-room-task">
+          <Text style={styles.task} numberOfLines={1} testID="bot-project-room-task">
             {taskLabel}
           </Text>
         ) : null}

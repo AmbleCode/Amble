@@ -89,8 +89,8 @@ export function createWorktreeRelationshipsService(options: WorktreeRelationship
   const newRevision = options.createRevision ?? randomUUID;
   let tail: Promise<unknown> = Promise.resolve();
 
-  function exclusive<T>(run: () => Promise<T>): Promise<T> {
-    const result = tail.then(run, run);
+  function exclusive<T>(operation: () => Promise<T>): Promise<T> {
+    const result = tail.then(operation, operation);
     tail = result.then(
       () => undefined,
       () => undefined,
@@ -166,7 +166,7 @@ export function createWorktreeRelationshipsService(options: WorktreeRelationship
       revision: project.revision,
       relationships: project.relationships
         .filter((edge) => visible(edge.fromWorkspaceId) && visible(edge.toWorkspaceId))
-        .map((edge) => ({ ...edge }))
+        .map((edge) => Object.assign({}, edge))
         .sort(compareWorktreeRelationships),
       updatedAt: project.updatedAt,
     };

@@ -1,9 +1,9 @@
 import equal from "fast-deep-equal/es6";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { settleDotsData, type DotsData } from "../model";
 import { homeOf, type Owns } from "./ownership";
 
-export const emptyHostDocument = (): SongBotDocument => ({
+export const emptyHostDocument = (): BotDocument => ({
   version: 1,
   bots: [],
   spaces: [],
@@ -26,11 +26,7 @@ function pickKeys(row: object, keys: readonly string[]): Record<string, unknown>
   return Object.fromEntries(Object.entries(row).filter(([key]) => keys.includes(key)));
 }
 /** Re-attach this device's own fields to rows that came from, or were merged with, the computer. */
-function keepDeviceLocal(
-  data: DotsData,
-  bots: SongBotDocument["bots"],
-  chats: SongBotDocument["chats"],
-) {
+function keepDeviceLocal(data: DotsData, bots: BotDocument["bots"], chats: BotDocument["chats"]) {
   const botLocal = new Map(data.dots.map((bot) => [bot.id, pickKeys(bot, DEVICE_LOCAL_BOT_KEYS)]));
   const chatLocal = new Map(
     data.chats.map((chat) => [chat.draftId, pickKeys(chat, DEVICE_LOCAL_CHAT_KEYS)]),
@@ -40,7 +36,7 @@ function keepDeviceLocal(
     chats: chats.map((chat) => ({ ...chat, ...chatLocal.get(chat.draftId) })),
   };
 }
-export function deviceDocument(data: DotsData): SongBotDocument {
+export function deviceDocument(data: DotsData): BotDocument {
   return {
     version: 1,
     bots: data.dots.map((bot) => withoutKeys(bot, DEVICE_LOCAL_BOT_KEYS)),
@@ -54,15 +50,15 @@ export const collections: Rows[] = ["bots", "spaces", "projects", "chats"];
 export const rowId = (row: { id: string } | { draftId: string }) =>
   "id" in row ? row.id : row.draftId;
 export type Tracked = Record<Rows, string[]>;
-export function documentIds(document: SongBotDocument): Tracked {
+export function documentIds(document: BotDocument): Tracked {
   return Object.fromEntries(collections.map((key) => [key, document[key].map(rowId)])) as Tracked;
 }
-type AnyRow = SongBotDocument[Rows][number];
-const fromRows = (pick: (key: Rows) => AnyRow[]): SongBotDocument =>
+type AnyRow = BotDocument[Rows][number];
+const fromRows = (pick: (key: Rows) => AnyRow[]): BotDocument =>
   Object.fromEntries([
     ["version", 1],
     ...collections.map((key) => [key, pick(key)]),
-  ]) as SongBotDocument;
+  ]) as BotDocument;
 const byId = (rows: AnyRow[]) => new Map(rows.map((row) => [rowId(row), row]));
 
 /*
@@ -70,7 +66,7 @@ const byId = (rows: AnyRow[]) => new Map(rows.map((row) => [rowId(row), row]));
  * are merged one by one and keep their places, so order is merged separately: the side that moved a
  * project since the last sync wins, and the computer wins when the device did not.
  */
-type ProjectRow = SongBotDocument["projects"][number];
+type ProjectRow = BotDocument["projects"][number];
 const projectIds = (rows: readonly ProjectRow[]) => rows.map((row) => row.id);
 
 /** Puts the rows named in `order` in that order, in the places they already take between them. */
@@ -95,7 +91,7 @@ function reordered(before: readonly string[], after: readonly string[]): boolean
  * The rows one computer speaks for, taken from each of the given documents. A row is judged by its
  * first appearance, so the order of the documents decides whose version names its computer.
  */
-export function onlyOwned(owns: Owns, documents: SongBotDocument[]): SongBotDocument[] {
+export function onlyOwned(owns: Owns, documents: BotDocument[]): BotDocument[] {
   const ids = new Map(
     collections.map((key) => {
       const judged = new Map<string, boolean>();
@@ -117,10 +113,10 @@ export function onlyOwned(owns: Owns, documents: SongBotDocument[]): SongBotDocu
 export function composeForComputer(input: {
   data: DotsData;
   tracked: Tracked;
-  remote: SongBotDocument;
+  remote: BotDocument;
   serverId: string;
   owns: Owns;
-}): SongBotDocument {
+}): BotDocument {
   const { tracked, remote, serverId, owns } = input;
   const local = deviceDocument(input.data);
   return acceptableToComputer(
@@ -156,10 +152,10 @@ export function composeForComputer(input: {
  */
 export function withLingeringRows(
   data: DotsData,
-  base: SongBotDocument,
+  base: BotDocument,
   tracked: Tracked,
   serverId: string,
-): SongBotDocument {
+): BotDocument {
   const local = deviceDocument(data);
   return fromRows((key) => {
     const known = byId(base[key]);
@@ -179,7 +175,7 @@ export function withLingeringRows(
  * have, or a chat for a missing Bot. Drop only those references from what is sent; the device copy
  * keeps them, and no access is ever added.
  */
-export function acceptableToComputer(document: SongBotDocument): SongBotDocument {
+export function acceptableToComputer(document: BotDocument): BotDocument {
   const spaces = new Set(document.spaces.map((space) => space.id));
   const bots = document.bots.map((bot) => {
     let spaceId = bot.spaceId !== null && spaces.has(bot.spaceId) ? bot.spaceId : null;
@@ -208,8 +204,8 @@ export function acceptableToComputer(document: SongBotDocument): SongBotDocument
 /** Three-way row merge. Concurrent edits never replace a device row silently. */
 export function mergeHostDocument(
   data: DotsData,
-  base: SongBotDocument,
-  remote: SongBotDocument,
+  base: BotDocument,
+  remote: BotDocument,
 ): DotsData | null {
   const local = deviceDocument(data);
   const merged = { ...local };
@@ -251,8 +247,8 @@ export function mergeHostDocument(
 /** Explicit conflict resolution still retains device-only rows and every task/page body. */
 export function resolveHostDocument(
   data: DotsData,
-  base: SongBotDocument,
-  remote: SongBotDocument,
+  base: BotDocument,
+  remote: BotDocument,
   tracked: Tracked,
   device: boolean,
 ): DotsData {
@@ -287,8 +283,8 @@ export function resolveHostDocument(
  */
 export function rebaseHostDocument(
   data: DotsData,
-  base: SongBotDocument,
-  remote: SongBotDocument,
+  base: BotDocument,
+  remote: BotDocument,
 ): DotsData {
   const local = deviceDocument(data);
   const merged = { ...local };

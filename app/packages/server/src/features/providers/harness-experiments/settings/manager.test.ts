@@ -21,7 +21,8 @@ function deferred() {
   });
   return { promise, resolve };
 }
-async function fixture(provider = "amble-ai", managedRemote = false) {
+// Harness experiments run only on a managed remote model runtime; hosted Amble AI was removed.
+async function fixture(provider = "remote-managed", managedRemote = provider === "remote-managed") {
   const id = randomUUID();
   const listeners = new Set<(event: AgentStreamEvent) => void>();
   const capabilities = {
@@ -129,7 +130,7 @@ test("real manager resolves current foreground admission once and sends only the
   }
 });
 test("missing, automatic, restored and native-provider admissions remain baseline even with a forged direct binding", async () => {
-  for (const provider of ["amble-ai", "codex", "remote-native-opencode"]) {
+  for (const provider of ["remote-managed", "codex", "remote-native-opencode"]) {
     const f = await fixture(provider);
     const bound = binding();
     const resolve = vi.fn(async () => bound);
@@ -145,7 +146,7 @@ test("missing, automatic, restored and native-provider admissions remain baselin
         expect(options?.harnessExperiment).toBeUndefined();
         expect(options?.resolveHarnessExperiment).toBeUndefined();
       }
-      if (provider !== "amble-ai") {
+      if (provider !== "remote-managed") {
         await f.manager.runAgent(f.agent.id, "native unsupported", {
           resolveHarnessExperiment: resolve,
         });
@@ -209,7 +210,7 @@ test("unregistered WorkBuddy runtime is denied before dispatch with enabled Harn
     },
     getProject: async (id) => (id === "p" ? {} : null),
   });
-  const f = await fixture("amble-ai");
+  const f = await fixture("remote-managed");
   const bind = vi.spyOn(service, "bind");
   const resolve = vi.fn(() => service.bind("owner", "p", authority));
   const propose = vi.fn(async () => ({
@@ -222,7 +223,7 @@ test("unregistered WorkBuddy runtime is denied before dispatch with enabled Harn
     expect(admittedBinding.harness).toBe("harness2");
     const runtime = new HarnessEvidenceAdaptation(
       admittedBinding,
-      "amble-ai",
+      "remote-managed",
       "selected-model",
       new AbortController().signal,
       "Find retainKey",

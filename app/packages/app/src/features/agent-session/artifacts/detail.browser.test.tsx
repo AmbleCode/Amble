@@ -7,7 +7,7 @@ import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifa
 import { ArtifactDetail } from "./detail";
 import type { ArtifactsPorts } from "./client";
 
-const fixture = { theme: "dark" as "dark" | "light" };
+const fixture = vi.hoisted(() => ({ theme: "dark" as "dark" | "light" }));
 
 // Loads the catalogs so the actions render their translated labels, not raw keys.
 void i18n;

@@ -152,17 +152,17 @@ describe("Teach a Bot host guards", () => {
       "key sk-abcdefghijklmnop1234",
       "token: eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0NTY.abcdef",
     ])
-      await expect(f.teach(`s-${secret.length}`, secret)).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
+      await expect(f.teach(`s-${secret.length}`, secret)).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
     // A secret hidden in the title, query, limitations or a source is refused too.
     await expect(f.teach("s-title", "fine", { title: "api_key=abcdefghijklmnop" })).rejects.toThrow(
-      "SONG_KNOWLEDGE_INVALID",
+      "BOT_KNOWLEDGE_INVALID",
     );
     await expect(
       f.teach("s-query", "fine", { query: `${TEACH_CAPTURE_MARKER}token=abcdefghijkl` }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
+    ).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
     await expect(
       f.teach("s-limit", "fine", { limitations: ["password: swordfishswordfish"] }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
+    ).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
     expect(JSON.stringify(await f.snapshot())).toBe(before);
     expect(proposal.type).toBe("proposal");
   });
@@ -172,11 +172,11 @@ describe("Teach a Bot host guards", () => {
     const made = await f.capture();
     const before = JSON.stringify(await f.snapshot());
     await expect(f.propose(made.id, "p1", "Log in with password=hunter2hunter2")).rejects.toThrow(
-      "SONG_KNOWLEDGE_INVALID",
+      "BOT_KNOWLEDGE_INVALID",
     );
     await expect(
       f.propose(made.id, "p2", "Fine content", "memory", "Bearer abcdefghijklmnopqrstuvwx"),
-    ).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
+    ).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
     expect(JSON.stringify(await f.snapshot())).toBe(before);
     expect((await f.snapshot()).proposals).toEqual([]);
     expect((await f.snapshot()).memories).toEqual([]);
@@ -186,7 +186,7 @@ describe("Teach a Bot host guards", () => {
     const f = await fixture();
     const before = JSON.stringify(await f.snapshot());
     await expect(f.teach("long", "x".repeat(TEACH_BRIEF_MAX + 1))).rejects.toThrow(
-      "SONG_KNOWLEDGE_INVALID",
+      "BOT_KNOWLEDGE_INVALID",
     );
     expect(JSON.stringify(await f.snapshot())).toBe(before);
     const ok = await f.teach("edge", "x".repeat(TEACH_BRIEF_MAX));
@@ -201,7 +201,7 @@ describe("Teach a Bot host guards", () => {
         "proposal",
       );
     await expect(f.propose(made.id, "over", "Distinct guidance over")).rejects.toThrow(
-      "SONG_KNOWLEDGE_LIMIT",
+      "BOT_KNOWLEDGE_LIMIT",
     );
     expect((await f.propose(made.id, "p0", "Distinct guidance 0")).type).toBe("proposal");
     expect((await f.snapshot()).proposals).toHaveLength(LEARNING_RUN_PROPOSAL_CAP);
@@ -211,7 +211,7 @@ describe("Teach a Bot host guards", () => {
     }
     f.advance(LEARNING_RUN_WINDOW_MS);
     await expect(f.propose(made.id, "extra", "One more guidance")).rejects.toThrow(
-      "SONG_KNOWLEDGE_LIMIT",
+      "BOT_KNOWLEDGE_LIMIT",
     );
   });
 
@@ -234,7 +234,7 @@ describe("Teach a Bot host guards", () => {
     });
     const before = JSON.stringify(await f.snapshot());
     await expect(f.propose(made.id, "c", "Always say   THANKS")).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
     expect(JSON.stringify(await f.snapshot())).toBe(before);
   });
@@ -253,9 +253,9 @@ describe("Teach a Bot host guards", () => {
         decision: "approve",
       });
     // The Bot that proposed it, standing in for an unattended (scheduled) run of that Bot.
-    await expect(decide(f.access("bot"))).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
-    await expect(decide(f.access("someone-else"))).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
-    await expect(decide(f.viewer)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(decide(f.access("bot"))).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+    await expect(decide(f.access("someone-else"))).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+    await expect(decide(f.viewer)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     const after = await f.snapshot();
     expect(after.proposals[0]?.decision).toBe("pending");
     expect(after.memories).toEqual([]);
@@ -266,10 +266,10 @@ describe("Teach a Bot host guards", () => {
     const made = await f.capture();
     await expect(
       f.service.execute(f.viewer, { action: "snapshot", agentId: "bot" }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await expect(
       f.service.execute(f.viewer, { action: "read_capture", agentId: "bot", captureId: made.id }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     // A Bot cannot archive its own teaching into the shared archive either; only the Owner can.
     await expect(
       f.service.execute(f.access("bot"), {
@@ -278,7 +278,7 @@ describe("Teach a Bot host guards", () => {
         captureId: made.id,
         archived: true,
       }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     expect((await f.snapshot()).archive).toEqual([]);
   });
 
@@ -304,7 +304,7 @@ describe("Teach a Bot host guards", () => {
         "proposal",
       );
     await expect(f.propose(own.capture.id, "over", "Own guidance over")).rejects.toThrow(
-      "SONG_KNOWLEDGE_LIMIT",
+      "BOT_KNOWLEDGE_LIMIT",
     );
   });
 });

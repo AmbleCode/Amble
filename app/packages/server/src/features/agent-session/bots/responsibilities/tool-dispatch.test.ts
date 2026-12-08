@@ -47,7 +47,7 @@ test.each([
 ])("an active wake cannot dispatch %s outside its frozen budget", async (name) => {
   const f = fixture(true);
   await expect(f.dispatch(name, { agentId: "canonical-agent" })).rejects.toThrow(
-    "SONG_RESPONSIBILITY_DENIED",
+    "BOT_RESPONSIBILITY_DENIED",
   );
   expect(f.handler).not.toHaveBeenCalled();
 });
@@ -72,7 +72,7 @@ test.each([
 });
 test("recognized revoked wake is never treated as an ordinary turn", async () => {
   const f = fixture(false);
-  f.monitorContext.mockRejectedValue(new Error("SONG_RESPONSIBILITY_STALE"));
+  f.monitorContext.mockRejectedValue(new Error("BOT_RESPONSIBILITY_STALE"));
   await expect(f.dispatch("create_heartbeat")).rejects.toThrow("STALE");
   expect(f.handler).not.toHaveBeenCalled();
 });

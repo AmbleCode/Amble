@@ -37,7 +37,7 @@ import {
   type Page,
   type Space,
 } from "./model";
-import type { SongPageReview } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
 import { DocumentEditor, supportsVisualEditor } from "./document-editor";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { useChordsStyles } from "./styles";
@@ -233,7 +233,7 @@ export function SpaceLibrary({
     [space.id, space.name],
   );
   const pluginScope = useChordsScope(space.hostBinding?.serverId ?? null, pluginSelection);
-  const [reviews, setReviews] = useState<readonly SongPageReview[] | null>(null);
+  const [reviews, setReviews] = useState<readonly BotPageReview[] | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [notice, setNotice] = useState("");
   const pages = useMemo(
@@ -284,7 +284,7 @@ export function SpaceLibrary({
     [actions, space.id, t],
   );
   const decide = useCallback(
-    async (review: SongPageReview, decision: "approve" | "decline") => {
+    async (review: BotPageReview, decision: "approve" | "decline") => {
       setReviewing(true);
       try {
         const next = await actions.decideReview!(space.hostBinding!, review, decision);
@@ -512,7 +512,7 @@ export function SpaceLibrary({
   );
 }
 
-function reviewStatusLabel(review: SongPageReview) {
+function reviewStatusLabel(review: BotPageReview) {
   if (review.decision === "pending") return "Awaiting review";
   if (review.decision === "approved")
     return review.deleted ? "Saved page was deleted" : "Saved to computer Space";

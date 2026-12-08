@@ -39,7 +39,7 @@ import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-moda
 import { ComboboxItem } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
-import { HostStatusDotSlot } from "@/components/hosts/host-picker";
+import { HostStatusIcon } from "@/hosts/host-status-icon";
 import { createControlGeometry, type ControlSize } from "@/components/ui/control-geometry";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
@@ -420,13 +420,13 @@ function OpenScheduleFormSheet({
   const validateSelectedAgentTarget = useCallback(async () => {
     if (initialAgentTarget && state.selectedAgentId === initialAgentTarget.agentId) {
       if (state.selectedServerId !== initialAgentTarget.serverId)
-        throw new Error("SONG_SCHEDULE_TARGET_CHANGED");
+        throw new Error("BOT_SCHEDULE_TARGET_CHANGED");
       const runtime = getHostRuntimeStore();
       const client = runtime.getClient(initialAgentTarget.serverId);
       if (!client || !isHostRuntimeConnected(runtime.getSnapshot(initialAgentTarget.serverId)))
-        throw new Error("SONG_SCHEDULE_HOST_UNAVAILABLE");
+        throw new Error("BOT_SCHEDULE_HOST_UNAVAILABLE");
       await validateInitialAgentTarget?.();
-      if (model.getState() !== state) throw new Error("SONG_SCHEDULE_DRAFT_CHANGED");
+      if (model.getState() !== state) throw new Error("BOT_SCHEDULE_DRAFT_CHANGED");
       const resolved = await client.fetchAgent({
         agentId: initialAgentTarget.agentId,
         timeout: 10000,
@@ -438,7 +438,7 @@ function OpenScheduleFormSheet({
         runtime.getClient(initialAgentTarget.serverId) !== client ||
         !isHostRuntimeConnected(runtime.getSnapshot(initialAgentTarget.serverId))
       )
-        throw new Error("SONG_SCHEDULE_TARGET_CHANGED");
+        throw new Error("BOT_SCHEDULE_TARGET_CHANGED");
       await validateInitialAgentTarget?.();
     }
   }, [initialAgentTarget, state, model, validateInitialAgentTarget]);
@@ -471,7 +471,7 @@ function OpenScheduleFormSheet({
     if (initialAgentTarget && state.selectedAgentId === initialAgentTarget.agentId)
       await validateSelectedAgentTarget();
     if (initialAgentTarget && model.getState() !== state)
-      throw new Error("SONG_SCHEDULE_DRAFT_CHANGED");
+      throw new Error("BOT_SCHEDULE_DRAFT_CHANGED");
     try {
       await createSchedule({
         ...buildSchedulePromptSubmission(state),
@@ -582,7 +582,7 @@ function OpenScheduleFormSheet({
   const blocker = scheduleFormBlocker(state);
   const footerNote =
     (uncertainCreation
-      ? "The schedule result is uncertain. Open Scheduled & activity before creating another schedule. (SONG_SCHEDULE_OUTCOME_UNKNOWN)"
+      ? "The schedule result is uncertain. Open Scheduled & activity before creating another schedule. (BOT_SCHEDULE_OUTCOME_UNKNOWN)"
       : null) ??
     timeError ??
     cadenceError ??
@@ -1065,6 +1065,13 @@ function ScheduleTargetFields({
     (input: SelectFieldRenderOptionInput<string>) => <ThinkingOptionItem {...input} />,
     [],
   );
+  const hostTriggerLeading = useMemo(
+    () =>
+      state.selectedServerId ? (
+        <HostStatusIcon serverId={state.selectedServerId} size="md" backdrop="surface2" />
+      ) : null,
+    [state.selectedServerId],
+  );
   const modelTriggerLeading = useMemo(
     () => <ProviderGlyph provider={state.selectedProvider} serverId={state.selectedServerId} />,
     [state.selectedProvider, state.selectedServerId],
@@ -1120,6 +1127,7 @@ function ScheduleTargetFields({
           searchable={false}
           title="Host"
           size={controlSize}
+          triggerLeading={hostTriggerLeading}
           triggerTestID="schedule-host-trigger"
           renderOption={renderHostOption}
         />
@@ -1563,7 +1571,16 @@ function HostOptionItem({
   active,
   onPress,
 }: SelectFieldRenderOptionInput<string>): ReactElement {
-  const leadingSlot = useMemo(() => <HostStatusDotSlot serverId={option.value} />, [option.value]);
+  const leadingSlot = useMemo(
+    () => (
+      <HostStatusIcon
+        serverId={option.value}
+        size="md"
+        backdrop={active ? "surface1" : "surface0"}
+      />
+    ),
+    [active, option.value],
+  );
 
   return (
     <ComboboxItem

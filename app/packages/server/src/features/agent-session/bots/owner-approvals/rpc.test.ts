@@ -24,7 +24,7 @@ const prepare = (service: OwnerApprovalService) =>
     stamp: "s",
   });
 
-describe("song owner approvals rpc", () => {
+describe("bot owner approvals rpc", () => {
   it("lists pending rows without the preparing agent id or stamp", async () => {
     const { service, rpc } = setup();
     await prepare(service);
@@ -48,7 +48,7 @@ describe("song owner approvals rpc", () => {
         { ownerAllowed: () => false },
         { action: "decide", approvalId: record.id, decision: "approve" },
       ),
-    ).rejects.toThrow("SONG_OWNER_APPROVAL_DENIED");
+    ).rejects.toThrow("BOT_OWNER_APPROVAL_DENIED");
     expect(applied).toEqual([]);
     const result = await rpc.execute(
       { ownerAllowed: () => true },
@@ -65,6 +65,6 @@ describe("song owner approvals rpc", () => {
         { ownerAllowed: () => true },
         { action: "decide", approvalId: "nope", decision: "decline" },
       ),
-    ).rejects.toThrow("SONG_OWNER_APPROVAL_NOT_FOUND");
+    ).rejects.toThrow("BOT_OWNER_APPROVAL_NOT_FOUND");
   });
 });

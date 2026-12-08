@@ -129,9 +129,10 @@ describe("HostRemoteAccessPolicy", () => {
       '[data-testid="host-remote-access-enabled-desktopControl"]',
     );
     await act(async () => toggle?.click());
-    // Control keeps the role it inherited from the saved viewing grant; only the switch changes.
+    // Control inherits the saved viewing grant; its retired Developer threshold is written as
+    // Owner, as every save does, and the stored viewing rule itself is left alone.
     expect(fixture.patch).toHaveBeenLastCalledWith({
-      features: { remoteAccess: { desktopControl: { enabled: false, minimumRole: "developer" } } },
+      features: { remoteAccess: { desktopControl: { enabled: false, minimumRole: "owner" } } },
     });
     expect(fixture.config.features.remoteAccess?.desktop).toEqual({
       enabled: true,

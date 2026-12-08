@@ -67,8 +67,9 @@ export function createManagerPeerTarget(ports: {
     authority: ManagerAuthority,
   ): Promise<void>;
 }) {
-  const reads = new Map<string, { assertCurrent(): void; digest: string }>();
-  const reviewGuards = new Map<string, () => void>();
+  const reads = new Map<string, { assertCurrent(): void | Promise<void>; digest: string }>();
+  // Guards can queue a settled timeline read, so a guard may be async; callers await it.
+  const reviewGuards = new Map<string, () => void | Promise<void>>();
   const original = (grant: ManagerPeerGrant, requestId: string): ManagerAuthority => {
     const ref = grant.receipt.targetPrincipal;
     const authority = captureManagerAuthority(ports.authority, {
@@ -443,21 +444,21 @@ export function createManagerPeerTarget(ports: {
           inspectionDigest: packet.inspection.inspectionDigest,
           sourceDigests: packet.inspection.sourceDigests,
         };
-        assertRead = () => {
+        assertRead = async () => {
           taskCurrent(grant, packet.coreTask, authority);
           const guard = reviewGuards.get(payload.attemptId);
           if (!guard) throw new ManagerPeerError("MANAGER_PEER_REVOKED");
-          guard();
+          await guard();
         };
       }
     } else throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
     peer.assertCurrent();
-    assertRead();
+    await assertRead();
     reads.set(peer.reservationId, {
       digest: managerPeerDigest(evidence),
-      assertCurrent() {
+      async assertCurrent() {
         peer.assertCurrent();
-        assertRead();
+        await assertRead();
       },
     });
     return evidence;
@@ -511,16 +512,19 @@ export function createManagerPeerTarget(ports: {
       )
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
     }
-    const assertCurrent = () => {
+    const assertCurrent = async () => {
       taskCurrent(grant, actual.task, authority);
       peer.assertCurrent();
+      // Queued read: settle first, then read, so no publication can overtake an earlier write.
+      await ports.agents.awaitTimelineSettled(witness.agentId);
       const current = ports.agents.getAgent(witness.agentId);
-      const cursor = ports.agents.fetchTimeline(witness.agentId);
+      const cursor = await ports.agents.getTimelineHead(witness.agentId);
       if (
         managerPeerDigest(managerConversationBinding(current?.persistence)) !==
           managerPeerDigest(witness.conversation) ||
+        !cursor ||
         cursor.epoch !== native.epoch ||
-        cursor.window.nextSeq - 1 !== native.sequence
+        cursor.seq !== native.sequence
       )
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
       for (const output of dispatch.sourceTask.deliverables.filter(
@@ -545,7 +549,7 @@ export function createManagerPeerTarget(ports: {
         ports.host().assertNativeSourceCurrent(source, evidence, authority);
       }
     };
-    assertCurrent();
+    await assertCurrent();
     reviewGuards.set(attemptId, assertCurrent);
     return ManagerPeerEvidencePacketSchema.parse({
       version: 1,
@@ -735,11 +739,11 @@ export function createManagerPeerTarget(ports: {
           observedAt: Date.now(),
           ...(packet ? { evidence: packet } : {}),
         },
-        assertCurrent() {
+        async assertCurrent() {
           taskCurrent(grant, record.task, authority);
           outputsCurrent(record.task, authority);
-          if (executionReview) executionReview.assertCurrent();
-          else if (packet) reviewGuards.get(packet.inspection.attemptId)!();
+          if (executionReview) await executionReview.assertCurrent();
+          else if (packet) await reviewGuards.get(packet.inspection.attemptId)!();
         },
       };
     },

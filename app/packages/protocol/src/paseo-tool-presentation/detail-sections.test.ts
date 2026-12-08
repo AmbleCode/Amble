@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -169,19 +170,26 @@ describe("published Paseo tool-call detail entry", () => {
         path.join(fixture, "node_modules"),
         "junction",
       );
-      execFileSync(
-        process.execPath,
-        [
-          compiler,
-          "-p",
-          path.join(packageRoot, "tsconfig.json"),
-          "--outDir",
-          path.join(fixture, "dist"),
-          "--incremental",
-          "false",
-        ],
-        { stdio: "pipe" },
+      // The package's own compiler options, built only from the two entries the consumer imports.
+      // Building every protocol module, generated validators included, takes most of the budget.
+      const build = path.join(fixture, "tsconfig.json");
+      writeFileSync(
+        build,
+        JSON.stringify({
+          extends: path.join(packageRoot, "tsconfig.json"),
+          compilerOptions: {
+            rootDir: path.join(packageRoot, "src"),
+            outDir: path.join(fixture, "dist"),
+            incremental: false,
+          },
+          files: [
+            path.join(packageRoot, "src/paseo-tool-call-detail.ts"),
+            path.join(packageRoot, "src/paseo-tool-presentation/index.ts"),
+          ],
+          include: [],
+        }),
       );
+      execFileSync(process.execPath, [compiler, "-p", build], { stdio: "pipe" });
       writeFileSync(
         path.join(fixture, "consumer.mts"),
         `

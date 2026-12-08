@@ -1,12 +1,12 @@
 import {
-  SongResponsibilitySchema,
-  type SongResponsibility,
-  type SongResponsibilitiesResult,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitySchema,
+  type BotResponsibility,
+  type BotResponsibilitiesResult,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { StoredResponsibility } from "./contracts.js";
 import { canonical, hash } from "./digest.js";
 import { sourceRulePolicyDigest } from "./source-rules.js";
-export const publicRecord = (record: StoredResponsibility): SongResponsibility => {
+export const publicRecord = (record: StoredResponsibility): BotResponsibility => {
   const {
     authority: _authority,
     pendingNextWakeAt: _next,
@@ -16,13 +16,13 @@ export const publicRecord = (record: StoredResponsibility): SongResponsibility =
     sourceRuleState: _ruleState,
     ...value
   } = record;
-  return SongResponsibilitySchema.parse(value);
+  return BotResponsibilitySchema.parse(value);
 };
 /** Retain the previous strict record contract for a peer without source-rule support. */
 export function legacyBotsResponsibilityResult(
-  result: SongResponsibilitiesResult,
-): SongResponsibilitiesResult {
-  const project = (record: SongResponsibility): SongResponsibility => {
+  result: BotResponsibilitiesResult,
+): BotResponsibilitiesResult {
+  const project = (record: BotResponsibility): BotResponsibility => {
     // COMPAT(botRunTarget): peers without source-rule support predate run placement.
     const { sourceRule: _rule, runOn: _runOn, ...older } = record;
     return older;

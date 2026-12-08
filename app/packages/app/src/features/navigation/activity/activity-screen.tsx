@@ -364,7 +364,8 @@ function ActivityScreenContent(): ReactElement {
                     value={hostFilter}
                     onSelect={handleSelectHost}
                     allComputersLabel={t("activity.filter.allComputers")}
-                    size={compact ? "md" : "sm"}
+                    // Matches the project filter beside it, which is a md control at every width.
+                    size="md"
                     searchable
                     triggerTestID="activity-computer-filter"
                     hostOptionTestID={activityHostOptionTestID}

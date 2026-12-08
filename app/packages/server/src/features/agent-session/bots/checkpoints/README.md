@@ -2,7 +2,7 @@
 
 Owner-only working-file snapshots for Bots (ADR-0319). Off by default (`daemon.botCheckpoints`).
 
-- One shadow git repository per Bot under `<paseoHome>/song/bot-checkpoints/<sha256(botId)>`.
+- One shadow git repository per Bot under `<paseoHome>/bot/bot-checkpoints/<sha256(botId)>`.
   Every git call passes an explicit `--git-dir`, so the project's own `.git` is never selected.
 - The host has no before-write hook. Snapshots are taken when a Chords Bot's turn starts, plus an
   explicit "Save a checkpoint now" action. The UI says "Taken at turn start".

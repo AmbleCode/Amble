@@ -36,6 +36,8 @@ const maximum = 1024 * 1024;
 const commandEntries = [
   ["core.quotepath", "false"],
   ["core.fsmonitor", "false"],
+  // resolveGitDiscovery keeps Git from adopting a directory that only looks bare.
+  ["safe.barerepository", "explicit"],
   ["core.fsmonitor", "false"],
   ["core.editor", "true"],
   ["sequence.editor", "true"],

@@ -3,9 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  SongRunAuditRequestSchema,
-  SongRunAuditResultSchema,
-} from "@getpaseo/protocol/song-run-audit";
+  BotRunAuditRequestSchema,
+  BotRunAuditResultSchema,
+} from "@getpaseo/protocol/bot-run-audit";
 import {
   BotsRunAuditService,
   createBotsRunAuditAsk,
@@ -46,7 +46,7 @@ async function fixture(replies: string[], overrides: Partial<BotsRunAuditAskPort
 }
 
 const ask = (request: typeof question) =>
-  SongRunAuditRequestSchema.parse({
+  BotRunAuditRequestSchema.parse({
     action: request.action,
     question: request.question,
     provider: request.provider,
@@ -59,7 +59,7 @@ test("a question becomes checked filters that select the rows", async () => {
     '```json\n{"answerable":"yes","unanswered":null,"filters":{"bot":"b1","kind":"schedule","unattended":null,"phase":null,"since":"2026-11-27T00:00:00Z","until":null}}\n```',
   ]);
   const answer = await f.rpc.execute(owner, ask(question));
-  expect(SongRunAuditResultSchema.parse(answer)).toEqual({
+  expect(BotRunAuditResultSchema.parse(answer)).toEqual({
     type: "answer",
     answerable: "yes",
     unanswered: null,
@@ -105,7 +105,7 @@ test("filters that do not fit are retried once, then refused and recorded as fai
     '{"answerable":"yes","filters":{"since":"last week"}}',
   ]);
   await expect(f.rpc.execute(owner, ask(question))).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_UNAVAILABLE",
+    code: "BOT_RUN_AUDIT_UNAVAILABLE",
   });
   expect(f.complete).toHaveBeenCalledTimes(2);
   expect(JSON.parse(f.complete.mock.calls[1]![0].user).previousReplyProblem).toContain("refs");
@@ -141,7 +141,7 @@ test("a question the log cannot answer selects nothing", async () => {
 test("a model the host did not offer is refused before anything is sent or recorded", async () => {
   const f = await fixture([]);
   await expect(f.rpc.execute(owner, ask({ ...question, model: "model-b" }))).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_UNAVAILABLE",
+    code: "BOT_RUN_AUDIT_UNAVAILABLE",
   });
   expect(f.complete).not.toHaveBeenCalled();
   await expect(f.audit.query(owner, {})).resolves.toHaveLength(1);
@@ -151,10 +151,10 @@ test("only the owner can list models or ask, and losing authority discards the a
   const f = await fixture(['{"answerable":"yes","filters":{}}']);
   const viewer = { ownerAllowed: () => false };
   await expect(f.rpc.execute(viewer, { action: "ask_models" })).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_DENIED",
+    code: "BOT_RUN_AUDIT_DENIED",
   });
   await expect(f.rpc.execute(viewer, ask(question))).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_DENIED",
+    code: "BOT_RUN_AUDIT_DENIED",
   });
   expect(f.complete).not.toHaveBeenCalled();
 
@@ -169,7 +169,7 @@ test("only the owner can list models or ask, and losing authority discards the a
   });
   await expect(
     revoked.rpc.execute({ ownerAllowed: () => allowed }, ask(question)),
-  ).rejects.toMatchObject({ code: "SONG_RUN_AUDIT_DENIED" });
+  ).rejects.toMatchObject({ code: "BOT_RUN_AUDIT_DENIED" });
 });
 
 test("one question at a time, and a provider failure frees the next one", async () => {
@@ -187,10 +187,10 @@ test("one question at a time, and a provider failure frees the next one", async 
   const first = f.rpc.execute(owner, ask(question));
   await vi.waitFor(() => expect(complete).toHaveBeenCalledTimes(1));
   await expect(f.rpc.execute(owner, ask(question))).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_UNAVAILABLE",
+    code: "BOT_RUN_AUDIT_UNAVAILABLE",
   });
   fail(new Error("provider down"));
-  await expect(first).rejects.toMatchObject({ code: "SONG_RUN_AUDIT_UNAVAILABLE" });
+  await expect(first).rejects.toMatchObject({ code: "BOT_RUN_AUDIT_UNAVAILABLE" });
   await expect(f.rpc.execute(owner, ask(question))).resolves.toMatchObject({ type: "answer" });
 });
 
@@ -198,6 +198,6 @@ test("a host with no asking owner answers unavailable", async () => {
   const f = await fixture([]);
   const bare = createBotsRunAuditRpc(f.audit);
   await expect(bare.execute(owner, { action: "ask_models" })).rejects.toMatchObject({
-    code: "SONG_RUN_AUDIT_UNAVAILABLE",
+    code: "BOT_RUN_AUDIT_UNAVAILABLE",
   });
 });

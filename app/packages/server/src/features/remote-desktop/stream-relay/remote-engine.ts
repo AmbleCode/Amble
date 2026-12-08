@@ -726,7 +726,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
   }
 
   dispose(): void {
-    for (const requestId of [...this.snapshotPending.keys()])
+    for (const requestId of this.snapshotPending.keys())
       this.finishSnapshot(requestId, denied("STREAM_REVOKED"));
     this.appLaunches.dispose();
     this.timedOutVirtualCreates.clear();
@@ -875,7 +875,7 @@ export class StreamEngineRegistry implements StreamEngineHost {
   }
 
   private notifyChange(): void {
-    for (const listener of [...this.listeners]) {
+    for (const listener of this.listeners) {
       try {
         listener();
       } catch {

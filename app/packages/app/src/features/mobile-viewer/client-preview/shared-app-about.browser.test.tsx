@@ -267,9 +267,8 @@ test("closing About preserves the app library search, pins and open target", asy
   await page.getByTestId("shared-app-daybook-menu").click();
   await page.getByTestId("shared-app-daybook-menu-about").click();
   await expect.element(page.getByRole("dialog")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Dismiss", exact: true })
-    .click({ position: { x: 5, y: 5 } });
+  // The backdrop is an outside-click target with a label, not a button in the focus order.
+  await page.getByLabelText("Dismiss", { exact: true }).click({ position: { x: 5, y: 5 } });
   expect(page.getByRole("dialog").query()).toBeNull();
   await expect
     .element(page.getByRole("textbox", { name: "Search shared apps" }))

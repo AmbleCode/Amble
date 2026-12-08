@@ -1,8 +1,12 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
+interface PackageJson {
+  activationEvents?: string[];
+  contributes?: { views?: { explorer?: Array<{ id: string; when?: string }> } };
+}
 const read = (relative: string) =>
-  JSON.parse(readFileSync(new URL(relative, import.meta.url), "utf8")) as Record<string, any>;
+  JSON.parse(readFileSync(new URL(relative, import.meta.url), "utf8")) as PackageJson;
 const agents = read("../package.json");
 const studio = read("../../vscode/package.json");
 const source = readFileSync(new URL("./extension.ts", import.meta.url), "utf8");

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { customIdOfChoice, toEntry, uniqueBySlug } from "./custom-pets";
-import type { SongPetEntry } from "@getpaseo/protocol/song-pets";
+import type { BotPetEntry } from "@getpaseo/protocol/bot-pets";
 import { useCustomPetsStore } from "./custom-pets-store";
 import { useHostPetsStore } from "./host-pets";
 import { petForChoice, petSlugOfChoice, type PetEntry } from "./petdex";
@@ -16,7 +16,7 @@ function useHostOnlyPets(fetchAll: boolean, wanted?: string | null): readonly Pe
   const sheets = useHostPetsStore((s) => s.sheets);
   const local = useCustomPetsStore((s) => s.pets);
   const hostEntries = useMemo(() => {
-    const seen = new Map<string, SongPetEntry>();
+    const seen = new Map<string, BotPetEntry>();
     for (const host of Object.values(hosts))
       for (const pet of host.entries) if (!seen.has(pet.id)) seen.set(pet.id, pet);
     const here = new Set(local.map((pet) => pet.id));

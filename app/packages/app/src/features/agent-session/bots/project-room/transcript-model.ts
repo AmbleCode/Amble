@@ -1,18 +1,18 @@
 import type {
   RoomTranscriptEntry,
   RoomTranscriptMember,
-} from "@getpaseo/protocol/song-room-transcript";
+} from "@getpaseo/protocol/bot-room-transcript";
 import type { BotsProject, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 
 export type TranscriptFailure = "unavailable" | "denied" | "notFound" | "error";
 
-/** Maps the host's `SONG_ROOM_TRANSCRIPT_*` code to what the Owner can do about it. */
+/** Maps the host's `BOT_ROOM_TRANSCRIPT_*` code to what the Owner can do about it. */
 export function classifyTranscriptError(error: unknown): TranscriptFailure {
   const message = error instanceof Error ? error.message : "";
-  if (message === "SONG_ROOM_TRANSCRIPT_UNAVAILABLE") return "unavailable";
-  if (message === "SONG_ROOM_TRANSCRIPT_DENIED") return "denied";
-  if (message === "SONG_ROOM_TRANSCRIPT_NOT_FOUND") return "notFound";
+  if (message === "BOT_ROOM_TRANSCRIPT_UNAVAILABLE") return "unavailable";
+  if (message === "BOT_ROOM_TRANSCRIPT_DENIED") return "denied";
+  if (message === "BOT_ROOM_TRANSCRIPT_NOT_FOUND") return "notFound";
   return "error";
 }
 

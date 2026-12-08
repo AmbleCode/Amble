@@ -266,7 +266,7 @@ function DesktopQualityOptions({
       />
       {supportsMotion && (
         <>
-          <DropdownMenuLabel>Video preference · Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Video preference Â· Reconnects this view</DropdownMenuLabel>
           {(["detail", "motion"] as const).map((option) => (
             <DesktopVideoPreferenceOption
               key={option}
@@ -279,7 +279,7 @@ function DesktopQualityOptions({
             <DropdownMenuLabel>
               {`Source screen: ${Math.round(refreshHz)} Hz${
                 videoPreference === "motion" && Math.round(refreshHz) < 60
-                  ? ". Choose 60 Hz or higher in the computer’s display settings for smoother motion."
+                  ? ". Choose 60 Hz or higher in the computerâ€™s display settings for smoother motion."
                   : ""
               }`}
             </DropdownMenuLabel>
@@ -288,7 +288,7 @@ function DesktopQualityOptions({
       )}
       {supportsResolution && (
         <>
-          <DropdownMenuLabel>Source resolution · Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Source resolution Â· Reconnects this view</DropdownMenuLabel>
           {resolution === "custom" && (
             <DropdownMenuLabel>Custom source resolution</DropdownMenuLabel>
           )}
@@ -304,7 +304,7 @@ function DesktopQualityOptions({
       )}
       {supportsFrameRate && (
         <>
-          <DropdownMenuLabel>Frame rate ceiling · Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Frame rate ceiling Â· Reconnects this view</DropdownMenuLabel>
           {desktopFrameRateOptions(frameRate).map((option) => (
             <DesktopFrameRateOption
               key={option ?? "auto"}
@@ -354,7 +354,7 @@ function DesktopFrameRateOption({
   const choose = useCallback(() => onFrameRate(option), [onFrameRate, option]);
   return (
     <DropdownMenuItem selected={selected} onSelect={selected ? undefined : choose}>
-      {option === null ? `Automatic · up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
+      {option === null ? `Automatic Â· up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
     </DropdownMenuItem>
   );
 }
@@ -429,8 +429,8 @@ function DesktopBitrateWheel({
     <>
       <DropdownMenuLabel>
         {liveUpdate
-          ? "Bitrate ceiling · Applies while viewing"
-          : "Bitrate ceiling · Reconnects this view"}
+          ? "Bitrate ceiling Â· Applies while viewing"
+          : "Bitrate ceiling Â· Reconnects this view"}
       </DropdownMenuLabel>
       <DropdownMenuLabel>
         Selected: {bitrate === null ? "Automatic" : `Up to ${bitrate / 1000} Mbps`}
@@ -605,7 +605,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
   }
   const routeText = { relay: "Relayed path", direct: "Direct path" };
   return [
-    metrics.width && metrics.height ? `${metrics.width}×${metrics.height}` : null,
+    metrics.width && metrics.height ? `${metrics.width}Ã—${metrics.height}` : null,
     metrics.decodedFps !== undefined ? `${metrics.decodedFps} fps decode` : null,
     metrics.bitrateKbps !== undefined ? `${metrics.bitrateKbps} kbps` : null,
     metrics.packetLossPercent !== undefined ? `${metrics.packetLossPercent}% loss` : null,
@@ -621,7 +621,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
     metrics.decoder ? `${metrics.decoder} decoding` : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" Â· ");
 }
 
 function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined): string | null {
@@ -826,7 +826,7 @@ function DesktopViewerForHost({
       });
   }, [audioEnabled, playbackActive]);
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState("Connecting…");
+  const [state, setState] = useState("Connectingâ€¦");
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
   const [clipboardMessage, setClipboardMessage] = useState("");
@@ -858,7 +858,7 @@ function DesktopViewerForHost({
   const [screenSelection, setScreenSelection] = useState<{ serverId: string; id: string } | null>(
     null,
   );
-  const [routeSelection, setRouteSelection] = useState<{
+  const [routeSelection, _setRouteSelection] = useState<{
     serverId: string;
     mode: "native" | "legacy";
   } | null>(null);
@@ -972,12 +972,12 @@ function DesktopViewerForHost({
   useEffect(() => {
     const node = surface.current as unknown as HTMLElement | null;
     if (!qualityReady) {
-      setState("Loading video preferences…");
+      setState("Loading video preferencesâ€¦");
       setLive(false);
       return;
     }
     if (!client || !connected || !node) {
-      setState("Reconnecting to the computer…");
+      setState("Reconnecting to the computerâ€¦");
       setLive(false);
       return;
     }
@@ -1035,7 +1035,7 @@ function DesktopViewerForHost({
       return stopPromise;
     };
     stopOwnedSession.current = stopSession;
-    setState("Connecting…");
+    setState("Connectingâ€¦");
     setLive(false);
     setErrorCode("");
     setProtocol(null);
@@ -1196,7 +1196,7 @@ function DesktopViewerForHost({
           suspendInput();
           liveReported = false;
           nativePlaybackReady = false;
-          setState("Reconnecting…");
+          setState("Reconnectingâ€¦");
           setLive(false);
           useRemoteViewingStatus.getState().stop(viewingKey);
         };
@@ -1942,8 +1942,8 @@ function DesktopViewerForHost({
           onSwipeLeft={returnToAgent}
         >
           <RemotePreviewToolbar
-            title={`${title} · ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
-            status={live ? `Live · ${control ? "Control" : "View only"}` : "Not connected"}
+            title={`${title} Â· ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
+            status={live ? `Live Â· ${control ? "Control" : "View only"}` : "Not connected"}
             live={live}
             onFullscreen={fullscreen}
             fullscreenActive={fullscreenActive}
@@ -2150,13 +2150,13 @@ function DesktopViewerForHost({
                 {protocol === "native" && (
                   <DropdownMenuSubTrigger
                     id="desktop-quality"
-                    value={`${fit === "cover" ? "Fill" : "Fit"} · ${
+                    value={`${fit === "cover" ? "Fill" : "Fit"} Â· ${
                       resolution === "native" ? "Native" : resolution
                     }${
                       supportsFrameRate
-                        ? ` · ${frameRate === null ? "Auto" : `${frameRate} fps`}`
+                        ? ` Â· ${frameRate === null ? "Auto" : `${frameRate} fps`}`
                         : ""
-                    }${supportsMotion ? ` · ${videoPreference === "motion" ? "Motion" : "Text"}` : ""}`}
+                    }${supportsMotion ? ` Â· ${videoPreference === "motion" ? "Motion" : "Text"}` : ""}`}
                   >
                     Video quality
                   </DropdownMenuSubTrigger>

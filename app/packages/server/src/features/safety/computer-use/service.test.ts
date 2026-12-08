@@ -13,13 +13,17 @@ interface FakeTransport extends OcuTransport {
   closed: boolean;
 }
 
-function createHarness(initial: ComputerUseSettings) {
+function createHarness(
+  initial: ComputerUseSettings,
+  options: { platform?: NodeJS.Platform; running?: string; actionResult?: string } = {},
+) {
   let settings = initial;
   let created = 0;
   const transports: FakeTransport[] = [];
   const service = new ComputerUseService({
     readSettings: () => settings,
     logger,
+    platform: options.platform ?? "linux",
     resolveSupport: () => ({ supported: true }),
     resolveLaunch: () => ({ command: "ocu", args: ["mcp"] }),
     createTransport: async () => {
@@ -34,7 +38,15 @@ function createHarness(initial: ComputerUseSettings) {
         async callTool(name, args) {
           transport.calls.push({ name, args });
           if (name === "list_apps") {
-            return { content: [{ type: "text", text: "Finder" }] };
+            return { content: [{ type: "text", text: options.running ?? "Finder" }] };
+          }
+          if (options.actionResult) {
+            return { content: [{ type: "text", text: options.actionResult }] };
+          }
+          if (options.platform === "win32") {
+            return {
+              content: [{ type: "text", text: `App=Notepad (pid 48172)\n${name} ok` }],
+            };
           }
           return { content: [{ type: "text", text: `${name} ok` }] };
         },
@@ -150,6 +162,88 @@ describe("ComputerUseService", () => {
       helperInstalled: true,
       supported: true,
     });
+    expect(harness.created).toBe(0);
+  });
+
+  it("pins an approved Windows app to its process, never to a matching window title", async () => {
+    const harness = createHarness(
+      { enabled: true, appAllowlist: ["Notepad"] },
+      {
+        platform: "win32",
+        running: [
+          "Amble -- Amble [running, pid=16636, window=Notepad — Amble]",
+          "Notepad -- Notepad [running, pid=48172, window=formats.ts - Notepad]",
+        ].join("\n"),
+      },
+    );
+    await harness.service.call("agent-1", "desktop_click", { app: "Notepad", element_index: 4 });
+    expect(harness.transports[0]?.calls).toEqual([
+      { name: "list_apps", args: {} },
+      { name: "click", args: { app: "48172", element_index: 4 } },
+    ]);
+  });
+
+  it("refuses a Windows result that names a different process", async () => {
+    const harness = createHarness(
+      { enabled: true, appAllowlist: ["Notepad"] },
+      {
+        platform: "win32",
+        running: "Notepad -- Notepad [running, pid=48172, window=formats.ts - Notepad]",
+        actionResult: 'App=Amble (pid 16636)\nWindow: "Notepad — Amble"',
+      },
+    );
+    expect(
+      await codeOf(() =>
+        harness.service.call("agent-1", "desktop_get_app_state", { app: "Notepad" }),
+      ),
+    ).toBe("COMPUTER_USE_APP_IDENTITY_UNAVAILABLE");
+  });
+
+  it("refuses a Windows name that only matches a window title", async () => {
+    const harness = createHarness(
+      { enabled: true, appAllowlist: ["Calendar"] },
+      {
+        platform: "win32",
+        running: "Amble -- Amble [running, pid=16636, window=Team Calendar — Amble]",
+      },
+    );
+    expect(
+      await codeOf(() => harness.service.call("agent-1", "desktop_click", { app: "Calendar" })),
+    ).toBe("COMPUTER_USE_APP_NOT_RUNNING");
+    expect(harness.transports[0]?.calls).toEqual([{ name: "list_apps", args: {} }]);
+  });
+
+  it("never lets an allowlisted name reach Amble itself", async () => {
+    const harness = createHarness({ enabled: true, appAllowlist: ["Amble"] });
+    expect(
+      await codeOf(() =>
+        harness.service.call("agent-1", "desktop_click", {
+          app: "Amble",
+          element_index: 7,
+        }),
+      ),
+    ).toBe("COMPUTER_USE_APP_PROTECTED");
+    expect(harness.created).toBe(0);
+  });
+
+  it("never lets a click answer an approval prompt drawn by Amble", async () => {
+    const harness = createHarness({ enabled: true, appAllowlist: ["Amble"] });
+    expect(
+      await codeOf(() =>
+        harness.service.call("agent-1", "desktop_click", {
+          app: "Amble",
+          x: 120,
+          y: 240,
+        }),
+      ),
+    ).toBe("COMPUTER_USE_APP_PROTECTED");
+    expect(harness.transports[0]?.calls ?? []).toEqual([]);
+  });
+
+  it("refuses an app-access request that names Amble", async () => {
+    const harness = createHarness({ enabled: true, appAllowlist: [] });
+    const result = await harness.service.requestAppAccess("agent-1", { app: "Amble" });
+    expect(result).toEqual({ status: "unavailable", app: "Amble", reason: "protected_app" });
     expect(harness.created).toBe(0);
   });
 

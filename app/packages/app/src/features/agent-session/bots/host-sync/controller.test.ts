@@ -1,9 +1,5 @@
 import { expect, onTestFinished, test, vi } from "vitest";
-import type {
-  SongBotDocument,
-  SongBotsRequest,
-  SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+import type { BotDocument, BotsRequest, BotsResult } from "@getpaseo/protocol/bots";
 import { emptyDotsData, type DotsData } from "../model";
 import { createDotsRepository, DOTS_STORAGE_KEY } from "../repository";
 import { createHostSyncController, type HostSyncCache } from "./controller";
@@ -17,7 +13,7 @@ const bot = (id: string, name = id) => ({
 });
 function host(document = emptyHostDocument()) {
   let state = { type: "document" as const, generation: 1, document };
-  const request = vi.fn(async (input: SongBotsRequest): Promise<SongBotsResult> => {
+  const request = vi.fn(async (input: BotsRequest): Promise<BotsResult> => {
     if (input.action === "save") {
       if (input.expectedGeneration !== state.generation)
         return { type: "conflict", generation: state.generation };
@@ -29,19 +25,19 @@ function host(document = emptyHostDocument()) {
     }
     if (input.action === "remove") {
       if (!state.document.bots.some((row) => row.id === input.botId))
-        throw new Error("SONG_BOTS_NOT_SYNCED");
+        throw new Error("BOTS_NOT_SYNCED");
       if (input.expectedGeneration !== state.generation)
         return { type: "conflict", generation: state.generation };
-      const document = {
+      const nextDocument = {
         ...structuredClone(state.document),
         bots: state.document.bots.filter((row) => row.id !== input.botId),
         chats: state.document.chats.filter((row) => row.dotId !== input.botId),
       };
-      state = { type: "document", generation: state.generation + 1, document };
+      state = { type: "document", generation: state.generation + 1, document: nextDocument };
       return {
         type: "removed",
         generation: state.generation,
-        document,
+        document: nextDocument,
         deletedSchedules: 1,
       };
     }
@@ -50,7 +46,7 @@ function host(document = emptyHostDocument()) {
   return {
     request,
     read: () => state,
-    change(next: SongBotDocument) {
+    change(next: BotDocument) {
       state = { type: "document", generation: state.generation + 1, document: next };
     },
   };
@@ -103,7 +99,7 @@ async function fixture(server = host(), initial: DotsData = emptyDotsData()) {
 }
 
 test("merges host bots, assignments and exact conversations with device bots, never uploading drafts or a device copy to a computer that has Bots", async () => {
-  const document: SongBotDocument = {
+  const document: BotDocument = {
     ...emptyHostDocument(),
     bots: [{ ...bot("remote"), spaceId: "space", avatar: { emoji: "🎵" }, identity: "Analyst" }],
     spaces: [{ id: "space", name: "Research", description: "Metadata only" }],
@@ -219,7 +215,7 @@ test("refresh merges unrelated computer changes while retaining pending local ed
 test("revocation or disposal fences a late read and sends no save", async () => {
   for (const close of [false, true]) {
     const server = host({ ...emptyHostDocument(), bots: [bot("private")] });
-    let finish!: (result: SongBotsResult) => void;
+    let finish!: (result: BotsResult) => void;
     server.request.mockImplementationOnce(
       () =>
         new Promise((resolve) => {

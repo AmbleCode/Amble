@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { SongComputerWhatIf } from "@getpaseo/protocol/song-computer";
+import type { BotComputerWhatIf } from "@getpaseo/protocol/bot-computer";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import {
@@ -18,7 +18,7 @@ type State =
   | { phase: "idle" }
   | { phase: "checking" }
   | { phase: "failed"; code: string }
-  | { phase: "done"; asked: string; answer: SongComputerWhatIf };
+  | { phase: "done"; asked: string; answer: BotComputerWhatIf };
 
 const STEPS: readonly Step[] = ["navigate", "click", "type"];
 
@@ -61,7 +61,7 @@ export function ComputerWhatIf({
       const code = error instanceof Error ? error.message : "";
       setState({
         phase: "failed",
-        code: /^SONG_[A-Z_]+$/.test(code) ? code : "SONG_COMPUTER_UNAVAILABLE",
+        code: /^BOT_[A-Z_]+$/.test(code) ? code : "BOT_COMPUTER_UNAVAILABLE",
       });
     }
   }, [url, blocked, port, step, text, draft, asked]);

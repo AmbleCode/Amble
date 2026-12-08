@@ -1,4 +1,4 @@
-export { BOT_IMPORT_MAX_BYTES } from "@getpaseo/protocol/song-bot-import";
+export { BOT_IMPORT_MAX_BYTES } from "@getpaseo/protocol/bot-import";
 export {
   BotImportError,
   BotsImportService,

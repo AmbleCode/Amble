@@ -184,7 +184,7 @@
       "Opens the editor from marimo (marimo-team/marimo), an independent project that you install separately. No marimo or Python code is included.",
       "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
     ],
-    "status": "source",
+    "status": "held",
     "reason": "The package download is published; installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
     "requirements": [
       "Requires foundation >=0.11.2 <0.12.0, the public workspace-files API and Owner access.",

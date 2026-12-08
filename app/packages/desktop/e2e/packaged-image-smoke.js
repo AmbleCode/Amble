@@ -197,7 +197,7 @@ function auditPackagedImageArtifacts({
 
 function removeCompletedProbe(temporary, temporaryParent, platform) {
   if (
-    path.dirname(fs.realpathSync(temporary)) !== temporaryParent ||
+    path.dirname(fs.realpathSync.native(temporary)) !== temporaryParent ||
     fs.lstatSync(temporary).isSymbolicLink()
   )
     fail();
@@ -226,7 +226,8 @@ function runPackagedImageProbe(
   const executable = path.join(appPath, platform === "win32" ? "Amble.exe" : "lyre.bin");
   const runnerRelative = "app.asar.unpacked/dist/daemon/node-entrypoint-runner.js";
   regularFile(resources, runnerRelative);
-  const temporaryParent = fs.realpathSync(os.tmpdir());
+  // The private staging helper refuses shortened 8.3 names, which some Windows TEMP values use.
+  const temporaryParent = fs.realpathSync.native(os.tmpdir());
   const temporary = fs.mkdtempSync(path.join(temporaryParent, "amble-packaged-images-"));
   const inputRoot = path.join(temporary, "inputs");
   const result = run(

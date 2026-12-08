@@ -24,10 +24,10 @@ export interface ProviderFailureClassification {
   resetAt: number | null;
 }
 
-type FailureRule = {
+interface FailureRule {
   kind: ProviderFailureKind;
   pattern: RegExp;
-};
+}
 
 /**
  * One ordered table. Earlier rows win, so an account-scoped explanation is kept

@@ -389,9 +389,9 @@ function ScanFindings({ scan }: { scan: NonNullable<SetupImportPreview["scan"]> 
       <Text style={settingsStyles.rowHint}>
         Findings are advisory and come from a static text scan. Review every file before importing.
       </Text>
-      {scan.findings.slice(0, 20).map((finding, index) => (
+      {scan.findings.slice(0, 20).map((finding) => (
         <Text
-          key={`${finding.path ?? "package"}-${index}`}
+          key={`${finding.path ?? "package"}-${finding.message}`}
           selectable
           style={settingsStyles.rowHint}
         >

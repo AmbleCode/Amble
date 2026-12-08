@@ -7,6 +7,19 @@ export type { AppAccessPromptManager, PromptResponder } from "./access-host.js";
 export { ComputerUseAppAccessRequests } from "./access-requests.js";
 export type { AppAccessEvent, AppAccessResult } from "./access-requests.js";
 export { discoverInstalledApps } from "./app-discovery.js";
+export {
+  isOwnedDesktopAppName,
+  parseRunningDesktopApps,
+  readOcuText,
+  resolveDesktopAppTarget,
+  resolveOwnedDesktopIdentity,
+} from "./app-identity.js";
+export type {
+  DesktopAppRefusal,
+  DesktopAppTarget,
+  OwnedDesktopIdentity,
+  RunningDesktopApp,
+} from "./app-identity.js";
 export { COMPUTER_USE_ERROR_CODES, ComputerUseError, isComputerUseError } from "./errors.js";
 export type { ComputerUseErrorCode } from "./errors.js";
 export { createComputerUseRoutes, COMPUTER_USE_REQUEST_INVALID } from "./owner-routes.js";

@@ -79,7 +79,7 @@ describe("authority", () => {
     ["a revoked owner", { actor: "owner", current: () => false }],
   ])("denies %s before looking at the payload", async (_label, access) => {
     await expect(service.execute(access, { not: "a request" })).rejects.toMatchObject({
-      code: "SONG_PETS_DENIED",
+      code: "BOT_PETS_DENIED",
     });
     expect(await readdir(root)).toEqual([]);
   });
@@ -89,7 +89,7 @@ describe("authority", () => {
     await expect(
       service.execute(OWNER, { action: "list" }, controller.signal),
     ).rejects.toMatchObject({
-      code: "SONG_PETS_DENIED",
+      code: "BOT_PETS_DENIED",
     });
   });
   it("stops publishing when authority is lost mid-request", async () => {
@@ -106,7 +106,7 @@ describe("authority", () => {
       },
     });
     await expect(racing.execute(access, putRequest("a1", png(1536, 1872)))).rejects.toMatchObject({
-      code: "SONG_PETS_DENIED",
+      code: "BOT_PETS_DENIED",
     });
     expect(await store.list()).toEqual([]);
   });
@@ -147,7 +147,7 @@ describe("the library", () => {
       id: "pet-1",
     });
     await expect(service.execute(OWNER, { action: "get", id: "pet-1" })).rejects.toMatchObject({
-      code: "SONG_PETS_NOT_FOUND",
+      code: "BOT_PETS_NOT_FOUND",
     });
   });
   it("accepts a WebP sheet and the second supported grid", async () => {
@@ -184,14 +184,14 @@ describe("the library", () => {
     ["an unknown field", putRequest("p", png(1536, 1872), { path: "/etc/passwd" })],
   ])("refuses %s without writing", async (_label, request) => {
     await expect(service.execute(OWNER, request)).rejects.toMatchObject({
-      code: "SONG_PETS_INVALID",
+      code: "BOT_PETS_INVALID",
     });
     expect(await readdir(root)).toEqual([]);
   });
   it("refuses a sheet over the size limit", async () => {
     const big = png(1536, 1872, 4 * 1024 * 1024);
     await expect(service.execute(OWNER, putRequest("p", big))).rejects.toMatchObject({
-      code: expect.stringMatching(/SONG_PETS_(LIMIT|INVALID)/),
+      code: expect.stringMatching(/BOT_PETS_(LIMIT|INVALID)/),
     });
     expect(await readdir(root)).toEqual([]);
   });
@@ -201,7 +201,7 @@ describe("the library", () => {
     await expect(
       service.execute(OWNER, putRequest("extra", png(1536, 1872))),
     ).rejects.toMatchObject({
-      code: "SONG_PETS_LIMIT",
+      code: "BOT_PETS_LIMIT",
     });
     await expect(
       service.execute(OWNER, putRequest("p3", png(1536, 1872, 9))),
@@ -216,7 +216,7 @@ describe("the library", () => {
     tampered[tampered.length - 1] = 9;
     await writeFile(path.join(root, "pets", "p", "sheet.png"), tampered);
     await expect(service.execute(OWNER, { action: "get", id: "p" })).rejects.toMatchObject({
-      code: "SONG_PETS_UNAVAILABLE",
+      code: "BOT_PETS_UNAVAILABLE",
     });
   });
   it("skips a pet whose record is damaged and does not follow links", async () => {

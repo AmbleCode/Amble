@@ -93,7 +93,7 @@ it("configured distillation only collects owner-archived originally eligible evi
   expect((await f.service.readLearningEvidence(f.access("learner"), "learner")).captures).toEqual(
     [],
   );
-  await expect(f.propose()).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  await expect(f.propose()).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   await f.archive();
   expect(
     (await f.service.readLearningEvidence(f.access("learner"), "learner")).captures.map(
@@ -102,8 +102,8 @@ it("configured distillation only collects owner-archived originally eligible evi
   ).toEqual([f.capture.id]);
   const proposal = await f.propose();
   expect(proposal.type === "proposal" && proposal.proposal.decision).toBe("pending");
-  await expect(f.propose("ordinary")).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
-  await expect(f.propose("foreign")).rejects.toThrow("SONG_KNOWLEDGE_NOT_FOUND");
+  await expect(f.propose("ordinary")).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+  await expect(f.propose("foreign")).rejects.toThrow("BOT_KNOWLEDGE_NOT_FOUND");
 });
 it("current source revocation and disabled collection prevent later reads and proposals", async () => {
   const f = await fixture();
@@ -112,7 +112,7 @@ it("current source revocation and disabled collection prevent later reads and pr
   expect((await f.service.readLearningEvidence(f.access("learner"), "learner")).captures).toEqual(
     [],
   );
-  await expect(f.propose()).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  await expect(f.propose()).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   const g = await fixture();
   await g.archive();
   await g.service.execute(g.owner, {
@@ -124,5 +124,5 @@ it("current source revocation and disabled collection prevent later reads and pr
   expect((await g.service.readLearningEvidence(g.access("learner"), "learner")).captures).toEqual(
     [],
   );
-  await expect(g.propose()).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+  await expect(g.propose()).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
 });

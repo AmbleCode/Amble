@@ -53,7 +53,8 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-const CAPTURES = "C:/work/auto-review-hermes";
+// Captures land in the repository-root output/ directory the browser project allows.
+const CAPTURES = "../../../../../../../../output/auto-review-hermes";
 const status = (over: Partial<AutoReviewStatus> = {}): AutoReviewStatus => ({
   mode: "manual",
   enabled: false,
@@ -275,9 +276,9 @@ test("shows a reviewer denial in the recent list and on replay", async () => {
 
 test("is hidden on an older host, for a caller the host refuses, and when the host cannot answer", async () => {
   for (const code of [
-    "SONG_COMPUTER_UNSUPPORTED",
-    "SONG_COMPUTER_DENIED",
-    "SONG_COMPUTER_UNAVAILABLE",
+    "BOT_COMPUTER_UNSUPPORTED",
+    "BOT_COMPUTER_DENIED",
+    "BOT_COMPUTER_UNAVAILABLE",
   ]) {
     const { port, calls } = fakePort(new Error(code));
     const view = await mount(port, 1440);

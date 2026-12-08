@@ -18,7 +18,7 @@ import { createAmbleWorkspaceProvisioning } from "./chat-bot-workspaces.js";
 let home: string;
 beforeEach(async () => {
   home = await realpath(await mkdtemp(join(tmpdir(), "bots-home-")));
-  await mkdir(join(home, "song", "Chords"), { recursive: true });
+  await mkdir(join(home, "bot", "Chords"), { recursive: true });
 });
 afterEach(async () => {
   await rm(home, { recursive: true, force: true });
@@ -49,7 +49,7 @@ function registry(rows: PersistedProjectRecord[]) {
 }
 
 test("names the saved Bots storage project without moving it or touching other projects", async () => {
-  const storage = join(home, "song", "Chords");
+  const storage = join(home, "bot", "Chords");
   const projects = registry([record("bots", storage), record("own", join(home, "site"))]);
   await nameBotsHomeProjects(home, projects);
   expect(projects.saved.get("bots")).toMatchObject({
@@ -62,14 +62,14 @@ test("names the saved Bots storage project without moving it or touching other p
 });
 
 test("keeps a name the person chose", async () => {
-  const projects = registry([record("bots", join(home, "song", "Chords"), "My helpers")]);
+  const projects = registry([record("bots", join(home, "bot", "Chords"), "My helpers")]);
   await nameBotsHomeProjects(home, projects);
   expect(projects.saved.get("bots")?.customName).toBe("My helpers");
 });
 
 test("refuses project changes on Bots storage only", async () => {
   const projects = registry([
-    record("bots", join(home, "song", "Chords")),
+    record("bots", join(home, "bot", "Chords")),
     record("own", join(home, "site")),
   ]);
   expect(isBotsHomeProject(home, projects.saved.get("bots")!)).toBe(true);
@@ -85,7 +85,7 @@ test("a name that cannot be saved is reported and does not stop startup", async 
   await nameBotsHomeProjectsAtStartup(
     home,
     {
-      list: async () => [record("bots", join(home, "song", "Chords"))],
+      list: async () => [record("bots", join(home, "bot", "Chords"))],
       update: async () => {
         throw new Error("disk full");
       },
@@ -96,7 +96,7 @@ test("a name that cannot be saved is reported and does not stop startup", async 
 });
 
 test("one saved project holds Bot folders old and new", async () => {
-  const earlier = record("earlier", join(home, "song", "Chords"));
+  const earlier = record("earlier", join(home, "bot", "Chords"));
   expect(await botsHomeProject(home, registry([]))).toBeNull();
   expect((await botsHomeProject(home, registry([earlier])))?.projectId).toBe("earlier");
   await mkdir(join(home, "Bots"));
@@ -106,7 +106,7 @@ test("one saved project holds Bot folders old and new", async () => {
 });
 
 test("a new Bot on a computer with earlier Bots joins their project, in the new folder", async () => {
-  const projects = registry([record("earlier", join(home, "song", "Chords"))]);
+  const projects = registry([record("earlier", join(home, "bot", "Chords"))]);
   const created: PersistedWorkspaceRecord[] = [];
   const provisioning = createAmbleWorkspaceProvisioning({
     workspaceGitService: { getCheckout: async () => ({ isGit: false }) as never },
@@ -122,7 +122,7 @@ test("a new Bot on a computer with earlier Bots joins their project, in the new 
       return workspace;
     },
   });
-  const workspace = await provisioning.createSongBotWorkspace(home, "demo");
+  const workspace = await provisioning.createBotWorkspace(home, "demo");
   expect(workspace.cwd.startsWith(join(home, "Bots", "bot-"))).toBe(true);
   expect(workspace).toMatchObject({ projectId: "earlier", background: true });
   expect(projects.saved.get("earlier")?.customName).toBe("Bots");

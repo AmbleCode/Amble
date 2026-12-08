@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { GenerativeBasis, GenerativeTone } from "@getpaseo/protocol/song-generative-results";
+import type { GenerativeBasis, GenerativeTone } from "@getpaseo/protocol/bot-generative-results";
 import { botsGenerativeResources } from "@/i18n/resources/bots-generative";
 
 const DEFAULTS: Record<string, string> = botsGenerativeResources.en;

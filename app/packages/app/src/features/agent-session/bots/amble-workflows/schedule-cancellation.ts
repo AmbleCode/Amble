@@ -4,7 +4,7 @@ import type { BotsConversationTarget } from "./target";
 export const scheduleStopUnavailable =
   "Stopping this run is unavailable on this computer. Update Amble on this device and computer, or open the original conversation.";
 export const scheduleStopUnknown =
-  "The stop request’s outcome is uncertain. Inspect runs or open the original conversation before another request. (SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN)";
+  "The stop request’s outcome is uncertain. Inspect runs or open the original conversation before another request. (BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN)";
 type StopStatus = "settled" | "refused" | "not_running" | "not_current" | "unavailable";
 
 /** Runtime narrowing also covers clients whose installed SDK predates this method. */
@@ -53,7 +53,7 @@ export function assertBotsScheduleStopReceipt(
         run.startedAt !== original.startedAt ||
         run.scheduledFor !== original.scheduledFor))
   ) {
-    throw new Error("SONG_SCHEDULE_RUN_TARGET_CHANGED");
+    throw new Error("BOT_SCHEDULE_RUN_TARGET_CHANGED");
   }
 }
 
@@ -65,7 +65,7 @@ export function assertBotsStoppableRun(
 ): void {
   assertBotsScheduleStopReceipt(schedule, run, target, original);
   if (run.status !== "running" || run.endedAt !== null)
-    throw new Error("SONG_SCHEDULE_RUN_TARGET_CHANGED");
+    throw new Error("BOT_SCHEDULE_RUN_TARGET_CHANGED");
 }
 
 export function botsScheduleStopReply(
@@ -90,7 +90,7 @@ export function botsScheduleStopReply(
       String(value.status),
     )
   ) {
-    throw new Error("SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN");
+    throw new Error("BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN");
   }
   return value.status as StopStatus;
 }

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { getFileExtension } from "@/attachments/file-types";
+import { getFileExtension, getMimeTypeFromPath } from "@/attachments/file-types";
 import {
   copyDesktopAttachmentFile,
   deleteDesktopAttachmentFile,
@@ -86,6 +86,14 @@ export class SelectedFileTooLargeError extends Error {
 
 export function assertSelectedFileSize(byteSize: number, maxBytes?: number): void {
   if (maxBytes !== undefined && byteSize > maxBytes) throw new SelectedFileTooLargeError();
+}
+
+export function selectedFileFromWebFile(file: File): SelectedFile {
+  return {
+    fileName: file.name,
+    mimeType: file.type || getMimeTypeFromPath(file.name),
+    readBytes: async () => new Uint8Array(await file.arrayBuffer()),
+  };
 }
 
 function base64ToUint8Array(base64: string): Uint8Array {

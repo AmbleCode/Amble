@@ -1,7 +1,4 @@
-import type {
-  SongRunAuditAnswer,
-  SongRunAuditAnswerFilters,
-} from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditAnswer, BotRunAuditAnswerFilters } from "@getpaseo/protocol/bot-run-audit";
 import { initiatorLabel } from "./model";
 
 /** One applied filter in words: a string key under `botsAskLog` and the values it shows. */
@@ -23,7 +20,7 @@ export interface FilterPart {
 
 /** Every filter the rows are narrowed by, in a stable order, so none applies unseen. */
 export function describeAnswerFilters(
-  filters: SongRunAuditAnswerFilters,
+  filters: BotRunAuditAnswerFilters,
   botName: string | null,
 ): FilterPart[] {
   const parts: FilterPart[] = [];
@@ -38,7 +35,7 @@ export function describeAnswerFilters(
 }
 
 /** An answer the log cannot give changes no rows. */
-export function answerApplies(answer: SongRunAuditAnswer): boolean {
+export function answerApplies(answer: BotRunAuditAnswer): boolean {
   return answer.answerable !== "no";
 }
 

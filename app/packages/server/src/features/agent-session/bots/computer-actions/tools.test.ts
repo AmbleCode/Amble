@@ -1,13 +1,10 @@
 import { expect, it, vi } from "vitest";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
-import type { SongComputerActionResult } from "@getpaseo/protocol/song-computer";
-import {
-  hideMusicBrowserToolsFromOrdinaryAgent,
-  registerBotsComputerToolsInScope,
-} from "./tools.js";
+import type { BotComputerActionResult } from "@getpaseo/protocol/bot-computer";
+import { hideBotBrowserToolsFromOrdinaryAgent, registerBotsComputerToolsInScope } from "./tools.js";
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
-const output: SongComputerActionResult = {
-  type: "song_computer_action",
+const output: BotComputerActionResult = {
+  type: "bot_computer_action",
   entry: {
     ...target,
     id: "entry",
@@ -41,17 +38,17 @@ it("registers bounded computer tools through exact host-resolved access and send
     tools.set(name, handler);
   });
   expect([...tools.keys()].sort()).toEqual([
-    "music_browser_click",
-    "music_browser_key",
-    "music_browser_navigate",
-    "music_browser_read",
-    "music_browser_screenshot",
-    "music_browser_scroll",
-    "music_browser_snapshot",
-    "music_browser_type",
+    "bot_browser_click",
+    "bot_browser_key",
+    "bot_browser_navigate",
+    "bot_browser_read",
+    "bot_browser_screenshot",
+    "bot_browser_scroll",
+    "bot_browser_snapshot",
+    "bot_browser_type",
   ]);
   const signal = new AbortController().signal;
-  const result = await tools.get("music_browser_screenshot")!({}, { signal });
+  const result = await tools.get("bot_browser_screenshot")!({}, { signal });
   expect(action).toHaveBeenCalledWith(
     expect.objectContaining({ actor: "agent", agentId: "agent" }),
     target,
@@ -89,11 +86,11 @@ it("tools do not accept malformed or cross-agent access and cannot execute in vo
   registerBotsComputerToolsInScope({ callerAgentId: "agent" }, port, (name, _config, handler) => {
     tools.set(name, handler);
   });
-  expect(await tools.get("music_browser_snapshot")!({}, {})).toMatchObject({
+  expect(await tools.get("bot_browser_snapshot")!({}, {})).toMatchObject({
     isError: true,
     content: [{ type: "text", text: expect.stringContaining("Bots only") }],
     structuredContent: {
-      code: "SONG_COMPUTER_DENIED",
+      code: "BOT_COMPUTER_DENIED",
       hint: expect.stringContaining("use the desktop_* tools"),
     },
   });
@@ -108,28 +105,28 @@ function catalogOf(...names: string[]) {
   return { tools, getTool: (name: string) => tools.get(name), executeTool };
 }
 const portFor = (isSpecialist: () => Promise<boolean>) => ({ isSpecialist }) as never;
-it("hides the Music browser tools, and refuses them, for an agent that is not a Music specialist", async () => {
-  const catalog = catalogOf("music_browser_snapshot", "desktop_click", "list_agents");
-  const visible = await hideMusicBrowserToolsFromOrdinaryAgent(
+it("hides the Bot browser tools, and refuses them, for an agent that is not a Bot specialist", async () => {
+  const catalog = catalogOf("bot_browser_snapshot", "desktop_click", "list_agents");
+  const visible = await hideBotBrowserToolsFromOrdinaryAgent(
     catalog,
     portFor(async () => false),
     "ordinary",
   );
   expect([...visible.tools.keys()]).toEqual(["desktop_click", "list_agents"]);
-  expect(visible.getTool("music_browser_snapshot")).toBeUndefined();
-  await expect(visible.executeTool("music_browser_snapshot", {})).rejects.toMatchObject({
-    code: "SONG_COMPUTER_DENIED",
+  expect(visible.getTool("bot_browser_snapshot")).toBeUndefined();
+  await expect(visible.executeTool("bot_browser_snapshot", {})).rejects.toMatchObject({
+    code: "BOT_COMPUTER_DENIED",
   });
   await visible.executeTool("desktop_click", {});
   expect(catalog.executeTool).toHaveBeenCalledTimes(1);
 });
-it("keeps the Music browser tools for a Music specialist, the schema manifest and unreadable membership", async () => {
-  const catalog = catalogOf("music_browser_snapshot", "desktop_click");
+it("keeps the Bot browser tools for a Bot specialist, the schema manifest and unreadable membership", async () => {
+  const catalog = catalogOf("bot_browser_snapshot", "desktop_click");
   for (const [port, caller] of [
     [portFor(async () => true), "specialist"],
     [portFor(async () => false), undefined],
     [portFor(async () => Promise.reject(new Error("pages unavailable"))), "unknown"],
     [undefined, "no-port"],
   ] as const)
-    expect(await hideMusicBrowserToolsFromOrdinaryAgent(catalog, port, caller)).toBe(catalog);
+    expect(await hideBotBrowserToolsFromOrdinaryAgent(catalog, port, caller)).toBe(catalog);
 });

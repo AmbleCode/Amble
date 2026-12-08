@@ -29,7 +29,7 @@ export class FileBotsResponsibilityPersistence implements BotsResponsibilityPers
   constructor(private readonly directory: string) {}
   private file(ownerId: string, kind: "state" | "fences") {
     if (!ownerId || ownerId.length > 512)
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_INVALID");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_INVALID");
     const digest = createHash("sha256").update(ownerId).digest("hex");
     return path.join(this.directory, `${digest}.${kind}.json`);
   }
@@ -65,7 +65,7 @@ export class FileBotsResponsibilityPersistence implements BotsResponsibilityPers
         : BotsResponsibilityFencesSchema.parse(raw);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_UNAVAILABLE");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_UNAVAILABLE");
     } finally {
       if (fd !== undefined) closeSync(fd);
     }
@@ -82,7 +82,7 @@ export class FileBotsResponsibilityPersistence implements BotsResponsibilityPers
         : BotsResponsibilityFencesSchema.parse(value),
     );
     if (Buffer.byteLength(serialized) > MAX_BYTES)
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_LIMIT");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_LIMIT");
     const file = this.file(ownerId, kind);
     let temporary: string | undefined;
     let fd: number | undefined;
@@ -103,7 +103,7 @@ export class FileBotsResponsibilityPersistence implements BotsResponsibilityPers
       temporary = undefined;
     } catch (error) {
       if (error instanceof BotsResponsibilityError) throw error;
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_UNAVAILABLE");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_UNAVAILABLE");
     } finally {
       if (fd !== undefined) closeSync(fd);
       if (temporary) rmSync(temporary, { force: true });
@@ -126,14 +126,14 @@ export class FileBotsResponsibilityPersistence implements BotsResponsibilityPers
     const next = BotsResponsibilityFenceSchema.parse(fence);
     const existing = BotsResponsibilityFencesSchema.parse((await this.loadFences(ownerId)) ?? {});
     if (Object.keys(existing).length >= 128 && existing[id] === undefined)
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_LIMIT");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_LIMIT");
     const previous = existing[id];
     if (
       previous &&
       (previous.revision > next.revision ||
         (previous.revision === next.revision && JSON.stringify(previous) !== JSON.stringify(next)))
     )
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_CONFLICT");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_CONFLICT");
     existing[id] = next;
     return this.write(ownerId, "fences", existing);
   }

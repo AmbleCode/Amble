@@ -25,7 +25,7 @@ export async function prepareDotChat(
   },
   operations: {
     createId(): string;
-    saveSong?(): void | Promise<void>;
+    saveBot?(): void | Promise<void>;
     preparePolicy?(draftId: string): void | Promise<void>;
     prepareProfile?(draftId: string, binding: BotsProfileBinding): void | Promise<void>;
     prepareModel?(draftId: string, binding: BotsModelBinding): void | Promise<void>;
@@ -40,7 +40,7 @@ export async function prepareDotChat(
   });
   const text = input.task.trim();
   const draftId = operations.createId();
-  await operations.saveSong?.();
+  await operations.saveBot?.();
   await operations.preparePolicy?.(draftId);
   if (input.dot.modelBinding) {
     if (!operations.prepareModel) throw new Error("DOTS_MODEL_UNAVAILABLE");

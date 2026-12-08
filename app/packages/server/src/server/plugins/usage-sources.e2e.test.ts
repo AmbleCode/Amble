@@ -131,9 +131,12 @@ afterEach(() => {
 });
 
 test("lists built-in and subprocess usage; validates input and isolates fetch errors", async () => {
+  // A fake clock crosses the forced-refresh throttle without waiting in real time.
+  let now = Date.now();
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.9.2",
     pluginsEnabled: false,
+    usageSourcesNow: () => now,
     builtinPlugins: new BuiltinPluginLoader(fixtureRoot, ["usage-source"]),
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws`, appVersion: "0.9.2" });
@@ -158,6 +161,7 @@ test("lists built-in and subprocess usage; validates input and isolates fetch er
       (await client.listUsageReports()).reports.find((entry) => entry.id === "fixture:one")?.report
         .windows[0]?.usedPct,
     ).toBe(1);
+    now += 60_001;
     expect(
       (
         await client.listUsageReports({ reportIds: ["fixture:one"], forceRefresh: true })
@@ -276,7 +280,17 @@ test("built-in sources deduplicate cross-harness accounts and fall back without 
   const home = path.join(root, "home");
   const plugins = path.join(root, "plugins");
   const codexHome = path.join(home, ".codex");
-  const env = { CODEX_HOME: codexHome };
+  const env = {
+    CODEX_HOME: codexHome,
+    // Explicit provider environment: never let the runner's ambient keys add a login.
+    ANTHROPIC_API_KEY: "",
+    ANTHROPIC_AUTH_TOKEN: "",
+    CLAUDE_CODE_OAUTH_TOKEN: "",
+    OPENAI_API_KEY: "",
+    CODEX_API_KEY: "",
+    CODEX_ACCESS_TOKEN: "",
+    OPENAI_BASE_URL: "",
+  };
   async function codexToken(token: string) {
     await json(path.join(codexHome, "auth.json"), {
       tokens: { access_token: token, account_id: "chatgpt-one" },
@@ -350,8 +364,10 @@ export default function contribute(server) {
 `,
     );
   }
+  let now = Date.now();
   const daemon = await createTestPaseoDaemon({
     pluginsEnabled: false,
+    usageSourcesNow: () => now,
     builtinPlugins: new BuiltinPluginLoader(plugins, ["codex-usage-source", "claude-usage-source"]),
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
@@ -372,6 +388,7 @@ export default function contribute(server) {
     await json(path.join(home, ".claude", ".credentials.json"), {
       claudeAiOauth: { accessToken: "fixture-revoked" },
     });
+    now += 60_001;
     const claudeFallback = (
       await client.listUsageReports({
         reportIds: ["claude:claude-one.org-one"],
@@ -380,9 +397,12 @@ export default function contribute(server) {
     ).reports;
     expect(claudeFallback[0]?.report.windows[0]?.usedPct).toBe(66);
     await codexToken("fixture-revoked");
-    const refresh = async () =>
-      (await client.listUsageReports({ reportIds: ["codex:chatgpt-one"], forceRefresh: true }))
-        .reports[0];
+    const refresh = async () => {
+      now += 60_001;
+      return (
+        await client.listUsageReports({ reportIds: ["codex:chatgpt-one"], forceRefresh: true })
+      ).reports[0];
+    };
     expect((await refresh())?.report.windows[0]?.usedPct).toBe(22);
     const openCodeDatabase = path.join(path.dirname(openCodePath), "opencode.db");
     const openCodeDb = new DatabaseSync(openCodeDatabase);
@@ -402,10 +422,12 @@ export default function contribute(server) {
       }),
     );
     openCodeDb.close();
-    const rediscover = async () =>
-      (await client.listUsageReports({ forceRefresh: true })).reports.find(
+    const rediscover = async () => {
+      now += 60_001;
+      return (await client.listUsageReports({ forceRefresh: true })).reports.find(
         (entry) => entry.id === "codex:chatgpt-one",
       );
+    };
     expect((await rediscover())!.report.windows[0]!.usedPct).toBe(23);
     await rm(openCodeDatabase);
     expect((await rediscover())!.report.windows[0]!.usedPct).toBe(22);
@@ -474,6 +496,60 @@ export default function contribute(server) {
     await client.close();
     await daemon.close();
     destination.end();
+    await rm(root, { recursive: true, force: true });
+  }
+}, 60_000);
+
+test("a plugin's manual usage source is fetched only when a client refreshes it", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "usage-manual-"));
+  const fetchLog = path.join(root, "fetches.log");
+  const daemon = await createTestPaseoDaemon({ pluginsEnabled: true });
+  const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
+  try {
+    await writeFile(
+      path.join(root, "paseo-plugin.json"),
+      JSON.stringify({ id: "manual-usage", requirements: { paseo: ">=0.9.2" } }),
+    );
+    await writeFile(
+      path.join(root, "index.server.ts"),
+      `
+import { appendFile } from "node:fs/promises";
+import { z } from "zod";
+export default function contribute(server) {
+  server.registerUsageSource({ id: "quota", label: "Quota", input: z.object({}), refresh: "manual",
+    discover: async () => [{ key: "account", input: {} }],
+    fetch: async () => {
+      await appendFile(${JSON.stringify(fetchLog)}, "fetch\\n");
+      return { status: "available", windows: [{ id: "weekly", label: "Weekly", usedPct: 12 }] };
+    },
+  });
+  return () => {};
+}`,
+    );
+    await client.connect();
+    await client.installDirectoryPlugin(root, "manual-usage");
+    const fetches = async () =>
+      (await readFile(fetchLog, "utf8").catch(() => "")).split("\n").filter(Boolean).length;
+
+    const [listed] = (await client.listUsageReports()).reports;
+    expect(listed).toMatchObject({
+      id: "quota:account",
+      refresh: "manual",
+      report: { status: "not_fetched" },
+    });
+    await client.listUsageReports();
+    expect(await fetches()).toBe(0);
+
+    const [refreshed] = (
+      await client.listUsageReports({ reportIds: ["quota:account"], forceRefresh: true })
+    ).reports;
+    expect(refreshed?.report).toMatchObject({ status: "available", windows: [{ usedPct: 12 }] });
+    const [later] = (await client.listUsageReports()).reports;
+    expect(later?.report.status).toBe("available");
+    expect(await fetches()).toBe(1);
+  } finally {
+    await client.close();
+    await daemon.close();
     await rm(root, { recursive: true, force: true });
   }
 }, 60_000);
@@ -789,7 +865,22 @@ export default function contribute(server) {
 
   const openCodeClient = new OpenCodeV2AgentClient({
     logger: createTestLogger(),
-    settings: { env: { HOME: home, XDG_DATA_HOME: dataHome } },
+    // The fixture runtime replaces the CLI; the host must not probe for an installed binary.
+    isOpenCodeAvailable: async () => true,
+    // Explicit provider environment: the launch env's OPENCODE_DB would otherwise point at the
+    // host's own database instead of this fixture's.
+    settings: {
+      env: {
+        HOME: home,
+        XDG_DATA_HOME: dataHome,
+        OPENCODE_DB: path.join(openCodeDir, "opencode.db"),
+        // Clear the host's saved OpenCode account profile so it cannot rewrite the fixture roots.
+        LYRE_OPENCODE_ACCOUNT_HOME: "",
+        LYRE_OPENCODE_ACCOUNT_SERVICE: "",
+        LYRE_DIRECT_OPENCODE_PROVIDER: "",
+        LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+      },
+    },
     runtime: harness.runtime,
   });
 
@@ -797,6 +888,11 @@ export default function contribute(server) {
     mcpEnabled: false,
     pluginsEnabled: false,
     agentClients: { opencode: openCodeClient },
+    providerOverrides: {
+      // The fixture runtime replaces the CLI; point the provider's installation probe at a
+      // binary every runner has so the provider reports ready on CI too.
+      opencode: { command: [process.execPath, "--version"] },
+    },
     builtinPlugins: new BuiltinPluginLoader(plugins, [
       "codex-usage-source",
       "opencode-go-usage-source",
@@ -1044,7 +1140,11 @@ export default function contribute(server) {
       "codex:chatgpt-default": 10,
       "codex:chatgpt-work": 41,
     });
-    expect((await listed("unavailable")).map((entry) => entry.loginErrors)).toEqual([
+    expect(
+      (await listed("unavailable"))
+        .filter((entry) => entry.loginErrors !== undefined)
+        .map((entry) => entry.loginErrors),
+    ).toEqual([
       [
         {
           harness: "Claude (stale)",

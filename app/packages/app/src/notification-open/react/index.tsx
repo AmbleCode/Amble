@@ -35,6 +35,7 @@ const notificationRouter = createNotificationOpenRouter({
     void resolveBotNotificationRoute(target).then((route) => {
       if (route) router.navigate(route as Href);
       else navigateToAgent({ ...target, pin: true });
+      return undefined;
     });
   },
   openTerminal: ({ serverId, workspaceId, terminalId }) =>

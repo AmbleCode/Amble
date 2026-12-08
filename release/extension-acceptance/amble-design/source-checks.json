@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-design",
+  "version": "0.1.0",
+  "archiveSha256": "06a8f4726ac02d591cf9da838c051ed447ae806f6f8cf731e9228268c6f0dd41",
+  "observedAt": "2026-12-06T22:26:56.811Z",
+  "delivery": {
+    "sourceDigest": "ae2189a6c8ae35f3be639545c96a0d994468b07657fc6cb2799b3238fa43e08f",
+    "deliveryState": "candidate",
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": [],
+    "memberCount": 588
+  },
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "command": "npx --no-install vitest run --root extensions/amble-design",
+      "exit": 1,
+      "output": "pt editing: use the newer one. Do not rebuild the design from memory or from a screenshot.\n2. Call get_workspace_design_system. If the workspace has a DESIGN.md, follow its tokens and rules.\n3. Look at this project before you write anything: its framework, routing, styling approach, component library, asset folders and conventions.\n4. Add the design to the project in the project's own terms (components, routes, styles), not as a pasted HTML file, unless the project is plain HTML. Keep the layout, copy, colors, type, spacing, states and responsive behavior. Reuse existing components and tokens where they match. Put images and fonts in the project's asset folders; leave remote assets linked unless I ask otherwise.\n5. Connect it: add a route or navigation entry if the project has one, and mark any placeholder data clearly. Do not invent a backend.\n6. Treat the design in Amble Design as read-only. Do not update, rename or delete it unless I ask.\n7. Run the project's build, typecheck, lint and tests, and look at the result. Then tell me which files you added or changed, what you could not reproduce exactly, and any choices you made.\n\nAsk me before adding a dependency or changing how the project is structured. If the Amble Design tools are not available in this chat, say so, and I will attach the file from Export > Download HTML instead.\"\n\n ❯ shared/amble-export-prompt.test.ts:17:24\n     15|     const prompt = ambleExportPrompt(base);\n     16|     expect(prompt).toContain(\"Build the Amble Design page\");\n     17|     expect(prompt).not.toMatch(//bAmble/b/u);\n       |                        ^\n     18|     expect(prompt).toContain(\"“Landing Page”\");\n     19|     expect(prompt).toContain(\"projectId: prj_a\");\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯\n\n FAIL  server/presets/catalogue.test.ts > provenance > records every preset with a matching digest and size\nAssertionError: expected '0b73f8667911dc45d44803533fe62d49ead54…' to be '52c511d67bffdc89d21d55f188713e0b19995…' // Object.is equality\n\nExpected: \"52c511d67bffdc89d21d55f188713e0b19995efd059d0b10a4c98bbff7ea4146\"\nReceived: \"0b73f8667911dc45d44803533fe62d49ead548b8b3eefd512e81b65ab2753329\"\n\n ❯ server/presets/catalogue.test.ts:216:65\n    214|       for (const entry of entries) {\n    215|         const text = readFileSync(path.join(presets, kind, `${entry.id…\n    216|         expect(createHash(\"sha256\").update(text).digest(\"hex\")).toBe(e…\n       |                                                                 ^\n    217|         expect(Buffer.byteLength(text, \"utf8\")).toBe(entry.bytes);\n    218|         expect(items.find((item) => item.id === entry.id)?.bytes).toBe…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯\n\n FAIL  server/presets/catalogue.test.ts > marketplace templates > every marketplace file digest matches provenance\nAssertionError: expected '06313676dbe95bbd6e83e47f2e3dbcfa8e138…' to be 'd074c2efe8e0118c05f37ca3f056e9368a249…' // Object.is equality\n\nExpected: \"d074c2efe8e0118c05f37ca3f056e9368a249906efc662b8fd554f5cffcff635\"\nReceived: \"06313676dbe95bbd6e83e47f2e3dbcfa8e138aca04fef6016fb89abcd235a261\"\n\n ❯ server/presets/catalogue.test.ts:430:28\n    428|       const text = read(`presets/template/${id}.json`);\n    429|       const entry = provenance.templates.find((candidate) => candidate…\n    430|       expect(entry.sha256).toBe(createHash(\"sha256\").update(text).dige…\n       |                            ^\n    431|       expect(entry.copyright).toMatch(/Copyright/u);\n    432|     }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯\n\n"
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\amble-design\\tsconfig.json",
+      "exit": 0,
+      "output": ""
+    }
+  ]
+}

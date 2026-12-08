@@ -1,87 +1,33 @@
 // Guarded responsibility attention is tested through real Manager/Storage below;
 // the scripted client does not launch a configured provider or external service.
 
-import { expect, onTestFinished, test, vi } from "vitest";
-import {
-  prepareAgentMessage,
-  formatAgentMessage,
-  formatSystemNotificationPrompt,
-} from "./agent-messages/index.js";
-import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, promises as fs } from "node:fs";
-import { join, resolve as resolvePath } from "node:path";
+import { expect, test, vi } from "vitest";
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { WebSocket, WebSocketServer } from "ws";
-import {
-  createClientChannel,
-  createDaemonChannel,
-  exportPublicKey,
-  generateKeyPair,
-  type Transport,
-} from "@getpaseo/relay/e2ee";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
-import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
-import {
-  LYRE_CAPABILITY_INSTRUCTIONS,
-  LYRE_FILE_PATH_REQUEST_RULE,
-} from "../../features/agent-session/agent-capabilities/index.js";
-import {
-  AgentManager,
-  AgentManagerShuttingDownError,
-  commandMayHaveChangedExternalState,
-  type AgentManagerEvent,
-  type ManagedAgent,
-} from "./agent-manager.js";
-import { AgentStorage } from "./agent-storage.js";
-import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
-import {
-  declareRuntimeMcpServer,
-  projectMcpServers,
-} from "../../features/mcp/mcp-servers/index.js";
-import { InMemoryAgentTimelineStore } from "./agent-timeline-store.js";
-import { toAgentPayload, toStoredAgentRecord } from "./agent-projections.js";
-import { projectTimelineRows } from "./timeline-projection.js";
-import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { NativeReviewReport } from "@getpaseo/protocol/provider-workbench";
-import { startAgentRun } from "./agent-prompt.js";
-import { StaleProviderSessionError } from "./stale-provider-session-error.js";
-import { ensureAgentLoaded, ensureUnarchivedAgentLoaded } from "./agent-loading.js";
-import type { StoredAgentRecord } from "./agent-storage.js";
-import type {
-  AgentTimelineFetchOptions,
-  AgentTimelineFetchResult,
-  AgentTimelineRow,
-  AgentTimelineStore,
-} from "./agent-timeline-store-types.js";
+
+import { AgentManager } from "./agent-manager.js";
+
+import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
+
 import type {
   AgentClient,
-  AgentCreateSessionOptions,
-  AgentFeature,
   AgentLaunchContext,
   AgentPromptInput,
   AgentProvider,
   AgentPersistenceHandle,
   AgentRunOptions,
   AgentImageInputFiles,
-  AgentResumeSessionOptions,
   AgentRunResult,
   AgentSession,
   AgentSessionConfig,
-  AgentSlashCommand,
   AgentStreamEvent,
-  AgentTimelineItem,
-  ImportProviderSessionInput,
-  ImportProviderSessionContext,
-  ResolveAgentDefaultModeInput,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
-import type { ProviderDefinition } from "./provider-registry.js";
-import { wrapSessionProvider } from "./provider-registry.js";
-import { validateBeforeRequest } from "../plugins/lifecycle/index.js";
-import { buildConfigOverrides, buildSessionConfig } from "../persistence-hooks.js";
+
 import {
   HostImageValidator,
   ImageInputError,
@@ -91,7 +37,7 @@ import {
 
 const logger = createTestLogger();
 
-const DESKTOP_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("desktop-client");
+const _DESKTOP_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("desktop-client");
 
 const IMAGE_VALIDATION_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAGUlEQVR4nAXBAQEAAAjDIKI9ms0niOTQKg9AGAe6dfu8vgAAAABJRU5ErkJggg==";
@@ -756,7 +702,7 @@ test("image validation prevents synchronous out-of-band image bypass", async () 
     await harness.close();
   }
 });
-const MOBILE_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("mobile-client");
+const _MOBILE_OPEN_AGENT_TAB_LABEL = getOpenAgentTabLabel("mobile-client");
 
 interface Deferred<T> {
   promise: Promise<T>;
@@ -780,28 +726,6 @@ async function drainAsyncGenerator<T>(generator: AsyncGenerator<T>): Promise<voi
   }
 }
 
-function waitForAgentLifecycle(
-  manager: AgentManager,
-  agentId: string,
-  lifecycle: ManagedAgent["lifecycle"],
-): Promise<void> {
-  return new Promise<void>((resolve) => {
-    const unsubscribe = manager.subscribe(
-      (event) => {
-        if (
-          event.type === "agent_state" &&
-          event.agent.id === agentId &&
-          event.agent.lifecycle === lifecycle
-        ) {
-          unsubscribe();
-          resolve();
-        }
-      },
-      { agentId, replayState: false },
-    );
-  });
-}
-
 const TEST_CAPABILITIES = {
   supportsStreaming: false,
   supportsSessionPersistence: false,
@@ -811,88 +735,6 @@ const TEST_CAPABILITIES = {
   supportsReasoningStream: false,
   supportsToolInvocations: false,
 } as const;
-
-class RecordingTimelineStore implements AgentTimelineStore {
-  readonly writes: AgentTimelineRow[][] = [];
-  private readonly memory = new InMemoryAgentTimelineStore();
-
-  private ensure(agentId: string): void {
-    if (!this.memory.has(agentId)) this.memory.initialize(agentId);
-  }
-
-  async appendCommitted(
-    agentId: string,
-    item: AgentTimelineItem,
-    options?: { timestamp?: string; turnId?: string },
-  ): Promise<AgentTimelineRow> {
-    this.ensure(agentId);
-    return this.memory.append(agentId, item, options);
-  }
-
-  async fetchCommitted(
-    agentId: string,
-    options?: AgentTimelineFetchOptions,
-  ): Promise<AgentTimelineFetchResult> {
-    this.ensure(agentId);
-    return this.memory.fetch(agentId, options);
-  }
-
-  async getLatestCommittedSeq(agentId: string): Promise<number> {
-    return this.memory.has(agentId) ? (this.memory.getRows(agentId).at(-1)?.seq ?? 0) : 0;
-  }
-
-  async getCommittedRows(agentId: string): Promise<AgentTimelineRow[]> {
-    return this.memory.has(agentId) ? this.memory.getRows(agentId) : [];
-  }
-
-  async getLastItem(agentId: string): Promise<AgentTimelineItem | null> {
-    return this.memory.has(agentId) ? this.memory.getLastItem(agentId) : null;
-  }
-
-  async getLastAssistantMessage(agentId: string): Promise<string | null> {
-    return this.memory.has(agentId) ? this.memory.getLastAssistantMessage(agentId) : null;
-  }
-
-  async deleteAgent(agentId: string): Promise<void> {
-    this.memory.delete(agentId);
-  }
-
-  async bulkInsert(agentId: string, rows: readonly AgentTimelineRow[]): Promise<void> {
-    this.writes.push(rows.map((row) => ({ ...row })));
-    this.ensure(agentId);
-    for (const row of rows) {
-      this.memory.append(agentId, row.item, { timestamp: row.timestamp, turnId: row.turnId });
-    }
-  }
-
-  async updateCommittedRow(agentId: string, row: AgentTimelineRow): Promise<void> {
-    this.ensure(agentId);
-    const rows: AgentTimelineRow[] = this.memory.getRows(agentId);
-    const index = rows.findIndex((candidate) => candidate.seq === row.seq);
-    if (index >= 0) {
-      rows[index] = row;
-      this.memory.initialize(agentId, { rows });
-    }
-  }
-}
-
-function createFeature(args: { id: string; label: string; value: boolean }): AgentFeature {
-  return { type: "toggle", id: args.id, label: args.label, value: args.value };
-}
-
-function expectArchivedAgentRecord(
-  record: StoredAgentRecord | null,
-  expectedLastStatus: "closed" | "idle",
-): void {
-  expect(record).not.toBeNull();
-  expect(record?.archivedAt).toEqual(
-    expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
-  );
-  expect(record?.lastStatus).toBe(expectedLastStatus);
-  expect(record?.requiresAttention).toBe(false);
-  expect(record?.attentionReason).toBeNull();
-  expect(record?.attentionTimestamp).toBeNull();
-}
 
 class TestAgentClient implements AgentClient {
   readonly provider: AgentProvider;
@@ -935,186 +777,6 @@ class TestAgentClient implements AgentClient {
       cwd: config?.cwd ?? process.cwd(),
       daemonAppendSystemPrompt: config?.daemonAppendSystemPrompt,
     });
-  }
-}
-
-class SessionRecordingAgentClient extends TestAgentClient {
-  readonly sessions: TestAgentSession[] = [];
-
-  override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
-    const session = new TestAgentSession(config);
-    this.sessions.push(session);
-    return session;
-  }
-}
-
-class HeldAgentCreationClient extends TestAgentClient {
-  private readonly creationStarted = deferred<void>();
-  private readonly creationAllowed = deferred<void>();
-  createdSessionClosed = false;
-
-  override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
-    const recordSessionClosed = () => {
-      this.createdSessionClosed = true;
-    };
-    const session = new (class extends TestAgentSession {
-      override async close(): Promise<void> {
-        recordSessionClosed();
-      }
-    })(config);
-    this.creationStarted.resolve();
-    await this.creationAllowed.promise;
-    return session;
-  }
-
-  waitForCreationToStart(): Promise<void> {
-    return this.creationStarted.promise;
-  }
-
-  finishCreating(): void {
-    this.creationAllowed.resolve();
-  }
-}
-
-class HeldAgentCreationAndCloseClient extends TestAgentClient {
-  private readonly creationStarted = deferred<void>();
-  private readonly creationAllowed = deferred<void>();
-  private readonly closeStarted = deferred<void>();
-  private readonly closeAllowed = deferred<void>();
-
-  override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
-    this.creationStarted.resolve();
-    await this.creationAllowed.promise;
-    const signalCloseStarted = () => this.closeStarted.resolve();
-    const waitForClose = () => this.closeAllowed.promise;
-    return new (class extends TestAgentSession {
-      override async close(): Promise<void> {
-        signalCloseStarted();
-        await waitForClose();
-      }
-    })(config);
-  }
-
-  waitForCreationToStart(): Promise<void> {
-    return this.creationStarted.promise;
-  }
-
-  finishCreating(): void {
-    this.creationAllowed.resolve();
-  }
-
-  waitForCloseToStart(): Promise<void> {
-    return this.closeStarted.promise;
-  }
-
-  finishClosing(): void {
-    this.closeAllowed.resolve();
-  }
-}
-
-class HeldReloadCloseClient extends TestAgentClient {
-  private readonly closeStarted = deferred<void>();
-  private readonly closeAllowed = deferred<void>();
-  originalSessionClosed = false;
-  replacementSessionClosed = false;
-
-  override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
-    const signalCloseStarted = () => this.closeStarted.resolve();
-    const waitForClose = () => this.closeAllowed.promise;
-    const recordOriginalClosed = () => {
-      this.originalSessionClosed = true;
-    };
-    return new (class extends TestAgentSession {
-      override async close(): Promise<void> {
-        signalCloseStarted();
-        await waitForClose();
-        recordOriginalClosed();
-      }
-    })(config);
-  }
-
-  override async resumeSession(
-    _handle: AgentPersistenceHandle,
-    config?: Partial<AgentSessionConfig>,
-  ): Promise<AgentSession> {
-    const recordReplacementClosed = () => {
-      this.replacementSessionClosed = true;
-    };
-    return new (class extends TestAgentSession {
-      override async close(): Promise<void> {
-        recordReplacementClosed();
-      }
-    })({ provider: "codex", cwd: config?.cwd ?? process.cwd() });
-  }
-
-  waitForCloseToStart(): Promise<void> {
-    return this.closeStarted.promise;
-  }
-
-  finishClosing(): void {
-    this.closeAllowed.resolve();
-  }
-}
-
-class NativeArchiveRecordingClient extends TestAgentClient {
-  readonly archivedHandles: AgentPersistenceHandle[] = [];
-  readonly unarchivedHandles: AgentPersistenceHandle[] = [];
-  readArchivedAtDuringUnarchive: (() => Promise<string | null | undefined>) | null = null;
-  archivedAtDuringUnarchive: string | null | undefined;
-  unarchiveFailure: Error | null = null;
-
-  async archiveNativeSession(handle: AgentPersistenceHandle): Promise<void> {
-    this.archivedHandles.push(handle);
-  }
-
-  async unarchiveNativeSession(handle: AgentPersistenceHandle): Promise<void> {
-    this.unarchivedHandles.push(handle);
-    if (this.readArchivedAtDuringUnarchive) {
-      this.archivedAtDuringUnarchive = await this.readArchivedAtDuringUnarchive();
-    }
-    if (this.unarchiveFailure) {
-      throw this.unarchiveFailure;
-    }
-  }
-}
-
-class EnvProbeAgentClient extends TestAgentClient {
-  probe: Promise<{ probe: string | null; agentId: string | null }> | null = null;
-
-  override async createSession(
-    config: AgentSessionConfig,
-    launchContext?: AgentLaunchContext,
-  ): Promise<AgentSession> {
-    const script = `
-      process.stdout.write(JSON.stringify({
-        probe: process.env.CHUNK14_PROBE ?? null,
-        agentId: process.env.PASEO_AGENT_ID ?? null
-      }));
-    `;
-    const child = spawn(process.execPath, ["-e", script], {
-      cwd: config.cwd,
-      env: { ...process.env, ...launchContext?.env },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    this.probe = new Promise((resolve, reject) => {
-      let stdout = "";
-      let stderr = "";
-      child.stdout.on("data", (chunk: Buffer) => {
-        stdout += chunk.toString();
-      });
-      child.stderr.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString();
-      });
-      child.on("error", reject);
-      child.on("close", (code) => {
-        if (code !== 0) {
-          reject(new Error(`env probe exited ${code}: ${stderr}`));
-          return;
-        }
-        resolve(JSON.parse(stdout) as { probe: string | null; agentId: string | null });
-      });
-    });
-    return new TestAgentSession(config);
   }
 }
 
@@ -1203,44 +865,6 @@ class TestAgentSession implements AgentSession {
   async close(): Promise<void> {}
 }
 
-class ResumeTrackingTestAgentClient extends TestAgentClient {
-  private readonly retryStarted = deferred<void>();
-
-  override async resumeSession(
-    _handle: AgentPersistenceHandle,
-    config?: Partial<AgentSessionConfig>,
-  ): Promise<AgentSession> {
-    this.resumeOverrides.push(config);
-    const signalRetryStarted = () => this.retryStarted.resolve();
-    return new (class extends TestAgentSession {
-      override async startTurn(): Promise<{ turnId: string }> {
-        signalRetryStarted();
-        return await super.startTurn();
-      }
-    })({
-      provider: this.provider,
-      cwd: config?.cwd ?? process.cwd(),
-      daemonAppendSystemPrompt: config?.daemonAppendSystemPrompt,
-    });
-  }
-
-  waitForRetryStart(): Promise<void> {
-    return this.retryStarted.promise;
-  }
-}
-
-class McpCapableTestAgentSession extends TestAgentSession {
-  override readonly capabilities = { ...TEST_CAPABILITIES, supportsMcpServers: true };
-}
-
-class CloseRecordingTestAgentSession extends TestAgentSession {
-  closed = false;
-
-  override async close(): Promise<void> {
-    this.closed = true;
-  }
-}
-
 class SteeringTestSession extends TestAgentSession {
   interruptCount = 0;
   startCount = 0;
@@ -1309,53 +933,4 @@ class SteeringTestSession extends TestAgentSession {
       options.imageInputFiles.assertActive();
     }
   }
-}
-
-class UnsupportedSteeringSession extends TestAgentSession {
-  interruptCount = 0;
-  startCount = 0;
-
-  override async startTurn(): Promise<{ turnId: string }> {
-    const turnId = `unsupported-turn-${++this.startCount}`;
-    setTimeout(() => this.pushEvent({ type: "turn_started", provider: this.provider, turnId }), 0);
-    return { turnId };
-  }
-
-  override async interrupt(): Promise<void> {
-    this.interruptCount += 1;
-    this.pushEvent({
-      type: "turn_canceled",
-      reason: "interrupted",
-      provider: this.provider,
-      turnId: `unsupported-turn-${this.startCount}`,
-    });
-  }
-}
-
-async function startAndSteerThroughManager(
-  session: AgentSession,
-  behavior: "steer" | "interrupt" = "steer",
-): Promise<{ manager: AgentManager; agentId: string; workdir: string }> {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-steer-dispatch-"));
-  const client = new (class extends TestAgentClient {
-    override async createSession(): Promise<AgentSession> {
-      return session;
-    }
-  })();
-  const manager = new AgentManager({ clients: { codex: client }, logger });
-  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
-    workspaceId: undefined,
-  });
-  const run = manager.streamAgent(agent.id, "initial");
-  void (async () => {
-    for await (const _event of run) {
-    }
-  })();
-  await manager.waitForAgentRunStart(agent.id);
-  await startAgentRun(manager, agent.id, "replacement", logger, {
-    replaceRunning: true,
-    activeTurnBehavior: behavior,
-    runOptions: { clientMessageId: "replacement-client" },
-  });
-  return { manager, agentId: agent.id, workdir };
 }

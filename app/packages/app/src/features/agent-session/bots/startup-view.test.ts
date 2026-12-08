@@ -29,7 +29,7 @@ const base = {
   hostStatus: online,
 };
 
-describe("resolveSongStartup", () => {
+describe("resolveBotStartup", () => {
   it("never shows the intro before a saved conversation has opened", () => {
     expect(resolveBotsStartup({ ...base, data: data([chat]) })).toBe("pending");
   });
@@ -52,6 +52,18 @@ describe("resolveSongStartup", () => {
     const newer = { ...chat, draftId: "d2" };
     const settled = new Set([botsRestoreKey(chat)]);
     expect(resolveBotsStartup({ ...base, data: data([chat, newer]), settled })).toBe("pending");
+  });
+  it("keeps the intro while the Bot's own composer draft is being sent", () => {
+    const sending = { ...chat, serverId: null, workspaceId: null, agentId: null };
+    const dots = [
+      { id: "writer", name: "Writer", instructions: "", spaceId: null, composerDraftId: "d1" },
+    ];
+    expect(resolveBotsStartup({ ...base, data: data([sending], { dots }) })).toBe("intro");
+    // An unlinked chat that is not the composer's draft is still a saved chat to open.
+    const other = { ...sending, draftId: "d2" };
+    expect(resolveBotsStartup({ ...base, data: data([other], { dots }) })).toBe("pending");
+    // Once linked, the composer's chat is a conversation to restore.
+    expect(resolveBotsStartup({ ...base, data: data([chat], { dots }) })).toBe("pending");
   });
   it("honours a closed conversation and other tabs", () => {
     expect(resolveBotsStartup({ ...base, data: data([chat]), conversation: null })).toBe("intro");

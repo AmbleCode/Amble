@@ -66,6 +66,7 @@ import {
   ukPaseo0181Gaps,
   ukPaseo0182Gaps,
 } from "./uk-catalog-gaps";
+import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
 import { helpCenterForLocale } from "./help-center";
 
 const ukrainianHelp = helpCenterForLocale("uk");
@@ -274,8 +275,8 @@ const ukBase = {
       "Частину докладних посібників ще не перекладено з англійської. Наявні переклади доступні нижче.",
     articles: {
       ...ukrainianHelp.articles,
-      song: {
-        ...ukrainianHelp.articles["song"],
+      bot: {
+        ...ukrainianHelp.articles["bot"],
         title: "Почніть розмову зі спеціалістом Bots",
         text: "Bots — це подання спеціалістів і документів у Amble. Ім’я спеціаліста, його інструкції та дозволені джерела зберігаються окремо від завдання, яке ви вводите.",
         steps: [
@@ -287,8 +288,8 @@ const ukBase = {
         recovery:
           "Якщо вибрана модель, комп’ютер або дозвіл недоступні, дотримуйтеся вказівок із налаштування чи отримання доступу. Перемикання спеціалістів зберігає чернетки й не зупиняє роботу, яка вже виконується на комп’ютері.",
       },
-      "song-settings": {
-        ...ukrainianHelp.articles["song-settings"],
+      "bot-settings": {
+        ...ukrainianHelp.articles["bot-settings"],
         title: "Налаштуйте спеціаліста та його інструменти",
         text: "Налаштування спеціаліста визначають його інструкції та бажані місця роботи. Параметри пристрою не надають дозволів на комп’ютері, а вибір моделі не запускає її.",
         steps: [
@@ -312,8 +313,8 @@ const ukBase = {
         recovery:
           "Якщо збереження не вдалося, залиште редактор відкритим і скористайтеся повторною спробою, експортом або вирішенням конфлікту. Наявність локальної сторінки не доводить, що комп’ютер її отримав.",
       },
-      "song-pages": {
-        ...ukrainianHelp.articles["song-pages"],
+      "bot-pages": {
+        ...ukrainianHelp.articles["bot-pages"],
         title: "Пов’яжіть Space із комп’ютером і поширте сторінку",
         text: "Пов’язування Space створює порожні метадані простору на вибраному комп’ютері. Сторінка передається лише після явної дії «Поділитися»; локальні чернетки й версії на комп’ютері можуть відрізнятися.",
         steps: [
@@ -325,8 +326,8 @@ const ukBase = {
         recovery:
           "Оновлення зберігає незбережені локальні чернетки. Відсутність мережі або відмова в читанні не означає, що поширену сторінку видалено. Відновіть з’єднання або зверніться до власника, а потім перевірте поточні версії перед перезаписом.",
       },
-      "song-knowledge": {
-        ...ukrainianHelp.articles["song-knowledge"],
+      "bot-knowledge": {
+        ...ukrainianHelp.articles["bot-knowledge"],
         title: "Перегляньте пам’ять і пропозиції навчання",
         text: "Засіб «Пам’ять і дослідження» у Bots показує дозволені знання для вибраної розмови. Параметри пам’яті й навчання задають лише верхні межі; фактичним доступом і виконанням керує комп’ютер.",
         steps: [
@@ -338,8 +339,8 @@ const ukBase = {
         recovery:
           "Якщо ревізія застаріла, доступ утрачено або результат запису невідомий, збережіть чернетку й перевірте поточний стан на комп’ютері перед повторною спробою. Пізніше ввімкнення навчання не додає до нього попередню історію розмови.",
       },
-      "song-research": {
-        ...ukrainianHelp.articles["song-research"],
+      "bot-research": {
+        ...ukrainianHelp.articles["bot-research"],
         title: "Запустіть або підготуйте дослідження Bots",
         text: "Дослідження зберігає запитання, записи цитованих джерел, обмеження й фактичний результат разом із вибраною розмовою. Відкриття розділу дослідження не запускає модель, пошукову службу чи моніторинг.",
         steps: [
@@ -1058,8 +1059,6 @@ const ukBase = {
       addIssueOrPr_mr: "Додати issue або MR",
       dropImagesHere: "Перетягніть зображення сюди",
       dropFilesHere: "Перетягніть файли сюди",
-      editQueuedMessage: "Редагувати повідомлення в черзі",
-      sendQueuedMessageNow: "Надіслати повідомлення з черги зараз",
       openImage: "Відкрити вкладене зображення",
       removeImage: "Вилучити вкладене зображення",
       removeFile: "Вилучити вкладений файл",
@@ -1901,7 +1900,6 @@ const ukBase = {
     scripts: {
       title: "Скрипти",
       actions: {
-        chooseUrl: "Вибрати URL",
         copyUrl: "Копіювати URL",
         openService: "Переглянути сервіс",
         restart: "Перезапустити",
@@ -1917,13 +1915,7 @@ const ukBase = {
         stopScript: "Зупинити {{scriptName}}",
         restartScript: "Перезапустити {{scriptName}}",
         copyUrl: "Копіювати URL {{scriptName}}",
-        chooseUrl: "Вибрати URL для {{scriptName}}",
         script: "Скрипт {{scriptName}}",
-      },
-      routes: {
-        public: "Зворотний проксі",
-        paseo: "Зручна адреса",
-        direct: "Пряма адреса",
       },
       states: {
         running: "Виконується",
@@ -3101,11 +3093,6 @@ const ukBase = {
         useSsl: "Використовувати SSL",
         connectionUri: "URI з'єднання",
       },
-      advanced: {
-        label: "Додатково",
-        show: "Показати додаткові",
-        hide: "Приховати додаткові",
-      },
       passwordVisibility: {
         show: "Показати пароль",
         hide: "Приховати пароль",
@@ -3379,6 +3366,10 @@ const ukBase = {
           markdown: "Markdown",
           html: "HTML",
           image: "Зображення",
+          office: "Документ Office",
+          apple: "Документ Apple",
+          spreadsheet: "Електронна таблиця",
+          ebook: "Електронна книга",
           source: "Джерело",
         },
       },
@@ -7903,7 +7894,7 @@ export const uk = mergeResources(
   mergeResources(
     mergeResources(
       mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      ukPaseo0182Gaps,
+      mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,

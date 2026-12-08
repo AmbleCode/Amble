@@ -1,4 +1,4 @@
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 
 /** The only fields needed to decide which schedules belong to one Bot. */
@@ -45,7 +45,7 @@ export class BotsScheduleRemovalError extends Error {
  */
 export function createBotsScheduleRemoval(ports: BotsScheduleRemovalPorts) {
   const dotOf = (agent: BotsRemovalAgent): string | null =>
-    readSongAgentDescriptor(agent.labels)?.dotId ?? null;
+    readBotAgentDescriptor(agent.labels)?.dotId ?? null;
 
   async function agentIdsForDot(dotId: string): Promise<Set<string>> {
     const agents = await ports.listAgents();

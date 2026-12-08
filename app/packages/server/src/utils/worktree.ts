@@ -1546,6 +1546,7 @@ export interface DeletePaseoWorktreeOptions {
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   worktreeManagerPluginId?: string | null;
   removeReason?: "archive" | "rollback";
+  force?: boolean;
   untrusted?: boolean;
 }
 
@@ -1598,6 +1599,39 @@ export function deletePaseoWorktree(options: DeletePaseoWorktreeOptions): Promis
   return options.cwd ? runWithRepositoryRoot(options.cwd, operation) : operation();
 }
 
+async function resolveDeleteWorktreesRoot(input: {
+  worktreesRoot?: string;
+  cwd: string | null;
+  paseoHome?: string;
+  worktreesBaseRoot?: string;
+}): Promise<string> {
+  const { worktreesRoot, cwd, paseoHome, worktreesBaseRoot } = input;
+  if (worktreesRoot) return worktreesRoot;
+  if (cwd) return getPaseoWorktreesRoot(cwd, paseoHome, worktreesBaseRoot);
+  throw new Error("cwd or worktreesRoot is required to delete an Amble worktree");
+}
+
+/**
+ * Deletion is gated on the ownership proof set (legacy shape, the paseo/worktree.json marker
+ * verified against `git worktree list`, or a caller-asserted registry record), not on living
+ * under the per-project hashed root: plugin-placed worktrees live anywhere.
+ */
+async function resolveOwnedDeletePath(input: {
+  requestedPath: string;
+  registryProven: boolean | undefined;
+  paseoHome?: string;
+  worktreesBaseRoot?: string;
+}): Promise<string> {
+  const { requestedPath, registryProven, paseoHome, worktreesBaseRoot } = input;
+  const ownership = await isPaseoOwnedWorktreeCwd(requestedPath, {
+    paseoHome,
+    worktreesRoot: worktreesBaseRoot,
+  });
+  if (registryProven) return normalizePathForOwnership(requestedPath);
+  if (ownership.allowed && ownership.worktreePath) return ownership.worktreePath;
+  throw new Error("Refusing to delete non-Amble worktree");
+}
+
 async function deletePaseoWorktreeAtRepositoryRoot({
   cwd,
   worktreePath,
@@ -1613,6 +1647,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   worktreeManagers,
   worktreeManagerPluginId,
   removeReason = "archive",
+  force = true,
   untrusted = false,
 }: DeletePaseoWorktreeOptions): Promise<void> {
   const assertLive = () => {
@@ -1630,32 +1665,20 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   // Resolve the worktrees-root. With a repo cwd we hash it the normal way; if
   // git has forgotten about the worktree we expect the caller to hand us the
   // path-derived worktreesRoot from the ownership check.
-  let resolvedWorktreesRoot: string;
-  if (worktreesRoot) {
-    resolvedWorktreesRoot = worktreesRoot;
-  } else if (cwd) {
-    resolvedWorktreesRoot = await getPaseoWorktreesRoot(cwd, paseoHome, worktreesBaseRoot);
-  } else {
-    throw new Error("cwd or worktreesRoot is required to delete an Amble worktree");
-  }
+  const resolvedWorktreesRoot = await resolveDeleteWorktreesRoot({
+    worktreesRoot,
+    cwd,
+    paseoHome,
+    worktreesBaseRoot,
+  });
 
   const requestedPath = worktreePath ?? join(resolvedWorktreesRoot, worktreeSlug!);
-  const ownership = await isPaseoOwnedWorktreeCwd(requestedPath, {
+  const resolvedWorktree = await resolveOwnedDeletePath({
+    requestedPath,
+    registryProven,
     paseoHome,
-    worktreesRoot: worktreesBaseRoot,
+    worktreesBaseRoot,
   });
-  // Deletion is gated on the ownership proof set (legacy shape, the
-  // paseo/worktree.json marker verified against `git worktree list`, or a
-  // caller-asserted registry record), not on living under the per-project
-  // hashed root: plugin-placed worktrees live anywhere.
-  let resolvedWorktree: string;
-  if (registryProven) {
-    resolvedWorktree = await normalizePathForOwnership(requestedPath);
-  } else if (ownership.allowed && ownership.worktreePath) {
-    resolvedWorktree = ownership.worktreePath;
-  } else {
-    throw new Error("Refusing to delete non-Amble worktree");
-  }
 
   if (cwd) {
     await assertWorktreeBelongsToRepo(cwd, resolvedWorktree);
@@ -1669,6 +1692,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
       worktreeManagers,
       worktreeManagerPluginId,
       removeReason,
+      force,
       untrusted,
       signal,
       assertCurrent: assertLive,
@@ -1678,6 +1702,10 @@ async function deletePaseoWorktreeAtRepositoryRoot({
       return;
     }
   }
+
+  // Upstream asks for a clean-only removal with `force: false`; Amble's callers ask for the same
+  // thing with `preserveUncommittedChanges`. One meaning: either refuses a dirty worktree.
+  if (!force) return removeCleanWorktree(cwd, resolvedWorktree);
 
   if (
     await removeRegisteredWorktree({
@@ -1704,6 +1732,44 @@ async function deletePaseoWorktreeAtRepositoryRoot({
     } catch {
       // not critical; git will prune lazily
     }
+  }
+}
+
+async function assertCleanWorktree(worktreePath: string): Promise<void> {
+  if (!(await pathExists(join(worktreePath, ".git")))) {
+    throw new Error("Git could not check the worktree for uncommitted changes.");
+  }
+  const status = await runGitCommand(
+    ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"],
+    { cwd: worktreePath, envOverlay: READ_ONLY_GIT_ENV },
+  ).catch(() => {
+    throw new Error("Git could not check the worktree for uncommitted changes.");
+  });
+  if (status.stdout.length > 0) {
+    throw new Error("The worktree has uncommitted changes.");
+  }
+}
+
+async function removeCleanWorktree(cwd: string | null, worktreePath: string): Promise<void> {
+  if (!(await pathExists(worktreePath))) return;
+  if (!cwd) throw new Error("The worktree repository could not be located.");
+  const options = { cwd, timeout: 120_000, envOverlay: { LC_ALL: "C" } };
+  try {
+    await runGitCommand(["worktree", "remove", worktreePath], options);
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      !error.message.endsWith(
+        "\nfatal: working trees containing submodules cannot be moved or removed",
+      )
+    ) {
+      throw error;
+    }
+    // Git refuses even a clean initialized submodule. Recheck the contents
+    // before using Git's submodule removal path, without a recursive fallback.
+    await assertNoNestedLinkedWorktrees(worktreePath);
+    await assertCleanWorktree(worktreePath);
+    await runGitCommand(["worktree", "remove", "--force", worktreePath], options);
   }
 }
 
@@ -1788,6 +1854,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   worktreeManagerPluginId?: string | null;
   removeReason: "archive" | "rollback";
+  force: boolean;
   untrusted: boolean;
   signal?: AbortSignal;
   assertCurrent: () => void;
@@ -1799,6 +1866,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
     worktreeManagers,
     worktreeManagerPluginId,
     removeReason,
+    force,
     untrusted,
     signal,
     assertCurrent,
@@ -1811,6 +1879,8 @@ async function prepareAndTryPluginWorktreeRemove(options: {
       signal,
     });
   }
+  if (!force) await assertCleanWorktree(resolvedWorktree);
+
   const effectiveManagerPluginId =
     worktreeManagerPluginId !== undefined
       ? worktreeManagerPluginId
@@ -1837,7 +1907,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
       path: resolvedWorktree,
       branch,
       reason: removeReason,
-      force: true,
+      force,
       untrusted,
     },
     { preferredPluginId: effectiveManagerPluginId, signal },

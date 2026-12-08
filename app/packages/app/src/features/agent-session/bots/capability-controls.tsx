@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/ui/switch";
-import { emptyBotsPolicy, SONG_CAPABILITIES, type Dot, type DotsData } from "./model";
+import { emptyBotsPolicy, BOT_CAPABILITIES, type Dot, type DotsData } from "./model";
 import { useChordsStyles } from "./styles";
 
 /** The capability switches need only to save the device document. */
@@ -27,7 +27,7 @@ const capabilityLabels = {
 function capabilityChange(
   actions: BotsPolicyActions,
   dot: Dot | undefined,
-  key: (typeof SONG_CAPABILITIES)[number],
+  key: (typeof BOT_CAPABILITIES)[number],
 ) {
   return (enabled: boolean) =>
     actions.change((current) =>
@@ -60,13 +60,13 @@ export function BotsPolicyControls({
   const { t } = useTranslation();
   const policy = (dot ? dot.policy : data.policy) ?? emptyBotsPolicy();
   const capabilityHandlers = useMemo(
-    () => new Map(SONG_CAPABILITIES.map((key) => [key, capabilityChange(actions, dot, key)])),
+    () => new Map(BOT_CAPABILITIES.map((key) => [key, capabilityChange(actions, dot, key)])),
     [actions, dot],
   );
   return (
     <View style={styles.section}>
       {!dot && heading && <Text style={styles.title}>{t("Capabilities")}</Text>}
-      {SONG_CAPABILITIES.map((key) => (
+      {BOT_CAPABILITIES.map((key) => (
         <View key={key} style={styles.between}>
           <Text style={styles.text}>{t(capabilityLabels[key])}</Text>
           <Switch

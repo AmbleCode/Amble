@@ -243,6 +243,24 @@ test("failed checkpoint storage prevents a source write without leaking host pat
   expect((await read()).content).toBe("initial");
 });
 
+test.skipIf(process.platform === "win32")(
+  "a symlinked target is a denial, not a checkpoint storage failure",
+  async () => {
+    const { root, checkpoints, read } = await fixture();
+    await fs.symlink("main.ts", path.join(root, "alias.ts"));
+    const current = await read();
+    const result = await checkpoints.write({
+      root,
+      relativePath: "alias.ts",
+      content: "must not save",
+      expectedModifiedAt: current.modifiedAt,
+      expectedRevision: current.revision,
+    });
+    expect(result).toEqual({ status: "error", error: "FILE_CHECKPOINT_DENIED" });
+    expect((await read()).content).toBe("initial");
+  },
+);
+
 test("durable pre-save checkpoints restore through the revision owner and retain a restore preimage", async () => {
   const { root, home, checkpoints, request, read } = await fixture();
   const first = await read();

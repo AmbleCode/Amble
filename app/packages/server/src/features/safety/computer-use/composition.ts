@@ -12,7 +12,7 @@ export function createComputerUseComposition(input: {
   readSettings: () => ComputerUseSettings;
   saveSettings: (settings: ComputerUseSettings) => void;
   emitAccessEvent: () => (agentId: string, event: AppAccessEvent) => void;
-  isSongManaged: () => (agentId: string) => Promise<boolean>;
+  isBotManaged: () => (agentId: string) => Promise<boolean>;
   isBotSwitchedOn: (agentId: string) => Promise<boolean>;
   agentRecords: () => AgentLabelRecords;
   logger: Logger;
@@ -21,7 +21,7 @@ export function createComputerUseComposition(input: {
     readSettings: input.readSettings,
     saveSettings: input.saveSettings,
     emitAccessEvent: (agentId, event) => input.emitAccessEvent()(agentId, event),
-    isAgentAllowed: async (agentId) => !(await input.isSongManaged()(agentId)),
+    isAgentAllowed: async (agentId) => !(await input.isBotManaged()(agentId)),
     isBotSwitchedOn: input.isBotSwitchedOn,
     parentOf: parentAgentReader(input.agentRecords),
     logger: input.logger,

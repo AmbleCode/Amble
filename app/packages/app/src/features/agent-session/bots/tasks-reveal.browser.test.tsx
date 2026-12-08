@@ -188,7 +188,7 @@ async function pause(ms: number) {
   for (let waited = 0; waited < ms; waited += 50)
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
 }
-const taskList = () => document.querySelector<HTMLElement>('[data-testid="song-settings-chats"]')!;
+const taskList = () => document.querySelector<HTMLElement>('[data-testid="bot-settings-chats"]')!;
 function scroller() {
   let node = taskList().parentElement;
   while (node) {

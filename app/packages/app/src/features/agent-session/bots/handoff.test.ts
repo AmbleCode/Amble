@@ -36,8 +36,8 @@ test("an explicit model is checkpointed before the draft without creating or app
     { dot: { ...dot, modelBinding: binding }, task: "Write" },
     {
       createId: () => "model-draft",
-      saveSong: () => {
-        effects.push("song");
+      saveBot: () => {
+        effects.push("bot");
       },
       prepareModel: (draftId, model) => {
         expect(draftId).toBe("model-draft");
@@ -56,7 +56,7 @@ test("an explicit model is checkpointed before the draft without creating or app
       },
     },
   );
-  expect(effects).toEqual(["song", "model", "draft", "record", "open"]);
+  expect(effects).toEqual(["bot", "model", "draft", "record", "open"]);
   expect(prepareProfile).not.toHaveBeenCalled();
 });
 
@@ -98,8 +98,8 @@ test("checkpoints Bots, policy and profile intent before saving, recording and o
     { dot, task: "Write" },
     {
       createId: () => "draft",
-      saveSong: async () => {
-        effects.push("save-song");
+      saveBot: async () => {
+        effects.push("save-bot");
       },
       preparePolicy: async (draftId) => {
         expect(draftId).toBe("draft");
@@ -121,7 +121,7 @@ test("checkpoints Bots, policy and profile intent before saving, recording and o
       },
     },
   );
-  expect(effects).toEqual(["save-song", "policy", "profile", "draft", "record", "open"]);
+  expect(effects).toEqual(["save-bot", "policy", "profile", "draft", "record", "open"]);
 });
 test("an unnamed specialist still prepares its unsent composer draft", async () => {
   const saveDraft = vi.fn();
@@ -153,9 +153,9 @@ test("a failed immutable policy checkpoint never saves, records or opens a compo
       { dot, task: "Write" },
       {
         createId: () => "draft",
-        saveSong: async () => {},
+        saveBot: async () => {},
         preparePolicy: async () => {
-          throw new Error("SONG_DRAFT_POLICY_UNAVAILABLE");
+          throw new Error("BOT_DRAFT_POLICY_UNAVAILABLE");
         },
         prepareProfile,
         saveDraft,
@@ -163,7 +163,7 @@ test("a failed immutable policy checkpoint never saves, records or opens a compo
         openDraft,
       },
     ),
-  ).rejects.toThrow("SONG_DRAFT_POLICY_UNAVAILABLE");
+  ).rejects.toThrow("BOT_DRAFT_POLICY_UNAVAILABLE");
   expect(prepareProfile).not.toHaveBeenCalled();
   expect(saveDraft).not.toHaveBeenCalled();
   expect(recordDraft).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ test("a failed immutable policy checkpoint never saves, records or opens a compo
 test("failed Bots checkpoint or unavailable saved profile never opens or records a draft", async () => {
   const ops = {
     createId: () => "draft",
-    saveSong: vi.fn(async () => {
+    saveBot: vi.fn(async () => {
       throw new Error("DOTS_SAVE_REQUIRED");
     }),
     saveDraft: vi.fn(),
@@ -182,7 +182,7 @@ test("failed Bots checkpoint or unavailable saved profile never opens or records
   await expect(prepareDotChat({ dot, task: "Write" }, ops)).rejects.toThrow("DOTS_SAVE_REQUIRED");
   expect(ops.saveDraft).not.toHaveBeenCalled();
   await expect(
-    prepareDotChat({ dot, task: "Write" }, { ...ops, saveSong: async () => {} }),
+    prepareDotChat({ dot, task: "Write" }, { ...ops, saveBot: async () => {} }),
   ).rejects.toThrow("DOTS_PROFILE_UNAVAILABLE");
   expect(ops.recordDraft).not.toHaveBeenCalled();
   expect(ops.openDraft).not.toHaveBeenCalled();

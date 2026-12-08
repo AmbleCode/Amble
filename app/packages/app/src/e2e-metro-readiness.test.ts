@@ -1,7 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer, type Server } from "node:http";
 import { afterEach, expect, test } from "vitest";
 
 import { waitForMetro, warmMetro } from "../e2e/support/global-setup";
+
+const VALIDATOR_CHUNK = "/packages/protocol/dist/validation/ws-outbound.bundle";
 
 class MetroPort {
   private readonly responses = new Map<string, { status: number; body: string }>();
@@ -40,7 +43,12 @@ class MetroPort {
       status: 200,
       body: '<html><script src="/index.bundle?platform=web"></script></html>',
     });
-    this.responses.set("/index.bundle", { status: 200, body: "compiled bundle" });
+    // The app bundle names the protocol validator's async chunk, which warmup compiles too.
+    this.responses.set("/index.bundle", {
+      status: 200,
+      body: `compiled bundle ${JSON.stringify(VALIDATOR_CHUNK + "?platform=web")}`,
+    });
+    this.responses.set(VALIDATOR_CHUNK, { status: 200, body: "compiled validator" });
   }
 
   async close(): Promise<void> {
@@ -82,5 +90,5 @@ test("Metro warmup compiles the document's same-origin scripts before tests star
 
   await warmMetro(endpoint.port);
 
-  expect(endpoint.requests).toEqual(["/", "/index.bundle"]);
+  expect(endpoint.requests).toEqual(["/", "/index.bundle", VALIDATOR_CHUNK]);
 });

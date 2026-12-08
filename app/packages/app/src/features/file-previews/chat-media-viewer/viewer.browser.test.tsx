@@ -26,6 +26,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => null,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
 }));
 vi.mock("@/components/attachment-lightbox", () => ({ AttachmentLightbox: () => null }));
 vi.mock("@/assistant-image/use-assistant-image", () => ({ useAssistantImage: () => null }));

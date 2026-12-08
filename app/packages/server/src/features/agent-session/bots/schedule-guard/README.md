@@ -1,4 +1,4 @@
-# Song (Chords) schedule guard rails
+# Bot (Chords) schedule guard rails
 
 Pure, dependency-injected policy for Chords bot schedules, with MIT-licensed work, Copyright (c) 2026 CopilotKit,
 routines. Apart from `schedule-coordinator.ts` and `chords-guard.ts` (the host adapters below), nothing here
@@ -53,7 +53,7 @@ bot's conversation. One-shots still run late.
 ## Host adapter
 
 `ScheduleBotsCoordinator` (`schedule-coordinator.ts`) holds the Bots-side state the
-`ScheduleService` should not own: the Chords guard, Song dispatch admission,
+`ScheduleService` should not own: the Chords guard, Bot dispatch admission,
 responsibility wake leases and the wake observer. The service constructs it with a
 narrow host interface (`ScheduleBotsCoordinatorHost`) for the few schedule
 operations it still owns, so the class keeps only an import and call sites.
@@ -62,14 +62,14 @@ earlier in-service implementation.
 
 ## Integration points (wired)
 
-Deviations: a deferral because the bot was busy or Song dispatch was paused is never a missed
+Deviations: a deferral because the bot was busy or Bot dispatch was paused is never a missed
 window, and a one-shot (`at`) always runs, late if need be. Failure streaks and the heartbeat
-are sidecar files under `<paseoHome>/song/schedule-guard`. An audit-store failure fails the run
+are sidecar files under `<paseoHome>/bot/schedule-guard`. An audit-store failure fails the run
 but is not counted toward auto-pause.
 
 All in `app/packages/server/src/server/schedule/service.ts` unless noted. Apply the
-guards only when the target is a Chords agent (`BotsRuntimeService.isSongAgent`,
-see `song-runtime/schedule-admission.ts`); ordinary Amble schedules are unchanged.
+guards only when the target is a Chords agent (`BotsRuntimeService.isBotAgent`,
+see `bot-runtime/schedule-admission.ts`); ordinary Amble schedules are unchanged.
 Use `createCadenceFloorPorts()` for production ports.
 
 1. **Create** (`create` / `createScheduleRecord`, ~L715-760; `createOrReplace`, ~L774)
@@ -93,7 +93,7 @@ Use `createCadenceFloorPorts()` for production ports.
 6. **Tick** (`start`, ~L692 interval): call `beatSweeper` each tick with a
    file-backed `SweeperHeartbeatStore`; the Chords status surface calls
    `assessSweeperHealth` with the owner's enabled count. Where the streak and
-   heartbeat records live (schedule store field vs `song-runtime` persistence) is a
+   heartbeat records live (schedule store field vs `bot-runtime` persistence) is a
    wiring decision.
 
 Existing schedules are grandfathered by the host adapter. On first install the

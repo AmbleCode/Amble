@@ -1,6 +1,6 @@
-# Song research, memories and reviewed learning
+# Bot research, memories and reviewed learning
 
-Public entry: `index.ts`. `BotsKnowledgePanel` composes the existing Song document,
+Public entry: `index.ts`. `BotsKnowledgePanel` composes the existing Bot document,
 specialist, canonical conversation and injected host/composer ports. Its exact
 target is `{serverId,workspaceId,agentId,draftId,dotId}`. Research preparation now
 receives `prepareResearch(target,dot,task)`; the panel's own conversation picker
@@ -25,7 +25,7 @@ Memory editing is explicit and revision checked. Recall reads current authorized
 enabled records before calling the unsent composer. Preferred
 `reviewProjectMemory(target,memory)` lets Root re-fetch its current revision,
 validate canonical agent/workspace/project and compose the actual
-`openProjectMemory` / `ProjectMemoryPanel`. `stageSongMemoryInProjectBrief` stages
+`openProjectMemory` / `ProjectMemoryPanel`. `stageBotMemoryInProjectBrief` stages
 only into an empty existing draft; explicit Save and filesystem revision/conflict
 authority remain there. Static legacy `projectMemory` is used only for a matching
 conversation when the preferred port is absent. A denied preferred review never
@@ -106,7 +106,7 @@ Research, Memories and Learning keep their three tabs and behavior. All new text
 - **Learning** opens with a status card (`learning-status.ts` decides, `learning-status-card.tsx`
   renders): loading, unavailable (with code), Learning off, Not enrolled, Enrolled, or "unavailable on
   this computer" when the host could not read conversation state
-  (`SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE`; update or reconnect the host). Enrollment is fixed when a
+  (`BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE`; update or reconnect the host). Enrollment is fixed when a
   conversation first binds, so a conversation that is off or not enrolled can never enroll later; the
   card then offers **Start a new learning conversation** through the optional
   `startLearningConversation(target, dot)` port. Root closes the panel and shows the Bot's empty start

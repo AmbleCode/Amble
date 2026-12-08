@@ -5,9 +5,9 @@ const hash = "0123456789abcdef0123456789abcdef01234567";
 
 describe("Bots storage project", () => {
   it("is recognised on Windows, macOS and Linux paths, earlier and per Bot folders", () => {
-    expect(isBotsHomeProject("C:\\Users\\a\\.amble\\song\\Chords", [])).toBe(true);
-    expect(isBotsHomeProject("/Users/a/.amble/song/Chords/", [])).toBe(true);
-    expect(isBotsHomeProject(`/home/a/.amble/song/Chords/bot-${hash}`, [])).toBe(true);
+    expect(isBotsHomeProject("C:\\Users\\a\\.amble\\bot\\Chords", [])).toBe(true);
+    expect(isBotsHomeProject("/Users/a/.amble/bot/Chords/", [])).toBe(true);
+    expect(isBotsHomeProject(`/home/a/.amble/bot/Chords/bot-${hash}`, [])).toBe(true);
     expect(
       isBotsHomeProject("C:\\Users\\a\\.amble\\Bots", [`C:\\Users\\a\\.amble\\Bots\\bot-${hash}`]),
     ).toBe(true);
@@ -15,15 +15,15 @@ describe("Bots storage project", () => {
     expect(
       isBotsHomeProject("/home/a/.amble/Bots", [
         `/home/a/.amble/Bots/bot-${hash}`,
-        `/home/a/.amble/song/Chords/bot-${hash}`,
+        `/home/a/.amble/bot/Chords/bot-${hash}`,
       ]),
     ).toBe(true);
   });
 
   it("never matches a person's own project, whatever it is called", () => {
     expect(isBotsHomeProject("/home/a/projects/Chords", [])).toBe(false);
-    expect(isBotsHomeProject("/home/a/song/Chords2", [])).toBe(false);
-    expect(isBotsHomeProject("/home/a/song/Chords/my-app", [])).toBe(false);
+    expect(isBotsHomeProject("/home/a/bot/Chords2", [])).toBe(false);
+    expect(isBotsHomeProject("/home/a/bot/Chords/my-app", [])).toBe(false);
     expect(isBotsHomeProject("/home/a/projects/Bots", [])).toBe(false);
     expect(isBotsHomeProject("/home/a/projects/Bots", ["/home/a/projects/Bots"])).toBe(false);
     expect(

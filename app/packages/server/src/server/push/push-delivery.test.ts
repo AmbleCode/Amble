@@ -220,3 +220,17 @@ test("pending retry work is bounded under a delivery burst", async () => {
     "Push delivery capacity reached",
   );
 });
+
+test("a push from a Bot asks iOS for its Notification Service Extension; others do not", async () => {
+  // A fresh response per call: a body can be read once.
+  request.mockImplementation(async () => tickets(null));
+  await service.sendPush(["phone"], {
+    ...payload,
+    data: { workspaceId: "w", profile: "dot-1", botName: "Mira" },
+  });
+  await service.sendPush(["phone"], payload);
+  const [bot] = JSON.parse(request.mock.calls[0][1]!.body as string);
+  const [plain] = JSON.parse(request.mock.calls[1][1]!.body as string);
+  expect(bot).toMatchObject({ mutableContent: true, data: { profile: "dot-1", botName: "Mira" } });
+  expect(plain).not.toHaveProperty("mutableContent");
+});

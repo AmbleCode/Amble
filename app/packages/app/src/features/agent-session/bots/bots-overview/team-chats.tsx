@@ -45,7 +45,7 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
       accessibilityLabel={reason ? `${label}. ${reason}` : label}
       onPress={press}
       style={style}
-      testID={`song-overview-project-${project.id}`}
+      testID={`bot-overview-project-${project.id}`}
     >
       {face ? <DotMascot identity={face.id} size={48} /> : <View style={rosterStyles.teamNoFace} />}
       <View style={rosterStyles.teamBody}>
@@ -58,7 +58,7 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
           {time ? ` · ${time.toLocaleDateString()}` : ""}
         </Text>
         {members.length > 0 && (
-          <View style={rosterStyles.teamMembers} testID={`song-team-members-${project.id}`}>
+          <View style={rosterStyles.teamMembers} testID={`bot-team-members-${project.id}`}>
             {members.slice(0, SHOWN_MEMBERS).map((member) => (
               <DotMascot key={member.id} identity={member.id} size={28} />
             ))}
@@ -83,7 +83,7 @@ export function TeamChats({
   const { t } = useTranslation();
   if (!teams.length) return null;
   return (
-    <View style={hubStyles.section} testID="song-overview-projects">
+    <View style={hubStyles.section} testID="bot-overview-projects">
       <View style={hubStyles.sectionHeader}>
         <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
           {t("botsPets.roster.teamChats", { defaultValue: "Team chats" })}

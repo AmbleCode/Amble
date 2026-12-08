@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { SongSlackBindingSchema } from "@getpaseo/protocol/song-workflows";
+import { BotSlackBindingSchema } from "@getpaseo/protocol/bot-workflows";
 import {
-  SongSlackToolGrantSchema,
-  type SongSlackToolGrant,
-} from "@getpaseo/protocol/song-slack-tools";
+  BotSlackToolGrantSchema,
+  type BotSlackToolGrant,
+} from "@getpaseo/protocol/bot-slack-tools";
 import type { SlackAgentConnectionStatus } from "../../../chat-agents/slack-agent/index.js";
 import type { BotsRuntimeLease } from "../runtime/index.js";
 
-export const MAX_SONG_SLACK_ENROLLMENTS = 1024;
+export const MAX_BOT_SLACK_ENROLLMENTS = 1024;
 const CreationId = z.string().regex(/^[a-f0-9]{64}$/);
 export const BotsSlackToolTargetSchema = z.strictObject({
   agentId: z.string().min(1).max(160),
@@ -20,22 +20,22 @@ export const BotsSlackToolTargetSchema = z.strictObject({
   dotId: z.string().min(1).max(120),
 });
 export type BotsSlackToolTarget = z.infer<typeof BotsSlackToolTargetSchema>;
-export const StoredBotsSlackBindingSchema = SongSlackBindingSchema.extend({
+export const StoredBotsSlackBindingSchema = BotSlackBindingSchema.extend({
   ownerId: z.string().min(1).max(512),
-  toolGrant: SongSlackToolGrantSchema.optional(),
+  toolGrant: BotSlackToolGrantSchema.optional(),
 });
 export type BotsSlackToolBinding = z.infer<typeof StoredBotsSlackBindingSchema>;
 export interface BotsSlackToolContext {
   target: BotsSlackToolTarget;
   binding: BotsSlackToolBinding;
-  grant: SongSlackToolGrant;
+  grant: BotSlackToolGrant;
   prepared: boolean;
 }
 export interface BotsSlackToolGrantPorts {
   models(): Promise<Array<{ id: string; label: string }>>;
   validate(
     access: BotsWorkflowsAccess,
-    grant: SongSlackToolGrant,
+    grant: BotSlackToolGrant,
     signal?: AbortSignal,
   ): Promise<void>;
   prepare(context: BotsSlackToolContext, signal: AbortSignal): Promise<void>;
@@ -69,7 +69,7 @@ export const BotsWorkflowsStateSchema = z
           toolTarget: BotsSlackToolTargetSchema.optional(),
         }),
       )
-      .max(MAX_SONG_SLACK_ENROLLMENTS),
+      .max(MAX_BOT_SLACK_ENROLLMENTS),
     /** Written before the existing Slack owner may create a canonical conversation. */
     reservations: z
       .array(
@@ -81,11 +81,11 @@ export const BotsWorkflowsStateSchema = z
           toolTarget: BotsSlackToolTargetSchema.optional(),
         }),
       )
-      .max(MAX_SONG_SLACK_ENROLLMENTS)
+      .max(MAX_BOT_SLACK_ENROLLMENTS)
       .default([]),
   })
   .refine(
-    (state) => state.enrollments.length + state.reservations.length <= MAX_SONG_SLACK_ENROLLMENTS,
+    (state) => state.enrollments.length + state.reservations.length <= MAX_BOT_SLACK_ENROLLMENTS,
   );
 export type BotsWorkflowsState = z.infer<typeof BotsWorkflowsStateSchema>;
 export interface BotsWorkflowsPersistence {
@@ -125,6 +125,6 @@ export interface BotsWorkflowsPorts {
 export class BotsWorkflowsError extends Error {
   constructor(readonly code: string) {
     super(code);
-    this.name = "SongWorkflowsError";
+    this.name = "BotWorkflowsError";
   }
 }

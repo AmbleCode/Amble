@@ -5,7 +5,7 @@ import { RunAuditPanel } from "./panel";
 /** Owner-only. Renders nothing on a host that does not keep the run audit. */
 export function RunAuditSection({ serverId }: { serverId: string }) {
   const supported = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.songRunAudit === true,
+    (state) => state.sessions[serverId]?.serverInfo?.features?.botRunAudit === true,
   );
   const isOwner = useSessionStore(
     (state) =>

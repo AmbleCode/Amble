@@ -11,7 +11,7 @@ npm --prefix app/packages/vscode run check
 npm --prefix app/packages/vscode run build
 npm --prefix app/packages/vscode run test:extension
 npm --prefix app/packages/vscode run package
-npm --prefix app/packages/vscode run test:extension -- --vsix app/packages/vscode/artifacts/amble-studio-0.2.3.vsix
+npm --prefix app/packages/vscode run test:extension -- --vsix app/packages/vscode/artifacts/amble-studio-0.2.4.vsix
 ```
 
 Build exports the actual foundation browser client with one Metro worker, bundles the editor bootstrap and Node adapters, inventories retained modules and includes notices. Export sees only reviewed public configuration and OS tools, with no automatic `.env` read. Explicitly provide both `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to configure account services. Unconfigured accounts preserve local use.
