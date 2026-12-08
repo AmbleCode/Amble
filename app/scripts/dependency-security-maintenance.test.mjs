@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 
 const require = createRequire(import.meta.url);
-const yaml = createRequire(require.resolve("eas-cli/package.json"))("yaml");
+const yaml = require("yaml");
 const { copy } = require("fast-copy");
 const redirects = require("follow-redirects");
 
@@ -69,7 +69,7 @@ test(
   },
 );
 
-test("EAS YAML rejects deeply nested input with a YAML error", () => {
+test("YAML parser rejects deeply nested input with a YAML error", () => {
   const input = "[".repeat(5000) + "1" + "]".repeat(5000);
   assert.throws(
     () => yaml.parse(input),

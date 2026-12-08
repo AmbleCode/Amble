@@ -20,7 +20,7 @@ for (const variant of ["production", "development"]) {
           process.execPath,
           [
             "-e",
-            "const { getConfig } = require('@expo/config'); process.stdout.write(JSON.stringify(getConfig(process.cwd(), { skipPlugins: true }).exp.extra.ambleSafetyReportsEnabled));",
+            "const { getConfig } = require('expo/config'); process.stdout.write(JSON.stringify(getConfig(process.cwd(), { skipPlugins: true }).exp.extra.ambleSafetyReportsEnabled));",
           ],
           { cwd: appRoot, env: { ...process.env }, encoding: "utf8", windowsHide: true },
         );

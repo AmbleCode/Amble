@@ -406,7 +406,7 @@ module IosReview
     ui.message(
       "Leaving iOS App Store version #{blocking[:version]} (#{blocking[:state]}) untouched. " \
       "TestFlight build #{waiting_version} (#{waiting_build}) is ready to submit later via " \
-      "resubmit-ios-review.yml (or with replace_in_review=true to replace the in-flight review).",
+      "`fastlane ios submit_review` (or with REPLACE_IN_REVIEW=true to replace the in-flight review).",
     )
     {
       status: :skipped,

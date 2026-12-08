@@ -54,7 +54,6 @@ Paths are relative to `app/`. Keep this list current with
 - `nix/package.nix`
 - `package-lock.json`
 - `package.json`
-- `packages/app/.eas/workflows/release-ios-beta.yml`
 - `packages/app/Gemfile.lock`
 - `packages/app/app.config.js`
 - `packages/app/app.config.test.ts`
@@ -293,6 +292,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown-text.ios.tsx`
 - `packages/app/src/components/markdown-text.native.tsx`
 - `packages/app/src/components/markdown-text.web.tsx`
+- `packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs`
 - `packages/app/src/components/markdown/fence/mermaid/host.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/iframe-runtime.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/html.gen.ts`
@@ -1209,8 +1209,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/window/window-manager.test.ts`
 - `packages/desktop/src/window/window-manager.ts`
 - `packages/desktop/tsconfig.json`
-- `packages/expo-two-way-audio/examples/basic-usage/package-lock.json`
-- `packages/expo-two-way-audio/examples/flow-api/package-lock.json`
 - `packages/highlight/src/__tests__/highlighter.test.ts`
 - `packages/highlight/src/hcl/highlight.ts`
 - `packages/highlight/src/parsers.ts`
