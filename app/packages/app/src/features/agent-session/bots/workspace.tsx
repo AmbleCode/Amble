@@ -7,7 +7,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ArrowLeft, Menu, PanelLeft, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useBotScopeView, type BotScope } from "./use-bot-scope";

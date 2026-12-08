@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View, type PressableStateCallbackType } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { GestureDetector } from "react-native-gesture-handler";
 import { ChevronDown, ChevronRight, MoreVertical, Pencil, Ungroup } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

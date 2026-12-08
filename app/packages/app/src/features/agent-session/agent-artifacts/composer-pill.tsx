@@ -1,5 +1,6 @@
 import { memo, useCallback, useMemo, useState, type ReactElement } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { composerPillStyles } from "@/composer/pill-styles";
 import { useSessionStore } from "@/stores/session-store";

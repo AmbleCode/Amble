@@ -1,6 +1,7 @@
 import { useRepositoryNativeTools } from "./native-composition";
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
-import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import { Text, View, type LayoutChangeEvent } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import type { GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";

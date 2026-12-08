@@ -1,6 +1,7 @@
 /* oxlint-disable unicorn/prefer-add-event-listener */
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenuItem,

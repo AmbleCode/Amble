@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { LayoutChangeEvent, PressableStateCallbackType } from "react-native";
-import { Pressable, Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

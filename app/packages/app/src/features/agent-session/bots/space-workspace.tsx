@@ -1,7 +1,8 @@
 import { ChordsPanels, useChordsScope } from "./extensions/index";
 import { ChordsPageExports } from "./extensions/index";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { withUnistyles } from "react-native-unistyles";
 import {
   ArrowLeft,
