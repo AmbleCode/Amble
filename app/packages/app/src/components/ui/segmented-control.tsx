@@ -106,7 +106,6 @@ export function SegmentedControl<T extends string>({
             iconSize={iconSize}
             hideLabels={hideLabels}
             fill={fill}
-            wrap={wrap}
             segmentSizeStyle={segmentSizeStyle}
             labelSizeStyle={labelSizeStyle}
             currentValue={value}
@@ -126,7 +125,6 @@ function SegmentItem<T extends string>({
   iconSize,
   hideLabels,
   fill,
-  wrap,
   segmentSizeStyle,
   labelSizeStyle,
   currentValue,
@@ -139,7 +137,6 @@ function SegmentItem<T extends string>({
   iconSize: number;
   hideLabels: boolean;
   fill: boolean;
-  wrap: boolean;
   segmentSizeStyle: StyleProp<ViewStyle>;
   labelSizeStyle: StyleProp<TextStyle>;
   currentValue: T | null;
@@ -149,11 +146,10 @@ function SegmentItem<T extends string>({
     () => [
       styles.label,
       labelSizeStyle,
-      wrap && styles.wrappedLabel,
       isSelected && styles.labelSelected,
       grouped && isSelected && styles.groupedLabelSelected,
     ],
-    [labelSizeStyle, wrap, isSelected, grouped],
+    [labelSizeStyle, isSelected, grouped],
   );
   const handlePress = useCallback(() => {
     if (!option.disabled && option.value !== currentValue) {
@@ -171,7 +167,6 @@ function SegmentItem<T extends string>({
       grouped && styles.groupedSegment,
       groupedSizeStyle,
       fill && styles.segmentFill,
-      wrap && styles.wrappedSegment,
       isSelected && styles.segmentSelected,
       Boolean(hovered) && !isSelected && styles.segmentHover,
       grouped && Boolean(hovered) && !isSelected && styles.groupedSegmentHover,
@@ -179,7 +174,7 @@ function SegmentItem<T extends string>({
       grouped && Boolean(focused) && styles.groupedSegmentFocused,
       option.disabled && styles.segmentDisabled,
     ],
-    [fill, wrap, isSelected, option.disabled, segmentSizeStyle, grouped, groupedSizeStyle],
+    [fill, isSelected, option.disabled, segmentSizeStyle, grouped, groupedSizeStyle],
   );
   const accessibilityState = useMemo(
     () => ({ selected: isSelected, disabled: option.disabled }),
@@ -205,7 +200,7 @@ function SegmentItem<T extends string>({
         />
       ) : null}
       {hideLabels ? null : (
-        <Text style={labelStyle} numberOfLines={wrap ? undefined : 1}>
+        <Text style={labelStyle} numberOfLines={1}>
           {option.label}
         </Text>
       )}
@@ -276,8 +271,6 @@ const styles = StyleSheet.create((theme) => {
       flexShrink: 1,
       minWidth: 0,
     },
-    wrappedSegment: { maxWidth: "100%" },
-    wrappedLabel: { flexShrink: 1 },
     segmentSelected: {
       backgroundColor: theme.colors.surface3,
     },
