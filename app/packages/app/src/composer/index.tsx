@@ -1036,8 +1036,7 @@ interface ComposerProps {
   workspaceId?: string | null;
   isPaneFocused: boolean;
   onSubmitMessage?: (payload: MessagePayload) => Promise<void>;
-  /** The command calls `onConfirmed` once it goes ahead; until then the input keeps its text. */
-  onClientSlashCommand?: (command: ClientSlashCommand, onConfirmed: () => void) => Promise<void>;
+  onClientSlashCommand?: (command: ClientSlashCommand) => Promise<void>;
   /** When true, the submit button is enabled even without text or images (e.g. external attachment selected). */
   hasExternalContent?: boolean;
   /** When true, the composer can submit even with no text or attachments. */
@@ -1790,14 +1789,13 @@ function ComposerContentImpl({
       if (blurOnSubmit) {
         messageInputRef.current?.blur();
       }
+      clearDraft("sent");
+      replaceUserInput("");
+      setSelectedAttachments([]);
+      resetSuppression();
       setSendError(null);
       setIsProcessing(true);
-      void onClientSlashCommand(command, () => {
-        clearDraft("sent");
-        replaceUserInput("");
-        setSelectedAttachments([]);
-        resetSuppression();
-      })
+      void onClientSlashCommand(command)
         .catch((error) => {
           console.error("[Composer] Failed to run client slash command:", error);
           setSendError(error instanceof Error ? error.message : String(error));
