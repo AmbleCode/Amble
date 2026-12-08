@@ -16,6 +16,7 @@ import {
 import { shareCheckoutDiff } from "@/git/diff-sharing";
 import { orderCheckoutDiffFiles } from "@/git/diff-order";
 import { daemonConfigQueryKey } from "@/data/daemon-config";
+import { recordPushEvent } from "@/diagnostics/renderer-sampler";
 import { daemonPairingOfferQueryKey } from "@/data/daemon-pairing";
 import { type ProviderSnapshotCache } from "@/data/provider-snapshot-cache";
 import {
@@ -305,6 +306,9 @@ export function mountServerDataPushRouter(input: PushRouterInput): () => void {
   events.subscribe({
     snapshot: () => {},
     update: (message) => {
+      recordPushEvent(
+        message.type === "status" ? `status.${message.payload.status}` : message.type,
+      );
       if (message.type === "providers_snapshot_update") {
         void applyProvidersSnapshotUpdate({
           client: input.client,
