@@ -296,3 +296,4 @@ export const Computer = StubIcon;
 export const PcCase = StubIcon;
 export const Waypoints = StubIcon;
 export const SmilePlus = StubIcon;
+export const TextSearch = StubIcon;
