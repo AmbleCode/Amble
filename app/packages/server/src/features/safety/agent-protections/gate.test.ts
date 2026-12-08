@@ -422,6 +422,22 @@ describe("approveOwnAgentsOnly", () => {
     expect(await h.refused(off.executeTool("respond_to_permission", theirs))).toBe(false);
   });
 
+  it("stops a plan-mode agent approving for an agent it did not start", async () => {
+    const h = await createHarness();
+    const caller = await h.spawn("plan");
+    const stranger = await h.spawn("default");
+    h.clients.claude.sessions[1]!.ask({ id: "theirs" });
+    await h.agentManager.flush();
+    const call = answer(stranger.id, "theirs", { behavior: "allow" });
+    expect(await h.refused(h.catalog(caller.id).executeTool("respond_to_permission", call))).toBe(
+      true,
+    );
+    expect(h.clients.claude.sessions[1]!.responded).toEqual([]);
+    const off = h.catalog(caller.id, ["approveOwnAgentsOnly"]);
+    expect(await h.refused(off.executeTool("respond_to_permission", call))).toBe(false);
+    expect(h.clients.claude.sessions[1]!.responded).toEqual([{ behavior: "allow" }]);
+  });
+
   const grants: Array<[string, Partial<AgentPermissionRequest>, Record<string, unknown>]> = [
     ["a plan that starts editing", { kind: "plan", name: "ExitPlanMode" }, { behavior: "allow" }],
     ["a lasting rule", {}, { behavior: "allow", updatedPermissions: [{ type: "addRules" }] }],

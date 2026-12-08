@@ -153,11 +153,11 @@ describe("agent protections are Owner only", () => {
     }
   });
 
-  it("accepts only known switches on the wire", async () => {
+  it("drops unknown switches and refuses non-boolean values on the wire", async () => {
     expect(SessionInboundMessageSchema.safeParse(set).success).toBe(true);
     expect(
-      SessionInboundMessageSchema.safeParse({ ...set, changes: { everything: false } }).success,
-    ).toBe(false);
+      SessionInboundMessageSchema.parse({ ...set, changes: { everything: false } }),
+    ).not.toHaveProperty("changes.everything");
     expect(
       SessionInboundMessageSchema.safeParse({ ...set, changes: { limitHelperFreedom: "no" } })
         .success,

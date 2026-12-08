@@ -44,18 +44,17 @@ const AgentProtectionsSchema = z.object({
   protectInternalLabels: z.boolean(),
 });
 
-export const AgentProtectionsGetRequestSchema = z
-  .object({ type: z.literal("agent.protections.get.request"), requestId })
-  .strict();
+export const AgentProtectionsGetRequestSchema = z.object({
+  type: z.literal("agent.protections.get.request"),
+  requestId,
+});
 
-export const AgentProtectionsSetRequestSchema = z
-  .object({
-    type: z.literal("agent.protections.set.request"),
-    requestId,
-    /** Only the switches being changed. */
-    changes: AgentProtectionsSchema.partial().strict(),
-  })
-  .strict();
+export const AgentProtectionsSetRequestSchema = z.object({
+  type: z.literal("agent.protections.set.request"),
+  requestId,
+  /** Only the switches being changed. */
+  changes: AgentProtectionsSchema.partial(),
+});
 
 export const AgentProtectionsGetResponseSchema = z.object({
   type: z.literal("agent.protections.get.response"),
