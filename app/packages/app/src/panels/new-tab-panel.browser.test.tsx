@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { PaneFocusProvider, PaneProvider } from "@/panels/pane-context";
 import { ensurePanelsRegistered } from "@/panels/register-panels";
 import { pluginRegistry } from "@/plugins/registry";
@@ -118,7 +119,9 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
             <PaneFocusProvider value={PANE_FOCUS_VALUE}>
               <PaneProvider value={PANE_VALUE}>
                 <NewTabLauncherProvider value={LAUNCHER_VALUE}>
-                  <NewTabPanel />
+                  <KeyboardActionDispatcherProvider>
+                    <NewTabPanel />
+                  </KeyboardActionDispatcherProvider>
                 </NewTabLauncherProvider>
               </PaneProvider>
             </PaneFocusProvider>
@@ -130,11 +133,13 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     const renderedRowIds = Array.from(
       host.querySelectorAll('[data-new-tab-launcher-row="true"]'),
     ).map((node) => node.getAttribute("data-testid"));
-    expect(renderedRowIds.slice(0, 5)).toEqual([
+    expect(renderedRowIds.slice(0, 7)).toEqual([
       "workspace-new-tab-agent",
       "workspace-new-tab-terminal",
       "workspace-new-tab-diff",
       "workspace-new-tab-browser",
+      "workspace-new-tab-native-preview",
+      "workspace-new-tab-remote-desktop",
       "workspace-new-tab-plugin:launcher-plugin:decision",
     ]);
 
@@ -147,6 +152,8 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     const agentBox = box('[data-testid="workspace-new-tab-agent"]');
     const terminalBox = box('[data-testid="workspace-new-tab-terminal"]');
     const browserBox = box('[data-testid="workspace-new-tab-browser"]');
+    const previewBox = box('[data-testid="workspace-new-tab-native-preview"]');
+    const desktopBox = box('[data-testid="workspace-new-tab-remote-desktop"]');
     const decisionBox = box('[data-testid="workspace-new-tab-plugin:launcher-plugin:decision"]');
     const firstProfileBox = box('[data-testid="workspace-new-tab-terminal-profile:claude"]');
     const profileLabel = Array.from(host.querySelectorAll("*")).find(
@@ -156,7 +163,9 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     const profileHeaderBox = profileLabel!.parentElement!.getBoundingClientRect();
 
     expect(Math.round(terminalBox.top - agentBox.bottom)).toBe(4);
-    expect(Math.round(decisionBox.top - browserBox.bottom)).toBe(4);
+    expect(Math.round(previewBox.top - browserBox.bottom)).toBe(4);
+    expect(Math.round(desktopBox.top - previewBox.bottom)).toBe(4);
+    expect(Math.round(decisionBox.top - desktopBox.bottom)).toBe(4);
     expect(Math.round(profileHeaderBox.top - decisionBox.bottom)).toBe(32);
     expect(Math.round(firstProfileBox.top - profileHeaderBox.bottom)).toBe(4);
   });

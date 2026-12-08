@@ -210,6 +210,7 @@ export const FolderGit2 = StubIcon;
 export const FolderKanban = StubIcon;
 export const PackageOpen = StubIcon;
 export const Rocket = StubIcon;
+export const Scale = StubIcon;
 export const Store = StubIcon;
 export const UserRound = StubIcon;
 export const Users = StubIcon;
