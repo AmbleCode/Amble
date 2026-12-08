@@ -103,6 +103,21 @@ function runHelper(commands: object[]): string[] {
 const screen = { kind: "bind-screen", sessionId: "s1", x: 0, y: 0, width: 1920, height: 1080 };
 
 describe.skipIf(!windows)("authored Windows helper, executed with a stubbed OS", () => {
+  it("a character with no virtual key is typed on the press, not again on release", () => {
+    const press = { kind: "key", key: ".", code: "Period", down: true, sessionId: "s1" };
+    const calls = runHelper([
+      screen,
+      press,
+      { ...press, down: false },
+      // An auto-repeat is another press, so it types again. A sender that omits
+      // `down` means a press too.
+      { kind: "key", key: "/", sessionId: "s1" },
+      { kind: "key", key: "/", down: true, sessionId: "s1" },
+      { kind: "key", key: "/", down: false, sessionId: "s1" },
+    ]);
+    expect(calls).toEqual(["text|46", "text|47", "text|47"]);
+  });
+
   it("two sessions holding one key: the first to let go never lifts it", () => {
     const calls = runHelper([
       screen,

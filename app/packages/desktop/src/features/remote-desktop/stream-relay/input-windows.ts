@@ -637,7 +637,8 @@ while ($true) {
         # Games poll virtual-key state; Unicode injection produces text but no held key.
         if ($command.down -ne $false) { Key-Held $command.sessionId $command.vk 0 }
         else { Key-Released $command.sessionId $command.vk 0 }
-      } elseif ([string]$command.key -and ([string]$command.key).Length -eq 1) {
+      } elseif ($command.down -ne $false -and ([string]$command.key).Length -eq 1) {
+        # Text injects its own down and up, so the key's release has nothing to add.
         [AmbleInput]::Text([int[]]@([int][char]([string]$command.key)))
       }
       if ($command.down -ne $false) { Report-Protected ([string]$command.sessionId) (Protected-Target 'key') }
