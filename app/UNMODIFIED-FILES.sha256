@@ -3182,7 +3182,6 @@ d51cfae43f6d134d43d92ac60710ada4c7d937a8d50e812f2bab71c45f44ea2d  app/packages/e
 bc25a616b4e31cf7300cd97b9cbf8894e855e6373aa797d0badd7e211111c5e5  app/packages/expo-two-way-audio/examples/basic-usage/assets/splash.png
 08c3fbd0e55deb1e580dd631673c8e4f1d838836d4afd9daaf92c668dc7abee0  app/packages/expo-two-way-audio/examples/basic-usage/babel.config.js
 e16f95db758fef3c9d34784b5d2cd9aa7ca54af3b956a8b72864c15b6f517215  app/packages/expo-two-way-audio/examples/basic-usage/metro.config.js
-4ab84d5f9e9a8fbb20411a88652a02121416ff0ff2ce8e14d966ad868bd0bb69  app/packages/expo-two-way-audio/examples/basic-usage/package-lock.json
 e8bd88c40b1604da473ac69451d1c1e2311175303d1f84828cf30c9cb77f32e7  app/packages/expo-two-way-audio/examples/basic-usage/package.json
 ab41eba2c7aaf6a83195249d6ada3e5adc7b1107d5ae1636ca1dd2697fc5d452  app/packages/expo-two-way-audio/examples/basic-usage/tsconfig.json
 589527c77b6e36c49546d06b197414678bb7532cb0704dfb503856b1f6ee8470  app/packages/expo-two-way-audio/examples/basic-usage/webpack.config.js
@@ -3197,7 +3196,6 @@ bc25a616b4e31cf7300cd97b9cbf8894e855e6373aa797d0badd7e211111c5e5  app/packages/e
 67fe2b4f84027687e73324990a9442437ed84e54205e6d2e5b50a128d55f7dc8  app/packages/expo-two-way-audio/examples/flow-api/auth.ts
 08c3fbd0e55deb1e580dd631673c8e4f1d838836d4afd9daaf92c668dc7abee0  app/packages/expo-two-way-audio/examples/flow-api/babel.config.js
 17b909b0f036606f5bee541fa2cda7c7f0337f46bb3462f38bb0da89b547c916  app/packages/expo-two-way-audio/examples/flow-api/metro.config.js
-348ce168677920380955760e07c16ac031a1de13e274148d2d38e3e170396805  app/packages/expo-two-way-audio/examples/flow-api/package-lock.json
 839c92d5c7b8a8baf22a31ea3458c82ed249a9baff600d04dc8fca47ac180fec  app/packages/expo-two-way-audio/examples/flow-api/package.json
 ab41eba2c7aaf6a83195249d6ada3e5adc7b1107d5ae1636ca1dd2697fc5d452  app/packages/expo-two-way-audio/examples/flow-api/tsconfig.json
 51250562aabd3d568a312a2316d6ff883d8041ead3fb7a84fa15c138e2a7b19c  app/packages/expo-two-way-audio/examples/flow-api/volume-display.tsx

@@ -1210,6 +1210,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/window/window-manager.test.ts`
 - `packages/desktop/src/window/window-manager.ts`
 - `packages/desktop/tsconfig.json`
+- `packages/expo-two-way-audio/examples/basic-usage/package-lock.json`
+- `packages/expo-two-way-audio/examples/flow-api/package-lock.json`
 - `packages/highlight/src/__tests__/highlighter.test.ts`
 - `packages/highlight/src/hcl/highlight.ts`
 - `packages/highlight/src/parsers.ts`
