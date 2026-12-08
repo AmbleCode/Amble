@@ -453,6 +453,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/pane/index.tsx`
 - `packages/app/src/desktop/browser/pane/index.web.tsx`
 - `packages/app/src/desktop/browser/panel.tsx`
+- `packages/app/src/desktop/browser/proxy/internal/bridge.ts`
 - `packages/app/src/desktop/browser/proxy/internal/classify.test.ts`
 - `packages/app/src/desktop/browser/resident-webviews.browser.test.ts`
 - `packages/app/src/desktop/browser/resident-webviews.ts`
@@ -1176,6 +1177,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/features/auto-updater.ts`
 - `packages/desktop/src/features/browser-capture.test.ts`
 - `packages/desktop/src/features/browser-capture.ts`
+- `packages/desktop/src/features/browser-partition.test.ts`
 - `packages/desktop/src/features/browser-partition.ts`
 - `packages/desktop/src/features/browser-profile-catalog.ts`
 - `packages/desktop/src/features/browser-profile.test.ts`
