@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { Session } from "./session.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
-import { SessionAuthorization } from "./authorization/index.js";
+import { OWNER_PERMISSIONS, SessionAuthorization } from "./authorization/index.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "./messages.js";
 
@@ -96,4 +96,38 @@ test("capability is additive and advertised only when composed and currently aut
   expect(
     server["buildServerInfoStatusPayload"](session as never).features?.ownerAccountTransfer,
   ).toBeUndefined();
+});
+
+test.each([
+  { name: "local Owner", id: "owner", remote: false, expected: true },
+  { name: "paired Owner", id: "31d2e214-ed39-4ae2-940d-77500ee23c23", expected: true },
+  { name: "revoked device", id: "revoked", revoked: true, expected: false },
+  { name: "unidentified caller", id: undefined, expected: false },
+  { name: "narrowed pairing", id: "narrowed", narrowed: true, expected: false },
+  { name: "Viewer", id: "viewer", overrides: { viewerDesktop: true }, expected: false },
+  { name: "Developer", id: "developer", overrides: { developerPolicy: {} }, expected: false },
+  { name: "routed session", id: "paired", overrides: { routed: true }, expected: false },
+  {
+    name: "plugin session",
+    id: "paired",
+    overrides: { clientId: "plugin:example" },
+    expected: false,
+  },
+  { name: "Hub relationship", id: "hub:example", expected: false },
+])("routing entry authority admits only a full Owner connection: $name", (scenario) => {
+  const session: Session = Object.create(Session.prototype);
+  Object.assign(session, {
+    authorization: new SessionAuthorization(OWNER_PERMISSIONS),
+    isRemote: "remote" in scenario ? scenario.remote : true,
+    principalId: scenario.id,
+    clientId: "test-client",
+    revalidatePrincipal: () =>
+      "revoked" in scenario
+        ? undefined
+        : {
+            permissions: "narrowed" in scenario ? ["daemon.manage"] : OWNER_PERMISSIONS,
+          },
+    ...("overrides" in scenario ? scenario.overrides : {}),
+  });
+  expect(session["isRoutingEntryOwner"]()).toBe(scenario.expected);
 });

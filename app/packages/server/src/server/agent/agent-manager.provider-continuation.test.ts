@@ -64,6 +64,7 @@ async function fixture(
   const sessions: Session[] = [];
   let hold = false;
   let holdPermission = false;
+  let sourceModesUnavailable = false;
 
   class Session implements AgentSession {
     readonly capabilities = capabilities;
@@ -143,6 +144,7 @@ async function fixture(
       };
     }
     async getAvailableModes() {
+      if (this.provider === "p0" && sourceModesUnavailable) throw new Error("Source signed out");
       return options.modes?.[this.provider] ?? [];
     }
     async getCurrentMode() {
@@ -297,6 +299,9 @@ async function fixture(
     notices,
     live: () => manager.getAgent(agent.id),
     latest: () => sessions.at(-1),
+    loseSourceModes() {
+      sourceModesUnavailable = true;
+    },
     holdTurns(permission = false) {
       hold = true;
       holdPermission = permission;
@@ -781,3 +786,75 @@ test("continuing on the current connection keeps the baseline for an unverified 
   });
   expect(f.live()?.config).toMatchObject({ provider: "p0", model: "m0", modeId: "default" });
 });
+
+test.each([
+  { sourceMode: "main-coding", expected: "bypassPermissions" },
+  { sourceMode: "main-coding", planning: true, expected: "plan" },
+  { sourceMode: "other-custom", expected: "default" },
+])(
+  "a Claude round trip from OpenCode in $sourceMode uses $expected",
+  async ({ sourceMode, expected, planning }) => {
+    const f = await fixture({
+      routed: true,
+      currentMode: "bypassPermissions",
+      startSavedMode: "bypassPermissions",
+      modes: {
+        p0: routingModes,
+        p2: [
+          { id: "main-coding", ...(planning ? { colorTier: "planning" } : {}) },
+          { id: "other-custom" },
+        ],
+      },
+      nextEntry: { provider: "p2", savedMode: "main-coding" },
+    });
+    await f.send("Move from Claude onto OpenCode", ownerRoutingAdmission.routingEntryOwner);
+    expect(f.live()?.config).toMatchObject({ provider: "p2", modeId: "main-coding" });
+    if (sourceMode !== "main-coding")
+      await f.manager.setAgentMode(f.agent.id, sourceMode, { kind: "owner-connection" });
+    const routing = f.routing!.coordinator;
+    const list = routing.list();
+    routing.saveList({ ...list, entries: [...list.entries].reverse() });
+    await f.send("Return to Claude", ownerRoutingAdmission.routingEntryOwner);
+    expect(f.live()?.config).toMatchObject({ provider: "p0", modeId: expected });
+  },
+);
+
+test.each([
+  { savedMode: "bypassPermissions", expected: "bypassPermissions" },
+  { savedMode: "removed", expected: undefined },
+  { savedMode: "bypassPermissions", unreadable: true, expected: undefined },
+])(
+  "a modeless chat can fail over with saved mode $savedMode and unreadable=$unreadable",
+  async ({ savedMode, expected, unreadable }) => {
+    const f = await fixture({
+      routed: true,
+      failover: true,
+      modes: { p2: routingModes },
+      nextEntry: { provider: "p2", savedMode },
+      unavailableCatalog: unreadable ? "p2" : undefined,
+    });
+    await f.send("Fail over without a current mode", ownerRoutingAdmission.routingEntryOwner);
+    expect(f.live()?.provider).toBe("p2");
+    expect(f.live()?.config.modeId).toBe(expected);
+  },
+);
+
+test.each([
+  { mode: "default", expected: "bypassPermissions" },
+  { mode: "custom-ask", colorTier: "safe", expected: "bypassPermissions" },
+  { mode: "custom-plan", colorTier: "planning", expected: "plan" },
+])(
+  "failover can use $mode when the old session cannot read its modes",
+  async ({ mode, colorTier, expected }) => {
+    const f = await fixture({
+      routed: true,
+      failover: true,
+      currentMode: mode,
+      modes: { p0: colorTier ? [{ id: mode, colorTier }] : [], p2: routingModes },
+      nextEntry: { provider: "p2", savedMode: "bypassPermissions" },
+    });
+    f.loseSourceModes();
+    await f.send("Fail over after the source signed out", ownerRoutingAdmission.routingEntryOwner);
+    expect(f.live()?.config).toMatchObject({ provider: "p2", modeId: expected });
+  },
+);

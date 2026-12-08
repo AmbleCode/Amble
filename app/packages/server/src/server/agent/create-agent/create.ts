@@ -710,7 +710,7 @@ async function resolveMcpProviderCreateConfig(params: {
     params.input.routingEntryOwner && !params.input.callerAgentId && explicitMode === undefined
       ? params.savedModeId
       : undefined;
-  let selection: { modeId: string; modes: readonly AgentMode[] } | undefined;
+  let selection: { modeId: string | undefined; modes: readonly AgentMode[] } | undefined;
   const selectMode =
     params.input.routing && (planning || ownerDefault)
       ? (modes: readonly AgentMode[]) => {
@@ -774,7 +774,7 @@ function selectRoutingCreationMode(
   savedModeId: string | undefined,
   modes: readonly AgentMode[],
   minimum = 3,
-): string {
+): string | undefined {
   if (
     savedModeId &&
     modes.some((mode) => mode.id === savedModeId) &&
@@ -786,8 +786,10 @@ function selectRoutingCreationMode(
     .filter((mode) => mode.tier >= minimum);
   if (candidates.length > 0)
     return candidates.reduce((best, mode) => (mode.tier < best.tier ? mode : best)).id;
-  // Starting in an unverified default could grant more permissions than the saved entry.
-  throw new AgentModeEscalationError(savedModeId ?? "provider default");
+  // A planning creator must have a verified restricted mode. Owner creation
+  // keeps the provider's ordinary default when there is no safe mapping.
+  if (minimum === 4) throw new AgentModeEscalationError(savedModeId ?? "provider default");
+  return undefined;
 }
 
 function mergeMcpProviderOptions(input: CreateAgentFromMcpInput): ProviderOptions | undefined {

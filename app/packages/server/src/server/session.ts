@@ -636,6 +636,7 @@ import {
 import { WorkspaceSetupRuntime } from "./workspace-setup-runtime.js";
 import { isSameOrDescendantPath } from "./path-utils.js";
 import {
+  OWNER_PERMISSIONS,
   SessionAuthorization,
   withLegacyPublishAuthority,
   type DaemonPermission,
@@ -5776,7 +5777,23 @@ export class Session {
   }
 
   private isRoutingEntryOwner(): boolean {
-    return this.isOwnerClient() && isLocalOwnerPrincipalId(this.principalId);
+    const principalId = this.principalId;
+    if (!principalId || principalId.startsWith("hub:") || !this.isOwnerClient()) return false;
+    if (isLocalOwnerPrincipalId(principalId)) return true;
+    if (
+      !this.isRemote ||
+      !OWNER_PERMISSIONS.every((permission) => this.authorization.allowsPermission(permission))
+    )
+      return false;
+    try {
+      const current = this.revalidatePrincipal?.(principalId);
+      return (
+        !!current &&
+        OWNER_PERMISSIONS.every((permission) => current.permissions.includes(permission))
+      );
+    } catch {
+      return false;
+    }
   }
 
   /** The Owner's own connection: not a plugin, a routed computer or a narrowed grant. */

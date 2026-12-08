@@ -356,7 +356,7 @@ export class AccountSwitchCoordinator {
       const model = start.modelId || undefined;
       const changesModel =
         model && model !== (existing.runtimeInfo?.model ?? existing.config.model);
-      if (owned && (modeId !== currentId || (changesModel && (!savedMode || currentId)))) {
+      if (owned && (modeId !== currentId || changesModel)) {
         await this.host.reloadAgentSession(
           agentId,
           {
@@ -1469,24 +1469,42 @@ export class AccountSwitchCoordinator {
     const currentId = options.savedMode
       ? this.routingCurrentModeId(agent)
       : (agent.currentModeId ?? agent.config.modeId ?? null);
-    if (!currentId) return options.savedMode ? { kind: "unmapped" } : { kind: "keep" };
+    if (!currentId) {
+      const savedMode = options.savedMode;
+      if (savedMode) {
+        const available = await this.routingTargetModes(agent, targetProvider);
+        if (available?.some((mode) => mode.id === savedMode))
+          return { kind: "set", modeId: savedMode };
+      }
+      return { kind: "keep" };
+    }
     const own = await agent.session.getAvailableModes().catch(() => undefined);
-    const reported =
-      own?.find((mode) => mode.id === currentId) ??
-      (options.savedMode ? agent.availableModes?.find((mode) => mode.id === currentId) : undefined);
-    if (options.savedMode && !reported && modeRestrictiveness({ id: currentId }) === null)
-      return { kind: "unmapped" };
+    const live = own?.find((mode) => mode.id === currentId);
+    const cached = options.savedMode
+      ? agent.availableModes?.find((mode) => mode.id === currentId)
+      : undefined;
+    const planning = live?.colorTier === "planning" || cached?.colorTier === "planning";
     const current = {
-      id: options.savedMode && reported?.colorTier === "planning" ? "plan" : currentId,
-      colorTier: reported?.colorTier,
+      id: options.savedMode && planning ? "plan" : currentId,
+      colorTier: live?.colorTier ?? cached?.colorTier,
     };
     const available = await this.routingTargetModes(agent, targetProvider);
     if (options.savedMode) {
-      const rank = modeRestrictiveness(current) ?? (reported && currentId === "build" ? 3 : null);
+      const rank =
+        modeRestrictiveness(current) ?? ((live || cached) && currentId === "build" ? 3 : null);
+      const routing = this.host.ambleRouting;
+      const entryId = routing?.chats.get(agent.id)?.currentEntryId;
+      const savedOnCurrentConnection = routing
+        ?.list()
+        .entries.some(
+          (entry) =>
+            entry.id === entryId &&
+            entry.providerId === agent.provider &&
+            entry.defaultModeId === currentId,
+        );
       if (
-        own &&
-        rank !== null &&
-        rank < 4 &&
+        rank !== 4 &&
+        (rank !== null || savedOnCurrentConnection) &&
         available?.some((mode) => mode.id === options.savedMode)
       )
         return { kind: "set", modeId: options.savedMode };
@@ -1496,7 +1514,11 @@ export class AccountSwitchCoordinator {
           : available;
       if (options.preferCurrent && candidates?.some((mode) => mode.id === currentId))
         return { kind: "set", modeId: currentId };
-      return chooseSafeMode(current, candidates ?? []);
+      const fallback = chooseSafeMode(current, candidates ?? []);
+      // A same-session resume previously kept its mode if it could not be remapped.
+      if (options.preferCurrent && fallback.kind === "unmapped")
+        return { kind: "set", modeId: currentId };
+      if (fallback.kind !== "unmapped" || rank === 4) return fallback;
     }
     // The owner's per-entry opt-in requires a successful read that found no modes.
     if (options.acceptModeless && available?.length === 0) return { kind: "keep", modeless: true };

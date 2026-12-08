@@ -574,6 +574,15 @@ test.each(["session", "mcp"] as const)(
 test.each([
   { kind: "session", owner: true, saved: "bypassPermissions", expected: "bypassPermissions" },
   { kind: "session", owner: true, saved: "removed", expected: "default" },
+  { kind: "session", owner: true, saved: "removed", offered: [], expected: undefined },
+  {
+    kind: "session",
+    owner: true,
+    saved: "removed",
+    offered: [{ id: "bypassPermissions" }],
+    expected: undefined,
+  },
+  { kind: "mcp", owner: true, saved: "removed", offered: [], expected: undefined },
   { kind: "mcp", owner: true, saved: "bypassPermissions", expected: "bypassPermissions" },
   { kind: "mcp", owner: true, saved: "removed", expected: "default" },
   {
@@ -594,12 +603,10 @@ test.each([
     denied: true,
   },
 ] as const)("routed creation resolves entry mode for %j", async (scenario) => {
-  const modes = [
-    { id: "default" },
-    { id: "plan" },
-    { id: "read-only" },
-    { id: "bypassPermissions" },
-  ];
+  const modes =
+    "offered" in scenario
+      ? scenario.offered
+      : [{ id: "default" }, { id: "plan" }, { id: "read-only" }, { id: "bypassPermissions" }];
   const snapshot = { id: "child", provider: "codex", cwd: process.cwd() } as ManagedAgent;
   const parent = {
     id: "parent",
