@@ -103,23 +103,22 @@ export function resolveNodeExecPath(): string {
       // "Amble Studio Helper".
       // The Plugin Helper is the one signed to load plugins' native code. The Store build signs
       // every helper alike and keeps the plain one.
-      for (const name of MAC_HELPER_PRODUCT_NAMES) {
-        const mas = (process as NodeJS.Process & { mas?: boolean }).mas === true;
-        for (const helper of mas
-          ? [`${name} Helper`]
-          : [`${name} Helper (Plugin)`, `${name} Helper`]) {
-          const helperPath = path.posix.join(
-            bundleRoot,
-            "Contents",
-            "Frameworks",
-            `${helper}.app`,
-            "Contents",
-            "MacOS",
-            helper,
-          );
-          if (existsSync(helperPath)) {
-            return helperPath;
-          }
+      const mas = (process as NodeJS.Process & { mas?: boolean }).mas === true;
+      const helpers = MAC_HELPER_PRODUCT_NAMES.flatMap((name) =>
+        mas ? [`${name} Helper`] : [`${name} Helper (Plugin)`, `${name} Helper`],
+      );
+      for (const helper of helpers) {
+        const helperPath = path.posix.join(
+          bundleRoot,
+          "Contents",
+          "Frameworks",
+          `${helper}.app`,
+          "Contents",
+          "MacOS",
+          helper,
+        );
+        if (existsSync(helperPath)) {
+          return helperPath;
         }
       }
     }
