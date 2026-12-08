@@ -3293,6 +3293,7 @@ export const zhCNLocalePorted = {
           apple: "Apple 文档",
           spreadsheet: "电子表格",
           ebook: "电子书",
+          archive: "压缩包",
           source: "源代码",
         },
       },

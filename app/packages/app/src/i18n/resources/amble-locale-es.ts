@@ -2434,6 +2434,7 @@ export const esLocalePorted = {
           apple: "Documento de Apple",
           spreadsheet: "Hoja de cálculo",
           ebook: "Libro electrónico",
+          archive: "Archivo comprimido",
           source: "Código fuente",
         },
       },

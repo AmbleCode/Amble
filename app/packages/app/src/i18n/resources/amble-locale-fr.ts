@@ -2918,6 +2918,7 @@ export const frLocalePorted = {
           apple: "Document Apple",
           spreadsheet: "Feuille de calcul",
           ebook: "Livre numérique",
+          archive: "Archive",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",

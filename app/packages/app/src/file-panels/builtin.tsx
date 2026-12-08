@@ -83,7 +83,7 @@ function PdfPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
 }
 
 /**
- * Office, Apple and EPUB readers share the bounded live-file pane and its reader chrome. RTF is
+ * Office, Apple, EPUB and archive readers share the bounded live-file pane and its reader chrome. RTF is
  * text, so it keeps the source editor beside its Preview.
  */
 function DocumentReaderPanel(props: BuiltinFilePanelProps) {
@@ -154,6 +154,7 @@ const components = {
   "builtin:office": DocumentReaderPanel,
   "builtin:apple": DocumentReaderPanel,
   "builtin:ebook": DocumentReaderPanel,
+  "builtin:archive": DocumentReaderPanel,
   "builtin:spreadsheet": SpreadsheetPanel,
   "builtin:source": SourcePanel,
 };

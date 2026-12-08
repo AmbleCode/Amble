@@ -473,6 +473,7 @@ export const enDelta = {
           apple: "Apple document",
           spreadsheet: "Spreadsheet",
           ebook: "E-book",
+          archive: "Archive",
         },
       },
     },

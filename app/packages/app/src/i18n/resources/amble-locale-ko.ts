@@ -3422,6 +3422,7 @@ export const koLocalePorted = {
           apple: "Apple 문서",
           spreadsheet: "스프레드시트",
           ebook: "전자책",
+          archive: "압축 파일",
           source: "소스",
         },
       },

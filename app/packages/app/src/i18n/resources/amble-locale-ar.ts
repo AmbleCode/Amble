@@ -3378,6 +3378,7 @@ export const arLocalePorted = {
           apple: "مستند Apple",
           spreadsheet: "جدول بيانات",
           ebook: "كتاب إلكتروني",
+          archive: "أرشيف",
           source: "المصدر",
         },
       },

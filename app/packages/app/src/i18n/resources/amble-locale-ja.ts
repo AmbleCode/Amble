@@ -3440,6 +3440,7 @@ export const jaLocalePorted = {
           apple: "Apple 文書",
           spreadsheet: "スプレッドシート",
           ebook: "電子書籍",
+          archive: "アーカイブ",
           source: "ソース",
         },
       },
