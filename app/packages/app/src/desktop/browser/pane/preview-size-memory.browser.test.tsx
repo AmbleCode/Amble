@@ -197,6 +197,7 @@ test("a chosen device comes back with its emulation after a restart", async () =
   const first = openPreviewTab();
   show(first, "epsilon");
   await page.getByTestId("studio-dimensions").click();
+  await page.getByTestId("studio-device-search").fill("iPhone 16");
   await page.getByTestId("studio-preset-iphone-16").click();
   const device = { mode: "fixed", width: 393, height: 852 };
   await expect.poll(() => viewportOf(first)).toEqual(device);
