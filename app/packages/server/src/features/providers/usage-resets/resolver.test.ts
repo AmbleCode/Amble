@@ -292,3 +292,61 @@ describe("live usage", () => {
     expect(forecastRunsOut({ resetsAt, usedPct: 60, runsOutAt: resetsAt + HOUR }, NOW)).toBeNull();
   });
 });
+
+describe("monthly windows", () => {
+  const DAY = 24 * HOUR;
+
+  test("a full monthly window weeks ahead wins over a shorter window with room", async () => {
+    const { instance } = resolver({
+      usageSource: async () => [
+        { id: "rolling", usedPct: 40, resetsAt: iso(NOW + 3 * HOUR) },
+        { id: "weekly", usedPct: 60, resetsAt: iso(NOW + 3 * DAY) },
+        { id: "monthly", usedPct: 100, resetsAt: iso(NOW + 25 * DAY) },
+      ],
+    });
+    expect(
+      await instance.resolve({
+        connectionId: "opencode",
+        agentId: "agent",
+        failure: { message: "usage limit" },
+      }),
+    ).toEqual({ resetsAt: NOW + 25 * DAY, source: "usage-source", window: "monthly" });
+  });
+
+  test("a live monthly window, known by its length, is believed", async () => {
+    const { instance } = resolver();
+    instance.observe("codex", [
+      { id: "primary", usedPct: 100, resetsAt: iso(NOW + 20 * DAY), durationSeconds: 30 * 86_400 },
+    ]);
+    expect(await instance.resolve({ connectionId: "codex" })).toMatchObject({
+      resetsAt: NOW + 20 * DAY,
+    });
+    expect(instance.liveUsage("codex")).toMatchObject({ resetsAt: NOW + 20 * DAY });
+  });
+
+  test("the failure's own time is believed when it blames the monthly limit", async () => {
+    const { instance } = resolver();
+    expect(failureWindow("OpenCode Go monthly usage limit reached.")).toBe("monthly");
+    expect(
+      await instance.resolve({
+        connectionId: "opencode",
+        failure: { message: "monthly usage limit reached", resetsAt: NOW + 25 * DAY },
+      }),
+    ).toEqual({ resetsAt: NOW + 25 * DAY, source: "provider-error", window: "monthly" });
+  });
+
+  test("a month is still the limit, and other windows keep the shorter one", async () => {
+    const { instance } = resolver();
+    instance.observe("opencode", [
+      { id: "monthly", usedPct: 100, resetsAt: iso(NOW + 40 * DAY) },
+      { id: "weekly", usedPct: 100, resetsAt: iso(NOW + 20 * DAY) },
+    ]);
+    expect(await instance.resolve({ connectionId: "opencode" })).toBeNull();
+    expect(
+      await instance.resolve({
+        connectionId: "opencode",
+        failure: { message: "monthly usage limit", resetsAt: NOW + 40 * DAY },
+      }),
+    ).toBeNull();
+  });
+});

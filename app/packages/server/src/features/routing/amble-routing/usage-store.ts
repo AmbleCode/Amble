@@ -7,6 +7,8 @@ import { copyAside, readJsonFileTolerant, writeJsonFileAtomic } from "./json-fil
 const CURRENT_SCHEMA = 1;
 /** No provider limit resets further out than a week or so; a longer value is a misread. */
 export const MAX_COOLDOWN_MS = 8 * 24 * 3_600_000;
+/** How far ahead a monthly limit's reported reset is believed: the longest month and a day. */
+export const MAX_MONTHLY_RESET_MS = 32 * 24 * 3_600_000;
 /** Consecutive-failure counts expire after a day without a failure. */
 const STREAK_TTL_MS = 24 * 3_600_000;
 
@@ -65,6 +67,8 @@ export interface UsageObservation {
   resetsAt?: number;
   /** The reset the provider itself reported; absent for a host-chosen fallback bench. */
   reportedResetAt?: number;
+  /** The limit that refused is a monthly one, so its reported reset may be weeks ahead. */
+  monthly?: boolean;
   remaining?: number;
   limit?: number;
   /** Set when the record is about one model rather than the whole connection. */
@@ -250,13 +254,16 @@ export class RoutingUsageStore {
 
   /** A newer failure replaces what an earlier one reported, including with nothing. */
   private noteReportedLimit(connectionId: string, observation: UsageObservation): void {
-    const { reason, reportedResetAt } = observation;
+    const { reason, reportedResetAt, monthly } = observation;
     this.limits.delete(connectionId);
     if ((reason !== "usage" && reason !== "rate") || reportedResetAt === undefined) return;
     this.limits.set(connectionId, {
       connectionId,
       reason,
-      resetsAt: Math.min(reportedResetAt, this.now() + MAX_COOLDOWN_MS),
+      resetsAt: Math.min(
+        reportedResetAt,
+        this.now() + (monthly ? MAX_MONTHLY_RESET_MS : MAX_COOLDOWN_MS),
+      ),
       observedAt: this.now(),
     });
   }

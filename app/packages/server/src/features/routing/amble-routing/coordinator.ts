@@ -30,6 +30,7 @@ import type { PolicyEntryVerdict, RoutingConnection, RoutingPolicy } from "./pol
 import type { ChatRoutingState } from "./chat-state.js";
 import type { RoutingChatStore } from "./chat-store.js";
 import type { RoutingStart } from "./creation.js";
+import type { ProviderLimitSignal } from "../../../server/agent/agent-sdk-types.js";
 import {
   MAX_COOLDOWN_MS,
   modelScopeKey,
@@ -47,6 +48,15 @@ type RoutingBench = Extract<ReturnType<typeof planPoolRecovery>, { action: "rota
 function blamesModelOnly(info: LimitInfo, bench: RoutingBench | undefined): boolean {
   if (info.modelScoped || bench?.reason === "entitlement") return true;
   return bench?.reason === "usage" && bench.scope === "model";
+}
+
+/** Marks a failure that blames a monthly limit, whose reset may be weeks ahead. */
+function monthlyLimit(failure: { message: string; signal?: ProviderLimitSignal }): {
+  monthly?: true;
+} {
+  const window = failure.signal?.window;
+  const monthly = window ? window === "monthly" : /\bmonthly\b/i.test(failure.message);
+  return monthly ? { monthly: true } : {};
 }
 
 /**
@@ -656,6 +666,7 @@ export class AmbleRoutingCoordinator {
         reason: info.reason,
         resetsAt: this.benchInPool(current, input.failure.message, modelBench, resetsAt),
         ...(info.resetsAt !== undefined ? { reportedResetAt: info.resetsAt } : {}),
+        ...monthlyLimit(input.failure),
         ...(info.remaining !== undefined ? { remaining: info.remaining } : {}),
         ...(info.limit !== undefined ? { limit: info.limit } : {}),
         ...(scope ? { scope } : {}),
