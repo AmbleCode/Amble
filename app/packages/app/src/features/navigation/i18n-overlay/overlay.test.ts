@@ -54,17 +54,21 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-06 on the merged 0.2.4 tree for en, ja and zh-CN: the served text now also
 // carries the computer-control, Bots and help-center wording from the confinement and known-issue
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
+// Re-pinned 2026-12-07 for all ten locales after comparing the served bundles key by key with
+// main. Every locale removes the same 60 strings (the curated skill marketplace, Workspace tools,
+// failure responsibility and preview feedback screens) and adds the same 29 (search inside file
+// contents and multi-file selection). No remaining string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
-  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
-  es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
-  fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
-  ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
-  ko: "061e8c57fb5ad590a42a621d386321583ebddd059c04ea41ce673531e34a52d5",
-  "pt-BR": "3f8ca47d6578beebc87aa8c3277fcd8af3f7bea3f150837046fac1a396f5b227",
-  ru: "8976e9c2fb51ca23cdd710755e01797fa9531be28d3b857d701157f12b5c2204",
-  "zh-CN": "3341f5dc6a1daa01d1dffb5a1a66c269f246a353998959e5aaadfce7650afc99",
-  uk: "92f15beea2e7a1bec4367b9239877f70230783ec5f4eda3f1449e690e10ece4a",
+  ar: "8e5718c2334359d92cb5aa1312bf8334b5773696d84051ced404ae74af50828c",
+  en: "b8d06f07eeaaa7762a3f2c5c069d92b0ed9738e72245f95e8f73efb3b5a48e30",
+  es: "f8e8f035595ce05e75be9420842218be787aa17a1b5c2bcad5bf8b58c899e377",
+  fr: "64de51b69f287c761f430b979c9d23c482d773a5ca34e2ab29f3bf2ecc3a386e",
+  ja: "663c7ed94030dbde165b3e04125fa7ca46240f654d3335fbb834b9bef9e13990",
+  ko: "3af904b29283e64508f2d203eb773f120cd7c27d7eb47e482536e66aa35fff69",
+  "pt-BR": "ceffa529790cf7f1a501119bf979def48827ce0664c89c593e54e35d5aff52bb",
+  ru: "4478364167b13d021be9e215b0eefa79a18f539e95991a97560a6c58d6a91d3d",
+  "zh-CN": "5763d8e92847c0baeb831411093267b896bd62c72b03ae1ff531655e5b469108",
+  uk: "e1f8ae0ea23d209707070cbcf7824909320455040ddbb7b12fdf8ff881e26324",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
