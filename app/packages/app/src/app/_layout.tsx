@@ -70,6 +70,7 @@ import { DesktopInvitationLinkListener } from "@/features/pairing/invitation-lin
 import { RendererHealthReporter } from "@/diagnostics/renderer-health";
 import { PublicLinkSheetHost } from "@/features/remote-routes/public-links/sheet-host";
 import { WorkspacePreviewIdleHost } from "@/screens/workspace/workspace-preview-idle-host";
+import { WorkspaceToolsModelsProvider } from "@/features/workspaces/workspace-management/shell/index";
 import { HostLockStateReporter } from "@/features/host-presence/locked-host";
 import { StreamRelayReporter } from "@/features/remote-desktop/stream-relay";
 import { AgentRemoteDesktopHost } from "@/features/remote-desktop/agent-remote-desktop/shell/index";
@@ -1124,13 +1125,15 @@ function RuntimeProviders({ children }: { children: ReactNode }) {
 function RootOverlayProviders({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
-      <PortalProvider>
-        <BottomSheetModalProvider>
-          {children}
-          <WindowLayoutActionsHost />
-          <WorkspaceTabCloseErrorToasts />
-        </BottomSheetModalProvider>
-      </PortalProvider>
+      <WorkspaceToolsModelsProvider>
+        <PortalProvider>
+          <BottomSheetModalProvider>
+            {children}
+            <WindowLayoutActionsHost />
+            <WorkspaceTabCloseErrorToasts />
+          </BottomSheetModalProvider>
+        </PortalProvider>
+      </WorkspaceToolsModelsProvider>
     </ToastProvider>
   );
 }

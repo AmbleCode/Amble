@@ -55,6 +55,7 @@ function KnownHostRoute() {
       <Stack.Screen name="manager-context" />
       <Stack.Screen name="sessions" />
       <Stack.Screen name="compare-implementations" />
+      <Stack.Screen name="workspace-tools" />
       <Stack.Screen name="open-project" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="plugin/[pluginId]/[surfaceId]" />

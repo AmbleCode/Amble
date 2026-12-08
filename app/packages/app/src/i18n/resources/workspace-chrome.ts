@@ -418,6 +418,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "سطح المكتب البعيد",
+      workspaceTools: "أدوات مساحة العمل",
       managePreviews: "إدارة معاينات التطبيق",
       reviewChanges: "مراجعة التغييرات",
       appControls: "عناصر تحكم التطبيق",
@@ -447,6 +448,20 @@ export const workspaceChromeResources = {
       app: "التطبيق",
       desktop: "سطح المكتب",
       agent: "الوكيل",
+    },
+    tools: {
+      backToWorkspace: "العودة إلى مساحة العمل",
+      workspaceUnavailable: "مساحة العمل غير متاحة. ارجع إلى المكتبة للتحقق من هذا الكمبيوتر.",
+      tool: "الأداة",
+      selectTool: "اختر أداة",
+      noTools: "لا توجد أدوات مساحة عمل متاحة",
+      requiresNewer: "تتطلب أدوات مساحة العمل مضيف Amble أحدث وصلاحية الوصول المناسبة.",
+      names: {
+        tasks: "المهام",
+        board: "لوحة مساحة العمل",
+        environments: "بيئة التطوير (تجريبي)",
+        cleanup: "تنظيف مساحة العمل",
+      },
     },
     modes: {
       agent: {
@@ -891,6 +906,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "Remote Desktop",
+      workspaceTools: "Workspace tools",
       managePreviews: "Manage app previews",
       reviewChanges: "Review changes",
       appControls: "App controls",
@@ -920,6 +936,21 @@ export const workspaceChromeResources = {
       app: "App",
       desktop: "Desktop",
       agent: "Agent",
+    },
+    tools: {
+      backToWorkspace: "Back to workspace",
+      workspaceUnavailable:
+        "The workspace is unavailable. Return to Projects to check this computer.",
+      tool: "Tool",
+      selectTool: "Select a tool",
+      noTools: "No workspace tools available",
+      requiresNewer: "Workspace tools require a newer Amble host and the appropriate access.",
+      names: {
+        tasks: "Tasks",
+        board: "Workspace board",
+        environments: "Development environment (Experimental)",
+        cleanup: "Workspace cleanup",
+      },
     },
     modes: {
       agent: {
@@ -1380,6 +1411,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "Escritorio remoto",
+      workspaceTools: "Herramientas del espacio de trabajo",
       managePreviews: "Administrar vistas previas de la app",
       reviewChanges: "Revisar cambios",
       appControls: "Controles de la app",
@@ -1409,6 +1441,22 @@ export const workspaceChromeResources = {
       app: "App",
       desktop: "Escritorio",
       agent: "Agente",
+    },
+    tools: {
+      backToWorkspace: "Volver al espacio de trabajo",
+      workspaceUnavailable:
+        "El espacio de trabajo no está disponible. Vuelve a Proyectos para comprobar esta computadora.",
+      tool: "Herramienta",
+      selectTool: "Selecciona una herramienta",
+      noTools: "No hay herramientas del espacio de trabajo disponibles",
+      requiresNewer:
+        "Las herramientas del espacio de trabajo requieren un host de Amble más reciente y el acceso adecuado.",
+      names: {
+        tasks: "Tareas",
+        board: "Tablero del espacio de trabajo",
+        environments: "Entorno de desarrollo (Experimental)",
+        cleanup: "Limpieza del espacio de trabajo",
+      },
     },
     modes: {
       agent: {
@@ -1871,6 +1919,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "Bureau à distance",
+      workspaceTools: "Outils de l'espace de travail",
       managePreviews: "Gérer les aperçus de l'app",
       reviewChanges: "Examiner les modifications",
       appControls: "Commandes de l'app",
@@ -1900,6 +1949,22 @@ export const workspaceChromeResources = {
       app: "App",
       desktop: "Bureau",
       agent: "Agent",
+    },
+    tools: {
+      backToWorkspace: "Retour à l'espace de travail",
+      workspaceUnavailable:
+        "L'espace de travail est indisponible. Retournez à Projets pour vérifier cet ordinateur.",
+      tool: "Outil",
+      selectTool: "Sélectionnez un outil",
+      noTools: "Aucun outil d'espace de travail disponible",
+      requiresNewer:
+        "Les outils de l'espace de travail nécessitent un hôte Amble plus récent et l'accès approprié.",
+      names: {
+        tasks: "Tâches",
+        board: "Tableau de l'espace de travail",
+        environments: "Environnement de développement (expérimental)",
+        cleanup: "Nettoyage de l'espace de travail",
+      },
     },
     modes: {
       agent: {
@@ -2357,6 +2422,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "リモートデスクトップ",
+      workspaceTools: "ワークスペースツール",
       managePreviews: "アプリのプレビューを管理",
       reviewChanges: "変更をレビュー",
       appControls: "アプリのコントロール",
@@ -2386,6 +2452,22 @@ export const workspaceChromeResources = {
       app: "アプリ",
       desktop: "デスクトップ",
       agent: "エージェント",
+    },
+    tools: {
+      backToWorkspace: "ワークスペースに戻る",
+      workspaceUnavailable:
+        "ワークスペースを利用できません。プロジェクトに戻って、このコンピューターを確認してください。",
+      tool: "ツール",
+      selectTool: "ツールを選択",
+      noTools: "利用できるワークスペースツールはありません",
+      requiresNewer:
+        "ワークスペースツールには、新しいバージョンのAmbleホストと適切なアクセス権が必要です。",
+      names: {
+        tasks: "タスク",
+        board: "ワークスペースボード",
+        environments: "開発環境 (試験運用)",
+        cleanup: "ワークスペースのクリーンアップ",
+      },
     },
     modes: {
       agent: {
@@ -2834,6 +2916,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "원격 데스크톱",
+      workspaceTools: "워크스페이스 도구",
       managePreviews: "앱 미리보기 관리",
       reviewChanges: "변경 사항 검토",
       appControls: "앱 컨트롤",
@@ -2863,6 +2946,22 @@ export const workspaceChromeResources = {
       app: "앱",
       desktop: "데스크톱",
       agent: "에이전트",
+    },
+    tools: {
+      backToWorkspace: "워크스페이스로 돌아가기",
+      workspaceUnavailable:
+        "워크스페이스를 사용할 수 없어요. 프로젝트로 돌아가 이 컴퓨터를 확인해 주세요.",
+      tool: "도구",
+      selectTool: "도구 선택",
+      noTools: "사용할 수 있는 워크스페이스 도구가 없어요",
+      requiresNewer:
+        "워크스페이스 도구를 사용하려면 최신 Amble 호스트와 적절한 액세스 권한이 필요해요.",
+      names: {
+        tasks: "작업",
+        board: "워크스페이스 보드",
+        environments: "개발 환경 (실험적)",
+        cleanup: "워크스페이스 정리",
+      },
     },
     modes: {
       agent: {
@@ -3321,6 +3420,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "Área de Trabalho Remota",
+      workspaceTools: "Ferramentas do workspace",
       managePreviews: "Gerenciar prévias do app",
       reviewChanges: "Revisar alterações",
       appControls: "Controles do app",
@@ -3350,6 +3450,22 @@ export const workspaceChromeResources = {
       app: "App",
       desktop: "Desktop",
       agent: "Agente",
+    },
+    tools: {
+      backToWorkspace: "Voltar ao workspace",
+      workspaceUnavailable:
+        "O workspace não está disponível. Volte a Projetos para verificar este computador.",
+      tool: "Ferramenta",
+      selectTool: "Selecione uma ferramenta",
+      noTools: "Nenhuma ferramenta de workspace disponível",
+      requiresNewer:
+        "As ferramentas do workspace exigem um host do Amble mais recente e o acesso adequado.",
+      names: {
+        tasks: "Tarefas",
+        board: "Quadro do workspace",
+        environments: "Ambiente de desenvolvimento (Experimental)",
+        cleanup: "Limpeza do workspace",
+      },
     },
     modes: {
       agent: {
@@ -3809,6 +3925,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "Удалённый рабочий стол",
+      workspaceTools: "Инструменты рабочей области",
       managePreviews: "Управление предпросмотром приложения",
       reviewChanges: "Просмотреть изменения",
       appControls: "Управление приложением",
@@ -3838,6 +3955,22 @@ export const workspaceChromeResources = {
       app: "Приложение",
       desktop: "Рабочий стол",
       agent: "Агент",
+    },
+    tools: {
+      backToWorkspace: "Назад к рабочей области",
+      workspaceUnavailable:
+        "Рабочая область недоступна. Вернитесь в «Проекты», чтобы проверить этот компьютер.",
+      tool: "Инструмент",
+      selectTool: "Выберите инструмент",
+      noTools: "Нет доступных инструментов рабочей области",
+      requiresNewer:
+        "Для инструментов рабочей области нужен более новый хост Amble и соответствующий доступ.",
+      names: {
+        tasks: "Задачи",
+        board: "Доска рабочей области",
+        environments: "Среда разработки (экспериментально)",
+        cleanup: "Очистка рабочей области",
+      },
     },
     modes: {
       agent: {
@@ -4296,6 +4429,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "Віддалений робочий стіл",
+      workspaceTools: "Інструменти робочої області",
       managePreviews: "Керувати попереднім переглядом застосунків",
       reviewChanges: "Переглянути зміни",
       appControls: "Керування застосунком",
@@ -4325,6 +4459,22 @@ export const workspaceChromeResources = {
       app: "Застосунок",
       desktop: "Робочий стіл",
       agent: "Агент",
+    },
+    tools: {
+      backToWorkspace: "Назад до робочої області",
+      workspaceUnavailable:
+        "Робоча область недоступна. Поверніться до «Проєктів», щоб перевірити цей комп’ютер.",
+      tool: "Інструмент",
+      selectTool: "Виберіть інструмент",
+      noTools: "Немає доступних інструментів робочої області",
+      requiresNewer:
+        "Для інструментів робочої області потрібен новіший хост Amble та відповідний доступ.",
+      names: {
+        tasks: "Завдання",
+        board: "Дошка робочої області",
+        environments: "Середовище розробки (експериментальне)",
+        cleanup: "Очищення робочої області",
+      },
     },
     modes: {
       agent: {
@@ -4755,6 +4905,7 @@ export const workspaceChromeResources = {
     },
     chrome: {
       remoteDesktop: "远程桌面",
+      workspaceTools: "工作区工具",
       managePreviews: "管理应用预览",
       reviewChanges: "查看更改",
       appControls: "应用控制",
@@ -4784,6 +4935,20 @@ export const workspaceChromeResources = {
       app: "应用",
       desktop: "桌面",
       agent: "智能体",
+    },
+    tools: {
+      backToWorkspace: "返回工作区",
+      workspaceUnavailable: "工作区不可用。请返回项目页检查这台电脑。",
+      tool: "工具",
+      selectTool: "选择工具",
+      noTools: "没有可用的工作区工具",
+      requiresNewer: "工作区工具需要更新版本的 Amble 主机以及相应的访问权限。",
+      names: {
+        tasks: "任务",
+        board: "工作区看板",
+        environments: "开发环境（实验性）",
+        cleanup: "工作区清理",
+      },
     },
     modes: {
       agent: {
