@@ -1449,6 +1449,7 @@ export default function contribute(server) {
   try {
     await client.connect();
     expect(client.getLastServerInfoMessage()?.features?.usageReportUpdates).toBe(true);
+    expect(client.getLastServerInfoMessage()?.features?.usageReportStreaming).toBe(true);
 
     feed = client.observeEvents(["status.usage_report_changed"]);
     feed.subscribe({
