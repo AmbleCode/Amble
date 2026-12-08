@@ -469,7 +469,14 @@ jobs:
       - name: Verify public extension files and checksums anonymously
         env:
           VERSION: ${{ needs.verify.outputs.version }}
-        run: python3 -B scripts/built-extension-delivery/release.py verify-public --version "$VERSION" --output "$RUNNER_TEMP/extension-upload"
+          MAKE_LATEST: ${{ inputs.make_latest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Expect exactly the state the publish step asked for.
+          state=(--prerelease)
+          if [[ "$MAKE_LATEST" == true ]]; then state=(); fi
+          python3 -B scripts/built-extension-delivery/release.py verify-public --version "$VERSION" --output "$RUNNER_TEMP/extension-upload" "${state[@]}"
       - name: Verify auto-update feeds match the published installers
         env:
           GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}

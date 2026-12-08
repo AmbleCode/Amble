@@ -55,7 +55,7 @@ jobs:
     if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.budget_minutes != '90'
     runs-on: ${{ inputs.architecture == 'x64' && 'macos-15-intel' || 'macos-15' }}
     environment: ${{ inputs.signed && 'apple-signing' || '' }}
-    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || '90') }}
+    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || (inputs.architecture == 'x64' && '150' || '90')) }}
     defaults:
       run:
         shell: bash
@@ -187,12 +187,15 @@ jobs:
           git clone --quiet --no-checkout https://github.com/rbenv/ruby-build.git "$RUNNER_TEMP/ruby-build"
           git -C "$RUNNER_TEMP/ruby-build" checkout --quiet "$ruby_build_commit"
           test "$(git -C "$RUNNER_TEMP/ruby-build" rev-parse HEAD)" = "$ruby_build_commit"
-          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" "$RUNNER_TEMP/ruby-build/bin/ruby-build" --keep "$ruby_version" "$RUNNER_TEMP/amble-ruby" -- --enable-load-relative
+          # Ruby compiles its install prefix into extensions such as etc. Install outside the home
+          # folder so the shipped bundle carries no build-machine path; the tree is relocatable.
+          ruby_prefix=/private/tmp/amble-ruby
+          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" "$RUNNER_TEMP/ruby-build/bin/ruby-build" --keep "$ruby_version" "$ruby_prefix" -- --enable-load-relative
           # Ruby installation omits these source notices; retain the exact built source texts.
           for notice in COPYING COPYING.ja BSDL LEGAL; do
-            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$RUNNER_TEMP/amble-ruby/$notice"
+            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$ruby_prefix/$notice"
           done
-          npm run vendor:fastlane -- --ruby-dir "$RUNNER_TEMP/amble-ruby"
+          npm run vendor:fastlane -- --ruby-dir "$ruby_prefix"
           test -x toolchain/fastlane/bin/fastlane
           # The payload audits reject links; vendoring dereferences and asserts none remain.
           test -z "$(find toolchain/fastlane -type l -print -quit)"
@@ -305,12 +308,12 @@ jobs:
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
           app="app/packages/desktop/release/$app_directory/Lyre Foundation.app"
-          node scripts/audit-foundation-macos-payload.mjs "$app" > "$EVIDENCE/payload-audit.json"
+          node scripts/audit-foundation-macos-payload.mjs "$app" "$EXPECTED_ARCH" > "$EVIDENCE/payload-audit.json"
           export TEST_APP="$app"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
-          const names = ['PASEO-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
+          const names = ['PASEO-LICENSE.txt','OpenDots-LICENSE.txt','Orca-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
           const legal = `${process.env.TEST_APP}/Contents/Resources/legal`;
           assert.deepEqual(readdirSync(legal).sort(), names);
           for (const name of names) assert.ok(readFileSync(`${legal}/${name}`).equals(readFileSync(`app/packages/app/assets/legal/${name}`)));

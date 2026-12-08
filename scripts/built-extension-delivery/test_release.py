@@ -106,6 +106,46 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "Public staged bytes changed"):
             release.verify_staged(self.root, self.prepared, self.acceptance, output, "0.1.8")
 
+    def test_staged_archive_uses_the_package_limit_and_other_files_the_file_limit(self):
+        import random
+        source = random.Random(1)
+        self.contents.update({f"part{index}.bin": source.randbytes(900) for index in range(6)})
+        self.product["members"] = delivery.member_manifest(self.contents)
+        for leftover in (self.prepared / "packages").iterdir():
+            leftover.unlink()
+        self.archive.update(delivery.create_zip(self.prepared / "packages", self.product, self.contents))
+        self.inputs["products"] = [copy.deepcopy(self.product)]
+        self.plan["inputSha256"] = delivery.digest(delivery.canonical(self.inputs))
+        self.accepted["inputSha256"] = self.plan["inputSha256"]
+        self.accepted["products"]["test-extension"]["sha256"] = self.archive["sha256"]
+        self.save()
+        output = self.root / "public"
+        release.stage(self.root, self.prepared, self.acceptance, output, "0.1.8")
+        size = (output / self.archive["archive"]).stat().st_size
+        arguments = (self.root, self.prepared, self.acceptance, output, "0.1.8")
+        with patch.object(delivery, "MAX_MEMBER", 2000):
+            self.assertGreater(size, delivery.MAX_MEMBER)
+            release.verify_staged(*arguments)
+            (output / "INSTALL-extensions.txt").write_bytes(b"x" * 2001)
+            with self.assertRaisesRegex(delivery.DeliveryError, "OVERSIZED"):
+                release.verify_staged(*arguments)
+
+    def test_real_size_limits_still_reject_an_oversized_file_and_archive(self):
+        self.assertEqual((delivery.MAX_MEMBER, delivery.MAX_TOTAL), (20 * 1024 * 1024, 50 * 1024 * 1024))
+        output = self.root / "public"
+        release.stage(self.root, self.prepared, self.acceptance, output, "0.1.8")
+        member = self.root / "member.bin"
+        with member.open("wb") as stream:
+            stream.truncate(delivery.MAX_MEMBER + 1)
+        with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_MEMBER_OVERSIZED"):
+            delivery.capture(self.root, ["member.bin"])
+        with (output / self.archive["archive"]).open("r+b") as stream:
+            stream.truncate(delivery.MAX_TOTAL + 1)
+        with self.assertRaisesRegex(delivery.DeliveryError, "OVERSIZED"):
+            release.verify_staged(self.root, self.prepared, self.acceptance, output, "0.1.8")
+        with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_PACKAGE_OVERSIZED"):
+            delivery.inspect_zip(output / self.archive["archive"], self.archive)
+
     def test_duplicate_package_is_denied(self):
         self.plan["archives"].append(self.archive)
         self.save()
@@ -191,6 +231,16 @@ class ReleaseTests(unittest.TestCase):
                     {"name": name, "size": len(content)} for name, content in public.items()]}).encode()
             return public[url.rsplit("/", 1)[1]]
         release.verify_public(output, "0.1.8", fetch)
+        with self.assertRaisesRegex(delivery.DeliveryError, "wrong pre-release state"):
+            release.verify_public(output, "0.1.8", fetch, prerelease=True)
+        def prereleased(url):
+            content = fetch(url)
+            if url.startswith("https://api.github.com/"):
+                return json.dumps({**json.loads(content), "prerelease": True}).encode()
+            return content
+        release.verify_public(output, "0.1.8", prereleased, prerelease=True)
+        with self.assertRaisesRegex(delivery.DeliveryError, "wrong pre-release state"):
+            release.verify_public(output, "0.1.8", prereleased)
         public[self.archive["archive"]] = b"x" * len(public[self.archive["archive"]])
         with self.assertRaisesRegex(delivery.DeliveryError, "bytes differ"):
             release.verify_public(output, "0.1.8", fetch)

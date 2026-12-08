@@ -494,7 +494,9 @@ exports.default = async function afterPack(context) {
   if (platform === "darwin") {
     const { auditMacosPayload } =
       await import("../../../../scripts/audit-foundation-macos-payload.mjs");
-    completePayload = auditMacosPayload(path.join(context.appOutDir, `${productFilename}.app`));
+    completePayload = auditMacosPayload(path.join(context.appOutDir, `${productFilename}.app`), {
+      architecture: arch,
+    });
   } else {
     const { auditReleasePayload } = await import("../../../../scripts/audit-release-payload.mjs");
     completePayload = auditReleasePayload(context.appOutDir, {

@@ -1415,10 +1415,12 @@ export class VoiceAssistantWebSocketServer {
     auth: DaemonAuthConfig | undefined,
   ): WebSocketServer {
     const password = auth?.password;
-    // Feature-owned upgrade paths (local preview, direct listeners) must not be aborted by the
-    // server-attached `/ws` handler, so those hosts dispatch upgrades themselves.
+    // Feature-owned upgrade paths (local preview, direct listeners) and the service proxy's hosts
+    // must not be answered by the server-attached `/ws` handler too, so upgrades dispatch here.
     const dispatchesUpgrades =
-      wsConfig.excludedUpgradePath !== undefined || wsConfig.excludedUpgradePaths !== undefined;
+      wsConfig.excludedUpgradePath !== undefined ||
+      wsConfig.excludedUpgradePaths !== undefined ||
+      this.serviceProxy !== null;
     const wss = new WebSocketServer({
       ...(dispatchesUpgrades ? { noServer: true } : { server }),
       path: "/ws",
@@ -1440,10 +1442,13 @@ export class VoiceAssistantWebSocketServer {
         head: Buffer,
       ) => {
         if (
-          req.url === wsConfig.excludedUpgradePath ||
-          (req.url !== undefined && wsConfig.excludedUpgradePaths?.includes(req.url))
+          req.url !== undefined &&
+          (req.url === wsConfig.excludedUpgradePath ||
+            wsConfig.excludedUpgradePaths?.includes(req.url))
         )
           return;
+        // The service proxy owns registered routes and denies misses in its namespace.
+        if (this.serviceProxy?.ownsUpgradeHost(req.headers.host)) return;
         wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
       };
       server.on("upgrade", upgrade);

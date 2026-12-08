@@ -76,7 +76,9 @@ jobs:
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       NODE_ENV: production
-      NODE_OPTIONS: '--max-old-space-size=4096'
+      # The web export outgrew a 4 GiB Metro heap; two workers keep both within the 16 GB runner.
+      NODE_OPTIONS: '--max-old-space-size=8192'
+      LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -261,6 +263,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           Set-Location $env:CONTROL
+          # These tests and the payload audit run from this checkout, so it needs its own build-only parser.
+          npm ci --prefix scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false
+          if ($LASTEXITCODE -ne 0) { throw 'Control source-map parser installation failed.' }
           $env:NODE_PATH = "$env:STAGE\app\node_modules"
           node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/package-foundation-windows.test.mjs scripts/audit-release-payload.test.mjs scripts/foundation-release-helpers.test.mjs 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\helper-tests.log"
           if ($LASTEXITCODE -ne 0) { throw 'Candidate helper tests failed.' }
