@@ -168,6 +168,8 @@ export function createBrowserProxyManager(deps: BrowserProxyManagerDeps): Browse
 
     entry.socksServer = server;
     entry.socksPort = address.port;
+    // Not awaited: connections that arrive first wait for it.
+    verifySocketOwner.prepare?.();
     server.on("error", (error) => {
       deps.log?.warn("[browser-proxy] socks5 server error", {
         serverId: entry.serverId,

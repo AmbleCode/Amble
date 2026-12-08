@@ -289,6 +289,25 @@ describe("BrowserProxyManager", () => {
     expect(wire.openedTargets).toEqual([]);
   });
 
+  test("starts the socket owner check before the first browser connection", async () => {
+    let prepared = 0;
+    const manager = createBrowserProxyManager({
+      verifySocketOwner: Object.assign(async () => true, {
+        prepare: () => {
+          prepared += 1;
+        },
+      }),
+      requestTicket: async () => "ticket-1",
+      openTunnelWire: async () => createEchoTunnelWire().wire,
+      getSessionForPartition: () => createFakeSession(),
+    });
+    managers.push(manager);
+
+    await manager.ensureHostProxy({ serverId: "remote-warm-up", target: "tcp://10.0.0.9:6767" });
+
+    expect(prepared).toBe(1);
+  });
+
   test("fails closed when session.resolveProxy does not confirm the SOCKS5 proxy for loopback", async () => {
     const wire = createEchoTunnelWire();
     const brokenSession = createFakeSession(() => "DIRECT");

@@ -1185,6 +1185,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/features/browser-proxy/index.ts`
 - `packages/desktop/src/features/browser-proxy/internal/proxy-manager.test.ts`
 - `packages/desktop/src/features/browser-proxy/internal/proxy-manager.ts`
+- `packages/desktop/src/features/browser-proxy/internal/socket-owner.test.ts`
+- `packages/desktop/src/features/browser-proxy/internal/socket-owner.ts`
 - `packages/desktop/src/features/browser-proxy/internal/tunnel-transport.test.ts`
 - `packages/desktop/src/features/dialogs.ts`
 - `packages/desktop/src/features/menu.test.ts`
