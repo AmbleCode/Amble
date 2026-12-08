@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AppState, BackHandler, Platform } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -13,6 +13,16 @@ import { DesktopViewer } from "./viewer.native";
 
 const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
 
+// The pane toolbar imports the dropdown menu back, so loading the original menu below would
+// wait on itself. The viewer draws no pane toolbar.
+vi.mock("@/components/ui/pane-content-toolbar", () => ({
+  PaneContentToolbar: () => null,
+  ToolbarControls: () => null,
+  ToolbarButton: () => null,
+  paneContentToolbarIconSize: () => 16,
+  paneContentToolbarTrailingPadding: () => 0,
+  paneContentToolbarIconButtonStyle: () => null,
+}));
 vi.mock("lucide-react-native", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const { Maximize, MonitorX, MoreHorizontal, Minus, Plus } =
@@ -171,7 +181,8 @@ vi.mock("react-native-webview", async () => {
   });
   return { WebView };
 });
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => client,
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeSnapshot: () => ({ activeConnection: fixture.connection }),
@@ -258,6 +269,14 @@ beforeEach(() => {
     },
   }));
   fixture.stop.mockResolvedValue({ result: { status: "stopped" } });
+});
+
+// A failed test stops before its own cleanup; later tests would press its leftover controls.
+// Unmounting a root twice is a no-op.
+afterEach(async () => {
+  if (!container?.isConnected) return;
+  await act(async () => root.unmount());
+  container.remove();
 });
 
 async function render(onBack?: () => void, title = "Computer") {
