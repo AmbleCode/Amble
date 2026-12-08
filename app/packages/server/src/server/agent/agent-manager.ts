@@ -4949,6 +4949,10 @@ export class AgentManager {
     return this.accountSwitch.leaveRouting(agentId);
   }
 
+  getRoutingModeCeiling(agentId: string): number | undefined {
+    return this.accountSwitch.getRoutingModeCeiling(agentId);
+  }
+
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
     return this.accountSwitch.resolveRoutingStart(strategy);
   }

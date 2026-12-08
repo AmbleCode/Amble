@@ -8,7 +8,9 @@ import {
   createAmbleRouting,
   type AmbleRouting,
 } from "../../features/routing/amble-routing/index.js";
+import { RoutingChatStore } from "../../features/routing/amble-routing/chat-store.js";
 import { AgentManager } from "./agent-manager.js";
+import { createAgentCommand } from "./create-agent/create.js";
 import { AgentStorage } from "./agent-storage.js";
 import type {
   AgentClient,
@@ -284,7 +286,7 @@ async function fixture(
   );
   onTestFinished(async () => {
     manager.prepareForShutdown();
-    if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
+    for (const active of manager.listAgents()) await manager.closeAgent(active.id);
     await manager.flushForShutdown();
     await storage.flush();
     rmSync(cwd, { recursive: true, force: true });
@@ -915,4 +917,112 @@ test.each([
   });
   await f.send("Continue through the usage cap", run);
   expect(f.live()?.config).toMatchObject({ provider: "p2", modeId: expected });
+});
+
+async function createRoutedWorker(f: Awaited<ReturnType<typeof fixture>>, kind: "mcp" | "session") {
+  const routing = f.routing!.coordinator;
+  const list = routing.list();
+  routing.saveList({ ...list, entries: [...list.entries].reverse() });
+  const { snapshot } = await createAgentCommand(
+    {
+      agentManager: f.manager,
+      agentStorage: f.storage,
+      logger: createTestLogger(),
+      providerSnapshotManager: {
+        async resolveCreateConfig(input) {
+          return {
+            modeId: input.selectMode ? input.selectMode(routingModes) : input.requestedMode,
+            providerOptions: undefined,
+          };
+        },
+      },
+    },
+    kind === "mcp"
+      ? {
+          kind,
+          provider: "amble-routing",
+          callerAgentId: f.agent.id,
+          workspaceId: "workspace",
+          cwd: f.agent.cwd,
+          title: "Routed worker",
+          notifyOnFinish: false,
+        }
+      : {
+          kind,
+          source: { kind: "agent-message", agentId: f.agent.id },
+          config: { provider: "amble-routing", cwd: f.agent.cwd },
+          workspaceId: "workspace",
+          labels: {},
+          provisionalTitle: null,
+          firstAgentContext: { attachments: [] },
+        },
+  );
+  return snapshot;
+}
+
+test.each(["mcp", "session"] as const)(
+  "a restricted %s creator's routed child keeps its stored ceiling during failover",
+  async (kind) => {
+    const f = await fixture({
+      routed: true,
+      failover: true,
+      currentMode: "default",
+      startSavedMode: "default",
+      modes: { p0: routingModes, p2: routingModes },
+      nextEntry: { provider: "p2", savedMode: "bypassPermissions" },
+    });
+    const child = await createRoutedWorker(f, kind);
+    expect(child.config.modeId).toBe("default");
+    expect(new RoutingChatStore({ home: child.cwd }).get(child.id)).toMatchObject({
+      currentEntryId: "e1",
+      modeCeiling: 3,
+    });
+
+    await f.manager.runAgent(child.id, "Continue after the source was limited");
+    expect(f.manager.getAgent(child.id)?.config).toMatchObject({
+      provider: "p2",
+      modeId: "default",
+    });
+    expect(new RoutingChatStore({ home: child.cwd }).get(child.id)).toMatchObject({
+      currentEntryId: "next",
+      modeCeiling: 3,
+    });
+  },
+);
+
+test.each(["mcp", "session"] as const)(
+  "a routed %s grandchild inherits the creator's stored ceiling after an Owner changes the creator's mode",
+  async (kind) => {
+    const f = await fixture({
+      routed: true,
+      currentMode: "bypassPermissions",
+      modeCeiling: 3,
+      startSavedMode: "bypassPermissions",
+      modes: { p0: routingModes, p2: routingModes },
+      nextEntry: { provider: "p2", savedMode: "bypassPermissions" },
+    });
+    const grandchild = await createRoutedWorker(f, kind);
+    expect(grandchild.config.modeId).toBe("default");
+    expect(f.manager.getRoutingModeCeiling(grandchild.id)).toBe(3);
+  },
+);
+
+test("an unrestricted bypass creator does not cap its routed child's failover", async () => {
+  const f = await fixture({
+    routed: true,
+    failover: true,
+    currentMode: "bypassPermissions",
+    startSavedMode: "default",
+    modes: { p0: routingModes, p2: routingModes },
+    nextEntry: { provider: "p2", savedMode: "bypassPermissions" },
+  });
+  const child = await createRoutedWorker(f, "mcp");
+  expect(child.config.modeId).toBe("default");
+  expect(f.manager.getRoutingModeCeiling(child.id)).toBeUndefined();
+
+  await f.manager.runAgent(child.id, "Continue after the source was limited");
+  expect(f.manager.getAgent(child.id)?.config).toMatchObject({
+    provider: "p2",
+    modeId: "bypassPermissions",
+  });
 });

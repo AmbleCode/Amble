@@ -1209,6 +1209,10 @@ export class AccountSwitchCoordinator {
   }
 
   /** Where a new `amble-routing` chat starts; null when routing is off or no entry can run. */
+  getRoutingModeCeiling(agentId: string): number | undefined {
+    return this.host.ambleRouting?.chats.get(agentId)?.modeCeiling;
+  }
+
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
     return this.host.ambleRouting?.resolveCreationStart(strategy) ?? null;
   }

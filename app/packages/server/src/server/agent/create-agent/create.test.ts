@@ -631,6 +631,7 @@ test.each([
     agentManager: {
       createAgent,
       getAgent: (id: string) => (id === "parent" ? parent : snapshot),
+      getRoutingModeCeiling: () => undefined,
       resolveRoutingStart: () => ({
         providerId: "codex",
         modelId: "saved-model",

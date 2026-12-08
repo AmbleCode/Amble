@@ -521,9 +521,19 @@ async function resolveSessionCreateAgent(
       ? input.source.agentId
       : undefined;
   const creator = creatorId ? dependencies.agentManager.getAgent(creatorId) : null;
+  const routing = inheritRoutingModeCeiling(
+    input.routing,
+    creator,
+    dependencies.agentManager,
+    creatorId,
+  );
   const creatorMode = creator ? modeStateOfAgent(creator) : null;
+  const ceiling = routing?.modeCeiling;
+  let selectedModes: readonly AgentMode[] | undefined;
   const savedModeId =
-    input.routing && (input.routingEntryOwner || creator) && !input.owner
+    input.routing &&
+    (input.source?.kind === "agent-message" ? creator : input.routingEntryOwner) &&
+    !input.owner
       ? builtSessionConfig.modeId
       : undefined;
   const resolvedCreateConfig = await dependencies.providerSnapshotManager.resolveCreateConfig({
@@ -533,26 +543,28 @@ async function resolveSessionCreateAgent(
       input.routing && input.source?.kind === "agent-message"
         ? undefined
         : builtSessionConfig.modeId,
-    ...(creatorMode && creatorId && (savedModeId || isPlanningCreator(creatorMode))
+    ...(ceiling !== undefined || (creatorMode && creatorId && savedModeId)
       ? {
-          selectMode: (modes) =>
-            selectRoutingCreationMode(
+          selectMode: (modes) => {
+            selectedModes = modes;
+            return selectRoutingCreationMode(
               savedModeId,
               modes,
-              isPlanningCreator(creatorMode) ? 4 : callerCeiling(creatorMode),
-              (modeId) =>
-                creatorMayUseRoutingMode(
-                  dependencies.agentManager,
-                  {
-                    kind: "agent",
-                    callerAgentId: creatorId,
-                  },
-                  builtSessionConfig.provider,
-                  modeId,
-                  modes,
-                ),
+              ceiling ?? (creatorMode ? callerCeiling(creatorMode) : 3),
+              creator && creatorId
+                ? (modeId) =>
+                    creatorMayUseRoutingMode(
+                      dependencies.agentManager,
+                      { kind: "agent", callerAgentId: creatorId },
+                      builtSessionConfig.provider,
+                      modeId,
+                      modes,
+                    )
+                : undefined,
               true,
-            ),
+              ceiling !== undefined,
+            );
+          },
         }
       : savedModeId
         ? { selectMode: (modes) => selectRoutingCreationMode(savedModeId, modes) }
@@ -561,6 +573,12 @@ async function resolveSessionCreateAgent(
     parent: null,
     unattended: input.unattended ?? false,
   });
+  if (
+    ceiling !== undefined &&
+    (!resolvedCreateConfig.modeId ||
+      requestedTier(resolvedCreateConfig.modeId, selectedModes) < ceiling)
+  )
+    throw new AgentModeEscalationError(resolvedCreateConfig.modeId ?? "provider default");
   const sessionConfig: AgentSessionConfig = {
     ...builtSessionConfig,
     modeId: resolvedCreateConfig.modeId,
@@ -589,7 +607,7 @@ async function resolveSessionCreateAgent(
         : {}),
       approveProjectResources: true,
       labels: withoutHostOnlyLabels(input.labels),
-      ...(input.routing ? { routing: input.routing } : {}),
+      ...(routing ? { routing } : {}),
       metadata: input.metadata,
       initialPrompt: trimmedPrompt,
       env: input.env,
@@ -646,6 +664,8 @@ export async function resolveMcpCreateAgent(
   const parentAgent = input.callerAgentId
     ? requireParentAgent(dependencies.agentManager, input.callerAgentId)
     : null;
+  const routing = inheritRoutingModeCeiling(input.routing, parentAgent, dependencies.agentManager);
+  if (routing) input = { ...input, routing };
   const cwd = resolveMcpInitialCwd(input, parentAgent);
   const workspaceIntent = {
     background: inheritWorkspaceBackground(input.background, parentAgent),
@@ -862,6 +882,22 @@ function selectRoutingCreationMode(
   // keeps the provider's ordinary default when there is no safe mapping.
   if (requireMode) throw new AgentModeEscalationError(savedModeId ?? "provider default");
   return undefined;
+}
+
+function inheritRoutingModeCeiling(
+  routing: RoutingEnrollment | undefined,
+  creator: ManagedAgent | null,
+  manager: AgentManager,
+  creatorId = creator?.id,
+): RoutingEnrollment | undefined {
+  if (!routing || !creatorId) return routing;
+  const state = creator ? modeStateOfAgent(creator) : null;
+  const ceiling = Math.max(
+    routing.modeCeiling ?? 1,
+    manager.getRoutingModeCeiling(creatorId) ?? 1,
+    isPlanningCreator(state) ? 4 : state ? callerCeiling(state) : 1,
+  );
+  return ceiling > 1 ? { ...routing, modeCeiling: ceiling } : routing;
 }
 
 function isPlanningCreator(creator: ReturnType<typeof modeStateOfAgent> | null): boolean {

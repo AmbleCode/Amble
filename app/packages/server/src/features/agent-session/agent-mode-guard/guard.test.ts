@@ -145,3 +145,18 @@ it.each(["plan", "read-only"])(
     ).toBe(4);
   },
 );
+
+it("a schedule inherits its creator's stored routing ceiling after a manual mode change", () => {
+  expect(
+    ceilingForNewSchedule(
+      { kind: "agent", callerAgentId: "creator" },
+      {
+        getAgent: () => ({
+          provider: "claude",
+          currentModeId: "bypassPermissions",
+        }),
+        getRoutingModeCeiling: () => 3,
+      },
+    ),
+  ).toBe(3);
+});

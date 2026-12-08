@@ -207,8 +207,10 @@ their restrictions, and staying on the same entry preserves manual changes.
 
 For scheduled creation, an explicit mode takes precedence; otherwise the saved entry mode
 can apply within the schedule creator's persisted ceiling. For agent-created chats the
-creator-tier check must allow the saved mode. Routing uses a safe equivalent when a saved
-mode is unavailable or exceeds the creator's authority.
+creator-tier check must allow the saved mode. A restricted creator's ceiling is stored on
+the new routed chat, survives restart and entry changes, and also constrains any routed
+descendants. Routing uses a safe equivalent when a saved mode is unavailable or exceeds
+the creator's authority.
 
 ## Cooldowns
 

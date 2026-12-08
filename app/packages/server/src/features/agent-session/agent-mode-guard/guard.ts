@@ -212,6 +212,7 @@ export function modeStateOfAgent(agent: {
 
 /** A resolver for the live agents a guard check may need. */
 export interface GuardAgentLookup {
+  getRoutingModeCeiling?(agentId: string): number | undefined;
   getAgent(id: string): Parameters<typeof modeStateOfAgent>[0] | null;
 }
 
@@ -338,7 +339,7 @@ export function ceilingForNewSchedule(actor: ModeChangeActor, lookup: GuardAgent
       state.modes?.some((mode) => mode.id === state.currentModeId && mode.colorTier === "planning"))
   )
     return 4;
-  return callerCeiling(state);
+  return Math.max(callerCeiling(state), lookup.getRoutingModeCeiling?.(actor.callerAgentId) ?? 1);
 }
 
 /** Throws when a stored schedule config would run above its creator's ceiling. */
