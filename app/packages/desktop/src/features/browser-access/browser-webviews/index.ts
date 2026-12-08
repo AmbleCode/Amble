@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { webContents as allWebContents, type WebContents } from "electron";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-profile.js";
-import { isHostBrowserProxyPartition } from "../../browser-proxy/index.js";
+import { parseBrowserPartition, PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
 import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   buildBrowserPopupWebPreferences,
@@ -60,7 +59,7 @@ export function isPaseoBrowserWebviewAttach(
     return true;
   }
   return (
-    isHostBrowserProxyPartition(input.partition) &&
+    parseBrowserPartition(input.partition)?.route === "host" &&
     (input.isAllowedHostPartition?.(input.partition) ?? false)
   );
 }

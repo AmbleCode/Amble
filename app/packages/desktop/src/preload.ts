@@ -5,7 +5,10 @@ import type {
   BrowserProfilesRequest,
   BrowserProfileGuestSwitchRequest,
 } from "./features/browser-access/browser-profiles/index.js";
-import type { BrowserProxyStatusSnapshot } from "./features/browser-proxy/index.js";
+import type {
+  BrowserProxyEnsureInput,
+  BrowserProxyStatusSnapshot,
+} from "@getpaseo/protocol/browser-proxy-status";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import type { DesktopWindowChromeMode } from "./window/chrome.js";
 
@@ -13,7 +16,7 @@ import type { DesktopWindowChromeMode } from "./window/chrome.js";
 // NOT emit any runtime module load other than "electron" — a require() of a local or
 // third-party module throws and aborts the preload before exposeInMainWorld runs, leaving
 // window.paseoDesktop undefined (the 0.1.108 regression, #2103). Keep this literal in sync
-// with PASEO_BROWSER_PROFILE_PARTITION in features/browser-profile.ts; preload-sandbox.test.ts
+// with PASEO_BROWSER_PROFILE_PARTITION in features/browser-partition.ts; preload-sandbox.test.ts
 // guards both the no-local-import rule and this drift. Type-only imports are fine (erased at emit).
 const PASEO_BROWSER_PROFILE_PARTITION = "persist:paseo-browser";
 
@@ -442,11 +445,7 @@ const desktopBridge = {
       legacyBrowserIds?: string[];
       hostServerIds?: string[];
     }) => ipcRenderer.invoke("paseo:browser:clear-profile", input),
-    ensureHostProxy: (input: {
-      serverId: string;
-      target: HostTransportSpec;
-      forceReconnect?: boolean;
-    }) =>
+    ensureHostProxy: (input: BrowserProxyEnsureInput) =>
       ipcRenderer.invoke(
         "paseo:browser-proxy:ensure-host",
         input,
