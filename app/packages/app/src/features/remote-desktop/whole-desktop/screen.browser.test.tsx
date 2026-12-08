@@ -113,6 +113,8 @@ vi.mock("lucide-react-native", async () => {
 });
 vi.mock("react-native-svg", () => ({
   // Project the real Lucide geometry onto browser SVG primitives in this fixture.
+  // Platform marks (the chooser's computer header) import the default export.
+  default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),
   Rect: (props: Record<string, unknown>) => createElement("rect", props),
@@ -142,6 +144,8 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
+// The screen reads app-wide queries (the local-daemon check behind virtual screen setup), which
+// the app root provides; each render gets a fresh client so no query state crosses tests.
 let root: Root | undefined;
 let container: HTMLDivElement | undefined;
 beforeAll(async () => {
@@ -188,6 +192,11 @@ async function render(embedded = true) {
   );
 }
 
+/** A host with other screens offers creation behind one press; open the creation controls. */
+async function addVirtualScreen() {
+  await page.getByRole("button", { name: "Add virtual screen" }).click();
+}
+
 async function refreshDesktopStatus() {
   await page.getByRole("button", { name: "Remote Desktop options" }).click();
   await page.getByRole("menuitem", { name: "Refresh desktop status" }).click();
@@ -212,6 +221,9 @@ test.each([390, 1280])(
       .not.toBeInTheDocument();
     await expect
       .element(page.getByRole("button", { name: "Custom resolution / refresh rate" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Add virtual screen" }))
       .not.toBeInTheDocument();
     await page.screenshot({
       path: `../../../../../../../output/paid-virtual-screens-20261022/browser-fixture-captures/unpaid-hidden-${width}.png`,
@@ -452,6 +464,7 @@ test.each([320, 390, 1280])(
     };
     fixture.client.getDesktopStatus.mockResolvedValue({ availability: initial });
     await render();
+    await addVirtualScreen();
     await page
       .getByRole("button", { name: "Custom resolution / refresh rate", exact: true })
       .click();
@@ -533,6 +546,7 @@ test("custom button remains discoverable on older hosts without sending unsuppor
     },
   });
   await render();
+  await addVirtualScreen();
   await page.getByRole("button", { name: "Custom resolution / refresh rate", exact: true }).click();
   await expect
     .element(page.getByText("Custom resolution is not available on this computer."))
@@ -1041,7 +1055,7 @@ test("multiple screens and the saved gateway retain their exact launch targets",
   });
   await render();
   expect(fixture.viewer).not.toHaveBeenCalled();
-  await page.getByRole("button", { name: "Open desktop screen Right display" }).click();
+  await page.getByRole("button", { name: "View desktop screen Right display" }).click();
   expect(fixture.viewer).toHaveBeenCalledWith(
     expect.objectContaining({ source: { kind: "screen", id: "right" } }),
   );
@@ -1104,12 +1118,7 @@ test("the virtual screen selection is labelled as unvalidated work in progress",
   // A badge alone would be colour-only state; the wording carries the meaning.
   await expect.element(page.getByText("Preview")).toBeVisible();
   await expect
-    .element(
-      page.getByText(
-        "Work in progress. Virtual Screens are still being validated on each operating system, so",
-        { exact: false },
-      ),
-    )
+    .element(page.getByText("Work in progress, so it may fail on some systems.", { exact: false }))
     .toBeVisible();
 });
 
@@ -1138,7 +1147,7 @@ test.each(["windows", "linux"])(
 
     // The physical desktop is untouched and still reachable on an unsupported host.
     await expect.element(page.getByRole("button", { name: "View Whole Desktop" })).toBeVisible();
-    await expect.element(page.getByText("Virtual Screen", { exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Virtual screen", { exact: true })).not.toBeInTheDocument();
     await expect
       .element(page.getByRole("button", { name: "Create and view virtual screen" }))
       .not.toBeInTheDocument();
@@ -1166,7 +1175,7 @@ test.each(["macos", "windows"])(
     });
 
     await render();
-    await expect.element(page.getByText("Virtual Screen", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Virtual screen", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Create and view virtual screen" }))
       .not.toBeInTheDocument();
@@ -1232,6 +1241,7 @@ test.each(["macos", "windows", "linux"])(
     );
     await render();
     await expect.element(page.getByRole("button", { name: "View Whole Desktop" })).toBeVisible();
+    await addVirtualScreen();
     await expect
       .element(page.getByRole("button", { name: "Create and view virtual screen" }))
       .toBeVisible();
@@ -1358,6 +1368,7 @@ test("automatic virtual size uses the compositor's measured screen after creatio
   });
 
   await render();
+  await addVirtualScreen();
   await expect
     .element(page.getByRole("radio", { name: "Automatic virtual screen size" }))
     .toBeVisible();
@@ -1635,6 +1646,7 @@ test("a created screen is not viewed until the exact virtual source is registere
     result: { status: "created", screenId: "virtual-1" },
   });
   await render();
+  await addVirtualScreen();
   await page.getByRole("button", { name: "Create and view virtual screen" }).click();
   await expect
     .element(
@@ -1668,6 +1680,7 @@ test("a late create response cannot open after a rapid host switch away and back
       }),
   );
   await render();
+  await addVirtualScreen();
   await page.getByRole("button", { name: "Create and view virtual screen" }).click();
   await act(async () =>
     root!.render(withQuery(<RemoteDesktopScreen serverId="host-2" embedded />)),

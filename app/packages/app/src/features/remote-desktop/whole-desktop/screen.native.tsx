@@ -148,9 +148,10 @@ export function RemoteDesktopScreen({
         searchable
         quickAccess
         listMaxHeight={Math.min(320, Math.max(120, paneHeight * 0.4))}
+        onAddApps={editApps}
       />
     ),
-    [serverId, startApp, paneHeight],
+    [serverId, startApp, paneHeight, editApps],
   );
   const desktopStatus = useMemo(
     () => (
@@ -226,6 +227,7 @@ export function RemoteDesktopScreen({
             availability={availability}
             hostName={title}
             hostPlatform={host?.platform}
+            connected={connected}
             onChoose={start}
             onEditApps={editApps}
             apps={apps}

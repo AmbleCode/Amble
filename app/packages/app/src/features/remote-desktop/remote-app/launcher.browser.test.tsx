@@ -535,3 +535,60 @@ test("computer-wide Quick Access names each app's project scope without leaking 
   await act(async () => root.unmount());
   container.remove();
 });
+
+test("an empty computer-wide Quick Access list offers Add apps instead of an empty search", async () => {
+  fixture.sources = [];
+  const addApps = vi.fn();
+  const { root } = await render(
+    <RemoteAppsSection
+      serverId="srv-local"
+      onOpen={fixture.open}
+      searchable
+      quickAccess
+      onAddApps={addApps}
+    />,
+  );
+  await expect.element(page.getByTestId("quick-access-empty")).toBeVisible();
+  await expect
+    .element(page.getByText("No Quick Access apps are saved on this computer."))
+    .toBeVisible();
+  expect(page.getByLabelText("Search Quick Access apps").elements()).toHaveLength(0);
+  await page.getByRole("button", { name: "Add apps" }).click();
+  expect(addApps).toHaveBeenCalledTimes(1);
+  expect(fixture.launch).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+});
+
+test.each([
+  { width: 1024, perRow: 4 },
+  { width: 390, perRow: 2 },
+])("Quick Access apps are tiles, $perRow to a row at $width px", async ({ width, perRow }) => {
+  await page.viewport(width, 800);
+  fixture.sources = Array.from({ length: 4 }, (_, index) => ({
+    sourceId: `tile-${index}`,
+    kind: "file",
+    title: `Tile app ${index}`,
+  }));
+  const { container, root } = await render(
+    <RemoteAppsSection serverId="srv-local" onOpen={fixture.open} searchable quickAccess />,
+  );
+  container.style.cssText = `width:${width - 32}px;padding:0 16px`;
+  await expect.element(page.getByTestId("quick-access-app-tile-3")).toBeVisible();
+  await expect.element(page.getByLabelText("Search Quick Access apps")).toBeVisible();
+  await expect
+    .poll(() => {
+      const tops = fixture.sources.map((source) =>
+        Math.round(
+          page.getByTestId(`quick-access-app-${source.sourceId}`).element().getBoundingClientRect()
+            .top,
+        ),
+      );
+      return tops.filter((top) => top === tops[0]).length;
+    })
+    .toBe(perRow);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+  await page.getByRole("button", { name: "Open Tile app 2" }).click();
+  expect(fixture.open).toHaveBeenCalledExactlyOnceWith(fixture.sources[2], true);
+  await act(async () => root.unmount());
+  container.remove();
+});
