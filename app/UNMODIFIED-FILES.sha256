@@ -1266,7 +1266,7 @@ f6847319312d8b467cd9ae468f8df70f50eadb4ddee667661935ebeed8e04d04  app/packages/a
 9948e81f530379c14a0383beebd20640dddec657871e402a5cb6f649a659545e  app/packages/app/src/components/terminal-pane-focus-claim.ts
 e36741bc0de1e3ec5ae89d08c5f2d02fed0434a67e47a4cbe22dd3a629c652d6  app/packages/app/src/components/terminal-resize-debouncer.test.ts
 844cba1b0d0e9625e3580682e6d301e9785229e7694b10b823f8e22d68a0e0fe  app/packages/app/src/components/terminal-resize-debouncer.ts
-13678884d94f58766d41a34a9ba587be3b70cb337c9212014c09a16aea57ad02  app/packages/app/src/components/toast-host.browser.test.tsx
+2d20ff9157853a09ace7c06a72da57d818e852282a9028eb9d7ad926b629bf44  app/packages/app/src/components/toast-host.browser.test.tsx
 54b4a261cff73c255632f234b308c2fb9b526fc5b4ec224933dad7727f6313f9  app/packages/app/src/components/toast-host.test.tsx
 c3091641d48f72d72c7323f8a55730ff7757c0203794f63f030bca8f48050400  app/packages/app/src/components/toast-host.tsx
 2b73ecf34e255105d17c812fe06b94f320c04bd08be2c93251d39beb090cecf3  app/packages/app/src/components/tool-call-details.tsx
@@ -5480,7 +5480,7 @@ fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/no
 11099a53b685b54f14e061a4967d9b532c5b1e22e58c63d6759a109566e12b16  app/patches/react-dom+19.2.3.patch
 be72c502396a1353f35453ea61c5412e3cab7e17574faaae54f65619465535da  app/patches/react-native-draggable-flatlist+4.0.3.patch
 4e1780af979b5bcad01a9d24811367892f0578cfdff0141460b8e57cec61244c  app/patches/react-native-gesture-handler+2.32.0.patch
-1b81bb7770fa3c8b33b4bbf49923a151dce02852c692f9a524ced1469c4d60ac  app/patches/react-native-reanimated+4.5.5.patch
+2983dd0408221dad7c23bce0e0b9af0b5fb880aec994bcfc08eab194ad09bf8d  app/patches/react-native-reanimated+4.5.5.patch
 f89e956b1881c8d782a9453e67f8df92525d4baa824be3c41a2a4ea40fa4ef1a  app/patches/react-native-unistyles+3.2.4.patch
 65d5be405a3c399d5bb474c084861944065a1e125fe55ffb9596c00f3af5d5e8  app/plugin-examples/agent-configuration/README.md
 19f37d33c487fb3a1a3beff034a6562eba58c66a2ca4e9e3ccd94dfc7b73c70d  app/plugin-examples/agent-configuration/index.server.ts
