@@ -115,6 +115,21 @@ There are no timers or automatic synchronization in the adapter, no retries and
 no content logs. Stop/revoke/policy loss suppresses pending results. The adapter
 uses the ordinary clipboard only; it adds no secure-desktop access or OS setup.
 
+## Protected window notice — 2026-12-08
+
+Windows withholds injected input from programs running above Amble, including
+passkey and other Windows Security prompts. After a press, key, text or wheel
+event the Windows helper compares the target window's integrity level with its
+own and reports changes. The host forwards them on the direct input channel, and
+the viewer says the window must be answered at the computer. Sessions without
+that channel show nothing.
+
+A refusal that a protected window explains keeps control; a partly accepted batch
+or any unexplained failure still ends it. A key or button release that was
+refused, or sent while a protected window was in the way, is repeated with the
+next command after that window is gone. Until then, and if the helper exits
+first, Windows may still consider it held.
+
 ## Owner-only Windows administrator prompts — 2026-10-07
 
 The host derives optional secure-desktop authority only for native owner

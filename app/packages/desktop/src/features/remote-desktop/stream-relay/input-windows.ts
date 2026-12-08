@@ -326,6 +326,63 @@ public static class AmbleInput {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT point);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT point);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+  [DllImport("kernel32.dll", SetLastError = true)] public static extern IntPtr OpenProcess(int access, bool inherit, uint processId);
+  [DllImport("kernel32.dll")] public static extern IntPtr GetCurrentProcess();
+  [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr handle);
+  [DllImport("advapi32.dll", SetLastError = true)] public static extern bool OpenProcessToken(IntPtr process, int access, out IntPtr token);
+  [DllImport("advapi32.dll")] public static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr data, int length, out int needed);
+  const int Unknown = -1;
+  const int AccessDenied = -2;
+  static int Failure() { return Marshal.GetLastWin32Error() == 5 ? AccessDenied : Unknown; }
+  /** The process's mandatory integrity level, AccessDenied, or Unknown. */
+  static int IntegrityLevel(IntPtr process) {
+    IntPtr token;
+    if (!OpenProcessToken(process, 0x0008, out token)) return Failure();
+    var data = Marshal.AllocHGlobal(256);
+    try {
+      int needed;
+      if (!GetTokenInformation(token, 25, data, 256, out needed)) return Unknown;
+      var sid = Marshal.ReadIntPtr(data);
+      int count = Marshal.ReadByte(sid, 1);
+      return Marshal.ReadInt32(sid, 8 + 4 * (count - 1));
+    } finally {
+      Marshal.FreeHGlobal(data);
+      CloseHandle(token);
+    }
+  }
+  public static int ProcessIntegrity(uint processId) {
+    var process = OpenProcess(0x1000, false, processId);
+    if (process == IntPtr.Zero) return Failure();
+    try { return IntegrityLevel(process); } finally { CloseHandle(process); }
+  }
+  /**
+   * Protected means a level above ours, or Windows denying us the level while we
+   * are below high. Any other failure is not evidence, so control ends as before.
+   */
+  public static bool Withheld(int theirs, int ours) {
+    if (ours < 0) return false;
+    if (theirs == AccessDenied) return ours < 0x3000;
+    return theirs > ours;
+  }
+  /**
+   * True when the window's program runs above this helper, which is when Windows
+   * withholds injected input. Reads only; it changes nothing about either process.
+   */
+  public static bool ProtectedWindow(IntPtr hWnd) {
+    if (hWnd == IntPtr.Zero) return false;
+    uint processId;
+    GetWindowThreadProcessId(hWnd, out processId);
+    if (processId == 0) return false;
+    return Withheld(ProcessIntegrity(processId), IntegrityLevel(GetCurrentProcess()));
+  }
+  public static bool ProtectedAtPointer() {
+    POINT point;
+    return GetCursorPos(out point) && ProtectedWindow(WindowFromPoint(point));
+  }
+  public static bool ProtectedForeground() { return ProtectedWindow(GetForegroundWindow()); }
   /** An event is accepted only when SendInput filled every slot; zero means UIPI blocked it. */
   static void Send1(INPUT input) {
     if (SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT))) != 1) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
@@ -333,7 +390,13 @@ public static class AmbleInput {
   /** One batch, one call, no retry: a partial write is an error, never a silent gap. */
   static void SendAll(INPUT[] inputs) {
     if (inputs.Length == 0 || inputs.Length > 2048) throw new ArgumentException("input batch out of bounds");
-    if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT))) != (uint)inputs.Length) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    uint sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
+    int error = Marshal.GetLastWin32Error();
+    if (sent != (uint)inputs.Length) {
+      // Only a batch Windows took none of is a clean refusal.
+      if (sent != 0) throw new InvalidOperationException("partial input");
+      throw new System.ComponentModel.Win32Exception(error);
+    }
   }
   public static void Key(int vk, bool down, bool extended) {
     var input = new INPUT { type = 1 };
@@ -438,6 +501,27 @@ $script:buttons = @{}
 # Last point each session drove the pointer to, so a release lifts the remote
 # button where the pointer actually is instead of jumping to the origin.
 $script:points = @{}
+# Releases already due that may not have arrived, because a protected window
+# refused or swallowed them.
+$script:owedKeys = @{}
+$script:owedButtons = @{}
+# Sessions last told that their input met a protected window.
+$script:blocked = @{}
+function Report-Protected($id, $value) {
+  if (-not $id) { return }
+  if ($value -and -not $script:blocked.ContainsKey($id)) {
+    $script:blocked[$id] = $true
+    [Console]::Out.WriteLine("blocked $id")
+  } elseif (-not $value -and $script:blocked.ContainsKey($id)) {
+    $script:blocked.Remove($id)
+    [Console]::Out.WriteLine("clear $id")
+  }
+}
+# Pointer input lands on the window under the pointer; keys go to the foreground.
+function Protected-Target($kind) {
+  if ($kind -eq 'mouse' -or $kind -eq 'wheel') { return [AmbleInput]::ProtectedAtPointer() }
+  return [AmbleInput]::ProtectedForeground()
+}
 function Button-Flags($button, $action) {
   if ($action -eq 'move') { return 0x0001 }
   if ($button -eq 'right') { if ($action -eq 'down') { return 0x0008 } else { return 0x0010 } }
@@ -447,6 +531,7 @@ function Button-Flags($button, $action) {
 function Key-Held($id, $vk, $extended) {
   $k = "$vk|$extended"
   [AmbleInput]::Key($vk, $true, $extended)
+  $script:owedKeys.Remove($k)
   if (-not $script:keys.ContainsKey($k)) { $script:keys[$k] = @() }
   # A repeat from a session that already owns the key must not add a second
   # owner, or one release would be counted against two.
@@ -459,10 +544,38 @@ function Key-Released($id, $vk, $extended) {
   $script:keys[$k] = @($script:keys[$k] | Where-Object { $_ -ne [string]$id })
   if ($script:keys[$k].Count -eq 0) {
     $script:keys.Remove($k)
-    [AmbleInput]::Key($vk, $false, $extended)
+    Lift-Key $vk $extended
+  }
+}
+function Lift-Key($vk, $extended) {
+  $k = "$vk|$([int]$extended)"
+  $script:owedKeys[$k] = $true
+  [AmbleInput]::Key($vk, $false, $extended)
+  # Windows can report success and deliver nothing to a protected window.
+  if (-not [AmbleInput]::ProtectedForeground()) { $script:owedKeys.Remove($k) }
+}
+function Lift-Button($b) {
+  $script:owedButtons[$b] = $true
+  # No SetCursorPos here: releasing must not move the pointer.
+  [AmbleInput]::MouseButton((Button-Flags $b 'up'))
+  if (-not [AmbleInput]::ProtectedAtPointer()) { $script:owedButtons.Remove($b) }
+}
+function Lift-Named($k) {
+  $parts = $k.Split('|')
+  Lift-Key ([int]$parts[0]) ($parts[1] -eq '1')
+}
+# Retries owed releases once the protected window is out of the way.
+function Settle-Releases {
+  foreach ($k in @($script:owedKeys.Keys)) {
+    try { if (-not [AmbleInput]::ProtectedForeground()) { Lift-Named $k } } catch { }
+  }
+  foreach ($b in @($script:owedButtons.Keys)) {
+    try { if (-not [AmbleInput]::ProtectedAtPointer()) { Lift-Button $b } } catch { }
   }
 }
 function Release-Owned($id) {
+  # Every hold is attempted; the first refusal is still reported afterwards.
+  $refusal = $null
   foreach ($k in @($script:keys.Keys)) {
     if ($script:keys[$k] -notcontains [string]$id) { continue }
     # The departing owner is always removed, even when others remain; a stale
@@ -470,27 +583,31 @@ function Release-Owned($id) {
     $script:keys[$k] = @($script:keys[$k] | Where-Object { $_ -ne [string]$id })
     if ($script:keys[$k].Count -gt 0) { continue }
     $script:keys.Remove($k)
-    $parts = $k.Split('|')
-    [AmbleInput]::Key([int]$parts[0], $false, $parts[1] -eq '1')
+    try { Lift-Named $k } catch { if (-not $refusal) { $refusal = $_ } }
   }
   foreach ($b in @($script:buttons.Keys)) {
     if ($script:buttons[$b] -notcontains [string]$id) { continue }
     $script:buttons[$b] = @($script:buttons[$b] | Where-Object { $_ -ne [string]$id })
     if ($script:buttons[$b].Count -gt 0) { continue }
     $script:buttons.Remove($b)
-    # No SetCursorPos here: releasing must not move the pointer.
-    [AmbleInput]::MouseButton((Button-Flags $b 'up'))
+    try { Lift-Button $b } catch { if (-not $refusal) { $refusal = $_ } }
   }
+  if ($refusal) { throw $refusal }
 }
 function Release-All {
-  foreach ($k in @($script:keys.Keys)) {
-    $parts = $k.Split('|')
-    [AmbleInput]::Key([int]$parts[0], $false, $parts[1] -eq '1')
-  }
+  $refusal = $null
+  $keys = @(@($script:keys.Keys) + @($script:owedKeys.Keys) | Select-Object -Unique)
+  $buttons = @(@($script:buttons.Keys) + @($script:owedButtons.Keys) | Select-Object -Unique)
   $script:keys.Clear()
-  foreach ($b in $script:buttons.Keys) { [AmbleInput]::MouseButton((Button-Flags $b 'up')) }
   $script:buttons.Clear()
   $script:points.Clear()
+  foreach ($k in $keys) {
+    try { Lift-Named $k } catch { if (-not $refusal) { $refusal = $_ } }
+  }
+  foreach ($b in $buttons) {
+    try { Lift-Button $b } catch { if (-not $refusal) { $refusal = $_ } }
+  }
+  if ($refusal) { throw $refusal }
 }
 while ($true) {
   $line = [Console]::In.ReadLine()
@@ -498,6 +615,7 @@ while ($true) {
   if ($null -eq $line) { try { Release-All } catch { }; break }
   try {
     $command = $line | ConvertFrom-Json
+    Settle-Releases
     $target = if ($command.sessionId) { $script:targets[[string]$command.sessionId] } else { $null }
     # Input needs a live binding, and an app window needs to be the foreground
     # window. An unbound or retired session reaches nothing, which is the same
@@ -522,6 +640,7 @@ while ($true) {
       } elseif ([string]$command.key -and ([string]$command.key).Length -eq 1) {
         [AmbleInput]::Text([int[]]@([int][char]([string]$command.key)))
       }
+      if ($command.down -ne $false) { Report-Protected ([string]$command.sessionId) (Protected-Target 'key') }
     } elseif ($command.kind -eq 'text') {
       if (-not $appInputAllowed) { continue }
       # One bounded batch for the whole payload; the plan arrives already split
@@ -529,9 +648,11 @@ while ($true) {
       $units = @()
       foreach ($unit in @($command.units)) { $units += [int]$unit }
       if ($units.Count -gt 0) { [AmbleInput]::Text([int[]]$units) }
+      Report-Protected ([string]$command.sessionId) (Protected-Target 'text')
     } elseif ($command.kind -eq 'wheel') {
       if (-not $appInputAllowed) { continue }
       [AmbleInput]::Wheel([int]$command.dx, [int]$command.dy)
+      Report-Protected ([string]$command.sessionId) (Protected-Target 'wheel')
     } elseif ($command.kind -eq 'bind') {
       $script:targets[[string]$command.sessionId] = [string]$command.windowId
     } elseif ($command.kind -eq 'bind-screen') {
@@ -541,8 +662,10 @@ while ($true) {
     } elseif ($command.kind -eq 'release-all') {
       Release-All
     } elseif ($command.kind -eq 'unbind') {
-      Release-Owned ([string]$command.sessionId)
+      # Unbound first, so a refused release cannot leave the session able to inject.
       $script:targets.Remove([string]$command.sessionId) | Out-Null
+      Release-Owned ([string]$command.sessionId)
+      $script:blocked.Remove([string]$command.sessionId)
     } elseif ($command.kind -eq 'mouse') {
       $button = [string]$command.button
       $action = [string]$command.action
@@ -554,6 +677,7 @@ while ($true) {
       if ($action -eq 'down') {
         if (-not $script:buttons.ContainsKey($button)) { $script:buttons[$button] = @() }
         if ($script:buttons[$button] -notcontains $id) { $script:buttons[$button] += $id }
+        $script:owedButtons.Remove($button)
       } elseif ($action -eq 'up') {
         $owners = if ($script:buttons.ContainsKey($button)) { $script:buttons[$button] } else { @() }
         if ($owners -notcontains $id) { continue }
@@ -562,6 +686,8 @@ while ($true) {
           continue
         }
         $script:buttons.Remove($button)
+        # Owed until the release below goes through.
+        $script:owedButtons[$button] = $true
       }
       if ($command.normalized) {
         if ($target -is [array]) {
@@ -573,8 +699,24 @@ while ($true) {
         if ($target -is [string]) { continue }
         [AmbleInput]::Mouse($flags, [int]$command.x, [int]$command.y)
       }
+      if ($action -eq 'up' -and -not (Protected-Target 'mouse')) { $script:owedButtons.Remove($button) }
+      if ($action -eq 'down') { Report-Protected $id (Protected-Target 'mouse') }
     }
   } catch {
+    # Windows refusing a protected window is expected and leaves the desktop as it
+    # was, so the viewer is told and control stays.
+    $expected = $false
+    try {
+      $clean = $_.Exception.Message -notlike '*partial input*'
+      $kinds = @('mouse', 'key', 'text', 'wheel', 'release', 'release-all', 'unbind')
+      if ($clean -and $kinds -contains $command.kind -and (Protected-Target $command.kind)) {
+        if (@('mouse', 'key', 'text', 'wheel') -contains $command.kind) {
+          Report-Protected ([string]$command.sessionId) $true
+        }
+        $expected = $true
+      }
+    } catch { }
+    if ($expected) { continue }
     # A refused or partial SendInput is reported once with a fixed marker. The
     # host retires control instead of pretending the input reached the desktop,
     # and nothing is retried here.
@@ -626,6 +768,18 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
   const bound = new Set<string>();
   const screenSessions = new Set<string>();
   const unavailable = new Map<string, () => void>();
+  const protectedNotices = new Map<string, (value: boolean) => void>();
+  const forgetHandlers = () => {
+    unavailable.clear();
+    protectedNotices.clear();
+  };
+  const watch = (
+    sessionId: string,
+    target: { onUnavailable?: () => void; onProtected?: (value: boolean) => void },
+  ) => {
+    if (target.onUnavailable) unavailable.set(sessionId, target.onUnavailable);
+    if (target.onProtected) protectedNotices.set(sessionId, target.onProtected);
+  };
   // Concurrent sessions share one global OS keyboard and mouse: this ledger is
   // what keeps one session's release from lifting another's held key or button.
   const ownership = new InputOwnership();
@@ -638,7 +792,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
     screenSessions.clear();
     ownership.reset();
     for (const notify of unavailable.values()) notify();
-    unavailable.clear();
+    forgetHandlers();
   };
   /**
    * Set when the helper reports that an injection was refused or only partly
@@ -672,7 +826,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
     screenSessions.clear();
     ownership.reset();
     for (const notify of unavailable.values()) notify();
-    unavailable.clear();
+    forgetHandlers();
   };
   const write = (command: WindowsInputCommand): boolean => {
     if (injectionFailed || closed) return false;
@@ -697,6 +851,8 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
             const line = pendingOutput.slice(0, newline).trim();
             pendingOutput = pendingOutput.slice(newline + 1);
             if (line === "failed") injectionRefused(child);
+            const notice = /^(blocked|clear) (.+)$/.exec(line);
+            if (notice) protectedNotices.get(notice[2]!)?.(notice[1] === "blocked");
             newline = pendingOutput.indexOf("\n");
           }
         });
@@ -732,7 +888,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
           return false;
         }
         bound.add(sessionId);
-        if (target.onUnavailable) unavailable.set(sessionId, target.onUnavailable);
+        watch(sessionId, target);
         return true;
       }
       // Electron's window source ID contains the native HWND on Windows.
@@ -754,12 +910,13 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
       }
       screenSessions.delete(sessionId);
       bound.add(sessionId);
-      if (target.onUnavailable) unavailable.set(sessionId, target.onUnavailable);
+      watch(sessionId, target);
       return true;
     },
     endSession: (sessionId) => {
       screenSessions.delete(sessionId);
       unavailable.delete(sessionId);
+      protectedNotices.delete(sessionId);
       generations.retire(sessionId);
       if (!bound.delete(sessionId)) return;
       // Release this session's own holds first, each one a concrete event at the
@@ -802,7 +959,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
     },
     close: () => {
       closed = true;
-      unavailable.clear();
+      forgetHandlers();
       screenSessions.clear();
       // Every pending start is stale once the sink is gone, so none can rebind.
       generations.clear();
