@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
+import { WindowLayoutProvider } from "@/window-layout";
 import { ChatMediaViewerHost } from "./viewer";
 import { useChatMediaViewerStore } from "./store";
 
@@ -39,8 +40,11 @@ vi.mock("@/features/preview-lifecycle/preview-idle", () => ({
   HostPreviewIdleSettingsObserver: () => null,
   useClientPreviewInactivityRoute: () => null,
 }));
-vi.mock("@/utils/desktop-window", () => ({
+vi.mock("@/utils/desktop-window", async () => ({
+  ...(await vi.importActual("@/utils/desktop-window")),
   WindowChromeRootRegion: ({ children }: { children: ReactNode }) => children,
+  WindowChromeSafeArea: ({ children }: { children: ReactNode }) => children,
+  useHasWindowChromeObstruction: () => false,
 }));
 vi.mock("react-native-safe-area-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -121,7 +125,13 @@ async function openImage(name: string) {
     kind: "image",
     label: `${name}.png`,
   });
-  flushSync(() => root.render(<ChatMediaViewerHost />));
+  flushSync(() =>
+    root.render(
+      <WindowLayoutProvider>
+        <ChatMediaViewerHost />
+      </WindowLayoutProvider>,
+    ),
+  );
   await expect.element(page.getByTestId("chat-media-close")).toBeVisible();
   return document.querySelector('[aria-modal="true"]');
 }
