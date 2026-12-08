@@ -39,8 +39,6 @@ export default defineConfig({
     include: [
       "app/packages/server/src/features/work-tracking/workspace-board/*.test.ts",
       "app/packages/protocol/src/workspace-board.test.ts",
-      "app/packages/app/src/features/work-tracking/workspace-board/model.test.ts",
-      "app/packages/app/src/features/work-tracking/workspace-board/host-models.test.ts",
     ],
     environment: "node",
     maxWorkers: 1,

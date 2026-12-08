@@ -109,7 +109,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botImport",
   "connectors",
   "heartbeatTiming",
-  "workspaceCleanup",
   "storePublish.consent",
   "storePublish.messages.consentFailed",
   "projectRemovalSchedules",
