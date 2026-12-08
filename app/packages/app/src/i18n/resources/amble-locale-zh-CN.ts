@@ -25,7 +25,6 @@ import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
-import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
@@ -37,7 +36,6 @@ export const zhCNLocalePorted = {
   botsApprovalCard: botsApprovalCardResources["zh-CN"],
   botsHandoffCard: botsHandoffCardResources["zh-CN"],
   botsStanding: botsStandingResources["zh-CN"],
-  workspaceCleanup: workspaceCleanupResources["zh-CN"],
   botsPets: botsPetsResources["zh-CN"],
   chatHistory: chatHistoryResources["zh-CN"],
   botsPersonMemory: botsPersonMemoryResources["zh-CN"],

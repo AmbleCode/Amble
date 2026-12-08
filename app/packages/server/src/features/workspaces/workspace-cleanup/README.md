@@ -96,9 +96,6 @@ app/packages/server/src/features/workspaces/workspace-cleanup/service.test.ts
 app/packages/server/src/features/workspaces/workspace-cleanup/session.test.ts
 app/packages/server/src/features/workspaces/workspace-cleanup/archive-adapter.test.ts
 app/packages/protocol/src/workspace-cleanup.test.ts
-app/packages/app/src/features/workspaces/workspace-cleanup/model.test.ts
-app/packages/app/src/features/workspaces/workspace-cleanup/panel.browser.test.tsx
-app/packages/app/src/features/workspaces/workspace-cleanup/host-panel.browser.test.tsx
 ```
 
 The scan and directory tests use real temporary repositories/files. They never

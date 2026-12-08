@@ -14,8 +14,6 @@
     }
   },
   "include": [
-    "./*.ts",
-    "../../../../../app/src/features/work-tracking/workspace-board/model.ts",
-    "../../../../../app/src/features/work-tracking/workspace-board/host-models.ts"
+    "./*.ts"
   ]
 }
