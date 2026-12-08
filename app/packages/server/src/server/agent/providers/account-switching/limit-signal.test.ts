@@ -5,6 +5,7 @@ import {
   readGoogleLimitSignal,
   readHttpLimitSignal,
   readOpenCodeLimitSignal,
+  readOpenCodeSessionLimitSignal,
   readThrownLimitSignal,
 } from "./limit-signal.js";
 
@@ -106,4 +107,52 @@ test("a thrown error's limit is read through its cause chain", () => {
   expect(readThrownLimitSignal({ limit: signal })).toEqual(signal);
   expect(readThrownLimitSignal({ cause: { cause: { limit: signal } } })).toEqual(signal);
   expect(readThrownLimitSignal(new Error("plain"))).toBeNull();
+});
+
+const goLimit = (limitName: string) => ({
+  type: "provider.go-limit",
+  message: `OpenCode Go ${limitName} usage limit reached.`,
+  status: 429,
+  retryAfterMs: 120_000,
+  response: {
+    body: JSON.stringify({ error: { type: "GoUsageLimitError" }, metadata: { limitName } }),
+  },
+});
+
+test("OpenCode 2's Go refusal is a usage limit that names its window and reset", () => {
+  for (const [name, window] of [
+    ["5 hour", "five_hour"],
+    ["weekly", "weekly"],
+    ["monthly", "monthly"],
+  ])
+    expect(readOpenCodeSessionLimitSignal(goLimit(name), NOW)).toEqual({
+      kind: "usage",
+      source: "opencode",
+      window,
+      resetsAt: NOW + 120_000,
+    });
+});
+
+test("OpenCode 2's other limit errors keep their kind", () => {
+  const read = (error: Record<string, unknown>) =>
+    readOpenCodeSessionLimitSignal({ message: "refused", ...error }, NOW);
+  expect(read({ type: "provider.free-limit", status: 429 })).toEqual({
+    kind: "usage",
+    source: "opencode",
+  });
+  expect(read({ type: "provider.budget-limit", status: 429 })).toMatchObject({ kind: "usage" });
+  expect(read({ type: "provider.rate-limit", retryAfterMs: 45_000 })).toEqual({
+    kind: "rate",
+    source: "opencode",
+    resetsAt: NOW + 45_000,
+  });
+  expect(read({ type: "provider.quota", status: 402 })).toMatchObject({ kind: "billing" });
+});
+
+test("an OpenCode 2 error that is not a limit gives no signal", () => {
+  expect(
+    readOpenCodeSessionLimitSignal({ type: "provider.auth", message: "no", status: 401 }, NOW),
+  ).toBeNull();
+  expect(readOpenCodeSessionLimitSignal({ type: "provider", message: "boom" }, NOW)).toBeNull();
+  expect(readOpenCodeSessionLimitSignal(undefined, NOW)).toBeNull();
 });

@@ -284,6 +284,56 @@ export function readOpenCodeLimitSignal(
   return { kind, source: "opencode", ...(resetsAt !== undefined ? { resetsAt } : {}) };
 }
 
+const OPENCODE_USAGE_ERRORS = new Set([
+  "provider.go-limit",
+  "provider.free-limit",
+  "provider.budget-limit",
+  "provider.model-budget-limit",
+  "provider.quota",
+]);
+
+const OPENCODE_LIMIT_WINDOWS: readonly [RegExp, string][] = [
+  [/\b5[- ]hour\b/i, "five_hour"],
+  [/\bweekly\b/i, "weekly"],
+  [/\bmonthly\b/i, "monthly"],
+];
+
+function openCodeSessionKind(type: string, status?: number): ProviderLimitSignal["kind"] | null {
+  if (status === 402) return "billing";
+  if (OPENCODE_USAGE_ERRORS.has(type)) return "usage";
+  return type === "provider.rate-limit" || status === 429 ? "rate" : null;
+}
+
+/** The Go limit that refused: named in the Console's response body, else in the message. */
+function openCodeLimitWindow(error: Record<string, unknown>): string | undefined {
+  const body = asRecordOrJson(asRecord(error.response)?.body);
+  const name = firstText(asRecord(body?.metadata)?.limitName, error.message) ?? "";
+  return OPENCODE_LIMIT_WINDOWS.find(([pattern]) => pattern.test(name))?.[1];
+}
+
+/**
+ * An OpenCode 2 session error: its `type`, HTTP `status`, `retryAfterMs` and, for a Go refusal,
+ * the limit's name. `at` is when the failure happened, which `retryAfterMs` counts from.
+ */
+export function readOpenCodeSessionLimitSignal(
+  error: unknown,
+  at = Date.now(),
+): ProviderLimitSignal | null {
+  const record = asRecord(error);
+  const type = firstText(record?.type);
+  if (!record || !type) return null;
+  const kind = openCodeSessionKind(type, firstNumber(record.status));
+  if (!kind) return null;
+  const wait = firstNumber(record.retryAfterMs);
+  const window = kind === "usage" ? openCodeLimitWindow(record) : undefined;
+  return {
+    kind,
+    source: "opencode",
+    ...(window ? { window } : {}),
+    ...(wait !== undefined && wait > 0 ? { resetsAt: at + wait } : {}),
+  };
+}
+
 /** A direct-key HTTP response's status and headers. 402 is billing; 429 is a rate limit. */
 export function readHttpLimitSignal(
   input: {
