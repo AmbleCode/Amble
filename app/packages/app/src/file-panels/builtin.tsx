@@ -8,7 +8,10 @@ import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
 import { FileReaderPane } from "@/features/file-previews/file-readers";
-import { SpreadsheetFilePane } from "@/features/file-previews/spreadsheet-preview";
+import {
+  SpreadsheetFilePane,
+  SpreadsheetWithSource,
+} from "@/features/file-previews/spreadsheet-preview";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
@@ -90,10 +93,23 @@ function DocumentReaderPanel({ params, workspaceId, host }: BuiltinFilePanelProp
 }
 
 /** Spreadsheets keep their own workbook reader, editing and Preview/Source owners. */
-function SpreadsheetPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
+function SpreadsheetPanel(props: BuiltinFilePanelProps) {
+  const { file, params, revision, workspaceId, host } = props;
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
   );
+  if (file.extension === "csv" || file.extension === "tsv") {
+    return (
+      <SpreadsheetWithSource
+        serverId={host.id}
+        workspaceRoot={workspaceRoot ?? ""}
+        location={params}
+        navigationRevision={revision}
+      >
+        <TextFilePanel {...props} />
+      </SpreadsheetWithSource>
+    );
+  }
   return (
     <SpreadsheetFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />
   );
