@@ -14,7 +14,7 @@ import {
   type PanelDescriptorContext,
 } from "@/panels/panel-registry";
 import { browserTabLabel } from "@/panels/tab-labels";
-import { useBrowserStore } from "@/desktop/browser/store";
+import { previewSizeKey, useBrowserStore, type PreviewSizeScope } from "@/desktop/browser/store";
 import { isUnreachableLocalPreviewError } from "./unreachable-preview-error";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useWorkspaceDirectory, useWorkspace } from "@/stores/session-store-hooks";
@@ -439,7 +439,22 @@ export function StudioScriptPreview(props: UnifiedScriptSurfaceProps & { studio:
   return <StudioScriptPreviewSurface {...props} />;
 }
 
+/** An App Preview saves its size for the workspace, and separately for each named view. */
+function usePreviewSizeScope(model: StudioScriptState): PreviewSizeScope | undefined {
+  const { studio, serverId, workspaceId, stateObject } = model;
+  const viewId =
+    typeof stateObject?.previewTargetId === "string" ? stateObject.previewTargetId : null;
+  const viewViewport = viewId ? parsePreviewViewport(stateObject?.previewViewport) : undefined;
+  return studio
+    ? {
+        key: previewSizeKey(serverId, workspaceId, viewId),
+        ...(viewViewport ? { viewViewport } : {}),
+      }
+    : undefined;
+}
+
 function StudioBrowserGuest({ model }: { model: StudioScriptState }) {
+  const previewSize = usePreviewSizeScope(model);
   const toolbarActions = useMemo(
     () =>
       !model.corner && model.studio ? (
@@ -453,6 +468,7 @@ function StudioBrowserGuest({ model }: { model: StudioScriptState }) {
   );
   return (
     <BrowserPane
+      previewSize={previewSize}
       toolbarActions={toolbarActions}
       expanded={model.studio && model.expanded}
       compact={model.corner}
