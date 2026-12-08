@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -1747,6 +1748,7 @@ export const zhCNLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["zh-CN"],
       sort: {
         name: "名称",
         modified: "修改时间",

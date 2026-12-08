@@ -39,6 +39,7 @@ import {
   Folder,
   FolderPlus,
   RotateCw,
+  TextSearch,
 } from "lucide-react-native";
 import { MaterialFileIcon } from "@/components/material-file-icon";
 import {
@@ -111,6 +112,9 @@ import { useWorkspaceFields } from "@/stores/session-store-hooks";
 import { useOpenDirectoryInEditor } from "@/workspace/open-in-editor/directory";
 import { useWorkspaceFileActions } from "@/workspace/file-actions";
 import { useScrollToRevealedEntry } from "@/file-explorer/use-scroll-to-revealed-entry";
+import { FileExplorerSearch } from "@/file-explorer/content-search/panel";
+import type { FileSearchMatch } from "@/file-explorer/search";
+import type { WorkspaceTargetOpenOptions } from "@/workspace-tabs/open-beside";
 
 const SORT_OPTIONS: { value: SortOption }[] = [
   { value: "name" },
@@ -498,7 +502,7 @@ interface FileExplorerPaneProps {
   serverId: string;
   workspaceId?: string | null;
   workspaceRoot: string;
-  onOpenFile?: (filePath: string) => void;
+  onOpenFile?: (filePath: string, options?: WorkspaceTargetOpenOptions) => void;
   onOpenFileToSide?: (filePath: string) => void;
   onAddToChat?: (path: string) => void;
 }
@@ -1221,6 +1225,20 @@ export function FileExplorerPane({
     ],
   );
 
+  const handleOpenSearchResult = useCallback(
+    (match: FileSearchMatch) => {
+      if (!hasWorkspaceScope) {
+        return;
+      }
+      selectExplorerEntry(match.path);
+      Keyboard.dismiss();
+      onOpenFile?.(match.path, {
+        location: { lineStart: match.line, columnStart: match.column },
+      });
+    },
+    [hasWorkspaceScope, onOpenFile, selectExplorerEntry],
+  );
+
   const handleBackFromError = useCallback(() => {
     if (!hasWorkspaceScope) {
       return;
@@ -1270,6 +1288,7 @@ export function FileExplorerPane({
           filterStateKey={workspaceStateKey}
           filterQuery={filterQuery}
           renderMatch={renderMatch}
+          onOpenSearchResult={handleOpenSearchResult}
           showInitialLoading={showInitialLoading}
           showBackFromError={showBackFromError}
           listRows={listRows}
@@ -1353,6 +1372,7 @@ interface FileExplorerPaneContentProps {
   /** While this is not empty, matches show in place of the tree. */
   filterQuery: string;
   renderMatch: (match: FileFilterMatch, index: number) => ReactElement;
+  onOpenSearchResult: (match: FileSearchMatch) => void;
   showInitialLoading: boolean;
   showBackFromError: boolean;
   listRows: ExplorerListRow[];
@@ -1383,6 +1403,7 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
     filterStateKey,
     filterQuery,
     renderMatch,
+    onOpenSearchResult,
     showInitialLoading,
     showBackFromError,
     listRows,
@@ -1403,6 +1424,8 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
   } = props;
 
   const showHiddenFiles = usePanelStore((state) => state.explorerShowHiddenFiles);
+  const [searchingContents, setSearchingContents] = useState(false);
+  const toggleContentSearch = useCallback(() => setSearchingContents((value) => !value), []);
 
   const handleNewFileAtRoot = useCallback(() => {
     onNewEntryAtRoot?.(".", "file");
@@ -1444,6 +1467,46 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
       </View>
     );
   }
+
+  const tree = (
+    <ContextMenu>
+      <RootCreationContextTarget enabled={Boolean(onNewEntryAtRoot)}>
+        {listRows.length === 0 ? (
+          <View style={styles.centerState}>
+            <Text style={styles.emptyText}>{emptyLabel}</Text>
+          </View>
+        ) : (
+          <FlatList
+            ref={treeListRef}
+            style={styles.treeList}
+            data={listRows}
+            renderItem={renderTreeRow}
+            keyExtractor={listRowKeyExtractor}
+            testID="file-explorer-tree-scroll"
+            contentContainerStyle={styles.entriesContent}
+            onLayout={onListLayout}
+            onScrollToIndexFailed={onScrollToIndexFailed}
+            onScroll={scrollbar.onScroll}
+            onContentSizeChange={scrollbar.onContentSizeChange}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={!scrollbar.enabled}
+            initialNumToRender={24}
+            maxToRenderPerBatch={40}
+            windowSize={12}
+          />
+        )}
+        {listRows.length > 0 ? scrollbar.overlay : null}
+      </RootCreationContextTarget>
+      {onNewEntryAtRoot ? (
+        <FileActionsContextMenuContent
+          fileKind="directory"
+          onNewFile={handleNewFileAtRoot}
+          onNewFolder={handleNewFolderAtRoot}
+          testIDPrefix="files-empty-area"
+        />
+      ) : null}
+    </ContextMenu>
+  );
 
   return (
     <View style={[styles.treePane, styles.treePaneFill]}>
@@ -1494,6 +1557,19 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
             </>
           ) : null}
           <ToolbarButton
+            label={t("workspace.fileExplorer.search.accessibility.searchText")}
+            selected={searchingContents}
+            compact={isCompact}
+            hitSlop={8}
+            testID="files-content-search"
+            onPress={toggleContentSearch}
+          >
+            <TextSearch
+              size={paneContentToolbarIconSize(isCompact)}
+              color={theme.colors.foregroundExtraMuted}
+            />
+          </ToolbarButton>
+          <ToolbarButton
             label={hiddenFilesToggleAccessibilityLabel}
             selected={!showHiddenFiles}
             compact={isCompact}
@@ -1541,57 +1617,37 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
           </ToolbarButton>
         </ToolbarControls>
       </PaneContentToolbar>
-      <View {...{ onContextMenu: keepBrowserContextMenu }} style={styles.filterRow}>
-        <FileFilterField key={filterStateKey} stateKey={filterStateKey} />
-      </View>
-      {filterQuery ? (
-        <FileFilterResults
-          key={filterStateKey}
-          serverId={serverId}
-          workspaceRoot={workspaceRoot}
-          query={filterQuery}
-          showHiddenFiles={showHiddenFiles}
-          isCompact={isCompact}
-          renderMatch={renderMatch}
-        />
+      {searchingContents ? (
+        <View {...{ onContextMenu: keepBrowserContextMenu }} style={styles.treePaneFill}>
+          <FileExplorerSearch
+            key={filterStateKey}
+            serverId={serverId}
+            workspaceRoot={workspaceRoot}
+            isCompact={isCompact}
+            onOpenResult={onOpenSearchResult}
+          >
+            {tree}
+          </FileExplorerSearch>
+        </View>
       ) : (
-        <ContextMenu>
-          <RootCreationContextTarget enabled={Boolean(onNewEntryAtRoot)}>
-            {listRows.length === 0 ? (
-              <View style={styles.centerState}>
-                <Text style={styles.emptyText}>{emptyLabel}</Text>
-              </View>
-            ) : (
-              <FlatList
-                ref={treeListRef}
-                style={styles.treeList}
-                data={listRows}
-                renderItem={renderTreeRow}
-                keyExtractor={listRowKeyExtractor}
-                testID="file-explorer-tree-scroll"
-                contentContainerStyle={styles.entriesContent}
-                onLayout={onListLayout}
-                onScrollToIndexFailed={onScrollToIndexFailed}
-                onScroll={scrollbar.onScroll}
-                onContentSizeChange={scrollbar.onContentSizeChange}
-                scrollEventThrottle={16}
-                showsVerticalScrollIndicator={!scrollbar.enabled}
-                initialNumToRender={24}
-                maxToRenderPerBatch={40}
-                windowSize={12}
-              />
-            )}
-            {listRows.length > 0 ? scrollbar.overlay : null}
-          </RootCreationContextTarget>
-          {onNewEntryAtRoot ? (
-            <FileActionsContextMenuContent
-              fileKind="directory"
-              onNewFile={handleNewFileAtRoot}
-              onNewFolder={handleNewFolderAtRoot}
-              testIDPrefix="files-empty-area"
+        <>
+          <View {...{ onContextMenu: keepBrowserContextMenu }} style={styles.filterRow}>
+            <FileFilterField key={filterStateKey} stateKey={filterStateKey} />
+          </View>
+          {filterQuery ? (
+            <FileFilterResults
+              key={filterStateKey}
+              serverId={serverId}
+              workspaceRoot={workspaceRoot}
+              query={filterQuery}
+              showHiddenFiles={showHiddenFiles}
+              isCompact={isCompact}
+              renderMatch={renderMatch}
             />
-          ) : null}
-        </ContextMenu>
+          ) : (
+            tree
+          )}
+        </>
       )}
     </View>
   );
