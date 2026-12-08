@@ -346,6 +346,7 @@ export function DesktopViewer({
   const stopIcon = useMemo(() => <ThemedStop size={18} uniProps={stopIconColor} />, []);
   const [error, setError] = useState("");
   const [live, setLive] = useState(false);
+  const [inputProtected, setInputProtected] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [textInput, setTextInput] = useState(false);
   const [nativeClipboard, setNativeClipboard] = useState(false);
@@ -1017,6 +1018,9 @@ export function DesktopViewer({
           case "input-channel":
             if (directSession.current?.id === currentId) directSession.current.open = message.open;
             break;
+          case "input-protected":
+            if (directSession.current?.id === currentId) setInputProtected(message.protected);
+            break;
           case "input-unsent":
             // The channel closed under an admitted event: relay it, and stop using the channel.
             if (directSession.current?.id !== currentId) break;
@@ -1191,6 +1195,7 @@ export function DesktopViewer({
       setLiveBitrateSupported(descriptor.liveBitrateUpdate === true);
       sessionId.current = currentId;
       directSession.current = descriptor.directInput ? { id: currentId, open: false } : null;
+      setInputProtected(false);
       onSessionOpen?.(currentId);
       iceServers = descriptor.iceServers ?? [];
       if (pageLoaded.current) flushPage.current();
@@ -1745,6 +1750,12 @@ export function DesktopViewer({
               </Text>
             )}
             {!error && !live && <Text style={nativeStyles.text}>Connecting to the desktop…</Text>}
+            {live && inputProtected && (
+              <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
+                Windows is protecting this window. Remote input can’t reach it; answer it at the
+                computer.
+              </Text>
+            )}
             {live && active && foreground && !error && !reconnecting && showCompactStats && (
               <View style={nativeStyles.performanceOverlay} pointerEvents="none">
                 <CompactDesktopPerformance metrics={metrics} />

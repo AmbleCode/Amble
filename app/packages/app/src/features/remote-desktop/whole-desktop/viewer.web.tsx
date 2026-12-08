@@ -849,6 +849,7 @@ function DesktopViewerForHost({
   const [state, setState] = useState("Connectingâ€¦");
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
+  const [inputProtected, setInputProtected] = useState(false);
   const [clipboardMessage, setClipboardMessage] = useState("");
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
@@ -1058,6 +1059,7 @@ function DesktopViewerForHost({
     stopOwnedSession.current = stopSession;
     setState("Connectingâ€¦");
     setLive(false);
+    setInputProtected(false);
     setErrorCode("");
     setProtocol(null);
     setNativeSessionId(null);
@@ -1282,6 +1284,9 @@ function DesktopViewerForHost({
           fail("STREAM_UNAVAILABLE");
           return;
         }
+        peer.setInputProtectedHandler?.((value) => {
+          if (!disposed && currentEffectOwner.current === effectOwner) setInputProtected(value);
+        });
         // A hidden document is neither measuring nor recovering. Polling then
         // costs nothing and cannot spend the session's recovery budget; the
         // monitors keep their state, so a return to view resumes the same
@@ -2337,6 +2342,11 @@ function DesktopViewerForHost({
           Interaction.
         </Text>
       )}
+      {live && inputProtected ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          Windows is protecting this window. Remote input can’t reach it; answer it at the computer.
+        </Text>
+      ) : null}
       {bitrateControl.feedback ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {bitrateControl.feedback}

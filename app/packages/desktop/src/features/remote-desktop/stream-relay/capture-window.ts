@@ -62,6 +62,8 @@ export interface CaptureWindowHandle {
   sendSignal(signal: StreamSignal): void;
   /** Asks the page to open a direct input channel with its offer. Set before `load`. */
   setDirectInput?(enabled: boolean): void;
+  /** Tells the viewer, on that channel, whether Windows is protecting the window under input. */
+  setInputProtected?(value: boolean): void;
   /** Validated input events received on that channel. */
   onInput?(listener: (event: StreamInputEvent) => void): () => void;
   /**
@@ -111,6 +113,8 @@ export interface CaptureInputSink {
       portalLeaseId?: string;
       screenBounds?: { x: number; y: number; width: number; height: number };
       onUnavailable?: () => void;
+      /** Input met, or left, a window the OS protects from it. Control is unaffected. */
+      onProtected?: (value: boolean) => void;
     },
   ): void | boolean | Promise<void | boolean>;
   /** Releases the binding; safe to call for a session that never bound. */
@@ -253,6 +257,7 @@ function createHeldInputLedger(input: CaptureInputSink, sessionId: string): Held
 function initialBinding(
   target: CaptureTarget,
   onUnavailable: () => void,
+  onProtected: (value: boolean) => void,
 ): Parameters<NonNullable<CaptureInputSink["startSession"]>>[1] {
   return {
     rawSourceId: target.rawSourceId,
@@ -260,6 +265,7 @@ function initialBinding(
     ...(target.label !== undefined ? { label: target.label } : {}),
     ...(target.screenBounds !== undefined ? { screenBounds: target.screenBounds } : {}),
     onUnavailable,
+    onProtected,
   };
 }
 
@@ -464,7 +470,13 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
       if (input.grant !== "view") {
         const ready = await this.options.input.startSession?.(
           input.sessionId,
-          initialBinding(target, () => endOnce("capture-error")),
+          initialBinding(
+            target,
+            () => endOnce("capture-error"),
+            (value) => {
+              if (!ended) captureWindow.setInputProtected?.(value);
+            },
+          ),
         );
         if (ready === false) throw new Error("STREAM_INPUT_DENIED");
       }
