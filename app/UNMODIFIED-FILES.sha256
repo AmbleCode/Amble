@@ -4750,7 +4750,7 @@ dbe8f5784fe92cb907af5d194c00c0750d808494e3a12456cb983ca7055b2e6b  app/packages/s
 9b8dfaafca3f40aa37320dcf34dabb0143353e97c655d7c55bb7eacaebd35343  app/packages/server/src/server/agent/providers/opencode/v2/streaming.test.ts
 6dbbb4b1ab4ee1c15cd14902379ed9bd2f8590d6872ade8a5decf8c4b4b59f2e  app/packages/server/src/server/agent/providers/opencode/v2/usage.test.ts
 916707722e8f3b273c1017aea81b80d7a8feef884956a13965e3d593da4b677b  app/packages/server/src/server/agent/providers/opencode/v2/usage.ts
-f8d090cc06d3ba41fcee77bef9ed93950c27f0896daac9357463267afcbb785b  app/packages/server/src/server/agent/providers/pi/agent.test.ts
+0d42f1b3ba1a76fc91e0fd06f5904ab0827855c7f65960ebedd6915f75342ba2  app/packages/server/src/server/agent/providers/pi/agent.test.ts
 0f3258467c5f7a63611096d8d231ee1c1e0488e6a1817fe50825ae45ebbccd22  app/packages/server/src/server/agent/providers/pi/cli-runtime.test.ts
 54cffec3234f5abf91d88ac7f1eb55d152199e1b5ede62494323f3e2c4087f2c  app/packages/server/src/server/agent/providers/pi/extension-ui-answer.ts
 3978c708b8090ed8702a2aaa30a9ce1a3188754d20ea04ec1a9ad28593e3ed05  app/packages/server/src/server/agent/providers/pi/extensions/child-session.ts
