@@ -52,7 +52,7 @@ const statusMock = vi.mocked(useHostRuntimeConnectionStatus);
 const errorMock = vi.mocked(useHostRuntimeLastError);
 const pendingMock = vi.mocked(useHostRuntimeIsInitialConnectionPending);
 
-const HOST = { serverId: "host-a", label: "DESKTOP-5J75BB5" };
+const HOST = { serverId: "host-a", label: "WORKSTN-7K2Q9D4" };
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
@@ -115,7 +115,7 @@ test("names the computer, repeats the real failure and offers the catalogued rec
     />,
   );
   const notice = view.getByTestId("library-connection-notice-host-a");
-  expect(notice.textContent).toContain("DESKTOP-5J75BB5 needs attention");
+  expect(notice.textContent).toContain("WORKSTN-7K2Q9D4 needs attention");
   expect(notice.textContent).toContain("The computer refused this connection");
   expect(notice.textContent).toContain("Projects on this computer are unavailable");
   // A pairing/access failure reviews the existing connection owner; it never claims to repair.
