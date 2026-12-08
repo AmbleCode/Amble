@@ -1,4 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act, useCallback, useState, type ReactNode } from "react";
+import { waitFor } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
 import { Pressable, Text, View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -198,6 +200,9 @@ describe("composer track panel", () => {
   });
 });
 
+const SIBLING_PILL_STYLE = { width: 60, height: 32 };
+const NARROW_STATUS_HOST = { position: "relative", width: 200, height: 120 } as const;
+const WIDE_STATUS_HOST = { position: "relative", width: 900, height: 120 } as const;
 const BAR_PILL_STYLE = { width: 120, height: 32 };
 const TRANSCRIPT_STYLE = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
 const NARROW_HOST = { position: "relative", width: 300, height: 120 } as const;
@@ -276,6 +281,84 @@ describe("composer track bar", () => {
 
     const underShade = hitTest(shade.left + shade.width / 2, shade.top + shade.height / 2);
     expect(byTestID("composer-track-scroll").contains(underShade)).toBe(true);
+  });
+});
+
+describe("composer track pill on a full rail", () => {
+  const STATUS_SEGMENTS: ComposerTrackPillSegment[] = [
+    { bucket: "failed", text: "5 failed", compactText: "5" },
+    { bucket: "running", text: "4 working", compactText: "4" },
+  ];
+
+  function rail(host: typeof NARROW_STATUS_HOST | typeof WIDE_STATUS_HOST): ReactNode {
+    return (
+      <MobilePanelsProvider>
+        <View style={host}>
+          <ComposerTrackBar>
+            <View style={SIBLING_PILL_STYLE} />
+            <ComposerTrackPill
+              testID="status"
+              segments={STATUS_SEGMENTS}
+              panelTitle="Subagents"
+              accessibilityLabel="5 failed, 4 working"
+              compactWhenFull
+            >
+              <Text>rows</Text>
+            </ComposerTrackPill>
+          </ComposerTrackBar>
+        </View>
+      </MobilePanelsProvider>
+    );
+  }
+
+  function segmentText(index: number): string | null | undefined {
+    return row(`status-segment-${index}`)?.textContent;
+  }
+
+  it("drops the words and keeps the marks once the row is full", async () => {
+    mount(rail(NARROW_STATUS_HOST));
+
+    await waitFor(() => expect(segmentText(0)).toBe("5"));
+    expect(segmentText(1)).toBe("4");
+    // The accessibility label still spells both states out, so a screen reader is unchanged.
+    expect(byTestID("status").getAttribute("aria-label")).toBe("5 failed, 4 working");
+    // Every state keeps its own mark: a red dot, then the running ring.
+    expect(row("status-segment-0")?.firstElementChild).not.toBeNull();
+    expect(row("status-segment-1")?.firstElementChild).not.toBeNull();
+  });
+
+  it("keeps the words when the row has room", async () => {
+    mount(rail(WIDE_STATUS_HOST));
+
+    await waitFor(() => expect(segmentText(0)).toBe("5 failed"));
+    expect(segmentText(1)).toBe("4 working");
+    expect(byTestID("status").getAttribute("aria-label")).toBe("5 failed, 4 working");
+  });
+
+  it("gives the words back when the row widens, and drops them again when it narrows", async () => {
+    function Resizable() {
+      const [host, setHost] = useState<typeof NARROW_STATUS_HOST | typeof WIDE_STATUS_HOST>(
+        NARROW_STATUS_HOST,
+      );
+      const widen = useCallback(() => setHost(WIDE_STATUS_HOST), []);
+      const narrow = useCallback(() => setHost(NARROW_STATUS_HOST), []);
+      return (
+        <>
+          <Pressable accessibilityRole="button" testID="widen" onPress={widen} />
+          <Pressable accessibilityRole="button" testID="narrow" onPress={narrow} />
+          {rail(host)}
+        </>
+      );
+    }
+    mount(<Resizable />);
+
+    await waitFor(() => expect(segmentText(0)).toBe("5"));
+
+    click(byTestID("widen"));
+    await waitFor(() => expect(segmentText(0)).toBe("5 failed"));
+
+    click(byTestID("narrow"));
+    await waitFor(() => expect(segmentText(0)).toBe("5"));
   });
 });
 
