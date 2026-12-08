@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -1780,6 +1781,7 @@ export const arLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ar,
       sort: {
         name: "اسم",
         modified: "معدل",

@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -1807,6 +1808,7 @@ export const jaLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ja,
       sort: {
         name: "名前",
         modified: "更新日時",

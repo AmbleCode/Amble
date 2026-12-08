@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { extensionDemoResources } from "./extension-demo";
@@ -1610,6 +1611,7 @@ const ukBase = {
       openWithDefault: "Відкрити типовим застосунком",
     },
     fileExplorer: {
+      ...fileSearchResources.uk,
       sort: {
         name: "Назва",
         modified: "Змінено",
