@@ -74,7 +74,7 @@ import {
 } from "@/hooks/use-agent-screen-state-machine";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { useWorkspaceArchiveUndoRestoringAgent } from "@/workspace/archive-undo";
-import { confirmSharedChatClose } from "@/features/conversations/workspace-share/close/index";
+import { useConfirmedAgentArchive } from "@/features/agent-session/agent-archive";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import { reconcileMissingAgentStateWithPresentAgent } from "@/panels/agent-panel-load-state";
@@ -1808,7 +1808,7 @@ function ActiveAgentComposer({
   const paneContext = usePaneContext();
   const openInSidePane = useSettings((settings) => settings.openInSidePane);
   const { workspaceId, tabId, retargetCurrentTab } = paneContext;
-  const { archiveAgent } = useArchiveAgent();
+  const confirmArchive = useConfirmedAgentArchive();
   const closeWorkspaceTab = useWorkspaceLayoutStore((state) => state.closeTab);
   const hideWorkspaceAgent = useWorkspaceLayoutStore((state) => state.hideAgent);
   const unpinWorkspaceAgent = useWorkspaceLayoutStore((state) => state.unpinAgent);
@@ -1837,37 +1837,36 @@ function ActiveAgentComposer({
   );
 
   const handleClientSlashCommand = useCallback(
-    async (command: ClientSlashCommand) => {
+    async (command: ClientSlashCommand, onConfirmed: () => void) => {
       const agent = resolveChatAgentFromSession(useSessionStore.getState(), serverId, agentId);
       if (!agent) {
         throw new Error("Agent not found");
       }
 
-      if (!(await confirmSharedChatClose({ serverId, agentIds: [agentId], action: "archive" })))
-        return;
-
       const workspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
-      if (workspaceKey) {
-        unpinWorkspaceAgent(workspaceKey, agentId);
-        hideWorkspaceAgent(workspaceKey, agentId);
-      }
+      // Asks first (and covers shared chats); nothing changes unless the person agrees.
+      await confirmArchive({ serverId, agentId }, () => {
+        onConfirmed();
+        if (workspaceKey) {
+          unpinWorkspaceAgent(workspaceKey, agentId);
+          hideWorkspaceAgent(workspaceKey, agentId);
+        }
 
-      if (command.kind === "replace-agent-with-draft") {
-        retargetCurrentTab({
-          kind: "draft",
-          draftId: generateDraftId(),
-          setup: buildDraftAgentSetup(agent),
-        });
-      } else if (workspaceKey) {
-        closeWorkspaceTab(workspaceKey, tabId);
-      }
-
-      await archiveAgent({ serverId, agentId });
+        if (command.kind === "replace-agent-with-draft") {
+          retargetCurrentTab({
+            kind: "draft",
+            draftId: generateDraftId(),
+            setup: buildDraftAgentSetup(agent),
+          });
+        } else if (workspaceKey) {
+          closeWorkspaceTab(workspaceKey, tabId);
+        }
+      });
     },
     [
       agentId,
-      archiveAgent,
       closeWorkspaceTab,
+      confirmArchive,
       hideWorkspaceAgent,
       retargetCurrentTab,
       serverId,
