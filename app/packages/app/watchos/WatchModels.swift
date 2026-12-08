@@ -320,6 +320,29 @@ enum WatchVoiceState: Equatable {
   }
 }
 
+/// What a voice note in progress does when the watch app stops being the active screen.
+enum WatchVoiceSceneAction: Equatable {
+  case keep
+  case finish
+  case cancel
+}
+
+/// Wrist down must not lose what was said: a recording stops and is turned into text, and a text
+/// already being waited for is still waited for. The text only fills the draft.
+func watchVoiceSceneAction(_ state: WatchVoiceState, background: Bool, inCall: Bool,
+                           askingMicrophone: Bool) -> WatchVoiceSceneAction {
+  switch state {
+  case .starting:
+    // Answering the microphone prompt must not cancel the recording it was asked for.
+    return askingMicrophone && !background ? .keep : .cancel
+  case .recording:
+    if inCall { return background ? .cancel : .keep }
+    return .finish
+  case .sending, .idle, .failed:
+    return .keep
+  }
+}
+
 /// What to say aloud for an agent after a note was sent, or nil to keep waiting.
 /// `baseline` is the reply that was already there when the note went out.
 func watchSpokenLine(for agent: WatchAgent, baseline: String) -> String? {
