@@ -93,7 +93,7 @@ export function inventoryMacosPayload(app) {
   return { files, links };
 }
 
-export function auditMacosPayload(app, { audit = auditReleasePayload } = {}) {
+export function auditMacosPayload(app, { audit = auditReleasePayload, architecture } = {}) {
   const root = realpathSync(app);
   const before = inventoryMacosPayload(app);
   const parent = realpathSync(tmpdir());
@@ -113,7 +113,7 @@ export function auditMacosPayload(app, { audit = auditReleasePayload } = {}) {
       if (hash(readFileSync(target)) !== file.sha256)
         throw new Error('Audit materialization changed bytes.');
     }
-    const payload = audit(mirror);
+    const payload = audit(mirror, { architecture });
     if (JSON.stringify(inventoryMacosPayload(app)) !== JSON.stringify(before)) {
       throw new Error('Original macOS payload changed during audit.');
     }
@@ -131,8 +131,9 @@ export function auditMacosPayload(app, { audit = auditReleasePayload } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    if (process.argv.length !== 3) throw new Error('Supply one macOS application directory.');
-    const result = auditMacosPayload(resolve(process.argv[2]));
+    if (process.argv.length !== 3 && process.argv.length !== 4)
+      throw new Error('Supply one macOS application directory and optionally its architecture.');
+    const result = auditMacosPayload(resolve(process.argv[2]), { architecture: process.argv[3] });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     process.exitCode = result.passed ? 0 : 1;
   } catch (error) {

@@ -13,12 +13,18 @@ const MACH_MAGICS = new Set([
   'bfbafeca',
 ]);
 
-function qualifiesArm64Bundle(bytes) {
+// The Mach-O header identity of each Mac build. A bundle must match the application it ships in.
+const TARGETS = new Map([
+  ['arm64', { cputype: 0x0100000c, cpusubtype: 0, format: 'mach-o64-arm64-mh-bundle' }],
+  ['x64', { cputype: 0x01000007, cpusubtype: 3, format: 'mach-o64-x86_64-mh-bundle' }],
+]);
+
+function qualifiesBundle(bytes, target) {
   if (bytes.length < 32 || bytes.length > MAX_BYTES) return false;
   if (
     bytes.readUInt32LE(0) !== 0xfeedfacf ||
-    bytes.readUInt32LE(4) !== 0x0100000c ||
-    bytes.readUInt32LE(8) !== 0 ||
+    bytes.readUInt32LE(4) !== target.cputype ||
+    bytes.readUInt32LE(8) !== target.cpusubtype ||
     bytes.readUInt32LE(12) !== 8 ||
     bytes.readUInt32LE(24) !== 0x85 ||
     bytes.readUInt32LE(28) !== 0
@@ -205,7 +211,7 @@ function markerFinding(bytes) {
   return null;
 }
 
-function inspectNativeBundle(bytes, name) {
+function inspectNativeBundle(bytes, name, architecture = 'arm64') {
   if (
     typeof name !== 'string' ||
     !VENDORED_TOOLCHAIN.test(name) ||
@@ -214,13 +220,14 @@ function inspectNativeBundle(bytes, name) {
     !MACH_MAGICS.has(bytes.subarray(0, 4).toString('hex'))
   )
     return null;
-  if (!qualifiesArm64Bundle(bytes))
+  const target = TARGETS.get(architecture);
+  if (!target || !qualifiesBundle(bytes, target))
     return { kind: 'native-bundle', findings: ['unverifiable source-map policy'] };
   const finding = markerFinding(bytes);
   return {
     kind: 'native-bundle',
     findings: finding ? [finding] : [],
-    format: 'mach-o64-arm64-mh-bundle',
+    format: target.format,
   };
 }
 

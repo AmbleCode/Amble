@@ -13507,6 +13507,12 @@ export class Session {
     request: WorkspaceScriptTunnelOpenRequest,
   ): Promise<void> {
     try {
+      // Amble: service tunnels follow the same owner rule as tunnel.exposure.open (ADR-0033).
+      if (this.isRemote) {
+        throw new Error(
+          "Open a public tunnel on the computer that runs the app. A connected device cannot publish its ports.",
+        );
+      }
       const script = await this.workspaceScripts.openTunnel(request);
       this.emit({
         type: "workspace.script.tunnel.open.response",

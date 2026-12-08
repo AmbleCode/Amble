@@ -159,11 +159,14 @@ def verify_staged(root, prepared, acceptance, output, version):
     plan = check(root, prepared, acceptance, version)
     files = public_files(plan, prepared, version)
     require({p.name for p in output.iterdir()} == set(files), "Unexpected public extension files.")
+    archives = {archive["archive"] for archive in plan["archives"]}
     for name, content in files.items():
-        require(delivery.read_safe(output, name) == content, "Public staged bytes changed: " + name)
+        # A finished archive is a whole package, so the package limit applies rather than the per-file one.
+        limit = delivery.MAX_TOTAL if name in archives else delivery.MAX_MEMBER
+        require(delivery.read_safe(output, name, limit) == content, "Public staged bytes changed: " + name)
 
 
-def verify_public(output, version, fetch=None):
+def verify_public(output, version, fetch=None, prerelease=False):
     manifest = read_json(output / "amble-extensions.json")
     require(manifest.get("schemaVersion") == 1 and manifest.get("releaseVersion") == version and
             len(manifest.get("extensions", [])) > 0, "Public extension manifest is missing or empty.")
@@ -178,8 +181,9 @@ def verify_public(output, version, fetch=None):
             return content
     fetch = fetch or download
     release = json.loads(fetch(f"https://api.github.com/repos/{REPOSITORY}/releases/tags/v{version}"))
-    require(release.get("tag_name") == "v" + version and release.get("draft") is False and release.get("prerelease") is False,
+    require(release.get("tag_name") == "v" + version and release.get("draft") is False,
             "Published release is missing or still a draft.")
+    require(release.get("prerelease") is prerelease, "Published release has the wrong pre-release state.")
     published = release.get("assets", [])
     for artifact in output.iterdir():
         require(artifact.is_file() and not artifact.is_symlink(), "Unexpected public staging member.")
@@ -200,6 +204,7 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--acceptance", type=Path,
                         default=delivery.ROOT / "release/built-extension-acceptance.json")
+    parser.add_argument("--prerelease", action="store_true", help="verify-public: the release is a pre-release")
     args = parser.parse_args()
     delivery.safe_name(args.version)
     require(args.command not in {"check", "stage", "verify-staged"} or args.prepared, "Prepared input is required.")
@@ -217,7 +222,7 @@ def main():
     elif args.command == "verify-staged":
         verify_staged(delivery.ROOT, args.prepared, args.acceptance, args.output, args.version)
     else:
-        verify_public(args.output, args.version)
+        verify_public(args.output, args.version, prerelease=args.prerelease)
 
 
 if __name__ == "__main__":

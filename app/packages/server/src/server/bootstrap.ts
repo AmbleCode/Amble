@@ -478,7 +478,11 @@ import type {
   ProviderOverride,
 } from "./agent/provider-launch-config.js";
 import { type PersistedConfig } from "./persisted-config.js";
-import { createServiceProxySubsystem, isLoopbackListenHost } from "./service-proxy.js";
+import {
+  createServiceProxySubsystem,
+  isLoopbackListenHost,
+  type ServiceProxySubsystem,
+} from "./service-proxy.js";
 import {
   createPublicLinkOwnerRoutes,
   PublicLinkStore,
@@ -788,6 +792,7 @@ export interface PaseoDaemon {
   terminalManager: TerminalManager;
   tunnelManager: TunnelManager;
   scriptRuntimeStore: WorkspaceScriptRuntimeStore;
+  serviceProxy: ServiceProxySubsystem;
   browserToolsBroker: BrowserToolsBroker;
   start(): Promise<void>;
   /** Stops the daemon. Terminals keep running for the next daemon only with keepTerminals. */
@@ -1370,6 +1375,11 @@ async function assemblePaseoDaemon({
     next();
   });
 
+  // Local preview aliases (`script--repo.localhost`) belong to the service proxy, not to the
+  // daemon: route them before the daemon's CORS answers, web UI and bearer auth so a service
+  // gets every request for its own address and a namespace miss is a proxy 404.
+  app.use(serviceProxy.middleware());
+
   // CORS - allow same-origin + configured origins
   const fixedAllowedOrigins = [
     // Packaged desktop renderers use the custom paseo:// protocol scheme.
@@ -1606,10 +1616,6 @@ async function assemblePaseoDaemon({
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
-  // Local preview aliases (`script--repo.localhost`) belong to the service proxy, not to the
-  // daemon API: route them before daemon bearer auth so a namespace miss is a proxy 404 and a
-  // registered service reaches its port without a daemon credential.
-  app.use(serviceProxy.middleware());
   const daemonAuth = { ...config.auth, localCredential: () => localCredential };
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
@@ -1810,6 +1816,10 @@ async function assemblePaseoDaemon({
     allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
+
+  // Local service addresses carry WebSockets too (live reload). The handler ignores every host
+  // that is not a service route, and the daemon's `/ws` handler skips the ones that are.
+  httpServer.on("upgrade", serviceProxy.upgradeHandler({ passthroughUnknown: true }));
 
   const agentStorage = new AgentStorage(config.agentStoragePath, logger);
   const projectRegistry = new FileBackedProjectRegistry(
@@ -4884,6 +4894,7 @@ async function assemblePaseoDaemon({
     terminalManager,
     tunnelManager,
     scriptRuntimeStore,
+    serviceProxy,
     browserToolsBroker,
     start,
     stop,
