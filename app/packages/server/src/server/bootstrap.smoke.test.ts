@@ -1100,6 +1100,47 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
+  test("public tunnels follow the daemon destination rule", async () => {
+    const daemonHandle = await createTestPaseoDaemon();
+    const opened: number[] = [];
+    try {
+      const { tunnelManager } = daemonHandle.daemon;
+      tunnelManager.registerProvider({
+        id: "fake",
+        label: "Fake",
+        pluginId: "fake",
+        status: async () => ({ status: "available" }),
+        open: (_id, target) => {
+          opened.push(target.port);
+          return { close: async () => undefined };
+        },
+      });
+      const lanAddresses = Object.values(os.networkInterfaces())
+        .flatMap((entries) => entries ?? [])
+        .filter((entry) => entry.family === "IPv4")
+        .map((entry) => entry.address);
+      for (const host of ["127.0.0.1", "localhost", ...lanAddresses]) {
+        await expect(
+          tunnelManager.expose({
+            providerId: "fake",
+            host,
+            port: daemonHandle.port,
+            waitForReady: false,
+          }),
+        ).rejects.toMatchObject({ code: "invalid_target" });
+      }
+      await tunnelManager.expose({
+        providerId: "fake",
+        host: "127.0.0.1",
+        port: 3000,
+        waitForReady: false,
+      });
+      expect(opened).toEqual([3000]);
+    } finally {
+      await daemonHandle.close();
+    }
+  });
+
   test("daemon websocket still upgrades when service proxy upgrade handler is mounted", async () => {
     const daemonHandle = await createTestPaseoDaemon();
     const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`);

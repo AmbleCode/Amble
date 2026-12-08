@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { networkInterfaces } from "node:os";
 import type pino from "pino";
+import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import type { DaemonPermission } from "../authorization/index.js";
 import {
   NetworkTunnelTicketStore,
@@ -7,10 +9,46 @@ import {
   type NetworkTunnelTicketStoreOptions,
   type TunnelTicketIdentity,
 } from "./internal/ticket-store.js";
-import type { HostResolver } from "./internal/destination-policy.js";
+import {
+  resolveAndValidateTunnelDestination,
+  type HostResolver,
+} from "./internal/destination-policy.js";
 import { TunnelSession, type TunnelSocketLike } from "./internal/tunnel-session.js";
 
 export type { IssuedTunnelTicket, TunnelSocketLike, TunnelTicketIdentity };
+
+/** Ports Amble's paired-device listeners use by default, whether or not one is open now. */
+const PAIRED_LISTENER_PORTS = [6791, 6792];
+
+/**
+ * Why a public tunnel provider may not be given this target, or null when it may. It is the
+ * destination rule routed browser tabs follow, widened to this computer's network addresses.
+ */
+export async function refusePublicTunnelTarget(
+  host: string,
+  port: number,
+  amblePorts: readonly number[],
+  options: { resolveHost?: HostResolver; ownAddresses?: readonly string[] } = {},
+): Promise<string | null> {
+  const protectedPorts = [...PAIRED_LISTENER_PORTS, ...amblePorts];
+  const ownAddresses =
+    options.ownAddresses ??
+    Object.values(networkInterfaces()).flatMap((entries) =>
+      (entries ?? []).map((entry) => entry.address),
+    );
+  const result = await resolveAndValidateTunnelDestination(
+    host,
+    port,
+    options.resolveHost,
+    protectedPorts,
+    ownAddresses,
+  );
+  if (result.ok) return null;
+  if (result.code === "policy_denied") return result.message;
+  // A name this computer cannot resolve might still resolve for the provider.
+  const guarded = [DEFAULT_DAEMON_PORT, 6767, ...protectedPorts].includes(port);
+  return result.code === "dns_failed" && guarded ? result.message : null;
+}
 
 export interface NetworkTunnelServiceOptions {
   ticketStore?: NetworkTunnelTicketStoreOptions;

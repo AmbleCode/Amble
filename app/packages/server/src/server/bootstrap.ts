@@ -535,6 +535,7 @@ import {
   parseServiceTunnelExposureId,
   TunnelManager,
 } from "./tunnels/index.js";
+import { refusePublicTunnelTarget } from "./network-tunnel/index.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { BundledAddonLoader } from "./plugins/builtin/addons.js";
 import { ManagedPluginSources } from "./plugins/managed-source.js";
@@ -1121,7 +1122,12 @@ async function assemblePaseoDaemon({
     },
   });
   const headlessBrowserHost = headlessBrowser.start(browserToolsBroker);
-  const tunnelManager = new TunnelManager({ logger });
+  // Filled in once the listeners exist; a tunnel can only be asked for after that.
+  let amblePorts: () => number[] = () => [];
+  const tunnelManager = new TunnelManager({
+    logger,
+    refuseTarget: (host, port) => refusePublicTunnelTarget(host, port, amblePorts()),
+  });
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
     tunnelManager,
@@ -1810,6 +1816,20 @@ async function assemblePaseoDaemon({
     allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
+  // Every port that answers as Amble: the main and extra listeners, the agents' loopback
+  // endpoint and the paired-device doors.
+  amblePorts = () => {
+    const agentEndpoint = loopbackAgentEndpoint?.getTarget();
+    return [
+      boundListenTarget?.type === "tcp" ? boundListenTarget.port : undefined,
+      agentEndpoint?.type === "tcp" ? agentEndpoint.port : undefined,
+      ownerLan?.endpoint.port,
+      lanPreviewEndpoint?.port,
+      ...listeners
+        .status()
+        .extraListeners.map(({ address }) => Number(address.slice(address.lastIndexOf(":") + 1))),
+    ].filter((value): value is number => value !== undefined);
+  };
 
   // Local service addresses carry WebSockets too (live reload). The handler ignores every host
   // that is not a service route, and the daemon's `/ws` handler skips the ones that are.
