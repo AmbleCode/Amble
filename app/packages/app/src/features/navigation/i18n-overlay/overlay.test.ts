@@ -124,6 +124,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "panels.file.filePanels.builtin.apple",
   "panels.file.filePanels.builtin.spreadsheet",
   "panels.file.filePanels.builtin.ebook",
+  // Added with the Files-tab archive reader panel.
+  "panels.file.filePanels.builtin.archive",
 ];
 
 interface Node {
