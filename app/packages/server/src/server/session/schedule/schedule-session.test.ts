@@ -20,6 +20,7 @@ describe("ScheduleSession", () => {
   it("schedule/create returns a summary with the runs stripped", async () => {
     const stored = {
       id: "s1",
+      routingEntryBlocked: true,
       name: null,
       prompt: "p",
       cadence: { type: "every" as const, everyMs: 1000 },
@@ -58,6 +59,7 @@ describe("ScheduleSession", () => {
     const response = findByType(emitted, "schedule/create/response");
     expect(response?.payload.schedule).toBeDefined();
     expect(response?.payload.schedule).not.toHaveProperty("runs");
+    expect(response?.payload.schedule).not.toHaveProperty("routingEntryBlocked");
     expect(response?.payload.schedule.id).toBe("s1");
   });
 

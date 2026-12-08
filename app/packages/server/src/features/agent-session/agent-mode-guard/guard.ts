@@ -331,7 +331,14 @@ export function ceilingForNewSchedule(actor: ModeChangeActor, lookup: GuardAgent
   if (actor.kind !== "agent") return undefined;
   const caller = lookup.getAgent(actor.callerAgentId);
   if (!caller) throw new AgentModeEscalationError("schedule");
-  return callerCeiling(modeStateOfAgent(caller));
+  const state = modeStateOfAgent(caller);
+  if (
+    state.currentModeId &&
+    (tier(state.currentModeId, state.modes, "restrictive") === 4 ||
+      state.modes?.some((mode) => mode.id === state.currentModeId && mode.colorTier === "planning"))
+  )
+    return 4;
+  return callerCeiling(state);
 }
 
 /** Throws when a stored schedule config would run above its creator's ceiling. */

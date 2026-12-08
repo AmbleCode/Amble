@@ -94,6 +94,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
     prompt: AgentPromptInput;
     sessionMode?: string;
     modeActor?: ModeChangeActor;
+    routingEntryBlocked?: boolean;
   }> = [];
   const withdrawn: string[] = [];
   const errors: unknown[] = [];
@@ -129,6 +130,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
         prompt: request.prompt,
         sessionMode: request.sessionMode,
         modeActor: request.modeActor,
+        ...(request.routingEntryBlocked ? { routingEntryBlocked: true } : {}),
       });
       if (options.neverAnswers) await new Promise<never>(() => {});
       running = true;
@@ -690,4 +692,27 @@ test("a mode change queued behind a boundary keeps the actor that asked for it",
     { ids: ["direct"], sessionMode: "build", modeActor: owner },
   ]);
   await daemon.delivery.close();
+});
+
+test("a restored queue batch keeps a non-owner connection's routing restriction", async () => {
+  const home = await createHome();
+  const first = openDaemon(home, { running: true });
+  await first.delivery.enqueue({
+    recipientId: "recipient",
+    messageId: "guest",
+    text: "guest prompt",
+    routingEntryBlocked: true,
+  });
+  await first.delivery.enqueue({
+    recipientId: "recipient",
+    messageId: "owner",
+    text: "owner prompt",
+    routingEntryBlocked: false,
+  });
+  await first.delivery.close();
+  const second = openDaemon(home);
+  await second.delivery.start();
+  await second.tick();
+  expect(second.sent[0]).toMatchObject({ ids: ["guest", "owner"], routingEntryBlocked: true });
+  await second.delivery.close();
 });

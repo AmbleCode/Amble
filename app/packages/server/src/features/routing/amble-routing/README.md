@@ -199,12 +199,16 @@ precedence over this opt-in.
 
 ## Starting mode per entry
 
-An entry's saved permission mode applies on verified owner creation and moves onto that
-entry. A routing switch still safely maps planning or read-only mode, and staying on the
-same entry preserves manual changes. A missing saved mode uses the existing behaviour.
-If the saved mode is unavailable, a switch uses the safe mapping. Creation chooses a
-verified approval mode where available. An explicit MCP creation mode takes priority,
-subject to the existing caller checks and the planning or read-only ceiling.
+The saved mode applies when an owner-owned, unshared chat moves onto an entry, including
+scheduled runs, agent messages, limit continuations and restart recovery. A message from
+a non-owner connection retains the safe mapping. Sender authority is captured at admission,
+so an Owner device can disconnect before the switch. Planning and read-only chats retain
+their restrictions, and staying on the same entry preserves manual changes.
+
+For scheduled creation, an explicit mode takes precedence; otherwise the saved entry mode
+can apply within the schedule creator's persisted ceiling. For agent-created chats the
+creator-tier check must allow the saved mode. Routing uses a safe equivalent when a saved
+mode is unavailable or exceeds the creator's authority.
 
 ## Cooldowns
 

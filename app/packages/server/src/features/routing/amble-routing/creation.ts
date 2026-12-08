@@ -12,6 +12,7 @@ export interface RoutingEnrollment {
   entryId: string;
   /** The service of the first entry; it already holds the chat, so no disclosure is needed. */
   service: string;
+  modeCeiling?: number;
   /** How the chat picks its starting entry on later requests. */
   strategy: AmbleRoutingStrategy;
 }

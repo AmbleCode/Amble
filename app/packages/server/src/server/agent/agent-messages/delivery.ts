@@ -37,6 +37,7 @@ const QUIET_MS = 2000;
 const MAX_COLLECTING_MS = 10_000;
 
 interface Message {
+  routingEntryBlocked?: boolean | undefined;
   recipientId: string;
   messageId?: string;
   source?: AgentPromptSource;
@@ -139,6 +140,7 @@ interface DispatchRequest {
   admit(): boolean;
   sessionMode?: string;
   modeActor?: ModeChangeActor;
+  routingEntryBlocked?: boolean | undefined;
   /** Set when the batch is the one message that carries it. */
   providerSwitch?: QueuedProviderSwitch;
   clearPendingPermissions: boolean;
@@ -146,6 +148,7 @@ interface DispatchRequest {
 }
 /** A prompt that does not wait its turn: a person's, or the daemon's own. */
 interface DirectPrompt {
+  routingEntryBlocked?: boolean | undefined;
   recipientId: string;
   prompt: AgentPromptInput;
   /** Raw message text when the caller has it, used if queueing behind a boundary. */
@@ -170,6 +173,7 @@ interface DirectPrompt {
 }
 /** The provider prompt a direct prompt became. Unchanged when nothing was queued. */
 interface JoinedPrompt {
+  routingEntryBlocked?: boolean | undefined;
   prompt: AgentPromptInput;
   uploadedImages: readonly UploadedImage[];
   messageId?: string;
@@ -608,6 +612,9 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         return true;
       },
       messageIds: idsOf(messages),
+      ...(messages.some((message) => message.routingEntryBlocked)
+        ? { routingEntryBlocked: true }
+        : {}),
       prompt: formatBatch(batch),
       uploadedImages: uploadedImagesOf(batch),
       // A batch that waited for the turn to end is dispatched idle-only, so it never steers.
@@ -1118,6 +1125,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         attachments: item.attachments,
         source: item.source,
         sessionMode: item.sessionMode,
+        routingEntryBlocked: item.routingEntryBlocked,
         ...(item.modeActor ? { modeActor: item.modeActor } : {}),
         providerSwitch: item.providerSwitch,
         unarchive: item.unarchive,
@@ -1149,6 +1157,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         uploadedImages: direct.uploadedImages ?? [],
         messageId: own.messageId,
         sessionMode: direct.sessionMode,
+        routingEntryBlocked: direct.routingEntryBlocked,
         modeActor: direct.modeActor,
         unarchive: direct.unarchive !== false,
       };
@@ -1159,6 +1168,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const queued = messagesOf(riders);
     return {
       prompt: combine([...riders.map(envelopeEntry), own.prompt]),
+      routingEntryBlocked:
+        direct.routingEntryBlocked || queued.some((message) => message.routingEntryBlocked),
       uploadedImages: [...uploadedImagesOf(riders), ...(direct.uploadedImages ?? [])],
       messageId: own.messageId,
       sessionMode:
@@ -1336,6 +1347,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         attachments,
         source,
         sessionMode: message.sessionMode,
+        routingEntryBlocked: message.routingEntryBlocked,
         ...(message.modeActor ? { modeActor: message.modeActor } : {}),
         providerSwitch: message.providerSwitch,
         unarchive: message.unarchive !== false,
@@ -1370,6 +1382,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         text,
         attachments,
         sessionMode: direct.sessionMode,
+        routingEntryBlocked: direct.routingEntryBlocked,
         modeActor: direct.modeActor,
         providerSwitch: direct.providerSwitch,
         unarchive: direct.unarchive,

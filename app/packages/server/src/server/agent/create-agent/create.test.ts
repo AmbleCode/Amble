@@ -593,6 +593,13 @@ test.each([
     expected: "default",
   },
   { kind: "mcp", saved: "bypassPermissions", expected: undefined },
+  { kind: "session", childOf: "default", saved: "bypassPermissions", expected: "plan" },
+  { kind: "session", childOf: "read-only", saved: "bypassPermissions", expected: "plan" },
+  { kind: "mcp", parentMode: "default", saved: "bypassPermissions", expected: "plan" },
+  { kind: "mcp", parentMode: "bypassPermissions", saved: "default", expected: "default" },
+  { kind: "mcp", ceiling: 3, saved: "bypassPermissions", expected: "default" },
+  { kind: "mcp", ceiling: 4, saved: "bypassPermissions", expected: "plan" },
+  { kind: "mcp", ceiling: 3, saved: "bypassPermissions", explicit: "plan", expected: "plan" },
   { kind: "mcp", parentMode: "plan", saved: "bypassPermissions", expected: "read-only" },
   { kind: "mcp", parentMode: "read-only", saved: "bypassPermissions", expected: "plan" },
   {
@@ -612,7 +619,12 @@ test.each([
     id: "parent",
     provider: "claude",
     cwd: process.cwd(),
-    currentModeId: "parentMode" in scenario ? scenario.parentMode : undefined,
+    currentModeId:
+      "parentMode" in scenario
+        ? scenario.parentMode
+        : "childOf" in scenario
+          ? scenario.childOf
+          : undefined,
   } as ManagedAgent;
   const createAgent = vi.fn(async () => snapshot);
   const dependencies: Parameters<typeof createAgentCommand>[0] = {
@@ -643,7 +655,10 @@ test.each([
     scenario.kind === "session"
       ? {
           kind: "session",
-          routingEntryOwner: () => scenario.owner,
+          routingEntryOwner: "childOf" in scenario ? undefined : scenario.owner,
+          ...("childOf" in scenario
+            ? { source: { kind: "agent-message" as const, agentId: parent.id } }
+            : {}),
           workspaceId: "workspace",
           config: { provider: "amble-routing", cwd: process.cwd() },
           labels: {},
@@ -654,6 +669,7 @@ test.each([
           kind: "mcp",
           provider: "amble-routing",
           routingEntryOwner: "owner" in scenario ? true : undefined,
+          routingModeCeiling: "ceiling" in scenario ? scenario.ceiling : undefined,
           mode: "explicit" in scenario ? scenario.explicit : undefined,
           callerAgentId: "parentMode" in scenario ? parent.id : undefined,
           workspaceId: "workspace",
@@ -674,7 +690,12 @@ test.each([
         modeId: scenario.expected,
       }),
       undefined,
-      expect.objectContaining({ routing: expect.objectContaining({ entryId: "entry" }) }),
+      expect.objectContaining({
+        routing: expect.objectContaining({
+          entryId: "entry",
+          ...("ceiling" in scenario ? { modeCeiling: scenario.ceiling } : {}),
+        }),
+      }),
     );
   }
 });

@@ -4927,7 +4927,7 @@ export class AgentManager {
     start: RoutingStart,
     admission?: Pick<
       AgentReloadOptions,
-      "directKeyAdmission" | "initializationAdmission" | "routingEntryOwner"
+      "directKeyAdmission" | "initializationAdmission" | "routingEntryBlocked"
     >,
   ): Promise<void> {
     return this.accountSwitch.continueOnRouting(agentId, start, admission);
@@ -9870,8 +9870,15 @@ export class AgentManager {
     turnId: string | undefined,
     options?: AgentRunOptions,
   ): void {
+    const previousRoutingBlock =
+      agent.restartRecovery?.turnId === turnId
+        ? agent.restartRecovery?.routingEntryBlocked
+        : undefined;
+    const routingEntryBlocked =
+      previousRoutingBlock === true ? true : (options?.routingEntryBlocked ?? previousRoutingBlock);
     agent.restartRecovery = {
       turnId,
+      ...(routingEntryBlocked !== undefined ? { routingEntryBlocked } : {}),
       clientMessageId: options?.clientMessageId,
       principalId: options?.restartPrincipalId ?? agent.restartRecovery?.principalId,
       requiresLiveSession:

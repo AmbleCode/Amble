@@ -1568,9 +1568,10 @@ export class Session {
   }
 
   /** Checked again at each turn start, so a retry or switch cannot outlive the sender's access. */
-  private remoteTurnRunOptions(agentId: string): AgentRunOptions {
-    if (!this.isRemote) return {};
+  private remoteTurnRunOptions(agentId: string, routingEntryBlocked: boolean): AgentRunOptions {
+    if (!this.isRemote) return { routingEntryBlocked };
     return {
+      routingEntryBlocked,
       assertCanRun: () =>
         this.assertRemoteTurnAllowed(this.agentManager.getAgent(agentId)?.config.provider),
       // Restart recovery rechecks a paired sender; the host's own credential is not a pairing.
@@ -2682,6 +2683,7 @@ export class Session {
       emit: (message) => this.emit(message),
     });
     this.scheduleSession = new ScheduleSession({
+      routingEntryBlocked: () => !this.isRoutingEntryOwner(),
       supportsAt: () => this.supports(CLIENT_CAPS.scheduleAt),
       supportsAtReset: () => this.supports(CLIENT_CAPS.scheduleAtReset),
       captureRunCancellation: () => this.captureScheduleRunCancellation(),
@@ -2904,7 +2906,7 @@ export class Session {
             if (!start) throw new AmbleRoutingCreationError();
             this.assertRemoteProviderAllowed(start.providerId);
             return agentManager.continueOnRouting(agentId, start, {
-              routingEntryOwner: () => this.isRoutingEntryOwner(),
+              routingEntryBlocked: !this.isRoutingEntryOwner(),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(start.providerId),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             });
@@ -5047,12 +5049,13 @@ export class Session {
   private async sendSharedQueueEntry(
     input: Parameters<ConstructorParameters<typeof SharedQueueSession>[0]["sendEntry"]>[0],
   ): Promise<void> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     const { entry, prompt, activeTurnBehavior, signal } = input;
     this.admitLockedHostPrompt();
     this.assertAgentProviderAllowed(entry.agentId);
     const messageId = `shared:${entry.sourceId}:${entry.id}`;
     const send = async () => {
-      const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId);
+      const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId, routingEntryBlocked);
       const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
         agentId: entry.agentId,
         messageId,
@@ -9140,6 +9143,7 @@ export class Session {
     runOptions?: AgentRunOptions,
     options?: { spokenInput?: boolean },
   ): Promise<{ ok: true } | { ok: false; error: string }> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     this.sessionLogger.info(
       {
         agentId,
@@ -9161,7 +9165,7 @@ export class Session {
 
     try {
       await this.assertRemoteMessageAllowed(agentId);
-      const remoteRunOptions = this.remoteTurnRunOptions(agentId);
+      const remoteRunOptions = this.remoteTurnRunOptions(agentId, routingEntryBlocked);
       const taskMode = runOptions?.taskMode;
       const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
         agentId,
@@ -9562,6 +9566,7 @@ export class Session {
     admissionFence?: { assertCurrent(): Promise<void>; assertLive(): void },
     preResolvedPrompt?: ResolvedAgentPrompt,
   ): Promise<CreatedAgent> {
+    const routingEntryOwner = this.isRoutingEntryOwner();
     const {
       config,
       worktreeName,
@@ -9653,7 +9658,8 @@ export class Session {
         },
         {
           kind: "session",
-          routingEntryOwner: msg.callerAgentId ? undefined : () => this.isRoutingEntryOwner(),
+          routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
+          routingEntryBlocked: !routingEntryOwner,
           unattended,
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
@@ -14942,6 +14948,7 @@ export class Session {
     msg: Extract<SessionInboundMessage, { type: "agent.provider.switch.request" }>,
     source?: object,
   ): Promise<void> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     const resolved = await this.resolveAgentIdentifier(msg.agentId);
     if (!resolved.ok) {
       this.emitForSource(
@@ -14986,7 +14993,7 @@ export class Session {
         ...(uploadedImages.length > 0 ? { uploadedImages } : {}),
       };
       if (msg.activeTurnBehavior === "queue") {
-        await this.queueProviderSwitch(agentId, msg, providerSwitch, request);
+        await this.queueProviderSwitch(agentId, msg, providerSwitch, request, routingEntryBlocked);
         await this.agentQueue.flush({ agentId });
         const queuedAgent = await this.getAgentPayloadById(agentId);
         this.emitForSource(
@@ -15022,11 +15029,13 @@ export class Session {
             uploadedImages,
             messageId: msg.messageId,
             sessionMode: providerSwitch.modeId ?? undefined,
+            routingEntryBlocked,
             providerSwitch,
             fingerprint: fingerprintRequest(request),
           },
           (joined) =>
             startProviderSwitchTurn({
+              routingEntryBlocked: joined.routingEntryBlocked,
               agentManager: this.agentManager,
               logger: this.sessionLogger,
               agentId,
@@ -15134,6 +15143,7 @@ export class Session {
     msg: Extract<SessionInboundMessage, { type: "agent.provider.switch.request" }>,
     providerSwitch: QueuedProviderSwitch,
     request: Record<string, unknown>,
+    routingEntryBlocked: boolean,
   ): Promise<void> {
     await this.messageReceipts.accept({
       agentId,
@@ -15142,6 +15152,7 @@ export class Session {
       admit: async () => {
         await this.prepareAgentMessage(agentId, msg.text);
         const receipt = await this.agentMessages.enqueue({
+          routingEntryBlocked,
           recipientId: agentId,
           messageId: msg.messageId,
           fingerprint: fingerprintRequest(request),
@@ -15177,6 +15188,7 @@ export class Session {
   private async handleSendAgentMessageRequest(
     msg: Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
   ): Promise<void> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     const resolved = await this.resolveAgentIdentifier(msg.agentId);
     observeRequestPhase(this.delivery.requestTimings, "lookup");
     if (!resolved.ok) {
@@ -15253,6 +15265,7 @@ export class Session {
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
         }
         const receipt = await this.agentMessages.enqueue({
+          routingEntryBlocked,
           recipientId: agentId,
           messageId: msg.messageId,
           fingerprint,
@@ -15288,7 +15301,7 @@ export class Session {
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;
         try {
-          const remoteRunOptions = this.remoteTurnRunOptions(agentId);
+          const remoteRunOptions = this.remoteTurnRunOptions(agentId, routingEntryBlocked);
           const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
             agentId,
             messageId: msg.messageId,
@@ -15332,7 +15345,6 @@ export class Session {
               goalAuthorityForAgent: (targetId) =>
                 this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
               goalUserRequest: !msg.sourceAgentId,
-              routingEntryOwner: msg.sourceAgentId ? undefined : () => this.isRoutingEntryOwner(),
             },
             logger: this.sessionLogger,
           });

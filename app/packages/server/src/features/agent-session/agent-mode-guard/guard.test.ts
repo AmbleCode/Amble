@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AGENT_MODE_ESCALATION_DENIED,
   assertAgentModeChangeAllowed,
+  ceilingForNewSchedule,
   type GuardModeState,
 } from "./index.js";
 
@@ -126,3 +127,21 @@ describe("agent mode escalation guard", () => {
     );
   });
 });
+
+it.each(["plan", "read-only"])(
+  "a %s agent's schedule retains its ceiling even with auto-accept",
+  (modeId) => {
+    expect(
+      ceilingForNewSchedule(
+        { kind: "agent", callerAgentId: "creator" },
+        {
+          getAgent: () => ({
+            provider: "claude",
+            currentModeId: modeId,
+            config: { featureValues: { auto_accept: true } },
+          }),
+        },
+      ),
+    ).toBe(4);
+  },
+);

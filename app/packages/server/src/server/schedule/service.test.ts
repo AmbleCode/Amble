@@ -2179,6 +2179,29 @@ describe("ScheduleService", () => {
       status: "succeeded",
       output: "compacted",
     });
+
+    for (const scenario of [
+      { routingEntryBlocked: false, modeCeiling: undefined, owner: true },
+      { routingEntryBlocked: true, modeCeiling: undefined, owner: undefined },
+      { routingEntryBlocked: undefined, modeCeiling: 3, owner: undefined },
+    ]) {
+      await service.create({
+        prompt: "Continue scheduled work",
+        routingEntryBlocked: scenario.routingEntryBlocked,
+        cadence: { type: "every", everyMs: 60_000 },
+        target: {
+          type: "new-agent",
+          config: { provider: "claude", cwd: tempDir, modeCeiling: scenario.modeCeiling },
+        },
+        maxRuns: 1,
+      });
+      await service.tick();
+      expect(createdInputs.at(-1)).toMatchObject({
+        routingEntryOwner: scenario.owner,
+        routingEntryBlocked: scenario.routingEntryBlocked,
+        routingModeCeiling: scenario.modeCeiling,
+      });
+    }
   });
 
   test.each([
