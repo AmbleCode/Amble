@@ -392,7 +392,8 @@ test("opens a password protected PDF, rejects a wrong password, and fits compact
   await expect
     .poll(() => commands.pdfFrameState())
     .toMatchObject({ message: "Incorrect password. Try again." });
-  await frame().getByLabelText("PDF password").fill("amble-test");
+  // `protectedPdf` in fixtures.ts is encrypted with this password.
+  await frame().getByLabelText("PDF password").fill("lyre-test");
   await frame().getByRole("button", { name: "Open PDF" }).click();
   await expect
     .poll(() => commands.pdfFrameState())
