@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test as base } from "../support/fixtures";
 import {
@@ -24,6 +25,7 @@ import {
   recordContextWindowFrames,
   refreshUsageCard,
   reloadAgent,
+  saveContextOnlyIndicator,
   scriptAgentUsage,
   seedAgentWithContextWindow,
   usageCard,
@@ -32,7 +34,20 @@ import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-
 import { claudeAndCodexReports, expectUnpinnableRows } from "../support/helpers/usage-sidebar-item";
 import { installLoginUsage } from "../support/helpers/usage-login";
 
-const test = base.extend<{ agent: MockAgentSession }>({
+const test = base.extend<{
+  agent: MockAgentSession;
+  indicator: "context-only" | "default";
+  savedIndicator: void;
+}>({
+  // These cases cover usage loaded when the details open, so they start from "context only".
+  indicator: ["context-only", { option: true }],
+  savedIndicator: [
+    async ({ page, indicator }, provide) => {
+      if (indicator === "context-only") await saveContextOnlyIndicator(page);
+      await provide();
+    },
+    { auto: true },
+  ],
   agent: async ({ page: _page }, provide) => {
     const agent = await seedAgentWithContextWindow();
     try {
@@ -507,6 +522,20 @@ test("context details stay open while the chat streams", async ({ page }) => {
   } finally {
     await session.cleanup();
   }
+});
+
+test.describe("default composer indicator", () => {
+  test.use({ indicator: "default" });
+
+  test("asks for the agent's usage as soon as the chat opens", async ({ page, agent }) => {
+    const usage = await scriptAgentUsage(page);
+    const [claude] = claudeAndCodexReports();
+    usage.answerNext([onPersonalLogin(claude!)]);
+    await page.setViewportSize(DESKTOP);
+    await openAgent(page, agent);
+
+    await expect.poll(() => usage.agentRequests()).toEqual([agent.agentId]);
+  });
 });
 
 test("pointer hovering context details preserves composer focus", async ({ page, agent }) => {

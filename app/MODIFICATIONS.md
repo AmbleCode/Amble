@@ -92,6 +92,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/composer-diff-stat.spec.ts`
 - `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
+- `packages/app/e2e/browser/context-window-meter.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
 - `packages/app/e2e/browser/explorer-surface-upgrade.spec.ts`
@@ -146,6 +147,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/chat-outline.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
+- `packages/app/e2e/support/helpers/context-window.ts`
 - `packages/app/e2e/support/helpers/daemon-client-loader.ts`
 - `packages/app/e2e/support/helpers/daemon-update.ts`
 - `packages/app/e2e/support/helpers/e2e-worker.ts`

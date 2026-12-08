@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
@@ -17,6 +18,19 @@ export function seedAgentWithContextWindow(): Promise<MockAgentSession> {
     repoPrefix: "context-window-usage-",
     title: "Context window usage e2e",
     initialPrompt: "emit 32000 byte file agent stream payload",
+  });
+}
+
+/**
+ * The composer indicator shows account usage by default, which asks for it as soon as a chat
+ * opens. Saves the "context only" choice from Settings > Appearance, unless a choice is saved.
+ */
+export async function saveContextOnlyIndicator(page: Page): Promise<void> {
+  await page.context().addInitScript(() => {
+    const key = "@paseo:app-settings";
+    const settings = JSON.parse(localStorage.getItem(key) ?? '{"chatDisplay":"full"}');
+    if (settings.composerIndicatorMode) return;
+    localStorage.setItem(key, JSON.stringify({ ...settings, composerIndicatorMode: "context" }));
   });
 }
 
