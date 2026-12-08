@@ -25,6 +25,9 @@ vi.mock("@/constants/platform", () => ({
   get isWeb() {
     return host.web;
   },
+  get isNative() {
+    return !host.web;
+  },
 }));
 vi.mock("react-native", () => ({ View: Passthrough, Text: Passthrough, ScrollView: Passthrough }));
 vi.mock("react-native-unistyles", () => ({
