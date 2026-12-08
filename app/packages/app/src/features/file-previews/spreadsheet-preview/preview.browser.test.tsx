@@ -137,9 +137,13 @@ vi.mock("react-native-unistyles", async () => {
   return {
     useUnistyles: () => ({ theme: theme(), rt: { breakpoint: "lg" } }),
     UnistylesRuntime: { themeName: "light", getTheme: theme },
-    withUnistyles: (Component: ElementType) =>
+    withUnistyles: (Component: ElementType, mappings?: (theme: Theme) => object) =>
       function Themed({ uniProps, ...props }: { uniProps?: (theme: Theme) => object }) {
-        return createElement(Component, { ...props, ...uniProps?.(theme()) });
+        return createElement(Component, {
+          ...mappings?.(theme()),
+          ...props,
+          ...uniProps?.(theme()),
+        });
       },
     StyleSheet: {
       absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
@@ -603,7 +607,9 @@ test("ignores a late read after changing files and reports malformed workbooks",
       }),
   );
   const view = render(pane());
-  await expect.poll(() => fixture.readFile.mock.calls).toEqual([["/project", "report.xlsx"]]);
+  await expect
+    .poll(() => fixture.readFile.mock.calls.map(([cwd, path]) => [cwd, path]))
+    .toEqual([["/project", "report.xlsx"]]);
   fixture.readFile.mockRejectedValueOnce(new Error("Second file denied"));
   view.rerender(pane("private.xlsx"));
   await expect.element(page.getByText("Second file denied")).toBeVisible();

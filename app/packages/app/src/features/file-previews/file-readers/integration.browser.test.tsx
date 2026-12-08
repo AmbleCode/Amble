@@ -128,9 +128,13 @@ vi.mock("react-native-unistyles", async () => {
   return {
     useUnistyles: () => ({ theme: theme(), rt: { breakpoint: "lg" } }),
     UnistylesRuntime: { themeName: "light", getTheme: theme },
-    withUnistyles: (Component: ElementType) =>
+    withUnistyles: (Component: ElementType, mappings?: (value: Theme) => object) =>
       function Themed({ uniProps, ...props }: { uniProps?: (value: Theme) => object }) {
-        return createElement(Component, { ...props, ...uniProps?.(theme()) });
+        return createElement(Component, {
+          ...mappings?.(theme()),
+          ...props,
+          ...uniProps?.(theme()),
+        });
       },
     StyleSheet: {
       absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
