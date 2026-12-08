@@ -559,7 +559,9 @@ test("lost dispatch acknowledgement survives composition unmount/reinspection wi
     ).toHaveLength(1);
   });
   const scope = JSON.stringify([chatA.dotId, chatA.serverId, chatA.workspaceId, chatA.agentId]);
-  const raw = environment.saved.get("amble-bot-responsibility-draft-v1:" + encodeURIComponent(scope));
+  const raw = environment.saved.get(
+    "amble-bot-responsibility-draft-v1:" + encodeURIComponent(scope),
+  );
   expect(raw).toBeDefined();
   const journal = JSON.parse(raw!);
   expect(journal.pending.request).toMatchObject({ action: "create", requestId: "1" });
