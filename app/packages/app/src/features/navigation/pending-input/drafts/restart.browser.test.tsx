@@ -33,7 +33,8 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     },
   },
 }));
-vi.mock("@/features/account-billing/account/session", () => ({
+vi.mock("@/features/account-billing/account/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/account-billing/account/session")>()),
   getAccountBridge: () => ({
     request: async () => ({ phase: "connected", userId: fixture.account }),
   }),

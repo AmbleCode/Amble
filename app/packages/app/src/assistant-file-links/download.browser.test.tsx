@@ -24,7 +24,10 @@ vi.mock("@/hooks/use-file-download", () => ({
     return downloads.download;
   },
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => desktop.local }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
+  useIsLocalDaemon: () => desktop.local,
+}));
 vi.mock("@/desktop/host", async () => ({
   ...(await vi.importActual("@/desktop/host")),
   getDesktopHost: () => ({
@@ -73,7 +76,8 @@ vi.mock("lucide-react-native", async () => {
   );
   return { ...original, ...Object.fromEntries(icons) };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-svg")>()),
   default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),
