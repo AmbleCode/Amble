@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import {
@@ -208,6 +209,17 @@ const commandParseCases = [
     expected: {
       command: "resize",
       args: { browserId: BROWSER_ID, width: 1024, height: 768 },
+    },
+  },
+  {
+    name: "emulate_device",
+    command: {
+      command: "emulate_device",
+      args: { browserId: BROWSER_ID, device: "iphone-14" },
+    },
+    expected: {
+      command: "emulate_device",
+      args: { browserId: BROWSER_ID, device: "iphone-14" },
     },
   },
   {
@@ -440,6 +452,31 @@ const resultParseCases = [
       browserId: BROWSER_ID,
       width: 1024,
       height: 768,
+    },
+  },
+  {
+    name: "emulate_device",
+    result: {
+      command: "emulate_device",
+      browserId: BROWSER_ID,
+      device: "iphone-14",
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 3,
+      mobile: true,
+      touch: true,
+      emulationApplied: true,
+    },
+    expected: {
+      command: "emulate_device",
+      browserId: BROWSER_ID,
+      device: "iphone-14",
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 3,
+      mobile: true,
+      touch: true,
+      emulationApplied: true,
     },
   },
   {

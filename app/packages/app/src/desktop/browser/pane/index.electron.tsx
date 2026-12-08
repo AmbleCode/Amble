@@ -15,6 +15,8 @@ import {
 } from "@/features/app-development/app-preview";
 import type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import { renderSplitDisplayFrame } from "./split-display-frame";
+import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
+import { useDeviceEmulation } from "./use-device-emulation";
 import { useDisplayFeature } from "./use-display-feature";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import {
@@ -1316,6 +1318,7 @@ export function BrowserPane({
   const { closeControls } = useStudioExpansion();
   const updateBrowser = useBrowserStore((state) => state.updateBrowser);
   const setBrowserViewport = useBrowserStore((state) => state.setBrowserViewport);
+  const setBrowserDevice = useBrowserStore((state) => state.setBrowserDevice);
   const setBrowserRoutingMode = useBrowserStore((state) => state.setBrowserRoutingMode);
   // Amble: private previews, named profiles and the app-only viewer keep their own session on
   // this computer, so they are never routed through the workspace computer.
@@ -1846,6 +1849,14 @@ export function BrowserPane({
     viewport: browserViewport.mode === "fixed" ? browserViewport : null,
     guestReadyRevision,
     enabled: isPresented,
+  });
+  useDeviceEmulation({
+    browserId,
+    deviceId: browser?.deviceEmulationId ?? null,
+    viewport: contentBrowserViewport.mode === "fixed" ? contentBrowserViewport : null,
+    guestReadyRevision,
+    enabled: isPresented,
+    foldActive: foldLayout !== null,
   });
 
   const navigate = useCallback(
@@ -2479,6 +2490,12 @@ export function BrowserPane({
 
   const handleSelectDeviceSize = useCallback(
     (deviceSizeId: string) => {
+      // A named phone or tablet also emulates pixel ratio, touch and user agent.
+      const device = findBrowserDevicePreset(deviceSizeId);
+      if (device) {
+        setBrowserDevice(browserId, device);
+        return;
+      }
       const preset =
         DEVICE_SIZE_PRESETS.find((candidate) => candidate.id === deviceSizeId) ??
         DEVICE_SIZE_PRESETS[0];
@@ -2489,7 +2506,7 @@ export function BrowserPane({
           : createFixedBrowserViewport(preset.width, preset.height),
       );
     },
-    [browserId, setBrowserViewport],
+    [browserId, setBrowserDevice, setBrowserViewport],
   );
 
   const webviewHostStyle = useMemo<CSSProperties>(

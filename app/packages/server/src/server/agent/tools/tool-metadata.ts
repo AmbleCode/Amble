@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   BUILTIN_TOOL_GROUPS,
   type BuiltInToolGroup,
@@ -51,6 +52,7 @@ export const BUILTIN_TOOL_METADATA = {
   browser_evaluate: { group: "browser", scope: "agent", permission: "workspace.write" },
   browser_scroll: { group: "browser", scope: "agent", permission: "workspace.write" },
   browser_resize: { group: "browser", scope: "agent", permission: "workspace.write" },
+  browser_emulate_device: { group: "browser", scope: "agent", permission: "workspace.write" },
   browser_close_tab: { group: "browser", scope: "agent", permission: "workspace.write" },
 
   // Orchestration (hosts, workspaces, agents, prompts, permissions, providers, scripts, terminals)

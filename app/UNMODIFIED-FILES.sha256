@@ -3308,7 +3308,6 @@ ef139cd0aacb374386cf7ce3a6048bbba5802ce29fe3beee4963d9dd8eaba9b3  app/packages/p
 0a28c298479f1a6b98bbe98863788c649e4ca234f1ea73dd98f495d8dd5609dc  app/packages/protocol/src/branch-slug.test.ts
 d56c3e0bc388b17e62000b39b27671fa801e3039056c7f63fde8cfab37954fd9  app/packages/protocol/src/branch-slug.ts
 87f12207d190aadda3372f6749d6415025525e302392dc2f987809d7793c3414  app/packages/protocol/src/browser-automation/capabilities.ts
-32d56e0b7947e13e9c4cf6dec32d91b254b1ccbbb709cb2345c326199a4f5325  app/packages/protocol/src/browser-automation/rpc-schemas.test.ts
 707814e8de0239d43d0aa62015fa8a84b9daf8454ef7090a07211641776aeb89  app/packages/protocol/src/chat/rpc-schemas.ts
 0b26af7de456498a215ead6a235560c2a1cb0030cd525f08d1e388cf797b18d2  app/packages/protocol/src/chat/types.ts
 513ec6736fae872eb3813bd4baa3b49efde2ae8a8c99cbc56f9032013ef9977d  app/packages/protocol/src/check-traits.ts
@@ -4790,7 +4789,6 @@ e034b5715aa04ea9a8b196e32e6a275ae0d8e9f7ad8667a91372b6a7e82ea0ad  app/packages/s
 306458f9a36bee6ef63021c8754257a588ad88add2dc5f858b1e90d5c2ae7cc6  app/packages/server/src/server/agent/timeline/sqlite-backend.test.ts
 0e7624cc56d83e94861255d70b124f9f5d2975533ace1b699c14b7c64e398e7b  app/packages/server/src/server/agent/timeline/testing.ts
 5fba06caeeb32b3e233338f6164f4fbc936fe27b5e9f582572342349f58654a6  app/packages/server/src/server/agent/tool-name-normalization.test.ts
-774be81619468b842a195985f8ff8036c2ce8d647647926bb46041c4193ace7a  app/packages/server/src/server/agent/tools/tool-metadata.ts
 ba6cf79e8f77f850438ce05e5079c2b1fae63d80e1887bc7401a3bccd80b9782  app/packages/server/src/server/agent/tts-debug.ts
 0739a8617a77a0c103aec730211b98057d069f4cb9940e6e98c7787421f48a1f  app/packages/server/src/server/agent/tts-manager.test.ts
 369ce2cce97d3a213e364f846d029256a3fa84c4674bc0c2540c924cab9aa4c8  app/packages/server/src/server/agent/tts-manager.ts

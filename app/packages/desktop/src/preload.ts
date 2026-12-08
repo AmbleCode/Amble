@@ -436,6 +436,8 @@ const desktopBridge = {
       ipcRenderer.invoke("paseo:browser:set-workspace-active-browser", input),
     setDisplayFeature: (input: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:browser:set-display-feature", input),
+    setDeviceEmulation: (input: Record<string, unknown>) =>
+      ipcRenderer.invoke("paseo:browser:set-device-emulation", input),
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
