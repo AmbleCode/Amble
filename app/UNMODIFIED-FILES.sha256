@@ -292,7 +292,6 @@ a2d43fabcfa49a3b48a74fc1bc8ae02dd84a07ead4f96a3263ab086a65644e28  app/packages/a
 dde7d3d09597720678a4dda1447a6ec41e5e718d99f284dc07bd32ae000ff6e8  app/packages/app/e2e/browser/workspace-setup-runtime.spec.ts
 80c19fafb27bb78e37675363c6501d739dfed095d53f4f282871ef0cd6aa02a2  app/packages/app/e2e/browser/workspace-setup-streaming.spec.ts
 db67a327379e3f56126f59acea003412861bb94439ff2f1ccce90b84f462e10b  app/packages/app/e2e/browser/workspace-split-header.spec.ts
-db49b9326dc3783b2c82d8d23eda3629e683b2ffab3992ef3fbc4f162379ddc6  app/packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
 213d7817c0c8c265cdc06b97dbd4c6e4b6a437ead2fa159963160bf8d6e6495b  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
