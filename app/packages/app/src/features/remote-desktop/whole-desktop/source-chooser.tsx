@@ -616,6 +616,13 @@ function isVirtualDisplayVisible(
   );
 }
 
+function ComputerStatusDot({ connected }: { connected: boolean }) {
+  return <View style={[styles.statusDot, connected ? styles.statusDotOn : styles.statusDotOff]} />;
+}
+
+const connectedStatusDot = <ComputerStatusDot connected />;
+const disconnectedStatusDot = <ComputerStatusDot connected={false} />;
+
 /** The computer this page opens: its mark, its name, whether it is reachable, and the page's job. */
 function ComputerHeader({
   hostName,
@@ -644,11 +651,7 @@ function ComputerHeader({
           <StatusBadge
             label={connected ? "Connected" : "Not connected"}
             variant={connected ? "success" : "muted"}
-            leading={
-              <View
-                style={[styles.statusDot, connected ? styles.statusDotOn : styles.statusDotOff]}
-              />
-            }
+            leading={connected ? connectedStatusDot : disconnectedStatusDot}
           />
         </View>
       )}
