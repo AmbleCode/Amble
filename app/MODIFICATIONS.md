@@ -382,6 +382,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/combobox.tsx`
 - `packages/app/src/components/ui/context-menu.tsx`
 - `packages/app/src/components/ui/control-geometry.ts`
+- `packages/app/src/components/ui/floating-panel-portal.tsx`
 - `packages/app/src/components/ui/hover-card.tsx`
 - `packages/app/src/components/ui/isolated-bottom-sheet-modal/back-press.ts`
 - `packages/app/src/components/ui/isolated-bottom-sheet-modal/host-scope.tsx`

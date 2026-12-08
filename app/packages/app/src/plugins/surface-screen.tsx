@@ -250,6 +250,7 @@ export function PluginSurfaceScreenView({
       {compact ? (
         <CompactHeader
           navigation="back"
+          standalone
           onBack={onClose}
           title={title}
           titleTestID="plugin-surface-title"

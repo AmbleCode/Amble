@@ -1311,7 +1311,6 @@ c0c998b548eb1ec56af3dec23cddc914ad9c28ae3b56e62a9e927c5d94bf918e  app/packages/a
 481860b79377587bdbbf9fec1a939b2becdf8a36e4a818d32f550f05dbe8aab3  app/packages/app/src/components/ui/floating-panel-hosts.test.ts
 d272fc38d7fb10358c7b9052b82d41631b6aa27f48f3f37b94c6dea87ba23d26  app/packages/app/src/components/ui/floating-panel-hosts.ts
 3feddb92664b8008c0d1f7a96bcc2e5d1affaae1dceefe17184c149c00bacc92  app/packages/app/src/components/ui/floating-panel-overlap.browser.test.tsx
-c0213c09e4f26332ce62c01604fa90c711ff5fe64c64a62c0e9712d47792fb2f  app/packages/app/src/components/ui/floating-panel-portal.tsx
 13565b8770df2b5c5d526a3c9f30e6bfbfc251448ad7edfb71b2137000098504  app/packages/app/src/components/ui/floating.tsx
 d3fdcd9c4938c4a3436d160dd2b9daf5b357697e9532defb376d1911f8e8d9f6  app/packages/app/src/components/ui/form-field.tsx
 cd0751f0cb36f0de384eb3a88b05a7b8239674933d75e5513733ebe528543d44  app/packages/app/src/components/ui/highlighted-text-segments.test.ts
