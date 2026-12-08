@@ -45,6 +45,7 @@ import { ConnectedDevicesView } from "@/devices";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { HostWakeSection } from "./host-wake-section";
+import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   getHostRuntimeStore,
@@ -483,6 +484,7 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostStatusBadges serverId={serverId} />
       <HostConnectionError serverId={serverId} />
       <HostWakeSection key={host.serverId} host={host} />
+      <PublicLinkMigrationNotice serverId={serverId} />
 
       <HostOptionsCard serverId={serverId} />
 
