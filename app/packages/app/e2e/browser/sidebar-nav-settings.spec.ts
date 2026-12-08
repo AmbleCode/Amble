@@ -14,7 +14,7 @@ import { SHOWCASE_PLUGIN_ID, installSidebarPlugins } from "../support/helpers/pl
 import {
   FRESH_INSTALL_HIDDEN_ROWS,
   FRESH_INSTALL_ROWS,
-  expectFooterIconRow,
+  expectFooter,
   expectFooterSeparator,
   hoverFooterAddProject,
   footerScreenshot,
@@ -58,7 +58,7 @@ test("developer toasts leave concurrent sidebar layout checks uninterrupted", as
   await expect(page.locator("#error-toast")).toBeHidden();
 });
 
-test("fixed footer line keeps its five icons, Help and Settings at the end", async ({ page }) => {
+test("the footer keeps its fixed controls, Settings first and Help last", async ({ page }) => {
   test.setTimeout(120_000);
   await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
   await seedSidebarFooterPreferences(page, [
@@ -68,7 +68,7 @@ test("fixed footer line keeps its five icons, Help and Settings at the end", asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoAppShell(page);
   await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-  await expectFooterIconRow(page);
+  await expectFooter(page, "docked");
   await expectFooterSeparator(page, true);
   await footerScreenshot(page, "footer-desktop-with-rows");
   await hoverFooterAddProject(page);
@@ -80,13 +80,15 @@ test("fixed footer line keeps its five icons, Help and Settings at the end", asy
   await expectFooterSettingsKeys(page, ["usage"]);
   await setFooterItemVisible(page, "usage", false);
   await leaveSettings(page);
-  await expectFooterSeparator(page, false);
-  await expectFooterIconRow(page);
+  await expectFooterItemHidden(page, "usage");
+  await expectFooterSeparator(page, true);
+  await expectFooter(page, "docked");
   await footerScreenshot(page, "footer-desktop-without-rows");
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
+  await expectFooterItemHidden(page, "usage");
   await expectFooterSeparator(page, false);
-  await expectFooterIconRow(page);
+  await expectFooter(page, "compact");
   await footerScreenshot(page, "footer-compact-without-rows");
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   await expect(page.getByTestId("sidebar-add-project-tooltip")).toHaveCount(0);
@@ -102,8 +104,8 @@ test("fixed footer line keeps its five icons, Help and Settings at the end", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
   await expectCompactSidebarOpen(page);
-  await expectFooterSeparator(page, true);
-  await expectFooterIconRow(page);
+  await expectFooterSeparator(page, false);
+  await expectFooter(page, "compact");
   await footerScreenshot(page, "footer-compact-with-rows");
 });
 
@@ -241,7 +243,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await expectFooterSettingsKeys(page, ["usage", syncKey, brokenKey]);
       await leaveSettings(page);
       await expectFooterOrder(page, ["usage", syncKey]);
-      await expectFooterIconRow(page);
+      await expectFooter(page, "docked");
       await expectFooterSeparator(page, true);
     });
 
@@ -255,7 +257,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await expect(
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible();
-      await expectFooterIconRow(page);
+      await expectFooter(page, "docked");
       await expectFooterSeparator(page, true);
     });
 
@@ -265,7 +267,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible({ timeout: 30_000 });
       await expectFooterItemHidden(page, "usage");
-      await expectFooterIconRow(page);
+      await expectFooter(page, "docked");
       await expectFooterSeparator(page, true);
       await openSidebarNavSettings(page);
       await expectFooterSettingsKeys(page, [syncKey, "usage", brokenKey]);

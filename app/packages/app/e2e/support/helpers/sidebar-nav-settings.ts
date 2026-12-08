@@ -274,49 +274,86 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
   await expect(page.locator(`[data-testid="${shellFooterTestID(key)}"]:visible`)).toHaveCount(0);
 }
 
-const FOOTER_ICON_TEST_IDS = [
-  "sidebar-add-project",
-  "sidebar-usage-icon",
-  "sidebar-hosts-trigger",
-  "sidebar-help",
-  "sidebar-settings",
-];
-
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
-/**
- * One line of same-size icons: Add project, Usage and Hosts together on the left, Help and
- * Settings together at the end.
- */
-export async function expectFooterIconRow(page: Page): Promise<void> {
+// A docked sidebar stacks Add project and the computer card above one line with Settings at the
+// start and the icons at the end. A phone puts everything on that line, with Usage and Help behind
+// the caret.
+const FOOTER_LINES = {
+  docked: {
+    line: ["sidebar-settings", "sidebar-more", "sidebar-usage-icon", "sidebar-help"],
+    icons: ["sidebar-more", "sidebar-usage-icon", "sidebar-help"],
+  },
+  compact: {
+    line: [
+      "sidebar-hosts-trigger",
+      "sidebar-settings",
+      "sidebar-add-project",
+      "sidebar-more",
+      "sidebar-footer-overflow",
+    ],
+    icons: ["sidebar-settings", "sidebar-add-project", "sidebar-more", "sidebar-footer-overflow"],
+  },
+} as const;
+
+function footerBoxes(page: Page, selector: string) {
   // Read one browser-frame snapshot: the compact drawer can translate between separate RPCs.
-  const boxes = await page
-    .locator(FOOTER_ICON_TEST_IDS.map((testID) => `[data-testid="${testID}"]:visible`).join(","))
-    .evaluateAll((elements) =>
-      elements.map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { testID: element.getAttribute("data-testid"), x, y, width, height };
-      }),
-    );
-  expect(boxes.map((box) => box.testID)).toEqual(FOOTER_ICON_TEST_IDS);
+  return page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { testID: element.getAttribute("data-testid"), x, y, width, height };
+    }),
+  );
+}
+
+/** The footer's exact controls, their order, and the geometry of the icon line. */
+export async function expectFooter(page: Page, form: keyof typeof FOOTER_LINES): Promise<void> {
+  const { line, icons } = FOOTER_LINES[form];
+  const inLine = line
+    .map((testID) => `[data-testid="sidebar-footer-bottom-line"] [data-testid="${testID}"]:visible`)
+    .join(",");
+  await expect
+    .poll(async () => (await footerBoxes(page, inLine)).map((box) => box.testID))
+    .toEqual([...line]);
+  const boxes = await footerBoxes(page, inLine);
   const [first] = boxes;
   for (const box of boxes) {
     expect(Math.abs(box.y + box.height / 2 - first!.y - first!.height / 2)).toBeLessThan(2);
-    expect(Math.abs(box.width - first!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
-  const gaps = boxes.slice(1).map((box, index) => box.x - (boxes[index]!.x + boxes[index]!.width));
-  for (const index of [0, 1, 3]) {
-    expect(Math.abs(gaps[index]!)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+  const iconBoxes = boxes.filter((box) => (icons as readonly string[]).includes(box.testID!));
+  for (const [index, box] of iconBoxes.entries()) {
+    expect(Math.abs(box.width - iconBoxes[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+    if (index === 0) continue;
+    const before = iconBoxes[index - 1]!;
+    expect(Math.abs(box.x - before.x - before.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
-  expect(gaps[2]).toBeGreaterThan(first!.width);
+  if (form === "docked") {
+    const [settings, more] = boxes;
+    expect(more!.x - settings!.x - settings!.width).toBeGreaterThan(more!.width);
+    const stack = await footerBoxes(
+      page,
+      [
+        "sidebar-add-project",
+        "sidebar-footer-separator",
+        "sidebar-hosts-trigger",
+        "sidebar-footer-bottom-line",
+      ]
+        .map((testID) => `[data-testid="${testID}"]:visible`)
+        .join(","),
+    );
+    expect(stack.map((box) => box.testID)).toEqual([
+      "sidebar-add-project",
+      "sidebar-footer-separator",
+      "sidebar-hosts-trigger",
+      "sidebar-footer-bottom-line",
+    ]);
+    expect(stack.map((box) => box.y)).toEqual(stack.map((box) => box.y).sort((a, b) => a - b));
+  }
 }
 
+/** A docked footer draws one separator under Add project; a phone footer has none. */
 export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
-  await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCSS(
-    "border-top-width",
-    "1px",
-  );
   await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCSS(
     "border-top-width",
     "0px",
@@ -333,7 +370,9 @@ export async function expectFooterSeparator(page: Page, shown: boolean): Promise
 export async function hoverFooterAddProject(page: Page): Promise<void> {
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   const tooltip = page.getByTestId("sidebar-add-project-tooltip");
-  await expect(tooltip.getByText("Add project", { exact: true })).toBeVisible();
+  await expect(
+    tooltip.getByText("Create a project or add an existing one.", { exact: true }),
+  ).toBeVisible();
   await expect(tooltip.getByText("Ctrl+O", { exact: true })).toBeVisible();
 }
 

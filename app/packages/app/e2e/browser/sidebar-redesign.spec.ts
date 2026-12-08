@@ -55,7 +55,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   const collapseBounds = await visible(page, "sidebar-close").boundingBox();
   const searchBounds = await visible(page, "sidebar-search").boundingBox();
   const projectBounds = await visible(page, "sidebar-project-workspace-list-scroll").boundingBox();
-  const footerBounds = await visible(page, "sidebar-footer-actions").boundingBox();
+  const footerBounds = await visible(page, "sidebar-footer").boundingBox();
   expect(collapseBounds?.y).toBeGreaterThanOrEqual(0);
   expect(collapseBounds?.y).toBeLessThan(36);
   expect(searchBounds?.y).toBeLessThan(20);
