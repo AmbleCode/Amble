@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import type { ComposerTextSource } from "@/composer/text-source";
 
 /**
  * What an edit of a queued message remembers, so queueing it again puts it back where it was and
@@ -33,7 +34,19 @@ export function takeEditPlace(serverId: string, agentId: string): EditPlace | un
 }
 
 /** An emptied composer is no longer editing anything. */
-export function useForgetEditPlace(serverId: string, agentId: string, empty: boolean): void {
+export function useForgetEditPlace(
+  serverId: string,
+  agentId: string,
+  text: ComposerTextSource,
+  hasAttachments: boolean,
+): void {
+  // Only emptiness is read, so typing does not re-render the composer.
+  const blank = useSyncExternalStore(
+    text.subscribe,
+    () => text.getSnapshot() === "",
+    () => text.getSnapshot() === "",
+  );
+  const empty = blank && !hasAttachments;
   useEffect(() => {
     if (empty) places.delete(keyOf(serverId, agentId));
   }, [agentId, empty, serverId]);

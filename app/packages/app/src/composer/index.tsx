@@ -1498,7 +1498,7 @@ function ComposerContentImpl({
     onOpenWorkspaceAttachment,
   });
   const setSelectedAttachments = onChangeAttachments;
-  useForgetEditPlace(serverId, agentId, !userInput && selectedAttachments.length === 0);
+  useForgetEditPlace(serverId, agentId, textSource, selectedAttachments.length > 0);
   const checkoutStatusQuery = useCheckoutStatusQuery({ serverId, cwd });
   const supportsForgeSearch = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.forgeSearch === true,
