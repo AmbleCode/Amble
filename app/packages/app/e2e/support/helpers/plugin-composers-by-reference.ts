@@ -14,6 +14,7 @@ import { gotoWorkspace } from "./launcher";
 import { openCommandCenter } from "./command-center";
 import { openAgentRoute, seedMockAgentWorkspace } from "./mock-agent";
 import { connectNewWorkspaceDaemonClient, openGlobalNewWorkspaceComposer } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 import { seedWorkspace } from "./seed-client";
 import {
@@ -87,6 +88,7 @@ export async function withComposerToolsExample(
     await client.installDirectoryPlugin(example.directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-controls-example"]);
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
     await run({
       openComposerToolsInExplorer: () =>
@@ -214,6 +216,7 @@ export async function withPluginWritingToAnotherWorkspace(
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-ref"]);
     await run({
       openTargetAgent: () =>
         test.step("open the agent the plugin will write to", async () => {
@@ -357,6 +360,7 @@ export default function contribute(client) {
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-focus"]);
     await run({
       openOtherAgent: () =>
         test.step("open another agent, so the target's tab is not showing", async () => {
@@ -480,6 +484,7 @@ export default function contribute(client) {
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["held-composer"]);
     await run({
       openNewWorkspace: () =>
         test.step("open the New workspace composer", async () => {
@@ -597,6 +602,7 @@ export async function withPluginFocusingASubagent(
   try {
     await page.setViewportSize(COMPACT);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["focus-agent"]);
     await run({
       keepParentInExplorerOnCompactScreen: () =>
         test.step("move the parent into the Explorer, then narrow the window", async () => {
@@ -741,6 +747,7 @@ export async function withPluginFocusingAnAgentWithContextUsage(
   try {
     await page.setViewportSize(COMPACT);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["focus-agent"]);
     await run({
       openContextUsageOnPhone: () =>
         test.step("open the agent's context usage on a phone", async () => {

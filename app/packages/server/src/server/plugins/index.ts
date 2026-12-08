@@ -599,8 +599,22 @@ export class PluginService {
     return this.runtime.getLogs(pluginId);
   }
 
-  catalog(): ReturnType<PluginRuntime["catalog"]> {
-    return this.runtime.catalog();
+  catalog(): Array<ReturnType<PluginRuntime["catalog"]>[number] & { ambleOwned?: boolean }> {
+    return this.runtime
+      .catalog()
+      .map((plugin) =>
+        this.isAmbleOwned(plugin.id) ? Object.assign({}, plugin, { ambleOwned: true }) : plugin,
+      );
+  }
+
+  /** Built in, shipped with the app, or installed by Amble's own add-on download. */
+  private isAmbleOwned(pluginId: string): boolean {
+    if (this.builtinPluginIds.has(pluginId)) return true;
+    const source = this.configStore.get().plugins?.[pluginId];
+    if (!source) return false;
+    const home = this.dependencies.home;
+    if (home && releaseInstallVersion(source.path, home, pluginId) !== null) return true;
+    return this.bundledAddonCopy(pluginId, source.path) !== null;
   }
 
   getAgentTools(): ReturnType<PluginRuntime["getAgentTools"]> {

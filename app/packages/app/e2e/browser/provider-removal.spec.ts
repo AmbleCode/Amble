@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Dialog } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
@@ -15,6 +16,7 @@ import {
   openSettingsHost,
   openSettingsHostSection,
 } from "../support/helpers/settings";
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample } from "../support/helpers/plugin-fixture";
 
 const CUSTOM_PROVIDER = {
@@ -202,6 +204,7 @@ test.describe("provider removal", () => {
         await client.installDirectoryPlugin(plugin.directory);
 
         await gotoAppShell(page);
+        await approveClientPluginsInUi(page, [PLUGIN_PROVIDER.pluginId]);
         await openSettings(page);
         await openSettingsHost(page, getServerId());
         await openSettingsHostSection(page, getServerId(), "providers");

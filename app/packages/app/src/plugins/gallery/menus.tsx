@@ -17,6 +17,8 @@ import {
   Package,
   PackagePlus,
   RotateCw,
+  ShieldCheck,
+  ShieldOff,
   Trash2,
 } from "lucide-react-native";
 import type { PluginListItem, PluginLogEntry } from "@getpaseo/protocol/messages";
@@ -47,9 +49,15 @@ import {
 } from "@/components/ui/icon-button-chrome";
 import { foregroundIconColorMapping, mutedIconColorMapping } from "@/components/ui/icon-color";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { useToast } from "@/contexts/toast-api-context";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import {
+  pluginExecutionApprovals,
+  usePluginExecutionDecision,
+  type PluginExecutionDecision,
+} from "@/plugins/execution-approval";
 import { pluginDisplayName } from "@/plugins/plugin-list";
 import type { Theme } from "@/styles/theme";
 import { openExternalUrl } from "@/utils/open-external-url";
@@ -64,6 +72,8 @@ const dangerIconMapping = (theme: Theme) => ({ color: theme.colors.statusDanger 
 const ThemedPackagePlus = withUnistyles(PackagePlus);
 const ThemedArrow = withUnistyles(ArrowUpRight);
 const ThemedRotate = withUnistyles(RotateCw);
+const ThemedShieldCheck = withUnistyles(ShieldCheck);
+const ThemedShieldOff = withUnistyles(ShieldOff);
 const ThemedLogs = withUnistyles(FileText);
 const ThemedTrash = withUnistyles(Trash2);
 const ThemedBug = withUnistyles(Bug);
@@ -77,6 +87,8 @@ const ThemedHistory = withUnistyles(History);
 const installIcon = <ThemedPackagePlus size={14} uniProps={mutedIconColorMapping} />;
 const linkIcon = <ThemedArrow size={14} uniProps={mutedIconColorMapping} />;
 const reloadIcon = <ThemedRotate size={14} uniProps={mutedIconColorMapping} />;
+const shieldAllowIcon = <ThemedShieldCheck size={14} uniProps={mutedIconColorMapping} />;
+const shieldBlockIcon = <ThemedShieldOff size={14} uniProps={mutedIconColorMapping} />;
 const logsIcon = <ThemedLogs size={14} uniProps={mutedIconColorMapping} />;
 const removeIcon = <ThemedTrash size={14} uniProps={dangerIconMapping} />;
 const bugIcon = <ThemedBug size={14} uniProps={mutedIconColorMapping} />;
@@ -243,17 +255,21 @@ function ListingMenuItems({
 function InstalledMenuHeader({
   plugin,
   logsSupported,
+  clientDecision,
   pendingAction,
   hasListingLinks,
   onReload,
   onOpenLogs,
+  onToggleClientExecution,
 }: {
   plugin: PluginListItem;
   logsSupported: boolean;
+  clientDecision: PluginExecutionDecision | null;
   pendingAction?: PluginAction;
   hasListingLinks: boolean;
   onReload(): void;
   onOpenLogs(): void;
+  onToggleClientExecution(): void;
 }) {
   const { t } = useTranslation();
   return (
@@ -270,6 +286,16 @@ function InstalledMenuHeader({
       {logsSupported ? (
         <DropdownMenuItem leading={logsIcon} onSelect={onOpenLogs}>
           {t("settings.plugins.logs.action")}
+        </DropdownMenuItem>
+      ) : null}
+      {clientDecision !== null ? (
+        <DropdownMenuItem
+          leading={clientDecision === "approved" ? shieldBlockIcon : shieldAllowIcon}
+          onSelect={onToggleClientExecution}
+        >
+          {clientDecision === "approved"
+            ? t("settings.plugins.clientExecution.blockAction")
+            : t("settings.plugins.clientExecution.allowAction")}
         </DropdownMenuItem>
       ) : null}
       {hasListingLinks ? <DropdownMenuSeparator /> : null}
@@ -309,6 +335,23 @@ function listingNpmUrl(listing?: PluginListing): string | undefined {
   return undefined;
 }
 
+function usePluginClientExecutionToggle(serverId: string, plugin?: PluginListItem) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const decision = usePluginExecutionDecision(serverId, plugin?.id ?? "");
+  const toggle = useCallback(() => {
+    if (!plugin || decision === null) return;
+    const nextDecision: PluginExecutionDecision = decision === "approved" ? "declined" : "approved";
+    pluginExecutionApprovals.setDecision(serverId, plugin.id, nextDecision);
+    const toastKey =
+      nextDecision === "approved"
+        ? "settings.plugins.clientExecution.allowedToast"
+        : "settings.plugins.clientExecution.blockedToast";
+    toast.show(t(toastKey, { name: pluginDisplayName(plugin) }), { variant: "success" });
+  }, [decision, plugin, serverId, t, toast]);
+  return { decision, toggle };
+}
+
 /** One plugin's actions menu on its page (works for both installed plugins and directory listings). */
 export function PluginActionsMenu({
   serverId,
@@ -330,6 +373,8 @@ export function PluginActionsMenu({
   const { t } = useTranslation();
   // COMPAT(pluginLogs): added in v0.4.0, remove gate after 2027-08-16.
   const logsSupported = useHostFeature(serverId, "pluginLogs");
+  const { decision: clientDecision, toggle: toggleClientExecution } =
+    usePluginClientExecutionToggle(serverId, plugin);
   const [logsOpen, setLogsOpen] = useState(false);
   const reload = useCallback(() => onAction?.("reload"), [onAction]);
   const remove = useCallback(() => onAction?.("remove"), [onAction]);
@@ -357,10 +402,12 @@ export function PluginActionsMenu({
             <InstalledMenuHeader
               plugin={plugin}
               logsSupported={logsSupported}
+              clientDecision={clientDecision}
               pendingAction={pendingAction}
               hasListingLinks={hasListingLinks}
               onReload={reload}
               onOpenLogs={openLogs}
+              onToggleClientExecution={toggleClientExecution}
             />
           ) : null}
           <ListingMenuItems
