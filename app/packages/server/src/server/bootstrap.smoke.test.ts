@@ -13,7 +13,7 @@ import path from "node:path";
 import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { WebSocket } from "ws";
+import { WebSocket, WebSocketServer } from "ws";
 
 import { createPaseoDaemon, parseListenString, type PaseoDaemonConfig } from "./bootstrap.js";
 import { hashDaemonPassword } from "./auth.js";
@@ -1056,6 +1056,47 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       expect(await response.text()).toBe("404 Not Found");
     } finally {
       await daemonHandle.close();
+    }
+  });
+
+  test("a service's local address serves its pages and WebSockets, including one on /ws", async () => {
+    const pages = http.createServer((request, response) => response.end(`page:${request.url}`));
+    const service = new WebSocketServer({ server: pages });
+    await new Promise<void>((resolve) => pages.listen(0, "127.0.0.1", resolve));
+    const servicePort = (pages.address() as { port: number }).port;
+    service.on("connection", (socket, request) => socket.send(`service:${request.url}`));
+    const daemonHandle = await createTestPaseoDaemon();
+    try {
+      daemonHandle.daemon.serviceProxy.registerRoute({
+        hostname: "dev--repo.localhost",
+        port: servicePort,
+        workspaceId: "ws-1",
+        projectSlug: "repo",
+        scriptName: "dev",
+      });
+      const host = `dev--repo.localhost:${daemonHandle.port}`;
+      for (const requestPath of ["/", "/src/main.js"]) {
+        const response = await httpGetWithHost(daemonHandle.port, host, requestPath);
+        expect(await response.text()).toBe(`page:${requestPath}`);
+      }
+      // Dev servers pick their own live-reload path; one of them is the daemon's own `/ws`.
+      for (const requestPath of ["/?token=abc", "/ws"]) {
+        const client = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}${requestPath}`, {
+          headers: { host },
+        });
+        try {
+          const [message] = await once(client, "message");
+          expect(String(message)).toBe(`service:${requestPath}`);
+        } finally {
+          client.close();
+        }
+      }
+    } finally {
+      await daemonHandle.close();
+      for (const socket of service.clients) socket.terminate();
+      service.close();
+      pages.closeAllConnections();
+      await new Promise((resolve) => pages.close(resolve));
     }
   });
 
