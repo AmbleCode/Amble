@@ -5,6 +5,21 @@ import { pluginRegistry } from "@/plugins/registry";
 import type { NewTabSelection } from "@/workspace-tabs/new-tab";
 import { buildPluginWorkspaceTabLaunchItems } from "./index";
 
+// The launcher's hooks reach screens that only load inside the app; the list builder does not.
+vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => undefined }) }));
+vi.mock("@/panels/register-panels", () => ({ ensurePanelsRegistered: () => undefined }));
+vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: null }) }));
+vi.mock("@/features/plugin-inventory/extensions", () => ({
+  useVscodiumSurfaceAvailable: () => false,
+}));
+vi.mock("@/features/app-development/app-preview/native/index", () => ({
+  createNativePreviewTabTarget: () => null,
+}));
+vi.mock("@/git/repository-panel", () => ({ useGithubPanelAvailability: () => null }));
+vi.mock("@/features/store-publishing/publish-availability", () => ({
+  useStorePublishOffered: () => false,
+}));
+
 const SERVER_ID = "server-launcher";
 const fakeDaemon = {
   observeEvents: () => ({

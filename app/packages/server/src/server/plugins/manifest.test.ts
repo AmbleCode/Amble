@@ -207,7 +207,10 @@ describe("plugin manifest", () => {
       path.join(directory, "paseo-plugin.json"),
       JSON.stringify({ id: "described", translations }),
     );
-    await expect(readPluginManifest(directory)).resolves.toEqual({ id: "described" });
+    await expect(readPluginManifest(directory)).resolves.toEqual({
+      id: "described",
+      category: "plugin",
+    });
   });
 
   it("accepts only non-empty argv arrays for build commands", async () => {

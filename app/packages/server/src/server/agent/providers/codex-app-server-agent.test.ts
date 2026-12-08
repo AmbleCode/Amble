@@ -8974,6 +8974,14 @@ describe("Codex app-server provider", () => {
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
       model_provider: "paseo:direct-key-work",
       model_providers: {
+        // Also under the bare id, so chats saved by earlier versions still resolve.
+        "direct-key-work": {
+          name: "Custom Codex",
+          base_url: "https://api.openai.com/v1",
+          env_key: "OPENAI_API_KEY",
+          requires_openai_auth: false,
+          wire_api: "responses",
+        },
         "paseo:direct-key-work": {
           name: "Custom Codex",
           base_url: "https://api.openai.com/v1",

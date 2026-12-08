@@ -194,7 +194,7 @@ describe("typing in Host", () => {
       expect(typeHost(openDirectConnection(), text)).toEqual({
         mode: "form",
         host: text,
-        port: "6767",
+        port: "6777",
         useTls: false,
         password: "",
       });
@@ -206,7 +206,7 @@ describe("typing in Host", () => {
     expect(editHost(typedIpv6, "2001:1234")).toEqual({
       mode: "form",
       host: "2001:1234",
-      port: "6767",
+      port: "6777",
       useTls: false,
       password: "",
     });
@@ -215,7 +215,7 @@ describe("typing in Host", () => {
     expect(editHost(typedUrl, "http://sub.example.com")).toEqual({
       mode: "form",
       host: "http://sub.example.com",
-      port: "6767",
+      port: "6777",
       useTls: false,
       password: "",
     });
@@ -224,7 +224,7 @@ describe("typing in Host", () => {
     expect(editHost(typedHostPort, "my-example.com:6768")).toEqual({
       mode: "form",
       host: "my-example.com:6768",
-      port: "6767",
+      port: "6777",
       useTls: false,
       password: "",
     });
@@ -518,7 +518,7 @@ describe("typing in Host", () => {
     expect(editHost(openDirectConnection(), "localhost:70000")).toMatchObject({
       mode: "form",
       host: "localhost:70000",
-      port: "6767",
+      port: "6777",
     });
   });
 
