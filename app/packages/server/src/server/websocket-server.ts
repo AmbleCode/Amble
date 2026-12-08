@@ -3465,6 +3465,23 @@ export class VoiceAssistantWebSocketServer {
     };
   }
 
+  /** Set once the relay door has refused an older app; nothing about that app is kept. */
+  private olderRelayDeviceRefused = false;
+
+  public noteOlderRelayDeviceRefused(): void {
+    if (this.olderRelayDeviceRefused) return;
+    this.olderRelayDeviceRefused = true;
+    this.broadcastCapabilitiesUpdate();
+  }
+
+  private olderRelayDeviceFeatures(
+    session: Session,
+  ): NonNullable<ServerInfoStatusPayload["features"]> {
+    return this.olderRelayDeviceRefused && session.allowsPermission("daemon.manage")
+      ? { relayOlderDeviceRefused: true }
+      : {};
+  }
+
   private pairedDeviceFeatures(session: Session): NonNullable<ServerInfoStatusPayload["features"]> {
     return this.pairedDeviceManagement && session.allowsPairedDeviceManagement()
       ? { pairedDeviceManagement: true }
@@ -3599,6 +3616,7 @@ export class VoiceAssistantWebSocketServer {
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(relayProtectedSecurity): added in v0.13.0, remove gate after 2027-04-21.
         relayProtectedSecurity: true,
+        ...this.olderRelayDeviceFeatures(session),
         usageSetting: true,
         usageSources: true,
         // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.

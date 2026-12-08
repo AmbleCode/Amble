@@ -2476,6 +2476,11 @@ export const ja: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "閉じる",
+    olderRelayDevice: {
+      title: "デバイスの更新が必要です",
+      description:
+        "古いバージョンの Amble を使用しているデバイスがリレー経由で接続しようとしました。そのデバイスの Amble を更新してください。",
+    },
   },
   contextWindow: {
     noData: "コンテキストデータがありません",

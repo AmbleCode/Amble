@@ -3175,8 +3175,6 @@ e42a9c73d34eeea04e624a7b14b5cd383e711c34b5bc00b73edb1b22da50b4c1  app/packages/d
 a4e0d92658ee5c27c83615923d181b96d0fd51112349b837f7c08b7beb37a6ae  app/packages/desktop/src/features/browser-proxy/internal/tunnel-mux.test.ts
 855e6db02d2a9378aa426faef3eaf287b584800f8f0fc1fabd06d4394ff7c578  app/packages/desktop/src/features/browser-proxy/internal/tunnel-mux.ts
 7cf53af2d4f13254f60dd00d9e2265ca563dc105dad7cb3c9b78980d023a6797  app/packages/desktop/src/features/browser-proxy/internal/tunnel-transport.ts
-7d3fd62a578d1e1cd2c6a720e118e1ef5cd91b75bbb9a0b7968193790365130d  app/packages/desktop/src/features/opener.test.ts
-c710820f2dfd00a230568c081e21f46c6683c06f7caa884ab2c8f5be552538f2  app/packages/desktop/src/features/opener.ts
 874d402f5b3286d4e56bf1c5c4ff626d7619c50fe11ca40d6e8f75f9b75cea8e  app/packages/desktop/src/features/react-devtools.ts
 ebbaf22ee8e83568f51593cfba026c94651755d107c783699a8e3e7cd45f32bc  app/packages/desktop/src/features/session-permissions.test.ts
 27e5c55a808dd8a66aca7ea1883872958eeed79c25fc13c146c9c1906521c4fe  app/packages/desktop/src/features/stamped-icon.test.ts
@@ -3781,7 +3779,6 @@ c996aed3008fcf4fe848abd322dce77e8ef69c82f8879b0316c01b034700a3fe  app/packages/r
 4f0e7f033e9afe4fd5a8695eb991a3c48e7b3cbda4d09d5aa2e783f8dc7382ed  app/packages/react-native-enriched-markdown/cpp/highlight/HighlightGrammars.hpp
 cd2d22d281dc072e1c0bc439a4c76e5e1dc2f099866780ab1a4134c5799d11ba  app/packages/react-native-enriched-markdown/cpp/highlight/code_highlight_podspec.rb
 881d9f9b8b993744002b6ca513eb3fdd93233fa40549bcfd75ee07d2662d8fbb  app/packages/react-native-enriched-markdown/cpp/highlight/gen-registry.mjs
-ee678fcfea9b00dd315c52d2a6e0f997d7ba6e6574cba70c053eacb8989c451b  app/packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json
 2ce8a6eac17e26e64e9b63df0312ea1495242f8687c27e7ab9d909c14e3976fe  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_queries.h
 d052ab3bea7053b919ef62af97a5806ce530c05873af642c8d9441f37c42c414  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_registry.cpp
 cc1e582b0fee28e885dc29502b2576922249a9a13dd775f13ffcae9ac542e618  app/packages/react-native-enriched-markdown/cpp/md4c/md4c.c
@@ -4371,7 +4368,6 @@ bbcdf03e251d2fb454bc4ead49b27c9f762f5f8433191a31bbbda5057621ee99  app/packages/r
 1ff734034d1328fdc390709b34c8c1f8335406e0cb5649c69151edb24952ccd3  app/packages/react-native-enriched-markdown/src/web/utils.ts
 4e56f35e90572d1669e7dfa792b813e07a49bca346600cb37f377ae6d9a63fdb  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.d.ts
 04e3c5b69dbff6a870b56c216b15b19326a57b7545e1086d7d7b5846b3a315b8  app/packages/react-native-enriched-markdown/src/web/wasm/md4c.js
-ddf28f7f9e8cebb993075fb6938745419118499dd4b6001273e9624ef20cbc19  app/packages/react-native-enriched-markdown/vendor-grammars.mjs
 e3c1f06b68890cacb07c009a6c7d6b487d0f753d756b48ced8d0b6ee87ea7d81  app/packages/react-native-enriched-markdown/vendor-ratex.mjs
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/relay/LICENSE
 74d69461af9727aa3fb70b37ee50ae54e467e1eebf26fb0356453557094137e7  app/packages/relay/src/base64.ts
@@ -4871,7 +4867,6 @@ da115344fdfb13a27dbc50fa3e981ab21dd93871a07a10e61eb061ecebd5631d  app/packages/s
 20718ca50e1bbfdb1e159ccc7b58daf7d5606b1002de4518450d8c0a2fe94289  app/packages/server/src/server/config-environment.test.ts
 b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/server/src/server/config-git.test.ts
 29cf6577ea0ea50b05102bebf48d81caff44b0b28b930368c37c64fd39065a1e  app/packages/server/src/server/config-plugins.test.ts
-2704e0a83dc2aa914f17d193a010bc5db6d2c4f1b25851b90df184b258dc181f  app/packages/server/src/server/config-relay.test.ts
 d9a499bd396839decb275dcf5dbb4916c95fb9cd3658a58bbdb2f2b43006b1a5  app/packages/server/src/server/config-tools.test.ts
 03efc5eaef70370d76c177fa43e576c4595f550895018dc0ddd9f65099ba72ae  app/packages/server/src/server/config-web-ui.test.ts
 829aa630604f8f080ee45a557cfb87af576933800b9a485723a444bb5d1f9e19  app/packages/server/src/server/connected-clients.e2e.test.ts

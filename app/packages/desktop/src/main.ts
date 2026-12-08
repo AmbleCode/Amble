@@ -569,6 +569,8 @@ if (process.platform === "linux") {
   });
 }
 
+const externalUrlOpener = createExternalUrlOpener({ open: shell.openExternal });
+
 let pendingOpenProjectPath = parseOpenProjectPathFromArgv({
   argv: process.argv,
   isDefaultApp: process.defaultApp,
@@ -1229,10 +1231,12 @@ async function createWindow(
   }
   setupDefaultContextMenu(mainWindow);
   setupDragDropPrevention(mainWindow, expectedAppUrl);
-  mainWindow.webContents.setWindowOpenHandler(() => {
-    log.warn("[desktop] PREVIEW_IPC_DENIED: blocked main-window popup");
-    return { action: "deny" };
-  });
+  // Web links open in the system browser. No pop-up ever becomes an app window.
+  mainWindow.webContents.setWindowOpenHandler((details) =>
+    externalUrlOpener.handleWindowOpen(details, (error) => {
+      log.warn("[window] failed to open external link", error);
+    }),
+  );
   mainWindow.webContents.on("will-attach-webview", (event, webPreferences, params) => {
     applyMainWindowWebviewAttachPolicy({
       event,
@@ -1640,10 +1644,9 @@ async function bootstrap(): Promise<void> {
   });
   registerDialogHandlers(isTrustedAppRequest, folderGrants ?? undefined);
   registerNotificationHandlers(isTrustedAppRequest);
-  const openExternalUrl = createExternalUrlOpener({ open: shell.openExternal });
   ipcMain.handle("paseo:opener:openUrl", (event, value: unknown) => {
     requireAppRequest(event);
-    return openExternalUrl(value);
+    return externalUrlOpener.open(value);
   });
   const trustedMainWindowIpc = {
     handle(channel: string, listener: (event: unknown, ...args: unknown[]) => unknown) {

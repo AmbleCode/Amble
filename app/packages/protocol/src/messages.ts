@@ -6933,6 +6933,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(relayProtectedSecurity): added in v0.13.0. A capable daemon always advertises
         // it; relay clients that negotiated legacy security reject the connection on seeing it.
         relayProtectedSecurity: z.boolean().optional(),
+        // COMPAT(relayOlderDeviceRefused): added in Amble 0.2.5, optional. Sent only to a managing
+        // session after the host turned an older app away over the relay. Carries nothing about it.
+        relayOlderDeviceRefused: z.boolean().optional(),
         // COMPAT(projectGithubClone): added in v0.1.108, remove gate after 2027-01-15.
         projectGithubClone: z.boolean().optional(),
         // COMPAT(workspaceGithubRepositorySearch): added in v0.1.108, remove gate after 2027-01-15.

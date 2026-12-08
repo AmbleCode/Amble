@@ -204,7 +204,7 @@ test("Mac bundle and helper references match the actual builder identity resolve
   }
   assert.ok(
     shim.includes(
-      `/Frameworks/${appInfo.sanitizedProductName} Helper.app/Contents/MacOS/${appInfo.sanitizedProductName} Helper`,
+      `/Frameworks/${appInfo.sanitizedProductName} Helper (Plugin).app/Contents/MacOS/${appInfo.sanitizedProductName} Helper (Plugin)`,
     ),
   );
 });
