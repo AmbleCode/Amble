@@ -277,7 +277,7 @@ function DesktopQualityOptions({
       />
       {supportsMotion && (
         <>
-          <DropdownMenuLabel>Video preference Â· Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Video preference · Reconnects this view</DropdownMenuLabel>
           {(["detail", "motion"] as const).map((option) => (
             <DesktopVideoPreferenceOption
               key={option}
@@ -299,7 +299,7 @@ function DesktopQualityOptions({
       )}
       {supportsResolution && (
         <>
-          <DropdownMenuLabel>Source resolution Â· Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Source resolution · Reconnects this view</DropdownMenuLabel>
           {resolution === "custom" && (
             <DropdownMenuLabel>Custom source resolution</DropdownMenuLabel>
           )}
@@ -315,7 +315,7 @@ function DesktopQualityOptions({
       )}
       {supportsFrameRate && (
         <>
-          <DropdownMenuLabel>Frame rate ceiling Â· Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Frame rate ceiling · Reconnects this view</DropdownMenuLabel>
           {desktopFrameRateOptions(frameRate).map((option) => (
             <DesktopFrameRateOption
               key={option ?? "auto"}
@@ -365,7 +365,7 @@ function DesktopFrameRateOption({
   const choose = useCallback(() => onFrameRate(option), [onFrameRate, option]);
   return (
     <DropdownMenuItem selected={selected} onSelect={selected ? undefined : choose}>
-      {option === null ? `Automatic Â· up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
+      {option === null ? `Automatic · up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
     </DropdownMenuItem>
   );
 }
@@ -440,8 +440,8 @@ function DesktopBitrateWheel({
     <>
       <DropdownMenuLabel>
         {liveUpdate
-          ? "Bitrate ceiling Â· Applies while viewing"
-          : "Bitrate ceiling Â· Reconnects this view"}
+          ? "Bitrate ceiling · Applies while viewing"
+          : "Bitrate ceiling · Reconnects this view"}
       </DropdownMenuLabel>
       <DropdownMenuLabel>
         Selected: {bitrate === null ? "Automatic" : `Up to ${bitrate / 1000} Mbps`}
@@ -616,7 +616,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
   }
   const routeText = { relay: "Relayed path", direct: "Direct path" };
   return [
-    metrics.width && metrics.height ? `${metrics.width}Ã—${metrics.height}` : null,
+    metrics.width && metrics.height ? `${metrics.width}×${metrics.height}` : null,
     metrics.decodedFps !== undefined ? `${metrics.decodedFps} fps decode` : null,
     metrics.bitrateKbps !== undefined ? `${metrics.bitrateKbps} kbps` : null,
     metrics.packetLossPercent !== undefined ? `${metrics.packetLossPercent}% loss` : null,
@@ -632,7 +632,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
     metrics.decoder ? `${metrics.decoder} decoding` : null,
   ]
     .filter(Boolean)
-    .join(" Â· ");
+    .join(" · ");
 }
 
 function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined): string | null {
@@ -2049,8 +2049,8 @@ function DesktopViewerForHost({
           onSwipeLeft={returnToAgent}
         >
           <RemotePreviewToolbar
-            title={`${title} Â· ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
-            status={live ? `Live Â· ${control ? "Control" : "View only"}` : "Not connected"}
+            title={`${title} · ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
+            status={live ? `Live · ${control ? "Control" : "View only"}` : "Not connected"}
             live={live}
             onFullscreen={fullscreen}
             fullscreenActive={fullscreenActive}
@@ -2262,13 +2262,13 @@ function DesktopViewerForHost({
                 {protocol === "native" && (
                   <DropdownMenuSubTrigger
                     id="desktop-quality"
-                    value={`${fit === "cover" ? "Fill" : "Fit"} Â· ${
+                    value={`${fit === "cover" ? "Fill" : "Fit"} · ${
                       resolution === "native" ? "Native" : resolution
                     }${
                       supportsFrameRate
-                        ? ` Â· ${frameRate === null ? "Auto" : `${frameRate} fps`}`
+                        ? ` · ${frameRate === null ? "Auto" : `${frameRate} fps`}`
                         : ""
-                    }${supportsMotion ? ` Â· ${videoPreference === "motion" ? "Motion" : "Text"}` : ""}`}
+                    }${supportsMotion ? ` · ${videoPreference === "motion" ? "Motion" : "Text"}` : ""}`}
                   >
                     Video quality
                   </DropdownMenuSubTrigger>

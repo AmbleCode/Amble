@@ -543,11 +543,18 @@ for (const theme of ["light", "dark"] as const)
       const visibleControls = [...dialog.querySelectorAll<HTMLElement>('[role="button"]')].filter(
         (control) => control.getBoundingClientRect().height > 0,
       );
+      for (const button of dialog.querySelectorAll<HTMLElement>(
+        '[data-testid^="design-context-add-"]',
+      ))
+        expect(button.getBoundingClientRect().right, button.dataset.testid).toBeLessThanOrEqual(
+          button.parentElement!.getBoundingClientRect().right + 1,
+        );
       for (const control of visibleControls) {
         const rect = control.getBoundingClientRect();
-        expect(rect.left).toBeGreaterThanOrEqual(bounds.left);
-        expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
-        expect(control.scrollWidth).toBeLessThanOrEqual(control.clientWidth + 1);
+        const name = control.outerHTML.slice(0, 400);
+        expect(rect.left, name).toBeGreaterThanOrEqual(bounds.left);
+        expect(rect.right, name).toBeLessThanOrEqual(bounds.right + 1);
+        expect(control.scrollWidth, name).toBeLessThanOrEqual(control.clientWidth + 1);
       }
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       await sheet.screenshot({

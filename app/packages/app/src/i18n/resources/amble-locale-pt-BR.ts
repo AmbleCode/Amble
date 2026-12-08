@@ -2462,6 +2462,7 @@ export const ptBRLocalePorted = {
           apple: "Documento da Apple",
           spreadsheet: "Planilha",
           ebook: "E-book",
+          archive: "Arquivo compactado",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",

@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AppState, BackHandler, Platform } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -13,6 +13,36 @@ import { DesktopViewer } from "./viewer.native";
 
 const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
 
+// The pane toolbar imports the dropdown menu back, so loading the original menu below would
+// wait on itself. Sheet headers draw their buttons with it, so those stay real buttons.
+vi.mock("@/components/ui/pane-content-toolbar", async () => {
+  const ReactModule = await import("react");
+  return {
+    PaneContentToolbar: () => null,
+    ToolbarControls: () => null,
+    ToolbarButton: (props: {
+      children?: React.ReactNode;
+      label: string;
+      disabled?: boolean;
+      onPress?: () => void;
+      testID?: string;
+    }) =>
+      ReactModule.createElement(
+        "button",
+        {
+          type: "button",
+          "aria-label": props.label,
+          disabled: props.disabled,
+          onClick: props.onPress,
+          "data-testid": props.testID,
+        },
+        props.children,
+      ),
+    paneContentToolbarIconSize: () => 16,
+    paneContentToolbarTrailingPadding: () => 0,
+    paneContentToolbarIconButtonStyle: () => null,
+  };
+});
 vi.mock("lucide-react-native", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const { Maximize, MonitorX, MoreHorizontal, Minus, Plus } =
@@ -171,7 +201,8 @@ vi.mock("react-native-webview", async () => {
   });
   return { WebView };
 });
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => client,
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeSnapshot: () => ({ activeConnection: fixture.connection }),
@@ -258,6 +289,14 @@ beforeEach(() => {
     },
   }));
   fixture.stop.mockResolvedValue({ result: { status: "stopped" } });
+});
+
+// A failed test stops before its own cleanup; later tests would press its leftover controls.
+// Unmounting a root twice is a no-op.
+afterEach(async () => {
+  if (!container?.isConnected) return;
+  await act(async () => root.unmount());
+  container.remove();
 });
 
 async function render(onBack?: () => void, title = "Computer") {
@@ -1626,7 +1665,9 @@ test("denied desktop access never attaches a phone viewer or enables input", asy
   });
   await render();
   await press("Start viewing");
-  await vi.waitFor(() => expect(container.textContent).toContain("requires Amble Pro"));
+  await vi.waitFor(() =>
+    expect(container.textContent).toContain("requires Amble Premium or above"),
+  );
   expect(fixture.attach).not.toHaveBeenCalled();
   expect(fixture.input).not.toHaveBeenCalled();
   await act(async () => root.unmount());
@@ -2143,6 +2184,15 @@ test.each([undefined, false, true])(
   "native clipboard menu requires session capability (%s)",
   async (capability) => {
     fixture.clipboardCapability = capability;
+    // New viewers take control, so a view-only host is what leaves sending unavailable.
+    fixture.status.mockResolvedValue({
+      availability: {
+        available: true,
+        protocol: "native",
+        grant: "desktop-view",
+        screens: [{ id: "screen", label: "Display", width: 1280, height: 720 }],
+      },
+    });
     await render();
     try {
       await press("Start viewing");
@@ -2190,7 +2240,7 @@ test("clipboard pending survives menu dismissal without duplicate sends and reta
       .toBeDisabled();
     await act(async () => resolveRead("clipboard text"));
     await vi.waitFor(() =>
-      expect(fixture.remoteClipboardWrite).toHaveBeenCalledWith("desktop-2", "clipboard text"),
+      expect(fixture.remoteClipboardWrite).toHaveBeenCalledWith("desktop-1", "clipboard text"),
     );
     expect(fixture.localClipboardRead).toHaveBeenCalledOnce();
     expect(container.textContent).toContain("Paste it in the remote app");
@@ -2230,7 +2280,7 @@ test.each(["hidden", "reconnect", "revoked"])(
       } else
         await act(async () =>
           fixture.handlers.get("stream.desktop.ended")?.({
-            payload: { sessionId: "desktop-2", code: "STREAM_REVOKED" },
+            payload: { sessionId: "desktop-1", code: "STREAM_REVOKED" },
           }),
         );
       await act(async () => resolveRead("late clipboard text"));
@@ -2775,6 +2825,10 @@ describe("docked key bar", () => {
       expect(keyEvents()).toEqual(["F5:down", "F5:up"]);
       await page.getByRole("button", { name: "Close", exact: true }).click();
       await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      // The sheet has its own Ctrl shortcut choice, so wait for it to leave first.
+      await expect
+        .poll(() => page.getByTestId("desktop-keyboard-tools-content").query())
+        .toBeNull();
       expect(barButton("Ctrl").element().getAttribute("aria-selected")).toBe("false");
     } finally {
       await leave();
@@ -2788,6 +2842,7 @@ describe("docked key bar", () => {
       expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
       expect(fixture.input).not.toHaveBeenCalled();
       await press("Take control");
+      await pageMessage({ type: "ready" });
       await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
     } finally {
       await leave();
@@ -2801,13 +2856,20 @@ describe("docked key bar", () => {
       },
     });
     await page.viewport(390, 844);
+    // Count only this view-only session's attachment.
+    fixture.attach.mockClear();
     await render();
     try {
-      await press("Desktop options");
-      await press("Show keyboard tools");
       await press("Start viewing");
       await vi.waitFor(() => expect(fixture.attach).toHaveBeenCalledOnce());
       await pageMessage({ type: "ready" });
+      // The options exist only once viewing starts. The opt-in above is still saved, so the
+      // missing bar below is the host being view only and not the tools being switched off.
+      await press("Desktop options");
+      await expect
+        .element(page.getByRole("menuitem", { name: "Show keyboard tools", exact: true }))
+        .toHaveAttribute("aria-checked", "true");
+      await press("Desktop options");
       expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
       expect(page.getByRole("button", { name: "Keyboard tools", exact: true }).query()).toBeNull();
       expect(fixture.input).not.toHaveBeenCalled();

@@ -21,7 +21,8 @@ vi.mock("lucide-react-native", async () => {
   // Every other icon the host imports keeps the shared stand-in.
   return { ...(await vi.importActual<object>("lucide-react-native")), Layers: icon.default };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-svg")>()),
   default: (props: Record<string, unknown>) => React.createElement("svg", props),
   Svg: (props: Record<string, unknown>) => React.createElement("svg", props),
   // Provider icons render serialized SVG through this name.

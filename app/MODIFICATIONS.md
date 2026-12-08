@@ -1630,6 +1630,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/create-agent-mode.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/empty-project-persists.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/file-download.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/filesystem.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-diff-bottleneck.local.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-operations.e2e.test.ts`
@@ -1709,6 +1710,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/plugins/lifecycle/index.ts`
 - `packages/server/src/server/plugins/managed-source.posix.test.ts`
 - `packages/server/src/server/plugins/managed-source/registry.ts`
+- `packages/server/src/server/plugins/managed-update.e2e.test.ts`
 - `packages/server/src/server/plugins/manifest.test.ts`
 - `packages/server/src/server/plugins/manifest.ts`
 - `packages/server/src/server/plugins/plugin-paseo-api.e2e.test.ts`

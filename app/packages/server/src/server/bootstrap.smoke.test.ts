@@ -1180,7 +1180,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("rejects cross-origin .localhost subdomain and sibling 127.x.y.z origins on /ws and HTTP CORS", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    // A fixed port puts this host's own origins on the exact CORS list.
+    const daemonHandle = await createTestPaseoDaemon({ listenPort: await findFreePort() });
     const { port } = daemonHandle;
     const wsUrl = `ws://127.0.0.1:${port}/ws`;
     try {
@@ -1196,7 +1197,9 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         }
       }
 
-      // Canonical loopback aliases and exact same-origin requests remain allowed.
+      // WebSocket upgrades accept canonical loopback aliases and exact same-origin requests.
+      // HTTP CORS headers go only to an exactly listed origin.
+      const listedOrigins = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
       const allowedCases = [
         { host: `localhost:${port}`, origin: `http://127.0.0.1:${port}` },
         { host: `127.0.0.1:${port}`, origin: `http://localhost:${port}` },
@@ -1211,7 +1214,11 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
         const corsRes = await httpGetWithHost(port, host, "/api/health", { Origin: origin });
         expect(corsRes.status).toBe(200);
-        expect(corsRes.headers.get("access-control-allow-origin")).toBe(origin);
+        const listed = listedOrigins.has(origin);
+        expect(corsRes.headers.get("access-control-allow-origin")).toBe(listed ? origin : null);
+        expect(corsRes.headers.get("access-control-allow-credentials")).toBe(
+          listed ? "true" : null,
+        );
       }
     } finally {
       await daemonHandle.close();

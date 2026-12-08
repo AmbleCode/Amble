@@ -3402,6 +3402,7 @@ const ukBase = {
           apple: "Документ Apple",
           spreadsheet: "Електронна таблиця",
           ebook: "Електронна книга",
+          archive: "Архів",
           source: "Джерело",
         },
       },

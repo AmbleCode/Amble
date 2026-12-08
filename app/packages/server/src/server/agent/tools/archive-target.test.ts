@@ -42,6 +42,7 @@ function fixture(callerAgentId: string | undefined = "child") {
     ...(callerAgentId ? { callerAgentId } : {}),
     agentManager: {
       getPluginTools: () => [],
+      listAgents: () => [...records.values()].filter((record) => !storedOnly.has(record.id)),
       getAgent: (id: string) => (storedOnly.has(id) ? null : (records.get(id) ?? null)),
       hasInFlightRun: (id: string) => running.has(id),
       archiveAgent,
@@ -50,7 +51,11 @@ function fixture(callerAgentId: string | undefined = "child") {
       cancelAgentRun,
       clearAgentAttention,
     },
-    agentStorage: { get: getStoredAgent },
+    agentStorage: {
+      get: getStoredAgent,
+      listActive: async ({ includeArchived = false } = {}) =>
+        [...records.values()].filter((record) => includeArchived || !record.archivedAt),
+    },
     providerSnapshotManager: {},
     logger: createTestLogger(),
   } as unknown as PaseoToolHostDependencies);

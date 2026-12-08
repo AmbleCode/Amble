@@ -3476,6 +3476,7 @@ export const ruLocalePorted = {
           apple: "Документ Apple",
           spreadsheet: "Электронная таблица",
           ebook: "Электронная книга",
+          archive: "Архив",
           source: "Исходный текст",
         },
       },

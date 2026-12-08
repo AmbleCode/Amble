@@ -3020,6 +3020,7 @@ test(
     await mcp.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
 

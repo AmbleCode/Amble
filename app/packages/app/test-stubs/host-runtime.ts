@@ -1,0 +1,46 @@
+/**
+ * An inert stand-in for `@/runtime/host-runtime`: no hosts, no clients, nothing connected.
+ *
+ * Spread it into a `vi.mock` factory and override what the test drives. Do not use
+ * `importOriginal` for that module in browser tests: the real one is imported back by modules
+ * it loads, so the factory and the original wait for each other and the file never starts.
+ */
+const unsubscribe = () => undefined;
+
+export class HostRuntimeController {
+  readonly inert = true;
+}
+export class HostRuntimeStore {
+  readonly inert = true;
+}
+
+export const shouldShowHostRuntimeConnectionWarning = () => false;
+export const isHostRuntimeConnected = () => false;
+export const isHostRuntimeDirectoryLoading = () => false;
+export const readInitialDaemonConnectionHint = () => null;
+export const hasConfiguredLocalDaemonOverride = () => false;
+export const installHostRuntimeStore = () => undefined;
+export const getHostRuntimeStore = () => ({
+  getClient: () => null,
+  getSnapshot: () => null,
+  getHosts: () => [],
+  getVersion: () => 0,
+  subscribe: () => unsubscribe,
+  subscribeAll: () => unsubscribe,
+});
+export const getHostRuntimeConnectionStatusSince = () => null;
+export const useHostRuntimeSnapshot = () => null;
+export const useHostRuntimeClient = () => null;
+export const useHostRuntimeIsConnected = () => false;
+export const useHostRuntimeConnectionStatus = () => "offline";
+export const useHostRuntimeConnectionStatuses = () => new Map();
+export const useHostRuntimeLastError = () => null;
+export const useHostRuntimeConnectionWarnings = () => [];
+export const useHostRuntimeIsInitialConnectionPending = () => false;
+export const useHostRuntimeAgentDirectoryStatus = () => "ready";
+export const useHostRuntimeIsDirectoryLoading = () => false;
+export const useHosts = () => [];
+export const useHostRegistryStatus = () => "ready";
+export const useHostRegistryLoaded = () => true;
+export const useHostConfirmation = () => ({ confirm: async () => false });
+export const useHostMutations = () => ({});
