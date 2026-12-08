@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useWorkspace, useFileUrl } from "@getpaseo/plugin/client";
 import type { BuiltinFilePanelProps } from "./panels";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
-import { FileReaderPane } from "@/features/file-previews/file-readers";
+import { FileReaderPane, FileReaderWithSource } from "@/features/file-previews/file-readers";
 import {
   SpreadsheetFilePane,
   SpreadsheetWithSource,
@@ -82,13 +82,36 @@ function PdfPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
   return <PdfFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />;
 }
 
-/** Office, Apple and EPUB readers share the bounded live-file pane and its reader chrome. */
-function DocumentReaderPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
+/**
+ * Office, Apple and EPUB readers share the bounded live-file pane and its reader chrome. RTF is
+ * text, so it keeps the source editor beside its Preview.
+ */
+function DocumentReaderPanel(props: BuiltinFilePanelProps) {
+  const { file, params, workspaceId, host } = props;
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
   );
+  if (file.extension === "rtf") return <RtfReaderPanel {...props} />;
   return (
     <FileReaderPane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />
+  );
+}
+
+/** RTF: the document reader as Preview and the source editor as Source, both kept mounted. */
+function RtfReaderPanel(props: BuiltinFilePanelProps) {
+  const { params, revision, workspaceId, host } = props;
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  const source = useMemo(() => <TextFilePanel {...props} />, [props]);
+  return (
+    <FileReaderWithSource
+      serverId={host.id}
+      workspaceRoot={workspaceRoot ?? ""}
+      location={params}
+      navigationRevision={revision}
+      source={source}
+    />
   );
 }
 
