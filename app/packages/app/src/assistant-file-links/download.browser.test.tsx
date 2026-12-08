@@ -193,7 +193,9 @@ for (const width of [390, 1200]) {
     await defaultApplication.click();
     await expect
       .poll(() => showError.mock.calls)
-      .toEqual([["Couldn't open the file or folder. (DESKTOP_OPEN_FAILED)", { variant: "error" }]]);
+      .toEqual([
+        ["Couldn't open the file in its default app (DESKTOP_OPEN_FAILED)", { variant: "error" }],
+      ]);
   });
 
   test(`chat file download is reachable at ${width}px with existing actions retained`, async () => {
