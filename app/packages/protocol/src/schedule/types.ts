@@ -95,6 +95,8 @@ export const ScheduleRunSchema = z.object({
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
 export const StoredScheduleSchema = z.object({
+  /** Optional routing sender restriction exposed on schedule details and omitted from summaries. */
+  routingEntryBlocked: z.boolean().optional(),
   id: z.string(),
   name: z.string().nullable(),
   prompt: z.string().min(1),
@@ -117,6 +119,7 @@ export type StoredSchedule = z.infer<typeof StoredScheduleSchema>;
 
 export const ScheduleSummarySchema = StoredScheduleSchema.omit({
   runs: true,
+  routingEntryBlocked: true,
 }).extend({
   /**
    * COMPAT(scheduleAtReset): derived, never stored. True when the last run was claimed but the
@@ -127,6 +130,7 @@ export const ScheduleSummarySchema = StoredScheduleSchema.omit({
 export type ScheduleSummary = z.infer<typeof ScheduleSummarySchema>;
 
 export interface CreateScheduleInput {
+  routingEntryBlocked?: boolean | undefined;
   name?: string | null;
   prompt: string;
   taskMode?: PromptTaskMode;

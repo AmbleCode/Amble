@@ -8,12 +8,15 @@ import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import { ManagerError } from "../../../features/manager-suite/manager/index.js";
 import { hasPromptImages } from "../../../features/file-previews/image-input/index.js";
 import {
+  AgentModeEscalationError,
   assertActorMayCreateWith,
+  callerCeiling,
+  modeStateOfAgent,
+  requestedTier,
   type ModeChangeActor,
 } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { buildSerializableConfig } from "../agent-projections.js";
 import { parseStoredAgentRecord } from "../agent-storage.js";
-import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { CreatePaseoWorktreeInput } from "../../paseo-worktree-service.js";
@@ -25,9 +28,15 @@ import type {
 } from "../../worktree-session.js";
 import type { AgentAttachment, FirstAgentContext } from "../../messages.js";
 import type { AgentManager, CreateAgentOptions, ManagedAgent } from "../agent-manager.js";
-import type { AgentPromptInput, AgentRunOptions, AgentSessionConfig } from "../agent-sdk-types.js";
+import type {
+  AgentMode,
+  AgentPromptInput,
+  AgentRunOptions,
+  AgentSessionConfig,
+} from "../agent-sdk-types.js";
 import type { AgentStorage } from "../agent-storage.js";
 import {
+  modeRestrictiveness,
   routeMcpCreation,
   routeSessionCreation,
   type RoutingEnrollment,
@@ -75,6 +84,8 @@ export type EnsureWorkspaceForCreate = (
 ) => Promise<string>;
 
 export interface CreateAgentFromSessionInput {
+  routingEntryOwner?: boolean | undefined;
+  routingEntryBlocked?: boolean | undefined;
   /** Host-only: the chat starts routed. Never taken from a client request. */
   routing?: RoutingEnrollment;
   initializationAdmission?: CreateAgentOptions["initializationAdmission"];
@@ -159,6 +170,10 @@ export interface CreateAgentFromMcpInput {
    * its own tier; with a `callerAgentId` and no actor it defaults to that agent.
    */
   modeActor?: ModeChangeActor;
+  routingEntryOwner?: true | undefined;
+  routingEntryBlocked?: boolean | undefined;
+  /** Persisted creator ceiling for this scheduled routed chat. */
+  routingModeCeiling?: number | undefined;
   callerContext?: {
     lockedCwd?: string;
     allowCustomCwd?: boolean;
@@ -253,13 +268,31 @@ export async function createAgentCommand(
   if (removedHosted) input = removedHosted.input;
   // The one seam every creation path shares (session, MCP, Hub, schedules): a `amble-routing`
   // request becomes the first usable entry's real provider before any admission runs.
-  input = await routeRoutingCreation(dependencies, input);
+  const mcpRoute =
+    input.kind === "mcp"
+      ? routeMcpCreation(input, (strategy) =>
+          dependencies.agentManager.resolveRoutingStart(strategy),
+        )
+      : undefined;
+  if (input.kind === "session") input = await routeRoutingCreation(dependencies, input);
+  else if (mcpRoute)
+    input = mcpRoute.routing
+      ? {
+          ...mcpRoute.input,
+          routing: {
+            ...mcpRoute.routing,
+            ...(mcpRoute.input.routingModeCeiling !== undefined
+              ? { modeCeiling: mcpRoute.input.routingModeCeiling }
+              : {}),
+          },
+        }
+      : mcpRoute.input;
   if (input.kind === "session" && input.taskMode === "manager" && !input.prepareInitialTurn)
     throw new ManagerError("MANAGER_UNAVAILABLE");
   const resolved =
     input.kind === "session"
       ? await resolveSessionCreateAgent(dependencies, input)
-      : await resolveMcpCreateAgent(dependencies, input);
+      : await resolveMcpCreateAgent(dependencies, input, mcpRoute?.savedModeId);
   // Image validation runs before any provider exists, so a rejected or revoked draft creates
   // nothing; the same fence is rechecked once validation settles.
   const pendingAdmission = validateCreateAdmission(dependencies, input, resolved);
@@ -391,19 +424,17 @@ function resolveRemovedHostedSelection(
 
 async function routeRoutingCreation(
   dependencies: CreateAgentCommandDependencies,
-  input: CreateAgentCommandInput,
-): Promise<CreateAgentCommandInput> {
-  const manager = dependencies.agentManager;
-  const start = (strategy: AmbleRoutingStrategy) => manager.resolveRoutingStart(strategy);
-  const routed =
-    input.kind === "session" ? routeSessionCreation(input, start) : routeMcpCreation(input, start);
-  // An enrollment the session already resolved stays; a caller cannot supply one on the wire.
-  const routing = routed.routing ?? input.routing;
+  input: CreateAgentFromSessionInput,
+): Promise<CreateAgentFromSessionInput> {
+  const routed = routeSessionCreation(input, (strategy) =>
+    dependencies.agentManager.resolveRoutingStart(strategy),
+  );
+  if (!routed.routing) return routed.input;
   const routedInput =
-    routed.input.kind === "session" && routed.routing
-      ? await keepValidRoutingDefaultMode(dependencies, routed.input)
-      : routed.input;
-  return routing ? { ...routedInput, routing } : routedInput;
+    (input.routingEntryOwner || input.source?.kind === "agent-message") && !input.owner
+      ? routed.input
+      : await keepValidRoutingDefaultMode(dependencies, routed.input);
+  return { ...routedInput, routing: routed.routing };
 }
 
 /**
@@ -485,14 +516,69 @@ async function resolveSessionCreateAgent(
     ? await input.buildSessionConfig(input.config)
     : { sessionConfig: foldFeatureValues(input.config) };
   const builtSessionConfig = built.sessionConfig;
+  const creatorId =
+    input.routing && input.source?.kind === "agent-message" && !input.source.serverId
+      ? input.source.agentId
+      : undefined;
+  const creator = creatorId ? dependencies.agentManager.getAgent(creatorId) : null;
+  const routing = inheritRoutingModeCeiling(
+    input.routing,
+    creator,
+    dependencies.agentManager,
+    creatorId,
+  );
+  const creatorMode = creator ? modeStateOfAgent(creator) : null;
+  const ceiling = routing?.modeCeiling;
+  let selectedModes: readonly AgentMode[] | undefined;
+  const savedModeId =
+    input.routing &&
+    (input.source?.kind === "agent-message" ? creator : input.routingEntryOwner) &&
+    !input.owner
+      ? builtSessionConfig.modeId
+      : undefined;
   const resolvedCreateConfig = await dependencies.providerSnapshotManager.resolveCreateConfig({
     cwd: builtSessionConfig.cwd,
     provider: builtSessionConfig.provider,
-    requestedMode: builtSessionConfig.modeId,
+    requestedMode:
+      input.routing && input.source?.kind === "agent-message"
+        ? undefined
+        : builtSessionConfig.modeId,
+    ...(ceiling !== undefined || (creatorMode && creatorId && savedModeId)
+      ? {
+          selectMode: (modes) => {
+            selectedModes = modes;
+            return selectRoutingCreationMode(
+              savedModeId,
+              modes,
+              ceiling ?? (creatorMode ? callerCeiling(creatorMode) : 3),
+              creator && creatorId
+                ? (modeId) =>
+                    creatorMayUseRoutingMode(
+                      dependencies.agentManager,
+                      { kind: "agent", callerAgentId: creatorId },
+                      builtSessionConfig.provider,
+                      modeId,
+                      modes,
+                    )
+                : undefined,
+              true,
+              ceiling !== undefined,
+            );
+          },
+        }
+      : savedModeId
+        ? { selectMode: (modes) => selectRoutingCreationMode(savedModeId, modes) }
+        : {}),
     providerOptions: builtSessionConfig.providerOptions,
     parent: null,
     unattended: input.unattended ?? false,
   });
+  if (
+    ceiling !== undefined &&
+    (!resolvedCreateConfig.modeId ||
+      requestedTier(resolvedCreateConfig.modeId, selectedModes) < ceiling)
+  )
+    throw new AgentModeEscalationError(resolvedCreateConfig.modeId ?? "provider default");
   const sessionConfig: AgentSessionConfig = {
     ...builtSessionConfig,
     modeId: resolvedCreateConfig.modeId,
@@ -521,7 +607,7 @@ async function resolveSessionCreateAgent(
         : {}),
       approveProjectResources: true,
       labels: withoutHostOnlyLabels(input.labels),
-      ...(input.routing ? { routing: input.routing } : {}),
+      ...(routing ? { routing } : {}),
       metadata: input.metadata,
       initialPrompt: trimmedPrompt,
       env: input.env,
@@ -549,6 +635,9 @@ function buildSessionInitialRunOptions(
   clientMessageId: string | undefined,
 ): AgentRunOptions | undefined {
   const options: AgentRunOptions = {
+    ...(input.routingEntryBlocked !== undefined
+      ? { routingEntryBlocked: input.routingEntryBlocked }
+      : {}),
     ...(input.taskMode ? { taskMode: input.taskMode } : {}),
     ...(input.outputSchema ? { outputSchema: input.outputSchema } : {}),
     ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
@@ -568,12 +657,15 @@ function buildSessionInitialRunOptions(
 export async function resolveMcpCreateAgent(
   dependencies: CreateAgentCommandDependencies,
   input: CreateAgentFromMcpInput,
+  savedModeId?: string,
 ): Promise<ResolvedCreateAgent> {
   const resolvedProviderModel = resolveProviderModel(input.provider);
   const provider = resolvedProviderModel.provider;
   const parentAgent = input.callerAgentId
     ? requireParentAgent(dependencies.agentManager, input.callerAgentId)
     : null;
+  const routing = inheritRoutingModeCeiling(input.routing, parentAgent, dependencies.agentManager);
+  if (routing) input = { ...input, routing };
   const cwd = resolveMcpInitialCwd(input, parentAgent);
   const workspaceIntent = {
     background: inheritWorkspaceBackground(input.background, parentAgent),
@@ -614,6 +706,7 @@ export async function resolveMcpCreateAgent(
     provider,
     resolvedCwd,
     parentAgent,
+    savedModeId,
   });
 
   const trimmedPrompt = input.initialPrompt?.trim() ?? "";
@@ -647,7 +740,12 @@ export async function resolveMcpCreateAgent(
 }
 
 function buildMcpInitialRunOptions(input: CreateAgentFromMcpInput): AgentRunOptions {
-  return input.assertCanRun ? { assertCanRun: input.assertCanRun } : {};
+  return {
+    ...(input.assertCanRun ? { assertCanRun: input.assertCanRun } : {}),
+    ...(input.routingEntryBlocked !== undefined
+      ? { routingEntryBlocked: input.routingEntryBlocked }
+      : {}),
+  };
 }
 
 function resolveMcpInitialCwd(
@@ -665,48 +763,176 @@ function resolveMcpInitialCwd(
   });
 }
 
-async function resolveMcpProviderCreateConfig(params: {
+interface McpProviderCreateInput {
   dependencies: CreateAgentCommandDependencies;
   input: CreateAgentFromMcpInput;
   provider: string;
   resolvedCwd: string;
   parentAgent: ManagedAgent | null;
-}): Promise<{ modeId?: string; providerOptions?: ProviderOptions }> {
+  savedModeId: string | undefined;
+}
+
+async function resolveMcpProviderCreateConfig(
+  params: McpProviderCreateInput,
+): Promise<{ modeId?: string; providerOptions?: ProviderOptions }> {
   const passthroughConfig = params.input.config;
-  const requestedMode = params.input.mode ?? passthroughConfig?.modeId;
-  // Provider validation of the mode id runs first so an invalid id keeps its existing error.
-  const resolved = await params.dependencies.providerSnapshotManager.resolveCreateConfig({
-    cwd: params.resolvedCwd,
-    provider: params.provider,
-    requestedMode,
-    providerOptions: mergeMcpProviderOptions(params.input),
-    parent: params.parentAgent,
-    unattended: params.input.unattended ?? false,
-  });
-  const { providerSnapshotManager, agentManager } = params.dependencies;
+  const explicitMode = params.input.mode ?? passthroughConfig?.modeId;
+  const parent = params.parentAgent ? modeStateOfAgent(params.parentAgent) : null;
+  const planning = isPlanningCreator(parent);
   const modeActor =
     params.input.modeActor ??
     (params.input.callerAgentId
       ? ({ kind: "agent", callerAgentId: params.input.callerAgentId } as const)
       : undefined);
-  // Without a caller or an explicit actor there is nothing to hold to a tier (owner-only host).
-  if (modeActor) {
-    const targetModes =
-      requestedMode !== undefined && modeActor.kind === "agent"
-        ? await providerSnapshotManager
-            .listModes?.({ provider: params.provider, cwd: params.resolvedCwd })
-            .catch(() => undefined)
-        : undefined;
-    assertActorMayCreateWith({
-      actor: modeActor,
-      lookup: agentManager,
-      provider: params.provider,
-      modeId: requestedMode,
-      modes: targetModes,
-      featureValues: mergeMcpProviderOptions(params.input),
-    });
-  }
+  const agentCreator = parent && modeActor?.kind === "agent" ? modeActor : undefined;
+  const ceiling = params.input.routing?.modeCeiling;
+  const requiredCeiling = planning ? 4 : ceiling;
+  const minimum = requiredCeiling ?? (agentCreator && parent ? callerCeiling(parent) : 3);
+  const useSaved =
+    params.input.routing &&
+    !params.input.owner &&
+    !params.input.routingEntryBlocked &&
+    (params.input.routingEntryOwner || agentCreator || ceiling !== undefined);
+  let selection: { modeId: string | undefined; modes: readonly AgentMode[] } | undefined;
+  const selectMode =
+    params.input.routing &&
+    (requiredCeiling !== undefined || (useSaved && params.savedModeId)) &&
+    (explicitMode === undefined || planning || ceiling !== undefined)
+      ? (modes: readonly AgentMode[]) => {
+          const modeId =
+            explicitMode ??
+            selectRoutingCreationMode(
+              useSaved ? params.savedModeId : undefined,
+              modes,
+              minimum,
+              agentCreator
+                ? (id) =>
+                    creatorMayUseRoutingMode(
+                      params.dependencies.agentManager,
+                      agentCreator,
+                      params.provider,
+                      id,
+                      modes,
+                    )
+                : undefined,
+              planning || (minimum > 1 && Boolean(agentCreator || ceiling !== undefined)),
+              planning || (ceiling !== undefined && ceiling > 1),
+            );
+          selection = { modeId, modes };
+          return modeId;
+        }
+      : undefined;
+  // Provider validation of the mode id runs first so an invalid id keeps its existing error.
+  const resolved = await params.dependencies.providerSnapshotManager.resolveCreateConfig({
+    cwd: params.resolvedCwd,
+    provider: params.provider,
+    requestedMode: explicitMode,
+    ...(selectMode ? { selectMode } : {}),
+    providerOptions: mergeMcpProviderOptions(params.input),
+    parent: params.parentAgent,
+    unattended: params.input.unattended ?? false,
+  });
+  const requestedMode = selection?.modeId ?? explicitMode;
+  if (modeActor) await assertMcpCreatorMode(params, modeActor, requestedMode, selection?.modes);
+  if (
+    params.input.routing &&
+    requiredCeiling !== undefined &&
+    requiredCeiling > 1 &&
+    (!resolved.modeId || requestedTier(resolved.modeId, selection?.modes) < requiredCeiling)
+  )
+    throw new AgentModeEscalationError(resolved.modeId ?? "provider default");
   return resolved;
+}
+
+async function assertMcpCreatorMode(
+  params: McpProviderCreateInput,
+  modeActor: ModeChangeActor,
+  requestedMode: string | undefined,
+  selectedModes: readonly AgentMode[] | undefined,
+): Promise<void> {
+  const { providerSnapshotManager, agentManager } = params.dependencies;
+  const targetModes =
+    requestedMode !== undefined && modeActor.kind === "agent"
+      ? (selectedModes ??
+        (await providerSnapshotManager
+          .listModes?.({ provider: params.provider, cwd: params.resolvedCwd })
+          .catch(() => undefined)))
+      : undefined;
+  assertActorMayCreateWith({
+    actor: modeActor,
+    lookup: agentManager,
+    provider: params.provider,
+    modeId: requestedMode,
+    modes: targetModes,
+    featureValues: mergeMcpProviderOptions(params.input),
+  });
+}
+
+function selectRoutingCreationMode(
+  savedModeId: string | undefined,
+  modes: readonly AgentMode[],
+  minimum = 3,
+  allowed?: (modeId: string) => boolean,
+  requireMode = minimum === 4,
+  enforceSavedMinimum = minimum === 4,
+): string | undefined {
+  if (
+    savedModeId &&
+    modes.some((mode) => mode.id === savedModeId) &&
+    (!enforceSavedMinimum || requestedTier(savedModeId, modes) >= minimum) &&
+    (!allowed || allowed(savedModeId))
+  )
+    return savedModeId;
+  const candidates = modes
+    .map((mode) => ({ id: mode.id, tier: requestedTier(mode.id, [mode]) }))
+    .filter((mode) => mode.tier >= minimum && (!allowed || allowed(mode.id)));
+  if (candidates.length > 0)
+    return candidates.reduce((best, mode) => (mode.tier < best.tier ? mode : best)).id;
+  // A planning creator must have a verified restricted mode. Owner creation
+  // keeps the provider's ordinary default when there is no safe mapping.
+  if (requireMode) throw new AgentModeEscalationError(savedModeId ?? "provider default");
+  return undefined;
+}
+
+function inheritRoutingModeCeiling(
+  routing: RoutingEnrollment | undefined,
+  creator: ManagedAgent | null,
+  manager: AgentManager,
+  creatorId = creator?.id,
+): RoutingEnrollment | undefined {
+  if (!routing || !creatorId) return routing;
+  const state = creator ? modeStateOfAgent(creator) : null;
+  const ceiling = Math.max(
+    routing.modeCeiling ?? 1,
+    manager.getRoutingModeCeiling(creatorId) ?? 1,
+    isPlanningCreator(state) ? 4 : state ? callerCeiling(state) : 1,
+  );
+  return ceiling > 1 ? { ...routing, modeCeiling: ceiling } : routing;
+}
+
+function isPlanningCreator(creator: ReturnType<typeof modeStateOfAgent> | null): boolean {
+  const id = creator?.currentModeId;
+  return (
+    !!id &&
+    (modeRestrictiveness({ id }) === 4 ||
+      creator?.modes?.some((mode) => mode.id === id && mode.colorTier === "planning") === true)
+  );
+}
+
+function creatorMayUseRoutingMode(
+  manager: AgentManager,
+  actor: ModeChangeActor,
+  provider: string,
+  modeId: string,
+  modes: readonly AgentMode[],
+): boolean {
+  try {
+    assertActorMayCreateWith({ actor, lookup: manager, provider, modeId, modes });
+    return true;
+  } catch (error) {
+    if (error instanceof AgentModeEscalationError) return false;
+    throw error;
+  }
 }
 
 function mergeMcpProviderOptions(input: CreateAgentFromMcpInput): ProviderOptions | undefined {

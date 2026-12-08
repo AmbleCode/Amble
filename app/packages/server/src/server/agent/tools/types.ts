@@ -59,6 +59,7 @@ export interface PaseoToolCatalog {
 }
 
 export interface PaseoToolRuntimeContext {
+  routingEntryOwner?: true | undefined;
   callerAgentId?: string;
   paseoToolPolicy?: ProviderPaseoToolsPolicy;
   enableVoiceTools?: boolean;

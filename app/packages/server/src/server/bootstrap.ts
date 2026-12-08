@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
@@ -3566,6 +3567,7 @@ async function assemblePaseoDaemon({
   const createAgentToolHostDependencies = (
     runtime: PaseoToolRuntimeContext,
   ): PaseoToolHostDependencies => ({
+    routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
     crossHostAgentBridge: crossHostAgents.bridge,
     finishSubscriptions: () => finishSubscriptions,
@@ -3871,7 +3873,7 @@ async function assemblePaseoDaemon({
     // `sessionIdGenerator: undefined` transport.
     const createAgentMcpSession = async (
       callerAgentId?: string,
-      options?: { voiceOnly?: boolean },
+      options?: { voiceOnly?: boolean; routingEntryOwner?: true | undefined },
     ) => {
       if (callerAgentId && !options?.voiceOnly && agentManager.getAgent(callerAgentId))
         await agentManager.refreshPluginTools(callerAgentId);
@@ -3882,6 +3884,7 @@ async function assemblePaseoDaemon({
             ? agentManager.getPaseoToolPolicy(callerAgentId)
             : undefined,
           voiceOnly: options?.voiceOnly,
+          routingEntryOwner: options?.routingEntryOwner,
         }),
       );
 
@@ -3941,7 +3944,22 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        const { handler } = await createAgentMcpSession(callerAgentId, { voiceOnly });
+        // The passwordless endpoint also admits requests with no credential. Only a
+        // verified top-level credential can authorize an entry mode.
+        const owner =
+          !Object.hasOwn(req.query, "callerAgentId") &&
+          isLoopbackRemoteAddress(req.socket.remoteAddress) &&
+          (!!config.auth?.password ||
+            (await isAgentMcpRequestAuthorized({
+              password: undefined,
+              capabilityToken: null,
+              authorizationHeader: req.header("authorization"),
+              scopedCapabilityToken: agentMcpAuthToken,
+            })));
+        const { handler } = await createAgentMcpSession(callerAgentId, {
+          voiceOnly,
+          routingEntryOwner: owner ? true : undefined,
+        });
         try {
           // express.json() already consumed the stream, so hand the parsed body over.
           await toNodeHandler(handler)(

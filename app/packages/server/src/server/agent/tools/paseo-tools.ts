@@ -311,6 +311,7 @@ import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-confi
 import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
 
 export interface PaseoToolHostDependencies {
+  routingEntryOwner?: true | undefined;
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
    * "log" logs once per name and keeps the first registration. Default: "throw" only when
@@ -2470,6 +2471,10 @@ function createToolCatalog(
       detached: resolvedArgs.detached,
       callerAgentId,
       modeActor,
+      ...(scope === "top-level" && options.routingEntryOwner
+        ? { routingEntryOwner: true as const }
+        : {}),
+      ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
       callerContext,
     };
   }
@@ -3397,6 +3402,7 @@ function createToolCatalog(
         agentId,
         prompt,
         source: undefined,
+        runOptions: { routingEntryBlocked: !options.routingEntryOwner },
         sessionMode,
         modeActor,
         activeTurnBehavior,
@@ -4206,6 +4212,7 @@ function createToolCatalog(
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
           : baseTarget;
       const schedule = await scheduleService.createOrReplace({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4318,6 +4325,7 @@ function createToolCatalog(
 
       const expiresAt = buildScheduleExpiry(expiresIn);
       const schedule = await scheduleService.createOrReplace({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4415,6 +4423,7 @@ function createToolCatalog(
       }
 
       const schedule = await scheduleService.create({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: message,
         cadence,
         target: { type: "agent", agentId: callerId },
@@ -4741,7 +4750,10 @@ function createToolCatalog(
           "provider, model, mode and cwd are not valid for a Bot schedule; use update_agent for the agent.",
         );
       }
-      const schedule = await scheduleService.update(updateInput);
+      const schedule = await scheduleService.update(
+        updateInput,
+        scope === "top-level" && !options.routingEntryOwner,
+      );
 
       return {
         content: [],

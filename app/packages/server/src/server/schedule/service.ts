@@ -743,6 +743,9 @@ export class ScheduleService {
     else if (!runOnCreate) nextRunAt = computeNextRunAt(input.cadence, now);
     return {
       name: fields.name,
+      ...(input.routingEntryBlocked !== undefined
+        ? { routingEntryBlocked: input.routingEntryBlocked }
+        : {}),
       prompt: fields.prompt,
       ...(input.taskMode !== undefined ? { taskMode: input.taskMode } : {}),
       cadence: input.cadence,
@@ -795,6 +798,12 @@ export class ScheduleService {
         });
         return {
           ...current,
+          ...(input.routingEntryBlocked !== undefined
+            ? {
+                routingEntryBlocked:
+                  current.routingEntryBlocked === true || input.routingEntryBlocked,
+              }
+            : {}),
           name,
           prompt: normalizePrompt(input.prompt, input.taskMode ?? current.taskMode),
           ...(input.taskMode !== undefined ? { taskMode: input.taskMode } : {}),
@@ -996,11 +1005,15 @@ export class ScheduleService {
     return result;
   }
 
-  async update(input: UpdateScheduleInput): Promise<StoredSchedule> {
+  async update(input: UpdateScheduleInput, routingEntryBlocked?: boolean): Promise<StoredSchedule> {
     this.botsCoordinator.assertMutable(input.id);
     const next = await this.store.update(input.id, async (schedule) => {
       const now = this.now();
-      let updated: StoredSchedule = schedule;
+      let updated: StoredSchedule =
+        routingEntryBlocked === true &&
+        (input.prompt !== undefined || input.newAgentConfig !== undefined)
+          ? { ...schedule, routingEntryBlocked: true }
+          : schedule;
 
       if (input.prompt !== undefined || input.taskMode !== undefined) {
         updated = {
@@ -1961,6 +1974,9 @@ ${options.eventContext}`,
           ? { assertCanRun, assertAdmissionCurrent }
           : {}),
         goalUserRequest: false,
+        ...(schedule.routingEntryBlocked !== undefined
+          ? { routingEntryBlocked: schedule.routingEntryBlocked }
+          : {}),
         clientMessageId: attempt.clientMessageId,
       },
     };
@@ -2217,6 +2233,12 @@ ${options.eventContext}`,
         kind: "mcp",
         // Authority was checked against the creator's ceiling just above.
         modeActor: INTERNAL_ACTOR,
+        routingEntryOwner:
+          config.modeCeiling === undefined && schedule.routingEntryBlocked === false
+            ? true
+            : undefined,
+        routingEntryBlocked: schedule.routingEntryBlocked,
+        routingModeCeiling: config.modeCeiling,
         provider: formatScheduleProviderModel(runConfig),
         config: buildScheduleAgentConfig(runConfig),
         cwd: workspace.cwd,
@@ -2262,6 +2284,9 @@ ${options.eventContext}`,
         sendDetails ? buildScheduledPrompt(schedule.prompt, sendDetails) : schedule.prompt,
         {
           ...scheduleRunOptions(schedule),
+          ...(schedule.routingEntryBlocked !== undefined
+            ? { routingEntryBlocked: schedule.routingEntryBlocked }
+            : {}),
           ...(sendDetails ? { clientMessageId: sendDetails.messageId } : {}),
         },
       );

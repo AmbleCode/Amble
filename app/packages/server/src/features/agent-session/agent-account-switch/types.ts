@@ -18,6 +18,7 @@ import type {
 // Moved verbatim from server/agent/agent-manager.ts.
 
 export interface AgentReloadOptions {
+  routingEntryBlocked?: boolean | undefined;
   rehydrateFromDisk?: boolean;
   directKeyProvider?: string;
   /** Amble Routing switch: may cross services; "resume" keeps the native session, "fork" forks. */

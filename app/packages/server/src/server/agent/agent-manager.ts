@@ -4925,7 +4925,10 @@ export class AgentManager {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    admission?: Pick<
+      AgentReloadOptions,
+      "directKeyAdmission" | "initializationAdmission" | "routingEntryBlocked"
+    >,
   ): Promise<void> {
     return this.accountSwitch.continueOnRouting(agentId, start, admission);
   }
@@ -4944,6 +4947,10 @@ export class AgentManager {
 
   async leaveRouting(agentId: string): Promise<void> {
     return this.accountSwitch.leaveRouting(agentId);
+  }
+
+  getRoutingModeCeiling(agentId: string): number | undefined {
+    return this.accountSwitch.getRoutingModeCeiling(agentId);
   }
 
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
@@ -5077,6 +5084,8 @@ export class AgentManager {
       hasInFlightRun: (agentId) => manager.hasInFlightRun(agentId),
       hydrateTimelineFromProvider: (agentId) => manager.hydrateTimelineFromProvider(agentId),
       recordTimeline: (agentId, item, options) => manager.recordTimeline(agentId, item, options),
+      mayApplyOwnedRoutingEntry: (agent) =>
+        !agent.owner && !manager.workspaceShare?.isShared(agent.id),
       reloadAgentSession: (agentId, overrides, options) =>
         manager.reloadAgentSession(agentId, overrides, options),
       requireAgent: (id) => manager.requireAgent(id),
@@ -9865,8 +9874,15 @@ export class AgentManager {
     turnId: string | undefined,
     options?: AgentRunOptions,
   ): void {
+    const previousRoutingBlock =
+      agent.restartRecovery?.turnId === turnId
+        ? agent.restartRecovery?.routingEntryBlocked
+        : undefined;
+    const routingEntryBlocked =
+      previousRoutingBlock === true ? true : (options?.routingEntryBlocked ?? previousRoutingBlock);
     agent.restartRecovery = {
       turnId,
+      ...(routingEntryBlocked !== undefined ? { routingEntryBlocked } : {}),
       clientMessageId: options?.clientMessageId,
       principalId: options?.restartPrincipalId ?? agent.restartRecovery?.principalId,
       requiresLiveSession:

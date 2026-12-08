@@ -1150,12 +1150,16 @@ export class VoiceAssistantWebSocketServer {
           ? await runQueuedProviderSwitch({
               ...send,
               providerSwitch: batch.providerSwitch,
+              routingEntryBlocked: batch.routingEntryBlocked,
               messageId: batch.messageIds[0]!,
             })
           : await sendPreparedPromptToAgent({
               ...send,
               sessionMode: batch.sessionMode,
-              runOptions: { clientMessageId: batch.messageIds[0] },
+              runOptions: {
+                clientMessageId: batch.messageIds[0],
+                routingEntryBlocked: batch.routingEntryBlocked,
+              },
             });
         if (dispatch.disposition === "turn_started")
           await waitForQueuedRunStart(agentManager, batch.recipientId, dispatch.started);

@@ -17,6 +17,7 @@ export interface ScheduleSessionHost {
 export interface ScheduleSessionOptions {
   supportsAt?: () => boolean;
   supportsAtReset?: () => boolean;
+  routingEntryBlocked?: () => boolean;
   captureRunCancellation?: () => CapturedScheduleCancellationAuthority;
   host: ScheduleSessionHost;
   scheduleService: ScheduleService;
@@ -28,6 +29,7 @@ export class ScheduleSession {
   private readonly scheduleService: ScheduleService;
   private readonly logger: pino.Logger;
   private readonly captureRunCancellation: ScheduleSessionOptions["captureRunCancellation"];
+  private readonly routingEntryBlocked: () => boolean;
   private readonly supportsAt: () => boolean;
   private readonly supportsAtReset: () => boolean;
 
@@ -36,6 +38,7 @@ export class ScheduleSession {
     this.scheduleService = options.scheduleService;
     this.logger = options.logger;
     this.captureRunCancellation = options.captureRunCancellation;
+    this.routingEntryBlocked = options.routingEntryBlocked ?? (() => true);
     this.supportsAt = options.supportsAt ?? (() => false);
     this.supportsAtReset = options.supportsAtReset ?? (() => options.supportsAt?.() === true);
   }
@@ -59,7 +62,7 @@ export class ScheduleSession {
     SessionOutboundMessage,
     { type: "schedule/list/response" }
   >["payload"]["schedules"][number] {
-    const { runs, ...summary } = schedule;
+    const { runs, routingEntryBlocked: _routingEntryBlocked, ...summary } = schedule;
     const last = runs[runs.length - 1];
     return last && isInterruptedScheduleRun(last)
       ? { ...summary, lastRunInterrupted: true }
@@ -111,6 +114,7 @@ export class ScheduleSession {
           ? { type: "agent" as const, agentId: request.target.agentId }
           : request.target;
       const schedule = await this.scheduleService.create({
+        routingEntryBlocked: this.routingEntryBlocked(),
         prompt: request.prompt,
         ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
         name: request.name,
@@ -314,17 +318,23 @@ export class ScheduleSession {
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
       if (request.cadence?.type === "atReset" && !this.supportsAtReset())
         throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
-      const schedule = await this.scheduleService.update({
-        id: request.scheduleId,
-        ...(request.name !== undefined ? { name: request.name } : {}),
-        ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
-        ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
-        ...(request.cadence !== undefined ? { cadence: request.cadence } : {}),
-        ...(request.newAgentConfig !== undefined ? { newAgentConfig: request.newAgentConfig } : {}),
-        ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
-        ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
-        ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
-      });
+      const routingEntryBlocked = this.routingEntryBlocked();
+      const schedule = await this.scheduleService.update(
+        {
+          id: request.scheduleId,
+          ...(request.name !== undefined ? { name: request.name } : {}),
+          ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
+          ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
+          ...(request.cadence !== undefined ? { cadence: request.cadence } : {}),
+          ...(request.newAgentConfig !== undefined
+            ? { newAgentConfig: request.newAgentConfig }
+            : {}),
+          ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
+          ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
+          ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
+        },
+        routingEntryBlocked,
+      );
       this.host.emit({
         type: "schedule/update/response",
         payload: {
