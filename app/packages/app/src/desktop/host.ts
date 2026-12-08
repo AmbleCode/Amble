@@ -9,6 +9,11 @@ import type {
 } from "@getpaseo/protocol/owner-lan";
 import type { Team, TeamBan, TeamInvitation, TeamMember } from "@getpaseo/protocol/team-access";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import type {
+  BrowserProxyEnsureInput,
+  BrowserProxyStatus,
+  BrowserProxyStatusSnapshot,
+} from "@getpaseo/protocol/browser-proxy-status";
 import { Platform } from "react-native";
 import type {
   PreviewLanConfiguration,
@@ -250,16 +255,9 @@ export type DesktopBrowserProxyTarget =
       minimumSecurityMode?: "protected";
     };
 
-export type DesktopBrowserProxyStatus = "idle" | "connecting" | "ready" | "reconnecting" | "error";
+export type DesktopBrowserProxyStatus = BrowserProxyStatus;
 
-export interface DesktopBrowserProxyStatusSnapshot {
-  serverId: string;
-  /** Host session partitions keyed by browser profile slug. */
-  profilePartitions: Record<string, string>;
-  status: DesktopBrowserProxyStatus;
-  error: string | null;
-  socksPort: number | null;
-}
+export type DesktopBrowserProxyStatusSnapshot = BrowserProxyStatusSnapshot;
 
 export interface DesktopBrowserProxyTicketRequestEvent {
   requestId: string;
@@ -341,12 +339,7 @@ export interface DesktopBrowserBridge {
   focus?: (browserId: string) => Promise<boolean>;
   openDevTools?: (browserId: string) => Promise<unknown>;
   clearProfile?: (legacyBrowserIds: string[], hostServerIds?: string[]) => Promise<void>;
-  ensureHostProxy?: (input: {
-    serverId: string;
-    target: HostTransportSpec;
-    profileSlug?: string;
-    forceReconnect?: boolean;
-  }) => Promise<DesktopBrowserProxyStatusSnapshot>;
+  ensureHostProxy?: (input: BrowserProxyEnsureInput) => Promise<DesktopBrowserProxyStatusSnapshot>;
   updateHostProxyTarget?: (input: { serverId: string; target: HostTransportSpec }) => Promise<void>;
   getHostProxyStatus?: (serverId: string) => Promise<DesktopBrowserProxyStatusSnapshot | null>;
   releaseHostProxy?: (serverId: string) => Promise<void>;

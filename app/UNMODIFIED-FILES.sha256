@@ -1555,7 +1555,6 @@ ad6f6ad90f8e2f7f0ddc28b558a7373b427dcff074e45dae8e02a8813101391b  app/packages/a
 17bd2ab6f47d75599d6ccc2221c3d783570fab33531b2c7c22821aece9fa5861  app/packages/app/src/desktop/browser/profiles.test.ts
 69ea36538a3dd9baf390bc94ec1d1f53a26e27d6dffb50e643c408b10da0654f  app/packages/app/src/desktop/browser/profiles.ts
 5aa9b2d38d08d16876cb24ba28cdd303f778eb7d0b9b720999274f4e67d66c90  app/packages/app/src/desktop/browser/proxy/index.ts
-daed33f6a402fd216397801561b84a92529021ec0cd1c26620c0a430fa72a5aa  app/packages/app/src/desktop/browser/proxy/internal/bridge.ts
 3f4c5deee64d8b2739f4eec7a694da4c62c6516521cddab4e6275f50e6777c87  app/packages/app/src/desktop/browser/proxy/internal/classify.ts
 dc02f8a22b7bcda8f5a76912ab8096bc14e37bf071a04f0ade6228daf05c79cd  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.test.ts
 058c873674356481c6a5cea2f1616b3e35409ac3c84852e099a0d462da13b635  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.ts
@@ -3154,10 +3153,7 @@ a78888dc945465f207ed4307d5c1f6e64da2410d0c897fb9af4aecde7a46fcfb  app/packages/d
 fa9c89652c95820f84120b19f55634c5a002078d4d8e6db6891de5f971e61f0c  app/packages/desktop/src/features/app-update-rollout.ts
 a123f77312085c56f7fa893a5e35fd9173e68a4dae6251747005a40daaa40c94  app/packages/desktop/src/features/app-update-version.test.ts
 0f1c3a95848a33e570fa687f642e663fd5f6cc8312574477a6f9fbc76813c8f0  app/packages/desktop/src/features/app-update-version.ts
-8edf989677594633dfbbeae3085d92c9f5606be30032092948998c46caa55b94  app/packages/desktop/src/features/browser-partition.test.ts
 20b9f2d3349fa7eeb6d2a57e8c873e5a7c3d647b49de78bcf0be4b95fcb579a6  app/packages/desktop/src/features/browser-profile-catalog.test.ts
-285bae8a99858b0b7e775385b1bef5bacc547a46c3b1242f45576e0b48282a90  app/packages/desktop/src/features/browser-proxy/internal/socket-owner.test.ts
-03447f2adf967096946916c30bccf6cbfa6677aa2074528b3893326e45470a1b  app/packages/desktop/src/features/browser-proxy/internal/socket-owner.ts
 2fe638178eedce040dfd8b8b4fc1ee38293da65147f85d89fa7ca2556e65f7e4  app/packages/desktop/src/features/browser-proxy/internal/socks5.test.ts
 30125073a5cb74fbd6a395de70e094baeba5a129ca9ccf7502646f0aee74c306  app/packages/desktop/src/features/browser-proxy/internal/socks5.ts
 cebc619cd3d65bc8c67a782323e962c324fbe26918b6d20ae3b29c550be8e1b8  app/packages/desktop/src/features/browser-proxy/internal/target.test.ts
