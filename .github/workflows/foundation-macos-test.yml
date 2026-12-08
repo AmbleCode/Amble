@@ -55,7 +55,7 @@ jobs:
     if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.budget_minutes != '90'
     runs-on: ${{ inputs.architecture == 'x64' && 'macos-15-intel' || 'macos-15' }}
     environment: ${{ inputs.signed && 'apple-signing' || '' }}
-    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || '90') }}
+    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || (inputs.architecture == 'x64' && '150' || '90')) }}
     defaults:
       run:
         shell: bash
