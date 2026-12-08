@@ -12,6 +12,7 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
   problem log, intents).
 - Native WatchConnectivity module: `packages/app/modules/amble-watch-companion/`.
 - Target generation: `packages/app/plugins/with-watch-companion.js`.
+- Launch with no screen: `packages/app/plugins/with-watch-launch.js`.
 
 ## What it does
 
@@ -54,6 +55,17 @@ failed, never as sent.
 
 A locked iPhone cannot read the pairing secrets, so it cannot open a new connection to a computer
 that needs them. Actions then work only while an existing connection is still open.
+
+## With Amble not running
+
+A message from the watch can launch the iPhone app with no screen. The native module takes the
+watch link at launch, holds the message, and asks the app delegate to start React Native; a screen
+opened later shows that same window. The checks above apply unchanged. A message Amble could not
+take within 20 seconds is answered as not delivered, so the draft stays ready to send.
+
+This has not been verified on a device. Apple does not say whether the watch can launch an app the
+person closed from the app switcher, and after a restart the iPhone is unreachable until it is
+unlocked once.
 
 ## Limits
 
