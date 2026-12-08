@@ -1429,7 +1429,15 @@ function SettingsSidebar({
         return <Text style={sidebarStyles.searchResultGlyph}>{"</>"}</Text>;
       }
       if (result.kind === "host") {
-        return <Server size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
+        return (
+          <HostStatusIcon
+            serverId={result.id}
+            size="md"
+            density
+            strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
+            backdrop={layout === "mobile" ? "surface1" : "surfaceSidebar"}
+          />
+        );
       }
       const item =
         result.kind === "app"
@@ -1439,7 +1447,7 @@ function SettingsSidebar({
       const Icon = item.icon;
       return <Icon size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
     },
-    [items, theme.colors.foregroundMuted, rt],
+    [items, layout, theme.colors.foregroundMuted, rt],
   );
 
   const renderAppButtons = (list: typeof items) =>
