@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   AGENT_MODE_ESCALATION_DENIED,
   assertAgentModeChangeAllowed,
+  callerCeiling,
+  requestedTier,
   type GuardModeState,
 } from "./index.js";
 
@@ -123,6 +125,22 @@ describe("agent mode escalation guard", () => {
   it("denies raising a target whose current mode is unknown when above the caller", () => {
     expect(attempt("bypassPermissions", state("default"), state(null))).toThrow(
       AGENT_MODE_ESCALATION_DENIED,
+    );
+  });
+});
+
+describe("declared dangerous permission tier", () => {
+  const modes = [{ id: "auto", colorTier: "moderate", permissionTier: "dangerous" }];
+
+  it("ranks a requested mode as acting freely whatever its colour says", () => {
+    expect(requestedTier("auto", modes)).toBe(1);
+    expect(requestedTier("auto", [{ id: "auto", colorTier: "moderate" }])).toBeGreaterThan(1);
+  });
+
+  it("does not raise what a caller in that mode may hand out", () => {
+    const caller = { provider: "plugin-provider", currentModeId: "auto" };
+    expect(callerCeiling({ ...caller, modes })).toBe(
+      callerCeiling({ ...caller, modes: [{ id: "auto", colorTier: "moderate" }] }),
     );
   });
 });

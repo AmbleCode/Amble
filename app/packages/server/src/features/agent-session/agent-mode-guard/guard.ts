@@ -28,6 +28,7 @@ export function actorForToolCaller(callerAgentId: string | undefined): ModeChang
 export interface GuardMode {
   id: string;
   colorTier?: string | undefined;
+  permissionTier?: string | undefined;
   isUnattended?: boolean | undefined;
 }
 
@@ -71,6 +72,8 @@ function tier(
   const fromIdOnly = modeRestrictiveness({ id: modeId });
   if (fromIdOnly !== null) signals.push(fromIdOnly);
   if (meta?.isUnattended === true) signals.push(1);
+  // A declared dangerous tier only ever tightens what may be requested; it grants no caller more.
+  if (pick === "permissive" && meta?.permissionTier === "dangerous") signals.push(1);
   if (signals.length === 0 && KNOWN_ASK_FIRST_IDS.has(modeId)) signals.push(3);
   if (signals.length === 0) return null;
   return pick === "permissive" ? Math.min(...signals) : Math.max(...signals);
