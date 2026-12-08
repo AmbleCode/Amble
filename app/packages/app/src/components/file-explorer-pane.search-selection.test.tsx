@@ -4,8 +4,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FileExplorerPane } from "./file-explorer-pane";
 
-const Passthrough = ({ children }: { children?: ReactNode }) => <>{children}</>;
-const Nothing = () => null;
+const Passthrough = vi.hoisted(
+  () =>
+    ({ children }: { children?: ReactNode }) =>
+      children ?? null,
+);
+const Nothing = vi.hoisted(() => () => null);
 
 const explorer = vi.hoisted(() => {
   const entry = (name: string) => ({ name, path: name, kind: "file", size: 1, modifiedAt: "now" });
@@ -13,14 +17,16 @@ const explorer = vi.hoisted(() => {
     [".", { path: ".", entries: [entry("a.ts"), entry("b.ts"), entry("c.ts")] }],
   ]);
   const session = {
-    fileExplorer: new Map([["workspace", { directories, isLoading: false }]]),
+    fileExplorer: new Map([
+      ["workspace", { directories, isLoading: false, history: [], currentPath: "." }],
+    ]),
     serverInfo: { features: {} },
   };
   return { state: { sessions: { host: session } } };
 });
 
 vi.mock("react-native", () => ({
-  View: React.forwardRef(({ children }: { children?: ReactNode }, _ref) => <>{children}</>),
+  View: React.forwardRef(({ children }: { children?: ReactNode }, _ref) => children ?? null),
   Text: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   Pressable: Passthrough,
   Keyboard: { dismiss: () => {} },
@@ -51,6 +57,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ refetch: () => {}, isFetching: false }),
 }));
 vi.mock("lucide-react-native", () => ({
+  Check: Nothing,
   ChevronDown: Nothing,
   Eye: Nothing,
   EyeOff: Nothing,
@@ -122,10 +129,9 @@ vi.mock("@/components/ui/context-menu", () => ({
 }));
 vi.mock("@/components/file-actions-menu", () => ({ FileActionsContextMenuContent: Nothing }));
 vi.mock("@/stores/session-store", () => ({
-  useSessionStore: Object.assign(
-    (select: (state: unknown) => unknown) => select(explorer.state),
-    { getState: () => explorer.state },
-  ),
+  useSessionStore: Object.assign((select: (state: unknown) => unknown) => select(explorer.state), {
+    getState: () => explorer.state,
+  }),
 }));
 vi.mock("@/stores/session-store-hooks", () => ({ useWorkspaceFields: () => null }));
 vi.mock("@/stores/panel-store", () => {
@@ -216,4 +222,17 @@ it("searches file contents and opens a result at its line", () => {
   expect(onOpenFile).toHaveBeenCalledWith("src/deep.ts", {
     location: { lineStart: 7, columnStart: 3 },
   });
+});
+
+it("picks several files and opens them together in tree order", () => {
+  mount();
+  fireEvent.click(screen.getByTestId("files-select-toggle"));
+  fireEvent.click(screen.getByTestId("file-explorer-row-2"));
+  fireEvent.click(screen.getByTestId("file-explorer-row-0"));
+  expect(onOpenFile).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId("files-open-selected"));
+  expect(onOpenFile.mock.calls).toEqual([
+    ["a.ts", { preview: false }],
+    ["c.ts", { preview: false }],
+  ]);
 });
