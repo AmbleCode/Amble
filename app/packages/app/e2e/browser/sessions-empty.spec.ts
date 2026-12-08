@@ -6,8 +6,7 @@ import { gotoAppShell } from "../support/helpers/app";
 import { buildCreateAgentPreferences, buildSeededHost } from "../support/helpers/daemon-registry";
 import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon";
 import { seedWorkspace } from "../support/helpers/seed-client";
-
-test.use({ e2eSidebarRows: ["history"] });
+import { seedSidebarRows } from "../support/helpers/sidebar-rows";
 
 test("Sessions shows an empty placeholder when the host has no history", async ({ page }) => {
   const serverId = `srv_sessions_empty_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
@@ -37,6 +36,7 @@ test("Sessions shows an empty placeholder when the host has no history", async (
       { seededHost: host, preferences: buildCreateAgentPreferences() },
     );
 
+    await seedSidebarRows(page.context(), ["history"]);
     await gotoAppShell(page);
     await openSessions(page);
     await expectSessionsEmptyState(page);

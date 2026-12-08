@@ -67,7 +67,7 @@ import {
   expectAssistantImageRendered,
 } from "../support/helpers/assistant-images";
 
-test.use({ e2eSidebarRows: ["history"] });
+baseTest.use({ e2eSidebarRows: ["history"] });
 
 const IMAGE = {
   name: "message-submission.png",
