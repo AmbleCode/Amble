@@ -792,6 +792,9 @@ export interface AccountBridge {
   teamsPeople?(
     input: import("@getpaseo/protocol/account-teams").PeopleRequest,
   ): Promise<import("@getpaseo/protocol/account-teams").PeopleResponse>;
+  organizations?(
+    input: import("@getpaseo/protocol/account-organizations").OrganizationRequest,
+  ): Promise<import("@getpaseo/protocol/account-organizations").OrganizationResponse>;
   request(input: AccountRequest): Promise<AccountStatus>;
   /**
    * Optional: the Electron main process exchanges a password credential with

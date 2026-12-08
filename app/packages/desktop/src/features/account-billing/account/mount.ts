@@ -9,6 +9,7 @@ import { createCloudWorkspacesTransport } from "@getpaseo/client/cloud-workspace
 import { resolveCloudControlOrigin } from "./cloud-control-origin.js";
 import { createAccountVerificationHandler } from "./verification-handler.js";
 import { createPeopleHandler } from "./teams-people-handler.js";
+import { createOrganizationHandler } from "./organization-handler.js";
 import { createConversationSharesHandler } from "./conversation-shares-handler.js";
 import { createConversationSharesTransport } from "@getpaseo/client/conversation-shares";
 import {
@@ -25,6 +26,7 @@ import path from "node:path";
 import {
   createSupabaseAuthClient,
   createPeopleTransport,
+  createOrganizationTransport,
   createAccountListSyncTransport,
   createAccountUsageTransport,
   createAccountVerificationTransport,
@@ -448,6 +450,15 @@ export function registerAccountIpc(
       exchange: deletionConfig ? createPeopleTransport(deletionConfig) : null,
     }),
   );
+  ipcMain.handle(
+    "lyre:account:organizations",
+    createOrganizationHandler({
+      trusted: isTrustedRequest,
+      identity: bindingAuthorization,
+      current: (identity) => controller.isBindingAuthorizationCurrent(identity),
+      exchange: deletionConfig ? createOrganizationTransport(deletionConfig) : null,
+    }),
+  );
   ipcMain.handle("lyre:account:password", async (event, input) => {
     const result = await passwordHandler(event, input);
     // A password sign-in is an account transition like any other: re-check the
@@ -567,6 +578,7 @@ export function registerAccountIpc(
     ipcMain.removeHandler("lyre:account:cloudWorkspaces");
     ipcMain.removeHandler("lyre:account:verificationRequired");
     ipcMain.removeHandler("lyre:account:teamsPeople");
+    ipcMain.removeHandler("lyre:account:organizations");
     ipcMain.removeHandler("lyre:account:conversationShares");
   });
   // Main-only bearer accessor for account-scoped owner admission. Remote-access
