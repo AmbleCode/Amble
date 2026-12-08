@@ -1,3 +1,4 @@
+import { CommandCenterProvider } from "@/command-center/provider";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -98,15 +99,17 @@ test("compact Bots navigation unmounts on widening and retains the conversation 
   try {
     await act(async () =>
       root.render(
-        <DotsWorkspace
-          snapshot={repository.getSnapshot()}
-          actions={actions}
-          retry={noAction}
-          copyBackup={noAction}
-          reloadSaved={noAction}
-          conversationKey="saved-chat"
-          conversation={conversationDraft}
-        />,
+        <CommandCenterProvider>
+          <DotsWorkspace
+            snapshot={repository.getSnapshot()}
+            actions={actions}
+            retry={noAction}
+            copyBackup={noAction}
+            reloadSaved={noAction}
+            conversationKey="saved-chat"
+            conversation={conversationDraft}
+          />
+        </CommandCenterProvider>,
       ),
     );
     await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
