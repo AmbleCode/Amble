@@ -108,7 +108,8 @@ const fixture = vi.hoisted(() => {
   return { clients, legacyLendingGet, refresh, setSelections, sourceEntries, state };
 });
 
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: Object.assign(
     (selector: (value: unknown) => unknown) =>
       selector({
