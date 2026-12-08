@@ -45,6 +45,7 @@ import {
   Container,
   PanelLeft,
   MessageSquare,
+  MessagesSquare,
   ChevronRight,
   Cpu,
   UserRound,
@@ -73,6 +74,7 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
+import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
 import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
@@ -271,6 +273,12 @@ const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
     Content: SidebarNavSection,
   },
   { id: "chat", labelKey: "settings.sections.chatAndPanes", icon: MessageSquare },
+  {
+    id: "shared-chats",
+    labelKey: "sharedChat.sectionTitle",
+    icon: MessagesSquare,
+    Content: SharedChatsSettingsSection,
+  },
   {
     id: "shortcuts",
     labelKey: "settings.sections.shortcuts",

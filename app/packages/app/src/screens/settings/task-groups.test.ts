@@ -104,6 +104,14 @@ describe("settings task groups", () => {
     expect(APP_RAIL_ORDER.indexOf("watch")).toBe(APP_RAIL_ORDER.indexOf("general") + 1);
   });
 
+  it("lists Shared chats on the device rail after Chat, never under a computer", () => {
+    expect(SETTINGS_SECTION_SLUGS).toContain("shared-chats");
+    expect(APP_RAIL_ORDER.indexOf("shared-chats")).toBe(APP_RAIL_ORDER.indexOf("chat") + 1);
+    expect(HOST_TASK_GROUPS.flatMap((group) => group.ids)).not.toContain("shared-chats");
+    expect((HOST_SECTION_SLUGS as readonly string[]).includes("shared-chats")).toBe(false);
+    expect(normalizeSettingsSectionSlug("shared-chats")).toBe("shared-chats");
+  });
+
   it("keeps the Marketplace slug routable but off the rail", () => {
     expect(SETTINGS_SECTION_SLUGS).toContain("marketplace");
     expect(APP_SCOPE_SLUGS).not.toContain("marketplace");
