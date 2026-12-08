@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { ScrollView } from "@/components/ui/scroll-view";
 
 /** A queued message's text: two lines, expanding in place when there is more to read. */
@@ -39,25 +40,27 @@ export function QueueMessageText({ text }: { text: string }): ReactElement {
   let surface: ReactNode = preview;
   if (open) {
     surface = (
-      <Pressable
+      <PressHighlight
         onPress={toggle}
+        highlightStyle={styles.pressed}
         accessibilityRole="button"
         accessibilityLabel={t("heldQueue.collapse")}
         accessibilityState={state}
       >
         <Text style={styles.collapse}>{t("heldQueue.collapse")}</Text>
-      </Pressable>
+      </PressHighlight>
     );
   } else if (expandable) {
     surface = (
-      <Pressable
+      <PressHighlight
         onPress={toggle}
+        highlightStyle={styles.pressed}
         accessibilityRole="button"
         accessibilityLabel={t("heldQueue.read")}
         accessibilityState={state}
       >
         {preview}
-      </Pressable>
+      </PressHighlight>
     );
   }
   return (
@@ -93,6 +96,7 @@ export function QueueMessageText({ text }: { text: string }): ReactElement {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  pressed: { backgroundColor: theme.colors.surface2 },
   container: { minWidth: 0 },
   collapse: { color: theme.colors.accent, fontSize: theme.fontSize.sm },
   measure: { position: "absolute", top: 0, left: 0, right: 0, opacity: 0 },

@@ -12,7 +12,6 @@ import {
 import { createMessageSubmissionWriter } from "@/composer/submission/writer";
 import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-store";
 import type { HeldPorts } from "./deliver";
-import { removedElsewhere } from "./persist";
 import { readDeviceName } from "./device-name";
 import { queuedDetails } from "./edit-place";
 import { removedElsewhere } from "./persist";

@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState, type ReactElement } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Image, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { useAgentQueue } from "@/agent-queue";
 import type { AttachmentMetadata } from "@/attachments/types";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { AttachmentThumbnail } from "@/components/attachment-pill";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { useQueuedImages } from "./previews";
@@ -50,18 +51,19 @@ function Thumbnail({
   const uri = source.type === "uri" ? source.uri : null;
   const image = useMemo(() => (uri ? { uri } : null), [uri]);
   return (
-    <Pressable
+    <PressHighlight
       accessibilityRole="button"
       accessibilityLabel={t("heldQueue.openImage")}
       onPress={handlePress}
       style={styles.frame}
+      highlightStyle={styles.pressed}
     >
       {source.type === "attachment" ? (
         <AttachmentThumbnail metadata={source.metadata} size={THUMBNAIL_SIZE} />
       ) : (
         <Image source={image!} style={styles.thumbnail} />
       )}
-    </Pressable>
+    </PressHighlight>
   );
 }
 
@@ -108,6 +110,7 @@ export function QueuedImages({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  pressed: { opacity: 0.7 },
   strip: { flexDirection: "row", gap: theme.spacing[1] },
   frame: { borderRadius: theme.borderRadius.md, overflow: "hidden" },
   thumbnail: { width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE },
