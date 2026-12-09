@@ -4928,8 +4928,7 @@ export class AgentManager {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: PersonSwitchOptions &
-      Pick<AgentReloadOptions, "routingEntryBlocked">,
+    admission?: PersonSwitchOptions & Pick<AgentReloadOptions, "routingEntryBlocked">,
   ): Promise<void> {
     return this.accountSwitch.continueOnRouting(agentId, start, admission);
   }

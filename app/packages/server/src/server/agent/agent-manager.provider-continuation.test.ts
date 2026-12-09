@@ -667,7 +667,9 @@ test("a chat cut off by a limit carries on by itself on the connection picked fo
   expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
   expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
   expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("Write the release notes.");
-  expect(await f.notices()).toContain("Continued on “Claude two”. Picking up the interrupted work.");
+  expect(await f.notices()).toContain(
+    "Continued on “Claude two”. Picking up the interrupted work.",
+  );
   // The person typed one message; neither the continuation nor the history became another.
   expect(
     (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),

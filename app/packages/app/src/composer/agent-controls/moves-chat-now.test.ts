@@ -8,7 +8,11 @@ describe("movesChatNow", () => {
     ["a chat whose last turn failed", failed, true],
     ["a finished chat", { ...failed, status: "idle" }, false],
     ["a running chat", { ...failed, status: "running" }, false],
-    ["Amble Routing, whatever the chat did", { ...failed, target: "amble-routing", status: "idle" }, true],
+    [
+      "Amble Routing, whatever the chat did",
+      { ...failed, target: "amble-routing", status: "idle" },
+      true,
+    ],
     ["the connection the chat is already on", { ...failed, target: "claude" }, false],
     ["a computer that cannot continue a chat", { ...failed, supported: false }, false],
   ])("%s", (_name, input, expected) => {
