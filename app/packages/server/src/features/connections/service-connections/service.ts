@@ -79,6 +79,8 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       displayName: service.displayName,
       category: service.category,
       authKind: "oauth" as const,
+      // The same lookup `read` uses, so the sheet cannot disagree with the read tool.
+      contentReadable: findContentAdapter(providerId) !== null,
     };
     try {
       const credential = store.read(providerId);
