@@ -6,6 +6,9 @@ import {
   DaemonClient,
   type DaemonTransport,
 } from "@getpaseo/client/internal/daemon-client";
+// The client loads this lazily on its first connection. Load it with the file, so a busy runner
+// does not count compiling it against the connection setup below.
+import "@getpaseo/protocol/validation/ws-outbound";
 import type { RepairGitState } from "./use-repair";
 import { useGitHubRepair, type GitHubFeedbackProps } from "./use-repair";
 import { actionableFeedback, repairScopeKey } from "./model";

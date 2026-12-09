@@ -117,6 +117,8 @@ test.each([
         admitLockedHostPrompt: vi.fn(),
         assertRemoteMessageAllowed: async () => {},
         remoteTurnRunOptions: () => ({}),
+        // The fixture sender is this computer's owner, so saved routing modes are not blocked.
+        isRoutingEntryOwner: () => true,
         // No Manager host is composed here, so ordinary sends need no Manager admission.
         managerHostContext: () => ({ delivery: { requestSignal: new AbortController().signal } }),
         remoteProviderInitializationAdmission: () => undefined,
