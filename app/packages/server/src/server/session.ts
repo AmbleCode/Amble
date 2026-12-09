@@ -1584,6 +1584,14 @@ export class Session {
     };
   }
 
+  /** A request carried on after a switch is held to what a message from this person would be. */
+  private cutOffTurnRunOptions(agentId: string): AgentRunOptions {
+    return {
+      ...this.remoteTurnRunOptions(agentId, !this.isRoutingEntryOwner()),
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
+    };
+  }
+
   /** Owner-only: this computer's own authority, plus the remote-access Models switch. */
   private createRemoteModelsSession(
     daemonConfigStore: SessionOptions["daemonConfigStore"],
@@ -2902,9 +2910,17 @@ export class Session {
           this.assertAgentProviderAllowed(agentId);
           return agentManager.setAgentModel(agentId, modelId, mutationOptions);
         },
+        chooseModel: (agentId, modelId, mutationOptions) => {
+          this.assertAgentProviderAllowed(agentId);
+          return agentManager.chooseAgentModel(agentId, modelId, {
+            ...mutationOptions,
+            resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
+          });
+        },
         switchDirectKey: (agentId, provider, modelId) => {
           this.assertRemoteProviderAllowed(provider);
           return agentManager.switchAgentDirectKey(agentId, provider, modelId, {
+            resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
             directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
             initializationAdmission: this.remoteProviderInitializationAdmission(),
           });
@@ -2916,6 +2932,7 @@ export class Session {
             if (!start) throw new AmbleRoutingCreationError();
             this.assertRemoteProviderAllowed(start.providerId);
             return agentManager.continueOnRouting(agentId, start, {
+              resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
               routingEntryBlocked: !this.isRoutingEntryOwner(),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(start.providerId),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
@@ -2926,6 +2943,7 @@ export class Session {
             agentId,
             { provider, model: modelId },
             {
+              resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             },

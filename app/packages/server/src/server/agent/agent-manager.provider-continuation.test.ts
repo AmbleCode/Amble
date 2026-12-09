@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   createAmbleRouting,
@@ -15,6 +15,7 @@ import { AgentStorage } from "./agent-storage.js";
 import type {
   AgentClient,
   AgentPersistenceHandle,
+  AgentPromptInput,
   AgentRunOptions,
   AgentSession,
   AgentSessionConfig,
@@ -69,6 +70,9 @@ async function fixture(
   const sessions: Session[] = [];
   let hold = false;
   let holdPermission = false;
+  /** What the next turns end with instead of finishing; null once usage is available. */
+  let limit: string | null = null;
+  const prompts: { provider: string; prompt: AgentPromptInput }[] = [];
   let sourceModesUnavailable = false;
 
   class Session implements AgentSession {
@@ -85,7 +89,8 @@ async function fixture(
     async run(): Promise<never> {
       throw new Error("Use manager");
     }
-    async startTurn() {
+    async startTurn(prompt: AgentPromptInput) {
+      prompts.push({ provider: this.provider, prompt });
       const turnId = (this.turnId = randomUUID());
       setTimeout(() => {
         this.emit({ type: "turn_started", provider: this.provider, turnId });
@@ -97,6 +102,18 @@ async function fixture(
               request: { id: "perm-1", provider: this.provider, kind: "tool", name: "Read file" },
               turnId,
             });
+          return;
+        }
+        if (limit) {
+          this.emit({
+            type: "timeline",
+            provider: this.provider,
+            turnId,
+            item: { type: "assistant_message", text: "Working on it." },
+          });
+          const error = limit;
+          limit = null;
+          this.emit({ type: "turn_failed", provider: this.provider, turnId, error });
           return;
         }
         if (options.failover && this.provider === "p0") {
@@ -304,6 +321,17 @@ async function fixture(
     closes,
     sessions,
     notices,
+    prompts,
+    /** The next turn fails like a spent usage window. */
+    hitLimit() {
+      limit = "You've hit your session limit.";
+    },
+    async sendIntoLimit(prompt = "First request") {
+      limit = "You've hit your session limit.";
+      await expect(
+        manager.runAgent(agent.id, prompt, { clientMessageId: randomUUID() }),
+      ).rejects.toThrow("session limit");
+    },
     live: () => manager.getAgent(agent.id),
     latest: () => sessions.at(-1),
     loseSourceModes() {
@@ -625,6 +653,98 @@ test("a chat already on Amble Routing is not moved onto it again", async () => {
   const start = f.manager.resolveRoutingStart("priority");
   await expect(f.manager.continueOnRouting(f.agent.id, start!)).rejects.toThrow(/SAME_PROVIDER/);
   expect(f.creates).toHaveLength(1);
+});
+
+const PICKED = { resumeCutOffTurn: {} };
+
+test("a chat cut off by a limit carries on by itself on the connection picked for it", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit("Write the release notes.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" }, PICKED);
+
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
+  expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("Write the release notes.");
+  expect(await f.notices()).toContain(
+    "Continued on “Claude two”. Picking up the interrupted work.",
+  );
+  // The person typed one message; neither the continuation nor the history became another.
+  expect(
+    (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),
+  ).toEqual([expect.objectContaining({ text: "Write the release notes." })]);
+});
+
+test("a finished chat moves without starting a turn, and the next message arrives alone", async () => {
+  const f = await fixture();
+  await f.send("First request");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await f.manager.waitForAgentRunStart(f.agent.id).catch(() => {});
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+  expect((await f.notices()).at(-1)).toBe("Continued on “Claude two”.");
+
+  await f.send("A new message for the new account");
+  // The history travels in the session instructions, never around the new message.
+  expect(f.prompts.at(-1)?.prompt).toBe("A new message for the new account");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("First request");
+});
+
+test("a switch nobody asked to resume leaves a cut off chat waiting", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" });
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test("a chat that cannot be given its history does not carry on without it", async () => {
+  const f = await fixture({ instructionDelivery: { p2: { status: "unsupported" } } });
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test.each([
+  {
+    surface: "saved connection switch",
+    move: (f: Awaited<ReturnType<typeof fixture>>) =>
+      f.manager.chooseAgentModel(f.agent.id, "m-other", PICKED),
+    provider: "p0",
+  },
+  {
+    surface: "Amble Routing",
+    move: (f: Awaited<ReturnType<typeof fixture>>) => {
+      const start = f.manager.resolveRoutingStart();
+      if (!start) throw new Error("No routing entry can run");
+      return f.manager.continueOnRouting(f.agent.id, start, PICKED);
+    },
+    provider: "p0",
+  },
+])("a cut off chat carries on after a change through $surface", async ({ surface, move }) => {
+  const f = await fixture({ routed: surface === "Amble Routing" });
+  if (surface === "Amble Routing") await f.manager.leaveRouting(f.agent.id);
+  await f.sendIntoLimit();
+
+  await move(f);
+
+  await expect.poll(() => f.prompts.length).toBe(2);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
+});
+
+test("choosing a model on a finished chat starts nothing", async () => {
+  const f = await fixture();
+  await f.send();
+
+  await f.manager.chooseAgentModel(f.agent.id, "m-other", PICKED);
+
+  expect(f.prompts).toHaveLength(1);
 });
 
 const ownerRoutingAdmission = { routingEntryBlocked: false };
@@ -1025,4 +1145,129 @@ test("an unrestricted bypass creator does not cap its routed child's failover", 
     provider: "p2",
     modeId: "bypassPermissions",
   });
+});
+
+test("a chat with an approval still waiting is not carried on", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+  f.live()!.pendingPermissions.set("waiting", {
+    id: "waiting",
+    provider: "p0",
+    name: "Bash",
+    kind: "tool",
+  });
+
+  await f.manager.chooseAgentModel(f.agent.id, "m-other", PICKED);
+
+  expect(f.prompts).toHaveLength(1);
+});
+
+test("two quick picks carry the cut off request on once", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+
+  await Promise.all([
+    f.manager.chooseAgentModel(f.agent.id, "m-other", PICKED),
+    f.manager.chooseAgentModel(f.agent.id, "m-third", PICKED),
+  ]);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts).toHaveLength(2);
+});
+
+test("the carried on turn is held to the picker's own access check", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+  const assertCanRun = vi.fn(() => {
+    throw new Error("This device may not use that connection.");
+  });
+
+  await f.manager.continueOnProvider(
+    f.agent.id,
+    { provider: "p2" },
+    { resumeCutOffTurn: { assertCanRun } },
+  );
+  await expect.poll(() => assertCanRun.mock.calls.length).toBeGreaterThan(0);
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test("a routing entry that loosens the permission mode waits for the person", async () => {
+  const f = await fixture({ currentMode: "default", modes: { p0: routingModes } });
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnRouting(
+    f.agent.id,
+    {
+      providerId: "p0",
+      modelId: "new-model",
+      modeId: "bypassPermissions",
+      strategy: "priority",
+      enrollment: { entryId: "e1", service: "codex", strategy: "priority" },
+    },
+    { ...ownerRoutingAdmission, ...PICKED },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.live()?.config.modeId).toBe("bypassPermissions");
+  expect(f.prompts).toHaveLength(1);
+  expect((await f.notices()).at(-1)).not.toContain("Picking up");
+});
+
+test("a request that was already carried on is not carried on again by a later move", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit("Publish the release.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await expect.poll(() => f.prompts.length).toBe(2);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  // The carried on turn asks the new session to check before repeating any finished step, and
+  // never replays the person's own message.
+  expect(f.prompts[1].prompt).toContain("check whether that step already happened");
+  expect(f.prompts[1].prompt).not.toContain("Publish the release.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p0" }, PICKED);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts).toHaveLength(2);
+});
+
+test("a chat whose reply finished is never carried on, even after an earlier failed switch", async () => {
+  const f = await fixture();
+  await f.send("Publish the release.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p0" }, PICKED);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test("the cut off request goes only to the connection the person picked", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
+  expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p2"]);
+});
+
+test("an access check that fails once the new connection is open stops the request there", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+  const assertCanRun = vi.fn(() => {
+    if (f.creates.length >= 2) throw new Error("This device may not use that connection.");
+  });
+
+  await f.manager.continueOnProvider(
+    f.agent.id,
+    { provider: "p2" },
+    { resumeCutOffTurn: { assertCanRun } },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
 });

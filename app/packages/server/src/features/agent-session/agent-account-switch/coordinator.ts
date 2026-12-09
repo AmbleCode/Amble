@@ -110,6 +110,7 @@ import {
   providerContinuationError,
   retainedAttachmentBlocks,
 } from "./types.js";
+import { lastTurnWasCutOff, SWITCH_CONTINUE_PROMPT } from "./interrupted-turn.js";
 
 /** The fields of a provider definition the account-switching code reads. */
 export interface AccountSwitchProviderDefinition {
@@ -221,7 +222,7 @@ export interface AccountSwitchHost {
   stripSteerOptions(options?: AgentSteerOptions): AgentRunOptions | undefined;
   trackBackgroundTask(task: Promise<void>): void;
   /** Runs one ordinary prompt on the agent, as if the person had sent it. */
-  continueAgent(agentId: string, prompt: string): Promise<void>;
+  continueAgent(agentId: string, prompt: string, options?: AgentRunOptions): Promise<void>;
   updateLabels(
     agentId: string,
     update: (labels: Readonly<Record<string, string>>) => Record<string, string>,
@@ -229,10 +230,27 @@ export interface AccountSwitchHost {
   writeLabels(agentId: string, patch: Record<string, string | null>): Promise<unknown>;
 }
 
+/** What a person's own choice of connection carries, besides the host's admission checks. */
+export type PersonSwitchOptions = Pick<
+  AgentReloadOptions,
+  "directKeyAdmission" | "initializationAdmission"
+> & {
+  /**
+   * Carry a cut off request on once the chat is on the new connection, as a turn with these
+   * checks: the ones a message from the same person would run with. Absent starts no turn.
+   */
+  resumeCutOffTurn?: AgentRunOptions;
+};
+
+const PICKING_UP = " Picking up the interrupted work.";
+
 const AUTONOMOUS_CONTINUE_PROMPT =
   "The previous account reached its limit while you were working. Continue the interrupted work.";
 
 export class AccountSwitchCoordinator {
+  /** Chats whose cut off request is being carried on right now. */
+  private readonly pickingUp = new Set<string>();
+
   /** Automatic account changes per chat across requests; in memory. */
   private readonly switchLoop = new SwitchLoopGuard(() => Date.now());
 
@@ -242,14 +260,35 @@ export class AccountSwitchCoordinator {
     agentId: string,
     provider: string,
     modelId: string,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    options?: PersonSwitchOptions,
   ): Promise<void> {
-    const previousProvider = this.host.requireAgent(agentId).provider;
+    const { resumeCutOffTurn, ...admission } = options ?? {};
+    const previous = this.host.requireAgent(agentId);
+    const previousProvider = previous.provider;
+    const previousModel = previous.runtimeInfo?.model ?? previous.config.model;
     const selectedModel = modelId.trim();
+    const changed =
+      previousProvider !== provider || Boolean(selectedModel && selectedModel !== previousModel);
+    await this.moveThenCarryOn(agentId, changed ? resumeCutOffTurn : undefined, (cutOff) =>
+      this.applyDirectKeySwitch(agentId, provider, selectedModel, previousProvider, {
+        admission,
+        cutOff,
+      }),
+    );
+  }
+
+  private async applyDirectKeySwitch(
+    agentId: string,
+    provider: string,
+    selectedModel: string,
+    previousProvider: string,
+    { admission, cutOff }: { admission: RoutingContinuationAdmission; cutOff: boolean },
+  ): Promise<boolean> {
+    const modeBefore = this.modeOf(agentId);
     // An explicit connection choice wins: the chat stops being routed and stays where it was put.
     await this.leaveRouting(agentId);
     // Manual switching retires the previous automatic continuation as before.
-    if (admission?.directKeyAdmission) this.retireAccountContinuation(agentId);
+    if (admission.directKeyAdmission) this.retireAccountContinuation(agentId);
     await this.host.reloadAgentSession(
       agentId,
       selectedModel ? { model: selectedModel } : undefined,
@@ -263,8 +302,9 @@ export class AccountSwitchCoordinator {
       await this.host.appendTimelineItem(agentId, {
         type: "notification",
         level: "info",
-        message: `Switched to “${this.connectionName(provider)}”.`,
+        message: `Switched to “${this.connectionName(provider)}”.${cutOff && !this.loosened(agentId, modeBefore) ? PICKING_UP : ""}`,
       });
+    return cutOff && !this.loosened(agentId, modeBefore);
   }
 
   /**
@@ -281,14 +321,35 @@ export class AccountSwitchCoordinator {
   async continueOnProvider(
     agentId: string,
     target: { provider: string; model?: string },
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    options?: PersonSwitchOptions,
   ): Promise<void> {
+    const { resumeCutOffTurn, ...admission } = options ?? {};
     const existing = this.host.requireSessionAgent(agentId);
     const { provider, safeMode } = await this.preflightProviderContinuation(
       existing,
       target.provider,
     );
     const model = target.model?.trim();
+    await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
+      this.applyProviderContinuation(agentId, { provider, safeMode, model, admission, cutOff }),
+    );
+  }
+
+  private async applyProviderContinuation(
+    agentId: string,
+    {
+      provider,
+      safeMode,
+      model,
+      admission,
+      cutOff,
+    }: Awaited<ReturnType<AccountSwitchCoordinator["preflightProviderContinuation"]>> & {
+      model: string | undefined;
+      admission: RoutingContinuationAdmission;
+      cutOff: boolean;
+    },
+  ): Promise<boolean> {
+    const modeBefore = this.modeOf(agentId);
     // An explicit provider choice wins: the chat stops being routed and stays where it was put.
     await this.leaveRouting(agentId);
     this.retireAccountContinuation(agentId);
@@ -307,17 +368,20 @@ export class AccountSwitchCoordinator {
     await this.host.autoRestart?.cancel(agentId);
     const delivery =
       this.host.requireSessionAgent(agentId).runtimeInfo?.extra?.["lyre.instructionDelivery"];
-    await this.host.appendTimelineItem(agentId, {
-      type: "notification",
-      level: "info",
-      message: `Continued on “${this.connectionName(provider)}”.`,
-    });
-    if (
+    const historyLost = Boolean(
       delivery &&
       typeof delivery === "object" &&
       "status" in delivery &&
-      delivery.status === "unsupported"
-    ) {
+      delivery.status === "unsupported",
+    );
+    // Without the history there is nothing to carry on from; the person has to say what to do.
+    const resume = cutOff && !historyLost && !this.loosened(agentId, modeBefore);
+    await this.host.appendTimelineItem(agentId, {
+      type: "notification",
+      level: "info",
+      message: `Continued on “${this.connectionName(provider)}”.${resume ? PICKING_UP : ""}`,
+    });
+    if (historyLost) {
       await this.host.appendTimelineItem(agentId, {
         type: "notification",
         level: "warning",
@@ -326,6 +390,7 @@ export class AccountSwitchCoordinator {
         )}” can't receive this chat's earlier messages, so it starts without them. The full history stays saved in this chat.`,
       });
     }
+    return resume;
   }
 
   /**
@@ -338,14 +403,27 @@ export class AccountSwitchCoordinator {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: RoutingContinuationAdmission,
+    options?: PersonSwitchOptions & RoutingContinuationAdmission,
   ): Promise<void> {
+    const { resumeCutOffTurn, ...admission } = options ?? {};
     const existing = this.host.requireSessionAgent(agentId);
     if (this.isRouted(agentId))
       throw providerContinuationError(
         "SAME_PROVIDER",
         "This conversation already uses Amble Routing.",
       );
+    await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
+      this.applyRoutingContinuation(existing, start, { admission, cutOff }),
+    );
+  }
+
+  private async applyRoutingContinuation(
+    existing: ActiveManagedAgent,
+    start: RoutingStart,
+    { admission, cutOff }: { admission: RoutingContinuationAdmission; cutOff: boolean },
+  ): Promise<boolean> {
+    const agentId = existing.id;
+    const modeBefore = this.modeOf(agentId);
     const owned =
       admission?.routingEntryBlocked !== true && this.host.mayApplyOwnedRoutingEntry(existing);
     const savedMode = owned ? start.modeId : undefined;
@@ -389,13 +467,89 @@ export class AccountSwitchCoordinator {
     await this.host.runLifecycleMutation(agentId, () =>
       this.host.writeLabels(agentId, routingCreationLabels({ entryId: start.enrollment.entryId })),
     );
+    const resume = cutOff && !this.loosened(agentId, modeBefore);
     await this.host.appendTimelineItem(agentId, {
       type: "notification",
       level: "info",
       message: `Continued on Amble Routing, starting with “${this.connectionName(
         start.providerId,
-      )}”.`,
+      )}”.${resume ? PICKING_UP : ""}`,
     });
+    return resume;
+  }
+
+  /**
+   * Whether the chat's last turn failed and still waits for someone to carry it on. A waiting
+   * approval or a running turn means there is nothing for the host to start.
+   */
+  async wasCutOff(agentId: string): Promise<boolean> {
+    const agent = this.host.getAgent(agentId);
+    if (!agent?.lastError || agent.pendingPermissions.size > 0) return false;
+    if (this.host.hasInFlightRun(agentId)) return false;
+    return lastTurnWasCutOff(agent.lastError, await this.host.getTimelineRows(agentId));
+  }
+
+  private modeOf(agentId: string): string | undefined {
+    const agent = this.host.getAgent(agentId);
+    return agent?.currentModeId ?? agent?.config.modeId ?? undefined;
+  }
+
+  /** Whether the move left the chat asking for less than before, or in a mode nobody can rank. */
+  private loosened(agentId: string, before: string | undefined): boolean {
+    const after = this.modeOf(agentId);
+    if (after === before) return false;
+    if (!after) return true;
+    const rank = modeRestrictiveness({ id: after });
+    return rank === null || rank < (before ? (modeRestrictiveness({ id: before }) ?? 3) : 3);
+  }
+
+  /**
+   * Runs a person's move and, when the chat was cut off, asks the connection it is now on to
+   * finish the request. The chat is claimed first, so two quick picks cannot send it twice.
+   * `move` answers whether to carry on.
+   */
+  async moveThenCarryOn(
+    agentId: string,
+    runOptions: AgentRunOptions | undefined,
+    move: (cutOff: boolean) => Promise<boolean>,
+  ): Promise<void> {
+    let claimed = false;
+    if (runOptions && !this.pickingUp.has(agentId) && (await this.wasCutOff(agentId))) {
+      claimed = !this.pickingUp.has(agentId);
+      if (claimed) this.pickingUp.add(agentId);
+    }
+    let carryOn = false;
+    try {
+      carryOn = (await move(claimed)) && claimed;
+    } finally {
+      if (claimed && !carryOn) this.pickingUp.delete(agentId);
+    }
+    if (carryOn) this.continueCutOffTurn(agentId, runOptions);
+  }
+
+  /**
+   * Nothing replays the person's message: the new session already holds the history. Any waiting
+   * automatic continuation is dropped first, so the request is not picked up a second time later.
+   * A failure there is an ordinary turn with its own switching and limit handling.
+   */
+  private continueCutOffTurn(agentId: string, runOptions: AgentRunOptions | undefined): void {
+    this.retireAccountContinuation(agentId);
+    const send = async () => {
+      await this.host.autoRestart?.cancel(agentId);
+      const agent = this.host.getAgent(agentId);
+      if (!agent || agent.pendingPermissions.size > 0 || this.host.hasInFlightRun(agentId)) return;
+      await this.host.continueAgent(agentId, SWITCH_CONTINUE_PROMPT, runOptions);
+    };
+    this.host.trackBackgroundTask(
+      send()
+        .catch((error) => {
+          this.host.logger.warn(
+            { agentId, ...keySwitchErrorDiagnostic(error) },
+            "agent.switch_continue_failed",
+          );
+        })
+        .finally(() => this.pickingUp.delete(agentId)),
+    );
   }
 
   private async forkOntoRoutingStart(

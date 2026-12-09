@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import {
   AUTOMATIC_KEY_SELECTION_LABEL,
   getAutomaticKeySelection,
@@ -68,6 +69,7 @@ import {
 } from "@/composer/agent-controls/utils";
 import {
   buildAgentModelSelectorProviders,
+  movesChatNow,
   useSelectProviderAndModel,
 } from "@/composer/agent-controls/use-continue-on-provider";
 import { useHostFeature } from "@/runtime/host-features";
@@ -402,6 +404,7 @@ function pickDesktopModel({
 
 type AgentControlsSlice = {
   provider: string;
+  status: string;
   cwd: string | null;
   runtimeModelId: string | null;
   model: string | null | undefined;
@@ -427,6 +430,7 @@ function selectAgentControlsSlice(
   }
   return {
     provider: currentAgent.provider,
+    status: currentAgent.status,
     // Host-written display label; the host's own storage decides whether the chat is routed.
     routed: currentAgent.labels?.["lyre.routing.enabled"] === "true",
     autoFailoverLabel: currentAgent.labels?.["lyre.keys.autoFailover"],
@@ -1510,8 +1514,34 @@ export const AgentControls = memo(function AgentControls({
     ],
   );
 
-  // A host without same-chat provider switching still moves a chat to another provider by
-  // continuing it there; the staged switch is the newer path and takes over when advertised.
+  const stageProviderSwitch = useCallback(
+    (nextProvider: string, modelId: string) => {
+      useStagedProviderSwitchStore.getState().stage(
+        serverId,
+        agentId,
+        buildStagedProviderSwitchDraft({
+          nextProvider,
+          modelId,
+          snapshotEntries,
+          providerPreferences: preferences.providerPreferences,
+        }),
+      );
+    },
+    [agentId, preferences.providerPreferences, serverId, snapshotEntries],
+  );
+  // A move the host refuses (no permission mode as strict, a chat that cannot load) can still be
+  // staged, where the person chooses the mode and the switch goes with their next message.
+  const stageAfterRefusedMove = useCallback(
+    (nextProvider: string, modelId: string) => {
+      if (supportsProviderSwitching && nextProvider !== LYRE_ROUTING_PROVIDER_ID)
+        stageProviderSwitch(nextProvider, modelId);
+    },
+    [stageProviderSwitch, supportsProviderSwitching],
+  );
+
+  // The host continues a chat on another provider for hosts without staged switching, for a chat
+  // whose last turn failed (it carries the work on there) and for Amble Routing. Otherwise the
+  // switch is staged and goes with the next message.
   const continueOnProvider = useSelectProviderAndModel({
     serverId,
     agentId,
@@ -1520,6 +1550,7 @@ export const AgentControls = memo(function AgentControls({
     agent,
     currentProvider: agentProvider,
     selectInPlace: handleSelectModel,
+    onMoveFailed: stageAfterRefusedMove,
   });
 
   const handleSelectProviderAndModel = useCallback(
@@ -1537,27 +1568,33 @@ export const AgentControls = memo(function AgentControls({
         }
         return;
       }
-      useStagedProviderSwitchStore.getState().stage(
-        serverId,
-        agentId,
-        buildStagedProviderSwitchDraft({
-          nextProvider,
-          modelId,
-          snapshotEntries,
-          providerPreferences: preferences.providerPreferences,
-        }),
-      );
+      if (
+        !isStagedProviderSwitchInFlight(serverId, agentId) &&
+        movesChatNow({
+          supported: continueSupported,
+          target: nextProvider,
+          current: agent?.provider,
+          status: agent?.status,
+        })
+      ) {
+        clearStagedProviderSwitch(serverId, agentId);
+        continueOnProvider(nextProvider, modelId);
+        return;
+      }
+      stageProviderSwitch(nextProvider, modelId);
     },
     [
       agent?.model,
+      agent?.provider,
       agent?.runtimeModelId,
+      agent?.status,
       agentId,
       agentProvider,
       applyLiveModel,
       continueOnProvider,
-      preferences.providerPreferences,
+      continueSupported,
       serverId,
-      snapshotEntries,
+      stageProviderSwitch,
       supportsProviderSwitching,
     ],
   );

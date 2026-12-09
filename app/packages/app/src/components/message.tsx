@@ -4,6 +4,7 @@ import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import type { ChatHistoryOpenRequest } from "@/chat-history/model";
+import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
 import { renderSentChatHistoryPill } from "@/features/conversations/chat-history-source";
 import type { AttachmentMetadata } from "@/attachments/types";
 import { renderSentFileAttachment } from "@/features/agent-session/agent-artifacts";
@@ -385,7 +386,7 @@ export const UserMessage = memo(function UserMessage({
   messageId,
   message,
   images = [],
-  attachments = [],
+  attachments: storedAttachments = [],
   onOpenWorkspaceFile,
   chatHistoryMessageKey,
   onOpenChatHistory,
@@ -413,6 +414,8 @@ export const UserMessage = memo(function UserMessage({
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
   const hasText = taskPrompt.text.trim().length > 0;
   const hasImages = images.length > 0;
+  // Chats switched before the host stopped storing the handoff still carry it on a message.
+  const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
   const hasAttachments = attachments.length > 0;
   const showTrailingRow = !isPending && hasText && (revealsWithoutHover || isHovered);
   const formattedTimestamp = useMemo(
