@@ -4,6 +4,7 @@ const { loadAsync } = vi.hoisted(() => ({ loadAsync: vi.fn() }));
 
 vi.mock("expo-image", () => ({ Image: { loadAsync } }));
 
+// @ts-expect-error The explicit extension picks the native reader; the plain path resolves to the web one here.
 import { measureImage } from "./image-size.ts";
 
 describe("measureImage", () => {
