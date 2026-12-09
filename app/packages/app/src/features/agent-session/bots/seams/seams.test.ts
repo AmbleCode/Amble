@@ -883,10 +883,15 @@ describe("freshness", () => {
     await expect(writeRoster({ version: 1, pinned: [""], hidden: [] })).rejects.toThrow();
   });
 
-  it("keep the layout choice under its own key, the current layout unless one is saved", async () => {
-    expect(parseUi(null)).toEqual({ version: 1, layout: "current" });
-    expect(parseUi("not json")).toEqual({ version: 1, layout: "current" });
+  it("keep the layout choice under its own key, the new layout unless one is saved", async () => {
+    expect(parseUi(null)).toEqual({ version: 1, layout: "next" });
+    expect(parseUi("not json")).toEqual({ version: 1, layout: "next" });
     expect(parseUi(JSON.stringify({ version: 1, layout: "sideways" }))).toEqual({
+      version: 1,
+      layout: "next",
+    });
+    // A layout this device saved still wins over the default.
+    expect(parseUi(JSON.stringify({ version: 1, layout: "current" }))).toEqual({
       version: 1,
       layout: "current",
     });
