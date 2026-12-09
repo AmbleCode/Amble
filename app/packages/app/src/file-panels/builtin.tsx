@@ -8,6 +8,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
 import { FileReaderPane } from "@/features/file-previews/file-readers";
 import { SpreadsheetFilePane } from "@/features/file-previews/spreadsheet-preview";
+import { MarkdownPreviewFind } from "./markdown-preview/find";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
@@ -36,20 +37,22 @@ function MarkdownPreview({ text, params, workspaceId, host }: TextFilePreviewPro
   const [rendered, setRendered] = useState(false);
   const handleLayout = useCallback(() => setRendered(true), []);
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator>
-        <View onLayout={handleLayout}>
-          <FileMarkdownPreview
-            source={text}
-            filePath={params.path}
-            workspaceRoot={workspaceRoot ?? ""}
-            client={client}
-            serverId={host.id}
-          />
-        </View>
-      </ScrollView>
-      {rendered ? null : <FilePanelLoading />}
-    </View>
+    <MarkdownPreviewFind>
+      <View style={styles.container}>
+        <ScrollView style={styles.container} showsVerticalScrollIndicator>
+          <View onLayout={handleLayout}>
+            <FileMarkdownPreview
+              source={text}
+              filePath={params.path}
+              workspaceRoot={workspaceRoot ?? ""}
+              client={client}
+              serverId={host.id}
+            />
+          </View>
+        </ScrollView>
+        {rendered ? null : <FilePanelLoading />}
+      </View>
+    </MarkdownPreviewFind>
   );
 }
 
