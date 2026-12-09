@@ -414,6 +414,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/welcome-screen.tsx`
 - `packages/app/src/components/workspace-hover-card.tsx`
 - `packages/app/src/components/workspace-setup-dialog.tsx`
+- `packages/app/src/components/zoomable-viewport/image-size.ts`
 - `packages/app/src/components/zoomable-viewport/image.tsx`
 - `packages/app/src/composer/actions.test.ts`
 - `packages/app/src/composer/actions.ts`
