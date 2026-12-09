@@ -1466,6 +1466,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-registry.test.ts`
 - `packages/server/src/server/agent/provider-registry.ts`
 - `packages/server/src/server/agent/provider-runtime.ts`
+- `packages/server/src/server/agent/provider-snapshot-manager.background-refresh.test.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.test.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.ts`
 - `packages/server/src/server/agent/provider-subagents/store.ts`
@@ -1667,6 +1668,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/logger.ts`
 - `packages/server/src/server/loopback-agent-endpoint.test.ts`
 - `packages/server/src/server/loopback-agent-endpoint.ts`
+- `packages/server/src/server/managed-processes/managed-processes.ts`
 - `packages/server/src/server/message-receipts/index.ts`
 - `packages/server/src/server/network-tunnel/index.ts`
 - `packages/server/src/server/network-tunnel/internal/destination-policy.ts`

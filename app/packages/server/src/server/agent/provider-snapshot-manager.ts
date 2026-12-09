@@ -544,9 +544,27 @@ export class ProviderSnapshotManager {
       Promise.allSettled(
         cwds
           .filter((cwd) => cwd !== homeCwd)
-          .map((cwd) => this.warmUp(createWorkspaceSnapshotTarget(cwd), providers)),
+          .map((cwd) => {
+            const due =
+              reason === "background" ? this.providersSharingCatalog(cwd, providers) : providers;
+            return due.length ? this.warmUp(createWorkspaceSnapshotTarget(cwd), due) : undefined;
+          }),
       ),
     );
+  }
+
+  /**
+   * The providers whose catalogue for this directory is one they also share elsewhere. A timer
+   * must not probe the others: asking OpenCode about a directory starts that directory's MCP
+   * tool servers, and asking every 30 minutes kept them all running. Their catalogue is already
+   * marked stale, so the next read of the directory refreshes it.
+   */
+  private providersSharingCatalog(cwd: string, providers: AgentProvider[]): AgentProvider[] {
+    const bindings = this.targets.get(cwd)?.bindings;
+    return providers.filter((provider) => {
+      const key = bindings?.get(provider)?.key;
+      return key !== undefined && key !== targetCatalogKey(cwd);
+    });
   }
 
   /**
