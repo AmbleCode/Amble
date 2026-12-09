@@ -484,10 +484,16 @@ export const ja: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "非表示にできる Bot は {0} 個までです。",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "コンピュータの応答: {0}。再試行する前にこのルーティンの実行履歴を確認してください。",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "Amble では、この画面からスキルやアプリをオフにできません。",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "Amble では、この画面からスキルやアプリをオンにできません。",
+  "Switching an app on from this screen is not available in Amble.":
+    "Amble では、この画面からアプリをオンにすることはできません。",
+  "Switching an app off from this screen is not available in Amble.":
+    "Amble では、この画面からアプリをオフにすることはできません。",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "このボットには、このコンピュータ上のチャットがまだありません。スキルを選ぶには、チャットを始めてください。",
+  "The skill could not be switched.": "このスキルを切り替えられませんでした。",
+  "This computer could not say which skills are on.":
+    "このコンピュータは、どのスキルがオンか答えられませんでした。",
+  "This Bot is already without it.": "このボットは、すでにそれを使っていません。",
   "Sending a message to a team from this screen is not available in Amble.":
     "Amble では、この画面からチームにメッセージを送れません。",
   "Pausing one Bot is not available in Amble.": "Amble では、Bot を個別に一時停止できません。",

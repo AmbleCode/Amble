@@ -39,6 +39,7 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
+import { FileBotsSkillGrantsPersistence } from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
@@ -619,6 +620,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     skills: orchestrationSkills,
+    skillGrants: new FileBotsSkillGrantsPersistence(
+      path.join(config.paseoHome, "bot", "skill-grants"),
+    ),
     readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);
@@ -676,6 +680,18 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       authorizeAgent: botsPagesHost.authorizeAgent,
     }),
     learning: botsLearning,
+    grantedSkills: async (agentId) => {
+      const authorize = () => botsPagesHost.authorizeAgent(agentId);
+      return botsKnowledgeHost.service.readGrantedSkills(
+        {
+          ownerId: "owner",
+          actor: "owner",
+          authorize,
+          authorizeAgent: botsPagesHost.authorizeAgent,
+        },
+        agentId,
+      );
+    },
     appendContext: (prompt, context) =>
       typeof prompt === "string"
         ? `${prompt}\n\n${context}`

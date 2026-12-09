@@ -484,10 +484,16 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "No máximo {0} Bots podem ser ocultados.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "O computador respondeu: {0}. Confira as execuções desta rotina antes de tentar novamente.",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "O Amble não permite desativar uma habilidade ou um app nesta tela.",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "O Amble não permite ativar uma habilidade ou um app nesta tela.",
+  "Switching an app on from this screen is not available in Amble.":
+    "O Amble não permite ativar um app nesta tela.",
+  "Switching an app off from this screen is not available in Amble.":
+    "O Amble não permite desativar um app nesta tela.",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "Este Bot ainda não tem uma conversa neste computador. Inicie uma para escolher as habilidades dele.",
+  "The skill could not be switched.": "Não foi possível alterar esta habilidade.",
+  "This computer could not say which skills are on.":
+    "Este computador não conseguiu dizer quais habilidades estão ativadas.",
+  "This Bot is already without it.": "Este Bot já está sem ela.",
   "Sending a message to a team from this screen is not available in Amble.":
     "O Amble não permite enviar mensagem a uma equipe nesta tela.",
   "Pausing one Bot is not available in Amble.": "O Amble não permite pausar um único Bot.",

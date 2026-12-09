@@ -487,10 +487,16 @@ export const uk: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "Приховати можна не більше {0} ботів.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "Комп'ютер відповів: {0}. Перевірте запуски цього завдання перед повторною спробою.",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "В Amble не можна вимкнути навичку або застосунок із цього екрана.",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "В Amble не можна ввімкнути навичку або застосунок із цього екрана.",
+  "Switching an app on from this screen is not available in Amble.":
+    "Amble не дозволяє вмикати застосунок на цьому екрані.",
+  "Switching an app off from this screen is not available in Amble.":
+    "Amble не дозволяє вимикати застосунок на цьому екрані.",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "У цього бота ще немає чату на цьому комп'ютері. Почніть чат, щоб вибрати його навички.",
+  "The skill could not be switched.": "Не вдалося перемкнути цю навичку.",
+  "This computer could not say which skills are on.":
+    "Цей комп'ютер не зміг сказати, які навички ввімкнено.",
+  "This Bot is already without it.": "У цього бота цього вже немає.",
   "Sending a message to a team from this screen is not available in Amble.":
     "В Amble не можна надіслати повідомлення команді з цього екрана.",
   "Pausing one Bot is not available in Amble.": "В Amble не можна призупинити окремого Bot.",

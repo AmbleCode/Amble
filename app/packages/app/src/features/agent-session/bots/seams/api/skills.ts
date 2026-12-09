@@ -2,7 +2,8 @@
 // newest bound chat's agent; this lists every Bot's, one entry per skill with the Bots that offer
 // it. Reading one asks the host for its text.
 //
-// SKILLS ARE READ HERE AND NEVER WRITTEN. A skill changes what a Bot does, so it changes only when
+// SKILLS ARE READ HERE AND THEIR TEXT IS NEVER WRITTEN. Which skills a Bot may use is a separate
+// switch the computer keeps (see bot-grants.ts). A skill changes what a Bot does, so it changes only when
 // a Bot proposes it and the person decides (the learning review in Bot knowledge, then the skill
 // catalog's own reviewed apply). Every write a shared screen can ask for is refused below, and
 // nothing in this module sends a request that changes a skill, a proposal or a memory.

@@ -465,10 +465,15 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "最多可隐藏 {0} 个 Bot。",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "电脑返回：{0}。请先查看此例行任务的运行记录再重试。",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "Amble 不支持在此界面关闭技能或应用。",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "Amble 不支持在此界面开启技能或应用。",
+  "Switching an app on from this screen is not available in Amble.":
+    "Amble 不支持在此界面启用应用。",
+  "Switching an app off from this screen is not available in Amble.":
+    "Amble 不支持在此界面停用应用。",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "此 Bot 在这台电脑上还没有聊天。先开始一个聊天，再选择它的技能。",
+  "The skill could not be switched.": "无法切换此技能。",
+  "This computer could not say which skills are on.": "这台电脑未能说明哪些技能已开启。",
+  "This Bot is already without it.": "此 Bot 已经没有它了。",
   "Sending a message to a team from this screen is not available in Amble.":
     "Amble 不支持在此界面向团队发送消息。",
   "Pausing one Bot is not available in Amble.": "Amble 不支持单独暂停某个 Bot。",

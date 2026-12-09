@@ -490,10 +490,16 @@ export const fr: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "Vous pouvez masquer au maximum {0} Bots.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "L'ordinateur a répondu : {0}. Vérifiez les exécutions de cette routine avant de réessayer.",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "Amble ne permet pas de désactiver une compétence ou une application depuis cet écran.",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "Amble ne permet pas d'activer une compétence ou une application depuis cet écran.",
+  "Switching an app on from this screen is not available in Amble.":
+    "Amble ne permet pas d'activer une application depuis cet écran.",
+  "Switching an app off from this screen is not available in Amble.":
+    "Amble ne permet pas de désactiver une application depuis cet écran.",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "Ce Bot n'a pas encore de discussion sur cet ordinateur. Lancez-en une pour choisir ses compétences.",
+  "The skill could not be switched.": "Impossible de changer cette compétence.",
+  "This computer could not say which skills are on.":
+    "Cet ordinateur n'a pas pu dire quelles compétences sont activées.",
+  "This Bot is already without it.": "Ce Bot n'en dispose déjà plus.",
   "Sending a message to a team from this screen is not available in Amble.":
     "Amble ne permet pas d'envoyer un message à une équipe depuis cet écran.",
   "Pausing one Bot is not available in Amble.":

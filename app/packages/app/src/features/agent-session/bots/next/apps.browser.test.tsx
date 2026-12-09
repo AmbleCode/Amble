@@ -1,6 +1,6 @@
 // Apps in the new Bots layout: what one Bot can use. The connections the computer lists are shown
 // with where each stands for the Bot (the narrowest of the computer's switch and mode and the
-// Bot's own), the Bot's skills are shown and not switched, and nothing here changes a connection:
+// Bot's own), the Bot's skills are shown and switched through the computer, and nothing here changes a connection:
 // the only request sent to the host's connection settings is the read. Where connections are changed
 // (the Bot's settings, the current layout's tool review) is one press away.
 import React, { act } from "react";
@@ -220,16 +220,21 @@ function connectionWrites(): string[] {
     .map(([, request]) => String(request.action))
     .filter((action) => action !== "access_read");
 }
-/** Anything sent that would change a skill. */
+/** Anything sent that would change a skill or its switch. */
 function skillWrites(): string[] {
   return sent
     .filter(([method]) => method === "botKnowledge")
     .map(([, request]) => String(request.action))
-    .filter((action) => !["snapshot", "list_skills", "read_skill"].includes(action));
+    .filter(
+      (action) => !["snapshot", "list_skills", "read_skill", "list_skill_grants"].includes(action),
+    );
 }
+/** Skills switched on for the Writer, as the computer keeps them. */
+const switchedOn = new Set<string>();
 
 beforeEach(() => {
   sent = [];
+  switchedOn.clear();
   hostMode = "allowed";
   features = { botKnowledge: true, botAccess: true };
   openInCurrent.mockReset();
@@ -261,6 +266,18 @@ beforeEach(() => {
           type: "skills",
           skills: [{ id: "weekly-recap", name: "Weekly recap", revision: DIGEST }],
         };
+      if (request.action === "list_skill_grants" || request.action === "set_skill_grant") {
+        if (request.action === "set_skill_grant") {
+          if (request.enabled) switchedOn.add(String(request.skillId));
+          else switchedOn.delete(String(request.skillId));
+        }
+        return {
+          type: "skill-grants",
+          skills: [
+            { id: "weekly-recap", name: "Weekly recap", enabled: switchedOn.has("weekly-recap") },
+          ],
+        };
+      }
       return { type: "snapshot" };
     },
     scheduleList: async () => ({ schedules: [], error: null }),
@@ -381,11 +398,18 @@ describe("the Apps place", () => {
     expect(connectionWrites()).toEqual([]);
   });
 
-  it("does not switch a skill on or off from here, and tells the person", async () => {
+  it("starts with every skill off, and switches one on and off through the computer", async () => {
     await openApps();
-    await page.getByRole("switch", { name: "Use Weekly recap" }).click();
-    await expect.element(page.getByText(/not available in Amble/u)).toBeVisible();
-    expect(skillWrites()).toEqual([]);
+    const toggle = page.getByRole("switch", { name: "Use Weekly recap" });
+    await expect.element(toggle).not.toBeChecked();
+    await toggle.click();
+    await expect.element(toggle).toBeChecked();
+    expect(skillWrites()).toEqual(["set_skill_grant"]);
+    expect([...switchedOn]).toEqual(["weekly-recap"]);
+    await toggle.click();
+    await expect.element(toggle).not.toBeChecked();
+    expect(skillWrites()).toEqual(["set_skill_grant", "set_skill_grant"]);
+    expect([...switchedOn]).toEqual([]);
     expect(connectionWrites()).toEqual([]);
   });
 

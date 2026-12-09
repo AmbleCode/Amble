@@ -472,10 +472,16 @@ export const ar: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "يمكن إخفاء {0} من الـ Bots كحد أقصى.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "أجاب الحاسوب: {0}. تحقّق من مرات تشغيل هذا الروتين قبل إعادة المحاولة.",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "لا يمكن في Amble إيقاف مهارة أو تطبيق من هذه الشاشة.",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "لا يمكن في Amble تشغيل مهارة أو تطبيق من هذه الشاشة.",
+  "Switching an app on from this screen is not available in Amble.":
+    "لا يتيح Amble تشغيل تطبيق من هذه الشاشة.",
+  "Switching an app off from this screen is not available in Amble.":
+    "لا يتيح Amble إيقاف تطبيق من هذه الشاشة.",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "ليس لهذا البوت محادثة على هذا الكمبيوتر بعد. ابدأ محادثة لاختيار مهاراته.",
+  "The skill could not be switched.": "تعذّر تبديل هذه المهارة.",
+  "This computer could not say which skills are on.":
+    "تعذّر على هذا الكمبيوتر تحديد المهارات المفعّلة.",
+  "This Bot is already without it.": "هذا البوت بلا هذه المهارة بالفعل.",
   "Sending a message to a team from this screen is not available in Amble.":
     "لا يمكن في Amble إرسال رسالة إلى فريق من هذه الشاشة.",
   "Pausing one Bot is not available in Amble.": "لا يمكن في Amble إيقاف Bot واحد مؤقتاً.",

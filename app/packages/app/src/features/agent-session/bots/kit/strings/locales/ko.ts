@@ -478,10 +478,16 @@ export const ko: Readonly<Record<Source, string>> = {
   "At most {0} Bots can be hidden.": "Bot은 최대 {0}개까지 숨길 수 있습니다.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "컴퓨터 응답: {0}. 다시 시도하기 전에 이 루틴의 실행 기록을 확인하세요.",
-  "Switching a skill or an app off from this screen is not available in Amble.":
-    "Amble에서는 이 화면에서 스킬이나 앱을 끌 수 없습니다.",
-  "Switching a skill or an app on from this screen is not available in Amble.":
-    "Amble에서는 이 화면에서 스킬이나 앱을 켤 수 없습니다.",
+  "Switching an app on from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 앱을 켤 수 없습니다.",
+  "Switching an app off from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 앱을 끌 수 없습니다.",
+  "This Bot has no chat on this computer yet. Start one to choose its skills.":
+    "이 봇은 이 컴퓨터에 아직 채팅이 없습니다. 스킬을 고르려면 채팅을 시작하세요.",
+  "The skill could not be switched.": "이 스킬을 전환하지 못했습니다.",
+  "This computer could not say which skills are on.":
+    "이 컴퓨터가 어떤 스킬이 켜져 있는지 알려 주지 못했습니다.",
+  "This Bot is already without it.": "이 봇은 이미 그것을 사용하지 않습니다.",
   "Sending a message to a team from this screen is not available in Amble.":
     "Amble에서는 이 화면에서 팀에 메시지를 보낼 수 없습니다.",
   "Pausing one Bot is not available in Amble.": "Amble에서는 Bot 하나만 일시중지할 수 없습니다.",
