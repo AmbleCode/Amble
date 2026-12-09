@@ -345,6 +345,8 @@ interface WebSocketServerConfig {
   computerUse?: ComputerUseService;
   /** ADR-0361: chat reactions, for `agent.reactions.*`. */
   messageReactions?: import("../features/agent-session/message-reactions/index.js").MessageReactionsService;
+  /** The per-chat artifact record, for `agent.artifacts.*`. */
+  chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
   /** Live direct routes disclosed inside authenticated server_info only. */
   authenticatedRoutes?: () => OwnerRoutes;
   /** Counts of corrupt store files moved aside; shown to managing sessions only. */
@@ -868,6 +870,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly webAccess: WebAccessService | undefined;
   private readonly computerUse: ComputerUseService | undefined;
   private readonly messageReactions: WebSocketServerConfig["messageReactions"];
+  private readonly chatArtifacts: WebSocketServerConfig["chatArtifacts"];
   private readonly authenticatedRoutes: (() => OwnerRoutes) | undefined;
   private readonly recoveredDatabase: RecoveredDatabaseNotice | undefined;
   private readonly storageDiagnostics:
@@ -1051,6 +1054,7 @@ export class VoiceAssistantWebSocketServer {
     this.webAccess = wsConfig.webAccess;
     this.computerUse = wsConfig.computerUse;
     this.messageReactions = wsConfig.messageReactions;
+    this.chatArtifacts = wsConfig.chatArtifacts;
     this.authenticatedRoutes = wsConfig.authenticatedRoutes;
     this.storageDiagnostics = wsConfig.storageDiagnostics;
     this.recoveredDatabase = wsConfig.recoveredDatabase;
@@ -2920,6 +2924,7 @@ export class VoiceAssistantWebSocketServer {
       browserToolsBroker: this.browserToolsBroker,
       computerUse: this.computerUse,
       messageReactions: this.messageReactions,
+      chatArtifacts: this.chatArtifacts,
       clientId: options.clientId,
       appVersion: options.appVersion,
       clientCapabilities: options.clientCapabilities,
@@ -3618,6 +3623,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.computerUse ? { computerControlStop: true } : {}),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3.
         ...(this.messageReactions ? { messageReactions: true } : {}),
+        // COMPAT(chatArtifacts): added in Amble 0.2.5.
+        ...(this.chatArtifacts ? { chatArtifacts: true } : {}),
         // COMPAT(relayProtectedSecurity): added in v0.13.0, remove gate after 2027-04-21.
         relayProtectedSecurity: true,
         ...this.olderRelayDeviceFeatures(session),

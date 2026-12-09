@@ -671,6 +671,7 @@ import {
 } from "../features/agent-session/safe-rewind/index.js";
 import { ComputerControlSession } from "../features/safety/computer-use/index.js";
 import { MessageReactionsSession } from "../features/agent-session/message-reactions/index.js";
+import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
 import { resolveCreatedAgentDirectory } from "./session/workspace-provisioning/agent-directory.js";
 
@@ -1087,6 +1088,8 @@ export interface SessionOptions {
   accountTransferTransport?: (source: object) => "local" | "relay" | null;
   /** ADR-0361: chat reactions, for `agent.reactions.*`. */
   messageReactions?: import("../features/agent-session/message-reactions/index.js").MessageReactionsService;
+  /** The per-chat artifact record, for `agent.artifacts.*`. */
+  chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
   /** Host-owned desktop control, for `computer.control.*`. */
   computerUse?: import("../features/safety/computer-use/index.js").ComputerUseService;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -2037,6 +2040,7 @@ export class Session {
   private readonly backgroundProcessSession: BackgroundProcessSession;
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
+  private readonly chatArtifactsSession: ChatArtifactsSession;
   private readonly sidebarSync: SessionOptions["sidebarSync"];
   private readonly ownerAccountTransferHost?: OwnerAccountTransferHost;
   private readonly providerInstallation?: HostProviderInstallation;
@@ -2369,6 +2373,12 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: async (agentId) =>
         !!agentManager.getAgent(agentId) || !!(await agentStorage.get(agentId)),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.chatArtifactsSession = new ChatArtifactsSession({
+      service: options.chatArtifacts,
+      canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
+      canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.connectedCliSession = new ConnectedCliSession({
@@ -5018,6 +5028,7 @@ export class Session {
       this.dispatchAgentRewindMessage(msg, source) ??
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
+      this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
       this.dispatchAgentTimelineMessage(msg, source)
     );

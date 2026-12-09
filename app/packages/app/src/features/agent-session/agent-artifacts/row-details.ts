@@ -32,7 +32,9 @@ function typeLabel(item: AgentArtifactItem): string | null {
 /** Type, size and time, from what the conversation already carries. Unknown parts are left out. */
 export function artifactDetails(item: AgentArtifactItem, now: Date = new Date()): string {
   const byteSize = item.kind === "screenshot" ? item.metadata?.byteSize : item.byteSize;
+  const unavailable = item.kind !== "screenshot" && item.unavailable === true;
   return [
+    unavailable ? "No longer available" : null,
     typeLabel(item),
     formatByteSize(byteSize ?? undefined),
     item.capturedAt ? formatMessageTimestamp(new Date(item.capturedAt), now) : null,

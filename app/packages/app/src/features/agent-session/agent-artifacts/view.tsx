@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Files } from "lucide-react-native";
+import { Files, Trash2 } from "lucide-react-native";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { AttachmentThumbnail } from "@/components/attachment-pill";
 import { MaterialFileIcon } from "@/components/material-file-icon";
@@ -9,7 +9,9 @@ import { PressHighlight } from "@/components/ui/press-highlight";
 import { useSessionStore } from "@/stores/session-store";
 import type { Theme } from "@/styles/theme";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
+import { confirmDialog } from "@/utils/confirm-dialog";
 import { artifactOpenRequest, artifactOpensInTab, screenshotOpenRequest } from "./file-tab-request";
+import { hostArtifactSources } from "./host-list";
 import {
   AGENT_ARTIFACT_KIND_LABELS,
   isWorkspaceArtifact,
@@ -20,34 +22,39 @@ import {
 import { artifactDetails, splitArtifactName } from "./row-details";
 import { collectLinkedArtifacts } from "./sources";
 import { classifyUploadPreview } from "./upload-preview";
+import { useHostArtifacts } from "./use-host-artifacts";
 import { useUploadPreview } from "./use-upload-preview";
 import { AgentArtifactUploadSheet, type UploadArtifact } from "./upload-viewer";
 
 type ScreenshotItem = Extract<AgentArtifactItem, { kind: "screenshot" }>;
 
 const THUMBNAIL_SIZE = 48;
+const DELETE_ICON_SIZE = 16;
 const ICON_SIZE = 24;
 const EMPTY_ICON_SIZE = 32;
 
 const ThemedFiles = withUnistyles(Files);
+const ThemedTrash = withUnistyles(Trash2);
 const mutedColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 interface ArtifactRowProps {
   item: AgentArtifactItem;
   onPress: () => void;
+  onDelete?: (item: AgentArtifactItem) => void;
   children: ReactNode;
 }
 
 /** One list row: preview, then the file name over its type, size and time. */
-function ArtifactRow({ item, onPress, children }: ArtifactRowProps) {
+function ArtifactRow({ item, onPress, onDelete, children }: ArtifactRowProps) {
   const { stem, extension } = splitArtifactName(item.label);
   const details = artifactDetails(item);
-  return (
+  const handleDelete = useCallback(() => onDelete?.(item), [item, onDelete]);
+  const row = (
     <PressHighlight
       accessibilityRole="button"
       accessibilityLabel={`Open ${AGENT_ARTIFACT_KIND_LABELS[item.kind]} ${item.label}`}
       onPress={onPress}
-      style={styles.row}
+      style={onDelete ? styles.rowBesideAction : styles.row}
       highlightStyle={styles.rowPressed}
       testID={`agent-artifact-${item.kind}-${item.id}`}
     >
@@ -67,6 +74,22 @@ function ArtifactRow({ item, onPress, children }: ArtifactRowProps) {
         ) : null}
       </View>
     </PressHighlight>
+  );
+  if (!onDelete) return row;
+  return (
+    <View style={styles.actionLine}>
+      {row}
+      <PressHighlight
+        accessibilityRole="button"
+        accessibilityLabel={`Delete ${item.label} from artifacts`}
+        onPress={handleDelete}
+        style={styles.action}
+        highlightStyle={styles.rowPressed}
+        testID={`agent-artifact-delete-${item.id}`}
+      >
+        <ThemedTrash size={DELETE_ICON_SIZE} uniProps={mutedColor} />
+      </PressHighlight>
+    </View>
   );
 }
 
@@ -128,15 +151,20 @@ function UploadRow({
   item,
   uploadsSupported,
   onOpen,
+  onDelete,
 }: {
   serverId: string;
   item: UploadArtifact;
   uploadsSupported: boolean;
   onOpen: (item: UploadArtifact) => void;
+  onDelete?: (item: AgentArtifactItem) => void;
 }) {
-  const handlePress = useCallback(() => onOpen(item), [item, onOpen]);
+  const unavailable = item.unavailable === true;
+  const handlePress = useCallback(() => {
+    if (!unavailable) onOpen(item);
+  }, [item, onOpen, unavailable]);
   const previewKind = classifyUploadPreview(item.mimeType, item.label);
-  const supported = isWorkspaceArtifact(item) || uploadsSupported;
+  const supported = !unavailable && (isWorkspaceArtifact(item) || uploadsSupported);
   const preview = useUploadPreview({
     serverId,
     artifact: item,
@@ -151,7 +179,7 @@ function UploadRow({
     setImageFailed(false);
   }, [uri]);
   return (
-    <ArtifactRow item={item} onPress={handlePress}>
+    <ArtifactRow item={item} onPress={handlePress} onDelete={onDelete}>
       {uri && !imageFailed ? (
         <Image source={imageSource} style={styles.thumbnailImage} onError={handleImageError} />
       ) : (
@@ -168,6 +196,8 @@ export interface AgentArtifactsListProps {
   agentId?: string;
   buckets: readonly AgentArtifactBucket[];
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
+  /** Set when the host keeps the list and this device may delete from it. */
+  onDelete?: (item: AgentArtifactItem) => void;
 }
 
 /** Lists chat-linked artifacts in sections; screenshots open in the attachment lightbox. */
@@ -176,6 +206,7 @@ export function AgentArtifactsList({
   agentId,
   buckets,
   onOpenWorkspaceFile,
+  onDelete,
 }: AgentArtifactsListProps) {
   const [screenshot, setScreenshot] = useState<ScreenshotItem | null>(null);
   const screenshotSource = useMemo<ImageLightboxSource | null>(() => {
@@ -240,6 +271,7 @@ export function AgentArtifactsList({
                   item={item}
                   uploadsSupported={uploadsSupported}
                   onOpen={openUpload}
+                  onDelete={onDelete}
                 />
               ),
             )}
@@ -270,7 +302,10 @@ export interface AgentArtifactsViewProps {
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }
 
-/** Collects shared and generated files from the agent's loaded conversation. */
+/**
+ * The chat's artifacts: the host's saved record where it keeps one, otherwise what the
+ * loaded conversation shows.
+ */
 export function AgentArtifactsView({
   serverId,
   agentId,
@@ -286,21 +321,45 @@ export function AgentArtifactsView({
   const streamHead = useSessionStore((state) =>
     state.sessions[serverId]?.agentStreamHead.get(agentId),
   );
-  const buckets = useMemo(
-    () =>
-      projectAgentArtifacts(
-        collectLinkedArtifacts([...(streamTail ?? []), ...(streamHead ?? [])], workspaceRoot),
-      ),
-    [streamHead, streamTail, workspaceRoot],
+  const { supported, list, remove } = useHostArtifacts(serverId, agentId);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const buckets = useMemo(() => {
+    if (supported) {
+      return projectAgentArtifacts(hostArtifactSources(list?.artifacts ?? [], list?.cwd ?? null));
+    }
+    return projectAgentArtifacts(
+      collectLinkedArtifacts([...(streamTail ?? []), ...(streamHead ?? [])], workspaceRoot),
+    );
+  }, [supported, list, streamHead, streamTail, workspaceRoot]);
+  const handleDelete = useCallback(
+    async (item: AgentArtifactItem) => {
+      const confirmed = await confirmDialog({
+        title: "Delete from artifacts?",
+        message: `${item.label} leaves this chat's list, with the copy this computer saved. Files in your projects are not touched.`,
+        confirmLabel: "Delete",
+        destructive: true,
+      });
+      if (confirmed && remove) setDeleteFailed(!(await remove(item.id)));
+    },
+    [remove],
   );
+  if (supported && !list) {
+    return <Text style={styles.emptyText}>Loading artifacts…</Text>;
+  }
   return (
-    <AgentArtifactsList
-      key={`${serverId}:${agentId}:${workspaceRoot}`}
-      serverId={serverId}
-      agentId={agentId}
-      buckets={buckets}
-      onOpenWorkspaceFile={onOpenWorkspaceFile}
-    />
+    <>
+      {deleteFailed ? (
+        <Text style={styles.meta}>Could not delete. Reconnect to this computer and try again.</Text>
+      ) : null}
+      <AgentArtifactsList
+        key={`${serverId}:${agentId}:${workspaceRoot}`}
+        serverId={serverId}
+        agentId={agentId}
+        buckets={buckets}
+        onOpenWorkspaceFile={onOpenWorkspaceFile}
+        onDelete={remove ? handleDelete : undefined}
+      />
+    </>
   );
 }
 
@@ -340,6 +399,27 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
   },
   rowPressed: { backgroundColor: theme.colors.interactionHighlight },
+  actionLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  rowBesideAction: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    marginLeft: -theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+  },
+  // A full touch target, hung into the sheet's gutter like the row.
+  action: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: -theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+  },
   thumbnail: {
     width: THUMBNAIL_SIZE,
     height: THUMBNAIL_SIZE,

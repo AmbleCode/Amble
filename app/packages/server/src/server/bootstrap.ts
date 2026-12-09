@@ -304,6 +304,10 @@ import {
   moveBotFoldersAtStartup,
 } from "../features/agent-session/bots/folder-move/index.js";
 import { createHostMessageReactions } from "../features/agent-session/message-reactions/index.js";
+import {
+  chatArtifactsSchema,
+  createHostChatArtifacts,
+} from "../features/agent-session/chat-artifacts/index.js";
 import { composeChannelBotTarget } from "../features/chat-agents/bot-target/index.js";
 import { z } from "zod";
 
@@ -1005,7 +1009,7 @@ export async function createPaseoDaemon(
   const recoveredAt = new Date().toISOString();
   const { database, quarantined } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
-    modules: [timelineSchema, agentMessageQueueSchema],
+    modules: [timelineSchema, agentMessageQueueSchema, chatArtifactsSchema],
     logger: rootLogger.child({ module: "database" }),
   });
   const timeline = createStoredAgentTimeline(database);
@@ -2859,6 +2863,16 @@ async function assemblePaseoDaemon({
   );
   // ADR-0319: the reviewed skill authoring owner is created below; the curator reads it late.
   let skillAuthoringService: SkillAuthoringService | undefined;
+  // The host's record of what each chat made, with its own copies and retention.
+  const chatArtifacts = createHostChatArtifacts({
+    paseoHome: config.paseoHome,
+    database,
+    timeline,
+    agentManager,
+    agentStorage,
+    retentionDays: () => daemonConfigStore.get().chatArtifactRetentionDays,
+    logger,
+  });
   // ADR-0361: chat reactions. The Bots composition adds them to turn admission.
   const messageReactions = createHostMessageReactions({
     paseoHome: config.paseoHome,
@@ -3579,6 +3593,7 @@ async function assemblePaseoDaemon({
     // Without this the desktop_* tools never register, even when the owner has Computer use on.
     computerUse,
     messageReactions,
+    chatArtifacts: chatArtifacts.service,
     agentRemoteDesktop: wholeDesktopService.agentDesktop
       ? {
           service: wholeDesktopService.agentDesktop,
@@ -4210,6 +4225,7 @@ async function assemblePaseoDaemon({
                 webAccess,
                 computerUse,
                 messageReactions,
+                chatArtifacts: chatArtifacts.service,
                 authenticatedRoutes: () => ({
                   authenticatedLanOffer: ownerLanOffer(),
                   authenticatedOverlayOffer: ownerOverlay.offer(),
@@ -4897,6 +4913,7 @@ async function assemblePaseoDaemon({
       chatShare.dispose();
       workspaceShare.close();
       disposeBotsParity();
+      await chatArtifacts.dispose().catch(() => undefined);
       await headlessBrowserHost.dispose().catch(() => undefined);
       botsRuntime.dispose();
       await localPublish.dispose().catch(() => undefined);

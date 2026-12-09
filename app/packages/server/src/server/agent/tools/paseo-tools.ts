@@ -13,6 +13,10 @@ import {
   type ComputerUseService,
 } from "../../../features/safety/computer-use/index.js";
 import {
+  createChatArtifactsToolBinding,
+  type ChatArtifactsService,
+} from "../../../features/agent-session/chat-artifacts/index.js";
+import {
   createMessageReactionToolBinding,
   type MessageReactionsService,
 } from "../../../features/agent-session/message-reactions/index.js";
@@ -322,6 +326,8 @@ export interface PaseoToolHostDependencies {
   computerUse?: ComputerUseService;
   /** ADR-0361: lets an agent react to the person's latest message in its own conversation. */
   messageReactions?: MessageReactionsService;
+  /** The per-chat artifact record; without it `list_chat_artifacts` is not offered. */
+  chatArtifacts?: ChatArtifactsService;
   /** ADR-0158 view tools: present only when the host built the agent viewing service. */
   agentRemoteDesktop?: Pick<
     Parameters<typeof createAgentRemoteDesktopToolBindings>[0],
@@ -5377,6 +5383,14 @@ function createToolCatalog(
     })) {
       registerTool(binding.name, binding.config, binding.handler);
     }
+  }
+
+  if (options.chatArtifacts && callerAgentId) {
+    const binding = createChatArtifactsToolBinding({
+      service: options.chatArtifacts,
+      callerAgentId,
+    });
+    registerTool(binding.name, binding.config, binding.handler);
   }
 
   if (options.messageReactions && callerAgentId) {
