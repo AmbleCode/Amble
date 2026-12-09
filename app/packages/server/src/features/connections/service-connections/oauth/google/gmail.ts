@@ -21,6 +21,11 @@ const SearchMailParamsSchema = z.strictObject({
   maxResults: z.number().int().min(1).max(CONTENT_MAX_ITEMS).optional(),
 });
 
+const ListRecentMailParamsSchema = z.strictObject({
+  maxResults: z.number().int().min(1).max(CONTENT_MAX_ITEMS).optional(),
+});
+const RECENT_DEFAULT_ITEMS = 10;
+
 const GetMailParamsSchema = z.strictObject({
   messageId: z.string().min(1).max(256),
 });
@@ -47,6 +52,7 @@ const MailPayloadSchema = z.object({
 });
 
 const MailMessageSchema = z.object({
+  snippet: z.string().optional(),
   payload: MailPayloadSchema.optional(),
 });
 
@@ -75,18 +81,18 @@ function renderBody(part: MailPart | undefined): string | null {
   return part?.body?.data ? decodeBase64Url(part.body.data) : null;
 }
 
-function renderMessage(payload: MailPayload | undefined): string {
+/** The ID line is what `get_mail` takes, so every listed message carries it. */
+function renderHeaders(messageId: string, payload: MailPayload | undefined): string[] {
   const headers = new Map<string, string>();
   for (const header of payload?.headers ?? []) {
     headers.set(header.name.toLowerCase(), header.value);
   }
   return [
+    `ID: ${messageId}`,
     `Subject: ${headers.get("subject") ?? "(none)"}`,
     `From: ${headers.get("from") ?? "(unknown)"}`,
     `Date: ${headers.get("date") ?? "(unknown)"}`,
-    "",
-    renderBody(payload) ?? "(no readable body)",
-  ].join("\n");
+  ];
 }
 
 async function readMessage(context: GoogleExecuteContext, messageId: string): Promise<string> {
@@ -95,7 +101,50 @@ async function readMessage(context: GoogleExecuteContext, messageId: string): Pr
     MailMessageSchema,
     await fetchJson(context.fetchImpl, url, context.accessToken, context.signal),
   );
-  return renderMessage(message.payload);
+  return [
+    ...renderHeaders(messageId, message.payload),
+    "",
+    renderBody(message.payload) ?? "(no readable body)",
+  ].join("\n");
+}
+
+/** Headers and the provider's snippet only; `get_mail` reads a body. */
+async function readSummary(context: GoogleExecuteContext, messageId: string): Promise<string> {
+  const url =
+    `${GMAIL_API}/messages/${encodeURIComponent(messageId)}?format=metadata` +
+    "&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date";
+  const message = parseResponse(
+    MailMessageSchema,
+    await fetchJson(context.fetchImpl, url, context.accessToken, context.signal),
+  );
+  const lines = renderHeaders(messageId, message.payload);
+  if (message.snippet) lines.push(`Preview: ${message.snippet}`);
+  return lines.join("\n");
+}
+
+/** Newest inbox mail first, which is the order Gmail lists messages in. */
+async function listRecentMail(context: GoogleExecuteContext): Promise<ConnectionsReadOutcome> {
+  const params = ListRecentMailParamsSchema.parse(context.params);
+  const limit = params.maxResults ?? RECENT_DEFAULT_ITEMS;
+  const listed = parseResponse(
+    MailListSchema,
+    await fetchJson(
+      context.fetchImpl,
+      `${GMAIL_API}/messages?labelIds=INBOX&maxResults=${limit}`,
+      context.accessToken,
+      context.signal,
+    ),
+  );
+  const blocks: string[] = [];
+  for (const message of (listed.messages ?? []).slice(0, limit)) {
+    blocks.push(await readSummary(context, message.id));
+  }
+  return textOutcome({
+    providerId: "gmail",
+    operation: "list_recent_mail",
+    title: "Recent mail",
+    text: blocks.length > 0 ? blocks.join("\n\n---\n\n") : "The inbox is empty.",
+  });
 }
 
 async function searchMail(context: GoogleExecuteContext): Promise<ConnectionsReadOutcome> {
@@ -140,6 +189,7 @@ async function getMail(context: GoogleExecuteContext): Promise<ConnectionsReadOu
 export const GMAIL_SERVICE: GoogleService = {
   providerId: "gmail",
   operations: {
+    list_recent_mail: { schema: ListRecentMailParamsSchema, execute: listRecentMail },
     search_mail: { schema: SearchMailParamsSchema, execute: searchMail },
     get_mail: { schema: GetMailParamsSchema, execute: getMail },
   },

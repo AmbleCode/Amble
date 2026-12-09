@@ -79,8 +79,10 @@ describe("Microsoft Graph content adapter", () => {
         "list_events",
         "list_files",
         "list_items",
+        "list_lists",
         "list_notebooks",
         "list_pages",
+        "list_recent_mail",
         "list_task_lists",
         "list_tasks",
         "search_contacts",
@@ -103,7 +105,7 @@ describe("Microsoft Graph content adapter", () => {
     expect(result.text).toContain("Preview 2");
     expect(urls[0]).toContain("/me/messages?$search=%22Q4%20plan%22");
     expect(urls[0]).toContain("$top=25");
-    expect(urls[0]).toContain("$select=subject,from,receivedDateTime,bodyPreview");
+    expect(urls[0]).toContain("$select=id,subject,from,receivedDateTime,bodyPreview");
     expect(methods).toEqual(["GET"]);
   });
 
@@ -461,5 +463,58 @@ describe("Microsoft Graph content adapter", () => {
     const listsResult = ok(lists.outcome);
     expect(listsResult.text).toContain(`List ${CONTENT_MAX_ITEMS}`);
     expect(listsResult.text).not.toContain(`List ${CONTENT_MAX_ITEMS + 1}`);
+  });
+});
+
+describe("Microsoft list output can be followed up", () => {
+  const cases: Array<[string, string, unknown, Record<string, unknown>, string]> = [
+    ["outlook", "search_mail", { query: "x" }, { id: "mail-1" }, "Id: mail-1"],
+    [
+      "microsoft-calendar",
+      "list_events",
+      { startDateTime: "2026-11-01T00:00:00Z", endDateTime: "2026-11-02T00:00:00Z" },
+      { id: "evt-1" },
+      "Id: evt-1",
+    ],
+    ["microsoft-contacts", "search_contacts", { query: "x" }, { id: "person-1" }, "Id: person-1"],
+    ["onedrive", "list_files", {}, { id: "item-1" }, "Id: item-1"],
+    ["microsoft-todo", "list_task_lists", {}, { id: "todo-1" }, "Id: todo-1"],
+    ["onenote", "list_notebooks", {}, { id: "book-1" }, "Id: book-1"],
+    [
+      "onenote",
+      "list_pages",
+      {},
+      { id: "page-1", parentSection: { id: "section-1", displayName: "Inbox" } },
+      "Section id: section-1",
+    ],
+    ["sharepoint", "search_sites", { query: "x" }, { id: "site-1" }, "Id: site-1"],
+    ["sharepoint", "list_lists", { siteId: "site-1" }, { id: "list-1" }, "Id: list-1"],
+  ];
+
+  it.each(cases)("%s %s returns its IDs", async (providerId, operation, params, item, line) => {
+    const { outcome, methods } = await read(providerId, operation, params, () =>
+      Response.json({ value: [item] }),
+    );
+    expect(ok(outcome).text).toContain(line);
+    expect(methods).toEqual(["GET"]);
+  });
+
+  it("lists the newest inbox mail without a query, newest first and bounded", async () => {
+    const { outcome, urls } = await read("outlook", "list_recent_mail", {}, () =>
+      Response.json({ value: [{ ...message(1), id: "mail-1" }] }),
+    );
+    expect(ok(outcome).text).toContain("Id: mail-1");
+    expect(urls[0]).toContain("/me/mailFolders/inbox/messages?");
+    expect(urls[0]).toContain("$orderby=receivedDateTime%20desc");
+    expect(urls[0]).toContain("$top=10&$select=id,");
+
+    const over = await read(
+      "outlook",
+      "list_recent_mail",
+      { maxResults: CONTENT_MAX_ITEMS + 1 },
+      () => Response.json({ value: [] }),
+    );
+    expect(over.outcome).toMatchObject({ status: "error", code: "invalid_input" });
+    expect(over.urls).toEqual([]);
   });
 });

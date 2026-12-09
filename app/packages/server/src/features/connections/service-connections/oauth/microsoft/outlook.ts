@@ -30,6 +30,14 @@ const SEARCH_MAIL = z
   })
   .strict();
 
+const LIST_RECENT_MAIL = z
+  .object({
+    maxResults: z.number().int().min(1).max(CONTENT_MAX_ITEMS).optional(),
+  })
+  .strict();
+const RECENT_DEFAULT_ITEMS = 10;
+const SUMMARY_SELECT = "$select=id,subject,from,receivedDateTime,bodyPreview";
+
 const GET_MESSAGE = z
   .object({
     messageId: z.string().min(1).max(2048),
@@ -48,6 +56,9 @@ function renderMessage(message: Record<string, unknown>): string {
   const preview = readString(message, "bodyPreview");
   const lines = [subject, `From: ${from}`, `Received: ${received}`];
   if (preview) lines.push(`Preview: ${preview}`);
+  // `get_message` takes this value.
+  const id = readString(message, "id");
+  if (id) lines.push(`Id: ${id}`);
   return joinLines(lines);
 }
 
@@ -57,7 +68,7 @@ async function searchMail(request: ContentRequest): Promise<ConnectionsReadOutco
   const payload = await graphGet(
     request,
     `/me/messages?$search=${encodeURIComponent(doubleQuoted(query))}&$top=${limit}` +
-      "&$select=subject,from,receivedDateTime,bodyPreview",
+      `&${SUMMARY_SELECT}`,
   );
   const messages = take(asCollection(payload), limit);
   const text =
@@ -69,6 +80,27 @@ async function searchMail(request: ContentRequest): Promise<ConnectionsReadOutco
     operation: request.operation,
     title: `Mail search: ${query}`,
     text,
+  });
+}
+
+/** Newest inbox mail first. `$search` cannot be ordered, so this is its own read. */
+async function listRecentMail(request: ContentRequest): Promise<ConnectionsReadOutcome> {
+  const { maxResults } = parseParams(LIST_RECENT_MAIL, request.params);
+  const limit = resolveLimit(maxResults ?? RECENT_DEFAULT_ITEMS);
+  const payload = await graphGet(
+    request,
+    `/me/mailFolders/inbox/messages?$orderby=${encodeURIComponent("receivedDateTime desc")}` +
+      `&$top=${limit}&${SUMMARY_SELECT}`,
+  );
+  const messages = take(asCollection(payload), limit);
+  return textOutcome({
+    providerId: request.providerId,
+    operation: request.operation,
+    title: "Recent mail",
+    text:
+      messages.length > 0
+        ? joinBlocks(messages.map((message) => renderMessage(message)))
+        : "The inbox is empty.",
   });
 }
 
@@ -107,10 +139,12 @@ async function getMessage(request: ContentRequest): Promise<ConnectionsReadOutco
 export const OUTLOOK: MicrosoftAdapterPart = {
   providerIds: ["outlook"],
   operations: {
+    list_recent_mail: LIST_RECENT_MAIL,
     search_mail: SEARCH_MAIL,
     get_message: GET_MESSAGE,
   },
   handlers: {
+    list_recent_mail: listRecentMail,
     search_mail: searchMail,
     get_message: getMessage,
   },
