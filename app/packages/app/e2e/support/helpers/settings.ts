@@ -210,12 +210,13 @@ export async function expectSettingsDetailScrollOffset(page: Page, offset: numbe
 }
 
 export async function openSettingsHost(page: Page, serverId: string): Promise<void> {
-  // Host sections are now flat top-level rows under the Host group. Navigate by
-  // clicking the Connections section row; the picker only matters when >1 host.
+  // Host sections are flat top-level rows under the Computers group; the picker only matters when
+  // more than one host is connected. Amble's computer page is the Daemon row (the old Connections
+  // slug redirects there) and the routes card lives on This device > Hosts instead.
   await ensureSettingsScopeOpen(page, "computer");
-  await page.getByTestId("settings-host-section-connections").click();
+  await page.getByTestId("settings-host-section-daemon").click();
   await expectHostSettingsUrl(page, serverId);
-  await expect(page.getByTestId("host-page-connections-card")).toBeVisible();
+  await expect(page.getByTestId("host-page-restart-card")).toBeVisible();
 }
 
 export async function openSettingsHostSection(
