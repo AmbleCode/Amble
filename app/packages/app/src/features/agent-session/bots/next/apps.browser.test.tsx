@@ -122,6 +122,15 @@ vi.mock("../connections/slack-association", () => ({
       `${props.serverId}:${props.dot.id}`,
     ),
 }));
+// The saved sign-ins and password managers are the computer's Connections blocks, proved there; here,
+// that the Vault mounts them for this computer.
+vi.mock("@/features/connections/service-connections/saved-sign-ins", () => ({
+  SavedSignIns: (props: { serverId: string }) =>
+    React.createElement("div", { "data-testid": "fake-saved-sign-ins" }, props.serverId),
+}));
+vi.mock("@/features/connections/service-connections/password-managers", () => ({
+  PasswordManagers: () => null,
+}));
 // The rest of the module stays real: the Amble tools sheet reaches the settings page that uses it.
 vi.mock("../hermes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../hermes")>()),
@@ -417,5 +426,18 @@ describe("the Apps place", () => {
     expect(connectionWrites()).toEqual([]);
     await page.getByTestId("bots-next-connections-back").click();
     await expect.element(page.getByText("Connected tools")).toBeVisible();
+  });
+
+  it("opens the Vault from Connections, with the computer's own saved sign-ins", async () => {
+    await openApps();
+    await page.getByTestId("bots-next-apps-list").click();
+    await page.getByText("Vault").click();
+    await expect.element(page.getByTestId("bots-next-upkeep-heading")).toHaveTextContent("Vault");
+    await expect.element(page.getByTestId("fake-saved-sign-ins")).toBeVisible();
+    expect(connectionWrites()).toEqual([]);
+    await page.getByTestId("bots-next-connections-back").click();
+    await expect
+      .element(page.getByTestId("bots-next-upkeep-heading"))
+      .toHaveTextContent("Connections");
   });
 });

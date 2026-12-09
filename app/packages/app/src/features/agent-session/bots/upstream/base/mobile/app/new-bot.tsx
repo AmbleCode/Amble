@@ -20,7 +20,7 @@ export default function NewBot() {
   const [instructions, setInstructions] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const ready = name.trim() && title.trim() && !busy;
+  const ready = name.trim() && !busy;
   async function create() {
     setBusy(true);
     setError("");
@@ -59,7 +59,7 @@ export default function NewBot() {
             autoFocus
           />
         </TextField>
-        <TextField isRequired>
+        <TextField>
           <Label>What it does</Label>
           <Input
             placeholder="Finds and sums up what's out there"

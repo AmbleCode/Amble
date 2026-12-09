@@ -63,6 +63,12 @@ export interface SeamAgent {
   running: boolean;
   updatedAt: number;
   lastMessage: string | null;
+  /** The person has not looked at what it did since: the app's own attention mark. */
+  unread?: boolean;
+  /** Its last run ended in an error. */
+  failed?: boolean;
+  /** Not finished although not running: starting, or waiting on the person. */
+  unsettled?: boolean;
 }
 
 /**
@@ -139,6 +145,11 @@ export interface SeamHost {
    * it. Without it a shared New Bot screen makes the Bot on the host as a whole Bots document.
    */
   nameNewBot?: (fields: SeamNewBotFields) => Promise<SeamNamedBot>;
+  /**
+   * Makes a group of Bots as one of Amble's projects and returns its id. Without it a shared screen
+   * cannot start a group.
+   */
+  startGroup?: (botIds: readonly string[]) => string;
 }
 
 /** What the person typed on New Bot. */
@@ -183,6 +194,7 @@ export function bindSeamHost(host: SeamHost | null): void {
         ...(host.rooms ? { rooms: host.rooms } : {}),
         ...(host.confirmRoutineRun ? { confirmRoutineRun: host.confirmRoutineRun } : {}),
         ...(host.nameNewBot ? { nameNewBot: host.nameNewBot } : {}),
+        ...(host.startGroup ? { startGroup: host.startGroup } : {}),
         ...(host.removeBot
           ? {
               removeBot: Object.freeze({

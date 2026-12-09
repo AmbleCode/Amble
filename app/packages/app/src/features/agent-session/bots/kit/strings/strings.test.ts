@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { LANGUAGE_OPTIONS } from "@/i18n/locales";
 import { botsLocaleOf, interpolate, translateSource, TRANSLATED_LOCALES } from "./catalogue";
 import { translateChildren } from "./children";
+import { forgetOwnWords, keepAsWritten } from "./own-words";
 import { ar } from "./locales/ar";
 import { es } from "./locales/es";
 import { fr } from "./locales/fr";
@@ -265,5 +266,33 @@ describe("Bots strings: the code shows only listed phrases", () => {
       });
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe("Bots strings: a person's own words", () => {
+  afterEach(() => forgetOwnWords());
+
+  it("shows them as written even when they read like a listed phrase", () => {
+    keepAsWritten("Yesterday", "Writer ");
+    expect(translateSource("Yesterday", "es")).toBe("Yesterday");
+    expect(translateSource(" Yesterday ", "es")).toBe(" Yesterday ");
+    expect(translateSource("Learned by Writer", "es")).toBe("Aprendido por Writer");
+  });
+
+  it("keeps a person's piece inside a sentence the screen built", () => {
+    keepAsWritten("Today");
+    expect(translateSource("Next run Today", "fr")).toBe("Prochaine exécution Today");
+  });
+
+  it("still translates text the code asks for by name", () => {
+    keepAsWritten("Yesterday");
+    expect(translateSource("Yesterday", "es", { written: true })).toBe("Ayer");
+  });
+
+  it("translates the host adapters' messages", () => {
+    expect(translateSource("This routine is not there.", "es")).toBe("Esta rutina no existe.");
+    expect(translateSource("Pausing one Bot is not available in Amble.", "es")).toBe(
+      "Amble no permite pausar un solo Bot.",
+    );
   });
 });

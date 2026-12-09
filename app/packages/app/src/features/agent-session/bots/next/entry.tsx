@@ -36,6 +36,7 @@ import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
 import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
 import { BotsFrame } from "./frame";
 import { nameStartedBot } from "./new-bot";
+import { startGroup } from "./new-group";
 import {
   chooseFrameHost,
   deviceBotOrder,
@@ -45,6 +46,7 @@ import {
   seamRequestsOf,
 } from "./host-binding";
 import { leavePreviewForSession, setDeviceBotsLayout } from "./switch";
+import { keepDeviceWords } from "./device-words";
 
 const ALL_KINDS = Object.keys(KINDS) as Kind[];
 
@@ -73,6 +75,7 @@ function useFrameHost(serverId: string | null) {
       removeBot: frameBotRemoval(t, (message) => toast?.error(message)),
       confirmRoutineRun: confirmRoutineRun(t),
       nameNewBot: nameStartedBot,
+      startGroup,
     });
     reportSessionChanged();
     // What was read belongs to the host bound before: read it again from this one.
@@ -106,6 +109,8 @@ export function NextBotsScreen() {
   useEffect(() => {
     void repository.load();
   }, []);
+  // Before the screens below draw it.
+  useMemo(() => keepDeviceWords(snapshot.data), [snapshot.data]);
   const routeFocused = useIsFocused();
   const appVisible = useAppVisible();
   const visible = routeFocused && appVisible;

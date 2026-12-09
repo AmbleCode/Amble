@@ -38,6 +38,7 @@ import {
 import { spendPersonPress, type PersonPress } from "../person";
 import { hostFeature } from "../principal";
 import { botByAgent, iso, page, readBotsDocument } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** Owner-approval ids carry this prefix, so a decision goes back to the owner that issued it. */
 export const OWNER_APPROVAL = "owner:";
@@ -246,6 +247,7 @@ export async function listQuestionsInChat(): Promise<Question[]> {
 
 async function questionRows(): Promise<Question[]> {
   const questions = currentSeamHost()?.questions?.() ?? [];
+  keepAsWritten(...questions.map((question) => question.question));
   if (questions.length === 0) return [];
   const bots = botByAgent((await readBotsDocument()).document);
   return questions.flatMap((question) => {

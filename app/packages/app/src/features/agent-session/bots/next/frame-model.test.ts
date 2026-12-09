@@ -88,6 +88,7 @@ describe("the new Bots layout", () => {
         "skill-form",
         "connections",
         "plugins",
+        "vault",
         "bot-activity",
       ]),
     );

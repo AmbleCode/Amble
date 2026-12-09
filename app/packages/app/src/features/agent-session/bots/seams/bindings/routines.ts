@@ -1,7 +1,7 @@
 // What shared screens may call for routines. Everything is the seam's own except Run now, which
 // first asks the person Amble's own question for it and sends nothing on a no.
 import { ApiError } from "../errors";
-import { requireHost } from "../host";
+import { currentSeamHost, hostChanged, requireHost } from "../host";
 import * as seam from "../api/routines";
 import { refuseOtherOwners } from "../routine-rows";
 import type { RoutineRunAccepted } from "../../upstream/base/mobile/src/api/generated/model";
@@ -32,5 +32,7 @@ export async function runRoutine(
   if (!(await host.confirmRoutineRun({ id: routineId, name }))) {
     throw new ApiError("The routine was not run.", 409, ROUTINE_RUN_CANCELLED);
   }
+  // The yes was about this computer's routine: if another computer is bound by now, send nothing.
+  if (currentSeamHost() !== host) throw hostChanged();
   return seam.runRoutine(organizationId, routineId);
 }

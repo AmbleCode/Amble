@@ -98,6 +98,19 @@ describe("what the seams are told about loaded agents", () => {
     ]);
   });
 
+  it("marks an unseen, failed or waiting agent, and nothing on a plain one", () => {
+    const agents = new Map([
+      ["a", agent("a", { requiresAttention: true })],
+      ["b", agent("b", { status: "error" })],
+      ["c", agent("c", { status: "initializing" })],
+    ]);
+    expect(seamAgentsOf(agents)).toMatchObject([
+      { id: "a", unread: true },
+      { id: "b", failed: true },
+      { id: "c", unsettled: true },
+    ]);
+  });
+
   it("lists only the host's own questions, with where a typed answer goes", () => {
     const one = { questions: [{ header: "Name", question: "What should I call it?" }] };
     const choices = {

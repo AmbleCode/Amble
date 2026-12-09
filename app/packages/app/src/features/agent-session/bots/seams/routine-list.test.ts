@@ -497,6 +497,17 @@ describe("Run now", () => {
     expect(writes(sent)).toEqual(["botRuntime", "scheduleRunOnce"]);
   });
 
+  it("sends nothing when another computer is bound while the person is asked", async () => {
+    const { sent } = fakeHost({
+      confirmRoutineRun: async () => {
+        bindSeamHost(null);
+        return true;
+      },
+    });
+    await expect(bindings.runRoutine("", "r1")).rejects.toMatchObject({ code: "HOST_CHANGED" });
+    expect(writes(sent)).toEqual([]);
+  });
+
   it("is never run for a responsibility or a tracked page", async () => {
     const yes = vi.fn(async () => true);
     const { sent } = fakeHost({

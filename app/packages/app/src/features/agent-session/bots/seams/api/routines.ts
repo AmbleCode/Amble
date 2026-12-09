@@ -60,6 +60,7 @@ import {
   type BotsDocument,
   type BotChat,
 } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** The cadence in words, as a routine's row says when it runs. */
 export function cadenceSentence(cadence: ScheduleSummary["cadence"]): string {
@@ -78,6 +79,7 @@ function advertises(host: SeamHost, feature: string): boolean {
 }
 
 function conversationOf(chat: BotChat | undefined, agentId: string | null) {
+  keepAsWritten(chat?.title);
   return {
     id: chat?.draftId ?? agentId ?? "",
     name: chat?.title ?? null,
@@ -95,6 +97,7 @@ function routineOf(
   const agentId = schedule.target.type === "agent" ? schedule.target.agentId : null;
   const chat = document.chats.find((row) => row.agentId === agentId);
   const when = cadenceSentence(schedule.cadence);
+  keepAsWritten(mask(schedule.prompt), schedule.name ? mask(schedule.name) : null);
   return {
     id: schedule.id,
     botId,
@@ -131,6 +134,7 @@ function responsibilityRow(
   active: boolean,
 ): Routine {
   const agentId = chat.agentId ?? null;
+  if (record) keepAsWritten(mask(record.objective), mask(record.name));
   return {
     id: `${RESPONSIBILITY_PREFIX}${id}`,
     botId: chat.dotId,
@@ -213,6 +217,7 @@ async function readResponsibilities(
 
 function trackedPageRow(chat: BotChat, tracking: BotTracking): Routine {
   const minutes = tracking.intervalMinutes;
+  keepAsWritten(mask(tracking.title || tracking.url));
   return {
     id: `${TRACKED_PAGE_PREFIX}${tracking.id}`,
     botId: chat.dotId,

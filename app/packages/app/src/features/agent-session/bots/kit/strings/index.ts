@@ -6,6 +6,7 @@ export {
   type BotsLocale,
   type TranslateOptions,
 } from "./catalogue";
+export { forgetOwnWords, keepAsWritten } from "./own-words";
 export { SOURCES, type Source } from "./sources";
 export {
   currentBotsLocale,

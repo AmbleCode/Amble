@@ -411,4 +411,85 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Could not add the current page. Your task is still here. Resolve saving before retrying.":
     "无法添加当前页面。你的任务仍保留在这里。请先解决保存问题再重试。",
   "Reorder {{name}}": "重新排序 {{name}}",
+  "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
+    "当被要求登录某个网站时，你选择记住的登录信息。密码保留在这台电脑上。",
+  "Allow notifications for Amble in this phone's settings.":
+    "请在此手机的设置中允许 Amble 发送通知。",
+  "Answer this question in its chat.": "请在对应的聊天中回答这个问题。",
+  "Check-ins could not be read.": "无法读取签到内容。",
+  "Confirm deleting this Bot first.": "请先确认删除此 Bot。",
+  "Connect to a computer to see this.": "连接到电脑即可查看。",
+  "Could not add this to your message.": "无法将其添加到你的消息中。",
+  "Give this routine a schedule.": "请为此例行任务设置时间表。",
+  "Open this Bot's chat first.": "请先打开此 Bot 的聊天。",
+  "Press the answer to send it.": "点按答案即可发送。",
+  "Run this from the routine's own controls.": "请在该例行任务自己的控件中运行。",
+  "Send this Bot a message first: it keeps what it remembers with its chat.":
+    "请先给此 Bot 发一条消息：它记住的内容与聊天一起保存。",
+  "The Bot was kept.": "已保留该 Bot。",
+  "The Bots changed on this computer at the same time. Check them, then try again.":
+    "此电脑上的 Bot 同时发生了变化。请检查后重试。",
+  "The Bots list could not be read.": "无法读取 Bot 列表。",
+  "The Bots list could not be saved.": "无法保存 Bot 列表。",
+  "The computer changed while this was loading.": "加载过程中电脑已切换。",
+  "The computer changed. Check, then try again.": "电脑已切换。请检查后重试。",
+  "The group could not be made.": "无法创建群组。",
+  "The memory could not be saved.": "无法保存该记忆。",
+  "The result is uncertain. Check it before trying again.": "结果不确定。请先核实再重试。",
+  "The routine was not made.": "未创建该例行任务。",
+  "The routine was not run.": "未运行该例行任务。",
+  "This approval does not offer that answer.": "此审批不提供该选项。",
+  "This chat has not started yet.": "此聊天尚未开始。",
+  "This chat is on another computer. Open it there.": "此聊天在另一台电脑上。请在那里打开。",
+  "This conversation is not there.": "找不到此对话。",
+  "This device could not save that.": "此设备无法保存。",
+  "This is not a question. Answer it in its chat.": "这不是一个问题。请在对应的聊天中处理。",
+  "This item is no longer there.": "此项目已不存在。",
+  "This memory is not there.": "找不到此记忆。",
+  "This question has already been answered.": "这个问题已经回答过了。",
+  "This routine is not there.": "找不到此例行任务。",
+  "This routine is still running.": "此例行任务仍在运行。",
+  "This skill could not be read.": "无法读取此技能。",
+  "This team chat is not there.": "找不到此团队聊天。",
+  "This work is not in the Bot's chats.": "此工作不在该 Bot 的聊天中。",
+  "Write what the Bot should remember.": "请写下需要 Bot 记住的内容。",
+  "The name is too long.": "名称过长。",
+  "The title is too long.": "头衔过长。",
+  "The instructions is too long.": "说明过长。",
+  "There is no app {0}.": "没有应用 {0}。",
+  "There is no connection to {0}.": "没有到 {0} 的连接。",
+  "There is no Bot {0}.": "没有 Bot {0}。",
+  "There is no skill {0}.": "没有技能 {0}。",
+  "A memory holds up to {0} characters.": "一条记忆最多 {0} 个字符。",
+  "At most {0} Bots can be pinned.": "最多可置顶 {0} 个 Bot。",
+  "At most {0} Bots can be hidden.": "最多可隐藏 {0} 个 Bot。",
+  "The computer answered: {0}. Check this routine's runs before trying again.":
+    "电脑返回：{0}。请先查看此例行任务的运行记录再重试。",
+  "Switching a skill or an app off from this screen is not available in Amble.":
+    "Amble 不支持在此界面关闭技能或应用。",
+  "Switching a skill or an app on from this screen is not available in Amble.":
+    "Amble 不支持在此界面开启技能或应用。",
+  "Sending a message to a team from this screen is not available in Amble.":
+    "Amble 不支持在此界面向团队发送消息。",
+  "Pausing one Bot is not available in Amble.": "Amble 不支持单独暂停某个 Bot。",
+  "Reviewing a memory is not available in Amble.": "Amble 不支持审核记忆。",
+  "Adding a memory without choosing its Bot is not available in Amble.":
+    "Amble 不支持在未选择 Bot 的情况下添加记忆。",
+  "A Bot that runs somewhere else is not available in Amble.": "Amble 不支持在其他地方运行的 Bot。",
+  "Giving a Bot apps from this screen is not available in Amble.":
+    "Amble 不支持在此界面为 Bot 分配应用。",
+  "Cancelling a follow-up from this screen is not available in Amble.":
+    "Amble 不支持在此界面取消跟进。",
+  "Marking a chat read from this screen is not available in Amble.":
+    "Amble 不支持在此界面将聊天标为已读。",
+  "Renaming a chat from this screen is not available in Amble.": "Amble 不支持在此界面重命名聊天。",
+  "Removing a chat from this screen is not available in Amble.": "Amble 不支持在此界面删除聊天。",
+  "Signing in to an app is not available in Amble.": "Amble 不支持在此登录应用。",
+  "Connected accounts is not available in Amble.": "Amble 不提供关联账户功能。",
+  "Disconnecting an app from this screen is not available in Amble.":
+    "Amble 不支持在此界面断开应用连接。",
+  "Removing an app from this screen is not available in Amble.": "Amble 不支持在此界面移除应用。",
+  "Deleting a Bot from this screen is not available in Amble.": "Amble 不支持在此界面删除 Bot。",
+  "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
+    "无法在此选择 Bot 的模型，请使用 Amble 的模型选择器。",
 };

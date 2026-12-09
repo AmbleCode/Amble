@@ -8,6 +8,7 @@ import { ptBR } from "./locales/pt-BR";
 import { ru } from "./locales/ru";
 import { uk } from "./locales/uk";
 import { zhCN } from "./locales/zh-CN";
+import { isOwnWords } from "./own-words";
 import { SOURCES, type Source } from "./sources";
 
 /**
@@ -90,6 +91,8 @@ function fill(template: string, pieces: readonly string[]): string {
 export interface TranslateOptions {
   /** A control's label or an alert: phrases only meant for those may match too. */
   label?: boolean;
+  /** The code wrote this text and asks for it by name, whatever a person may also have typed. */
+  written?: boolean;
 }
 
 /**
@@ -114,6 +117,7 @@ function translateWith(
   options: TranslateOptions,
   depth: number,
 ): string {
+  if (!options.written && isOwnWords(text)) return text;
   const exact = (strings as Readonly<Record<string, string>>)[text];
   if (exact !== undefined) return exact;
   const core = text.trim();

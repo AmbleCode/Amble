@@ -422,6 +422,34 @@ describe("Bots", () => {
     ).toEqual([["routine:s2", "paused"]]);
   });
 
+  it("list a finished chat as Done or Failed, and leave out one still waiting", async () => {
+    const settled = (extra: object) => ({
+      agents: [
+        {
+          id: AGENT_A,
+          title: "Notes",
+          running: false,
+          updatedAt: 3_000,
+          lastMessage: null,
+          ...extra,
+        },
+      ],
+    });
+    fakeHost(settled({}));
+    expect((await getBotActivity("", "writer")).completed).toEqual([
+      expect.objectContaining({ id: "chat-1", status: "done", stoppable: false }),
+    ]);
+    bindSeamHost(null);
+    fakeHost(settled({ failed: true }));
+    expect((await getBotActivity("", "writer")).completed).toEqual([
+      expect.objectContaining({ status: "failed" }),
+    ]);
+    bindSeamHost(null);
+    fakeHost(settled({ unsettled: true }));
+    const waiting = await getBotActivity("", "writer");
+    expect([...waiting.inProgress, ...waiting.completed]).toEqual([]);
+  });
+
   it("keep what is running when the computer cannot list schedules", async () => {
     const { client } = fakeHost();
     bindSeamHost({
@@ -465,6 +493,28 @@ describe("conversations", () => {
     expect((await listConversations("", { q: "launch" })).conversations).toHaveLength(1);
     expect((await getConversation("", "chat-2")).conversation).toMatchObject({ name: "Prices" });
     await expect(getConversation("", "missing")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("mark a chat unread while the app still holds attention for its agent", async () => {
+    const seen = async (unread: boolean) => {
+      bindSeamHost(null);
+      fakeHost({
+        agents: [
+          {
+            id: AGENT_A,
+            title: null,
+            running: false,
+            updatedAt: 9_000,
+            lastMessage: null,
+            ...(unread ? { unread: true } : {}),
+          },
+        ],
+      });
+      return (await listConversations("")).conversations.find((row) => row.id === "chat-1")!;
+    };
+    expect((await seen(true)).lastReadAt).toBeNull();
+    const read = await seen(false);
+    expect(read.lastReadAt).toBe(read.lastMessageAt);
   });
 
   it("list a project's team chat beside the Bots' chats, read only", async () => {

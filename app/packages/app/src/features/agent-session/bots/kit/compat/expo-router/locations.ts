@@ -22,6 +22,7 @@ export const SHARED_VIEWS = [
   "connection",
   "browse-apps",
   "plugins",
+  "vault",
   "bot",
   "bot-activity",
   "bot-setup",
@@ -48,7 +49,7 @@ export type Href = string | { pathname: string; params?: HrefParams };
 
 /**
  * The shared screen a route path names, or null for a route Amble does not offer (sign-in,
- * organizations, saved logins, the computer screen and other declined places). Route groups such
+ * organizations, the computer screen and other declined places). Route groups such
  * as `(tabs)` are not part of the name.
  */
 export function viewOfPath(pathname: string): SharedView | null {

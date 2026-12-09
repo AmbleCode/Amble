@@ -22,25 +22,29 @@ import { dotsRepository } from "../../device-store";
 import { ApiError, notAvailable } from "../errors";
 import { askHost, currentSeamHost, requireHost } from "../host";
 import { botByAgent, page, readBotsDocument } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** What each listed item needs to be started: the Bot and its agent, kept from the last read. */
 const listed = new Map<string, { item: DeviceItem; botId: string; agentId: string }>();
 
-const toApi = (item: DeviceItem, botId: string): CheckInItem => ({
-  id: item.key,
-  botId,
-  checkInId: item.scheduleId,
-  title: item.subject,
-  detail: item.text,
-  sourceApp: null,
-  sourceRef: null,
-  sourceLink: null,
-  status: "open",
-  pingId: null,
-  deliveredAt: null,
-  resolvedAt: null,
-  createdAt: item.at,
-});
+function toApi(item: DeviceItem, botId: string): CheckInItem {
+  keepAsWritten(item.subject, item.text);
+  return {
+    id: item.key,
+    botId,
+    checkInId: item.scheduleId,
+    title: item.subject,
+    detail: item.text,
+    sourceApp: null,
+    sourceRef: null,
+    sourceLink: null,
+    status: "open",
+    pingId: null,
+    deliveredAt: null,
+    resolvedAt: null,
+    createdAt: item.at,
+  };
+}
 
 export async function listCheckInItems(
   _organizationId: string,

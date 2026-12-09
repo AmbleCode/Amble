@@ -522,6 +522,19 @@ describe("New Bot in the new layout", () => {
     expect(page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
   });
 
+  it("creates a Bot from a name alone, and gives it no title and no access", async () => {
+    await mount(device());
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await page.getByPlaceholder("Research").fill("Planner");
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect.poll(() => page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
+    const named = savedDots().at(-1)!;
+    expect(named.name).toBe("Planner");
+    expect(named.identity).toBeUndefined();
+    expect(named.instructions).toContain("You are Planner.");
+    expect(named.policy).toBeUndefined();
+  });
+
   it("keeps the unnamed Bot when it is closed, and the next New Bot starts another", async () => {
     await mount(device());
     const before = savedDots().length;

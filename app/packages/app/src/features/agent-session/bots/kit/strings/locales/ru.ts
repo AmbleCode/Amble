@@ -428,4 +428,95 @@ export const ru: Readonly<Record<Source, string>> = {
   "Could not add the current page. Your task is still here. Resolve saving before retrying.":
     "Не удалось добавить текущую страницу. Ваша задача сохранена. Устраните проблему с сохранением и повторите попытку.",
   "Reorder {{name}}": "Изменить порядок: {{name}}",
+  "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
+    "Входы, которые вы решили запомнить, когда вас просили войти на сайт. Пароли остаются на компьютере.",
+  "Allow notifications for Amble in this phone's settings.":
+    "Разрешите уведомления Amble в настройках этого телефона.",
+  "Answer this question in its chat.": "Ответьте на этот вопрос в его чате.",
+  "Check-ins could not be read.": "Не удалось прочитать отчёты о проверках.",
+  "Confirm deleting this Bot first.": "Сначала подтвердите удаление этого Bot.",
+  "Connect to a computer to see this.": "Подключитесь к компьютеру, чтобы увидеть это.",
+  "Could not add this to your message.": "Не удалось добавить это в ваше сообщение.",
+  "Give this routine a schedule.": "Задайте расписание для этой задачи.",
+  "Open this Bot's chat first.": "Сначала откройте чат этого Bot.",
+  "Press the answer to send it.": "Нажмите на ответ, чтобы отправить его.",
+  "Run this from the routine's own controls.":
+    "Запустите это из элементов управления самой задачи.",
+  "Send this Bot a message first: it keeps what it remembers with its chat.":
+    "Сначала отправьте этому Bot сообщение: то, что он помнит, хранится вместе с чатом.",
+  "The Bot was kept.": "Bot сохранён.",
+  "The Bots changed on this computer at the same time. Check them, then try again.":
+    "Боты на этом компьютере одновременно изменились. Проверьте их и повторите попытку.",
+  "The Bots list could not be read.": "Не удалось прочитать список ботов.",
+  "The Bots list could not be saved.": "Не удалось сохранить список ботов.",
+  "The computer changed while this was loading.": "Компьютер сменился во время загрузки.",
+  "The computer changed. Check, then try again.":
+    "Компьютер сменился. Проверьте и повторите попытку.",
+  "The group could not be made.": "Не удалось создать группу.",
+  "The memory could not be saved.": "Не удалось сохранить воспоминание.",
+  "The result is uncertain. Check it before trying again.":
+    "Результат неизвестен. Проверьте его перед повторной попыткой.",
+  "The routine was not made.": "Задача не была создана.",
+  "The routine was not run.": "Задача не была запущена.",
+  "This approval does not offer that answer.": "Это разрешение не предлагает такой ответ.",
+  "This chat has not started yet.": "Этот чат ещё не начат.",
+  "This chat is on another computer. Open it there.":
+    "Этот чат на другом компьютере. Откройте его там.",
+  "This conversation is not there.": "Этой беседы нет.",
+  "This device could not save that.": "Это устройство не смогло сохранить изменения.",
+  "This is not a question. Answer it in its chat.":
+    "Это не вопрос. Ответьте в соответствующем чате.",
+  "This item is no longer there.": "Этого элемента больше нет.",
+  "This memory is not there.": "Этого воспоминания нет.",
+  "This question has already been answered.": "На этот вопрос уже ответили.",
+  "This routine is not there.": "Этой задачи нет.",
+  "This routine is still running.": "Эта задача всё ещё выполняется.",
+  "This skill could not be read.": "Не удалось прочитать этот навык.",
+  "This team chat is not there.": "Этого командного чата нет.",
+  "This work is not in the Bot's chats.": "Этой работы нет в чатах Bot.",
+  "Write what the Bot should remember.": "Напишите, что должен запомнить Bot.",
+  "The name is too long.": "Имя слишком длинное.",
+  "The title is too long.": "Название должности слишком длинное.",
+  "The instructions is too long.": "Инструкции слишком длинные.",
+  "There is no app {0}.": "Приложения {0} нет.",
+  "There is no connection to {0}.": "Подключения к {0} нет.",
+  "There is no Bot {0}.": "Бота {0} нет.",
+  "There is no skill {0}.": "Навыка {0} нет.",
+  "A memory holds up to {0} characters.": "Воспоминание вмещает до {0} символов.",
+  "At most {0} Bots can be pinned.": "Закрепить можно не более {0} ботов.",
+  "At most {0} Bots can be hidden.": "Скрыть можно не более {0} ботов.",
+  "The computer answered: {0}. Check this routine's runs before trying again.":
+    "Компьютер ответил: {0}. Проверьте запуски этой задачи перед повторной попыткой.",
+  "Switching a skill or an app off from this screen is not available in Amble.":
+    "В Amble нельзя отключить навык или приложение с этого экрана.",
+  "Switching a skill or an app on from this screen is not available in Amble.":
+    "В Amble нельзя включить навык или приложение с этого экрана.",
+  "Sending a message to a team from this screen is not available in Amble.":
+    "В Amble нельзя отправить сообщение команде с этого экрана.",
+  "Pausing one Bot is not available in Amble.": "В Amble нельзя приостановить отдельного Bot.",
+  "Reviewing a memory is not available in Amble.": "В Amble нельзя проверять воспоминания.",
+  "Adding a memory without choosing its Bot is not available in Amble.":
+    "В Amble нельзя добавить воспоминание, не выбрав его Bot.",
+  "A Bot that runs somewhere else is not available in Amble.":
+    "В Amble нет ботов, работающих в другом месте.",
+  "Giving a Bot apps from this screen is not available in Amble.":
+    "В Amble нельзя выдать Bot приложения с этого экрана.",
+  "Cancelling a follow-up from this screen is not available in Amble.":
+    "В Amble нельзя отменить повторную проверку с этого экрана.",
+  "Marking a chat read from this screen is not available in Amble.":
+    "В Amble нельзя отметить чат прочитанным с этого экрана.",
+  "Renaming a chat from this screen is not available in Amble.":
+    "В Amble нельзя переименовать чат с этого экрана.",
+  "Removing a chat from this screen is not available in Amble.":
+    "В Amble нельзя удалить чат с этого экрана.",
+  "Signing in to an app is not available in Amble.": "В Amble нельзя войти в приложение отсюда.",
+  "Connected accounts is not available in Amble.": "Подключённые аккаунты недоступны в Amble.",
+  "Disconnecting an app from this screen is not available in Amble.":
+    "В Amble нельзя отключить приложение с этого экрана.",
+  "Removing an app from this screen is not available in Amble.":
+    "В Amble нельзя удалить приложение с этого экрана.",
+  "Deleting a Bot from this screen is not available in Amble.":
+    "В Amble нельзя удалить Bot с этого экрана.",
+  "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
+    "Модель Bot здесь не выбирается: используйте выбор модели Amble.",
 };

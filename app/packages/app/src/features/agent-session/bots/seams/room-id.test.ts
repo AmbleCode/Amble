@@ -7,6 +7,7 @@ vi.mock("@/data/query-client", () => ({ queryClient: { invalidateQueries: vi.fn(
 import { router, sharedNavigation } from "../kit/compat/expo-router";
 import { roomConversationId, roomProjectOf } from "./room-id";
 import { heldOut, homeView, openConversationWith, shownConversation, WIDE } from "./stand-ins";
+import { bindSeamHost, type SeamClient } from "./host";
 
 afterEach(() => sharedNavigation.reset());
 
@@ -28,7 +29,21 @@ describe("the Chats list's stand-ins", () => {
     expect(WIDE).toBe(Number.POSITIVE_INFINITY);
   });
 
-  it("open one Bot's chat through the frame, and refuse a group", async () => {
+  it("open a group as the team chat of the project the frame makes for it", async () => {
+    const pushed: unknown[] = [];
+    const push = vi.spyOn(router, "push").mockImplementation((href) => {
+      pushed.push(href);
+    });
+    const startGroup = vi.fn(() => "p1");
+    bindSeamHost({ serverId: "host", client: {} as SeamClient, startGroup });
+    await openConversationWith(["writer", "scout"], true);
+    expect(startGroup).toHaveBeenCalledWith(["writer", "scout"]);
+    expect(pushed).toEqual([{ pathname: "/conversation", params: { channelId: "room:p1" } }]);
+    bindSeamHost(null);
+    push.mockRestore();
+  });
+
+  it("open one Bot's chat through the frame, and refuse a group with no frame to make it", async () => {
     const pushed: unknown[] = [];
     const push = vi.spyOn(router, "push").mockImplementation((href) => {
       pushed.push(href);

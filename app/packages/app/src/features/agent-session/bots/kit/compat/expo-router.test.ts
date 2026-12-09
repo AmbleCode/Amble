@@ -36,7 +36,8 @@ describe("shared locations", () => {
     ]) {
       expect(readSharedLocation(href)).toEqual({ kind: "bots", location: readBotsLocation(href) });
     }
-    expect(readSharedLocation("/dots?view=vault")).toBeNull();
+    expect(readSharedLocation("/dots?view=account")).toBeNull();
+    expect(readSharedLocation("/dots?view=vault")).toMatchObject({ kind: "shared" });
     expect(readSharedLocation("/settings?view=bots")).toBeNull();
   });
 
@@ -44,7 +45,8 @@ describe("shared locations", () => {
     expect(viewOfPath("/(tabs)/(bots)/bots")).toBe("bots");
     expect(viewOfPath("/(tabs)/(conversations)")).toBe("conversations");
     expect(viewOfPath("/routine-form")).toBe("routine-form");
-    expect(viewOfPath("/vault")).toBeNull();
+    expect(viewOfPath("/vault")).toBe("vault");
+    expect(viewOfPath("/account")).toBeNull();
     expect(viewOfPath("/computer")).toBeNull();
     expect(viewOfPath("/organizations")).toBeNull();
   });
@@ -95,10 +97,10 @@ describe("the shared router", () => {
   it("goes nowhere for a place Amble does not offer, and says so", () => {
     const refused = vi.fn();
     const stop = sharedNavigation.onRefused(refused);
-    router.push("/vault");
+    router.push("/account");
     router.replace("/computer");
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
-    expect(refused.mock.calls).toEqual([["/vault"], ["/computer"]]);
+    expect(refused.mock.calls).toEqual([["/account"], ["/computer"]]);
     stop();
   });
 

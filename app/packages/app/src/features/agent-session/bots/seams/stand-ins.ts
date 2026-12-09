@@ -8,7 +8,9 @@ import type { QueryKey } from "@tanstack/react-query";
 import type { DirectoryAppEntry } from "../upstream/base/mobile/src/api/generated/model";
 import { router } from "../kit/compat/expo-router";
 import { notAvailable } from "./errors";
+import { currentSeamHost } from "./host";
 import { principal } from "./principal";
+import { roomConversationId } from "./room-id";
 
 type Listener = () => void;
 const none = () => () => undefined;
@@ -116,7 +118,7 @@ export function shownConversation(): string | null {
 
 /**
  * Opening a conversation. One Bot opens that Bot's chat in the frame. A group of Bots is a project
- * with its Coordinator in Amble, made in Amble's own screens, so it is refused here.
+ * with its Coordinator in Amble: the frame makes the project and its team chat is opened.
  */
 export async function openConversationWith(
   bot: string | string[],
@@ -124,8 +126,18 @@ export async function openConversationWith(
 ): Promise<void> {
   const ids = typeof bot === "string" ? [bot] : bot;
   const [only] = ids;
-  if (!only || ids.length !== 1) throw notAvailable("Starting a group chat from here");
-  router.push({ pathname: "/bot", params: { botId: only } });
+  if (only && ids.length === 1) {
+    router.push({ pathname: "/bot", params: { botId: only } });
+    return;
+  }
+  const startGroup = only ? currentSeamHost()?.startGroup : undefined;
+  if (!startGroup) throw notAvailable("Starting a group chat from here");
+  const projectId = startGroup(ids);
+  readAgain(["conversations"]);
+  router.push({
+    pathname: "/conversation",
+    params: { channelId: roomConversationId(projectId) },
+  });
 }
 /** The frame draws one conversation at a time itself: no pane of the list's own. */
 export function openInPane(_show: (channelId: string) => void): () => void {

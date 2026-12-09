@@ -17,6 +17,7 @@ import { ApiError, declined } from "../errors";
 import { askHost, currentSeamHost, requireHost, type SeamHost } from "../host";
 import { hostFeature } from "../principal";
 import { boundAgentOf, page, readBotsDocument } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** One skill as a screen addresses it: its id, with its project when it belongs to one. */
 export function skillKey(skill: Pick<BotKnowledgeSkill, "id" | "projectId">): string {
@@ -61,6 +62,7 @@ async function everySkill(host: SeamHost): Promise<FoundSkill[]> {
 }
 
 function skillOf(found: FoundSkill, instructions = ""): Skill {
+  keepAsWritten(maskForDisplay(found.skill.name || found.skill.id), maskForDisplay(instructions));
   return {
     slug: skillKey(found.skill),
     title: maskForDisplay(found.skill.name || found.skill.id),

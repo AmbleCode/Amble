@@ -1004,6 +1004,37 @@ describe("Bot changes", () => {
     expect(name).toHaveBeenCalledOnce();
   });
 
+  it("start a Bot that left what it does and its instructions empty with a line to act on", async () => {
+    const name = vi.fn(async (fields: { name: string; title: string; instructions: string }) => ({
+      id: "started",
+      ...fields,
+    }));
+    fakeHost({ nameNewBot: name });
+    const base = {
+      name: "Planner",
+      title: "",
+      roleDescription: "",
+      visibility: "private",
+    } as const;
+    await bots.createBot("", base as Parameters<typeof bots.createBot>[1]);
+    expect(name).toHaveBeenLastCalledWith({
+      name: "Planner",
+      title: "",
+      instructions:
+        "You are Planner. Help the people you work with on whatever they bring you, clearly and briefly.",
+    });
+    await bots.createBot("", {
+      ...base,
+      title: "Plans launches",
+      roleDescription: "Plans launches",
+    } as Parameters<typeof bots.createBot>[1]);
+    expect(name).toHaveBeenLastCalledWith({
+      name: "Planner",
+      title: "Plans launches",
+      instructions: "Plans launches",
+    });
+  });
+
   it("apply a change once more to a newer document, and report a second clash", async () => {
     const { client, saved } = fakeHost();
     const hostBots = client.bots as unknown as Loose;
@@ -1427,6 +1458,18 @@ describe("a memory added to one Bot", () => {
       code: "MEMORY_BOT_NOT_STARTED",
     });
     expect(savesOf(sent)).toEqual([]);
+  });
+
+  it("is never kept through a chat that lives on another computer", async () => {
+    // Scout's only started chat is elsewhere.
+    const { sent } = fakeHost();
+    clear = memory.scopeMemoriesTo("scout");
+    await expect(memory.createMemory("", "me", { content: "x" })).rejects.toMatchObject({
+      status: 409,
+      code: "MEMORY_BOT_NOT_STARTED",
+    });
+    expect(savesOf(sent)).toEqual([]);
+    expect(sent.filter(([, request]) => hasAction(request, "snapshot"))).toEqual([]);
   });
 
   it("is never made on a host without Bot knowledge", async () => {

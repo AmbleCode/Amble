@@ -1,7 +1,7 @@
 // The Chats places of the new Bots layout: every chat a Bot has and every team chat in one list,
 // a row opening its Bot's chat or the project's Coordinator, and New chat. Nothing is written to a
 // computer from the list; a team is never given a member by opening it.
-import React, { act } from "react";
+import React, { act, useSyncExternalStore } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
@@ -16,7 +16,8 @@ import { sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { emptyDotsData, type DotsData } from "../model";
 import { reportSessionChanged } from "../seams/auth";
-import { bindSeamHost, type SeamClient } from "../seams/host";
+import { bindSeamHost, type SeamClient, type SeamHost } from "../seams/host";
+import { startGroup } from "./new-group";
 import { deviceRooms } from "./host-binding";
 import { setKeyStoreForTests } from "../seams/storage";
 import { BotsFrame } from "./frame";
@@ -176,7 +177,7 @@ function device(withCoordinator = true): DotsData {
   };
 }
 
-function bind(data: () => DotsData) {
+function bind(data: () => DotsData, frame: Partial<SeamHost> = {}) {
   const client = {
     getLastServerInfoMessage: () => ({
       permissions: ["daemon.manage", "automation.manage", "workspace.write"],
@@ -211,6 +212,7 @@ function bind(data: () => DotsData) {
   bindSeamHost({
     serverId: "host",
     client: client as unknown as SeamClient,
+    ...frame,
     botOrder: () => data().dots.map((row) => row.id),
     rooms: () => deviceRooms(data()),
     agents: () => [
@@ -253,6 +255,8 @@ async function mount(
   width = 1440,
   data: DotsData = device(),
   tab: "bots" | "conversations" = "bots",
+  /** Redraw with the device's Bots as they change, as the app's entry does. */
+  live = false,
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = "light";
@@ -266,6 +270,18 @@ async function mount(
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const snapshot = () => (live ? dotsRepository.getSnapshot().data : data);
+  function Frame() {
+    return (
+      <BotsFrame
+        data={useSyncExternalStore(dotsRepository.subscribe, snapshot, snapshot)}
+        hostId="host"
+        linkedBotId={null}
+        turnOff={NOTHING}
+        openInCurrent={openInCurrent}
+      />
+    );
+  }
   await act(async () =>
     root.render(
       <CommandCenterProvider>
@@ -273,13 +289,7 @@ async function mount(
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={null}
-                turnOff={NOTHING}
-                openInCurrent={openInCurrent}
-              />
+              <Frame />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -387,7 +397,36 @@ describe("the Chats places", () => {
     expect(writes()).toEqual([]);
   });
 
-  it("New chat with one Bot opens that Bot; a group is refused in words and starts nothing", async () => {
+  it("New group makes a project of the picked Bots with no Space and opens its Coordinator", async () => {
+    await dotsRepository.load();
+    dotsRepository.change((current) => ({
+      ...current,
+      dots: [dot("writer", "Writer"), dot("scout", "Scout")] as DotsData["dots"],
+      projects: [],
+      chats: [],
+    }));
+    bind(() => dotsRepository.getSnapshot().data, { startGroup });
+    await mount(1440, dotsRepository.getSnapshot().data, "bots", true);
+    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByRole("button", { name: "New chat" }).click();
+    await page.getByRole("button", { name: "New group" }).click();
+    await page.getByRole("checkbox", { name: "Writer" }).click();
+    await page.getByRole("checkbox", { name: "Scout" }).click();
+    await page.getByRole("button", { name: "Start group with 2 Bots" }).click();
+    await expect
+      .poll(() => dotsRepository.getSnapshot().data.projects ?? [])
+      .toMatchObject([{ name: "Writer, Scout", spaceId: null, dotIds: ["writer", "scout"] }]);
+    const project = dotsRepository.getSnapshot().data.projects![0]!;
+    // The team chat opened: its Coordinator exists, with no Space and nobody else added.
+    const botNames = () => dotsRepository.getSnapshot().data.dots.map((row) => row.name);
+    await expect.poll(botNames).toContain("Writer, Scout Coordinator");
+    expect(dotsRepository.getSnapshot().data.dots.at(-1)).toMatchObject({ spaceId: null });
+    expect(project.dotIds).toEqual(["writer", "scout"]);
+    expect(testId("bots-next-new-conversation-place")).toBeNull();
+    expect(writes()).toEqual([]);
+  });
+
+  it("New chat with one Bot opens that Bot; a group with no frame to make it is refused in words", async () => {
     await mount(1440);
     await page.getByTestId("bots-next-open-chats").click();
     await page.getByRole("button", { name: "New chat" }).click();

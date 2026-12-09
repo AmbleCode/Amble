@@ -227,6 +227,9 @@ row, confirmed, and names the running work it stops.
   its `.` and `:` separators would cut a sentence in two. A new phrase goes in `sources.ts` and in
   all nine locale files in the same change; `strings.test.ts` fails when one is missing or when a
   screen draws a phrase the list lacks.
+- A person's or a Bot's own text is never translated. Where it is read (the seams and the device
+  data) it is recorded with `keepAsWritten`, and the catalogue shows recorded text as written, even
+  when it reads like a listed phrase. `t(...)` asks for the layout's own words and always translates.
 
 ## 7. States
 

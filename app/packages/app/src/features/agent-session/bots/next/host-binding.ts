@@ -39,15 +39,22 @@ export function chooseFrameHost(
 
 /** The loaded agents in the seams' shape. Background agents are not a Bot's chats. */
 export function seamAgentsOf(agents: ReadonlyMap<string, Agent>): SeamAgent[] {
-  return [...agents.values()]
-    .filter((agent) => !agent.background)
-    .map((agent) => ({
+  const found: SeamAgent[] = [];
+  for (const agent of agents.values()) {
+    if (agent.background) continue;
+    const seen: SeamAgent = {
       id: agent.id,
       title: agent.title,
       running: agent.status === "running",
       updatedAt: agent.updatedAt.getTime(),
       lastMessage: null,
-    }));
+    };
+    if (agent.requiresAttention) seen.unread = true;
+    if (agent.status === "error") seen.failed = true;
+    if (agent.status === "initializing" || agent.pendingPermissions?.length) seen.unsettled = true;
+    found.push(seen);
+  }
+  return found;
 }
 
 interface QuestionInput {

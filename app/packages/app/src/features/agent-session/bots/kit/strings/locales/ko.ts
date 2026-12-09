@@ -421,4 +421,94 @@ export const ko: Readonly<Record<Source, string>> = {
   "Could not add the current page. Your task is still here. Resolve saving before retrying.":
     "현재 페이지를 추가하지 못했습니다. 작업은 그대로 남아 있습니다. 저장 문제를 해결한 뒤 다시 시도하세요.",
   "Reorder {{name}}": "{{name}} 순서 변경",
+  "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
+    "사이트 로그인을 요청받았을 때 기억하도록 선택한 로그인입니다. 비밀번호는 컴퓨터에만 보관됩니다.",
+  "Allow notifications for Amble in this phone's settings.":
+    "이 휴대전화의 설정에서 Amble 알림을 허용하세요.",
+  "Answer this question in its chat.": "이 질문은 해당 채팅에서 답하세요.",
+  "Check-ins could not be read.": "체크인을 읽을 수 없습니다.",
+  "Confirm deleting this Bot first.": "먼저 이 Bot의 삭제를 확인하세요.",
+  "Connect to a computer to see this.": "이 내용을 보려면 컴퓨터에 연결하세요.",
+  "Could not add this to your message.": "이 내용을 메시지에 추가할 수 없습니다.",
+  "Give this routine a schedule.": "이 루틴에 일정을 지정하세요.",
+  "Open this Bot's chat first.": "먼저 이 Bot의 채팅을 여세요.",
+  "Press the answer to send it.": "답변을 눌러 보내세요.",
+  "Run this from the routine's own controls.": "루틴 자체의 컨트롤에서 실행하세요.",
+  "Send this Bot a message first: it keeps what it remembers with its chat.":
+    "먼저 이 Bot에게 메시지를 보내세요. 기억하는 내용은 채팅과 함께 보관됩니다.",
+  "The Bot was kept.": "Bot을 그대로 두었습니다.",
+  "The Bots changed on this computer at the same time. Check them, then try again.":
+    "이 컴퓨터의 Bot이 동시에 변경되었습니다. 확인한 후 다시 시도하세요.",
+  "The Bots list could not be read.": "Bot 목록을 읽을 수 없습니다.",
+  "The Bots list could not be saved.": "Bot 목록을 저장할 수 없습니다.",
+  "The computer changed while this was loading.": "불러오는 동안 컴퓨터가 변경되었습니다.",
+  "The computer changed. Check, then try again.":
+    "컴퓨터가 변경되었습니다. 확인한 후 다시 시도하세요.",
+  "The group could not be made.": "그룹을 만들 수 없습니다.",
+  "The memory could not be saved.": "기억을 저장할 수 없습니다.",
+  "The result is uncertain. Check it before trying again.":
+    "결과가 확실하지 않습니다. 다시 시도하기 전에 확인하세요.",
+  "The routine was not made.": "루틴이 만들어지지 않았습니다.",
+  "The routine was not run.": "루틴이 실행되지 않았습니다.",
+  "This approval does not offer that answer.": "이 승인에서는 해당 답을 선택할 수 없습니다.",
+  "This chat has not started yet.": "이 채팅은 아직 시작되지 않았습니다.",
+  "This chat is on another computer. Open it there.":
+    "이 채팅은 다른 컴퓨터에 있습니다. 거기에서 여세요.",
+  "This conversation is not there.": "이 대화가 없습니다.",
+  "This device could not save that.": "이 기기에 저장할 수 없었습니다.",
+  "This is not a question. Answer it in its chat.": "질문이 아닙니다. 해당 채팅에서 응답하세요.",
+  "This item is no longer there.": "이 항목은 더 이상 없습니다.",
+  "This memory is not there.": "이 기억이 없습니다.",
+  "This question has already been answered.": "이 질문에는 이미 답했습니다.",
+  "This routine is not there.": "이 루틴이 없습니다.",
+  "This routine is still running.": "이 루틴은 아직 실행 중입니다.",
+  "This skill could not be read.": "이 스킬을 읽을 수 없습니다.",
+  "This team chat is not there.": "이 팀 채팅이 없습니다.",
+  "This work is not in the Bot's chats.": "이 작업은 Bot의 채팅에 없습니다.",
+  "Write what the Bot should remember.": "Bot이 기억할 내용을 적으세요.",
+  "The name is too long.": "이름이 너무 깁니다.",
+  "The title is too long.": "직함이 너무 깁니다.",
+  "The instructions is too long.": "지침이 너무 깁니다.",
+  "There is no app {0}.": "{0} 앱이 없습니다.",
+  "There is no connection to {0}.": "{0}에 대한 연결이 없습니다.",
+  "There is no Bot {0}.": "Bot {0}이(가) 없습니다.",
+  "There is no skill {0}.": "{0} 스킬이 없습니다.",
+  "A memory holds up to {0} characters.": "기억은 최대 {0}자까지 담을 수 있습니다.",
+  "At most {0} Bots can be pinned.": "Bot은 최대 {0}개까지 고정할 수 있습니다.",
+  "At most {0} Bots can be hidden.": "Bot은 최대 {0}개까지 숨길 수 있습니다.",
+  "The computer answered: {0}. Check this routine's runs before trying again.":
+    "컴퓨터 응답: {0}. 다시 시도하기 전에 이 루틴의 실행 기록을 확인하세요.",
+  "Switching a skill or an app off from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 스킬이나 앱을 끌 수 없습니다.",
+  "Switching a skill or an app on from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 스킬이나 앱을 켤 수 없습니다.",
+  "Sending a message to a team from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 팀에 메시지를 보낼 수 없습니다.",
+  "Pausing one Bot is not available in Amble.": "Amble에서는 Bot 하나만 일시중지할 수 없습니다.",
+  "Reviewing a memory is not available in Amble.": "Amble에서는 기억을 검토할 수 없습니다.",
+  "Adding a memory without choosing its Bot is not available in Amble.":
+    "Amble에서는 Bot을 선택하지 않고 기억을 추가할 수 없습니다.",
+  "A Bot that runs somewhere else is not available in Amble.":
+    "Amble에서는 다른 곳에서 실행되는 Bot을 사용할 수 없습니다.",
+  "Giving a Bot apps from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 Bot에 앱을 줄 수 없습니다.",
+  "Cancelling a follow-up from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 후속 작업을 취소할 수 없습니다.",
+  "Marking a chat read from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 채팅을 읽음으로 표시할 수 없습니다.",
+  "Renaming a chat from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 채팅 이름을 바꿀 수 없습니다.",
+  "Removing a chat from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 채팅을 삭제할 수 없습니다.",
+  "Signing in to an app is not available in Amble.":
+    "Amble에서는 여기에서 앱에 로그인할 수 없습니다.",
+  "Connected accounts is not available in Amble.": "Amble에서는 연결된 계정을 사용할 수 없습니다.",
+  "Disconnecting an app from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 앱 연결을 해제할 수 없습니다.",
+  "Removing an app from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 앱을 제거할 수 없습니다.",
+  "Deleting a Bot from this screen is not available in Amble.":
+    "Amble에서는 이 화면에서 Bot을 삭제할 수 없습니다.",
+  "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
+    "여기에서는 Bot의 모델을 선택할 수 없습니다. Amble의 모델 선택기를 사용하세요.",
 };

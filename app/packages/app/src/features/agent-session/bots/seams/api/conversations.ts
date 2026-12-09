@@ -15,9 +15,16 @@ import { currentSeamHost, requireHost, sendToHost, type SeamAgent, type SeamRoom
 import { principal } from "../principal";
 import { roomConversationId, roomProjectOf } from "../room-id";
 import { chatAgentOnHost, page, readBotsDocument, type BotChat } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
+
+/** When the person last saw it: now, unless the app still marks what the agent did as unseen. */
+function readAt(agent: SeamAgent | undefined): string | null {
+  return agent && !agent.unread ? new Date(agent.updatedAt).toISOString() : null;
+}
 
 function summaryOf(chat: BotChat, agent: SeamAgent | undefined): ConversationSummary {
   const createdAt = new Date(chat.createdAt).toISOString();
+  keepAsWritten(chat.title, agent?.title, agent?.lastMessage);
   return {
     id: chat.draftId,
     name: chat.title || agent?.title || "",
@@ -31,7 +38,7 @@ function summaryOf(chat: BotChat, agent: SeamAgent | undefined): ConversationSum
     lastMessageBotId: agent?.lastMessage ? chat.dotId : null,
     createdAt,
     pinned: false,
-    lastReadAt: null,
+    lastReadAt: readAt(agent),
     canRename: principal().canWrite,
     task: false,
     work: [],
@@ -41,6 +48,7 @@ function summaryOf(chat: BotChat, agent: SeamAgent | undefined): ConversationSum
 
 /** A project's team chat: the Coordinator routes and hands off, so it is one chat of the team. */
 function roomSummary(room: SeamRoom, agent: SeamAgent | undefined): ConversationSummary {
+  keepAsWritten(room.name, agent?.lastMessage);
   return {
     id: roomConversationId(room.id),
     name: room.name,
@@ -54,7 +62,7 @@ function roomSummary(room: SeamRoom, agent: SeamAgent | undefined): Conversation
     lastMessageBotId: null,
     createdAt: new Date(room.createdAt).toISOString(),
     pinned: false,
-    lastReadAt: null,
+    lastReadAt: readAt(agent),
     canRename: false,
     task: false,
     work: [],

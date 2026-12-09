@@ -22,6 +22,8 @@ import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/data/query-client";
+import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
+import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
 import { BotsSlackAssociation } from "../connections/slack-association";
 import { RunAuditSection } from "../run-audit";
 import { BotsCuratorSection } from "../hermes";
@@ -232,6 +234,29 @@ function ConnectionsFooter() {
   );
 }
 
+/**
+ * The Vault: the website sign-ins the computer remembers, in the same blocks its Connections
+ * settings show, so they are listed, forgotten and permitted by their one owner there.
+ */
+function Vault({ hostId }: { hostId: string | null }) {
+  const { t } = useBotsStrings();
+  return (
+    <ScrollView style={styles.fill} contentContainerStyle={styles.vault} testID="bots-next-vault">
+      <Text tone="muted">
+        {t(
+          "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.",
+        )}
+      </Text>
+      {hostId ? (
+        <>
+          <PasswordManagers key={`managers:${hostId}`} serverId={hostId} />
+          <SavedSignIns key={`sign-ins:${hostId}`} serverId={hostId} />
+        </>
+      ) : null}
+    </ScrollView>
+  );
+}
+
 /** The place's heading: what it is and, where it is about one Bot, whose. */
 function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): string {
   const name = bot?.name;
@@ -244,6 +269,8 @@ function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): 
       return name ? t("{{name}}'s activity", { name }) : t("Activity");
     case "connections":
       return t("Connections");
+    case "vault":
+      return t("Vault");
     default:
       return t("Skills");
   }
@@ -253,12 +280,15 @@ function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): 
 function SharedBody({
   top,
   forBot,
+  hostId,
   openLearning,
 }: {
   top: SharedLocation;
   forBot: string | null;
+  hostId: string | null;
   openLearning(botId: string): void;
 }) {
+  if (top.view === "vault") return <Vault hostId={hostId} />;
   const Screen = SHARED_SCREENS[top.view];
   if (top.view === "skill-form") {
     return (
@@ -380,7 +410,7 @@ function UpkeepFooter({
         <ActivityFooter bot={bot} openInCurrent={openInCurrent} />
       </View>
     );
-  if (top.view === "connections")
+  if (top.view === "connections" || top.view === "vault")
     return (
       <View style={styles.footer}>
         <ConnectionsFooter />
@@ -431,7 +461,12 @@ export function UpkeepPlace({
       </View>
       <View style={styles.fill}>
         {overlay.body ?? (
-          <SharedBody top={top} forBot={forBot} openLearning={overlay.openLearning} />
+          <SharedBody
+            top={top}
+            forBot={forBot}
+            hostId={hostId}
+            openLearning={overlay.openLearning}
+          />
         )}
       </View>
       {covered ? null : (
@@ -468,4 +503,5 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing[2],
   },
   upkeep: { maxHeight: 320 },
+  vault: { padding: theme.spacing[3], gap: theme.spacing[3] },
 }));

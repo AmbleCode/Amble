@@ -11,6 +11,7 @@ import type {
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { ApiError, declined } from "../errors";
 import { readBotAccess } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** One of the computer's connections, as Connections lists it. */
 export interface HostApp {
@@ -24,6 +25,7 @@ export interface HostApp {
 export async function listHostApps(): Promise<HostApp[]> {
   const access = await readBotAccess();
   if (!access) return [];
+  keepAsWritten(...access.connections.map((connection) => connection.name));
   return access.connections
     .map((connection) => ({
       id: connection.name,

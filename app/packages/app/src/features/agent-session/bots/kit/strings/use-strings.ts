@@ -52,7 +52,7 @@ export function useBotsStrings() {
   const t = useCallback(
     (key: string, values?: Record<string, unknown>): string => {
       if (DOTTED_KEY.test(key)) return String(appT(key, values as never));
-      return interpolate(translateSource(key, locale), values);
+      return interpolate(translateSource(key, locale, { written: true }), values);
     },
     [appT, locale],
   );

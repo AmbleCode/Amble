@@ -13,7 +13,8 @@ import type {
 import { ApiError, declined, notAvailable } from "../errors";
 import { askHost, requireHost, sendToHost, type SeamHost } from "../host";
 import { hostFeature } from "../principal";
-import { botNotFound, boundAgentOf, iso, newId, page, readBotsDocument } from "./shared";
+import { botNotFound, chatsOf, iso, newId, page, readBotsDocument } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** The most a memory holds, as the host takes it. */
 export const MEMORY_MAX_CHARACTERS = 4000;
@@ -34,6 +35,19 @@ export function scopeMemoriesTo(botId: string | null): () => void {
   };
 }
 
+/**
+ * The agent a Bot's memories are kept with on one computer: the one its newest chat there runs. A
+ * chat on another computer is that computer's, and is never asked or written through this one.
+ */
+function memoryAgentOf(
+  document: Parameters<typeof chatsOf>[0],
+  botId: string,
+  serverId: string,
+): string | null {
+  const chats = chatsOf(document, botId);
+  return chats.find((chat) => chat.agentId && chat.serverId === serverId)?.agentId ?? null;
+}
+
 /** The Bot memories are scoped to, or null for every Bot's. */
 export function memoryScope(): string | null {
   return scopedBotId;
@@ -42,6 +56,8 @@ export function memoryScope(): string | null {
 function memoryOf(memory: BotSpecialistMemory, botId: string): Memory {
   const at = iso(memory.updatedAt) ?? new Date(0).toISOString();
   const byPerson = memory.origin.method === "explicit-save";
+  // "Memory" is the title Amble gives a memory with none of its own.
+  keepAsWritten(memory.text, memory.title === "Memory" ? null : memory.title);
   return {
     id: memory.id,
     content: memory.text,
@@ -68,14 +84,19 @@ export async function listMemories(
   params?: ListMemoriesParams,
 ): Promise<MemoryPage> {
   if (!hostFeature("botKnowledge")) return { memories: [], nextCursor: null };
-  const { document } = await readBotsDocument();
+  // One computer for the whole list, so a change of computer never mixes two computers' answers.
+  const host = requireHost();
+  const { document } = await readBotsDocument(host);
   const memories: Memory[] = [];
   const scope = scopedBotId;
   for (const bot of document.bots) {
     if (scope && bot.id !== scope) continue;
-    const agentId = boundAgentOf(document, bot.id);
+    const agentId = memoryAgentOf(document, bot.id, host.serverId);
     if (!agentId) continue;
-    const result = await askHost((client) => client.botKnowledge({ action: "snapshot", agentId }));
+    const result = await askHost(
+      (client) => client.botKnowledge({ action: "snapshot", agentId }),
+      host,
+    );
     if (result.type !== "snapshot") continue;
     for (const memory of result.snapshot.memories) {
       if (!memory.deleted) memories.push(memoryOf(memory, bot.id));
@@ -93,7 +114,7 @@ async function findMemory(
   if (hostFeature("botKnowledge")) {
     const { document } = await readBotsDocument(host);
     for (const bot of document.bots) {
-      const agentId = boundAgentOf(document, bot.id);
+      const agentId = memoryAgentOf(document, bot.id, host.serverId);
       if (!agentId) continue;
       const result = await askHost(
         (client) => client.botKnowledge({ action: "snapshot", agentId }),
@@ -191,7 +212,7 @@ export async function createMemory(
   if (!hostFeature("botKnowledge")) throw notAvailable("Memory on this computer");
   const { document } = await readBotsDocument(host);
   if (!document.bots.some((bot) => bot.id === botId)) throw botNotFound(botId);
-  const agentId = boundAgentOf(document, botId);
+  const agentId = memoryAgentOf(document, botId, host.serverId);
   if (!agentId) {
     throw new ApiError(
       "Send this Bot a message first: it keeps what it remembers with its chat.",

@@ -47,6 +47,7 @@ import {
   type BotsDocument,
   type Bot as HostBot,
 } from "./shared";
+import { keepAsWritten } from "../../kit/strings/own-words";
 
 /** The Bot fields that give it access on the host. Only Amble's own Bot settings change them. */
 export const AUTHORITY_FIELDS = [
@@ -70,6 +71,7 @@ export function stripAuthority<T extends object>(
 export function toBot(bot: HostBot, document: Pick<BotsDocument, "chats">, roster: Roster): Bot {
   const { canManage } = principal();
   const lastChat = chatsOf(document, bot.id)[0];
+  keepAsWritten(bot.name, bot.identity, bot.instructions);
   return {
     id: bot.id,
     name: bot.name,
@@ -129,29 +131,44 @@ export async function getBotLifecycle(
   return { botId, paused: false, pausedAt: null, notify: "all" };
 }
 
-/** What a Bot is doing: its chats whose agents are running, from the agents the app has loaded. */
+/** How many finished chats Activity lists, newest first. */
+const FINISHED_LIMIT = 25;
+
+/**
+ * What a Bot is doing and has finished: its chats, from the agents the app has loaded. Running ones
+ * can be stopped; settled ones read Done, or Failed when the last run ended in an error.
+ */
 export async function getBotActivity(_organizationId: string, botId: string): Promise<BotActivity> {
   const { document } = await readBotsDocument();
   if (!document.bots.some((row) => row.id === botId)) throw botNotFound(botId);
   const agents = new Map((currentSeamHost()?.agents?.() ?? []).map((agent) => [agent.id, agent]));
   const inProgress: BotActivityItem[] = [];
+  const completed: BotActivityItem[] = [];
   for (const chat of chatsOf(document, botId)) {
     const agent = chat.agentId ? agents.get(chat.agentId) : undefined;
-    if (!agent?.running) continue;
-    inProgress.push({
+    if (!agent || (!agent.running && agent.unsettled)) continue;
+    const finished = agent.failed ? "failed" : "done";
+    keepAsWritten(chat.title, agent.title, agent.lastMessage);
+    (agent.running ? inProgress : completed).push({
       id: chat.draftId,
       kind: "handoff",
       title: chat.title || agent.title || "",
       detail: agent.lastMessage,
-      status: "running",
+      status: agent.running ? "running" : finished,
       at: new Date(agent.updatedAt).toISOString(),
       channelId: chat.agentId,
       needsYou: false,
-      stoppable: true,
+      stoppable: agent.running,
       cancellable: false,
     });
   }
-  return { inProgress, scheduled: await scheduledRoutines(botId), onDemand: [], completed: [] };
+  completed.sort((a, b) => b.at.localeCompare(a.at));
+  return {
+    inProgress,
+    scheduled: await scheduledRoutines(botId),
+    onDemand: [],
+    completed: completed.slice(0, FINISHED_LIMIT),
+  };
 }
 
 /**
@@ -228,6 +245,11 @@ export async function createBot(
   const { identity, ...edits } = editsOf(
     stripAuthority({ ...request, roleDescription: undefined }),
   );
+  // A Bot always starts with something to act on: the instructions typed, else what it does, else
+  // a plain line naming it.
+  edits.instructions ||=
+    request.roleDescription?.trim() ||
+    `You are ${edits.name ?? ""}. Help the people you work with on whatever they bring you, clearly and briefly.`;
   const host = currentSeamHost();
   if (host?.nameNewBot) {
     return nameStartedBot(host.nameNewBot, {

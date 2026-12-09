@@ -417,4 +417,92 @@ export const ar: Readonly<Record<Source, string>> = {
   "Could not add the current page. Your task is still here. Resolve saving before retrying.":
     "تعذّرت إضافة الصفحة الحالية. ما زالت مهمتك هنا. عالج مشكلة الحفظ قبل إعادة المحاولة.",
   "Reorder {{name}}": "إعادة ترتيب {{name}}",
+  "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
+    "عمليات تسجيل الدخول التي اخترت تذكّرها عندما طُلب منك تسجيل الدخول إلى موقع. تبقى كلمات المرور على الكمبيوتر.",
+  "Allow notifications for Amble in this phone's settings.":
+    "اسمح بإشعارات Amble في إعدادات هذا الهاتف.",
+  "Answer this question in its chat.": "أجب عن هذا السؤال في محادثته.",
+  "Check-ins could not be read.": "تعذّرت قراءة المتابعات.",
+  "Confirm deleting this Bot first.": "أكّد حذف هذا الـ Bot أولاً.",
+  "Connect to a computer to see this.": "اتصل بحاسوب لرؤية هذا.",
+  "Could not add this to your message.": "تعذّرت إضافة هذا إلى رسالتك.",
+  "Give this routine a schedule.": "حدّد جدولاً لهذا الروتين.",
+  "Open this Bot's chat first.": "افتح محادثة هذا الـ Bot أولاً.",
+  "Press the answer to send it.": "اضغط على الإجابة لإرسالها.",
+  "Run this from the routine's own controls.": "شغّل هذا من عناصر التحكم الخاصة بالروتين.",
+  "Send this Bot a message first: it keeps what it remembers with its chat.":
+    "أرسل رسالة إلى هذا الـ Bot أولاً: فهو يحتفظ بما يتذكره مع محادثته.",
+  "The Bot was kept.": "تم الإبقاء على الـ Bot.",
+  "The Bots changed on this computer at the same time. Check them, then try again.":
+    "تغيّرت الـ Bots على هذا الحاسوب في الوقت نفسه. تحقّق منها ثم أعد المحاولة.",
+  "The Bots list could not be read.": "تعذّرت قراءة قائمة الـ Bots.",
+  "The Bots list could not be saved.": "تعذّر حفظ قائمة الـ Bots.",
+  "The computer changed while this was loading.": "تغيّر الحاسوب أثناء التحميل.",
+  "The computer changed. Check, then try again.": "تغيّر الحاسوب. تحقّق ثم أعد المحاولة.",
+  "The group could not be made.": "تعذّر إنشاء المجموعة.",
+  "The memory could not be saved.": "تعذّر حفظ الذكرى.",
+  "The result is uncertain. Check it before trying again.":
+    "النتيجة غير مؤكدة. تحقّق منها قبل إعادة المحاولة.",
+  "The routine was not made.": "لم يُنشأ الروتين.",
+  "The routine was not run.": "لم يُشغَّل الروتين.",
+  "This approval does not offer that answer.": "لا تتيح هذه الموافقة تلك الإجابة.",
+  "This chat has not started yet.": "لم تبدأ هذه المحادثة بعد.",
+  "This chat is on another computer. Open it there.": "هذه المحادثة على حاسوب آخر. افتحها هناك.",
+  "This conversation is not there.": "هذه المحادثة غير موجودة.",
+  "This device could not save that.": "تعذّر على هذا الجهاز حفظ ذلك.",
+  "This is not a question. Answer it in its chat.": "هذا ليس سؤالاً. أجب عنه في محادثته.",
+  "This item is no longer there.": "لم يعد هذا العنصر موجوداً.",
+  "This memory is not there.": "هذه الذكرى غير موجودة.",
+  "This question has already been answered.": "تمت الإجابة عن هذا السؤال بالفعل.",
+  "This routine is not there.": "هذا الروتين غير موجود.",
+  "This routine is still running.": "هذا الروتين لا يزال قيد التشغيل.",
+  "This skill could not be read.": "تعذّرت قراءة هذه المهارة.",
+  "This team chat is not there.": "محادثة الفريق هذه غير موجودة.",
+  "This work is not in the Bot's chats.": "هذا العمل ليس ضمن محادثات الـ Bot.",
+  "Write what the Bot should remember.": "اكتب ما يجب أن يتذكره الـ Bot.",
+  "The name is too long.": "الاسم طويل جداً.",
+  "The title is too long.": "المسمى طويل جداً.",
+  "The instructions is too long.": "التعليمات طويلة جداً.",
+  "There is no app {0}.": "لا يوجد تطبيق {0}.",
+  "There is no connection to {0}.": "لا يوجد اتصال بـ {0}.",
+  "There is no Bot {0}.": "لا يوجد Bot باسم {0}.",
+  "There is no skill {0}.": "لا توجد مهارة {0}.",
+  "A memory holds up to {0} characters.": "تتسع الذكرى لما يصل إلى {0} حرفاً.",
+  "At most {0} Bots can be pinned.": "يمكن تثبيت {0} من الـ Bots كحد أقصى.",
+  "At most {0} Bots can be hidden.": "يمكن إخفاء {0} من الـ Bots كحد أقصى.",
+  "The computer answered: {0}. Check this routine's runs before trying again.":
+    "أجاب الحاسوب: {0}. تحقّق من مرات تشغيل هذا الروتين قبل إعادة المحاولة.",
+  "Switching a skill or an app off from this screen is not available in Amble.":
+    "لا يمكن في Amble إيقاف مهارة أو تطبيق من هذه الشاشة.",
+  "Switching a skill or an app on from this screen is not available in Amble.":
+    "لا يمكن في Amble تشغيل مهارة أو تطبيق من هذه الشاشة.",
+  "Sending a message to a team from this screen is not available in Amble.":
+    "لا يمكن في Amble إرسال رسالة إلى فريق من هذه الشاشة.",
+  "Pausing one Bot is not available in Amble.": "لا يمكن في Amble إيقاف Bot واحد مؤقتاً.",
+  "Reviewing a memory is not available in Amble.": "مراجعة الذكريات غير متاحة في Amble.",
+  "Adding a memory without choosing its Bot is not available in Amble.":
+    "لا يمكن في Amble إضافة ذكرى دون اختيار الـ Bot الخاص بها.",
+  "A Bot that runs somewhere else is not available in Amble.":
+    "لا يدعم Amble تشغيل Bot في مكان آخر.",
+  "Giving a Bot apps from this screen is not available in Amble.":
+    "لا يمكن في Amble منح Bot تطبيقات من هذه الشاشة.",
+  "Cancelling a follow-up from this screen is not available in Amble.":
+    "لا يمكن في Amble إلغاء متابعة من هذه الشاشة.",
+  "Marking a chat read from this screen is not available in Amble.":
+    "لا يمكن في Amble وضع علامة مقروء على محادثة من هذه الشاشة.",
+  "Renaming a chat from this screen is not available in Amble.":
+    "لا يمكن في Amble إعادة تسمية محادثة من هذه الشاشة.",
+  "Removing a chat from this screen is not available in Amble.":
+    "لا يمكن في Amble إزالة محادثة من هذه الشاشة.",
+  "Signing in to an app is not available in Amble.":
+    "تسجيل الدخول إلى تطبيق من هنا غير متاح في Amble.",
+  "Connected accounts is not available in Amble.": "الحسابات المتصلة غير متاحة في Amble.",
+  "Disconnecting an app from this screen is not available in Amble.":
+    "لا يمكن في Amble فصل تطبيق من هذه الشاشة.",
+  "Removing an app from this screen is not available in Amble.":
+    "لا يمكن في Amble إزالة تطبيق من هذه الشاشة.",
+  "Deleting a Bot from this screen is not available in Amble.":
+    "لا يمكن في Amble حذف Bot من هذه الشاشة.",
+  "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
+    "اختر نموذج الـ Bot من منتقي النماذج في Amble وليس من هنا.",
 };

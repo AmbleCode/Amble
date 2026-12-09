@@ -426,4 +426,95 @@ export const ja: Readonly<Record<Source, string>> = {
   "Could not add the current page. Your task is still here. Resolve saving before retrying.":
     "現在のページを追加できませんでした。タスクはそのまま残っています。保存の問題を解決してから、もう一度お試しください。",
   "Reorder {{name}}": "{{name}} を並べ替え",
+  "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
+    "サイトへのサインインを求められたときに、記憶することを選んだサインインです。パスワードはコンピューターに残ります。",
+  "Allow notifications for Amble in this phone's settings.":
+    "この電話の設定で Amble の通知を許可してください。",
+  "Answer this question in its chat.": "この質問にはそのチャットで回答してください。",
+  "Check-ins could not be read.": "チェックインを読み込めませんでした。",
+  "Confirm deleting this Bot first.": "先にこの Bot の削除を確認してください。",
+  "Connect to a computer to see this.": "これを表示するにはコンピュータに接続してください。",
+  "Could not add this to your message.": "これをメッセージに追加できませんでした。",
+  "Give this routine a schedule.": "このルーティンにスケジュールを設定してください。",
+  "Open this Bot's chat first.": "先にこの Bot のチャットを開いてください。",
+  "Press the answer to send it.": "回答を押して送信してください。",
+  "Run this from the routine's own controls.": "ルーティン自体の操作から実行してください。",
+  "Send this Bot a message first: it keeps what it remembers with its chat.":
+    "先にこの Bot にメッセージを送ってください。覚えた内容はそのチャットと一緒に保存されます。",
+  "The Bot was kept.": "Bot は削除されていません。",
+  "The Bots changed on this computer at the same time. Check them, then try again.":
+    "このコンピュータの Bot が同時に変更されました。確認してからもう一度お試しください。",
+  "The Bots list could not be read.": "Bot の一覧を読み込めませんでした。",
+  "The Bots list could not be saved.": "Bot の一覧を保存できませんでした。",
+  "The computer changed while this was loading.": "読み込み中にコンピュータが切り替わりました。",
+  "The computer changed. Check, then try again.":
+    "コンピュータが切り替わりました。確認してからもう一度お試しください。",
+  "The group could not be made.": "グループを作成できませんでした。",
+  "The memory could not be saved.": "メモリを保存できませんでした。",
+  "The result is uncertain. Check it before trying again.":
+    "結果が不明です。もう一度試す前に確認してください。",
+  "The routine was not made.": "ルーティンは作成されませんでした。",
+  "The routine was not run.": "ルーティンは実行されませんでした。",
+  "This approval does not offer that answer.": "この承認ではその回答は選べません。",
+  "This chat has not started yet.": "このチャットはまだ始まっていません。",
+  "This chat is on another computer. Open it there.":
+    "このチャットは別のコンピュータにあります。そちらで開いてください。",
+  "This conversation is not there.": "この会話は見つかりません。",
+  "This device could not save that.": "このデバイスに保存できませんでした。",
+  "This is not a question. Answer it in its chat.":
+    "これは質問ではありません。そのチャットで対応してください。",
+  "This item is no longer there.": "この項目はもうありません。",
+  "This memory is not there.": "このメモリは見つかりません。",
+  "This question has already been answered.": "この質問はすでに回答済みです。",
+  "This routine is not there.": "このルーティンは見つかりません。",
+  "This routine is still running.": "このルーティンはまだ実行中です。",
+  "This skill could not be read.": "このスキルを読み込めませんでした。",
+  "This team chat is not there.": "このチームチャットは見つかりません。",
+  "This work is not in the Bot's chats.": "この作業は Bot のチャットにありません。",
+  "Write what the Bot should remember.": "Bot に覚えてほしいことを書いてください。",
+  "The name is too long.": "名前が長すぎます。",
+  "The title is too long.": "タイトルが長すぎます。",
+  "The instructions is too long.": "指示が長すぎます。",
+  "There is no app {0}.": "アプリ {0} はありません。",
+  "There is no connection to {0}.": "{0} への接続はありません。",
+  "There is no Bot {0}.": "Bot {0} はありません。",
+  "There is no skill {0}.": "スキル {0} はありません。",
+  "A memory holds up to {0} characters.": "メモリは {0} 文字までです。",
+  "At most {0} Bots can be pinned.": "ピン留めできる Bot は {0} 個までです。",
+  "At most {0} Bots can be hidden.": "非表示にできる Bot は {0} 個までです。",
+  "The computer answered: {0}. Check this routine's runs before trying again.":
+    "コンピュータの応答: {0}。再試行する前にこのルーティンの実行履歴を確認してください。",
+  "Switching a skill or an app off from this screen is not available in Amble.":
+    "Amble では、この画面からスキルやアプリをオフにできません。",
+  "Switching a skill or an app on from this screen is not available in Amble.":
+    "Amble では、この画面からスキルやアプリをオンにできません。",
+  "Sending a message to a team from this screen is not available in Amble.":
+    "Amble では、この画面からチームにメッセージを送れません。",
+  "Pausing one Bot is not available in Amble.": "Amble では、Bot を個別に一時停止できません。",
+  "Reviewing a memory is not available in Amble.": "Amble ではメモリのレビューはできません。",
+  "Adding a memory without choosing its Bot is not available in Amble.":
+    "Amble では、Bot を選ばずにメモリを追加できません。",
+  "A Bot that runs somewhere else is not available in Amble.":
+    "Amble では、別の場所で動く Bot は利用できません。",
+  "Giving a Bot apps from this screen is not available in Amble.":
+    "Amble では、この画面から Bot にアプリを割り当てられません。",
+  "Cancelling a follow-up from this screen is not available in Amble.":
+    "Amble では、この画面からフォローアップを取り消せません。",
+  "Marking a chat read from this screen is not available in Amble.":
+    "Amble では、この画面からチャットを既読にできません。",
+  "Renaming a chat from this screen is not available in Amble.":
+    "Amble では、この画面からチャット名を変更できません。",
+  "Removing a chat from this screen is not available in Amble.":
+    "Amble では、この画面からチャットを削除できません。",
+  "Signing in to an app is not available in Amble.":
+    "Amble ではここからアプリにサインインできません。",
+  "Connected accounts is not available in Amble.": "Amble では接続済みアカウントは利用できません。",
+  "Disconnecting an app from this screen is not available in Amble.":
+    "Amble では、この画面からアプリの接続を解除できません。",
+  "Removing an app from this screen is not available in Amble.":
+    "Amble では、この画面からアプリを削除できません。",
+  "Deleting a Bot from this screen is not available in Amble.":
+    "Amble では、この画面から Bot を削除できません。",
+  "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
+    "Bot のモデルはここでは選べません。Amble のモデル選択を使ってください。",
 };

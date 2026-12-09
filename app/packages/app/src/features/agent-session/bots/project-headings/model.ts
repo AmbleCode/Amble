@@ -76,3 +76,27 @@ export function addBotToNewProject(
     selectedProjectId: data.selectedProjectId,
   };
 }
+
+/**
+ * Creates a project holding the Bots picked for a group chat, named after them. Like any grouping it
+ * gets no Space, so it grants nothing, and its Coordinator is made when its team chat is opened.
+ */
+export function addGroupProject(
+  data: DotsData,
+  input: { projectId: string; dotIds: readonly string[] },
+): DotsData {
+  const names = input.dotIds.map((id) => data.dots.find((dot) => dot.id === id)?.name.trim());
+  const name = names.filter(Boolean).join(", ").slice(0, 160);
+  const added = editBotsProject(
+    addBotsProject(data, input.projectId),
+    input.projectId,
+    name ? { name } : {},
+  );
+  return {
+    ...input.dotIds.reduce(
+      (next, dotId) => assignProjectBot(next, input.projectId, dotId, true),
+      added,
+    ),
+    selectedProjectId: data.selectedProjectId,
+  };
+}

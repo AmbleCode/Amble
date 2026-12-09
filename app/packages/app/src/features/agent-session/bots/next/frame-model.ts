@@ -67,6 +67,7 @@ export const UPKEEP_VIEWS = new Set<SharedView>([
   "connections",
   "plugins",
   "bot-activity",
+  "vault",
 ]);
 
 /** Whether Memory, Skills, a skill or the skill form is the top of the shared stack. */

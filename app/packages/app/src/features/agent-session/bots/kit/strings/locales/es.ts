@@ -427,4 +427,95 @@ export const es: Readonly<Record<Source, string>> = {
   "Could not add the current page. Your task is still here. Resolve saving before retrying.":
     "No se pudo añadir la página actual. Tu tarea sigue aquí. Resuelve el guardado antes de reintentar.",
   "Reorder {{name}}": "Reordenar {{name}}",
+  "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
+    "Los inicios de sesión que elegiste recordar cuando se te pidió iniciar sesión en un sitio. Las contraseñas se quedan en el equipo.",
+  "Allow notifications for Amble in this phone's settings.":
+    "Permite las notificaciones de Amble en los ajustes de este teléfono.",
+  "Answer this question in its chat.": "Responde a esta pregunta en su chat.",
+  "Check-ins could not be read.": "No se pudieron leer los seguimientos.",
+  "Confirm deleting this Bot first.": "Primero confirma la eliminación de este Bot.",
+  "Connect to a computer to see this.": "Conéctate a un equipo para ver esto.",
+  "Could not add this to your message.": "No se pudo añadir esto a tu mensaje.",
+  "Give this routine a schedule.": "Asigna un horario a esta rutina.",
+  "Open this Bot's chat first.": "Primero abre el chat de este Bot.",
+  "Press the answer to send it.": "Pulsa la respuesta para enviarla.",
+  "Run this from the routine's own controls.": "Ejecútalo desde los controles de la propia rutina.",
+  "Send this Bot a message first: it keeps what it remembers with its chat.":
+    "Primero envía un mensaje a este Bot: guarda lo que recuerda junto con su chat.",
+  "The Bot was kept.": "Se ha conservado el Bot.",
+  "The Bots changed on this computer at the same time. Check them, then try again.":
+    "Los Bots cambiaron en este equipo al mismo tiempo. Revísalos y vuelve a intentarlo.",
+  "The Bots list could not be read.": "No se pudo leer la lista de Bots.",
+  "The Bots list could not be saved.": "No se pudo guardar la lista de Bots.",
+  "The computer changed while this was loading.": "El equipo cambió mientras se cargaba.",
+  "The computer changed. Check, then try again.":
+    "El equipo cambió. Compruébalo y vuelve a intentarlo.",
+  "The group could not be made.": "No se pudo crear el grupo.",
+  "The memory could not be saved.": "No se pudo guardar el recuerdo.",
+  "The result is uncertain. Check it before trying again.":
+    "El resultado es incierto. Compruébalo antes de volver a intentarlo.",
+  "The routine was not made.": "No se creó la rutina.",
+  "The routine was not run.": "La rutina no se ejecutó.",
+  "This approval does not offer that answer.": "Esta aprobación no ofrece esa respuesta.",
+  "This chat has not started yet.": "Este chat aún no ha empezado.",
+  "This chat is on another computer. Open it there.": "Este chat está en otro equipo. Ábrelo allí.",
+  "This conversation is not there.": "Esta conversación no existe.",
+  "This device could not save that.": "Este dispositivo no pudo guardarlo.",
+  "This is not a question. Answer it in its chat.":
+    "Esto no es una pregunta. Respóndelo en su chat.",
+  "This item is no longer there.": "Este elemento ya no existe.",
+  "This memory is not there.": "Este recuerdo no existe.",
+  "This question has already been answered.": "Esta pregunta ya se ha respondido.",
+  "This routine is not there.": "Esta rutina no existe.",
+  "This routine is still running.": "Esta rutina sigue ejecutándose.",
+  "This skill could not be read.": "No se pudo leer esta habilidad.",
+  "This team chat is not there.": "Este chat de equipo no existe.",
+  "This work is not in the Bot's chats.": "Este trabajo no está en los chats del Bot.",
+  "Write what the Bot should remember.": "Escribe lo que el Bot debe recordar.",
+  "The name is too long.": "El nombre es demasiado largo.",
+  "The title is too long.": "El título es demasiado largo.",
+  "The instructions is too long.": "Las instrucciones son demasiado largas.",
+  "There is no app {0}.": "No existe la aplicación {0}.",
+  "There is no connection to {0}.": "No hay ninguna conexión con {0}.",
+  "There is no Bot {0}.": "No existe el Bot {0}.",
+  "There is no skill {0}.": "No existe la habilidad {0}.",
+  "A memory holds up to {0} characters.": "Un recuerdo admite hasta {0} caracteres.",
+  "At most {0} Bots can be pinned.": "Se pueden fijar como máximo {0} Bots.",
+  "At most {0} Bots can be hidden.": "Se pueden ocultar como máximo {0} Bots.",
+  "The computer answered: {0}. Check this routine's runs before trying again.":
+    "El equipo respondió: {0}. Revisa las ejecuciones de esta rutina antes de reintentar.",
+  "Switching a skill or an app off from this screen is not available in Amble.":
+    "Amble no permite desactivar una habilidad o una aplicación desde esta pantalla.",
+  "Switching a skill or an app on from this screen is not available in Amble.":
+    "Amble no permite activar una habilidad o una aplicación desde esta pantalla.",
+  "Sending a message to a team from this screen is not available in Amble.":
+    "Amble no permite enviar un mensaje a un equipo desde esta pantalla.",
+  "Pausing one Bot is not available in Amble.": "Amble no permite pausar un solo Bot.",
+  "Reviewing a memory is not available in Amble.": "Amble no permite revisar un recuerdo.",
+  "Adding a memory without choosing its Bot is not available in Amble.":
+    "Amble no permite añadir un recuerdo sin elegir su Bot.",
+  "A Bot that runs somewhere else is not available in Amble.":
+    "Amble no admite un Bot que se ejecute en otro lugar.",
+  "Giving a Bot apps from this screen is not available in Amble.":
+    "Amble no permite dar aplicaciones a un Bot desde esta pantalla.",
+  "Cancelling a follow-up from this screen is not available in Amble.":
+    "Amble no permite cancelar un seguimiento desde esta pantalla.",
+  "Marking a chat read from this screen is not available in Amble.":
+    "Amble no permite marcar un chat como leído desde esta pantalla.",
+  "Renaming a chat from this screen is not available in Amble.":
+    "Amble no permite cambiar el nombre de un chat desde esta pantalla.",
+  "Removing a chat from this screen is not available in Amble.":
+    "Amble no permite eliminar un chat desde esta pantalla.",
+  "Signing in to an app is not available in Amble.":
+    "Amble no permite iniciar sesión en una aplicación aquí.",
+  "Connected accounts is not available in Amble.":
+    "Las cuentas conectadas no están disponibles en Amble.",
+  "Disconnecting an app from this screen is not available in Amble.":
+    "Amble no permite desconectar una aplicación desde esta pantalla.",
+  "Removing an app from this screen is not available in Amble.":
+    "Amble no permite quitar una aplicación desde esta pantalla.",
+  "Deleting a Bot from this screen is not available in Amble.":
+    "Amble no permite eliminar un Bot desde esta pantalla.",
+  "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
+    "El modelo de un Bot no se elige aquí: usa el selector de modelos de Amble.",
 };
