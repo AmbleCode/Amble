@@ -1,11 +1,12 @@
-// Which Bots layout this device shows. The current layout is the default; the new one is a preview
-// a person turns on in Bots settings > Advanced, saved on this device only. `/dots?ui=next` shows
-// the preview for this app session without saving anything, and `/dots?ui=current` goes back.
+// Which Bots layout this device shows. The new layout is the default (owner decision 2026-12-09); a
+// person can go back to the previous one in Bots settings > Advanced, saved on this device only.
+// `/dots?ui=current` shows the previous layout for this app session without saving anything, and
+// `/dots?ui=next` goes back.
 //
 // The choice lives under its own key (`amble-bots-ui-v1`), never in the `amble-dots-v1` document,
 // so older releases read their data exactly as before.
 import { useEffect, useSyncExternalStore } from "react";
-import { readUi, writeUi } from "../seams/storage";
+import { DEFAULT_UI, readUi, writeUi } from "../seams/storage";
 
 export type BotsLayout = "current" | "next";
 
@@ -17,7 +18,7 @@ interface SwitchState {
   loaded: boolean;
 }
 
-const INITIAL: SwitchState = { device: "current", session: null, loaded: false };
+const INITIAL: SwitchState = { device: DEFAULT_UI.layout, session: null, loaded: false };
 
 let state: SwitchState = INITIAL;
 let loading: Promise<void> | null = null;
@@ -38,8 +39,8 @@ function snapshot(): SwitchState {
 }
 
 /**
- * Reads this device's choice once per app session. An unreadable or missing choice is the current
- * layout, so a failed read never shows the preview.
+ * Reads this device's choice once per app session. An unreadable or missing choice is the default
+ * layout.
  */
 export function loadBotsLayout(): Promise<void> {
   loading ??= readUi().then(

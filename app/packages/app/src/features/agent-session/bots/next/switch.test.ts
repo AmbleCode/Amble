@@ -39,40 +39,40 @@ beforeEach(() => {
 afterEach(() => resetBotsLayoutForTests());
 
 describe("the Bots layout switch", () => {
-  it("is off on a device that saved nothing, or saved something unreadable", async () => {
+  it("is the new layout on a device that saved nothing, or saved something unreadable", async () => {
     await loadBotsLayout();
-    expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("current");
+    expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("next");
     resetBotsLayoutForTests();
     saved[UI_KEY] = "{";
     await loadBotsLayout();
-    expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("current");
+    expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("next");
     resetBotsLayoutForTests();
     failReads = true;
-    await loadBotsLayout();
-    expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("current");
-  });
-
-  it("is on where this device saved it on", async () => {
-    saved[UI_KEY] = JSON.stringify({ version: 1, layout: "next" });
     await loadBotsLayout();
     expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("next");
   });
 
-  it("turns on for this session from /dots?ui=next, saving nothing, and off from ui=current", async () => {
+  it("is the previous layout where this device saved that choice", async () => {
+    saved[UI_KEY] = JSON.stringify({ version: 1, layout: "current" });
+    await loadBotsLayout();
+    expect(renderHook(() => useChosenBotsLayout()).result.current).toBe("current");
+  });
+
+  it("goes to the previous layout for this session from /dots?ui=current, saving nothing, and back from ui=next", async () => {
     await loadBotsLayout();
     const route = renderHook(({ ui }: { ui?: string }) => useChosenBotsLayout(ui), {
-      initialProps: { ui: "next" as string | undefined },
+      initialProps: { ui: "current" as string | undefined },
     });
-    expect(route.result.current).toBe("next");
+    expect(route.result.current).toBe("current");
     // The link's choice holds after its parameters change, for the rest of the session.
     route.rerender({ ui: undefined });
-    expect(route.result.current).toBe("next");
+    expect(route.result.current).toBe("current");
     route.rerender({ ui: "something else" });
+    expect(route.result.current).toBe("current");
+    route.rerender({ ui: "next" });
     expect(route.result.current).toBe("next");
-    route.rerender({ ui: "current" });
-    expect(route.result.current).toBe("current");
     route.rerender({ ui: undefined });
-    expect(route.result.current).toBe("current");
+    expect(route.result.current).toBe("next");
     expect(saved).toEqual({});
   });
 
@@ -81,16 +81,16 @@ describe("the Bots layout switch", () => {
     await loadBotsLayout();
     const route = renderHook(() => useChosenBotsLayout());
     const row = renderHook(() => useBotsLayoutPreference());
-    expect(row.result.current).toEqual({ on: false, loaded: true });
-    await act(() => setDeviceBotsLayout("next"));
-    expect(route.result.current).toBe("next");
-    expect(row.result.current.on).toBe(true);
-    expect(saved).toEqual({
-      [DOTS_STORAGE_KEY]: "older release data",
-      [UI_KEY]: JSON.stringify({ version: 1, layout: "next" }),
-    });
+    expect(row.result.current).toEqual({ on: true, loaded: true });
     await act(() => setDeviceBotsLayout("current"));
     expect(route.result.current).toBe("current");
+    expect(row.result.current.on).toBe(false);
+    expect(saved).toEqual({
+      [DOTS_STORAGE_KEY]: "older release data",
+      [UI_KEY]: JSON.stringify({ version: 1, layout: "current" }),
+    });
+    await act(() => setDeviceBotsLayout("next"));
+    expect(route.result.current).toBe("next");
     expect(saved[DOTS_STORAGE_KEY]).toBe("older release data");
   });
 
@@ -98,18 +98,18 @@ describe("the Bots layout switch", () => {
     await loadBotsLayout();
     const route = renderHook(() => useChosenBotsLayout());
     failWrites = true;
-    await expect(setDeviceBotsLayout("next")).rejects.toThrow("full");
-    expect(route.result.current).toBe("current");
+    await expect(setDeviceBotsLayout("current")).rejects.toThrow("full");
+    expect(route.result.current).toBe("next");
     expect(saved).toEqual({});
   });
 
   it("lets a saved setting replace a link's choice for the session", async () => {
     await loadBotsLayout();
     const route = renderHook(({ ui }: { ui?: string }) => useChosenBotsLayout(ui), {
-      initialProps: { ui: "next" as string | undefined },
+      initialProps: { ui: "current" as string | undefined },
     });
     route.rerender({ ui: undefined });
-    await act(() => setDeviceBotsLayout("current"));
-    expect(route.result.current).toBe("current");
+    await act(() => setDeviceBotsLayout("next"));
+    expect(route.result.current).toBe("next");
   });
 });

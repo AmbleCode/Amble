@@ -56,9 +56,10 @@ const UiSchema = z.object({
 /** This device's Bots layout choice. It holds no Bot data and no secret. */
 export type BotsUi = z.infer<typeof UiSchema>;
 
-export const DEFAULT_UI: BotsUi = { version: 1, layout: "current" };
+// Owner decision 2026-12-09: the new layout is the default. A layout this device saved still wins.
+export const DEFAULT_UI: BotsUi = { version: 1, layout: "next" };
 
-/** The layout choice as saved, or the current layout when nothing (or nothing valid) is saved. */
+/** The layout choice as saved, or the default layout when nothing (or nothing valid) is saved. */
 export function parseUi(raw: string | null): BotsUi {
   if (!raw) return DEFAULT_UI;
   try {

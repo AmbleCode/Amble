@@ -133,10 +133,13 @@ describe("the parity list", () => {
   });
 });
 
-describe("the new layout stays off until parity", () => {
-  it("is the default only when the gate says every row is covered", () => {
-    if (DEFAULT_UI.layout === "next") expect(summarize(manifest).reached).toBe(true);
-    else expect(DEFAULT_UI.layout).toBe("current");
+describe("the new layout is the default", () => {
+  // Owner decision 2026-12-09: the new layout opens by default even though the gate still lists
+  // partial rows. The report keeps naming every gap, so the decision is made with them in view.
+  it("is the default, and the report still lists every row and every gap", () => {
+    expect(DEFAULT_UI.layout).toBe("next");
+    const report = renderReport(manifest, [], "2000-01-01");
+    for (const each of manifest.rows) expect(report).toContain(`| ${each.id} |`);
   });
 });
 
