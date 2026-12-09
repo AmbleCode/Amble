@@ -92,6 +92,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "voicePreview",
   "appBadge",
   "shareIn",
+  "documentTools",
   "botsHeadings",
   "replySpeed",
   "reactions",

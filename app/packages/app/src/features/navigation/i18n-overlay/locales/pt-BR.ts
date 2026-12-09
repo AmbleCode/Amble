@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
+import { documentToolsResources } from "@/i18n/resources/document-tools";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
@@ -40,6 +41,7 @@ export const ptBRDelta = {
   dangerousCommands: dangerousCommandsResources["pt-BR"],
   credentialPool: credentialPoolResources["pt-BR"],
   heartbeatTiming: heartbeatTimingResources["pt-BR"],
+  documentTools: documentToolsResources["pt-BR"],
   projectRemovalSchedules: projectRemovalSchedulesResources["pt-BR"],
   devices: {
     relayPaidHint: "Premium e acima. O Free conecta pela sua rede local ou Tailscale.",

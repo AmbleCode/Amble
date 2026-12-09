@@ -1114,9 +1114,6 @@ a4888b8eab3b02cdd4344c54a7aa0fa1751e0554828a688c2d24706ab91ee9ea  app/packages/a
 68c1bf49566e0192acb5b716462d4cd4fef9ad430b33dc2e267fcc2dd5b9cde7  app/packages/app/src/components/markdown/fence/mermaid/use-render-model.ts
 db8a38e2c92c428ebf1e82d70edd173890fde65d8374ec8372a41d67805c7642  app/packages/app/src/components/markdown/html.ts
 96a434a00ddb635a45ea7431a57e00721eed71369987277d7dd1f2997709a2e3  app/packages/app/src/components/markdown/image-decoding.ts
-e7a6bcb6ca37d61c13a0b2b8c6b0583e6fc058d2f1a079e86aa9797602e8aa2e  app/packages/app/src/components/markdown/image-source.ts
-bcd5b6d2d5702b886951959e07ba110fe8a37f541aa8e6cdb58379057370bd75  app/packages/app/src/components/markdown/images.test.tsx
-72ef94526c82bf831204fb88cc6a272662bef79049d2db8c04b7e91dbad811a6  app/packages/app/src/components/markdown/images.ts
 4430064579cff2ff88a845875bf06153c328eeb08d0f5b75a484b0f93842d6fb  app/packages/app/src/components/markdown/link-menu/index.tsx
 1cd32ec9d3d98025ab787e324266e2c957264d9c950aa8ae1e8e809207ff5e9b  app/packages/app/src/components/markdown/link-menu/internal/surface.tsx
 e7be1fda32b7430f4af5787b1269b447ea22567829646a0f3870a2e3e5c7dcf3  app/packages/app/src/components/markdown/link-menu/internal/types.ts
@@ -1125,7 +1122,6 @@ e7be1fda32b7430f4af5787b1269b447ea22567829646a0f3870a2e3e5c7dcf3  app/packages/a
 86260be94703b66fc20f33d85db03d90600fa78ad19ff845445cb182708a2b99  app/packages/app/src/components/markdown/renderer.test.ts
 7e421c3f5eea3645f577d7323347702815ccb6f85e2216b5eb56483567c03e88  app/packages/app/src/components/markdown/renderers.tsx
 bdc5dffc35bb35fdc87d363c5ac1292e7b8fcc7a68fdb9a6e80c1470a2a23d8a  app/packages/app/src/components/markdown/renderers.web.browser.test.tsx
-6b18c6ca48485820e35fb2b76c3bdc9c86a265b45d5f1ae7321636abe0bbb01f  app/packages/app/src/components/markdown/source.ts
 e8169fd779fd80fec6c077e84f9faf8304fd41ce08b9b76b370f352953a3636f  app/packages/app/src/components/markdown/streaming-context.ts
 567b9fb21a854595fbc04e94b4a4f5ceb0e0796f432e2faacf4dd4c624e7317b  app/packages/app/src/components/markdown/streaming-stabilize.ts
 c8cd0a0104deddf8cc5a636f4f61725550a028f163bbf3ae3eb8f8d2346c8c8e  app/packages/app/src/components/markdown/streaming.fixture.md
@@ -1641,7 +1637,6 @@ c198c3ea98ae46aa5476ac37ecc5c48d71b1d1c4731982d4b9dc39975d9c5a12  app/packages/a
 ef000d90d265c98593eb823b2177bf840183ee41e3a43fc26e581b036c684b23  app/packages/app/src/file-panels/loading.tsx
 314ba4c2b2f7ee4ac630761b413dc7dc1fc6b3f4246aac9c2a372b97a1372dc2  app/packages/app/src/file-panels/markdown-preview/document.test.ts
 eb47c3cb0035cb940684e7cf1f64a483f80e22d1936d68063e46822f5f222f33  app/packages/app/src/file-panels/markdown-preview/document.ts
-e63044b3d33014b0701b1faf942733b371e802d84df7427180c53a9ba99c1e33  app/packages/app/src/file-panels/markdown-preview/index.tsx
 2e4ccf516184009d108769447932f58f1f4121642685ecda1cca95ad22bd6a17  app/packages/app/src/file-panels/panels.ts
 d8e09ec9ccb8a70ad4dcf4c98d005e2008e174aa01ad7a7415ab18cf19420737  app/packages/app/src/file-panels/plugin-host.tsx
 ee50115fec631ab2edbd314424ab08a7b177e3b9b3ad0af9225cf7237ecb191b  app/packages/app/src/file-panels/resolve.test.ts

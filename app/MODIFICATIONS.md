@@ -300,10 +300,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/html-ish.test.ts`
 - `packages/app/src/components/markdown/html-ish.ts`
 - `packages/app/src/components/markdown/image-source.test.ts`
+- `packages/app/src/components/markdown/image-source.ts`
+- `packages/app/src/components/markdown/images.test.tsx`
+- `packages/app/src/components/markdown/images.ts`
 - `packages/app/src/components/markdown/legacy-renderer.test.ts`
 - `packages/app/src/components/markdown/link-text.tsx`
 - `packages/app/src/components/markdown/renderer.tsx`
 - `packages/app/src/components/markdown/renderers.web.tsx`
+- `packages/app/src/components/markdown/source.ts`
 - `packages/app/src/components/material-file-icons.ts`
 - `packages/app/src/components/message.tsx`
 - `packages/app/src/components/mobile-model-page-view.ts`
@@ -538,6 +542,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/choice/presentation.ts`
 - `packages/app/src/file-panels/html-preview.tsx`
 - `packages/app/src/file-panels/html-preview.web.tsx`
+- `packages/app/src/file-panels/markdown-preview/index.tsx`
 - `packages/app/src/file-panels/resolve.ts`
 - `packages/app/src/file-panels/settings/rows.test.ts`
 - `packages/app/src/file-panels/settings/rows.ts`

@@ -48,6 +48,7 @@ import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
+import { documentToolsResources } from "./document-tools";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -151,6 +152,7 @@ const ukBase = {
   botsSettings: botsSettingsResources["uk"],
   credentialPool: credentialPoolResources["uk"],
   heartbeatTiming: heartbeatTimingResources.uk,
+  documentTools: documentToolsResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
   executionLocation: executionLocationResources["uk"],

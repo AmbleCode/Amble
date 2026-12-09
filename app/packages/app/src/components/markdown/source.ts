@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
 import { classifyAssistantFileLink } from "@/assistant-file-links";
 import { ASSISTANT_FILE_EXTENSIONS } from "@/assistant-file-links/extensions";
@@ -368,9 +369,23 @@ export function prepareMarkdownSource(
       urls: ReadonlyMap<string, string> = new Map(),
       unavailableImages: ReadonlySet<string> = new Set(),
       pendingImages: ReadonlySet<string> = new Set(),
+      /**
+       * Present when web images are not allowed: the sources found, shown as a labelled
+       * placeholder. Any other image syntax that could still request one is made literal.
+       */
+      blocked?: { sources: ReadonlySet<string>; label: string },
     ) {
       const replacements = [...edits];
       for (const image of images) {
+        if (blocked?.sources.has(image.source)) {
+          const note = `*${escapeMarkdownText(blocked.label)}*`;
+          replacements.push({
+            start: image.start,
+            end: image.end,
+            text: image.alt ? `${note} ${escapeMarkdownText(image.alt)}` : note,
+          });
+          continue;
+        }
         const unavailable = unavailableImages.has(image.source);
         const pending = pendingImages.has(image.source);
         if (!unavailable && !pending && /^(https?:|data:|blob:)/i.test(image.source)) continue;
@@ -388,9 +403,50 @@ export function prepareMarkdownSource(
       for (const edit of replacements.sort((a, b) => b.start - a.start)) {
         result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
       }
-      return result;
+      return blocked ? defuseUnvettedImages(result, new Set(urls.values())) : result;
     },
   };
+}
+
+/**
+ * The engine that draws Markdown is not the parser that found the images above. Where the two
+ * read a document differently, an unlisted web image could still be requested, so every image
+ * opener this parser cannot vouch for is escaped. Code keeps its spelling.
+ */
+function defuseUnvettedImages(markdown: string, resolved: ReadonlySet<string>): string {
+  if (!markdown.includes("![")) return markdown;
+  const tree = fromMarkdown(markdown, {
+    extensions: [gfmTable()],
+    mdastExtensions: [gfmTableFromMarkdown()],
+  });
+  const definitions = new Map<string, string>();
+  const references: { identifier: string; start: number }[] = [];
+  const vetted = new Set<number>();
+  const code: { start: number; end: number }[] = [];
+  const isLocal = (url: string | undefined) =>
+    url !== undefined && (/^(data|blob):/i.test(url) || resolved.has(url));
+  function walk(node: Nodes) {
+    const start = node.position?.start.offset;
+    const end = node.position?.end.offset;
+    if (node.type === "definition" && !definitions.has(node.identifier))
+      definitions.set(node.identifier, node.url);
+    if (start !== undefined && end !== undefined) {
+      if (node.type === "code" || node.type === "inlineCode") code.push({ start, end });
+      if (node.type === "image" && isLocal(node.url)) vetted.add(start);
+      if (node.type === "imageReference") references.push({ identifier: node.identifier, start });
+    }
+    if ("children" in node) node.children.forEach(walk);
+  }
+  walk(tree);
+  for (const reference of references) {
+    if (isLocal(definitions.get(reference.identifier))) vetted.add(reference.start);
+  }
+  return markdown.replace(/(\\*)!\[/g, (match, slashes: string, offset: number) => {
+    const start = offset + slashes.length;
+    if (slashes.length % 2 === 1 || vetted.has(start)) return match;
+    if (code.some((range) => start >= range.start && start < range.end)) return match;
+    return `${slashes}\\![`;
+  });
 }
 
 function escapeMarkdownText(text: string): string {
