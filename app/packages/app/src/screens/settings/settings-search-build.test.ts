@@ -138,7 +138,10 @@ describe("settings search index", () => {
     const index = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
     });
-    expect(searchSettings(index, "opening links").some((result) => result.id === "chat")).toBe(true);
+    expect(searchSettings(index, "opening links").some((result) => result.id === "chat")).toBe(
+      true,
+    );
+    expect(searchSettings(index, "scripts").some((result) => result.id === "chat")).toBe(true);
   });
 
   it("finds the Apple Watch page's rows under its own destination", () => {

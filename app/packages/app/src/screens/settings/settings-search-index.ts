@@ -44,6 +44,7 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "settings.general.defaultSend.label",
     ...OPEN_LOCATION_ROW_KEYS,
     "settings.general.serviceUrls.label",
+    "settings.general.serviceUrls.description",
     "settings.general.browserData.title",
     "settings.general.browserData.siteData",
     "settings.general.browserData.clear",

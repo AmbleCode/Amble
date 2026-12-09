@@ -165,9 +165,9 @@ describe("Manual sort: dragging is remembered", () => {
       "h:hidden",
     ]);
     // What is written to storage is exactly what is read back after a reload.
-    const persisted = useSidebarOrderStore.persist.getOptions().partialize?.(
-      useSidebarOrderStore.getState(),
-    );
+    const persisted = useSidebarOrderStore.persist
+      .getOptions()
+      .partialize?.(useSidebarOrderStore.getState());
     expect(persisted?.workspaceOrderByProject).toEqual({
       p: ["h:c", "h:a", "h:b", "h:hidden"],
     });
@@ -300,7 +300,11 @@ describe("Preferences in the view menu persist and sync", () => {
   });
 });
 
-function makeWorkspace(id: string, labels: string[], status: SidebarWorkspaceEntry["statusBucket"]) {
+function makeWorkspace(
+  id: string,
+  labels: string[],
+  status: SidebarWorkspaceEntry["statusBucket"],
+) {
   const placement: SidebarWorkspacePlacement = {
     workspaceKey: `srv:${id}`,
     serverId: "srv",
