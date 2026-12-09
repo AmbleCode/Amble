@@ -181,7 +181,6 @@ ea4ac62c9cb63778a493b50ee48c6281bc5956dbe9fda9f4d1f56c05fa4d955f  app/packages/a
 6df4cb0f36be64f96d4101933fc486860c226e164d416ad3eba2e373390ab145  app/packages/app/e2e/browser/plugin-provider-icons.spec.ts
 b1f692b59d3b18a9805695e25047ad39eb52b66b5c6da50b6a50a0a76e9d5834  app/packages/app/e2e/browser/plugin-requirements.spec.ts
 7821a21e970e3d98e02eecf840076c0dc737fd843a2e17c36c780689ad1052d2  app/packages/app/e2e/browser/plugin-settings.spec.ts
-a4ec8b67f71c54612c7a74e2194686b72e22247c82a892c4660cd71c91122057  app/packages/app/e2e/browser/plugin-sidebar-items.spec.ts
 bd13c69e68d587b0b9a9192cbd4740e7ce12c08fb0c8609bb6ceac68160ae532  app/packages/app/e2e/browser/plugin-subscription-examples.spec.ts
 e59105c6bddae92dda8cd4afe3e1926111dc6faf9664d37f06f3c09d9c93ebca  app/packages/app/e2e/browser/plugin-theme.spec.ts
 1ec9c720044af2b3705e1952ea4a1d34dd4f3cd24b2783110c24460cdddecf75  app/packages/app/e2e/browser/plugin-timeline.spec.ts
