@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useWorkspace, useFileUrl, type PluginFilePanelProps } from "@getpaseo/plugin/client";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactElement } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
@@ -8,6 +8,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
 import { FileReaderPane } from "@/features/file-previews/file-readers";
 import { SpreadsheetFilePane } from "@/features/file-previews/spreadsheet-preview";
+import { QuoteAndAskSelection } from "@/features/documents/quote-and-ask";
 import { MarkdownPreviewFind } from "./markdown-preview/find";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
@@ -15,14 +16,36 @@ import { FileMarkdownPreview } from "./markdown-preview";
 import { TextFilePanel, type TextFilePreviewProps } from "./source/panel";
 import type { RenderingFilePanel, SourceFilePanel } from "./catalog";
 
+/** Lets a passage selected in a text file or its rendered Markdown start a side chat about it. */
+function QuoteAndAskTextPanel({
+  params,
+  workspaceId,
+  host,
+  children,
+}: PluginFilePanelProps & { children: ReactElement }) {
+  return (
+    <QuoteAndAskSelection serverId={host.id} workspaceId={workspaceId} path={params.path}>
+      {children}
+    </QuoteAndAskSelection>
+  );
+}
+
 /** Source: the text file panel with no Preview, for text files no other built-in panel claims. */
 function SourcePanel(props: PluginFilePanelProps) {
-  return <TextFilePanel {...props} />;
+  return (
+    <QuoteAndAskTextPanel {...props}>
+      <TextFilePanel {...props} />
+    </QuoteAndAskTextPanel>
+  );
 }
 
 /** Markdown: the text file panel with the rendered document as its Preview. */
 function MarkdownPanel(props: PluginFilePanelProps) {
-  return <TextFilePanel {...props} preview={MarkdownPreview} />;
+  return (
+    <QuoteAndAskTextPanel {...props}>
+      <TextFilePanel {...props} preview={MarkdownPreview} />
+    </QuoteAndAskTextPanel>
+  );
 }
 
 /** HTML: the text file panel with the sandboxed page as its Preview. */

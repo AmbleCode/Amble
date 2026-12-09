@@ -158,7 +158,13 @@ export function MarkdownPreviewFind({ children }: { children: ReactElement }) {
   );
 }
 
-const ROOT_STYLE = { display: "flex", flex: 1, minHeight: 0, position: "relative" } as const;
+const ROOT_STYLE = {
+  display: "flex",
+  flexDirection: "column",
+  flex: 1,
+  minHeight: 0,
+  position: "relative",
+} as const;
 
 const styles = StyleSheet.create((theme) => ({
   overlay: {
