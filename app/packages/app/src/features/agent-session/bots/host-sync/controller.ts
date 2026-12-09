@@ -27,6 +27,11 @@ export interface HostSyncCache {
   document: BotDocument;
   tracked: Tracked;
   migrated: boolean;
+  /**
+   * The rows this device held when it last looked. A row that is not among them is new here, even
+   * when it was made while no sync was running. Absent in records from earlier releases.
+   */
+  seen?: Tracked;
 }
 export interface HostSyncSnapshot {
   phase: "loading" | "ready" | "syncing" | "conflict" | "unavailable";
@@ -66,11 +71,39 @@ export function createHostSyncController(ports: {
       ),
     );
   let homes = namedHomes(deviceDocument(ports.repository.getSnapshot().data));
+  /** Whether the saved record has been read; changes before then are found by `seen`. */
+  let loaded = false;
+  /** Keeps the record, so a restart before the send still knows what has to go up. */
+  const keepSeen = () => {
+    cache.seen = known;
+    void ports.save(cache).catch(() => {});
+  };
   /** The rows now on this device, so a later change can be told apart from what was synced in. */
   const remember = () => {
     const local = deviceDocument(ports.repository.getSnapshot().data);
     known = documentIds(local);
     homes = namedHomes(local);
+    if (loaded && !closed && !equal(cache.seen, known)) keepSeen();
+  };
+  /** Marks rows that are new here, or that the person moved to this computer, to be sent. */
+  const noteArrivals = () => {
+    const local = deviceDocument(ports.repository.getSnapshot().data);
+    const ids = documentIds(local);
+    const named = namedHomes(local);
+    let marked = false;
+    for (const key of collections) {
+      const arrived = ids[key].filter((id) => {
+        const before = homes.get(`${key}:${id}`);
+        const moved = named.get(`${key}:${id}`) === ports.serverId && before !== ports.serverId;
+        return !known[key].includes(id) || (before !== undefined && moved);
+      });
+      const added = arrived.filter((id) => !cache.tracked[key].includes(id));
+      marked ||= added.length > 0;
+      cache.tracked[key] = [...cache.tracked[key], ...added];
+    }
+    known = ids;
+    homes = named;
+    if (marked || !equal(cache.seen, known)) keepSeen();
   };
   let closed = false;
   let busy = false;
@@ -340,21 +373,8 @@ export function createHostSyncController(ports: {
     }, 600);
   }
   const onRepositoryChange = () => {
-    if (!current() || applying || state.phase === "loading") return;
-    const local = deviceDocument(ports.repository.getSnapshot().data);
-    const ids = documentIds(local);
-    const named = namedHomes(local);
-    for (const key of collections) {
-      // New here, or moved to this computer by the person.
-      const arrived = ids[key].filter((id) => {
-        const before = homes.get(`${key}:${id}`);
-        const moved = named.get(`${key}:${id}`) === ports.serverId && before !== ports.serverId;
-        return !known[key].includes(id) || (before !== undefined && moved);
-      });
-      cache.tracked[key] = [...new Set([...cache.tracked[key], ...arrived])];
-    }
-    known = ids;
-    homes = named;
+    if (!current() || applying || !loaded) return;
+    noteArrivals();
     if (state.phase === "ready") schedule();
   };
   let stopRepository = () => {};
@@ -378,6 +398,14 @@ export function createHostSyncController(ports: {
         adoptionPending = unadopted && saved !== null;
         if (unadopted && saved === null) await ports.adoption!.done();
         if (!current()) return;
+        // A reset replaces what this device holds, so nothing is marked to go up across it.
+        loaded = true;
+        if (saved?.seen && !adoptionPending) {
+          known = saved.seen;
+          noteArrivals();
+        } else {
+          remember();
+        }
         publish({ migrated: cache.migrated });
         await refresh();
         await uploadDeviceBots();

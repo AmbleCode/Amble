@@ -721,6 +721,17 @@ test.each([false, true])(
         // The composer measures its shortcut hint before giving it room beside the input.
         await expect.element(composer.getByText(/to focus$/)).toHaveStyle({ opacity: "0.5" });
       }
+      // Asynchronous reads (the persona's, the composer's) have finished before the DOM is kept.
+      await expect
+        .poll(
+          async () => {
+            const first = fixture.container.innerHTML;
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            return first === fixture.container.innerHTML;
+          },
+          { timeout: 5000 },
+        )
+        .toBe(true);
       const before = fixture.container.innerHTML;
       await act(async () => {
         registry.register(

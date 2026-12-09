@@ -5,6 +5,8 @@ on (owner decision 2026-11-15); there is no add-on listing or device switch. A s
 value is retained and ignored. The existing `/dots` route, sidebar ID, `amble-dots-v1` device store,
 `chords-v1` plugin capability and `*_chords_*` tool names stay stable; code comments and
 component names still say Chords. Earlier records call this Song, Music or Chords.
+How Bots looks, reads and behaves is in the [Bots design guide](DESIGN.md); check every Bots change
+against it.
 MIT attribution remains in Legal and [upstream/LICENSE](upstream/LICENSE).
 The feature audit
 and completion record

@@ -14,7 +14,15 @@ export interface ScheduleSessionHost {
   emit(msg: SessionOutboundMessage): void;
 }
 
+/** What the sender may start a turn in, by the rules that decide whether it may send a message. */
+export interface SchedulePromptAuthority {
+  agent(agentId: string): Promise<void>;
+  provider(provider: string): void;
+}
+
 export interface ScheduleSessionOptions {
+  /** Absent or null for this computer's own sessions, which are not limited. */
+  promptAuthority?: () => SchedulePromptAuthority | null;
   supportsAt?: () => boolean;
   supportsAtReset?: () => boolean;
   routingEntryBlocked?: () => boolean;
@@ -32,6 +40,7 @@ export class ScheduleSession {
   private readonly routingEntryBlocked: () => boolean;
   private readonly supportsAt: () => boolean;
   private readonly supportsAtReset: () => boolean;
+  private readonly promptAuthority: () => SchedulePromptAuthority | null;
 
   constructor(options: ScheduleSessionOptions) {
     this.host = options.host;
@@ -41,12 +50,28 @@ export class ScheduleSession {
     this.routingEntryBlocked = options.routingEntryBlocked ?? (() => true);
     this.supportsAt = options.supportsAt ?? (() => false);
     this.supportsAtReset = options.supportsAtReset ?? (() => options.supportsAt?.() === true);
+    this.promptAuthority = options.promptAuthority ?? (() => null);
   }
 
   private supportsCadence(cadence: { type: string }): boolean {
     if (cadence.type === "at") return this.supportsAt();
     if (cadence.type === "atReset") return this.supportsAtReset();
     return true;
+  }
+
+  /** A schedule sends prompts, so setting one off needs what sending to its target needs. */
+  private async assertMayPrompt(
+    id: string | null,
+    next?: {
+      target?: Awaited<ReturnType<ScheduleService["inspect"]>>["target"];
+      provider?: string;
+    },
+  ): Promise<void> {
+    const authority = this.promptAuthority();
+    if (!authority) return;
+    const target = next?.target ?? (id ? (await this.scheduleService.inspect(id)).target : null);
+    if (target?.type === "agent") await authority.agent(target.agentId);
+    else if (target) authority.provider(next?.provider ?? target.config.provider);
   }
 
   private async assertCompatibleSchedule(id: string): Promise<void> {
@@ -113,6 +138,7 @@ export class ScheduleSession {
         request.target.type === "self"
           ? { type: "agent" as const, agentId: request.target.agentId }
           : request.target;
+      await this.assertMayPrompt(null, { target });
       const schedule = await this.scheduleService.create({
         routingEntryBlocked: this.routingEntryBlocked(),
         prompt: request.prompt,
@@ -220,6 +246,7 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
+      await this.assertMayPrompt(request.scheduleId);
       const schedule = await this.scheduleService.resume(request.scheduleId);
       this.host.emit({
         type: "schedule/resume/response",
@@ -258,6 +285,7 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
+      await this.assertMayPrompt(request.scheduleId);
       const schedule = await this.scheduleService.runOnce(request.scheduleId);
       this.host.emit({
         type: "schedule/run-once/response",
@@ -319,6 +347,12 @@ export class ScheduleSession {
       if (request.cadence?.type === "atReset" && !this.supportsAtReset())
         throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
       const routingEntryBlocked = this.routingEntryBlocked();
+      // Both what it targets now and what the edit would make it target.
+      await this.assertMayPrompt(request.scheduleId);
+      if (request.newAgentConfig?.provider)
+        await this.assertMayPrompt(request.scheduleId, {
+          provider: request.newAgentConfig.provider,
+        });
       const schedule = await this.scheduleService.update(
         {
           id: request.scheduleId,

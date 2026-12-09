@@ -29,6 +29,7 @@ export const protocolValidationNativeFiles = [
   "artifacts.js",
   "background-processes.js",
   "bot-live-voice.js",
+  "bots-compat-aliases.js",
   "browser-automation/capabilities.js",
   "browser-automation/rpc-schemas.js",
   "browser-automation/view-focus.js",

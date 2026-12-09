@@ -43,11 +43,17 @@ export function BotsProjectRoom({
   data,
   project,
   openBot,
+  trailing,
+  flush = false,
   children,
 }: {
   data: DotsData;
   project: BotsProject;
   openBot(dotId: string): void;
+  /** A control at the header's end. */
+  trailing?: ReactNode;
+  /** The room fills its place edge to edge; only the header is inset. */
+  flush?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -71,8 +77,8 @@ export function BotsProjectRoom({
       ? [coordinatorId]
       : [];
   return (
-    <View style={styles.root} testID="bot-project-room">
-      <View style={styles.header} testID="bot-project-room-header">
+    <View style={flush ? styles.flushRoot : styles.root} testID="bot-project-room">
+      <View style={flush ? styles.flushHeader : styles.header} testID="bot-project-room-header">
         <View style={styles.avatars} testID="bot-project-room-working">
           {avatarIds.map((id, index) => (
             <View key={id} style={index ? styles.avatarOverlap : undefined}>
@@ -92,6 +98,7 @@ export function BotsProjectRoom({
             {taskLabel}
           </Text>
         ) : null}
+        {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       </View>
       <View style={styles.space}>{children}</View>
     </View>
@@ -106,6 +113,16 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     minWidth: 0,
   },
+  flushRoot: { flex: 1, minHeight: 0 },
+  flushHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    minWidth: 0,
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[1],
+  },
+  trailing: { marginLeft: "auto", flexShrink: 0 },
   avatars: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
   avatar: { borderRadius: theme.borderRadius.full },
   avatarOverlap: { marginLeft: -theme.spacing[1] },

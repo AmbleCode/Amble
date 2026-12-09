@@ -165,4 +165,5 @@ vi.mock("react-i18next", async (importOriginal) => ({
         ? "Close"
         : key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name]),
   }),
+  initReactI18next: { type: "3rdParty", init: () => undefined },
 }));

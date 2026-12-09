@@ -62,6 +62,15 @@ PASEO_DEV_SEED_HOME=/path/to/home npm run dev # seed from a different source hom
 PASEO_DEV_RESET_HOME=1 npm run dev            # clear and reseed the derived worktree home
 ```
 
+### Example data for the Bots layout
+
+`npm run dev:seed` empties and refills the managed development home (`.dev/amble-home`) with four example projects, five Bots (idle, with a routine, with memory, waiting on you, and out of usage), two Bots projects and a few chats. The example repositories are throwaway Git repos in `LyreEngineering/tmp/amble-test-projects` (or `.dev/test-projects` outside that layout) plus `examples/file-readers`. It writes records only, through the daemon's own storage modules, and uses no provider, key or network; the sample chats name a provider that no daemon registers, so they show as unavailable rather than able to run.
+
+- It only rebuilds a home directly under this checkout's `.dev`. It refuses when `AMBLE_HOME`, `LYRE_HOME` or `PASEO_HOME` points anywhere else, and when the home's pid file names a live daemon. Stop the daemon first.
+- To rebuild the home a desktop dev run on Windows is using, stop that run, then `npm run dev:seed`. The daemon service (and the app that connects to it) reads `.dev/paseo-home`: stop it, then `npm run dev:seed -- --home .dev/paseo-home`. To try it without touching that home, `npm run dev:seed -- --home .dev/seed-try` and start a daemon with `PASEO_HOME` set to that folder.
+- The dev daemon and desktop services seed the home they read when it has not been used yet. A used home is never reseeded implicitly. The services drop the installed app's home settings, even when started from inside Amble (`AMBLE_DEV_KEEP_ENV=1` keeps them). `AMBLE_DEV_NO_SEED=1` keeps a first run empty.
+- Some Bot states are live, not stored: a question or approval waiting on you and a usage hold exist only while the daemon holds them in memory. The seed gives the waiting Bot a chat marked as needing attention and the held Bot a usage-limit error in its chat; the Needs you list and the hold banner appear only when a real run raises them. Ordinary chats show their title and project but no transcript, because transcripts come from the provider.
+
 ### Daemon endpoints
 
 - Stable daemon launched by the desktop app: `localhost:6777`.
