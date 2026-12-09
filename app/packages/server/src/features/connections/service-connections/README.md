@@ -45,7 +45,9 @@ Saving again replaces the vendor's entry; disconnecting a service leaves it in p
 
 `oauth/flow.ts` owns bounded five-minute attempts, random state and PKCE S256,
 loopback-only listeners, single-use callbacks, token exchange cancellation and
-cleanup. `oauth/exchange.ts` bounds token responses to 64 KiB and 15 seconds,
+cleanup. A callback may carry 64 KiB of headers, because the browser adds every cookie
+it holds for `localhost` regardless of port; anything larger gets a readable 431 page and
+leaves the attempt pending for a reload. `oauth/exchange.ts` bounds token responses to 64 KiB and 15 seconds,
 rejects redirects and incorrect scopes, and discards provider error bodies.
 `oauth/storage.ts` stores AES-256-GCM credentials bound to the service ID. The local
 key, ciphertext and revision markers use the existing private-file/Windows ACL
