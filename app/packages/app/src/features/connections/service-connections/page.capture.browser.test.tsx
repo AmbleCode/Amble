@@ -30,6 +30,8 @@ const fixture = vi.hoisted(() => ({
   largeText: false,
   agentRows: [] as never[],
   compact: false,
+  canStart: true,
+  signInRoute: { computerName: "Studio", viaRelay: true, appOnComputer: false },
 }));
 
 const frameStyleLight = {
@@ -185,7 +187,10 @@ vi.mock("./use-service-connections", () => ({
     isConnected: fixture.isConnected,
     supported: true,
     integrationsSupported: true,
-    canStartOAuthOnThisDevice: true,
+    canStartOAuthOnThisDevice: fixture.canStart,
+    signInRoute: fixture.signInRoute,
+    saveClient: vi.fn(),
+    saveAccessToken: vi.fn(async () => ({ status: "error", code: "invalid_token", message: "" })),
     startingProviderId: null,
     attempt: null,
     startOAuth: vi.fn(async () => undefined),
@@ -390,6 +395,8 @@ beforeEach(() => {
   fixture.scheme = "light";
   fixture.compact = false;
   fixture.largeText = false;
+  fixture.canStart = true;
+  fixture.signInRoute = { computerName: "Studio", viaRelay: true, appOnComputer: false };
 });
 
 afterEach(() => {
@@ -450,6 +457,52 @@ describe("Connections visual captures", () => {
     fireEvent.click(view.getByTestId("service-connection-slack"));
     await capture(view, "settings-service-connections-desktop-light-detail-20261031-r6");
     expect(view.getByTestId("service-connection-sheet-slack")).toBeTruthy();
+    cleanup();
+  });
+
+  test("sign-in sheet: local, blocked and manual token", async () => {
+    await page.viewport(1280, 1000);
+    fixture.connections = [
+      connection({ providerId: "outlook", displayName: "Outlook Mail", category: "email" }),
+    ];
+    const shoot = async (name: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await page.screenshot({ path: `${SHOTS}/connection-sheet-${name}.png` });
+    };
+    const open = (scheme: "light" | "dark" = "light") => {
+      fixture.scheme = scheme;
+      const view = renderPage();
+      fireEvent.click(view.getAllByTestId("service-connection-outlook")[0]!);
+      return view;
+    };
+
+    open();
+    await shoot("sign-in-light");
+    cleanup();
+
+    fixture.canStart = false;
+    const relay = open();
+    expect(relay.getByTestId("service-connection-outlook-remote-sign-in")).toBeTruthy();
+    await shoot("relay-light");
+    cleanup();
+    open("dark");
+    await shoot("relay-dark");
+    cleanup();
+
+    fixture.signInRoute = { computerName: "Studio", viaRelay: true, appOnComputer: true };
+    open();
+    await shoot("on-computer-light");
+    cleanup();
+
+    fixture.canStart = true;
+    const advanced = open();
+    fireEvent.click(advanced.getByTestId("service-connection-outlook-advanced-toggle"));
+    fireEvent.change(advanced.getByTestId("service-connection-outlook-access-token-input"), {
+      target: { value: "00000000-1111-2222-3333-444444444444" },
+    });
+    fireEvent.click(advanced.getByTestId("service-connection-outlook-access-token-save"));
+    await advanced.findByRole("alert");
+    await shoot("token-refused-light");
     cleanup();
   });
 

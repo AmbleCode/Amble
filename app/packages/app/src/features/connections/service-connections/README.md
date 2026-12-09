@@ -44,7 +44,9 @@ editor, sign-in progress, account identity and disconnect.
    - **Token applications** show an inline access-token field. The token goes to the
      selected computer; only connection status returns.
    - **Authorized applications** start the host's loopback OAuth flow on this
-     computer. A remote client can view and disconnect but cannot start sign-in.
+     computer. A remote client can view and disconnect but cannot start sign-in. Sign-in is
+     the sheet's main action; pasting an access token sits below it in a collapsed
+     **Advanced** section.
 4. **Amble in your chat apps** keeps the Slack and channel-agent setup sections at the
    bottom of the page.
 5. **Read-only tool setup** (`tool-setup.tsx`, composed by the Settings page on every plan)
@@ -111,7 +113,9 @@ need no host configuration beyond an updated host that advertises
   Reading their content from an agent is not implemented; the detail sheet says so.
   Token apps read the exact links a person shares.
 - A remote client cannot complete the loopback OAuth callback. The sheet disables
-  Connect and explains that sign-in must run on the computer.
+  Connect and a warning at the top of the sheet names the computer to sign in on, and
+  says whether this app reaches it over relay, over the network, or is on that computer
+  without using its local connection. The route is read from the saved connection type.
 - Hosts without `serviceConnections` keep the unsupported state; hosts without
   `integrationsConnections` show the update-host hint instead of a token field.
 - Browser fixtures prove presentation and interaction against synthetic host data.

@@ -14,6 +14,8 @@ import type {
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { CARD_GRID_GAP, cardGridColumns, cardGridWidth } from "@/components/fluid-grid";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -250,7 +252,26 @@ interface ConnectionSheetNotesProps {
   waiting: boolean;
   openFailed: boolean;
   unavailableReason: string | null;
-  canStartOAuthOnThisDevice: boolean;
+}
+
+type SignInRoute = ReturnType<typeof useServiceConnections>["signInRoute"];
+
+/** The redirect goes to the computer's own browser, so say where to go instead. */
+function RemoteSignInWarning({ providerId, route }: { providerId: string; route: SignInRoute }) {
+  const { t } = useTranslation();
+  const computer = { computer: route.computerName };
+  let descriptionKey = "serviceConnections.remoteSignIn.network";
+  if (route.viaRelay) descriptionKey = "serviceConnections.remoteSignIn.relay";
+  if (route.appOnComputer) descriptionKey = "serviceConnections.remoteSignIn.onComputer";
+  return (
+    <Alert
+      variant="warning"
+      size="sm"
+      title={t("serviceConnections.remoteSignIn.title", computer)}
+      description={t(descriptionKey, computer)}
+      testID={`service-connection-${providerId}-remote-sign-in`}
+    />
+  );
 }
 
 /** Identity-adjacent prose: what the service authorizes and what is blocking it. */
@@ -262,7 +283,6 @@ function ConnectionSheetNotes({
   waiting,
   openFailed,
   unavailableReason,
-  canStartOAuthOnThisDevice,
 }: ConnectionSheetNotesProps) {
   const { t } = useTranslation();
   return (
@@ -281,9 +301,6 @@ function ConnectionSheetNotes({
       ) : null}
       {action === "unavailable" && unavailableReason ? (
         <Text style={styles.sheetError}>{t(unavailableReason)}</Text>
-      ) : null}
-      {connection.authKind === "oauth" && !canStartOAuthOnThisDevice ? (
-        <Text style={styles.sheetNote}>{t("serviceConnections.hints.remoteSignIn")}</Text>
       ) : null}
       {pending?.kind === "failed" ? (
         <Text style={styles.sheetError}>{t(oauthFailureKey(pending.code))}</Text>
@@ -455,57 +472,63 @@ function OAuthTokenSetup({
   if (installed || connection.authKind !== "oauth") return null;
 
   return (
-    <View
-      style={styles.tokenForm}
-      testID={`service-connection-${connection.providerId}-access-token-form`}
+    <SettingsDisclosureRow
+      title={t("serviceConnections.tokenSetup.advanced")}
+      testID={`service-connection-${connection.providerId}-advanced`}
     >
-      <Text style={styles.sheetNote}>{t("serviceConnections.tokenSetup.hint")}</Text>
-      <Field
-        label={t("serviceConnections.tokenSetup.label")}
-        error={error}
-        testID={`service-connection-${connection.providerId}-access-token`}
+      <View
+        style={styles.tokenForm}
+        testID={`service-connection-${connection.providerId}-access-token-form`}
       >
-        <FormTextInput
-          size={controlSize}
-          initialValue=""
-          onChangeText={setToken}
-          secureTextEntry={!revealed}
-          editable={!busy}
-          autoComplete="off"
-          autoCorrect={false}
-          autoCapitalize="none"
-          placeholder={t("serviceConnections.tokenSetup.placeholder")}
-          returnKeyType="done"
-          onSubmitEditing={handleSavePress}
-          accessibilityLabel={t("serviceConnections.tokenSetup.label")}
-          testID={`service-connection-${connection.providerId}-access-token-input`}
-        />
-      </Field>
-      <View style={styles.sheetFooter}>
-        <Button
-          variant="ghost"
-          size={controlSize}
-          onPress={toggleReveal}
-          disabled={busy}
-          testID={`service-connection-${connection.providerId}-access-token-reveal`}
+        <Text style={styles.sheetNote}>{t("serviceConnections.tokenSetup.hint")}</Text>
+        <Field
+          label={t("serviceConnections.tokenSetup.label")}
+          error={error}
+          testID={`service-connection-${connection.providerId}-access-token`}
         >
-          {revealed
-            ? t("settings.integrations.connection.hideToken")
-            : t("settings.integrations.connection.showToken")}
-        </Button>
-        <Button
-          size={controlSize}
-          loading={busy}
-          disabled={busy || token.trim().length === 0}
-          onPress={handleSavePress}
-          testID={`service-connection-${connection.providerId}-access-token-save`}
-        >
-          {busy
-            ? t("serviceConnections.tokenSetup.saving")
-            : t("serviceConnections.tokenSetup.save")}
-        </Button>
+          <FormTextInput
+            size={controlSize}
+            initialValue=""
+            onChangeText={setToken}
+            secureTextEntry={!revealed}
+            editable={!busy}
+            autoComplete="off"
+            autoCorrect={false}
+            autoCapitalize="none"
+            placeholder={t("serviceConnections.tokenSetup.placeholder")}
+            returnKeyType="done"
+            onSubmitEditing={handleSavePress}
+            accessibilityLabel={t("serviceConnections.tokenSetup.label")}
+            testID={`service-connection-${connection.providerId}-access-token-input`}
+          />
+        </Field>
+        <View style={styles.sheetFooter}>
+          <Button
+            variant="ghost"
+            size={controlSize}
+            onPress={toggleReveal}
+            disabled={busy}
+            testID={`service-connection-${connection.providerId}-access-token-reveal`}
+          >
+            {revealed
+              ? t("settings.integrations.connection.hideToken")
+              : t("settings.integrations.connection.showToken")}
+          </Button>
+          <Button
+            variant="secondary"
+            size={controlSize}
+            loading={busy}
+            disabled={busy || token.trim().length === 0}
+            onPress={handleSavePress}
+            testID={`service-connection-${connection.providerId}-access-token-save`}
+          >
+            {busy
+              ? t("serviceConnections.tokenSetup.saving")
+              : t("serviceConnections.tokenSetup.save")}
+          </Button>
+        </View>
       </View>
-    </View>
+    </SettingsDisclosureRow>
   );
 }
 
@@ -646,6 +669,7 @@ interface ConnectionSheetProps {
   ) => Promise<ConnectionsAccessTokenSaveResult>;
   tokenEditorAvailable: boolean;
   canStartOAuthOnThisDevice: boolean;
+  signInRoute: SignInRoute;
   /** Present when this app also has agent tools. */
   onOpenAgentTools?: () => void;
 }
@@ -658,6 +682,74 @@ function AgentToolsLink({ size, onPress }: { size: "sm" | "md"; onPress?: () => 
       <Button variant="ghost" size={size} onPress={onPress}>
         {connectorText(t, "openAgentTools")}
       </Button>
+    </View>
+  );
+}
+
+function SetupGuideButton({
+  connection,
+  size,
+}: {
+  connection: ServiceConnectionSummary;
+  size: "sm" | "md";
+}) {
+  const { t } = useTranslation();
+  const url = connectedApplicationSetupUrl(connection.providerId);
+  const open = useCallback(() => {
+    if (url) void openExternalUrl(url);
+  }, [url]);
+  if (!url) return null;
+  return (
+    <Button
+      variant="ghost"
+      size={size}
+      onPress={open}
+      accessibilityLabel={t("settings.integrations.connection.openSetupGuide", {
+        provider: connection.displayName,
+      })}
+    >
+      {t("settings.integrations.connection.setupGuide")}
+    </Button>
+  );
+}
+
+/** Token apps that are not connected show the guide inside their form instead. */
+function SheetGuideRow({
+  connection,
+  size,
+  installed,
+}: {
+  connection: ServiceConnectionSummary;
+  size: "sm" | "md";
+  installed: boolean;
+}) {
+  if (!installed && connection.authKind !== "oauth") return null;
+  return (
+    <View style={styles.sheetGuide}>
+      <SetupGuideButton connection={connection} size={size} />
+    </View>
+  );
+}
+
+function SheetIdentity({
+  connection,
+  waiting,
+}: {
+  connection: ServiceConnectionSummary;
+  waiting: boolean;
+}) {
+  const { t } = useTranslation();
+  const vendor = connectedApplicationVendor(connection.providerId);
+  const badge = serviceConnectionBadge(connection.status, waiting);
+  return (
+    <View style={styles.sheetIdentity}>
+      <AppMarkTile id={connection.providerId} name={connection.displayName} size="sheet" />
+      <View style={styles.sheetIdentityText}>
+        <Text style={styles.sheetVendor}>
+          {vendor ? t("serviceConnections.card.vendorBy", { vendor }) : connection.displayName}
+        </Text>
+        <StatusBadge label={t(badge.labelKey)} variant={badge.variant} />
+      </View>
     </View>
   );
 }
@@ -676,6 +768,7 @@ function ConnectionSheet({
   onSaveAccessToken,
   tokenEditorAvailable,
   canStartOAuthOnThisDevice,
+  signInRoute,
 }: ConnectionSheetProps) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
@@ -690,8 +783,6 @@ function ConnectionSheet({
   const pending = pendingAttempt(attempt, connection.providerId);
   const waiting = pending?.kind === "waiting";
   const openFailed = pending?.kind === "waiting" && pending.openFailed;
-  const vendor = connectedApplicationVendor(connection.providerId);
-  const setupUrl = connectedApplicationSetupUrl(connection.providerId);
   const description = t(connectedApplicationDescriptionKey(connection.providerId), {
     service: connection.displayName,
   });
@@ -702,6 +793,8 @@ function ConnectionSheet({
   const tokenLabel = t(tokenCopy.labelKey);
   const tokenHint = t(tokenCopy.hintKey);
   const needsClient = needsOAuthClientSetup(connection);
+  // Sign-in sits in the body, above the manual token. A pinned footer would put it below.
+  const signingIn = connection.authKind === "oauth" && !installed;
 
   const save = useCallback(async () => {
     if (busy || token.trim().length === 0) return;
@@ -760,9 +853,6 @@ function ConnectionSheet({
     void connect();
   }, [connect]);
   const toggleReveal = useCallback(() => setRevealed((value) => !value), []);
-  const openGuide = useCallback(() => {
-    if (setupUrl) void openExternalUrl(setupUrl);
-  }, [setupUrl]);
 
   const footer = useMemo(
     () => (
@@ -824,23 +914,15 @@ function ConnectionSheet({
       header={header}
       visible
       onClose={onClose}
-      footer={footer}
+      footer={signingIn ? undefined : footer}
       desktopMaxWidth={520}
       testID={`service-connection-sheet-${connection.providerId}`}
     >
       <View style={styles.sheetBody}>
-        <View style={styles.sheetIdentity}>
-          <AppMarkTile id={connection.providerId} name={connection.displayName} size="sheet" />
-          <View style={styles.sheetIdentityText}>
-            <Text style={styles.sheetVendor}>
-              {vendor ? t("serviceConnections.card.vendorBy", { vendor }) : connection.displayName}
-            </Text>
-            <StatusBadge
-              label={t(serviceConnectionBadge(connection.status, waiting).labelKey)}
-              variant={serviceConnectionBadge(connection.status, waiting).variant}
-            />
-          </View>
-        </View>
+        {signingIn && !canStartOAuthOnThisDevice ? (
+          <RemoteSignInWarning providerId={connection.providerId} route={signInRoute} />
+        ) : null}
+        <SheetIdentity connection={connection} waiting={waiting} />
         <ConnectionSheetNotes
           connection={connection}
           description={description}
@@ -849,19 +931,20 @@ function ConnectionSheet({
           waiting={waiting}
           openFailed={openFailed}
           unavailableReason={unavailableReason}
-          canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+        />
+        {signingIn ? footer : null}
+        {error && !canEditToken ? <Text style={styles.sheetError}>{error}</Text> : null}
+        <OAuthClientSetup
+          connection={connection}
+          controlSize={controlSize}
+          needed={needsClient}
+          onSaveClient={onSaveClient}
         />
         <OAuthTokenSetup
           connection={connection}
           controlSize={controlSize}
           installed={installed}
           onSaveAccessToken={onSaveAccessToken}
-        />
-        <OAuthClientSetup
-          connection={connection}
-          controlSize={controlSize}
-          needed={needsClient}
-          onSaveClient={onSaveClient}
         />
         {!installed && canEditToken ? (
           <View
@@ -892,38 +975,13 @@ function ConnectionSheet({
                 testID={`service-connection-${connection.providerId}-token-input`}
               />
             </Field>
-            {setupUrl ? (
-              <Button
-                variant="ghost"
-                size={controlSize}
-                onPress={openGuide}
-                accessibilityLabel={t("settings.integrations.connection.openSetupGuide", {
-                  provider: connection.displayName,
-                })}
-              >
-                {t("settings.integrations.connection.setupGuide")}
-              </Button>
-            ) : null}
+            <SetupGuideButton connection={connection} size={controlSize} />
           </View>
         ) : null}
         {!installed && connection.authKind === "token" && !canEditToken ? (
           <Text style={styles.sheetNote}>{t("settings.integrations.connection.updateHost")}</Text>
         ) : null}
-        {error && !canEditToken ? <Text style={styles.sheetError}>{error}</Text> : null}
-        {setupUrl && (installed || connection.authKind === "oauth") ? (
-          <View style={styles.sheetGuide}>
-            <Button
-              variant="ghost"
-              size={controlSize}
-              onPress={openGuide}
-              accessibilityLabel={t("settings.integrations.connection.openSetupGuide", {
-                provider: connection.displayName,
-              })}
-            >
-              {t("settings.integrations.connection.setupGuide")}
-            </Button>
-          </View>
-        ) : null}
+        <SheetGuideRow connection={connection} size={controlSize} installed={installed} />
         <AgentToolsLink size={controlSize} onPress={onOpenAgentTools} />
       </View>
     </AdaptiveModalSheet>
@@ -1340,6 +1398,7 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
     isConnected,
     supported,
     canStartOAuthOnThisDevice,
+    signInRoute,
     startingProviderId,
     attempt,
     startOAuth,
@@ -1430,6 +1489,7 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
         onSaveAccessToken={saveAccessToken}
         tokenEditorAvailable={tokenConnections.supported}
         canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+        signInRoute={signInRoute}
         onOpenAgentTools={onOpenAgentTools}
       />
     ),
@@ -1444,6 +1504,7 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
       saveAccessToken,
       tokenConnections.supported,
       canStartOAuthOnThisDevice,
+      signInRoute,
     ],
   );
 
