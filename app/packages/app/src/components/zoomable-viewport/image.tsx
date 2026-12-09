@@ -66,9 +66,9 @@ export function ZoomableImage({
   // frames before the size arrives, then jumps to its fitted box. Then keep the viewport, toolbar
   // included, hidden until the image itself has loaded, so they appear together.
   if (!resolvedSize) {
-    // Match the fitted viewport exactly before the natural size resolves. A plain
-    // edge-to-edge `contain` here would paint larger than the measured viewport applies
-    // (`fit` padding and caps), so the image visibly shrank the moment its size landed.
+    // Reserve the fitted viewport's box without drawing the image: drawing it here would decode
+    // the full bitmap a second time while the size is measured, and again for the viewer itself.
+    // The viewer stays hidden until the image paints, so nothing visible is lost.
     return (
       <View style={[styles.root, styles.placeholder, style]} testID={testID}>
         <View style={[styles.fitPadding, fit ? { padding: fit.padding } : null]}>
@@ -77,17 +77,7 @@ export function ZoomableImage({
               styles.fitBox,
               fit ? { maxWidth: fit.maxWidth, maxHeight: fit.maxHeight } : null,
             ]}
-          >
-            <Image
-              accessibilityLabel={accessibilityLabel}
-              accessibilityRole="image"
-              onError={onError}
-              resizeMode="contain"
-              source={source}
-              style={styles.image}
-              testID={`${testID}-image`}
-            />
-          </View>
+          />
         </View>
       </View>
     );

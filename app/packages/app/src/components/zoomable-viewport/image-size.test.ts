@@ -19,7 +19,10 @@ describe("measureImage", () => {
       width: 4032,
       height: 3024,
     });
-    expect(loadAsync).toHaveBeenCalledWith("file:///photo.jpg");
+    expect(loadAsync).toHaveBeenCalledWith("file:///photo.jpg", {
+      maxWidth: 256,
+      maxHeight: 256,
+    });
     expect(release).toHaveBeenCalledTimes(1);
   });
 
