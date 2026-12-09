@@ -178,6 +178,8 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    "agent.artifacts.delete.request",
+    "agent.artifacts.list.request",
     "agent.provider.switch.request",
     "agent.queue.promote.request",
     "agent.queue.sync.request",
@@ -191,6 +193,8 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    "agent.artifacts.delete.response",
+    "agent.artifacts.list.response",
     "agent.provider.switch.response",
     "agent.queue.promote.response",
     "agent.queue.sync.response",
