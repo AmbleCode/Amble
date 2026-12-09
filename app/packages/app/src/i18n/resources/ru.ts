@@ -2862,9 +2862,9 @@ export const ru: TranslationResources = {
       title: "Основные",
       sending: "Отправка",
       setup: {
-        label: "Настройка",
-        description: "Открыть приветственное руководство снова",
-        action: "Показать",
+        label: "Первоначальная настройка",
+        description: "Снова пройти оформление, провайдеры, проекты и привязку телефона",
+        action: "Показать настройку снова",
       },
       pluginExecutionBypass: {
         label: "Запускать плагины без запроса",

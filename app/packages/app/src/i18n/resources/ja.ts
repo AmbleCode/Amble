@@ -2842,9 +2842,10 @@ export const ja: TranslationResources = {
       title: "一般",
       sending: "送信",
       setup: {
-        label: "セットアップ",
-        description: "ようこそガイドをもう一度開く",
-        action: "表示",
+        label: "初回セットアップ",
+        description:
+          "外観、プロバイダー、プロジェクト、スマートフォンのペアリングをもう一度設定します",
+        action: "セットアップを再表示",
       },
       pluginExecutionBypass: {
         label: "確認せずにプラグインを実行",
