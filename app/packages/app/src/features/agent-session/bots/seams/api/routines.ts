@@ -66,6 +66,7 @@ import { keepAsWritten } from "../../kit/strings/own-words";
 export function cadenceSentence(cadence: ScheduleSummary["cadence"]): string {
   if (cadence.type === "cron") return cadence.expression;
   if (cadence.type === "at") return `Once at ${cadence.at}`;
+  if (cadence.type === "atReset") return "When usage resets";
   const minutes = Math.round(cadence.everyMs / 60_000);
   return minutes % 60 === 0 ? `Every ${minutes / 60} hour(s)` : `Every ${minutes} minute(s)`;
 }
