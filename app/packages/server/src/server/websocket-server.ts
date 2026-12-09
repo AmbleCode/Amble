@@ -852,7 +852,6 @@ export class VoiceAssistantWebSocketServer {
   private connectedCliAgents: SessionOptions["connectedCliAgents"];
   private ownerAccountTransfer?: OwnerAccountTransferHost;
   private providerInstallation?: HostProviderInstallation;
-  private chatShare: SessionOptions["chatShare"];
   private workspaceShare: SessionOptions["workspaceShare"];
   private cloudCheckpoints: SessionOptions["cloudCheckpoints"];
   private semanticSearch: SessionOptions["semanticSearch"];
@@ -2005,10 +2004,6 @@ export class VoiceAssistantWebSocketServer {
     this.cloudCheckpoints = port;
   }
 
-  public setChatShare(service: SessionOptions["chatShare"]): void {
-    this.chatShare = service;
-  }
-
   public setWorkspaceShare(service: SessionOptions["workspaceShare"]): void {
     this.workspaceShare = service;
   }
@@ -2984,7 +2979,6 @@ export class VoiceAssistantWebSocketServer {
       sidebarSync: this.sidebarSync,
       ownerAccountTransfer: this.ownerAccountTransfer,
       providerInstallation: this.providerInstallation,
-      chatShare: this.chatShare,
       workspaceShare: this.workspaceShare,
       cloudCheckpoints: this.cloudCheckpoints,
       cloudRuntimeAdmission: this.cloudRuntimeAdmission,
@@ -3735,11 +3729,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.toolDiagnosticsAvailable()
           ? { toolConnectionDiagnostics: true, nativeMcpHealth: true }
           : {}),
-        // COMPAT(chatShare): gates chat codes; an older host has no read tool.
-        chatShare: Boolean(this.chatShare) && session.allowsPermission("workspace.write"),
-        // COMPAT(chatShareHosted): the host can also keep encrypted copies on the account service.
-        chatShareHosted:
-          this.chatShare?.hostedAvailable() === true && session.allowsPermission("workspace.write"),
+        // The chat code (`chatShare`, `chatShareHosted`) is retired: this host no longer
+        // advertises it, so an older app that still offers it finds it unavailable.
         // COMPAT(workspaceShare): added 2026-11-28, remove after 2027-05-28.
         workspaceShare: this.offersWorkspaceShare(session),
         // COMPAT(providerKeys): older hosts have no provider-key RPC.
@@ -3775,6 +3766,7 @@ export class VoiceAssistantWebSocketServer {
         sharedPendingQueueFileTokens: true,
         sharedPendingQueueEdit: true,
         sharedPendingQueueComposerEdit: true,
+        workspaceShareViewOnly: true,
         sharedPendingQueueSend: true,
         // COMPAT(sharedPendingQueueImages): remove after 2027-09-21.
         sharedPendingQueueImages: this.sharedQueueStaging.imagesAvailable,

@@ -219,7 +219,6 @@ import {
   PasswordManagerService,
   createNodeExec,
 } from "../features/browser-access/password-managers/index.js";
-import { createChatShareService } from "../features/conversations/chat-share/index.js";
 import {
   createShareStore,
   createWorkspaceShareDoor,
@@ -231,7 +230,6 @@ import {
 } from "../features/conversations/workspace-share/host/index.js";
 import { createDeferredBotChatCheck } from "../features/agent-session/bots/chat-membership/index.js";
 import { createUnloadAgentAuthorizer } from "../features/conversations/chat-unloading/index.js";
-import { ensureAgentLoaded } from "./agent/agent-loading.js";
 import { HostProviderInstallation } from "../features/providers/provider-install/index.js";
 import { OwnerAccountTransferHost } from "../features/remote-routes/owner-account-transfer/index.js";
 import {
@@ -2797,32 +2795,6 @@ async function assemblePaseoDaemon({
     idleRuntimeCleanup,
   );
 
-  // Reads one chat for another through a person-issued code. Archived and internal chats are
-  // never readable, and every read re-checks both the reading agent and the creator's authority.
-  // The hosted (encrypted account-service) copy needs the account stack, which is not wired here.
-  const chatShare = createChatShareService({
-    readSource: async (agentId) => {
-      const record = await agentStorage.get(agentId);
-      const live = agentManager.getAgent(agentId);
-      if ((!record && !live) || record?.archivedAt || record?.internal) return null;
-      try {
-        const agent = await ensureAgentLoaded(agentId, {
-          agentManager,
-          agentStorage,
-          purpose: "history",
-          logger,
-        });
-        const { rows } = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 0 });
-        return { title: record?.title ?? agent.config.title ?? null, rows };
-      } catch {
-        return null;
-      }
-    },
-    readerCurrent: (agentId) => agentManager.getAgent(agentId) !== null,
-    // Owner/App-Only: every share is created by the host owner, whose authority is the host's.
-    creatorCurrent: () => true,
-  });
-
   // Lets anyone holding a link read and message one chat (ADR-0385). It has its own
   // store and connection door and grants nothing in pairing or preview access.
   // Bots are composed further down; sharing asks them once they can answer.
@@ -3651,7 +3623,6 @@ async function assemblePaseoDaemon({
       unload: (id, assertCurrent) => agentManager.unloadAgent(id, assertCurrent),
       audit: (entry) => logger.info(entry, "agent.unload.audit"),
     },
-    chatShare,
     codeIntelligence,
     semanticSearch,
     agentEngineering,
@@ -4408,7 +4379,6 @@ async function assemblePaseoDaemon({
                 providerInstallation,
               }),
             );
-            wsServer.setChatShare(chatShare);
             wsServer.setWorkspaceShare(workspaceShare);
             wsServer.setMediaRelay(mediaRelay);
             wsServer.setPairedDeviceManagement(
@@ -4932,7 +4902,6 @@ async function assemblePaseoDaemon({
       }
       appIdle.dispose();
       scriptRuntimeStore.dispose();
-      chatShare.dispose();
       workspaceShare.close();
       disposeBotsParity();
       await chatArtifacts.dispose().catch(() => undefined);

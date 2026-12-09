@@ -302,10 +302,6 @@ import {
   registerSemanticSearchToolsInScope,
   type SemanticSearchToolPort,
 } from "../../../features/retrieval/semantic-search/index.js";
-import {
-  registerChatShareToolsInScope,
-  type ChatShareService,
-} from "../../../features/conversations/chat-share/index.js";
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import {
   PaseoToolInputError,
@@ -415,7 +411,6 @@ export interface PaseoToolHostDependencies {
     resolveAccess(callerAgentId: string | undefined): Promise<CodeIntelligenceAccess | null>;
   };
   semanticSearch?: SemanticSearchToolPort;
-  chatShare?: ChatShareService;
   botPages?: BotsPageToolPort;
   botKnowledge?: BotsKnowledgeToolPort;
   botResearch?: BotsResearchToolPort;
@@ -5260,11 +5255,6 @@ function createToolCatalog(
   registerAgentEngineeringToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
     options.agentEngineering,
-    registerTool,
-  );
-  registerChatShareToolsInScope(
-    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.chatShare,
     registerTool,
   );
   registerBotsPageToolsInScope(

@@ -6214,6 +6214,9 @@ export const ServerInfoStatusPayloadSchema = z
         sharedPendingQueueEdit: z.boolean().optional(),
         // COMPAT(sharedPendingQueueComposerEdit): host retains suspended composer drafts.
         sharedPendingQueueComposerEdit: z.boolean().optional(),
+        // COMPAT(workspaceShareViewOnly): the host makes view-only shared chat links and enforces them.
+        // An older host ignores the request's mode and would make a link that can send.
+        workspaceShareViewOnly: z.boolean().optional(),
         // COMPAT(appBuildProgress): v0.1.6 adds durable agent-owned app build records.
         // Retain the older-host chat fallback until 2027-10-04 at the earliest.
         appBuildProgress: z.boolean().optional(),

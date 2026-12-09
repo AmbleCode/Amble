@@ -466,7 +466,6 @@ import {
 } from "./session/channel-agent/index.js";
 import { createA2ASessionHandler } from "./session/a2a-channel/index.js";
 import type { A2AService } from "../features/chat-agents/a2a-channel/index.js";
-import { createChatShareSessionHandler } from "./session/chat-share/index.js";
 import {
   createWorkspaceShareSessionHandler,
   type WorkspaceShareRequest,
@@ -474,7 +473,6 @@ import {
   ownerDecisionFor,
 } from "../features/conversations/workspace-share/index.js";
 import { isPluginClientId as isPluginConnection } from "./plugins/plugin-session-identity.js";
-import type { ChatShareService } from "../features/conversations/chat-share/index.js";
 import {
   createSkillProposalsSessionHandler,
   type SkillProposalsSessionService,
@@ -1055,7 +1053,6 @@ export interface SessionOptions {
   sidebarSync?: SidebarSyncHost;
   ownerAccountTransfer?: OwnerAccountTransferHost;
   providerInstallation?: HostProviderInstallation;
-  chatShare?: ChatShareService;
   workspaceShare?: WorkspaceShareService;
   slackAgent?: SlackAgentSessionService;
   skillProposals?: SkillProposalsSessionService;
@@ -2081,7 +2078,6 @@ export class Session {
   private readonly hostWake: HostWake | undefined;
   private readonly lockedHost: LockedHostService | undefined;
   private readonly pairedDeviceSession: PairedDeviceSession;
-  private readonly chatShareSession: ReturnType<typeof createChatShareSessionHandler>;
   private readonly workspaceShareSession: ReturnType<typeof createWorkspaceShareSessionHandler>;
   private readonly slackAgentSession: ReturnType<typeof createSlackAgentSessionHandler>;
   private readonly skillProposalsSession: ReturnType<typeof createSkillProposalsSessionHandler>;
@@ -2480,12 +2476,6 @@ export class Session {
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
-    });
-    this.chatShareSession = createChatShareSessionHandler({
-      service: options.chatShare,
-      emit: (message) => this.emit(message),
-      active: () => !this.isCleanedUp,
-      createdBy: () => null,
     });
     this.workspaceShareSession = createWorkspaceShareSessionHandler({
       service: options.workspaceShare,
@@ -5843,7 +5833,7 @@ export class Session {
   }
 
   private dispatchShareMessage(msg: SessionInboundMessage): Promise<void> | undefined {
-    return this.chatShareSession(msg) ?? this.dispatchWorkspaceShareMessage(msg);
+    return this.dispatchWorkspaceShareMessage(msg);
   }
 
   private dispatchWorkspaceShareMessage(msg: SessionInboundMessage): Promise<void> | undefined {
