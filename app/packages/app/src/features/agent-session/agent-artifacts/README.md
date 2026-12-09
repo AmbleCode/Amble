@@ -59,9 +59,14 @@ A link in a reply is the agent curating a result, so it only promotes a document
 `src/app.tsx` does not claim authorship of it. Editing an existing file alone adds nothing.
 An already collected deliverable stays in the list when revised.
 
-The saved timeline owns the references; the host filesystem owns the bytes. Reopening loaded
-history reconstructs the list without a separate client-only index. This is not a backup:
-moving or deleting the original file makes it unavailable. Shell-created files must be linked
+On a host that advertises `features.chatArtifacts`, the sheet and the pill show the host's
+saved record ([chat artifacts](../../../../../server/src/features/agent-session/chat-artifacts/README.md)):
+`use-host-artifacts.ts` reads and deletes it, `host-list.ts` maps it onto the sections below.
+Originals open as before; a file that is gone opens from the host's copy. Entries can be
+deleted from their row. `retention-settings.tsx` is the host's setting for archived chats.
+
+On older hosts the loaded timeline owns the references, so the list covers only the history
+the app has loaded, and the host filesystem owns the bytes. Shell-created files must be linked
 in the reply to be discovered; commands and arbitrary terminal output are not file manifests.
 
 Workspace output — terminal logs, test runs and working diffs — is deliberately not an
@@ -178,8 +183,9 @@ host update. Generated files use the existing workspace API independently of tha
   single-shot; do not route streaming media through it.
 - Recording classification is the mime-type prefix (`audio/`, `video/`). The app has no
   recorder, so a recording appears only when a file of that type is shared.
-- Stream reads use `agentStreamTail` and `agentStreamHead`. Artifacts from turns outside the
-  loaded window are not listed until that history is loaded.
+- Never make the sheet's list depend on `agentStreamTail`/`agentStreamHead` where the host
+  keeps a record: the loaded window changes on reload, reconnect and provider switch. Stream
+  reads remain for older hosts, where turns outside the loaded window are not listed.
 - External URLs and inline data URLs are not imported into host storage. Fenced code examples,
   reads, pending/failed writes and ordinary source-code changes do not create artifact entries.
 - A `Shell` command that creates a file produces no write tool call, so nothing discovers it.

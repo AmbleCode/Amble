@@ -788,9 +788,14 @@ describe("DaemonConfigStore", () => {
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,
+      chatArtifactRetentionDays: 5,
     });
 
-    await store.patch({ loadOnlyVisibleChats: true, idleChatUnloadAfterMinutes: 0 });
+    await store.patch({
+      loadOnlyVisibleChats: true,
+      idleChatUnloadAfterMinutes: 0,
+      chatArtifactRetentionDays: 90,
+    });
     expect(store.get().loadOnlyVisibleChats).toBe(true);
     expect(loadPersistedConfig(paseoHome).daemon).toMatchObject({
       loadOnlyVisibleChats: true,
@@ -801,6 +806,7 @@ describe("DaemonConfigStore", () => {
     expect(restarted.get()).toMatchObject({
       loadOnlyVisibleChats: true,
       idleChatUnloadAfterMinutes: 0,
+      chatArtifactRetentionDays: 90,
     });
   });
 

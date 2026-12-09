@@ -23,11 +23,13 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     removeItem: vi.fn(async () => {}),
   },
 }));
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
   loadAppSettingsFromStorage: async () => settings,
   persistAppSettings: vi.fn(async () => {}),
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   isElectronRuntime: () => true,
   getDesktopHost: () => ({ dialog: { askWithCheckbox } }),
 }));
@@ -45,7 +47,9 @@ function panes() {
   return collectAllPanes(useWorkspaceLayoutStore.getState().layoutByWorkspace[WORKSPACE]!.root);
 }
 
-function openSource(input: Parameters<ReturnType<typeof useBrowserStore.getState>["createBrowser"]>[0]) {
+function openSource(
+  input: Parameters<ReturnType<typeof useBrowserStore.getState>["createBrowser"]>[0],
+) {
   const browserId = useBrowserStore.getState().createBrowser(input);
   useWorkspaceLayoutStore.getState().openTab({
     workspaceKey: WORKSPACE,

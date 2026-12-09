@@ -32,6 +32,7 @@ import {
 import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
+import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-artifacts";
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import {
@@ -61,6 +62,7 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
   autoUpdateProviderClis: true,
   autoArchiveFinishedSubagents: false,
+  chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
   hiddenChatUnloadGraceMinutes: 10,
@@ -401,6 +403,7 @@ const RELOADABLE_PATHS = [
   "daemon.enableTerminalAgentHooks",
   "daemon.autoUpdateProviderClis",
   "daemon.autoArchiveFinishedSubagents",
+  "daemon.chatArtifactRetentionDays",
   "daemon.loadOnlyVisibleChats",
   "daemon.autoUnloadHiddenChats",
   "daemon.hiddenChatUnloadGraceMinutes",
@@ -447,6 +450,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
   ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
   ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.chatArtifactRetentionDays", "chatArtifactRetentionDays"],
   ["daemon.loadOnlyVisibleChats", "loadOnlyVisibleChats"],
   ["daemon.autoUnloadHiddenChats", "autoUnloadHiddenChats"],
   ["daemon.hiddenChatUnloadGraceMinutes", "hiddenChatUnloadGraceMinutes"],

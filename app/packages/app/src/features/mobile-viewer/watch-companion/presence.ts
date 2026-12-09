@@ -15,7 +15,8 @@ export interface WatchPresencePorts {
 
 /**
  * What the watch link may do right now. In front, the app's own access gate decides. Away from
- * the front that gate is paused, so a fresh background check decides, and only for reading.
+ * the front that gate is paused, so a background check decides. It refuses every account Apple
+ * puts under age rules, for reading and for actions alike.
  */
 export function createWatchPresence(ports: WatchPresencePorts) {
   let checked: { at: number; allowed: boolean } | null = null;
@@ -43,10 +44,11 @@ export function createWatchPresence(ports: WatchPresencePorts) {
     return pending;
   }
 
-  async function admit(): Promise<boolean> {
+  async function admit(fresh = false): Promise<boolean> {
     if (ports.appActive()) return ports.admitted() && !ports.refused();
     if (ports.refused()) return false;
-    if (checked && ports.now() - checked.at < WATCH_BACKGROUND_ACCESS_MS) return checked.allowed;
+    if (!fresh && checked && ports.now() - checked.at < WATCH_BACKGROUND_ACCESS_MS)
+      return checked.allowed;
     return check();
   }
 

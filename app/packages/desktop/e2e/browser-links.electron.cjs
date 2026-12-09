@@ -152,9 +152,8 @@ async function main() {
   console.log("ok sign-in popup kept window.opener");
 
   // Reported, not asserted: whether input injected by this script counts as a person's click.
-  await next("userInitiated probe", () => click("view")).then((request) =>
-    console.log(`injected input marked userInitiated: ${request.userInitiated === true}`),
-  );
+  const probe = await next("userInitiated probe", () => click("view"));
+  console.log(`injected input marked userInitiated: ${probe.userInitiated === true}`);
   server.close();
 }
 
@@ -162,6 +161,7 @@ main().then(
   () => {
     fs.rmSync(userData, { recursive: true, force: true, maxRetries: 3 });
     app.exit(0);
+    return null;
   },
   (error) => {
     console.error(error);

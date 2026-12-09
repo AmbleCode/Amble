@@ -29,6 +29,14 @@ class RecordingPushNotificationSender implements PushNotificationSender {
 }
 
 /**
+ * A heartbeat has no acknowledgement of its own, but each connection's messages are handled in
+ * order, so a ping answered on the same connection proves the heartbeat sent before it was applied.
+ */
+async function settleHeartbeats(...clients: DaemonClient[]): Promise<void> {
+  await Promise.all(clients.map((client) => client.ping()));
+}
+
+/**
  * Tests for client activity tracking and smart notifications.
  *
  * Core UX principle: The user is ONE person across all devices.
@@ -153,7 +161,7 @@ describe("client activity tracking", () => {
         appVisible: true,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1);
 
       const attentionPromise = waitForAttentionRequired(client1, agent.id);
       await client1.sendMessage(agent.id, "Say 'hello' and nothing else");
@@ -179,7 +187,7 @@ describe("client activity tracking", () => {
         appVisible: true,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1);
 
       const attentionPromise = waitForAttentionRequired(client1, agent1.id);
       await client1.sendMessage(agent1.id, "Say 'hello' and nothing else");
@@ -206,7 +214,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1);
 
       const attentionPromise = waitForAttentionRequired(client1, agent.id);
       await client1.sendMessage(agent.id, "Say 'hello' and nothing else");
@@ -234,7 +242,7 @@ describe("client activity tracking", () => {
         appVisible: true,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1);
 
       const attentionPromise = waitForAttentionRequired(client1, agent.id);
       await client1.sendMessage(agent.id, "Say 'hello' and nothing else");
@@ -297,7 +305,7 @@ describe("client activity tracking", () => {
         appVisible: true,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -336,7 +344,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -373,7 +381,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -409,7 +417,7 @@ describe("client activity tracking", () => {
         appVisibilityChangedAt: new Date(Date.now() - 120_000).toISOString(),
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client2);
 
       const mobileStream = waitForAssistantTimeline(client2, agent.id);
       await client1.sendMessage(agent.id, "Say 'hello' and nothing else");
@@ -442,7 +450,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -480,7 +488,7 @@ describe("client activity tracking", () => {
         appVisible: true,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -518,7 +526,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -555,7 +563,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent1.id);
       const attention2Promise = waitForAttentionRequired(client2, agent1.id);
@@ -596,7 +604,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -634,7 +642,7 @@ describe("client activity tracking", () => {
 
       // Mobile: never sent heartbeat (new connection)
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);
@@ -663,7 +671,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1);
 
       const attentionPromise = waitForAttentionRequired(client1, agent.id);
       await client1.sendMessage(agent.id, "Say 'hello' and nothing else");
@@ -700,7 +708,7 @@ describe("client activity tracking", () => {
         appVisible: false,
       });
 
-      await new Promise((r) => setTimeout(r, 100));
+      await settleHeartbeats(client1, client2);
 
       const attention1Promise = waitForAttentionRequired(client1, agent.id);
       const attention2Promise = waitForAttentionRequired(client2, agent.id);

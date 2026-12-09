@@ -7,9 +7,10 @@ import { useSessionStore } from "@/stores/session-store";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { AgentArtifactsView } from "./view";
 import { streamHasLinkedArtifacts } from "./sources";
+import { useHostArtifacts } from "./use-host-artifacts";
 
 /**
- * Whether this agent's conversation contains shared or generated artifacts.
+ * Whether this agent's chat has shared or generated artifacts.
  * Unsent draft attachments do not count.
  *
  * Subscribes to one boolean computed from the stream, so the composer track bar does not
@@ -17,7 +18,11 @@ import { streamHasLinkedArtifacts } from "./sources";
  * {@link collectLinkedArtifacts}: no linked artifacts, no pill.
  */
 export function useAgentArtifactsAvailable(serverId: string, agentId: string): boolean {
-  return useSessionStore((state) => {
+  const { list } = useHostArtifacts(serverId, agentId);
+  const running = useSessionStore(
+    (state) => state.sessions[serverId]?.agents.get(agentId)?.status === "running",
+  );
+  const inStream = useSessionStore((state) => {
     const session = state.sessions[serverId];
     if (!session) return false;
     const workspaceRoot =
@@ -27,6 +32,10 @@ export function useAgentArtifactsAvailable(serverId: string, agentId: string): b
       streamHasLinkedArtifacts(session.agentStreamHead.get(agentId), workspaceRoot)
     );
   });
+  // The host's record decides. A running turn may have made something it has not been asked
+  // about yet, and a host without a record leaves only the loaded conversation.
+  if (!list) return inStream;
+  return list.artifacts.length > 0 || (running && inStream);
 }
 
 export interface AgentArtifactsPillProps {

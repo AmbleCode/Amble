@@ -113,6 +113,12 @@
       ]
     },
     {
+      "id": "chat-artifacts",
+      "intent": "Find the files this conversation created or was given, including after context compaction or a provider switch.",
+      "availability": "Built-in catalog for a caller with its own agent identity on a host that records chat artifacts; reads only that conversation. Returns names and paths, never contents.",
+      "tools": ["list_chat_artifacts"]
+    },
+    {
       "id": "message-reactions",
       "intent": "Acknowledge the person's latest message with one emoji reaction instead of a reply, or take it back.",
       "availability": "Built-in catalog for a caller with its own agent identity; reaches only that conversation. Use rarely. The person's own reactions to your replies arrive as a short note at the start of your next turn and never start one.",

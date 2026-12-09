@@ -65,7 +65,7 @@ private struct SnapshotNotice: View {
         Text("Refresh to see what changed.").font(.caption2).foregroundStyle(.secondary)
       }
       .foregroundStyle(Color.watchAttention)
-    } else if snapshot.phoneActive == false {
+    } else if !snapshot.allowsActions {
       Text("Amble is in the background on your iPhone. Open it to send, answer or record.")
         .font(.caption2).foregroundStyle(.secondary)
     }

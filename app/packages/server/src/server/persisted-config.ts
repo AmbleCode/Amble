@@ -564,6 +564,7 @@ export const PersistedConfigSchema = z
         autoUpdateProviderClis: z.boolean().optional(),
         autoContextHandoff: z.boolean().optional(),
         autoArchiveFinishedSubagents: z.boolean().optional(),
+        chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
         loadOnlyVisibleChats: z.boolean().optional(),
         // COMPAT(botsBotsOnOwnComputer): absent means on; unreadable also counts as on.
         botsBotsOnOwnComputer: z.boolean().optional(),

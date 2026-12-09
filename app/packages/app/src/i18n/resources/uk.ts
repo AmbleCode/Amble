@@ -21,6 +21,7 @@ import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { connectionUsageResources } from "./connection-usage";
+import { cloudUsageResources } from "./cloud-usage";
 import { modelCatalogueResources } from "./model-catalogue";
 import { messageReactionsResources } from "./message-reactions";
 import { computerControlResources } from "./computer-control";
@@ -123,6 +124,7 @@ const ukBase = {
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
   connectionUsage: connectionUsageResources.uk,
+  cloudUsage: cloudUsageResources.uk,
   modelCatalogue: modelCatalogueResources.uk,
   reactions: messageReactionsResources.uk,
   computerControl: computerControlResources.uk,
