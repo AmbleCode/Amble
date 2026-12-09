@@ -2807,8 +2807,6 @@ b0f3129c1980e35022236de213e67d9f34a237e25ce7edcc2f4898e46ea921c8  app/packages/a
 2e1042127f81cd8c86e59828aa7898733dd5ca01f7d5f3955cd787141cce063b  app/packages/app/src/window-layout/model.test.ts
 a5e2fcf30aac8361af8502b0f716a87a1e55dfa79ce02139370997896bcb42e5  app/packages/app/src/window-layout/model.ts
 ed70b72c6eef70f44e3a66b5945521385b947cfad6fe2771007c07da2947db7f  app/packages/app/src/window-layout/surface.tsx
-0700d473eb7980c53c3960fc704cfd68c714db17a10f395ef4badb3873e192cd  app/packages/app/src/window-layout/window-safe-area.browser.test.tsx
-8676a4ebe4fa57cf099152667ff6eae85734ca939c730518160e4e383b60b258  app/packages/app/src/window-layout/window-safe-area.tsx
 99146844765c58a78ec4530fbe049adf009330e51772b5d6a81ca712036f15ad  app/packages/app/src/workspace-labels/chip.tsx
 8e5a6a07317a3a8ac794bc291ed0530be960db69792fef3390e9c42197d76a70  app/packages/app/src/workspace-labels/command-center-icon.tsx
 f8560b462908e6c1c742affa290945c30e8a54e009b2c1189f630a5a062a0cd4  app/packages/app/src/workspace-labels/index.test.ts

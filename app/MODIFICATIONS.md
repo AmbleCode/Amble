@@ -982,6 +982,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/workspace-agent-activity.ts`
 - `packages/app/src/voice/voice-runtime.test.ts`
 - `packages/app/src/voice/voice-runtime.ts`
+- `packages/app/src/window-layout/window-safe-area.browser.test.tsx`
+- `packages/app/src/window-layout/window-safe-area.tsx`
 - `packages/app/src/workspace-recovery/use-workspace-recovery.ts`
 - `packages/app/src/workspace-switcher/internal/workspace-switcher-hud.tsx`
 - `packages/app/src/workspace-tabs/agent-visibility.ts`
