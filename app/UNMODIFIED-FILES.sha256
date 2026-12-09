@@ -4839,7 +4839,6 @@ c40fbbcf0a2081139ffe9c06bc6b873e9572ee756cdcf34d53eb61ef73d5f834  app/packages/s
 294d0207bc7b202404c8d314dd170021b77dddb031fd1e086ca00b1e3ea4aad5  app/packages/server/src/server/checkout/status-projection.test.ts
 6d030b95af634fd53aaae15989b78faa127fe8490bd2f52a9747c1ae3b788dd0  app/packages/server/src/server/checkout/status-projection.ts
 d86df0b4afb81695cb383eed0a504e79219c7866321bf08a140ea1ae51025a8f  app/packages/server/src/server/cli-run-workspace-precedence.e2e.test.ts
-7f8eeb19dd524c58211d13963987effca9a0d7dd5f408006c6b710a95acaf7d0  app/packages/server/src/server/client-activity.e2e.test.ts
 902fb55ee63da29a878b835e7a0fe511c2ace079a0548e3e007ed009aee96a65  app/packages/server/src/server/client-message-id.test.ts
 da1899962dbcc8b63480f4239946027813602b7ec88ba1b4fc159a3bdc580433  app/packages/server/src/server/client-message-id.ts
 07326eb87a07a3b796efb8b53e403594bc62e90af6aeecef417486cd7a4d1b60  app/packages/server/src/server/command-run-hook.ts
