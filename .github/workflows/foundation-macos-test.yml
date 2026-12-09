@@ -280,12 +280,15 @@ jobs:
             --app "$release/$app_directory/Lyre Foundation.app" \
             --zip "$release/Amble-$version-$EXPECTED_ARCH.zip" \
             --dmg "$release/Amble-$version-$EXPECTED_ARCH.dmg" \
+            --defer-distribution-check \
             2>&1 | tee "$EVIDENCE/notarization.log"
           cd app
-          builder="$(node -p "require('app-builder-bin').appBuilderPath")"
           for extension in dmg zip; do
             artifact="$release/Amble-$version-$EXPECTED_ARCH.$extension"
-            "$builder" blockmap --input "$artifact" --output "$artifact.blockmap"
+            # Stapling changed the bytes. electron-builder builds its own blockmaps with this function.
+            rm -f "$artifact.blockmap"
+            node -e "require('app-builder-lib/out/targets/blockmap/blockmap').buildBlockMap(process.argv[1], 'gzip', process.argv[1] + '.blockmap').catch((error) => { console.error(error); process.exit(1); })" "$artifact"
+            test -s "$artifact.blockmap"
           done
 
       - name: Restore keychains and remove temporary signing material
