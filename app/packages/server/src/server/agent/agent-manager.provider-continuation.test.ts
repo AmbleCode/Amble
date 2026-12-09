@@ -1214,3 +1214,60 @@ test("a routing entry that loosens the permission mode waits for the person", as
   expect(f.prompts).toHaveLength(1);
   expect((await f.notices()).at(-1)).not.toContain("Picking up");
 });
+
+test("a request that was already carried on is not carried on again by a later move", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit("Publish the release.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await expect.poll(() => f.prompts.length).toBe(2);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  // The carried on turn asks the new session to check before repeating any finished step, and
+  // never replays the person's own message.
+  expect(f.prompts[1].prompt).toContain("check whether that step already happened");
+  expect(f.prompts[1].prompt).not.toContain("Publish the release.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p0" }, PICKED);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts).toHaveLength(2);
+});
+
+test("a chat whose reply finished is never carried on, even after an earlier failed switch", async () => {
+  const f = await fixture();
+  await f.send("Publish the release.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p0" }, PICKED);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test("the cut off request goes only to the connection the person picked", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
+  expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p2"]);
+});
+
+test("an access check that fails once the new connection is open stops the request there", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+  const assertCanRun = vi.fn(() => {
+    if (f.creates.length >= 2) throw new Error("This device may not use that connection.");
+  });
+
+  await f.manager.continueOnProvider(
+    f.agent.id,
+    { provider: "p2" },
+    { resumeCutOffTurn: { assertCanRun } },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
