@@ -23,27 +23,24 @@ async function openUsageDetails(page: Page, compact = false) {
   return details;
 }
 
-function taskLabelFits(trigger: Element): boolean {
-  const label = Array.from(trigger.querySelectorAll("div")).find(
-    (node) => node.textContent === "Agent" && node.childElementCount === 0,
-  );
-  return !label || label.scrollWidth <= label.clientWidth;
-}
-
 function toolbarGlyphCenters(composer: Element) {
-  const task = composer.querySelector('[data-testid="task-mode-control"]');
-  let toolbar = task?.parentElement;
-  while (toolbar && !toolbar.querySelector('[data-testid="message-input-attach-button"]')) {
-    toolbar = toolbar.parentElement;
-  }
-  // The first shared ancestor is the left group; its parent also contains
-  // context, voice and Send. The compact context circle keeps its input slot.
-  return Array.from(toolbar?.parentElement?.querySelectorAll("svg") ?? [])
+  const attach = composer.querySelector('[data-testid="message-input-attach-button"]');
+  // Climb past the attach button's own wrappers to the left group, the first
+  // ancestor holding another glyph; its parent also holds context, voice and Send.
+  // The compact context circle keeps its input slot.
+  let group = attach;
+  while (group && group.querySelectorAll("svg").length < 2) group = group.parentElement;
+  return Array.from(group?.parentElement?.querySelectorAll("svg") ?? [])
     .filter((glyph) => glyph.getClientRects().length > 0 && !glyph.closest('[role="radio"]'))
     .map((glyph) => {
       const bounds = glyph.getBoundingClientRect();
       return bounds.top + bounds.height / 2;
     });
+}
+
+// The balance row's label, value and meter share the value label's grandparent.
+function creditsBalance(card: Locator): Locator {
+  return card.getByTestId("provider-usage-balance-credits-value").locator("xpath=../..");
 }
 
 async function isUsageCardSettled(element: Element): Promise<boolean> {
@@ -263,17 +260,14 @@ for (const width of [1280, 390])
       const input = composerLocator(page);
       await input.fill(draft);
       const composer = page.getByTestId("message-input-root").filter({ visible: true }).first();
-      const task = composer.getByTestId("task-mode-control");
+      const attach = composer.getByTestId("message-input-attach-button");
       for (const viewportWidth of [1280, 1000, 720, 390, 320]) {
         await page.setViewportSize({ width: viewportWidth, height: 900 });
-        await expect(task).toBeVisible();
+        await expect(attach).toBeVisible();
         await expect(input).toHaveValue(draft);
         await expect(pill).toHaveText("12%");
         await expect(pill.locator("svg")).toHaveAttribute("width", "32");
-        await task.focus();
-        await expect(task).toHaveCSS("outline-style", "none");
         await input.focus();
-        await expect.poll(() => task.evaluate(taskLabelFits)).toBe(true);
         await expect.poll(() => composer.evaluate(isUsageCardSettled)).toBe(true);
         await composer.screenshot({
           path: testInfo.outputPath(`composer-crop-${width}-${viewportWidth}.png`),
@@ -287,7 +281,7 @@ for (const width of [1280, 390])
             { message: `Composer toolbar icons share one row at ${viewportWidth}px` },
           )
           .toBeLessThanOrEqual(1);
-        if (!(await task.textContent())?.trim()) await expect(task.locator("svg")).toHaveCount(1);
+        await expect(attach.locator("svg")).toHaveCount(1);
         await page.screenshot({
           path: testInfo.outputPath(`composer-${width}-${viewportWidth}.png`),
         });
@@ -311,7 +305,7 @@ for (const width of [1280, 390])
       await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
       await expect(card.getByText(/^58%/)).toBeVisible();
       await expect(card.getByText("Code review", { exact: true })).toBeVisible();
-      const credits = card.getByTestId("usage-balance-credits");
+      const credits = creditsBalance(card);
       await expect(credits.getByText("Credits", { exact: true })).toBeVisible();
       await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
       await expect(credits.getByRole("progressbar")).toHaveCount(0);
@@ -332,6 +326,17 @@ for (const width of [1280, 390])
       await expect(contextBar).toHaveAttribute("aria-valuetext", "25% used, 32k / 128k tokens");
       await expect(contextBar).toHaveAttribute("aria-valuemin", "0");
       await expect(contextBar).toHaveAttribute("aria-valuemax", "100");
+      // Context controls and Task limits sit above the card, so on a phone with large text its
+      // last row starts below the fold. It must fit across and be reachable by scrolling.
+      const cardBounds = (await card.boundingBox())!;
+      expect(cardBounds.x).toBeGreaterThanOrEqual(0);
+      expect(cardBounds.x + cardBounds.width).toBeLessThanOrEqual(width);
+      if (width === 390) {
+        // A wheel scroll moves only what a person could scroll.
+        await page.mouse.move(width / 2, 600);
+        await page.mouse.wheel(0, 600);
+      }
+      await expect(credits).toBeInViewport({ ratio: 1 });
       await expect.poll(() => card.evaluate(isUsageCardSettled)).toBe(true);
       const fillRatio = await contextBar.evaluate((track) => {
         const fill = track.firstElementChild!;
@@ -542,7 +547,7 @@ test("a conversation without a report never displays another account's quota", a
     await openUsageDetails(page);
     await expect(page.getByRole("progressbar", { name: "Context window" })).toBeVisible();
     await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
-    await expect(page.getByTestId("usage-balance-credits")).toHaveCount(0);
+    await expect(page.getByTestId("provider-usage-balance-credits-value")).toHaveCount(0);
   } finally {
     await session.cleanup();
   }
@@ -594,7 +599,7 @@ test("failed active-key refresh retains the cached report and recovers", async (
     await expect(card.getByText("Exampleaccount1", { exact: true })).toBeVisible();
     await expect(card.getByText("Pro", { exact: true })).toBeVisible();
     await expect(card.getByText(/^58%/)).toBeVisible();
-    const credits = card.getByTestId("usage-balance-credits");
+    const credits = creditsBalance(card);
     await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
     expect(usage.agentRequests().every((request) => request.agentId === session.agentId)).toBe(
       true,
