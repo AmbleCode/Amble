@@ -391,7 +391,8 @@ for (const behavior of ["Steer", "Interrupt", "Queue"] as const) {
       await expect(composer).toHaveValue("Follow-up\n");
       await composer.press("Control+Enter");
       await expect(composer).toHaveValue("");
-      await expect(page.getByText("Follow-up", { exact: true })).toBeVisible();
+      // A queued message also renders a hidden copy of its text for measuring.
+      await expect(page.getByText("Follow-up", { exact: true }).first()).toBeVisible();
       await expect(page.getByRole("button", { name: "Send queued message" })).toHaveCount(
         behavior === "Queue" ? 1 : 0,
       );
