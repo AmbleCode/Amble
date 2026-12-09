@@ -89,6 +89,45 @@ jobs:
         with:
           node-version: '24.19.0'
 
+      # Windows signing is opt-in. With no signing variables this resolves to
+      # "none" and the candidate below is the unsigned build that ships today. A
+      # partial configuration fails here instead of producing unsigned bytes.
+      - name: Resolve Windows signing configuration
+        id: signing
+        env:
+          AMBLE_WINDOWS_PUBLISHER: ${{ vars.AMBLE_WINDOWS_PUBLISHER }}
+          AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ vars.AMBLE_WINDOWS_SIGNER_SUBJECT }}
+          AMBLE_WINDOWS_CERT_SHA1: ${{ vars.AMBLE_WINDOWS_CERT_SHA1 }}
+          AMBLE_WINDOWS_CERT_SUBJECT_NAME: ${{ vars.AMBLE_WINDOWS_CERT_SUBJECT_NAME }}
+          AMBLE_AZURE_SIGNING_ENDPOINT: ${{ vars.AMBLE_AZURE_SIGNING_ENDPOINT }}
+          AMBLE_AZURE_SIGNING_ACCOUNT: ${{ vars.AMBLE_AZURE_SIGNING_ACCOUNT }}
+          AMBLE_AZURE_SIGNING_PROFILE: ${{ vars.AMBLE_AZURE_SIGNING_PROFILE }}
+          AMBLE_AZURE_TENANT_ID: ${{ vars.AMBLE_AZURE_TENANT_ID }}
+          AMBLE_AZURE_CLIENT_ID: ${{ vars.AMBLE_AZURE_CLIENT_ID }}
+          AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
+          WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $plan = node --input-type=module -e @'
+          import signing from './app/packages/desktop/scripts/windows-signing.cjs';
+          process.stdout.write(JSON.stringify(signing.resolveWindowsSigning(process.env)));
+          '@
+          if ($LASTEXITCODE -ne 0) { throw 'Windows signing configuration is invalid.' }
+          $resolved = $plan | ConvertFrom-Json
+          "mode=$($resolved.mode)" >> $env:GITHUB_OUTPUT
+          "signed=$($resolved.native.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if ($resolved.mode -eq 'azure') {
+            # electron-builder's Trusted Signing path reads the standard
+            # Azure.Identity environment names.
+            "AZURE_TENANT_ID=$env:AMBLE_AZURE_TENANT_ID" >> $env:GITHUB_ENV
+            "AZURE_CLIENT_ID=$env:AMBLE_AZURE_CLIENT_ID" >> $env:GITHUB_ENV
+            "AZURE_CLIENT_SECRET=$env:AMBLE_AZURE_CLIENT_SECRET" >> $env:GITHUB_ENV
+          }
+          Write-Output "Windows signing mode: $($resolved.mode)"
+
       - name: Select isolated paths
         run: |
           "CONTROL=$env:GITHUB_WORKSPACE" >> $env:GITHUB_ENV
@@ -272,7 +311,20 @@ jobs:
           npm --prefix "$env:STAGE\app" exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\desktop-packaging-tests.log"
           if ($LASTEXITCODE -ne 0) { throw 'Desktop packaging tests failed.' }
 
-      - name: Build and audit exact unsigned candidate
+      - name: Build and audit the exact candidate
+        env:
+          AMBLE_WINDOWS_PUBLISHER: ${{ vars.AMBLE_WINDOWS_PUBLISHER }}
+          AMBLE_WINDOWS_SIGNER_SUBJECT: ${{ vars.AMBLE_WINDOWS_SIGNER_SUBJECT }}
+          AMBLE_WINDOWS_CERT_SHA1: ${{ vars.AMBLE_WINDOWS_CERT_SHA1 }}
+          AMBLE_WINDOWS_CERT_SUBJECT_NAME: ${{ vars.AMBLE_WINDOWS_CERT_SUBJECT_NAME }}
+          AMBLE_AZURE_SIGNING_ENDPOINT: ${{ vars.AMBLE_AZURE_SIGNING_ENDPOINT }}
+          AMBLE_AZURE_SIGNING_ACCOUNT: ${{ vars.AMBLE_AZURE_SIGNING_ACCOUNT }}
+          AMBLE_AZURE_SIGNING_PROFILE: ${{ vars.AMBLE_AZURE_SIGNING_PROFILE }}
+          AMBLE_AZURE_TENANT_ID: ${{ vars.AMBLE_AZURE_TENANT_ID }}
+          AMBLE_AZURE_CLIENT_ID: ${{ vars.AMBLE_AZURE_CLIENT_ID }}
+          AMBLE_AZURE_CLIENT_SECRET: ${{ secrets.AMBLE_AZURE_CLIENT_SECRET }}
+          WIN_CSC_LINK: ${{ secrets.AMBLE_WINDOWS_PFX_BASE64 }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.AMBLE_WINDOWS_PFX_PASSWORD }}
         run: |
           $ErrorActionPreference = 'Stop'
           Set-Location $env:CONTROL
@@ -339,6 +391,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Hosted VDD consumed-input readback failed.' }
 
       - name: Stage audited private test artifacts
+        env:
+          WINDOWS_SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           $ErrorActionPreference = 'Stop'
           node --input-type=module -e @'
@@ -353,7 +407,8 @@ jobs:
           assert.equal(record.source.manifestSha256, manifestSha256);
           assert.equal(record.publication, 'never');
           assert.equal(record.installation, 'not performed');
-          assert.equal(record.candidate.signing, 'NotSigned');
+          const expectedSigning = process.env.WINDOWS_SIGNED === 'true' ? 'Signed' : 'NotSigned';
+          assert.equal(record.candidate.signing, expectedSigning);
           assert.equal(record.candidate.payload.passed, true);
           const output = join(process.env.EVIDENCE_ROOT, 'test-artifacts');
           mkdirSync(output);
@@ -374,7 +429,7 @@ jobs:
             version:record.candidate.version,
             assets:names,
             classification:'experimental private test; not release-ready',
-            signing:'NotSigned',
+            signing:record.candidate.signing,
             installation:'not performed',
             publication:'none'
           }, null, 2));
@@ -383,7 +438,7 @@ jobs:
       - name: Upload successful private test artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: experimental-windows-x64-${{ github.sha }}-${{ github.run_attempt }}
+          name: ${{ steps.signing.outputs.signed == 'true' && 'signed' || 'experimental' }}-windows-x64-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE_ROOT }}\test-artifacts\*
           if-no-files-found: error
           retention-days: 3
