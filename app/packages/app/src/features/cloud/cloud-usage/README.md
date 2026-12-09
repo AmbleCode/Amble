@@ -10,12 +10,12 @@ One read-only `meter` request through the existing Cloud client
 (`features/cloud/cloud-workspaces`), so Desktop keeps Main's account bearer and Web Access gate.
 Nothing here is estimated or derived from computer lists.
 
-| Shown        | Reported value                                    |
-| ------------ | ------------------------------------------------- |
-| Running time | `runningSeconds`, shown in hours                  |
-| Storage      | `retainedStorageGiB`, the disk kept now           |
+| Shown        | Reported value                                      |
+| ------------ | --------------------------------------------------- |
+| Running time | `runningSeconds`, shown in hours                    |
+| Storage      | `retainedStorageGiB`, the disk kept now             |
 | Included     | `allowance.runningSecondsPerMonth` and `storageGiB` |
-| Period       | `periodStart` to `periodEnd`, a rolling window    |
+| Period       | `periodStart` to `periodEnd`, a rolling window      |
 
 The window rolls with time. The service reports no reset instant, so none is shown.
 
