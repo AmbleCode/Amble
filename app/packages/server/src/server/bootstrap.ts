@@ -192,6 +192,7 @@ import {
   PreviewRtcSessions,
   RenderedPreviewEngineBridge,
   startDirectPreviewListener,
+  type PrivatePreviewHost,
 } from "../features/mobile-viewer/client-preview/index.js";
 import { createPreviewComposition } from "./preview-composition.js";
 import { createPairedDeviceManagement } from "../features/pairing/paired-device-management/index.js";
@@ -1212,6 +1213,7 @@ async function assemblePaseoDaemon({
   // Remote-desktop owners are created once the preview host exists (they share its pairing
   // authority); the revocation and locked-host callbacks below read the live values.
   let streamRelayHost: PrivateStreamRelayHost | undefined;
+  let directPreviewHost: PrivatePreviewHost | undefined;
   let wholeDesktop: WholeDesktopService | undefined;
   // Host-owned "disconnect from the web" gate. When off, the relay is stopped and
   // every off-LAN relay path is withdrawn regardless of the client-mutable relay
@@ -1511,6 +1513,8 @@ async function assemblePaseoDaemon({
       // The relay door shares this pairing authority: a revoked device's grants,
       // leases and engine sessions end with it.
       streamRelayHost?.revokeDevice(principalId);
+      // Long direct preview leases end now, not at this device's next request.
+      directPreviewHost?.revokeDirectOwnerSessions(principalId);
       wsServer?.updatePrincipalPermissions(principalId, []);
     },
     // Account login admits only this host's bound owner account; tester grants never apply here.
@@ -3379,6 +3383,7 @@ async function assemblePaseoDaemon({
       createStreamRelayAdmission(() => streamRelayHost)(socket, raw, transport),
   });
   const privatePreview = previewComposition.privatePreview;
+  directPreviewHost = privatePreview;
   const cloudCheckpointsComposition = createCloudCheckpointComposition({
     controlUrl: process.env.LYRE_CLOUD_CHECKPOINT_CONTROL_URL,
     serverId,
