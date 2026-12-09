@@ -1708,6 +1708,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/project-config/worktree-setup-commit-status.ts`
 - `packages/server/src/server/session/provider/provider-catalog-session.test.ts`
 - `packages/server/src/server/session/provider/provider-catalog-session.ts`
+- `packages/server/src/server/session/schedule/schedule-session.test.ts`
 - `packages/server/src/server/session/schedule/schedule-session.ts`
 - `packages/server/src/server/session/usage/usage-session.test.ts`
 - `packages/server/src/server/session/usage/usage-session.ts`

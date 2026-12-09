@@ -5101,7 +5101,6 @@ af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/s
 4041c1e3c447754979a87e07242a76a257b6de8c91a263fc5239176a3adad6e7  app/packages/server/src/server/session/owned-subscriptions/test-utils/memory-repro.ts
 4bd136deb00e342a22954f0c6c89adaa3fe3b7768751944866bc80c290eac283  app/packages/server/src/server/session/project-config/project-config-session.test.ts
 4e18f96f88fd95c3c4ab2b82eeb8229d46ef0d1be9bc12ae9c5d9f641b2c774a  app/packages/server/src/server/session/project-config/worktree-setup-commit-status.test.ts
-e9b026c2041cf53219bd707560846ec1b1b892f52fd23d27b5245448053f0c4a  app/packages/server/src/server/session/schedule/schedule-session.test.ts
 9e16db2a4809499acaaf8b2f60406b0a8b68d51fdc4bd1421862c96e4c08f185  app/packages/server/src/server/session/speech/speech-models-session.test.ts
 87216ae7b67d01f187382762d4b5d567a92ed8c1b7d89eed3eacccd4c2ea7547  app/packages/server/src/server/session/speech/speech-models-session.ts
 d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/server/src/server/session/voice/index.test.ts

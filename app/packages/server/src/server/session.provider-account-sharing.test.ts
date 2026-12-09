@@ -1465,6 +1465,28 @@ test.each(["code-plan", "renamed-claude"] as const)(
   },
 );
 
+test.each(["code-plan", "renamed-claude"] as const)(
+  "a remote device that may not message a %s chat cannot stop it either",
+  async (provider) => {
+    const { f, id } = await restrictedChat(provider);
+    try {
+      const cancel = vi.spyOn(f.manager, "cancelAgentRun");
+      await f.session.handleMessage({
+        type: "cancel_agent_request",
+        requestId: "stop",
+        agentId: id,
+      });
+      expect(cancel).not.toHaveBeenCalled();
+      expect(f.messages.at(-1)).toMatchObject({
+        type: "cancel_agent_response",
+        payload: { requestId: "stop", error: expect.stringContaining("REMOTE_MODEL_DENIED") },
+      });
+    } finally {
+      await f.close();
+    }
+  },
+);
+
 const review = (cwd: string, agentId: string): SessionInboundMessage => ({
   type: "agent.native_review.request",
   requestId: "review",

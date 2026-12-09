@@ -310,15 +310,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const readMessageAgent = async (agentId: string) =>
     agentManager.getAgent(agentId) ?? (await agentStorage.get(agentId));
-  const botsPageMembership = async (agentId: string) => {
+  const botsPageBindingsFor = async (agentId: string) => {
     const result = await botsPagesHost.service.execute(
       { ownerId: "owner", actor: "owner", authorize: async () => true },
       { action: "list_bindings" },
     );
-    return (
-      result.type === "bindings" && result.bindings.some((binding) => binding.agentId === agentId)
-    );
+    return result.type === "bindings"
+      ? result.bindings.filter((binding) => binding.agentId === agentId)
+      : [];
   };
+  const botsPageMembership = async (agentId: string) =>
+    (await botsPageBindingsFor(agentId)).length > 0;
   const botsAgentScope = async (agentId: string) => {
     const agent = await readMessageAgent(agentId);
     if (!agent) return null;
@@ -524,6 +526,16 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
     isBotAgent: async (ownerId, agentId): Promise<boolean> =>
       (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
+    recordedDotIds: async (_ownerId, agentId) => {
+      const saved = await botsBotsService.execute(
+        { actor: "owner", current: () => true },
+        { action: "get" },
+      );
+      const links = saved.type === "document" ? saved.document.chats : [];
+      return [...(await botsPageBindingsFor(agentId)), ...links]
+        .filter((row) => row.agentId === agentId)
+        .map((row) => row.dotId);
+    },
     activeOperations: async (ownerId) => {
       const rows: BotsRuntimeActiveOperation[] = [];
       for (const agent of agentManager.listAgents()) {

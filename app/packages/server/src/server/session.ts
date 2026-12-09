@@ -2669,6 +2669,13 @@ export class Session {
     });
     this.scheduleSession = new ScheduleSession({
       captureRunCancellation: () => this.captureScheduleRunCancellation(),
+      promptAuthority: () =>
+        this.isRemote
+          ? {
+              agent: (agentId) => this.assertRemoteMessageAllowed(agentId),
+              provider: (provider) => this.assertRemoteTurnAllowed(provider),
+            }
+          : null,
       host: { emit: (msg) => this.emit(msg) },
       scheduleService,
       logger: this.sessionLogger,
@@ -10030,6 +10037,8 @@ export class Session {
     this.sessionLogger.info({ agentId }, `Cancel request received for agent ${agentId}`);
 
     try {
+      // Stopping a chat needs the same access to it as sending to it.
+      await this.assertRemoteMessageAllowed(agentId);
       await cancelAgentRunCommand(
         { agentManager: this.agentManager, logger: this.sessionLogger },
         agentId,

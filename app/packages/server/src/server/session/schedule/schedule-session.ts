@@ -13,7 +13,15 @@ export interface ScheduleSessionHost {
   emit(msg: SessionOutboundMessage): void;
 }
 
+/** What the sender may start a turn in, by the rules that decide whether it may send a message. */
+export interface SchedulePromptAuthority {
+  agent(agentId: string): Promise<void>;
+  provider(provider: string): void;
+}
+
 export interface ScheduleSessionOptions {
+  /** Absent or null for this computer's own sessions, which are not limited. */
+  promptAuthority?: () => SchedulePromptAuthority | null;
   supportsAt?: () => boolean;
   captureRunCancellation?: () => CapturedScheduleCancellationAuthority;
   host: ScheduleSessionHost;
@@ -27,6 +35,7 @@ export class ScheduleSession {
   private readonly logger: pino.Logger;
   private readonly captureRunCancellation: ScheduleSessionOptions["captureRunCancellation"];
   private readonly supportsAt: () => boolean;
+  private readonly promptAuthority: () => SchedulePromptAuthority | null;
 
   constructor(options: ScheduleSessionOptions) {
     this.host = options.host;
@@ -34,6 +43,22 @@ export class ScheduleSession {
     this.logger = options.logger;
     this.captureRunCancellation = options.captureRunCancellation;
     this.supportsAt = options.supportsAt ?? (() => false);
+    this.promptAuthority = options.promptAuthority ?? (() => null);
+  }
+
+  /** A schedule sends prompts, so setting one off needs what sending to its target needs. */
+  private async assertMayPrompt(
+    id: string | null,
+    next?: {
+      target?: Awaited<ReturnType<ScheduleService["inspect"]>>["target"];
+      provider?: string;
+    },
+  ): Promise<void> {
+    const authority = this.promptAuthority();
+    if (!authority) return;
+    const target = next?.target ?? (id ? (await this.scheduleService.inspect(id)).target : null);
+    if (target?.type === "agent") await authority.agent(target.agentId);
+    else if (target) authority.provider(next?.provider ?? target.config.provider);
   }
 
   private async assertCompatibleSchedule(id: string): Promise<void> {
@@ -94,6 +119,7 @@ export class ScheduleSession {
         request.target.type === "self"
           ? { type: "agent" as const, agentId: request.target.agentId }
           : request.target;
+      await this.assertMayPrompt(null, { target });
       const schedule = await this.scheduleService.create({
         prompt: request.prompt,
         ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
@@ -200,6 +226,7 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
+      await this.assertMayPrompt(request.scheduleId);
       const schedule = await this.scheduleService.resume(request.scheduleId);
       this.host.emit({
         type: "schedule/resume/response",
@@ -238,6 +265,7 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
+      await this.assertMayPrompt(request.scheduleId);
       const schedule = await this.scheduleService.runOnce(request.scheduleId);
       this.host.emit({
         type: "schedule/run-once/response",
@@ -296,6 +324,12 @@ export class ScheduleSession {
       await this.assertCompatibleSchedule(request.scheduleId);
       if (request.cadence?.type === "at" && !this.supportsAt())
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
+      // Both what it targets now and what the edit would make it target.
+      await this.assertMayPrompt(request.scheduleId);
+      if (request.newAgentConfig?.provider)
+        await this.assertMayPrompt(request.scheduleId, {
+          provider: request.newAgentConfig.provider,
+        });
       const schedule = await this.scheduleService.update({
         id: request.scheduleId,
         ...(request.name !== undefined ? { name: request.name } : {}),

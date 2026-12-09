@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import pino from "pino";
 import { ScheduleSession } from "./schedule-session.js";
@@ -96,5 +97,87 @@ describe("ScheduleSession", () => {
 
     expect(received?.target).toEqual({ type: "agent", agentId: "agent-9" });
     expect(findByType(emitted, "schedule/create/response")?.payload.error).toBeNull();
+  });
+});
+
+describe("ScheduleSession for another device", () => {
+  const refused = () => Promise.reject(new Error("REMOTE_MODEL_DENIED"));
+
+  function remote(target: unknown) {
+    const emitted: SessionOutboundMessage[] = [];
+    const changed: string[] = [];
+    const change = (name: string) => async () => {
+      changed.push(name);
+      throw new Error("unreachable");
+    };
+    const session = new ScheduleSession({
+      host: { emit: (message) => emitted.push(message) },
+      scheduleService: createStub<ScheduleService>({
+        inspect: async () => ({ cadence: { type: "every", everyMs: 1000 }, target }),
+        create: change("create"),
+        update: change("update"),
+        resume: change("resume"),
+        runOnce: change("runOnce"),
+      }),
+      supportsAt: () => true,
+      promptAuthority: () => ({
+        agent: refused,
+        provider: (provider) => {
+          if (provider !== "ordinary") throw new Error("REMOTE_MODEL_DENIED");
+        },
+      }),
+      logger: pino({ level: "silent" }),
+    });
+    return { session, emitted, changed };
+  }
+
+  it("cannot schedule, edit, resume or run a prompt to a chat it may not message", async () => {
+    const target = { type: "agent" as const, agentId: "a" };
+    const { session, emitted, changed } = remote(target);
+    await session.handleScheduleCreateRequest({
+      type: "schedule/create",
+      requestId: "create",
+      prompt: "p",
+      cadence: { type: "every", everyMs: 1000 },
+      target,
+    });
+    await session.handleScheduleUpdateRequest({
+      type: "schedule/update",
+      requestId: "update",
+      scheduleId: "s",
+      prompt: "other",
+    });
+    await session.handleScheduleResumeRequest({
+      type: "schedule/resume",
+      requestId: "resume",
+      scheduleId: "s",
+    });
+    await session.handleScheduleRunOnceRequest({
+      type: "schedule/run-once",
+      requestId: "run",
+      scheduleId: "s",
+    });
+    expect(changed).toEqual([]);
+    expect(emitted).toHaveLength(4);
+    for (const message of emitted)
+      expect(message).toMatchObject({
+        type: "rpc_error",
+        payload: { error: "REMOTE_MODEL_DENIED" },
+      });
+  });
+
+  it("cannot move a new-chat schedule onto a provider it may not use", async () => {
+    const { session, emitted, changed } = remote({
+      type: "new-agent",
+      config: { provider: "ordinary", cwd: "/w" },
+    });
+    await session.handleScheduleUpdateRequest({
+      type: "schedule/update",
+      requestId: "update",
+      scheduleId: "s",
+      newAgentConfig: { provider: "code-plan" },
+    });
+    expect(changed).toEqual([]);
+    expect(emitted[0]).toMatchObject({ payload: { error: "REMOTE_MODEL_DENIED" } });
   });
 });
