@@ -275,6 +275,7 @@ import { mkdir, open, rm, stat } from "fs/promises";
 import { openDownloadFile, downloadFileRevision } from "./file-explorer/service.js";
 import { HttpResourceBudget } from "./http-resource-budget.js";
 import { createFileDownloadHandler } from "../features/file-previews/file-download-redemption/index.js";
+import { createHostImageInputStaging } from "../features/file-previews/image-input/index.js";
 import {
   createAgentMcpAuthMiddleware,
   resolveMcpCaller,
@@ -2028,7 +2029,9 @@ async function assemblePaseoDaemon({
     connections: () => usageResets.liveConnections(),
     read: (connectionId) => usageResets.liveUsage(connectionId),
   });
+  const imageInput = await createHostImageInputStaging(config.paseoHome, logger);
   const agentManager: AgentManager = new AgentManager({
+    imageInputStaging: imageInput.owner,
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
     idleRuntimeScheduleGuard: (agentId) =>
@@ -4764,6 +4767,7 @@ async function assemblePaseoDaemon({
       publicLinks.dispose();
       await serviceProxy.stopStandalone().catch(() => undefined);
       await agentProviderRuntime.shutdown().catch(() => undefined);
+      imageInput.close();
       await listeners.stop();
       await loopbackAgentEndpoint?.stop().catch(() => undefined);
       if (mainStarted) {
@@ -4868,6 +4872,7 @@ async function assemblePaseoDaemon({
           ),
         );
       await agentProviderRuntime.shutdown();
+      imageInput.close();
       if (shutdownFlushTimedOut) {
         await withTimeout({
           promise: agentManager.flushForShutdown(),
