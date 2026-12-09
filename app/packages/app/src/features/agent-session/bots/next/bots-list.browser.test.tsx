@@ -613,11 +613,14 @@ async function dragWithKeyboard(name: string, steps: number, key: "ArrowUp" | "A
   // The keyboard sensor starts listening for arrows in a timer after the lift; an arrow sent
   // before it has run is lost.
   await new Promise((resolve) => setTimeout(resolve, 0));
+  // The drag says what it is over in a live region; a drop sent before it has said so is lost.
+  const said = () => document.querySelector('[role="status"][id^="DndLiveRegion"]')?.textContent;
   for (let step = 0; step < steps; step += 1) {
+    const before = said();
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key, code: key, bubbles: true, cancelable: true }),
     );
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    await vi.waitFor(() => expect(said()).not.toBe(before));
   }
   document.dispatchEvent(
     new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, cancelable: true }),
