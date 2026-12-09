@@ -38,6 +38,18 @@ vi.mock("@/features/account-billing/subscriptions", () => ({
   BillingOverview: () => {
     throw new Error("iOS billing overview mounted");
   },
+  useUpgrade: () => ({ status: null, currentTier: null }),
+}));
+// Cloud usage has its own suite; here the account has no Cloud client to read.
+vi.mock("@/features/cloud/cloud-workspaces", () => ({
+  CloudClientError: class extends Error {
+    readonly code: string;
+    constructor(code: string) {
+      super(code);
+      this.code = code;
+    }
+  },
+  createDefaultCloudWorkspacesClient: () => null,
 }));
 vi.mock("@/constants/platform", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/constants/platform")>();

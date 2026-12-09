@@ -20,6 +20,7 @@ import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
@@ -37,6 +38,7 @@ export const frDelta = {
   botsHeadings: botsHeadingsResources.fr,
   replySpeed: replySpeedResources.fr,
   connectionUsage: connectionUsageResources.fr,
+  cloudUsage: cloudUsageResources.fr,
   modelCatalogue: modelCatalogueResources.fr,
   reactions: messageReactionsResources.fr,
   computerControl: computerControlResources.fr,
