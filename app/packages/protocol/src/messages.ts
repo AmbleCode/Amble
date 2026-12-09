@@ -182,6 +182,12 @@ import {
   MessageReactionsSetResponseSchema,
 } from "./message-reactions.js";
 import {
+  ChatArtifactsDeleteRequestSchema,
+  ChatArtifactsDeleteResponseSchema,
+  ChatArtifactsListRequestSchema,
+  ChatArtifactsListResponseSchema,
+} from "./chat-artifacts.js";
+import {
   LoopRunRequestSchema,
   LoopListRequestSchema,
   LoopInspectRequestSchema,
@@ -831,6 +837,9 @@ export const MutableDaemonConfigSchema = z
     autoContextHandoff: z.boolean().optional(),
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
+    // neither show nor receive the setting.
+    chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
     loadOnlyVisibleChats: z.boolean().optional(),
     // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     autoUnloadHiddenChats: z.boolean().optional(),
@@ -904,6 +913,9 @@ export const MutableDaemonConfigPatchSchema = z
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
+    // neither show nor receive the setting.
+    chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
     loadOnlyVisibleChats: z.boolean().optional(),
     // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     autoUnloadHiddenChats: z.boolean().optional(),
@@ -5735,6 +5747,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ComputerControlStopRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
+  ChatArtifactsListRequestSchema,
+  ChatArtifactsDeleteRequestSchema,
   ScheduleInspectRequestSchema,
   ScheduleLogsRequestSchema,
   SchedulePauseRequestSchema,
@@ -6691,6 +6705,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host stores chat reactions and tells the agent about them.
         messageReactions: z.boolean().optional(),
+        // COMPAT(chatArtifacts): added in Amble 0.2.5, remove gate once the host floor includes it.
+        // The host keeps each chat's artifact list and its copies (agent.artifacts.*).
+        chatArtifacts: z.boolean().optional(),
         // Amble: a live bot call speaks with the voice named in `set_voice_mode.voice`.
         botLiveVoice: z.boolean().optional(),
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
@@ -11392,6 +11409,8 @@ type SessionOutboundMessageOptions = [
   typeof ComputerControlStopResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
+  typeof ChatArtifactsListResponseSchema,
+  typeof ChatArtifactsDeleteResponseSchema,
   typeof MessageReactionsChangedSchema,
   typeof ScheduleInspectResponseSchema,
   typeof ScheduleLogsResponseSchema,
@@ -12034,6 +12053,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ComputerControlStopResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
+  ChatArtifactsListResponseSchema,
+  ChatArtifactsDeleteResponseSchema,
   MessageReactionsChangedSchema,
   ScheduleInspectResponseSchema,
   ScheduleLogsResponseSchema,

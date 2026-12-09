@@ -1652,6 +1652,7 @@ export class AgentManager {
   private readonly authorizeManagedGoal: AgentManagerOptions["authorizeManagedGoal"];
   private readonly sentAttachmentArchive?: SentAttachmentArchive;
   private attachmentRetentionAgentCursor = 0;
+  private agentStateDeletedListener?: (agentId: string) => Promise<void>;
   private readonly timelineGuarantees = new TimelineGuarantees();
   /** The turn in progress, bounded; the ended-turn hook payload reads it without a store. */
   private readonly currentTurnRows = new Map<string, AgentTimelineRow[]>();
@@ -9375,11 +9376,17 @@ export class AgentManager {
     return submittedRow.providerMessageId;
   }
 
+  /** Lets host records kept per chat be removed together with the chat's history. */
+  setAgentStateDeletedListener(listener: (agentId: string) => Promise<void>): void {
+    this.agentStateDeletedListener = listener;
+  }
+
   async deleteAgentState(agentId: string): Promise<void> {
     this.ambleRouting?.chats.leave(agentId);
     finishMultitaskTeam(this, agentId);
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
+    await this.agentStateDeletedListener?.(agentId);
     // A childless agent has no provider-subagent parent row to delete its root via.
     await this.timeline.delete({ agentId });
   }
