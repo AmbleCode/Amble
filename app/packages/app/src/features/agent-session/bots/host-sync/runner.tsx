@@ -22,6 +22,8 @@ const CacheSchema = z.strictObject({
   migrated: z.boolean(),
 });
 const storageKey = (serverId: string) => `amble-bot-host-sync-v1:${serverId}`;
+/** Kept apart from the record, which earlier releases read strictly. */
+const SeenSchema = CacheSchema.shape.tracked;
 
 function storagePorts(serverId: string, repository: DotsRepository) {
   const key = storageKey(serverId);
@@ -30,10 +32,14 @@ function storagePorts(serverId: string, repository: DotsRepository) {
       await loadOwnership(storageKey);
       const raw = await AsyncStorage.getItem(key);
       if (raw && raw.length > 4_000_000) throw new Error("BOTS_LIMIT");
-      return raw ? CacheSchema.parse(JSON.parse(raw)) : null;
+      if (!raw) return null;
+      const cache = CacheSchema.parse(JSON.parse(raw));
+      const seen = await AsyncStorage.getItem(`${key}:seen`);
+      return seen ? { ...cache, seen: SeenSchema.parse(JSON.parse(seen)) } : cache;
     },
-    async save(cache: HostSyncCache) {
+    async save({ seen, ...cache }: HostSyncCache) {
       await AsyncStorage.setItem(key, JSON.stringify(CacheSchema.parse(cache)));
+      if (seen) await AsyncStorage.setItem(`${key}:seen`, JSON.stringify(SeenSchema.parse(seen)));
     },
     async backup() {
       await repository.flush();
