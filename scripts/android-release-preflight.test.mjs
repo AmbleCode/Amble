@@ -991,3 +991,41 @@ if (process.env.AMBLE_SIGNING_REHEARSAL === "1")
     "real tools sign with a disposable key and name each rejection",
     rehearseSigning,
   );
+
+test("an Android-only mobile release skips every iOS job and the store submission", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  );
+  const condition = (job) => {
+    const body = text
+      .split(new RegExp(`^  ${job}:$`, "m"))[1]
+      ?.split(/^  [a-z0-9-]+:$/m)[0];
+    assert.ok(body, `${job} is in the workflow`);
+    return /^    if: (.*)$/m.exec(body)?.[1] ?? "";
+  };
+  assert.match(text, /^      android_only:$/m);
+  for (const job of [
+    "ios-number",
+    "ios-types",
+    "ios",
+    "testflight",
+    "store-submission",
+  ])
+    assert.ok(
+      condition(job).includes("inputs.android_only != true"),
+      `${job} skips for android_only`,
+    );
+  for (const job of [
+    "checks",
+    "android-code",
+    "android-key",
+    "android-build",
+    "android-sign",
+    "android-internal",
+  ])
+    assert.ok(
+      !condition(job).includes("android_only"),
+      `${job} still runs for android_only`,
+    );
+});

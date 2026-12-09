@@ -24,6 +24,10 @@ on:
         description: Only open the Android release key with the stored inputs; build, sign and upload nothing
         type: boolean
         default: false
+      android_only:
+        description: Release Android only; no iOS build, TestFlight or store submission
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,7 +77,7 @@ jobs:
   ios-number:
     name: Next iOS build number
     needs: plan
-    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true && inputs.android_only != true
     runs-on: ubuntu-24.04
     environment: apple-signing
     timeout-minutes: 5
@@ -116,7 +120,7 @@ jobs:
   ios-types:
     name: iOS app type-check
     needs: plan
-    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true && inputs.android_only != true
     # The app type-check needs about 8 GB; the 7 GB Mac runner pages for the best part of an hour, so
     # the same command runs here and the iOS build waits for it.
     runs-on: ubuntu-24.04
@@ -160,7 +164,7 @@ jobs:
 
   ios:
     needs: [plan, checks, ios-number, ios-types]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     outputs:
       artifact_id: ${{ steps.ipa.outputs.artifact-id }}
     # macos-26 ships Xcode 26.5 and later; macos-15 stops at Xcode 26.3 (iPhoneOS SDK 26.2), below
@@ -326,7 +330,7 @@ jobs:
 
   testflight:
     needs: [plan, ios]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     runs-on: macos-15
     environment: apple-signing
     timeout-minutes: 12
@@ -467,7 +471,7 @@ jobs:
   store-submission:
     name: Submit to App Review and Play production (one approval)
     needs: [plan, ios-number, testflight, android-internal]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     runs-on: ubuntu-24.04
     # Requires approval: this is the one click before the stores.
     environment: store-submission
