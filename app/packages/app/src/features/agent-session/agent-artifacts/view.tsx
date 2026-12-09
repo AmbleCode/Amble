@@ -1,11 +1,13 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
-import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { Files } from "lucide-react-native";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { AttachmentThumbnail } from "@/components/attachment-pill";
 import { MaterialFileIcon } from "@/components/material-file-icon";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { useSessionStore } from "@/stores/session-store";
+import type { Theme } from "@/styles/theme";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { artifactOpenRequest, artifactOpensInTab, screenshotOpenRequest } from "./file-tab-request";
 import {
@@ -15,6 +17,7 @@ import {
   type AgentArtifactBucket,
   type AgentArtifactItem,
 } from "./projection";
+import { artifactDetails, splitArtifactName } from "./row-details";
 import { collectLinkedArtifacts } from "./sources";
 import { classifyUploadPreview } from "./upload-preview";
 import { useUploadPreview } from "./use-upload-preview";
@@ -22,41 +25,57 @@ import { AgentArtifactUploadSheet, type UploadArtifact } from "./upload-viewer";
 
 type ScreenshotItem = Extract<AgentArtifactItem, { kind: "screenshot" }>;
 
-const TILE_SIZE = 84;
-const TILE_ICON_SIZE = 40;
+const THUMBNAIL_SIZE = 48;
+const ICON_SIZE = 24;
+const EMPTY_ICON_SIZE = 32;
 
-interface ArtifactTileProps {
-  label: string;
-  accessibilityLabel: string;
-  testID: string;
+const ThemedFiles = withUnistyles(Files);
+const mutedColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+
+interface ArtifactRowProps {
+  item: AgentArtifactItem;
   onPress: () => void;
   children: ReactNode;
 }
 
-/** One square grid cell: preview on top, file name underneath. */
-function ArtifactTile({ label, accessibilityLabel, testID, onPress, children }: ArtifactTileProps) {
+/** One list row: preview, then the file name over its type, size and time. */
+function ArtifactRow({ item, onPress, children }: ArtifactRowProps) {
+  const { stem, extension } = splitArtifactName(item.label);
+  const details = artifactDetails(item);
   return (
-    <Pressable
+    <PressHighlight
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={`Open ${AGENT_ARTIFACT_KIND_LABELS[item.kind]} ${item.label}`}
       onPress={onPress}
-      style={styles.tile}
-      testID={testID}
+      style={styles.row}
+      highlightStyle={styles.rowPressed}
+      testID={`agent-artifact-${item.kind}-${item.id}`}
     >
-      <View style={styles.tilePreview}>{children}</View>
-      <Text style={styles.tileLabel} numberOfLines={2}>
-        {label}
-      </Text>
-    </Pressable>
+      <View style={styles.thumbnail}>{children}</View>
+      <View style={styles.copy}>
+        {/* The stem gives way first, so a long name still ends in its extension. */}
+        <View style={styles.nameLine}>
+          <Text style={styles.nameStem} numberOfLines={1}>
+            {stem}
+          </Text>
+          {extension ? <Text style={styles.nameExtension}>{extension}</Text> : null}
+        </View>
+        {details ? (
+          <Text style={styles.meta} numberOfLines={1}>
+            {details}
+          </Text>
+        ) : null}
+      </View>
+    </PressHighlight>
   );
 }
 
 /**
- * Screenshot preview: the captured image with its name underneath. Tapping it opens the
+ * Screenshot row: the captured image beside its name. Tapping it opens the
  * attachment lightbox the message image already uses. Inline daemon images have no local
  * metadata to resolve, so they render from their data URI.
  */
-function ScreenshotTile({
+function ScreenshotRow({
   item,
   onOpen,
 }: {
@@ -73,39 +92,38 @@ function ScreenshotTile({
   }, [dataUri, item.metadata]);
   const placeholder = (
     <View testID={`agent-artifact-placeholder-${item.id}`}>
-      <MaterialFileIcon fileName={item.label} size={TILE_ICON_SIZE} />
+      <MaterialFileIcon fileName={item.label} size={ICON_SIZE} />
     </View>
   );
   let preview = placeholder;
   if (!imageFailed) {
     if (dataUri) {
       preview = (
-        <Image source={dataUriSource} style={styles.tileImage} onError={handleImageError} />
+        <Image source={dataUriSource} style={styles.thumbnailImage} onError={handleImageError} />
       );
     } else if (item.metadata) {
       preview = (
-        <AttachmentThumbnail metadata={item.metadata} size={TILE_SIZE} onError={handleImageError} />
+        <AttachmentThumbnail
+          metadata={item.metadata}
+          size={THUMBNAIL_SIZE}
+          onError={handleImageError}
+        />
       );
     }
   }
   return (
-    <ArtifactTile
-      label={item.label}
-      accessibilityLabel={`Open ${AGENT_ARTIFACT_KIND_LABELS.screenshot} ${item.label}`}
-      testID={`agent-artifact-screenshot-${item.id}`}
-      onPress={handlePress}
-    >
+    <ArtifactRow item={item} onPress={handlePress}>
       {preview}
-    </ArtifactTile>
+    </ArtifactRow>
   );
 }
 
 /**
  * One shared or generated file. Images resolve through the host download-token path and
  * render as thumbnails; every other type shows the file-type placeholder icon. Tapping the
- * tile opens the upload viewer, which asks the host for a bounded download token.
+ * row opens the upload viewer, which asks the host for a bounded download token.
  */
-function UploadTile({
+function UploadRow({
   serverId,
   item,
   uploadsSupported,
@@ -133,20 +151,15 @@ function UploadTile({
     setImageFailed(false);
   }, [uri]);
   return (
-    <ArtifactTile
-      label={item.label}
-      accessibilityLabel={`Open ${AGENT_ARTIFACT_KIND_LABELS[item.kind]} ${item.label}`}
-      testID={`agent-artifact-${item.kind}-${item.id}`}
-      onPress={handlePress}
-    >
+    <ArtifactRow item={item} onPress={handlePress}>
       {uri && !imageFailed ? (
-        <Image source={imageSource} style={styles.tileImage} onError={handleImageError} />
+        <Image source={imageSource} style={styles.thumbnailImage} onError={handleImageError} />
       ) : (
         <View testID={`agent-artifact-placeholder-${item.id}`}>
-          <MaterialFileIcon fileName={item.label} size={TILE_ICON_SIZE} />
+          <MaterialFileIcon fileName={item.label} size={ICON_SIZE} />
         </View>
       )}
-    </ArtifactTile>
+    </ArtifactRow>
   );
 }
 
@@ -157,7 +170,7 @@ export interface AgentArtifactsListProps {
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }
 
-/** Lists chat-linked artifacts as a grid; screenshots open in the attachment lightbox. */
+/** Lists chat-linked artifacts in sections; screenshots open in the attachment lightbox. */
 export function AgentArtifactsList({
   serverId,
   agentId,
@@ -199,26 +212,29 @@ export function AgentArtifactsList({
   return (
     <View style={styles.root} testID="agent-artifacts">
       {buckets.length === 0 ? (
-        <Text style={styles.meta}>
-          No files, recordings or screenshots have been shared or created in this conversation.
-        </Text>
+        <View style={styles.empty}>
+          <ThemedFiles size={EMPTY_ICON_SIZE} uniProps={mutedColor} />
+          <Text style={styles.emptyText}>
+            No files, recordings or screenshots have been shared or created in this conversation.
+          </Text>
+        </View>
       ) : null}
       {buckets.map((bucket) => (
-        <View key={bucket.kind} style={styles.section} testID={`agent-artifacts-${bucket.kind}`}>
+        <View key={bucket.kind} testID={`agent-artifacts-${bucket.kind}`}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{AGENT_ARTIFACT_KIND_LABELS[bucket.kind]}</Text>
             <Text style={styles.meta}>{String(bucket.items.length)}</Text>
           </View>
-          <View style={styles.gallery}>
+          <View>
             {bucket.items.map((item) =>
               item.kind === "screenshot" ? (
-                <ScreenshotTile
+                <ScreenshotRow
                   key={`${item.kind}:${item.id}`}
                   item={item}
                   onOpen={openScreenshot}
                 />
               ) : (
-                <UploadTile
+                <UploadRow
                   key={`${item.kind}:${item.id}`}
                   serverId={serverId}
                   item={item}
@@ -289,37 +305,63 @@ export function AgentArtifactsView({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  root: { gap: theme.spacing[3], padding: theme.spacing[4] },
-  meta: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  section: {
-    gap: theme.spacing[2],
-    padding: theme.spacing[3],
-    backgroundColor: theme.colors.surface1,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
+  // The sheet owns the content inset, so the list adds none of its own.
+  root: { gap: theme.spacing[6] },
+  empty: {
+    alignItems: "center",
+    gap: theme.spacing[3],
+    paddingVertical: theme.spacing[8],
   },
-  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  emptyText: {
+    maxWidth: 280,
+    textAlign: "center",
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: theme.spacing[2],
+    marginBottom: theme.spacing[1],
+  },
   sectionTitle: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
-    fontWeight: "600",
+    fontWeight: theme.fontWeight.medium,
   },
-  gallery: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
-  tile: { width: TILE_SIZE, alignItems: "flex-start", gap: theme.spacing[1] },
-  tilePreview: {
-    width: TILE_SIZE,
-    height: TILE_SIZE,
+  // The row hangs into the sheet's gutter so its preview stays on the heading's rail.
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    marginHorizontal: -theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+  },
+  rowPressed: { backgroundColor: theme.colors.interactionHighlight },
+  thumbnail: {
+    width: THUMBNAIL_SIZE,
+    height: THUMBNAIL_SIZE,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: theme.borderRadius.md,
     overflow: "hidden",
     backgroundColor: theme.colors.surface2,
   },
-  tileImage: { width: "100%", height: "100%" },
-  tileLabel: {
-    width: TILE_SIZE,
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
+  thumbnailImage: { width: "100%", height: "100%" },
+  copy: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
+  nameLine: { flexDirection: "row", minWidth: 0 },
+  nameStem: {
+    flexShrink: 1,
+    minWidth: 0,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
   },
+  nameExtension: {
+    flexShrink: 0,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+  },
+  meta: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));
