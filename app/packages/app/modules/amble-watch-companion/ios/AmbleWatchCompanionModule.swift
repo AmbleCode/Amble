@@ -3,6 +3,21 @@ import Foundation
 import UIKit
 import WatchConnectivity
 
+/// Takes the watch link at launch, so a message that started the app is not lost while React
+/// Native loads. Only builds that ship the watch app declare the key.
+public class AmbleWatchLaunchSubscriber: ExpoAppDelegateSubscriber {
+  public func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+  ) -> Bool {
+    if Bundle.main.object(forInfoDictionaryKey: "AmbleWatchLaunch") as? Bool == true,
+       WCSession.isSupported() {
+      PhoneWatchSession.shared.listen()
+    }
+    return true
+  }
+}
+
 // WCSession callbacks arrive off-main. One main queue owns requests, the problem log and disposal.
 public class AmbleWatchCompanionModule: Module {
   private var bridge: PhoneWatchSession?
@@ -12,15 +27,13 @@ public class AmbleWatchCompanionModule: Module {
     Events("onRequest", "onStatus")
     AsyncFunction("start") {
       guard WCSession.isSupported() else { return }
-      if self.bridge == nil {
-        self.bridge = PhoneWatchSession(
-          receive: { [weak self] id, request in
-            self?.sendEvent("onRequest", ["requestId": id, "request": request])
-          },
-          status: { [weak self] value in self?.sendEvent("onStatus", value) }
-        )
-      }
-      self.bridge?.start()
+      self.bridge = PhoneWatchSession.shared
+      self.bridge?.attach(
+        receive: { [weak self] id, request in
+          self?.sendEvent("onRequest", ["requestId": id, "request": request])
+        },
+        status: { [weak self] value in self?.sendEvent("onStatus", value) }
+      )
     }.runOnQueue(.main)
     AsyncFunction("publish") { (snapshot: String) in self.bridge?.publish(snapshot) }
       .runOnQueue(.main)
@@ -129,9 +142,14 @@ final class PhoneWatchProblemLog {
 }
 
 private final class PhoneWatchSession: NSObject, WCSessionDelegate {
+  static let shared = PhoneWatchSession()
+  /// The app delegate starts React Native when it hears this and no screen has done so.
+  static let needsRuntime = Notification.Name("AmbleWatchNeedsRuntime")
   private let session = WCSession.default
-  private let receive: (String, String) -> Void
-  private let status: ([String: Any]) -> Void
+  private var receive: ((String, String) -> Void)?
+  private var status: (([String: Any]) -> Void)?
+  /// Requests that arrived before React Native could take them. They have not been acted on.
+  private var held: [(id: String, request: String)] = []
   private var active = false
   private var snapshot: String?
   private var lastSnapshotAt = 0
@@ -145,12 +163,6 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
   private var lastGlance: String?
   private let unavailable = "{\"ok\":false,\"code\":\"WATCH_PHONE_UNAVAILABLE\"}"
 
-  init(receive: @escaping (String, String) -> Void, status: @escaping ([String: Any]) -> Void) {
-    self.receive = receive
-    self.status = status
-    super.init()
-  }
-
   var currentStatus: [String: Any] {
     guard WCSession.isSupported() else { return PhoneWatchStatus.stopped }
     return [
@@ -163,14 +175,33 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
   }
 
   private func emitStatus() {
-    status(currentStatus)
+    status?(currentStatus)
   }
 
-  func start() {
+  /// Accepts watch messages. Safe to call again.
+  func listen() {
     active = true
     session.delegate = self
     session.activate()
+  }
+
+  /// React Native is ready: hand over what waited for it.
+  func attach(receive: @escaping (String, String) -> Void,
+              status: @escaping ([String: Any]) -> Void) {
+    self.receive = receive
+    self.status = status
+    listen()
+    let waiting = held
+    held = []
+    for entry in waiting { receive(entry.id, entry.request) }
     emitStatus()
+  }
+
+  /// No answer in time. A request still held never reached Amble, so nothing was done with it.
+  private func giveUp(_ id: String) {
+    let neverTaken = held.contains { $0.id == id }
+    held.removeAll { $0.id == id }
+    reply(id, neverTaken ? unavailable : "{\"ok\":false,\"code\":\"WATCH_DELIVERY_UNKNOWN\"}")
   }
 
   func publish(_ value: String) {
@@ -222,7 +253,7 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
   private func beginAssertion(_ id: String) {
     assertions[id] = UIApplication.shared.beginBackgroundTask(withName: "amble.watch.request") { [weak self] in
       // Expiry runs on the main thread and must end the task before returning.
-      self?.reply(id, "{\"ok\":false,\"code\":\"WATCH_DELIVERY_UNKNOWN\"}")
+      self?.giveUp(id)
     }
   }
 
@@ -263,7 +294,9 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
     // Remove previously transferred agent content on a clean phone teardown.
     snapshot = "{\"version\":1,\"sessionId\":\"00000000-0000-4000-8000-000000000000\",\"updatedAt\":0,\"expiresAt\":0,\"total\":0,\"agents\":[]}"
     flush()
-    for id in Array(pending.keys) { reply(id, "{\"ok\":false,\"code\":\"WATCH_DELIVERY_UNKNOWN\"}") }
+    for id in Array(pending.keys) { giveUp(id) }
+    receive = nil
+    status = nil
     if session.delegate === self { session.delegate = nil }
   }
 
@@ -277,11 +310,16 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
       }
       let id = UUID().uuidString
       self.pending[id] = replyHandler
-      let deadline = DispatchWorkItem { [weak self] in self?.reply(id, "{\"ok\":false,\"code\":\"WATCH_DELIVERY_UNKNOWN\"}") }
+      let deadline = DispatchWorkItem { [weak self] in self?.giveUp(id) }
       self.deadlines[id] = deadline
       DispatchQueue.main.asyncAfter(deadline: .now() + 20, execute: deadline)
       self.beginAssertion(id)
-      self.receive(id, request)
+      if let receive = self.receive {
+        receive(id, request)
+      } else {
+        self.held.append((id: id, request: request))
+        NotificationCenter.default.post(name: Self.needsRuntime, object: nil)
+      }
     }
   }
 
