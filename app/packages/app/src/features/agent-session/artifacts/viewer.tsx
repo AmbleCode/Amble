@@ -92,7 +92,7 @@ function ArtifactBody({ kind, version }: { kind: Artifact["kind"]; version: Arti
     return <Text style={styles.message}>This version is empty.</Text>;
   }
   if (kind === "markdown" || kind === "diagram") {
-    return <MarkdownRenderer text={version.content} selectable />;
+    return <MarkdownRenderer text={version.content} selectable remoteImages="block" />;
   }
   return (
     <>

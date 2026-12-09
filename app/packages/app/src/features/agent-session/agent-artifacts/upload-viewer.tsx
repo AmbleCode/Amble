@@ -270,7 +270,7 @@ function UploadPreview({
           style={fullTab ? styles.previewArea : undefined}
           testID="agent-artifact-upload-markdown"
         >
-          <MarkdownRenderer text={state.source.text} />
+          <MarkdownRenderer text={state.source.text} remoteImages="block" />
         </ScrollView>
       );
     }

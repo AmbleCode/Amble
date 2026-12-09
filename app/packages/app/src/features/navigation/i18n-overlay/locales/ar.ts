@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
+import { documentToolsResources } from "@/i18n/resources/document-tools";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
@@ -50,6 +51,7 @@ export const arDelta = {
   dangerousCommands: dangerousCommandsResources["ar"],
   credentialPool: credentialPoolResources["ar"],
   heartbeatTiming: heartbeatTimingResources.ar,
+  documentTools: documentToolsResources.ar,
   projectRemovalSchedules: projectRemovalSchedulesResources["ar"],
   devices: {
     relayPaidHint: "بريميوم وما فوق. تتصل الخطة المجانية عبر شبكتك المحلية أو Tailscale.",

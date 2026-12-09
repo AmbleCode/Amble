@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { memo, useId, useMemo, useRef, useState, type ComponentProps } from "react";
+import { memo, useCallback, useId, useMemo, useRef, useState, type ComponentProps } from "react";
 import { EnrichedMarkdownText, type LinkPressEvent } from "react-native-enriched-markdown";
 import { withUnistyles } from "react-native-unistyles";
 import {
@@ -30,6 +30,9 @@ import {
 } from "./streaming";
 import { MarkdownStreamingContext } from "./streaming-context";
 import { useMarkdownSource, type MarkdownImageContext } from "./images";
+import { RemoteImagesNotice } from "./remote-images-notice";
+import type { MarkdownRemoteImages } from "./image-source";
+import { useTranslation } from "react-i18next";
 
 import { MermaidFence, splitMermaidFences } from "./fence/mermaid";
 
@@ -76,10 +79,20 @@ export interface MarkdownRendererProps extends MarkdownImageContext {
   forgeShorthand?: boolean;
   /** Whether single newlines inside a paragraph break the line (`"break"`, default) or join into one line (`"join"`). */
   softBreaks?: MarkdownSoftBreaks;
+  /**
+   * `"block"` shows a placeholder for web images and a "Load images" control instead of
+   * requesting them. Documents use it; chat keeps the default `"allow"`.
+   */
+  remoteImages?: MarkdownRemoteImages;
 }
 
 /** All Markdown surfaces share the same engine and source adaptation. */
 export const MarkdownRenderer = memo(function MarkdownRenderer(props: MarkdownRendererProps) {
+  // Loading images is the person's choice for this view only; it is not remembered.
+  // The consent is for the exact text shown: a changed or different document asks again.
+  const [loadedText, setLoadedText] = useState<string | null>(null);
+  const loadRemoteImages = useCallback(() => setLoadedText(props.text), [props.text]);
+  const remoteImages = loadedText === props.text ? "allow" : (props.remoteImages ?? "allow");
   const [split] = useState(createStreamingMarkdownSplitter);
   const [stabilizeTail] = useState(() => createStreamingMarkdownStabilizer().stabilize);
   // Head and tail are one message: an image keeps its acquisition when its block moves into the head.
@@ -107,6 +120,8 @@ export const MarkdownRenderer = memo(function MarkdownRenderer(props: MarkdownRe
           <Part
             key={start}
             {...props}
+            remoteImages={remoteImages}
+            onLoadRemoteImages={props.remoteImages === "block" ? loadRemoteImages : undefined}
             text={part.text}
             streaming={part.streaming}
             imageOccurrence={imageOccurrence}
@@ -117,6 +132,8 @@ export const MarkdownRenderer = memo(function MarkdownRenderer(props: MarkdownRe
         <Part
           key="tail"
           {...props}
+          remoteImages={remoteImages}
+          onLoadRemoteImages={props.remoteImages === "block" ? loadRemoteImages : undefined}
           text={stableTail}
           streaming
           preStabilized
@@ -131,6 +148,7 @@ interface MarkdownPartProps extends MarkdownRendererProps {
   preStabilized?: boolean;
   /** Identity of the message's image acquisitions, shared by its parts. */
   imageOccurrence: string;
+  onLoadRemoteImages?: () => void;
 }
 
 const CommandMarkdownPart = memo(function CommandMarkdownPart(props: MarkdownPartProps) {
@@ -182,6 +200,8 @@ const MarkdownPart = memo(function MarkdownPart({
   destinations = "host",
   forgeShorthand = true,
   softBreaks = "break",
+  remoteImages = "allow",
+  onLoadRemoteImages,
   commandHints = null,
   imageOccurrence,
   ...imageContext
@@ -196,16 +216,22 @@ const MarkdownPart = memo(function MarkdownPart({
     if (!streaming || preStabilized) return text;
     return (stabilizerRef.current ??= createStreamingMarkdownStabilizer()).stabilize(text);
   }, [streaming, preStabilized, text]);
-  const { markdown, imageSources, linkRecognition, linkSource } = useMarkdownSource(
-    stabilizedText,
-    resolveHostImageContext(destinations, imageContext, environment),
-    {
-      commandNames: commandHints?.names,
-      forgeReferencePattern: activeForgeShorthand?.pattern,
-      destinations,
-    },
-    imageOccurrence,
-  );
+  const { t } = useTranslation();
+  const { markdown, imageSources, linkRecognition, linkSource, blockedRemoteImageCount } =
+    useMarkdownSource(
+      stabilizedText,
+      {
+        ...resolveHostImageContext(destinations, imageContext, environment),
+        remoteImages,
+        blockedImageLabel: t("documentTools.remoteImages.blockedLabel"),
+      },
+      {
+        commandNames: commandHints?.names,
+        forgeReferencePattern: activeForgeShorthand?.pattern,
+        destinations,
+      },
+      imageOccurrence,
+    );
   const [image, setImage] = useState<ImageLightboxSource | null>(null);
   // What a link is, for pressing it and for its menu alike.
   const readLink = useStableEvent(({ url, sourceType }: LinkPressEvent): ReadMarkdownLink => {
@@ -258,6 +284,9 @@ const MarkdownPart = memo(function MarkdownPart({
   );
   return (
     <MarkdownStreamingContext.Provider value={streaming}>
+      {onLoadRemoteImages && blockedRemoteImageCount > 0 ? (
+        <RemoteImagesNotice count={blockedRemoteImageCount} onLoad={onLoadRemoteImages} />
+      ) : null}
       <LinkMenu describeLink={describeLink}>
         <MarkdownBlockStack imageSources={imageSources}>
           {segments.map((segment) =>

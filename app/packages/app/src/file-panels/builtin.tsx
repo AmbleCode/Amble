@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useWorkspace, useFileUrl } from "@getpaseo/plugin/client";
 import type { BuiltinFilePanelProps } from "./panels";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
@@ -12,20 +12,44 @@ import {
   SpreadsheetFilePane,
   SpreadsheetWithSource,
 } from "@/features/file-previews/spreadsheet-preview";
+import { QuoteAndAskSelection } from "@/features/documents/quote-and-ask";
+import { MarkdownPreviewFind } from "./markdown-preview/find";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
 import { TextFilePanel, type TextFilePreviewProps } from "./source/panel";
 import type { RenderingFilePanel, SourceFilePanel } from "./catalog";
 
+/** Lets a passage selected in a text file or its rendered Markdown start a side chat about it. */
+function QuoteAndAskTextPanel({
+  params,
+  workspaceId,
+  host,
+  children,
+}: BuiltinFilePanelProps & { children: ReactElement }) {
+  return (
+    <QuoteAndAskSelection serverId={host.id} workspaceId={workspaceId} path={params.path}>
+      {children}
+    </QuoteAndAskSelection>
+  );
+}
+
 /** Source: the text file panel with no Preview, for text files no other built-in panel claims. */
 function SourcePanel(props: BuiltinFilePanelProps) {
-  return <TextFilePanel {...props} />;
+  return (
+    <QuoteAndAskTextPanel {...props}>
+      <TextFilePanel {...props} />
+    </QuoteAndAskTextPanel>
+  );
 }
 
 /** Markdown: the text file panel with the rendered document as its Preview. */
 function MarkdownPanel(props: BuiltinFilePanelProps) {
-  return <TextFilePanel {...props} preview={MarkdownPreview} />;
+  return (
+    <QuoteAndAskTextPanel {...props}>
+      <TextFilePanel {...props} preview={MarkdownPreview} />
+    </QuoteAndAskTextPanel>
+  );
 }
 
 /** HTML: the text file panel with the sandboxed page as its Preview. */
@@ -40,20 +64,22 @@ function MarkdownPreview({ text, params, workspaceId, host }: TextFilePreviewPro
   const [rendered, setRendered] = useState(false);
   const handleLayout = useCallback(() => setRendered(true), []);
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator>
-        <View onLayout={handleLayout}>
-          <FileMarkdownPreview
-            source={text}
-            filePath={params.path}
-            workspaceRoot={workspaceRoot ?? ""}
-            client={client}
-            serverId={host.id}
-          />
-        </View>
-      </ScrollView>
-      {rendered ? null : <FilePanelLoading />}
-    </View>
+    <MarkdownPreviewFind>
+      <View style={styles.container}>
+        <ScrollView style={styles.container} showsVerticalScrollIndicator>
+          <View onLayout={handleLayout}>
+            <FileMarkdownPreview
+              source={text}
+              filePath={params.path}
+              workspaceRoot={workspaceRoot ?? ""}
+              client={client}
+              serverId={host.id}
+            />
+          </View>
+        </ScrollView>
+        {rendered ? null : <FilePanelLoading />}
+      </View>
+    </MarkdownPreviewFind>
   );
 }
 

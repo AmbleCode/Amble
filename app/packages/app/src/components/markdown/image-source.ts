@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   isUncPathWithinRoot,
   parseUncPath,
@@ -117,13 +118,27 @@ export function resolveMarkdownFileDirectory(input: {
   return absoluteMarkdown ? parentDirectory(absoluteMarkdown) : null;
 }
 
+/** Whether an image source would make the device request a web address. */
+export function isRemoteImageSource(source: string): boolean {
+  return /^https?:/i.test(source.trim());
+}
+
+/** Whether Markdown may request web images. Documents block them until the person asks. */
+export type MarkdownRemoteImages = "allow" | "block";
+
 export function resolveMarkdownPreviewImageSource(input: {
   source: string;
   markdownPath: string;
   workspaceRoot?: string;
+  /** `"block"` refuses http(s) sources; data and blob sources and workspace files still resolve. */
+  remoteImages?: MarkdownRemoteImages;
 }): string | null {
   const source = input.source.trim();
   if (!source) {
+    return null;
+  }
+
+  if (input.remoteImages === "block" && isRemoteImageSource(source)) {
     return null;
   }
 

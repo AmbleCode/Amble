@@ -104,6 +104,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "appBadge",
   "desktopKeyBar",
   "shareIn",
+  "documentTools",
   "botsHeadings",
   "replySpeed",
   "connectionUsage",

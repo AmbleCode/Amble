@@ -77,6 +77,7 @@ import { buildWorkspaceKeyboardHandlerId } from "@/keyboard/handler-id";
 import { useConfirmedAgentArchive } from "@/features/agent-session/agent-archive";
 import { useUnloadAgent } from "@/features/conversations/chat-unloading";
 import type { KeyboardActionDefinition } from "@/keyboard/keyboard-action-dispatcher";
+import { OpenDocumentsButton } from "@/features/documents/open-documents";
 import { WorkspaceNewTabMenuContent } from "@/screens/workspace/workspace-new-tab-menu";
 import {
   paneContentToolbarIconSize,
@@ -1494,6 +1495,7 @@ function ResolvedWorkspaceDesktopTabsRow({
           rightStyle={tabScrollBoundary.rightShadeStyle}
         />
       </View>
+      <OpenDocumentsButton serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
       <WorkspacePaneToolbarActions
         panePanelKinds={panePanelKinds}
         host={host}
