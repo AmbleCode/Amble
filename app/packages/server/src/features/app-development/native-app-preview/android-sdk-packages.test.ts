@@ -81,7 +81,7 @@ test("reviewed host pins offer every selected SDK package without crossing CPU o
         pins: ANDROID_REVIEWED_SDK_PINS,
       });
       const status = await manager.inspect();
-      expect(status).toHaveLength(5);
+      expect(status).toHaveLength(10);
       for (const item of status) {
         expect(item.state).toBe("missing");
         const reviewPin = ANDROID_REVIEWED_SDK_PINS.find(
@@ -240,6 +240,136 @@ test("a disk-full prepare failure has a recoverable fixed diagnostic", async () 
     await expect(
       manager.install(pin.packageId, acceptance, new AbortController().signal),
     ).rejects.toMatchObject({ code: "ANDROID_SDK_DISK_FULL" });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+const platformAcceptance = (id: string, packagePin: ReviewedAndroidSdkPin) => ({
+  artifactId: `android-sdk-${id.replaceAll(";", "-")}`,
+  version: packagePin.revision,
+  sourceUrl: packagePin.sourceUrl,
+  sha256: packagePin.sha256,
+  licenseTextDigest: packagePin.licenseTextDigest,
+  accepted: true,
+});
+
+test("every extra platform and build-tools package is offered with its reviewed archive and licence text", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  try {
+    for (const candidate of [
+      host,
+      { platform: "darwin" as const, architecture: "arm64" as const },
+    ]) {
+      const manager = createAndroidSdkPackageManager({
+        sdkRoot: path.join(root, `sdk-${candidate.platform}`),
+        artifactRoot: path.join(root, "cache"),
+        host: candidate,
+        pins: ANDROID_REVIEWED_SDK_PINS,
+      });
+      const status = await manager.inspect();
+      for (const id of [
+        "platforms;android-34",
+        "platforms;android-35",
+        "platforms;android-36",
+        "platforms;android-37.0",
+        "build-tools;34.0.0",
+        "build-tools;35.0.0",
+        "build-tools;36.0.0",
+      ]) {
+        const entry = status.find((item) => item.id === id);
+        expect(entry?.state, `${id} on ${candidate.platform}`).toBe("missing");
+        expect(entry?.offer?.sha256).toMatch(/^[a-f0-9]{64}$/u);
+        expect(entry?.offer?.sourceUrl).toMatch(
+          /^https:\/\/dl\.google\.com\/android\/repository\//u,
+        );
+        expect(entry?.offer?.licenseText).toBe(ANDROID_SDK_LICENSE_TEXT);
+      }
+    }
+    // Linux has no reviewed archive hash for the extra build-tools, so they stay blocked there.
+    const linux = createAndroidSdkPackageManager({
+      sdkRoot: path.join(root, "sdk-linux"),
+      artifactRoot: path.join(root, "cache"),
+      host: { platform: "linux", architecture: "x64" },
+      pins: ANDROID_REVIEWED_SDK_PINS,
+    });
+    expect((await linux.inspect()).find((item) => item.id === "build-tools;35.0.0")).toMatchObject({
+      state: "acquisition-blocked",
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a platform installs only after explicit acceptance and the oldest managed platform is evicted past the limit", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const prepared = path.join(root, "prepared");
+  let preparations = 0;
+  const payloadFor = async (name: string, revision: string) => {
+    const payload = path.join(prepared, "payload", name);
+    await mkdir(payload, { recursive: true });
+    await writeFile(path.join(payload, "source.properties"), `Pkg.Revision=${revision}\n`);
+    await writeFile(path.join(payload, "android.jar"), name);
+  };
+  const manager = createAndroidSdkPackageManager({
+    sdkRoot: path.join(root, "sdk"),
+    artifactRoot: path.join(root, "cache"),
+    host,
+    pins: ANDROID_REVIEWED_SDK_PINS,
+    platformLimit: 2,
+    prepare: async ({ artifact }) => {
+      preparations++;
+      await rm(path.join(prepared, "payload"), { recursive: true, force: true });
+      if (artifact.url.endsWith("platform-35_r02.zip")) await payloadFor("android-35", "2");
+      else if (artifact.url.endsWith("platform-34-ext7_r03.zip"))
+        await payloadFor("android-34", "3");
+      else await payloadFor("android-37.0", "2");
+      return {
+        root: prepared,
+        executable: path.join(prepared, "payload"),
+        reused: false,
+        discard: async () => undefined,
+      };
+    },
+  });
+  try {
+    const pinFor = (id: string) =>
+      ANDROID_REVIEWED_SDK_PINS.find(
+        (entry) =>
+          entry.packageId === id &&
+          entry.supportedHosts.some((candidate) => candidate.platform === "win32"),
+      )!;
+    const declined = {
+      ...platformAcceptance("platforms;android-35", pinFor("platforms;android-35")),
+      accepted: false,
+    };
+    await expect(
+      manager.install("platforms;android-35", declined, new AbortController().signal),
+    ).rejects.toMatchObject({ code: "ANDROID_SDK_LICENSE_REQUIRED" });
+    expect(preparations).toBe(0);
+    await expect(
+      manager.install(
+        "platforms;android-35",
+        {
+          ...platformAcceptance("platforms;android-35", pinFor("platforms;android-35")),
+          sha256: "0".repeat(64),
+        },
+        new AbortController().signal,
+      ),
+    ).rejects.toMatchObject({ code: "ANDROID_SDK_LICENSE_REQUIRED" });
+    expect(preparations).toBe(0);
+
+    for (const id of ["platforms;android-35", "platforms;android-34", "platforms;android-37.0"]) {
+      await manager.install(id, platformAcceptance(id, pinFor(id)), new AbortController().signal);
+      // Receipts are ordered by modification time; keep installs apart on coarse clocks.
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    const state = Object.fromEntries(
+      (await manager.inspect()).map((item) => [item.id, item.state]),
+    );
+    expect(state["platforms;android-35"]).toBe("missing");
+    expect(state["platforms;android-34"]).toBe("installed");
+    expect(state["platforms;android-37.0"]).toBe("installed");
   } finally {
     await rm(root, { recursive: true, force: true });
   }
