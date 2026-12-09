@@ -7372,6 +7372,11 @@ export class DaemonClientCore extends AmbleClientHost {
           }),
       };
     }
+    // COMPAT(usageAgentScope): a host without it ignores agentId and answers with every
+    // account's report, so resolve the agent's report id first. Remove after 2027-04-30.
+    if (options?.agentId !== undefined && !supportsUsageAgentScope(features)) {
+      return this.listResolvedAgentUsage(options.agentId, options, onReport);
+    }
     const requestId = this.createRequestId(options?.requestId);
     const stream = features?.usageReportStreaming === true && onReport !== undefined;
     let active = true;
@@ -7421,8 +7426,20 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
 
+  private async listResolvedAgentUsage(
+    agentId: string,
+    options: { requestId?: string; forceRefresh?: boolean },
+    onReport?: (report: UsageReportEntry) => void,
+  ): Promise<UsageListReportsPayload> {
+    const { requestId, forceRefresh } = options;
+    const resolved = await this.resolveAgentUsageReport({ agentId, requestId });
+    if (!resolved.reportId) return { requestId: resolved.requestId, reports: [] };
+    const reportIds = [resolved.reportId];
+    return this.listUsageReports({ requestId, forceRefresh, reportIds }, onReport);
+  }
+
   // COMPAT(agentResolveUsageReport): shipped in 0.9.7-beta.55, remove after 2027-04-30.
-  // Reached only through getAgentUsageReport on a host without usageAgentScope.
+  // Reached only for an agent's usage on a host without usageAgentScope.
   async resolveAgentUsageReport(options: {
     agentId: string;
     requestId?: string;
