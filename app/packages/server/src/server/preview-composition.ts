@@ -352,6 +352,8 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     admitExternal: deps.admitExternal,
     ...(deps.remoteAccessTime ? { remoteAccessTime: deps.remoteAccessTime } : {}),
     isConfiguredService: (target) => deps.scripts.isConfiguredService(target),
+    // Without this the host never marks a lease renewable, and every preview ends after 5 minutes.
+    idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
     ...(deps.appIdle
       ? createPreviewIdleCallbacks({
           registry: deps.appIdle.registry,

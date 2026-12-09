@@ -1,4 +1,6 @@
+import { EventEmitter } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, type AddressInfo, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -194,6 +196,91 @@ describe("owner-overlay direct preview offer", () => {
       });
     } finally {
       await composition.dispose();
+    }
+  });
+});
+
+describe("owner preview lease wiring", () => {
+  const target = { workspaceId: "app", scriptName: "web" };
+  const idle = { localMinutes: 15, relayMinutes: 10 };
+
+  async function listen(): Promise<Server> {
+    const server = createServer((socket) => socket.end());
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    return server;
+  }
+
+  /** The composed preview host serving one running app to one paired computer. */
+  async function ownerPreview() {
+    const server = await listen();
+    const port = (server.address() as AddressInfo).port;
+    const principal = { principalId: "laptop", permissions: ["workspace.read", "workspace.write"] };
+    const composition = compose([], {
+      remoteOwner: {
+        access: { authenticate: () => principal, requirePrincipal: () => principal },
+      } as never,
+      daemonConfigStore: {
+        getPreviewLan: () => undefined,
+        savePreviewLan: async () => {},
+        get: () => ({ previewIdle: idle }),
+        onChange: () => () => {},
+      } as never,
+      workspaceRegistry: {
+        get: async () => ({ workspaceId: "app" }) as never,
+        listActive: async () => [],
+        subscribeToMutations: () => () => {},
+      },
+      scriptRuntimeStore: {
+        get: () => ({ type: "service", lifecycle: "running", terminalId: "terminal" }),
+      } as never,
+      serviceProxy: { getWorkspaceHealthTargets: () => [{ scriptName: "web", port }] } as never,
+      terminalManager: { getTerminal: () => ({}) } as never,
+      scripts: {
+        isConfiguredService: async () => true,
+        launch: async () => ({}) as never,
+        list: async () => [],
+      },
+    });
+    const request = (input: Record<string, unknown>) =>
+      new Promise<Record<string, unknown>>((resolve) => {
+        const socket = Object.assign(new EventEmitter(), {
+          send: async (raw: string) => {
+            resolve(JSON.parse(raw));
+            queueMicrotask(() => socket.close());
+          },
+          close: () => {
+            socket.emit("close");
+          },
+        });
+        composition.privatePreview.attachLocal(socket);
+        socket.emit("message", JSON.stringify({ credential: "owner", remote: target, ...input }));
+      });
+    return {
+      request,
+      async dispose() {
+        await composition.dispose();
+        server.close();
+      },
+    };
+  }
+
+  test("the composed host issues renewable leases and honors a renewal", async () => {
+    const preview = await ownerPreview();
+    try {
+      const lease = await preview.request({ type: "lyre.preview.open" });
+      expect(lease).toMatchObject({ renewable: true, idleSettings: idle });
+      const status = await preview.request({
+        type: "lyre.preview.status",
+        token: lease.token,
+        renewLease: true,
+      });
+      expect(status).toMatchObject({
+        active: true,
+        expiresAt: expect.any(Number),
+        idleSettings: idle,
+      });
+    } finally {
+      await preview.dispose();
     }
   });
 });
