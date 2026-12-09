@@ -180,6 +180,9 @@ describe("current -> previous release", () => {
   const NEW_INBOUND = [
     "agent.artifacts.delete.request",
     "agent.artifacts.list.request",
+    // Sent only when the host advertises features.agentProtections.
+    "agent.protections.get.request",
+    "agent.protections.set.request",
     "agent.provider.switch.request",
     "agent.queue.promote.request",
     "agent.queue.sync.request",
@@ -195,6 +198,8 @@ describe("current -> previous release", () => {
   const NEW_OUTBOUND = [
     "agent.artifacts.delete.response",
     "agent.artifacts.list.response",
+    "agent.protections.get.response",
+    "agent.protections.set.response",
     "agent.provider.switch.response",
     "agent.queue.promote.response",
     "agent.queue.sync.response",

@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoApi } from "@getpaseo/client";
-import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import {
+  AGENT_MODE_PERMISSION_TIERS,
+  type AgentModePermissionTier,
+  type JsonValue,
+} from "@getpaseo/protocol/agent-types";
 import { z } from "zod";
 import { safeParseSkippingUnknownVariants } from "@getpaseo/protocol/validation/unknown-variants";
 
@@ -520,12 +524,16 @@ export interface ProviderModel {
   defaultThinkingOptionId?: string;
 }
 
+export type ProviderModePermissionTier = AgentModePermissionTier;
+
 export interface ProviderMode {
   id: string;
   label: string;
   description?: string;
   icon?: string;
   colorTier?: string;
+  /** Security tier used for MCP mode-ceiling checks; independent of display `colorTier` and `isUnattended`. */
+  permissionTier?: ProviderModePermissionTier;
   isUnattended?: boolean;
 }
 
@@ -1262,6 +1270,7 @@ export const ProviderInputSchema: z.ZodType<ProviderInput> = z.discriminatedUnio
   z.object({ type: z.literal("request.cancel"), requestId: idSchema }).strip(),
 ]);
 
+const modePermissionTierSchema = z.enum(AGENT_MODE_PERMISSION_TIERS);
 const modeSchema = z
   .object({
     id: idSchema,
@@ -1269,6 +1278,7 @@ const modeSchema = z
     description: z.string().optional(),
     icon: z.string().optional(),
     colorTier: z.string().optional(),
+    permissionTier: modePermissionTierSchema.optional(),
     isUnattended: z.boolean().optional(),
   })
   .strip();

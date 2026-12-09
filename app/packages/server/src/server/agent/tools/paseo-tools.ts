@@ -233,6 +233,7 @@ import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
 import { computeNextRunAt, validateScheduleCadence } from "../../schedule/cron.js";
 import {
   InvalidScheduleIdError,
+  applyNewAgentConfig,
   ScheduleNotFoundError,
   ScheduleStateConflictError,
   type ScheduleService,
@@ -266,6 +267,9 @@ import {
   waitForAgentRunStartWithTimeout,
 } from "../agent-prompt.js";
 import { respondToAgentPermission } from "../permission-response.js";
+import { routeMcpCreation } from "../../../features/routing/amble-routing/index.js";
+import { createAgentProtectionGate } from "../../../features/safety/agent-protections/index.js";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import {
   archiveAgentCommand,
   cancelAgentRunCommand,
@@ -428,6 +432,8 @@ export interface PaseoToolHostDependencies {
   /** Private channel profile fence, independent of native model permission decisions. */
   assertBotSlackToolDispatch?: (agentId: string, name: string, input: unknown) => Promise<void>;
   agentMessages?: () => AgentMessageDelivery;
+  /** The Owner's agent protection switches; every one is on when the host supplies none. */
+  agentProtections?: () => AgentProtections;
   changeRequestWatches?: ChangeRequestWatches;
   finishSubscriptions?: () => FinishSubscriptions;
   serverId?: string;
@@ -1055,6 +1061,19 @@ function createToolCatalog(
   const callerContext = callerAgentId ? (resolveCallerContext?.(callerAgentId) ?? null) : null;
   // An agent caller is held to its own permission tier; top-level callers act as the owner.
   const modeActor = actorForToolCaller(callerAgentId);
+  // Switchable protections layered over the guard above; they never replace it.
+  const protect = createAgentProtectionGate({
+    callerAgentId,
+    serverId: options.serverId,
+    protections: options.agentProtections,
+    agentManager,
+    agentStorage,
+    providerSnapshotManager,
+    lookupRemoteLabels: async ({ serverId, agentId }) =>
+      options.hosts?.().use(serverId, async (client) => {
+        return (await client.fetchAgent(agentId))?.agent.labels;
+      }),
+  });
 
   const parseToolInput = async (tool: PaseoToolDefinition, input: unknown): Promise<unknown> => {
     const inputSchema = tool.inputSchema;
@@ -1205,6 +1224,7 @@ function createToolCatalog(
   const hostResolver = createHostResolver({
     serverId: options.serverId ?? "self",
     callerAgentId,
+    callerPolicy: protect.callerPolicy,
     caller: () => resolveCallerAgent(),
     lockedCwd: callerContext?.lockedCwd,
     hosts: () => {
@@ -2406,7 +2426,7 @@ function createToolCatalog(
     {
       title: "Create agent",
       description:
-        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. For a different provider, set settings.modeId from inspect_provider; omission is accepted for targets with no modes and for unattended execution supported by the target. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. For a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
       inputSchema: createAgentInputSchema,
       outputSchema: {
         agentId: z.string(),
@@ -2517,6 +2537,19 @@ function createToolCatalog(
           : createConfig,
         notifyOnFinish,
         onCreated,
+      });
+      // A routed request is judged on the connection it will really start on.
+      await protect.assertHelperFreedom({
+        provider: resolveRequiredProviderModel(
+          routeMcpCreation({ provider: providerModel }, (strategy) =>
+            agentManager.resolveRoutingStart(strategy),
+          ).input.provider,
+        ).provider,
+        cwd: resolvedArgs.cwd,
+        modeId: parsedArgs.settings?.modeId,
+        inheritedProviderOptions: createConfig?.providerOptions,
+        providerOptions: parsedArgs.settings?.features,
+        inheritFromSameProvider: true,
       });
       const commandDependencies = {
         agentManager,
@@ -3018,6 +3051,8 @@ function createToolCatalog(
       };
 
   async function resolveCreateAgentToolArgs(args: unknown): Promise<ResolvedCreateAgentToolArgs> {
+    // Only what the caller supplied; labels Amble adds later are not the caller's.
+    protect.assertLabels((args as { labels?: Record<string, string> } | undefined)?.labels);
     const placement = args as {
       worktreeName?: unknown;
       branchName?: unknown;
@@ -3216,7 +3251,7 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Caller agent ${callerAgentId} has no current workspace`);
       }
       return {
-        cwd: workspace.cwd,
+        cwd: resolveScopedCwd(workspace.cwd),
         workspaceId: callerAgent.workspaceId,
       };
     }
@@ -3304,7 +3339,11 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Agent ${agentId} not found`);
       }
       // A mode change riding on a prompt is a permission change like any other.
-      if (sessionMode) assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+      if (sessionMode) {
+        await protect.assertMayManage(agentId, "change the mode of");
+        await protect.assertHelperFreedom({ agentId, modeId: sessionMode });
+        assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+      }
       // `/btw` and `/busy` answer in this response and never create a turn.
       const assist = await prepareAssistRpc({
         params: {
@@ -3528,6 +3567,7 @@ function createToolCatalog(
           resolveCaller: resolveCallerAgent,
           assertMayCreate: ({ provider, modeId }) =>
             assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId }),
+          checkRequest: protect.checkCrossHostRequest,
         }
       : undefined,
     registerTool,
@@ -3701,6 +3741,13 @@ function createToolCatalog(
     },
     async ({ agentId: requestedAgentId, name, labels, settings }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      protect.assertLabels(labels);
+      await protect.assertMayManage(agentId, "update");
+      await protect.assertHelperFreedom({
+        agentId,
+        modeId: settings?.modeId,
+        featurePatch: settings?.features,
+      });
       if (settings?.modeId !== undefined) {
         await agentManager.setAgentMode(agentId, settings.modeId, modeActor);
       }
@@ -3728,6 +3775,7 @@ function createToolCatalog(
     manager: agentManager,
     callerAgentId,
     logger: childLogger,
+    assertMayManage: (id) => protect.assertMayManage(id, "move"),
     ensureLoaded: (id) =>
       ensureAgentLoaded(id, { agentManager, agentStorage, logger: childLogger }),
     listProviders: async () =>
@@ -4217,6 +4265,16 @@ function createToolCatalog(
         modeCeiling !== undefined
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
           : baseTarget;
+      await protect.assertHelperFreedom({
+        provider: baseTarget.config.provider,
+        cwd: baseTarget.config.cwd,
+        modeId: "modeId" in baseTarget.config ? baseTarget.config.modeId : undefined,
+        providerOptions:
+          "providerOptions" in baseTarget.config
+            ? (baseTarget.config.providerOptions as Record<string, unknown> | undefined)
+            : undefined,
+        resolveUnattended: true,
+      });
       const schedule = await scheduleService.createOrReplace({
         ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
@@ -4648,7 +4706,7 @@ function createToolCatalog(
         throw new Error("Schedule service is not configured");
       }
 
-      await requireManagedSchedule(id);
+      await protect.assertMayRunSchedule((await requireManagedSchedule(id)).target);
       await runScheduleAction(() => scheduleService.resume(id));
       return {
         content: [],
@@ -4756,6 +4814,11 @@ function createToolCatalog(
           "provider, model, mode and cwd are not valid for a Bot schedule; use update_agent for the agent.",
         );
       }
+      await protect.assertMayRunSchedule(
+        existing.target.type === "new-agent" && updateInput.newAgentConfig
+          ? applyNewAgentConfig(existing.target, updateInput.newAgentConfig)
+          : existing.target,
+      );
       const schedule = await scheduleService.update(
         updateInput,
         scope === "top-level" && !options.routingEntryOwner,
@@ -4806,7 +4869,7 @@ function createToolCatalog(
       if (!scheduleService) {
         throw new Error("Schedule service is not configured");
       }
-      await requireManagedSchedule(id);
+      await protect.assertMayRunSchedule((await requireManagedSchedule(id)).target);
       const schedule = await runScheduleAction(() => scheduleService.runOnce(id));
       return {
         content: [],
@@ -5081,6 +5144,8 @@ function createToolCatalog(
     async ({ agentId: requestedAgentId, modeId }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
       // Checked here as well as in AgentManager.setAgentMode so a refusal never loads the target.
+      await protect.assertMayManage(agentId, "change the mode of");
+      await protect.assertHelperFreedom({ agentId, modeId });
       assertActorMayChangeMode(modeActor, agentManager, agentId, modeId);
       const result = await setAgentModeCommand(
         { agentManager },
@@ -5111,7 +5176,11 @@ function createToolCatalog(
       },
     },
     async () => {
-      const permissions = agentManager.listAgents().flatMap((agent) => {
+      const visible: ReturnType<typeof agentManager.listAgents> = [];
+      for (const agent of agentManager.listAgents()) {
+        if (await protect.canSeeRequestsOf(agent)) visible.push(agent);
+      }
+      const permissions = visible.flatMap((agent) => {
         const payload = toAgentPayload(agent);
         return payload.pendingPermissions.map((request) => ({
           agentId: agent.id,
@@ -5144,6 +5213,7 @@ function createToolCatalog(
     },
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      await protect.assertMayRespond(agentId, requestId, response);
       await respondToAgentPermission({
         agentManager,
         agentId,

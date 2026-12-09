@@ -12,6 +12,7 @@ import { ptBR as paseoPtBR } from "@/i18n/resources/pt-BR";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
 import { documentToolsResources } from "@/i18n/resources/document-tools";
@@ -49,6 +50,7 @@ export const ptBRDelta = {
   shareIn: shareInResources["pt-BR"],
   sharedChat: sharedChatResources["pt-BR"],
   dangerousCommands: dangerousCommandsResources["pt-BR"],
+  agentProtections: agentProtectionsResources["pt-BR"],
   credentialPool: credentialPoolResources["pt-BR"],
   heartbeatTiming: heartbeatTimingResources["pt-BR"],
   documentTools: documentToolsResources["pt-BR"],

@@ -990,6 +990,12 @@ import {
   DangerousCommandPolicySetRequestSchema,
   DangerousCommandPolicySetResponseSchema,
 } from "./dangerous-commands.js";
+import {
+  AgentProtectionsGetRequestSchema,
+  AgentProtectionsGetResponseSchema,
+  AgentProtectionsSetRequestSchema,
+  AgentProtectionsSetResponseSchema,
+} from "./agent-protections.js";
 import { WorkspaceBoardRequestSchema, WorkspaceBoardResponseSchema } from "./workspace-board.js";
 import {
   WorktreeRelationshipsRequestSchema,
@@ -1572,6 +1578,7 @@ const AgentModeSchema: z.ZodType<AgentMode> = z.object({
   description: z.string().optional(),
   icon: z.string().optional(),
   colorTier: z.string().optional(),
+  isUnattended: z.boolean().optional(),
 });
 
 const ProviderStatusSchema: z.ZodType<ProviderStatus> = z.enum([
@@ -5770,6 +5777,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NtfySettingsUpdateRequestSchema,
   DangerousCommandPolicyGetRequestSchema,
   DangerousCommandPolicySetRequestSchema,
+  AgentProtectionsGetRequestSchema,
+  AgentProtectionsSetRequestSchema,
   CrossHostToolsAccessRequestSchema,
   ManagerPeerManagementRequestSchema,
   ManagerRequestSchema,
@@ -6625,6 +6634,9 @@ export const ServerInfoStatusPayloadSchema = z
         // remove the gate after 2027-05-26 once the supported host floor reports the policy.
         // Older hosts have no read/write RPC, so clients show no switch there.
         dangerousCommandPolicy: z.boolean().optional(),
+        // COMPAT(agentProtections): added 2026-12-07; remove the gate after 2027-06-07. Older
+        // hosts have no read/write RPC, so clients show no switches there.
+        agentProtections: z.boolean().optional(),
         connectedHosts: z.boolean().optional(),
         hostMultiplexing: z.boolean().optional(),
         // COMPAT(usageSetting): added in v0.14, remove after 2027-05-01.
@@ -11441,6 +11453,8 @@ type SessionOutboundMessageOptions = [
   typeof NtfySettingsUpdateResponseSchema,
   typeof DangerousCommandPolicyGetResponseSchema,
   typeof DangerousCommandPolicySetResponseSchema,
+  typeof AgentProtectionsGetResponseSchema,
+  typeof AgentProtectionsSetResponseSchema,
   typeof CrossHostToolsAccessResponseSchema,
   typeof ManagerResponseSchema,
   typeof ManagerPeerManagementResponseSchema,
@@ -12085,6 +12099,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NtfySettingsUpdateResponseSchema,
   DangerousCommandPolicyGetResponseSchema,
   DangerousCommandPolicySetResponseSchema,
+  AgentProtectionsGetResponseSchema,
+  AgentProtectionsSetResponseSchema,
   CrossHostToolsAccessResponseSchema,
   ManagerResponseSchema,
   ManagerPeerManagementResponseSchema,

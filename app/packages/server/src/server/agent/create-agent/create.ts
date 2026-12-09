@@ -107,9 +107,10 @@ export interface CreateAgentFromSessionInput {
    * Host-only late configuration (e.g. a worktree built for this creation). The returned config
    * is used for provider resolution; a created workspace id replaces the requested workspace.
    */
-  buildSessionConfig?: (
-    config: AgentSessionConfig,
-  ) => Promise<{ sessionConfig: AgentSessionConfig; createdWorkspaceId?: string }>;
+  buildSessionConfig?: (config: AgentSessionConfig) => Promise<{
+    sessionConfig: AgentSessionConfig;
+    createdWorkspaceId?: string;
+  }>;
   onAgentReady?: (agent: ManagedAgent) => Promise<void>;
   agentId?: string;
   owner?: AgentOwner;
@@ -260,7 +261,10 @@ export async function createAgentCommand(
     input.kind === "session"
       ? {
           ...input,
-          config: { ...input.config, provider: normalizeLyreWireProviderId(input.config.provider) },
+          config: {
+            ...input.config,
+            provider: normalizeLyreWireProviderId(input.config.provider),
+          },
         }
       : { ...input, provider: normalizeLyreWireProviderId(input.provider) };
   // COMPAT(ambleAiRemoved): a saved selection of the removed hosted provider starts on the default.
@@ -419,7 +423,9 @@ function resolveRemovedHostedSelection(
   }
   const { mode: _mode, thinking: _thinking, config: savedConfig, ...rest } = input;
   const { model: _model, ...config } = savedConfig ?? {};
-  return { input: { ...rest, provider: fallback, config } as CreateAgentCommandInput };
+  return {
+    input: { ...rest, provider: fallback, config } as CreateAgentCommandInput,
+  };
 }
 
 async function routeRoutingCreation(
@@ -567,7 +573,9 @@ async function resolveSessionCreateAgent(
           },
         }
       : savedModeId
-        ? { selectMode: (modes) => selectRoutingCreationMode(savedModeId, modes) }
+        ? {
+            selectMode: (modes) => selectRoutingCreationMode(savedModeId, modes),
+          }
         : {}),
     providerOptions: builtSessionConfig.providerOptions,
     parent: null,
@@ -682,12 +690,19 @@ export async function resolveMcpCreateAgent(
   const intent = await resolveCreateAgentIntent({
     explicitWorkspaceId: createdWorkspaceId ?? input.workspaceId,
     caller: parentAgent
-      ? { id: parentAgent.id, cwd: parentAgent.cwd, workspaceId: parentAgent.workspaceId }
+      ? {
+          id: parentAgent.id,
+          cwd: parentAgent.cwd,
+          workspaceId: parentAgent.workspaceId,
+        }
       : null,
     labels: withoutHostOnlyLabels(input.labels),
     childAgentDefaultLabels: input.callerContext?.childAgentDefaultLabels,
     legacyDetached: input.detached ?? false,
-    resolveWorkspace: async (workspaceId) => ({ workspaceId, cwd: resolvedCwd }),
+    resolveWorkspace: async (workspaceId) => ({
+      workspaceId,
+      cwd: resolvedCwd,
+    }),
     createWorkspace: async () => ({
       workspaceId: requireResolvedWorkspaceId(
         await ensureWorkspaceForMcpCreate(
@@ -926,8 +941,21 @@ function creatorMayUseRoutingMode(
   modeId: string,
   modes: readonly AgentMode[],
 ): boolean {
+  // Picking a mode for the creator never reuses its own mode name on another provider: that
+  // mode is a different one there. A person asking for it explicitly is ranked by tier instead.
+  if (actor.kind === "agent") {
+    const creator = manager.getAgent(actor.callerAgentId);
+    const creatorModeId = creator ? modeStateOfAgent(creator).currentModeId : null;
+    if (creator && creator.provider !== provider && creatorModeId === modeId) return false;
+  }
   try {
-    assertActorMayCreateWith({ actor, lookup: manager, provider, modeId, modes });
+    assertActorMayCreateWith({
+      actor,
+      lookup: manager,
+      provider,
+      modeId,
+      modes,
+    });
     return true;
   } catch (error) {
     if (error instanceof AgentModeEscalationError) return false;

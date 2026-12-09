@@ -80,7 +80,11 @@ async function main() {
   let guest = null;
   win.webContents.on("did-attach-webview", (_event, contents) => {
     guest = contents;
-    links.installBrowserWindowOpenHandler({ contents, sourceContents: contents, host });
+    links.installBrowserWindowOpenHandler({
+      contents,
+      sourceContents: contents,
+      host,
+    });
     webviews.registerBrowserWebviewNavigationGuards(contents);
   });
   await win.loadURL(`${origin}/host`);
@@ -109,7 +113,13 @@ async function main() {
     );
     guest.focus();
     for (const type of ["mouseDown", "mouseUp"]) {
-      guest.sendInputEvent({ type, ...point, button, modifiers, clickCount: 1 });
+      guest.sendInputEvent({
+        type,
+        ...point,
+        button,
+        modifiers,
+        clickCount: 1,
+      });
     }
   };
   const next = async (label, action) => {

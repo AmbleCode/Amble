@@ -1,4 +1,5 @@
 import { assertHostAnswered } from "./host-answered.js";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import type {
   SkillProposalsOperation,
   SkillProposalsResult,
@@ -853,6 +854,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     set: (mode: DangerousCommandMode) =>
       this.sendNamespacedCorrelatedSessionRequest<"dangerous.commands.set_policy.response">({
         message: { type: "dangerous.commands.set_policy.request", mode },
+      }),
+  };
+
+  /** The owner's switches over what agents may do on this computer. */
+  readonly agentProtections = {
+    get: () =>
+      this.sendNamespacedCorrelatedSessionRequest<"agent.protections.get.response">({
+        message: { type: "agent.protections.get.request" },
+      }),
+    set: (changes: Partial<AgentProtections>) =>
+      this.sendNamespacedCorrelatedSessionRequest<"agent.protections.set.response">({
+        message: { type: "agent.protections.set.request", changes },
       }),
   };
 

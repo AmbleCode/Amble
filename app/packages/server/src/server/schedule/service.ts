@@ -201,7 +201,7 @@ function scheduleRunOptions(schedule: StoredSchedule): AgentRunOptions | undefin
   return schedule.taskMode === undefined ? undefined : { taskMode: schedule.taskMode };
 }
 
-function applyNewAgentConfig(
+export function applyNewAgentConfig(
   target: Extract<ScheduleTarget, { type: "new-agent" }>,
   patch: UpdateScheduleNewAgentConfig,
 ): Extract<ScheduleTarget, { type: "new-agent" }> {

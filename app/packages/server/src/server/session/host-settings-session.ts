@@ -1,4 +1,5 @@
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
+import { handleAgentProtectionsRequest } from "../../features/safety/agent-protections/index.js";
 import { handleDangerousCommandPolicyRequest } from "../../features/safety/dangerous-commands/index.js";
 import {
   applyMcpRegistryWrite,
@@ -43,6 +44,8 @@ type HostSettingsMessage = Extract<
       | "notifications.ntfy.update.request"
       | "dangerous.commands.get_policy.request"
       | "dangerous.commands.set_policy.request"
+      | "agent.protections.get.request"
+      | "agent.protections.set.request"
       | "speech.settings.get.request"
       | "speech.settings.update.request"
       | "speech.local_models.list.request"
@@ -117,6 +120,14 @@ export class HostSettingsSession {
       case "dangerous.commands.get_policy.request":
       case "dangerous.commands.set_policy.request":
         await this.handleDangerousCommandPolicy(msg);
+        return;
+      case "agent.protections.get.request":
+      case "agent.protections.set.request":
+        await handleAgentProtectionsRequest(msg, {
+          home: this.options.paseoHome,
+          canManage: () => this.options.canManage(),
+          emit: this.options.emit,
+        });
         return;
       case "speech.settings.get.request":
       case "speech.settings.update.request":
@@ -628,6 +639,8 @@ const HANDLED: ReadonlySet<string> = new Set([
   "notifications.ntfy.update.request",
   "dangerous.commands.get_policy.request",
   "dangerous.commands.set_policy.request",
+  "agent.protections.get.request",
+  "agent.protections.set.request",
   "speech.settings.get.request",
   "speech.settings.update.request",
   "speech.local_models.list.request",

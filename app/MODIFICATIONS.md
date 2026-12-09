@@ -455,9 +455,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/agent-controls/agent-settings-drawer.tsx`
 - `packages/app/src/composer/agent-controls/composer-control.tsx`
 - `packages/app/src/composer/agent-controls/index.tsx`
+- `packages/app/src/composer/agent-controls/mode.test.ts`
+- `packages/app/src/composer/agent-controls/mode.ts`
 - `packages/app/src/composer/agent-controls/model-sheet-flow.test.ts`
 - `packages/app/src/composer/agent-controls/model-sheet-flow.ts`
 - `packages/app/src/composer/agent-controls/model-sheet.tsx`
+- `packages/app/src/composer/agent-controls/sheet-home.tsx`
 - `packages/app/src/composer/agent-controls/utils.ts`
 - `packages/app/src/composer/attachments/drop.ts`
 - `packages/app/src/composer/attachments/workspace.tsx`
@@ -1469,6 +1472,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.ts`
+- `packages/server/src/server/agent/create-agent-mode.test.ts`
+- `packages/server/src/server/agent/create-agent-mode.ts`
 - `packages/server/src/server/agent/create-agent-title.ts`
 - `packages/server/src/server/agent/create-agent/create.test.ts`
 - `packages/server/src/server/agent/create-agent/create.ts`
@@ -1972,9 +1977,13 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/worktree-placement/README.md`
 - `plugin-examples/worktrunk/README.md`
 - `plugin-examples/worktrunk/server/wt.ts`
+- `plugins/antigravity-provider/server/provider.test.ts`
+- `plugins/antigravity-provider/server/provider.ts`
 - `plugins/antigravity-provider/server/tool-calls.ts`
 - `plugins/fx-provider/server/file-tools.ts`
+- `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
+- `plugins/muse-provider/server/catalog.ts`
 - `plugins/opencode-go-usage-source/server/usage.ts`
 - `plugins/package.json`
 - `plugins/tailscale-funnel/test/tailscale.test.ts`
