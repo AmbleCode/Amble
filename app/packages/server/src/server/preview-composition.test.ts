@@ -42,7 +42,7 @@ function compose(
     },
     projectRegistry: { get: async () => null, subscribeToMutations: () => () => {} },
     workspaceGitService: { getSnapshot: async () => null } as never,
-    scriptRuntimeStore: { get: () => undefined } as never,
+    scriptRuntimeStore: { get: () => undefined, onChanged: () => () => {} } as never,
     serviceProxy: { getWorkspaceHealthTargets: () => [] } as never,
     terminalManager: { getTerminal: () => undefined } as never,
     scripts: {
@@ -211,10 +211,16 @@ describe("owner preview lease wiring", () => {
   }
 
   /** The composed preview host serving one running app to one paired computer. */
-  async function ownerPreview() {
+  async function ownerPreview(admission: Record<string, unknown> = {}) {
     const server = await listen();
     const port = (server.address() as AddressInfo).port;
-    const principal = { principalId: "laptop", permissions: ["workspace.read", "workspace.write"] };
+    const principal = {
+      principalId: "laptop",
+      permissions: ["workspace.read", "workspace.write", "daemon.manage"],
+      ...admission,
+    };
+    let terminalId = "terminal";
+    const runtimeListeners = new Set<(key: typeof target) => void>();
     const composition = compose([], {
       remoteOwner: {
         access: { authenticate: () => principal, requirePrincipal: () => principal },
@@ -231,7 +237,11 @@ describe("owner preview lease wiring", () => {
         subscribeToMutations: () => () => {},
       },
       scriptRuntimeStore: {
-        get: () => ({ type: "service", lifecycle: "running", terminalId: "terminal" }),
+        get: () => ({ type: "service", lifecycle: "running", terminalId }),
+        onChanged: (listener: (key: typeof target) => void) => {
+          runtimeListeners.add(listener);
+          return () => runtimeListeners.delete(listener);
+        },
       } as never,
       serviceProxy: { getWorkspaceHealthTargets: () => [{ scriptName: "web", port }] } as never,
       terminalManager: { getTerminal: () => ({}) } as never,
@@ -245,18 +255,25 @@ describe("owner preview lease wiring", () => {
       new Promise<Record<string, unknown>>((resolve) => {
         const socket = Object.assign(new EventEmitter(), {
           send: async (raw: string) => {
-            resolve(JSON.parse(raw));
+            socket.emit("response", JSON.parse(raw));
             queueMicrotask(() => socket.close());
           },
           close: () => {
             socket.emit("close");
           },
         });
+        socket.once("response", resolve);
         composition.privatePreview.attachLocal(socket);
         socket.emit("message", JSON.stringify({ credential: "owner", remote: target, ...input }));
       });
     return {
       request,
+      activeSessions: () => composition.privatePreview.activeSessionCount(),
+      runtimeListeners: () => runtimeListeners.size,
+      replaceRuntime() {
+        terminalId = "replacement";
+        for (const listener of runtimeListeners) listener(target);
+      },
       async dispose() {
         await composition.dispose();
         server.close();
@@ -282,5 +299,37 @@ describe("owner preview lease wiring", () => {
     } finally {
       await preview.dispose();
     }
+  });
+
+  const leaseMinutes = async (admission?: Record<string, unknown>) => {
+    const preview = await ownerPreview(admission);
+    try {
+      const lease = await preview.request({ type: "lyre.preview.open" });
+      return Math.round((Number(lease.expiresAt) - Date.now()) / 60_000);
+    } finally {
+      await preview.dispose();
+    }
+  };
+
+  test("only the Owner's own device gets the long direct lease", async () => {
+    expect(await leaseMinutes()).toBe(30);
+    expect(await leaseMinutes({ developer: { principalId: "laptop", projectIds: ["app"] } })).toBe(
+      5,
+    );
+    expect(await leaseMinutes({ viewer: true })).toBe(5);
+    expect(await leaseMinutes({ permissions: ["workspace.read", "workspace.write"] })).toBe(5);
+  });
+
+  test("a replaced app runtime ends a direct Owner lease at once", async () => {
+    const preview = await ownerPreview();
+    try {
+      await preview.request({ type: "lyre.preview.open" });
+      expect(preview.activeSessions()).toBe(1);
+      preview.replaceRuntime();
+      expect(preview.activeSessions()).toBe(0);
+    } finally {
+      await preview.dispose();
+    }
+    expect(preview.runtimeListeners()).toBe(0);
   });
 });
