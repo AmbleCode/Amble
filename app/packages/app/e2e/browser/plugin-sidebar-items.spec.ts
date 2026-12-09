@@ -586,6 +586,9 @@ test.describe("Plugin sidebar items", () => {
       await page.setViewportSize(COMPACT);
       await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
       await expect(botRow(page, "bot-1")).toBeInViewport();
+      // Navigation scrolls within its half: Amble's own rows put the last one below the fold.
+      await visibleTestId(page, "sidebar-global-new-workspace").hover();
+      await page.mouse.wheel(0, 800);
       await expect(botRow(page, "status")).toBeInViewport();
       await qaScreenshot(page, "phase6-compact-sidebar-bots");
     });
