@@ -1014,6 +1014,7 @@ export async function createPaseoDaemon(
   });
   const timeline = createStoredAgentTimeline(database);
   const agentMessageQueueStore = createSqliteAgentMessageQueueStore(database);
+  const startupCleanups: Array<() => void | Promise<void>> = [];
   try {
     return await assemblePaseoDaemon({
       config,
@@ -1023,11 +1024,21 @@ export async function createPaseoDaemon(
       database,
       timeline,
       agentMessageQueueStore,
+      startupCleanups,
       recoveredDatabase: quarantined
         ? toRecoveredDatabaseNotice(quarantined, recoveredAt)
         : undefined,
     });
   } catch (error) {
+    // Handles the failed assembly opened and never handed to a running daemon (the guest voice
+    // ledger is a file the host cannot remove while it stays open).
+    for (const cleanup of startupCleanups.reverse()) {
+      await Promise.resolve()
+        .then(cleanup)
+        .catch((cleanupError) => {
+          logger.warn({ err: cleanupError }, "Failed to release a resource after a failed start");
+        });
+    }
     await timeline.close();
     database.close();
     throw error;
@@ -1043,6 +1054,8 @@ interface PaseoDaemonAssembly {
   database: DaemonDatabase;
   timeline: AgentTimeline;
   agentMessageQueueStore: AgentMessageQueueStore;
+  /** Release steps for resources opened during assembly; run only if assembly throws. */
+  startupCleanups: Array<() => void | Promise<void>>;
   /** Set when this run replaced an unreadable database; shown to managing clients. */
   recoveredDatabase?: RecoveredDatabaseNotice;
 }
@@ -1055,6 +1068,7 @@ async function assemblePaseoDaemon({
   database,
   timeline,
   agentMessageQueueStore,
+  startupCleanups,
   recoveredDatabase,
 }: PaseoDaemonAssembly): Promise<PaseoDaemon> {
   const bootstrapStart = performance.now();
@@ -1069,6 +1083,7 @@ async function assemblePaseoDaemon({
     local: createLocalVoiceInput(() => localSpeech?.resolveLocalDictationStt?.() ?? null, logger),
     logger,
   });
+  startupCleanups.push(() => managedVoice.close());
   const createManagedSpeechService = () => {
     const service = createSpeechService({
       logger,
