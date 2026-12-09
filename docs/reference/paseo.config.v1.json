@@ -831,6 +831,11 @@
         "autoArchiveFinishedSubagents": {
           "type": "boolean"
         },
+        "chatArtifactRetentionDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650
+        },
         "loadOnlyVisibleChats": {
           "type": "boolean"
         },
@@ -923,6 +928,7 @@
               "autoUpdateProviderClis",
               "autoContextHandoff",
               "autoArchiveFinishedSubagents",
+              "chatArtifactRetentionDays",
               "loadOnlyVisibleChats",
               "botsBotsOnOwnComputer",
               "autoUnloadHiddenChats",

@@ -101,6 +101,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "autoContextHandoff",
   "autoArchiveFinishedSubagents",
   "loadOnlyVisibleChats",
+  // How long a chat keeps its artifacts; it grants and restricts nothing about access.
+  "chatArtifactRetentionDays",
   "botsBotsOnOwnComputer",
   "chordsBotsOnOwnComputer",
   "chordsRunReflection",
