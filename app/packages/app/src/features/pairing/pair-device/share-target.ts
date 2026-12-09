@@ -9,14 +9,18 @@ export interface ShareAppTarget {
 }
 
 /**
- * Whether a workspace has anything sharing could offer. The host offers every script it reports
- * as a service (`viewerScriptChoices`), so this reads the same records and never guesses from
+ * Whether a workspace has anything sharing could offer. The host offers every service it reports
+ * that is an app (`viewerScriptChoices`), so this reads the same records and never guesses from
  * names. No records yet means no app yet.
  */
 export function hasShareableService(
-  scripts: readonly { type?: "script" | "service" }[] | undefined,
+  scripts: readonly { type?: "script" | "service"; previewApp?: false }[] | undefined,
 ): boolean {
-  return scripts?.some((script) => script.type === "service") === true;
+  // `previewApp: false` is sent by hosts that know a service is not an app (a backend); older
+  // hosts omit it, so absence keeps the earlier behaviour.
+  return (
+    scripts?.some((script) => script.type === "service" && script.previewApp !== false) === true
+  );
 }
 
 /**

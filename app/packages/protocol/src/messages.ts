@@ -7283,6 +7283,9 @@ export const WorkspaceScriptPayloadSchema = z.object({
   // `preview.backendMode: "per-client"`, so a client can refuse an app it cannot
   // isolate. Old hosts omit it; absence means the existing shared-backend behavior.
   backendMode: PreviewBackendModeSchema.optional(),
+  // Added by Amble: present (false) only on a service the host knows is not a previewable app,
+  // such as a backend. Absent on older hosts and on apps, so absence means shareable as before.
+  previewApp: z.literal(false).optional(),
   // Host-owned app inactivity deadline; absent on older hosts and non-app scripts.
   idleDeadlineAt: z.number().int().nonnegative().optional(),
   idleStopped: z.boolean().optional(),
