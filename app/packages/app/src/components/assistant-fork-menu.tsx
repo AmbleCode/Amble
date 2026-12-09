@@ -2,7 +2,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { Split } from "lucide-react-native";
+import { Share2, Split } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DropdownMenu,
@@ -11,8 +11,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useChatShareAction } from "@/features/conversations/chat-share";
-import { useShareMenu } from "@/features/conversations/share-chooser";
 import { useInviteToChatAction } from "@/features/conversations/workspace-share/invite-action/index";
 import { useForkChatDestination } from "@/hooks/fork-chat-destination";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
@@ -25,6 +23,7 @@ interface AssistantForkMenuProps {
 }
 
 const ThemedSplit = withUnistyles(Split);
+const ThemedShare = withUnistyles(Share2);
 
 const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 const foregroundMutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -35,7 +34,6 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
 }: AssistantForkMenuProps) {
   const { t } = useTranslation();
   const forksIntoChat = useForkChatDestination() !== null;
-  const shareChat = useChatShareAction();
   const inviteToChat = useInviteToChatAction();
   const [isOpen, setIsOpen] = useState(false);
   const [pendingTarget, setPendingTarget] = useState<AssistantForkTarget | null>(null);
@@ -82,7 +80,11 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
     [],
   );
 
-  const share = useShareMenu({ shareChat, inviteToChat, locked: isLocked, testID });
+  // One Share entry opens the one Share dialog: access, lifetime, then the link.
+  const shareIcon = useMemo(
+    () => <ThemedShare size={ICON_SIZE.sm} uniProps={foregroundColorMapping} />,
+    [],
+  );
 
   return (
     <DropdownMenu open={isOpen} onOpenChange={handleOpenChange} compactMode="sheet">
@@ -111,7 +113,6 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
         align="start"
         minWidth={220}
         side="bottom"
-        pages={share.pages}
         sheetTitle={t("message.actions.forkMenu")}
         testID={`${testID}-content`}
       >
@@ -137,7 +138,16 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
             {t("message.actions.forkInNewWorkspace")}
           </DropdownMenuItem>
         )}
-        {share.entry}
+        {inviteToChat ? (
+          <DropdownMenuItem
+            disabled={isLocked}
+            leading={shareIcon}
+            onSelect={inviteToChat}
+            testID={`${testID}-share`}
+          >
+            {t("chatShare.shareEntry")}
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

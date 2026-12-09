@@ -29,6 +29,8 @@ interface Connection {
 
 /** What the stand-in refuses: the whole connection, or one message. */
 interface Answers {
+  /** What the welcome says about the link; older computers say nothing. */
+  mode?: "view" | "send";
   refuse?: () => string | undefined;
   reject?: () => string | undefined;
 }
@@ -67,6 +69,7 @@ function stand(answers: Answers = {}) {
             status: "idle",
             expiresAt: Date.now() + 60_000,
             guestName: frame.name ?? "Guest 1",
+            ...(answers.mode ? { mode: answers.mode } : {}),
           });
           push(welcome);
           push({
@@ -342,3 +345,36 @@ describe("tool calls", () => {
 });
 
 type GuestDetail = Parameters<typeof toolBlocks>[0]["detail"];
+
+// Spec rule SL-13 (app/docs/shared-chat.md): a view-only link reads, and the app sends nothing.
+describe("a view-only link", () => {
+  it("is marked view only from the welcome, and an older computer's silence means it can send", async () => {
+    const view = await joined(stand({ mode: "view" }));
+    expect(view.latest().viewOnly).toBe(true);
+    view.chat.stop();
+    const older = await joined(stand());
+    expect(older.latest().viewOnly).toBe(false);
+    older.chat.stop();
+  });
+
+  it("sends no message, whatever the screen asks", async () => {
+    const { chat, host, latest } = await joined(stand({ mode: "view" }));
+    await expect(chat.send("hello")).resolves.toBe(false);
+    expect(host.last().sent.some((frame) => frame.type === "amble.workspace-share.prompt")).toBe(
+      false,
+    );
+    expect(latest()).toMatchObject({ sending: false, phase: "ready" });
+    chat.stop();
+  });
+
+  it("keeps reading live rows", async () => {
+    const { chat, host, latest } = await joined(stand({ mode: "view" }));
+    host.last().push({
+      type: "amble.workspace-share.item",
+      item: { type: "assistant_message", text: "lo" },
+    });
+    await vi.waitFor(() => expect(latest().items).toHaveLength(1));
+    expect(latest().items).toMatchObject([{ text: "Hello" }]);
+    chat.stop();
+  });
+});

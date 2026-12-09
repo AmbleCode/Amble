@@ -12,7 +12,32 @@ const REASONS: Record<string, SharedChatKey> = {
   WORKSPACE_SHARE_WORKSPACE_UNAVAILABLE: "reasonWorkspace",
   WORKSPACE_SHARE_NO_ROUTE: "reasonNoRoute",
   WORKSPACE_SHARE_LIMIT_REACHED: "reasonLimit",
+  WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED: "viewOnlyUnsupported",
 };
+
+/** The lifetimes offered when making a link. The computer clamps whatever it is asked for. */
+export const SHARE_DURATION_CHOICES = [
+  { value: "hour", ms: 60 * 60 * 1000, label: "durationHour" },
+  { value: "day", ms: 24 * 60 * 60 * 1000, label: "durationDay" },
+  { value: "week", ms: 7 * 24 * 60 * 60 * 1000, label: "durationWeek" },
+] as const satisfies readonly { value: string; ms: number; label: SharedChatKey }[];
+export type ShareDurationChoice = (typeof SHARE_DURATION_CHOICES)[number]["value"];
+export const DEFAULT_SHARE_DURATION: ShareDurationChoice = "week";
+
+/** True for a permission mode in which the agent may act without asking, by the name people see. */
+export function modeSkipsApproval(mode: string | null | undefined): boolean {
+  return Boolean(mode && /bypass|auto|accept|full|yolo|don.?t ask|never ask/i.test(mode));
+}
+
+/** What a link lets people do, as the dialog lists it: keys of the points that apply. */
+export function shareTerms(mode: "view" | "send"): {
+  can: SharedChatKey[];
+  cannot: SharedChatKey[];
+} {
+  return mode === "view"
+    ? { can: ["seesHistory"], cannot: ["cannotDo"] }
+    : { can: ["seesHistory", "canRunCommands"], cannot: ["cannotDo", "onlyYouApprove"] };
+}
 
 export function shareErrorCode(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error ?? "");

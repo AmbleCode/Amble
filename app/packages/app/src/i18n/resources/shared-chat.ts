@@ -117,6 +117,33 @@ const en = {
   unreachable:
     "Could not reach the other computer. Check that it is on and online. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "Something went wrong. ({{code}})",
+  accessLabel: "Access",
+  viewOnly: "View only",
+  viewOnlyHint: "They can read this chat live. They can't send messages.",
+  canSend: "Can send messages",
+  canSendHint: "They can message the agent. They can't approve requests or change settings.",
+  durationLabel: "Link lasts",
+  durationHour: "1 hour",
+  durationDay: "1 day",
+  durationWeek: "7 days",
+  detailsTitle: "What they can see and do",
+  seesHistory:
+    "Read this chat's whole history, live, including commands, their output and file contents. These can contain secrets.",
+  canRunCommands:
+    "Send messages that can make the agent run commands and read or change files on this computer.",
+  onlyYouApprove: "Only you, in your own Amble app, can allow a request.",
+  cannotDo:
+    "They can't answer permission requests, change the model, mode or settings, or open other chats, files or terminals.",
+  limitsLine: "Up to 8 people at once. Closing or archiving this chat ends sharing.",
+  modeBadge: "Permission mode: {{mode}}. The agent may act without asking.",
+  viewOnlyNotice: "View only. You can read this chat but not send messages.",
+  renewLink: "Renew link",
+  viewOnlyUnsupported:
+    "This computer's Amble is too old to make view-only links. Update it first. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "This computer's Amble is too old to make view-only links, so links here can send messages. Update it to get view only.",
+  modeTagView: "View only",
+  modeTagSend: "Can send",
 };
 
 export type SharedChatCopy = typeof en;

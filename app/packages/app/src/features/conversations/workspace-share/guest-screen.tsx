@@ -324,7 +324,13 @@ function GuestChatView({ chat, onBack }: { chat: SavedSharedChat; onBack: () => 
           ) : null}
           <People state={state} onRename={rename} />
           <Messages items={state.items} me={state.name} />
-          <Composer state={state} onSend={send} />
+          {state.viewOnly ? (
+            <Text style={shared.body} testID="shared-chat-view-only">
+              {t("sharedChat.viewOnlyNotice")}
+            </Text>
+          ) : (
+            <Composer state={state} onSend={send} />
+          )}
         </>
       )}
     </View>

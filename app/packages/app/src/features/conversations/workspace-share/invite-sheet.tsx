@@ -2,13 +2,27 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import type { WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import { ChevronDown, ChevronRight, Eye, MessageSquare } from "lucide-react-native";
+import type { WorkspaceShareMode, WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { ChoiceCard } from "@/components/ui/choice-card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useToast } from "@/contexts/toast-context";
+import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
-import { confirmDialog } from "@/utils/confirm-dialog";
-import { formatShareTime, shareErrorCode, shareForChat, shareReason } from "./model";
+import {
+  DEFAULT_SHARE_DURATION,
+  SHARE_DURATION_CHOICES,
+  formatShareTime,
+  modeSkipsApproval,
+  shareErrorCode,
+  shareForChat,
+  shareReason,
+  shareTerms,
+  type ShareDurationChoice,
+} from "./model";
 import { sharedChatStyles as styles } from "./styles";
 import { sharesChanged, useOwnerShares } from "./use-owner-shares";
 
@@ -66,7 +80,6 @@ function useShareActions(
   agentId: string,
   share: WorkspaceShareSummary | null,
 ) {
-  const { t } = useTranslation();
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -98,29 +111,18 @@ function useShareActions(
   );
 
   const create = useCallback(
-    () =>
-      void (async () => {
-        // Every link is confirmed against the warning first; the computer requires it too.
-        const mode = inspection?.mode;
-        const parts = [
-          t("sharedChat.warning"),
-          ...(mode ? [t("sharedChat.currentMode", { mode })] : []),
-          t("sharedChat.warningAfter"),
-        ];
-        const accepted = await confirmDialog({
-          title: t("sharedChat.confirmTitle"),
-          message: parts.join("\n\n"),
-          confirmLabel: t("sharedChat.confirm"),
-          cancelLabel: t("sharedChat.cancel"),
-          destructive: true,
+    (choice: { mode: WorkspaceShareMode; duration: ShareDurationChoice }) =>
+      void act(async () => {
+        // Pressing Create, with the list of what the link allows in view, is the Owner accepting
+        // it; the computer still refuses without that acceptance.
+        const durationMs = SHARE_DURATION_CHOICES.find((c) => c.value === choice.duration)?.ms;
+        const created = await client!.createWorkspaceShare(agentId, true, {
+          mode: choice.mode,
+          durationMs,
         });
-        if (!accepted) return;
-        await act(async () => {
-          const created = await client!.createWorkspaceShare(agentId, true);
-          setLink(created.invitation);
-        });
-      })(),
-    [act, agentId, client, inspection, t],
+        setLink(created.invitation);
+      }),
+    [act, agentId, client],
   );
   const stop = useCallback(
     (target: WorkspaceShareSummary) =>
@@ -141,22 +143,115 @@ function useShareActions(
   return { ready: Boolean(client), inspection, link, busy, failure, create, stop, renew };
 }
 
-/** What creating a link lets other people do, said before every link. */
-function Warning({ mode }: { mode: string | null }) {
+/** What a link lets people do and not do, as a short list the Owner can fold away. */
+function Terms({ mode, chatMode }: { mode: WorkspaceShareMode; chatMode: string | null }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(true);
+  const toggle = useCallback(() => setOpen((value) => !value), []);
+  const terms = shareTerms(mode);
+  const Chevron = open ? ChevronDown : ChevronRight;
   return (
     <View style={[settingsStyles.card, styles.card]} testID="shared-chat-warning">
-      <Text style={styles.label}>{t("sharedChat.warningTitle")}</Text>
-      <Text style={styles.error} accessibilityRole="alert">
-        {t("sharedChat.warning")}
-      </Text>
-      {mode ? (
-        <Text style={styles.label} testID="shared-chat-mode">
-          {t("sharedChat.currentMode", { mode })}
-        </Text>
+      <Button
+        variant="ghost"
+        size="sm"
+        leftIcon={Chevron}
+        onPress={toggle}
+        accessibilityState={{ expanded: open }}
+        style={styles.termsHeader}
+        testID="shared-chat-terms-toggle"
+      >
+        {t("sharedChat.detailsTitle")}
+      </Button>
+      {open ? (
+        <View style={styles.termsList} testID="shared-chat-terms">
+          {terms.can.map((key) => (
+            <Text key={key} style={styles.body} testID={`shared-chat-term-${key}`}>
+              {"\u2022 "}
+              {t(`sharedChat.${key}`)}
+            </Text>
+          ))}
+          {terms.cannot.map((key) => (
+            <Text key={key} style={styles.body} testID={`shared-chat-term-${key}`}>
+              {"\u2022 "}
+              {t(`sharedChat.${key}`)}
+            </Text>
+          ))}
+          <Text style={styles.body}>{t("sharedChat.limitsLine")}</Text>
+        </View>
       ) : null}
-      <Text style={styles.body}>{t("sharedChat.warningAfter")}</Text>
-      <Text style={styles.body}>{t("sharedChat.approvals")}</Text>
+      {mode === "send" && modeSkipsApproval(chatMode) ? (
+        <View style={styles.termsList} testID="shared-chat-mode">
+          <StatusBadge label={t("sharedChat.modeBadge", { mode: chatMode })} variant="warning" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** The two things an Owner chooses before a link exists: what people can do, and for how long. */
+function Choices({
+  mode,
+  duration,
+  viewOnlySupported,
+  onMode,
+  onDuration,
+}: {
+  mode: WorkspaceShareMode;
+  duration: ShareDurationChoice;
+  viewOnlySupported: boolean;
+  onMode: (mode: WorkspaceShareMode) => void;
+  onDuration: (duration: ShareDurationChoice) => void;
+}) {
+  const { t } = useTranslation();
+  const chooseView = useCallback(() => onMode("view"), [onMode]);
+  const chooseSend = useCallback(() => onMode("send"), [onMode]);
+  const options = useMemo(
+    () =>
+      SHARE_DURATION_CHOICES.map((choice) => ({
+        value: choice.value,
+        label: t(`sharedChat.${choice.label}`),
+        testID: `shared-chat-duration-${choice.value}`,
+      })),
+    [t],
+  );
+  return (
+    <View style={styles.content}>
+      <Text style={styles.label}>{t("sharedChat.accessLabel")}</Text>
+      <View style={styles.choices} accessibilityRole="radiogroup">
+        {viewOnlySupported ? (
+          <ChoiceCard
+            title={t("sharedChat.viewOnly")}
+            description={t("sharedChat.viewOnlyHint")}
+            Icon={Eye}
+            selected={mode === "view"}
+            testID="shared-chat-mode-view"
+            onPress={chooseView}
+          />
+        ) : null}
+        <ChoiceCard
+          title={t("sharedChat.canSend")}
+          description={t("sharedChat.canSendHint")}
+          Icon={MessageSquare}
+          selected={mode === "send"}
+          testID="shared-chat-mode-send"
+          onPress={chooseSend}
+        />
+      </View>
+      {viewOnlySupported ? null : (
+        <Text style={styles.body} testID="shared-chat-view-only-unsupported">
+          {t("sharedChat.viewOnlyOlder")}
+        </Text>
+      )}
+      <Text style={styles.label}>{t("sharedChat.durationLabel")}</Text>
+      <SegmentedControl
+        options={options}
+        value={duration}
+        onValueChange={onDuration}
+        variant="grouped"
+        fill
+        testID="shared-chat-duration"
+      />
     </View>
   );
 }
@@ -244,6 +339,15 @@ export function InviteSheet({ serverId, agentId, onClose }: InviteSheetProps) {
   const live = share !== null && share.state !== "ended";
   const actions = useShareActions(client, serverId, agentId, share);
   const { inspection, link, busy, ready } = actions;
+  const viewOnlySupported = useHostFeature(serverId, "workspaceShareViewOnly");
+  // Least access first: a computer that can enforce view only starts there.
+  const [chosenMode, setMode] = useState<WorkspaceShareMode>("view");
+  const [duration, setDuration] = useState<ShareDurationChoice>(DEFAULT_SHARE_DURATION);
+  const mode: WorkspaceShareMode = viewOnlySupported ? chosenMode : "send";
+  const createLink = useCallback(
+    () => actions.create({ mode, duration }),
+    [actions, mode, duration],
+  );
 
   const header = useMemo(() => ({ title: t("sharedChat.title") }), [t]);
   const footer = useMemo(
@@ -269,10 +373,16 @@ export function InviteSheet({ serverId, agentId, onClose }: InviteSheetProps) {
       footer={footer}
     >
       <View style={styles.content}>
-        <Text style={styles.body}>{t("sharedChat.can")}</Text>
-        <Text style={styles.body}>{t("sharedChat.cannot")}</Text>
-        <Warning mode={inspection?.mode ?? null} />
-        <Text style={styles.body}>{t("sharedChat.timing")}</Text>
+        {live ? null : (
+          <Choices
+            mode={mode}
+            duration={duration}
+            viewOnlySupported={viewOnlySupported}
+            onMode={setMode}
+            onDuration={setDuration}
+          />
+        )}
+        {live ? null : <Terms mode={mode} chatMode={inspection?.mode ?? null} />}
         <ShareProblem code={problem} />
         {link && live ? <LinkCard link={link} lanOnly={inspection?.lanOnly ?? false} /> : null}
         {share ? (
@@ -284,7 +394,7 @@ export function InviteSheet({ serverId, agentId, onClose }: InviteSheetProps) {
             onRenew={actions.renew}
           />
         ) : null}
-        {!live ? <CreateButton busy={busy} disabled={blocked} onPress={actions.create} /> : null}
+        {!live ? <CreateButton busy={busy} disabled={blocked} onPress={createLink} /> : null}
       </View>
     </AdaptiveModalSheet>
   );
@@ -314,6 +424,12 @@ function ShareCard({
   if (!live) status = t("sharedChat.ended");
   return (
     <View style={[settingsStyles.card, styles.card]} testID="shared-chat-status">
+      {live ? (
+        <StatusBadge
+          label={t(share.mode === "view" ? "sharedChat.modeTagView" : "sharedChat.modeTagSend")}
+          variant="muted"
+        />
+      ) : null}
       <Text style={styles.body}>{status}</Text>
       {live ? (
         <View style={styles.actions}>
@@ -324,7 +440,7 @@ function ShareCard({
             onPress={renew}
             testID="shared-chat-renew"
           >
-            {t("sharedChat.renew")}
+            {t("sharedChat.renewLink")}
           </Button>
           <Button
             size="sm"
