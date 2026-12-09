@@ -134,11 +134,11 @@ describe("settings search index", () => {
     );
   });
 
-  it("finds the service URL row under Chat", () => {
+  it("finds the opening links row under Chat", () => {
     const index = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
     });
-    expect(searchSettings(index, "service").some((result) => result.id === "chat")).toBe(true);
+    expect(searchSettings(index, "opening links").some((result) => result.id === "chat")).toBe(true);
   });
 
   it("finds the Apple Watch page's rows under its own destination", () => {
