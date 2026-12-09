@@ -1,52 +1,34 @@
-# Shared chat: what each kind of share allows and forbids
+# Shared chat: what a share allows and forbids
 
-Amble can lend one chat to someone else in two ways. This page is the written contract for both.
-Each rule has a name (`CC-3`, `SL-4`, `SC-U1`). The tests carry the rule name in their title, so
-a failing test says which promise broke. Search the repository for a rule name to find its tests.
+Amble lends one chat to another person through one link. This page is the written contract.
+Each rule has a name (`SL-4`, `SC-U1`). The tests carry the rule name in their title, so a failing
+test says which promise broke. Search the repository for a rule name to find its tests.
 
-Code: `app/packages/server/src/features/conversations/chat-share/` and
-`.../workspace-share/`. Design notes: each folder's `README.md`.
+Code: `app/packages/server/src/features/conversations/workspace-share/`. Design notes: that
+folder's `README.md`. The app's dialog is `features/conversations/workspace-share/invite-sheet.tsx`.
 
-## The two kinds
+## One Share button, two kinds of link
 
-|            | Chat code (read-only)                             | Shared chat link (live)                                       |
-| ---------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| Made by    | The person, from a chat's share menu              | The person, after accepting a warning                         |
-| Used by    | Another **chat's agent**, with `read_shared_chat` | **A person**, in Amble, on any device                         |
-| Can read   | The chat's user and assistant text                | The chat's whole history, live, including commands and output |
-| Can write  | Never                                             | Messages to that chat's agent only                            |
-| Lasts      | 15 minutes, 1 hour (default) or 4 hours           | 7 days, renewable by the person                               |
-| Ends early | Revoke, archive, creator loses authority          | Revoke, tab closed anywhere, chat or workspace archived       |
+The person presses Share on a chat and chooses, in one dialog:
 
-There is no separate "view-only link for a person". A person who must not be able to write is
-given a chat code to hand to their own agent, or no share at all. That is a product gap, not a
-rule: see "Not built yet" at the end.
+|            | View only (default)                                                | Can send messages                                  |
+| ---------- | ------------------------------------------------------------------ | -------------------------------------------------- |
+| Can read   | The chat's whole history, live                                     | The chat's whole history, live                     |
+| Can write  | Nothing. Rename themself, leave                                    | Messages to that chat's agent only                 |
+| Approvals  | Cannot answer or dismiss any                                       | Cannot answer. Only the person's own app can allow |
+| Settings   | Cannot change any                                                  | Cannot change any                                  |
+| Lasts      | 1 hour, 1 day or 7 days (default), never longer                    | The same                                           |
+| Ends early | Revoke, tab closed anywhere, chat or workspace archived or deleted | The same                                           |
 
-The shared chat link is the building block for shared workspaces and Teams later. The rules
-below for it are written so a Team share can keep them unchanged.
+Both kinds use the same link (`amble://shared-chat#...`), the same expiry and the same limits. The
+person chooses; the computer enforces. The dialog only asks.
 
-## Chat code: read-only copy for an agent
+The link that can send is the building block for shared workspaces and Teams later. Its rules are
+written so a Team share can keep them unchanged.
 
-- **CC-1 Read only.** A code gives text out and nothing in. Reading never writes to the shared
-  chat's history, and the only tool is `read_shared_chat` with `{code}`. There is no tool to
-  create, list or change a share, so an agent cannot publish its own history.
-- **CC-2 One code, one chat.** A code returns the chat it was made for and touches no other chat.
-  The code names no chat, and the tool refuses any extra input such as a chat id.
-- **CC-3 Only conversation text.** The copy holds user and assistant text. Tool calls, tool
-  output, reasoning, attachments, images and file paths are left out. Secrets are masked, control
-  characters are removed, and the text cannot close its own wrapper. The copy is labelled as
-  untrusted reference data.
-- **CC-4 It stops when it should, and says nothing about why.** Expiry, revoke, archive, an
-  unreadable chat and an unknown code all give the same answer (`CHAT_SHARE_UNAVAILABLE`).
-- **CC-5 Only the owning chat revokes.** Another chat cannot revoke or list a share it did not
-  make. When the creator's authority is withdrawn, their shares end.
-- **CC-6 Host-only codes stay on their computer.** A host-only code is kept as a digest in that
-  computer's memory. Presented to another computer, or after a restart, it is unknown.
-- **CC-7 Guessing is limited.** Failed lookups are rate limited per reading agent and per
-  computer, and reads per code are capped. Only a live agent may read.
-- **CC-8 Hosted codes are snapshots.** A hosted code returns what the chat said when it was made;
-  later messages are not visible. The service stores ciphertext only. A stored copy is treated as
-  hostile when read.
+> The older "chat code" (CC-1 to CC-8: an agent reads a text copy of a chat with
+> `read_shared_chat`) is **retired**. View only replaces it for people. Its rules are listed at the
+> end for the record. Nothing new relies on them.
 
 ## Shared chat link: a person in one chat
 
@@ -62,9 +44,10 @@ What a guest can see:
 
 What a guest can do:
 
-- **SL-2 Send messages, nothing else.** A guest may send text to the shared chat's agent, and
-  rename themself. The guest connection offers exactly four actions: start, send a message,
-  rename, leave. There is no operation for anything else, so none can be asked for.
+- **SL-2 Send messages, nothing else.** On a link that can send, a guest may send text to the
+  shared chat's agent, and rename themself. The guest connection offers exactly four actions:
+  start, send a message, rename, leave. There is no operation for anything else, so none can be
+  asked for. (View only: see SL-13.)
 - **SL-3 Settings are the person's.** A guest cannot change the permission mode, model, thinking
   level, provider or account, and cannot pick which chat the message goes to. Fields for these in
   a message are refused and the connection is closed.
@@ -86,7 +69,7 @@ When it ends:
 - **SL-7 Revoke cuts off at once.** Revoking disconnects every guest, stops their running work,
   and refuses any message still on its way. Nothing is sent to a guest after the share ends,
   even before the end is noticed.
-- **SL-8 Expiry cuts off at once.** A link ends 7 days after it was made or last renewed. A
+- **SL-8 Expiry cuts off at once.** A link ends when its lifetime (SL-14) is over, counted from when it was made or last renewed. A
   link that ended cannot be joined again, with the right secret or not.
 - **SL-9 The chat decides too.** Closing the chat's tab on any device, archiving the chat or its
   workspace, deleting it, or making it a Bot's or service's chat ends the share. A Bot's,
@@ -102,6 +85,18 @@ When it ends:
   owner requests. A guest has no way to do them. If the saved record cannot be read, nobody is
   let in.
 
+- **SL-13 View only is enforced by the computer.** A view-only guest can read, rename themself
+  and leave, and nothing else. The computer checks the link's mode itself: a message from a
+  view-only guest is refused and the connection is closed, whatever the app shows. The check is
+  made again, against the saved link, at the moment of sending. It sends no message, answers or
+  dismisses no approval, changes no setting, and cannot read more than SL-1 allows. SL-7 to SL-12
+  apply unchanged. A saved link from before view only existed, and a request that does not name a
+  mode, make a link that can send, as before. An app that cannot be sure the computer enforces
+  view only does not offer it.
+- **SL-14 The person picks the lifetime; the computer bounds it.** A link lasts 1 hour, 1 day or
+  7 days. Any other request is rounded into that range (never shorter than 1 hour, never longer
+  than 7 days, never unlimited). Renewing gives the same length again.
+
 ## Joining
 
 - **SC-U1 A new person is not shown "Join a shared chat" in Add computer.** The choice appears
@@ -110,22 +105,31 @@ When it ends:
 
 ## Where each rule is proved
 
-Paths are under `packages/server/src/features/conversations/` unless noted. `spec-contract` files
-name each rule in a `describe` title; the older files prove the same rules in more depth.
+Paths are under `packages/server/src/features/conversations/workspace-share/` unless noted.
+`spec-contract.test.ts` names each rule in a `describe` title; the older files prove the same
+rules in more depth.
 
-| Rule                         | Tests                                                                                                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CC-1 to CC-3, CC-7           | `chat-share/chat-share.test.ts` ("scope: one code, one chat, read only", "shared transcript content", "read_shared_chat tool")                                                              |
-| CC-4, CC-5, CC-6             | `chat-share/spec-contract.test.ts`, `chat-share/chat-share.test.ts`                                                                                                                         |
-| CC-8                         | `chat-share/hosted.test.ts`                                                                                                                                                                 |
-| SL-1, SL-2, SL-3, SL-5, SL-6 | `workspace-share/spec-contract.test.ts`, `workspace-share/door.test.ts` (crafted messages), `workspace-share/service.test.ts`                                                               |
-| SL-4                         | `workspace-share/host-enforcement.test.ts` (the real agent manager: "lets only the Owner allow a command"), `workspace-share/owner-answer.test.ts`, `workspace-share/spec-contract.test.ts` |
-| SL-7, SL-8, SL-9             | `workspace-share/spec-contract.test.ts`, `workspace-share/service.test.ts` ("ending"), `workspace-share/host-enforcement.test.ts`                                                           |
-| SL-10, SL-11, SL-12          | `workspace-share/spec-contract.test.ts`, `workspace-share/service.test.ts` ("joining", "saved record")                                                                                      |
-| SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                                                                            |
+| Rule                         | Tests                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| SL-1, SL-2, SL-3, SL-5, SL-6 | `spec-contract.test.ts`, `door.test.ts` (crafted messages), `service.test.ts`                                                               |
+| SL-4                         | `host-enforcement.test.ts` (the real agent manager: "lets only the Owner allow a command"), `owner-answer.test.ts`, `spec-contract.test.ts` |
+| SL-7, SL-8, SL-9             | `spec-contract.test.ts`, `service.test.ts` ("ending"), `host-enforcement.test.ts`                                                           |
+| SL-10, SL-11, SL-12          | `spec-contract.test.ts`, `service.test.ts` ("joining", "saved record")                                                                      |
+| SL-13, SL-14                 | `spec-contract.test.ts` ("SL-13 View only", "SL-14 ..."); app: `invite-sheet.test.tsx`, `invite-model.test.ts`, `guest.test.ts`             |
+| SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                            |
 
-## Not built yet
+## Compatibility
 
-- A view-only link for a person (read the chat, cannot send). Today a link always allows
-  messages. A rule for it would be: a view-only guest gets SL-1 and none of SL-2.
-- A Team share with a longer life and named members. It should keep SL-1 to SL-12 unchanged.
+All additions are optional fields. An older app talking to a newer computer sees a link that can
+send unless it asks otherwise; a view-only guest on an older app is shown a composer, but the
+computer refuses and closes the connection if it tries to send. A newer app asks for view only
+only when the computer says (`workspaceShareViewOnly`) that it enforces it, and revokes at once
+any link it made that did not come back as view only.
+
+## Retired: the chat code
+
+CC-1 to CC-8 described a read-only text copy of one chat that another chat's agent read with
+`read_shared_chat`. They are removed along with the feature. They are kept here only so older
+tests and notes can be read: CC-1 read only; CC-2 one code, one chat; CC-3 only conversation
+text; CC-4 stops quietly; CC-5 only the owning chat revokes; CC-6 host-only codes stay on their
+computer; CC-7 guessing limited; CC-8 hosted codes are snapshots.

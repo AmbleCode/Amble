@@ -4,6 +4,7 @@
 // guarantees those files did not state outright, from the guest's side.
 import { EventEmitter } from "node:events";
 import {
+  parseWorkspaceShareLink,
   WorkspaceShareGuestFrameSchema,
   WorkspaceShareHostFrameSchema,
   type WorkspaceShareHostFrame,
@@ -44,6 +45,24 @@ class Socket extends EventEmitter {
   }
 }
 
+async function attachToDoor(parsed: { shareId: string; secret: string }) {
+  const socket = new Socket();
+  createWorkspaceShareDoor({ service: f.service }).attach(
+    socket,
+    JSON.stringify({
+      type: "amble.workspace-share.hello",
+      v: 1,
+      shareId: parsed.shareId,
+      secret: parsed.secret,
+    }),
+  );
+  await vi.waitFor(() => {
+    if (!socket.frames.some((sent) => sent.type === "amble.workspace-share.snapshot"))
+      throw new Error("not yet");
+  });
+  return socket;
+}
+
 async function connectedDoorGuest() {
   const { parsed } = await f.invite();
   const socket = new Socket();
@@ -81,7 +100,7 @@ describe("SL-1 One chat only", () => {
     const { port } = await f.join();
     const [welcome] = port.of("amble.workspace-share.welcome");
     expect(Object.keys(welcome!).sort()).toEqual(
-      ["expiresAt", "guestName", "status", "title", "type", "workspaceLabel"].sort(),
+      ["expiresAt", "guestName", "mode", "status", "title", "type", "workspaceLabel"].sort(),
     );
   });
 
@@ -102,9 +121,9 @@ describe("SL-1 One chat only", () => {
 });
 
 describe("SL-2 Send messages, nothing else", () => {
-  it("offers a guest exactly four actions, so no other operation can be asked for", async () => {
+  it("offers a guest exactly four actions (and says which mode it is in), so no other operation can be asked for", async () => {
     const { guest } = await f.join();
-    expect(Object.keys(guest).sort()).toEqual(["leave", "prompt", "rename", "start"]);
+    expect(Object.keys(guest).sort()).toEqual(["leave", "mode", "prompt", "rename", "start"]);
   });
 
   it("accepts from a guest only hello, a message, a new name and a ping", () => {
@@ -414,5 +433,157 @@ describe("SL-12 Only the person makes and ends links", () => {
     await expect(f.service.create(AGENT, undefined)).rejects.toThrow(
       "WORKSPACE_SHARE_CONFIRMATION_REQUIRED",
     );
+  });
+});
+
+// SL-13 View only: a link made "view only" lets a person read the chat live and nothing else.
+describe("SL-13 View only", () => {
+  async function viewLink(durationMs?: number) {
+    const created = await f.service.create(AGENT, true, { mode: "view", durationMs });
+    return { ...created, parsed: parseWorkspaceShareLink(created.invitation) };
+  }
+  async function viewer(name = "Vi") {
+    const link = await viewLink();
+    return { link, ...(await f.enter(link.parsed, name)) };
+  }
+
+  it("tells the guest it is view only, and still sends the history", async () => {
+    f.state.history = { items: [said("earlier")], through: { epoch: "e", seq: 1 } };
+    const { port } = await viewer();
+    expect(port.of("amble.workspace-share.welcome")[0]!.mode).toBe("view");
+    expect(port.items()).toEqual([said("earlier")]);
+  });
+
+  it("keeps reading live", async () => {
+    const { port } = await viewer();
+    f.row({ type: "item", item: said("live reply") });
+    await settled(() => port.items().length > 0);
+    expect(port.items()).toEqual([said("live reply")]);
+  });
+
+  it("refuses a message from the guest handle and starts no work", async () => {
+    const { guest } = await viewer();
+    await expect(guest.prompt("do it")).rejects.toThrow(DENIED);
+    expect(f.state.turns).toEqual([]);
+  });
+
+  it("closes the connection of a guest who asks to send, and starts no work", async () => {
+    const link = await viewLink();
+    const socket = await attachToDoor(link.parsed);
+    socket.push({ type: "amble.workspace-share.prompt", text: "allow it" });
+    await vi.waitFor(() => expect(socket.closedWith).toBe(DENIED));
+    expect(f.state.turns).toEqual([]);
+  });
+
+  it.each([
+    ["a message with a setting", { type: "amble.workspace-share.prompt", text: "x", modeId: "m" }],
+    ["a permission answer", { type: "amble.workspace-share.permission", behavior: "allow" }],
+    ["a mode change", { type: "amble.workspace-share.set_mode", modeId: "default" }],
+  ])("closes the connection for %s", async (_name, frame) => {
+    const link = await viewLink();
+    const socket = await attachToDoor(link.parsed);
+    socket.push(frame);
+    await vi.waitFor(() => expect(socket.closedWith).toBe(DENIED));
+    expect(f.state.turns).toEqual([]);
+  });
+
+  it("lets a viewer rename themself, and no one else", async () => {
+    const link = await viewLink();
+    const one = await f.enter(link.parsed, "Ada");
+    const two = await f.enter(link.parsed, "Grace");
+    one.guest.rename("Ada Lovelace");
+    await pause();
+    expect(two.port.of("amble.workspace-share.renamed")).toEqual([]);
+    expect(one.port.of("amble.workspace-share.renamed").at(-1)?.guestName).toBe("Ada Lovelace");
+    expect(two.port.of("amble.workspace-share.participants").at(-1)?.names).toContain(
+      "Ada Lovelace",
+    );
+  });
+
+  it("is still cut off at once by revoke", async () => {
+    const { link, guest, port } = await viewer();
+    await f.service.revoke(link.parsed.shareId);
+    expect(port.codes).toEqual([ENDED]);
+    f.row({ type: "item", item: said("after") });
+    await pause(100);
+    expect(port.items()).toEqual([]);
+    await expect(guest.prompt("x")).rejects.toThrow();
+    await expect(f.enter(link.parsed)).rejects.toThrow(ENDED);
+  });
+
+  it("is still cut off at once by expiry", async () => {
+    const { link, port } = await viewer();
+    f.clock.now = link.share.expiresAt;
+    f.row({ type: "item", item: said("too late") });
+    await settled(() => port.codes.length > 0);
+    expect(port.codes).toEqual([EXPIRED]);
+    expect(port.items()).toEqual([]);
+  });
+
+  it("is still one chat on one computer: another link's secret does not open it", async () => {
+    const link = await viewLink();
+    await expect(f.enter({ shareId: link.parsed.shareId, secret: "w".repeat(43) })).rejects.toThrow(
+      INVALID,
+    );
+  });
+
+  it("keeps approvals with the person: a view-only chat still counts as shared", async () => {
+    await viewLink();
+    expect(f.service.isShared(AGENT)).toBe(true);
+  });
+
+  it("makes a link that can send unless view only is asked for, as older apps expect", async () => {
+    const created = await f.service.create(AGENT, true);
+    expect(created.share.mode).toBe("send");
+    expect(f.service.isShared(AGENT)).toBe(true);
+  });
+
+  it("treats a saved link from before view-only existed as one that can send", async () => {
+    const link = await f.invite();
+    const { readFile, writeFile } = await import("node:fs/promises");
+    const path = await import("node:path");
+    for (const name of ["shares.json", "shares.backup.json"]) {
+      const file = path.join(f.directory, name);
+      const saved = JSON.parse(await readFile(file, "utf8"));
+      for (const share of saved.shares) {
+        delete share.mode;
+        delete share.durationMs;
+      }
+      await writeFile(file, JSON.stringify(saved));
+    }
+    f.reload();
+    const { guest, port } = await f.enter(link.parsed);
+    expect(port.of("amble.workspace-share.welcome")[0]!.mode).toBe("send");
+    await expect(guest.prompt("hello")).resolves.toBeUndefined();
+  });
+});
+
+// The expiry choice is a request: the computer clamps it and renews with the same length.
+describe("SL-14 The person picks the lifetime; the computer bounds it", () => {
+  const HOUR = 60 * 60 * 1000;
+  const DAY = 24 * HOUR;
+
+  it.each([
+    ["one hour", HOUR, HOUR],
+    ["one day", DAY, DAY],
+    ["seven days", 7 * DAY, 7 * DAY],
+    ["nothing given", undefined, 7 * DAY],
+    ["a minute, which is too short", 60_000, HOUR],
+    ["thirty days, which is too long", 30 * DAY, 7 * DAY],
+    ["a number of years", 5 * 365 * DAY, 7 * DAY],
+    ["not a number", Number.NaN, 7 * DAY],
+  ])("gives a link asked to last %s the lifetime %s", async (_name, asked, given) => {
+    const created = await f.service.create(AGENT, true, { durationMs: asked });
+    expect(created.share.expiresAt - f.clock.now).toBe(given);
+  });
+
+  it("ends a one-hour link after an hour, and renews it for another hour only", async () => {
+    const created = await f.service.create(AGENT, true, { durationMs: HOUR });
+    const link = parseWorkspaceShareLink(created.invitation);
+    f.clock.now += HOUR / 2;
+    const renewed = await f.service.renew(link.shareId);
+    expect(renewed.expiresAt).toBe(f.clock.now + HOUR);
+    f.clock.now += HOUR;
+    await expect(f.enter(link)).rejects.toThrow(EXPIRED);
   });
 });
