@@ -1,9 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
+import { startTrustedPluginUpdates } from "../features/plugin-inventory/curated-plugins/trusted-updates.js";
 import { startFirstBootLicenseCheck } from "../features/plugin-inventory/curated-plugins/index.js";
 import { OWNER_LAN_EMIT, OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { mountHostAccount } from "../features/host-presence/host-account/index.js";
@@ -67,6 +69,7 @@ import { chordsMemoryScopeKey } from "../features/agent-session/bots/memory-bind
 import { headlessBrowserFromEnvironment } from "./browser-tools/headless-host.js";
 import { assertBotsResponsibilityToolDispatch } from "../features/agent-session/bots/responsibilities/index.js";
 import { createBotRunTargetService } from "../features/agent-session/bots/run-target/index.js";
+import { extendBotsSessionServices } from "../features/agent-session/bots/session/index.js";
 import { createHarnessExperimentService } from "../features/providers/harness-experiments/index.js";
 import { createIntegrationContextService } from "../features/connections/integration-context/index.js";
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
@@ -189,6 +192,7 @@ import {
   PreviewRtcSessions,
   RenderedPreviewEngineBridge,
   startDirectPreviewListener,
+  type PrivatePreviewHost,
 } from "../features/mobile-viewer/client-preview/index.js";
 import { createPreviewComposition } from "./preview-composition.js";
 import { createPairedDeviceManagement } from "../features/pairing/paired-device-management/index.js";
@@ -199,6 +203,7 @@ import {
   CloudRuntimeAdmission,
   createCloudRuntimeAssembly,
   guardCloudTerminalCreation,
+  startCloudGitProxy,
   type CloudRuntimeAssembly,
 } from "../features/cloud/cloud-runtime/index.js";
 import { createCloudRuntimeHost } from "../features/cloud/cloud-runtime/index.js";
@@ -364,7 +369,7 @@ export async function fanOutReconciledWorkspaceUpdates(input: {
   );
 }
 
-import { VoiceAssistantWebSocketServer, isDaemonOriginAllowed } from "./websocket-server.js";
+import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { WorkspaceSetupRuntime } from "./workspace-setup-runtime.js";
 import { createWorkspaceLabelService } from "./workspace-labels/index.js";
 import { createChangeRequestRouter } from "../services/change-request-router.js";
@@ -391,6 +396,7 @@ import {
 } from "./agent/timeline/index.js";
 import { type DaemonDatabase } from "./database/index.js";
 import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-recovery/index.js";
+import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer } from "./agent/mcp-server.js";
@@ -415,6 +421,7 @@ import {
   type WorkspaceArchiveContext,
 } from "./workspace-registry.js";
 import { CheckoutDiffManager } from "./checkout-diff-manager.js";
+import { createCorsMiddleware } from "./cors-policy.js";
 import { ScheduleService } from "./schedule/service.js";
 import { DaemonConfigStore, type MutableDaemonConfig } from "./daemon-config-store.js";
 import {
@@ -439,7 +446,9 @@ import {
   type CliConfigOverrides,
 } from "./config.js";
 import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
-import { BrowserToolsBroker } from "./browser-tools/broker.js";
+import { BrowserAccessStore } from "./browser-tools/access-policy.js";
+import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
+import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
@@ -469,6 +478,7 @@ import type {
   AgentSkillSelection,
   FirstAgentContext,
   PluginSource,
+  RecoveredDatabaseNotice,
   TerminalProfile,
 } from "@getpaseo/protocol/messages";
 import type {
@@ -476,7 +486,11 @@ import type {
   ProviderOverride,
 } from "./agent/provider-launch-config.js";
 import { type PersistedConfig } from "./persisted-config.js";
-import { createServiceProxySubsystem, isLoopbackListenHost } from "./service-proxy.js";
+import {
+  createServiceProxySubsystem,
+  isLoopbackListenHost,
+  type ServiceProxySubsystem,
+} from "./service-proxy.js";
 import {
   createPublicLinkOwnerRoutes,
   PublicLinkStore,
@@ -533,6 +547,7 @@ import {
   parseServiceTunnelExposureId,
   TunnelManager,
 } from "./tunnels/index.js";
+import { refusePublicTunnelTarget } from "./network-tunnel/index.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { BundledAddonLoader } from "./plugins/builtin/addons.js";
 import { ManagedPluginSources } from "./plugins/managed-source.js";
@@ -786,6 +801,7 @@ export interface PaseoDaemon {
   terminalManager: TerminalManager;
   tunnelManager: TunnelManager;
   scriptRuntimeStore: WorkspaceScriptRuntimeStore;
+  serviceProxy: ServiceProxySubsystem;
   browserToolsBroker: BrowserToolsBroker;
   start(): Promise<void>;
   /** Stops the daemon. Terminals keep running for the next daemon only with keepTerminals. */
@@ -880,7 +896,7 @@ function resolveExpressTrustProxySetting(config: PaseoDaemonConfig): true | stri
 function createInitialRelayConfig(config: ResolvedDaemonSettings): MutableDaemonConfig["relay"] {
   return {
     enabled: config.relayEnabled ?? true,
-    requireProtectedSecurity: config.relayRequireProtectedSecurity ?? false,
+    requireProtectedSecurity: config.relayRequireProtectedSecurity ?? true,
   };
 }
 
@@ -985,7 +1001,9 @@ export async function createPaseoDaemon(
   await mkdir(config.paseoHome, { recursive: true });
   // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
   await migrateLegacyBotsData(config.paseoHome, logger);
-  const { database } = await openDaemonDatabaseOrQuarantine({
+  // The recovery itself reports no time; the daemon notes when it learned of it.
+  const recoveredAt = new Date().toISOString();
+  const { database, quarantined } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
     modules: [timelineSchema, agentMessageQueueSchema],
     logger: rootLogger.child({ module: "database" }),
@@ -1001,6 +1019,9 @@ export async function createPaseoDaemon(
       database,
       timeline,
       agentMessageQueueStore,
+      recoveredDatabase: quarantined
+        ? toRecoveredDatabaseNotice(quarantined, recoveredAt)
+        : undefined,
     });
   } catch (error) {
     await timeline.close();
@@ -1018,6 +1039,8 @@ interface PaseoDaemonAssembly {
   database: DaemonDatabase;
   timeline: AgentTimeline;
   agentMessageQueueStore: AgentMessageQueueStore;
+  /** Set when this run replaced an unreadable database; shown to managing clients. */
+  recoveredDatabase?: RecoveredDatabaseNotice;
 }
 
 async function assemblePaseoDaemon({
@@ -1028,6 +1051,7 @@ async function assemblePaseoDaemon({
   database,
   timeline,
   agentMessageQueueStore,
+  recoveredDatabase,
 }: PaseoDaemonAssembly): Promise<PaseoDaemon> {
   const bootstrapStart = performance.now();
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
@@ -1106,8 +1130,14 @@ async function assemblePaseoDaemon({
   // The Bots live screen is advertised only while a browser host is registered, so tell clients when
   // that changes. Trailing debounce: a window that keeps reconnecting sends one update, not one each.
   let browserHostAnnounceTimer: NodeJS.Timeout | null = null;
+  // Which agents may use the browser tools. Stored beside the daemon data, not in the config a paired
+  // client can patch; only the host owner's local route changes it.
+  const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
+  await browserAccess.load();
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
+    maxTabsPerWorkspace: DEFAULT_MAX_TABS_PER_WORKSPACE,
+    authorizeAgentTool: (caller, command) => browserAccess.decide(caller, command),
     onAvailabilityChanged: () => {
       if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
       browserHostAnnounceTimer = setTimeout(() => {
@@ -1118,7 +1148,13 @@ async function assemblePaseoDaemon({
     },
   });
   const headlessBrowserHost = headlessBrowser.start(browserToolsBroker);
-  const tunnelManager = new TunnelManager({ logger });
+  // Filled in once the listeners exist; a tunnel can only be asked for after that.
+  let amblePorts: () => number[] = () => [];
+  const tunnelManager = new TunnelManager({
+    logger,
+    refuseTarget: (host, port) => refusePublicTunnelTarget(host, port, amblePorts()),
+  });
+  let stopTrustedPluginUpdates: () => void = () => {};
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
     tunnelManager,
@@ -1151,6 +1187,8 @@ async function assemblePaseoDaemon({
   // Active only inside an Amble Cloud computer; an ordinary local daemon activates nothing.
   const cloudRuntimeConfig = cloudRuntimeConfiguration(process.env, config.paseoHome);
   const cloudAdmission = cloudRuntimeConfig ? new CloudRuntimeAdmission() : undefined;
+  // Before any agent or terminal starts, so they inherit git's proxy configuration (no token on disk).
+  if (cloudRuntimeConfig) await startCloudGitProxy({ config: cloudRuntimeConfig, logger });
   let cloudRuntime: CloudRuntimeAssembly | null = null;
   let releaseCloudTerminalGuard: () => void = () => {};
   const assertCloudNewWork = () => {
@@ -1175,6 +1213,7 @@ async function assemblePaseoDaemon({
   // Remote-desktop owners are created once the preview host exists (they share its pairing
   // authority); the revocation and locked-host callbacks below read the live values.
   let streamRelayHost: PrivateStreamRelayHost | undefined;
+  let directPreviewHost: PrivatePreviewHost | undefined;
   let wholeDesktop: WholeDesktopService | undefined;
   // Host-owned "disconnect from the web" gate. When off, the relay is stopped and
   // every off-LAN relay path is withdrawn regardless of the client-mutable relay
@@ -1366,7 +1405,12 @@ async function assemblePaseoDaemon({
     next();
   });
 
-  // CORS - allow same-origin + configured origins
+  // Local preview aliases (`script--repo.localhost`) belong to the service proxy, not to the
+  // daemon: route them before the daemon's CORS answers, web UI and bearer auth so a service
+  // gets every request for its own address and a namespace miss is a proxy 404.
+  app.use(serviceProxy.middleware());
+
+  // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
     // Packaged desktop renderers use the custom paseo:// protocol scheme.
     "paseo://app",
@@ -1387,20 +1431,7 @@ async function assemblePaseoDaemon({
     }
   });
 
-  app.use((req, res, next) => {
-    const origin = req.headers.origin;
-    if (origin && isDaemonOriginAllowed(origin, req.headers.host ?? null, allowedOrigins)) {
-      res.setHeader("Access-Control-Allow-Origin", origin);
-      res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-      res.setHeader("Access-Control-Allow-Credentials", "true");
-    }
-    if (req.method === "OPTIONS") {
-      res.status(204).end();
-      return;
-    }
-    next();
-  });
+  app.use(createCorsMiddleware(allowedOrigins));
 
   const handleTerminalActivityRequest = createTerminalActivityRouteHandler(terminalManager);
 
@@ -1482,6 +1513,8 @@ async function assemblePaseoDaemon({
       // The relay door shares this pairing authority: a revoked device's grants,
       // leases and engine sessions end with it.
       streamRelayHost?.revokeDevice(principalId);
+      // Long direct preview leases end now, not at this device's next request.
+      directPreviewHost?.revokeDirectOwnerSessions(principalId);
       wsServer?.updatePrincipalPermissions(principalId, []);
     },
     // Account login admits only this host's bound owner account; tester grants never apply here.
@@ -1602,10 +1635,6 @@ async function assemblePaseoDaemon({
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
-  // Local preview aliases (`script--repo.localhost`) belong to the service proxy, not to the
-  // daemon API: route them before daemon bearer auth so a namespace miss is a proxy 404 and a
-  // registered service reaches its port without a daemon credential.
-  app.use(serviceProxy.middleware());
   const daemonAuth = { ...config.auth, localCredential: () => localCredential };
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
@@ -1624,6 +1653,7 @@ async function assemblePaseoDaemon({
       "/api/managed-ai",
       "/api/locked-host",
       "/api/web-access",
+      "/api/browser-access",
       "/api/computer-use",
       "/api/schedule-webhooks",
       "/api/cross-host-agent",
@@ -1709,6 +1739,7 @@ async function assemblePaseoDaemon({
     }),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
+  app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
   app.use(
     "/api/computer-use",
     createComputerUseRoutes({
@@ -1806,6 +1837,24 @@ async function assemblePaseoDaemon({
     allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
+  // Every port that answers as Amble: the main and extra listeners, the agents' loopback
+  // endpoint and the paired-device doors.
+  amblePorts = () => {
+    const agentEndpoint = loopbackAgentEndpoint?.getTarget();
+    return [
+      boundListenTarget?.type === "tcp" ? boundListenTarget.port : undefined,
+      agentEndpoint?.type === "tcp" ? agentEndpoint.port : undefined,
+      ownerLan?.endpoint.port,
+      lanPreviewEndpoint?.port,
+      ...listeners
+        .status()
+        .extraListeners.map(({ address }) => Number(address.slice(address.lastIndexOf(":") + 1))),
+    ].filter((value): value is number => value !== undefined);
+  };
+
+  // Local service addresses carry WebSockets too (live reload). The handler ignores every host
+  // that is not a service route, and the daemon's `/ws` handler skips the ones that are.
+  httpServer.on("upgrade", serviceProxy.upgradeHandler({ passthroughUnknown: true }));
 
   const agentStorage = new AgentStorage(config.agentStoragePath, logger);
   const projectRegistry = new FileBackedProjectRegistry(
@@ -2269,23 +2318,17 @@ async function assemblePaseoDaemon({
 
   const createPaseoWorktreeForTools = async (
     input: Parameters<typeof createPaseoWorktreeWorkflow>[1],
-    serviceOptions?: Parameters<typeof createPaseoWorktreeWorkflow>[2],
   ) => {
     return createPaseoWorktreeWorkflow(
       {
         lifecycle: pluginRuntime,
         paseoHome: config.paseoHome,
         worktreesRoot: config.worktreesRoot,
-        createPaseoWorktree: async (workflowInput, workflowOptions) => {
+        createPaseoWorktree: async (workflowInput) => {
           return createRegisteredPaseoWorktree(workflowInput, {
             lifecycle: pluginRuntime,
             worktreeManagers: pluginRuntime,
             github,
-            ...(workflowOptions?.resolveDefaultBranch
-              ? {
-                  resolveDefaultBranch: workflowOptions.resolveDefaultBranch,
-                }
-              : {}),
             workspaceGitService,
             workspaceProvisioning,
           });
@@ -2318,7 +2361,6 @@ async function assemblePaseoDaemon({
         onScriptsChanged: null,
       },
       input,
-      serviceOptions,
     );
   };
 
@@ -2629,6 +2671,10 @@ async function assemblePaseoDaemon({
     messages: () => {
       if (!wsServer) throw new Error("Daemon is not accepting agent messages");
       return wsServer.agentMessages;
+    },
+    receipts: () => {
+      if (!wsServer) throw new Error("Daemon is not accepting agent messages");
+      return wsServer.messageReceipts;
     },
   });
 
@@ -3337,6 +3383,7 @@ async function assemblePaseoDaemon({
       createStreamRelayAdmission(() => streamRelayHost)(socket, raw, transport),
   });
   const privatePreview = previewComposition.privatePreview;
+  directPreviewHost = privatePreview;
   const cloudCheckpointsComposition = createCloudCheckpointComposition({
     controlUrl: process.env.LYRE_CLOUD_CHECKPOINT_CONTROL_URL,
     serverId,
@@ -3525,6 +3572,7 @@ async function assemblePaseoDaemon({
   const createAgentToolHostDependencies = (
     runtime: PaseoToolRuntimeContext,
   ): PaseoToolHostDependencies => ({
+    routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
     crossHostAgentBridge: crossHostAgents.bridge,
     finishSubscriptions: () => finishSubscriptions,
@@ -3830,7 +3878,7 @@ async function assemblePaseoDaemon({
     // `sessionIdGenerator: undefined` transport.
     const createAgentMcpSession = async (
       callerAgentId?: string,
-      options?: { voiceOnly?: boolean },
+      options?: { voiceOnly?: boolean; routingEntryOwner?: true | undefined },
     ) => {
       if (callerAgentId && !options?.voiceOnly && agentManager.getAgent(callerAgentId))
         await agentManager.refreshPluginTools(callerAgentId);
@@ -3841,6 +3889,7 @@ async function assemblePaseoDaemon({
             ? agentManager.getPaseoToolPolicy(callerAgentId)
             : undefined,
           voiceOnly: options?.voiceOnly,
+          routingEntryOwner: options?.routingEntryOwner,
         }),
       );
 
@@ -3900,7 +3949,22 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        const { handler } = await createAgentMcpSession(callerAgentId, { voiceOnly });
+        // The passwordless endpoint also admits requests with no credential. Only a
+        // verified top-level credential can authorize an entry mode.
+        const owner =
+          !Object.hasOwn(req.query, "callerAgentId") &&
+          isLoopbackRemoteAddress(req.socket.remoteAddress) &&
+          (!!config.auth?.password ||
+            (await isAgentMcpRequestAuthorized({
+              password: undefined,
+              capabilityToken: null,
+              authorizationHeader: req.header("authorization"),
+              scopedCapabilityToken: agentMcpAuthToken,
+            })));
+        const { handler } = await createAgentMcpSession(callerAgentId, {
+          voiceOnly,
+          routingEntryOwner: owner ? true : undefined,
+        });
         try {
           // express.json() already consumed the stream, so hand the parsed body over.
           await toNodeHandler(handler)(
@@ -4142,6 +4206,7 @@ async function assemblePaseoDaemon({
                 daemonStatusRpc: dependencies.serverFeatureOverrides?.daemonStatusRpc,
                 relayConfig: dependencies.serverFeatureOverrides?.relayConfig,
                 lockedHost,
+                recoveredDatabase,
                 webAccess,
                 computerUse,
                 messageReactions,
@@ -4216,7 +4281,7 @@ async function assemblePaseoDaemon({
                     publicUseTls: relayPublicUseTls,
                   }),
                   requireProtectedSecurity:
-                    daemonConfigStore.get().relay?.requireProtectedSecurity === true,
+                    daemonConfigStore.get().relay?.requireProtectedSecurity !== false,
                 }),
               },
               serviceProxyPublicBaseUrl,
@@ -4274,11 +4339,12 @@ async function assemblePaseoDaemon({
             await a2aService?.start();
             await slackAgentService?.start();
             wsServer.setBotPages(botsPagesHost);
-            wsServer.setBotCapabilities({
-              ...botsCapabilities,
-              agUi: agUiHost,
-              ...eventTriggerCapability(scheduleWebhooks, scheduleService),
-            });
+            wsServer.setBotCapabilities(
+              extendBotsSessionServices(botsCapabilities, {
+                agUi: agUiHost,
+                ...eventTriggerCapability(scheduleWebhooks, scheduleService),
+              }),
+            );
             wsServer.setLocalPublish(localPublish);
             if (workspaceManagement) wsServer.setWorkspaceManagement(workspaceManagement);
             wsServer.setMcpOauth(mcpOauth);
@@ -4427,6 +4493,10 @@ async function assemblePaseoDaemon({
             await startPluginsInBackground({
               start: () => pluginRuntime.start(),
               afterLoad: () => {
+                stopTrustedPluginUpdates = startTrustedPluginUpdates({
+                  apply: () => pluginRuntime.applyTrustedUpdates(),
+                  logger,
+                });
                 providerSnapshotManager.settlePluginProviders();
                 restartRecovery.resumePending();
               },
@@ -4574,7 +4644,8 @@ async function assemblePaseoDaemon({
                     daemonKeyPair: daemonKeyPair.keyPair,
                     logger: relaySecurityLogger,
                     requireProtectedMode: () =>
-                      daemonConfigStore.get().relay?.requireProtectedSecurity === true,
+                      daemonConfigStore.get().relay?.requireProtectedSecurity !== false,
+                    onOlderPeerRefused: () => wsServer?.noteOlderRelayDeviceRefused(),
                   },
                   async (secured) => {
                     if (!wsServer) throw new Error("WebSocket server is not ready");
@@ -4680,6 +4751,7 @@ async function assemblePaseoDaemon({
       unsubscribeServiceTunnelStatus();
       await tunnelManager.closeAll().catch(() => undefined);
       unsubscribeObservedUsage();
+      stopTrustedPluginUpdates();
       await pluginRuntime.stopAllPlugins().catch(() => undefined);
       publicLinks.dispose();
       await serviceProxy.stopStandalone().catch(() => undefined);
@@ -4899,6 +4971,7 @@ async function assemblePaseoDaemon({
     terminalManager,
     tunnelManager,
     scriptRuntimeStore,
+    serviceProxy,
     browserToolsBroker,
     start,
     stop,

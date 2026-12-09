@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "terminal-appearance",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "2405cfa9d130475eb1efdde2e14bad99a1eb8bc658bd1a8c12593a37a595631a",
+  "kind": "owner-approval",
+  "statedBy": "Jonathan Bakhit",
+  "recordedOn": "2026-12-06",
+  "statement": "all of them are fine to release",
+  "ownerReportedTrying": "none of the external parts",
+  "notLookedAt": [
+    "applying the appearance on a viewing device"
+  ],
+  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+}

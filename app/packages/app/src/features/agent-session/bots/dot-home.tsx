@@ -62,6 +62,7 @@ import {
 } from "./model";
 import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
+import { SpaceLinkRow } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
 import type { BotsChatSyncPorts } from "./chat-sync";
@@ -748,11 +749,7 @@ export function DotSettings({
                 />
               </View>
               {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
-                <Text style={styles.muted}>
-                  {t("botsActions.spaceNotLinked", {
-                    code: "BOT_PAGES_SPACE_NOT_LINKED",
-                  })}
-                </Text>
+                <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
               )}
             </View>
           ))}

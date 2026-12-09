@@ -1,5 +1,3 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
 import { WebSocket } from "ws";
 import { ambleV2RetiredAt, openClientSecureChannel, type Transport } from "@getpaseo/relay/e2ee";
 import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
@@ -23,128 +21,37 @@ export async function openEncryptedRelayChannel(offer: RelayOffer, signal?: Abor
   );
 }
 /**
- * What this device last learned about which handshake a pinned host answers (ADR-0123). Only a
- * hint: a wrong or stale entry costs one extra attempt and never relaxes a check, because every
- * attempt pins the same host key.
- */
-export interface ProtocolHintStore {
-  /** `paseo` means the host answered E2EE_UPDATE_REQUIRED to v2 and accepted the default handshake. */
-  get(hostKey: string): { protocol: "paseo"; recordedAt: number } | undefined;
-  set(hostKey: string, hint: { protocol: "paseo"; recordedAt: number } | undefined): void;
-}
-
-/** A hint older than this is ignored, so a host that is later updated to speak v2 is retried. */
-const PROTOCOL_HINT_TTL_MS = 24 * 60 * 60 * 1000;
-const PROTOCOL_HINT_LIMIT = 256;
-
-/** Process-local default. A device-local file store can be passed with `protocolHints`. */
-export function createMemoryProtocolHintStore(): ProtocolHintStore {
-  const entries = new Map<string, { protocol: "paseo"; recordedAt: number }>();
-  return {
-    get: (hostKey) => entries.get(hostKey),
-    set(hostKey, hint) {
-      entries.delete(hostKey);
-      if (!hint) return;
-      entries.set(hostKey, hint);
-      while (entries.size > PROTOCOL_HINT_LIMIT) entries.delete(entries.keys().next().value!);
-    },
-  };
-}
-
-const defaultProtocolHints = createMemoryProtocolHintStore();
-
-/**
- * Device-local hints persisted in one small JSON file. Any read problem (missing, corrupt, wrong
- * shape) means no hint, and a write problem is ignored: the hint is an optimization only.
- */
-export function createFileProtocolHintStore(filePath: string): ProtocolHintStore {
-  const load = (): Record<string, { protocol: "paseo"; recordedAt: number }> => {
-    try {
-      const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"));
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-      const clean: Record<string, { protocol: "paseo"; recordedAt: number }> = {};
-      for (const [key, value] of Object.entries(parsed)) {
-        const entry = value as { protocol?: unknown; recordedAt?: unknown } | null;
-        if (entry?.protocol === "paseo" && typeof entry.recordedAt === "number") {
-          clean[key] = { protocol: "paseo", recordedAt: entry.recordedAt };
-        }
-      }
-      return clean;
-    } catch {
-      return {};
-    }
-  };
-  return {
-    get: (hostKey) => load()[hostKey],
-    set(hostKey, hint) {
-      const entries = load();
-      delete entries[hostKey];
-      if (hint) entries[hostKey] = hint;
-      const keys = Object.keys(entries);
-      for (const key of keys.slice(0, Math.max(0, keys.length - PROTOCOL_HINT_LIMIT))) {
-        delete entries[key];
-      }
-      try {
-        mkdirSync(path.dirname(filePath), { recursive: true });
-        writeFileSync(filePath, JSON.stringify(entries), { mode: 0o600 });
-      } catch {
-        // The hint is an optimization; losing it only costs one extra attempt.
-      }
-    },
-  };
-}
-
-/**
- * Opens an owner channel. Tries Amble endpoint protocol v2 first (every updated and previous-release
- * Amble host admits it); a host that only speaks the earlier secure channel answers with the
- * E2EE_UPDATE_REQUIRED close, and the connection is retried once on a fresh socket with the
- * default (Noise offered, legacy v1 fallback) handshake. Both attempts pin the same host key
- * and neither lowers any authentication check (ADR-0123).
- *
- * After such a retry succeeds, the host is remembered on this device as earlier-channel-only for a day, so
- * the next connection skips the v2 attempt. If the remembered handshake is refused with
- * E2EE_UPDATE_REQUIRED (the host was replaced by a previous-release Amble host), the hint is
- * dropped and v2 is tried; an absent, stale or unreadable hint always means v2 first.
+ * Opens an owner channel with the default secure handshake, which every current host answers. A
+ * previous-release host that only speaks endpoint protocol v2 answers that it needs an update, and
+ * the connection is then retried once on a fresh socket with v2. Both attempts pin the same host key.
  */
 export async function openPinnedEncryptedChannel(
   offer: { serverId: string; daemonPublicKeyB64: string },
   url: string,
   signal?: AbortSignal,
-  options?: { localAddress?: string; protocolHints?: ProtocolHintStore },
+  options?: { localAddress?: string },
 ) {
-  const hints = options?.protocolHints ?? defaultProtocolHints;
-  const hostKey = `${offer.serverId}:${offer.daemonPublicKeyB64}`;
-  const hint = hints.get(hostKey);
-  const hinted =
-    hint?.protocol === "paseo" &&
-    Number.isFinite(hint.recordedAt) &&
-    Date.now() - hint.recordedAt >= 0 &&
-    Date.now() - hint.recordedAt < PROTOCOL_HINT_TTL_MS;
-  // COMPAT(ambleV2Retirement): after 2026-12-25 the retired protocol is never attempted. A
-  // v2-only host answers the Noise hello with 4004 E2EE_UPDATE_REQUIRED, which is the update
-  // prompt its own client expects.
-  const attempts: Array<"amble-v2" | undefined> = ambleV2RetiredAt()
-    ? [undefined]
-    : hinted
-      ? [undefined, "amble-v2"]
-      : ["amble-v2", undefined];
-  let lastError: unknown;
-  for (const [index, protocol] of attempts.entries()) {
+  try {
+    return await openPinnedEncryptedChannelOnce(offer, url, signal, options, undefined);
+  } catch (error) {
+    // COMPAT(ambleV2Retirement): after 2026-12-25 the retired protocol is never attempted.
+    if (!isUpdateRequired(error) || ambleV2RetiredAt()) throw error;
     signal?.throwIfAborted();
-    try {
-      const channel = await openPinnedEncryptedChannelOnce(offer, url, signal, options, protocol);
-      if (protocol === undefined && index === 1) {
-        hints.set(hostKey, { protocol: "paseo", recordedAt: Date.now() });
-      } else if (protocol === "amble-v2" && hint) {
-        hints.set(hostKey, undefined);
-      }
-      return channel;
-    } catch (error) {
-      if (!(error instanceof Error) || error.message !== "E2EE_UPDATE_REQUIRED") throw error;
-      lastError = error;
-    }
+    return openPinnedEncryptedChannelOnce(offer, url, signal, options, "amble-v2");
   }
-  throw lastError;
+}
+function isUpdateRequired(error: unknown): boolean {
+  return error instanceof Error && error.message === "E2EE_UPDATE_REQUIRED";
+}
+/** The reply a v2-only host sends inside the connection; a relay may replace its close code. */
+function isUpdateRequiredReply(text: string): boolean {
+  if (text.length > 200) return false;
+  try {
+    const reply = JSON.parse(text) as { type?: unknown; code?: unknown } | null;
+    return reply?.type === "e2ee_error" && reply.code === "E2EE_UPDATE_REQUIRED";
+  } catch {
+    return false;
+  }
 }
 async function openPinnedEncryptedChannelOnce(
   offer: { serverId: string; daemonPublicKeyB64: string },
@@ -172,12 +79,24 @@ async function openPinnedEncryptedChannelOnce(
     onclose: null,
     onerror: null,
   };
-  socket.on("message", (data, binary) =>
-    transport.onmessage?.({
+  let ready: () => void = () => {};
+  let failed: (error: Error) => void = () => {};
+  const authenticated = new Promise<void>((resolve, reject) => {
+    ready = resolve;
+    failed = reject;
+  });
+  void authenticated.catch(() => {});
+  socket.on("message", (data, binary) => {
+    if (!peerProtocol && !binary && isUpdateRequiredReply(data.toString())) {
+      failed(new Error("E2EE_UPDATE_REQUIRED"));
+      socket.close();
+      return;
+    }
+    void transport.onmessage?.({
       data: binary ? Uint8Array.from(data as Buffer).buffer : data.toString(),
       isBinary: binary,
-    }),
-  );
+    });
+  });
   socket.on("close", (code, reason) => transport.onclose?.(code, reason.toString()));
   socket.on("error", (error) => transport.onerror?.(error));
   const abort = () => socket.terminate();
@@ -193,13 +112,6 @@ async function openPinnedEncryptedChannelOnce(
     socket.once("close", () => reject(new Error("PREVIEW_DISCONNECTED")));
   });
   signal?.throwIfAborted();
-  let ready: () => void = () => {};
-  let failed: (error: Error) => void = () => {};
-  const authenticated = new Promise<void>((resolve, reject) => {
-    ready = resolve;
-    failed = reject;
-  });
-  void authenticated.catch(() => {});
   const channel = await openClientSecureChannel(transport, {
     daemonPublicKeyB64: offer.daemonPublicKeyB64,
     ...(peerProtocol ? { peerProtocol } : {}),

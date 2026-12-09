@@ -12,7 +12,11 @@ import {
   resolveConfigFromPersisted,
   getMainListenAddress,
 } from "@getpaseo/server/configuration";
-import { connectToDaemon, buildDaemonConnectionCommandError } from "../../utils/client.js";
+import {
+  connectToDaemon,
+  defaultConnectTimeout,
+  buildDaemonConnectionCommandError,
+} from "../../utils/client.js";
 import { withOutput, toCommandError, type CommandOptions } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";
 import { describeDaemonTarget, type DaemonTarget } from "../../utils/daemon-target.js";
@@ -68,6 +72,7 @@ async function probeDaemonStatus(
   instance: Awaited<ReturnType<typeof readDaemonInstance>>,
   local: Record<string, unknown>,
 ) {
+  const timeout = defaultConnectTimeout(target, STATUS_TIMEOUT_MS);
   let connectedDaemon = "unreachable";
   let note: string | undefined;
   let statusDetails: "available" | "starting_or_busy" | "unavailable" = "unavailable";
@@ -77,7 +82,7 @@ async function probeDaemonStatus(
     client = await connectToDaemon({
       target,
       instance: instance ?? undefined,
-      timeout: STATUS_TIMEOUT_MS,
+      timeout,
     });
   } catch (error) {
     const failure = buildDaemonConnectionCommandError({ target, error });
@@ -90,12 +95,10 @@ async function probeDaemonStatus(
   if (!client) return { connectedDaemon, statusDetails, note };
   try {
     let requestError: unknown;
-    const status = await client
-      .getDaemonStatus({ timeout: STATUS_TIMEOUT_MS })
-      .catch((error: unknown) => {
-        requestError = error;
-        return null;
-      });
+    const status = await client.getDaemonStatus({ timeout }).catch((error: unknown) => {
+      requestError = error;
+      return null;
+    });
     // Recheck even when the RPC times out before combining local and live observations.
     const current = target.kind === "instance" ? await readDaemonInstance(target.home) : null;
     if (instance && (!current || !isSameDaemonInstance(instance, current)))

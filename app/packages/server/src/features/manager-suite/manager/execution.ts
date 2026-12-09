@@ -1096,7 +1096,9 @@ export class ManagerExecutionController {
       !row.inspection?.conversation
     )
       return;
-    const guard = this.remoteGuards.get(record.id);
+    // A finished producer's receipt is bound by its witness; like other finished terminals it
+    // keeps the identity guard but not the capture age.
+    const guard = this.remoteTerminalGuards.get(record.id) ?? this.remoteGuards.get(record.id);
     if (!guard) return;
     guard();
     return { stepId, inspection: row.inspection, witness: row.witness };

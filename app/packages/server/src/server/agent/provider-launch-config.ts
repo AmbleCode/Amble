@@ -3,6 +3,7 @@ import { isAbsolute } from "node:path";
 import {
   executableExists,
   findExecutable,
+  findInstalledExecutable,
 } from "../../executable-resolution/executable-resolution.js";
 import {
   createExternalProcessEnv,
@@ -50,6 +51,25 @@ export interface ResolvedProviderLaunch {
 export interface ProviderLaunchAvailability {
   available: boolean;
   resolvedPath: string | null;
+}
+
+export class DefaultProviderExecutableNotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DefaultProviderExecutableNotFoundError";
+  }
+}
+
+export async function defaultProviderExecutableError(
+  command: string,
+  notFoundMessage: string,
+  findAdditionalInstalledExecutable?: () => Promise<string | null>,
+): Promise<Error> {
+  const installedPath =
+    (await findInstalledExecutable(command)) ?? (await findAdditionalInstalledExecutable?.());
+  return installedPath
+    ? new Error(`Command '${command}' was found but could not start`)
+    : new DefaultProviderExecutableNotFoundError(notFoundMessage);
 }
 
 export interface ProviderLaunchDefault {

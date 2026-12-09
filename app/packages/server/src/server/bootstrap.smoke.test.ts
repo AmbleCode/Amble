@@ -13,7 +13,7 @@ import path from "node:path";
 import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { WebSocket } from "ws";
+import { WebSocket, WebSocketServer } from "ws";
 
 import { createPaseoDaemon, parseListenString, type PaseoDaemonConfig } from "./bootstrap.js";
 import { hashDaemonPassword } from "./auth.js";
@@ -436,6 +436,29 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       const payload = await response.json();
       expect(payload.status).toBe("ok");
       expect(typeof payload.timestamp).toBe("string");
+    } finally {
+      await daemonHandle.close();
+    }
+  });
+
+  test("grants credentialed CORS only to an exact allowed origin", async () => {
+    const daemonHandle = await createTestPaseoDaemon({
+      corsAllowedOrigins: ["*", "https://app.example.test"],
+    });
+    try {
+      const url = `http://127.0.0.1:${daemonHandle.port}/api/health`;
+      const allowed = await fetch(url, { headers: { Origin: "https://app.example.test" } });
+      expect(allowed.headers.get("access-control-allow-origin")).toBe("https://app.example.test");
+      expect(allowed.headers.get("access-control-allow-credentials")).toBe("true");
+      for (const origin of [
+        "https://app.example.test.attacker.example",
+        "https://unlisted.example",
+        "*",
+      ]) {
+        const response = await fetch(url, { headers: { Origin: origin } });
+        expect(response.headers.get("access-control-allow-origin")).toBeNull();
+        expect(response.headers.get("access-control-allow-credentials")).toBeNull();
+      }
     } finally {
       await daemonHandle.close();
     }
@@ -1059,6 +1082,88 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
+  test("a service's local address serves its pages and WebSockets, including one on /ws", async () => {
+    const pages = http.createServer((request, response) => response.end(`page:${request.url}`));
+    const service = new WebSocketServer({ server: pages });
+    await new Promise<void>((resolve) => pages.listen(0, "127.0.0.1", resolve));
+    const servicePort = (pages.address() as { port: number }).port;
+    service.on("connection", (socket, request) => socket.send(`service:${request.url}`));
+    const daemonHandle = await createTestPaseoDaemon();
+    try {
+      daemonHandle.daemon.serviceProxy.registerRoute({
+        hostname: "dev--repo.localhost",
+        port: servicePort,
+        workspaceId: "ws-1",
+        projectSlug: "repo",
+        scriptName: "dev",
+      });
+      const host = `dev--repo.localhost:${daemonHandle.port}`;
+      for (const requestPath of ["/", "/src/main.js"]) {
+        const response = await httpGetWithHost(daemonHandle.port, host, requestPath);
+        expect(await response.text()).toBe(`page:${requestPath}`);
+      }
+      // Dev servers pick their own live-reload path; one of them is the daemon's own `/ws`.
+      for (const requestPath of ["/?token=abc", "/ws"]) {
+        const client = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}${requestPath}`, {
+          headers: { host },
+        });
+        try {
+          const [message] = await once(client, "message");
+          expect(String(message)).toBe(`service:${requestPath}`);
+        } finally {
+          client.close();
+        }
+      }
+    } finally {
+      await daemonHandle.close();
+      for (const socket of service.clients) socket.terminate();
+      service.close();
+      pages.closeAllConnections();
+      await new Promise((resolve) => pages.close(resolve));
+    }
+  });
+
+  test("public tunnels follow the daemon destination rule", async () => {
+    const daemonHandle = await createTestPaseoDaemon();
+    const opened: number[] = [];
+    try {
+      const { tunnelManager } = daemonHandle.daemon;
+      tunnelManager.registerProvider({
+        id: "fake",
+        label: "Fake",
+        pluginId: "fake",
+        status: async () => ({ status: "available" }),
+        open: (_id, target) => {
+          opened.push(target.port);
+          return { close: async () => undefined };
+        },
+      });
+      const lanAddresses = Object.values(os.networkInterfaces())
+        .flatMap((entries) => entries ?? [])
+        .filter((entry) => entry.family === "IPv4")
+        .map((entry) => entry.address);
+      for (const host of ["127.0.0.1", "localhost", ...lanAddresses]) {
+        await expect(
+          tunnelManager.expose({
+            providerId: "fake",
+            host,
+            port: daemonHandle.port,
+            waitForReady: false,
+          }),
+        ).rejects.toMatchObject({ code: "invalid_target" });
+      }
+      await tunnelManager.expose({
+        providerId: "fake",
+        host: "127.0.0.1",
+        port: 3000,
+        waitForReady: false,
+      });
+      expect(opened).toEqual([3000]);
+    } finally {
+      await daemonHandle.close();
+    }
+  });
+
   test("daemon websocket still upgrades when service proxy upgrade handler is mounted", async () => {
     const daemonHandle = await createTestPaseoDaemon();
     const ws = new WebSocket(`ws://127.0.0.1:${daemonHandle.port}/ws`);
@@ -1075,7 +1180,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("rejects cross-origin .localhost subdomain and sibling 127.x.y.z origins on /ws and HTTP CORS", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
+    // A fixed port puts this host's own origins on the exact CORS list.
+    const daemonHandle = await createTestPaseoDaemon({ listenPort: await findFreePort() });
     const { port } = daemonHandle;
     const wsUrl = `ws://127.0.0.1:${port}/ws`;
     try {
@@ -1091,7 +1197,9 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
         }
       }
 
-      // Canonical loopback aliases and exact same-origin requests remain allowed.
+      // WebSocket upgrades accept canonical loopback aliases and exact same-origin requests.
+      // HTTP CORS headers go only to an exactly listed origin.
+      const listedOrigins = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
       const allowedCases = [
         { host: `localhost:${port}`, origin: `http://127.0.0.1:${port}` },
         { host: `127.0.0.1:${port}`, origin: `http://localhost:${port}` },
@@ -1106,7 +1214,11 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
         const corsRes = await httpGetWithHost(port, host, "/api/health", { Origin: origin });
         expect(corsRes.status).toBe(200);
-        expect(corsRes.headers.get("access-control-allow-origin")).toBe(origin);
+        const listed = listedOrigins.has(origin);
+        expect(corsRes.headers.get("access-control-allow-origin")).toBe(listed ? origin : null);
+        expect(corsRes.headers.get("access-control-allow-credentials")).toBe(
+          listed ? "true" : null,
+        );
       }
     } finally {
       await daemonHandle.close();

@@ -1,8 +1,11 @@
-import { MAX_COOLDOWN_MS } from "../../routing/amble-routing/usage-store.js";
+import { MAX_COOLDOWN_MS, MAX_MONTHLY_RESET_MS } from "../../routing/amble-routing/usage-store.js";
 
 /** Two readings of one window whose ends differ by no more than this are the same window. */
 export const SAME_WINDOW_TOLERANCE_MS = 60_000;
-/** A reset further ahead than routing's longest cooldown is not believed. */
+/**
+ * A reset further ahead than routing's longest cooldown is not believed, except for a monthly
+ * window, which is believed for up to a month.
+ */
 export const MAX_RESET_AHEAD_MS = MAX_COOLDOWN_MS;
 
 export type UsageResetSource = "provider-error" | "live-window" | "usage-source";
@@ -81,6 +84,7 @@ export function reconcileReset(
 const NAMED_WINDOWS: readonly [RegExp, string][] = [
   [/\b(?:5|five)[- ]hour\b|\bsession (?:usage )?limit\b/i, "five_hour"],
   [/\bweekly\b|\b(?:7|seven)[- ]day\b/i, "weekly"],
+  [/\bmonthly\b/i, "monthly"],
 ];
 
 /** The window a limit failure blames, in the usage sources' window ids. */
@@ -116,7 +120,7 @@ export class UsageResetResolver {
     let held = this.live.get(connectionId);
     for (const window of windows) {
       const usedPct = finitePct(window.usedPct);
-      const observed = this.believable(parseInstant(window.resetsAt));
+      const observed = this.believable(parseInstant(window.resetsAt), window);
       const previous = held?.get(window.id);
       if (observed === undefined) {
         // Usage moved but the reading carries no end: keep the end already known.
@@ -130,7 +134,7 @@ export class UsageResetResolver {
       const runsOutAt = parseInstant(window.runsOutAt);
       held ??= new Map();
       held.set(window.id, {
-        resetsAt: reconcileReset(this.current(previous)?.resetsAt, observed).resetsAt,
+        resetsAt: reconcileReset(this.current(window.id, previous)?.resetsAt, observed).resetsAt,
         observedAt: this.now(),
         ...(usedPct !== undefined ? { usedPct } : {}),
         ...(typeof duration === "number" && Number.isFinite(duration) && duration > 0
@@ -152,7 +156,7 @@ export class UsageResetResolver {
 
   liveUsage(connectionId: string): LiveConnectionUsage | null {
     const windows = [...(this.live.get(connectionId) ?? [])].flatMap(([id, window]) => {
-      const current = this.current(window);
+      const current = this.current(id, window);
       return current ? [{ id, ...current }] : [];
     });
     const chosen = this.pick(windows, undefined);
@@ -171,12 +175,12 @@ export class UsageResetResolver {
   /** Null when none of the three readings has a believable time ahead. */
   async resolve(input: ResolveUsageResetInput): Promise<ResolvedUsageReset | null> {
     const named = input.failure ? failureWindow(input.failure.message) : undefined;
-    const hinted = this.believable(input.failure?.resetsAt);
+    const hinted = this.believable(input.failure?.resetsAt, named ? { id: named } : undefined);
     if (hinted !== undefined)
       return { resetsAt: hinted, source: "provider-error", ...(named ? { window: named } : {}) };
     const live = this.pick(
       [...(this.live.get(input.connectionId) ?? [])].flatMap(([id, window]) => {
-        const current = this.current(window);
+        const current = this.current(id, window);
         return current ? [{ id, ...current }] : [];
       }),
       named,
@@ -194,7 +198,7 @@ export class UsageResetResolver {
     }
     const fromSource = this.pick(
       (reported ?? []).flatMap((window) => {
-        const resetsAt = this.believable(parseInstant(window.resetsAt));
+        const resetsAt = this.believable(parseInstant(window.resetsAt), window);
         if (resetsAt === undefined) return [];
         const usedPct = finitePct(window.usedPct);
         return [{ id: window.id, resetsAt, ...(usedPct !== undefined ? { usedPct } : {}) }];
@@ -236,15 +240,26 @@ export class UsageResetResolver {
   }
 
   /** A held window whose end already passed has reset: it no longer says anything. */
-  private current(window: HeldWindow | undefined): HeldWindow | undefined {
-    return window && this.believable(window.resetsAt) !== undefined ? window : undefined;
+  private current(id: string, window: HeldWindow | undefined): HeldWindow | undefined {
+    if (!window) return undefined;
+    const length = { id, durationSeconds: window.durationSeconds };
+    return this.believable(window.resetsAt, length) !== undefined ? window : undefined;
   }
 
-  private believable(at: number | undefined): number | undefined {
+  private believable(
+    at: number | undefined,
+    window?: Pick<UsageWindowReading, "id" | "durationSeconds">,
+  ): number | undefined {
     if (at === undefined || !Number.isFinite(at)) return undefined;
     const now = this.now();
-    return at > now && at <= now + MAX_RESET_AHEAD_MS ? at : undefined;
+    const ahead = window && isMonthly(window) ? MAX_MONTHLY_RESET_MS : MAX_RESET_AHEAD_MS;
+    return at > now && at <= now + ahead ? at : undefined;
   }
+}
+
+/** A window named for a month, or reported as longer than routing's longest cooldown. */
+function isMonthly(window: Pick<UsageWindowReading, "id" | "durationSeconds">): boolean {
+  return /month/i.test(window.id) || (window.durationSeconds ?? 0) * 1_000 > MAX_COOLDOWN_MS;
 }
 
 /**

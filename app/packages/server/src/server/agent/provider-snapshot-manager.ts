@@ -264,6 +264,8 @@ interface ProviderSnapshotProviderOptions {
 }
 
 export interface ResolveProviderCreateConfigOptions {
+  /** Host-only mode selection using the same catalogue that validates creation. */
+  selectMode?: (modes: readonly AgentMode[]) => string | undefined;
   cwd?: string | null;
   provider: AgentProvider;
   requestedMode: string | undefined;
@@ -1052,7 +1054,7 @@ export class ProviderSnapshotManager {
     const parent = input.parent ? this.resolveParent(input.parent) : null;
     return definition.resolveCreateConfig({
       provider: input.provider,
-      requestedMode: input.requestedMode,
+      requestedMode: input.selectMode ? input.selectMode(entry.modes ?? []) : input.requestedMode,
       providerOptions: input.providerOptions,
       parent,
       unattended: input.unattended || parent?.isUnattended === true,

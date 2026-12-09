@@ -9,6 +9,8 @@ import { applyDirectEdits } from "../../../../../../extensions/amble-design/shar
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 /**
  * Amble Design gap batch (breakpoints, direct edits, token export, variants, PPTX, accessibility)
  * against the real sandboxed preview iframe. The fixture keeps designs in memory and answers the
@@ -179,6 +181,7 @@ async function mount(options: { dark: boolean; compact?: boolean; width?: number
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />

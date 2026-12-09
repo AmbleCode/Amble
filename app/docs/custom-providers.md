@@ -1,7 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
-Amble (formerly Amble) is the current product name.
-
 # Custom Provider Configuration
 
 Amble supports configuring custom agent providers through `config.json` (located at `$AMBLE_HOME/config.json`, typically `~/.amble/config.json`). You can extend built-in providers with different API backends, add ACP-compatible agents, set custom binaries, disable providers, and create multiple profiles for the same underlying provider.
@@ -61,7 +59,7 @@ base provider's options unless it sets its own options record.
 }
 ```
 
-See the [SDK provider options guide](../public-docs/sdk/provider-options.md) for
+See the SDK provider options guide for
 per-agent examples and provider-specific keys.
 
 ---

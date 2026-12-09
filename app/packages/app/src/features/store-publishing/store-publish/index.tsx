@@ -14,7 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -43,7 +43,7 @@ import {
   type ComboboxOption,
   type ComboboxProps,
 } from "@/components/ui/combobox";
-import { PressHighlight } from "@/components/ui/press-highlight";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -443,7 +443,7 @@ function SearchableBranchSelect({
   );
   return (
     <View ref={anchorRef} collapsable={false} style={styles.branchAnchor}>
-      <PressHighlight
+      <Pressable
         disabled={disabled}
         onPress={handleOpen}
         accessibilityRole="button"
@@ -456,7 +456,7 @@ function SearchableBranchSelect({
           {branch ?? t("storePublish.branch.choose")}
         </Text>
         <ThemedChevronDown size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
-      </PressHighlight>
+      </Pressable>
       <Combobox
         options={options}
         value={branch ?? ""}

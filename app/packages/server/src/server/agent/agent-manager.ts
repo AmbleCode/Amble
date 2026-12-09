@@ -289,6 +289,7 @@ import { parseAgentMessage, projectAgentMessages } from "./agent-messages/index.
 import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
 import { stripInternalPaseoMcpServer, withRuntimePaseoMcpServer } from "./runtime-mcp-config.js";
 import { createOpeningAgentDiscovery } from "../../features/agent-tools/agent-mcp-auth/index.js";
+import { DefaultProviderExecutableNotFoundError } from "./provider-launch-config.js";
 import {
   AMBLE_MCP_SERVER_NAME,
   isAmbleMcpServerName,
@@ -2278,22 +2279,61 @@ export class AgentManager {
   /**
    * Reopens an idle agent whose plugin attachment changed in a way the running provider session cannot pick up:
    * env, instructions, MCP servers, or tool definitions. A plugin change that leaves the agent's launch as it was
-   * keeps the session, with its background work and subagents.
+   * keeps the session, with its background work and subagents. A changed launch waits until that work ends.
    */
   async reloadStalePluginSession(agentId: string): Promise<void> {
     if (!(await this.needsPluginSessionReload(agentId))) return;
     await this.trackAgentRegistrationOperation(
       this.runLifecycleMutation(agentId, async () => {
         if (!(await this.needsPluginSessionReload(agentId))) return;
+        const session = this.getAgent(agentId)?.session;
+        if (!session || !(await this.canStopPluginSession(agentId, session))) return;
+        if (this.getAgent(agentId)?.session !== session || !this.isPluginSessionIdle(agentId)) {
+          return;
+        }
         await this.reloadSession(agentId);
       }),
     );
   }
 
+  private async canStopPluginSession(agentId: string, session: AgentSession): Promise<boolean> {
+    if (!session.canStopRuntime) return true;
+    try {
+      return await withTimeout(
+        session.canStopRuntime(),
+        10_000,
+        `Runtime safety probe timed out for ${agentId}`,
+      );
+    } catch (error) {
+      this.logger.debug(
+        { agentId, err: error },
+        "Could not confirm runtime safety for plugin reopen",
+      );
+      return false;
+    }
+  }
+
   private async needsPluginSessionReload(agentId: string): Promise<boolean> {
     const agent = this.getAgent(agentId);
     if (!agent || agent.lifecycle === "closed" || this.hasInFlightRun(agentId)) return false;
-    return (await this.refreshPluginTools(agentId)).stale;
+    return (await this.refreshPluginTools(agentId)).stale && this.isPluginSessionIdle(agentId);
+  }
+
+  private isPluginSessionIdle(agentId: string): boolean {
+    const agent = this.getAgent(agentId);
+    if (!agent || agent.lifecycle === "closed" || this.hasInFlightRun(agentId)) return false;
+    const backgroundWorkItemCount = this.backgroundWork
+      .list(agentId)
+      .filter((item) => !isDaemonBackgroundWorkItem(item)).length;
+    const runningSubagentCount = this.runningProviderSubagents.get(agentId)?.size ?? 0;
+    if (backgroundWorkItemCount === 0 && runningSubagentCount === 0) return true;
+    // Reopening closes the provider process, and its shells, monitors and subagents with it. The session stays stale,
+    // so the first idle prompt after that work ends reopens it. Daemon-owned items (heartbeats) outlive the session.
+    this.logger.info(
+      { agentId, backgroundWorkItemCount, runningSubagentCount },
+      "Deferring stale plugin session reopen while background work is active",
+    );
+    return false;
   }
 
   getPluginTools(agentId: string): readonly AttachedAgentTool[] {
@@ -2788,6 +2828,10 @@ export class AgentManager {
           };
         } catch (error) {
           cancellation.abort(error);
+          // Some providers read history without a CLI, so only skip when listing needs one.
+          if (error instanceof DefaultProviderExecutableNotFoundError) {
+            return { sessions: [], error: null };
+          }
           this.logger.warn(
             { err: error, provider },
             "Failed to list importable sessions for provider",
@@ -4883,7 +4927,8 @@ export class AgentManager {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: PersonSwitchOptions,
+    admission?: PersonSwitchOptions &
+      Pick<AgentReloadOptions, "routingEntryBlocked">,
   ): Promise<void> {
     return this.accountSwitch.continueOnRouting(agentId, start, admission);
   }
@@ -4902,6 +4947,10 @@ export class AgentManager {
 
   async leaveRouting(agentId: string): Promise<void> {
     return this.accountSwitch.leaveRouting(agentId);
+  }
+
+  getRoutingModeCeiling(agentId: string): number | undefined {
+    return this.accountSwitch.getRoutingModeCeiling(agentId);
   }
 
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
@@ -5035,6 +5084,8 @@ export class AgentManager {
       hasInFlightRun: (agentId) => manager.hasInFlightRun(agentId),
       hydrateTimelineFromProvider: (agentId) => manager.hydrateTimelineFromProvider(agentId),
       recordTimeline: (agentId, item, options) => manager.recordTimeline(agentId, item, options),
+      mayApplyOwnedRoutingEntry: (agent) =>
+        !agent.owner && !manager.workspaceShare?.isShared(agent.id),
       reloadAgentSession: (agentId, overrides, options) =>
         manager.reloadAgentSession(agentId, overrides, options),
       requireAgent: (id) => manager.requireAgent(id),
@@ -5051,8 +5102,8 @@ export class AgentManager {
         manager.streamAgentTurn(agentId, prompt, options, continuation, promptStart),
       stripSteerOptions,
       trackBackgroundTask: (task) => manager.trackBackgroundTask(task),
-      continueAgent: async (agentId, prompt) => {
-        await manager.runAgent(agentId, prompt);
+      continueAgent: async (agentId, prompt, options) => {
+        await manager.runAgent(agentId, prompt, options);
       },
       updateLabels: (agentId, update) => manager.updateLabels(agentId, update),
       writeLabels: (agentId, patch) => manager.writeLabels(agentId, patch),
@@ -5889,20 +5940,26 @@ export class AgentManager {
   async chooseAgentModel(
     agentId: string,
     modelId: string | null,
-    options?: { expectedProvider?: AgentProvider },
+    options?: { expectedProvider?: AgentProvider; resumeCutOffTurn?: AgentRunOptions },
   ): Promise<void> {
+    const { resumeCutOffTurn, ...mutation } = options ?? {};
     const before = this.getAgent(agentId);
     const previous = before?.runtimeInfo?.model ?? before?.config.model ?? null;
-    const resume =
-      Boolean(modelId) && modelId !== previous && (await this.accountSwitch.wasCutOff(agentId));
-    await this.setAgentModel(agentId, modelId, options);
-    if (!resume) return;
-    await this.appendTimelineItem(agentId, {
-      type: "notification",
-      level: "info",
-      message: "Model changed. Picking up the interrupted work.",
-    });
-    this.accountSwitch.continueCutOffTurn(agentId);
+    const changed = Boolean(modelId) && modelId !== previous;
+    await this.accountSwitch.moveThenCarryOn(
+      agentId,
+      changed ? resumeCutOffTurn : undefined,
+      async (cutOff) => {
+        await this.setAgentModel(agentId, modelId, mutation);
+        if (!cutOff) return false;
+        await this.appendTimelineItem(agentId, {
+          type: "notification",
+          level: "info",
+          message: "Model changed. Picking up the interrupted work.",
+        });
+        return true;
+      },
+    );
   }
 
   async setAgentThinkingOption(
@@ -6601,7 +6658,8 @@ export class AgentManager {
       return;
     }
 
-    await this.writeStoredMetadata(agentId, updates);
+    const record = await this.writeStoredMetadata(agentId, updates);
+    if (!record.internal) this.dispatchStoredAgentState(record);
   }
 
   private async runLifecycleMutation<T>(agentId: string, mutation: () => Promise<T>): Promise<T> {
@@ -9845,8 +9903,15 @@ export class AgentManager {
     turnId: string | undefined,
     options?: AgentRunOptions,
   ): void {
+    const previousRoutingBlock =
+      agent.restartRecovery?.turnId === turnId
+        ? agent.restartRecovery?.routingEntryBlocked
+        : undefined;
+    const routingEntryBlocked =
+      previousRoutingBlock === true ? true : (options?.routingEntryBlocked ?? previousRoutingBlock);
     agent.restartRecovery = {
       turnId,
+      ...(routingEntryBlocked !== undefined ? { routingEntryBlocked } : {}),
       clientMessageId: options?.clientMessageId,
       principalId: options?.restartPrincipalId ?? agent.restartRecovery?.principalId,
       requiresLiveSession:

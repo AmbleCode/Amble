@@ -201,6 +201,17 @@ function isThisComputer(ip: string): boolean {
   return ipv6.subarray(0, 15).every((byte) => byte === 0) && ipv6[15]! <= 1;
 }
 
+/** One spelling per address: IPv4-mapped IPv6 reads as its IPv4 address. */
+function addressKey(ip: string): string | null {
+  const unbracketed = stripIpv6Brackets(ip.trim());
+  const ipv4 = parseIpv4Bytes(unbracketed);
+  if (ipv4) return ipv4.join(".");
+  const ipv6 = parseIpv6Bytes(unbracketed);
+  if (!ipv6) return null;
+  if (bytesMatchPrefix(ipv6, IPV4_MAPPED_IPV6_PREFIX)) return ipv6.subarray(12).join(".");
+  return ipv6.join(":");
+}
+
 /**
  * Amble: a routed browser tab may open the computer's development servers but never the daemon's
  * own API, which trusts some loopback callers. 6767 is where a foundation or older Amble daemon listens.
@@ -209,9 +220,13 @@ function reachesDaemon(
   addresses: readonly ResolvedAddress[],
   port: number,
   extraPorts: readonly number[],
+  ownAddresses: readonly string[],
 ): boolean {
   if (![DEFAULT_DAEMON_PORT, 6767, ...extraPorts].includes(port)) return false;
-  return addresses.some((entry) => isThisComputer(entry.address));
+  const own = new Set(ownAddresses.map(addressKey));
+  return addresses.some(
+    (entry) => isThisComputer(entry.address) || own.has(addressKey(entry.address)),
+  );
 }
 
 const daemonDenied: TunnelDestinationResolution = {
@@ -225,6 +240,7 @@ export async function resolveAndValidateTunnelDestination(
   port: number,
   resolveHost: HostResolver = defaultHostResolver,
   protectedLoopbackPorts: readonly number[] = [],
+  ownAddresses: readonly string[] = [],
 ): Promise<TunnelDestinationResolution> {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     return { ok: false, code: "invalid_destination", message: `Invalid destination port: ${port}` };
@@ -246,7 +262,7 @@ export async function resolveAndValidateTunnelDestination(
       };
     }
     const literal: ResolvedAddress[] = [{ address: unbracketed, family: ipVersion }];
-    if (reachesDaemon(literal, port, protectedLoopbackPorts)) return daemonDenied;
+    if (reachesDaemon(literal, port, protectedLoopbackPorts, ownAddresses)) return daemonDenied;
     return { ok: true, addresses: literal, port };
   }
 
@@ -275,6 +291,8 @@ export async function resolveAndValidateTunnelDestination(
     }
   }
 
-  if (reachesDaemon(resolved.addresses, port, protectedLoopbackPorts)) return daemonDenied;
+  if (reachesDaemon(resolved.addresses, port, protectedLoopbackPorts, ownAddresses)) {
+    return daemonDenied;
+  }
   return { ok: true, addresses: resolved.addresses, port };
 }

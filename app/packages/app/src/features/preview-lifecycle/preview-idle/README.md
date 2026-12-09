@@ -2,7 +2,7 @@
 
 ## Configurable policy (October 17 source candidate)
 
-General > Preview edits the selected computer through the existing authorized
+Settings > Performance edits the selected computer through the existing authorized
 daemon configuration owner. LAN and Relay each offer 5, 10, 15, 20, 25, 30 and
 45 minutes; 1, 2, 3, 4 and 5 hours; Never. Defaults remain two hours on LAN and
 thirty minutes on Relay. `settings.tsx` owns these controls; `host-policy.tsx`
@@ -22,7 +22,7 @@ capability retain their existing viewing policy; this candidate does not migrate
 them, reset their pairing or claim that Never works on that route.
 
 This is source-only, with all affected qualification pending. See the
-[settings contract and retention record](../../../../../../docs/implementation/preview-idle-settings-20261017.md).
+settings contract and retention record.
 The following describes the retained default behavior.
 
 A Local/direct preview closes after two hours without interaction; Relay retains
@@ -64,4 +64,4 @@ stop has already committed cannot be revived. Invitation, grant, lease, revocati
 native background deadlines remain independent and unchanged. Old providers that
 do not expose route proof remain unknown; no route is inferred from a URL or label.
 
-See the [retention and verification record](../../../../../../docs/implementation/preview-idle-close-20261005.md).
+See the retention and verification record.

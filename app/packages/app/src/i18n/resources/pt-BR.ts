@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -203,6 +204,7 @@ export const ptBR: TranslationResources = {
       addFile: "Enviar arquivo",
       addIssueOrPr: "Adicionar issue ou PR",
       addIssueOrPr_mr: "Adicionar issue ou MR",
+      attachPluginSource: "Anexar {{source}}",
       dropImagesHere: "Solte imagens aqui",
       dropFilesHere: "Solte arquivos aqui",
       openImage: "Abrir anexo de imagem",
@@ -622,6 +624,7 @@ export const ptBR: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["pt-BR"],
       filter: {
         placeholder: "Buscar arquivos",
         clear: "Limpar busca",
@@ -1527,6 +1530,8 @@ export const ptBR: TranslationResources = {
         select: "Selecionar",
         archive: "Arquivar",
         archiveWorkspace: "Arquivar workspace",
+        markAsRead: "Marcar como lido",
+        markAsUnread: "Marcar como não lido",
         hideFromSidebar: "Ocultar da barra lateral",
         archiving: "Arquivando...",
         hiding: "Ocultando...",
@@ -2343,7 +2348,7 @@ export const ptBR: TranslationResources = {
     empty: "Nenhuma alteração para exibir",
   },
   serviceUrl: {
-    title: "Abrir URL do serviço",
+    title: "Abrir link",
     message: "Abrir {{url}}?",
     inPaseo: "No Amble",
     externalBrowser: "Navegador externo",
@@ -2384,6 +2389,9 @@ export const ptBR: TranslationResources = {
     archiveFinishedRetry: "Tentar novamente ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Não foi possível exibir este painel",
+    },
     draft: {
       newAgent: "Novo Agente",
       creatingAgent: "Criando agente",
@@ -2507,6 +2515,11 @@ export const ptBR: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Dispensar",
+    olderRelayDevice: {
+      title: "Um dispositivo precisa ser atualizado",
+      description:
+        "Um dispositivo com uma versão antiga do Amble tentou se conectar pelo relay. Atualize o Amble nesse dispositivo.",
+    },
   },
   contextWindow: {
     noData: "Sem dados de contexto",
@@ -3140,6 +3153,8 @@ export const ptBR: TranslationResources = {
         newTab: "Nova aba",
         closeCurrentTab: "Fechar aba atual",
         jumpToWorkspace: "Ir para workspace",
+        switchRecentWorkspace: "Alternar workspace recente",
+        switchRecentWorkspaceReverse: "Alternar workspace recente (reverso)",
         jumpToTab: "Ir para aba",
         previousWorkspace: "Workspace anterior",
         nextWorkspace: "Próximo workspace",
@@ -3759,6 +3774,18 @@ export const ptBR: TranslationResources = {
         saving: "Salvando...",
         cancel: "Cancelar",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Workspaces recentes",
+    empty: "Nenhum workspace recente",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "alternar",
+      jump: "ir",
+      releaseKey: "Soltar {{modifier}}",
+      switch: "abrir",
+      cancel: "cancelar",
     },
   },
 };

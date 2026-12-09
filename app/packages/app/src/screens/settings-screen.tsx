@@ -21,7 +21,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Buffer } from "buffer";
 import {
   ArrowLeft,
   Settings,
@@ -46,6 +45,7 @@ import {
   Container,
   PanelLeft,
   MessageSquare,
+  MessagesSquare,
   ChevronRight,
   Cpu,
   UserRound,
@@ -74,6 +74,7 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
+import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
 import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
@@ -134,7 +135,7 @@ import {
   renderAmbleHostSection,
 } from "@/features/host-presence/host-settings";
 import { settingsStyles } from "@/styles/settings";
-import { THINKING_TONE_NATIVE_PCM_BASE64 } from "@/utils/thinking-tone.native-pcm";
+import { loadThinkingCue } from "@/voice/thinking-cue";
 import { useVoiceAudioEngineOptional } from "@/contexts/voice-context";
 import {
   LANGUAGE_OPTIONS,
@@ -272,6 +273,12 @@ const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
     Content: SidebarNavSection,
   },
   { id: "chat", labelKey: "settings.sections.chatAndPanes", icon: MessageSquare },
+  {
+    id: "shared-chats",
+    labelKey: "sharedChat.sectionTitle",
+    icon: MessagesSquare,
+    Content: SharedChatsSettingsSection,
+  },
   {
     id: "shortcuts",
     labelKey: "settings.sections.shortcuts",
@@ -1429,7 +1436,15 @@ function SettingsSidebar({
         return <Text style={sidebarStyles.searchResultGlyph}>{"</>"}</Text>;
       }
       if (result.kind === "host") {
-        return <Server size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
+        return (
+          <HostStatusIcon
+            serverId={result.id}
+            size="md"
+            density
+            strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
+            backdrop={layout === "mobile" ? "surface1" : "surfaceSidebar"}
+          />
+        );
       }
       const item =
         result.kind === "app"
@@ -1439,7 +1454,7 @@ function SettingsSidebar({
       const Icon = item.icon;
       return <Icon size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
     },
-    [items, theme.colors.foregroundMuted, rt],
+    [items, layout, theme.colors.foregroundMuted, rt],
   );
 
   const renderAppButtons = (list: typeof items) =>
@@ -1987,16 +2002,10 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
     setPlaybackTestResult(null);
 
     try {
-      const bytes = Buffer.from(THINKING_TONE_NATIVE_PCM_BASE64, "base64");
+      const { source } = await loadThinkingCue();
       await voiceAudioEngine.initialize();
       voiceAudioEngine.stop();
-      await voiceAudioEngine.play({
-        type: "audio/pcm;rate=16000;bits=16",
-        size: bytes.byteLength,
-        async arrayBuffer() {
-          return Uint8Array.from(bytes).buffer;
-        },
-      });
+      await voiceAudioEngine.play(source);
       setPlaybackTestResult(null);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

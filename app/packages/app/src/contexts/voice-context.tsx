@@ -20,6 +20,7 @@ import {
   type VoiceRuntimeSnapshot,
   type VoiceRuntimeTelemetrySnapshot,
 } from "@/voice/voice-runtime";
+import { loadThinkingCue } from "@/voice/thinking-cue";
 
 interface VoiceContextValue extends VoiceRuntimeSnapshot {
   startVoice: (
@@ -156,6 +157,7 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
       deactivateKeepAwake: async (tag) => {
         await deactivateKeepAwake(tag);
       },
+      loadThinkingCue,
     });
 
     engineRef.current = engine;

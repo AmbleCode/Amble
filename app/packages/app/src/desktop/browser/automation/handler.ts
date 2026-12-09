@@ -2,6 +2,11 @@
 import { BROWSER_AUTOMATION_COMMAND_NAMES } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+import {
+  BROWSER_DEVICE_NONE,
+  findBrowserDevicePreset,
+  type BrowserDevicePreset,
+} from "@getpaseo/protocol/browser-automation/device-presets";
 import { getDesktopHost, type DesktopHostBridge } from "@/desktop/host";
 import {
   ensureResidentBrowserWebview as ensureResidentBrowserWebviewDefault,
@@ -18,6 +23,7 @@ import {
   createFixedBrowserViewport,
   createWorkspaceBrowser,
   getBrowserRecord,
+  type BrowserRecord,
   useBrowserStore,
   waitForBrowserHydration,
 } from "@/desktop/browser/store";
@@ -217,6 +223,9 @@ export function mountBrowserAutomationDaemonClientHandler(
         case "list_view_targets":
         case "focus_view":
           return focus;
+        case "emulate_device":
+          // COMPAT(browserDeviceEmulation): added in v0.2.5, remove gate after 2027-12-07.
+          return desktop && info?.features?.browserDeviceEmulation === true;
         default:
           return desktop;
       }
@@ -311,7 +320,15 @@ async function handleBrowserAutomationRequest(params: {
       type: "browser.automation.execute.response",
       payload:
         (await resizeRealProfileTab(request, getHost()?.invoke)) ??
-        resizeBrowserTabForRequest({ request, serverId }),
+        (await resizeBrowserTabForRequest({ request, serverId, browserHost })),
+    });
+    return;
+  }
+
+  if (request.command.command === "emulate_device") {
+    client.sendBrowserAutomationExecuteResponse({
+      type: "browser.automation.execute.response",
+      payload: await emulateDeviceForRequest({ request, serverId, browserHost }),
     });
     return;
   }
@@ -363,11 +380,12 @@ async function handleBrowserAutomationRequest(params: {
   }
 }
 
-function resizeBrowserTabForRequest(params: {
+async function resizeBrowserTabForRequest(params: {
   request: BrowserAutomationExecuteRequest;
   serverId?: string;
-}): BrowserAutomationResponsePayload {
-  const { request, serverId } = params;
+  browserHost: DesktopHostBridge["browser"] | undefined;
+}): Promise<BrowserAutomationResponsePayload> {
+  const { request, serverId, browserHost } = params;
   const command = request.command as Extract<
     BrowserAutomationExecuteRequest["command"],
     { command: "resize" }
@@ -402,9 +420,14 @@ function resizeBrowserTabForRequest(params: {
       message: `No browser tab found for ID: ${browserId}`,
     });
   }
+  const wasEmulating = Boolean(getBrowserRecord(browserId)?.deviceEmulationId);
   useBrowserStore
     .getState()
     .setBrowserViewport(browserId, createFixedBrowserViewport(dimensions.width, dimensions.height));
+  // A size-only resize ends device emulation so the page does not keep a phone identity.
+  if (wasEmulating) {
+    await applyDeviceEmulation(browserHost, browserId, null, dimensions.width, dimensions.height);
+  }
 
   return {
     requestId: request.requestId,
@@ -416,6 +439,98 @@ function resizeBrowserTabForRequest(params: {
       height: dimensions.height,
     },
   };
+}
+
+async function applyDeviceEmulation(
+  browserHost: DesktopHostBridge["browser"] | undefined,
+  browserId: string,
+  device: string | null,
+  width: number,
+  height: number,
+): Promise<boolean> {
+  const send = browserHost?.setDeviceEmulation;
+  if (typeof send !== "function") return false;
+  try {
+    return (await send({ browserId, device, width, height })).ok;
+  } catch {
+    return false;
+  }
+}
+
+async function emulateDeviceForRequest(params: {
+  request: BrowserAutomationExecuteRequest;
+  serverId?: string;
+  browserHost: DesktopHostBridge["browser"] | undefined;
+}): Promise<BrowserAutomationResponsePayload> {
+  const { request, serverId, browserHost } = params;
+  const command = request.command as Extract<
+    BrowserAutomationExecuteRequest["command"],
+    { command: "emulate_device" }
+  >;
+  const { browserId, device } = command.args;
+  const notFound = () =>
+    browserAutomationFailure({
+      requestId: request.requestId,
+      code: "browser_tab_not_found",
+      message: `No browser tab found for ID: ${browserId}`,
+    });
+  const record = findRequestedBrowserRecord(request, serverId, browserId);
+  if (!record) return notFound();
+
+  const preset = findBrowserDevicePreset(device);
+  if (!preset && device !== BROWSER_DEVICE_NONE) {
+    return browserAutomationFailure({
+      requestId: request.requestId,
+      code: "browser_unsupported",
+      message: `Unknown device "${device}". Use "${BROWSER_DEVICE_NONE}" or a device id from the browser_emulate_device description.`,
+    });
+  }
+
+  const { width, height } = preset ?? currentViewportSize(record);
+  if (preset && !resizeResidentBrowserWebview({ browserId, width, height })) return notFound();
+  useBrowserStore.getState().setBrowserDevice(browserId, preset);
+  const applied = await applyDeviceEmulation(
+    browserHost,
+    browserId,
+    preset?.id ?? null,
+    width,
+    height,
+  );
+
+  return {
+    requestId: request.requestId,
+    ok: true,
+    result: {
+      command: "emulate_device",
+      browserId,
+      ...describeEmulation(preset),
+      width,
+      height,
+      emulationApplied: applied,
+    },
+  };
+}
+
+/** The tab's record, only when it belongs to the requesting workspace. */
+function findRequestedBrowserRecord(
+  request: BrowserAutomationExecuteRequest,
+  serverId: string | undefined,
+  browserId: string,
+): BrowserRecord | null {
+  const record = getBrowserRecord(browserId);
+  const { workspaceId } = request;
+  if (!record || !serverId || !workspaceId) return record;
+  return findWorkspaceBrowserTab({ serverId, workspaceId, browserId }) ? record : null;
+}
+
+function currentViewportSize(record: BrowserRecord): { width: number; height: number } {
+  return record.viewport.mode === "fixed" ? record.viewport : { width: 1280, height: 800 };
+}
+
+function describeEmulation(preset: BrowserDevicePreset | null) {
+  if (!preset) return { device: null, deviceScaleFactor: 1, mobile: false, touch: false };
+  const { id, deviceScaleFactor, mobile, touch } = preset;
+  return { device: id, deviceScaleFactor, mobile, touch };
 }
 
 async function closeBrowserTabForRequest(params: {

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { AppWindow, Plus } from "lucide-react-native";
+import { withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { EditingTextInput } from "@/components/ui/text-input";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { useHostFeature } from "@/runtime/host-features";
@@ -16,6 +19,7 @@ import { useAppLaunch } from "./use-app-launch";
 import { StreamAppIcon } from "./app-icon";
 import { useStreamAppSources } from "./use-stream-app-sources";
 import { remoteAppStyles } from "./styles";
+import { useTileGrid } from "./tile-grid";
 import {
   StreamAppProjectScopeLine,
   useStreamAppProjects,
@@ -47,7 +51,19 @@ export interface RemoteAppsSectionProps {
   /** Retain a host's search when its chooser is replaced by an active viewer. */
   initialSearchQuery?: string;
   onSearchQueryChange?(query: string): void;
+  /**
+   * Quick Access only: the existing Edit apps flow. With it, an empty list offers "Add apps"
+   * instead of a bare note. Saving apps stays with that flow and the host.
+   */
+  onAddApps?(): void;
 }
+
+const QUICK_ACCESS_TILE_MIN = 160;
+const QUICK_ACCESS_TILE_GAP = 12;
+const QUICK_ACCESS_MAX_COLUMNS = 4;
+const MutedAppWindow = withUnistyles(AppWindow, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
 
 function RemoteAppRow({
   serverId,
@@ -55,6 +71,7 @@ function RemoteAppRow({
   onOpen,
   quickAccess = false,
   projects,
+  tileStyle: gridTileStyle,
 }: {
   serverId: string;
   source: StreamSource;
@@ -62,7 +79,12 @@ function RemoteAppRow({
   quickAccess?: boolean;
   /** Present on the computer-wide surface, where rows name their project scope. */
   projects?: readonly StreamAppProjectOption[];
+  /** Quick Access tile sizing from the grid. */
+  tileStyle?: ViewStyle;
 }) {
+  const [hovered, setHovered] = useState(false);
+  const hoverIn = useCallback(() => setHovered(true), []);
+  const hoverOut = useCallback(() => setHovered(false), []);
   const launch = useAppLaunch(serverId, source, onOpen);
   const scope = useStreamAppProjectScopeText(source.projectIds, projects ?? NO_PROJECTS);
   const canStart = source.launchAvailable === true;
@@ -88,33 +110,56 @@ function RemoteAppRow({
       if (canStart) void launch.start();
     } else onOpen(source, true);
   }, [closed, canStart, launch, onOpen, source]);
-  if (quickAccess)
+  if (quickAccess) {
+    const tileStyle = [
+      remoteAppStyles.quickAccessTile,
+      gridTileStyle,
+      hovered && !disabled && remoteAppStyles.quickAccessTileHovered,
+      disabled && remoteAppStyles.quickAccessTileDisabled,
+    ];
     return (
-      <Pressable
+      <PressHighlight
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={accessibilityState}
         disabled={disabled}
         onPress={select}
-        style={remoteAppStyles.quickAccessRow}
+        onHoverIn={hoverIn}
+        onHoverOut={hoverOut}
+        style={tileStyle}
+        highlightStyle={remoteAppStyles.quickAccessTilePressed}
         testID={`quick-access-app-${source.sourceId}`}
       >
-        <StreamAppIcon source={source} />
+        <View style={remoteAppStyles.quickAccessTileHeader}>
+          <View style={remoteAppStyles.quickAccessIconTile}>
+            <StreamAppIcon source={source} />
+          </View>
+          <Text
+            style={[
+              remoteAppStyles.quickAccessAction,
+              canStart && closed && remoteAppStyles.quickAccessActionStart,
+            ]}
+            numberOfLines={1}
+          >
+            {presentation.action}
+          </Text>
+        </View>
         <View style={remoteAppStyles.sectionContent}>
-          <Text style={remoteAppStyles.sectionRowTitle} numberOfLines={1}>
+          <Text style={remoteAppStyles.quickAccessTitle} numberOfLines={1}>
             {source.title}
           </Text>
           <Text
             style={remoteAppStyles.sectionNote}
+            numberOfLines={launch.error ? undefined : 2}
             accessibilityRole={launch.error ? "alert" : undefined}
           >
             {presentation.detail}
           </Text>
           {scopeLine}
         </View>
-        <Text style={remoteAppStyles.retryText}>{presentation.action}</Text>
-      </Pressable>
+      </PressHighlight>
     );
+  }
   return (
     <View style={remoteAppStyles.sectionRow}>
       <View style={remoteAppStyles.sectionContent}>
@@ -226,6 +271,7 @@ export function RemoteAppsSection({
   listMaxHeight,
   initialSearchQuery = "",
   onSearchQueryChange,
+  onAddApps,
 }: RemoteAppsSectionProps) {
   const supported = useHostFeature(serverId, "streamRemoteApp");
   const isConnected = useHostRuntimeIsConnected(serverId);
@@ -283,7 +329,113 @@ export function RemoteAppsSection({
       quickAccess={quickAccess}
       listMaxHeight={listMaxHeight}
       iosV1Disabled={REMOTE_APP_IOS_V1_DISABLED}
+      onAddApps={onAddApps}
     />
+  );
+}
+
+/** The saved-apps empty state: what is missing and the one action that fixes it. */
+function QuickAccessEmpty({ note, onAddApps }: { note: string; onAddApps?(): void }) {
+  return (
+    <View style={remoteAppStyles.quickAccessEmpty} testID="quick-access-empty">
+      <View style={remoteAppStyles.quickAccessEmptyGlyph}>
+        <MutedAppWindow size={18} />
+      </View>
+      <View style={remoteAppStyles.quickAccessEmptyCopy}>
+        <Text style={remoteAppStyles.quickAccessTitle}>{note}</Text>
+        <Text style={remoteAppStyles.sectionNote}>
+          Add the apps you use most to open them here in one step
+        </Text>
+        {onAddApps ? (
+          <View style={remoteAppStyles.quickAccessEmptyActions}>
+            <Button size="sm" leftIcon={Plus} onPress={onAddApps}>
+              Add apps
+            </Button>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** Which parts of the results show, from the host's answer and the search. */
+function resultsLayout({
+  availability,
+  note,
+  sources,
+  visibleCount,
+  searchable,
+  quickAccess,
+  hasDiscovery,
+  projectId,
+}: {
+  availability: string;
+  note: string;
+  sources: StreamSource[] | null;
+  visibleCount: number;
+  searchable: boolean;
+  quickAccess: boolean;
+  hasDiscovery: boolean;
+  projectId?: string;
+}) {
+  const ready = !availability;
+  const hasSaved = Boolean(sources && sources.length > 0);
+  // The computer-wide Quick Access list with nothing saved offers the one fix, Add apps.
+  const emptyState = quickAccess && ready && !projectId && sources !== null && !hasSaved;
+  return {
+    // Search filters saved apps and installed-app discovery; with neither there is nothing to search.
+    showSearch: searchable && ready && (!quickAccess || hasSaved || hasDiscovery),
+    emptyState,
+    showNote: ready && Boolean(note) && !emptyState,
+    noMatches: ready && !note && visibleCount === 0,
+    showRows: ready && !note && visibleCount > 0,
+  };
+}
+
+function RemoteAppsList({
+  serverId,
+  sources,
+  projects,
+  onOpen,
+  quickAccess,
+  listMaxHeight,
+}: {
+  serverId: string;
+  sources: StreamSource[];
+  projects?: readonly StreamAppProjectOption[];
+  onOpen(source: StreamSource, focus: boolean): void;
+  quickAccess: boolean;
+  listMaxHeight?: number;
+}) {
+  const grid = useTileGrid({
+    minTile: QUICK_ACCESS_TILE_MIN,
+    gap: QUICK_ACCESS_TILE_GAP,
+    maxColumns: QUICK_ACCESS_MAX_COLUMNS,
+  });
+  let listStyle: StyleProp<ViewStyle>;
+  if (quickAccess)
+    listStyle = listMaxHeight
+      ? [remoteAppStyles.quickAccessList, { maxHeight: listMaxHeight }]
+      : remoteAppStyles.quickAccessList;
+  return (
+    <ScrollView
+      style={listStyle}
+      contentContainerStyle={quickAccess ? remoteAppStyles.quickAccessGrid : undefined}
+      onLayout={quickAccess ? grid.onLayout : undefined}
+      nestedScrollEnabled
+    >
+      {sources.map((source) => (
+        <RemoteAppRow
+          key={`${serverId}:${source.sourceId}`}
+          serverId={serverId}
+          source={source}
+          onOpen={onOpen}
+          quickAccess={quickAccess}
+          projects={projects}
+          tileStyle={grid.itemStyle}
+        />
+      ))}
+    </ScrollView>
   );
 }
 
@@ -304,6 +456,7 @@ function RemoteAppsResults({
   quickAccess,
   listMaxHeight,
   iosV1Disabled,
+  onAddApps,
 }: {
   discovery?: ReactNode;
   serverId: string;
@@ -321,20 +474,29 @@ function RemoteAppsResults({
   listMaxHeight?: number;
   iosV1Disabled: boolean;
   projectId?: string;
+  onAddApps?(): void;
 }) {
   const visibleSources = filterSources(sources, query);
   const availability = availabilityNote(supported, isConnected, lanRequired, failed, iosV1Disabled);
   const note = sourcesNote(sources, quickAccess, projectId);
-  const showRows = !availability && !note && visibleSources.length > 0;
-  let listStyle: typeof remoteAppStyles.quickAccessList | undefined;
-  if (quickAccess) listStyle = remoteAppStyles.quickAccessList;
-  const boundedListStyle =
-    quickAccess && listMaxHeight ? [listStyle, { maxHeight: listMaxHeight }] : listStyle;
+  const layout = resultsLayout({
+    availability,
+    note,
+    sources,
+    visibleCount: visibleSources.length,
+    searchable,
+    quickAccess,
+    hasDiscovery: Boolean(discovery),
+    projectId,
+  });
 
   return (
-    <View style={remoteAppStyles.section} testID="remote-apps-section">
+    <View
+      style={quickAccess ? remoteAppStyles.quickAccessSection : remoteAppStyles.section}
+      testID="remote-apps-section"
+    >
       {!quickAccess && <Text style={remoteAppStyles.sectionTitle}>Remote apps</Text>}
-      {searchable && !availability && (
+      {layout.showSearch && (
         <EditingTextInput
           key={serverId}
           accessibilityLabel="Search Quick Access apps"
@@ -352,23 +514,20 @@ function RemoteAppsResults({
           {availability}
         </Text>
       ) : null}
-      {!availability && note ? <Text style={remoteAppStyles.sectionNote}>{note}</Text> : null}
-      {!availability && !note && visibleSources.length === 0 && (
+      {layout.emptyState ? <QuickAccessEmpty note={note} onAddApps={onAddApps} /> : null}
+      {layout.showNote ? <Text style={remoteAppStyles.sectionNote}>{note}</Text> : null}
+      {layout.noMatches && (
         <Text style={remoteAppStyles.sectionNote}>No Quick Access apps match this search.</Text>
       )}
-      {showRows && (
-        <ScrollView style={boundedListStyle} nestedScrollEnabled>
-          {visibleSources.map((source) => (
-            <RemoteAppRow
-              key={`${serverId}:${source.sourceId}`}
-              serverId={serverId}
-              source={source}
-              onOpen={onOpen}
-              quickAccess={quickAccess}
-              projects={projects}
-            />
-          ))}
-        </ScrollView>
+      {layout.showRows && (
+        <RemoteAppsList
+          serverId={serverId}
+          sources={visibleSources}
+          projects={projects}
+          onOpen={onOpen}
+          quickAccess={quickAccess}
+          listMaxHeight={listMaxHeight}
+        />
       )}
       {!availability && discovery}
     </View>

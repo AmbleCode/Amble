@@ -19,6 +19,7 @@ const AUTO_FAILOVER_LABEL = "lyre.keys.autoFailover";
 
 export interface ChatRoutingState {
   currentEntryId: string | null;
+  modeCeiling?: number;
   usedServices: ReadonlySet<string>;
   /** How this chat picks its starting entry. Absent keeps the ordered priority behavior. */
   strategy?: AmbleRoutingStrategy;

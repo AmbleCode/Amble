@@ -1,8 +1,19 @@
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { generateKeyPair, exportPublicKey } from "@getpaseo/relay/e2ee";
 import { openPinnedEncryptedChannel } from "./encrypted-relay.js";
 
-const sockets = vi.hoisted(() => ({ opened: 0 }));
+const sockets = vi.hoisted(() => ({
+  opened: 0,
+  helloVersions: [] as (number | undefined)[],
+  updateRequired: false,
+}));
+
+afterEach(() => {
+  vi.useRealTimers();
+  sockets.opened = 0;
+  sockets.helloVersions.length = 0;
+  sockets.updateRequired = false;
+});
 
 vi.mock("ws", async () => {
   const { EventEmitter } = await import("node:events");
@@ -14,11 +25,17 @@ vi.mock("ws", async () => {
         sockets.opened++;
         queueMicrotask(() => this.emit("open"));
       }
-      send(_data: unknown, callback: (error?: Error) => void) {
+      send(data: string, callback: (error?: Error) => void) {
+        const hello = JSON.parse(data) as { version?: number };
+        sockets.helloVersions.push(hello.version);
         callback();
-        queueMicrotask(() =>
-          this.emit("message", Buffer.from(JSON.stringify({ type: "e2ee_ready" })), false),
-        );
+        queueMicrotask(() => {
+          if (sockets.updateRequired) {
+            this.close(4004, "E2EE_UPDATE_REQUIRED");
+          } else {
+            this.emit("message", Buffer.from(JSON.stringify({ type: "e2ee_ready" })), false);
+          }
+        });
       }
       close(code = 1000, reason = "") {
         this.emit("close", code, Buffer.from(reason));
@@ -30,14 +47,29 @@ vi.mock("ws", async () => {
   };
 });
 
-test("desktop pinned channel retries once on a fresh socket after a legacy ready (ADR-0123)", async () => {
-  sockets.opened = 0;
-  const channel = await openPinnedEncryptedChannel(
+function connect() {
+  return openPinnedEncryptedChannel(
     { serverId: "host", daemonPublicKeyB64: exportPublicKey(generateKeyPair().publicKey) },
     "ws://fixture.invalid",
   );
-  // The first attempt offers Amble endpoint protocol v2 and rejects the legacy ready with
-  // E2EE_UPDATE_REQUIRED; the single retry uses the default handshake on a new socket.
+}
+
+test("desktop pinned channel accepts a legacy ready on its first socket", async () => {
+  const channel = await connect();
+  try {
+    expect(sockets.opened).toBe(1);
+    expect(sockets.helloVersions).toEqual([undefined]);
+  } finally {
+    channel.close();
+  }
+});
+
+test("desktop pinned channel offers v2 once on a fresh socket when an older host requires it", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
+  sockets.updateRequired = true;
+
+  await expect(connect()).rejects.toThrow("E2EE_UPDATE_REQUIRED");
   expect(sockets.opened).toBe(2);
-  channel.close();
+  expect(sockets.helloVersions).toEqual([undefined, 2]);
 });

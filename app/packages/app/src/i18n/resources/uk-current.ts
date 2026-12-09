@@ -1,5 +1,27 @@
 // Ukrainian strings for English keys added after the first Ukrainian pass.
 export const ukCurrent = {
+  composer: {
+    attachments: { attachPluginSource: "Вкласти {{source}}" },
+  },
+  sidebarCallout: {
+    olderRelayDevice: {
+      title: "Потрібно оновити пристрій",
+      description:
+        "Пристрій зі старішою версією Amble спробував підключитися через ретранслятор. Оновіть Amble на цьому пристрої.",
+    },
+  },
+  workspaceSwitcher: {
+    title: "Нещодавні робочі простори",
+    empty: "Немає нещодавніх робочих просторів",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "перебрати",
+      jump: "перейти",
+      releaseKey: "Відпустіть {{modifier}}",
+      switch: "перемкнути",
+      cancel: "скасувати",
+    },
+  },
   sidebar: {
     tooltips: {
       search: "Знаходьте проєкти, чати, налаштування та команди.",
@@ -49,6 +71,10 @@ export const ukCurrent = {
       openProjectSettings: "Відкрити налаштування проєкту",
     },
     workspace: {
+      actions: {
+        markAsRead: "Позначити як прочитане",
+        markAsUnread: "Позначити як непрочитане",
+      },
       toasts: {
         archived: "Робочий простір архівовано",
         undoArchive: "Скасувати",
@@ -57,7 +83,15 @@ export const ukCurrent = {
     },
   },
   settings: {
+    shortcuts: {
+      help: {
+        switchRecentWorkspace: "Перемкнутися на нещодавній робочий простір",
+        switchRecentWorkspaceReverse:
+          "Перемкнутися на нещодавній робочий простір у зворотному порядку",
+      },
+    },
     plugins: {
+      gallery: { actions: { autoUpdate: "Оновлювати автоматично" } },
       title: "Плагіни",
       screens: {
         open: "Відкрити",
@@ -471,6 +505,7 @@ export const ukCurrent = {
     },
   },
   panels: {
+    renderError: { title: "Не вдалося відобразити цю панель" },
     file: {
       filePanels: {
         builtin: {

@@ -68,6 +68,9 @@ export const ServiceConnectionSummarySchema = z.object({
   accountLabel: z.string().max(256).optional(),
   connectedAt: z.string().max(40).optional(),
   unavailableReason: ServiceConnectionUnavailableReasonSchema.optional(),
+  // COMPAT(serviceConnectionContentReadable): added 2026-12-08. Whether this host has read tools
+  // for the service. Older hosts omit it, so absent means unknown, not unreadable.
+  contentReadable: z.boolean().optional(),
 });
 export type ServiceConnectionSummary = z.infer<typeof ServiceConnectionSummarySchema>;
 

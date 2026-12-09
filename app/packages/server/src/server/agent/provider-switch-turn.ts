@@ -20,6 +20,7 @@ import {
 import type { AgentPromptInput } from "./agent-sdk-types.js";
 
 export interface ProviderSwitchTurn {
+  routingEntryBlocked?: boolean | undefined;
   agentManager: AgentManager;
   logger: Logger;
   agentId: string;
@@ -63,6 +64,7 @@ export async function startProviderSwitchTurn(
           admit: turn.admit,
           runOptions: {
             clientMessageId: messageId,
+            routingEntryBlocked: turn.routingEntryBlocked,
             ...(turn.uploadedImages?.length ? { uploadedImages: turn.uploadedImages } : {}),
           },
         });
@@ -92,6 +94,7 @@ type QueuedSwitchDispatch = Pick<
 > & {
   providerSwitch: QueuedProviderSwitch;
   messageId: string;
+  routingEntryBlocked?: boolean | undefined;
   /** Wait for the running turn to end. Otherwise the switch replaces it. */
   idleOnly: boolean;
   admit: () => boolean;
@@ -116,13 +119,14 @@ export async function runQueuedProviderSwitch(
       uploadedImages: queued.uploadedImages,
       messageId,
       interruptRunning: !queued.idleOnly,
+      routingEntryBlocked: queued.routingEntryBlocked,
       admit: queued.admit,
     });
   } catch (error) {
     if (error instanceof AgentAlreadyOnProviderError) {
       return sendPreparedPromptToAgent({
         ...send,
-        runOptions: { clientMessageId: messageId },
+        runOptions: { clientMessageId: messageId, routingEntryBlocked: queued.routingEntryBlocked },
         beforeDispatch: () => applySettings(queued.agentManager, queued.agentId, providerSwitch),
       });
     }

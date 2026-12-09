@@ -301,7 +301,15 @@ try {
       };
       await writeFile(configPath, `${JSON.stringify(reloadConfig, null, 2)}\n`, "utf-8");
       const nestedReload = await daemonCommand(["reload", "--host", listen, "--json"]);
-      assert.strictEqual(nestedReload.exitCode, 0, nestedReload.stderr);
+      assert.strictEqual(
+        nestedReload.exitCode,
+        0,
+        [
+          nestedReload.stderr,
+          `worker exit code: ${worker.exitCode}, signal: ${worker.signalCode}`,
+          `daemon log:\n${await tailDaemonLog()}`,
+        ].join("\n"),
+      );
       assert.deepStrictEqual(JSON.parse(nestedReload.stdout), {
         restartCommand: `amble daemon restart --host ${JSON.stringify(listen)}`,
         appliedPaths: ["daemon.browserTools.enabled"],

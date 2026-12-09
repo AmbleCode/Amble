@@ -1,6 +1,7 @@
 /* oxlint-disable react-perf/jsx-no-new-function-as-prop -- Rows bind their own tool identity. */
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { CliToolCommandSchema } from "@getpaseo/protocol/connected-cli-agents";

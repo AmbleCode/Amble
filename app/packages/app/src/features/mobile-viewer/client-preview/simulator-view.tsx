@@ -11,12 +11,12 @@ import {
 } from "react";
 import {
   Image as ReactNativeImage,
-  Pressable,
   Text,
   View,
   type LayoutChangeEvent,
   type GestureResponderEvent,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { SimulatorVideo } from "./simulator-video";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";

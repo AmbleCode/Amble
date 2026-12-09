@@ -3,6 +3,8 @@ import type {
   FastlaneActionParameters,
 } from "@getpaseo/protocol/store-submission";
 import { StoreSubmissionError, STORE_SUBMISSION_CODES } from "./errors.js";
+import { hasProjectLane } from "./fastlane-safety.js";
+import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";
 import { screenshotRequirement, screenshotToolRequirement } from "./screenshot-requirements.js";
 import {
   listFastlaneActions,
@@ -12,6 +14,7 @@ import {
 import {
   readExpoConfigDocument,
   hasDynamicExpoConfig,
+  isFastlaneAvailable,
   resolveActionContext,
   resolveAppIdentifier,
   resolveAppIdentifierFromDocument,
@@ -24,19 +27,24 @@ import {
  * missing file is reported as the step that fixes it rather than a file path.
  */
 const CREDENTIAL_MESSAGES: Record<FastlaneCredentialKind, string> = {
-  "play-service-account": "Connect the Google Play service-account key in Setup, then check again.",
-  "asc-api-key": "Connect the App Store Connect API key in Setup, then check again.",
-  "signing-repo": "Save a certificates repository in Code signing, then check again.",
-  "match-password": "Save the match password in Code signing, then check again.",
+  "play-service-account": RELEASE_TOOL_REQUIREMENTS.playKey,
+  "asc-api-key": RELEASE_TOOL_REQUIREMENTS.appStoreKey,
+  "signing-repo": RELEASE_TOOL_REQUIREMENTS.signingRepo,
+  "match-password": RELEASE_TOOL_REQUIREMENTS.matchPassword,
 };
 
-const IDENTITY_MESSAGE =
-  "This project has no bundle identifier or package name yet. Add it in Setup, then check again.";
-
 const ARTIFACT_MESSAGES = {
-  android: "No signed Android bundle is in this project yet. Build it in Publish, then run this.",
-  ios: "No signed .ipa is in this project yet. Build it in Publish, then run this.",
+  android: RELEASE_TOOL_REQUIREMENTS.androidBundle,
+  ios: RELEASE_TOOL_REQUIREMENTS.iosArtifact,
 } as const;
+
+/** These install what they fetch into the macOS keychain; elsewhere they finish nothing. */
+function macRequirement(env: StoreReleaseEnvironment, id: FastlaneActionId): string | null {
+  if (id !== "ios.cert" && id !== "ios.match") return null;
+  return (env.platform ?? process.platform) === "darwin"
+    ? null
+    : RELEASE_TOOL_REQUIREMENTS.macSigning;
+}
 
 /**
  * The artifact the action will hand to fastlane. Android's path is conventional
@@ -75,20 +83,20 @@ function firstUnmetRequirement(
     // platform is checked at execution; the catalog only reports a missing pair.
     return !env.exists(env.join(cwd, "fastlane/screenshots")) &&
       !env.exists(env.join(cwd, "fastlane/metadata/android"))
-      ? "Capture screenshots first, then frame the output for the selected store."
+      ? RELEASE_TOOL_REQUIREMENTS.framingNeedsCaptures
       : null;
   }
   if (!context.appIdentifier)
     return hasDynamicExpoConfig(env, cwd)
-      ? "Open Release tools in an updated Amble client to check this project's app identity."
-      : IDENTITY_MESSAGE;
+      ? RELEASE_TOOL_REQUIREMENTS.identityNeedsNewerClient
+      : RELEASE_TOOL_REQUIREMENTS.identity;
   const screenshot = screenshotRequirement(env, cwd, action.id);
   if (screenshot) return screenshot;
   if (
     action.id === "ios.pem" &&
     (!env.env.FASTLANE_USER || (!env.env.FASTLANE_SESSION && !env.env.FASTLANE_PASSWORD))
   )
-    return "Push certificates require an Apple ID session on this computer. App Store Connect API keys cannot authorize pem; sign in with Fastlane on the host first.";
+    return RELEASE_TOOL_REQUIREMENTS.appleSession;
   for (const kind of action.requires.credentials ?? []) {
     if (kind === "match-password") {
       if (!context.secretValues["match-password"]) return CREDENTIAL_MESSAGES[kind];
@@ -100,6 +108,18 @@ function firstUnmetRequirement(
   if (action.requires.artifact && !hasArtifact(action, context, env)) {
     return ARTIFACT_MESSAGES[action.platform];
   }
+  return null;
+}
+
+/** What stops every action at once, in the order a run would hit it. */
+async function sharedRequirement(
+  env: StoreReleaseEnvironment,
+  cwd: string,
+  probeHostTools: boolean,
+): Promise<string | null> {
+  if (hasProjectLane(env, cwd)) return RELEASE_TOOL_REQUIREMENTS.projectLane;
+  if (probeHostTools && !(await isFastlaneAvailable(env, cwd)))
+    return RELEASE_TOOL_REQUIREMENTS.fastlaneMissing;
   return null;
 }
 
@@ -115,6 +135,9 @@ export async function resolveActionUnmetRequirements(
   cwd: string,
   options: { allowProjectCode?: boolean; probeHostTools?: boolean } = {},
 ): Promise<Partial<Record<FastlaneActionId, string>>> {
+  const blocker = await sharedRequirement(env, cwd, options.probeHostTools !== false);
+  if (blocker)
+    return Object.fromEntries(listFastlaneActions().map((action) => [action.id, blocker]));
   const platforms = new Set<"ios" | "android">(["ios", "android"]);
   // Read static config once for both stores. Catalog reads never run project code.
   // The tool probes below are independent per action, so they run together rather than
@@ -138,6 +161,7 @@ export async function resolveActionUnmetRequirements(
       const context = contexts.get(action.platform);
       if (!context) return null;
       return (
+        macRequirement(env, action.id) ??
         firstUnmetRequirement(action, context, env, cwd) ??
         (options.probeHostTools === false
           ? null
@@ -160,6 +184,7 @@ export async function resolveActionExecutionContext(
   parameters: FastlaneActionParameters,
 ): Promise<StoreActionContext> {
   const unmet =
+    macRequirement(env, action.id) ??
     screenshotRequirement(env, cwd, action.id, parameters) ??
     (await screenshotToolRequirement(env, cwd, action.id));
   if (unmet) throw new StoreSubmissionError(STORE_SUBMISSION_CODES.notReady, unmet, unmet);
@@ -181,7 +206,7 @@ export async function resolveActionExecutionContext(
     throw new StoreSubmissionError(
       STORE_SUBMISSION_CODES.notReady,
       "This project has no bundle identifier or package name yet.",
-      "Add it in Setup, then check again.",
+      RELEASE_TOOL_REQUIREMENTS.identityNextStep,
     );
   if (action.requires.artifact && (!context.artifactPath || !env.exists(context.artifactPath)))
     throw new StoreSubmissionError(

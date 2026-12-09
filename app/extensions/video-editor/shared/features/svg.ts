@@ -241,49 +241,53 @@ function validColorOrPaint(value: string, allowUrl: boolean): boolean {
   return COLOR_NAME.test(value) && value.toLowerCase() !== "url";
 }
 
+const isPercentOrNumber = (value: string) =>
+  PLAIN_NUMBER.test(value) || /^\d+(?:\.\d+)?%$/.test(value);
+
+type AttributeCheck = (value: string, bad: () => never) => string;
+
+function validViewBox(value: string, bad: () => never): string {
+  if (!NUMBER_LIST.test(value)) return bad();
+  const parts = value
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number);
+  if (
+    parts.length !== 4 ||
+    parts.some((part) => !Number.isFinite(part)) ||
+    parts[2]! <= 0 ||
+    parts[3]! <= 0
+  )
+    return bad();
+  return parts.join(" ");
+}
+
+const ATTRIBUTE_CHECKS: Record<string, AttributeCheck> = {
+  id: (value, bad) => (ID.test(value) ? value : bad()),
+  d: (value, bad) => (PATH_DATA.test(value) ? value : bad()),
+  points: (value, bad) => (NUMBER_LIST.test(value) ? value : bad()),
+  "stroke-dasharray": (value, bad) => (value === "none" || NUMBER_LIST.test(value) ? value : bad()),
+  transform: (value, bad) => (TRANSFORM.test(value) ? value : bad()),
+  gradientTransform: (value, bad) => (TRANSFORM.test(value) ? value : bad()),
+  "clip-path": (value, bad) => (value === "none" || URL_REF.test(value) ? value : bad()),
+  viewBox: validViewBox,
+  preserveAspectRatio: (value, bad) =>
+    /^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max))(?: (?:meet|slice))?$/.test(value) ? value : bad(),
+  offset: (value, bad) => (isPercentOrNumber(value) ? value : bad()),
+};
+
 /** Validates one allow-listed attribute value; returns the value to store. */
 function checkAttribute(element: string, name: string, raw: string): string {
   const value = raw.trim();
   if (value.length > MAX_SVG_ATTRIBUTE_CHARS) tooLarge(`Attribute ${name} is too long.`);
   const bad = (): never => invalid(`Attribute ${name} on <${element}> has an unsupported value.`);
-  if (name === "id") return ID.test(value) ? value : bad();
-  if (name === "d") return PATH_DATA.test(value) ? value : bad();
-  if (name === "points") return NUMBER_LIST.test(value) ? value : bad();
-  if (name === "stroke-dasharray")
-    return value === "none" || NUMBER_LIST.test(value) ? value : bad();
-  if (name === "transform" || name === "gradientTransform")
-    return TRANSFORM.test(value) ? value : bad();
-  if (name === "clip-path") return value === "none" || URL_REF.test(value) ? value : bad();
-  if (name === "viewBox") {
-    if (!NUMBER_LIST.test(value)) return bad();
-    const parts = value
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number);
-    if (
-      parts.length !== 4 ||
-      parts.some((part) => !Number.isFinite(part)) ||
-      parts[2]! <= 0 ||
-      parts[3]! <= 0
-    )
-      return bad();
-    return parts.join(" ");
-  }
-  if (name === "preserveAspectRatio") {
-    return /^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max))(?: (?:meet|slice))?$/.test(value)
-      ? value
-      : bad();
-  }
-  if (name === "offset") {
-    return PLAIN_NUMBER.test(value) || /^\d+(?:\.\d+)?%$/.test(value) ? value : bad();
-  }
+  const check = ATTRIBUTE_CHECKS[name];
+  if (check) return check(value, bad);
   const enumeration = ENUMS[name];
   if (enumeration) return enumeration.includes(value) ? value : bad();
   if (PAINT_ATTRIBUTES.has(name))
     return validColorOrPaint(value, name !== "stop-color") ? value : bad();
-  if (OPACITY_ATTRIBUTES.has(name)) {
-    return PLAIN_NUMBER.test(value) || /^\d+(?:\.\d+)?%$/.test(value) ? value : bad();
-  }
+  if (OPACITY_ATTRIBUTES.has(name)) return isPercentOrNumber(value) ? value : bad();
   if (LENGTH_ATTRIBUTES.has(name)) return LENGTH.test(value) ? value : bad();
   return bad();
 }

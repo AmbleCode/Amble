@@ -322,6 +322,7 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
           name: "browser",
           fileParallelism: false,
           include: ["src/**/*.browser.{test,spec}.{ts,tsx}"],
+          setupFiles: [path.resolve(__dirname, "vitest.browser.setup.ts")],
           browser: {
             enabled: true,
             // Vitest's default API port (63315) falls inside a Windows reserved TCP range on
@@ -331,8 +332,12 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
               ? { api: { port: Number(process.env.VITEST_BROWSER_PORT) || 51789 } }
               : {}),
             provider: playwright({
-              // Exercise real WebGL glyph rendering on GPU-less CI runners.
-              launchOptions: { args: ["--enable-unsafe-swiftshader"] },
+              launchOptions: {
+                args: [
+                  // Exercise real WebGL glyph rendering on GPU-less CI runners.
+                  "--enable-unsafe-swiftshader",
+                ],
+              },
             }),
             // Node-side fixtures the browser tests call through `commands.*`.
             commands: {

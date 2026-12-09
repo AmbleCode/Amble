@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -203,6 +204,7 @@ export const ru: TranslationResources = {
       addFile: "Загрузить файл",
       addIssueOrPr: "Добавить проблему или PR",
       addIssueOrPr_mr: "Добавить проблему или MR",
+      attachPluginSource: "Прикрепить {{source}}",
       dropImagesHere: "Скиньте изображения сюда",
       dropFilesHere: "Переместите файлы сюда",
       openImage: "Открыть прикрепленное изображение",
@@ -623,6 +625,7 @@ export const ru: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ru,
       filter: {
         placeholder: "Поиск файлов",
         clear: "Очистить поиск",
@@ -1520,6 +1523,8 @@ export const ru: TranslationResources = {
         select: "Выбрать",
         archive: "Архивировать",
         archiveWorkspace: "Архивировать рабочее пространство",
+        markAsRead: "Отметить как прочитанное",
+        markAsUnread: "Отметить как непрочитанное",
         hideFromSidebar: "Скрыть на боковой панели",
         archiving: "Архивирование...",
         hiding: "Скрытие...",
@@ -2343,7 +2348,7 @@ export const ru: TranslationResources = {
     empty: "Нет изменений для отображения",
   },
   serviceUrl: {
-    title: "Открыть URL сервиса",
+    title: "Открыть ссылку",
     message: "Открыть {{url}}?",
     inPaseo: "В Amble",
     externalBrowser: "Внешний браузер",
@@ -2384,6 +2389,9 @@ export const ru: TranslationResources = {
     archiveFinishedRetry: "Повторить ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Не удалось показать эту панель",
+    },
     draft: {
       newAgent: "Новый агент",
       creatingAgent: "Создание агента",
@@ -2508,6 +2516,11 @@ export const ru: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Закрыть",
+    olderRelayDevice: {
+      title: "Требуется обновить устройство",
+      description:
+        "Устройство со старой версией Amble пыталось подключиться через ретранслятор. Обновите Amble на этом устройстве.",
+    },
   },
   contextWindow: {
     noData: "Нет данных о контексте",
@@ -3147,6 +3160,8 @@ export const ru: TranslationResources = {
         newTab: "Новая вкладка",
         closeCurrentTab: "Закрыть текущую вкладку",
         jumpToWorkspace: "Перейти к рабочему пространству",
+        switchRecentWorkspace: "Переключить недавнее рабочее пространство",
+        switchRecentWorkspaceReverse: "Переключить недавнее рабочее пространство (назад)",
         jumpToTab: "Перейти на вкладку",
         previousWorkspace: "Предыдущее рабочее пространство",
         nextWorkspace: "Следующее рабочее пространство",
@@ -3771,6 +3786,18 @@ export const ru: TranslationResources = {
         saving: "Сохранение...",
         cancel: "Отмена",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Недавние рабочие пространства",
+    empty: "Нет недавних рабочих пространств",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "выбор",
+      jump: "переход",
+      releaseKey: "Отпустите {{modifier}}",
+      switch: "открыть",
+      cancel: "отмена",
     },
   },
 };

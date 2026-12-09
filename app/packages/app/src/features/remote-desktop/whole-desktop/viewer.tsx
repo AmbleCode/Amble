@@ -16,6 +16,7 @@ export function DesktopViewer(_props: {
   panelInstanceId?: string;
   active?: boolean;
   embedded?: boolean;
+  hostPlatform?: string | null;
   onScreenChange?: (screenId: string) => void;
   onRouteChange?: (mode: "native" | "legacy", screenId?: string) => void;
 }) {

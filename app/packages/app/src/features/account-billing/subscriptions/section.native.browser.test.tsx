@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => ({
   generation: 0,
   missingProduct: true,
   buy: vi.fn(),
-  finish: vi.fn(),
+  finish: vi.fn(async (_purchase: Purchase) => undefined),
   manage: vi.fn(),
   restore: vi.fn(async (): Promise<Purchase[]> => []),
   requests: [] as string[],
@@ -352,7 +352,7 @@ test.each([390, 1000])(
       .toContain("Sign in to the Amble account used for the purchase");
     expect(fixture.requests.filter((action) => action === "verify")).toHaveLength(1);
     expect(fixture.buy).not.toHaveBeenCalled();
-    expect(fixture.finish).not.toHaveBeenCalled();
+    expect(fixture.finish).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "77" }));
     expect(checkout()?.getAttribute("aria-disabled")).toBe("true");
     expect(container.textContent).not.toContain("STORE_PURCHASE_MISMATCH");
     expect(container.textContent).toContain("Manage or cancel in Google Play");
@@ -371,7 +371,8 @@ test.each([390, 1000])(
       page.getByRole("button", { name: "Restore purchases", exact: true }).click(),
     );
     await expect.poll(() => container.textContent).toContain("Your subscription is active");
-    expect(fixture.finish).toHaveBeenCalledOnce();
+    expect(fixture.finish).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: "77" }));
+    expect(fixture.finish).toHaveBeenCalledTimes(2);
     expect(checkout()).toBeNull();
     expect(fixture.buy).not.toHaveBeenCalled();
   },

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "product": "craft-anything",
+  "version": "0.1.0",
+  "archive": "craft-anything-0.1.0.zip",
+  "archiveSha256": "4352282eaad2618db0dbfed0964861c5b8f57880814c3d555af80be2f056ab95",
+  "observedAt": "2026-12-06T22:24:44.861Z",
+  "cliVersion": "0.19.0-beta.1",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"craft-anything\",\n  \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-craft-anything\\\\craft-anything\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"addon\",\n  \"name\": \"Amble Craft Anything\",\n  \"description\": \"Study how a website, app or game works and let your Amble agents build your own version.\",\n  \"icon\": \"assets/icon.png\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-craft-anything\\\\craft-anything\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"craft-anything\",\n    \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-craft-anything\\\\craft-anything\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"addon\",\n    \"name\": \"Amble Craft Anything\",\n    \"description\": \"Study how a website, app or game works and let your Amble agents build your own version.\",\n    \"icon\": \"assets/icon.png\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<home>\\\\Documents\\\\GitHub\\\\LyreEngineering\\\\tmp\\\\accept\\\\install-craft-anything\\\\craft-anything\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs craft-anything",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-06T22:24:45.675Z  stdout    [amble] Loading plugin                                                          \n2026-12-06T22:24:47.685Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload craft-anything",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                          REVISION          DIRECTORY                                                                                       ERROR                                   \ncraft-anything        running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable craft-anything",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                          REVISION          DIRECTORY                                                                                       ERROR                                   \ncraft-anything        disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable craft-anything",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                          REVISION          DIRECTORY                                                                                       ERROR                                   \ncraft-anything        running     yes       <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove craft-anything",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                          REVISION          DIRECTORY                                                                                       ERROR                                   \ncraft-anything        disabled    no        <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything  -                 <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-craft-anything\\craft-anything                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

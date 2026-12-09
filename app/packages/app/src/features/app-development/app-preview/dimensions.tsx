@@ -57,15 +57,24 @@ export function usePreviewDimensions({
   presets,
   selectedId,
   onSelectPreset,
+  rememberedPresetId,
+  onSelectCustom,
 }: {
   scopeKey: string;
   viewport: BrowserViewport;
   presets: readonly DimensionPreset[];
   selectedId: string | null;
   onSelectPreset(id: string): void;
+  /** The owner's saved choice: a device name, or null for Custom. */
+  rememberedPresetId?: string | null;
+  onSelectCustom?(): void;
 }): PreviewDimensions {
   const resolved = findSelectedPreset(viewport, presets, selectedId);
-  const [state, setState] = useState({ scopeKey, custom: !resolved, presetId: selectedId });
+  const [local, setState] = useState({ scopeKey, custom: !resolved, presetId: selectedId });
+  const state =
+    rememberedPresetId === undefined
+      ? local
+      : { scopeKey, custom: rememberedPresetId === null, presetId: rememberedPresetId };
   // Equal sizes can belong to different devices. Keep the explicitly chosen name through rotation.
   const chosen =
     state.scopeKey === scopeKey && !state.custom
@@ -79,10 +88,10 @@ export function usePreviewDimensions({
         (chosen.width === viewport.height && chosen.height === viewport.width));
   const selected = chosenMatches ? chosen : resolved;
   const custom = state.scopeKey === scopeKey ? state.custom : !selected;
-  const selectCustom = useCallback(
-    () => setState({ scopeKey, custom: true, presetId: null }),
-    [scopeKey],
-  );
+  const selectCustom = useCallback(() => {
+    setState({ scopeKey, custom: true, presetId: null });
+    onSelectCustom?.();
+  }, [scopeKey, onSelectCustom]);
   const selectPreset = useCallback(
     (id: string) => {
       setState({ scopeKey, custom: false, presetId: id });

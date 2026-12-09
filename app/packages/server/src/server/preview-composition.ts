@@ -228,6 +228,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
       idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
       inactivityRoute: (target, runtimeId) =>
         privatePreviewRef?.inactivityRoute(target, runtimeId) ?? "unknown",
+      retired: (target) => privatePreviewRef?.runtimeChanged(target),
     },
     // The lease/identity capacity bounds the number of viewers; this bounds one viewer's apps.
     { maxInstancesPerPrincipal: () => 5 },
@@ -352,6 +353,8 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     admitExternal: deps.admitExternal,
     ...(deps.remoteAccessTime ? { remoteAccessTime: deps.remoteAccessTime } : {}),
     isConfiguredService: (target) => deps.scripts.isConfiguredService(target),
+    // Without this the host never marks a lease renewable, and every preview ends after 5 minutes.
+    idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
     ...(deps.appIdle
       ? createPreviewIdleCallbacks({
           registry: deps.appIdle.registry,
@@ -405,10 +408,25 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
           return false;
         }
       },
+      isOwnerDevice: (principalId) => {
+        try {
+          const principal = deps.remoteOwner.access.requirePrincipal(principalId);
+          return (
+            !principal.developer &&
+            !principal.viewer &&
+            principal.permissions.includes("daemon.manage")
+          );
+        } catch {
+          return false;
+        }
+      },
     },
   });
 
   privatePreviewRef = privatePreview;
+  const unsubscribeRuntimes = deps.scriptRuntimeStore.onChanged((target) =>
+    privatePreview.runtimeChanged(target),
+  );
   deps.appIdle?.useViewerRoute((target, runtimeId) =>
     privatePreview.inactivityRoute(target, runtimeId),
   );
@@ -597,6 +615,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     },
     dispose: async () => {
       unsubscribePreviewIdle();
+      unsubscribeRuntimes();
       await nativeMediaSessions?.closeAll();
       await connectedBuild.close();
       await nativePreviews.dispose();

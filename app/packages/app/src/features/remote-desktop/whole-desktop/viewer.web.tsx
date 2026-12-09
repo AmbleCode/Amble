@@ -1,6 +1,7 @@
 /* oxlint-disable unicorn/prefer-add-event-listener */
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenuItem,
@@ -40,6 +41,16 @@ import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
 import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
 import { styles } from "./styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
+import {
+  DesktopKeyBar,
+  DesktopKeyboardTools,
+  type KeyboardToolSender,
+  type KeyboardToolsAdmission,
+  type KeyboardToolsLauncherState,
+} from "./keyboard-tools";
+import { createViewerKeyboardInput, type ViewerKeyboardInput } from "./keyboard-tools/viewer-input";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { useDesktopKeyBarChoice } from "./keyboard-tools/key-bar-preference";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
 import { useDesktopAgentReturnAction, useDesktopAgentReturnScope } from "./agent-return-web";
@@ -266,7 +277,7 @@ function DesktopQualityOptions({
       />
       {supportsMotion && (
         <>
-          <DropdownMenuLabel>Video preference Â· Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Video preference · Reconnects this view</DropdownMenuLabel>
           {(["detail", "motion"] as const).map((option) => (
             <DesktopVideoPreferenceOption
               key={option}
@@ -288,7 +299,7 @@ function DesktopQualityOptions({
       )}
       {supportsResolution && (
         <>
-          <DropdownMenuLabel>Source resolution Â· Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Source resolution · Reconnects this view</DropdownMenuLabel>
           {resolution === "custom" && (
             <DropdownMenuLabel>Custom source resolution</DropdownMenuLabel>
           )}
@@ -304,7 +315,7 @@ function DesktopQualityOptions({
       )}
       {supportsFrameRate && (
         <>
-          <DropdownMenuLabel>Frame rate ceiling Â· Reconnects this view</DropdownMenuLabel>
+          <DropdownMenuLabel>Frame rate ceiling · Reconnects this view</DropdownMenuLabel>
           {desktopFrameRateOptions(frameRate).map((option) => (
             <DesktopFrameRateOption
               key={option ?? "auto"}
@@ -354,7 +365,7 @@ function DesktopFrameRateOption({
   const choose = useCallback(() => onFrameRate(option), [onFrameRate, option]);
   return (
     <DropdownMenuItem selected={selected} onSelect={selected ? undefined : choose}>
-      {option === null ? `Automatic Â· up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
+      {option === null ? `Automatic · up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
     </DropdownMenuItem>
   );
 }
@@ -429,8 +440,8 @@ function DesktopBitrateWheel({
     <>
       <DropdownMenuLabel>
         {liveUpdate
-          ? "Bitrate ceiling Â· Applies while viewing"
-          : "Bitrate ceiling Â· Reconnects this view"}
+          ? "Bitrate ceiling · Applies while viewing"
+          : "Bitrate ceiling · Reconnects this view"}
       </DropdownMenuLabel>
       <DropdownMenuLabel>
         Selected: {bitrate === null ? "Automatic" : `Up to ${bitrate / 1000} Mbps`}
@@ -605,7 +616,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
   }
   const routeText = { relay: "Relayed path", direct: "Direct path" };
   return [
-    metrics.width && metrics.height ? `${metrics.width}Ã—${metrics.height}` : null,
+    metrics.width && metrics.height ? `${metrics.width}×${metrics.height}` : null,
     metrics.decodedFps !== undefined ? `${metrics.decodedFps} fps decode` : null,
     metrics.bitrateKbps !== undefined ? `${metrics.bitrateKbps} kbps` : null,
     metrics.packetLossPercent !== undefined ? `${metrics.packetLossPercent}% loss` : null,
@@ -621,7 +632,7 @@ function desktopStatsText(quality: StreamQualityUpdate | null): string {
     metrics.decoder ? `${metrics.decoder} decoding` : null,
   ]
     .filter(Boolean)
-    .join(" Â· ");
+    .join(" · ");
 }
 
 function desktopWarningText(warning: StreamQualityUpdate["warning"] | undefined): string | null {
@@ -657,6 +668,8 @@ interface DesktopViewerProps {
   source?: DesktopSource | null;
   panelInstanceId?: string;
   embedded?: boolean;
+  /** The computer's operating system, when known: a Mac pastes with Command. */
+  hostPlatform?: string | null;
   onScreenChange?: (screenId: string) => void;
   onRouteChange?: (mode: "native" | "legacy", screenId?: string) => void;
 }
@@ -686,6 +699,7 @@ function DesktopViewerForHost({
   viewerClient,
   source,
   panelInstanceId,
+  hostPlatform,
   onScreenChange,
   stopBeforeOpen,
 }: DesktopViewerForHostProps) {
@@ -712,8 +726,11 @@ function DesktopViewerForHost({
     setCaptureSystemShortcuts,
     setSwapMouseButtons,
     setReverseScrolling,
+    setShowKeyboardTools,
   } = useDesktopViewerViewingPreferences(serverId);
+  const compactViewer = useIsCompactFormFactor();
   const {
+    showKeyboardTools,
     fit,
     zoom,
     pointerMode,
@@ -734,6 +751,9 @@ function DesktopViewerForHost({
   const root = useRef<View>(null);
   const stopOwnedSession = useRef<() => Promise<void>>(async () => {});
   const setInputSuspended = useRef<(suspended: boolean) => void>(() => {});
+  // The one place that can hand a key to this viewer's input route; the key bar and the
+  // Keyboard tools sheet reach the host only through it.
+  const keyboardInput = useRef<ViewerKeyboardInput | null>(null);
   const [fullscreenActive, setFullscreenActive] = useState(false);
   const [showFullscreenHint, setShowFullscreenHint] = useState(false);
   const nativeVideo = useRef<HTMLVideoElement | null>(null);
@@ -829,6 +849,7 @@ function DesktopViewerForHost({
   const [state, setState] = useState("Connectingâ€¦");
   const [errorCode, setErrorCode] = useState("");
   const [live, setLive] = useState(false);
+  const [inputProtected, setInputProtected] = useState(false);
   const [clipboardMessage, setClipboardMessage] = useState("");
   const [protocol, setProtocol] = useState<"native" | "rdp" | "vnc" | null>(null);
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
@@ -1011,6 +1032,7 @@ function DesktopViewerForHost({
       if (stopPromise) return stopPromise;
       disposed = true;
       if (nativeSessionOwner.current?.owner === effectOwner) nativeSessionOwner.current = null;
+      if (keyboardInput.current?.owner === effectOwner) keyboardInput.current = null;
       if (reportSessionOwner.current?.owner === effectOwner)
         reportSessionOwner.current.ended = true;
       if (qualityOwner.current === effectOwner) qualityOwner.current = null;
@@ -1037,6 +1059,7 @@ function DesktopViewerForHost({
     stopOwnedSession.current = stopSession;
     setState("Connectingâ€¦");
     setLive(false);
+    setInputProtected(false);
     setErrorCode("");
     setProtocol(null);
     setNativeSessionId(null);
@@ -1048,6 +1071,7 @@ function DesktopViewerForHost({
       terminal = true;
       calibration?.dispose();
       if (nativeSessionOwner.current?.owner === effectOwner) nativeSessionOwner.current = null;
+      if (keyboardInput.current?.owner === effectOwner) keyboardInput.current = null;
       if (reportSessionOwner.current?.owner === effectOwner)
         reportSessionOwner.current.ended = true;
       setNativeSessionId(null);
@@ -1260,6 +1284,9 @@ function DesktopViewerForHost({
           fail("STREAM_UNAVAILABLE");
           return;
         }
+        peer.setInputProtectedHandler?.((value) => {
+          if (!disposed && currentEffectOwner.current === effectOwner) setInputProtected(value);
+        });
         // A hidden document is neither measuring nor recovering. Polling then
         // costs nothing and cannot spend the session's recovery budget; the
         // monitors keep their state, so a return to view resumes the same
@@ -1367,6 +1394,20 @@ function DesktopViewerForHost({
             return;
           routeInput(mapInput(event));
         };
+        const keyInputAdmitted = () =>
+          !disposed &&
+          !terminal &&
+          currentEffectOwner.current === effectOwner &&
+          panelActiveRef.current &&
+          liveReported &&
+          mediaConnected &&
+          inputDetachers.length > 0;
+        keyboardInput.current = createViewerKeyboardInput({
+          owner: effectOwner,
+          generation: `${serverId}:${session.sessionId}`,
+          admitted: keyInputAdmitted,
+          route: sendNativeInput,
+        });
         const attachInput = () => {
           if (
             disposed ||
@@ -1685,6 +1726,72 @@ function DesktopViewerForHost({
     onReconnect: reconnectBitrate,
     onApplied: saveLiveBitrate,
   });
+  const keyBar = useDesktopKeyBarChoice({
+    hostId: serverId,
+    compact: compactViewer,
+    optIn: showKeyboardTools,
+  });
+  const keyboardGeneration =
+    ownsNativeSession && protocol === "native" && nativeSessionId
+      ? `${serverId}:${nativeSessionId}`
+      : null;
+  const keyboardAdmission = useMemo<KeyboardToolsAdmission>(
+    () => ({
+      generation: keyboardGeneration,
+      connected,
+      controlAllowed: control && controlAllowed,
+      ready: keyBar.enabled && live && panelActive && clientActive && !fullscreenActive,
+    }),
+    [
+      keyboardGeneration,
+      connected,
+      control,
+      controlAllowed,
+      keyBar.enabled,
+      live,
+      panelActive,
+      clientActive,
+      fullscreenActive,
+    ],
+  );
+  const keyboardAdmissionRef = useRef(keyboardAdmission);
+  keyboardAdmissionRef.current = keyboardAdmission;
+  const getKeyboardAdmission = useCallback((): KeyboardToolsAdmission => {
+    const current = keyboardAdmissionRef.current;
+    const input = keyboardInput.current;
+    const currentGeneration = input?.generation ?? null;
+    return {
+      ...current,
+      generation: currentGeneration,
+      ready:
+        current.ready && Boolean(input?.admitted()) && currentGeneration === current.generation,
+    };
+  }, []);
+  const sendKeyboardKey = useCallback<KeyboardToolSender>(
+    (event, generation) => keyboardInput.current?.send(event, generation) ?? false,
+    [],
+  );
+  // A tap on the bar moves focus off the video; give it back so a hardware keyboard keeps working.
+  const returnFocusToVideo = useCallback(() => nativeVideo.current?.focus(), []);
+  const renderKeyBar = useCallback(
+    ({ open, expanded }: KeyboardToolsLauncherState) => (
+      <DesktopKeyBar
+        admission={keyboardAdmission}
+        getAdmission={getKeyboardAdmission}
+        sendKey={sendKeyboardKey}
+        expanded={expanded}
+        onOpenTools={open}
+        onKeySent={returnFocusToVideo}
+        hostPlatform={hostPlatform}
+      />
+    ),
+    [keyboardAdmission, getKeyboardAdmission, sendKeyboardKey, returnFocusToVideo, hostPlatform],
+  );
+  const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } = keyBar;
+  const toggleKeyboardTools = useCallback(() => {
+    if (keyBarByDefault) toggleKeyBarDefault();
+    else setShowKeyboardTools((value) => !value);
+  }, [keyBarByDefault, toggleKeyBarDefault, setShowKeyboardTools]);
   const toggleControl = useCallback(() => setControl((value) => !value), []);
   const toggleLocalCursor = useCallback(
     () => setShowLocalCursor((value) => !value),
@@ -1942,8 +2049,8 @@ function DesktopViewerForHost({
           onSwipeLeft={returnToAgent}
         >
           <RemotePreviewToolbar
-            title={`${title} Â· ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
-            status={live ? `Live Â· ${control ? "Control" : "View only"}` : "Not connected"}
+            title={`${title} · ${selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Desktop"}`}
+            status={live ? `Live · ${control ? "Control" : "View only"}` : "Not connected"}
             live={live}
             onFullscreen={fullscreen}
             fullscreenActive={fullscreenActive}
@@ -2020,6 +2127,11 @@ function DesktopViewerForHost({
                       setSwapMouseButtons={setSwapMouseButtons}
                       setReverseScrolling={setReverseScrolling}
                     />
+                    {keyBar.byDefault && protocol === "native" && control && (
+                      <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
+                        Show keyboard tools
+                      </DropdownMenuItem>
+                    )}
                     {pointerMode === "trackpad" && (
                       <TrackpadSensitivityControl
                         value={viewingPreference.trackpadSensitivity}
@@ -2150,13 +2262,13 @@ function DesktopViewerForHost({
                 {protocol === "native" && (
                   <DropdownMenuSubTrigger
                     id="desktop-quality"
-                    value={`${fit === "cover" ? "Fill" : "Fit"} Â· ${
+                    value={`${fit === "cover" ? "Fill" : "Fit"} · ${
                       resolution === "native" ? "Native" : resolution
                     }${
                       supportsFrameRate
-                        ? ` Â· ${frameRate === null ? "Auto" : `${frameRate} fps`}`
+                        ? ` · ${frameRate === null ? "Auto" : `${frameRate} fps`}`
                         : ""
-                    }${supportsMotion ? ` Â· ${videoPreference === "motion" ? "Motion" : "Text"}` : ""}`}
+                    }${supportsMotion ? ` · ${videoPreference === "motion" ? "Motion" : "Text"}` : ""}`}
                   >
                     Video quality
                   </DropdownMenuSubTrigger>
@@ -2230,6 +2342,11 @@ function DesktopViewerForHost({
           Interaction.
         </Text>
       )}
+      {live && inputProtected ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          Windows is protecting this window. Remote input can’t reach it; answer it at the computer.
+        </Text>
+      ) : null}
       {bitrateControl.feedback ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {bitrateControl.feedback}
@@ -2273,6 +2390,21 @@ function DesktopViewerForHost({
           onDrag={toggleTrackpadDrag}
         />
       )}
+      <DesktopKeyboardTools
+        visible={
+          keyBar.enabled &&
+          protocol === "native" &&
+          control &&
+          live &&
+          panelActive &&
+          !fullscreenActive
+        }
+        admission={keyboardAdmission}
+        getAdmission={getKeyboardAdmission}
+        sendKey={sendKeyboardKey}
+        shortcutModifier={hostPlatform === "macos" ? "Meta" : undefined}
+        launcher={renderKeyBar}
+      />
       <FullscreenExitEdges
         active={fullscreenActive && panelActive}
         scopeKey={JSON.stringify([viewingKey, nativeSessionId, fullscreenActive, panelActive])}

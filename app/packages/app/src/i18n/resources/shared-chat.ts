@@ -74,6 +74,8 @@ const en = {
   joining: "Connecting...",
   openBefore: "This link was set to end {{time}}.",
   saved: "Your shared chats",
+  sectionTitle: "Shared chats",
+  empty: "No shared chats yet. Join one with a link.",
   open: "Open",
   remove: "Remove",
   back: "Back",

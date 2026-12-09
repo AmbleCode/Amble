@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useOverlayRegistration, type KeyboardInputEvent } from "@/keyboard";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ import {
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { getIsElectron, isWeb } from "@/constants/platform";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSafeAreaInset } from "@/components/ui/bottom-safe-area-inset";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { AdaptiveTextInput } from "@/components/adaptive-text-input";
 import { useDismissibleOverlay } from "@/components/ui/overlay-dismissal";
@@ -344,17 +344,8 @@ export function SheetDragArea({ children }: { children: ReactNode }) {
  * navigation inset: it pads it once and tells its content none is left, so content that pads the
  * inset itself, like the composer dock, sits the same in a sheet as in a tab.
  */
-export function SheetBottomInset({ style, children, ...props }: ViewProps) {
-  const insets = useSafeAreaInsets();
-  const contentInsets = useMemo(() => ({ ...insets, bottom: 0 }), [insets]);
-  const insetStyle = useMemo(() => [style, { paddingBottom: insets.bottom }], [style, insets]);
-  return (
-    <View {...props} style={insetStyle}>
-      <SafeAreaInsetsContext.Provider value={contentInsets}>
-        {children}
-      </SafeAreaInsetsContext.Provider>
-    </View>
-  );
+export function SheetBottomInset(props: ViewProps) {
+  return <BottomSafeAreaInset {...props} />;
 }
 
 /**
@@ -722,7 +713,41 @@ function CompactSheetBody({
   );
 }
 
-export function AdaptiveModalSheet({
+export function AdaptiveModalSheet(props: AdaptiveModalSheetProps) {
+  const panelActive = useRetainedPanelActive();
+  const { visible, onClose, onDismiss, keepMounted = false } = props;
+  // A retained sheet hides itself with its panel and keeps its state, so it is not dismissed here.
+  const dismissesWithPanel = isWeb && !keepMounted;
+  const dismissalPending = useRef(false);
+
+  const finishDismissal = useCallback(() => {
+    if (!dismissalPending.current) return;
+    dismissalPending.current = false;
+    onDismiss?.();
+  }, [onDismiss]);
+
+  useLayoutEffect(() => {
+    if (!dismissesWithPanel) return;
+    if (visible) dismissalPending.current = true;
+    if (panelActive) return;
+
+    // Complete dismissal when the inactive commit removes the portal, including when
+    // a close animation was already running. Compact portal cleanup can also report dismissal.
+    if (visible) onClose();
+    finishDismissal();
+  }, [dismissesWithPanel, panelActive, visible, onClose, finishDismissal]);
+
+  // A web portal escapes its hidden panel. Unmount its presentation in the inactive commit
+  // so a chat that freezes on the next commit cannot strand the overlay above another screen.
+  return !dismissesWithPanel || panelActive ? (
+    <AdaptiveModalSheetPresentation
+      {...props}
+      onDismiss={dismissesWithPanel ? finishDismissal : onDismiss}
+    />
+  ) : null;
+}
+
+function AdaptiveModalSheetPresentation({
   webOverlay = false,
   header,
   showCloseButton = true,

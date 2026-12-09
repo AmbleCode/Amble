@@ -91,6 +91,22 @@ class FakeBrowserBridge {
   }> = [];
   public response: BrowserAutomationResponsePayload | null = null;
   public thrownError: unknown = null;
+  public readonly deviceEmulationCalls: Array<{
+    browserId: string;
+    device: string | null;
+    width: number;
+    height: number;
+  }> = [];
+
+  public setDeviceEmulation = async (input: {
+    browserId: string;
+    device: string | null;
+    width: number;
+    height: number;
+  }): Promise<{ ok: true }> => {
+    this.deviceEmulationCalls.push(input);
+    return { ok: true };
+  };
 
   public executeAutomationCommand = async (
     request: BrowserAutomationExecuteRequest,
@@ -237,6 +253,20 @@ function browserResizeRequest(
   };
 }
 
+function browserEmulateDeviceRequest(
+  browserId: string,
+  device: string,
+  input: { workspaceId?: string } = {},
+): BrowserAutomationExecuteRequest {
+  return {
+    type: "browser.automation.execute.request",
+    requestId: "req-emulate",
+    agentId: "agent-1",
+    workspaceId: input.workspaceId ?? "wks_workspace_a",
+    command: { command: "emulate_device", args: { browserId, device } },
+  };
+}
+
 function browserCloseTabRequest(browserId: string): BrowserAutomationExecuteRequest {
   return {
     type: "browser.automation.execute.request",
@@ -353,6 +383,38 @@ describe("mountBrowserAutomationHandler", () => {
     expect(register).toHaveBeenCalledOnce();
     expect(release).toHaveBeenCalledOnce();
     off();
+  });
+  test("device emulation is registered only on a host that accepts the command name", () => {
+    let features: { browserDeviceEmulation?: boolean } = {};
+    let status!: (state: { status: "connected" | "idle" }) => void;
+    const registered: string[][] = [];
+    const client = {
+      subscribeConnectionStatus: (listener: typeof status) => {
+        status = listener;
+        return () => {};
+      },
+      getLastServerInfoMessage: () => ({ features, permissions: ["workspace.write"] }),
+      registerBrowserHost: (input: { supportedCommands: string[] }) => {
+        registered.push(input.supportedCommands);
+        return { subscribe: () => () => {}, release: async () => {} };
+      },
+    } as unknown as DaemonClient;
+    vi.stubGlobal("window", {
+      paseoDesktop: { browser: { executeAutomationCommand: async () => undefined } },
+    });
+    try {
+      const off = mountBrowserAutomationDaemonClientHandler(client, null, { serverId: "host" });
+      status({ status: "connected" });
+      features = { browserDeviceEmulation: true };
+      status({ status: "connected" });
+      off();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(registered).toHaveLength(2);
+    expect(registered[0]).toContain("resize");
+    expect(registered[0]).not.toContain("emulate_device");
+    expect(registered[1]).toContain("emulate_device");
   });
   test("focus registration waits for host support and removes new commands on an older reconnect", () => {
     let supported = false;
@@ -723,6 +785,111 @@ describe("mountBrowserAutomationHandler", () => {
         retryable: false,
       },
     });
+  });
+
+  test("browser_emulate_device sets the preset size, records the device and asks the host to emulate", async () => {
+    const browser = new BrowserAutomationHandlerHarness();
+    browser.mount({ serverId: "server-1" });
+    browser.receive(browserNewTabRequest());
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
+    const { browserId } = newTabResultFrom(browser.client.payloadAt(0));
+
+    browser.receive(browserEmulateDeviceRequest(browserId, "iphone-14"));
+    await flushAsyncWork();
+
+    expect(browser.client.payloadAt(1)).toEqual({
+      requestId: "req-emulate",
+      ok: true,
+      result: {
+        command: "emulate_device",
+        browserId,
+        device: "iphone-14",
+        width: 390,
+        height: 844,
+        deviceScaleFactor: 3,
+        mobile: true,
+        touch: true,
+        emulationApplied: true,
+      },
+    });
+    const record = useBrowserStore.getState().browsersById[browserId];
+    expect(record?.deviceEmulationId).toBe("iphone-14");
+    expect(record?.viewport).toEqual({ mode: "fixed", width: 390, height: 844 });
+    expect(browser.browser.deviceEmulationCalls).toEqual([
+      { browserId, device: "iphone-14", width: 390, height: 844 },
+    ]);
+  });
+
+  test("a size-only resize ends device emulation, and none clears it", async () => {
+    const browser = new BrowserAutomationHandlerHarness();
+    browser.mount({ serverId: "server-1" });
+    browser.receive(browserNewTabRequest());
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
+    const { browserId } = newTabResultFrom(browser.client.payloadAt(0));
+
+    browser.receive(browserEmulateDeviceRequest(browserId, "pixel-7"));
+    await flushAsyncWork();
+    browser.receive(browserResizeRequest(browserId));
+    await flushAsyncWork();
+
+    expect(useBrowserStore.getState().browsersById[browserId]?.deviceEmulationId).toBeUndefined();
+    expect(browser.browser.deviceEmulationCalls.at(-1)).toEqual({
+      browserId,
+      device: null,
+      width: 1024,
+      height: 768,
+    });
+
+    browser.receive(browserEmulateDeviceRequest(browserId, "ipad-air"));
+    await flushAsyncWork();
+    browser.receive(browserEmulateDeviceRequest(browserId, "none"));
+    await flushAsyncWork();
+    expect(useBrowserStore.getState().browsersById[browserId]?.deviceEmulationId).toBeUndefined();
+    const last = browser.client.payloadAt(browser.client.sentResponses.length - 1);
+    expect(last).toMatchObject({ ok: true, result: { command: "emulate_device", device: null } });
+  });
+
+  test("a desktop host without device emulation still resizes and says the rest was not applied", async () => {
+    const browser = new BrowserAutomationHandlerHarness();
+    const { setDeviceEmulation: _unused, ...olderBridge } = browser.browser;
+    browser.mount({
+      serverId: "server-1",
+      host: { browser: olderBridge } as unknown as DesktopHostBridge,
+    });
+    browser.receive(browserNewTabRequest());
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
+    const { browserId } = newTabResultFrom(browser.client.payloadAt(0));
+
+    browser.receive(browserEmulateDeviceRequest(browserId, "iphone-14"));
+    await flushAsyncWork();
+    expect(browser.client.payloadAt(1)).toMatchObject({
+      ok: true,
+      result: { device: "iphone-14", width: 390, emulationApplied: false },
+    });
+  });
+
+  test("browser_emulate_device rejects unknown devices and tabs outside the workspace", async () => {
+    const browser = new BrowserAutomationHandlerHarness();
+    browser.mount({ serverId: "server-1" });
+    browser.receive(browserNewTabRequest());
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
+    const { browserId } = newTabResultFrom(browser.client.payloadAt(0));
+
+    browser.receive(browserEmulateDeviceRequest(browserId, "toaster"));
+    await flushAsyncWork();
+    expect(browser.client.payloadAt(1)).toMatchObject({
+      ok: false,
+      error: { code: "browser_unsupported" },
+    });
+    browser.receive(
+      browserEmulateDeviceRequest(browserId, "iphone-14", { workspaceId: "wks_workspace_b" }),
+    );
+    await flushAsyncWork();
+    expect(browser.client.payloadAt(2)).toMatchObject({
+      ok: false,
+      error: { code: "browser_tab_not_found" },
+    });
+    expect(browser.browser.deviceEmulationCalls).toEqual([]);
   });
 
   test("browser_close_tab removes the workspace tab, browser record, resident webview, and registry entry", async () => {

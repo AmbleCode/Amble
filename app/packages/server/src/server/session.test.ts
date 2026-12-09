@@ -38,6 +38,9 @@ import {
   type FileTransferFrame,
 } from "@getpaseo/protocol/binary-frames/index";
 import { Session } from "./session.js";
+import { createServer } from "node:net";
+import { TunnelManager } from "./tunnels/index.js";
+import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import { createAgentQueueBackend, type AgentQueueBackend } from "./session/agent-queue-source.js";
 import {
   createAgentMessageDelivery,
@@ -397,6 +400,8 @@ interface SessionForTestOptions {
   agentMessages?: SessionOptions["agentMessages"];
   agentQueue?: AgentQueueBackend;
   messageReceipts?: SessionOptions["messageReceipts"];
+  isRemote?: boolean;
+  tunnelManager?: SessionOptions["tunnelManager"];
 }
 
 function createSessionForTest(options: SessionForTestOptions = {}): Session {
@@ -515,10 +520,85 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     daemonVersion: options.daemonVersion,
     daemonRuntimeConfig: options.daemonRuntimeConfig,
     permissions: options.permissions ?? OWNER_PERMISSIONS,
+    isRemote: options.isRemote,
+    tunnelManager: options.tunnelManager,
   };
   if (options.sendToSource) sessionOptions.onMessageToSource = options.sendToSource;
   return new Session(sessionOptions);
 }
+
+test.each([
+  { connection: "this computer", isRemote: false, opened: 1 },
+  { connection: "a connected device", isRemote: true, opened: 0 },
+])("service tunnel requests follow the tunnel owner rule: $connection", async (scenario) => {
+  const directory = mkdtempSync(join(tmpdir(), "service-tunnel-session-"));
+  const listener = createServer((socket) => socket.destroy());
+  await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
+  const { port } = listener.address() as { port: number };
+  const open = vi.fn((_id, _target, callbacks) => {
+    callbacks.onEvent({ type: "ready", url: "https://web.example.test" });
+    return { close: async () => callbacks.onClosed() };
+  });
+  const tunnelManager = new TunnelManager();
+  tunnelManager.registerProvider({
+    id: "fake",
+    pluginId: "fake-tunnel",
+    label: "Fake",
+    status: async () => ({ status: "available" }),
+    open,
+  });
+  try {
+    writeFileSync(
+      join(directory, "paseo.json"),
+      JSON.stringify({ scripts: { web: { type: "service", command: "npm run web", port } } }),
+    );
+    const scriptRuntimeStore = new WorkspaceScriptRuntimeStore();
+    scriptRuntimeStore.set({
+      workspaceId: "ws-1",
+      scriptName: "web",
+      type: "service",
+      lifecycle: "running",
+      terminalId: "terminal-1",
+      exitCode: null,
+      port,
+    });
+    const messages: SessionOutboundMessage[] = [];
+    const session = createSessionForTest({
+      messages,
+      isRemote: scenario.isRemote,
+      tunnelManager,
+      scriptRuntimeStore,
+      terminalManager: {
+        subscribeTerminalsChanged: () => () => {},
+      } as unknown as SessionOptions["terminalManager"],
+      workspaceRegistry: {
+        get: vi.fn().mockResolvedValue({ workspaceId: "ws-1", cwd: directory }),
+      },
+    });
+
+    await session.handleMessage({
+      type: "workspace.script.tunnel.open.request",
+      requestId: "request-tunnel",
+      workspaceId: "ws-1",
+      scriptName: "web",
+      providerId: "fake",
+    });
+
+    expect(open).toHaveBeenCalledTimes(scenario.opened);
+    expect(messages).toContainEqual(
+      expect.objectContaining({
+        type: "workspace.script.tunnel.open.response",
+        payload: expect.objectContaining({
+          error: scenario.isRemote ? expect.stringContaining("on the computer") : null,
+        }),
+      }),
+    );
+  } finally {
+    await tunnelManager.closeAll();
+    await new Promise((resolve) => listener.close(resolve));
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test("routes host-scoped agent skills requests through the daemon owner", async () => {
   const messages: SessionOutboundMessage[] = [];

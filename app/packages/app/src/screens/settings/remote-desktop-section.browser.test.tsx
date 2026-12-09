@@ -1,3 +1,4 @@
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,12 +70,13 @@ vi.mock("react-i18next", async (importOriginal) => {
   return { ...actual, useTranslation: () => ({ t: (key: string) => key }) };
 });
 
-vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/components/adaptive-modal-sheet")>()),
-  AdaptiveModalSheet: ({ children, testID }: { children?: React.ReactNode; testID?: string }) => (
+// Spy mode loads the module graph before applying the frame substitute.
+vi.mock("@/components/adaptive-modal-sheet", { spy: true });
+vi.mocked(AdaptiveModalSheet).mockImplementation(
+  ({ children, testID }: { children?: React.ReactNode; testID?: string }) => (
     <div data-testid={testID}>{children}</div>
   ),
-}));
+);
 
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({

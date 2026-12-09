@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -203,6 +204,7 @@ export const ja: TranslationResources = {
       addFile: "ファイルをアップロード",
       addIssueOrPr: "イシューまたはPRを追加",
       addIssueOrPr_mr: "イシューまたはMRを追加",
+      attachPluginSource: "{{source}}を添付",
       dropImagesHere: "ここに画像をドロップ",
       dropFilesHere: "ここにファイルをドロップ",
       openImage: "画像添付ファイルを開く",
@@ -623,6 +625,7 @@ export const ja: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ja,
       filter: {
         placeholder: "ファイルを検索",
         clear: "検索をクリア",
@@ -1515,6 +1518,8 @@ export const ja: TranslationResources = {
         select: "選択",
         archive: "アーカイブ",
         archiveWorkspace: "ワークスペースをアーカイブ",
+        markAsRead: "既読にする",
+        markAsUnread: "未読にする",
         hideFromSidebar: "サイドバーから非表示",
         archiving: "アーカイブ中...",
         hiding: "非表示にしています...",
@@ -2326,7 +2331,7 @@ export const ja: TranslationResources = {
     empty: "表示する変更がありません",
   },
   serviceUrl: {
-    title: "サービスURLを開く",
+    title: "リンクを開く",
     message: "{{url}}を開きますか？",
     inPaseo: "Ambleで",
     externalBrowser: "外部ブラウザ",
@@ -2367,6 +2372,9 @@ export const ja: TranslationResources = {
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "このパネルを表示できません",
+    },
     draft: {
       newAgent: "新しいエージェント",
       creatingAgent: "エージェントを作成中",
@@ -2491,6 +2499,11 @@ export const ja: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "閉じる",
+    olderRelayDevice: {
+      title: "デバイスの更新が必要です",
+      description:
+        "古いバージョンの Amble を使用しているデバイスがリレー経由で接続しようとしました。そのデバイスの Amble を更新してください。",
+    },
   },
   contextWindow: {
     noData: "コンテキストデータがありません",
@@ -3120,6 +3133,8 @@ export const ja: TranslationResources = {
         newTab: "新しいタブ",
         closeCurrentTab: "現在のタブを閉じる",
         jumpToWorkspace: "ワークスペースにジャンプ",
+        switchRecentWorkspace: "最近のワークスペースを切り替え",
+        switchRecentWorkspaceReverse: "最近のワークスペースを切り替え（逆順）",
         jumpToTab: "タブにジャンプ",
         previousWorkspace: "前のワークスペース",
         nextWorkspace: "次のワークスペース",
@@ -3740,6 +3755,18 @@ export const ja: TranslationResources = {
         saving: "保存中...",
         cancel: "キャンセル",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "最近のワークスペース",
+    empty: "最近のワークスペースはありません",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "移動",
+      jump: "ジャンプ",
+      releaseKey: "{{modifier}}を離す",
+      switch: "切り替え",
+      cancel: "キャンセル",
     },
   },
 } as const;

@@ -28,6 +28,17 @@ or one the person stopped starts nothing, and neither does a switch an agent mak
 `switch_agent_account`. A target that cannot receive the earlier messages is not asked to carry
 on. The host decides this (`agent-account-switch/interrupted-turn.ts`).
 
+The host also starts nothing when:
+
+- an approval is still waiting, or a turn is already running;
+- the move leaves the chat in a looser permission mode, as a Routing entry's saved mode can, or in
+  one that cannot be ranked.
+
+The carried on turn runs with the same access checks as a message from the person who picked, goes
+out once even if they pick twice, and replaces any waiting automatic restart. The new connection is
+told to check whether a step already happened before changing or sending anything; that is an
+instruction to the model, not something the host can enforce.
+
 The history carried to the new session is never stored on, or shown with, a message.
 
 Failures leave the chat on its current provider and are explained by `explainContinueError`.

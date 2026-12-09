@@ -15,6 +15,11 @@ on:
     branches: [main]
     paths: [app/packages/app/amble-version.json]
   workflow_dispatch:
+    inputs:
+      watch_companion:
+        description: Include the Apple Watch app in the iOS build (TestFlight testing)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,11 +41,11 @@ jobs:
       android_version_code: ${{ steps.plan.outputs.android_version_code }}
       notes: ${{ steps.plan.outputs.notes }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Require aligned versions
@@ -71,10 +76,10 @@ jobs:
     outputs:
       build_number: ${{ steps.number.outputs.build_number }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: One above every build App Store Connect has
@@ -93,10 +98,10 @@ jobs:
     environment: android-play-release
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: The committed counter must be above every code Play has
@@ -104,8 +109,53 @@ jobs:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: node scripts/mobile-release.mjs android-check-code
 
+  ios-types:
+    name: iOS app type-check
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    # The app type-check needs about 8 GB; the 7 GB Mac runner pages for the best part of an hour, so
+    # the same command runs here and the iOS build waits for it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    env:
+      CI: '1'
+      APP_VARIANT: production
+      EXPO_NO_TELEMETRY: '1'
+      NODE_OPTIONS: '--max-old-space-size=6144'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+      - name: Prepare the locked dependencies the app type-check reads
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          # The type-check includes the desktop sources, which import the server's built declarations.
+          npm run build:server-deps
+          npm exec --workspace=@getpaseo/server -- tsc -p tsconfig.server.json --incremental false
+          npm run build:app-deps
+      - name: Type-check the app
+        # With parallel checkers it peaks near all 15 GB of this runner and can swap until the job
+        # is cancelled; one thread checks the same files in about the same time with 5 GB to spare.
+        run: npm run typecheck --workspace=@getpaseo/app -- --singleThreaded
+
   ios:
-    needs: [plan, checks, ios-number]
+    needs: [plan, checks, ios-number, ios-types]
     if: needs.plan.outputs.release == 'true'
     outputs:
       artifact_id: ${{ steps.ipa.outputs.artifact-id }}
@@ -127,6 +177,8 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       IOS_BUILD_NUMBER: ${{ needs.ios-number.outputs.build_number }}
       IOS_DISTRIBUTION: app-store
+      # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
+      LYRE_WATCH_COMPANION: ${{ inputs.watch_companion && '1' || '' }}
       # Xcode 26.5 is pinned; the repository variable can select another installed compiler.
       # The iPhoneOS SDK gate below is mandatory either way.
       AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_26.5.app/Contents/Developer' }}
@@ -137,11 +189,11 @@ jobs:
       BUNDLE_GEMFILE: ${{ github.workspace }}/config/apple/Gemfile
       BUNDLE_FROZEN: 'true'
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.19.0'
           cache: npm
@@ -169,6 +221,8 @@ jobs:
           IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
           IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
           IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
+          IOS_WATCH_APP_STORE_PROFILE_BASE64: ${{ inputs.watch_companion && secrets.IOS_WATCH_APP_STORE_PROFILE_BASE64 || '' }}
+          IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.watch_companion && secrets.IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}
         run: python3 scripts/apple-signing.py install
       - name: Install the locked CocoaPods toolchain outside source
         run: |
@@ -187,10 +241,11 @@ jobs:
           # Restore the pinned Markdown highlighting grammars, then require them to equal the committed inventory.
           INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs > "$EVIDENCE/grammars.log" 2>&1
           node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE" >> "$EVIDENCE/grammars.log" 2>&1
+          # Skia's own install script copies its locked platform packages into libs; installs run with --ignore-scripts.
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')") > "$EVIDENCE/skia-libs.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
-          npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1
-          npm run typecheck --workspace=@getpaseo/app > "$EVIDENCE/app-types.log" 2>&1
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps > "$EVIDENCE/app-dependencies.log" 2>&1
           cp node_modules/.package-lock.json "$EVIDENCE/installed-lock.json"
       - name: Generate the iOS project with locked pods
         working-directory: app/packages/app
@@ -214,7 +269,8 @@ jobs:
         run: |
           set -euo pipefail
           app_root="$(cd app/packages/app && pwd -P)"
-          xcodebuild -workspace "$app_root/ios/Amble.xcworkspace" -scheme Amble \
+          # The JS bundle phase outgrew the 4 GiB heap; 6 GiB fits the Mac runner.
+          NODE_OPTIONS=--max-old-space-size=6144 xcodebuild -workspace "$app_root/ios/Amble.xcworkspace" -scheme Amble \
             -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/amble-ios-derived" \
             -archivePath "$RUNNER_TEMP/Amble.xcarchive" -jobs 4 \
@@ -246,7 +302,7 @@ jobs:
         run: python3 scripts/apple-signing.py cleanup
       - name: Save verified App Store IPA
         id: ipa
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-store-ios-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}/test-artifacts/*
@@ -254,7 +310,7 @@ jobs:
           retention-days: 3
       - name: Retain private diagnostic evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-test-evidence-${{ github.sha }}-${{ github.run_attempt }}
           path: |
@@ -271,11 +327,11 @@ jobs:
     environment: apple-signing
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.ios.outputs.artifact_id }}
           path: ${{ runner.temp }}/amble-testflight
@@ -311,10 +367,10 @@ jobs:
         run: |
           echo "ANDROID_UNSIGNED=$RUNNER_TEMP/amble-android-unsigned" >> "$GITHUB_ENV"
           echo "ANDROID_SIGNED=$RUNNER_TEMP/amble-android-signed" >> "$GITHUB_ENV"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -327,7 +383,7 @@ jobs:
           sdkmanager_path="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sdkmanager_path"
           "$sdkmanager_path" 'build-tools;36.0.0'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.android-build.outputs.artifact_name }}
           path: ${{ runner.temp }}/amble-android-unsigned
@@ -340,8 +396,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: node scripts/sign-foundation-android.mjs
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/amble-android-signed/*
@@ -356,7 +413,7 @@ jobs:
     environment: android-play-release
     timeout-minutes: 30
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/amble-android-signed
@@ -379,10 +436,10 @@ jobs:
     environment: store-submission
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Require store release notes

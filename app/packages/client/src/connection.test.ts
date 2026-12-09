@@ -2,6 +2,7 @@
 import { beforeAll, expect, test, vi } from "vitest";
 import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
+import { withLegacyCapabilityIds } from "@getpaseo/protocol/bots-compat-aliases";
 import { DaemonClient, type DaemonTransport } from "./daemon-client";
 import { LegacySubscriptions } from "./connection/legacy";
 import type { ServerInfoStatusPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -237,8 +238,12 @@ test("a plain client omits caller-owned browser hosts, People, dictation and app
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginDictationAudio);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginTerminalAppearance);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginChords);
+    // COMPAT(botsWireNames): the hello also carries each renamed capability's 0.2.3 spelling,
+    // so a 0.2.3 host still sees what this client supports. The set is exact, not a subset.
     expect(h.sent[0].capabilities).toEqual(
-      Object.fromEntries(Object.values(protocolCapabilities).map((key) => [key, true])),
+      withLegacyCapabilityIds(
+        Object.fromEntries(Object.values(protocolCapabilities).map((key) => [key, true])),
+      ),
     );
   } finally {
     await h.client.close();

@@ -1,4 +1,4 @@
-# Claude Code mods in Amble (formerly Amble)
+# Claude Code mods in Amble
 
 This bundled Amble plugin manages Claude's native plugins on the selected computer.
 Mods are JavaScript or TypeScript components inside Claude plugins; they do not
@@ -32,7 +32,7 @@ authorization is required for these RPCs; a project developer or app-only viewer
 does not gain permission to manage computer-wide Claude plugins.
 
 Implementation and source-bound acceptance are tracked in
-[the Mods implementation record](../../../docs/implementation/claude-code-mods-20261002.md).
+the Mods implementation record.
 In particular, listing an enabled installation is not proof of successful loading
 or execution in an SDK session.
 

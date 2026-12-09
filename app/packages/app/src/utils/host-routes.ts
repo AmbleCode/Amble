@@ -538,6 +538,7 @@ export const SETTINGS_SECTION_SLUGS = [
   "appearance",
   "sidebar",
   "chat",
+  "shared-chats",
   "shortcuts",
   "integrations",
   "marketplace",

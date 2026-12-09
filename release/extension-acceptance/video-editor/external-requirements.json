@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "video-editor",
+  "version": "0.1.0",
+  "archiveSha256": "2047a6c0c65aa739ee282110fda5de7b0651c2ee8460c358b2276d3eefd03908",
+  "kind": "owner-approval",
+  "statedBy": "Jonathan Bakhit",
+  "recordedOn": "2026-12-06",
+  "statement": "all of them are fine to release",
+  "ownerReportedTrying": "none of the external parts",
+  "notLookedAt": [
+    "an export"
+  ],
+  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+}

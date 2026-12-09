@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { PanelRight } from "lucide-react-native";
+import { PanelLeft, PanelRight } from "lucide-react-native";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { WINDOW_NO_DRAG_DATASET } from "@/components/desktop/titlebar-drag-region";
@@ -15,6 +16,7 @@ import { WORKSPACE_SECONDARY_HEADER_HEIGHT } from "@/constants/layout";
 import { useHasWindowChromeObstruction } from "@/utils/desktop-window";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 
+const ThemedPanelLeft = withUnistyles(PanelLeft);
 const ThemedPanelRight = withUnistyles(PanelRight);
 
 const EXPLORER_TOGGLE_KEYS: ShortcutKey[] = ["mod", "E"];
@@ -25,6 +27,7 @@ interface WorkspaceExplorerToggleProps {
   tooltipLabel: string;
   accessibilityState: { expanded: boolean };
   mobile: boolean;
+  side: "left" | "right";
   style?: StyleProp<ViewStyle>;
 }
 
@@ -34,8 +37,10 @@ function WorkspaceExplorerToggle({
   tooltipLabel,
   accessibilityState,
   mobile,
+  side,
   style,
 }: WorkspaceExplorerToggleProps) {
+  const Icon = side === "left" ? ThemedPanelLeft : ThemedPanelRight;
   return (
     <HeaderToggleButton
       testID="workspace-explorer-toggle"
@@ -49,7 +54,7 @@ function WorkspaceExplorerToggle({
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
     >
-      <ThemedPanelRight
+      <Icon
         size={iconButtonChromeGlyphSize("large")}
         strokeWidth={1.5}
         uniProps={mobile ? mutedIconColorMapping : extraMutedIconColorMapping}
@@ -63,17 +68,21 @@ export function useWorkspaceExplorerControls({
   compact,
   focusMode,
   expanded,
+  side,
   onToggle,
 }: {
   hasWorkspace: boolean;
   compact: boolean;
   focusMode: boolean;
   expanded: boolean;
+  side: "left" | "right";
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
   const hasLeadingWindowControls = useHasWindowChromeObstruction("top-left");
-  const inDesktopTitlebar = hasLeadingWindowControls && hasWorkspace && !compact && !focusMode;
+  // The titlebar slot is at the right edge, so it serves only a dock on that side.
+  const inDesktopTitlebar =
+    side === "right" && hasLeadingWindowControls && hasWorkspace && !compact && !focusMode;
 
   return useMemo(() => {
     const props = {
@@ -83,6 +92,7 @@ export function useWorkspaceExplorerControls({
       tooltipLabel: t("workspace.tabs.explorerSidebar.toggle"),
       onPress: onToggle,
       accessibilityState: { expanded },
+      side,
     };
 
     if (inDesktopTitlebar) {
@@ -129,7 +139,7 @@ export function useWorkspaceExplorerControls({
       ) : null,
       titlebarAction: null,
     };
-  }, [compact, expanded, inDesktopTitlebar, onToggle, t]);
+  }, [compact, expanded, inDesktopTitlebar, onToggle, side, t]);
 }
 
 const styles = StyleSheet.create((theme) => ({

@@ -330,6 +330,11 @@ test.each(["modern", "legacy"] as const)(
       authorization: { allowsOutbound: () => true },
       isCleanedUp: false,
       developerPolicy: undefined,
+      // COMPAT(botsWireNames): the outbound projection reads the per-source capability registry
+      // before it confirms the retained result, exactly as a real Session does.
+      delivery,
+      clientCapabilities: new Set(),
+      clientSources: new Map([[source, { capabilities: new Set() }]]),
       onMessageToSource: (_socket: object, message: SessionOutboundMessage) => sent.push(message),
       // The production wrapper projects every legacy message through messageForClient at send.
       legacySend(socket: object, message: SessionOutboundMessage) {

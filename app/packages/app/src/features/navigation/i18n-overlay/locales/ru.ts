@@ -24,6 +24,8 @@ import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -39,6 +41,8 @@ export const ruDelta = {
   reactions: messageReactionsResources.ru,
   computerControl: computerControlResources.ru,
   appBadge: appBadgeResources.ru,
+  desktopKeyBar: desktopKeyBarResources.ru,
+  recoveredDatabase: recoveredDatabaseResources.ru,
   shareIn: shareInResources["ru"],
   sharedChat: sharedChatResources["ru"],
   dangerousCommands: dangerousCommandsResources["ru"],

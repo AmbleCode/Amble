@@ -13,6 +13,7 @@ const BUILTIN_PRESENTATION = {
   "builtin:apple": { title: "apple", icon: "FileText" },
   "builtin:spreadsheet": { title: "spreadsheet", icon: "FileSpreadsheet" },
   "builtin:ebook": { title: "ebook", icon: "BookOpen" },
+  "builtin:archive": { title: "archive", icon: "FileArchive" },
   "builtin:source": { title: "source", icon: "Code" },
 } as const;
 

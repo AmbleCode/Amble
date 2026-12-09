@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const ptBRLocalePorted = {
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],
   agentBrowserPreview: agentBrowserPreviewResources["pt-BR"],
+  browserAgentAccess: browserAgentAccessResources["pt-BR"],
   botsKnowledge: botsKnowledgeResources["pt-BR"],
   botsSettings: botsSettingsResources["pt-BR"],
   helpCenter: {
@@ -1515,6 +1518,7 @@ export const ptBRLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["pt-BR"],
       empty: {
         noVisibleFiles: "Nenhum arquivo visível",
       },
@@ -2436,7 +2440,7 @@ export const ptBRLocalePorted = {
     empty: "Nenhuma alteração para exibir",
   },
   serviceUrl: {
-    title: "Abrir URL do serviço",
+    title: "Abrir link",
     dontAskAgain: "Não perguntar novamente",
   },
   downloads: {
@@ -2458,6 +2462,7 @@ export const ptBRLocalePorted = {
           apple: "Documento da Apple",
           spreadsheet: "Planilha",
           ebook: "E-book",
+          archive: "Arquivo compactado",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",

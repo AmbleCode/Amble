@@ -29,8 +29,8 @@ const modalStyle = { width: "100%", maxWidth: 560 };
 const panelHostStyle = { height: 800, display: "flex" } as const;
 const closeDeniedSheet = () => undefined;
 
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHosts: () => [],
 }));
@@ -297,6 +297,14 @@ test("opening Publish asks before reading dynamic configuration at 560px", async
           status: "manual",
           configurationExecutionRequired: true,
           projectCodeConsent: { status: "required", configHash: "hash" },
+          // A host that needs consent leaves the app identity unchecked.
+          prerequisites: [
+            {
+              ...readyPlan.prerequisites[0],
+              status: "manual",
+              detail: "Executable project configuration has not been read.",
+            },
+          ],
         },
   );
   const grant = fixture.client.grantStoreProjectCodeConsent as ReturnType<typeof vi.fn>;

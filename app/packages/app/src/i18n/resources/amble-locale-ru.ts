@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const ruLocalePorted = {
   botsLearning: botsLearningResources["ru"],
   botsTeach: botsTeachResources["ru"],
   agentBrowserPreview: agentBrowserPreviewResources["ru"],
+  browserAgentAccess: browserAgentAccessResources["ru"],
   botsKnowledge: botsKnowledgeResources["ru"],
   botsSettings: botsSettingsResources["ru"],
   helpCenter: {
@@ -1816,6 +1819,7 @@ export const ruLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ru,
       sort: {
         name: "Имя",
         modified: "Дата изменения",
@@ -3411,7 +3415,7 @@ export const ruLocalePorted = {
     empty: "Нет изменений для отображения",
   },
   serviceUrl: {
-    title: "Открыть URL сервиса",
+    title: "Открыть ссылку",
     message: "Открыть {{url}}?",
     inPaseo: "В Amble",
     externalBrowser: "Внешний браузер",
@@ -3472,6 +3476,7 @@ export const ruLocalePorted = {
           apple: "Документ Apple",
           spreadsheet: "Электронная таблица",
           ebook: "Электронная книга",
+          archive: "Архив",
           source: "Исходный текст",
         },
       },
@@ -4571,58 +4576,6 @@ export const ruLocalePorted = {
           removeProjectEffect:
             "Remove {{name}}'s SKILL.md from project {{project}} on {{computer}}. Its companion files remain in the skill folder.",
           removeFailed: "Could not remove the skill. Refresh and try again.",
-        },
-        marketplace: {
-          title: "Skill marketplace",
-          description:
-            "Popular skills curated by Amble. Open one to read what it does, then review and install it into a project.",
-          search: "Search skills",
-          clearSearch: "Clear skill search",
-          resultCount: "{{shown}} of {{total}} skills",
-          noResults: "No skills match this search.",
-          clearFilters: "Clear filters",
-          installed: "Installed",
-          install: "Review & install",
-          installAccessibility: "Review and install {{name}}",
-          cardHint: "Read the skill, then review and install it into a project",
-          viewDetails: "View details",
-          viewAccessibility: "View details for {{name}}",
-          artwork: "{{name}} artwork",
-          back: "All skills",
-          covers: "What it covers",
-          source: "Source",
-          includes: "Includes",
-          inspectAccessibility: "Show the SKILL.md for {{name}}",
-          fileHint: "Open the file to read what the skill installs",
-          fileContents: "SKILL.md for {{name}}",
-          hideContents: "Hide SKILL.md",
-          installTitle: "Install this skill",
-          installHint:
-            "Choose a project on {{computer}}. Nothing is written until you review the file and approve the install.",
-          project: "Project",
-          chooseProject: "Choose a project",
-          noProjects: "No active projects on this computer",
-          reviewFiles: "Review files",
-          reviewHint: "Review where the file will go before approving.",
-          destination: "Destination",
-          fileNew: "New file",
-          fileIdentical: "Already identical — skipped",
-          fileConflict: "Conflict — the existing file is preserved",
-          conflictHint:
-            "A skill with this name already exists in this project. Choose another project, or edit the existing skill in Skills below.",
-          approveLabel: "I reviewed this skill's content and source.",
-          installSkill: "Install skill",
-          changeProject: "Change project",
-          installedOn: "Installed on {{computer}}",
-          installedHint:
-            "This skill is already in the catalog. Open Skills below to edit or remove it.",
-          installComplete: "Installed {{name}} in {{project}}. Start a new agent to use it.",
-          installReadyHint:
-            "New sessions load it from this project: Claude Code reads .claude/skills, and other agents read .agents/skills.",
-          installPartial: "Some files were not written. Review the destination and try again.",
-          unavailable:
-            "Connect to a computer that can install skills, or update {{computer}}, then try again.",
-          curated: "Amble curated",
         },
       },
       orchestration: {

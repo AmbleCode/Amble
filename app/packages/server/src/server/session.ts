@@ -170,11 +170,10 @@ import type {
 import type { TerminalSession } from "../terminal/terminal.js";
 import { TerminalSessionController } from "../terminal/terminal-session-controller.js";
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
-import type { BinaryFrame } from "@getpaseo/protocol/binary-frames/index";
 import {
+  type BinaryFrame,
   encodePluginEventFrame,
   encodePluginOutputFrame,
-  PluginFrameOpcode,
 } from "@getpaseo/protocol/binary-frames/index";
 import { CursorError } from "./pagination/cursor.js";
 import { SortablePager, type SortSpec } from "./pagination/sortable-pager.js";
@@ -285,6 +284,7 @@ import {
   buildAgentPrompt,
   resolveAgentPrompt,
   type ResolvedAgentPrompt,
+  type WorkspaceNamingContext,
 } from "./agent/prompt-attachments.js";
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import type { StructuredGenerationDaemonConfig } from "./agent/structured-generation-providers.js";
@@ -601,6 +601,7 @@ import {
 } from "../services/github-service.js";
 import type { ForgeService } from "../services/forge-service.js";
 import {
+  compareWorkspaceObservationPriority,
   resolveWorkspaceRootAgent,
   summarizeFetchWorkspacesEntries,
   workspaceIdsOnCheckout,
@@ -635,6 +636,7 @@ import {
 import { WorkspaceSetupRuntime } from "./workspace-setup-runtime.js";
 import { isSameOrDescendantPath } from "./path-utils.js";
 import {
+  OWNER_PERMISSIONS,
   SessionAuthorization,
   withLegacyPublishAuthority,
   type DaemonPermission,
@@ -658,6 +660,7 @@ import {
   ProjectDirectoryRequestError,
 } from "./project-directory-service.js";
 import { runGitCommand } from "../utils/run-git-command.js";
+import { resolveRepositoryDefaultBranch } from "../utils/worktree-base-ref.js";
 import { CreateAgentLifecycleDispatch } from "./agent/create-agent-lifecycle-dispatch.js";
 import { resolveWorktreeSourceCwd } from "./workspace-source.js";
 import {
@@ -990,6 +993,10 @@ export interface SessionOptions {
     reloadPlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     enablePlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     disablePlugin(pluginId: string): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
+    setPluginTrusted(
+      pluginId: string,
+      trusted: boolean,
+    ): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     removePlugin(pluginId: string): Promise<void>;
     subscribe(listener: (pluginId: string) => void): () => void;
     inspectInstalledConfiguration?: import("./plugins/index.js").PluginService["inspectInstalledConfiguration"];
@@ -1236,6 +1243,13 @@ function resolveWorkspaceLabelService(
   service: WorkspaceLabelService | undefined,
 ): WorkspaceLabelService | null {
   return service ?? null;
+}
+
+function withInlineImageCount(
+  context: FirstAgentContext,
+  images: AgentCreateRequest["images"],
+): WorkspaceNamingContext {
+  return images?.length ? { ...context, imageCount: images.length } : context;
 }
 
 function hasInitialCreationPrompt(
@@ -1554,15 +1568,24 @@ export class Session {
   }
 
   /** Checked again at each turn start, so a retry or switch cannot outlive the sender's access. */
-  private remoteTurnRunOptions(agentId: string): AgentRunOptions {
-    if (!this.isRemote) return {};
+  private remoteTurnRunOptions(agentId: string, routingEntryBlocked: boolean): AgentRunOptions {
+    if (!this.isRemote) return { routingEntryBlocked };
     return {
+      routingEntryBlocked,
       assertCanRun: () =>
         this.assertRemoteTurnAllowed(this.agentManager.getAgent(agentId)?.config.provider),
       // Restart recovery rechecks a paired sender; the host's own credential is not a pairing.
       ...(isLocalOwnerPrincipalId(this.principalId)
         ? { durableLocalOwner: true as const }
         : { restartPrincipalId: this.principalId }),
+    };
+  }
+
+  /** A request carried on after a switch is held to what a message from this person would be. */
+  private cutOffTurnRunOptions(agentId: string): AgentRunOptions {
+    return {
+      ...this.remoteTurnRunOptions(agentId, !this.isRoutingEntryOwner()),
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
     };
   }
 
@@ -2668,6 +2691,7 @@ export class Session {
       emit: (message) => this.emit(message),
     });
     this.scheduleSession = new ScheduleSession({
+      routingEntryBlocked: () => !this.isRoutingEntryOwner(),
       supportsAt: () => this.supports(CLIENT_CAPS.scheduleAt),
       supportsAtReset: () => this.supports(CLIENT_CAPS.scheduleAtReset),
       captureRunCancellation: () => this.captureScheduleRunCancellation(),
@@ -2842,6 +2866,11 @@ export class Session {
     this.agentConfigSession = new AgentConfigSession({
       host: {
         emit: (msg) => this.emit(msg),
+        runAfterAgentUpdates: (agentId, action) =>
+          this.agentUpdates.runAfterUpdates(agentId, () => {
+            if (this.isCleanedUp) return;
+            action();
+          }),
       },
       operations: {
         ensureLoaded: async (agentId, mutationOptions) => {
@@ -2873,12 +2902,15 @@ export class Session {
         },
         chooseModel: (agentId, modelId, mutationOptions) => {
           this.assertAgentProviderAllowed(agentId);
-          return agentManager.chooseAgentModel(agentId, modelId, mutationOptions);
+          return agentManager.chooseAgentModel(agentId, modelId, {
+            ...mutationOptions,
+            resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
+          });
         },
         switchDirectKey: (agentId, provider, modelId) => {
           this.assertRemoteProviderAllowed(provider);
           return agentManager.switchAgentDirectKey(agentId, provider, modelId, {
-            resumeCutOffTurn: true,
+            resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
             directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
             initializationAdmission: this.remoteProviderInitializationAdmission(),
           });
@@ -2890,7 +2922,8 @@ export class Session {
             if (!start) throw new AmbleRoutingCreationError();
             this.assertRemoteProviderAllowed(start.providerId);
             return agentManager.continueOnRouting(agentId, start, {
-              resumeCutOffTurn: true,
+              resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
+              routingEntryBlocked: !this.isRoutingEntryOwner(),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(start.providerId),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             });
@@ -2900,7 +2933,7 @@ export class Session {
             agentId,
             { provider, model: modelId },
             {
-              resumeCutOffTurn: true,
+              resumeCutOffTurn: this.cutOffTurnRunOptions(agentId),
               directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             },
@@ -3050,8 +3083,7 @@ export class Session {
       agentStorage: this.agentStorage,
       github: this.github,
       workspaceGitService: this.workspaceGitService,
-      createPaseoWorktreeWorkflow: (input, workflowOptions) =>
-        this.createPaseoWorktreeWorkflow(input, workflowOptions),
+      createPaseoWorktreeWorkflow: (input) => this.createPaseoWorktreeWorkflow(input),
       archiveAgentForClose: (agentId) => this.archiveAgentForClose(agentId),
       findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
       listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
@@ -5035,12 +5067,13 @@ export class Session {
   private async sendSharedQueueEntry(
     input: Parameters<ConstructorParameters<typeof SharedQueueSession>[0]["sendEntry"]>[0],
   ): Promise<void> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     const { entry, prompt, activeTurnBehavior, signal } = input;
     this.admitLockedHostPrompt();
     this.assertAgentProviderAllowed(entry.agentId);
     const messageId = `shared:${entry.sourceId}:${entry.id}`;
     const send = async () => {
-      const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId);
+      const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId, routingEntryBlocked);
       const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
         agentId: entry.agentId,
         messageId,
@@ -5225,7 +5258,10 @@ export class Session {
           workspaces: this.workspaceRegistry,
           agents: this.agentManager,
           agentStorage: this.agentStorage,
-          git: this.workspaceGitService,
+          git: {
+            getSnapshot: (cwd, options) => this.workspaceGitService.getSnapshot(cwd, options),
+            resolveDefaultBranch: (cwd) => resolveRepositoryDefaultBranch(cwd),
+          },
           authority: context,
           supportsOriginReasons: () => this.supports(CLIENT_CAPS.workspaceCleanupOriginReasons),
           logger: this.sessionLogger,
@@ -5759,6 +5795,26 @@ export class Session {
   /** True when this session may read and edit host speech settings and local models. */
   public allowsSpeechSettings(): boolean {
     return this.hostSettings.allowsSpeechSettings();
+  }
+
+  private isRoutingEntryOwner(): boolean {
+    const principalId = this.principalId;
+    if (!principalId || principalId.startsWith("hub:") || !this.isOwnerClient()) return false;
+    if (isLocalOwnerPrincipalId(principalId)) return true;
+    if (
+      !this.isRemote ||
+      !OWNER_PERMISSIONS.every((permission) => this.authorization.allowsPermission(permission))
+    )
+      return false;
+    try {
+      const current = this.revalidatePrincipal?.(principalId);
+      return (
+        !!current &&
+        OWNER_PERMISSIONS.every((permission) => current.permissions.includes(permission))
+      );
+    } catch {
+      return false;
+    }
   }
 
   /** The Owner's own connection: not a plugin, a routed computer or a narrowed grant. */
@@ -6940,6 +6996,16 @@ export class Session {
       return this.pluginRuntime.disablePlugin(msg.pluginId).then((plugin) => {
         this.emit({
           type: "plugin.disable.response",
+          payload: { requestId: msg.requestId, plugin },
+        });
+        return undefined;
+      });
+    }
+    if (msg.type === "plugin.trust.request") {
+      if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
+      return this.pluginRuntime.setPluginTrusted(msg.pluginId, msg.trusted).then((plugin) => {
+        this.emit({
+          type: "plugin.trust.response",
           payload: { requestId: msg.requestId, plugin },
         });
         return undefined;
@@ -8160,25 +8226,12 @@ export class Session {
     return this.sessionId;
   }
 
-  public async handleBinaryFrame(binaryFrame: BinaryFrame, source: object): Promise<void> {
+  public async handleBinaryFrame(
+    binaryFrame: Exclude<BinaryFrame, { kind: "plugin" }>,
+    source: object,
+  ): Promise<void> {
     if (binaryFrame.kind === "host_route") {
       this.connectedHostSession?.binary(binaryFrame.frame, source);
-      return;
-    }
-    if (binaryFrame.kind === "plugin") {
-      const frame = binaryFrame.frame;
-      // The binary form of plugin.rpc.invoke.request; it authorizes and replies like the JSON form.
-      if (frame.opcode !== PluginFrameOpcode.Input) return;
-      await this.handleMessage(
-        {
-          type: "plugin.rpc.invoke.request",
-          requestId: frame.requestId,
-          pluginId: frame.pluginId,
-          method: frame.method,
-          input: frame.payload,
-        },
-        source,
-      );
       return;
     }
     if (!this.authorization.allowsPermission("workspace.write")) {
@@ -9108,6 +9161,7 @@ export class Session {
     runOptions?: AgentRunOptions,
     options?: { spokenInput?: boolean },
   ): Promise<{ ok: true } | { ok: false; error: string }> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     this.sessionLogger.info(
       {
         agentId,
@@ -9129,7 +9183,7 @@ export class Session {
 
     try {
       await this.assertRemoteMessageAllowed(agentId);
-      const remoteRunOptions = this.remoteTurnRunOptions(agentId);
+      const remoteRunOptions = this.remoteTurnRunOptions(agentId, routingEntryBlocked);
       const taskMode = runOptions?.taskMode;
       const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
         agentId,
@@ -9367,7 +9421,10 @@ export class Session {
               {
                 ...request,
                 firstAgentContext: agentInput
-                  ? { prompt: agentInput.initialPrompt, attachments: agentInput.attachments }
+                  ? {
+                      prompt: agentInput.initialPrompt?.trim() || undefined,
+                      attachments: agentInput.attachments,
+                    }
                   : request.firstAgentContext,
               },
               id,
@@ -9527,6 +9584,7 @@ export class Session {
     admissionFence?: { assertCurrent(): Promise<void>; assertLive(): void },
     preResolvedPrompt?: ResolvedAgentPrompt,
   ): Promise<CreatedAgent> {
+    const routingEntryOwner = this.isRoutingEntryOwner();
     const {
       config,
       worktreeName,
@@ -9572,10 +9630,10 @@ export class Session {
         initialPrompt: trimmedPrompt,
       });
 
-      const firstAgentContext: FirstAgentContext = {
-        ...(trimmedPrompt ? { prompt: trimmedPrompt } : {}),
-        ...(attachments && attachments.length > 0 ? { attachments } : {}),
-      };
+      const firstAgentContext = withInlineImageCount(
+        { prompt: trimmedPrompt || undefined, attachments },
+        images,
+      );
       const workspacePromptTitle = resolveFirstAgentPromptTitle(firstAgentContext);
       const createdWorktree = await this.createAgentLifecycleDispatch.createWorktreeForRequest({
         cwd: config.cwd,
@@ -9618,6 +9676,8 @@ export class Session {
         },
         {
           kind: "session",
+          routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
+          routingEntryBlocked: !routingEntryOwner,
           unattended,
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
@@ -9667,7 +9727,7 @@ export class Session {
       await this.agentUpdates.forwardLiveAgent(
         this.agentManager.getAgent(snapshot.id) ?? liveSnapshot,
       );
-      if (resolvedIntent.createdDirectoryWorkspace && trimmedPrompt) {
+      if (resolvedIntent.createdDirectoryWorkspace && hasInitialCreationPrompt(msg)) {
         this.workspaceAutoName.scheduleForDirectory(
           {
             workspaceId: resolvedIntent.intent.workspaceId,
@@ -11703,17 +11763,11 @@ export class Session {
 
   private async createPaseoWorktree(
     input: CreatePaseoWorktreeInput,
-    options?: {
-      resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
-    },
   ): Promise<CreatePaseoWorktreeResult> {
     const result = await createPaseoWorktree(input, {
       lifecycle: this.pluginRuntime,
       worktreeManagers: this.pluginRuntime,
       github: this.github,
-      ...(options?.resolveDefaultBranch
-        ? { resolveDefaultBranch: options.resolveDefaultBranch }
-        : {}),
       workspaceGitService: this.workspaceGitService,
       workspaceProvisioning: this.workspaceProvisioning,
     });
@@ -12779,11 +12833,13 @@ export class Session {
     const all = this.wantsEvent("checkout_status_update")
       ? await this.workspaceDirectory.listObservationTargets()
       : [];
-    const entries = [...this.workspaceUpdatesSubscriptions.values()].flatMap((subscription) =>
-      [...subscription.lastEmittedByWorkspaceId.values()].flatMap((update) =>
-        update.kind === "upsert" ? [update.workspace] : [],
-      ),
-    );
+    const entries = [...this.workspaceUpdatesSubscriptions.values()]
+      .flatMap((subscription) =>
+        [...subscription.lastEmittedByWorkspaceId.values()].flatMap((update) =>
+          update.kind === "upsert" ? [update.workspace] : [],
+        ),
+      )
+      .sort(compareWorkspaceObservationPriority);
     this.workspaceGitObserver.reconcileObservers(
       this.wantsEvent("checkout_status_update") ? [...entries, ...all] : entries,
     );
@@ -12869,6 +12925,16 @@ export class Session {
       const { type, requestId, ...input } = request;
       const transformed = await this.pluginRuntime.before("workspace.create.before", input);
       creationRequest = { ...transformed, type, requestId };
+    }
+    if (creationRequest.firstAgentContext && request.agent?.images?.length) {
+      // Attach derived naming data after the public workspace hook has validated its result.
+      creationRequest = {
+        ...creationRequest,
+        firstAgentContext: withInlineImageCount(
+          creationRequest.firstAgentContext,
+          request.agent.images,
+        ),
+      };
     }
     return creationRequest.source.kind === "directory" || creationRequest.source.kind === "chat"
       ? this.handleWorkspaceCreateLocal(creationRequest, workspaceId)
@@ -12959,26 +13025,22 @@ export class Session {
 
     const sourceCwd = await resolveWorktreeSourceCwd(source, this.projectRegistry);
 
-    const result = await this.createPaseoWorktreeWorkflow(
-      {
-        cwd: sourceCwd,
-        workspaceId,
-        projectId: source.projectId,
-        worktreeSlug: source.worktreeSlug,
-        action: source.action,
-        refName: source.refName,
-        branchName: source.branchName,
-        checkoutSource: source.checkoutSource,
-        githubPrNumber: source.githubPrNumber,
-        firstAgentContext: request.firstAgentContext,
-        title: request.title,
-        metadata: request.metadata,
-        ...(await this.workspaceBackgroundIntent(request.background, request.callerAgentId)),
-      },
-      source.baseBranch
-        ? { resolveDefaultBranch: async () => source.baseBranch as string }
-        : undefined,
-    );
+    const result = await this.createPaseoWorktreeWorkflow({
+      cwd: sourceCwd,
+      workspaceId,
+      projectId: source.projectId,
+      worktreeSlug: source.worktreeSlug,
+      action: source.action,
+      refName: source.refName,
+      baseBranch: source.baseBranch,
+      branchName: source.branchName,
+      checkoutSource: source.checkoutSource,
+      githubPrNumber: source.githubPrNumber,
+      firstAgentContext: request.firstAgentContext,
+      title: request.title,
+      metadata: request.metadata,
+      ...(await this.workspaceBackgroundIntent(request.background, request.callerAgentId)),
+    });
 
     const descriptor = await this.describeCreatedWorktreeWorkspace(result);
     await this.emitCreatedWorkspaceUpdate(
@@ -13516,6 +13578,12 @@ export class Session {
     request: WorkspaceScriptTunnelOpenRequest,
   ): Promise<void> {
     try {
+      // Amble: service tunnels follow the same owner rule as tunnel.exposure.open (ADR-0033).
+      if (this.isRemote) {
+        throw new Error(
+          "Open a public tunnel on the computer that runs the app. A connected device cannot publish its ports.",
+        );
+      }
       const script = await this.workspaceScripts.openTunnel(request);
       this.emit({
         type: "workspace.script.tunnel.open.response",
@@ -13614,17 +13682,13 @@ export class Session {
 
   private async createPaseoWorktreeWorkflow(
     input: CreatePaseoWorktreeInput,
-    options?: {
-      resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
-    },
   ): Promise<CreatePaseoWorktreeWorkflowResult> {
     return createWorktreeWorkflow(
       {
         lifecycle: this.commandLifecycle,
         paseoHome: this.paseoHome,
         worktreesRoot: this.worktreesRoot,
-        createPaseoWorktree: (workflowInput, serviceOptions) =>
-          this.createPaseoWorktree(workflowInput, serviceOptions),
+        createPaseoWorktree: (workflowInput) => this.createPaseoWorktree(workflowInput),
         warmWorkspaceGitData: (workspace) => this.warmWorkspaceGitDataForWorkspace(workspace),
         autoNameWorkspaceBranchForFirstAgent: (autoNameInput) =>
           this.scheduleGitWorktreeAutoName(autoNameInput),
@@ -13650,7 +13714,6 @@ export class Session {
         },
       },
       input,
-      options,
     );
   }
 
@@ -14903,6 +14966,7 @@ export class Session {
     msg: Extract<SessionInboundMessage, { type: "agent.provider.switch.request" }>,
     source?: object,
   ): Promise<void> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     const resolved = await this.resolveAgentIdentifier(msg.agentId);
     if (!resolved.ok) {
       this.emitForSource(
@@ -14947,7 +15011,7 @@ export class Session {
         ...(uploadedImages.length > 0 ? { uploadedImages } : {}),
       };
       if (msg.activeTurnBehavior === "queue") {
-        await this.queueProviderSwitch(agentId, msg, providerSwitch, request);
+        await this.queueProviderSwitch(agentId, msg, providerSwitch, request, routingEntryBlocked);
         await this.agentQueue.flush({ agentId });
         const queuedAgent = await this.getAgentPayloadById(agentId);
         this.emitForSource(
@@ -14983,11 +15047,13 @@ export class Session {
             uploadedImages,
             messageId: msg.messageId,
             sessionMode: providerSwitch.modeId ?? undefined,
+            routingEntryBlocked,
             providerSwitch,
             fingerprint: fingerprintRequest(request),
           },
           (joined) =>
             startProviderSwitchTurn({
+              routingEntryBlocked: joined.routingEntryBlocked,
               agentManager: this.agentManager,
               logger: this.sessionLogger,
               agentId,
@@ -15095,6 +15161,7 @@ export class Session {
     msg: Extract<SessionInboundMessage, { type: "agent.provider.switch.request" }>,
     providerSwitch: QueuedProviderSwitch,
     request: Record<string, unknown>,
+    routingEntryBlocked: boolean,
   ): Promise<void> {
     await this.messageReceipts.accept({
       agentId,
@@ -15103,6 +15170,7 @@ export class Session {
       admit: async () => {
         await this.prepareAgentMessage(agentId, msg.text);
         const receipt = await this.agentMessages.enqueue({
+          routingEntryBlocked,
           recipientId: agentId,
           messageId: msg.messageId,
           fingerprint: fingerprintRequest(request),
@@ -15138,6 +15206,7 @@ export class Session {
   private async handleSendAgentMessageRequest(
     msg: Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
   ): Promise<void> {
+    const routingEntryBlocked = !this.isRoutingEntryOwner();
     const resolved = await this.resolveAgentIdentifier(msg.agentId);
     observeRequestPhase(this.delivery.requestTimings, "lookup");
     if (!resolved.ok) {
@@ -15214,6 +15283,7 @@ export class Session {
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
         }
         const receipt = await this.agentMessages.enqueue({
+          routingEntryBlocked,
           recipientId: agentId,
           messageId: msg.messageId,
           fingerprint,
@@ -15249,7 +15319,7 @@ export class Session {
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;
         try {
-          const remoteRunOptions = this.remoteTurnRunOptions(agentId);
+          const remoteRunOptions = this.remoteTurnRunOptions(agentId, routingEntryBlocked);
           const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
             agentId,
             messageId: msg.messageId,

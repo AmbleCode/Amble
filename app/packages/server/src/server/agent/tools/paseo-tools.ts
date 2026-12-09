@@ -311,6 +311,7 @@ import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-confi
 import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
 
 export interface PaseoToolHostDependencies {
+  routingEntryOwner?: true | undefined;
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
    * "log" logs once per name and keeps the first registration. Default: "throw" only when
@@ -510,6 +511,19 @@ interface ProviderSummary {
   modes: AgentMode[];
   status: string;
   error?: string;
+}
+
+const FULL_AGENT_UUID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const AGENT_ID_INPUT_SCHEMA = z
+  .string()
+  .describe(
+    "Full agent UUID or a unique ID prefix (for example, shortId from list_agents or paseo ls).",
+  );
+
+function formatAmbiguousAgentMatches(ids: readonly string[]): string {
+  const preview = ids.slice(0, 5).join(", ");
+  return ids.length > 5 ? `${preview}, …` : preview;
 }
 
 const WorkspaceAutomationSummarySchema = z.object({
@@ -1062,9 +1076,68 @@ function createToolCatalog(
     if (!options.finishSubscriptions) throw new Error("Finish subscriptions are not configured");
     return options.finishSubscriptions();
   }
+  async function resolveToolAgentId(requestedId: string): Promise<string> {
+    const trimmed = requestedId.trim();
+    if (!trimmed) {
+      throw new PaseoToolInputError("Agent ID cannot be empty");
+    }
+
+    const liveAgents = agentManager.listAgents();
+    const liveExact = liveAgents.find((agent) => !agent.internal && agent.id === trimmed);
+    if (liveExact) {
+      return liveExact.id;
+    }
+
+    const storedRecords = await agentStorage.listActive({ includeArchived: true });
+    const knownIds = new Set<string>();
+    for (const agent of liveAgents) {
+      if (!agent.internal) {
+        knownIds.add(agent.id);
+      }
+    }
+    for (const record of storedRecords) {
+      if (!record.internal) {
+        knownIds.add(record.id);
+      }
+    }
+
+    if (knownIds.has(trimmed)) {
+      return trimmed;
+    }
+
+    const normalized = trimmed.toLowerCase();
+    if (FULL_AGENT_UUID_PATTERN.test(trimmed)) {
+      for (const id of knownIds) {
+        if (id.toLowerCase() === normalized) {
+          return id;
+        }
+      }
+      return trimmed;
+    }
+
+    // A restricted coordinator must not learn of other chats from a short prefix.
+    const prefixMatches: string[] = [];
+    for (const id of knownIds) {
+      if (id.toLowerCase().startsWith(normalized) && (await coordinatorMayRead(id))) {
+        prefixMatches.push(id);
+      }
+    }
+    if (prefixMatches.length === 1 && prefixMatches[0]) {
+      return prefixMatches[0];
+    }
+    if (prefixMatches.length > 1) {
+      throw new PaseoToolInputError(
+        `Agent ID prefix "${trimmed}" is ambiguous (${formatAmbiguousAgentMatches(prefixMatches)}). Pass a longer prefix or the full agent UUID.`,
+      );
+    }
+
+    return trimmed;
+  }
+
   async function prepareRemoteNotification(
     name: string,
     destination: string | undefined,
+    resolvedAgentId: string,
     input: Record<string, unknown>,
   ): Promise<FinishRegistration | undefined> {
     if (
@@ -1075,7 +1148,7 @@ function createToolCatalog(
     )
       return undefined;
     return finishSubscriptions().register(
-      { childAgentId: input.agentId as string, callerAgentId, serverId: destination },
+      { childAgentId: resolvedAgentId, callerAgentId, serverId: destination },
       true,
     );
   }
@@ -1205,10 +1278,24 @@ function createToolCatalog(
       };
       handler = async ({ serverId, ...input }, context) => {
         const destination = serverId ?? options.serverId;
-        const remoteNotification = await prepareRemoteNotification(name, destination, input);
+        let remoteNotification: FinishRegistration | undefined;
+        const operationContext =
+          name === "send_agent_prompt" && destination !== options.serverId
+            ? {
+                ...context,
+                beforeRemotePromptSend: async (resolvedAgentId: string) => {
+                  remoteNotification = await prepareRemoteNotification(
+                    name,
+                    destination,
+                    resolvedAgentId,
+                    input,
+                  );
+                },
+              }
+            : context;
         try {
           const response = await hostResolver.use(serverId, (host) =>
-            host[operation](input, context),
+            host[operation](input, operationContext),
           );
           if (response.isError) await remoteNotification?.reject();
           else remoteNotification?.accept();
@@ -1875,7 +1962,7 @@ function createToolCatalog(
     .object(legacyTopLevelCreateAgentInputSchema)
     .strict();
   const commonSendAgentPromptInputSchema = {
-    agentId: z.string(),
+    agentId: AGENT_ID_INPUT_SCHEMA,
     prompt: z.string(),
     sessionMode: z.string().optional().describe("Optional mode to set before running the prompt."),
   };
@@ -2077,7 +2164,14 @@ function createToolCatalog(
           .min(1)
           .optional()
           .describe("New branch name for branch-off mode."),
-        baseBranch: z.string().trim().min(1).optional().describe("Base ref for branch-off mode."),
+        baseBranch: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe(
+            "Base ref for branch-off mode. Defaults to the repository default branch. A bare branch name resolves remote-first (origin/<name>); pass refs/heads/<name> to branch from local commits.",
+          ),
         branch: z
           .string()
           .trim()
@@ -2377,6 +2471,10 @@ function createToolCatalog(
       detached: resolvedArgs.detached,
       callerAgentId,
       modeActor,
+      ...(scope === "top-level" && options.routingEntryOwner
+        ? { routingEntryOwner: true as const }
+        : {}),
+      ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
       callerContext,
     };
   }
@@ -3187,7 +3285,7 @@ function createToolCatalog(
     },
     async (
       {
-        agentId,
+        agentId: requestedAgentId,
         prompt,
         sessionMode,
         notifyOnFinish = Boolean(callerAgentId),
@@ -3195,6 +3293,7 @@ function createToolCatalog(
       },
       context,
     ) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       if (callerAgentId && !agentManager.getAgent(agentId) && !(await agentStorage.get(agentId))) {
         throw new PaseoToolInputError(`Agent ${agentId} not found`);
       }
@@ -3303,6 +3402,7 @@ function createToolCatalog(
         agentId,
         prompt,
         source: undefined,
+        runOptions: { routingEntryBlocked: !options.routingEntryOwner },
         sessionMode,
         modeActor,
         activeTurnBehavior,
@@ -3374,14 +3474,15 @@ function createToolCatalog(
       description:
         "Return the latest snapshot for an agent, including lifecycle state, capabilities, and pending permissions.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
       },
       outputSchema: {
         status: AgentStatusEnum,
         snapshot: AgentSnapshotPayloadSchema,
       },
     },
-    async ({ agentId }) => {
+    async ({ agentId: requestedAgentId }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       if (!(await coordinatorMayRead(agentId)))
         throw new PaseoToolInputError(`Agent ${agentId} not found`);
       const snapshot = agentManager.getAgent(agentId);
@@ -3491,13 +3592,14 @@ function createToolCatalog(
       title: "Cancel agent run",
       description: "Abort the agent's current run but keep the agent alive for future tasks.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
       },
       outputSchema: {
         success: z.boolean(),
       },
     },
-    async ({ agentId }) => {
+    async ({ agentId: requestedAgentId }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       const { cancelled } = await cancelAgentRunCommand(
         { agentManager, logger: childLogger },
         agentId,
@@ -3516,13 +3618,14 @@ function createToolCatalog(
       description:
         "Archive an agent (soft-delete). The agent is interrupted if running and removed from the active list. Subagents cannot archive a parent or ancestor; use your own agent ID to archive yourself.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
       },
       outputSchema: {
         success: z.boolean(),
       },
     },
-    async ({ agentId }) => {
+    async ({ agentId: requestedAgentId }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       await assertAgentArchiveTarget(callerAgentId, agentId, {
         getLiveAgent: (id) => agentManager.getAgent(id),
         getStoredAgent: (id) => agentStorage.get(id),
@@ -3556,13 +3659,14 @@ function createToolCatalog(
       title: "Kill agent",
       description: "Terminate an agent session permanently.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
       },
       outputSchema: {
         success: z.boolean(),
       },
     },
-    async ({ agentId }) => {
+    async ({ agentId: requestedAgentId }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       await closeAgentCommand({ agentManager }, agentId);
       return {
         content: [],
@@ -3578,7 +3682,7 @@ function createToolCatalog(
       description:
         "Update an agent name, labels, and/or runtime settings. settings.model changes the model on the agent's current provider only. To move an agent (or yourself) to a different connected key, account or provider, use switch_agent_account; it carries the chat over by the same-chat account Fork, and list_agent_switch_targets shows which targets are eligible.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
         name: z.string().optional(),
         labels: z.record(z.string(), z.string()).optional().describe("Labels to set on the agent"),
         settings: UpdateAgentSettingsInputSchema.optional().describe(
@@ -3589,7 +3693,8 @@ function createToolCatalog(
         success: z.boolean(),
       },
     },
-    async ({ agentId, name, labels, settings }) => {
+    async ({ agentId: requestedAgentId, name, labels, settings }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       if (settings?.modeId !== undefined) {
         await agentManager.setAgentMode(agentId, settings.modeId, modeActor);
       }
@@ -4107,6 +4212,7 @@ function createToolCatalog(
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
           : baseTarget;
       const schedule = await scheduleService.createOrReplace({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4219,6 +4325,7 @@ function createToolCatalog(
 
       const expiresAt = buildScheduleExpiry(expiresIn);
       const schedule = await scheduleService.createOrReplace({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4316,6 +4423,7 @@ function createToolCatalog(
       }
 
       const schedule = await scheduleService.create({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: message,
         cadence,
         target: { type: "agent", agentId: callerId },
@@ -4642,7 +4750,10 @@ function createToolCatalog(
           "provider, model, mode and cwd are not valid for a Bot schedule; use update_agent for the agent.",
         );
       }
-      const schedule = await scheduleService.update(updateInput);
+      const schedule = await scheduleService.update(
+        updateInput,
+        scope === "top-level" && !options.routingEntryOwner,
+      );
 
       return {
         content: [],
@@ -4903,7 +5014,7 @@ function createToolCatalog(
       title: "Get agent activity",
       description: "Return recent agent timeline entries as a curated summary.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
         limit: z
           .number()
           .optional()
@@ -4916,12 +5027,18 @@ function createToolCatalog(
         content: z.string(),
       },
     },
-    async ({ agentId, limit }) => {
+    async ({ agentId: requestedAgentId, limit }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       if (!(await coordinatorMayRead(agentId))) throw new AgentNotFoundError(agentId);
       const source = await loadAgentHistory(agentId, {
         agentManager,
         agentStorage,
         logger: childLogger,
+      }).catch((error) => {
+        if (error instanceof AgentNotFoundError) {
+          throw new PaseoToolInputError(error.message);
+        }
+        throw error;
       });
       const timeline = await agentManager.getTimeline(agentId);
       const currentModeId =
@@ -4947,7 +5064,7 @@ function createToolCatalog(
       description:
         "Switch the agent's session mode (plan, bypassPermissions, read-only, auto, etc.).",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
         modeId: z.string(),
       },
       outputSchema: {
@@ -4955,7 +5072,8 @@ function createToolCatalog(
         newMode: z.string(),
       },
     },
-    async ({ agentId, modeId }) => {
+    async ({ agentId: requestedAgentId, modeId }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       // Checked here as well as in AgentManager.setAgentMode so a refusal never loads the target.
       assertActorMayChangeMode(modeActor, agentManager, agentId, modeId);
       const result = await setAgentModeCommand(
@@ -5010,7 +5128,7 @@ function createToolCatalog(
       description:
         "Approve or deny a pending permission request with an AgentManager-compatible response payload.",
       inputSchema: {
-        agentId: z.string(),
+        agentId: AGENT_ID_INPUT_SCHEMA,
         requestId: z.string(),
         response: AgentPermissionResponseSchema,
       },
@@ -5018,7 +5136,8 @@ function createToolCatalog(
         success: z.boolean(),
       },
     },
-    async ({ agentId, requestId, response }) => {
+    async ({ agentId: requestedAgentId, requestId, response }) => {
+      const agentId = await resolveToolAgentId(requestedAgentId);
       await respondToAgentPermission({
         agentManager,
         agentId,

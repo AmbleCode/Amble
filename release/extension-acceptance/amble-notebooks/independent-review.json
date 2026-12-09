@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "product": "amble-notebooks",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "d5d5bc174a9fb98677f202ab30a4f406183700219fa778de67b383854f7161d0",
+  "kind": "owner-approval",
+  "reviewer": "Jonathan Bakhit",
+  "reviewerRole": "owner",
+  "recordedOn": "2026-12-06",
+  "reviewerStatement": "all of them are fine to release",
+  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
+  "knownFindingsAccepted": [
+    "The TypeScript check fails against the host plugin types (client/index.tsx lacks revision and tab on the workspace panel props). Package tests pass. The archive is unchanged for 0.2.4; the fix is tracked for 0.2.5."
+  ]
+}

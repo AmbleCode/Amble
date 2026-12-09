@@ -23,8 +23,23 @@ import { buildStructuredReviewSnapshot } from "../index";
 import { ReplacementSuggestionSheet, StructuredReviewProgress } from "./index";
 
 const appearance = vi.hoisted(() => ({ mode: "light", width: 390, instance: 0 }));
-const CAPTURES =
-  "../../../../../../../../.tmp/fork-next-20261016/structured-review/browser-current";
+const CAPTURES = "../../../../../../../output/structured-review/browser-current";
+// Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
+vi.mock("@/components/ui/menu/menu-surface", () => ({
+  MenuSurface: () => null,
+  useMenuSurface: () => null,
+  isSubPageOpen: () => false,
+}));
+vi.mock("@/components/ui/menu/menu-item", () => ({
+  MenuCheckboxItem: () => null,
+  MenuHint: () => null,
+  MenuItem: () => null,
+  MenuLabel: () => null,
+  MenuPage: () => null,
+  MenuSeparator: () => null,
+  MenuTextField: () => null,
+  menuRowContentInset: () => 0,
+}));
 // The public review entry also exports agent feedback. These scenarios do not
 // mount that workflow or a host/router; its own unit and SPA gates cover sending.
 vi.mock("@/review/feedback/use-feedback", () => ({ useReviewFeedback: vi.fn() }));

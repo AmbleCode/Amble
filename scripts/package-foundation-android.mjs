@@ -190,7 +190,7 @@ export function engineeringEnvironment(options, ambient = process.env) {
     npm_config_userconfig: join(home, '.npmrc'),
     npm_config_cache: join(home, 'npm-cache'),
     // Fixed reviewed Metro heap; never inherit arbitrary Node flags.
-    NODE_OPTIONS: '--max-old-space-size=4096',
+    NODE_OPTIONS: '--max-old-space-size=8192',
   };
 }
 

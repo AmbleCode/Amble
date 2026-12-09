@@ -108,7 +108,8 @@ const fixture = vi.hoisted(() => {
   return { clients, legacyLendingGet, refresh, setSelections, sourceEntries, state };
 });
 
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: Object.assign(
     (selector: (value: unknown) => unknown) =>
       selector({
@@ -486,6 +487,18 @@ describe("RemoteModelsSection", () => {
     // A working model is a quiet check, not a status pill.
     expect(container.querySelector('[data-status="Ready"]')).toBeNull();
     expect(container.querySelector('[aria-label="Ready"]')).not.toBeNull();
+  });
+
+  it("tags a chosen model whose provider restricts sharing and links its terms", async () => {
+    fixture.state.executionSelections = [
+      { sourceServerId: "source", provider: "codex", model: "gpt-codex" },
+      { sourceServerId: "source", provider: "openai", model: "gpt-5" },
+    ];
+    await act(async () => root.render(<RemoteModelsSection serverId="execution" />));
+    await act(flush);
+    expect(container.querySelector('[data-testid="codex-restricted-tag"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="codex-sharing-terms-link"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="openai-restricted-tag"]')).toBeNull();
   });
 
   it("describes terminal control only when the execution host advertises it", async () => {

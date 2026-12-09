@@ -18,10 +18,7 @@ import { getConnectionAuthFailureReason } from "@/utils/test-daemon-connection";
 import { PairingTargetTracker } from "@/components/pair-link-credentials";
 import { Button } from "@/components/ui/button";
 import { usePairLinkIntake } from "@/features/mobile-viewer/client-preview";
-import {
-  useOpenSharedChats,
-  useSharedChatIntake,
-} from "@/features/conversations/workspace-share/links/index";
+import { useSharedChatIntake } from "@/features/conversations/workspace-share/links/index";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 
 const FLEX_ONE_STYLE = { flex: 1 } as const;
@@ -148,12 +145,6 @@ function PairLinkModalContent({
   const amble = usePairLinkIntake({ clearInput, onClose, setErrorMessage, setIsSaving });
 
   const openSharedChat = useSharedChatIntake(onSharedChatLink);
-  const showSharedChats = useOpenSharedChats();
-  const handleShowSharedChats = useCallback(() => {
-    clearInput();
-    onClose();
-    showSharedChats();
-  }, [clearInput, onClose, showSharedChats]);
   const pairIcon = useMemo(() => <ThemedLink size={16} />, []);
 
   const handleClose = useCallback(() => {
@@ -318,14 +309,6 @@ function PairLinkModalContent({
           {isSaving ? t("pairing.link.actions.pairing") : t("pairing.link.actions.pair")}
         </Button>
       </View>
-      <Button
-        variant="ghost"
-        onPress={handleShowSharedChats}
-        disabled={isSaving}
-        testID="pair-link-shared-chats"
-      >
-        {t("sharedChat.saved")}
-      </Button>
     </AdaptiveModalSheet>
   );
 }

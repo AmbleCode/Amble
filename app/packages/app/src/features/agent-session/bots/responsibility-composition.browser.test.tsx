@@ -26,6 +26,7 @@ interface AgentObservation {
 }
 interface Features {
   botResponsibilities: boolean;
+  botSync: boolean;
   botConnections: boolean;
   botConnectionsV2: boolean;
 }
@@ -190,6 +191,7 @@ function host(chat: DotChat, model: string, supported = true) {
   };
   const features: Features = {
     botResponsibilities: supported,
+    botSync: true,
     botConnections: true,
     botConnectionsV2: true,
   };
@@ -334,6 +336,7 @@ async function prepareSave() {
   await page
     .getByRole("textbox", { name: "Next check", exact: true })
     .fill(new Date(Date.now() + 3600_000).toISOString());
+  await page.getByRole("button", { name: "Limits and sources", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Budget expiry", exact: true })
     .fill(new Date(Date.now() + 7200_000).toISOString());
@@ -550,7 +553,17 @@ test("lost dispatch acknowledgement survives composition unmount/reinspection wi
   await expect
     .element(page.getByText("Inspect the original request", { exact: true }))
     .toBeVisible();
-  const journal = JSON.parse([...environment.saved.values()][0]);
+  await vi.waitFor(() => {
+    expect(
+      a.botResponsibilities.mock.calls.filter(([request]) => request.action === "create"),
+    ).toHaveLength(1);
+  });
+  const scope = JSON.stringify([chatA.dotId, chatA.serverId, chatA.workspaceId, chatA.agentId]);
+  const raw = environment.saved.get(
+    "amble-bot-responsibility-draft-v1:" + encodeURIComponent(scope),
+  );
+  expect(raw).toBeDefined();
+  const journal = JSON.parse(raw!);
   expect(journal.pending.request).toMatchObject({ action: "create", requestId: "1" });
   await mounted.render({ visible: false });
   await mounted.render({ visible: true });
@@ -582,7 +595,9 @@ test("an older host receives no new RPC and shows update guidance for its existi
   const mounted = await mount();
   expect(a.fetchAgent).not.toHaveBeenCalled();
   expect(a.botResponsibilities).not.toHaveBeenCalled();
-  expect(mounted.container.textContent).toMatch(/update|unsupported|unavailable/i);
+  expect(mounted.container.textContent).toContain(
+    "Quit and relaunch Amble on Test computer A to finish updating it.",
+  );
   expect(mounted.container.textContent).not.toContain("Choose an existing Bots conversation");
 });
 

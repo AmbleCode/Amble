@@ -67,7 +67,7 @@ if (process.platform === "win32") {
     cursor = path.dirname(cursor);
   }
   await fs.mkdir(destination, { recursive: true });
-  const headers = path.resolve(path.dirname(process.execPath), "../../include/node");
+  const headers = path.resolve(path.dirname(process.execPath), "../include/node");
   await fs.access(path.join(headers, "node_api.h"));
   for (const name of ["ImageInputHost", "ImageInputFiles", "ImageInputGuard"]) {
     const addon = name === "ImageInputGuard";

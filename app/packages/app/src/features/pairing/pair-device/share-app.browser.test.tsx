@@ -41,6 +41,25 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
   isElectronRuntimeMac: () => true,
 }));
 vi.mock("@/features/mobile-viewer/client-preview", async () => ({
+  PHONE_PROJECT_PREVIEW_V1_MESSAGE: "",
+  PHONE_SHARED_APP_V1_MESSAGE: "",
+  SimulatorView: () => null,
+  canCapturePreviewViewport: () => null,
+  capturePreviewViewport: () => null,
+  closeActivePreview: () => null,
+  connectSimulatorBridge: () => null,
+  getNativeSimulatorBridge: () => null,
+  getPreviewDiagnostics: () => null,
+  openRemotePreview: () => null,
+  parseClientPreviewInvitation: () => null,
+  phonePreviewV1Unavailable: () => null,
+  presentWorkspacePreview: () => null,
+  previewEnrollmentDiagnostic: () => null,
+  subscribePreviewDiagnostics: () => null,
+  subscribePreviewQuickAccessActions: () => null,
+  subscribePreviewWorkspaceRequests: () => null,
+  updatePreviewQuickAccess: () => null,
+  usePairLinkIntake: () => ({}),
   createRemotePreviewSharing: (
     await import("@/features/mobile-viewer/client-preview/owner-sharing")
   ).createRemotePreviewSharing,
@@ -50,17 +69,23 @@ vi.mock("@/features/mobile-viewer/client-preview", async () => ({
 vi.mock("@/features/app-development/app-preview/viewing/index", () => ({
   openStudioPreview: fixture.openPreview,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => "local" }));
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => false,
+  useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
+  useLocalDaemonServerId: () => "local",
+}));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => true,
 }));
-vi.mock("@/stores/session-store-hooks", () => ({
+vi.mock("@/stores/session-store-hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store-hooks")>()),
   useWorkspaceFields: () => null,
   useWorkspace: () => null,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -74,10 +99,34 @@ vi.mock("@/stores/session-store", () => ({
       },
     }),
 }));
-vi.mock("@/features/pairing/invitation-link/relay-link", () => ({
+vi.mock("@/features/pairing/invitation-link/relay-link", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/pairing/invitation-link/relay-link")>()),
   shareableInvitationLink: () => "",
 }));
-vi.mock("expo-router", () => ({ router: { push: () => undefined } }));
+vi.mock("expo-router", () => ({
+  useFocusEffect: () => undefined,
+  useLocalSearchParams: () => ({}),
+  useNavigation: () => ({
+    addListener: () => () => undefined,
+    setOptions: () => undefined,
+    isFocused: () => true,
+    goBack: () => undefined,
+    navigate: () => undefined,
+    dispatch: () => undefined,
+    canGoBack: () => false,
+    getState: () => undefined,
+  }),
+  usePathname: () => "/",
+  useRouter: () => ({
+    push: () => undefined,
+    replace: () => undefined,
+    back: () => undefined,
+    navigate: () => undefined,
+    setParams: () => undefined,
+    canGoBack: () => false,
+  }),
+  router: { push: () => undefined },
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: async () => undefined }));
 vi.mock("./invitation-qr", () => ({ PairingLinkQr: () => null }));
 vi.mock("react-native-safe-area-context", async (importOriginal) => ({
@@ -316,7 +365,7 @@ test.each([1440, 360])(
           }
           const action = page.getByTestId("viewer-app-invite");
           await expect.element(action).toBeVisible();
-          await expect.element(action).toHaveTextContent("Share appâ€¦");
+          await expect.element(action).toHaveTextContent("Share app…");
           await expect.element(action).toHaveTextContent("Create an invitation for someone.");
           expect(action.element().querySelector("svg")).not.toBeNull();
           expect(fixture.approve).not.toHaveBeenCalled();
@@ -515,7 +564,7 @@ test.each([1440, 320])(
           .toHaveTextContent("Choose a script");
         expect(fixture.selectViewerApp).not.toHaveBeenCalled();
         await page.getByTestId("viewer-app-script-picker").click();
-        const search = page.getByPlaceholder("Search scriptsâ€¦");
+        const search = page.getByPlaceholder("Search scripts…");
         await search.fill("web-20");
         await expect
           .element(page.getByRole("button", { name: "web-20", exact: true }))

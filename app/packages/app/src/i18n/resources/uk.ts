@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { extensionDemoResources } from "./extension-demo";
@@ -24,6 +25,8 @@ import { modelCatalogueResources } from "./model-catalogue";
 import { messageReactionsResources } from "./message-reactions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { desktopKeyBarResources } from "./desktop-key-bar";
+import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
@@ -43,6 +46,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
@@ -77,6 +81,7 @@ const ukBase = {
   extensionDemo: extensionDemoResources["uk"],
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
+  desktopKeyBar: desktopKeyBarResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
   multiAccountNotice: multiAccountNoticeResources["uk"],
@@ -151,6 +156,7 @@ const ukBase = {
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
   agentBrowserPreview: agentBrowserPreviewResources["uk"],
+  browserAgentAccess: browserAgentAccessResources["uk"],
   botsKnowledge: botsKnowledgeResources["uk"],
   botsSettings: botsSettingsResources["uk"],
   credentialPool: credentialPoolResources["uk"],
@@ -1634,6 +1640,7 @@ const ukBase = {
       openWithDefault: "Відкрити типовим застосунком",
     },
     fileExplorer: {
+      ...fileSearchResources.uk,
       sort: {
         name: "Назва",
         modified: "Змінено",
@@ -3294,7 +3301,7 @@ const ukBase = {
     empty: "Немає змін для відображення",
   },
   serviceUrl: {
-    title: "Відкрити URL сервісу",
+    title: "Відкрити посилання",
     message: "Відкрити {{url}}?",
     inPaseo: "У Amble",
     externalBrowser: "Зовнішній браузер",
@@ -3395,6 +3402,7 @@ const ukBase = {
           apple: "Документ Apple",
           spreadsheet: "Електронна таблиця",
           ebook: "Електронна книга",
+          archive: "Архів",
           source: "Джерело",
         },
       },
@@ -5822,61 +5830,6 @@ const ukBase = {
           "Відскануйте QR-код або скопіюйте посилання, щоб під'єднати телефон до цього хоста",
       },
       skills: {
-        marketplace: {
-          title: "Маркетплейс навичок",
-          description:
-            "Популярні навички, дібрані Amble. Відкрийте навичку, щоб прочитати, що вона робить, а потім перегляньте й установіть її в проєкт.",
-          search: "Пошук навичок",
-          clearSearch: "Очистити пошук навичок",
-          resultCount: "{{shown}} із {{total}} навичок",
-          noResults: "Жодна навичка не відповідає цьому пошуку.",
-          clearFilters: "Очистити фільтри",
-          installed: "Установлено",
-          install: "Переглянути й установити",
-          installAccessibility: "Переглянути й установити {{name}}",
-          cardHint: "Прочитайте навичку, а потім перегляньте й установіть її в проєкт",
-          viewDetails: "Переглянути деталі",
-          viewAccessibility: "Переглянути деталі {{name}}",
-          artwork: "Зображення {{name}}",
-          back: "Усі навички",
-          covers: "Що охоплює",
-          source: "Джерело",
-          includes: "Містить",
-          inspectAccessibility: "Показати SKILL.md для {{name}}",
-          fileHint: "Відкрийте файл, щоб прочитати, що встановлює навичка",
-          fileContents: "SKILL.md для {{name}}",
-          hideContents: "Сховати SKILL.md",
-          installTitle: "Установити цю навичку",
-          installHint:
-            "Виберіть проєкт на {{computer}}. Нічого не записується, доки ви не переглянете файл і не схвалите встановлення.",
-          project: "Проєкт",
-          chooseProject: "Виберіть проєкт",
-          noProjects: "На цьому комп'ютері немає активних проєктів",
-          reviewFiles: "Переглянути файли",
-          reviewHint: "Перегляньте, куди буде записано файл, перш ніж схвалити.",
-          destination: "Призначення",
-          fileNew: "Новий файл",
-          fileIdentical: "Уже ідентичний — пропущено",
-          fileConflict: "Конфлікт — наявний файл збережено",
-          conflictHint:
-            "Навичка з такою назвою вже є в цьому проєкті. Виберіть інший проєкт або відредагуйте наявну навичку в розділі «Навички» нижче.",
-          approveLabel: "Я переглянув вміст і джерело цієї навички.",
-          installSkill: "Установити навичку",
-          changeProject: "Змінити проєкт",
-          installedOn: "Установлено на {{computer}}",
-          installedHint:
-            "Ця навичка вже є в каталозі. Відкрийте «Навички» нижче, щоб відредагувати або видалити її.",
-          installComplete:
-            "Установлено {{name}} у {{project}}. Запустіть нового агента, щоб скористатися нею.",
-          installReadyHint:
-            "Нові сеанси завантажують її з цього проєкту: Claude Code читає .claude/skills, а інші агенти читають .agents/skills.",
-          installPartial:
-            "Деякі файли не було записано. Перегляньте призначення й спробуйте ще раз.",
-          unavailable:
-            "Під'єднайтеся до комп'ютера, який може встановлювати навички, або оновіть {{computer}}, потім спробуйте ще раз.",
-          curated: "Дібрано Amble",
-          rowMeta: "{{category}} · {{source}}",
-        },
         sectionTitle: "Навички оркестрації",
         title: "Навички оркестрації",
         description: "Навчіть агентів оркеструвати роботу через CLI",
@@ -7327,10 +7280,6 @@ const ukBase = {
     openLink: "Відкрити посилання",
     copyLink: "Копіювати посилання",
   },
-  previewFeedback: {
-    select: "Вибрати для зміни",
-    cancel: "Скасувати вибір",
-  },
   library: {
     projectsHeading: "Проєкти",
     allComputers: "Усі комп’ютери",
@@ -7925,6 +7874,7 @@ export const uk = mergeResources(
       watchCompanion: watchCompanionResources.uk,
       voicePreview: voicePreviewResources.uk,
       appBadge: appBadgeResources.uk,
+      recoveredDatabase: recoveredDatabaseResources.uk,
     },
   ),
 );

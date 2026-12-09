@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -202,6 +203,7 @@ export const ar: TranslationResources = {
       addFile: "Upload file",
       addIssueOrPr: "أضف مشكلة أو PR",
       addIssueOrPr_mr: "أضف مشكلة أو MR",
+      attachPluginSource: "إرفاق {{source}}",
       dropImagesHere: "إسقاط الصور هنا",
       dropFilesHere: "Drop files here",
       openImage: "فتح مرفق الصورة",
@@ -617,6 +619,7 @@ export const ar: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ar,
       filter: {
         placeholder: "البحث في الملفات",
         clear: "مسح البحث",
@@ -1500,6 +1503,8 @@ export const ar: TranslationResources = {
         select: "تحديد",
         archive: "أرشيف",
         archiveWorkspace: "أرشفة مساحة العمل",
+        markAsRead: "وضع علامة كمقروء",
+        markAsUnread: "وضع علامة كغير مقروء",
         hideFromSidebar: "إخفاء من الشريط الجانبي",
         archiving: "أرشفة...",
         hiding: "إخفاء...",
@@ -2303,7 +2308,7 @@ export const ar: TranslationResources = {
     empty: "لا توجد تغييرات للعرض",
   },
   serviceUrl: {
-    title: "افتح الخدمة URL",
+    title: "فتح الرابط",
     message: "افتح{{url}}؟",
     inPaseo: "في Amble",
     externalBrowser: "متصفح خارجي",
@@ -2344,6 +2349,9 @@ export const ar: TranslationResources = {
     archiveFinishedRetry: "إعادة المحاولة ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "تعذّر عرض هذه اللوحة",
+    },
     draft: {
       newAgent: "وكيل جديد",
       creatingAgent: "وكيل الخلق",
@@ -2467,6 +2475,11 @@ export const ar: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "رفض",
+    olderRelayDevice: {
+      title: "جهاز يحتاج إلى تحديث",
+      description:
+        "حاول جهاز يعمل بإصدار أقدم من Amble الاتصال عبر المُرحِّل. حدّث Amble على ذلك الجهاز.",
+    },
   },
   contextWindow: {
     noData: "لا توجد بيانات للسياق",
@@ -3128,6 +3141,8 @@ export const ar: TranslationResources = {
         newTab: "علامة تبويب جديدة",
         closeCurrentTab: "إغلاق علامة التبويب الحالية",
         jumpToWorkspace: "انتقل إلى مساحة العمل",
+        switchRecentWorkspace: "التبديل إلى مساحة عمل حديثة",
+        switchRecentWorkspaceReverse: "التبديل إلى مساحة عمل حديثة (عكسي)",
         jumpToTab: "انتقل إلى علامة التبويب",
         previousWorkspace: "مساحة العمل السابقة",
         nextWorkspace: "مساحة العمل التالية",
@@ -3739,6 +3754,18 @@ export const ar: TranslationResources = {
         saving: "جارٍ الحفظ...",
         cancel: "يلغي",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "مساحات العمل الأخيرة",
+    empty: "لا توجد مساحات عمل حديثة",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "تنقل",
+      jump: "انتقال",
+      releaseKey: "اترك {{modifier}}",
+      switch: "تبديل",
+      cancel: "إلغاء",
     },
   },
 };

@@ -8,11 +8,15 @@ app.whenReady().then(() => {
     frame: false,
     show: false,
     webPreferences: {
+      webviewTag: true,
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
       backgroundThrottling: false,
     },
+  });
+  window.webContents.on("will-attach-webview", (event, _preferences, { src }) => {
+    if (src !== "about:blank") event.preventDefault();
   });
   return window.loadURL("about:blank");
 });

@@ -23,6 +23,8 @@ type AgentActionResponsePayload = Extract<
 
 export interface AgentConfigSessionHost {
   emit(msg: SessionOutboundMessage): void;
+  /** Runs after any queued live `agent_update` for `agentId` has been emitted on the socket. */
+  runAfterAgentUpdates?(agentId: string, action: () => void): void | Promise<void>;
 }
 
 /**
@@ -311,6 +313,14 @@ export class AgentConfigSession {
     return notice;
   }
 
+  private async emitAfterAgentUpdates(agentId: string, action: () => void): Promise<void> {
+    if (this.host.runAfterAgentUpdates) {
+      await this.host.runAfterAgentUpdates(agentId, action);
+      return;
+    }
+    action();
+  }
+
   private async applyConfigChange(change: ConfigChange): Promise<void> {
     const { agentId, requestId, options, logLabel, logFields, failureText, run, emitResponse } =
       change;
@@ -320,31 +330,35 @@ export class AgentConfigSession {
       await this.operations.ensureLoaded(agentId, options);
       const notice = await run();
       this.logger.info(logFields, `session: ${logLabel} success`);
-      emitResponse({
-        requestId,
-        agentId,
-        accepted: true,
-        error: null,
-        notice,
-        ...change.successFields,
+      await this.emitAfterAgentUpdates(agentId, () => {
+        emitResponse({
+          requestId,
+          agentId,
+          accepted: true,
+          error: null,
+          notice,
+          ...change.successFields,
+        });
       });
     } catch (error) {
       this.logger.error({ err: error, ...logFields }, `session: ${logLabel} error`);
-      this.host.emit({
-        type: "activity_log",
-        payload: {
-          id: uuidv4(),
-          timestamp: new Date(),
-          type: "error",
-          content: `${failureText}: ${getErrorMessage(error)}`,
-        },
-      });
-      emitResponse({
-        requestId,
-        agentId,
-        accepted: false,
-        error: getErrorMessageOr(error, failureText),
-        ...change.failureFields?.(error),
+      await this.emitAfterAgentUpdates(agentId, () => {
+        this.host.emit({
+          type: "activity_log",
+          payload: {
+            id: uuidv4(),
+            timestamp: new Date(),
+            type: "error",
+            content: `${failureText}: ${getErrorMessage(error)}`,
+          },
+        });
+        emitResponse({
+          requestId,
+          agentId,
+          accepted: false,
+          error: getErrorMessageOr(error, failureText),
+          ...change.failureFields?.(error),
+        });
       });
     }
   }

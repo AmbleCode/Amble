@@ -745,7 +745,10 @@ test("single: a chat with no policy keeps today's behaviour and is not continued
 
 test.each([
   ["host default", { whenUsageRunsOut: { default: "wait" } }],
-  ["workspace default", { whenUsageRunsOut: { workspaces: { "ws-1": "wait" } }, workspaceId: "ws-1" }],
+  [
+    "workspace default",
+    { whenUsageRunsOut: { workspaces: { "ws-1": "wait" } }, workspaceId: "ws-1" },
+  ],
   ["Bot default", { bot: { [LIMIT_POLICY_LABEL]: "wait" } }],
 ] as const)("single: the %s applies to a chat without its own choice", async (_scope, options) => {
   const f = await fixture("single", { setting: true, ...options });

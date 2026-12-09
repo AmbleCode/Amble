@@ -33,7 +33,9 @@ export function createWorkspaceCleanupSessionFeature(options: {
   workspaces: Pick<WorkspaceRegistry, "get" | "listAll">;
   agents: Pick<AgentManager, "listAgents">;
   agentStorage: Pick<AgentStorage, "listByWorkspace">;
-  git: Pick<WorkspaceGitService, "getSnapshot" | "resolveDefaultBranch">;
+  git: Pick<WorkspaceGitService, "getSnapshot"> & {
+    resolveDefaultBranch(cwd: string): Promise<string | null>;
+  };
   activity(): Promise<
     readonly { workspaceId: string; activeTerminals: number; setupRunning: boolean }[]
   >;

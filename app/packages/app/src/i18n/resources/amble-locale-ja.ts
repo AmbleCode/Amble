@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const jaLocalePorted = {
   botsLearning: botsLearningResources["ja"],
   botsTeach: botsTeachResources["ja"],
   agentBrowserPreview: agentBrowserPreviewResources["ja"],
+  browserAgentAccess: browserAgentAccessResources["ja"],
   botsKnowledge: botsKnowledgeResources["ja"],
   botsSettings: botsSettingsResources["ja"],
   helpCenter: {
@@ -1807,6 +1810,7 @@ export const jaLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ja,
       sort: {
         name: "名前",
         modified: "更新日時",
@@ -3377,7 +3381,7 @@ export const jaLocalePorted = {
     empty: "表示する変更がありません",
   },
   serviceUrl: {
-    title: "サービスURLを開く",
+    title: "リンクを開く",
     message: "{{url}}を開きますか？",
     inPaseo: "Ambleで",
     externalBrowser: "外部ブラウザ",
@@ -3438,6 +3442,7 @@ export const jaLocalePorted = {
           apple: "Apple 文書",
           spreadsheet: "スプレッドシート",
           ebook: "電子書籍",
+          archive: "アーカイブ",
           source: "ソース",
         },
       },

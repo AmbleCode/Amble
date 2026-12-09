@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Moved verbatim from server/agent/agent-manager.ts:
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
+import { requestedTier } from "../agent-mode-guard/index.js";
 import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 import {
   LYRE_ROUTING_BACKUPS_LABEL,
@@ -9,6 +10,7 @@ import {
 import {
   FORK_LOST_LINE,
   chooseSafeMode,
+  modeRestrictiveness,
   describeRoutingConnection,
   formatResetTime,
   parseLimitInfo,
@@ -18,6 +20,7 @@ import {
   switchFailedNotice,
   type AmbleRoutingCoordinator,
   type LimitInfo,
+  type ModeCandidate,
   type RoutingConnection,
   type RoutingEnrollment,
   type RoutingStart,
@@ -64,6 +67,7 @@ import {
 import {
   type AgentClient,
   type AgentLaunchContext,
+  type AgentMode,
   type AgentSession,
   type AgentPersistenceHandle,
   type AgentPromptInput,
@@ -116,6 +120,20 @@ export interface AccountSwitchProviderDefinition {
   cliAccountService?: string;
   cliAccountKey?: string;
   directKeySource?: string;
+}
+
+type RoutingContinuationAdmission = Pick<
+  AgentReloadOptions,
+  "directKeyAdmission" | "initializationAdmission" | "routingEntryBlocked"
+>;
+
+type RoutingModeChoice = ReturnType<typeof chooseSafeMode> & { modeless?: true };
+
+interface RoutingModeOptions {
+  acceptModeless?: boolean;
+  savedMode?: string | undefined;
+  preferCurrent?: boolean;
+  modeCeiling?: number | undefined;
 }
 
 /**
@@ -171,6 +189,7 @@ export interface AccountSwitchHost {
     item: AgentTimelineItem,
     options?: { timestamp?: string; providerMessageId?: string; turnId?: string },
   ): Promise<{ row: AgentTimelineRow; epoch: string }>;
+  mayApplyOwnedRoutingEntry: (agent: ActiveManagedAgent) => boolean;
   reloadAgentSession(
     agentId: string,
     overrides?: Partial<AgentSessionConfig>,
@@ -203,7 +222,7 @@ export interface AccountSwitchHost {
   stripSteerOptions(options?: AgentSteerOptions): AgentRunOptions | undefined;
   trackBackgroundTask(task: Promise<void>): void;
   /** Runs one ordinary prompt on the agent, as if the person had sent it. */
-  continueAgent(agentId: string, prompt: string): Promise<void>;
+  continueAgent(agentId: string, prompt: string, options?: AgentRunOptions): Promise<void>;
   updateLabels(
     agentId: string,
     update: (labels: Readonly<Record<string, string>>) => Record<string, string>,
@@ -216,8 +235,11 @@ export type PersonSwitchOptions = Pick<
   AgentReloadOptions,
   "directKeyAdmission" | "initializationAdmission"
 > & {
-  /** Carry a cut off request on once the chat is on the new connection. */
-  resumeCutOffTurn?: boolean;
+  /**
+   * Carry a cut off request on once the chat is on the new connection, as a turn with these
+   * checks: the ones a message from the same person would run with. Absent starts no turn.
+   */
+  resumeCutOffTurn?: AgentRunOptions;
 };
 
 const PICKING_UP = " Picking up the interrupted work.";
@@ -226,6 +248,9 @@ const AUTONOMOUS_CONTINUE_PROMPT =
   "The previous account reached its limit while you were working. Continue the interrupted work.";
 
 export class AccountSwitchCoordinator {
+  /** Chats whose cut off request is being carried on right now. */
+  private readonly pickingUp = new Set<string>();
+
   /** Automatic account changes per chat across requests; in memory. */
   private readonly switchLoop = new SwitchLoopGuard(() => Date.now());
 
@@ -244,7 +269,22 @@ export class AccountSwitchCoordinator {
     const selectedModel = modelId.trim();
     const changed =
       previousProvider !== provider || Boolean(selectedModel && selectedModel !== previousModel);
-    const resume = Boolean(resumeCutOffTurn) && changed && (await this.wasCutOff(agentId));
+    await this.moveThenCarryOn(agentId, changed ? resumeCutOffTurn : undefined, (cutOff) =>
+      this.applyDirectKeySwitch(agentId, provider, selectedModel, previousProvider, {
+        admission,
+        cutOff,
+      }),
+    );
+  }
+
+  private async applyDirectKeySwitch(
+    agentId: string,
+    provider: string,
+    selectedModel: string,
+    previousProvider: string,
+    { admission, cutOff }: { admission: RoutingContinuationAdmission; cutOff: boolean },
+  ): Promise<boolean> {
+    const modeBefore = this.modeOf(agentId);
     // An explicit connection choice wins: the chat stops being routed and stays where it was put.
     await this.leaveRouting(agentId);
     // Manual switching retires the previous automatic continuation as before.
@@ -262,9 +302,9 @@ export class AccountSwitchCoordinator {
       await this.host.appendTimelineItem(agentId, {
         type: "notification",
         level: "info",
-        message: `Switched to “${this.connectionName(provider)}”.${resume ? PICKING_UP : ""}`,
+        message: `Switched to “${this.connectionName(provider)}”.${cutOff && !this.loosened(agentId, modeBefore) ? PICKING_UP : ""}`,
       });
-    if (resume) this.continueCutOffTurn(agentId);
+    return cutOff && !this.loosened(agentId, modeBefore);
   }
 
   /**
@@ -290,7 +330,26 @@ export class AccountSwitchCoordinator {
       target.provider,
     );
     const model = target.model?.trim();
-    const cutOff = Boolean(resumeCutOffTurn) && (await this.wasCutOff(agentId));
+    await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
+      this.applyProviderContinuation(agentId, { provider, safeMode, model, admission, cutOff }),
+    );
+  }
+
+  private async applyProviderContinuation(
+    agentId: string,
+    {
+      provider,
+      safeMode,
+      model,
+      admission,
+      cutOff,
+    }: Awaited<ReturnType<AccountSwitchCoordinator["preflightProviderContinuation"]>> & {
+      model: string | undefined;
+      admission: RoutingContinuationAdmission;
+      cutOff: boolean;
+    },
+  ): Promise<boolean> {
+    const modeBefore = this.modeOf(agentId);
     // An explicit provider choice wins: the chat stops being routed and stays where it was put.
     await this.leaveRouting(agentId);
     this.retireAccountContinuation(agentId);
@@ -316,7 +375,7 @@ export class AccountSwitchCoordinator {
       delivery.status === "unsupported",
     );
     // Without the history there is nothing to carry on from; the person has to say what to do.
-    const resume = cutOff && !historyLost;
+    const resume = cutOff && !historyLost && !this.loosened(agentId, modeBefore);
     await this.host.appendTimelineItem(agentId, {
       type: "notification",
       level: "info",
@@ -331,7 +390,7 @@ export class AccountSwitchCoordinator {
         )}” can't receive this chat's earlier messages, so it starts without them. The full history stays saved in this chat.`,
       });
     }
-    if (resume) this.continueCutOffTurn(agentId);
+    return resume;
   }
 
   /**
@@ -344,7 +403,7 @@ export class AccountSwitchCoordinator {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    options?: PersonSwitchOptions,
+    options?: PersonSwitchOptions & RoutingContinuationAdmission,
   ): Promise<void> {
     const { resumeCutOffTurn, ...admission } = options ?? {};
     const existing = this.host.requireSessionAgent(agentId);
@@ -353,32 +412,62 @@ export class AccountSwitchCoordinator {
         "SAME_PROVIDER",
         "This conversation already uses Amble Routing.",
       );
-    const resume = Boolean(resumeCutOffTurn) && (await this.wasCutOff(agentId));
+    await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
+      this.applyRoutingContinuation(existing, start, { admission, cutOff }),
+    );
+  }
+
+  private async applyRoutingContinuation(
+    existing: ActiveManagedAgent,
+    start: RoutingStart,
+    { admission, cutOff }: { admission: RoutingContinuationAdmission; cutOff: boolean },
+  ): Promise<boolean> {
+    const agentId = existing.id;
+    const modeBefore = this.modeOf(agentId);
+    const owned =
+      admission?.routingEntryBlocked !== true && this.host.mayApplyOwnedRoutingEntry(existing);
+    const savedMode = owned ? start.modeId : undefined;
+    const currentId = this.routingCurrentModeId(existing);
+    const assertEntryMode = (released?: boolean) => {
+      if (!released && this.host.agents.get(agentId) !== existing)
+        throw new Error("AGENT_KEY_CONTINUATION_CANCELED");
+      this.assertRoutingEntryAuthority(existing, currentId);
+    };
     if (start.providerId === existing.provider) {
-      // Already on the starting connection: only the routing state changes.
       this.assertProviderContinuationIdle(existing);
+      const choice = savedMode
+        ? await this.safeModeChoice(existing, existing.provider, { savedMode, preferCurrent: true })
+        : undefined;
+      const modeId = choice?.kind === "set" ? choice.modeId : currentId;
+      const model = start.modelId || undefined;
+      const changesModel =
+        model && model !== (existing.runtimeInfo?.model ?? existing.config.model);
+      if (owned && (modeId !== currentId || changesModel)) {
+        await this.host.reloadAgentSession(
+          agentId,
+          {
+            ...(model ? { model } : {}),
+            ...(modeId ? { modeId } : {}),
+          },
+          {
+            ...admission,
+            directKeyAdmission: (released) => {
+              admission?.directKeyAdmission?.(released);
+              if (!released) this.assertProviderContinuationIdle(existing);
+              assertEntryMode(released);
+            },
+          },
+        );
+      }
     } else {
-      const { provider, safeMode } = await this.preflightProviderContinuation(
-        existing,
-        start.providerId,
-      );
-      this.retireAccountContinuation(agentId);
-      await this.host.reloadAgentSession(
-        agentId,
-        {
-          model: start.modelId || undefined,
-          modeId: safeMode.kind === "set" ? safeMode.modeId : undefined,
-          thinkingOptionId: undefined,
-          providerOptions: undefined,
-        },
-        { ...admission, directKeyProvider: provider, providerContinuation: true },
-      );
+      await this.forkOntoRoutingStart(existing, start, savedMode, assertEntryMode, admission);
     }
     this.enrollRoutedChat(agentId, start.enrollment);
     await this.host.autoRestart?.cancel(agentId);
     await this.host.runLifecycleMutation(agentId, () =>
       this.host.writeLabels(agentId, routingCreationLabels({ entryId: start.enrollment.entryId })),
     );
+    const resume = cutOff && !this.loosened(agentId, modeBefore);
     await this.host.appendTimelineItem(agentId, {
       type: "notification",
       level: "info",
@@ -386,29 +475,117 @@ export class AccountSwitchCoordinator {
         start.providerId,
       )}”.${resume ? PICKING_UP : ""}`,
     });
-    if (resume) this.continueCutOffTurn(agentId);
-  }
-
-  /** Whether the chat's last turn failed and still waits for someone to carry it on. */
-  async wasCutOff(agentId: string): Promise<boolean> {
-    const agent = this.host.getAgent(agentId);
-    if (!agent?.lastError || this.host.hasInFlightRun(agentId)) return false;
-    return lastTurnWasCutOff(agent.lastError, await this.host.getTimelineRows(agentId));
+    return resume;
   }
 
   /**
-   * Ask the connection the chat is now on to finish the cut off request, once. Nothing replays the
-   * person's message: the new session already holds the history. A failure there is an ordinary
-   * turn with its own switching and limit handling.
+   * Whether the chat's last turn failed and still waits for someone to carry it on. A waiting
+   * approval or a running turn means there is nothing for the host to start.
    */
-  continueCutOffTurn(agentId: string): void {
+  async wasCutOff(agentId: string): Promise<boolean> {
+    const agent = this.host.getAgent(agentId);
+    if (!agent?.lastError || agent.pendingPermissions.size > 0) return false;
+    if (this.host.hasInFlightRun(agentId)) return false;
+    return lastTurnWasCutOff(agent.lastError, await this.host.getTimelineRows(agentId));
+  }
+
+  private modeOf(agentId: string): string | undefined {
+    const agent = this.host.getAgent(agentId);
+    return agent?.currentModeId ?? agent?.config.modeId ?? undefined;
+  }
+
+  /** Whether the move left the chat asking for less than before, or in a mode nobody can rank. */
+  private loosened(agentId: string, before: string | undefined): boolean {
+    const after = this.modeOf(agentId);
+    if (after === before) return false;
+    if (!after) return true;
+    const rank = modeRestrictiveness({ id: after });
+    return rank === null || rank < (before ? (modeRestrictiveness({ id: before }) ?? 3) : 3);
+  }
+
+  /**
+   * Runs a person's move and, when the chat was cut off, asks the connection it is now on to
+   * finish the request. The chat is claimed first, so two quick picks cannot send it twice.
+   * `move` answers whether to carry on.
+   */
+  async moveThenCarryOn(
+    agentId: string,
+    runOptions: AgentRunOptions | undefined,
+    move: (cutOff: boolean) => Promise<boolean>,
+  ): Promise<void> {
+    let claimed = false;
+    if (runOptions && !this.pickingUp.has(agentId) && (await this.wasCutOff(agentId))) {
+      claimed = !this.pickingUp.has(agentId);
+      if (claimed) this.pickingUp.add(agentId);
+    }
+    let carryOn = false;
+    try {
+      carryOn = (await move(claimed)) && claimed;
+    } finally {
+      if (claimed && !carryOn) this.pickingUp.delete(agentId);
+    }
+    if (carryOn) this.continueCutOffTurn(agentId, runOptions);
+  }
+
+  /**
+   * Nothing replays the person's message: the new session already holds the history. Any waiting
+   * automatic continuation is dropped first, so the request is not picked up a second time later.
+   * A failure there is an ordinary turn with its own switching and limit handling.
+   */
+  private continueCutOffTurn(agentId: string, runOptions: AgentRunOptions | undefined): void {
+    this.retireAccountContinuation(agentId);
+    const send = async () => {
+      await this.host.autoRestart?.cancel(agentId);
+      const agent = this.host.getAgent(agentId);
+      if (!agent || agent.pendingPermissions.size > 0 || this.host.hasInFlightRun(agentId)) return;
+      await this.host.continueAgent(agentId, SWITCH_CONTINUE_PROMPT, runOptions);
+    };
     this.host.trackBackgroundTask(
-      this.host.continueAgent(agentId, SWITCH_CONTINUE_PROMPT).catch((error) => {
-        this.host.logger.warn(
-          { agentId, ...keySwitchErrorDiagnostic(error) },
-          "agent.switch_continue_failed",
-        );
-      }),
+      send()
+        .catch((error) => {
+          this.host.logger.warn(
+            { agentId, ...keySwitchErrorDiagnostic(error) },
+            "agent.switch_continue_failed",
+          );
+        })
+        .finally(() => this.pickingUp.delete(agentId)),
+    );
+  }
+
+  private async forkOntoRoutingStart(
+    existing: ActiveManagedAgent,
+    start: RoutingStart,
+    savedMode: string | undefined,
+    assertEntryMode: (released?: boolean) => void,
+    admission?: RoutingContinuationAdmission,
+  ): Promise<void> {
+    const { provider, safeMode } = await this.preflightProviderContinuation(
+      existing,
+      start.providerId,
+      { routingModeId: savedMode },
+    );
+    this.retireAccountContinuation(existing.id);
+    await this.host.reloadAgentSession(
+      existing.id,
+      {
+        model: start.modelId || undefined,
+        modeId: safeMode.kind === "set" ? safeMode.modeId : undefined,
+        thinkingOptionId: undefined,
+        providerOptions: undefined,
+      },
+      {
+        ...admission,
+        directKeyProvider: provider,
+        providerContinuation: true,
+        ...(savedMode
+          ? {
+              directKeyAdmission: (released) => {
+                admission?.directKeyAdmission?.(released);
+                assertEntryMode(released);
+              },
+            }
+          : {}),
+      },
     );
   }
 
@@ -416,7 +593,7 @@ export class AccountSwitchCoordinator {
   async preflightProviderContinuation(
     existing: ActiveManagedAgent,
     selected: string,
-    options?: { waitForTurn?: boolean },
+    options?: { waitForTurn?: boolean; routingModeId?: string | undefined },
   ): Promise<{
     provider: string;
     safeMode: Awaited<ReturnType<AccountSwitchCoordinator["safeModeChoice"]>>;
@@ -432,8 +609,9 @@ export class AccountSwitchCoordinator {
         "PROVIDER_UNAVAILABLE",
         `“${this.connectionName(provider)}” is not available on this computer.`,
       );
-    // Mode ids belong to a service; never end up with fewer approvals than the chat had.
-    const safeMode = await this.safeModeChoice(existing, provider);
+    const safeMode = await this.safeModeChoice(existing, provider, {
+      savedMode: options?.routingModeId,
+    });
     if (safeMode.kind === "unmapped")
       throw providerContinuationError(
         "MODE_UNMAPPED",
@@ -1157,6 +1335,7 @@ export class AccountSwitchCoordinator {
         entryId: routing.entryId,
         services: [routing.service],
         strategy: routing.strategy,
+        ...(routing.modeCeiling !== undefined ? { modeCeiling: routing.modeCeiling } : {}),
       });
     else this.host.ambleRouting.chats.leave(agentId);
   }
@@ -1200,6 +1379,10 @@ export class AccountSwitchCoordinator {
   }
 
   /** Where a new `amble-routing` chat starts; null when routing is off or no entry can run. */
+  getRoutingModeCeiling(agentId: string): number | undefined {
+    return this.host.ambleRouting?.chats.get(agentId)?.modeCeiling;
+  }
+
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
     return this.host.ambleRouting?.resolveCreationStart(strategy) ?? null;
   }
@@ -1335,23 +1518,21 @@ export class AccountSwitchCoordinator {
     },
   ): Promise<ManagedAgent> {
     const providerId = target.entry.providerId;
-    // A fork changes the permission-mode vocabulary, so choose the equivalent mode first. If none
-    // is at least as restrictive the switch is refused before anything is closed.
-    const safeMode =
-      mode === "fork"
-        ? await this.routingSafeMode(agent, providerId, {
-            acceptModeless: target.entry.acceptProviderDefaultMode === true,
-          })
-        : null;
+    const currentId = this.routingCurrentModeId(agent);
+    const { savedMode, safeMode } = await this.resolveRoutingEntryMode(
+      agent,
+      target,
+      mode,
+      context.options,
+    );
+    const modeId = safeMode?.modeId ?? undefined;
     const replacement = await this.host.reloadAgentSession(
       agent.id,
       // The target's own model; never a model id from another service. A fork also drops the
       // thinking option, which is a service-specific id.
       {
         model: target.entry.modelId,
-        ...(mode === "fork"
-          ? { modeId: safeMode?.modeId ?? undefined, thinkingOptionId: undefined }
-          : {}),
+        ...(mode === "fork" ? { modeId, thinkingOptionId: undefined } : modeId ? { modeId } : {}),
       },
       {
         directKeyProvider: providerId,
@@ -1359,6 +1540,7 @@ export class AccountSwitchCoordinator {
         initializationAdmission: context.options?.initializationAdmission,
         directKeyAdmission: (released) => {
           context.assertCurrent(released);
+          if (savedMode) this.assertRoutingEntryAuthority(agent, currentId);
           const proposed = { ...agent.config, provider: providerId };
           context.options?.initializationAdmission?.assertCurrent({
             agentId: agent.id,
@@ -1372,26 +1554,68 @@ export class AccountSwitchCoordinator {
         },
       },
     );
-    if (replacement.session) {
-      // Host storage first; the labels are only a display mirror of it.
-      const previous = this.host.ambleRouting?.chats.get(agent.id);
-      this.host.ambleRouting?.chats.set(agent.id, {
-        entryId: target.entry.id,
-        services: [...context.usedServices, target.connection.service],
-        ...(previous?.strategy ? { strategy: previous.strategy } : {}),
-      });
-      await this.host.updateLabels(agent.id, () => routingLabels({ entryId: target.entry.id }));
-      // The owner opted in, but the chat must still be told its approvals are the provider's own.
-      if (safeMode?.modeless)
-        await this.host.appendTimelineItem(agent.id, {
-          type: "notification",
-          level: "info",
-          message: `LYRE_ROUTING_DEFAULT_MODE: ${this.connectionName(
-            providerId,
-          )} has no permission modes, so it runs in its own default approvals, as you allowed for this entry.`,
-        });
-    }
+    if (replacement.session)
+      await this.recordRoutingEntry(agent, target, context.usedServices, safeMode?.modeless);
     return replacement;
+  }
+
+  private async resolveRoutingEntryMode(
+    agent: ActiveManagedAgent,
+    target: RoutingTarget,
+    mode: SwitchMode,
+    options?: AgentRunOptions,
+  ) {
+    const providerId = target.entry.providerId;
+    const blocked = options?.routingEntryBlocked === true;
+    const routingState = this.host.ambleRouting?.chats.get(agent.id);
+    const previousEntry = routingState?.currentEntryId;
+    const savedMode =
+      previousEntry &&
+      previousEntry !== target.entry.id &&
+      !blocked &&
+      this.host.mayApplyOwnedRoutingEntry(agent)
+        ? target.entry.defaultModeId
+        : undefined;
+    // A fork needs an equivalent in the new service's vocabulary. A resume with
+    // an inapplicable saved mode keeps its mode when the target still offers it.
+    const safeMode =
+      mode === "fork" || savedMode || routingState?.modeCeiling !== undefined
+        ? await this.routingSafeMode(agent, providerId, {
+            acceptModeless:
+              routingState?.modeCeiling === undefined &&
+              target.entry.acceptProviderDefaultMode === true,
+            savedMode,
+            preferCurrent: mode === "resume",
+            modeCeiling: routingState?.modeCeiling,
+          })
+        : null;
+    return { savedMode, safeMode };
+  }
+
+  private async recordRoutingEntry(
+    agent: ActiveManagedAgent,
+    target: RoutingTarget,
+    usedServices: ReadonlySet<string>,
+    modeless: boolean | undefined,
+  ): Promise<void> {
+    // Host storage first; the labels are only a display mirror of it.
+    const previous = this.host.ambleRouting?.chats.get(agent.id);
+    this.host.ambleRouting?.chats.set(agent.id, {
+      entryId: target.entry.id,
+      services: [...usedServices, target.connection.service],
+      ...(previous?.strategy ? { strategy: previous.strategy } : {}),
+      ...(previous?.modeCeiling !== undefined ? { modeCeiling: previous.modeCeiling } : {}),
+    });
+    await this.host.updateLabels(agent.id, () => routingLabels({ entryId: target.entry.id }));
+    // The owner opted in, but the chat must still be told its approvals are the provider's own.
+    if (modeless)
+      await this.host.appendTimelineItem(agent.id, {
+        type: "notification",
+        level: "info",
+        message: `LYRE_ROUTING_DEFAULT_MODE: ${this.connectionName(
+          target.entry.providerId,
+        )} has no permission modes, so it runs in its own default approvals, as you allowed for this entry.`,
+      });
   }
 
   /**
@@ -1402,7 +1626,7 @@ export class AccountSwitchCoordinator {
   async routingSafeMode(
     agent: ActiveManagedAgent,
     targetProvider: string,
-    options: { acceptModeless?: boolean } = {},
+    options: RoutingModeOptions = {},
   ): Promise<{ modeId: string | null; modeless: boolean }> {
     const choice = await this.safeModeChoice(agent, targetProvider, options);
     if (choice.kind === "set") return { modeId: choice.modeId, modeless: false };
@@ -1412,37 +1636,133 @@ export class AccountSwitchCoordinator {
     );
   }
 
-  /** Shared by Amble Routing forks and `continueOnProvider`: never loosen the chat's approvals. */
-  async safeModeChoice(
+  private routingCurrentModeId(agent: ActiveManagedAgent): string | null {
+    return agent.currentModeId ?? agent.runtimeInfo?.modeId ?? agent.config.modeId ?? null;
+  }
+
+  private assertRoutingEntryAuthority(agent: ActiveManagedAgent, currentId: string | null): void {
+    if (
+      !this.host.mayApplyOwnedRoutingEntry(agent) ||
+      this.routingCurrentModeId(agent) !== currentId
+    )
+      throw new Error("AGENT_KEY_CONTINUATION_CANCELED");
+  }
+
+  private async routingTargetModes(
     agent: ActiveManagedAgent,
-    targetProvider: string,
-    options: { acceptModeless?: boolean } = {},
-  ): Promise<ReturnType<typeof chooseSafeMode> & { modeless?: true }> {
-    const currentId = agent.currentModeId ?? agent.config.modeId ?? null;
-    if (!currentId) return { kind: "keep" };
-    const own = await agent.session.getAvailableModes().catch(() => []);
-    const current = {
-      id: currentId,
-      colorTier: own.find((mode) => mode.id === currentId)?.colorTier,
-    };
-    let available: { id: string; colorTier?: string }[] = [];
-    let catalogRead = false;
+    provider: string,
+    modeCeiling?: number,
+  ) {
     try {
-      const catalog = await this.host.requireClient(targetProvider).fetchCatalog({
+      const catalog = await this.host.requireClient(provider).fetchCatalog({
         scope: "workspace",
         cwd: agent.cwd,
         force: false,
       });
-      available = catalog.modes;
-      catalogRead = true;
+      return modeCeiling === undefined
+        ? catalog.modes
+        : catalog.modes.filter((mode) => requestedTier(mode.id, [mode]) >= modeCeiling);
     } catch {
-      // Unknown modes are handled like no recognisable mode below.
+      return undefined;
     }
-    // The owner's per-entry opt-in covers only a provider that really offers no modes. A failed
-    // catalog read, or a provider whose modes are all looser than the chat's, stays refused.
-    if (options.acceptModeless && catalogRead && available.length === 0)
-      return { kind: "keep", modeless: true };
-    return chooseSafeMode(current, available);
+  }
+
+  /** A verified saved mode may replace the safe mapping for a non-planning chat. */
+  async safeModeChoice(
+    agent: ActiveManagedAgent,
+    targetProvider: string,
+    options: RoutingModeOptions = {},
+  ): Promise<RoutingModeChoice> {
+    const currentId = options.savedMode
+      ? this.routingCurrentModeId(agent)
+      : (agent.currentModeId ?? agent.config.modeId ?? null);
+    if (!currentId) return this.modeForModelessRoutingChat(agent, targetProvider, options);
+
+    const { current, rank } = await this.readRoutingSourceMode(agent, currentId, options);
+    const available = await this.routingTargetModes(agent, targetProvider, options.modeCeiling);
+    if (options.savedMode) {
+      const chosenByOwner = this.isCurrentEntrySavedMode(agent, currentId);
+      if (
+        rank !== 4 &&
+        (rank !== null || chosenByOwner) &&
+        available?.some((mode) => mode.id === options.savedMode)
+      )
+        return { kind: "set", modeId: options.savedMode };
+      const fallback = this.savedRoutingModeFallback(currentId, current, rank, available, options);
+      if (fallback.kind !== "unmapped" || rank === 4) return fallback;
+    }
+    // The owner's per-entry opt-in requires a successful read that found no modes.
+    if (options.acceptModeless && available?.length === 0) return { kind: "keep", modeless: true };
+    return chooseSafeMode(current, available ?? []);
+  }
+
+  private async modeForModelessRoutingChat(
+    agent: ActiveManagedAgent,
+    provider: string,
+    options: RoutingModeOptions,
+  ): Promise<RoutingModeChoice> {
+    const { savedMode, modeCeiling } = options;
+    if (savedMode) {
+      const available = await this.routingTargetModes(agent, provider, modeCeiling);
+      if (available?.some((mode) => mode.id === savedMode))
+        return { kind: "set", modeId: savedMode };
+    }
+    return modeCeiling !== undefined && modeCeiling > 1 ? { kind: "unmapped" } : { kind: "keep" };
+  }
+
+  private async readRoutingSourceMode(
+    agent: ActiveManagedAgent,
+    currentId: string,
+    options: RoutingModeOptions,
+  ) {
+    const own = await agent.session.getAvailableModes().catch(() => undefined);
+    const live = own?.find((mode) => mode.id === currentId);
+    const cached = options.savedMode
+      ? agent.availableModes?.find((mode) => mode.id === currentId)
+      : undefined;
+    const planning = live?.colorTier === "planning" || cached?.colorTier === "planning";
+    const current = {
+      id: options.savedMode && planning ? "plan" : currentId,
+      colorTier: live?.colorTier ?? cached?.colorTier,
+    };
+    const rank =
+      modeRestrictiveness(current) ?? ((live || cached) && currentId === "build" ? 3 : null);
+    return { current, rank };
+  }
+
+  private isCurrentEntrySavedMode(agent: ActiveManagedAgent, modeId: string): boolean {
+    const routing = this.host.ambleRouting;
+    const entryId = routing?.chats.get(agent.id)?.currentEntryId;
+    return (
+      routing
+        ?.list()
+        .entries.some(
+          (entry) =>
+            entry.id === entryId &&
+            entry.providerId === agent.provider &&
+            entry.defaultModeId === modeId,
+        ) ?? false
+    );
+  }
+
+  private savedRoutingModeFallback(
+    currentId: string,
+    current: ModeCandidate,
+    rank: number | null,
+    available: readonly AgentMode[] | undefined,
+    options: RoutingModeOptions,
+  ): RoutingModeChoice {
+    const candidates =
+      rank === 4
+        ? available?.filter((mode) => !mode.isUnattended && modeRestrictiveness(mode) === 4)
+        : available;
+    if (options.preferCurrent && candidates?.some((mode) => mode.id === currentId))
+      return { kind: "set", modeId: currentId };
+    const fallback = chooseSafeMode(current, candidates ?? []);
+    // A same-session resume previously kept its mode if it could not be remapped.
+    if (options.preferCurrent && options.modeCeiling === undefined && fallback.kind === "unmapped")
+      return { kind: "set", modeId: currentId };
+    return fallback;
   }
 
   accountSwitchingEnabled(agentId: string, labels: Readonly<Record<string, string>>): boolean {
@@ -1679,6 +1999,9 @@ export class AccountSwitchCoordinator {
       options: {
         ...options,
         ...defined,
+        routingEntryBlocked: steerOptions.some((steer) => steer?.routingEntryBlocked)
+          ? true
+          : options?.routingEntryBlocked,
         // Identity is the newest input's, even when it has none; never inherit an older id.
         clientMessageId: latestOptions?.clientMessageId,
         initializationAdmission: {

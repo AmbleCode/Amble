@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SendShortcut } from "@/hooks/use-settings";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
@@ -267,4 +268,21 @@ export function resolveRetainedSelection(
   const end = Math.min(Math.max(retained.end, 0), textLength);
   const start = Math.min(Math.max(retained.start, 0), end);
   return { start, end };
+}
+
+/** The keyboard-shortcut hint belongs to wide web layouts; phones have no such keys. */
+export function isFocusHintAllowed(input: {
+  isWeb: boolean;
+  isCompact: boolean;
+  isFullscreen: boolean;
+  isInputFocused: boolean;
+  hasLiveText: boolean;
+}): boolean {
+  return (
+    input.isWeb &&
+    !input.isCompact &&
+    !input.isFullscreen &&
+    !input.isInputFocused &&
+    !input.hasLiveText
+  );
 }

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "product": "terminal-appearance",
+  "observedAt": "2026-12-06T21:47:51.140Z",
+  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "steps": [
+    "Install from source form submitted with the extracted ZIP folder",
+    "Plugin row shown and not failed",
+    "Plugin page opened and screenshot taken"
+  ],
+  "pluginRowText": "T Terminal Appearance Customize terminal fonts and colors, with reviewed Ghostty imports. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance",
+  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins T Terminal Appearance terminal-appearance Customize terminal fonts and colors, with reviewed Ghostty imports. Terminal Terminal font Follow code font Terminal font size Follow code size Leave a field empty to follow the theme or code font. Font size: 9–22. Colors: #RGB or #RRGGBB. ❯ ~/lyre src/ README.md error: sample output ❯ Terminal colors Save terminal appearance Reset terminal appearance Import Ghostty appearance Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-terminal-appearance\\terminal-appearance Installed Terminal Appearance",
+  "consoleErrors": [
+    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
+    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  ],
+  "pageErrors": [],
+  "screenshot": {
+    "sha256": "332a832d5bce0646b8afaca8b08b7a15cdd620420f825ba3f2f7bb34e19f870f",
+    "committed": false,
+    "note": "The screenshot shows local file paths and is kept outside the repository."
+  },
+  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+}

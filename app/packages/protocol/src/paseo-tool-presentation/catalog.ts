@@ -484,6 +484,7 @@ export const PASEO_TOOL_CATALOG = {
   browser_wait: browser("Wait for page", "Waited for page", field("text", "url")),
   browser_scroll: browser("Scroll page", "Scrolled page"),
   browser_resize: browser("Resize browser", "Resized browser", viewportContext()),
+  browser_emulate_device: browser("Emulate device", "Emulated device", field("device")),
   request_login: browser("Ask you to sign in", "Asked you to sign in", field("reason")),
   request_code: browser("Ask you for a code", "Asked you for a code", field("reason")),
   browser_logs: browser("Read browser logs", "Read browser logs"),

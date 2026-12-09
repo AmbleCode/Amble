@@ -55,7 +55,7 @@ jobs:
     if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.budget_minutes != '90'
     runs-on: ${{ inputs.architecture == 'x64' && 'macos-15-intel' || 'macos-15' }}
     environment: ${{ inputs.signed && 'apple-signing' || '' }}
-    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || '90') }}
+    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || (inputs.architecture == 'x64' && '150' || '90')) }}
     defaults:
       run:
         shell: bash
@@ -75,13 +75,13 @@ jobs:
       NODE_ENV: production
       NODE_OPTIONS: '--max-old-space-size=4096'
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.candidate_source || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.19.0'
           cache: npm
@@ -182,13 +182,20 @@ jobs:
         run: |
           set -euo pipefail
           ruby_version=$(node -p "require('./scripts/fastlane-toolchain.json').rubyVersion")
-          gem install --no-document ruby-build
-          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" ruby-build --keep "$ruby_version" "$RUNNER_TEMP/amble-ruby" -- --enable-load-relative
+          # ruby-build is not published as a gem; use the upstream source at one reviewed commit (tag v20261204.1).
+          ruby_build_commit=470bc8e88f3e2e17ec262ed0c4344f9097c10e76
+          git clone --quiet --no-checkout https://github.com/rbenv/ruby-build.git "$RUNNER_TEMP/ruby-build"
+          git -C "$RUNNER_TEMP/ruby-build" checkout --quiet "$ruby_build_commit"
+          test "$(git -C "$RUNNER_TEMP/ruby-build" rev-parse HEAD)" = "$ruby_build_commit"
+          # Ruby compiles its install prefix into extensions such as etc. Install outside the home
+          # folder so the shipped bundle carries no build-machine path; the tree is relocatable.
+          ruby_prefix=/private/tmp/amble-ruby
+          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" "$RUNNER_TEMP/ruby-build/bin/ruby-build" --keep "$ruby_version" "$ruby_prefix" -- --enable-load-relative
           # Ruby installation omits these source notices; retain the exact built source texts.
           for notice in COPYING COPYING.ja BSDL LEGAL; do
-            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$RUNNER_TEMP/amble-ruby/$notice"
+            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$ruby_prefix/$notice"
           done
-          npm run vendor:fastlane -- --ruby-dir "$RUNNER_TEMP/amble-ruby"
+          npm run vendor:fastlane -- --ruby-dir "$ruby_prefix"
           test -x toolchain/fastlane/bin/fastlane
           # The payload audits reject links; vendoring dereferences and asserts none remain.
           test -z "$(find toolchain/fastlane -type l -print -quit)"
@@ -205,6 +212,8 @@ jobs:
       - name: Build unsigned private DMG and ZIP
         if: ${{ !inputs.signed }}
         working-directory: app
+        env:
+          NODE_PATH: ${{ github.workspace }}/app/node_modules
         run: |
           set -euo pipefail
           npm run build:desktop -- --mac dmg zip --"$EXPECTED_ARCH" -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false 2>&1 | tee "$EVIDENCE/build.log"
@@ -242,6 +251,12 @@ jobs:
         working-directory: app
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'true'
+          # The packaging hook runs the payload audit from the repository scripts folder.
+          NODE_PATH: ${{ github.workspace }}/app/node_modules
+          # The renderer export does not finish within the job under a 4 GiB heap and Metro's default
+          # worker count; the Linux desktop build uses these same two limits.
+          NODE_OPTIONS: '--max-old-space-size=8192'
+          LYRE_DESKTOP_EXPORT_MAX_WORKERS: '2'
         run: |
           set -euo pipefail
           test -n "$CSC_NAME" && test -f "$CSC_KEYCHAIN"
@@ -258,19 +273,22 @@ jobs:
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
           release="$GITHUB_WORKSPACE/app/packages/desktop/release"
-          export LYRE_ASC_KEY="$APPLE_API_KEY"
-          export LYRE_ASC_KEY_ID="$APPLE_API_KEY_ID"
-          export LYRE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
+          export AMBLE_ASC_KEY="$APPLE_API_KEY"
+          export AMBLE_ASC_KEY_ID="$APPLE_API_KEY_ID"
+          export AMBLE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
           node scripts/notarize-macos-artifacts.mjs \
             --app "$release/$app_directory/Lyre Foundation.app" \
-            --zip "$release/Amble-Foundation-$version-$EXPECTED_ARCH.zip" \
-            --dmg "$release/Amble-Foundation-$version-$EXPECTED_ARCH.dmg" \
+            --zip "$release/Amble-$version-$EXPECTED_ARCH.zip" \
+            --dmg "$release/Amble-$version-$EXPECTED_ARCH.dmg" \
+            --defer-distribution-check \
             2>&1 | tee "$EVIDENCE/notarization.log"
           cd app
-          builder="$(node -p "require('app-builder-bin').appBuilderPath")"
           for extension in dmg zip; do
-            artifact="$release/Amble-Foundation-$version-$EXPECTED_ARCH.$extension"
-            "$builder" blockmap --input "$artifact" --output "$artifact.blockmap"
+            artifact="$release/Amble-$version-$EXPECTED_ARCH.$extension"
+            # Stapling changed the bytes. electron-builder builds its own blockmaps with this function.
+            rm -f "$artifact.blockmap"
+            node -e "require('app-builder-lib/out/targets/blockmap/blockmap').buildBlockMap(process.argv[1], 'gzip', process.argv[1] + '.blockmap').catch((error) => { console.error(error); process.exit(1); })" "$artifact"
+            test -s "$artifact.blockmap"
           done
 
       - name: Restore keychains and remove temporary signing material
@@ -293,12 +311,12 @@ jobs:
           app_directory=mac
           if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
           app="app/packages/desktop/release/$app_directory/Lyre Foundation.app"
-          node scripts/audit-foundation-macos-payload.mjs "$app" > "$EVIDENCE/payload-audit.json"
+          node scripts/audit-foundation-macos-payload.mjs "$app" "$EXPECTED_ARCH" > "$EVIDENCE/payload-audit.json"
           export TEST_APP="$app"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
-          const names = ['PASEO-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
+          const names = ['PASEO-LICENSE.txt','OpenDots-LICENSE.txt','Orca-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
           const legal = `${process.env.TEST_APP}/Contents/Resources/legal`;
           assert.deepEqual(readdirSync(legal).sort(), names);
           for (const name of names) assert.ok(readFileSync(`${legal}/${name}`).equals(readFileSync(`app/packages/app/assets/legal/${name}`)));
@@ -313,7 +331,7 @@ jobs:
             spctl --assess --type execute "$app"
             # Inspect the deliverable ZIP, including its stapled app, after packaging.
             version="$(node -p "require('./app/packages/desktop/package.json').version")"
-            ditto -x -k "app/packages/desktop/release/Amble-Foundation-$version-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/amble-mac-zip-inspect"
+            ditto -x -k "app/packages/desktop/release/Amble-$version-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/amble-mac-zip-inspect"
             codesign --verify --deep --strict "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
             xcrun stapler validate "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
           else
@@ -356,7 +374,7 @@ jobs:
           const output = `${process.env.EVIDENCE}/test-artifacts`;
           mkdirSync(output);
           const extensions = process.env.SIGNED_RELEASE === 'true' ? ['dmg','zip','dmg.blockmap','zip.blockmap'] : ['dmg','zip'];
-          const assets = extensions.map(ext => `Amble-Foundation-${version}-${process.env.EXPECTED_ARCH}.${ext}`).map(name => {
+          const assets = extensions.map(ext => `Amble-${version}-${process.env.EXPECTED_ARCH}.${ext}`).map(name => {
             const path = `app/packages/desktop/release/${name}`;
             const stat = lstatSync(path);
             assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.size > 0);
@@ -371,7 +389,7 @@ jobs:
           NODE
 
       - name: Upload successful private test artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.signed && 'signed' || 'experimental' }}-macos-${{ inputs.architecture || 'arm64' }}-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}/test-artifacts/*
@@ -380,7 +398,7 @@ jobs:
 
       - name: Upload per-stage diagnostic and provenance evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-test-evidence-${{ inputs.architecture || 'arm64' }}-${{ github.sha }}-${{ github.run_attempt }}
           path: |

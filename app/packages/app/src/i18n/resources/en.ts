@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { fileSearchResources } from "./file-search";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
 
@@ -200,6 +201,7 @@ export const en = {
       addFile: "Upload file",
       addIssueOrPr: "Add issue or PR",
       addIssueOrPr_mr: "Add issue or MR",
+      attachPluginSource: "Attach {{source}}",
       dropImagesHere: "Drop images here",
       dropFilesHere: "Drop files here",
       openImage: "Open image attachment",
@@ -616,6 +618,7 @@ export const en = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.en,
       filter: {
         placeholder: "Search files",
         clear: "Clear search",
@@ -1511,6 +1514,8 @@ export const en = {
         select: "Select",
         archive: "Archive",
         archiveWorkspace: "Archive workspace",
+        markAsRead: "Mark as read",
+        markAsUnread: "Mark as unread",
         hideFromSidebar: "Hide from sidebar",
         archiving: "Archiving...",
         hiding: "Hiding...",
@@ -2333,7 +2338,7 @@ export const en = {
     empty: "No changes to display",
   },
   serviceUrl: {
-    title: "Open service URL",
+    title: "Open link",
     message: "Open {{url}}?",
     inPaseo: "In Amble",
     externalBrowser: "External browser",
@@ -2374,6 +2379,9 @@ export const en = {
     archiveFinishedRetry: "Retry ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Unable to show this panel",
+    },
     draft: {
       newAgent: "New Agent",
       creatingAgent: "Creating agent",
@@ -2497,6 +2505,11 @@ export const en = {
   },
   sidebarCallout: {
     dismiss: "Dismiss",
+    olderRelayDevice: {
+      title: "Device needs an update",
+      description:
+        "A device with an older Amble tried to connect over the relay. Update Amble on that device.",
+    },
   },
   contextWindow: {
     noData: "No context data",
@@ -3225,6 +3238,8 @@ export const en = {
         newTab: "New tab",
         closeCurrentTab: "Close current tab",
         jumpToWorkspace: "Jump to workspace",
+        switchRecentWorkspace: "Switch recent workspace",
+        switchRecentWorkspaceReverse: "Switch recent workspace (reverse)",
         jumpToTab: "Jump to tab",
         previousWorkspace: "Previous workspace",
         nextWorkspace: "Next workspace",
@@ -3841,6 +3856,18 @@ export const en = {
         saving: "Saving...",
         cancel: "Cancel",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Recent workspaces",
+    empty: "No recent workspaces",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "cycle",
+      jump: "jump",
+      releaseKey: "Release {{modifier}}",
+      switch: "switch",
+      cancel: "cancel",
     },
   },
 } as const;

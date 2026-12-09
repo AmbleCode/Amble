@@ -146,6 +146,25 @@ describe("accounts the credential pool holds (ADR-0341)", () => {
     accounts.benches.delete("gpt-login");
     expect(coordinator.limitedAccounts(chat)).toBeNull();
   });
+
+  test("keeps a monthly reset weeks ahead for Auto Restart", () => {
+    const { lists, coordinator } = build();
+    coordinator.withAccounts(pool());
+    lists.save({ entries: entries.slice(0, 2) });
+    const attempted = new Set<string>();
+    for (const entryId of ["k1", "k2"]) {
+      coordinator.planFailover({
+        chat: chatOn(entryId, "connections:codex"),
+        attempted,
+        failure: { message: "Monthly usage limit reached. Resets in 25d" },
+      });
+    }
+    const resetsAt = clock + 25 * 86_400_000;
+    expect(coordinator.limitedAccounts(chatOn("k2", "connections:codex"))).toEqual([
+      { name: "GPT", reason: "usage", resetsAt },
+      { name: "GPT key", reason: "usage", resetsAt },
+    ]);
+  });
 });
 
 describe("creation", () => {

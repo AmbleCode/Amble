@@ -73,6 +73,8 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
       execution?: Execution;
     }
   >();
+  // Short-lived lanes that carry one read of finished content when no lease-bearing lane exists.
+  const finishedLanes = new Set<{ link: ManagerPeerLink; controller: AbortController }>();
   let closed = false;
   const currentLink = (link: ManagerPeerLink) => {
     if (closed || link.state !== "active") throw new ManagerPeerError("MANAGER_PEER_REVOKED");
@@ -145,6 +147,21 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
     }, 1500);
     value.timer.unref();
   }
+  function executionRefresher(link: ManagerPeerLink, execution?: Execution) {
+    return (
+      execution &&
+      (async () => {
+        execution.assertCurrent();
+        const latest = await ports.currentExecution!(link.binding);
+        currentLink(link);
+        execution.assertCurrent();
+        latest.assertCurrent();
+        if (managerPeerDigest(latest.execution) !== managerPeerDigest(execution.execution))
+          throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
+        return latest;
+      })
+    );
+  }
   async function connect(link: ManagerPeerLink): Promise<Connection> {
     currentLink(link);
     const execution = await ports.currentExecution?.(link.binding);
@@ -199,18 +216,7 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
         owned.channels.push(heartbeatChannel);
         assertOpeningCurrent();
         const native = () => currentLink(link);
-        const currentExecution =
-          execution &&
-          (async () => {
-            execution.assertCurrent();
-            const latest = await ports.currentExecution!(link.binding);
-            currentLink(link);
-            execution.assertCurrent();
-            latest.assertCurrent();
-            if (managerPeerDigest(latest.execution) !== managerPeerDigest(execution.execution))
-              throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
-            return latest;
-          });
+        const currentExecution = executionRefresher(link, execution);
         const client = createManagerPeerClient({
           channel: data,
           binding: link.binding,
@@ -265,6 +271,13 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
         retire(value.link.binding.grantId, value.controller);
       }
     }
+    for (const lane of finishedLanes) {
+      try {
+        currentLink(lane.link);
+      } catch {
+        lane.controller.abort();
+      }
+    }
   });
   function captured(value: Connection) {
     const epoch = value.epoch;
@@ -293,8 +306,81 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
         throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
     };
   }
+  /**
+   * A response for finished, digest-bound content stays current while the link and its source
+   * task are current. The five-second lane lease is dispatch liveness; it does not age out bytes
+   * whose recorded revision and digest the caller verifies.
+   */
+  function finishedCurrent(link: ManagerPeerLink) {
+    return () => currentLink(link);
+  }
+  const isLeaseLapse = (error: unknown) =>
+    (error instanceof ManagerPeerError
+      ? error.code
+      : error instanceof Error
+        ? error.message
+        : undefined) === "MANAGER_PEER_EXPIRED";
+  async function requestFinishedOnLane(
+    link: ManagerPeerLink,
+    requestId: string,
+    payload: ManagerPeerPayload,
+  ) {
+    currentLink(link);
+    const execution = await ports.currentExecution?.(link.binding);
+    currentLink(link);
+    execution?.assertCurrent();
+    const controller = new AbortController();
+    const lane = { link, controller };
+    finishedLanes.add(lane);
+    let channel: ManagerPeerChannel | undefined;
+    try {
+      channel = await (ports.open ?? openLink)(link, controller.signal);
+      controller.signal.throwIfAborted();
+      const client = createManagerPeerClient({
+        channel,
+        binding: link.binding,
+        prove: ports.prove,
+        assertCurrent: () => currentLink(link),
+        currentExecution: executionRefresher(link, execution),
+      });
+      return await client.requestPrivate(requestId, payload);
+    } finally {
+      finishedLanes.delete(lane);
+      controller.abort();
+      channel?.close();
+    }
+  }
+  async function requestFinished(
+    link: ManagerPeerLink,
+    requestId: string,
+    payload: ManagerPeerPayload,
+  ) {
+    const assertCurrent = finishedCurrent(link);
+    let value: Connection | undefined;
+    try {
+      value = await connect(link);
+    } catch (error) {
+      // Only a lapse of the lane lease falls through; revocation and denial stay denials.
+      if (!isLeaseLapse(error)) throw error;
+      assertCurrent();
+    }
+    let response;
+    if (value) {
+      try {
+        response = await value.client.requestPrivate(requestId, payload);
+      } catch (error) {
+        // The pooled lane was retired under the read (for example by a lapsed lease).
+        if (!value.controller.signal.aborted) throw error;
+        assertCurrent();
+      }
+    }
+    response ??= await requestFinishedOnLane(link, requestId, payload);
+    assertCurrent();
+    return { ...response, assertCurrent, assertObservationCurrent: assertCurrent };
+  }
   return {
     async request(link: ManagerPeerLink, requestId: string, payload: ManagerPeerPayload) {
+      if (payload.operation === "outputBytes") return requestFinished(link, requestId, payload);
       const value = await connect(link);
       const assertCurrent = captured(value);
       assertCurrent();
@@ -338,6 +424,7 @@ export function createManagerPeerConnections(ports: ManagerPeerConnectionPorts) 
       closed = true;
       off();
       for (const id of new Set([...connections.keys(), ...openingControllers.keys()])) retire(id);
+      for (const lane of finishedLanes) lane.controller.abort();
     },
   };
 }

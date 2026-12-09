@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "product": "vscodium-ide",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+  "observedAt": "2026-12-06T22:26:06.021Z",
+  "delivery": {
+    "sourceDigest": "9292428b0fda92b651eac1310f58db50bcaa63c4426d744993a4f0f427967f1e",
+    "deliveryState": "candidate",
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": [],
+    "memberCount": 8
+  },
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "skipped": "The package has no tests directory or vitest configuration."
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "skipped": "The package has no tsconfig.json."
+    }
+  ]
+}

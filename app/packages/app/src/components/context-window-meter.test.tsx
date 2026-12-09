@@ -9,6 +9,10 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.compact,
 }));
+vi.mock("@/hooks/pointer-capabilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/pointer-capabilities")>()),
+  usePointerCapabilities: () => ({ finePointer: true, touchScreen: false }),
+}));
 vi.mock("@/usage", () => ({ useHostReportsUsage: () => false }));
 vi.mock("@/components/context-window-details", () => ({
   ContextWindowDetails: () => <div>Context details</div>,

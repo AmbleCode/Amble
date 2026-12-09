@@ -131,3 +131,22 @@ test("a damaged file is copied aside; a newer file is never written over", () =>
   expect(store.coolingDownUntil("key-2")).toBe(clock + 1000);
   expect(readFileSync(usageFile(), "utf8")).toBe(newer);
 });
+
+test("a monthly limit keeps its reported reset while the cooldown stays at eight days", () => {
+  const day = 86_400_000;
+  const store = open();
+  store.recordFailure("go", {
+    reason: "usage",
+    resetsAt: clock + 25 * day,
+    reportedResetAt: clock + 25 * day,
+    monthly: true,
+  });
+  store.recordFailure("other", {
+    reason: "usage",
+    resetsAt: clock + 25 * day,
+    reportedResetAt: clock + 25 * day,
+  });
+  expect(store.coolingDownUntil("go")).toBe(clock + 8 * day);
+  expect(store.reportedLimit("go")?.resetsAt).toBe(clock + 25 * day);
+  expect(store.reportedLimit("other")?.resetsAt).toBe(clock + 8 * day);
+});

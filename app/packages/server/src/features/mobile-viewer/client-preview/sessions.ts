@@ -34,6 +34,20 @@ interface Dependencies {
   onChanged?(target: PreviewTarget, runtimeId: string): boolean | void;
 }
 
+const LEASE_MS = 300_000;
+/**
+ * How long the Owner's own computer on a direct route may stay silent. Each request is its
+ * own connection, so silence is the only sign that a viewer was abandoned.
+ */
+const DIRECT_OWNER_LEASE_MS = 30 * 60_000;
+
+/** The long window needs a current yes from the host's Owner check. */
+function leaseTerms(directOwner?: () => boolean) {
+  return directOwner?.() === true
+    ? { duration: DIRECT_OWNER_LEASE_MS, directOwner }
+    : { duration: LEASE_MS };
+}
+
 interface Session {
   /** Independent public label, with no admission authority. */
   reportReference: string;
@@ -47,6 +61,8 @@ interface Session {
   cancelExpiry(): void;
   releaseClient(): void;
   viewingAllowed?(): boolean;
+  /** Present only while this lease has the longer direct Owner window. */
+  directOwner?(): boolean;
 }
 
 export class PreviewAccessDenied extends Error {
@@ -81,6 +97,11 @@ export class PreviewSessions {
     principalId: string;
     target: PreviewTarget;
     inactivityRoute?: "local" | "relay" | "unknown";
+    /**
+     * Supplied by the host only for a route it observed to be direct. Answers whether the
+     * device is still the Owner's; anything else keeps the ordinary lease.
+     */
+    directOwner?: () => boolean;
   }): {
     token: string;
     expiresAt: number;
@@ -95,14 +116,15 @@ export class PreviewSessions {
       throw new PreviewAccessDenied();
     }
     const token = randomBytes(32).toString("base64url");
-    const expiresAt = this.dependencies.now() + 300000;
+    const { duration, ...direct } = leaseTerms(input.directOwner);
+    const expiresAt = this.dependencies.now() + duration;
     const releaseClient =
       this.dependencies.reserveClient?.(input.principalId, target) ?? (() => {});
     let cancelExpiry: () => void;
     try {
       cancelExpiry = this.dependencies.schedule(() => {
         if (this.sessions.get(token)?.expiresAt === expiresAt) this.revoke(token);
-      }, 300000);
+      }, duration);
     } catch (error) {
       releaseClient();
       throw error;
@@ -118,6 +140,7 @@ export class PreviewSessions {
       controller: new AbortController(),
       cancelExpiry,
       releaseClient,
+      ...direct,
     });
     try {
       if (this.dependencies.onChanged?.(target, runtime.runtimeId) === false)
@@ -187,11 +210,17 @@ export class PreviewSessions {
   renew(input: { principalId: string; token: string; target: PreviewTarget }): number {
     this.resolve(input);
     const session = this.sessions.get(input.token)!;
-    if (session.expiresAt - this.dependencies.now() > 150000) return session.expiresAt;
-    const expiresAt = this.dependencies.now() + 300000;
+    // A device that is no longer the Owner's drops to the ordinary window at once.
+    const downgraded = session.directOwner !== undefined && !session.directOwner();
+    if (downgraded) delete session.directOwner;
+    const duration = session.directOwner ? DIRECT_OWNER_LEASE_MS : LEASE_MS;
+    // Renew once 150 seconds of the window have passed.
+    if (!downgraded && session.expiresAt - this.dependencies.now() > duration - 150000)
+      return session.expiresAt;
+    const expiresAt = this.dependencies.now() + duration;
     const cancelExpiry = this.dependencies.schedule(() => {
       if (this.sessions.get(input.token)?.expiresAt === expiresAt) this.revoke(input.token);
-    }, 300000);
+    }, duration);
     session.cancelExpiry();
     session.cancelExpiry = cancelExpiry;
     session.expiresAt = expiresAt;
@@ -308,5 +337,32 @@ export class PreviewSessions {
   revokeWhere(matches: (principalId: string) => boolean): void {
     for (const [token, session] of this.sessions)
       if (matches(session.principalId)) this.revoke(token);
+  }
+
+  /** End matching long-window leases now. Ordinary leases keep their own checks. */
+  revokeDirectOwners(matches: (principalId: string) => boolean): void {
+    for (const [token, session] of this.sessions)
+      if (session.directOwner && matches(session.principalId)) this.revoke(token);
+  }
+
+  /** A long window must not outlive its app: recheck those leases when its runtime changes. */
+  revalidateDirectOwners(target: PreviewTarget): void {
+    for (const [token, session] of this.sessions) {
+      if (
+        !session.directOwner ||
+        session.target.workspaceId !== target.workspaceId ||
+        session.target.scriptName !== target.scriptName
+      )
+        continue;
+      let current = false;
+      try {
+        const runtime = this.dependencies.resolve(session.principalId, session.target);
+        current =
+          runtime?.runtimeId === session.runtime.runtimeId && runtime.port === session.runtime.port;
+      } catch {
+        // An unreadable runtime ends the lease.
+      }
+      if (!current) this.revoke(token);
+    }
   }
 }

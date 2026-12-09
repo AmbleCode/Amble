@@ -1,6 +1,6 @@
 # Chords quick actions
 
-Client-only Amble (formerly Amble) example: two chips fill the current bot's composer draft and one
+Client-only Amble example: two chips fill the current bot's composer draft and one
 section demonstrates the existing plugin settings controls. Review and Send stay
 with the composer. The tip switch is component-local demonstration state; it is
 not a saved setting. Capture the existing `client.rpc` in setup if your plugin

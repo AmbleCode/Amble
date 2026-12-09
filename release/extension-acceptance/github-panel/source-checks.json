@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "product": "github-panel",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
+  "observedAt": "2026-12-06T22:26:06.020Z",
+  "delivery": {
+    "sourceDigest": "cff924a39b8fb7f63a361216fcb59e2399a81727f389e9f48ec253b5c90f0337",
+    "deliveryState": "candidate",
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": [],
+    "memberCount": 8
+  },
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "skipped": "The package has no tests directory or vitest configuration."
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "npx --no-install tsc --noEmit -p <home>\\Documents\\GitHub\\LyreEngineering\\worktrees\\amble-release-infra\\app\\extensions\\github-panel\\tsconfig.json",
+      "exit": 0,
+      "output": ""
+    }
+  ]
+}

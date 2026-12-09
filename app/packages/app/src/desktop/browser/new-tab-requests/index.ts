@@ -35,6 +35,9 @@ function readDesktopBrowserNewTabRequest(payload: unknown): BrowserNewTabRequest
     sourceBrowserId: candidate.sourceBrowserId,
     url: candidate.url,
     ...(candidate.profileId ? { profileId: candidate.profileId } : {}),
+    ...(candidate.background === true ? { background: true } : {}),
+    ...(candidate.userInitiated === true ? { userInitiated: true } : {}),
+    ...(candidate.inApp === true ? { inApp: true } : {}),
   };
 }
 
@@ -90,17 +93,13 @@ export function resolveBrowserNewTabRequest(input: {
     return null;
   }
   const source = readDesktopBrowserNewTabRequest(input.payload);
-  return {
-    sourceBrowserId: change.sourceBrowserId,
-    url: change.url,
-    ...(source?.profileId ? { profileId: source.profileId } : {}),
-  };
+  return source && { ...source, url: change.url };
 }
 
 export function useDesktopBrowserNewTabRequests(input: {
   enabled: boolean;
   workspaceLayout: WorkspaceLayout | null | undefined;
-  openUrl: (url: string, profileId?: string) => void;
+  onRequest: (request: BrowserNewTabRequest) => void;
   onBlocked?: (code: PreviewScreenBlockCode) => void;
 }): void {
   const { onBlocked } = input;
@@ -116,8 +115,11 @@ export function useDesktopBrowserNewTabRequests(input: {
       onBlocked?.(change.code);
       return;
     }
-    const source = readDesktopBrowserNewTabRequest(payload);
-    input.openUrl(change.url, source?.profileId);
+    const request = resolveBrowserNewTabRequest({
+      payload,
+      workspaceLayout: input.workspaceLayout,
+    });
+    if (request) input.onRequest(request);
   });
 
   useEffect(() => {
