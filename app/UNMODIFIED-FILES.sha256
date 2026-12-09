@@ -191,7 +191,6 @@ d5ff79db4f4731834bc8d4669efab8ef9c63e0ae624e9b27bb40d70b9b7c3b30  app/packages/a
 caa84f7465efd65b87a7f473c3e836c499e103d0008ce62a5c16168ed817b089  app/packages/app/e2e/browser/project-status-badge.spec.ts
 12755d71852a15ae40f8dafb36587259b8762a9f753f2c9a607f446ddceaa4b2  app/packages/app/e2e/browser/provider-catalog-icons.spec.ts
 553c1f7b42a62062e2c4044c995c0f180db821664868ec66d8561f8f268704da  app/packages/app/e2e/browser/provider-page-in-flight.spec.ts
-0ac934a5ed25df4ea7104aed18a08f8933e3c5e4af6dc8d518672d606d2a8273  app/packages/app/e2e/browser/provider-removal.spec.ts
 9d67f011308fa22530b74962cffac9241ac51592b7e52d6637cec51894f66f01  app/packages/app/e2e/browser/provider-settings-refresh.spec.ts
 5b5c9fee43fa6c045c59c4a849dd1965f601174265e98d924e78fb799c09fab3  app/packages/app/e2e/browser/provider-subagents.real.spec.ts
 aa161296e0f4f0600846baaad7cd3b826af47783e98a477a7b513c71705f27c3  app/packages/app/e2e/browser/provider-switching.spec.ts

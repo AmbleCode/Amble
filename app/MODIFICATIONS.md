@@ -117,6 +117,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-sidebar-items.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-panels.spec.ts`
 - `packages/app/e2e/browser/projects-settings.spec.ts`
+- `packages/app/e2e/browser/provider-removal.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
