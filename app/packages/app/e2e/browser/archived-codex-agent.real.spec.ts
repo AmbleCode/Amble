@@ -15,6 +15,8 @@ import type { SeedDaemonClient } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 const INITIAL_PROMPT = "Reply with exactly CODEX_ARCHIVE_TIMELINE_SENTINEL and nothing else.";
 const INITIAL_REPLY = "CODEX_ARCHIVE_TIMELINE_SENTINEL";
 const FOLLOW_UP_PROMPT = "Reply with exactly CODEX_UNARCHIVED_SENTINEL and nothing else.";

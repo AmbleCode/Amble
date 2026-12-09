@@ -3850,6 +3850,9 @@ export class VoiceAssistantWebSocketServer {
         ...(this.tunnelManager ? { workspaceScriptTunnels: true } : {}),
         // COMPAT(usageReportUpdates): added in v0.18.2, remove gate after 2027-05-27.
         usageReportUpdates: true,
+        // COMPAT(usageReportStreaming): beta.118; gate new events through 2027-04-30.
+        // Clients ask for reports one source at a time only when the host says it sends them.
+        usageReportStreaming: true,
         // COMPAT(skillManagement): added in v0.4.0, remove gate after 2027-08-16.
         skillManagement: true,
         // COMPAT(idleRuntimeCleanupSetting): added in v0.13.0, remove gate after 2027-04-26.

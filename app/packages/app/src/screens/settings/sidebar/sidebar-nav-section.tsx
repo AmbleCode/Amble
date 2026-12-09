@@ -64,10 +64,11 @@ const BUILTIN_ICONS: Record<BuiltinSidebarItemId, LucideIcon> = {
 /** Plugin items register no icon, so they share this one; a legacy `addSidebarItem` keeps its own. */
 const PLUGIN_ICON = Blocks;
 
-type NavIconComponent = ComponentType<{ size: number; color: string }>;
+type NavIconComponent = ComponentType<{ size: number; color: string; strokeWidth?: number }>;
 
 function NavIcon({ Icon, color = "" }: { Icon: NavIconComponent; color?: string }) {
-  return <Icon size={ICON_SIZE.md} color={color} />;
+  // The stroke the sidebar row draws the same icon with.
+  return <Icon size={ICON_SIZE.md} color={color} strokeWidth={1.75} />;
 }
 
 const ThemedNavIcon = withUnistyles(NavIcon);

@@ -455,7 +455,7 @@ export async function installUsageReportsFixture(
                   }
                 : {
                     type: "usage.list_reports.response",
-                    payload: { requestId, error: response.error },
+                    payload: { requestId, reports: [], error: response.error },
                   },
             }),
           );

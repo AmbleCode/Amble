@@ -168,6 +168,8 @@ export default function contribute(client) {
 const pluginSharedSource = `import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
 
+test.use({ e2eSidebarRows: ["history"] });
+
 export const recordComposerOpen = defineRpc({
   name: "composer.open",
   input: z.object({ workspaceId: z.string() }),

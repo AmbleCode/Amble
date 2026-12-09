@@ -8,13 +8,35 @@ const APP_SETTINGS_KEY = "@paseo:app-settings";
 
 /** Persisted nav key -> the testID the app shell renders that item with. */
 const SHELL_ROW_TEST_IDS = {
-  "new-workspace": "sidebar-global-new-workspace",
-  history: "sidebar-sessions",
   search: "sidebar-search",
+  "new-workspace": "sidebar-global-new-workspace",
+  library: "sidebar-library",
   schedules: "sidebar-schedules",
+  dots: "sidebar-dots",
+  activity: "sidebar-activity",
+  artifacts: "sidebar-artifacts",
+  "shared-apps": "sidebar-shared-apps",
+  history: "sidebar-sessions",
 } as const;
 
 export type SidebarNavKey = keyof typeof SHELL_ROW_TEST_IDS;
+
+/** The rows a fresh install shows, in order. */
+export const FRESH_INSTALL_ROWS: SidebarNavKey[] = [
+  "search",
+  "new-workspace",
+  "library",
+  "schedules",
+  "dots",
+];
+
+/** The rows a fresh install keeps hidden, in the order Settings lists them after the shown ones. */
+export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = [
+  "activity",
+  "artifacts",
+  "shared-apps",
+  "history",
+];
 
 export interface SidebarNavPreference {
   key: string;
@@ -31,13 +53,8 @@ function settingsRow(page: Page, key: SidebarNavKey): Locator {
   return page.getByTestId(`sidebar-nav-item-${key}`);
 }
 
-function itemLabel(key: SidebarNavKey): string {
-  return {
-    "new-workspace": "New",
-    history: "History",
-    search: "Search",
-    schedules: "Schedules",
-  }[key];
+function itemLabel(key: "history" | "schedules"): string {
+  return { history: "History", schedules: "Schedules" }[key];
 }
 
 async function rowTop(locator: Locator): Promise<number | null> {
@@ -89,7 +106,7 @@ export async function moveSidebarNavItemUp(page: Page, key: SidebarNavKey): Prom
 
 export async function setSidebarNavItemVisible(
   page: Page,
-  key: SidebarNavKey,
+  key: "history" | "schedules",
   visible: boolean,
 ): Promise<void> {
   const toggle = settingsRow(page, key).getByRole("switch", {
@@ -112,15 +129,42 @@ export async function expectSidebarNavSettingsRow(
   await expect(toggle).toHaveAttribute("aria-checked", String(expected.visible));
 }
 
+/** Every row Settings lists for the header, shown or hidden, and nothing else. */
 export async function expectSidebarNavSettingsOrder(
   page: Page,
   keys: SidebarNavKey[],
 ): Promise<void> {
-  await expectVerticalOrder(keys, (key) => settingsRow(page, key), "sidebar nav settings rows");
+  const rows = page
+    .getByTestId("sidebar-nav-section-header")
+    .locator('[data-testid^="sidebar-nav-item-"]');
+  await expect
+    .poll(() => rows.evaluateAll((found) => found.map((row) => row.getAttribute("data-testid"))), {
+      message: "Expected sidebar nav settings rows in order",
+      timeout: 15_000,
+    })
+    .toEqual(keys.map((key) => `sidebar-nav-item-${key}`));
 }
 
+/** The navigation rows the app shell shows, top to bottom: exactly these and no others. */
 export async function expectSidebarOrder(page: Page, keys: SidebarNavKey[]): Promise<void> {
-  await expectVerticalOrder(keys, (key) => shellRow(page, key), "app shell sidebar rows");
+  const all = Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[];
+  await expect
+    .poll(
+      async () => {
+        const measured = await Promise.all(
+          all.map(async (key) => {
+            const shown = (await shellRow(page, key).count()) > 0;
+            return { key, top: shown ? await rowTop(shellRow(page, key)) : null };
+          }),
+        );
+        return measured
+          .filter((row): row is { key: SidebarNavKey; top: number } => row.top !== null)
+          .sort((a, b) => a.top - b.top)
+          .map((row) => row.key);
+      },
+      { message: "Expected app shell sidebar rows in order", timeout: 15_000 },
+    )
+    .toEqual(keys);
 }
 
 export async function expectSidebarItemHidden(page: Page, key: SidebarNavKey): Promise<void> {
@@ -230,49 +274,86 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
   await expect(page.locator(`[data-testid="${shellFooterTestID(key)}"]:visible`)).toHaveCount(0);
 }
 
-const FOOTER_ICON_TEST_IDS = [
-  "sidebar-add-project",
-  "sidebar-usage-icon",
-  "sidebar-hosts-trigger",
-  "sidebar-help",
-  "sidebar-settings",
-];
-
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
-/**
- * One line of same-size icons: Add project, Usage and Hosts together on the left, Help and
- * Settings together at the end.
- */
-export async function expectFooterIconRow(page: Page): Promise<void> {
+// A docked sidebar stacks Add project and the computer card above one line with Settings at the
+// start and the icons at the end. A phone puts everything on that line, with Usage and Help behind
+// the caret.
+const FOOTER_LINES = {
+  docked: {
+    line: ["sidebar-settings", "sidebar-more", "sidebar-usage-icon", "sidebar-help"],
+    icons: ["sidebar-more", "sidebar-usage-icon", "sidebar-help"],
+  },
+  compact: {
+    line: [
+      "sidebar-hosts-trigger",
+      "sidebar-settings",
+      "sidebar-add-project",
+      "sidebar-more",
+      "sidebar-footer-overflow",
+    ],
+    icons: ["sidebar-settings", "sidebar-add-project", "sidebar-more", "sidebar-footer-overflow"],
+  },
+} as const;
+
+function footerBoxes(page: Page, selector: string) {
   // Read one browser-frame snapshot: the compact drawer can translate between separate RPCs.
-  const boxes = await page
-    .locator(FOOTER_ICON_TEST_IDS.map((testID) => `[data-testid="${testID}"]:visible`).join(","))
-    .evaluateAll((elements) =>
-      elements.map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { testID: element.getAttribute("data-testid"), x, y, width, height };
-      }),
-    );
-  expect(boxes.map((box) => box.testID)).toEqual(FOOTER_ICON_TEST_IDS);
+  return page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { testID: element.getAttribute("data-testid"), x, y, width, height };
+    }),
+  );
+}
+
+/** The footer's exact controls, their order, and the geometry of the icon line. */
+export async function expectFooter(page: Page, form: keyof typeof FOOTER_LINES): Promise<void> {
+  const { line, icons } = FOOTER_LINES[form];
+  const inLine = line
+    .map((testID) => `[data-testid="sidebar-footer-bottom-line"] [data-testid="${testID}"]:visible`)
+    .join(",");
+  await expect
+    .poll(async () => (await footerBoxes(page, inLine)).map((box) => box.testID))
+    .toEqual([...line]);
+  const boxes = await footerBoxes(page, inLine);
   const [first] = boxes;
   for (const box of boxes) {
     expect(Math.abs(box.y + box.height / 2 - first!.y - first!.height / 2)).toBeLessThan(2);
-    expect(Math.abs(box.width - first!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
-  const gaps = boxes.slice(1).map((box, index) => box.x - (boxes[index]!.x + boxes[index]!.width));
-  for (const index of [0, 1, 3]) {
-    expect(Math.abs(gaps[index]!)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+  const iconBoxes = boxes.filter((box) => (icons as readonly string[]).includes(box.testID!));
+  for (const [index, box] of iconBoxes.entries()) {
+    expect(Math.abs(box.width - iconBoxes[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+    if (index === 0) continue;
+    const before = iconBoxes[index - 1]!;
+    expect(Math.abs(box.x - before.x - before.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
-  expect(gaps[2]).toBeGreaterThan(first!.width);
+  if (form === "docked") {
+    const [settings, more] = boxes;
+    expect(more!.x - settings!.x - settings!.width).toBeGreaterThan(more!.width);
+    const stack = await footerBoxes(
+      page,
+      [
+        "sidebar-add-project",
+        "sidebar-footer-separator",
+        "sidebar-hosts-trigger",
+        "sidebar-footer-bottom-line",
+      ]
+        .map((testID) => `[data-testid="${testID}"]:visible`)
+        .join(","),
+    );
+    expect(stack.map((box) => box.testID)).toEqual([
+      "sidebar-add-project",
+      "sidebar-footer-separator",
+      "sidebar-hosts-trigger",
+      "sidebar-footer-bottom-line",
+    ]);
+    expect(stack.map((box) => box.y)).toEqual(stack.map((box) => box.y).sort((a, b) => a - b));
+  }
 }
 
+/** A docked footer draws one separator under Add project; a phone footer has none. */
 export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
-  await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCSS(
-    "border-top-width",
-    "1px",
-  );
   await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCSS(
     "border-top-width",
     "0px",
@@ -289,7 +370,9 @@ export async function expectFooterSeparator(page: Page, shown: boolean): Promise
 export async function hoverFooterAddProject(page: Page): Promise<void> {
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   const tooltip = page.getByTestId("sidebar-add-project-tooltip");
-  await expect(tooltip.getByText("Add project", { exact: true })).toBeVisible();
+  await expect(
+    tooltip.getByText("Create a project or add an existing one.", { exact: true }),
+  ).toBeVisible();
   await expect(tooltip.getByText("Ctrl+O", { exact: true })).toBeVisible();
 }
 

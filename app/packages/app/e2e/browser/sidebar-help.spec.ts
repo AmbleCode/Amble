@@ -21,6 +21,13 @@ async function openHelpMenu(page: Page): Promise<void> {
   await expect(page.getByTestId("sidebar-help-menu")).toBeVisible();
 }
 
+/** A phone keeps Help behind the footer's caret, where it opens as a page of that menu. */
+async function openCompactHelpMenu(page: Page): Promise<void> {
+  await page.getByTestId("sidebar-footer-overflow").click();
+  await page.getByRole("menuitem", { name: "Help and support" }).click();
+  await expect(page.getByTestId("sidebar-help-diagnostics")).toBeVisible();
+}
+
 async function expectDiagnosticReport(page: Page): Promise<void> {
   const sheet = page.getByTestId("app-diagnostic-sheet");
   await expect(sheet).toBeVisible();
@@ -210,7 +217,7 @@ test.describe("compact sidebar help", () => {
   }) => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
-    await openHelpMenu(page);
+    await openCompactHelpMenu(page);
     await page.getByTestId("sidebar-help-center").click();
     await expect(page.getByTestId("product-help-sheet")).toBeVisible();
     await page.getByPlaceholder("Search Amble help").fill("DOTS heading");
@@ -226,7 +233,7 @@ test.describe("compact sidebar help", () => {
     await openCompactSidebar(page);
     await expectFingerSizedFooterTargets(page);
     await tapHelpNearTargetEdge(page);
-    await expect(page.getByTestId("sidebar-help-menu")).toBeVisible();
+    await expect(page.getByTestId("sidebar-footer-overflow-menu")).toBeVisible();
     await page.getByTestId("sidebar-help-diagnostics").click();
     await expectDiagnosticReport(page);
   });
@@ -235,7 +242,7 @@ test.describe("compact sidebar help", () => {
     await gotoAppShell(page);
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
 
-    await openHelpMenu(page);
+    await openCompactHelpMenu(page);
     await expect(page.getByTestId("sidebar-help-shortcuts")).toHaveCount(0);
     await expect(page.getByTestId("sidebar-help-version")).toHaveCount(0);
     await page.getByTestId("sidebar-help-diagnostics").click();
@@ -245,13 +252,13 @@ test.describe("compact sidebar help", () => {
 
 async function openCompactSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
-  await expect(page.getByTestId("sidebar-footer-actions")).toBeVisible();
+  await expect(page.getByTestId("sidebar-footer-bottom-line")).toBeVisible();
 }
 
 const MIN_TARGET_SIZE = 44;
 
 async function expectFingerSizedFooterTargets(page: Page): Promise<void> {
-  const buttons = page.getByTestId("sidebar-footer-actions").getByRole("button");
+  const buttons = page.getByTestId("sidebar-footer-bottom-line").getByRole("button");
   await expect(buttons).toHaveCount(5);
   for (const button of await buttons.all()) {
     const bounds = await button.boundingBox();
@@ -265,6 +272,7 @@ async function expectFingerSizedFooterTargets(page: Page): Promise<void> {
 }
 
 async function tapHelpNearTargetEdge(page: Page): Promise<void> {
-  const button = page.getByRole("button", { name: "Help and support", exact: true });
-  await button.tap({ position: { x: 40, y: 40 } });
+  // A phone keeps Help behind the line's caret.
+  await page.getByTestId("sidebar-footer-overflow").tap({ position: { x: 40, y: 40 } });
+  await page.getByRole("menuitem", { name: "Help and support" }).tap();
 }
