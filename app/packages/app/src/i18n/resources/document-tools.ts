@@ -16,6 +16,10 @@ export const documentToolsResources = {
       disconnected: "Not connected to the host. Try again when it is back.",
       failed: "Could not start the chat. Try again.",
     },
+    openDocuments: {
+      all: "All {{count}}",
+      label: "Open documents: {{count}}",
+    },
   },
   ar: {
     remoteImages: {
@@ -32,6 +36,10 @@ export const documentToolsResources = {
       noModel: "لا يتوفر نموذج لدردشة جديدة. افتح دردشة في مساحة العمل هذه أولاً.",
       disconnected: "غير متصل بالمضيف. حاول مرة أخرى عند عودته.",
       failed: "تعذر بدء الدردشة. حاول مرة أخرى.",
+    },
+    openDocuments: {
+      all: "الكل {{count}}",
+      label: "المستندات المفتوحة: {{count}}",
     },
   },
   es: {
@@ -51,6 +59,10 @@ export const documentToolsResources = {
       disconnected: "Sin conexión con el host. Inténtalo de nuevo cuando vuelva.",
       failed: "No se pudo iniciar el chat. Inténtalo de nuevo.",
     },
+    openDocuments: {
+      all: "Todos {{count}}",
+      label: "Documentos abiertos: {{count}}",
+    },
   },
   fr: {
     remoteImages: {
@@ -68,6 +80,10 @@ export const documentToolsResources = {
         "Aucun modèle n'est disponible pour une nouvelle discussion. Ouvrez d'abord une discussion dans cet espace de travail.",
       disconnected: "Non connecté à l'hôte. Réessayez à son retour.",
       failed: "Impossible de démarrer la discussion. Réessayez.",
+    },
+    openDocuments: {
+      all: "Tous {{count}}",
+      label: "Documents ouverts : {{count}}",
     },
   },
   ja: {
@@ -87,6 +103,10 @@ export const documentToolsResources = {
       disconnected: "ホストに接続されていません。復旧後にもう一度お試しください。",
       failed: "チャットを開始できませんでした。もう一度お試しください。",
     },
+    openDocuments: {
+      all: "すべて {{count}}",
+      label: "開いているドキュメント: {{count}}",
+    },
   },
   ko: {
     remoteImages: {
@@ -103,6 +123,10 @@ export const documentToolsResources = {
       noModel: "새 채팅에 사용할 수 있는 모델이 없습니다. 먼저 이 작업 공간에서 채팅을 여세요.",
       disconnected: "호스트에 연결되어 있지 않습니다. 연결이 복구되면 다시 시도하세요.",
       failed: "채팅을 시작할 수 없습니다. 다시 시도하세요.",
+    },
+    openDocuments: {
+      all: "전체 {{count}}",
+      label: "열린 문서: {{count}}",
     },
   },
   "pt-BR": {
@@ -122,6 +146,10 @@ export const documentToolsResources = {
       disconnected: "Sem conexão com o host. Tente de novo quando ele voltar.",
       failed: "Não foi possível iniciar o chat. Tente novamente.",
     },
+    openDocuments: {
+      all: "Todos {{count}}",
+      label: "Documentos abertos: {{count}}",
+    },
   },
   ru: {
     remoteImages: {
@@ -139,6 +167,10 @@ export const documentToolsResources = {
         "Для нового чата нет доступной модели. Сначала откройте чат в этом рабочем пространстве.",
       disconnected: "Нет связи с хостом. Повторите попытку, когда он вернётся.",
       failed: "Не удалось запустить чат. Повторите попытку.",
+    },
+    openDocuments: {
+      all: "Все {{count}}",
+      label: "Открытые документы: {{count}}",
     },
   },
   uk: {
@@ -158,6 +190,10 @@ export const documentToolsResources = {
       disconnected: "Немає зв'язку з хостом. Повторіть спробу, коли він повернеться.",
       failed: "Не вдалося запустити чат. Повторіть спробу.",
     },
+    openDocuments: {
+      all: "Усі {{count}}",
+      label: "Відкриті документи: {{count}}",
+    },
   },
   "zh-CN": {
     remoteImages: {
@@ -174,6 +210,10 @@ export const documentToolsResources = {
       noModel: "没有可用于新聊天的模型。请先在此工作区打开一个聊天。",
       disconnected: "未连接到主机。恢复后请重试。",
       failed: "无法开始聊天。请重试。",
+    },
+    openDocuments: {
+      all: "全部 {{count}}",
+      label: "打开的文档：{{count}}",
     },
   },
 } as const;
