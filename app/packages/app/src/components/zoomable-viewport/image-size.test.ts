@@ -4,7 +4,7 @@ const { loadAsync } = vi.hoisted(() => ({ loadAsync: vi.fn() }));
 
 vi.mock("expo-image", () => ({ Image: { loadAsync } }));
 
-import { measureImage } from "./image-size";
+import { measureImage } from "./image-size.ts";
 
 describe("measureImage", () => {
   beforeEach(() => {

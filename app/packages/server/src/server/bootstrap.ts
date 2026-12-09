@@ -1032,7 +1032,7 @@ export async function createPaseoDaemon(
   } catch (error) {
     // Handles the failed assembly opened and never handed to a running daemon (the guest voice
     // ledger is a file the host cannot remove while it stays open).
-    for (const cleanup of startupCleanups.reverse()) {
+    for (const cleanup of startupCleanups.toReversed()) {
       await Promise.resolve()
         .then(cleanup)
         .catch((cleanupError) => {
