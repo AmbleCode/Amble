@@ -28,7 +28,8 @@ vi.mock("@/hooks/use-settings", async (importOriginal) => ({
   loadAppSettingsFromStorage: async () => settings,
   persistAppSettings: vi.fn(async () => {}),
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   isElectronRuntime: () => true,
   getDesktopHost: () => ({ dialog: { askWithCheckbox } }),
 }));

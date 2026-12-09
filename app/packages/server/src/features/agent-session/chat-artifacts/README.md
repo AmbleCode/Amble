@@ -43,15 +43,15 @@ the upload store, or when it looks like a credential (`.env`, keys). A chat hold
 
 ## When entries go away
 
-| Event | Effect |
-| --- | --- |
-| Compaction, provider, account or model switch, reload, restart | None |
-| Rewind | None: what was made stays listed |
-| Fork to a new chat | The new chat starts its own list |
-| Person deletes an entry | Entry and copy removed; it returns only if made again |
-| Chat deleted | Everything removed at once |
-| Chat archived | Removed after `daemon.chatArtifactRetentionDays` (default 5, 0 = never) |
-| Chat unarchived before then | Nothing removed |
+| Event                                                          | Effect                                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Compaction, provider, account or model switch, reload, restart | None                                                                    |
+| Rewind                                                         | None: what was made stays listed                                        |
+| Fork to a new chat                                             | The new chat starts its own list                                        |
+| Person deletes an entry                                        | Entry and copy removed; it returns only if made again                   |
+| Chat deleted                                                   | Everything removed at once                                              |
+| Chat archived                                                  | Removed after `daemon.chatArtifactRetentionDays` (default 5, 0 = never) |
+| Chat unarchived before then                                    | Nothing removed                                                         |
 
 The default follows the existing rule for archived chats' attachment copies
 (`server/agent/attachment-retention.ts`). Only the host's records and copies are ever
