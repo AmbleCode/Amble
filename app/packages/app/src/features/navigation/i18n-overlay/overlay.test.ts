@@ -59,17 +59,23 @@ import { mergeResources } from "./merge";
 // failure responsibility and preview feedback screens) and adds the same 29 (search inside file
 // contents and multi-file selection). No remaining string changed.
 // Re-pinned after restoring workspace.menu.workspaceTools and workspace.tools in all ten locales.
+// Re-pinned 2026-12-09 on the 0.2.5 integration tree after comparing the served bundles key by key
+// with the previous pin (every locale matched it exactly). The only differences outside the
+// excluded additions below are reviewed wording: the service-URL setting now says "Open link"
+// and covers links that open a new window, the access-token error names what will not work, the
+// Play and App Store tool hints were reworded, and the tool-finished message is shorter. The
+// one removal, serviceConnections.hints.remoteSignIn, moved to serviceConnections.remoteSignIn.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "cbacd0d19e00682e8dc2ef581637756be1ee2360f6809645c575aa8330ddd7fd",
-  en: "2d90ae5ca5c25e299098d61979d178c560ef38c1f4a95815e976ead1b3c955c3",
-  es: "f87317cacbb8d3ee5189bfa60165b1321807db5910b19479abbd383c2ad6ca7c",
-  fr: "1213bf1878e59155ba10feedc18bebecc54a0227dfe30dfef8e73853bf4b0e04",
-  ja: "2b8605a534d193817bd95366fb463368ef9c4d52f8243a1d83602c799a27419d",
-  ko: "022fe95f96f346baedb4bfb7f40e5c0ecd337a2b75c51fa79f11afc1fc0b93fc",
-  "pt-BR": "07e3f22215ff19dd39972db95aa8134b11046346cb893814939516d1f5a58c69",
-  ru: "1a00355b3149465f82122cde0be5b7dbb08054459cb1c8e78ec90145abe57e1a",
-  "zh-CN": "529d594e01645cad2c794eace9beb8a6708b99aad8f58e61ee9b1a28989ce89f",
-  uk: "00a6aa4ba5c466974dd1133748bb04f923944f36b5069a701586d0f7c0a5748c",
+  ar: "b24c69dc67e089714a718a00d86f33a19b56992e86bb90aff49c9f8d7285251a",
+  en: "2e3404cb6a1e26e6ce681811a497fae283144734f041de22c3a3cfeea10f5f31",
+  es: "5a755663bdb4def7e4d432c65b3166e9fc957f3a44878d46274e10632a94a251",
+  fr: "f3ccd5a60eb91dcd6e41d699b14ca41a1d2f332d87ed462cebfaa3bcbb27653a",
+  ja: "3ddc21a0b97bdb6777361354e141158f236caa451a1c1509b43553c23518b50b",
+  ko: "141652a990a5fd0a0ded468a45e969b76be67b32610c2507ef02bb490b79a744",
+  "pt-BR": "8d18a5943cae3d0ca6d859c7880478c5b5063ebcf3e7791970f4e89ac250213f",
+  ru: "9bf898e695f965f5e984de014de1c584b2d71ac72a281390148ed8610db5d7f9",
+  "zh-CN": "0fa76974281093f529c9c3c5044018935780e4622d77f39fbb03d304e229c293",
+  uk: "950574f60ad6d86ddddb8f5cf057d598ac26cd0a0e9253fdf03fe2ec88784f2c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -137,6 +143,48 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "panels.file.filePanels.builtin.ebook",
   // Added with the Files-tab archive reader panel.
   "panels.file.filePanels.builtin.archive",
+  // Added with the 0.2.5 integration: Amble Cloud usage, the recovered-database notice, browser agent
+  // access, the recent-workspace switcher, remote sign-in help, the Play/App Store tool requirement
+  // messages and a few single labels. Reviewed additions; no existing string was lost.
+  "cloudUsage",
+  "recoveredDatabase",
+  "browserAgentAccess",
+  "workspaceSwitcher",
+  "panels.renderError",
+  "sidebarCallout.olderRelayDevice",
+  "serviceConnections.remoteSignIn",
+  "serviceConnections.tokenSetup.advanced",
+  "settings.plugins.gallery.actions.autoUpdate",
+  "settings.shortcuts.help.switchRecentWorkspace",
+  "settings.shortcuts.help.switchRecentWorkspaceReverse",
+  "composer.attachments.attachPluginSource",
+  "sidebar.workspace.actions.markAsRead",
+  "sidebar.workspace.actions.markAsUnread",
+  "storePublishTools.toolkit.messages.needMacSigning",
+  "storePublishTools.toolkit.messages.needPlayKey",
+  "storePublishTools.toolkit.messages.needAppStoreKey",
+  "storePublishTools.toolkit.messages.needSigningRepo",
+  "storePublishTools.toolkit.messages.needMatchPassword",
+  "storePublishTools.toolkit.messages.needIdentity",
+  "storePublishTools.toolkit.messages.needIdentityNextStep",
+  "storePublishTools.toolkit.messages.needNewerClient",
+  "storePublishTools.toolkit.messages.needAndroidBundle",
+  "storePublishTools.toolkit.messages.needIosArtifact",
+  "storePublishTools.toolkit.messages.needCapturesForFraming",
+  "storePublishTools.toolkit.messages.needFramingOutput",
+  "storePublishTools.toolkit.messages.needMacForCapture",
+  "storePublishTools.toolkit.messages.needIosProject",
+  "storePublishTools.toolkit.messages.needSnapfile",
+  "storePublishTools.toolkit.messages.needAndroidProject",
+  "storePublishTools.toolkit.messages.needScreengrabfile",
+  "storePublishTools.toolkit.messages.needImageMagick",
+  "storePublishTools.toolkit.messages.needXcode",
+  "storePublishTools.toolkit.messages.needAndroidDevice",
+  "storePublishTools.toolkit.messages.needAppleSession",
+  "storePublishTools.toolkit.messages.needProjectForUiTest",
+  "storePublishTools.toolkit.messages.needProjectForInstrumentation",
+  "storePublishTools.toolkit.messages.consentSaved",
+  "storePublishTools.toolkit.messages.consentStale",
 ];
 
 interface Node {
