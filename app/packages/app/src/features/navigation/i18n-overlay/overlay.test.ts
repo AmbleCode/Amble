@@ -59,17 +59,23 @@ import { mergeResources } from "./merge";
 // failure responsibility and preview feedback screens) and adds the same 29 (search inside file
 // contents and multi-file selection). No remaining string changed.
 // Re-pinned after restoring workspace.menu.workspaceTools and workspace.tools in all ten locales.
+// Re-pinned 2026-12-08 after comparing the served bundles key by key with `818bbdefa`, which
+// reproduces all ten previous hashes. Every locale adds the same 39 strings (workspace switcher,
+// recovered database notice, browser agent access, remote sign-in and a few single labels),
+// removes the unused `serviceConnections.hints.remoteSignIn` and rewords
+// `serviceConnections.tokenSetup.invalid`. Each translation was read against the English text and
+// its placeholders match. No other string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "cbacd0d19e00682e8dc2ef581637756be1ee2360f6809645c575aa8330ddd7fd",
-  en: "2d90ae5ca5c25e299098d61979d178c560ef38c1f4a95815e976ead1b3c955c3",
-  es: "f87317cacbb8d3ee5189bfa60165b1321807db5910b19479abbd383c2ad6ca7c",
-  fr: "1213bf1878e59155ba10feedc18bebecc54a0227dfe30dfef8e73853bf4b0e04",
-  ja: "2b8605a534d193817bd95366fb463368ef9c4d52f8243a1d83602c799a27419d",
-  ko: "022fe95f96f346baedb4bfb7f40e5c0ecd337a2b75c51fa79f11afc1fc0b93fc",
-  "pt-BR": "07e3f22215ff19dd39972db95aa8134b11046346cb893814939516d1f5a58c69",
-  ru: "1a00355b3149465f82122cde0be5b7dbb08054459cb1c8e78ec90145abe57e1a",
-  "zh-CN": "529d594e01645cad2c794eace9beb8a6708b99aad8f58e61ee9b1a28989ce89f",
-  uk: "00a6aa4ba5c466974dd1133748bb04f923944f36b5069a701586d0f7c0a5748c",
+  ar: "fa20f4d1ec95b369f82f5d539e2021c2672c01ba3c369f6f3ce15d86672e49c0",
+  en: "6bf9467d5e07dbaa27972e5d4e99032bf49b1ef798e3eb3141b3910f3494d9a8",
+  es: "798ce74e1779a52cccc6e70ede5d73e2ea2bb02e6af7bb5fe6016f7f1cf41e7d",
+  fr: "544048644ff194c1cfe744022f8e7963331844ba66d934bddcbcb57f299b54dd",
+  ja: "0bdaf1e63ad8c1ae7bfcfd153d643ba8ca0bc0d97c3e3b31f65c12ae7eb02f58",
+  ko: "e395727c56320230ca780cb5a22a08741695717f6db50fa4d630b82034bf83e8",
+  "pt-BR": "c4510392c29aa01f02914bdf924d5d2edaad17824088863d04ab34c4e8f0418a",
+  ru: "63e8d1dfe7eb8bbda5a551f04a8ba76e26e818839f2310f63c6e741d26697b66",
+  "zh-CN": "97900366a3a721e1461e63581fd21fab6f77ede69eaeb2587ead4bad25154be7",
+  uk: "c740bb12c374bfe5a419bf2a5644e7d99518490b1efc3adb8bc822c470c4564d",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
