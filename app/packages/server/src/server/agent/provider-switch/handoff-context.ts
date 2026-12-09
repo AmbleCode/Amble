@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import { PROVIDER_SWITCH_HANDOFF_OPENING } from "@getpaseo/protocol/provider-switch-handoff";
 import type {

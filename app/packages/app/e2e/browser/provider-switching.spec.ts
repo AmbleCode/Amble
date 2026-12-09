@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { Locator } from "@playwright/test";

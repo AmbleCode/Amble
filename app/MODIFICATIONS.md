@@ -114,6 +114,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-tab-set-title.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-layout.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-panels.spec.ts`
+- `packages/app/e2e/browser/provider-switching.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
@@ -1472,6 +1473,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-snapshot-manager.ts`
 - `packages/server/src/server/agent/provider-subagents/store.ts`
 - `packages/server/src/server/agent/provider-switch-turn.ts`
+- `packages/server/src/server/agent/provider-switch/handoff-context.ts`
 - `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.ts`
@@ -1612,6 +1614,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/checkout-diff-manager.ts`
 - `packages/server/src/server/checkout-git-utils.ts`
 - `packages/server/src/server/cli-agent-logs.test.ts`
+- `packages/server/src/server/client-activity.e2e.test.ts`
 - `packages/server/src/server/config-environment.ts`
 - `packages/server/src/server/config-relay.test.ts`
 - `packages/server/src/server/config.test.ts`
