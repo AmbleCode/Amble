@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash, X509Certificate } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { safeReleaseFailure } from './foundation-non-apple-release.mjs';
-import { validateSigningInputs } from './sign-foundation-android.mjs';
+import {
+  checkAndroidKeystore,
+  describeSigningFailure,
+  signAndroid,
+  validateSigningInputs,
+} from './sign-foundation-android.mjs';
 
 test('the iOS archive gets the heap its JS bundle needs', () => {
   const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8');
@@ -283,7 +291,7 @@ test('the Mac image helper reads the Node headers beside the running Node instal
 
 test('the mobile Android signer receives the planned release version', () => {
   const workflow = readFileSync('.github/workflows/mobile-release.yml', 'utf8');
-  const end = workflow.indexOf('run: node scripts/sign-foundation-android.mjs');
+  const end = workflow.indexOf('run: node scripts/sign-foundation-android.mjs\n');
   const start = workflow.lastIndexOf('- name: Sign and verify exact audited Android artifacts', end);
   assert.ok(start >= 0 && end > start);
   assert.ok(workflow.slice(start, end).includes('VERSION: ${{ needs.plan.outputs.version }}'));
@@ -335,3 +343,274 @@ test('the macOS notarization step hands over the key under names the script read
   assert.equal(exported.length, 3);
   for (const name of exported) assert.ok(resolver.includes(`'${name}'`), `${name} is not read`);
 });
+
+// Placeholder values only. No JDK, SDK or key is needed: tools are stubbed.
+const secretMarker = 'do-not-print-this';
+const placeholderInputs = {
+  ANDROID_KEYSTORE_BASE64: Buffer.from(secretMarker).toString('base64'),
+  ANDROID_KEYSTORE_PASSWORD: secretMarker,
+  ANDROID_KEY_PASSWORD: secretMarker,
+  ANDROID_KEY_ALIAS: 'lyre-upload',
+  ANDROID_SIGNING_CERT_SHA256: 'a'.repeat(64),
+};
+const caught = (work) => {
+  try {
+    work();
+  } catch (error) {
+    return error;
+  }
+  throw new Error('Expected a failure.');
+};
+const line = describeSigningFailure;
+const prefix = 'ANDROID_SIGNING_FAILED: no signed candidate accepted. ';
+
+function signingFixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'amble-signing-phases-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const input = join(root, 'unsigned');
+  mkdirSync(input);
+  const commit = 'b'.repeat(40);
+  const version = '0.2.4';
+  const artifacts = ['app-release-unsigned.apk', 'app-release.aab'].map((name) => {
+    writeFileSync(join(input, name), name);
+    return { name, bytes: name.length, sha256: createHash('sha256').update(name).digest('hex') };
+  });
+  writeFileSync(
+    join(input, 'unsigned.json'),
+    JSON.stringify({ commit, version, applicationId: 'net.lyrestudio.lyre', artifacts }),
+  );
+  return {
+    input,
+    output: join(root, 'signed'),
+    temporary: join(root, 'temporary'),
+    commit,
+    version,
+    sdk: join(root, 'sdk'),
+    javaHome: join(root, 'jdk'),
+  };
+}
+
+test('each rejected input is named with a fixed reason and never echoed', () => {
+  const base64 = placeholderInputs.ANDROID_KEYSTORE_BASE64;
+  const cases = [
+    [{ ANDROID_KEYSTORE_BASE64: undefined }, 'keystore-base64-missing'],
+    [{ ANDROID_KEYSTORE_BASE64: `\uFEFF${base64}` }, 'keystore-base64-has-byte-order-mark'],
+    [{ ANDROID_KEYSTORE_BASE64: `${base64}\n` }, 'keystore-base64-has-whitespace'],
+    [{ ANDROID_KEYSTORE_BASE64: `-----BEGIN X-----${base64}` }, 'keystore-base64-has-pem-header'],
+    [{ ANDROID_KEYSTORE_BASE64: `"${base64}"` }, 'keystore-base64-is-quoted'],
+    [{ ANDROID_KEYSTORE_BASE64: 'ab-_cd' }, 'keystore-base64-uses-url-safe-alphabet'],
+    [{ ANDROID_KEYSTORE_BASE64: 'C:\\keys\\x' }, 'keystore-base64-has-other-characters'],
+    [{ ANDROID_KEYSTORE_BASE64: 'A'.repeat(60_000) }, 'keystore-base64-too-long'],
+    [{ ANDROID_KEYSTORE_PASSWORD: '' }, 'keystore-password-missing'],
+    [
+      { ANDROID_KEYSTORE_PASSWORD: `\uFEFF${secretMarker}` },
+      'keystore-password-has-byte-order-mark-or-line-break',
+    ],
+    [
+      { ANDROID_KEY_PASSWORD: `${secretMarker}\r\n` },
+      'key-password-has-byte-order-mark-or-line-break',
+    ],
+    [{ ANDROID_KEY_ALIAS: 'two words' }, 'key-alias-malformed'],
+    [{ ANDROID_SIGNING_CERT_SHA256: 'abc' }, 'certificate-fingerprint-malformed'],
+  ];
+  for (const [change, reason] of cases) {
+    const error = caught(() => validateSigningInputs({ ...placeholderInputs, ...change }));
+    assert.equal(error.reason, reason);
+    assert.equal(line(error), `${prefix}phase=startup reason=${reason}`);
+  }
+});
+
+test('signing failures name the phase that stopped', (t) => {
+  const options = signingFixture(t);
+  const sign = (change, env = placeholderInputs, run = () => ({ status: 1, stdout: secretMarker })) =>
+    line(caught(() => signAndroid({ ...options, ...change }, env, run)));
+  assert.equal(
+    sign({}, { ...placeholderInputs, ANDROID_KEYSTORE_BASE64: 'not base64' }),
+    `${prefix}phase=inputs reason=keystore-base64-has-whitespace`,
+  );
+  assert.equal(sign({ version: 'next' }), `${prefix}phase=release-identity reason=version-unsupported`);
+  assert.equal(
+    sign({ commit: 'c'.repeat(40) }),
+    `${prefix}phase=unsigned-artifacts reason=receipt-commit-differs`,
+  );
+  assert.equal(
+    sign({ input: join(options.input, 'absent') }),
+    `${prefix}phase=unsigned-artifacts reason=ENOENT`,
+  );
+  const tools = [
+    [{ error: { code: 'ENOENT' } }, 'tool-not-found'],
+    [{ status: 1, stdout: 'keytool error: keystore password was incorrect' }, 'keystore-password-rejected'],
+    [{ status: 1, stdout: `keytool error: Alias <${secretMarker}> does not exist` }, 'alias-not-found'],
+    [{ status: 1, stderr: 'java.security.UnrecoverableKeyException' }, 'key-password-rejected'],
+    [{ status: 1, stdout: 'DerInputStream.getLength(): lengthTag=109' }, 'not-a-keystore'],
+    [{ status: 1, stderr: secretMarker }, 'tool-exit-nonzero'],
+  ];
+  for (const [result, reason] of tools) {
+    const message = sign({}, placeholderInputs, () => result);
+    assert.equal(message, `${prefix}phase=keystore reason=${reason}`);
+    assert.ok(!message.includes(secretMarker));
+    assert.equal(existsSync(options.temporary), false);
+    assert.equal(existsSync(options.output), false);
+  }
+});
+
+test('an unknown error reports no message text', () => {
+  const error = Object.assign(new Error(secretMarker), { code: secretMarker });
+  assert.equal(line(error), `${prefix}phase=startup reason=unexpected`);
+});
+
+test('the keystore check stops on the same input rules and removes its workspace', (t) => {
+  const { temporary, javaHome } = signingFixture(t);
+  const check = (env) =>
+    line(caught(() => checkAndroidKeystore({ temporary, javaHome }, env, () => ({ status: 1 }))));
+  assert.equal(
+    check({ ...placeholderInputs, ANDROID_KEY_ALIAS: '' }),
+    `${prefix}phase=inputs reason=key-alias-missing`,
+  );
+  assert.equal(check(placeholderInputs), `${prefix}phase=keystore reason=tool-exit-nonzero`);
+  assert.equal(existsSync(temporary), false);
+});
+
+// Runs the real signer with the real JDK and build tools on synthetic packages and a
+// disposable key made here. It reads no release credential. Needs JAVA_HOME and
+// ANDROID_HOME with build-tools 36.0.0 and platform android-36.
+function rehearseSigning(t) {
+  const javaHome = process.env.JAVA_HOME;
+  const sdk = process.env.ANDROID_HOME;
+  assert.ok(javaHome && sdk, 'Set JAVA_HOME and ANDROID_HOME.');
+  const root = mkdtempSync(join(tmpdir(), 'amble-signing-rehearsal-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const exe = process.platform === 'win32' ? '.exe' : '';
+  const tool = (name) => join(javaHome, 'bin', name + exe);
+  const password = 'disposable-test-password';
+  const run = (command, args) => {
+    const result = spawnSync(command, args, {
+      env: { ...process.env, TEST_PASSWORD: password },
+      windowsHide: true,
+    });
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    return result.stdout;
+  };
+  // The release key's shape: RSA 4096 in PKCS12.
+  const key = join(root, 'test-key.p12');
+  const entry = ['-alias', 'disposable-upload', '-keystore', key, '-storepass:env', 'TEST_PASSWORD'];
+  run(tool('keytool'), [
+    '-genkeypair',
+    ...entry,
+    '-keyalg',
+    'RSA',
+    '-keysize',
+    '4096',
+    '-sigalg',
+    'SHA256withRSA',
+    '-validity',
+    '3650',
+    '-dname',
+    'CN=Disposable Amble Signing Test',
+    '-storetype',
+    'PKCS12',
+  ]);
+  const cert = new X509Certificate(run(tool('keytool'), ['-exportcert', ...entry]));
+
+  const input = join(root, 'unsigned');
+  mkdirSync(input);
+  const manifest = join(root, 'AndroidManifest.xml');
+  writeFileSync(
+    manifest,
+    '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.ambleai.signingfixture" android:versionCode="1" android:versionName="0.1.1"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/><application android:hasCode="false"/></manifest>',
+  );
+  run(join(sdk, 'build-tools/36.0.0', `aapt2${exe}`), [
+    'link',
+    '-I',
+    join(sdk, 'platforms/android-36/android.jar'),
+    '--manifest',
+    manifest,
+    '-o',
+    join(input, 'app-release-unsigned.apk'),
+  ]);
+  // A JAR exercises the AAB signing mechanics; it is not a valid Android App Bundle.
+  const content = join(root, 'bundle');
+  mkdirSync(join(content, 'base', 'root', 'META-INF'), { recursive: true });
+  writeFileSync(join(content, 'base', 'payload.txt'), 'synthetic payload');
+  writeFileSync(join(content, 'base', 'root', 'META-INF', 'a.version'), '1');
+  run(tool('jar'), ['--create', '--file', join(input, 'app-release.aab'), '-C', content, '.']);
+  const commit = 'a'.repeat(40);
+  const version = '0.1.1';
+  const artifacts = ['app-release-unsigned.apk', 'app-release.aab'].map((name) => {
+    const data = readFileSync(join(input, name));
+    return { name, bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') };
+  });
+  writeFileSync(
+    join(input, 'unsigned.json'),
+    JSON.stringify({ commit, version, applicationId: 'net.lyrestudio.lyre', artifacts }),
+  );
+
+  const env = {
+    ...process.env,
+    ANDROID_KEYSTORE_BASE64: readFileSync(key).toString('base64'),
+    ANDROID_KEYSTORE_PASSWORD: password,
+    ANDROID_KEY_PASSWORD: password,
+    ANDROID_KEY_ALIAS: 'disposable-upload',
+    ANDROID_SIGNING_CERT_SHA256: cert.fingerprint256,
+  };
+  const options = {
+    input,
+    output: join(root, 'signed'),
+    temporary: join(root, 'secret-temp'),
+    commit,
+    version,
+    sdk,
+    javaHome,
+  };
+  const keyOnly = { temporary: join(root, 'check-temp'), javaHome };
+  checkAndroidKeystore(keyOnly, env);
+  assert.equal(signAndroid(options, env).length, 2);
+  assert.equal(existsSync(options.temporary), false);
+
+  const rejected = {
+    ...options,
+    output: join(root, 'rejected'),
+    temporary: join(root, 'rejected-temp'),
+  };
+  const cases = [
+    [{ ANDROID_KEYSTORE_PASSWORD: 'wrong-password' }, 'keystore-password-rejected'],
+    [{ ANDROID_KEY_ALIAS: 'absent-alias' }, 'alias-not-found'],
+    [{ ANDROID_SIGNING_CERT_SHA256: 'b'.repeat(64) }, 'certificate-differs'],
+    [{ ANDROID_KEYSTORE_BASE64: Buffer.from('not a keystore').toString('base64') }, 'not-a-keystore'],
+  ];
+  for (const [change, reason] of cases) {
+    for (const work of [
+      () => signAndroid(rejected, { ...env, ...change }),
+      () => checkAndroidKeystore(keyOnly, { ...env, ...change }),
+    ]) {
+      assert.throws(work, (error) => {
+        assert.ok(
+          describeSigningFailure(error).endsWith(`phase=keystore reason=${reason}`),
+          describeSigningFailure(error),
+        );
+        return true;
+      });
+    }
+  }
+  // PKCS12 lets keytool open the certificate with a wrong key password; signing refuses it.
+  const wrongKey = { ...env, ANDROID_KEY_PASSWORD: 'wrong-password' };
+  for (const [work, phase] of [
+    [() => checkAndroidKeystore(keyOnly, wrongKey), 'keystore'],
+    [() => signAndroid(rejected, wrongKey), 'apk-sign'],
+  ]) {
+    assert.throws(work, (error) => {
+      assert.ok(
+        describeSigningFailure(error).endsWith(`phase=${phase} reason=key-password-rejected`),
+        describeSigningFailure(error),
+      );
+      return true;
+    });
+  }
+  assert.equal(existsSync(keyOnly.temporary), false);
+  assert.equal(existsSync(rejected.temporary), false);
+  assert.equal(existsSync(rejected.output), false);
+}
+
+// Registered only on request, because it needs a JDK and the Android SDK.
+if (process.env.AMBLE_SIGNING_REHEARSAL === '1')
+  test('real tools sign with a disposable key and name each rejection', rehearseSigning);
