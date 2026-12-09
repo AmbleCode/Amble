@@ -79,6 +79,10 @@ function failureClause(input: {
     : `${base}, resets ${formatResetTime(input.resetsAt, input.format)}`;
 }
 
+/** What a Fork replacement loses; the saved chat keeps the full history. */
+export const FORK_LOST_LINE =
+  "The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.";
+
 export function switchedNotice(input: {
   /** Null when the chat's previous entry is no longer in the list. */
   failed: NoticeEntry | null;
@@ -87,9 +91,12 @@ export function switchedNotice(input: {
   message: string;
   resetsAt?: number;
   format: NoticeFormat;
+  /** True when the target is another service, so the native session was replaced by Fork. */
+  fork: boolean;
 }): string {
   const failedName = input.failed ? entryName(input.failed) : "The previous connection";
-  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.SWITCHED}: ${failedName} failed: ${failureClause(input)}. Switched to ${entryName(input.next)}.`;
+  const lost = input.fork ? ` ${FORK_LOST_LINE}` : "";
+  return `${LYRE_ROUTING_DIAGNOSTIC_CODES.SWITCHED}: ${failedName} failed: ${failureClause(input)}. Switched to ${entryName(input.next)}.${lost}`;
 }
 
 export function returnedToTopNotice(input: { from: NoticeEntry; to: NoticeEntry }): string {

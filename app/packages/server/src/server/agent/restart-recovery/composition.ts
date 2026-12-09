@@ -1,3 +1,4 @@
+import { isLocalOwnerPrincipalId } from "../../authorization/local-owner.js";
 import type { StoredAgentRecord } from "../agent-storage.js";
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
 import type { AgentInitializationAdmission, AgentInitializationContext } from "../agent-manager.js";
@@ -117,6 +118,7 @@ export function createRestartRecoveryInitialization(dependencies: {
 export interface RestartRecoveryContinuationOptions extends RestartRecoveryAdmission {
   isRestartRecovery: true;
   restartPrincipalId?: string;
+  routingEntryBlocked?: boolean | undefined;
 }
 
 export interface RestartRecoveryContinuationManager {
@@ -137,10 +139,14 @@ export function createRestartRecoveryContinuation(dependencies: {
   return async (id, prompt, admission) => {
     const record = await dependencies.getRecord(id);
     admission.assertCanRun();
+    const principalId = record?.restartRecovery?.principalId;
     const options: RestartRecoveryContinuationOptions = {
       assertCanRun: admission.assertCanRun,
       assertAdmissionCurrent: admission.assertAdmissionCurrent,
       isRestartRecovery: true,
+      routingEntryBlocked:
+        record?.restartRecovery?.routingEntryBlocked ??
+        (principalId && !isLocalOwnerPrincipalId(principalId) ? true : undefined),
       restartPrincipalId:
         record?.restartRecovery?.principalId ??
         (record?.owner?.kind === "device" ? record.owner.principalId : undefined),

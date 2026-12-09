@@ -13,6 +13,7 @@ import {
   joinBlocks,
   joinLines,
   parseParams,
+  readRecord,
   readString,
   resolveLimit,
   take,
@@ -53,6 +54,13 @@ function renderPage(page: Record<string, unknown>): string {
   if (created) lines.push(`Created: ${created}`);
   const modified = readString(page, "lastModifiedDateTime");
   if (modified) lines.push(`Modified: ${modified}`);
+  // Graph expands the parent section by default; `list_pages` takes its ID.
+  const section = readRecord(page, "parentSection");
+  const sectionId = section ? readString(section, "id") : undefined;
+  if (section && sectionId) {
+    lines.push(`Section: ${readString(section, "displayName") ?? "(unnamed section)"}`);
+    lines.push(`Section id: ${sectionId}`);
+  }
   return joinLines(lines);
 }
 

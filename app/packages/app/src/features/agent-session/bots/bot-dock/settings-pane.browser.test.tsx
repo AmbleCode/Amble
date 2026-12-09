@@ -63,6 +63,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({
     getClient: () => client,
     getSnapshot: () => ({}),
+    subscribe: () => () => undefined,
   }),
   isHostRuntimeConnected: () => true,
   useHostRuntimeSnapshot: () => null,

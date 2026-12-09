@@ -1,6 +1,7 @@
 import {
   LYRE_ROUTING_PROVIDER_ID,
   ambleRoutingModelId,
+  type AmbleRoutingConnectionUsage,
   type AmbleRoutingEntry,
   type AmbleRoutingStrategy,
   AmbleRoutingHealth,
@@ -29,6 +30,7 @@ import type { PolicyEntryVerdict, RoutingConnection, RoutingPolicy } from "./pol
 import type { ChatRoutingState } from "./chat-state.js";
 import type { RoutingChatStore } from "./chat-store.js";
 import type { RoutingStart } from "./creation.js";
+import type { ProviderLimitSignal } from "../../../server/agent/agent-sdk-types.js";
 import {
   MAX_COOLDOWN_MS,
   modelScopeKey,
@@ -46,6 +48,15 @@ type RoutingBench = Extract<ReturnType<typeof planPoolRecovery>, { action: "rota
 function blamesModelOnly(info: LimitInfo, bench: RoutingBench | undefined): boolean {
   if (info.modelScoped || bench?.reason === "entitlement") return true;
   return bench?.reason === "usage" && bench.scope === "model";
+}
+
+/** Marks a failure that blames a monthly limit, whose reset may be weeks ahead. */
+function monthlyLimit(failure: { message: string; signal?: ProviderLimitSignal }): {
+  monthly?: true;
+} {
+  const window = failure.signal?.window;
+  const monthly = window ? window === "monthly" : /\bmonthly\b/i.test(failure.message);
+  return monthly ? { monthly: true } : {};
 }
 
 /**
@@ -194,6 +205,40 @@ function connectionView(
   };
 }
 
+/** A model-only failure benches the entry's pinned model; anything else benches the connection. */
+function benchScope(
+  entry: AmbleRoutingEntry,
+  modelBench: boolean,
+): { scopeKey: string; scope?: { providerId: string; modelId: string } } {
+  if (!modelBench || !entry.modelId) return { scopeKey: entry.providerId };
+  return {
+    scopeKey: modelScopeKey(entry.providerId, entry.modelId),
+    scope: { providerId: entry.providerId, modelId: entry.modelId },
+  };
+}
+
+/** When a stored cooldown clears, else when a full live window resets; undefined when usable. */
+function backAtOf(
+  record: ConnectionUsageRecord | undefined,
+  live: LiveConnectionReading | null,
+  now: number,
+): number | undefined {
+  if (record?.resetsAt !== undefined && record.resetsAt > now) return record.resetsAt;
+  if (live && (live.usedPct ?? 0) >= 100 && live.resetsAt > now) return live.resetsAt;
+  return undefined;
+}
+
+function isoOrNull(at: number | undefined): string | null {
+  return at !== undefined ? new Date(at).toISOString() : null;
+}
+
+/** The share of the provider limit already used, when the provider reported both numbers. */
+function usedPercentOf(record: ConnectionUsageRecord | undefined): number | null {
+  if (!record || record.remaining === undefined || record.limit === undefined || record.limit <= 0)
+    return null;
+  return roundPct((1 - record.remaining / record.limit) * 100);
+}
+
 function usageView(
   entry: AmbleRoutingEntry,
   record: ConnectionUsageRecord | undefined,
@@ -209,6 +254,33 @@ function usageView(
     ...(record?.limit !== undefined ? { limit: record.limit } : {}),
     ...(record ? { observedAt: new Date(record.observedAt).toISOString() } : {}),
   };
+}
+
+/** The share a connection has used, when it is usable again, and when it is forecast to run out. */
+export interface ConnectionUsage {
+  usedPct: number | null;
+  backAt: string | null;
+  runsOutAt: string | null;
+}
+
+/** The fullest live window a turn reported on a connection. Times are epoch milliseconds. */
+export interface LiveConnectionReading {
+  usedPct: number | null;
+  resetsAt: number;
+  runsOutAt: number | null;
+  observedAt: number;
+}
+
+/** Reads the live windows the host already holds in memory; never fetches. */
+export interface LiveUsageReader {
+  connections(): string[];
+  read(connectionId: string): LiveConnectionReading | null;
+}
+
+function roundPct(value: number | null): number | null {
+  return value === null || !Number.isFinite(value)
+    ? null
+    : Math.round(Math.max(0, Math.min(100, value)));
 }
 
 /**
@@ -228,6 +300,7 @@ export class AmbleRoutingCoordinator {
   /** Which chats are routed. Decisions read this store, never chat labels. */
   readonly chats: RoutingChatStore;
   private accounts: RoutingAccounts | undefined;
+  private liveUsage: LiveUsageReader | undefined;
 
   constructor(private readonly options: CoordinatorOptions) {
     this.now = options.now ?? Date.now;
@@ -237,6 +310,23 @@ export class AmbleRoutingCoordinator {
 
   list(): StoredRoutingList {
     return this.options.lists.get();
+  }
+
+  /**
+   * The list a failover may use. A Bot's `lyre.routing.backups` label narrows the host list to its
+   * ordered ids; it never adds a connection, and an absent, empty or fully stale subset keeps the
+   * host list. Starting and creating a chat always use the host list.
+   */
+  private listForFailover(chat: ChatRoutingState): StoredRoutingList {
+    const host = this.list();
+    if (!chat.backupEntryIds?.length) return host;
+    const byId = new Map(host.entries.map((entry) => [entry.id, entry]));
+    const entries: StoredRoutingList["entries"] = [];
+    for (const id of chat.backupEntryIds) {
+      const entry = byId.get(id);
+      if (entry) entries.push(entry);
+    }
+    return entries.length > 0 ? { ...host, entries } : host;
   }
 
   /** Wired by the host, so a bench or a reset on a pool account applies to routing too. */
@@ -283,6 +373,82 @@ export class AmbleRoutingCoordinator {
         this.coolingUntil(entry.providerId, entry.modelId),
       ),
     );
+  }
+
+  /** Wired by the host: the live windows turns reported, read from memory without fetching. */
+  withLiveUsage(reader: LiveUsageReader): this {
+    this.liveUsage = reader;
+    return this;
+  }
+
+  /**
+   * What the host already knows about one saved connection: the share used, when a limit it
+   * reported clears, and when it is forecast to run out. Read-only; nothing contacts a provider.
+   */
+  connectionUsageFor(providerId: string): ConnectionUsage {
+    const record = this.options.usage
+      .snapshot()
+      .find((candidate) => candidate.connectionId === providerId);
+    const { usedPct, backAt, runsOutAt } = this.mergeUsage(
+      record,
+      this.liveUsage?.read(providerId) ?? null,
+    );
+    return { usedPct, backAt, runsOutAt };
+  }
+
+  /**
+   * Every connection and model reading the host holds, for the model picker and the Waiting list.
+   * Reference ids, percentages and times only; no label, key or provider output.
+   */
+  connectionUsage(): AmbleRoutingConnectionUsage[] {
+    const records = this.options.usage.snapshot();
+    const byConnection = new Map<string, ConnectionUsageRecord>();
+    const readings: AmbleRoutingConnectionUsage[] = [];
+    for (const record of records) {
+      if (record.modelId && record.providerId) {
+        const usage = this.mergeUsage(record, null);
+        if (usage.usedPct !== null || usage.backAt !== null)
+          readings.push({ providerId: record.providerId, modelId: record.modelId, ...usage });
+      } else if (!record.connectionId.includes("#m:")) {
+        byConnection.set(record.connectionId, record);
+      }
+    }
+    const ids = new Set([...byConnection.keys(), ...(this.liveUsage?.connections() ?? [])]);
+    for (const providerId of ids) {
+      const usage = this.mergeUsage(
+        byConnection.get(providerId),
+        this.liveUsage?.read(providerId) ?? null,
+      );
+      if (usage.usedPct !== null || usage.backAt !== null || usage.runsOutAt !== null)
+        readings.push({ providerId, ...usage });
+    }
+    return readings.sort(
+      (left, right) =>
+        left.providerId.localeCompare(right.providerId) ||
+        (left.modelId ?? "").localeCompare(right.modelId ?? ""),
+    );
+  }
+
+  /**
+   * A stored cooldown says when it is back; otherwise a live window that is full says so. The
+   * stored share wins over the live one, and a forecast is only shown while it is still usable.
+   */
+  private mergeUsage(
+    record: ConnectionUsageRecord | undefined,
+    live: LiveConnectionReading | null,
+  ): ConnectionUsage & { observedAt?: string } {
+    const now = this.now();
+    const back = backAtOf(record, live, now);
+    const forecast = live?.runsOutAt ?? undefined;
+    const runsOut =
+      back === undefined && forecast !== undefined && forecast > now ? forecast : undefined;
+    const observed = Math.max(record?.observedAt ?? 0, live?.observedAt ?? 0);
+    return {
+      usedPct: usedPercentOf(record) ?? roundPct(live?.usedPct ?? null),
+      backAt: isoOrNull(back),
+      runsOutAt: isoOrNull(runsOut),
+      ...(observed > 0 ? { observedAt: new Date(observed).toISOString() } : {}),
+    };
   }
 
   /**
@@ -442,6 +608,13 @@ export class AmbleRoutingCoordinator {
     };
   }
 
+  private isSwitchableFailure(failure: {
+    message: string;
+    signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
+  }): boolean {
+    return failure.signal !== undefined || isRoutingSwitchableFailure(failure.message);
+  }
+
   /**
    * Run when the entry the chat is on failed a request. `attempted` holds the entries already
    * tried for this request, including the one that just failed.
@@ -451,10 +624,17 @@ export class AmbleRoutingCoordinator {
     attempted: Set<string>;
     /** Entries that hit a rate or usage limit in this request; updated here. */
     limited?: Set<string>;
-    failure: { message: string; headers?: Record<string, string | number | undefined> };
+    failure: {
+      message: string;
+      headers?: Record<string, string | number | undefined>;
+      /** A structured provider signal, preferred over the message text. */
+      signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
+      /** A usage reset Amble learned elsewhere (the account's live usage), for text without one. */
+      resetsAt?: number;
+    };
   }): FailoverPlan {
-    if (!isRoutingSwitchableFailure(input.failure.message)) return { kind: "ignore" };
-    const list = this.list();
+    if (!this.isSwitchableFailure(input.failure)) return { kind: "ignore" };
+    const list = this.listForFailover(input.chat);
     const current = list.entries.find((entry) => entry.id === input.chat.currentEntryId);
     const recovery = planPoolRecovery({
       message: input.failure.message,
@@ -463,7 +643,7 @@ export class AmbleRoutingCoordinator {
     });
     // An aggregator throttling its own upstream hits every key behind it; do not rotate.
     if (recovery.action === "defer-fallback") return { kind: "ignore" };
-    const info = this.parse(input.failure);
+    const info = withLearnedReset(this.parse(input.failure), input.failure.resetsAt);
     const limited = input.limited ?? new Set<string>();
     if (current) {
       input.attempted.add(current.id);
@@ -474,10 +654,7 @@ export class AmbleRoutingCoordinator {
       // usable. Without a pinned model on the entry there is nothing narrower than the connection.
       const bench = recovery.action === "rotate" ? recovery.bench : undefined;
       const modelBench = blamesModelOnly(info, bench);
-      const scopeKey =
-        modelBench && current.modelId
-          ? modelScopeKey(current.providerId, current.modelId)
-          : current.providerId;
+      const { scopeKey, scope } = benchScope(current, modelBench);
       // A revoked or suspended grant and a plan without the model do not clear on a timer; hold
       // them for the longest bench the store keeps until the person signs in again or resets.
       const longBench = bench?.status === "dead" || bench?.reason === "entitlement";
@@ -489,8 +666,10 @@ export class AmbleRoutingCoordinator {
         reason: info.reason,
         resetsAt: this.benchInPool(current, input.failure.message, modelBench, resetsAt),
         ...(info.resetsAt !== undefined ? { reportedResetAt: info.resetsAt } : {}),
+        ...monthlyLimit(input.failure),
         ...(info.remaining !== undefined ? { remaining: info.remaining } : {}),
         ...(info.limit !== undefined ? { limit: info.limit } : {}),
+        ...(scope ? { scope } : {}),
       });
     }
     this.activity = {
@@ -499,7 +678,15 @@ export class AmbleRoutingCoordinator {
       lastFailoverReason: info.reason,
     };
     const failed = current ? this.noticeEntry(list.entries, current) : null;
-    const selection = this.select(input.chat, "after-current", input.attempted, info, limited);
+    const selection = this.select(
+      input.chat,
+      "after-current",
+      input.attempted,
+      info,
+      limited,
+      undefined,
+      "failover",
+    );
     const format = { now: this.now(), timeZone: this.options.timeZone };
     if (selection.kind === "none" || selection.mode === "none") {
       const fallback = failed ?? { index: 0, entry: { id: "", providerId: "" } };
@@ -529,6 +716,7 @@ export class AmbleRoutingCoordinator {
         message: input.failure.message,
         resetsAt: info.resetsAt,
         format,
+        fork: selection.mode === "fork",
       }),
     };
   }
@@ -539,7 +727,7 @@ export class AmbleRoutingCoordinator {
    * limit. Entries rejected for sign-in are left out. Reads saved state only.
    */
   limitedAccounts(chat: ChatRoutingState): RoutingLimitedAccount[] | null {
-    const list = this.list();
+    const list = this.listForFailover(chat);
     const connections = this.connectionMap(list.entries);
     const limitedEntryIds = new Set(
       list.entries
@@ -624,10 +812,12 @@ export class AmbleRoutingCoordinator {
   private parse(failure: {
     message: string;
     headers?: Record<string, string | number | undefined>;
+    signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
   }): LimitInfo {
     return parseLimitInfo({
       message: failure.message,
       headers: failure.headers,
+      signal: failure.signal,
       now: this.now(),
       timeZone: this.options.timeZone,
     });
@@ -701,8 +891,9 @@ export class AmbleRoutingCoordinator {
     failure?: LimitInfo,
     limited: ReadonlySet<string> = new Set(),
     preferredEntryId?: string,
+    scope: "host" | "failover" = "host",
   ): EntrySelection {
-    const list = this.list();
+    const list = scope === "failover" ? this.listForFailover(chat) : this.list();
     const connections = this.connectionMap(list.entries);
     // Entries that hit a rate or usage limit in this request, or are cooling down from one now.
     const limitedEntryIds = new Set(limited);
@@ -778,4 +969,11 @@ export class AmbleRoutingCoordinator {
       connection: this.options.catalog.describe(entry.providerId),
     };
   }
+}
+
+/** A usage limit whose text named no time takes the reset Amble learned elsewhere. */
+function withLearnedReset(info: LimitInfo, learned: number | undefined): LimitInfo {
+  return info.reason === "usage" && info.resetsAt === undefined && learned !== undefined
+    ? { ...info, resetsAt: learned }
+    : info;
 }

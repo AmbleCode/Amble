@@ -354,6 +354,27 @@ export function registerRemoteOwnerIpc(
     if (!requested.success) throw new Error("WEB_ACCESS_REQUEST_INVALID");
     return requestLocalOwner("web-access", "/", requested.data);
   });
+  handle("browserAccess", (input) => {
+    if (input === undefined) return requestLocalOwner("browser-access", "/");
+    const requested = z
+      .object({
+        mode: z.enum(["all", "listed"]),
+        grants: z
+          .array(
+            z
+              .object({
+                kind: z.enum(["agent", "workspace"]),
+                id: z.string().trim().min(1).max(256),
+              })
+              .strict(),
+          )
+          .max(200),
+      })
+      .strict()
+      .safeParse(input);
+    if (!requested.success) throw new Error("BROWSER_ACCESS_REQUEST_INVALID");
+    return requestLocalOwner("browser-access", "/", requested.data);
+  });
   handle("computerUse", (input) => {
     if (input === undefined) return requestLocalOwner("computer-use", "/");
     const bots = ComputerUseBotsRequestSchema.safeParse(input);

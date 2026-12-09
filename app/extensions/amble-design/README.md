@@ -1,4 +1,4 @@
-# Amble (formerly Amble) Design
+# Amble Design
 
 Amble Design is an optional Amble add-on that turns a brief into an editable HTML
 design inside a workspace panel. Amble agents and the panel work on the same
@@ -10,7 +10,7 @@ trusted code.
 
 ## What it does
 
-- **Navigation panel.** **Design** sits in the sidebar next to Chords and Schedules.
+- **Navigation panel.** **Design** sits in the sidebar next to Bots and Schedules.
   It opens a full screen with a workspace picker and the same studio, so the
   design surface is reachable without opening a workspace first. The workspace
   panel stays available for editing in place.
@@ -31,6 +31,11 @@ trusted code.
   **Reload** or **Keep mine**.
 - **Edit in place.** Edit the source in Code view, or let an agent rewrite the
   whole document. Either path adds a revision.
+- **Edit on the canvas.** With the Edit panel open, click an element in Preview to
+  pick it: the frame outlines its margin, padding and content boxes, and a small
+  toolbar above the selection edits text in place (double-click also works),
+  toggles bold, or sets left, centre or right alignment. Those actions go through
+  the same validated patch and revision path as the panel fields.
 - **Shared history.** Undo and redo step through panel edits, agent edits,
   renames, deletions and creations in the order they happened.
 - **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, extracted

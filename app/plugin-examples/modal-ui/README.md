@@ -5,15 +5,15 @@
 Install on an Amble host with npm source installation support and npm available:
 
 ```sh
-paseo plugin install npm:@getpaseo/plugin-example-modal-ui@0.1.1
+amble plugin install npm:@getpaseo/plugin-example-modal-ui@0.1.1
 ```
 
 In host **Settings → Plugins**, paste the same `npm:` identifier into **Plugin source**.
 Enable plugins, then open **Modal examples** from the sidebar or a workspace tab.
 Choose **Open Form**, type into **Paste here**, and watch the **Input:** text update.
 The installed plugin ID is `modal-ui-example`. Host Settings shows the package identity and
-installed version. With reviewed-update support, run `paseo plugin update modal-ui-example --check`
-to check for a newer version, then `paseo plugin update modal-ui-example` to review and approve it.
+installed version. With reviewed-update support, run `amble plugin update modal-ui-example --check`
+to check for a newer version, then `amble plugin update modal-ui-example` to review and approve it.
 An explicit install version selects the initial content; later updates still check the latest release.
 
 The package ships the existing TypeScript entry and client sources. Amble compiles them through

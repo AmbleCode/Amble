@@ -6,6 +6,7 @@ import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
+import { HostLimitPolicySchema } from "@getpaseo/protocol/limit-policy";
 import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -528,7 +529,7 @@ export const PersistedConfigSchema = z
               .boolean()
               .optional()
               .describe(
-                "Admit only relay clients that negotiate protected endpoint security (replay protection). Defaults to false; older clients still connect while it is off.",
+                "Admit only relay clients that negotiate protected endpoint security (replay protection). Defaults to true; set to false to allow legacy relay clients.",
               ),
             endpoint: z.string().optional(),
             publicEndpoint: z.string().optional(),
@@ -572,6 +573,8 @@ export const PersistedConfigSchema = z
         idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
         // Absent means off: Auto Restart is opt-in (ADR-0372).
         autoRestart: z.boolean().optional(),
+        // Absent means no choice: only chats with a switching list wait, after it is spent.
+        whenUsageRunsOut: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),
       }),
     )

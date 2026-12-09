@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const esLocalePorted = {
   botsLearning: botsLearningResources["es"],
   botsTeach: botsTeachResources["es"],
   agentBrowserPreview: agentBrowserPreviewResources["es"],
+  browserAgentAccess: browserAgentAccessResources["es"],
   botsKnowledge: botsKnowledgeResources["es"],
   botsSettings: botsSettingsResources["es"],
   helpCenter: {
@@ -1510,6 +1513,7 @@ export const esLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.es,
       sort: {
         size: "Tamaño",
       },
@@ -2432,6 +2436,7 @@ export const esLocalePorted = {
           apple: "Documento de Apple",
           spreadsheet: "Hoja de cálculo",
           ebook: "Libro electrónico",
+          archive: "Archivo comprimido",
           source: "Código fuente",
         },
       },

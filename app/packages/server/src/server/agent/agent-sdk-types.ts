@@ -275,6 +275,8 @@ export interface AgentImageInputFiles {
 }
 
 export interface AgentRunOptions {
+  /** Host-only sender restriction on applying saved routing entry settings. */
+  routingEntryBlocked?: boolean | undefined;
   /** Trusted explicit full local-owner input; never a wire field or recovery substitute. */
   durableLocalOwner?: true;
   /** Host-only native operation, never a generated prompt or an account failover request. */
@@ -614,6 +616,8 @@ export type AgentStreamEvent =
       code?: string;
       diagnostic?: string;
       turnId?: string;
+      /** A structured limit the provider reported, preferred over parsing `error` text. */
+      limit?: ProviderLimitSignal;
     }
   | { type: "turn_canceled"; provider: AgentProvider; reason: string; turnId?: string }
   | {
@@ -985,6 +989,19 @@ export interface AgentPermissionResult {
 export interface UsageReference {
   source: string;
   input: JsonValue;
+}
+
+/**
+ * A structured limit a provider reported. Routing and Auto Restart prefer this over parsing the
+ * failure text, which remains the fallback for providers that only give prose.
+ */
+export interface ProviderLimitSignal {
+  kind: "usage" | "rate" | "billing";
+  /** Epoch milliseconds the limit clears, when the provider reported one. */
+  resetsAt?: number;
+  /** The provider's own window name, such as `five_hour` or `weekly`. */
+  window?: string;
+  source: "claude" | "codex" | "opencode" | "google" | "http";
 }
 
 export interface AgentUsageSession {

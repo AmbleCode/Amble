@@ -42,12 +42,15 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { AppearanceProvider } from "@/appearance/provider";
 import { CommandCenter } from "@/command-center/command-center";
+import { WorkspaceSwitcherHud } from "@/workspace-switcher";
 import { CommandCenterRootActions } from "@/command-center/root-registration";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { CommandCenterWorkspaceActions } from "@/command-center/workspace-registration";
 import { PluginCommandCenterActions } from "@/plugins/command-center/registration";
 import { AddProjectFlowHost } from "@/components/add-project-flow-host";
 import { WorktreeSetupCalloutSource } from "@/components/worktree-setup-callout-source";
+import { RecoveredDatabaseCalloutSource } from "@/components/recovered-database-callout-source";
+import { OlderRelayDeviceCalloutSource } from "@/components/older-relay-device-callout-source";
 import { DownloadToast } from "@/components/download-toast";
 import { AccountListSyncWatch } from "@/features/account-billing/account-list-sync";
 import { DotsRuntime } from "@/features/agent-session/bots/lifecycle/index";
@@ -66,6 +69,9 @@ import {
   getClientPreviewBridge,
 } from "@/features/mobile-viewer/client-preview/shell/index";
 import { AgeAssuranceGate } from "@/features/account-billing/age-assurance";
+import { DesktopInvitationLinkListener } from "@/features/pairing/invitation-link";
+import { RendererHealthReporter } from "@/diagnostics/renderer-health";
+import { PublicLinkSheetHost } from "@/features/remote-routes/public-links/sheet-host";
 import { WorkspacePreviewIdleHost } from "@/screens/workspace/workspace-preview-idle-host";
 import { WorkspaceToolsModelsProvider } from "@/features/workspaces/workspace-management/shell/index";
 import { HostLockStateReporter } from "@/features/host-presence/locked-host";
@@ -632,6 +638,8 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <HelpCenterHost />
         <LegacyAgentSkillsMigration />
         <WorktreeSetupCalloutSource />
+        <RecoveredDatabaseCalloutSource />
+        <OlderRelayDeviceCalloutSource />
         <CommandCenterRootActions />
         <CommandCenterWorkspaceActions />
         <PluginCommandCenterActions />
@@ -639,6 +647,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <WorkspaceRenameHost />
         <WorkspaceArchiveUndoShortcutHost />
         <CommandCenter />
+        <WorkspaceSwitcherHud />
         <AddProjectFlowHost />
         <HostChooserModal />
         <HostConfirmationSheet />
@@ -779,6 +788,9 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
       <VoiceProvider>
         <DesktopWindowControlsSync />
         <OfferLinkListener />
+        <DesktopInvitationLinkListener />
+        <RendererHealthReporter />
+        <PublicLinkSheetHost />
         <HostSessionManager />
         <HostLockStateReporter />
         {/* Registers this computer's capture engine with the daemon. Without it the host reports
@@ -1039,6 +1051,7 @@ function RootStack() {
         <Stack.Screen name="sessions" />
         <Stack.Screen name="activity" />
         <Stack.Screen name="schedules" />
+        <Stack.Screen name="waiting" />
         <Stack.Screen name="dots" />
         <Stack.Screen name="artifacts" />
         <Stack.Screen name="customize" />

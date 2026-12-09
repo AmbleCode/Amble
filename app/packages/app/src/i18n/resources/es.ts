@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -203,6 +204,7 @@ export const es: TranslationResources = {
       addFile: "Upload file",
       addIssueOrPr: "Agregar problema oPR",
       addIssueOrPr_mr: "Agregar problema o MR",
+      attachPluginSource: "Adjuntar {{source}}",
       dropImagesHere: "Suelta imágenes aquí",
       dropFilesHere: "Drop files here",
       openImage: "Abrir imagen adjunta",
@@ -237,6 +239,7 @@ export const es: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archivar el agente actual",
       freshDraft: "Archive este agente y comience un nuevo borrador",
+      sendLater: "Programa este mensaje para una hora o cuando vuelva el uso",
     },
     github: {
       searching: "Búsqueda...",
@@ -345,6 +348,25 @@ export const es: TranslationResources = {
       loadMore: "Cargar más",
       clearSearch: "Borrar búsqueda",
     },
+  },
+  waiting: {
+    title: "En espera",
+    subtitle: "Chats que esperan una hora o que vuelva el uso",
+    connecting: "Conectando con tus ordenadores",
+    emptyTitle: "No hay nada en espera",
+    emptyDescription: "Aquí aparecen los chats que esperan una hora o que vuelva el uso.",
+    loadFailed: "No se pudieron cargar los chats en espera",
+  },
+  sendLater: {
+    title: "Enviar más tarde",
+    cancel: "Cancelar",
+    submit: "Programar",
+    scheduling: "Programando...",
+    whenLabel: "Cuándo",
+    whenHint: "Un retraso (2h, 45m), una hora (9:30 pm), una fecha (2026-12-10) o reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 o reset",
+    whenInvalid: "Usa 2h, 9:30 pm, 2026-12-10 o reset.",
+    open: "Enviar más tarde",
   },
   agentList: {
     fallbackTitle: "Nueva sesión",
@@ -603,6 +625,7 @@ export const es: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.es,
       filter: {
         placeholder: "Buscar archivos",
         clear: "Borrar búsqueda",
@@ -1453,6 +1476,7 @@ export const es: TranslationResources = {
       sessions: "Historial",
       search: "Buscar",
       schedules: "Horarios",
+      waiting: "En espera",
     },
     worktreeSetup: {
       title: "Configurar secuencias de comandos del árbol de trabajo",
@@ -1516,6 +1540,8 @@ export const es: TranslationResources = {
         select: "Seleccionar",
         archive: "Archivo",
         archiveWorkspace: "Archivar espacio de trabajo",
+        markAsRead: "Marcar como leído",
+        markAsUnread: "Marcar como no leído",
         hideFromSidebar: "Ocultar de la barra lateral",
         archiving: "Archivando...",
         hiding: "Ocultación...",
@@ -2338,7 +2364,7 @@ export const es: TranslationResources = {
     empty: "No hay cambios para mostrar",
   },
   serviceUrl: {
-    title: "Servicio abiertoURL",
+    title: "Abrir enlace",
     message: "¿Abrir{{url}}?",
     inPaseo: "EnAmble",
     externalBrowser: "Navegador externo",
@@ -2379,6 +2405,9 @@ export const es: TranslationResources = {
     archiveFinishedRetry: "Reintentar ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "No se puede mostrar este panel",
+    },
     draft: {
       newAgent: "Nuevo agente",
       creatingAgent: "Agente creador",
@@ -2502,6 +2531,11 @@ export const es: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Despedir",
+    olderRelayDevice: {
+      title: "Un dispositivo necesita actualizarse",
+      description:
+        "Un dispositivo con una versión anterior de Amble intentó conectarse a través del relé. Actualiza Amble en ese dispositivo.",
+    },
   },
   contextWindow: {
     noData: "No hay datos de contexto",
@@ -3138,6 +3172,8 @@ export const es: TranslationResources = {
         newTab: "Nueva pestaña",
         closeCurrentTab: "Cerrar pestaña actual",
         jumpToWorkspace: "Saltar al espacio de trabajo",
+        switchRecentWorkspace: "Cambiar de espacio de trabajo reciente",
+        switchRecentWorkspaceReverse: "Cambiar de espacio de trabajo reciente (inverso)",
         jumpToTab: "Saltar a la pestaña",
         previousWorkspace: "Espacio de trabajo anterior",
         nextWorkspace: "Siguiente espacio de trabajo",
@@ -3757,6 +3793,18 @@ export const es: TranslationResources = {
         saving: "Guardando...",
         cancel: "Cancelar",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Espacios de trabajo recientes",
+    empty: "No hay espacios de trabajo recientes",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "alternar",
+      jump: "ir",
+      releaseKey: "Soltar {{modifier}}",
+      switch: "cambiar",
+      cancel: "cancelar",
     },
   },
 };

@@ -9,6 +9,8 @@ import { forgetSessions } from "../../../../../../extensions/amble-design/client
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 const fixture = vi.hoisted(() => ({
   handlers: {} as Record<string, (input: unknown) => unknown>,
   errors: [] as string[],
@@ -354,6 +356,7 @@ interface PanelProps {
   host: typeof host;
   theme: ReturnType<typeof toPluginTheme>;
   layout: { compact: boolean; platform: "web" };
+  openScreen: () => void;
 }
 
 async function mount(
@@ -381,6 +384,7 @@ async function mount(
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />

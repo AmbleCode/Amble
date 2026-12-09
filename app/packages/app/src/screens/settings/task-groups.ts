@@ -22,6 +22,7 @@ export const APP_RAIL_ORDER: readonly SettingsSectionSlug[] = [
   "appearance",
   "sidebar",
   "chat",
+  "shared-chats",
   "notifications",
   "shortcuts",
 ];

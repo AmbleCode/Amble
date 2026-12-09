@@ -1,5 +1,6 @@
 import type { FastlaneActionParameters, StorePlatform } from "@getpaseo/protocol/store-submission";
 import { probeReleaseEnvironment, type StoreReleaseEnvironment } from "./inspect.js";
+import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";
 
 export function hasNativeAndroidProject(
   env: Pick<StoreReleaseEnvironment, "exists" | "join">,
@@ -34,24 +35,21 @@ export function screenshotRequirement(
 ): string | null {
   if (id === "ios.snapshot") {
     if ((env.platform ?? process.platform) !== "darwin")
-      return "iOS capture needs a Mac with Xcode. Connect to a Mac, then check again.";
-    if (!hasNativeIosProject(env, cwd))
-      return "Generate the native iOS project on your Mac first, then add a UI Test target in Xcode.";
+      return RELEASE_TOOL_REQUIREMENTS.iosCaptureNeedsMac;
+    if (!hasNativeIosProject(env, cwd)) return RELEASE_TOOL_REQUIREMENTS.iosProject;
     if (!["Snapfile", "fastlane/Snapfile"].some((path) => env.exists(env.join(cwd, path))))
-      return "Create and edit the Snapfile in Prepare screenshots, then check again.";
+      return RELEASE_TOOL_REQUIREMENTS.snapfile;
   }
   if (id === "android.screengrab") {
-    if (!hasNativeAndroidProject(env, cwd))
-      return "Generate the native Android project first (npx expo prebuild --platform android for an Expo project). This does not upload to a store.";
+    if (!hasNativeAndroidProject(env, cwd)) return RELEASE_TOOL_REQUIREMENTS.androidProject;
     if (
       !["Screengrabfile", "fastlane/Screengrabfile"].some((path) => env.exists(env.join(cwd, path)))
     )
-      return "Create and edit the Screengrabfile in Prepare screenshots, then build the debug app and test APKs.";
+      return RELEASE_TOOL_REQUIREMENTS.screengrabfile;
   }
   if (id === "screenshots.frame") {
     const directory = env.join(cwd, screenshotOutput(parameters.screenshotPlatform ?? "ios"));
-    if (!env.exists(directory))
-      return "Capture screenshots first. Framing reads fastlane/screenshots for iOS or fastlane/metadata/android for Android.";
+    if (!env.exists(directory)) return RELEASE_TOOL_REQUIREMENTS.framingNeedsOutput;
   }
   return null;
 }
@@ -69,17 +67,17 @@ export async function screenshotToolRequirement(
         "ImageMagick",
       )
     )
-      return "Install ImageMagick on this computer, then check again. Fastlane downloads device frames on its first run.";
+      return RELEASE_TOOL_REQUIREMENTS.imageMagick;
   }
   if (
     id === "ios.snapshot" &&
     !(await probeReleaseEnvironment(env, "xcodebuild", ["-version"], cwd)).ok
   )
-    return "Install Xcode and select its command-line tools on the Mac, then check again.";
+    return RELEASE_TOOL_REQUIREMENTS.xcode;
   if (id === "android.screengrab") {
     const result = await probeReleaseEnvironment(env, "adb", ["devices"], cwd);
     if (!result.ok || !/^\S+\s+device\s*$/m.test(result.stdout))
-      return "Start an Android emulator or connect and authorize a device, then check again.";
+      return RELEASE_TOOL_REQUIREMENTS.androidDevice;
   }
   return null;
 }

@@ -544,6 +544,8 @@ const commandHandlers: Record<BrowserAutomationCommand["command"], CommandHandle
   },
   resize: ({ requestId }) =>
     fail(requestId, "browser_unsupported", "browser_resize is handled by the app runtime."),
+  emulate_device: ({ requestId }) =>
+    fail(requestId, "browser_unsupported", "browser_emulate_device is handled by the app runtime."),
   close_tab: ({ requestId }) =>
     fail(requestId, "browser_unsupported", "browser_close_tab is handled by the app runtime."),
   live_frame: ({ command, requestId, workspaceId, registry }) =>

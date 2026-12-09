@@ -477,10 +477,74 @@ describe("Google read-only content adapter", () => {
       "get_values",
       "list_events",
       "list_files",
+      "list_recent_mail",
       "list_task_lists",
       "list_tasks",
       "search_contacts",
       "search_mail",
     ]);
+  });
+});
+
+describe("Google list output can be followed up", () => {
+  it("returns the ID that each get operation takes", async () => {
+    const mail = fakeFetch((url) =>
+      url.includes("/messages?")
+        ? Response.json({ messages: [{ id: "mail-1" }] })
+        : mailMessage("Subject", "Body"),
+    );
+    const found = await read("gmail", "search_mail", { query: "x" }, mail.fetchImpl);
+    expect(textOf(found)).toContain("ID: mail-1");
+
+    const calendar = fakeFetch(() => Response.json({ items: [{ id: "evt-1", summary: "A" }] }));
+    const events = await read(
+      "google-calendar",
+      "list_events",
+      { timeMin: "2026-11-01T00:00:00Z", timeMax: "2026-11-02T00:00:00Z" },
+      calendar.fetchImpl,
+    );
+    expect(textOf(events)).toContain("ID: evt-1");
+
+    const drive = fakeFetch(() => Response.json({ files: [{ id: "file-1", name: "Notes" }] }));
+    expect(textOf(await read("google-drive", "list_files", {}, drive.fetchImpl))).toContain(
+      "ID: file-1",
+    );
+
+    const contacts = fakeFetch(() =>
+      Response.json({ results: [{ person: { resourceName: "people/c1" } }] }),
+    );
+    expect(
+      textOf(await read("google-contacts", "search_contacts", { query: "a" }, contacts.fetchImpl)),
+    ).toContain("ID: people/c1");
+
+    const tasks = fakeFetch(() => Response.json({ items: [{ id: "list-1", title: "Home" }] }));
+    expect(textOf(await read("google-tasks", "list_task_lists", {}, tasks.fetchImpl))).toContain(
+      "id: list-1",
+    );
+  });
+
+  it("lists the newest inbox mail without a query and without bodies", async () => {
+    const { fetchImpl, requests } = fakeFetch((url) => {
+      if (url.includes("/messages?")) return Response.json({ messages: [{ id: "new-1" }] });
+      return Response.json({
+        snippet: "Short preview",
+        payload: { headers: [{ name: "Subject", value: "Newest" }] },
+      });
+    });
+    const text = textOf(await read("gmail", "list_recent_mail", {}, fetchImpl));
+    expect(text).toContain("ID: new-1");
+    expect(text).toContain("Subject: Newest");
+    expect(text).toContain("Preview: Short preview");
+    expect(requests[0]?.url).toMatch(/\/messages\?labelIds=INBOX&maxResults=10$/);
+    expect(requests[1]?.url).toContain("format=metadata");
+
+    const over = await read(
+      "gmail",
+      "list_recent_mail",
+      { maxResults: CONTENT_MAX_ITEMS + 1 },
+      fetchImpl,
+    );
+    expect(over).toMatchObject({ status: "error", code: "invalid_input" });
+    expect(requests).toHaveLength(2);
   });
 });

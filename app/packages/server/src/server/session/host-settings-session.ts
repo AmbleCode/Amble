@@ -509,6 +509,8 @@ export class HostSettingsSession {
                   ...(msg.clientSecret ? { clientSecret: msg.clientSecret } : {}),
                 }
               : {}),
+            ...(msg.callbackPort !== undefined ? { callbackPort: msg.callbackPort } : {}),
+            ...(msg.reuseClient ? { reuseClient: true } : {}),
           }),
         );
         return;

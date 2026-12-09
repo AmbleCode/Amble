@@ -72,9 +72,9 @@ describe("runtime-paths", () => {
     });
   });
 
-  it("uses the productName helper when the bundle and main executable have a distinct name", () => {
+  it("uses the productName Plugin Helper when the bundle and executable have distinct names", () => {
     expect(resolveNodeExecPath()).toBe(
-      "/Applications/Lyre Foundation.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper",
+      "/Applications/Lyre Foundation.app/Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)",
     );
   });
   it("still finds the Lyre Helper of a build made before the Amble rename", () => {

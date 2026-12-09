@@ -3,6 +3,7 @@ import { WorkspaceTabStorageSchema } from "@/stores/workspace-layout-storage";
 import {
   defaultRepositoryState,
   filterRepositoryHistory,
+  isCoveredByExplorer,
   isRepositoryWorkspace,
   repositoryStateSchema,
 } from "./state";
@@ -130,5 +131,15 @@ describe("registered repository workspaces", () => {
       ),
     ).toBe(false);
     expect(isRepositoryWorkspace(null, "approved")).toBe(false);
+  });
+});
+
+describe("repository panel behind the phone Explorer", () => {
+  it("stays active inside the Explorer and pauses only the pane the Explorer hides", () => {
+    const open = { compact: true, explorerOpen: true };
+    expect(isCoveredByExplorer({ ...open, host: "explorer" })).toBe(false);
+    expect(isCoveredByExplorer({ ...open, host: "main" })).toBe(true);
+    expect(isCoveredByExplorer({ ...open, explorerOpen: false, host: "main" })).toBe(false);
+    expect(isCoveredByExplorer({ ...open, compact: false, host: "main" })).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import type {
   AgentPromptContentBlock,
   AgentPromptInput,
   AgentSteerOptions,
+  ProviderLimitSignal,
 } from "../../../server/agent/agent-sdk-types.js";
 import type {
   AgentInitializationAdmission,
@@ -17,6 +18,7 @@ import type {
 // Moved verbatim from server/agent/agent-manager.ts.
 
 export interface AgentReloadOptions {
+  routingEntryBlocked?: boolean | undefined;
   rehydrateFromDisk?: boolean;
   directKeyProvider?: string;
   /** Amble Routing switch: may cross services; "resume" keeps the native session, "fork" forks. */
@@ -65,6 +67,8 @@ export interface AccountContinuation {
   startedAt?: number;
   switching: boolean;
   failure?: string;
+  /** A structured limit the failed turn reported, preferred over `failure` text. */
+  failureLimit?: ProviderLimitSignal;
   agent?: ActiveManagedAgent;
   /** Accepted in-turn steers, oldest first. The newest is the current intent on replacement. */
   steers: { prompt: AgentPromptInput; options?: AgentSteerOptions }[];

@@ -700,7 +700,8 @@ function createDefaultDeps(
               command !== "focus_view" &&
               command !== "list_workflow_targets" &&
               command !== "open_workflow" &&
-              command !== "request_file_download",
+              command !== "request_file_download" &&
+              command !== "emulate_device",
           ),
         },
       }

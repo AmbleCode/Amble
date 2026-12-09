@@ -37,4 +37,11 @@ describe("createNodeExec", () => {
     const result = await createNodeExec()(name, ["--version"], { env, timeoutMs: 8000 });
     expect(result).toEqual({ stdout: `${name} 9.9.9\n`, exitCode: 0 });
   });
+
+  // The service tells "not installed" from "not answering" by this code.
+  it("rejects a tool that is not installed with ENOENT", async () => {
+    await expect(
+      createNodeExec()("amble-no-such-tool", ["--version"], { timeoutMs: 8000 }),
+    ).rejects.toMatchObject({ code: "ENOENT" });
+  });
 });

@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const arLocalePorted = {
   botsLearning: botsLearningResources["ar"],
   botsTeach: botsTeachResources["ar"],
   agentBrowserPreview: agentBrowserPreviewResources["ar"],
+  browserAgentAccess: browserAgentAccessResources["ar"],
   botsKnowledge: botsKnowledgeResources["ar"],
   botsSettings: botsSettingsResources["ar"],
   helpCenter: {
@@ -1780,6 +1783,7 @@ export const arLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ar,
       sort: {
         name: "اسم",
         modified: "معدل",
@@ -3315,7 +3319,7 @@ export const arLocalePorted = {
     empty: "لا توجد تغييرات للعرض",
   },
   serviceUrl: {
-    title: "افتح الخدمة URL",
+    title: "فتح الرابط",
     message: "افتح{{url}}؟",
     inPaseo: "في Amble",
     externalBrowser: "متصفح خارجي",
@@ -3376,6 +3380,7 @@ export const arLocalePorted = {
           apple: "مستند Apple",
           spreadsheet: "جدول بيانات",
           ebook: "كتاب إلكتروني",
+          archive: "أرشيف",
           source: "المصدر",
         },
       },

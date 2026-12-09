@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppState, Text, View } from "react-native";
 import { BookOpen, Link, Monitor, Search, RefreshCw } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { LocalModelEntry, LocalModelProvider } from "@getpaseo/protocol/local-model-catalog";
-import { AdaptiveModalSheet, AdaptiveTextInput } from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE } from "@/styles/theme";
@@ -230,53 +231,15 @@ function LocalModelsBody({
     ),
     [onReadSetup, onClose],
   );
-  return (
-    <AdaptiveModalSheet
-      visible
-      onClose={onClose}
-      header={{
-        title: state.mode === "saved" ? "Local Models" : "Add Local Model",
-        subtitle: <Text style={styles.muted}>On the connected computer or its network</Text>,
-        leading: <MonitorIcon size={ICON_SIZE.lg} />,
-      }}
-      desktopMaxWidth={720}
-      contentStyle={styles.content}
-      footer={footer}
-      snapPoints={["85%"]}
-      testID="local-models-sheet"
-    >
-      {busy ? (
-        <View accessibilityLiveRegion="polite">
-          <Text style={styles.heading}>{message}</Text>
-          <Text style={styles.body}>
-            {state.operation === "test"
-              ? "Loading the model may take a moment the first time."
-              : "Checking the connected computer for local AI models."}
-          </Text>
-        </View>
-      ) : null}
-      {state.diagnostic ? (
-        <View accessibilityRole="alert">
-          <Text style={styles.body}>{state.diagnostic.message}</Text>
-          {state.diagnostic.code === "LOCAL_MODEL_RUNTIME_REQUIRED" && onSetup ? (
-            <Button onPress={onSetup}>Set up agent</Button>
-          ) : null}
-          <Text selectable style={styles.muted}>
-            {state.diagnostic.code}
-          </Text>
-        </View>
-      ) : null}
-      {showSetup && !busy && !state.diagnostic ? (
-        <View style={[settingsStyles.card, styles.emptyState]}>
-          <SearchIcon size={ICON_SIZE.lg} />
-          <View style={styles.emptyText}>
-            <Text style={styles.heading}>No local models found</Text>
-            <Text style={styles.muted}>
-              We couldn&apos;t find a local model server running on the connected computer.
-            </Text>
-          </View>
-        </View>
-      ) : null}
+  // Models already here come first; with none, setting one up does. Keys keep each
+  // block mounted when they swap, so a running download keeps its progress.
+  const hasModels =
+    !!details ||
+    !!ready ||
+    state.discovered.length > 0 ||
+    (state.mode === "saved" && state.models.length > 0);
+  const setupBlock = (
+    <Fragment key="setup">
       <ModelRecommendationSection serverId={serverId} client={client} onOpenProviders={onSetup} />
       {managedModelSupported || (showSetup && !busy) ? (
         <View style={styles.section}>
@@ -299,6 +262,10 @@ function LocalModelsBody({
           </View>
         </View>
       ) : null}
+    </Fragment>
+  );
+  const modelsBlock = (
+    <Fragment key="models">
       {details ? (
         <ModelDetails
           entry={details}
@@ -359,7 +326,7 @@ function LocalModelsBody({
                 <ManualConnection state={state} model={model} busy={busy} />
               ) : null}
               {state.discovered.length > 5 ? (
-                <AdaptiveTextInput
+                <FormTextInput
                   accessibilityLabel="Search models"
                   placeholder="Search models"
                   initialValue={state.query}
@@ -428,6 +395,56 @@ function LocalModelsBody({
           ) : null}
         </>
       )}
+    </Fragment>
+  );
+  return (
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={{
+        title: state.mode === "saved" ? "Local Models" : "Add Local Model",
+        subtitle: <Text style={styles.muted}>On the connected computer or its network</Text>,
+        leading: <MonitorIcon size={ICON_SIZE.lg} />,
+      }}
+      desktopMaxWidth={720}
+      contentStyle={styles.content}
+      footer={footer}
+      snapPoints={["85%"]}
+      testID="local-models-sheet"
+    >
+      {busy ? (
+        <View accessibilityLiveRegion="polite">
+          <Text style={styles.heading}>{message}</Text>
+          <Text style={styles.body}>
+            {state.operation === "test"
+              ? "Loading the model may take a moment the first time."
+              : "Checking the connected computer for local AI models."}
+          </Text>
+        </View>
+      ) : null}
+      {state.diagnostic ? (
+        <View accessibilityRole="alert">
+          <Text style={styles.body}>{state.diagnostic.message}</Text>
+          {state.diagnostic.code === "LOCAL_MODEL_RUNTIME_REQUIRED" && onSetup ? (
+            <Button onPress={onSetup}>Set up agent</Button>
+          ) : null}
+          <Text selectable style={styles.muted}>
+            {state.diagnostic.code}
+          </Text>
+        </View>
+      ) : null}
+      {showSetup && !busy && !state.diagnostic ? (
+        <View style={[settingsStyles.card, styles.emptyState]}>
+          <SearchIcon size={ICON_SIZE.lg} />
+          <View style={styles.emptyText}>
+            <Text style={styles.heading}>No local models found</Text>
+            <Text style={styles.muted}>
+              We couldn&apos;t find a local model server running on the connected computer.
+            </Text>
+          </View>
+        </View>
+      ) : null}
+      {hasModels ? [modelsBlock, setupBlock] : [setupBlock, modelsBlock]}
     </AdaptiveModalSheet>
   );
 }
@@ -448,25 +465,25 @@ function ManualConnection({
   return (
     <View style={styles.section}>
       <Text style={styles.heading}>Connect to a local server</Text>
-      <Text style={styles.body}>Server address</Text>
-      <AdaptiveTextInput
-        initialValue={state.address}
-        onChangeText={(value) => model.setField("address", value)}
-        accessibilityLabel="Server address"
-        placeholder="http://localhost:1234"
-        autoCapitalize="none"
-      />
+      <Field label="Server address">
+        <FormTextInput
+          initialValue={state.address}
+          onChangeText={(value) => model.setField("address", value)}
+          accessibilityLabel="Server address"
+          placeholder="http://localhost:1234"
+          autoCapitalize="none"
+        />
+      </Field>
       {auth || state.advanced ? (
-        <>
-          <Text style={styles.body}>API key</Text>
-          <AdaptiveTextInput
+        <Field label="API key">
+          <FormTextInput
             initialValue={state.apiKey}
             onChangeText={(value) => model.setField("apiKey", value)}
             accessibilityLabel="API key"
             secureTextEntry
             autoCapitalize="none"
           />
-        </>
+        </Field>
       ) : null}
       <Button disabled={busy || !state.address.trim()} onPress={() => void model.connect()}>
         Test Connection
@@ -484,38 +501,42 @@ function ManualConnection({
       </Button>
       {state.advanced ? (
         <>
-          <Text style={styles.body}>Server name</Text>
-          <AdaptiveTextInput
-            initialValue={state.serverName}
-            onChangeText={(value) => model.setField("serverName", value)}
-            accessibilityLabel="Server name"
-            placeholder="Desktop model server"
-          />
-          <Text style={styles.body}>Context size (optional)</Text>
-          <AdaptiveTextInput
-            initialValue={state.contextLength}
-            onChangeText={(value) => model.setField("contextLength", value)}
-            accessibilityLabel="Context size"
-            keyboardType="numeric"
-          />
-          <Text style={styles.body}>Request timeout in seconds (optional)</Text>
-          <AdaptiveTextInput
-            initialValue={state.timeoutSeconds}
-            onChangeText={(value) => model.setField("timeoutSeconds", value)}
-            accessibilityLabel="Request timeout"
-            keyboardType="numeric"
-          />
+          <Field label="Server name">
+            <FormTextInput
+              initialValue={state.serverName}
+              onChangeText={(value) => model.setField("serverName", value)}
+              accessibilityLabel="Server name"
+              placeholder="Desktop model server"
+            />
+          </Field>
+          <Field label="Context size (optional)">
+            <FormTextInput
+              initialValue={state.contextLength}
+              onChangeText={(value) => model.setField("contextLength", value)}
+              accessibilityLabel="Context size"
+              keyboardType="numeric"
+            />
+          </Field>
+          <Field label="Request timeout in seconds (optional)">
+            <FormTextInput
+              initialValue={state.timeoutSeconds}
+              onChangeText={(value) => model.setField("timeoutSeconds", value)}
+              accessibilityLabel="Request timeout"
+              keyboardType="numeric"
+            />
+          </Field>
         </>
       ) : null}
       {state.advanced || noDiscovery ? (
         <>
-          <Text style={styles.body}>Model ID</Text>
-          <AdaptiveTextInput
-            initialValue={state.modelId}
-            onChangeText={(value) => model.setField("modelId", value)}
-            accessibilityLabel="Model ID"
-            autoCapitalize="none"
-          />
+          <Field label="Model ID">
+            <FormTextInput
+              initialValue={state.modelId}
+              onChangeText={(value) => model.setField("modelId", value)}
+              accessibilityLabel="Model ID"
+              autoCapitalize="none"
+            />
+          </Field>
           <Button
             disabled={busy || !state.modelId.trim() || !state.address.trim()}
             onPress={() => void model.addManual()}

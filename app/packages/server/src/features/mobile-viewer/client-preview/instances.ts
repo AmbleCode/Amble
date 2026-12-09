@@ -36,6 +36,8 @@ export interface PreviewInstanceAdapters {
   start(input: PreviewInstanceStartInput): Promise<PreviewRuntime>;
   /** Stop the app and release its ports. Must tolerate an already-exited instance. */
   stop(input: { instanceId: string; target: PreviewInstanceTarget }): Promise<void>;
+  /** A viewer's instance stopped or exited, so leases bound to it are stale. */
+  retired?(target: PreviewTarget): void;
   inactivityRoute?(target: PreviewTarget, runtimeId: string): "local" | "relay" | "unknown";
   idleSettings?(): PreviewIdleSettings;
 }
@@ -270,7 +272,9 @@ export class PreviewInstanceManager {
 
   private handleExit(instanceId: string): void {
     const record = this.byInstanceId.get(instanceId);
-    if (record) this.forget(record);
+    if (!record) return;
+    this.forget(record);
+    this.adapters.retired?.(record.target);
   }
 
   private forget(record: InstanceRecord): void {
@@ -283,6 +287,7 @@ export class PreviewInstanceManager {
     if (record.closing) return record.closing;
     record.retiring = true;
     record.idle?.dispose();
+    this.adapters.retired?.(record.target);
     const closing = Promise.resolve()
       .then(() => this.adapters.stop({ instanceId: record.instanceId, target: record.target }))
       .then(() => {

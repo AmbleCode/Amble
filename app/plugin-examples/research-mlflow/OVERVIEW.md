@@ -1,6 +1,6 @@
 # MLflow experiments
 
-Browse an existing MLflow tracking server from Amble's (formerly Amble's) **Experiments** workspace
+Browse an existing MLflow tracking server from Amble's **Experiments** workspace
 panel. Select an experiment, compare up to four runs' parameters and latest
 metrics, and inspect paginated metric history. The panel and its Command Center
 action use the selected computer and workspace. Training, agents and app previews

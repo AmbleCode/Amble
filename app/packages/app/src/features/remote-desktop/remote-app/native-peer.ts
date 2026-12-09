@@ -90,6 +90,7 @@ export const NativePeerMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("input"), event: StreamInputEventSchema }).strict(),
   z.object({ type: z.literal("input-channel"), open: z.boolean() }).strict(),
   z.object({ type: z.literal("input-unsent"), event: StreamInputEventSchema }).strict(),
+  z.object({ type: z.literal("input-protected"), protected: z.boolean() }).strict(),
   z.object({ type: z.literal("ready") }).strict(),
   z.object({ type: z.literal("audio"), available: z.boolean() }).strict(),
   z.object({ type: z.literal("zoom"), scale: z.number().min(1).max(4) }).strict(),
@@ -315,6 +316,14 @@ video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none
       inputChannel = channel;
       channel.onopen = function () { reportInputChannel(channel); };
       channel.onclose = function () { reportInputChannel(channel); };
+      channel.onmessage = function (message) {
+        if (channel !== inputChannel || typeof message.data !== "string" || message.data.length > 128) return;
+        try {
+          var notice = JSON.parse(message.data);
+          if (notice && notice.type === "input-protected" && typeof notice.protected === "boolean")
+            post({ type: "input-protected", protected: notice.protected });
+        } catch (error) {}
+      };
       if (channel.readyState === "open") reportInputChannel(channel);
     };
     pc.ontrack = function (event) {

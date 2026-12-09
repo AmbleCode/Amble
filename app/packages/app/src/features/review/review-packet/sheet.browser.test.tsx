@@ -45,6 +45,22 @@ const fixture = vi.hoisted<{
   fontScale: 1,
   connection: "online",
 }));
+// Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
+vi.mock("@/components/ui/menu/menu-surface", () => ({
+  MenuSurface: () => null,
+  useMenuSurface: () => null,
+  isSubPageOpen: () => false,
+}));
+vi.mock("@/components/ui/menu/menu-item", () => ({
+  MenuCheckboxItem: () => null,
+  MenuHint: () => null,
+  MenuItem: () => null,
+  MenuLabel: () => null,
+  MenuPage: () => null,
+  MenuSeparator: () => null,
+  MenuTextField: () => null,
+  menuRowContentInset: () => 0,
+}));
 // Match the route-recovery browser seam: retain actual exports without an
 // async importOriginal factory waiting on runtime modules that import it again.
 vi.mock("@/runtime/host-runtime", { spy: true });

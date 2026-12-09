@@ -105,7 +105,16 @@ export interface AgentModelDefinition {
   defaultThinkingOptionId?: string;
   /** A previous-release model. Pickers fold it behind the current models; search still finds it. */
   legacy?: boolean;
+  /** Relative price of a turn on this model. Absent means the provider did not say. */
+  costTier?: ModelCostTier;
+  /** ISO time after which the provider no longer serves this model. */
+  retiresAt?: string;
+  /** Model id on the same provider that takes over when this one retires. */
+  replacement?: string;
 }
+
+export const MODEL_COST_TIERS = ["low", "standard", "high"] as const;
+export type ModelCostTier = (typeof MODEL_COST_TIERS)[number];
 
 export interface AgentSelectOption {
   id: string;
@@ -115,13 +124,31 @@ export interface AgentSelectOption {
   metadata?: AgentMetadata;
 }
 
-export function normalizeAgentModelDefinition(model: AgentModelDefinition): AgentModelDefinition {
-  const defaultThinkingOptionId =
-    model.defaultThinkingOptionId ?? model.thinkingOptions?.find((option) => option.isDefault)?.id;
-  if (!defaultThinkingOptionId || defaultThinkingOptionId === model.defaultThinkingOptionId) {
-    return model;
+/** Drops catalogue fields a provider sent in an unusable shape, so readers can trust the rest. */
+function withValidCatalogueFields(model: AgentModelDefinition): AgentModelDefinition {
+  const { costTier, retiresAt, replacement, ...rest } = model;
+  const next: AgentModelDefinition = { ...rest };
+  if (costTier && (MODEL_COST_TIERS as readonly string[]).includes(costTier))
+    next.costTier = costTier;
+  if (typeof retiresAt === "string" && Number.isFinite(Date.parse(retiresAt))) {
+    next.retiresAt = retiresAt;
   }
-  return { ...model, defaultThinkingOptionId };
+  const target = typeof replacement === "string" ? replacement.trim() : "";
+  if (target && target !== model.id) next.replacement = target;
+  const unchanged =
+    next.costTier === costTier && next.retiresAt === retiresAt && next.replacement === replacement;
+  return unchanged ? model : next;
+}
+
+export function normalizeAgentModelDefinition(model: AgentModelDefinition): AgentModelDefinition {
+  const checked = withValidCatalogueFields(model);
+  const defaultThinkingOptionId =
+    checked.defaultThinkingOptionId ??
+    checked.thinkingOptions?.find((option) => option.isDefault)?.id;
+  if (!defaultThinkingOptionId || defaultThinkingOptionId === checked.defaultThinkingOptionId) {
+    return checked;
+  }
+  return { ...checked, defaultThinkingOptionId };
 }
 
 /** A provider addresses models by ID; repeated rows retain the first definition. */

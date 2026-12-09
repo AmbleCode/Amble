@@ -48,15 +48,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Upload to Google Play",
-          hint: "Uploads the built bundle to a Play track with the chosen release status.",
+          hint: "Uploads the build to a Play track with the chosen release status.",
         },
         ios_deliver: {
           label: "Upload to App Store Connect",
-          hint: "Uploads the .ipa with its metadata and screenshots.",
+          hint: "Uploads the .ipa with metadata and screenshots, optionally submitting for review.",
         },
         ios_pilot: {
           label: "Distribute to TestFlight",
-          hint: "Uploads the build to TestFlight for testers.",
+          hint: "Uploads the build to TestFlight. Groups distribute to external testers and may submit Beta App Review.",
         },
         ios_latest_testflight_build_number: {
           label: "Read the latest TestFlight build",
@@ -68,11 +68,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Validate Play credentials",
-          hint: "Verifies the Play service-account key before an upload.",
+          hint: "Checks the Play service-account JSON before an upload.",
         },
         ios_match: {
           label: "Sync code signing",
-          hint: "Syncs certificates and profiles from your signing repository.",
+          hint: "Syncs certificates and provisioning profiles from your signing repository.",
         },
         ios_sigh: {
           label: "Get provisioning profile",
@@ -157,7 +157,7 @@ export const storePublishToolsToolkitResources = {
           "The connection changed during this run. Check the store or computer before running it again.",
         responseLost:
           "The response was lost. This tool may still be running. Check the store or computer before running it again.",
-        toolFinished: "The tool finished. Check its output on the computer.",
+        toolFinished: "The tool finished.",
         setupUnavailable:
           "Some setup information is unavailable from this computer. Existing starter rows show the last check. Check the connection and Amble versions, then check again.",
         scaffoldFailed:
@@ -170,6 +170,47 @@ export const storePublishToolsToolkitResources = {
         signingSaved: "Saved on this computer.",
         signingFailed: "Could not save the credential. Check its format and project write access.",
         signingUnconfirmed: "Could not confirm the save. Check the connection and try again.",
+        needMacSigning:
+          "Signing certificates are installed into the macOS keychain. Connect to a Mac, then check again.",
+        needPlayKey: "Connect the Google Play service-account key in Setup, then check again.",
+        needAppStoreKey: "Connect the App Store Connect API key in Setup, then check again.",
+        needSigningRepo: "Save a certificates repository in Code signing, then check again.",
+        needMatchPassword: "Save the match password in Code signing, then check again.",
+        needIdentity:
+          "This project has no bundle identifier or package name yet. Add it in Setup, then check again.",
+        needIdentityNextStep: "Add it in Setup, then check again.",
+        needNewerClient:
+          "Open Release tools in an updated Amble client to check this project's app identity.",
+        needAndroidBundle:
+          "No signed Android bundle is in this project yet. Build it in Publish, then run this.",
+        needIosArtifact:
+          "No signed .ipa is in this project yet. Build it in Publish, then run this.",
+        needCapturesForFraming:
+          "Capture screenshots first, then frame the output for the selected store.",
+        needFramingOutput:
+          "Capture screenshots first. Framing reads fastlane/screenshots for iOS or fastlane/metadata/android for Android.",
+        needMacForCapture:
+          "iOS capture needs a Mac with Xcode. Connect to a Mac, then check again.",
+        needIosProject:
+          "Generate the native iOS project on your Mac first, then add a UI Test target in Xcode.",
+        needSnapfile: "Create and edit the Snapfile in Prepare screenshots, then check again.",
+        needAndroidProject:
+          "Generate the native Android project first (npx expo prebuild --platform android for an Expo project). This does not upload to a store.",
+        needScreengrabfile:
+          "Create and edit the Screengrabfile in Prepare screenshots, then build the debug app and test APKs.",
+        needImageMagick:
+          "Install ImageMagick on this computer, then check again. Fastlane downloads device frames on its first run.",
+        needXcode: "Install Xcode and select its command-line tools on the Mac, then check again.",
+        needAndroidDevice:
+          "Start an Android emulator or connect and authorize a device, then check again.",
+        needAppleSession:
+          "Push certificates require an Apple ID session on this computer. App Store Connect API keys cannot authorize pem; sign in with Fastlane on the host first.",
+        needProjectForUiTest:
+          "Generate the native iOS project before creating a UI test. Then add it to a shared Xcode UI Test scheme.",
+        needProjectForInstrumentation:
+          "Generate the native Android project before creating an instrumentation test.",
+        consentSaved: "Publish can read this project's configuration.",
+        consentStale: "The configuration changed after you reviewed it. Read it again.",
       },
       common: {
         back: "Back",
@@ -387,15 +428,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Subir a Google Play",
-          hint: "Sube el paquete compilado a un canal de Play con el estado de lanzamiento elegido.",
+          hint: "Sube la compilación a un canal de Play con el estado de lanzamiento elegido.",
         },
         ios_deliver: {
           label: "Subir a App Store Connect",
-          hint: "Sube el .ipa con sus metadatos y capturas de pantalla.",
+          hint: "Sube el .ipa con metadatos y capturas y, si quieres, lo envía a revisión.",
         },
         ios_pilot: {
           label: "Distribuir a TestFlight",
-          hint: "Sube la compilación a TestFlight para los probadores.",
+          hint: "Sube la compilación a TestFlight. Los grupos la distribuyen a probadores externos y pueden enviarla a la revisión de apps beta.",
         },
         ios_latest_testflight_build_number: {
           label: "Leer la última compilación de TestFlight",
@@ -407,11 +448,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Validar credenciales de Play",
-          hint: "Verifica la clave de la cuenta de servicio de Play antes de una subida.",
+          hint: "Comprueba el JSON de la cuenta de servicio de Play antes de subir.",
         },
         ios_match: {
           label: "Sincronizar firma de código",
-          hint: "Sincroniza certificados y perfiles desde tu repositorio de firma.",
+          hint: "Sincroniza certificados y perfiles de aprovisionamiento desde tu repositorio de firma.",
         },
         ios_sigh: {
           label: "Obtener perfil de aprovisionamiento",
@@ -496,7 +537,7 @@ export const storePublishToolsToolkitResources = {
           "La conexión cambió durante esta ejecución. Revisa la tienda o el equipo antes de ejecutarla de nuevo.",
         responseLost:
           "Se perdió la respuesta. Es posible que esta herramienta siga en ejecución. Revisa la tienda o el equipo antes de ejecutarla de nuevo.",
-        toolFinished: "La herramienta terminó. Revisa su salida en el equipo.",
+        toolFinished: "La herramienta terminó.",
         setupUnavailable:
           "Parte de la información de configuración no está disponible desde este equipo. Las filas de plantillas existentes muestran la última comprobación. Revisa la conexión y las versiones de Amble y comprueba de nuevo.",
         scaffoldFailed:
@@ -512,6 +553,52 @@ export const storePublishToolsToolkitResources = {
           "No se pudo guardar la credencial. Revisa su formato y el acceso de escritura al proyecto.",
         signingUnconfirmed:
           "No se pudo confirmar el guardado. Revisa la conexión e inténtalo de nuevo.",
+        needMacSigning:
+          "Los certificados de firma se instalan en el llavero de macOS. Conéctate a un Mac y comprueba de nuevo.",
+        needPlayKey:
+          "Conecta la clave de la cuenta de servicio de Google Play en Configuración y comprueba de nuevo.",
+        needAppStoreKey:
+          "Conecta la clave de la API de App Store Connect en Configuración y comprueba de nuevo.",
+        needSigningRepo:
+          "Guarda un repositorio de certificados en Firma de código y comprueba de nuevo.",
+        needMatchPassword: "Guarda la contraseña de match en Firma de código y comprueba de nuevo.",
+        needIdentity:
+          "Este proyecto aún no tiene identificador de paquete ni nombre de paquete. Añádelo en Configuración y comprueba de nuevo.",
+        needIdentityNextStep: "Añádelo en Configuración y comprueba de nuevo.",
+        needNewerClient:
+          "Abre las herramientas de lanzamiento en un cliente de Amble actualizado para comprobar la identidad de la app.",
+        needAndroidBundle:
+          "Este proyecto aún no tiene un paquete de Android firmado. Compílalo en Publicar y luego ejecuta esto.",
+        needIosArtifact:
+          "Este proyecto aún no tiene un .ipa firmado. Compílalo en Publicar y luego ejecuta esto.",
+        needCapturesForFraming:
+          "Primero haz las capturas y luego enmarca el resultado para la tienda elegida.",
+        needFramingOutput:
+          "Primero haz las capturas. El enmarcado lee fastlane/screenshots para iOS o fastlane/metadata/android para Android.",
+        needMacForCapture:
+          "Capturar en iOS requiere un Mac con Xcode. Conéctate a un Mac y comprueba de nuevo.",
+        needIosProject:
+          "Primero genera el proyecto nativo de iOS en tu Mac y añade un destino de pruebas de interfaz en Xcode.",
+        needSnapfile:
+          "Crea y edita el Snapfile en la preparación de capturas y comprueba de nuevo.",
+        needAndroidProject:
+          "Primero genera el proyecto nativo de Android (npx expo prebuild --platform android en un proyecto Expo). Esto no sube nada a ninguna tienda.",
+        needScreengrabfile:
+          "Crea y edita el Screengrabfile en la preparación de capturas y compila los APK de depuración y de pruebas.",
+        needImageMagick:
+          "Instala ImageMagick en este equipo y comprueba de nuevo. Fastlane descarga los marcos de dispositivo la primera vez.",
+        needXcode:
+          "Instala Xcode, selecciona sus herramientas de línea de comandos en el Mac y comprueba de nuevo.",
+        needAndroidDevice:
+          "Inicia un emulador de Android o conecta y autoriza un dispositivo y comprueba de nuevo.",
+        needAppleSession:
+          "Los certificados push requieren una sesión de Apple ID en este equipo. Las claves de la API de App Store Connect no autorizan pem; inicia sesión primero con Fastlane en el equipo.",
+        needProjectForUiTest:
+          "Genera el proyecto nativo de iOS antes de crear una prueba de interfaz. Luego añádela a un esquema de pruebas compartido en Xcode.",
+        needProjectForInstrumentation:
+          "Genera el proyecto nativo de Android antes de crear una prueba instrumentada.",
+        consentSaved: "Publicar puede leer la configuración de este proyecto.",
+        consentStale: "La configuración cambió después de revisarla. Léela de nuevo.",
       },
       common: {
         back: "Atrás",
@@ -731,15 +818,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Envoyer vers Google Play",
-          hint: "Envoie le bundle compilé vers une piste Play avec le statut de publication choisi.",
+          hint: "Envoie le build vers une piste Play avec le statut de publication choisi.",
         },
         ios_deliver: {
           label: "Envoyer vers App Store Connect",
-          hint: "Envoie le .ipa avec ses métadonnées et ses captures d’écran.",
+          hint: "Envoie le .ipa avec les métadonnées et les captures, avec soumission à l’examen en option.",
         },
         ios_pilot: {
           label: "Distribuer via TestFlight",
-          hint: "Envoie le build vers TestFlight pour les testeurs.",
+          hint: "Envoie le build vers TestFlight. Les groupes le distribuent aux testeurs externes et peuvent le soumettre à l’examen bêta.",
         },
         ios_latest_testflight_build_number: {
           label: "Lire le dernier build TestFlight",
@@ -751,11 +838,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Valider les identifiants Play",
-          hint: "Vérifie la clé du compte de service Play avant un envoi.",
+          hint: "Vérifie le JSON du compte de service Play avant un envoi.",
         },
         ios_match: {
           label: "Synchroniser la signature du code",
-          hint: "Synchronise les certificats et profils depuis votre dépôt de signature.",
+          hint: "Synchronise les certificats et les profils de provisionnement depuis votre dépôt de signature.",
         },
         ios_sigh: {
           label: "Obtenir le profil de provisionnement",
@@ -842,7 +929,7 @@ export const storePublishToolsToolkitResources = {
           "La connexion a changé pendant cette exécution. Vérifiez le store ou l’ordinateur avant de la relancer.",
         responseLost:
           "La réponse a été perdue. Cet outil est peut-être encore en cours d’exécution. Vérifiez le store ou l’ordinateur avant de le relancer.",
-        toolFinished: "L’outil a terminé. Vérifiez sa sortie sur l’ordinateur.",
+        toolFinished: "L’outil a terminé.",
         setupUnavailable:
           "Certaines informations de configuration sont indisponibles depuis cet ordinateur. Les lignes de modèles existantes affichent la dernière vérification. Vérifiez la connexion et les versions de Amble, puis vérifiez à nouveau.",
         scaffoldFailed:
@@ -857,6 +944,53 @@ export const storePublishToolsToolkitResources = {
           "Impossible d’enregistrer l’identifiant. Vérifiez son format et l’accès en écriture au projet.",
         signingUnconfirmed:
           "Impossible de confirmer l’enregistrement. Vérifiez la connexion et réessayez.",
+        needMacSigning:
+          "Les certificats de signature s’installent dans le trousseau macOS. Connectez-vous à un Mac, puis vérifiez à nouveau.",
+        needPlayKey:
+          "Connectez la clé du compte de service Google Play dans Configuration, puis vérifiez à nouveau.",
+        needAppStoreKey:
+          "Connectez la clé d’API App Store Connect dans Configuration, puis vérifiez à nouveau.",
+        needSigningRepo:
+          "Enregistrez un dépôt de certificats dans Signature du code, puis vérifiez à nouveau.",
+        needMatchPassword:
+          "Enregistrez le mot de passe match dans Signature du code, puis vérifiez à nouveau.",
+        needIdentity:
+          "Ce projet n’a pas encore d’identifiant de bundle ni de nom de paquet. Ajoutez-le dans Configuration, puis vérifiez à nouveau.",
+        needIdentityNextStep: "Ajoutez-le dans Configuration, puis vérifiez à nouveau.",
+        needNewerClient:
+          "Ouvrez les outils de publication dans un client Amble à jour pour vérifier l’identité de l’application.",
+        needAndroidBundle:
+          "Ce projet n’a pas encore de bundle Android signé. Compilez-le dans Publier, puis lancez cette action.",
+        needIosArtifact:
+          "Ce projet n’a pas encore de .ipa signé. Compilez-le dans Publier, puis lancez cette action.",
+        needCapturesForFraming:
+          "Faites d’abord les captures, puis encadrez le résultat pour la boutique choisie.",
+        needFramingOutput:
+          "Faites d’abord les captures. L’encadrement lit fastlane/screenshots pour iOS ou fastlane/metadata/android pour Android.",
+        needMacForCapture:
+          "La capture iOS nécessite un Mac avec Xcode. Connectez-vous à un Mac, puis vérifiez à nouveau.",
+        needIosProject:
+          "Générez d’abord le projet iOS natif sur votre Mac, puis ajoutez une cible de tests d’interface dans Xcode.",
+        needSnapfile:
+          "Créez et modifiez le Snapfile dans la préparation des captures, puis vérifiez à nouveau.",
+        needAndroidProject:
+          "Générez d’abord le projet Android natif (npx expo prebuild --platform android pour un projet Expo). Rien n’est envoyé à une boutique.",
+        needScreengrabfile:
+          "Créez et modifiez le Screengrabfile dans la préparation des captures, puis compilez les APK de débogage et de test.",
+        needImageMagick:
+          "Installez ImageMagick sur cet ordinateur, puis vérifiez à nouveau. Fastlane télécharge les cadres d’appareils à la première exécution.",
+        needXcode:
+          "Installez Xcode, sélectionnez ses outils en ligne de commande sur le Mac, puis vérifiez à nouveau.",
+        needAndroidDevice:
+          "Démarrez un émulateur Android ou connectez et autorisez un appareil, puis vérifiez à nouveau.",
+        needAppleSession:
+          "Les certificats push exigent une session Apple ID sur cet ordinateur. Les clés d’API App Store Connect n’autorisent pas pem ; connectez-vous d’abord avec Fastlane sur l’hôte.",
+        needProjectForUiTest:
+          "Générez le projet iOS natif avant de créer un test d’interface. Ajoutez-le ensuite à un schéma de test partagé dans Xcode.",
+        needProjectForInstrumentation:
+          "Générez le projet Android natif avant de créer un test d’instrumentation.",
+        consentSaved: "Publier peut lire la configuration de ce projet.",
+        consentStale: "La configuration a changé après votre relecture. Relisez-la.",
       },
       common: {
         back: "Retour",
@@ -1079,15 +1213,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Enviar para o Google Play",
-          hint: "Envia o pacote compilado para uma faixa do Play com o status de lançamento escolhido.",
+          hint: "Envia o build para uma faixa do Play com o status de lançamento escolhido.",
         },
         ios_deliver: {
           label: "Enviar para o App Store Connect",
-          hint: "Envia o .ipa com seus metadados e capturas de tela.",
+          hint: "Envia o .ipa com metadados e capturas de tela e, se você quiser, para análise.",
         },
         ios_pilot: {
           label: "Distribuir no TestFlight",
-          hint: "Envia o build para o TestFlight para os testadores.",
+          hint: "Envia o build para o TestFlight. Grupos distribuem a testadores externos e podem enviar para a Beta App Review.",
         },
         ios_latest_testflight_build_number: {
           label: "Ler o build mais recente do TestFlight",
@@ -1099,11 +1233,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Validar credenciais do Play",
-          hint: "Verifica a chave da conta de serviço do Play antes de um envio.",
+          hint: "Confere o JSON da conta de serviço do Play antes de um envio.",
         },
         ios_match: {
           label: "Sincronizar assinatura de código",
-          hint: "Sincroniza certificados e perfis do seu repositório de assinatura.",
+          hint: "Sincroniza certificados e perfis de provisionamento do seu repositório de assinatura.",
         },
         ios_sigh: {
           label: "Obter perfil de provisionamento",
@@ -1188,7 +1322,7 @@ export const storePublishToolsToolkitResources = {
           "A conexão mudou durante esta execução. Verifique a loja ou o computador antes de executá-la novamente.",
         responseLost:
           "A resposta foi perdida. Esta ferramenta ainda pode estar em execução. Verifique a loja ou o computador antes de executá-la novamente.",
-        toolFinished: "A ferramenta terminou. Verifique a saída dela no computador.",
+        toolFinished: "A ferramenta terminou.",
         setupUnavailable:
           "Algumas informações de configuração não estão disponíveis neste computador. As linhas de modelos existentes mostram a última verificação. Verifique a conexão e as versões do Amble e verifique novamente.",
         scaffoldFailed:
@@ -1203,6 +1337,51 @@ export const storePublishToolsToolkitResources = {
           "Não foi possível salvar a credencial. Verifique o formato dela e o acesso de gravação ao projeto.",
         signingUnconfirmed:
           "Não foi possível confirmar o salvamento. Verifique a conexão e tente novamente.",
+        needMacSigning:
+          "Os certificados de assinatura são instalados no chaveiro do macOS. Conecte-se a um Mac e verifique novamente.",
+        needPlayKey:
+          "Conecte a chave da conta de serviço do Google Play em Configuração e verifique novamente.",
+        needAppStoreKey:
+          "Conecte a chave da API do App Store Connect em Configuração e verifique novamente.",
+        needSigningRepo:
+          "Salve um repositório de certificados em Assinatura de código e verifique novamente.",
+        needMatchPassword: "Salve a senha do match em Assinatura de código e verifique novamente.",
+        needIdentity:
+          "Este projeto ainda não tem identificador de bundle nem nome de pacote. Adicione em Configuração e verifique novamente.",
+        needIdentityNextStep: "Adicione em Configuração e verifique novamente.",
+        needNewerClient:
+          "Abra as ferramentas de lançamento em um cliente Amble atualizado para conferir a identidade do app.",
+        needAndroidBundle:
+          "Este projeto ainda não tem um bundle Android assinado. Compile em Publicar e depois execute isto.",
+        needIosArtifact:
+          "Este projeto ainda não tem um .ipa assinado. Compile em Publicar e depois execute isto.",
+        needCapturesForFraming:
+          "Faça as capturas primeiro e depois emoldure o resultado para a loja escolhida.",
+        needFramingOutput:
+          "Faça as capturas primeiro. A moldura lê fastlane/screenshots no iOS ou fastlane/metadata/android no Android.",
+        needMacForCapture:
+          "A captura no iOS precisa de um Mac com Xcode. Conecte-se a um Mac e verifique novamente.",
+        needIosProject:
+          "Gere primeiro o projeto iOS nativo no seu Mac e adicione um destino de teste de interface no Xcode.",
+        needSnapfile: "Crie e edite o Snapfile no preparo das capturas e verifique novamente.",
+        needAndroidProject:
+          "Gere primeiro o projeto Android nativo (npx expo prebuild --platform android em um projeto Expo). Isso não envia nada a uma loja.",
+        needScreengrabfile:
+          "Crie e edite o Screengrabfile no preparo das capturas e compile os APKs de depuração e de teste.",
+        needImageMagick:
+          "Instale o ImageMagick neste computador e verifique novamente. O Fastlane baixa as molduras na primeira execução.",
+        needXcode:
+          "Instale o Xcode, selecione as ferramentas de linha de comando no Mac e verifique novamente.",
+        needAndroidDevice:
+          "Inicie um emulador Android ou conecte e autorize um dispositivo e verifique novamente.",
+        needAppleSession:
+          "Certificados push exigem uma sessão do Apple ID neste computador. Chaves da API do App Store Connect não autorizam o pem; entre primeiro com o Fastlane no host.",
+        needProjectForUiTest:
+          "Gere o projeto iOS nativo antes de criar um teste de interface. Depois adicione-o a um esquema de teste compartilhado no Xcode.",
+        needProjectForInstrumentation:
+          "Gere o projeto Android nativo antes de criar um teste de instrumentação.",
+        consentSaved: "O Publicar pode ler a configuração deste projeto.",
+        consentStale: "A configuração mudou depois da sua revisão. Leia novamente.",
       },
       common: {
         back: "Voltar",
@@ -1428,15 +1607,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Загрузить в Google Play",
-          hint: "Загружает собранный пакет в трек Play с выбранным статусом релиза.",
+          hint: "Загружает сборку в трек Play с выбранным статусом релиза.",
         },
         ios_deliver: {
           label: "Загрузить в App Store Connect",
-          hint: "Загружает .ipa вместе с метаданными и скриншотами.",
+          hint: "Загружает .ipa с метаданными и снимками экрана и при желании отправляет на проверку.",
         },
         ios_pilot: {
           label: "Распространить через TestFlight",
-          hint: "Загружает сборку в TestFlight для тестировщиков.",
+          hint: "Загружает сборку в TestFlight. Группы получают её как внешние тестировщики; возможна отправка на бета-проверку.",
         },
         ios_latest_testflight_build_number: {
           label: "Узнать последнюю сборку TestFlight",
@@ -1448,7 +1627,7 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Проверить учётные данные Play",
-          hint: "Проверяет ключ сервисного аккаунта Play перед загрузкой.",
+          hint: "Проверяет JSON сервисного аккаунта Play перед загрузкой.",
         },
         ios_match: {
           label: "Синхронизировать подпись кода",
@@ -1540,7 +1719,7 @@ export const storePublishToolsToolkitResources = {
           "Соединение изменилось во время запуска. Проверьте магазин или компьютер, прежде чем запускать снова.",
         responseLost:
           "Ответ потерян. Возможно, инструмент ещё работает. Проверьте магазин или компьютер, прежде чем запускать снова.",
-        toolFinished: "Инструмент завершил работу. Проверьте его вывод на компьютере.",
+        toolFinished: "Инструмент завершил работу.",
         setupUnavailable:
           "Часть сведений о настройке недоступна с этого компьютера. Существующие строки шаблонов показывают результат последней проверки. Проверьте подключение и версии Amble, затем проверьте снова.",
         scaffoldFailed:
@@ -1555,6 +1734,51 @@ export const storePublishToolsToolkitResources = {
           "Не удалось сохранить учётные данные. Проверьте их формат и доступ на запись в проект.",
         signingUnconfirmed:
           "Не удалось подтвердить сохранение. Проверьте подключение и повторите попытку.",
+        needMacSigning:
+          "Сертификаты подписи устанавливаются в связку ключей macOS. Подключитесь к Mac и проверьте снова.",
+        needPlayKey:
+          "Подключите ключ сервисного аккаунта Google Play в настройке и проверьте снова.",
+        needAppStoreKey: "Подключите ключ API App Store Connect в настройке и проверьте снова.",
+        needSigningRepo:
+          "Сохраните репозиторий сертификатов в разделе подписи кода и проверьте снова.",
+        needMatchPassword: "Сохраните пароль match в разделе подписи кода и проверьте снова.",
+        needIdentity:
+          "В проекте ещё нет идентификатора пакета. Добавьте его в настройке и проверьте снова.",
+        needIdentityNextStep: "Добавьте его в настройке и проверьте снова.",
+        needNewerClient:
+          "Откройте инструменты выпуска в обновлённом клиенте Amble, чтобы проверить идентификатор приложения.",
+        needAndroidBundle:
+          "В проекте ещё нет подписанного пакета Android. Соберите его в разделе публикации, затем запустите это действие.",
+        needIosArtifact:
+          "В проекте ещё нет подписанного .ipa. Соберите его в разделе публикации, затем запустите это действие.",
+        needCapturesForFraming:
+          "Сначала сделайте снимки экрана, затем добавьте рамки для выбранного магазина.",
+        needFramingOutput:
+          "Сначала сделайте снимки экрана. Рамки берут fastlane/screenshots для iOS или fastlane/metadata/android для Android.",
+        needMacForCapture:
+          "Для снимков iOS нужен Mac с Xcode. Подключитесь к Mac и проверьте снова.",
+        needIosProject:
+          "Сначала создайте нативный проект iOS на Mac, затем добавьте цель UI-тестов в Xcode.",
+        needSnapfile:
+          "Создайте и отредактируйте Snapfile при подготовке снимков и проверьте снова.",
+        needAndroidProject:
+          "Сначала создайте нативный проект Android (npx expo prebuild --platform android для проекта Expo). Это ничего не загружает в магазин.",
+        needScreengrabfile:
+          "Создайте и отредактируйте Screengrabfile при подготовке снимков, затем соберите отладочный и тестовый APK.",
+        needImageMagick:
+          "Установите ImageMagick на этом компьютере и проверьте снова. Fastlane скачает рамки устройств при первом запуске.",
+        needXcode:
+          "Установите Xcode, выберите его инструменты командной строки на Mac и проверьте снова.",
+        needAndroidDevice:
+          "Запустите эмулятор Android или подключите и авторизуйте устройство и проверьте снова.",
+        needAppleSession:
+          "Для push-сертификатов нужен сеанс Apple ID на этом компьютере. Ключи API App Store Connect не подходят для pem; сначала войдите через Fastlane на хосте.",
+        needProjectForUiTest:
+          "Создайте нативный проект iOS перед добавлением UI-теста. Затем добавьте его в общую тестовую схему Xcode.",
+        needProjectForInstrumentation:
+          "Создайте нативный проект Android перед добавлением инструментального теста.",
+        consentSaved: "Раздел публикации может читать конфигурацию этого проекта.",
+        consentStale: "Конфигурация изменилась после проверки. Прочитайте её снова.",
       },
       common: {
         back: "Назад",
@@ -1776,15 +2000,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Завантажити в Google Play",
-          hint: "Завантажує зібраний пакет у трек Play з обраним статусом випуску.",
+          hint: "Завантажує збірку в трек Play з обраним статусом випуску.",
         },
         ios_deliver: {
           label: "Завантажити в App Store Connect",
-          hint: "Завантажує .ipa разом із метаданими та знімками екрана.",
+          hint: "Завантажує .ipa з метаданими та знімками екрана і за бажання надсилає на перевірку.",
         },
         ios_pilot: {
           label: "Поширити через TestFlight",
-          hint: "Завантажує збірку в TestFlight для тестувальників.",
+          hint: "Завантажує збірку в TestFlight. Групи отримують її як зовнішні тестувальники; можливе надсилання на бета-перевірку.",
         },
         ios_latest_testflight_build_number: {
           label: "Дізнатися останню збірку TestFlight",
@@ -1796,11 +2020,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Перевірити облікові дані Play",
-          hint: "Перевіряє ключ службового облікового запису Play перед завантаженням.",
+          hint: "Перевіряє JSON сервісного облікового запису Play перед завантаженням.",
         },
         ios_match: {
           label: "Синхронізувати підпис коду",
-          hint: "Синхронізує сертифікати й профілі з вашого репозиторію підпису.",
+          hint: "Синхронізує сертифікати та профілі з вашого репозиторію підпису.",
         },
         ios_sigh: {
           label: "Отримати профіль надання",
@@ -1888,7 +2112,7 @@ export const storePublishToolsToolkitResources = {
           "З’єднання змінилося під час запуску. Перевірте магазин або комп’ютер, перш ніж запускати знову.",
         responseLost:
           "Відповідь втрачено. Можливо, інструмент ще працює. Перевірте магазин або комп’ютер, перш ніж запускати знову.",
-        toolFinished: "Інструмент завершив роботу. Перевірте його вивід на комп’ютері.",
+        toolFinished: "Інструмент завершив роботу.",
         setupUnavailable:
           "Частина відомостей про налаштування недоступна з цього комп’ютера. Наявні рядки шаблонів показують результат останньої перевірки. Перевірте з’єднання та версії Amble, потім перевірте знову.",
         scaffoldFailed:
@@ -1903,6 +2127,51 @@ export const storePublishToolsToolkitResources = {
           "Не вдалося зберегти облікові дані. Перевірте їхній формат і доступ на запис у проєкт.",
         signingUnconfirmed:
           "Не вдалося підтвердити збереження. Перевірте з’єднання й повторіть спробу.",
+        needMacSigning:
+          "Сертифікати підпису встановлюються у в’язку ключів macOS. Підключіться до Mac і перевірте знову.",
+        needPlayKey:
+          "Підключіть ключ сервісного облікового запису Google Play у налаштуванні та перевірте знову.",
+        needAppStoreKey: "Підключіть ключ API App Store Connect у налаштуванні та перевірте знову.",
+        needSigningRepo:
+          "Збережіть репозиторій сертифікатів у розділі підпису коду та перевірте знову.",
+        needMatchPassword: "Збережіть пароль match у розділі підпису коду та перевірте знову.",
+        needIdentity:
+          "У проєкті ще немає ідентифікатора пакета. Додайте його в налаштуванні та перевірте знову.",
+        needIdentityNextStep: "Додайте його в налаштуванні та перевірте знову.",
+        needNewerClient:
+          "Відкрийте інструменти випуску в оновленому клієнті Amble, щоб перевірити ідентифікатор застосунку.",
+        needAndroidBundle:
+          "У проєкті ще немає підписаного пакета Android. Зберіть його в розділі публікації, потім запустіть цю дію.",
+        needIosArtifact:
+          "У проєкті ще немає підписаного .ipa. Зберіть його в розділі публікації, потім запустіть цю дію.",
+        needCapturesForFraming:
+          "Спершу зробіть знімки екрана, потім додайте рамки для обраної крамниці.",
+        needFramingOutput:
+          "Спершу зробіть знімки екрана. Рамки беруть fastlane/screenshots для iOS або fastlane/metadata/android для Android.",
+        needMacForCapture:
+          "Для знімків iOS потрібен Mac з Xcode. Підключіться до Mac і перевірте знову.",
+        needIosProject:
+          "Спершу створіть нативний проєкт iOS на Mac, потім додайте ціль UI-тестів у Xcode.",
+        needSnapfile:
+          "Створіть і відредагуйте Snapfile під час підготовки знімків та перевірте знову.",
+        needAndroidProject:
+          "Спершу створіть нативний проєкт Android (npx expo prebuild --platform android для проєкту Expo). Це нічого не завантажує в крамницю.",
+        needScreengrabfile:
+          "Створіть і відредагуйте Screengrabfile під час підготовки знімків, потім зберіть налагоджувальний і тестовий APK.",
+        needImageMagick:
+          "Установіть ImageMagick на цьому комп’ютері та перевірте знову. Fastlane завантажить рамки пристроїв під час першого запуску.",
+        needXcode:
+          "Установіть Xcode, виберіть його інструменти командного рядка на Mac і перевірте знову.",
+        needAndroidDevice:
+          "Запустіть емулятор Android або підключіть і авторизуйте пристрій та перевірте знову.",
+        needAppleSession:
+          "Для push-сертифікатів потрібен сеанс Apple ID на цьому комп’ютері. Ключі API App Store Connect не підходять для pem; спершу увійдіть через Fastlane на хості.",
+        needProjectForUiTest:
+          "Створіть нативний проєкт iOS перед додаванням UI-тесту. Потім додайте його до спільної тестової схеми Xcode.",
+        needProjectForInstrumentation:
+          "Створіть нативний проєкт Android перед додаванням інструментального тесту.",
+        consentSaved: "Розділ публікації може читати конфігурацію цього проєкту.",
+        consentStale: "Конфігурація змінилася після перегляду. Прочитайте її знову.",
       },
       common: {
         back: "Назад",
@@ -2119,15 +2388,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "الرفع إلى Google Play",
-          hint: "يرفع الحزمة المبنية إلى مسار في Play بحالة الإصدار المختارة.",
+          hint: "يرفع الإصدار المبني إلى مسار في Play بحالة الإصدار المختارة.",
         },
         ios_deliver: {
           label: "الرفع إلى App Store Connect",
-          hint: "يرفع ملف ‎.ipa‎ مع بياناته الوصفية ولقطات الشاشة.",
+          hint: "يرفع ملف .ipa مع البيانات الوصفية ولقطات الشاشة، مع خيار إرساله للمراجعة.",
         },
         ios_pilot: {
           label: "التوزيع عبر TestFlight",
-          hint: "يرفع الإصدار المبني إلى TestFlight للمختبرين.",
+          hint: "يرفع الإصدار المبني إلى TestFlight. المجموعات توزّعه على مختبرين خارجيين وقد ترسله لمراجعة النسخة التجريبية.",
         },
         ios_latest_testflight_build_number: {
           label: "قراءة أحدث إصدار في TestFlight",
@@ -2139,11 +2408,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "التحقق من بيانات اعتماد Play",
-          hint: "يتحقق من مفتاح حساب الخدمة في Play قبل الرفع.",
+          hint: "يتحقق من ملف JSON لحساب خدمة Play قبل الرفع.",
         },
         ios_match: {
           label: "مزامنة توقيع الشيفرة",
-          hint: "يزامن الشهادات والملفات التعريفية من مستودع التوقيع لديك.",
+          hint: "يزامن الشهادات وملفات التزويد من مستودع التوقيع لديك.",
         },
         ios_sigh: {
           label: "الحصول على ملف التوفير",
@@ -2226,7 +2495,7 @@ export const storePublishToolsToolkitResources = {
           "تغيّر الاتصال أثناء هذا التشغيل. تحقق من المتجر أو الكمبيوتر قبل تشغيله مرة أخرى.",
         responseLost:
           "فُقدت الاستجابة. قد تكون هذه الأداة لا تزال تعمل. تحقق من المتجر أو الكمبيوتر قبل تشغيلها مرة أخرى.",
-        toolFinished: "انتهت الأداة. تحقق من مخرجاتها على الكمبيوتر.",
+        toolFinished: "انتهت الأداة.",
         setupUnavailable:
           "بعض معلومات الإعداد غير متاحة من هذا الكمبيوتر. تعرض صفوف القوالب الموجودة نتيجة آخر فحص. تحقق من الاتصال وإصدارات Amble، ثم تحقق مرة أخرى.",
         scaffoldFailed: "تعذّر إنشاء هذا القالب. تحقق من صلاحية الكتابة إلى المشروع على الكمبيوتر.",
@@ -2237,6 +2506,40 @@ export const storePublishToolsToolkitResources = {
         signingSaved: "تم الحفظ على هذا الكمبيوتر.",
         signingFailed: "تعذّر حفظ بيانات الاعتماد. تحقق من تنسيقها وصلاحية الكتابة إلى المشروع.",
         signingUnconfirmed: "تعذّر تأكيد الحفظ. تحقق من الاتصال وحاول مرة أخرى.",
+        needMacSigning:
+          "تُثبَّت شهادات التوقيع في سلسلة مفاتيح macOS. اتصل بجهاز Mac ثم تحقق مرة أخرى.",
+        needPlayKey: "اربط مفتاح حساب خدمة Google Play في الإعداد، ثم تحقق مرة أخرى.",
+        needAppStoreKey: "اربط مفتاح واجهة App Store Connect البرمجية في الإعداد، ثم تحقق مرة أخرى.",
+        needSigningRepo: "احفظ مستودع شهادات في توقيع الشيفرة، ثم تحقق مرة أخرى.",
+        needMatchPassword: "احفظ كلمة مرور match في توقيع الشيفرة، ثم تحقق مرة أخرى.",
+        needIdentity: "ليس لهذا المشروع معرّف حزمة بعد. أضفه في الإعداد، ثم تحقق مرة أخرى.",
+        needIdentityNextStep: "أضفه في الإعداد، ثم تحقق مرة أخرى.",
+        needNewerClient: "افتح أدوات الإصدار في عميل Amble محدّث للتحقق من هوية التطبيق.",
+        needAndroidBundle:
+          "لا توجد حزمة Android موقّعة في هذا المشروع بعد. ابنها من النشر ثم شغّل هذا.",
+        needIosArtifact: "لا يوجد ملف .ipa موقّع في هذا المشروع بعد. ابنه من النشر ثم شغّل هذا.",
+        needCapturesForFraming: "التقط لقطات الشاشة أولاً، ثم أضف الإطارات للمتجر المختار.",
+        needFramingOutput:
+          "التقط لقطات الشاشة أولاً. تقرأ الإطارات fastlane/screenshots لنظام iOS أو fastlane/metadata/android لنظام Android.",
+        needMacForCapture:
+          "التقاط iOS يحتاج إلى جهاز Mac مع Xcode. اتصل بجهاز Mac ثم تحقق مرة أخرى.",
+        needIosProject: "أنشئ مشروع iOS الأصلي على جهاز Mac أولاً، ثم أضف هدف اختبار واجهة في Xcode.",
+        needSnapfile: "أنشئ ملف Snapfile وعدّله في تجهيز لقطات الشاشة، ثم تحقق مرة أخرى.",
+        needAndroidProject:
+          "أنشئ مشروع Android الأصلي أولاً (npx expo prebuild --platform android لمشروع Expo). لا يرفع هذا شيئاً إلى أي متجر.",
+        needScreengrabfile:
+          "أنشئ ملف Screengrabfile وعدّله في تجهيز لقطات الشاشة، ثم ابنِ حزمتي APK للتصحيح والاختبار.",
+        needImageMagick:
+          "ثبّت ImageMagick على هذا الكمبيوتر، ثم تحقق مرة أخرى. ينزّل Fastlane إطارات الأجهزة في أول تشغيل.",
+        needXcode: "ثبّت Xcode واختر أدوات سطر الأوامر على جهاز Mac، ثم تحقق مرة أخرى.",
+        needAndroidDevice: "شغّل محاكي Android أو صِل جهازاً وصرّح له، ثم تحقق مرة أخرى.",
+        needAppleSession:
+          "تتطلب شهادات الإشعارات جلسة Apple ID على هذا الكمبيوتر. مفاتيح App Store Connect البرمجية لا تخوّل pem؛ سجّل الدخول عبر Fastlane على المضيف أولاً.",
+        needProjectForUiTest:
+          "أنشئ مشروع iOS الأصلي قبل إنشاء اختبار واجهة، ثم أضفه إلى مخطط اختبار مشترك في Xcode.",
+        needProjectForInstrumentation: "أنشئ مشروع Android الأصلي قبل إنشاء اختبار أدوات.",
+        consentSaved: "يمكن للنشر قراءة إعدادات هذا المشروع.",
+        consentStale: "تغيّرت الإعدادات بعد مراجعتك لها. اقرأها مرة أخرى.",
       },
       common: {
         back: "رجوع",
@@ -2450,15 +2753,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Google Play にアップロード",
-          hint: "ビルドしたバンドルを、選択したリリースステータスで Play のトラックにアップロードします。",
+          hint: "選択したリリースステータスで、ビルドを Play のトラックにアップロードします。",
         },
         ios_deliver: {
           label: "App Store Connect にアップロード",
-          hint: ".ipa をメタデータとスクリーンショットと一緒にアップロードします。",
+          hint: ".ipa をメタデータとスクリーンショットとともにアップロードし、必要に応じて審査に提出します。",
         },
         ios_pilot: {
           label: "TestFlight に配布",
-          hint: "テスター向けにビルドを TestFlight にアップロードします。",
+          hint: "ビルドを TestFlight にアップロードします。グループを指定すると外部テスターに配信され、ベータ審査に提出される場合があります。",
         },
         ios_latest_testflight_build_number: {
           label: "最新の TestFlight ビルドを取得",
@@ -2470,11 +2773,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Play の認証情報を検証",
-          hint: "アップロード前に Play のサービスアカウントキーを確認します。",
+          hint: "アップロード前に Play のサービスアカウント JSON を確認します。",
         },
         ios_match: {
           label: "コード署名を同期",
-          hint: "署名用リポジトリから証明書とプロファイルを同期します。",
+          hint: "署名リポジトリから証明書とプロビジョニングプロファイルを同期します。",
         },
         ios_sigh: {
           label: "プロビジョニングプロファイルを取得",
@@ -2560,7 +2863,7 @@ export const storePublishToolsToolkitResources = {
           "この実行中に接続が変更されました。再実行する前に、ストアまたはコンピューターを確認してください。",
         responseLost:
           "応答が失われました。このツールはまだ実行中の可能性があります。再実行する前に、ストアまたはコンピューターを確認してください。",
-        toolFinished: "ツールが完了しました。コンピューターで出力を確認してください。",
+        toolFinished: "ツールが完了しました。",
         setupUnavailable:
           "このコンピューターから取得できないセットアップ情報があります。既存のスターターの行には前回の確認結果が表示されます。接続と Amble のバージョンを確認し、もう一度確認してください。",
         scaffoldFailed:
@@ -2575,6 +2878,50 @@ export const storePublishToolsToolkitResources = {
         signingFailed:
           "認証情報を保存できませんでした。形式とプロジェクトへの書き込み権限を確認してください。",
         signingUnconfirmed: "保存を確認できませんでした。接続を確認してもう一度お試しください。",
+        needMacSigning:
+          "署名証明書は macOS のキーチェーンにインストールされます。Mac に接続して、もう一度確認してください。",
+        needPlayKey:
+          "セットアップで Google Play のサービスアカウントキーを接続して、もう一度確認してください。",
+        needAppStoreKey:
+          "セットアップで App Store Connect の API キーを接続して、もう一度確認してください。",
+        needSigningRepo: "コード署名で証明書リポジトリを保存して、もう一度確認してください。",
+        needMatchPassword: "コード署名で match のパスワードを保存して、もう一度確認してください。",
+        needIdentity:
+          "このプロジェクトにはまだバンドル ID もパッケージ名もありません。セットアップで追加して、もう一度確認してください。",
+        needIdentityNextStep: "セットアップで追加して、もう一度確認してください。",
+        needNewerClient:
+          "このアプリの識別情報を確認するには、更新した Amble クライアントでリリースツールを開いてください。",
+        needAndroidBundle:
+          "署名済みの Android バンドルがまだありません。公開でビルドしてから実行してください。",
+        needIosArtifact: "署名済みの .ipa がまだありません。公開でビルドしてから実行してください。",
+        needCapturesForFraming:
+          "先にスクリーンショットを撮影してから、選択したストア向けにフレームを付けてください。",
+        needFramingOutput:
+          "先にスクリーンショットを撮影してください。フレーム処理は iOS では fastlane/screenshots、Android では fastlane/metadata/android を読み込みます。",
+        needMacForCapture:
+          "iOS の撮影には Xcode を備えた Mac が必要です。Mac に接続して、もう一度確認してください。",
+        needIosProject:
+          "先に Mac でネイティブ iOS プロジェクトを生成し、Xcode で UI テストターゲットを追加してください。",
+        needSnapfile:
+          "スクリーンショットの準備で Snapfile を作成して編集し、もう一度確認してください。",
+        needAndroidProject:
+          "先にネイティブ Android プロジェクトを生成してください（Expo プロジェクトでは npx expo prebuild --platform android）。ストアには何もアップロードされません。",
+        needScreengrabfile:
+          "スクリーンショットの準備で Screengrabfile を作成して編集し、デバッグ版とテスト用の APK をビルドしてください。",
+        needImageMagick:
+          "このコンピューターに ImageMagick をインストールして、もう一度確認してください。Fastlane は初回実行時にデバイスフレームをダウンロードします。",
+        needXcode:
+          "Mac に Xcode をインストールしてコマンドラインツールを選択し、もう一度確認してください。",
+        needAndroidDevice:
+          "Android エミュレーターを起動するか、端末を接続して許可してから、もう一度確認してください。",
+        needAppleSession:
+          "プッシュ証明書にはこのコンピューターでの Apple ID セッションが必要です。App Store Connect の API キーでは pem を認証できません。先にホストで Fastlane にサインインしてください。",
+        needProjectForUiTest:
+          "UI テストを作成する前にネイティブ iOS プロジェクトを生成し、Xcode の共有 UI テストスキームに追加してください。",
+        needProjectForInstrumentation:
+          "インストルメンテーションテストを作成する前にネイティブ Android プロジェクトを生成してください。",
+        consentSaved: "公開はこのプロジェクトの構成を読み取れます。",
+        consentStale: "確認後に構成が変更されました。もう一度読み込んでください。",
       },
       common: {
         back: "戻る",
@@ -2799,15 +3146,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "Google Play에 업로드",
-          hint: "빌드된 번들을 선택한 출시 상태로 Play 트랙에 업로드합니다.",
+          hint: "선택한 출시 상태로 빌드를 Play 트랙에 업로드합니다.",
         },
         ios_deliver: {
           label: "App Store Connect에 업로드",
-          hint: ".ipa를 메타데이터 및 스크린샷과 함께 업로드합니다.",
+          hint: ".ipa를 메타데이터 및 스크린샷과 함께 업로드하고, 선택하면 심사에 제출합니다.",
         },
         ios_pilot: {
           label: "TestFlight로 배포",
-          hint: "테스터를 위해 빌드를 TestFlight에 업로드합니다.",
+          hint: "빌드를 TestFlight에 업로드합니다. 그룹을 지정하면 외부 테스터에게 배포되며 베타 심사에 제출될 수 있습니다.",
         },
         ios_latest_testflight_build_number: {
           label: "최신 TestFlight 빌드 읽기",
@@ -2819,11 +3166,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "Play 자격 증명 검증",
-          hint: "업로드 전에 Play 서비스 계정 키를 확인합니다.",
+          hint: "업로드 전에 Play 서비스 계정 JSON을 확인합니다.",
         },
         ios_match: {
           label: "코드 서명 동기화",
-          hint: "서명 저장소에서 인증서와 프로필을 동기화합니다.",
+          hint: "서명 저장소에서 인증서와 프로비저닝 프로파일을 동기화합니다.",
         },
         ios_sigh: {
           label: "프로비저닝 프로필 가져오기",
@@ -2908,7 +3255,7 @@ export const storePublishToolsToolkitResources = {
           "이 실행 중에 연결이 바뀌었습니다. 다시 실행하기 전에 스토어 또는 컴퓨터를 확인하세요.",
         responseLost:
           "응답이 유실되었습니다. 이 도구가 아직 실행 중일 수 있습니다. 다시 실행하기 전에 스토어 또는 컴퓨터를 확인하세요.",
-        toolFinished: "도구가 완료되었습니다. 컴퓨터에서 출력을 확인하세요.",
+        toolFinished: "도구가 완료되었습니다.",
         setupUnavailable:
           "이 컴퓨터에서 일부 설정 정보를 가져올 수 없습니다. 기존 스타터 행에는 마지막 확인 결과가 표시됩니다. 연결과 Amble 버전을 확인한 다음 다시 확인하세요.",
         scaffoldFailed: "이 스타터를 만들 수 없습니다. 컴퓨터에서 프로젝트 쓰기 권한을 확인하세요.",
@@ -2919,6 +3266,45 @@ export const storePublishToolsToolkitResources = {
         signingSaved: "이 컴퓨터에 저장했습니다.",
         signingFailed: "자격 증명을 저장할 수 없습니다. 형식과 프로젝트 쓰기 권한을 확인하세요.",
         signingUnconfirmed: "저장을 확인할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+        needMacSigning:
+          "서명 인증서는 macOS 키체인에 설치됩니다. Mac에 연결한 다음 다시 확인하세요.",
+        needPlayKey: "설정에서 Google Play 서비스 계정 키를 연결한 다음 다시 확인하세요.",
+        needAppStoreKey: "설정에서 App Store Connect API 키를 연결한 다음 다시 확인하세요.",
+        needSigningRepo: "코드 서명에서 인증서 저장소를 저장한 다음 다시 확인하세요.",
+        needMatchPassword: "코드 서명에서 match 비밀번호를 저장한 다음 다시 확인하세요.",
+        needIdentity:
+          "이 프로젝트에는 아직 번들 ID나 패키지 이름이 없습니다. 설정에서 추가한 다음 다시 확인하세요.",
+        needIdentityNextStep: "설정에서 추가한 다음 다시 확인하세요.",
+        needNewerClient:
+          "이 앱의 식별 정보를 확인하려면 업데이트된 Amble 클라이언트에서 릴리스 도구를 여세요.",
+        needAndroidBundle: "서명된 Android 번들이 아직 없습니다. 게시에서 빌드한 다음 실행하세요.",
+        needIosArtifact: "서명된 .ipa가 아직 없습니다. 게시에서 빌드한 다음 실행하세요.",
+        needCapturesForFraming:
+          "먼저 스크린샷을 캡처한 다음 선택한 스토어용으로 프레임을 씌우세요.",
+        needFramingOutput:
+          "먼저 스크린샷을 캡처하세요. 프레임 작업은 iOS는 fastlane/screenshots, Android는 fastlane/metadata/android를 읽습니다.",
+        needMacForCapture:
+          "iOS 캡처에는 Xcode가 있는 Mac이 필요합니다. Mac에 연결한 다음 다시 확인하세요.",
+        needIosProject:
+          "먼저 Mac에서 네이티브 iOS 프로젝트를 생성한 다음 Xcode에서 UI 테스트 타깃을 추가하세요.",
+        needSnapfile: "스크린샷 준비에서 Snapfile을 만들고 편집한 다음 다시 확인하세요.",
+        needAndroidProject:
+          "먼저 네이티브 Android 프로젝트를 생성하세요(Expo 프로젝트는 npx expo prebuild --platform android). 스토어에는 아무것도 업로드되지 않습니다.",
+        needScreengrabfile:
+          "스크린샷 준비에서 Screengrabfile을 만들고 편집한 다음 디버그 앱과 테스트 APK를 빌드하세요.",
+        needImageMagick:
+          "이 컴퓨터에 ImageMagick을 설치한 다음 다시 확인하세요. Fastlane은 첫 실행 때 기기 프레임을 내려받습니다.",
+        needXcode: "Mac에 Xcode를 설치하고 명령줄 도구를 선택한 다음 다시 확인하세요.",
+        needAndroidDevice:
+          "Android 에뮬레이터를 시작하거나 기기를 연결해 승인한 다음 다시 확인하세요.",
+        needAppleSession:
+          "푸시 인증서에는 이 컴퓨터의 Apple ID 세션이 필요합니다. App Store Connect API 키로는 pem을 인증할 수 없습니다. 먼저 호스트에서 Fastlane으로 로그인하세요.",
+        needProjectForUiTest:
+          "UI 테스트를 만들기 전에 네이티브 iOS 프로젝트를 생성한 다음 Xcode의 공유 UI 테스트 스킴에 추가하세요.",
+        needProjectForInstrumentation:
+          "계측 테스트를 만들기 전에 네이티브 Android 프로젝트를 생성하세요.",
+        consentSaved: "게시에서 이 프로젝트의 구성을 읽을 수 있습니다.",
+        consentStale: "검토한 뒤 구성이 변경되었습니다. 다시 읽으세요.",
       },
       common: {
         back: "뒤로",
@@ -3119,15 +3505,15 @@ export const storePublishToolsToolkitResources = {
       actions: {
         android_supply: {
           label: "上传到 Google Play",
-          hint: "将构建好的包按所选发布状态上传到 Play 轨道。",
+          hint: "按所选发布状态将构建上传到 Play 轨道。",
         },
         ios_deliver: {
           label: "上传到 App Store Connect",
-          hint: "上传 .ipa 及其元数据和截图。",
+          hint: "上传 .ipa 及元数据和屏幕截图，可选择同时提交审核。",
         },
         ios_pilot: {
           label: "分发到 TestFlight",
-          hint: "将构建上传到 TestFlight 供测试人员使用。",
+          hint: "将构建上传到 TestFlight。指定群组会分发给外部测试员，并可能提交 Beta 版审核。",
         },
         ios_latest_testflight_build_number: {
           label: "读取最新的 TestFlight 构建",
@@ -3139,11 +3525,11 @@ export const storePublishToolsToolkitResources = {
         },
         android_validate_credentials: {
           label: "验证 Play 凭据",
-          hint: "在上传前验证 Play 服务账号密钥。",
+          hint: "上传前检查 Play 服务账号 JSON。",
         },
         ios_match: {
           label: "同步代码签名",
-          hint: "从签名仓库同步证书和描述文件。",
+          hint: "从你的签名仓库同步证书和描述文件。",
         },
         ios_sigh: {
           label: "获取描述文件",
@@ -3217,7 +3603,7 @@ export const storePublishToolsToolkitResources = {
         unconfirmedRun: "上一次运行尚未确认。再次运行前，请检查商店或电脑。",
         connectionChanged: "此次运行期间连接发生了变化。再次运行前，请检查商店或电脑。",
         responseLost: "响应已丢失。此工具可能仍在运行。再次运行前，请检查商店或电脑。",
-        toolFinished: "工具已完成。请在电脑上查看其输出。",
+        toolFinished: "工具已完成。",
         setupUnavailable:
           "此电脑上无法获取部分设置信息。现有模板行显示的是上次检查的结果。请检查连接和 Amble 版本，然后重新检查。",
         scaffoldFailed: "无法创建此模板。请在电脑上检查项目写入权限。",
@@ -3227,6 +3613,36 @@ export const storePublishToolsToolkitResources = {
         signingSaved: "已保存在此电脑上。",
         signingFailed: "无法保存凭据。请检查其格式和项目写入权限。",
         signingUnconfirmed: "无法确认是否已保存。请检查连接后重试。",
+        needMacSigning: "签名证书需安装到 macOS 钥匙串。请连接到 Mac，然后重新检查。",
+        needPlayKey: "请在设置中连接 Google Play 服务账号密钥，然后重新检查。",
+        needAppStoreKey: "请在设置中连接 App Store Connect API 密钥，然后重新检查。",
+        needSigningRepo: "请在代码签名中保存证书仓库，然后重新检查。",
+        needMatchPassword: "请在代码签名中保存 match 密码，然后重新检查。",
+        needIdentity: "此项目还没有 Bundle ID 或包名。请在设置中添加，然后重新检查。",
+        needIdentityNextStep: "请在设置中添加，然后重新检查。",
+        needNewerClient: "请在更新后的 Amble 客户端中打开发布工具，以检查此应用的标识。",
+        needAndroidBundle: "此项目还没有已签名的 Android 包。请先在发布中构建，再运行此操作。",
+        needIosArtifact: "此项目还没有已签名的 .ipa。请先在发布中构建，再运行此操作。",
+        needCapturesForFraming: "请先截取屏幕截图，再为所选商店添加边框。",
+        needFramingOutput:
+          "请先截取屏幕截图。添加边框时，iOS 读取 fastlane/screenshots，Android 读取 fastlane/metadata/android。",
+        needMacForCapture: "iOS 截图需要装有 Xcode 的 Mac。请连接到 Mac，然后重新检查。",
+        needIosProject: "请先在 Mac 上生成原生 iOS 项目，再在 Xcode 中添加 UI 测试目标。",
+        needSnapfile: "请在截图准备中创建并编辑 Snapfile，然后重新检查。",
+        needAndroidProject:
+          "请先生成原生 Android 项目（Expo 项目使用 npx expo prebuild --platform android）。此操作不会向商店上传任何内容。",
+        needScreengrabfile: "请在截图准备中创建并编辑 Screengrabfile，然后构建调试版和测试 APK。",
+        needImageMagick:
+          "请在此电脑上安装 ImageMagick，然后重新检查。Fastlane 首次运行时会下载设备边框。",
+        needXcode: "请在 Mac 上安装 Xcode 并选择其命令行工具，然后重新检查。",
+        needAndroidDevice: "请启动 Android 模拟器，或连接并授权设备，然后重新检查。",
+        needAppleSession:
+          "推送证书需要此电脑上的 Apple ID 会话。App Store Connect API 密钥无法授权 pem；请先在主机上用 Fastlane 登录。",
+        needProjectForUiTest:
+          "创建 UI 测试前请先生成原生 iOS 项目，再将其添加到 Xcode 的共享 UI 测试方案。",
+        needProjectForInstrumentation: "创建插桩测试前请先生成原生 Android 项目。",
+        consentSaved: "发布功能可以读取此项目的配置。",
+        consentStale: "配置在你查看后已更改。请重新读取。",
       },
       common: {
         back: "返回",

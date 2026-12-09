@@ -99,6 +99,8 @@ interface ImportSessionSheetProps {
   serverId: string | null;
   cwd?: string | null;
   workspaceId?: string | null;
+  /** Each import gets a fresh workspace instead of joining the one open at its directory. */
+  newWorkspace?: boolean;
   onClose: () => void;
   /** The agent belongs to the workspace the sheet was opened from; open it here. */
   onImportedAgent?: (agentId: string) => void;
@@ -879,6 +881,7 @@ export function ImportSessionSheet({
   serverId,
   cwd,
   workspaceId,
+  newWorkspace = false,
   onClose,
   onImportedAgent,
   onImported,
@@ -1162,16 +1165,28 @@ export function ImportSessionSheet({
         workspaceCwd: cwd,
         workspaceId,
         isScopedListing: scopeCwd !== null,
+        newWorkspace,
       });
       const agent = await client.importAgent({
         providerId: entry.providerId,
         providerHandleId: entry.providerHandleId,
         cwd: entry.cwd,
         ...(target.workspaceId ? { workspaceId: target.workspaceId } : {}),
+        ...(target.newWorkspace ? { newWorkspace: true } : {}),
       });
       return { agent, target, generation: importGeneration, queryRoot: sessionsQueryRoot };
     },
-    [client, cwd, scopeCwd, t, workspaceId, importGeneration, isCurrentImport, sessionsQueryRoot],
+    [
+      client,
+      cwd,
+      scopeCwd,
+      t,
+      workspaceId,
+      newWorkspace,
+      importGeneration,
+      isCurrentImport,
+      sessionsQueryRoot,
+    ],
   );
 
   const importMutation = useMutation({

@@ -90,11 +90,17 @@ old sheet; the preview owner cancels obsolete reads.
   Windows image and file links include Markdown-encoded drive paths (`C:%5C...`), as well
   as ordinary paths and file URIs. These resolve to the same artifact identity and authorized
   preview/download target, including when restored from chat history.
-- `view.tsx` renders every bucket as a grid of tiles with the name underneath. Image
-  artifacts resolve through the host download-token path and render as thumbnails; screenshots
-  open the attachment lightbox, while other files, recordings and non-image documents show a
-  file-type placeholder icon and open `upload-viewer.tsx`. The sheet header already names the
-  surface, so the view renders no second title.
+- `view.tsx` renders each bucket as a heading with its count over plain list rows, on the
+  sheet's own content inset: no card inside the sheet. A row is a 48px preview, the file
+  name, and one line of type, size and time. Image artifacts resolve through the host
+  download-token path and render as thumbnails; screenshots open the attachment lightbox,
+  while other files, recordings and non-image documents show a file-type icon and open
+  `upload-viewer.tsx`. The sheet header already names the surface, so the view renders no
+  second title.
+- `row-details.ts` is pure. It splits a name so a long one is shortened before its
+  extension, and builds the detail line only from what the conversation already carries:
+  no host call. Shared uploads carry no time, generated files no size; missing parts are
+  left out.
 - `download.ts` sends both agent-created tiers through the existing workspace download-token
   API; uploads use the separate `uploadDownload` capability. A refusal never falls back between
   authorities. Provider images saved outside the workspace use the same read target as chat
@@ -107,7 +113,7 @@ old sheet; the preview owner cancels obsolete reads.
   saved to the app cache or an object URL and played with `expo-audio`, so a recording also
   plays over relay. Video previews on updated direct hosts use bounded authorized ranges
   through `local-video-preview`; older hosts retain the HTTP path.
-  `preview-cache.ts` shares one resolved preview per artifact, so a tile and the viewer
+  `preview-cache.ts` shares one resolved preview per artifact, so a row and the viewer
   opened from it, and a reopened sheet, do not download the file again. Entries expire after
   a short window so a rewritten file is not served stale. Spreadsheet bytes remain owned
   by the open viewer and bypass this cache.
@@ -135,7 +141,7 @@ old sheet; the preview owner cancels obsolete reads.
   does the host own it — so a new format is classified once.
   `upload-preview-source.ts` and its `.web.ts` variant fetch the bytes into a cache file or
   an object URL. An image that still fails to decode falls back to the file-type icon instead
-  of an empty tile.
+  of an empty preview.
 - `composer-pill.tsx` owns availability and the sheet, titled "Artifacts" for both user-shared
   and agent-created files. `AgentTracks` mounts it.
 - `file-tab-request.ts` maps artifacts to a main workspace file target through

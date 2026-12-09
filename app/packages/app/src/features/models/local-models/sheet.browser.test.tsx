@@ -91,6 +91,43 @@ test.each([320, 640])("discovery and selection fit at %ipx", async (width) => {
   }
 });
 
+test("models already found come above the download card", async () => {
+  vi.stubGlobal("React", React);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const client = {
+    localModels: vi.fn(async (input: LocalModelCatalogInput) =>
+      response(input.operation === "discover" ? [model("qwen")] : []),
+    ),
+    managedLocalModel: vi.fn(
+      async (): Promise<ManagedLocalModelResult> => ({
+        ollama: "running",
+        installed: false,
+        job: null,
+        models: [],
+      }),
+    ),
+  };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(<LocalModelsSheet serverId="host" client={client} onClose={vi.fn()} />),
+    );
+    await expect.element(page.getByText("1 models found")).toBeVisible();
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-testid="ollama-download"]')).not.toBeNull(),
+    );
+    const found = page.getByText("1 models found").element();
+    const download = document.querySelector('[data-testid="ollama-download"]')!;
+    expect(found.compareDocumentPosition(download)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
 test("Ollama download requires size and license review before the pull request", async () => {
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);

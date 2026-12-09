@@ -35,6 +35,11 @@ const DAEMON_SECRET_ENV_KEYS = [
   "PASEO_PASSWORD",
   "AMBLE_HOST_ACCOUNT_PASSWORD",
   "LYRE_HOST_ACCOUNT_PASSWORD",
+  // A cloud computer's control credential: it can read the computer's decrypted secrets from the
+  // control service, so agents and terminals must not inherit it. Git uses its own capability.
+  "AMBLE_CLOUD_RUNTIME_TOKEN",
+  "LYRE_CLOUD_RUNTIME_TOKEN",
+  "PASEO_CLOUD_RUNTIME_TOKEN",
 ] as const;
 
 const APPIMAGE_RUNTIME_ENV_KEYS = [
@@ -114,6 +119,21 @@ export function stripAppImageRuntimeEnv(
   }
 }
 
+/** Keep Linux launcher metadata in the desktop process that owns it. */
+export function stripLinuxDesktopRuntimeEnv(
+  env: ProcessEnvRecord,
+  options?: { platform?: NodeJS.Platform },
+): void {
+  const platform = options?.platform ?? process.platform;
+  if (platform !== "linux") return;
+
+  if (env.CHROME_DESKTOP === "Paseo.desktop" || env.CHROME_DESKTOP === "paseo-desktop.desktop") {
+    delete env.CHROME_DESKTOP;
+  }
+  delete env.PASEO_DESKTOP_SANDBOX_REASON;
+  stripAppImageRuntimeEnv(env, { platform });
+}
+
 function buildInternalProcessEnv<T extends ProcessEnvRecord>(baseEnv: T): T {
   return { ...baseEnv };
 }
@@ -138,7 +158,7 @@ function buildExternalProcessEnv(
   for (const key of Object.keys(sanitized)) {
     if (blocked.has(canonical(key))) delete sanitized[key];
   }
-  stripAppImageRuntimeEnv(sanitized);
+  stripLinuxDesktopRuntimeEnv(sanitized);
   for (const [key, value] of Object.entries(sanitized)) {
     if (value === undefined) {
       delete sanitized[key];

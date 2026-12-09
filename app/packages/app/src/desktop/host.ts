@@ -9,6 +9,11 @@ import type {
 } from "@getpaseo/protocol/owner-lan";
 import type { Team, TeamBan, TeamInvitation, TeamMember } from "@getpaseo/protocol/team-access";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import type {
+  BrowserProxyEnsureInput,
+  BrowserProxyStatus,
+  BrowserProxyStatusSnapshot,
+} from "@getpaseo/protocol/browser-proxy-status";
 import { Platform } from "react-native";
 import type {
   PreviewLanConfiguration,
@@ -221,6 +226,12 @@ export interface DesktopBrowserNewTabRequestEvent {
   sourceBrowserId: string;
   url: string;
   profileId?: string;
+  /** Middle or Ctrl click. */
+  background?: true;
+  /** A person's click or key press led to this window. */
+  userInitiated?: true;
+  /** The person chose "Open Link in New Tab". */
+  inApp?: true;
 }
 
 export interface DesktopAttachedBrowserRegistration {
@@ -250,16 +261,9 @@ export type DesktopBrowserProxyTarget =
       minimumSecurityMode?: "protected";
     };
 
-export type DesktopBrowserProxyStatus = "idle" | "connecting" | "ready" | "reconnecting" | "error";
+export type DesktopBrowserProxyStatus = BrowserProxyStatus;
 
-export interface DesktopBrowserProxyStatusSnapshot {
-  serverId: string;
-  /** Host session partitions keyed by browser profile slug. */
-  profilePartitions: Record<string, string>;
-  status: DesktopBrowserProxyStatus;
-  error: string | null;
-  socksPort: number | null;
-}
+export type DesktopBrowserProxyStatusSnapshot = BrowserProxyStatusSnapshot;
 
 export interface DesktopBrowserProxyTicketRequestEvent {
   requestId: string;
@@ -330,15 +334,18 @@ export interface DesktopBrowserBridge {
       maskLength: number;
     } | null;
   }) => Promise<{ ok: true } | { ok: false; code: string }>;
+  /** Absent on desktop hosts older than device emulation: only the viewport size changes there. */
+  setDeviceEmulation?: (input: {
+    browserId: string;
+    device: string | null;
+    width: number;
+    height: number;
+    keepMetrics?: boolean;
+  }) => Promise<{ ok: true } | { ok: false; code: string }>;
   focus?: (browserId: string) => Promise<boolean>;
   openDevTools?: (browserId: string) => Promise<unknown>;
   clearProfile?: (legacyBrowserIds: string[], hostServerIds?: string[]) => Promise<void>;
-  ensureHostProxy?: (input: {
-    serverId: string;
-    target: HostTransportSpec;
-    profileSlug?: string;
-    forceReconnect?: boolean;
-  }) => Promise<DesktopBrowserProxyStatusSnapshot>;
+  ensureHostProxy?: (input: BrowserProxyEnsureInput) => Promise<DesktopBrowserProxyStatusSnapshot>;
   updateHostProxyTarget?: (input: { serverId: string; target: HostTransportSpec }) => Promise<void>;
   getHostProxyStatus?: (serverId: string) => Promise<DesktopBrowserProxyStatusSnapshot | null>;
   releaseHostProxy?: (serverId: string) => Promise<void>;
@@ -905,6 +912,13 @@ export interface DesktopHostBridge {
     }>;
     /** Host-owned "disconnect from the web" relay gate; host-local route only. */
     webAccess?(input?: { enabled: boolean }): Promise<{ enabled: boolean }>;
+    browserAccess?(input?: {
+      mode: "all" | "listed";
+      grants: Array<{ kind: "agent" | "workspace"; id: string }>;
+    }): Promise<{
+      mode: "all" | "listed";
+      grants: Array<{ kind: "agent" | "workspace"; id: string }>;
+    }>;
     computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
       enabled: boolean;
       appAllowlist: string[];

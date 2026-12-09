@@ -115,3 +115,21 @@ it.each([1100, 390])(
     expect(document.body.textContent).not.toContain("Add connection");
   },
 );
+
+it("offers no Your shared chats entry: saved shared chats live in Settings > This device", async () => {
+  await page.viewport(390, 900);
+  await act(async () =>
+    root.render(
+      <GestureHandlerRootView>
+        <BottomSheetModalProvider>
+          <AddHostProvider>
+            <WelcomeScreen />
+          </AddHostProvider>
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>,
+    ),
+  );
+  await expect.element(page.getByTestId("welcome-open-settings")).toBeVisible();
+  expect(document.querySelector('[data-testid="welcome-shared-chats"]')).toBeNull();
+  expect(document.body.textContent).not.toContain("Your shared chats");
+});

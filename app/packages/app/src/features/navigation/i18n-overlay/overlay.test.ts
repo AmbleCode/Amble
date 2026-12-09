@@ -54,17 +54,22 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-06 on the merged 0.2.4 tree for en, ja and zh-CN: the served text now also
 // carries the computer-control, Bots and help-center wording from the confinement and known-issue
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
+// Re-pinned 2026-12-07 for all ten locales after comparing the served bundles key by key with
+// main. Every locale removes the same 60 strings (the curated skill marketplace, Workspace tools,
+// failure responsibility and preview feedback screens) and adds the same 29 (search inside file
+// contents and multi-file selection). No remaining string changed.
+// Re-pinned after restoring workspace.menu.workspaceTools and workspace.tools in all ten locales.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
-  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
-  es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
-  fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
-  ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
-  ko: "061e8c57fb5ad590a42a621d386321583ebddd059c04ea41ce673531e34a52d5",
-  "pt-BR": "3f8ca47d6578beebc87aa8c3277fcd8af3f7bea3f150837046fac1a396f5b227",
-  ru: "8976e9c2fb51ca23cdd710755e01797fa9531be28d3b857d701157f12b5c2204",
-  "zh-CN": "3341f5dc6a1daa01d1dffb5a1a66c269f246a353998959e5aaadfce7650afc99",
-  uk: "92f15beea2e7a1bec4367b9239877f70230783ec5f4eda3f1449e690e10ece4a",
+  ar: "cbacd0d19e00682e8dc2ef581637756be1ee2360f6809645c575aa8330ddd7fd",
+  en: "2d90ae5ca5c25e299098d61979d178c560ef38c1f4a95815e976ead1b3c955c3",
+  es: "f87317cacbb8d3ee5189bfa60165b1321807db5910b19479abbd383c2ad6ca7c",
+  fr: "1213bf1878e59155ba10feedc18bebecc54a0227dfe30dfef8e73853bf4b0e04",
+  ja: "2b8605a534d193817bd95366fb463368ef9c4d52f8243a1d83602c799a27419d",
+  ko: "022fe95f96f346baedb4bfb7f40e5c0ecd337a2b75c51fa79f11afc1fc0b93fc",
+  "pt-BR": "07e3f22215ff19dd39972db95aa8134b11046346cb893814939516d1f5a58c69",
+  ru: "1a00355b3149465f82122cde0be5b7dbb08054459cb1c8e78ec90145abe57e1a",
+  "zh-CN": "529d594e01645cad2c794eace9beb8a6708b99aad8f58e61ee9b1a28989ce89f",
+  uk: "00a6aa4ba5c466974dd1133748bb04f923944f36b5069a701586d0f7c0a5748c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -91,9 +96,12 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "voicePreview",
   "appBadge",
+  "desktopKeyBar",
   "shareIn",
   "botsHeadings",
   "replySpeed",
+  "connectionUsage",
+  "modelCatalogue",
   "reactions",
   "computerControl",
   "agentBrowserPreview",
@@ -115,6 +123,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.messages.consentFailed",
   "projectRemovalSchedules",
   "sharedChat",
+  "waiting",
+  "sidebar.sections.waiting",
+  "sendLater",
+  "composer.clientCommands.sendLater",
   "productHelp.developerNoteTitle",
   "productHelp.developerNote",
   "productHelp.sendComments",
@@ -124,6 +136,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "panels.file.filePanels.builtin.apple",
   "panels.file.filePanels.builtin.spreadsheet",
   "panels.file.filePanels.builtin.ebook",
+  // Added with the Files-tab archive reader panel.
+  "panels.file.filePanels.builtin.archive",
 ];
 
 interface Node {

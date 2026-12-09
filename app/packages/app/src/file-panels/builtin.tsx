@@ -1,13 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useWorkspace, useFileUrl, type PluginFilePanelProps } from "@getpaseo/plugin/client";
-import { useCallback, useState } from "react";
+import { useWorkspace, useFileUrl } from "@getpaseo/plugin/client";
+import type { BuiltinFilePanelProps } from "./panels";
+import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
-import { FileReaderPane } from "@/features/file-previews/file-readers";
-import { SpreadsheetFilePane } from "@/features/file-previews/spreadsheet-preview";
+import { FileReaderPane, FileReaderWithSource } from "@/features/file-previews/file-readers";
+import {
+  SpreadsheetFilePane,
+  SpreadsheetWithSource,
+} from "@/features/file-previews/spreadsheet-preview";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
@@ -15,17 +19,17 @@ import { TextFilePanel, type TextFilePreviewProps } from "./source/panel";
 import type { RenderingFilePanel, SourceFilePanel } from "./catalog";
 
 /** Source: the text file panel with no Preview, for text files no other built-in panel claims. */
-function SourcePanel(props: PluginFilePanelProps) {
+function SourcePanel(props: BuiltinFilePanelProps) {
   return <TextFilePanel {...props} />;
 }
 
 /** Markdown: the text file panel with the rendered document as its Preview. */
-function MarkdownPanel(props: PluginFilePanelProps) {
+function MarkdownPanel(props: BuiltinFilePanelProps) {
   return <TextFilePanel {...props} preview={MarkdownPreview} />;
 }
 
 /** HTML: the text file panel with the sandboxed page as its Preview. */
-function HtmlPanel(props: PluginFilePanelProps) {
+function HtmlPanel(props: BuiltinFilePanelProps) {
   return <TextFilePanel {...props} preview={HtmlPreview} />;
 }
 
@@ -62,7 +66,7 @@ function HtmlPreview({ text }: TextFilePreviewProps) {
   );
 }
 
-function ImagePanel({ file }: PluginFilePanelProps) {
+function ImagePanel({ file }: BuiltinFilePanelProps) {
   const url = useFileUrl(file);
   if (url.status === "loading") return <FilePanelLoading />;
   if (url.status === "error") return <FilePanelError message={url.error.message} />;
@@ -70,7 +74,7 @@ function ImagePanel({ file }: PluginFilePanelProps) {
 }
 
 /** PDF: Amble's pane reads and renders the bytes itself; they never enter the source editor. */
-function PdfPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+function PdfPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
   // The pane reads under the workspace directory the session already holds.
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
@@ -78,21 +82,57 @@ function PdfPanel({ params, workspaceId, host }: PluginFilePanelProps) {
   return <PdfFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />;
 }
 
-/** Office, Apple and EPUB readers share the bounded live-file pane and its reader chrome. */
-function DocumentReaderPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+/**
+ * Office, Apple, EPUB and archive readers share the bounded live-file pane and its reader chrome. RTF is
+ * text, so it keeps the source editor beside its Preview.
+ */
+function DocumentReaderPanel(props: BuiltinFilePanelProps) {
+  const { file, params, workspaceId, host } = props;
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
   );
+  if (file.extension === "rtf") return <RtfReaderPanel {...props} />;
   return (
     <FileReaderPane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />
   );
 }
 
-/** Spreadsheets keep their own workbook reader, editing and Preview/Source owners. */
-function SpreadsheetPanel({ params, workspaceId, host }: PluginFilePanelProps) {
+/** RTF: the document reader as Preview and the source editor as Source, both kept mounted. */
+function RtfReaderPanel(props: BuiltinFilePanelProps) {
+  const { params, revision, workspaceId, host } = props;
   const workspaceRoot = useSessionStore(
     (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
   );
+  const source = useMemo(() => <TextFilePanel {...props} />, [props]);
+  return (
+    <FileReaderWithSource
+      serverId={host.id}
+      workspaceRoot={workspaceRoot ?? ""}
+      location={params}
+      navigationRevision={revision}
+      source={source}
+    />
+  );
+}
+
+/** Spreadsheets keep their own workbook reader, editing and Preview/Source owners. */
+function SpreadsheetPanel(props: BuiltinFilePanelProps) {
+  const { file, params, revision, workspaceId, host } = props;
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  if (file.extension === "csv" || file.extension === "tsv") {
+    return (
+      <SpreadsheetWithSource
+        serverId={host.id}
+        workspaceRoot={workspaceRoot ?? ""}
+        location={params}
+        navigationRevision={revision}
+      >
+        <TextFilePanel {...props} />
+      </SpreadsheetWithSource>
+    );
+  }
   return (
     <SpreadsheetFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />
   );
@@ -114,6 +154,7 @@ const components = {
   "builtin:office": DocumentReaderPanel,
   "builtin:apple": DocumentReaderPanel,
   "builtin:ebook": DocumentReaderPanel,
+  "builtin:archive": DocumentReaderPanel,
   "builtin:spreadsheet": SpreadsheetPanel,
   "builtin:source": SourcePanel,
 };
@@ -121,7 +162,7 @@ const components = {
 export function BuiltinFilePanelView({
   panel,
   ...props
-}: PluginFilePanelProps & { panel: RenderingFilePanel | SourceFilePanel }) {
+}: BuiltinFilePanelProps & { panel: RenderingFilePanel | SourceFilePanel }) {
   const Component = components[panel.id];
   return <Component {...props} />;
 }

@@ -5,6 +5,7 @@ import { type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { RenderBrowserAppControls } from "./app-controls";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
+import type { PreviewSizeScope } from "@/desktop/browser/store";
 
 interface BrowserPaneProps {
   previewBridge?: {
@@ -22,6 +23,8 @@ interface BrowserPaneProps {
   expanded?: boolean;
   toolbarActions?: ReactNode;
   renderAppControls?: RenderBrowserAppControls;
+  /** Used by the desktop pane, the only one with a size picker. */
+  previewSize?: PreviewSizeScope;
 }
 
 export function BrowserPane({ browserId }: BrowserPaneProps) {

@@ -105,13 +105,45 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
+    // host that does not advertise the feature.
+    "schedule/create":
+      "COMPAT(scheduleAtReset): client/daemon-client-core.ts assertCadenceSupported",
+    "schedule/update":
+      "COMPAT(scheduleAtReset): client/daemon-client-core.ts assertCadenceSupported",
     // COMPAT(botLiveBrowserHelpCancel): the help row offers Cancel only when the host advertises
     // features.botLiveBrowserHelpCancel (bots/timeline/row.tsx:174), so a 0.2.3 host never
     // receives the newer `cancel` action; the rest of this request is already older syntax.
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
+    // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
+    // advertises features.browserDeviceEmulation, and answers it only when that host asks.
+    "browser.host.register.request":
+      "COMPAT(browserDeviceEmulation): app desktop/browser/automation/handler.ts requires the feature",
+    "browser.automation.execute.response":
+      "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(browserDeviceEmulation): the broker sends a command only to a host that registered it
+    // (browser-tools/broker.ts unsupportedCommandFailure); a 0.2.3 app never registers this one.
+    "browser.automation.execute.request":
+      "COMPAT(browserDeviceEmulation): browser-tools/broker.ts unsupportedCommandFailure",
+    // COMPAT(scheduleAtReset): a peer without the capability never receives an "atReset" schedule.
+    // schedule-session.ts filters the list, checks inspect, and refuses the others before replying.
+    "schedule/create/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/inspect/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/list/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/pause/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/resume/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/run-once/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
+    "schedule/update/response":
+      "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
     // COMPAT(timelineProviderSwitches): session.ts supportsTimelineItem drops provider_switch
     // items for a source without the capability, for both live agent_stream events and
     // fetch_agent_timeline_response pages.
@@ -154,6 +186,7 @@ describe("current -> previous release", () => {
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
     "daemon.clients.list.request",
+    "plugin.trust.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
   ];
@@ -171,9 +204,58 @@ describe("current -> previous release", () => {
     "agent.timeline.rewind",
     "daemon.clients.changed",
     "daemon.clients.list.response",
+    "plugin.trust.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];
+
+  test("the browser messages differ from the previous release only by device emulation", () => {
+    // Drop just the new command: its request and result branches and its name in the registered
+    // command list. Listing a message type above must not hide any other difference in it.
+    const withoutEmulateDevice = (schema: unknown) =>
+      JSON.parse(JSON.stringify(schema), (_key, value) =>
+        Array.isArray(value)
+          ? value.filter(
+              (item) =>
+                item !== "emulate_device" && item?.properties?.command?.const !== "emulate_device",
+            )
+          : value,
+      );
+    const incompatible = [
+      compareMessageUnions(
+        withoutEmulateDevice(currentToLegacy(toInputJsonSchema(SessionInboundMessageSchema))),
+        schemas.inbound,
+      ),
+      compareMessageUnions(
+        withoutEmulateDevice(currentToLegacy(toInputJsonSchema(SessionOutboundMessageSchema))),
+        schemas.outbound,
+      ),
+    ].flatMap((result) => result.incompatible.filter((entry) => entry.type.startsWith("browser.")));
+    expect(incompatible).toEqual([]);
+  });
+
+  test("a schedule message differs from the previous release only by the usage-reset cadence", () => {
+    // Drop just the new cadence branch: every schedule message must then be readable by 0.2.3.
+    const withoutAtReset = (schema: unknown) =>
+      JSON.parse(JSON.stringify(schema), (_key, value) =>
+        Array.isArray(value)
+          ? value.filter((item) => item?.properties?.type?.const !== "atReset")
+          : value,
+      );
+    const incompatible = [
+      compareMessageUnions(
+        withoutAtReset(currentToLegacy(toInputJsonSchema(SessionInboundMessageSchema))),
+        schemas.inbound,
+      ),
+      compareMessageUnions(
+        withoutAtReset(currentToLegacy(toInputJsonSchema(SessionOutboundMessageSchema))),
+        schemas.outbound,
+      ),
+    ].flatMap((result) =>
+      result.incompatible.filter((entry) => entry.type.startsWith("schedule/")),
+    );
+    expect(incompatible).toEqual([]);
+  });
 
   test("requests the current client sends are accepted by the previous host's validators", () => {
     const result = compareMessageUnions(

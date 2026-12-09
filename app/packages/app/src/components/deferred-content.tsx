@@ -10,16 +10,39 @@ type LoadedState =
   | { kind: "failed" };
 
 const pending = new WeakMap<() => Promise<ComponentType>, Promise<ComponentType>>();
+const arrived = new WeakMap<() => Promise<ComponentType>, ComponentType>();
 
 function loadOnce(load: () => Promise<ComponentType>): Promise<ComponentType> {
   const cached = pending.get(load);
   if (cached) return cached;
-  const next = load().catch((error: unknown) => {
-    pending.delete(load);
-    throw error;
-  });
+  const next = load().then(
+    (Component) => {
+      arrived.set(load, Component);
+      return Component;
+    },
+    (error: unknown) => {
+      pending.delete(load);
+      throw error;
+    },
+  );
   pending.set(load, next);
   return next;
+}
+
+/**
+ * Fetches a chunk before anyone opens it, so the screen draws at once when they do.
+ * A failure is left for the screen itself to report and retry.
+ */
+export function preloadDeferredContent(load: () => Promise<ComponentType>): Promise<void> {
+  return loadOnce(load).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
+function initialState(load: () => Promise<ComponentType>): LoadedState {
+  const Component = arrived.get(load);
+  return Component ? { kind: "ready", Component } : { kind: "loading" };
 }
 
 /**
@@ -35,7 +58,7 @@ export function DeferredContent({
   testID?: string;
 }): ReactElement | null {
   const { t } = useTranslation();
-  const [state, setState] = useState<LoadedState>({ kind: "loading" });
+  const [state, setState] = useState<LoadedState>(() => initialState(load));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

@@ -6,23 +6,32 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { FileCheckpoint, FileCheckpointRequest } from "@getpaseo/protocol/file-checkpoints";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import type { FileEditorModel } from "./model";
+import { decodeUtf8 } from "@/utils/decode-utf8";
+
+/** The text on screen, as far as checkpoints need to know it. */
+export interface CheckpointBuffer {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): { status: string; modified: boolean; content: string };
+}
+
+const CONFLICT_MESSAGE =
+  "FILE_CHECKPOINT_CONFLICT: The host file changed. Review the current file before restoring.";
 
 export function FileCheckpointHistory({
   client,
   cwd,
   path,
-  model,
+  buffer,
   refresh,
 }: {
-  client: Pick<DaemonClient, "fileCheckpoint">;
+  client: Pick<DaemonClient, "fileCheckpoint" | "readFile">;
   cwd: string;
   path: string;
-  model: FileEditorModel;
+  buffer: CheckpointBuffer;
   refresh(): void;
 }) {
   const { t } = useTranslation();
-  const snapshot = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const snapshot = useSyncExternalStore(buffer.subscribe, buffer.getSnapshot, buffer.getSnapshot);
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,9 +54,7 @@ export function FileCheckpointHistory({
         if (!active.current) return;
         if (result.status === "error") setError(result.code);
         else if (result.status === "conflict") {
-          setError(
-            "FILE_CHECKPOINT_CONFLICT: The host file changed. Review the current file before restoring.",
-          );
+          setError(CONFLICT_MESSAGE);
           refresh();
         } else if (result.status === "listed") setEntries(result.checkpoints);
         else if (result.status === "read") {
@@ -74,15 +81,31 @@ export function FileCheckpointHistory({
     setExpanded((value) => !value);
     if (!expanded) void request({ action: "list" });
   }, [expanded, request]);
+  // The host's revision of exactly the text on screen; a file that has moved on has none.
+  const shownRevision = useCallback(async () => {
+    if (buffer.getSnapshot().modified) return null;
+    try {
+      const file = await client.readFile(cwd, path);
+      const current = buffer.getSnapshot();
+      if (!active.current || current.modified) return null;
+      if (file.revision && decodeUtf8(file.bytes) === current.content) return file.revision;
+      setError(CONFLICT_MESSAGE);
+      refresh();
+    } catch {
+      if (active.current) setError("FILE_CHECKPOINT_UNAVAILABLE");
+    }
+    return null;
+  }, [buffer, client, cwd, path, refresh]);
   const create = useCallback(() => {
-    const current = model.getSnapshot();
-    if (current.modified || current.version.status !== "ready" || !current.version.revision) return;
-    void request({ action: "create", expectedRevision: current.version.revision });
-  }, [model, request]);
+    void (async () => {
+      const revision = await shownRevision();
+      if (revision) await request({ action: "create", expectedRevision: revision });
+    })();
+  }, [request, shownRevision]);
   const restore = useCallback(async () => {
     if (!selected) return;
-    const current = model.getSnapshot();
-    if (current.modified || current.version.status !== "ready" || !current.version.revision) return;
+    const revision = await shownRevision();
+    if (!revision) return;
     const approved = await confirmDialog({
       title: t("Restore this file?"),
       message: t(
@@ -91,13 +114,13 @@ export function FileCheckpointHistory({
       confirmLabel: t("Restore file"),
       destructive: true,
     });
-    if (!approved || !active.current || model.getSnapshot().modified) return;
+    if (!approved || !active.current || buffer.getSnapshot().modified) return;
     await request({
       action: "restore",
       checkpointId: selected.id,
-      expectedRevision: current.version.revision,
+      expectedRevision: revision,
     });
-  }, [model, request, selected, t]);
+  }, [buffer, request, selected, shownRevision, t]);
   const restorePress = useCallback(() => {
     void restore();
   }, [restore]);
@@ -107,12 +130,7 @@ export function FileCheckpointHistory({
     },
     [request],
   );
-  const canMutate =
-    !busy &&
-    !snapshot.modified &&
-    snapshot.status === "clean" &&
-    snapshot.version.status === "ready" &&
-    !!snapshot.version.revision;
+  const canMutate = !busy && !snapshot.modified && snapshot.status === "clean";
   return (
     <View style={styles.container}>
       <Button variant="outline" size="sm" onPress={toggle} disabled={busy}>

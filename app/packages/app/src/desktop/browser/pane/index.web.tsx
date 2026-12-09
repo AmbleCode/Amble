@@ -2,6 +2,7 @@
 import { createElement, type ReactNode, useCallback, useMemo, useRef } from "react";
 import type { RenderBrowserAppControls } from "./app-controls";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
+import type { PreviewSizeScope } from "@/desktop/browser/store";
 import { useBrowserStore } from "@/desktop/browser/store";
 import {
   getStudioPreviewBridge,
@@ -28,6 +29,8 @@ interface BrowserPaneProps {
   expanded?: boolean;
   toolbarActions?: ReactNode;
   renderAppControls?: RenderBrowserAppControls;
+  /** Used by the desktop pane, the only one with a size picker. */
+  previewSize?: PreviewSizeScope;
 }
 
 // allow-same-origin is required for app cookies/storage; allow-popups (+ escape) lets an OAuth

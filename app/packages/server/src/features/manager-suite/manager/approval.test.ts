@@ -794,7 +794,35 @@ test("bounded adaptation retains human envelope, uses new queue generation, reje
       authority("expand", "coordinator"),
     ),
   ).rejects.toThrow("MANAGER_APPROVAL_REQUIRED");
-  await service.adaptApproved(input, authority("repair", "coordinator"));
+  const catalog = createManagerToolCatalog(
+    {
+      service,
+      assertCallerCurrent: () => undefined,
+      resolveCaller: async (_caller, requestId) => ({
+        managerId,
+        authority: authority(requestId, "coordinator"),
+      }),
+    },
+    "anchor",
+  );
+  const snapshot = vi
+    .spyOn(service, "snapshot")
+    .mockRejectedValueOnce(new ManagerError("MANAGER_REVISION_CONFLICT"));
+  try {
+    const result = await catalog.executeTool("manager_repair_task", {
+      requestId: "repair",
+      adaptation: input,
+    });
+    expect(result.structuredContent).toEqual({
+      status: "accepted",
+      taskId: approved.id,
+      executionGeneration: 1,
+      snapshot: "changed",
+    });
+    expect(snapshot).toHaveBeenCalledOnce();
+  } finally {
+    snapshot.mockRestore();
+  }
   await service.adaptApproved(input, authority("repair", "coordinator"));
   expect(phases).toEqual(["before", "after"]);
   expect(() => service.assertAdaptationMetadataCurrent(issued!, originalTask!)).toThrow(

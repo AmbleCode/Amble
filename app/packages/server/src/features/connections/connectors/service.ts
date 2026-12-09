@@ -9,7 +9,11 @@ import type {
   ConnectorToolSummary,
 } from "@getpaseo/protocol/connectors";
 import type { McpRegistryWrite, McpRegistryWriteResult } from "../../mcp/mcp-servers/index.js";
-import type { McpOauthService, McpOauthStatus } from "../../mcp/mcp-oauth/index.js";
+import type {
+  McpOauthService,
+  McpOauthStartInput,
+  McpOauthStatus,
+} from "../../mcp/mcp-oauth/index.js";
 import { guardedFetch } from "../../mcp/mcp-oauth/index.js";
 import {
   CONNECTORS,
@@ -56,7 +60,8 @@ export interface ConnectorsServiceDeps {
   accounts: ConnectorAccountStore;
   registry: ConnectorsRegistryPort;
   /** Absent when the host cannot sign in to remote servers; OAuth connectors then fail closed. */
-  oauth?: Pick<McpOauthService, "start" | "status" | "disconnect" | "authorizationHeader">;
+  oauth?: Pick<McpOauthService, "start" | "status" | "disconnect" | "authorizationHeader"> &
+    Partial<Pick<McpOauthService, "hasClient">>;
   /** Injected in tests. The default is the ADR-0150 guarded fetch (https, pinned address). */
   fetch?: ConnectorsFetch;
   now?: () => number;
@@ -71,6 +76,10 @@ export interface ConnectorConnectInput {
   key?: string;
   clientId?: string;
   clientSecret?: string;
+  /** A fixed loopback port for the sign-in return address; absent means a free port. */
+  callbackPort?: number;
+  /** Sign in with the client this host kept, instead of a typed one. */
+  reuseClient?: boolean;
 }
 
 export interface ConnectorActionResult {
@@ -98,6 +107,25 @@ function keyHeaderName(definition: ConnectorDefinition): "Authorization" | "x-ap
 
 function headerValue(definition: ConnectorDefinition, key: string): string {
   return definition.apiKey?.header === "x-api-key" ? key : `Bearer ${key}`;
+}
+
+/** What the OAuth service is asked to start; endpoint and scopes come from the catalogue only. */
+function oauthStartInput(
+  name: string,
+  serverUrl: string,
+  scopes: readonly string[],
+  input: ConnectorConnectInput,
+  reuse: boolean,
+): McpOauthStartInput {
+  const start: McpOauthStartInput = { name, serverUrl };
+  if (scopes.length) start.scope = scopes.join(" ");
+  if (input.callbackPort !== undefined) start.callbackPort = input.callbackPort;
+  if (reuse) start.reuseClient = true;
+  if (input.clientId) {
+    start.client = { clientId: input.clientId };
+    if (input.clientSecret) start.client.clientSecret = input.clientSecret;
+  }
+  return start;
 }
 
 /**
@@ -395,27 +423,21 @@ export class ConnectorsService {
   ): Promise<ConnectorActionResult> {
     const oauth = this.deps.oauth;
     if (!oauth) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
-    if (definition.requiresOwnOAuthClient && !input.clientId)
-      throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
     const name = managedServerName(definition.id);
+    const serverUrl = definition.endpoint.url;
+    // A typed client wins; `reuseClient` asks for the one the OAuth service kept.
+    const reuse = !input.clientId && input.reuseClient === true;
+    if (definition.requiresOwnOAuthClient && !input.clientId) {
+      const kept = reuse && (await oauth.hasClient?.(name, serverUrl));
+      if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
+    }
     const previous = await this.deps.accounts.get(definition.id);
+    const clientId = input.clientId ?? (reuse ? previous?.clientId : undefined);
     this.ensureManagedServer(definition, name);
     let status: McpOauthStatus;
     try {
-      status = await oauth.start({
-        name,
-        serverUrl: definition.endpoint.url,
-        ...(definition.scopes.length ? { scope: definition.scopes.join(" ") } : {}),
-        ...(input.clientId
-          ? {
-              client: {
-                clientId: input.clientId,
-                ...(input.clientSecret ? { clientSecret: input.clientSecret } : {}),
-              },
-            }
-          : {}),
-      });
+      status = await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
     } catch (error) {
       if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
       throw error;
@@ -427,6 +449,8 @@ export class ConnectorsService {
       connectedAt: this.now(),
       verified: status.state === "connected",
       managedServerName: name,
+      ...(clientId ? { clientId } : {}),
+      ...(input.callbackPort !== undefined ? { callbackPort: input.callbackPort } : {}),
     };
     await this.deps.accounts.set(record);
     return {
@@ -567,7 +591,14 @@ export class ConnectorsService {
     }
     let state = record.state;
     let verified = record.verified;
+    let clientReusable: boolean | undefined;
     if (record.authKind === "oauth2" && record.managedServerName && this.deps.oauth) {
+      clientReusable = await this.deps.oauth
+        .hasClient?.(
+          record.managedServerName,
+          definition.endpoint.kind === "mcp" ? definition.endpoint.url : undefined,
+        )
+        .catch(() => false);
       const status = await this.deps.oauth
         .status(record.managedServerName)
         .catch(() => ({ state: "failed" as const }));
@@ -583,6 +614,9 @@ export class ConnectorsService {
       verified,
       keySaved: Boolean(record.key),
       managedServer: Boolean(record.managedServerName),
+      ...(record.clientId ? { clientId: record.clientId } : {}),
+      ...(clientReusable !== undefined ? { clientReusable } : {}),
+      ...(record.callbackPort !== undefined ? { callbackPort: record.callbackPort } : {}),
     };
   }
 }

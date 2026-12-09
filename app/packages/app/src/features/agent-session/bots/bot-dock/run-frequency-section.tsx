@@ -40,6 +40,11 @@ function frequencyHint(
   if (model.multiple)
     return t("This chat has more than one schedule. Manage them in Scheduled & activity.");
   if (!model.schedule) return t("Not scheduled. The bot only runs when you send a message.");
+  if (model.usageHold && model.schedule.status !== "paused")
+    return t("{{hold}}. {{cadence}}. Scheduled runs wait until then.", {
+      hold: model.usageHold,
+      cadence: cadenceLabel(model.schedule.cadence),
+    });
   if (model.schedule.status === "paused")
     return t("Paused. {{cadence}}", { cadence: cadenceLabel(model.schedule.cadence) });
   const next = timeLabel(model.schedule.nextRunAt);

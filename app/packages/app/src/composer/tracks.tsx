@@ -1,17 +1,20 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { optionalTrailingFits } from "./track-fit";
+import { optionalTrailingFits, resolveComposerPillCompact } from "./track-fit";
 import {
   MENU_ITEM_HEIGHT,
   MenuRoot,
@@ -43,6 +46,18 @@ import {
 } from "./pill-styles";
 
 /**
+ * What the rail measured around the pills: the width the row may use and the width it currently
+ * takes. A pill reads both instead of asking what device it is on — a phone with a short row and
+ * a desktop pane squeezed beside Explorer are the same problem.
+ */
+interface ComposerTrackFit {
+  viewportWidth: number | null;
+  contentWidth: number | null;
+}
+
+const ComposerTrackFitContext = createContext<ComposerTrackFit | null>(null);
+
+/**
  * The strip of pills where a pane's ambient trackers and plugin actions live.
  *
  * Trackers expose a count and a detail panel; plugin actions expose their own icon and text.
@@ -65,6 +80,7 @@ interface ComposerTrackBarProps {
   trailingMeasure?: ReactNode;
   trailingKey?: string;
   onTrailingVisibilityChange?: (visible: boolean) => void;
+  trackViewportRef?: RefObject<View | null>;
 }
 interface ComposerTrackLayoutProps extends ComposerTrackBarProps {
   themeMeasureKey: string;
@@ -82,6 +98,7 @@ function ComposerTrackLayout({
   trailingMeasure,
   trailingKey = "",
   onTrailingVisibilityChange,
+  trackViewportRef,
   themeMeasureKey,
   gap,
 }: ComposerTrackLayoutProps): ReactElement {
@@ -120,9 +137,14 @@ function ComposerTrackLayout({
     [key],
   );
   const scrollBoundary = useHorizontalScrollBoundary();
+  const fit = useMemo<ComposerTrackFit>(
+    () => ({ viewportWidth: rail, contentWidth: leading }),
+    [leading, rail],
+  );
   return (
     <View style={styles.bar} dataSet={CHAT_COLUMN_RAIL_DATASET} pointerEvents="box-none">
       <View
+        ref={trackViewportRef}
         style={[
           styles.trackViewport,
           // The pinned controls are absolutely positioned, so they add no height of their own.
@@ -147,7 +169,9 @@ function ComposerTrackLayout({
             scrollEventThrottle={16}
           >
             <View style={styles.track} pointerEvents="box-none" onLayout={handleLeadingLayout}>
-              {children}
+              <ComposerTrackFitContext.Provider value={fit}>
+                {children}
+              </ComposerTrackFitContext.Provider>
             </View>
           </Animated.ScrollView>
         </GestureDetector>
@@ -198,6 +222,11 @@ export interface ComposerTrackPillSegment {
   bucket: SidebarStateBucket | null;
   /** Short enough to stay on one line alongside its siblings: "1 failed", "2/7 tasks", "3". */
   text: string;
+  /**
+   * What the segment keeps when the rail is full: its count, with the word dropped — "5". The
+   * mark already carries the state, so the number is all the segment still has to say.
+   */
+  compactText?: string;
 }
 
 export interface ComposerTrackPillProps {
@@ -216,6 +245,11 @@ export interface ComposerTrackPillProps {
   accessibilityLabel?: string;
   /** Keep a compact status readable while neighboring pills give way. */
   preserveLabel?: boolean;
+  /**
+   * Give up segment labels for their counts once the rail's pills no longer fit. The marks stay,
+   * and the accessibility label still spells every state out — only the visible words go.
+   */
+  compactWhenFull?: boolean;
   /** Panel body. Rendered into a popover on wide screens and a sheet on compact ones. */
   children: ReactNode;
   /** Pages a row can open in place of the list (`ComposerTrackRow` `opensPage`). */
@@ -246,6 +280,7 @@ export function ComposerTrackPill({
   testID,
   accessibilityLabel,
   preserveLabel = false,
+  compactWhenFull = false,
   children,
   pages,
 }: ComposerTrackPillProps): ReactElement {
@@ -256,6 +291,7 @@ export function ComposerTrackPill({
         testID={testID}
         accessibilityLabel={accessibilityLabel ?? segments.map((segment) => segment.text).join(" ")}
         preserveLabel={preserveLabel}
+        compactWhenFull={compactWhenFull}
       />
       <MenuSurface
         side="top"
@@ -280,17 +316,57 @@ function ComposerTrackPillTrigger({
   testID,
   accessibilityLabel,
   preserveLabel,
+  compactWhenFull,
 }: {
   segments: readonly ComposerTrackPillSegment[];
   testID: string;
   accessibilityLabel: string;
   preserveLabel: boolean;
+  compactWhenFull: boolean;
 }): ReactElement {
   const { open } = useMenuContext("ComposerTrackPill");
   const accessibilityState = useMemo(() => ({ expanded: open }), [open]);
   // React Native Web does not map `accessibilityState.expanded` to `aria-expanded`, so the web
   // attribute is set by hand — the same workaround header toggles use.
   const ariaExpandedProps = isWeb ? { "aria-expanded": open } : null;
+
+  const fit = useContext(ComposerTrackFitContext);
+  const collapsible =
+    compactWhenFull && segments.some((segment) => segment.compactText !== undefined);
+  const [compact, setCompact] = useState(false);
+  const [ownLayout, setOwnLayout] = useState<{ compact: boolean; width: number } | null>(null);
+  const [fullWidth, setFullWidth] = useState<number | null>(null);
+  const [compactWidth, setCompactWidth] = useState<number | null>(null);
+  // The mode this render used, so `contentWidth` and `ownLayout` are both read in that form.
+  const shouldCompact =
+    collapsible &&
+    resolveComposerPillCompact({
+      viewportWidth: fit?.viewportWidth ?? null,
+      contentWidth: fit?.contentWidth ?? null,
+      ownWidth: ownLayout?.compact === compact ? ownLayout : null,
+      fullWidth,
+      compactWidth,
+      compact,
+    });
+  useEffect(() => {
+    if (shouldCompact !== compact) {
+      setCompact(shouldCompact);
+    }
+  }, [compact, shouldCompact]);
+  const handleOwnLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      setOwnLayout({ compact, width: event.nativeEvent.layout.width });
+    },
+    [compact],
+  );
+  const handleFullLayout = useCallback(
+    (event: LayoutChangeEvent) => setFullWidth(event.nativeEvent.layout.width),
+    [],
+  );
+  const handleCompactLayout = useCallback(
+    (event: LayoutChangeEvent) => setCompactWidth(event.nativeEvent.layout.width),
+    [],
+  );
   const pillStyle = useCallback(
     ({ hovered, pressed, open: isOpen }: MenuTriggerState) => [
       composerPillStyles.body,
@@ -299,35 +375,66 @@ function ComposerTrackPillTrigger({
     ],
     [preserveLabel],
   );
-  const labelStyle = useMemo(
-    () => [composerPillStyles.label, open && composerPillStyles.labelActive],
-    [open],
-  );
 
-  return (
-    <MenuTrigger
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={accessibilityState}
-      {...ariaExpandedProps}
-      style={pillStyle}
-    >
+  const renderSegments = useCallback(
+    (mode: "labelled" | "compact", withTestIDs: boolean, active: boolean) => (
       <View style={styles.segments}>
         {segments.map((segment, index) => (
           <View
             key={segment.bucket ?? "plain"}
             style={styles.segment}
-            testID={`${testID}-segment-${index}`}
+            testID={withTestIDs ? `${testID}-segment-${index}` : undefined}
           >
             <ComposerTrackMark bucket={segment.bucket} />
-            <Text style={labelStyle} numberOfLines={1}>
-              {segment.text}
+            <Text
+              style={
+                active
+                  ? [composerPillStyles.label, composerPillStyles.labelActive]
+                  : composerPillStyles.label
+              }
+              numberOfLines={1}
+            >
+              {mode === "compact" ? (segment.compactText ?? segment.text) : segment.text}
             </Text>
           </View>
         ))}
       </View>
-    </MenuTrigger>
+    ),
+    [segments, testID],
+  );
+
+  return (
+    <>
+      <MenuTrigger
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={accessibilityState}
+        {...ariaExpandedProps}
+        onLayout={handleOwnLayout}
+        style={pillStyle}
+      >
+        {renderSegments(compact ? "compact" : "labelled", true, open)}
+      </MenuTrigger>
+      {collapsible ? (
+        // Off-screen copies of both forms. They never take part in the row's layout, so the
+        // labelled width stays available after the visible pill has dropped its words.
+        <View
+          style={styles.measurePill}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+        >
+          <View style={composerPillStyles.body} onLayout={handleFullLayout}>
+            {renderSegments("labelled", false, false)}
+          </View>
+          <View style={composerPillStyles.body} onLayout={handleCompactLayout}>
+            {renderSegments("compact", false, false)}
+          </View>
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -557,6 +664,15 @@ const styles = StyleSheet.create((theme) => {
     trailing: { position: "absolute", right: 0, flexShrink: 0 },
     queue: { position: "absolute", right: 0, flexShrink: 0 },
     measure: { position: "absolute", right: 0, opacity: 0, flexShrink: 0 },
+    // Two intrinsic copies of one pill, stacked at the row's leading edge. Absolute, so they add
+    // nothing to the content width the decision is made against.
+    measurePill: {
+      position: "absolute",
+      left: 0,
+      top: 0,
+      opacity: 0,
+      alignItems: "flex-start",
+    },
     trailingHeight: { minHeight: COMPOSER_PILL_MIN_HEIGHT },
     preserveLabel: { flexShrink: 0 },
     row: trackRow,

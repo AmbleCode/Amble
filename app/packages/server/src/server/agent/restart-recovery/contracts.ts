@@ -7,6 +7,7 @@ export const RestartRecoverySchema = z.object({
   /** Host-stamped existing dispatch identity; never an authority grant. */
   clientMessageId: z.string().min(1).max(256).optional(),
   principalId: z.string().optional(),
+  routingEntryBlocked: z.boolean().optional(),
   requiresLiveSession: z.boolean().optional(),
 });
 

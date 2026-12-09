@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
 import { DesktopSourceChooser } from "./source-chooser";
 
@@ -19,9 +20,9 @@ export function SourceFixture({ onOpen }: { onOpen(kind: "app" | "screen"): void
   const openApp = useCallback(() => onOpen("app"), [onOpen]);
   const apps = useMemo(
     () => (
-      <Pressable accessibilityRole="button" accessibilityLabel="Open Notes" onPress={openApp}>
+      <PressHighlight accessibilityRole="button" accessibilityLabel="Open Notes" onPress={openApp}>
         <Text style={appLabelStyle}>Notes · Desktop app</Text>
-      </Pressable>
+      </PressHighlight>
     ),
     [openApp],
   );

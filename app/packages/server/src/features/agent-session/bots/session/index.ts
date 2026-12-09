@@ -239,6 +239,22 @@ export interface BotsSessionServices {
 }
 export type BotsSessionFeature = keyof BotsSessionServices;
 
+/**
+ * Adds services without evaluating the base's getters. Object spread would read a live getter such
+ * as `liveBrowserChannel` once at startup (before any desktop browser registers) and freeze it,
+ * leaving `botLiveBrowser` false and every Bot Computer tab uncontrollable.
+ */
+export function extendBotsSessionServices(
+  base: BotsSessionServices,
+  extra: Partial<BotsSessionServices>,
+): BotsSessionServices {
+  const merged = Object.defineProperties({}, Object.getOwnPropertyDescriptors(base));
+  return Object.defineProperties(
+    merged,
+    Object.getOwnPropertyDescriptors(extra),
+  ) as BotsSessionServices;
+}
+
 const PERSON_ACTIONS = new Set(["person_list", "person_save", "person_delete"]);
 const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
