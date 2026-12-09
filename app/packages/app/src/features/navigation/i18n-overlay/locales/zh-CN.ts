@@ -14,6 +14,7 @@ import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
+import { documentToolsResources } from "@/i18n/resources/document-tools";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
@@ -40,6 +41,7 @@ export const zhCNDelta = {
   dangerousCommands: dangerousCommandsResources["zh-CN"],
   credentialPool: credentialPoolResources["zh-CN"],
   heartbeatTiming: heartbeatTimingResources["zh-CN"],
+  documentTools: documentToolsResources["zh-CN"],
   projectRemovalSchedules: projectRemovalSchedulesResources["zh-CN"],
   devices: {
     relayPaidHint: "Premium 及以上。免费版通过本地网络或 Tailscale 连接。",
