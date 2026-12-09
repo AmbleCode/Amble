@@ -16,6 +16,7 @@ const fixture = vi.hoisted(() => ({
         id: "ws-1",
         name: "marketing-site",
         title: null,
+        projectId: "marketing",
         projectDisplayName: "Marketing",
         projectCustomName: null,
       },
@@ -26,6 +27,7 @@ const fixture = vi.hoisted(() => ({
         id: "ws-2",
         name: "admin-dashboard",
         title: null,
+        projectId: "admin",
         projectDisplayName: "Admin",
         projectCustomName: null,
       },
@@ -42,8 +44,8 @@ const fixture = vi.hoisted(() => ({
     selections: [],
     streamSources: [],
     devices: [
-      { id: "phone-1", label: "Alex's phone", scriptName: "preview" },
-      { id: "tablet-1", label: "Family iPad", scriptName: "backend" },
+      { id: "phone-1", label: "Alex's phone", workspaceId: "ws-1", scriptName: "preview" },
+      { id: "tablet-1", label: "Family iPad", workspaceId: "ws-1", scriptName: "backend" },
     ],
   },
 }));
@@ -80,6 +82,7 @@ vi.mock("./share-app", () => ({
     </button>
   ),
 }));
+vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
@@ -126,11 +129,12 @@ afterEach(() => {
 });
 
 test.each([
-  { width: 390, mode: "light", scale: 1 },
+  { width: 320, mode: "light", scale: 1.35 },
   { width: 390, mode: "dark", scale: 1.35 },
+  { width: 820, mode: "light", scale: 1 },
   { width: 1100, mode: "dark", scale: 1 },
 ])(
-  "lists apps and grants on one calm card rail at $width px in $mode at $scale font scale",
+  "groups apps with their grants without overflowing at $width px in $mode at $scale font scale",
   async ({ width, mode, scale }) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     fixture.mode = mode;
@@ -148,56 +152,32 @@ test.each([
       await expect.element(page.getByTestId("remote-app-access-apps")).toBeVisible();
       await expect.element(page.getByTestId("remote-app-access-app-ws-1-preview")).toBeVisible();
 
-      const duplicateTitles = page
-        .getByTestId("remote-app-access-apps")
-        .getByText("preview", { exact: true });
-      expect(duplicateTitles.elements()).toHaveLength(2);
+      for (const heading of ["Admin", "admin-dashboard", "Marketing", "marketing-site"])
+        await expect
+          .element(page.getByRole("heading", { name: heading, exact: true }))
+          .toBeVisible();
+      for (const name of [
+        "Share preview, marketing-site · Marketing",
+        "Share preview, admin-dashboard · Admin",
+        "Refresh apps and devices",
+        "Revoke app access for Alex's phone, preview",
+        "Revoke app access for Family iPad, backend",
+      ])
+        await expect.element(page.getByRole("button", { name })).toBeVisible();
+      // Each grant sits inside its own app's block.
       await expect
-        .element(
-          page
-            .getByTestId("remote-app-access-app-ws-1-preview")
-            .getByText("marketing-site · Marketing"),
-        )
+        .element(page.getByTestId("remote-app-access-app-ws-1-backend").getByText("Family iPad"))
         .toBeVisible();
-      await expect
-        .element(
-          page
-            .getByTestId("remote-app-access-app-ws-2-preview")
-            .getByText("admin-dashboard · Admin"),
-        )
-        .toBeVisible();
-      await expect
-        .element(
-          page.getByRole("button", {
-            name: "Share preview, marketing-site · Marketing",
-          }),
-        )
-        .toBeVisible();
-      await expect
-        .element(
-          page.getByRole("button", {
-            name: "Share preview, admin-dashboard · Admin",
-          }),
-        )
-        .toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Refresh apps and devices" }))
-        .toBeVisible();
-      await expect.element(page.getByText("Devices with app access")).toBeVisible();
-      await expect.element(page.getByText("2 app access grants")).toBeVisible();
 
       expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
-      for (const card of [
-        page.getByTestId("remote-app-access-apps").element(),
-        page.getByTestId("remote-app-access-devices").element(),
-      ]) {
-        expect(card.getBoundingClientRect().width).toBeLessThanOrEqual(720);
-        for (const child of card.querySelectorAll<HTMLElement>(
-          "[data-testid^='remote-app-access-app-']",
-        )) {
-          expect(child.scrollWidth).toBeLessThanOrEqual(child.clientWidth + 1);
-        }
-      }
+      for (const row of container.querySelectorAll<HTMLElement>(
+        "[data-testid^='remote-app-access-app-'], [data-testid^='remote-app-access-device-']",
+      ))
+        expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
+      for (const button of container.querySelectorAll<HTMLElement>("button, [role='button']"))
+        expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+          container.getBoundingClientRect().right + 1,
+        );
       await page.screenshot({
         path: `../../../../../../../output/devices-ui/app-access-${mode}-${width}-${scale}.png`,
         element: container,

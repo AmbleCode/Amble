@@ -171,6 +171,8 @@ export interface ServiceScriptConfig {
   type: "service";
   command: string;
   port?: number; // explicit port override, otherwise auto-assigned
+  /** Explicit marker: true when this service is a previewable app, false when it is not (a backend). */
+  app?: boolean;
 }
 
 export type ScriptConfig = PlainScriptConfig | ServiceScriptConfig;
@@ -496,6 +498,10 @@ export function getScriptConfigs(config: PaseoConfig | null): Map<string, Script
       Number.isFinite(entry.port)
     ) {
       scriptConfig.port = entry.port;
+    }
+    if (isServiceScript(scriptConfig) && entry.app !== undefined) {
+      // A value that is not a boolean fails safe: the service stays shareable, as before the marker.
+      scriptConfig.app = typeof entry.app === "boolean" ? entry.app : true;
     }
 
     result.set(name, scriptConfig);

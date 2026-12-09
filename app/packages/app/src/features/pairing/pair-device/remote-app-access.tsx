@@ -1,38 +1,47 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { RefreshCw } from "lucide-react-native";
-import { StyleSheet } from "react-native-unistyles";
-import { SettingsSection, SettingsRow, SettingsCard } from "@/components/settings";
+import { AppWindow, ArrowUp, Lock, RefreshCw, WifiOff } from "lucide-react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { SettingsSection, SettingsCard } from "@/components/settings";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { mutedIconColorMapping } from "@/components/ui/icon-color";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
+import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
+import { ICON_SIZE } from "@/styles/theme";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { ShareAppButton } from "./share-app";
+import { AppAccessList, OtherAppAccess } from "./app-access-list";
+import { groupAppAccess, type AppAccessState } from "./app-access-model";
 
-type AccessState = Awaited<ReturnType<DaemonClient["getPreviewAccessState"]>>;
-type ShareTarget = AccessState["targets"][number];
+const ThemedAppWindow = withUnistyles(AppWindow);
+const ThemedArrowUp = withUnistyles(ArrowUp);
+const ThemedLock = withUnistyles(Lock);
+const ThemedWifiOff = withUnistyles(WifiOff);
+const ThemedSpinner = withUnistyles(LoadingSpinner);
 
-/** The workspace and project a target belongs to, so duplicate app titles stay distinct. */
-function shareTargetContext(target: ShareTarget, workspace: WorkspaceDescriptor | undefined) {
-  if (!workspace)
-    return target.scriptName === target.title ? target.workspaceId : target.scriptName;
-  const workspaceName = workspace.title?.trim() || workspace.name;
-  const projectName = workspace.projectCustomName?.trim() || workspace.projectDisplayName;
-  const parts = [workspaceName];
-  if (projectName && projectName !== workspaceName) parts.push(projectName);
-  if (target.scriptName && target.scriptName !== target.title) parts.push(target.scriptName);
-  return parts.filter(Boolean).join(" · ");
-}
+type Gate = "offline" | "denied" | "outdated";
 
-function StateRow({ children, testID }: { children: ReactNode; testID?: string }) {
-  return (
-    <View style={styles.stateRow} testID={testID}>
-      {children}
-    </View>
-  );
+const GATES = {
+  offline: {
+    Icon: ThemedWifiOff,
+    message: "This computer is offline. Reconnect to manage its apps.",
+  },
+  denied: { Icon: ThemedLock, message: "Only people with Full Access can manage app access." },
+  outdated: {
+    Icon: ThemedArrowUp,
+    message:
+      "Update this computer to invite app viewers remotely. Existing app grants still apply.",
+  },
+} as const;
+
+/** A connection problem is named before authority, which an offline session cannot know. */
+function resolveGate(connected: boolean, allowed: boolean, supported: boolean): Gate | null {
+  if (!connected) return "offline";
+  if (!allowed) return "denied";
+  return supported ? null : "outdated";
 }
 
 /** Remote app-only grants use this exact host's existing authenticated session. */
@@ -51,7 +60,7 @@ function RemoteAppAccessForHost({ serverId }: { serverId: string }) {
   const supported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.previewAccessManagement === true,
   );
-  const [snapshot, setSnapshot] = useState<AccessState | null>(null);
+  const [snapshot, setSnapshot] = useState<AppAccessState | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -130,12 +139,11 @@ function RemoteAppAccessForHost({ serverId }: { serverId: string }) {
 
   const workspaces = useSessionStore((state) => state.sessions[serverId]?.workspaces);
 
-  let unavailable: string | null = null;
-  if (!connected) unavailable = "This computer is offline. Reconnect to manage its apps.";
-  else if (!allowed) unavailable = "Only people with Full Access can manage app access.";
-  else if (!supported)
-    unavailable =
-      "Update this computer to invite app viewers remotely. Existing app grants still apply.";
+  const groups = useMemo(
+    () => (snapshot ? groupAppAccess(snapshot, workspaces) : null),
+    [snapshot, workspaces],
+  );
+  const gate = resolveGate(connected, allowed, supported);
 
   const refreshButton = (
     <Button
@@ -156,79 +164,28 @@ function RemoteAppAccessForHost({ serverId }: { serverId: string }) {
     <SettingsSection
       title="App access"
       info="Viewer invitations share one app. They do not grant source, agents, terminals or desktop control."
-      trailing={unavailable ? undefined : refreshButton}
+      trailing={gate ? undefined : refreshButton}
       testID="remote-app-access"
     >
-      {unavailable ? (
-        <SettingsCard>
-          <StateRow testID="remote-app-access-unavailable">
-            <Text style={settingsStyles.rowHint}>{unavailable}</Text>
-          </StateRow>
-        </SettingsCard>
+      {gate ? (
+        <GateCard gate={gate} />
       ) : (
         <>
           {error ? (
-            <SettingsCard>
-              <StateRow testID="remote-app-access-error">
-                <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-                  {error}
-                </Text>
-              </StateRow>
-            </SettingsCard>
+            <Alert variant="error" description={error} testID="remote-app-access-error">
+              <Button variant="outline" size="sm" onPress={refresh} disabled={busy || loading}>
+                Try again
+              </Button>
+            </Alert>
           ) : null}
-          {loading && !snapshot ? (
-            <SettingsCard>
-              <StateRow testID="remote-app-access-loading">
-                <Text style={settingsStyles.rowHint}>Loading apps and devices…</Text>
-              </StateRow>
-            </SettingsCard>
-          ) : null}
-          {snapshot ? (
+          {loading && !snapshot ? <LoadingCard /> : null}
+          {groups ? (
             <>
-              <SettingsCard testID="remote-app-access-apps">
-                {snapshot.targets.map((target) => {
-                  const context = shareTargetContext(target, workspaces?.get(target.workspaceId));
-                  return (
-                    <SettingsRow
-                      key={`${target.workspaceId}\u0000${target.scriptName}`}
-                      label={target.title}
-                      hint={context || undefined}
-                      testID={`remote-app-access-app-${target.workspaceId}-${target.scriptName}`}
-                    >
-                      <ShareAppButton
-                        serverId={serverId}
-                        workspaceId={target.workspaceId}
-                        scriptName={target.scriptName}
-                        label="Share"
-                        accessibilityLabel={`Share ${target.title}${context ? `, ${context}` : ""}`}
-                        compact
-                      />
-                    </SettingsRow>
-                  );
-                })}
-                {snapshot.targets.length === 0 ? (
-                  <StateRow testID="remote-app-access-empty-apps">
-                    <Text style={settingsStyles.rowHint}>
-                      No prepared apps are available to share.
-                    </Text>
-                  </StateRow>
-                ) : null}
-              </SettingsCard>
-              <SettingsCard testID="remote-app-access-devices">
-                <SettingsRow
-                  label="Devices with app access"
-                  hint={
-                    snapshot.devices.length === 0
-                      ? "No devices have app access."
-                      : `${snapshot.devices.length} ${
-                          snapshot.devices.length === 1 ? "app access grant" : "app access grants"
-                        }`
-                  }
-                />
-                {snapshot.devices.map((device) => (
-                  <RemoteAppDevice key={device.id} device={device} busy={busy} onRevoke={revoke} />
-                ))}
-              </SettingsCard>
+              <View style={styles.projects} testID="remote-app-access-apps">
+                <AppAccessList serverId={serverId} groups={groups} busy={busy} onRevoke={revoke} />
+                {groups.projects.length === 0 ? <EmptyApps /> : null}
+              </View>
+              <OtherAppAccess devices={groups.otherDevices} busy={busy} onRevoke={revoke} />
             </>
           ) : null}
         </>
@@ -237,35 +194,72 @@ function RemoteAppAccessForHost({ serverId }: { serverId: string }) {
   );
 }
 
-function RemoteAppDevice({
-  device,
-  busy,
-  onRevoke,
-}: {
-  device: AccessState["devices"][number];
-  busy: boolean;
-  onRevoke(id: string, label: string): Promise<void>;
-}) {
-  const revoke = useCallback(() => {
-    void onRevoke(device.id, device.label);
-  }, [device, onRevoke]);
+function GateCard({ gate }: { gate: Gate }) {
+  const { Icon, message } = GATES[gate];
   return (
-    <SettingsRow label={device.label} hint={device.scriptName}>
-      <Button
-        variant="outline"
-        onPress={revoke}
-        disabled={busy}
-        accessibilityLabel={`Revoke app access for ${device.label}`}
-      >
-        Revoke access
-      </Button>
-    </SettingsRow>
+    <SettingsCard>
+      <View style={styles.stateRow} testID="remote-app-access-unavailable">
+        <View aria-hidden>
+          <Icon size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />
+        </View>
+        <Text style={styles.stateText}>{message}</Text>
+      </View>
+    </SettingsCard>
+  );
+}
+
+function LoadingCard() {
+  return (
+    <SettingsCard>
+      <View style={styles.stateRow} testID="remote-app-access-loading">
+        <ThemedSpinner size={ICON_SIZE.sm} uniProps={mutedIconColorMapping} />
+        <Text style={styles.stateText}>Loading apps and devices…</Text>
+      </View>
+    </SettingsCard>
+  );
+}
+
+function EmptyApps() {
+  return (
+    <SettingsCard>
+      <View style={styles.emptyState} testID="remote-app-access-empty-apps">
+        <View aria-hidden>
+          <ThemedAppWindow size={ICON_SIZE.lg} uniProps={mutedIconColorMapping} />
+        </View>
+        <Text style={settingsStyles.rowTitle}>No apps to share yet</Text>
+        <Text style={styles.emptyHint}>
+          Apps appear here once a workspace on this computer has one prepared for viewing.
+        </Text>
+      </View>
+    </SettingsCard>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  projects: { gap: theme.spacing[3] },
   stateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[4],
+  },
+  stateText: {
+    flex: 1,
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+  },
+  emptyState: {
+    alignItems: "center",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[8],
+  },
+  emptyHint: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
   },
 }));

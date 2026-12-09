@@ -31,7 +31,11 @@ import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { classifyShareFailure } from "./share-failure";
 import { PairingLinkQr } from "./invitation-qr";
-import { resolveWorkspaceShareTarget, type ShareAppTarget } from "./share-target";
+import {
+  hasShareableService,
+  resolveWorkspaceShareTarget,
+  type ShareAppTarget,
+} from "./share-target";
 import { ViewerAppMenu } from "./viewer-app-menu";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { useAgentWorkflowTarget } from "@/features/agent-session/agent-workflow-navigation";
@@ -51,7 +55,7 @@ interface ShareAppProps {
   scriptName?: string;
   /** Only the active workspace's composition registers an agent review target. */
   agentWorkflowActive?: boolean;
-  /** A compact trailing row action: the share glyph and label, sized for a settings row. */
+  /** A quiet trailing row action: the share glyph and label with no border, for list rows. */
   compact?: boolean;
   /** Overrides the visible label as the control's accessible name, such as "Share Preview". */
   accessibilityLabel?: string;
@@ -312,6 +316,12 @@ export function useShareAppSheet({
       state.sessions[boundServerId]?.serverInfo?.permissions?.includes("workspace.write") === true,
   );
   const canShare = canShareApp;
+  // Gates only the offer to start sharing, never `canShare`: a dropped connection or a stopped
+  // script must not close a sheet that holds a freshly created invitation.
+  const hasServiceScript = useSessionStore((state) =>
+    hasShareableService(state.sessions[boundServerId]?.workspaces?.get(workspaceId)?.scripts),
+  );
+  const hasApp = hostConnected && hasServiceScript;
   const localBuilds = useSessionStore(
     (state) => state.sessions[boundServerId]?.serverInfo?.features?.localPublish === true,
   );
@@ -491,7 +501,7 @@ export function useShareAppSheet({
     const preparation = shareAppPreparation({
       active: agentWorkflowActive && mountedRef.current && scopeKeyRef.current === scopeKey,
       connected: hostConnected,
-      appSharingAllowed: canShareApp,
+      appSharingAllowed: canShareApp && hasApp,
       projectOnly: false,
       inFlight: inFlightGenerationRef.current !== null || busy,
       open,
@@ -501,12 +511,12 @@ export function useShareAppSheet({
     if (preparation === "already-open") return true;
     openSheet();
     return true;
-  }, [agentWorkflowActive, hostConnected, canShareApp, busy, open, scopeKey, openSheet]);
+  }, [agentWorkflowActive, hostConnected, canShareApp, hasApp, busy, open, scopeKey, openSheet]);
   useShareWorkflowTarget({
     serverId: boundServerId,
     workspaceId,
     active: agentWorkflowActive,
-    appSharingAllowed: canShareApp,
+    appSharingAllowed: canShareApp && hasApp,
     connected: hostConnected,
     busy,
     openReview: prepareAppReview,
@@ -747,6 +757,7 @@ export function useShareAppSheet({
 
   return {
     canShare,
+    hasApp,
     canSelect,
     openSheet,
     menu: (
@@ -1245,32 +1256,37 @@ export function ShareAppButton({
   if (!share.canShare) {
     return null;
   }
+  // A caller naming a script took it from the host's own app list; a workspace-wide button
+  // appears only when that workspace has an app. The sheet stays mounted either way.
+  const offered = scriptName !== undefined || share.hasApp;
   return (
     <>
-      <DropdownMenu compactMode={isWeb ? "popover" : "sheet"}>
-        <DropdownMenuTrigger
-          accessibilityRole="button"
-          accessibilityLabel={accessibilityLabel ?? label}
-          testID="workspace-share-app-button"
-          style={triggerStyle}
-        >
-          <ThemedShare2 size={compact ? 16 : 14} uniProps={mutedIconMapping} />
-          <Text style={compact ? styles.rowTriggerText : styles.triggerText}>{label}</Text>
-          {compact ? null : <ThemedChevronDown size={14} uniProps={mutedIconMapping} />}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          width={320}
-          fullWidth={compactForm}
-          scrollable
-          sheetTitle={t("phoneAudit.share.titleApp")}
-        >
-          <ViewerAppMenu
-            serverId={serverId}
-            workspaceId={workspaceId}
-            onInvite={share.canShare ? share.openSheet : undefined}
-          />
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {offered ? (
+        <DropdownMenu compactMode={isWeb ? "popover" : "sheet"}>
+          <DropdownMenuTrigger
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel ?? label}
+            testID="workspace-share-app-button"
+            style={triggerStyle}
+          >
+            <ThemedShare2 size={compact ? 16 : 14} uniProps={mutedIconMapping} />
+            <Text style={compact ? styles.rowTriggerText : styles.triggerText}>{label}</Text>
+            {compact ? null : <ThemedChevronDown size={14} uniProps={mutedIconMapping} />}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            width={320}
+            fullWidth={compactForm}
+            scrollable
+            sheetTitle={t("phoneAudit.share.titleApp")}
+          >
+            <ViewerAppMenu
+              serverId={serverId}
+              workspaceId={workspaceId}
+              onInvite={share.canShare ? share.openSheet : undefined}
+            />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
       {share.sheet}
     </>
   );
@@ -1328,9 +1344,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[1],
     minHeight: CONTROL_HEIGHTS.md,
     paddingHorizontal: theme.spacing[3],
-    borderRadius: theme.borderRadius.base,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.borderAccent,
+    borderRadius: theme.borderRadius.full,
     backgroundColor: "transparent",
     flexShrink: 0,
   },

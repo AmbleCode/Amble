@@ -1261,7 +1261,8 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  const openShareApp = isMobile && shareApp.canShare ? shareApp.openSheet : undefined;
+  const openShareApp =
+    isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
   const openDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(true), []);
   const closeDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(false), []);
   const dependencyAlertsHeader = useMemo(
