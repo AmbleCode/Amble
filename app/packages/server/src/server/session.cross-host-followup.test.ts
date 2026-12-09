@@ -22,6 +22,8 @@ function fixture() {
     resolveAgentIdentifier: async () => ({ ok: true, agentId: "worker" }),
     admitLockedHostPrompt: vi.fn(),
     assertRemoteMessageAllowed: async () => {},
+    // The fixture sender is this computer's owner, so saved routing modes are not blocked.
+    isRoutingEntryOwner: () => true,
     remoteTurnRunOptions: () => ({}),
     // No Manager host is composed here, so ordinary sends need no Manager admission.
     managerHostContext: () => ({ delivery: { requestSignal: signal } }),

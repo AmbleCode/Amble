@@ -92,6 +92,8 @@ function createSendRequestSession(
     resolveAgentIdentifier: async () => ({ ok: true, agentId: "manager-1" }),
     admitLockedHostPrompt: vi.fn(),
     assertRemoteMessageAllowed: async () => {},
+    // Only this computer's own local owner may use saved routing modes; a paired device may not.
+    isRoutingEntryOwner: () => !options.isRemote && (options.principalId ?? "owner") === "owner",
     assertAgentProviderAllowed: vi.fn(),
     remoteTurnRunOptions: () =>
       options.isRemote
@@ -623,6 +625,8 @@ describe("Session Manager prompt admission", () => {
       }),
       admitLockedHostPrompt: vi.fn(),
       assertRemoteMessageAllowed: async () => {},
+      // The fixture sender is this computer's owner, so saved routing modes are not blocked.
+      isRoutingEntryOwner: () => true,
       remoteTurnRunOptions: () => ({}),
       remoteProviderInitializationAdmission: () => undefined,
       prepareAgentMessage: vi.fn(async () => {}),
