@@ -46,6 +46,11 @@ const LASTING_ACTION = /always|session|remember|persist|forever|project|user/i;
 const RESERVED_PREFIXES = ["paseo.", "lyre."];
 /** Documented for agents to set on their own helpers; scheduling information only. */
 const AGENT_WRITABLE_LABELS = new Set(["lyre.dispatch.ownership"]);
+/** Labels an agent may set on its helper only to a value that gives the helper no more freedom. */
+const AGENT_TIGHTENING_VALUES = new Map([
+  ["lyre.keys.autofailover", new Set(["false"])],
+  ["lyre.limits.policy", new Set(["ask", "wait"])],
+]);
 
 /** Labels that say who started whom. The lineage switches rely on them. */
 function isLineageLabel(key: string): boolean {
@@ -56,10 +61,10 @@ function isLineageLabel(key: string): boolean {
   );
 }
 
-function isInternalLabel(key: string): boolean {
-  return (
-    RESERVED_PREFIXES.some((prefix) => key.startsWith(prefix)) && !AGENT_WRITABLE_LABELS.has(key)
-  );
+function isInternalLabel(key: string, value: string): boolean {
+  if (!RESERVED_PREFIXES.some((prefix) => key.startsWith(prefix))) return false;
+  if (AGENT_WRITABLE_LABELS.has(key)) return false;
+  return !AGENT_TIGHTENING_VALUES.get(key)?.has(String(value).trim().toLowerCase());
 }
 
 export interface CrossHostRequestInput {
@@ -88,7 +93,9 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     const internal = on("protectInternalLabels");
     const refused = Object.keys(labels).filter((raw) => {
       const key = raw.trim().toLowerCase();
-      return (internal && isInternalLabel(key)) || (lineage && isLineageLabel(key));
+      return (
+        (internal && isInternalLabel(key, labels[raw] ?? "")) || (lineage && isLineageLabel(key))
+      );
     });
     if (refused.length > 0)
       throw new PaseoToolInputError(
@@ -108,7 +115,11 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
 
   async function canSeeRequestsOf(agent: { id: string; labels?: Labels }): Promise<boolean> {
     if (!on("approveOwnAgentsOnly")) return true;
-    return policy.isDescendant({ agentId: agent.id, labels: agent.labels, lookupLabels });
+    return policy.isDescendant({
+      agentId: agent.id,
+      labels: agent.labels,
+      lookupLabels,
+    });
   }
 
   /** Whether the caller already acts without asking, so nothing is beyond its freedom. */
@@ -116,7 +127,10 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     const caller = agentManager.getAgent(callerAgentId!);
     if (!caller) return false;
     try {
-      await policy.assertWithinCeiling({ agentId: caller.id, modeId: BEYOND_ANY_CEILING });
+      await policy.assertWithinCeiling({
+        agentId: caller.id,
+        modeId: BEYOND_ANY_CEILING,
+      });
       return true;
     } catch (error) {
       if (error instanceof PaseoToolInputError) return false;
@@ -227,7 +241,12 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     }
     const remote = await lookupLabels({ serverId, agentId });
     if (!remote) return false;
-    return policy.isDescendant({ agentId, serverId, labels: remote, lookupLabels });
+    return policy.isDescendant({
+      agentId,
+      serverId,
+      labels: remote,
+      lookupLabels,
+    });
   }
 
   /**
@@ -254,7 +273,10 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
         caller.currentModeId &&
         !(await callerIsUnattended());
       return inherit
-        ? { ...request, settings: { ...request.settings, modeId: caller.currentModeId! } }
+        ? {
+            ...request,
+            settings: { ...request.settings, modeId: caller.currentModeId! },
+          }
         : request;
     }
     if (request.operation !== "respond" || !on("approveOwnAgentsOnly")) return request;

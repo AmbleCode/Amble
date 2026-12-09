@@ -81,7 +81,11 @@ class Session implements AgentSession {
       ...request,
     };
     this.pending.set(full.id, full);
-    this.emit({ type: "permission_requested", provider: this.provider, request: full });
+    this.emit({
+      type: "permission_requested",
+      provider: this.provider,
+      request: full,
+    });
   }
   getPendingPermissions() {
     return Array.from(this.pending.values());
@@ -97,7 +101,12 @@ class Session implements AgentSession {
     });
   }
   async getRuntimeInfo() {
-    return { provider: this.provider, sessionId: this.id, model: null, modeId: this.currentModeId };
+    return {
+      provider: this.provider,
+      sessionId: this.id,
+      model: null,
+      modeId: this.currentModeId,
+    };
   }
   async getAvailableModes() {
     return MODES[this.provider] ?? [];
@@ -118,7 +127,10 @@ class Session implements AgentSession {
 }
 
 const MODES: Record<string, Array<{ id: string; label: string }>> = {
-  claude: ["plan", "default", "acceptEdits", "bypassPermissions"].map((id) => ({ id, label: id })),
+  claude: ["plan", "default", "acceptEdits", "bypassPermissions"].map((id) => ({
+    id,
+    label: id,
+  })),
   pi: [],
 };
 
@@ -155,8 +167,15 @@ async function createHarness() {
   const workdir = await mkdtemp(join(tmpdir(), "agent-protections-gate-"));
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
   const clients = { claude: new Client("claude"), pi: new Client("pi") };
-  const agentManager = new AgentManager({ clients, registry: agentStorage, logger });
-  const snapshots = new ProviderSnapshotManager({ logger, extraClients: clients });
+  const agentManager = new AgentManager({
+    clients,
+    registry: agentStorage,
+    logger,
+  });
+  const snapshots = new ProviderSnapshotManager({
+    logger,
+    extraClients: clients,
+  });
   const providers = createProviderSnapshotManagerStub();
   providers.listRegisteredProviderIds.mockReturnValue(Object.keys(clients));
   providers.hasProvider.mockImplementation((provider) => provider in clients);
@@ -182,7 +201,10 @@ async function createHarness() {
     });
 
   const remote = {
-    findWorkspace: vi.fn(async () => ({ id: "wks_mac", workspaceDirectory: "/Users/me/app" })),
+    findWorkspace: vi.fn(async () => ({
+      id: "wks_mac",
+      workspaceDirectory: "/Users/me/app",
+    })),
     createAgent: vi.fn(async (input: { config: { modeId?: string } }) => ({
       id: "mac-helper",
       provider: "claude",
@@ -197,7 +219,10 @@ async function createHarness() {
     ),
   };
   const hosts: ToolHosts = {
-    directory: async () => ({ self: { serverId: HERE, label: "Here" }, hosts: [] }),
+    directory: async () => ({
+      self: { serverId: HERE, label: "Here" },
+      hosts: [],
+    }),
     use: (_serverId, action) => action(remote as never),
   };
   const bridge = {
@@ -227,7 +252,9 @@ async function createHarness() {
         ...Object.fromEntries(off.map((key) => [key, false])),
       }),
       finishSubscriptions: () =>
-        ({ register: async () => ({ accept: () => {}, reject: async () => {} }) }) as never,
+        ({
+          register: async () => ({ accept: () => {}, reject: async () => {} }),
+        }) as never,
       ensureWorkspaceForCreate: async () => "wks_created",
       logger,
     });
@@ -241,7 +268,17 @@ async function createHarness() {
     }
   };
 
-  return { workdir, clients, agentManager, spawn, catalog, remote, bridge, refused, providers };
+  return {
+    workdir,
+    clients,
+    agentManager,
+    spawn,
+    catalog,
+    remote,
+    bridge,
+    refused,
+    providers,
+  };
 }
 
 const onMac = (settings?: Record<string, unknown>, labels?: Record<string, string>) => ({
@@ -329,7 +366,10 @@ describe("limitHelperFreedom", () => {
     h.providers.listModes.mockResolvedValue([
       { id: "read-only", label: "Read only", permissionTier: "planning" },
     ]);
-    const call = crossHostCreate({ provider: "claude", settings: { modeId: "read-only" } });
+    const call = crossHostCreate({
+      provider: "claude",
+      settings: { modeId: "read-only" },
+    });
     expect(await h.refused(h.catalog(caller.id).executeTool("cross_host_agent", call))).toBe(true);
     expect(h.providers.listModes).not.toHaveBeenCalled();
     expect(h.bridge.requestAgent).not.toHaveBeenCalled();
@@ -338,7 +378,11 @@ describe("limitHelperFreedom", () => {
   it("refuses an unnamed mode on another provider, and can be turned off", async () => {
     const h = await createHarness();
     const caller = await h.spawn("default");
-    const args = { provider: "pi/model", title: "Helper", initialPrompt: "Look" };
+    const args = {
+      provider: "pi/model",
+      title: "Helper",
+      initialPrompt: "Look",
+    };
     expect(await h.refused(h.catalog(caller.id).executeTool("create_agent", args))).toBe(true);
     const off = h.catalog(caller.id, ["limitHelperFreedom"]);
     expect(await h.refused(off.executeTool("create_agent", args))).toBe(false);
@@ -387,7 +431,10 @@ describe("manageOwnAgentsOnly", () => {
     expect(await h.refused(tools.executeTool("set_agent_mode", tighten))).toBe(true);
     expect(
       await h.refused(
-        tools.executeTool("switch_agent_account", { agentId: stranger.id, provider: "pi" }),
+        tools.executeTool("switch_agent_account", {
+          agentId: stranger.id,
+          provider: "pi",
+        }),
       ),
     ).toBe(true);
 
@@ -552,7 +599,10 @@ describe("approveOwnAgentsOnly", () => {
     const caller = await h.spawn("default");
     h.remote.fetchAgent.mockResolvedValue({
       agent: {
-        labels: { [PARENT_AGENT_ID_LABEL]: caller.id, [PARENT_SERVER_ID_LABEL]: HERE },
+        labels: {
+          [PARENT_AGENT_ID_LABEL]: caller.id,
+          [PARENT_SERVER_ID_LABEL]: HERE,
+        },
       },
     });
     expect(
@@ -635,6 +685,18 @@ describe("protectInternalLabels", () => {
         }),
       ),
     ).toBe(false);
+  });
+
+  it("lets a caller only tighten the key-switch and limit labels on its helper", async () => {
+    const h = await createHarness();
+    const caller = await h.spawn("default");
+    const tools = h.catalog(caller.id);
+    const set = (labels: Record<string, string>) =>
+      h.refused(tools.executeTool("update_agent", { agentId: caller.id, labels }));
+    expect(await set({ "lyre.keys.autoFailover": "false" })).toBe(false);
+    expect(await set({ "lyre.limits.policy": "ask" })).toBe(false);
+    expect(await set({ "lyre.keys.autoFailover": "true" })).toBe(true);
+    expect(await set({ "lyre.limits.policy": "switch" })).toBe(true);
   });
 
   it("keeps who-started-whom labels closed while a lineage protection is on", async () => {

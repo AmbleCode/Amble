@@ -32,7 +32,12 @@ function attempt(
   existing = true,
 ) {
   return () =>
-    assertAgentModeChangeAllowed({ requestedModeId: requested, caller, target, existing });
+    assertAgentModeChangeAllowed({
+      requestedModeId: requested,
+      caller,
+      target,
+      existing,
+    });
 }
 
 describe("agent mode escalation guard", () => {
@@ -142,7 +147,10 @@ describe("declared dangerous permission tier", () => {
   it("does not raise what a caller in that mode may hand out", () => {
     const caller = { provider: "plugin-provider", currentModeId: "auto" };
     expect(callerCeiling({ ...caller, modes })).toBe(
-      callerCeiling({ ...caller, modes: [{ id: "auto", colorTier: "moderate" }] }),
+      callerCeiling({
+        ...caller,
+        modes: [{ id: "auto", colorTier: "moderate" }],
+      }),
     );
   });
 });
@@ -187,7 +195,9 @@ describe("the same mode id on another provider", () => {
   it("is ranked by its tier, not refused for the shared name", () => {
     expect(create("plan", state("plan", "opencode"))).not.toThrow();
     expect(create("default", state("default"), [{ id: "default" }])).not.toThrow();
-    expect(create("auto", state("auto"), [{ id: "auto", permissionTier: "moderate" }])).not.toThrow();
+    expect(
+      create("auto", state("auto"), [{ id: "auto", permissionTier: "moderate" }]),
+    ).not.toThrow();
   });
 
   it("is still refused when the other provider's mode is looser or unrecognised", () => {
@@ -217,8 +227,12 @@ describe("declared permission tier on a requested mode", () => {
   });
 
   it("never loosens an id that already ranks lower, or the unattended flag", () => {
-    expect(requestedTier("bypassPermissions", [{ id: "bypassPermissions", permissionTier: "safe" }])).toBe(1);
-    expect(requestedTier("careful", [{ id: "careful", permissionTier: "safe", isUnattended: true }])).toBe(1);
+    expect(
+      requestedTier("bypassPermissions", [{ id: "bypassPermissions", permissionTier: "safe" }]),
+    ).toBe(1);
+    expect(
+      requestedTier("careful", [{ id: "careful", permissionTier: "safe", isUnattended: true }]),
+    ).toBe(1);
   });
 
   it("does not raise what a caller may hand out", () => {

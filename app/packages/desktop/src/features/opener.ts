@@ -30,7 +30,8 @@ export function createExternalUrlOpener(owner: ExternalUrlOwner) {
       const externalUrl = asExternalUrl(url);
       // A form submission or a non-web pop-up is refused rather than opened inside the app.
       // Mail links open only through `open`, which the app calls itself.
-      if (externalUrl && externalUrl.protocol !== "mailto:" && !postBody) void owner.open(externalUrl.href).catch(onError);
+      if (externalUrl && externalUrl.protocol !== "mailto:" && !postBody)
+        void owner.open(externalUrl.href).catch(onError);
       return { action: "deny" };
     },
   };
