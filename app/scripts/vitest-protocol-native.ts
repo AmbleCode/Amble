@@ -184,7 +184,6 @@ export const protocolValidationNativeFiles = [
   "bot-specialists.js",
   "bot-tracking.js",
   "bot-workflows.js",
-  "bots-compat-aliases.js",
   "limit-policy.js",
   "speech-synthesize.js",
   "speech/rpc-schemas.js",
