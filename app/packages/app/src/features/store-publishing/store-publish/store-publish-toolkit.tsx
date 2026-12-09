@@ -195,6 +195,7 @@ function effectiveRisk(
   }
   if (action.id === "ios.pilot")
     return Array.isArray(options.groups) && options.groups.length ? "irreversible" : "reversible";
+  if (action.id === "ios.deliver" && options.submitForReview) return "irreversible";
   return action.risk ?? "reversible";
 }
 
@@ -249,7 +250,7 @@ const ACTIONS: readonly PublishAction[] = [
     platform: "android",
     group: "Upload",
     label: "Upload to Google Play",
-    hint: "Uploads the built bundle to a Play track with the chosen release status.",
+    hint: "Uploads the build to a Play track with the chosen release status.",
     parameters: ["track", "releaseStatus", "changelog"],
     requiredParameters: ["track", "releaseStatus"],
   },
@@ -258,7 +259,7 @@ const ACTIONS: readonly PublishAction[] = [
     platform: "ios",
     group: "Upload",
     label: "Upload to App Store Connect",
-    hint: "Uploads the .ipa with its metadata and screenshots.",
+    hint: "Uploads the .ipa with metadata and screenshots, optionally submitting for review.",
     parameters: [
       "submitForReview",
       "automaticRelease",
@@ -275,7 +276,7 @@ const ACTIONS: readonly PublishAction[] = [
     platform: "ios",
     group: "TestFlight",
     label: "Distribute to TestFlight",
-    hint: "Uploads the build to TestFlight for testers.",
+    hint: "Uploads the build to TestFlight. Groups distribute to external testers and may submit Beta App Review.",
     parameters: ["changelog", "groups"],
     requiredParameters: [],
   },
@@ -302,7 +303,7 @@ const ACTIONS: readonly PublishAction[] = [
     platform: "android",
     group: "Quality checks",
     label: "Validate Play credentials",
-    hint: "Verifies the Play service-account key before an upload.",
+    hint: "Checks the Play service-account JSON before an upload.",
     parameters: [],
     requiredParameters: [],
   },
@@ -311,7 +312,7 @@ const ACTIONS: readonly PublishAction[] = [
     platform: "ios",
     group: "Code signing",
     label: "Sync code signing",
-    hint: "Syncs certificates and profiles from your signing repository.",
+    hint: "Syncs certificates and provisioning profiles from your signing repository.",
     parameters: [],
     requiredParameters: [],
   },
@@ -1849,7 +1850,44 @@ function ActionOutcome({
   );
 }
 
+/** The irreversible-run question, shown in the row whose Run asked it. */
+function ActionConfirmation({
+  title,
+  description,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  description: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+}): ReactElement {
+  const tk = useToolkitText();
+  // Focusing Cancel brings the whole question into view in a scrolled sheet.
+  useEffect(() => {
+    (globalThis as { document?: Document }).document
+      ?.querySelector<HTMLElement>('[data-testid="store-publish-action-cancel"]')
+      ?.focus();
+  }, []);
+  return (
+    <Alert
+      variant="warning"
+      title={title}
+      description={description}
+      testID="store-publish-action-warning"
+    >
+      <Button variant="outline" size="sm" onPress={onCancel} testID="store-publish-action-cancel">
+        {tk("common.cancel")}
+      </Button>
+      <Button variant="default" size="sm" onPress={onConfirm} testID="store-publish-action-confirm">
+        {tk("irreversible.confirmUpload")}
+      </Button>
+    </Alert>
+  );
+}
+
 const ActionRow = memo(function ActionRow({
+  children,
   action,
   awaitingResponse,
   platform,
@@ -1869,6 +1907,8 @@ const ActionRow = memo(function ActionRow({
   onOptionChange,
   onRecheck,
 }: {
+  /** The confirmation for this row, when its Run is waiting on one. */
+  children: ReactElement | null;
   action: PublishAction;
   awaitingResponse: boolean;
   platform: StorePlatform;
@@ -1946,11 +1986,12 @@ const ActionRow = memo(function ActionRow({
           {running ? tk("common.running") : tk("common.run")}
         </Button>
       </View>
+      {children}
       {action.unmet ? (
         <View style={styles.requirement}>
           <StatusBadge variant="muted" label={tk("action.notReady")} />
           <Text style={styles.requirementText} testID={`store-publish-unmet-${action.id}`}>
-            {action.unmet}
+            {localizeToolMessage(action.unmet, tk)}
           </Text>
         </View>
       ) : null}
@@ -2065,7 +2106,9 @@ const ScaffoldRow = memo(function ScaffoldRow({
           {item.exists ? tk("scaffold.present") : tk("scaffold.preview")}
         </Button>
       </View>
-      {item.unmet ? <Text style={styles.rowHint}>{item.unmet}</Text> : null}
+      {item.unmet ? (
+        <Text style={styles.rowHint}>{localizeToolMessage(item.unmet, tk)}</Text>
+      ) : null}
       {!item.content && !item.exists ? (
         <Text style={styles.rowHint}>{tk("scaffold.updateAmble")}</Text>
       ) : null}
@@ -2504,41 +2547,9 @@ function ScopedReleaseToolsPage({
               {t("storePublish.consent.action")}
             </Button>
             {state.consentMessage ? (
-              <Text style={styles.status}>{state.consentMessage}</Text>
+              <Text style={styles.status}>{localizeToolMessage(state.consentMessage, tk)}</Text>
             ) : null}
           </View>
-        ) : null}
-        {pending ? (
-          <Alert
-            variant="warning"
-            title={tk("irreversible.confirmTitle", {
-              label: actionText(tk, pending.action, "label"),
-            })}
-            description={irreversibleDescription(
-              pending.action,
-              pending.parameters.track ?? "internal",
-              pending.parameters.releaseStatus ?? "draft",
-              tk,
-            )}
-            testID="store-publish-action-warning"
-          >
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={cancelPending}
-              testID="store-publish-action-cancel"
-            >
-              {tk("common.cancel")}
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onPress={confirmPending}
-              testID="store-publish-action-confirm"
-            >
-              {tk("irreversible.confirmUpload")}
-            </Button>
-          </Alert>
         ) : null}
         <View style={styles.toolsLayout}>
           {showNav ? (
@@ -2626,7 +2637,23 @@ function ScopedReleaseToolsPage({
                     onToggleOptions={toggleOptions}
                     onOptionChange={handleOptionChange}
                     onRecheck={handleRecheck}
-                  />
+                  >
+                    {pending?.action.id === action.id ? (
+                      <ActionConfirmation
+                        title={tk("irreversible.confirmTitle", {
+                          label: actionText(tk, pending.action, "label"),
+                        })}
+                        description={irreversibleDescription(
+                          pending.action,
+                          pending.parameters.track ?? "internal",
+                          pending.parameters.releaseStatus ?? "draft",
+                          tk,
+                        )}
+                        onCancel={cancelPending}
+                        onConfirm={confirmPending}
+                      />
+                    ) : null}
+                  </ActionRow>
                 );
               })}
               {groupActions.length === 0 && !showScaffolds ? (
