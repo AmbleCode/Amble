@@ -11,6 +11,11 @@ vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) 
       label: "owner",
       offer: invitation.offer,
     }),
+    enrollWithAccount: async ({ offer }: { offer: { serverId: string } }) => ({
+      serverId: offer.serverId,
+      label: "owner",
+      offer,
+    }),
   }),
 }));
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
@@ -32,6 +37,7 @@ import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 import { defaultHostAppearance } from "@/hosts/appearance";
+import { hostDisplayName } from "@/hosts/host-display-name";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { isAgentArchiving, setAgentArchiving } from "@/hooks/use-archive-agent";
@@ -5967,5 +5973,43 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
     await store.removeHost("srv_rotated");
     expect(resetHosts).toEqual(["srv_rotated", "srv_rotated"]);
+  });
+});
+
+describe("a computer added from the signed-in account", () => {
+  const offer = {
+    serverId: "srv_account",
+    daemonPublicKeyB64: "A".repeat(43) + "=",
+    relayEndpoint: "relay.example.test:443",
+    relayUseTls: true,
+  };
+
+  it("is saved under the name the account lists it by, not as an unknown computer", async () => {
+    const store = createPairingStore();
+
+    const saved = await store.enrollAccountHost({
+      offer,
+      accessToken: "token",
+      hostname: "office-pc.local",
+      platform: "windows",
+    });
+
+    expect(hostDisplayName(saved)).toBe("Office PC");
+    expect(saved).toMatchObject({ hostname: "office-pc.local", platform: "windows" });
+  });
+
+  it("keeps its known name when admitted again without one", async () => {
+    const store = createPairingStore();
+    await store.enrollAccountHost({
+      offer,
+      accessToken: "token",
+      hostname: "office-pc.local",
+      platform: "windows",
+    });
+
+    const saved = await store.enrollAccountHost({ offer, accessToken: "token" });
+
+    expect(hostDisplayName(saved)).toBe("Office PC");
+    expect(saved.platform).toBe("windows");
   });
 });

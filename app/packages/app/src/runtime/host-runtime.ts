@@ -2325,6 +2325,22 @@ export function hasConfiguredLocalDaemonOverride(): boolean {
   return readConfiguredLocalDaemonOverride() !== null;
 }
 
+type ListedComputer = Pick<HostProfile, "hostname" | "platform">;
+
+/**
+ * An admitted computer may not be reachable yet, so the name and platform the account lists it
+ * by are what show until it is. Admission without them keeps what this device already knew.
+ */
+function admittedDisplayMetadata(
+  listed: ListedComputer | undefined,
+  previous: HostProfile | undefined,
+): ListedComputer {
+  return {
+    hostname: listed?.hostname?.trim() || previous?.hostname || null,
+    platform: listed?.platform ?? previous?.platform ?? null,
+  };
+}
+
 function isPlaceholderServerId(serverId: string): boolean {
   return serverId.startsWith("local:");
 }
@@ -3081,6 +3097,9 @@ export class HostRuntimeStore {
     offer: OwnerConnectionOffer;
     accessToken: string;
     isCurrent?(): boolean;
+    /** Display-only, as the account directory lists this computer. */
+    hostname?: string | null;
+    platform?: HostPlatform | null;
   }): Promise<HostProfile> {
     const scope = captureAccountSessionScope();
     const generation = getAccountPairingGeneration();
@@ -3118,6 +3137,7 @@ export class HostRuntimeStore {
           undefined,
           true,
           current,
+          input,
         );
         if (!current()) throw new Error("ACCOUNT_AUTH_REQUIRED");
         return adopted;
@@ -3276,6 +3296,7 @@ export class HostRuntimeStore {
     label?: string,
     accountPaired = false,
     admissionCurrent?: () => boolean,
+    computer?: ListedComputer,
   ): Promise<HostProfile> {
     if (admissionCurrent && !admissionCurrent()) throw new Error("ACCOUNT_AUTH_REQUIRED");
     this.ownerAuthorityRevisions.set(
@@ -3290,6 +3311,7 @@ export class HostRuntimeStore {
       // A user-set host name survives re-pairing; enrollment labels only apply when
       // the host is new. Enrollment labels identify the client principal, not the computer.
       label: previous?.label ?? label ?? serverId,
+      ...admittedDisplayMetadata(computer, previous),
       appearance: previous?.appearance ?? defaultHostAppearance(),
       lifecycle: previous?.lifecycle ?? {},
       createdAt: previous?.createdAt ?? now,
@@ -4847,11 +4869,7 @@ export function useHostConfirmation(): {
 export interface HostMutations {
   beginLinkPairing: () => LinkPairing;
   enrollHost: (input: HostEnrollmentInput) => Promise<HostProfile>;
-  enrollAccountHost: (input: {
-    offer: OwnerConnectionOffer;
-    accessToken: string;
-    isCurrent?(): boolean;
-  }) => Promise<HostProfile>;
+  enrollAccountHost: HostRuntimeStore["enrollAccountHost"];
   upsertDirectConnection: (input: {
     serverId: string;
     endpoint: string;
