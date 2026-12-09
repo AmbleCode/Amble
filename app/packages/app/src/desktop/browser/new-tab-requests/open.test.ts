@@ -45,7 +45,9 @@ function panes() {
   return collectAllPanes(useWorkspaceLayoutStore.getState().layoutByWorkspace[WORKSPACE]!.root);
 }
 
-function openSource(input: Parameters<ReturnType<typeof useBrowserStore.getState>["createBrowser"]>[0]) {
+function openSource(
+  input: Parameters<ReturnType<typeof useBrowserStore.getState>["createBrowser"]>[0],
+) {
   const browserId = useBrowserStore.getState().createBrowser(input);
   useWorkspaceLayoutStore.getState().openTab({
     workspaceKey: WORKSPACE,

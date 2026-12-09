@@ -670,7 +670,8 @@ export const enRestored = {
       },
       serviceUrls: {
         label: "Opening links",
-        description: "Where running scripts' URLs, and links that open a new window in an Amble browser tab, go",
+        description:
+          "Where running scripts' URLs, and links that open a new window in an Amble browser tab, go",
       },
       terminalScrollback: {
         error: "Enter a whole number of lines from {{min}} to {{max}}.",
@@ -1474,7 +1475,8 @@ export const arRestored = {
       },
       serviceUrls: {
         label: "فتح الروابط",
-        description: "مكان فتح عناوين URL للبرامج النصية الجارية والروابط التي تفتح نافذة جديدة من علامة تبويب متصفح Amble",
+        description:
+          "مكان فتح عناوين URL للبرامج النصية الجارية والروابط التي تفتح نافذة جديدة من علامة تبويب متصفح Amble",
       },
       terminalScrollback: {
         error: "أدخل عددًا صحيحًا من الأسطر من {{min}} إلى {{max}}.",
@@ -2298,7 +2300,8 @@ export const esRestored = {
       },
       serviceUrls: {
         label: "Abrir enlaces",
-        description: "Dónde se abren las URL de scripts en ejecución y los enlaces que abren una ventana nueva desde una pestaña del navegador de Amble",
+        description:
+          "Dónde se abren las URL de scripts en ejecución y los enlaces que abren una ventana nueva desde una pestaña del navegador de Amble",
       },
       terminalScrollback: {
         error: "Introduce un número entero de líneas entre {{min}} y {{max}}.",
@@ -3130,7 +3133,8 @@ export const frRestored = {
       },
       serviceUrls: {
         label: "Ouverture des liens",
-        description: "Où ouvrir les URL des scripts en cours et les liens qui ouvrent une nouvelle fenêtre depuis un onglet du navigateur Amble",
+        description:
+          "Où ouvrir les URL des scripts en cours et les liens qui ouvrent une nouvelle fenêtre depuis un onglet du navigateur Amble",
       },
       terminalScrollback: {
         error: "Saisissez un nombre entier de lignes de {{min}} à {{max}}.",
@@ -3956,7 +3960,8 @@ export const jaRestored = {
       },
       serviceUrls: {
         label: "リンクを開く場所",
-        description: "実行中のスクリプトの URL と、Amble のブラウザータブで新しいウィンドウを開くリンクの表示先",
+        description:
+          "実行中のスクリプトの URL と、Amble のブラウザータブで新しいウィンドウを開くリンクの表示先",
       },
       terminalScrollback: {
         error: "行数を {{min}}〜{{max}} の整数で入力してください。",
@@ -5592,7 +5597,8 @@ export const ptBRRestored = {
       },
       serviceUrls: {
         label: "Abertura de links",
-        description: "Onde abrir URLs de scripts em execução e links que abrem uma nova janela em uma aba do navegador do Amble",
+        description:
+          "Onde abrir URLs de scripts em execução e links que abrem uma nova janela em uma aba do navegador do Amble",
       },
       terminalScrollback: {
         error: "Insira um número inteiro de linhas de {{min}} a {{max}}.",
@@ -6413,7 +6419,8 @@ export const ruRestored = {
       },
       serviceUrls: {
         label: "Открытие ссылок",
-        description: "Где открывать URL запущенных скриптов и ссылки, открывающие новое окно из вкладки браузера Amble",
+        description:
+          "Где открывать URL запущенных скриптов и ссылки, открывающие новое окно из вкладки браузера Amble",
       },
       terminalScrollback: {
         error: "Введите целое число строк от {{min}} до {{max}}.",

@@ -1420,15 +1420,12 @@ a89baa0910e77ff0f809b0f7324549ced31f786fa3ab4cf8c5e4f753057f78d8  app/packages/a
 11d33d391d6e4df7983c9099c9b3beb0feb8407f3cfca1180571ced902bedb8f  app/packages/app/src/composer/agent-controls/live-settings.browser.test.tsx
 887655e93f321350d710b78fd67a1881b4d289b9dd7b8da47a1f834deb09e692  app/packages/app/src/composer/agent-controls/mode-control.browser.test.tsx
 c7c903c9c69aa62fa350fbef7c9dd76ed171cfa0e37260745dc96ba99bdc14ef  app/packages/app/src/composer/agent-controls/mode-control.tsx
-0a40b5e37ab3d22d5c234b45a2f6a0740b2b0e1626d281301453510aec6cced9  app/packages/app/src/composer/agent-controls/mode.test.ts
-3b3a8b43c935763f4d853219281dad72b813b372b9e31757eac636bf420e5394  app/packages/app/src/composer/agent-controls/mode.ts
 35463eb7a7176d60cd4a6423c316881b988c29d4f9a4ef4217c35a26775ccae5  app/packages/app/src/composer/agent-controls/model-loading.test.ts
 43c41ac3eadc07637f64e08f91a2361f6c7114311e9520c24493eba9c4327317  app/packages/app/src/composer/agent-controls/model-loading.ts
 ed5ce3ee092d21e94743207faa42b77081ee57f3b91426ea1a19a77872d077b5  app/packages/app/src/composer/agent-controls/plugin-toolbar-slot.tsx
 9c5311e9cf2056b924bfefd1974daed5d7fd1850be2a6b08f4e96c000d24fa40  app/packages/app/src/composer/agent-controls/sheet-bridge.tsx
 848d20547ee6b4cbea3ecc1ac2a578b042c4753314f8cf0c93493cb712e7b860  app/packages/app/src/composer/agent-controls/sheet-control-layout.test.ts
 abfa75bfd560c3a3100bca6a1fd4eac57c1d8214e06b961692700b5a1da71da8  app/packages/app/src/composer/agent-controls/sheet-control-layout.ts
-5175f75bfbff486e69a407f301777f709d168e70edfeefb57d98ed0872fa329a  app/packages/app/src/composer/agent-controls/sheet-home.tsx
 02af56038862c37862303beb9d951fac350777bafbb1efc84d7f9fe07fcdd7cb  app/packages/app/src/composer/agent-controls/utils.test.ts
 9096152c23d769abcad52115f288f624c8f1a38084e48f7f3f5fcadfeb912eb9  app/packages/app/src/composer/agent-mutations.ts
 0c73226d1a28f89aea58ee8e1878f202eb2c3d30984e2e57e4833f741793e8da  app/packages/app/src/composer/attachments/drop.test.ts
@@ -4428,8 +4425,6 @@ bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/s
 1f72f8303f586f4b5b2eabb803ff64f3b3e275522a6476e255e1f175d911e74c  app/packages/server/src/server/agent/chat-search/index.test.ts
 91cfc73d22ef9e66339f0180e2fbec155a0794568c1cefebd0b784d23358dbf7  app/packages/server/src/server/agent/chat-search/index.ts
 057dc43372da11ce50d3f422e2a7bb7b416ea6c14483e8b4105dea785e3a983c  app/packages/server/src/server/agent/create-agent-lifecycle-dispatch.test.ts
-26cd76d91c9b7cecdcfc0a9b9103b3ae0eb7e325de3ed90dea93f701b2469fce  app/packages/server/src/server/agent/create-agent-mode.test.ts
-3f28292760de6a60a56d0c2544a5cbc6008e4891268bd12a561c4215a1d194c5  app/packages/server/src/server/agent/create-agent-mode.ts
 88f6b404a52a6d000ef67f9efd0ec4063ae58f9bde5996b91ad7ed9021c1ba40  app/packages/server/src/server/agent/create-agent/intent.test.ts
 3b78b2f46c86563b208f282c9f5005d2754f55ed61010ebfd84617274a2ebf31  app/packages/server/src/server/agent/create-agent/intent.ts
 0f0819cbdfb5a53ba5ba53f2a926993252955dc59f9c950ceab43c69ed8275be  app/packages/server/src/server/agent/dictation-debug.ts
@@ -5586,8 +5581,6 @@ de045fa9e14118a28fada7822a42ab8befc668bd0ddf32c16fba07f01db06ce9  app/plugin-exa
 0a74762784772f732f0db4f49beae26cc86b1978a418cb22cc1bea4a277916e1  app/plugin-examples/worktrunk/paseo-plugin.json
 4caf7cb6be61d070e3e62bfb6102165322789f00d1499a056fa5869cdb7ccce3  app/plugins/antigravity-provider/icon.svg
 6a11696fd698f8c2cfede97b5adf8c59c97af1d79343c46d78593b376bbedaec  app/plugins/antigravity-provider/index.server.ts
-17e47406a9ca571b1426b02afc9507ffdbd01105b950745c32ff829985ff0dc4  app/plugins/antigravity-provider/server/provider.test.ts
-723f103f1cb884cdd8593dd2e7bb7dd2d2145ed7a4810936113c5442e153d105  app/plugins/antigravity-provider/server/provider.ts
 4c9933f39a2c807e21d21f14b00511f619229aba8db9376b33c04ff26f2fb8cb  app/plugins/antigravity-provider/server/usage.test.ts
 208322e200c19e1263bc6cd1d798539d2d7da9278892608b280b79fd0373da82  app/plugins/antigravity-provider/server/usage.ts
 fc3207827c0c6736e16037500c5a5d747ac80de8546e4e9e445a801cbfb97990  app/plugins/claude-usage-source/icon.svg
@@ -5642,7 +5635,6 @@ e63392c0c20da5f1bc374e1897980f07e28c67d68a6aec5a5de659542c3de4df  app/plugins/gr
 8fb4e1d3d1981f561e7fb90c8695f93c1459ef12fc5514e90085b733af78710f  app/plugins/hermes-provider/paseo-plugin.json
 334a6b805940901cd20ae21f2da3eecd6baad1ace711cc04da3f5cde36476cd4  app/plugins/hermes-provider/server/legacy-modes.test.ts
 d987a85fd4ca22c3bab5c7c3809965e6051706a0b4139eabf2e25f78f1c98e6e  app/plugins/hermes-provider/server/legacy-modes.ts
-bb8c5f9d5a5c5df58102c6c98036341b5bf87eb8d96ceb0d6e97cbeed878ac68  app/plugins/hermes-provider/server/provider.ts
 075a6650bd0f7dcee0650a48440e855d50dff5cd9d6aeec099bada10244b4608  app/plugins/hermes-provider/server/terminal-command.test.ts
 dacfe90acfa9dc1851e27a037aa4c12354fcf32b01e7f70b837d08301ee3b967  app/plugins/hoplite-provider/icon.svg
 17b0db3f40bf203aefa733f6b85b0f3df040ca7107af4a3d4fa5b23114fd7b3b  app/plugins/hoplite-provider/index.server.ts
@@ -5663,7 +5655,6 @@ d78ebb178e1ee1167823499af0f068f3c556b7d31c10b1fa2d0a966c88a5615a  app/plugins/mi
 08f0a20e330d49bed4e5b38104ba52245fd01d8b81e08c08844b72676248da18  app/plugins/minimax-usage-source/shared/input.ts
 3af771d86c7701fa2b3148155f18dbad3cbde0e6b07eb5774b11df5ff907a4e9  app/plugins/muse-provider/icon.svg
 ab2dfc3943544487fc2e5222bec16d8f6e4796431f99c913954517d620545c43  app/plugins/muse-provider/index.server.ts
-1999cab712ef124eb1a8fd0aacee9709241ecd1e47b18c0e65202e3747f59977  app/plugins/muse-provider/server/catalog.ts
 eb8ff22188fc0cbf567c08cc0f379ab2d0299996619100c4e096f567b034fd03  app/plugins/muse-provider/server/children.ts
 a2f1697d44a1ef4b8eb2f1fc2ef1caf8f198482207509d54c6f2fbbc10f7a2f7  app/plugins/muse-provider/server/commands.ts
 24e433c9e33773abdda14e7780c6f260d8c909b343dcc77eaedadc2c50c15bac  app/plugins/muse-provider/server/connection.ts
