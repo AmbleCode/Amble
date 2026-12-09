@@ -1143,16 +1143,20 @@ const styles = StyleSheet.create((theme) => ({
   },
   // The nav block caps at half the sidebar; a long item list scrolls inside the
   // cap instead of crowding the workspace list off a short screen.
+  // Navigation gives up height first, down to one row; only then does the workspace list.
   navScroll: {
     flexGrow: 0,
-    flexShrink: 1,
+    flexShrink: 1000,
+    minHeight: 32,
     maxHeight: "50%",
   },
   // A short window shrinks the navigation block, not the workspace list: keep room for the
   // list's heading, one project and one workspace.
   workspaceRoom: {
-    flex: 1,
-    minHeight: 136,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 136,
+    minHeight: 0,
   },
   mobileNavRowsGroup: {
     paddingTop: theme.spacing[2],
