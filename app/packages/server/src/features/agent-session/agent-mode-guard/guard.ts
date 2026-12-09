@@ -124,9 +124,25 @@ export function callerCeiling(caller: GuardModeState): number {
   return caller.currentModeId ? (tier(caller.currentModeId, caller.modes, "restrictive") ?? 3) : 3;
 }
 
-/** The tier a stored ceiling number encodes for a given requested mode (null/unknown => 0). */
+const DECLARED_TIERS = new Map([
+  ["dangerous", 1],
+  ["moderate", 2],
+  ["safe", 3],
+  ["planning", 4],
+]);
+
+/**
+ * The tier a stored ceiling number encodes for a given requested mode (null/unknown => 0). A
+ * provider's declared `permissionTier` classifies a mode nothing else recognises; beside another
+ * signal the loosest one wins. It never raises what a caller may hand out (see `callerCeiling`).
+ */
 export function requestedTier(modeId: string, modes: readonly GuardMode[] | undefined): number {
-  return tier(modeId, modes, "permissive") ?? 0;
+  const known = tier(modeId, modes, "permissive");
+  const declared = DECLARED_TIERS.get(
+    modes?.find((mode) => mode.id === modeId)?.permissionTier ?? "",
+  );
+  if (declared === undefined) return known ?? 0;
+  return known === null ? declared : Math.min(known, declared);
 }
 
 function withinCaller(
@@ -135,9 +151,9 @@ function withinCaller(
   target: Pick<GuardModeState, "provider">,
   caller: GuardModeState,
 ): boolean {
-  if (caller.currentModeId && requestedModeId === caller.currentModeId) {
-    return caller.provider === target.provider;
-  }
+  // The caller's own mode may always be copied to its own provider. On another provider the same
+  // id is a different mode, ranked like any other; an unrecognised one ranks 0 and is refused.
+  if (requestedModeId === caller.currentModeId && caller.provider === target.provider) return true;
   return requested >= callerCeiling(caller);
 }
 
@@ -203,14 +219,32 @@ export function modeStateOfAgent(agent: {
     featureValues?: Readonly<Record<string, unknown>> | undefined;
     providerOptions?: Readonly<Record<string, unknown>> | undefined;
   };
+  /** Provider defaults merged with the agent's own options: what it is running with. */
+  effectiveOptions?: Readonly<Record<string, unknown>> | undefined;
   availableModes?: readonly GuardMode[] | undefined;
 }): GuardModeState {
+  const currentModeId = agent.currentModeId ?? agent.config?.modeId ?? null;
   return {
     provider: agent.provider,
-    currentModeId: agent.currentModeId ?? agent.config?.modeId ?? null,
+    currentModeId,
     modes: agent.availableModes,
-    featureValues: agent.config?.featureValues,
+    featureValues: withAutoAccept(agent, currentModeId),
   };
+}
+
+/**
+ * Auto-accept now lives in the agent's options. It counts there as it did as a feature value,
+ * except in a planning or read-only mode, which keeps its own ceiling.
+ */
+function withAutoAccept(
+  agent: Parameters<typeof modeStateOfAgent>[0],
+  currentModeId: string | null,
+): Readonly<Record<string, unknown>> | undefined {
+  const options = agent.effectiveOptions ?? agent.config?.providerOptions;
+  if (!featureIsOn(options?.auto_accept)) return agent.config?.featureValues;
+  if (currentModeId && tier(currentModeId, agent.availableModes, "restrictive") === 4)
+    return agent.config?.featureValues;
+  return { ...agent.config?.featureValues, auto_accept: true };
 }
 
 /** A resolver for the live agents a guard check may need. */

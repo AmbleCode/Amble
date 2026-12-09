@@ -17,7 +17,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
     const parent = await ctx.client.createAgent({
       provider: "claude",
       cwd: root,
-      modeId: "bypassPermissions",
+      modeId: "auto",
       title: "Attended parent",
     });
     await mcp.connect(
@@ -132,6 +132,7 @@ test("constrained callers create Antigravity agents only within their mode ceili
     await mcp.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        { requestInit: { headers: { Authorization: ctx.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
     return async (modeId: string, extraArgs: Record<string, unknown> = {}) => {
@@ -257,6 +258,7 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     await mcp1.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${ctx1.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        { requestInit: { headers: { Authorization: ctx1.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
     const created = await mcp1.callTool({
@@ -282,6 +284,7 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     await mcp2.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${ctx2.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        { requestInit: { headers: { Authorization: ctx2.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
 

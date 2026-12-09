@@ -246,6 +246,11 @@ async function createHarness(
           availableModes: input.availableModes ?? customModes[input.provider],
         }),
   );
+  providerStub.listModes.mockImplementation(async (input) =>
+    realSnapshots.hasProvider(input.provider)
+      ? realSnapshots.listModes({ ...input, wait: true })
+      : (customModes[input.provider] ?? []),
+  );
   providerStub.resolveCreateConfig.mockImplementation((input) =>
     realSnapshots.hasProvider(input.provider)
       ? realSnapshots.resolveCreateConfig(input)
