@@ -65,9 +65,12 @@ import { mergeResources } from "./merge";
 // and covers links that open a new window, the access-token error names what will not work, the
 // Play and App Store tool hints were reworded, and the tool-finished message is shorter. The
 // one removal, serviceConnections.hints.remoteSignIn, moved to serviceConnections.remoteSignIn.
+// Re-pinned 2026-12-09 (recorded decision, not a waiver): en changed because chatHistory.open now reads
+// "Open chat history attachment" (lengthened on purpose with the e2e green-up). The setup-row rewording
+// from #114 was reverted in every base locale, so fr and the others keep their earlier pins.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "b24c69dc67e089714a718a00d86f33a19b56992e86bb90aff49c9f8d7285251a",
-  en: "2e3404cb6a1e26e6ce681811a497fae283144734f041de22c3a3cfeea10f5f31",
+  en: "c41c0891bb9171d831097de6d01f308c5c304d97e22e8644791699c111f31b6e",
   es: "5a755663bdb4def7e4d432c65b3166e9fc957f3a44878d46274e10632a94a251",
   fr: "f3ccd5a60eb91dcd6e41d699b14ca41a1d2f332d87ed462cebfaa3bcbb27653a",
   ja: "3ddc21a0b97bdb6777361354e141158f236caa451a1c1509b43553c23518b50b",
@@ -187,6 +190,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublishTools.toolkit.messages.needProjectForInstrumentation",
   "storePublishTools.toolkit.messages.consentSaved",
   "storePublishTools.toolkit.messages.consentStale",
+  // Added with the prompt before a computer's plugin code runs in the app (new groups only).
+  "settings.plugins.clientExecution",
+  "settings.general.pluginExecutionBypass",
 ];
 
 interface Node {
