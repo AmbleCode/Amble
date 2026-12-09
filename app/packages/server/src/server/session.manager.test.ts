@@ -304,6 +304,7 @@ describe("Session Manager prompt admission", () => {
       isCleanedUp: false,
       isRemote: false,
       principalId: "owner",
+      isRoutingEntryOwner: () => true,
       paseoHome: "/tmp/paseo-home",
       worktreesRoot: "/tmp/worktrees",
       imageValidationSignal: () => new AbortController().signal,
