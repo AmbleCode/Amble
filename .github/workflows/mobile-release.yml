@@ -20,6 +20,10 @@ on:
         description: Include the Apple Watch app in the iOS build (TestFlight testing)
         type: boolean
         default: false
+      android_key_only:
+        description: Only open the Android release key with the stored inputs; build, sign and upload nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,7 +63,7 @@ jobs:
   checks:
     name: Release checks
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
     uses: ./.github/workflows/release-checks.yml
     permissions:
       actions: read
@@ -69,7 +73,7 @@ jobs:
   ios-number:
     name: Next iOS build number
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
     runs-on: ubuntu-24.04
     environment: apple-signing
     timeout-minutes: 5
@@ -93,7 +97,7 @@ jobs:
   android-code:
     name: Check the Play counter
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
     runs-on: ubuntu-24.04
     environment: android-play-release
     timeout-minutes: 5
@@ -112,7 +116,7 @@ jobs:
   ios-types:
     name: iOS app type-check
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
     # The app type-check needs about 8 GB; the 7 GB Mac runner pages for the best part of an hour, so
     # the same command runs here and the iOS build waits for it.
     runs-on: ubuntu-24.04
