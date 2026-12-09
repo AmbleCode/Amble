@@ -114,6 +114,11 @@ describe("current -> previous release", () => {
     // COMPAT(botLiveBrowserHelpCancel): the help row offers Cancel only when the host advertises
     // features.botLiveBrowserHelpCancel (bots/timeline/row.tsx:174), so a 0.2.3 host never
     // receives the newer `cancel` action; the rest of this request is already older syntax.
+    // COMPAT(botSkillGrants): `list_skill_grants` and `set_skill_grant` ride the existing Bot
+    // knowledge request. A host that predates them refuses the action; the app reads that as
+    // "cannot say" and lists no switched-on skills (bots/seams/api/bot-grants.ts).
+    "bot.knowledge.request":
+      "COMPAT(botSkillGrants): bots/seams/api/bot-grants.ts treats a refused list_skill_grants as no switched-on skills",
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
     // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
@@ -124,6 +129,10 @@ describe("current -> previous release", () => {
       "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
+    // 0.2.3 client never sends.
+    "bot.knowledge.response":
+      "COMPAT(botSkillGrants): the skill-grants result answers only list_skill_grants, which 0.2.3 clients never send",
     // COMPAT(browserDeviceEmulation): the broker sends a command only to a host that registered it
     // (browser-tools/broker.ts unsupportedCommandFailure); a 0.2.3 app never registers this one.
     "browser.automation.execute.request":
