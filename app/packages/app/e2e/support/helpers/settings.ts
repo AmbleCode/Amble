@@ -51,7 +51,7 @@ interface SavedSettingsHostInput {
 
 const SECTION_LABELS = {
   general: "General",
-  chat: "Chat",
+  chat: "Chat & panes",
   appearance: "Appearance",
   sidebar: "Sidebar",
   editor: "Editor",
@@ -68,6 +68,20 @@ const SECTION_LABELS = {
 } as const;
 
 export type SettingsSection = keyof typeof SECTION_LABELS;
+
+/**
+ * Amble folds several sections into one sidebar row; their old links redirect there. Opening the
+ * section means opening the row that holds it (see LEGACY_SETTINGS_SECTION_SLUGS).
+ */
+const SECTION_ROW: Partial<Record<SettingsSection, SettingsSection>> = {
+  editor: "chat",
+  files: "chat",
+  terminal: "chat",
+  browser: "chat",
+  permissions: "notifications",
+  diagnostics: "about",
+  integrations: "general",
+};
 
 type HostSection = Parameters<typeof buildSettingsHostSectionRoute>[1];
 
@@ -90,8 +104,9 @@ export async function openSettingsSection(page: Page, section: SettingsSection):
   await expect(sidebar).toBeVisible();
   await ensureSettingsScopeOpen(page, "this-device");
 
-  await sidebar.getByRole("button", { name: SECTION_LABELS[section], exact: true }).click();
-  await expectAppRoute(page, buildSettingsSectionRoute(section as SettingsSectionSlug));
+  const row = SECTION_ROW[section] ?? section;
+  await sidebar.getByRole("button", { name: SECTION_LABELS[row], exact: true }).click();
+  await expectAppRoute(page, buildSettingsSectionRoute(row as SettingsSectionSlug));
 }
 
 export async function revealSettingsSidebarSection(
