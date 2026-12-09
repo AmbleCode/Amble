@@ -2348,7 +2348,7 @@ export const ptBR: TranslationResources = {
     empty: "Nenhuma alteração para exibir",
   },
   serviceUrl: {
-    title: "Abrir URL do serviço",
+    title: "Abrir link",
     message: "Abrir {{url}}?",
     inPaseo: "No Amble",
     externalBrowser: "Navegador externo",

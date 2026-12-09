@@ -2338,7 +2338,7 @@ export const en = {
     empty: "No changes to display",
   },
   serviceUrl: {
-    title: "Open service URL",
+    title: "Open link",
     message: "Open {{url}}?",
     inPaseo: "In Amble",
     externalBrowser: "External browser",

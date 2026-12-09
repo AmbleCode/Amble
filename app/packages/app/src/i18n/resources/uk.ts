@@ -3301,7 +3301,7 @@ const ukBase = {
     empty: "Немає змін для відображення",
   },
   serviceUrl: {
-    title: "Відкрити URL сервісу",
+    title: "Відкрити посилання",
     message: "Відкрити {{url}}?",
     inPaseo: "У Amble",
     externalBrowser: "Зовнішній браузер",

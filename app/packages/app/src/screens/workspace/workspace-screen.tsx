@@ -188,7 +188,11 @@ import {
   useWorkspaceNewTabKeyboardAction,
   type WorkspaceDesktopTabRowItem,
 } from "@/screens/workspace/workspace-desktop-tabs-row";
-import { useDesktopBrowserNewTabRequests } from "@/desktop/browser/new-tab-requests";
+import {
+  useDesktopBrowserNewTabRequests,
+  type BrowserNewTabRequest,
+} from "@/desktop/browser/new-tab-requests";
+import { openBrowserLinkRequest } from "@/desktop/browser/new-tab-requests/open";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { useWorkspaceExplorerControls } from "@/screens/workspace/workspace-explorer-toggle";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
@@ -2241,10 +2245,21 @@ function WorkspaceScreenContent({
     if (workspaceProjectId) openProjectSettings(normalizedServerId, workspaceProjectId);
   }, [normalizedServerId, workspaceProjectId]);
 
+  const handleBrowserLinkRequest = useCallback(
+    (request: BrowserNewTabRequest) => {
+      if (!persistenceKey || !getIsElectron()) return;
+      void openBrowserLinkRequest({
+        serverId: normalizedServerId,
+        workspaceKey: persistenceKey,
+        request,
+      }).catch((error) => console.warn("[browser-links] could not open link", error));
+    },
+    [normalizedServerId, persistenceKey],
+  );
   useDesktopBrowserNewTabRequests({
     enabled: Boolean(persistenceKey),
     workspaceLayout,
-    openUrl: handleOpenUrlInBrowserTab,
+    onRequest: handleBrowserLinkRequest,
   });
 
   const handleSelectSwitcherTab = useCallback(

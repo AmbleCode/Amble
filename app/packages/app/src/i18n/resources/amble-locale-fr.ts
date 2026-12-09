@@ -2881,7 +2881,7 @@ export const frLocalePorted = {
     empty: "Aucune modification à afficher",
   },
   serviceUrl: {
-    title: "Ouvrir l’URL du service",
+    title: "Ouvrir le lien",
     message: "Ouvrir {{url}} ?",
   },
   downloads: {

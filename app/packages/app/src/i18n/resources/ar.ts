@@ -2308,7 +2308,7 @@ export const ar: TranslationResources = {
     empty: "لا توجد تغييرات للعرض",
   },
   serviceUrl: {
-    title: "افتح الخدمة URL",
+    title: "فتح الرابط",
     message: "افتح{{url}}؟",
     inPaseo: "في Amble",
     externalBrowser: "متصفح خارجي",

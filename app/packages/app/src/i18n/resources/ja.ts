@@ -2331,7 +2331,7 @@ export const ja: TranslationResources = {
     empty: "表示する変更がありません",
   },
   serviceUrl: {
-    title: "サービスURLを開く",
+    title: "リンクを開く",
     message: "{{url}}を開きますか？",
     inPaseo: "Ambleで",
     externalBrowser: "外部ブラウザ",

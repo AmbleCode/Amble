@@ -3235,7 +3235,7 @@ export const zhCNLocalePorted = {
     empty: "没有可显示的变更",
   },
   serviceUrl: {
-    title: "打开服务 URL",
+    title: "打开链接",
     message: "打开 {{url}}？",
     inPaseo: "在 Amble 中",
     externalBrowser: "外部浏览器",

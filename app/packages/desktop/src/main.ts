@@ -152,7 +152,6 @@ import { takeTestPairLink } from "./test-pair-link.js";
 import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   buildBrowserPopupWebPreferences,
-  decideBrowserWindowOpenRequest,
   getPaseoBrowserIdForWebContents,
   getPaseoBrowserWebContentsForHostWindow,
   getPaseoBrowserWebviewRegistry,
@@ -170,6 +169,12 @@ import {
   readAttachedBrowserInput,
   type AttachedBrowserInput,
 } from "./features/browser-access/browser-webviews/attached-registration.js";
+import {
+  buildBrowserLinkMenuItems,
+  flushPendingBrowserLinks,
+  installBrowserWindowOpenHandler,
+  type BrowserLinkHost,
+} from "./features/browser-access/browser-webviews/link-requests.js";
 import { secureRendererResponse } from "./features/safety/renderer-security/index.js";
 import {
   bundledAddonsDirectory,
@@ -334,9 +339,17 @@ function showBrowserWebviewContextMenu(
   win: BrowserWindow,
   contents: Electron.WebContents,
   params: Electron.ContextMenuParams,
+  links: { sourceContents: Electron.WebContents; host: BrowserLinkHost },
 ): void {
+  const linkItems = buildBrowserLinkMenuItems({
+    linkUrl: params.linkURL,
+    sourceContents: links.sourceContents,
+    host: links.host,
+    openExternal: (url) => void shell.openExternal(url),
+    copy: (text) => clipboard.writeText(text),
+  });
   const menu = Menu.buildFromTemplate([
-    ...buildStandardContextMenuItems(contents, params),
+    ...buildStandardContextMenuItems(contents, params, linkItems),
     ...(app.isPackaged
       ? []
       : [
@@ -375,65 +388,38 @@ function getBrowserPopupWindowOptions(
     webPreferences: buildBrowserPopupWebPreferences(openerSession),
   };
 }
-function installBrowserWindowOpenHandler(input: {
-  contents: Electron.WebContents;
-  sourceContents: Electron.WebContents;
-  mainWindow: BrowserWindow;
-}): void {
-  const { contents, sourceContents, mainWindow } = input;
+const browserLinkHost = {
+  sessions: {
+    profileForSession: (guestSession: object) =>
+      browserProfilesRuntime?.profileForSession(guestSession as Electron.Session),
+    defaultSession: () => getPaseoBrowserProfileSession(session),
+    isProxiedSession: (guestSession: object) => browserProxy.manager.isProxiedSession(guestSession),
+  },
+  pending: pendingBrowserWindowOpenRequests,
+};
 
-  contents.setWindowOpenHandler(({ url, disposition, frameName, features, postBody }) => {
-    const decision = decideBrowserWindowOpenRequest({
-      url,
-      disposition,
-      frameName,
-      features,
-      hasPostBody: postBody !== undefined && postBody !== null,
-    });
-
-    if (decision.kind === "deny") {
-      return { action: "deny" };
-    }
-    if (decision.kind === "popup") {
-      return {
-        action: "allow",
-        overrideBrowserWindowOptions: getBrowserPopupWindowOptions(
-          mainWindow,
-          sourceContents.session,
-        ),
-      };
-    }
-
-    const sourceBrowserId = getPaseoBrowserIdForWebContents(sourceContents);
-    const sourceProfile = browserProfilesRuntime?.profileForSession(sourceContents.session);
-    // Private previews retain their own popup session and never create ordinary tabs.
-    if (!sourceProfile && sourceContents.session !== getPaseoBrowserProfileSession(session))
-      return { action: "deny" };
-    if (sourceBrowserId) {
-      mainWindow.webContents.send(BROWSER_NEW_TAB_REQUEST_EVENT, {
-        sourceBrowserId,
-        url: decision.url,
-        profileId: sourceProfile?.id ?? "default",
+function browserLinkHostForWindow(
+  mainWindow: BrowserWindow,
+  sourceContents: Electron.WebContents,
+): BrowserLinkHost {
+  const host: BrowserLinkHost = {
+    ...browserLinkHost,
+    getBrowserId: getPaseoBrowserIdForWebContents,
+    send: (payload) => mainWindow.webContents.send(BROWSER_NEW_TAB_REQUEST_EVENT, payload),
+    popupOptions: (openerSession) => getBrowserPopupWindowOptions(mainWindow, openerSession),
+    preparePopup: (popupWindow) => {
+      const popupContents = popupWindow.webContents;
+      applyProxiedWebContentsPolicy(popupContents, browserProxy.manager);
+      registerBrowserWebviewNavigationGuards(popupContents);
+      popupContents.on("context-menu", (_event, params) => {
+        showBrowserWebviewContextMenu(popupWindow, popupContents, params, {
+          sourceContents,
+          host,
+        });
       });
-    } else {
-      pendingBrowserWindowOpenRequests.add(sourceContents.id, decision.url);
-    }
-    return { action: "deny" };
-  });
-
-  contents.on("did-create-window", (popupWindow) => {
-    const popupContents = popupWindow.webContents;
-    applyProxiedWebContentsPolicy(popupContents, browserProxy.manager);
-    registerBrowserWebviewNavigationGuards(popupContents);
-    popupContents.on("context-menu", (_event, params) => {
-      showBrowserWebviewContextMenu(popupWindow, popupContents, params);
-    });
-    installBrowserWindowOpenHandler({
-      contents: popupContents,
-      sourceContents,
-      mainWindow,
-    });
-  });
+    },
+  };
+  return host;
 }
 
 // In dev mode, detect git worktrees and isolate each instance so multiple
@@ -733,15 +719,12 @@ function registerBrowserGuest(
     webContentsId: input.webContentsId,
     registeredBrowserIds: listRegisteredPaseoBrowserIds(),
   });
-  for (const url of pendingBrowserWindowOpenRequests.take(input.webContentsId)) {
-    const profile = browserProfilesRuntime?.profileForSession(guest.session);
-    if (profile || guest.session === getPaseoBrowserProfileSession(session))
-      event.sender.send(BROWSER_NEW_TAB_REQUEST_EVENT, {
-        sourceBrowserId: input.browserId,
-        url,
-        profileId: profile?.id ?? "default",
-      });
-  }
+  flushPendingBrowserLinks({
+    guest,
+    browserId: input.browserId,
+    host: browserLinkHost,
+    send: (payload) => event.sender.send(BROWSER_NEW_TAB_REQUEST_EVENT, payload),
+  });
 }
 
 ipcMain.handle("paseo:browser:register-attached", (event, rawInput: unknown) => {
@@ -1230,13 +1213,13 @@ async function createWindow(
     contents.once("destroyed", () => {
       pendingBrowserWindowOpenRequests.delete(contents.id);
     });
-    installBrowserWindowOpenHandler({
-      contents,
-      sourceContents: contents,
-      mainWindow,
-    });
+    const linkHost = browserLinkHostForWindow(mainWindow, contents);
+    installBrowserWindowOpenHandler({ contents, sourceContents: contents, host: linkHost });
     contents.on("context-menu", (_contextMenuEvent, params) => {
-      showBrowserWebviewContextMenu(mainWindow, contents, params);
+      showBrowserWebviewContextMenu(mainWindow, contents, params, {
+        sourceContents: contents,
+        host: linkHost,
+      });
     });
     registerBrowserWebviewNavigationGuards(contents);
     bindPrivatePreviewGuest(mainWindow.webContents.id, contents);

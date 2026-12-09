@@ -2348,7 +2348,7 @@ export const ru: TranslationResources = {
     empty: "Нет изменений для отображения",
   },
   serviceUrl: {
-    title: "Открыть URL сервиса",
+    title: "Открыть ссылку",
     message: "Открыть {{url}}?",
     inPaseo: "В Amble",
     externalBrowser: "Внешний браузер",
