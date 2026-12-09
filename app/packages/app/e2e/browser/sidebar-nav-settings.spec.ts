@@ -55,6 +55,8 @@ async function showDeveloperToast(page: Page): Promise<void> {
   });
 }
 
+const HIDDEN_ROWS_OFF = FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: false }));
+
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
   await gotoAppShell(page);
   await showDeveloperToast(page);
@@ -177,7 +179,7 @@ test.describe("Sidebar items in Appearance settings", () => {
         { key: "new-workspace", visible: true },
         { key: "library", visible: true },
         { key: "dots", visible: true },
-        ...FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: false })),
+        ...HIDDEN_ROWS_OFF,
       ]);
 
       await leaveSettings(page);

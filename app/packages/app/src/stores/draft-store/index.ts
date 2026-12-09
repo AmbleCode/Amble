@@ -227,11 +227,7 @@ export function collectGarbageCollectionReferencedIds(): Set<string> {
     collectStreamUserImageIds(session.agentStreamHead, referencedIds);
     // A queued message is sent later from its stored files, so they must outlive the cleared draft.
     for (const queued of session.queuedMessages.values()) {
-      for (const message of queued) {
-        for (const attachment of message.attachments) {
-          if (attachment.kind === "image") referencedIds.add(attachment.metadata.id);
-        }
-      }
+      collectQueuedImageIds(queued, referencedIds);
     }
   }
 
@@ -248,6 +244,17 @@ export function collectGarbageCollectionReferencedIds(): Set<string> {
   }
 
   return referencedIds;
+}
+
+function collectQueuedImageIds(
+  queued: SessionState["queuedMessages"] extends Map<string, infer Messages> ? Messages : never,
+  referencedIds: Set<string>,
+): void {
+  for (const message of queued) {
+    for (const attachment of message.attachments) {
+      if (attachment.kind === "image") referencedIds.add(attachment.metadata.id);
+    }
+  }
 }
 
 function collectStreamUserImageIds(
