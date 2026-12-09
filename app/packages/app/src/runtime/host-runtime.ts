@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHostPluginClientBundleStore } from "@/plugins/client-bundles";
+import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { watchdog } from "@/watchdog";
 import { createHostLogger } from "./host-logger";
 import { createHostChannelTransport } from "@getpaseo/client/internal/hosts";
@@ -84,6 +85,7 @@ import {
   type HostConnection,
   type HostProfile,
   type UnreadableHostEntries,
+  findReplacedRelayKey,
 } from "@/types/host-connection";
 import {
   defaultHostAppearance,
@@ -2392,6 +2394,7 @@ export class HostRuntimeStore {
   private replicaCache: ReplicaCache;
   private readonly revokePushNotifications: typeof revokePushNotifications;
   private readonly hostConfirmations = new HostConfirmations();
+  private readonly onHostTrustReset: (serverId: string) => void;
 
   constructor(input?: {
     deps?: HostRuntimeControllerDeps;
@@ -2404,6 +2407,7 @@ export class HostRuntimeStore {
     storage?: HostRuntimeStorage;
     replicaRowStore?: ReplicaRowStore;
     revokePushNotifications?: typeof revokePushNotifications;
+    onHostTrustReset?: (serverId: string) => void;
   }) {
     this.deps = input?.deps ?? {
       ...createDefaultDeps(
@@ -2416,6 +2420,8 @@ export class HostRuntimeStore {
     this.storage = input?.storage ?? AsyncStorage;
     this.replicaCache = new ReplicaCache(input?.replicaRowStore ?? createReplicaRowStore());
     this.revokePushNotifications = input?.revokePushNotifications ?? revokePushNotifications;
+    this.onHostTrustReset =
+      input?.onHostTrustReset ?? ((serverId) => pluginExecutionApprovals.clearHost(serverId));
   }
 
   // --- Host registry ---
@@ -3306,6 +3312,12 @@ export class HostRuntimeStore {
       await this.persistHosts();
       throw new Error("ACCOUNT_AUTH_REQUIRED");
     }
+    // Re-pairing replaces the profile outright, so trust granted to the previous daemon
+    // key is dropped here. Without a saved profile there is no key to match it against.
+    const key = enrolled.offer.daemonPublicKeyB64;
+    if (!previous || findReplacedRelayKey(previous.connections, key) !== null) {
+      this.onHostTrustReset(serverId);
+    }
     this.setHostsAndSync(nextHosts);
     setOwnerPairedHost(serverId, true);
     return saved;
@@ -3522,6 +3534,7 @@ export class HostRuntimeStore {
     await forgetNativeOwnerHost(serverId);
     setOwnerPairedHost(serverId, false);
     await this.revokePushNotifications({ client: this.getClient(serverId), serverId });
+    this.onHostTrustReset(serverId);
     const remaining = this.hosts.filter((daemon) => daemon.serverId !== serverId);
     this.unreadableHosts = forgetUnreadableHost(this.unreadableHosts, serverId);
     this.setHostsAndSync(remaining);
@@ -3674,7 +3687,7 @@ export class HostRuntimeStore {
     existingClient?: DaemonClient;
   }): Promise<HostProfile> {
     const now = new Date().toISOString();
-    const next = upsertHostConnectionInProfiles({
+    const { profiles: next, identityReplaced } = upsertHostConnectionInProfiles({
       profiles: this.hosts,
       serverId: input.serverId,
       label: input.label,
@@ -3685,6 +3698,9 @@ export class HostRuntimeStore {
       now,
     });
     await this.persistHosts(next);
+    if (identityReplaced) {
+      this.onHostTrustReset(input.serverId);
+    }
     this.setHostsAndSync(next, {
       initialConnectionByServerId: input.existingClient
         ? new Map([
@@ -3852,7 +3868,7 @@ export class HostRuntimeStore {
       if (this.hostObservations.get(serverId)?.client !== client) return;
       for (const target of directory.hosts) {
         if (!target.serverId || target.serverId === serverId) continue;
-        const next = upsertHostConnectionInProfiles({
+        const { profiles: next } = upsertHostConnectionInProfiles({
           profiles: this.hosts,
           serverId: target.serverId,
           label: target.label ?? undefined,

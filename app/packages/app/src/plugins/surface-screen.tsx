@@ -4,6 +4,7 @@ import type { PluginIcon, PluginScreenParams, PluginScreenProps } from "@getpase
 import type { PluginTheme } from "@getpaseo/plugin";
 import { X } from "lucide-react-native";
 import { useCallback, useMemo, type ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { HeaderIconBadge } from "@/components/headers/header-icon-badge";
@@ -15,6 +16,7 @@ import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import { HostFilter } from "@/components/hosts/host-filter";
 import type { HostPickerHost } from "@/components/hosts/host-picker";
 import { BottomSafeAreaInset } from "@/components/ui/bottom-safe-area-inset";
+import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import {
@@ -28,6 +30,7 @@ import { usePluginHostNavigation } from "./host-navigation";
 import { usePluginOpenScreen } from "./navigation";
 import { PluginIconView } from "./icons";
 import { toPluginTheme } from "./theme";
+import { pluginExecutionApprovals, usePluginExecutionDecision } from "./execution-approval";
 import { useInstalledPlugin, usePluginCatalogStatus, usePluginInstallations } from "./registry";
 import { buildPluginSurfaceRoute, pluginScreenParamsFromRoute } from "./routes";
 import {
@@ -60,7 +63,16 @@ const SURFACE_ERRORS = {
   unavailable: "This plugin surface is unavailable.",
 } as const;
 
-function PluginSurfacePlaceholder({ status }: { status: PluginSurfacePlaceholderStatus }) {
+function PluginSurfacePlaceholder({
+  status,
+  blocked,
+  onAllow,
+}: {
+  status: PluginSurfacePlaceholderStatus;
+  blocked: boolean;
+  onAllow(): void;
+}) {
+  const { t } = useTranslation();
   if (status === "loading") {
     return (
       <View
@@ -70,6 +82,18 @@ function PluginSurfacePlaceholder({ status }: { status: PluginSurfacePlaceholder
         style={styles.loading}
       >
         <ThemedLoadingSpinner size="large" uniProps={mutedColorMapping} />
+      </View>
+    );
+  }
+  if (blocked && status === "unavailable") {
+    return (
+      <View style={styles.blockedState}>
+        <Text style={styles.blockedText}>
+          {t("settings.plugins.clientExecution.surfaceBlocked")}
+        </Text>
+        <Button variant="outline" onPress={onAllow}>
+          {t("settings.plugins.clientExecution.allowAction")}
+        </Button>
       </View>
     );
   }
@@ -175,7 +199,13 @@ export function PluginSurfaceScreenView({
   const client = useHostRuntimeClient(serverId);
   const connectionStatus = useHostRuntimeConnectionStatus(serverId);
   const catalogStatus = usePluginCatalogStatus(serverId);
+  const clientDecision = usePluginExecutionDecision(serverId, pluginId);
   const placeholderStatus = resolvePluginSurfacePlaceholder({ connectionStatus, catalogStatus });
+  const allowPlugin = useCallback(() => {
+    if (serverId && pluginId) {
+      pluginExecutionApprovals.setDecision(serverId, pluginId, "approved");
+    }
+  }, [pluginId, serverId]);
   const compact = useIsCompactFormFactor();
   const { sidebarItem, surface } = useMemo(
     () => resolvePluginSurfaceContribution(plugin, identity),
@@ -276,7 +306,11 @@ export function PluginSurfaceScreenView({
             />
           </SurfaceErrorBoundary>
         ) : (
-          <PluginSurfacePlaceholder status={placeholderStatus} />
+          <PluginSurfacePlaceholder
+            status={placeholderStatus}
+            blocked={clientDecision === "declined"}
+            onAllow={allowPlugin}
+          />
         )}
       </BottomSafeAreaInset>
     </View>
@@ -334,5 +368,14 @@ const styles = StyleSheet.create((theme) => ({
   errorText: {
     color: theme.colors.statusDanger,
     padding: theme.spacing[4],
+  },
+  blockedState: {
+    padding: theme.spacing[6],
+    alignItems: "flex-start",
+    gap: theme.spacing[3],
+  },
+  blockedText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
   },
 }));

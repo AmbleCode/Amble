@@ -15,6 +15,7 @@ import { createPluginSubscribe } from "./subscriptions";
 import { runPluginClientBundle } from "./evaluate";
 import { ensurePluginRuntimeModules } from "./runtime-modules";
 import { PluginEvaluationFailures, unsupportedPluginRuntime } from "./evaluation-failures";
+import { pluginExecutionApprovals } from "./execution-approval";
 import type { InstalledPlugin } from "./types";
 
 type CatalogPlugin = Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[number];
@@ -26,8 +27,33 @@ function pluginEvaluationError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function assertAppCompatibility(
+  entry: Pick<CatalogPlugin, "id" | "requirements">,
+  app: { version: string | null; productVersion?: string | null },
+): void {
+  assertPluginCompatibility({
+    ...entry,
+    version: app.version,
+    runtime: "app",
+    productVersion: app.productVersion,
+    // The host-side capabilities this app implements for add-ons. An add-on that needs one
+    // not listed here loads on the host but fails to evaluate in the app, so keep this in
+    // step with PluginService.extensionCapabilities on the daemon. chords-v1 is the optional
+    // Amble Bots contribution bridge; see features/agent-session/bots/extensions.
+    capabilities: [
+      "plugin-dictation-audio-v1",
+      "terminal-appearance-v1",
+      "chords-v1",
+      "teams-storage-v1",
+      "context-links-v1",
+      ...(supportsPeopleClient ? ["teams-people-v1"] : []),
+    ],
+  });
+}
+
 export class PluginRegistry {
   private readonly byHost = new Map<string, InstalledPlugin[]>();
+  private readonly ambleOwned = new Map<string, Set<string>>();
   private readonly listeners = new Set<() => void>();
   private snapshot: InstalledPlugin[] = [];
   private readonly disposed = new WeakSet<InstalledPlugin>();
@@ -45,9 +71,36 @@ export class PluginRegistry {
       productVersion?: string | null;
       now?: () => number;
       createRuntime: typeof createPluginClientRuntime;
+      /**
+       * Checks whether `(serverId, pluginId)` is approved to evaluate client code.
+       * Required so no caller can omit the gate; pass `null` only in unit tests that
+       * exercise unrelated registry mechanics.
+       */
+      isExecutionApproved: ((serverId: string, pluginId: string) => boolean) | null;
+      /** Whether this device blocked the plugin; a block also applies to Amble's own. */
+      isExecutionBlocked?: (serverId: string, pluginId: string) => boolean;
     },
   ) {
     this.evaluationFailures = new PluginEvaluationFailures(dependencies.now);
+  }
+
+  isCompatible(entry: Pick<CatalogPlugin, "id" | "requirements">): boolean {
+    try {
+      assertAppCompatibility(entry, this.dependencies);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private isAllowed(serverId: string, pluginId: string): boolean {
+    // Amble's own plugins run without asking.
+    if (this.ambleOwned.get(serverId)?.has(pluginId)) {
+      return this.dependencies.isExecutionBlocked?.(serverId, pluginId) !== true;
+    }
+    return this.dependencies.isExecutionApproved === null
+      ? true
+      : this.dependencies.isExecutionApproved(serverId, pluginId);
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -85,11 +138,16 @@ export class PluginRegistry {
     // Installations call the client they were created with, so a new client replaces them all.
     const sameClient = this.clientByHost.get(serverId) === options.client;
     this.clientByHost.set(serverId, options.client);
+    this.ambleOwned.set(
+      serverId,
+      new Set(catalog.filter((entry) => entry.ambleOwned).map((entry) => entry.id)),
+    );
     const previousTimelineBundles = previous
       .filter((plugin) => plugin.timelineTransformers.length > 0)
       .map((plugin) => `${plugin.id}\0${plugin.clientBundle}`);
     const preserved = catalog.flatMap((entry) => {
       if (!sameClient) return [];
+      if (!this.isAllowed(serverId, entry.id)) return [];
       const existing = previous.find(
         (plugin) =>
           plugin.id !== options.replacePluginId &&
@@ -139,7 +197,23 @@ export class PluginRegistry {
     );
   }
 
+  /** Disposes any active installations for `serverId` that are no longer approved (e.g. blocked offline). */
+  pruneDisallowed(serverId: string): void {
+    const previous = this.byHost.get(serverId);
+    if (!previous || previous.length === 0) return;
+    const kept = previous.filter((plugin) => this.isAllowed(serverId, plugin.id));
+    const removed = previous.filter((plugin) => !this.isAllowed(serverId, plugin.id));
+    if (removed.length === 0) return;
+    for (const plugin of removed) {
+      this.evaluationErrors.delete(`${serverId}/${plugin.id}`);
+    }
+    this.byHost.set(serverId, kept);
+    this.publish();
+    for (const plugin of removed) this.dispose(plugin);
+  }
+
   removeHost(serverId: string): void {
+    this.ambleOwned.delete(serverId);
     const hadCatalog = this.catalogStatuses.delete(serverId);
     const installed = this.byHost.get(serverId);
     if (!installed) {
@@ -194,24 +268,11 @@ export class PluginRegistry {
     let installation: InstalledPlugin | undefined;
     try {
       if (!entry.clientBundle) return [];
-      assertPluginCompatibility({
-        ...entry,
-        version: this.dependencies.version,
-        runtime: "app",
-        productVersion: this.dependencies.productVersion,
-        // The host-side capabilities this app implements for add-ons. An add-on that needs one
-        // not listed here loads on the host but fails to evaluate in the app, so keep this in
-        // step with PluginService.extensionCapabilities on the daemon. chords-v1 is the optional
-        // Amble Bots contribution bridge; see features/agent-session/bots/extensions.
-        capabilities: [
-          "plugin-dictation-audio-v1",
-          "terminal-appearance-v1",
-          "chords-v1",
-          "teams-storage-v1",
-          "context-links-v1",
-          ...(supportsPeopleClient ? ["teams-people-v1"] : []),
-        ],
-      });
+      assertAppCompatibility(entry, this.dependencies);
+      if (!this.isAllowed(serverId, entry.id)) {
+        this.evaluationErrors.delete(key);
+        return [];
+      }
       const existing = preserved.find(
         (plugin) => plugin.id === entry.id && plugin.clientBundle === entry.clientBundle,
       );
@@ -349,6 +410,10 @@ export const pluginRegistry = new PluginRegistry({
   version: foundationPackage.version,
   productVersion: resolveAppVersion(),
   createRuntime: createPluginClientRuntime,
+  isExecutionApproved: (serverId, pluginId) =>
+    pluginExecutionApprovals.isApproved(serverId, pluginId),
+  isExecutionBlocked: (serverId, pluginId) =>
+    pluginExecutionApprovals.getEffectiveDecision(serverId, pluginId) === "declined",
 });
 
 export function useInstalledPlugins(): InstalledPlugin[] {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   AGENT_MODE_PERMISSION_TIERS,
   type AgentCreateConfigParent,

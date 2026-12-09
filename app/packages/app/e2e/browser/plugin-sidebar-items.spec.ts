@@ -10,6 +10,7 @@ import {
   LEGACY_PLUGIN_ID,
   SHOWCASE_PLUGIN_ID,
   WIDE,
+  approveSidebarPluginsInUi,
   closeScreen,
   expectRowActive,
   footerItem,
@@ -185,6 +186,7 @@ test.describe("Plugin sidebar items", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 600 });
     await gotoAppShell(page);
+    await approveSidebarPluginsInUi(page);
     await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
@@ -216,6 +218,7 @@ test.describe("Plugin sidebar items", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 480 });
     await gotoAppShell(page);
+    await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
@@ -243,6 +246,7 @@ test.describe("Plugin sidebar items", () => {
   test("a restored plugin screen waits for its catalog before rendering", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const row = headerRow(page, SHOWCASE_PLUGIN_ID, "deploys");
     await expect(row).toBeVisible({ timeout: 30_000 });
     await row.click();
@@ -281,6 +285,7 @@ test.describe("Plugin sidebar items", () => {
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const row = headerRow(page, SHOWCASE_PLUGIN_ID, "deploys");
     const sync = footerItem(page, SHOWCASE_PLUGIN_ID, "sync");
     await expect(row).toBeVisible({ timeout: 30_000 });
@@ -368,6 +373,7 @@ test.describe("Plugin sidebar items", () => {
   test("a plugin screen reads workspaces through the state hooks", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeVisible({ timeout: 30_000 });
     await runCommand(page, "Open plugin workspaces");
     await expect(screenTitle(page)).toHaveText("Workspaces");
@@ -378,6 +384,7 @@ test.describe("Plugin sidebar items", () => {
   test("a plugin screen keeps the sidebar toggle before its title", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeVisible({ timeout: 30_000 });
     await runCommand(page, "Open plugin workspaces");
     await expect(screenTitle(page)).toHaveText("Workspaces");
@@ -397,6 +404,7 @@ test.describe("Plugin sidebar items", () => {
   test("a header row's shortcut hint presses the row", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const newWorkspace = visibleTestId(page, "sidebar-global-new-workspace");
     await expect(newWorkspace).toBeVisible({ timeout: 30_000 });
     await newWorkspace.hover();
@@ -422,6 +430,7 @@ test.describe("Plugin sidebar items", () => {
     );
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const entry = headerRow(page, LEGACY_PLUGIN_ID, "entry");
     await expect(entry).toBeVisible({ timeout: 30_000 });
     let entryIcon = "";
@@ -506,6 +515,7 @@ test.describe("Plugin sidebar items", () => {
     test.setTimeout(180_000);
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const bot1 = botRow(page, "bot-1");
     const bot2 = botRow(page, "bot-2");
     const status = botRow(page, "status");
@@ -598,6 +608,7 @@ test.describe("Plugin sidebar items", () => {
     test.setTimeout(120_000);
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "bot-1")).toBeVisible({ timeout: 30_000 });
     const alerts = footerItem(page, BOTS_PLUGIN_ID, "alerts");
     await expect(alerts).toHaveCount(0);
@@ -617,6 +628,7 @@ test.describe("Plugin sidebar items", () => {
     const alerts = footerItem(page, BOTS_PLUGIN_ID, "alerts");
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "bot-1")).toBeVisible({ timeout: 30_000 });
 
     await runCommand(page, "Add bot alerts");

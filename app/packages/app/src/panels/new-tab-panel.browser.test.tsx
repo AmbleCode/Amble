@@ -9,6 +9,7 @@ import { i18n } from "@/i18n/i18next";
 import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { PaneFocusProvider, PaneProvider } from "@/panels/pane-context";
 import { ensurePanelsRegistered } from "@/panels/register-panels";
+import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import { NewTabLauncherProvider } from "@/workspace-tabs/launcher";
 import { newTabPanelRegistration } from "./new-tab-panel";
@@ -78,6 +79,7 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     document.body.appendChild(host);
     root = createRoot(host);
 
+    pluginExecutionApprovals.setDecision(SERVER_ID, "launcher-plugin", "approved");
     pluginRegistry.installCatalog(
       SERVER_ID,
       [
@@ -106,6 +108,7 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     act(() => root.unmount());
     host.remove();
     pluginRegistry.removeHost(SERVER_ID);
+    pluginExecutionApprovals.clearHost(SERVER_ID);
     vi.unstubAllGlobals();
   });
 

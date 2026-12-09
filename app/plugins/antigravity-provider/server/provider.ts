@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { execCommand } from "@getpaseo/plugin/server";
