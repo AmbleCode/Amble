@@ -463,7 +463,12 @@ describe("Connections visual captures", () => {
   test("sign-in sheet: local, blocked and manual token", async () => {
     await page.viewport(1280, 1000);
     fixture.connections = [
-      connection({ providerId: "outlook", displayName: "Outlook Mail", category: "email" }),
+      connection({
+        providerId: "outlook",
+        displayName: "Outlook Mail",
+        category: "email",
+        contentReadable: true,
+      }),
     ];
     const shoot = async (name: string) => {
       await new Promise((resolve) => setTimeout(resolve, 400));

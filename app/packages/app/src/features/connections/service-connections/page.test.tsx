@@ -490,7 +490,23 @@ describe("ServiceConnectionsPage", () => {
     expect(sheet.getAttribute("data-sheet")).toBe("Gmail");
     expect(within(sheet).getByText("serviceConnections.capabilities.mail")).toBeTruthy();
     expect(within(sheet).getByText("serviceConnections.card.vendorBy")).toBeTruthy();
-    expect(within(sheet).getByText("serviceConnections.sheet.authorizationOnly")).toBeTruthy();
+  });
+
+  test.each([
+    { contentReadable: false, shown: true },
+    { contentReadable: true, shown: false },
+    // An older host does not say, so the sheet claims nothing.
+    { contentReadable: undefined, shown: false },
+  ])("the unreadable note with contentReadable $contentReadable", ({ contentReadable, shown }) => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", contentReadable }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    const sheet = view.getByTestId("service-connection-sheet-gmail");
+    expect(within(sheet).queryByText("serviceConnections.sheet.authorizationOnly") !== null).toBe(
+      shown,
+    );
   });
 
   test("an unavailable service offers the host's OAuth client setup instead of Connect", () => {

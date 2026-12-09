@@ -288,7 +288,7 @@ function ConnectionSheetNotes({
   return (
     <>
       <Text style={styles.sheetDescription}>{description}</Text>
-      {connection.authKind === "oauth" ? (
+      {connection.contentReadable === false && connection.authKind === "oauth" ? (
         <Text style={styles.sheetNote}>{t("serviceConnections.sheet.authorizationOnly")}</Text>
       ) : null}
       {connection.accountLabel ? (

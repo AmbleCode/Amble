@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
+import { contentOperations } from "./oauth/adapters.js";
 import { LYRE_OAUTH_CLIENTS } from "./oauth/default-clients.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 import { connectionFixture } from "./test-fixtures.js";
@@ -19,6 +20,12 @@ describe("Connections catalog and authority", () => {
     expect(connections).toHaveLength(27);
     for (const connection of connections)
       expect(ServiceConnectionSummarySchema.safeParse(connection).success).toBe(true);
+    for (const connection of connections)
+      expect(connection.contentReadable).toBe(
+        connection.authKind === "oauth"
+          ? contentOperations(connection.providerId).length > 0
+          : undefined,
+      );
     expect(connections.find((connection) => connection.providerId === "gmail")).toMatchObject({
       status: "not_connected",
     });
