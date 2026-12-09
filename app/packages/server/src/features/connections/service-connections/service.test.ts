@@ -153,6 +153,32 @@ describe("Connections catalog and authority", () => {
       status: "error",
       code: "invalid_token",
     });
+    for (const pasted of [
+      "00000000-1111-2222-3333-444444444444",
+      "{00000000-1111-2222-3333-444444444444}",
+      '"00000000-1111-2222-3333-444444444444"',
+      "123456-abc.apps.googleusercontent.com",
+      "GOCSPX-synthetic-secret",
+      "1//synthetic-refresh-token",
+      "4/synthetic-sign-in-code",
+      "person@example.com",
+      "https://login.example.com/callback?code=synthetic",
+    ])
+      expect(
+        service.saveAccessToken({ providerId: "outlook", accessToken: pasted }),
+        pasted,
+      ).toMatchObject({ status: "error", code: "invalid_token" });
+    expect(createOAuthCredentialStore(home).read("outlook")).toBeNull();
+    for (const token of [
+      "eyJ0eXAi.synthetic.signature",
+      "EwBsynthetic!opaque*token$",
+      "ya29.a/b+c=",
+    ])
+      expect(
+        service.saveAccessToken({ providerId: "outlook", accessToken: token }),
+        token,
+      ).toMatchObject({ status: "saved" });
+
     expect(service.saveAccessToken({ providerId: "slack", accessToken: "x" })).toMatchObject({
       status: "error",
       code: "unsupported",

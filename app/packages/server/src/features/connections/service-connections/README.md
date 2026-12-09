@@ -68,6 +68,17 @@ returns bounded plain text with no credentials. Sending, modifying, deleting,
 monitoring and account identity remain unavailable. Disconnect deletes Amble's
 local credentials; it does not revoke provider consent.
 
+Every list and search output carries the ID that its follow-up read takes, so a new
+`get_*` operation needs a list that returns its input. Gmail and Outlook
+`list_recent_mail` returns the newest inbox mail without a query (10 by default, 25 at
+most, previews only). SharePoint `list_lists` supplies the `listId` for `list_items`.
+Google Docs and Sheets have no listing of their own: their IDs come from Google Drive
+`list_files` or from a link the person shares.
+
+A pasted access token is refused as `invalid_token` when it is plainly something else:
+a bare GUID, a Google client ID or secret, a refresh token or sign-in code, an email
+address or a link. Passing this check does not prove the provider accepts the token.
+
 `agent-context.ts` supplies public status and truthful workflow guidance.
 `tools.ts` registers `connections_get_context` through the central ordinary agent
 catalog. Registration skips voice-only, Manager-coordinator, disabled-policy and
