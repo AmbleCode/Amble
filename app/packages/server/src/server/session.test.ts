@@ -6071,7 +6071,7 @@ describe("agent config setters", () => {
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
       messages,
-      agentManager: liveAgentManager({ setAgentModel: vi.fn().mockResolvedValue(undefined) }),
+      agentManager: liveAgentManager({ chooseAgentModel: vi.fn().mockResolvedValue(undefined) }),
     });
 
     await session.handleMessage({
@@ -6094,7 +6094,7 @@ describe("agent config setters", () => {
     const session = createSessionForTest({
       messages,
       agentManager: liveAgentManager({
-        setAgentModel: vi.fn().mockRejectedValue(new Error("model boom")),
+        chooseAgentModel: vi.fn().mockRejectedValue(new Error("model boom")),
       }),
     });
 

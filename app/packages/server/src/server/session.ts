@@ -2871,9 +2871,14 @@ export class Session {
           this.assertAgentProviderAllowed(agentId);
           return agentManager.setAgentModel(agentId, modelId, mutationOptions);
         },
+        chooseModel: (agentId, modelId, mutationOptions) => {
+          this.assertAgentProviderAllowed(agentId);
+          return agentManager.chooseAgentModel(agentId, modelId, mutationOptions);
+        },
         switchDirectKey: (agentId, provider, modelId) => {
           this.assertRemoteProviderAllowed(provider);
           return agentManager.switchAgentDirectKey(agentId, provider, modelId, {
+            resumeCutOffTurn: true,
             directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
             initializationAdmission: this.remoteProviderInitializationAdmission(),
           });
@@ -2885,6 +2890,7 @@ export class Session {
             if (!start) throw new AmbleRoutingCreationError();
             this.assertRemoteProviderAllowed(start.providerId);
             return agentManager.continueOnRouting(agentId, start, {
+              resumeCutOffTurn: true,
               directKeyAdmission: () => this.assertRemoteProviderAllowed(start.providerId),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             });
@@ -2894,6 +2900,7 @@ export class Session {
             agentId,
             { provider, model: modelId },
             {
+              resumeCutOffTurn: true,
               directKeyAdmission: () => this.assertRemoteProviderAllowed(provider),
               initializationAdmission: this.remoteProviderInitializationAdmission(),
             },

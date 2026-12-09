@@ -13,6 +13,7 @@ import { AgentStorage } from "./agent-storage.js";
 import type {
   AgentClient,
   AgentPersistenceHandle,
+  AgentPromptInput,
   AgentSession,
   AgentSessionConfig,
   AgentStreamEvent,
@@ -58,6 +59,9 @@ async function fixture(
   const sessions: Session[] = [];
   let hold = false;
   let holdPermission = false;
+  /** What the next turns end with instead of finishing; null once usage is available. */
+  let limit: string | null = null;
+  const prompts: { provider: string; prompt: AgentPromptInput }[] = [];
 
   class Session implements AgentSession {
     readonly capabilities = capabilities;
@@ -73,7 +77,8 @@ async function fixture(
     async run(): Promise<never> {
       throw new Error("Use manager");
     }
-    async startTurn() {
+    async startTurn(prompt: AgentPromptInput) {
+      prompts.push({ provider: this.provider, prompt });
       const turnId = (this.turnId = randomUUID());
       setTimeout(() => {
         this.emit({ type: "turn_started", provider: this.provider, turnId });
@@ -85,6 +90,18 @@ async function fixture(
               request: { id: "perm-1", provider: this.provider, kind: "tool", name: "Read file" },
               turnId,
             });
+          return;
+        }
+        if (limit) {
+          this.emit({
+            type: "timeline",
+            provider: this.provider,
+            turnId,
+            item: { type: "assistant_message", text: "Working on it." },
+          });
+          const error = limit;
+          limit = null;
+          this.emit({ type: "turn_failed", provider: this.provider, turnId, error });
           return;
         }
         this.emit({
@@ -258,6 +275,17 @@ async function fixture(
     closes,
     sessions,
     notices,
+    prompts,
+    /** The next turn fails like a spent usage window. */
+    hitLimit() {
+      limit = "You've hit your session limit.";
+    },
+    async sendIntoLimit(prompt = "First request") {
+      limit = "You've hit your session limit.";
+      await expect(
+        manager.runAgent(agent.id, prompt, { clientMessageId: randomUUID() }),
+      ).rejects.toThrow("session limit");
+    },
     live: () => manager.getAgent(agent.id),
     latest: () => sessions.at(-1),
     holdTurns(permission = false) {
@@ -573,4 +601,94 @@ test("a chat already on Amble Routing is not moved onto it again", async () => {
   const start = f.manager.resolveRoutingStart("priority");
   await expect(f.manager.continueOnRouting(f.agent.id, start!)).rejects.toThrow(/SAME_PROVIDER/);
   expect(f.creates).toHaveLength(1);
+});
+
+const PICKED = { resumeCutOffTurn: true };
+
+test("a chat cut off by a limit carries on by itself on the connection picked for it", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit("Write the release notes.");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" }, PICKED);
+
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0", "p2"]);
+  expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("Write the release notes.");
+  expect(await f.notices()).toContain("Continued on “Claude two”. Picking up the interrupted work.");
+  // The person typed one message; neither the continuation nor the history became another.
+  expect(
+    (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),
+  ).toEqual([expect.objectContaining({ text: "Write the release notes." })]);
+});
+
+test("a finished chat moves without starting a turn, and the next message arrives alone", async () => {
+  const f = await fixture();
+  await f.send("First request");
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+  await f.manager.waitForAgentRunStart(f.agent.id).catch(() => {});
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+  expect((await f.notices()).at(-1)).toBe("Continued on “Claude two”.");
+
+  await f.send("A new message for the new account");
+  // The history travels in the session instructions, never around the new message.
+  expect(f.prompts.at(-1)?.prompt).toBe("A new message for the new account");
+  expect(f.creates[1].config.daemonAppendSystemPrompt).toContain("First request");
+});
+
+test("a switch nobody asked to resume leaves a cut off chat waiting", async () => {
+  const f = await fixture();
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" });
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test("a chat that cannot be given its history does not carry on without it", async () => {
+  const f = await fixture({ instructionDelivery: { p2: { status: "unsupported" } } });
+  await f.sendIntoLimit();
+
+  await f.manager.continueOnProvider(f.agent.id, { provider: "p2" }, PICKED);
+
+  expect(f.prompts.map((turn) => turn.provider)).toEqual(["p0"]);
+});
+
+test.each([
+  {
+    surface: "saved connection switch",
+    move: (f: Awaited<ReturnType<typeof fixture>>) =>
+      f.manager.chooseAgentModel(f.agent.id, "m-other"),
+    provider: "p0",
+  },
+  {
+    surface: "Amble Routing",
+    move: (f: Awaited<ReturnType<typeof fixture>>) => {
+      const start = f.manager.resolveRoutingStart();
+      if (!start) throw new Error("No routing entry can run");
+      return f.manager.continueOnRouting(f.agent.id, start, PICKED);
+    },
+    provider: "p0",
+  },
+])("a cut off chat carries on after a change through $surface", async ({ surface, move }) => {
+  const f = await fixture({ routed: surface === "Amble Routing" });
+  if (surface === "Amble Routing") await f.manager.leaveRouting(f.agent.id);
+  await f.sendIntoLimit();
+
+  await move(f);
+
+  await expect.poll(() => f.prompts.length).toBe(2);
+  await expect.poll(() => f.live()?.lifecycle).toBe("idle");
+  expect(f.prompts[1].prompt).toContain("Continue the interrupted request");
+});
+
+test("choosing a model on a finished chat starts nothing", async () => {
+  const f = await fixture();
+  await f.send();
+
+  await f.manager.chooseAgentModel(f.agent.id, "m-other");
+
+  expect(f.prompts).toHaveLength(1);
 });

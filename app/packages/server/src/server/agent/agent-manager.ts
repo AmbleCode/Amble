@@ -284,6 +284,7 @@ import {
 } from "./rewind/rewind.js";
 import { RewindReviews } from "../../features/agent-session/safe-rewind/index.js";
 import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
+import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
 import { parseAgentMessage, projectAgentMessages } from "./agent-messages/index.js";
 import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
 import { stripInternalPaseoMcpServer, withRuntimePaseoMcpServer } from "./runtime-mcp-config.js";
@@ -308,6 +309,8 @@ import {
   type AgentReloadOptions,
   type ProviderContinuationAssessment,
   type SteerContinuationTracker,
+  SYSTEM_ERROR_PREFIX,
+  type PersonSwitchOptions,
 } from "../../features/agent-session/agent-account-switch/index.js";
 export type { ProviderContinuationAssessment };
 import { TimelineGuarantees } from "../../features/agent-session/timeline-guarantees/index.js";
@@ -1174,7 +1177,6 @@ interface AgentMetadataPatch {
   metadata?: Record<string, JsonValue | null>;
 }
 
-const SYSTEM_ERROR_PREFIX = "[System Error]";
 const HISTORY_SAVE_ERROR_PREFIX = "Conversation history could not be saved";
 
 function normalizePersistenceForConfig(
@@ -4865,7 +4867,7 @@ export class AgentManager {
     agentId: string,
     provider: string,
     modelId: string,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    admission?: PersonSwitchOptions,
   ): Promise<void> {
     return this.accountSwitch.switchAgentDirectKey(agentId, provider, modelId, admission);
   }
@@ -4873,7 +4875,7 @@ export class AgentManager {
   async continueOnProvider(
     agentId: string,
     target: { provider: string; model?: string },
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    admission?: PersonSwitchOptions,
   ): Promise<void> {
     return this.accountSwitch.continueOnProvider(agentId, target, admission);
   }
@@ -4881,7 +4883,7 @@ export class AgentManager {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    admission?: PersonSwitchOptions,
   ): Promise<void> {
     return this.accountSwitch.continueOnRouting(agentId, start, admission);
   }
@@ -5878,6 +5880,29 @@ export class AgentManager {
         options,
       ),
     );
+  }
+
+  /**
+   * A person's own model choice for a chat. When the chat's last turn failed, the new model carries
+   * the request on; a finished chat only changes model.
+   */
+  async chooseAgentModel(
+    agentId: string,
+    modelId: string | null,
+    options?: { expectedProvider?: AgentProvider },
+  ): Promise<void> {
+    const before = this.getAgent(agentId);
+    const previous = before?.runtimeInfo?.model ?? before?.config.model ?? null;
+    const resume =
+      Boolean(modelId) && modelId !== previous && (await this.accountSwitch.wasCutOff(agentId));
+    await this.setAgentModel(agentId, modelId, options);
+    if (!resume) return;
+    await this.appendTimelineItem(agentId, {
+      type: "notification",
+      level: "info",
+      message: "Model changed. Picking up the interrupted work.",
+    });
+    this.accountSwitch.continueCutOffTurn(agentId);
   }
 
   async setAgentThinkingOption(
@@ -11650,7 +11675,10 @@ export class AgentManager {
     const attachments = (
       typeof prompt === "string"
         ? []
-        : prompt.filter((block) => block.type !== "image" && "mimeType" in block)
+        : prompt.filter(
+            (block) =>
+              block.type !== "image" && "mimeType" in block && !isProviderSwitchHandoff(block),
+          )
     ) as Extract<AgentTimelineItem, { type: "user_message" }>["attachments"];
     const items = projectAgentMessages({
       type: "user_message",

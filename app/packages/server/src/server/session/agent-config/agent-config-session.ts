@@ -47,6 +47,12 @@ export interface AgentConfigOperations {
     modelId: string | null,
     options?: AgentConfigMutationOptions,
   ): Promise<void>;
+  /** A person's own model choice, which may carry a cut off request on; defaults to `setModel`. */
+  chooseModel?(
+    agentId: string,
+    modelId: string | null,
+    options?: AgentConfigMutationOptions,
+  ): Promise<void>;
   switchDirectKey?(agentId: string, provider: string, modelId: string): Promise<void>;
   /** Continue this chat on another provider; absent when the shell does not offer it. */
   continueOnProvider?(agentId: string, provider: string, modelId?: string): Promise<void>;
@@ -144,7 +150,9 @@ export class AgentConfigSession {
       logFields: { agentId, modelId, requestId },
       failureText: "Failed to set agent model",
       run: async () => {
-        await this.operations.setModel(agentId, modelId, options);
+        if (this.operations.chooseModel)
+          await this.operations.chooseModel(agentId, modelId, options);
+        else await this.operations.setModel(agentId, modelId, options);
         return undefined;
       },
       emitResponse: (payload) => this.host.emit({ type: "set_agent_model_response", payload }),
