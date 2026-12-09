@@ -92,7 +92,7 @@ function setup() {
         checkOutcome: async () => {
           throw new Error("unused");
         },
-        assertOutcome: () => {},
+        assertOutcome: async () => {},
       }) as unknown as LocalManagerPorts,
     listenerCount: () => workspaceListeners.size + projectListeners.size,
   };

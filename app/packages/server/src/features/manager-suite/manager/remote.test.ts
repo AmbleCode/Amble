@@ -403,7 +403,7 @@ async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human
         verifyOutcome: async () => {
           throw new ManagerError("MANAGER_REVIEW_REQUIRED");
         },
-        assertOutcomeCurrent() {
+        async assertOutcomeCurrent() {
           throw new ManagerError("MANAGER_REVIEW_REQUIRED");
         },
         delegated: {
@@ -1834,7 +1834,7 @@ test("ordinary passed remote review reconnect still restores in_review and keeps
     actor.assertCurrent();
     expect(f.source.store.getTask(task.id, "owner")!.task.state).toBe("in_review");
   };
-  f.source.ports.execution!.assertOutcomeCurrent = (task, _outputs, _review, actor) => {
+  f.source.ports.execution!.assertOutcomeCurrent = async (task, _outputs, _review, actor) => {
     finalFences++;
     f.source.ports.execution!.assertInspectionCurrent!(task, prepared.dispatch!.inspection, actor);
   };
@@ -2880,7 +2880,7 @@ test.each([
       await release.promise;
       finishing = true;
     };
-    f.source.ports.execution!.assertOutcomeCurrent = (task, outputs, review, authority) => {
+    f.source.ports.execution!.assertOutcomeCurrent = async (task, outputs, review, authority) => {
       authority.assertCurrent();
       if (managerDigest(review) !== outcomeReview)
         throw new ManagerError("MANAGER_REVIEW_REQUIRED");

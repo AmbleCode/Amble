@@ -4056,7 +4056,7 @@ export class ManagerExecutionController {
     if (managerDigest(actual) !== managerDigest(task.deliverables))
       throw new ManagerError("MANAGER_RESULT_STALE");
     if (!this.ports.assertOutcomeCurrent) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-    this.ports.assertOutcomeCurrent(reviewed, actual, review, authority);
+    await this.ports.assertOutcomeCurrent(reviewed, actual, review, authority);
     this.current(authority);
     const final = requireTask(this.store, task.id, authority.principalKey);
     if (
