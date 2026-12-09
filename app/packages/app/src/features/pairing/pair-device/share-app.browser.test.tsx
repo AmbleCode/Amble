@@ -86,18 +86,22 @@ vi.mock("@/stores/session-store-hooks", async (importOriginal) => ({
 }));
 vi.mock("@/stores/session-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/stores/session-store")>()),
-  useSessionStore: (select: (state: unknown) => unknown) =>
-    select({
+  useSessionStore: (select: (state: unknown) => unknown) => {
+    // The workspace has an app: Share app renders only for one the host reports.
+    const workspaces = new Map([["ws-1", { scripts: [{ scriptName: "web", type: "service" }] }]]);
+    return select({
       sessions: {
-        local: { serverInfo: { features: { shareAppAllowed: fixture.shareAllowed } } },
+        local: { workspaces, serverInfo: { features: { shareAppAllowed: fixture.shareAllowed } } },
         remote: {
+          workspaces,
           serverInfo: {
             permissions: ["workspace.write"],
             features: { viewerAppSelection: true, previewAccessManagement: true },
           },
         },
       },
-    }),
+    });
+  },
 }));
 vi.mock("@/features/pairing/invitation-link/relay-link", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/pairing/invitation-link/relay-link")>()),
