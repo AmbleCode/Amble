@@ -2761,6 +2761,61 @@ test("an agent with no resolvable account reads no usage on either host", async 
 });
 
 test.each([
+  ["codex:agent-account", 2],
+  [null, 1],
+] as const)(
+  "listing an agent's usage on an older host resolves report %s first",
+  async (reportId, frames) => {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_unit_test",
+      logger: createMockLogger(),
+      reconnect: { enabled: false },
+      transportFactory: () => mock.transport,
+    });
+    clients.push(client);
+    const connected = client.connect();
+    mock.triggerOpen({ features: { usageSources: true } });
+    await connected;
+    const requestId = "agent-list";
+    const pending = client.listUsageReports({
+      requestId,
+      agentId: "agent-1",
+      forceRefresh: true,
+    });
+    expect(parseSentFrame(mock.sent[0])).toEqual({
+      type: "agent.resolve_usage_report.request",
+      requestId,
+      agentId: "agent-1",
+    });
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "agent.resolve_usage_report.response",
+        payload: { requestId, reportId },
+      }),
+    );
+    if (reportId) {
+      await vi.waitFor(() => expect(mock.sent).toHaveLength(2));
+      expect(parseSentFrame(mock.sent[1])).toEqual({
+        type: "usage.list_reports.request",
+        requestId,
+        reportIds: [reportId],
+        forceRefresh: true,
+      });
+      mock.triggerMessage(
+        wrapSessionMessage({
+          type: "usage.list_reports.response",
+          payload: { requestId, reports: [] },
+        }),
+      );
+    }
+    await expect(pending).resolves.toEqual({ requestId, reports: [] });
+    expect(mock.sent).toHaveLength(frames);
+  },
+);
+
+test.each([
   { status: "available", windows: [{ id: "weekly", label: "Weekly", headline: true }] },
   { status: "unavailable", windows: [], error: "Sign in again" },
   { status: "error", windows: [], error: "Provider unavailable" },
