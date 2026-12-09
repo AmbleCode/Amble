@@ -647,26 +647,26 @@ export async function installAcpCatalogProvider(page: Page, providerName: string
   await expect(page.getByTestId("provider-setup-sheet")).toBeVisible({ timeout: 60_000 });
 }
 
-/** Adding opens the provider's setup sheet over the catalog; its row waits in the list behind. */
+/** Adding opens the provider's setup sheet over the catalog, where its row is listed. */
 export async function expectProviderInstalledInSettings(
   page: Page,
   providerName: string,
 ): Promise<void> {
-  await closeProviderSheets(page);
+  await closeProviderSetup(page);
   await expect(
     page.getByRole("button", { name: `${providerName} provider details`, exact: true }),
   ).toBeVisible();
 }
 
-/** Closes the setup sheet and the catalog sheet, whichever of them are open. */
-async function closeProviderSheets(page: Page): Promise<void> {
+/**
+ * Closes the setup sheet. The catalog sheet stays: a provider whose software isn't installed is
+ * listed there, and opening its row closes the catalog.
+ */
+async function closeProviderSetup(page: Page): Promise<void> {
   const setup = page.getByTestId("provider-setup-sheet");
-  const catalog = page.getByTestId("host-page-add-provider-card");
-  for (const sheet of [setup, catalog]) {
-    if (await sheet.isVisible()) {
-      await page.keyboard.press("Escape");
-      await expect(sheet).toHaveCount(0);
-    }
+  if (await setup.isVisible()) {
+    await page.keyboard.press("Escape");
+    await expect(setup).toHaveCount(0);
   }
 }
 
