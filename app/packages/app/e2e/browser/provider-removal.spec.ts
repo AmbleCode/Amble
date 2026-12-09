@@ -12,6 +12,7 @@ import {
   leaveProviderDetail,
   openAddProvider,
   openProviderDetail,
+  providerSheet,
   openSettingsHost,
   openSettingsHostSection,
 } from "../support/helpers/settings";
@@ -143,10 +144,13 @@ test.describe("provider removal", () => {
       await expect(removeButton).toHaveText("Removing...");
       await expect(removeButton.getByRole("progressbar")).toBeVisible();
       await expect(removeButton).toBeDisabled();
-      await expect(page.getByTestId("provider-detail-title")).toHaveText(CUSTOM_PROVIDER.name);
+      await expect(
+        providerSheet(page).getByText(CUSTOM_PROVIDER.name, { exact: true }).first(),
+      ).toBeVisible();
       gate.releaseHeldServerMessage(CONFIG_RESPONSE);
-      // Removing leaves the provider's page for the list, without first calling it missing.
-      await expect(page.getByTestId("provider-list")).toBeVisible();
+      // Removing leaves the provider's sheet for the list, without first calling it missing.
+      await expect(providerSheet(page)).toHaveCount(0);
+      await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       await expectMissingNoticeNeverShown(page);
 
       await expect(

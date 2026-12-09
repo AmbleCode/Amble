@@ -628,8 +628,9 @@ export async function serveJson(page: Page, url: string, body: unknown): Promise
   });
 }
 
+/** Amble lists a computer's agent software on its page and adds more from a catalog sheet. */
 export async function openAddProvider(page: Page): Promise<void> {
-  await page.getByTestId("provider-list-add").click();
+  await page.getByTestId("browse-agent-catalog").click();
   await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
 }
 
@@ -641,28 +642,41 @@ export async function findAcpCatalogProvider(page: Page, providerName: string): 
 export async function installAcpCatalogProvider(page: Page, providerName: string): Promise<void> {
   await findAcpCatalogProvider(page, providerName);
   await page.getByRole("button", { name: `Add ${providerName}`, exact: true }).click();
-  // The sheet closes once the add is done. Adding probes the new provider, which can outlast an
-  // assertion's default wait.
-  await expect(page.getByRole("textbox", { name: "Search providers" })).toHaveCount(0, {
-    timeout: 60_000,
-  });
+  // Adding probes the new provider, which can outlast an assertion's default wait; the provider's
+  // setup sheet opens once it is saved.
+  await expect(page.getByTestId("provider-setup-sheet")).toBeVisible({ timeout: 60_000 });
 }
 
-/** Adding opens the new provider's page; its row waits in the list behind it. */
+/** Adding opens the provider's setup sheet over the catalog; its row waits in the list behind. */
 export async function expectProviderInstalledInSettings(
   page: Page,
   providerName: string,
 ): Promise<void> {
-  await expect(page.getByTestId("provider-detail-title")).toHaveText(providerName);
-  await page.getByTestId("provider-detail-back").click();
+  await closeProviderSheets(page);
   await expect(
     page.getByRole("button", { name: `${providerName} provider details`, exact: true }),
   ).toBeVisible();
 }
 
+/** Closes the setup sheet and the catalog sheet, whichever of them are open. */
+async function closeProviderSheets(page: Page): Promise<void> {
+  const setup = page.getByTestId("provider-setup-sheet");
+  const catalog = page.getByTestId("host-page-add-provider-card");
+  for (const sheet of [setup, catalog]) {
+    if (await sheet.isVisible()) {
+      await page.keyboard.press("Escape");
+      await expect(sheet).toHaveCount(0);
+    }
+  }
+}
+
+export function providerSheet(page: Page) {
+  return page.getByTestId("provider-settings-sheet");
+}
+
 export async function openProviderDetail(page: Page, providerName: string): Promise<void> {
   await page.getByRole("button", { name: `${providerName} provider details`, exact: true }).click();
-  await expect(page.getByTestId("provider-detail-title")).toHaveText(providerName);
+  await expect(providerSheet(page).getByText(providerName, { exact: true }).first()).toBeVisible();
 }
 
 /** Load a provider's Settings page from its URL, as a reload or a shared link does. */
@@ -715,8 +729,9 @@ export async function expectInstallOpensGuide(page: Page, guideUrl: string): Pro
 }
 
 export async function leaveProviderDetail(page: Page): Promise<void> {
-  await page.getByTestId("provider-detail-back").click();
-  await expect(page.getByTestId("provider-list")).toBeVisible();
+  await providerSheet(page).getByRole("button", { name: "Close", exact: true }).click();
+  await expect(providerSheet(page)).toHaveCount(0);
+  await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
 }
 
 export async function expectHostNoDaemonLifecycleRow(page: Page): Promise<void> {
