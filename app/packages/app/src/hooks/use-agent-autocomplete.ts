@@ -343,6 +343,42 @@ function buildTagOptions(
   }));
 }
 
+/** Names join the file list at the end nearest the composer, where the selection starts. */
+function useTagMenu(input: {
+  tagging: boolean | undefined;
+  typingCommand: boolean;
+  userInput: string;
+  cursorIndex: number;
+  serverId: string;
+  agentId: string;
+  menu: AutocompleteMenu;
+  isMenuVisible: boolean;
+  menuQuery: string;
+}) {
+  const { t } = useTranslation();
+  const { tagging, typingCommand, userInput, cursorIndex, serverId, agentId, menu } = input;
+  const activeTag = useMemo(
+    () => (tagging && !typingCommand ? findActiveTag(userInput, cursorIndex) : null),
+    [tagging, typingCommand, userInput, cursorIndex],
+  );
+  const tagTargets = useTagTargets({ serverId, agentId }, activeTag !== null);
+  const tagOptions = useMemo(
+    () => buildTagOptions(activeTag, tagTargets, t),
+    [activeTag, tagTargets, t],
+  );
+  const showTags = tagOptions.length > 0;
+  const options = useMemo(
+    () => (showTags ? [...menu.options, ...tagOptions] : menu.options),
+    [showTags, menu.options, tagOptions],
+  );
+  return {
+    isVisible: input.isMenuVisible || showTags,
+    options,
+    status: showTags ? null : menu.status,
+    query: activeTag?.query ?? input.menuQuery,
+  };
+}
+
 function resolveAutocompleteMode(args: {
   showFileAutocomplete: boolean;
   showCommandAutocomplete: boolean;
@@ -557,7 +593,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     canExecuteClientSlashCommand,
     offerSendLater,
     pluginClientSlashCommands = [],
-    tagging = false,
+    tagging,
   } = input;
 
   const activeSlashCommand = useMemo(
@@ -588,15 +624,6 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     return () => clearTimeout(timer);
   }, [fileFilterQuery]);
 
-  const activeTag = useMemo(
-    () => (tagging && !activeSlashCommand ? findActiveTag(userInput, cursorIndex) : null),
-    [tagging, activeSlashCommand, userInput, cursorIndex],
-  );
-  const tagTargets = useTagTargets({ serverId, agentId }, activeTag !== null);
-  const tagOptions = useMemo(
-    () => buildTagOptions(activeTag, tagTargets, t),
-    [activeTag, tagTargets, t],
-  );
   const { isDraftContext, queryDraftConfig, canListCommands } = useMemo(
     () => resolveDraftCommandContext(draft),
     [draft],
@@ -750,13 +777,29 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     t,
   ]);
 
-  // Names join the file list at the end nearest the composer, where the selection starts.
-  const showTags = tagOptions.length > 0;
-  const options = useMemo(
-    () => (showTags ? [...menu.options, ...tagOptions] : menu.options),
-    [showTags, menu.options, tagOptions],
+  const tags = useTagMenu({
+    tagging,
+    typingCommand: Boolean(activeSlashCommand),
+    userInput,
+    cursorIndex,
+    serverId,
+    agentId,
+    menu,
+    isMenuVisible: isVisible,
+    menuQuery: fileFilterQuery,
+  });
+  const { options, status } = tags;
+
+  const insertTag = useCallback(
+    (name: string, snapshot?: AgentAutocompleteInputSnapshot) => {
+      const text = snapshot?.text ?? userInput;
+      const tag = findActiveTag(text, snapshot?.selection.start ?? cursorIndex);
+      if (!tag) return;
+      setUserInput(applyTag(text, tag, name));
+      onAutocompleteApplied?.();
+    },
+    [userInput, cursorIndex, setUserInput, onAutocompleteApplied],
   );
-  const status = showTags ? null : menu.status;
 
   const onSelectOption = useCallback(
     (option: AutocompleteOption, snapshot?: AgentAutocompleteInputSnapshot) => {
@@ -769,11 +812,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
         activeFileMention,
       });
       if (selected.type === "tag") {
-        const text = snapshot?.text ?? userInput;
-        const tag = findActiveTag(text, snapshot?.selection.start ?? cursorIndex);
-        if (!tag) return;
-        setUserInput(applyTag(text, tag, selected.name));
-        onAutocompleteApplied?.();
+        insertTag(selected.name, snapshot);
         return;
       }
       const selectedIsCommand =
@@ -818,6 +857,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
       onAutocompleteApplied?.();
     },
     [
+      insertTag,
       canExecuteClientSlashCommand,
       onAutocompleteApplied,
       onClientSlashCommand,
@@ -852,9 +892,9 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
   );
 
   const { selectedIndex, onKeyPress } = useAutocomplete({
-    isVisible: isVisible || showTags,
+    isVisible: tags.isVisible,
     options,
-    query: mode === "command" ? commandFilterQuery : (activeTag?.query ?? fileFilterQuery),
+    query: mode === "command" ? commandFilterQuery : tags.query,
     onSelectOption: selectOptionFromKeyPress,
     onEscape:
       mode === "command" && activeSlashCommand?.position === "start"
@@ -863,7 +903,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
   });
 
   return {
-    isVisible: isVisible || showTags,
+    isVisible: tags.isVisible,
     options,
     selectedIndex,
     status,

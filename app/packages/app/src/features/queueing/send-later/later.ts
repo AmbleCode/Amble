@@ -182,3 +182,9 @@ export function laterRunAt(when: LaterWhen, now: number): number | null {
   if (when.kind === "at") return when.at;
   return null;
 }
+
+/** Why a typed `/later` is refused here, so the draft is kept rather than sent now. */
+export function sendLaterRefusal(offered: boolean, text: string): string | null {
+  if (offered || !/^\/later\b/i.test(text.trim())) return null;
+  return 'Set Default send to "Queue" to use /later.';
+}

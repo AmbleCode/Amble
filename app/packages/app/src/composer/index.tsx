@@ -90,7 +90,11 @@ import {
 import { UsageComposerPill } from "@/usage/composer-pill";
 import { ContextControls } from "@/features/retrieval/context-controls";
 import { useComposerSendLater } from "@/features/queueing/send-later/composer";
-import { offersSendLater, parseLaterCommand } from "@/features/queueing/send-later/later";
+import {
+  offersSendLater,
+  parseLaterCommand,
+  sendLaterRefusal,
+} from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
@@ -2360,10 +2364,8 @@ function ComposerContentImpl({
       // `/later` says how to use it rather than reaching the agent as text.
       const later = parseLaterCommand(payload.text, Date.now());
       // Outside Queue the command is not offered. Keep the draft rather than sending it now.
-      if (!offerSendLater && /^\/later\b/i.test(payload.text.trim())) {
-        setSendError('Set Default send to "Queue" to use /later.');
-        return;
-      }
+      const laterRefusal = sendLaterRefusal(offerSendLater, payload.text);
+      if (laterRefusal) return setSendError(laterRefusal);
       if (later) {
         if (!hasAgent) {
           setSendError("Open a chat before scheduling a message.");

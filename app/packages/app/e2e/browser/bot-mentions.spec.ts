@@ -24,7 +24,7 @@ test("only a person's composer send delivers Bot mentions, including to a busy B
         }),
       })),
     );
-    const [rimuru, build] = bots;
+    const [, build] = bots;
     const data = {
       ...emptyDotsData(),
       dots: bots.map(({ name, agent }) => ({
