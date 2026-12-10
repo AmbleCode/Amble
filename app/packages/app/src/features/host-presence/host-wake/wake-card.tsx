@@ -75,7 +75,8 @@ function EnabledHostWakeCard({
           </Button>
         ) : null}
       </View>
-      <WakeSetup legacy={legacy} />
+      {/* On modern hosts the permissions row owns Wake setup, even while offline. */}
+      {legacy ? <WakeSetup legacy /> : null}
       {isConnected && onManagePermissions ? (
         <Button
           variant="outline"

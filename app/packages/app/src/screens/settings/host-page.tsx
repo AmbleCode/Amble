@@ -77,7 +77,6 @@ import { HostAgentToolsRow } from "./agent-tools-row";
 import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
-import { HostWakeCard } from "@/features/host-presence/host-wake/wake-card";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -472,7 +471,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
   const isLocalDaemon = useIsLocalDaemon(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
 
   if (!host) {
     return <HostNotFound />;
@@ -484,10 +482,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostConnectionError serverId={serverId} />
       <HostWakeSection key={host.serverId} host={host} />
       <PublicLinkMigrationNotice serverId={serverId} />
-
-      {/* The Daemon tab keeps the recovery action for a computer that is asleep: the card sends
-          the packet from cached state and renders only while this computer is not connected. */}
-      <HostWakeCard serverId={host.serverId} hostLabel={host.label} isConnected={isConnected} />
 
       <HostOptionsCard serverId={serverId} />
 
