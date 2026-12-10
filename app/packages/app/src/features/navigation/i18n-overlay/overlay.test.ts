@@ -68,17 +68,19 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-09 (recorded decision, not a waiver): en changed because chatHistory.open now reads
 // "Open chat history attachment" (lengthened on purpose with the e2e green-up). The setup-row rewording
 // from #114 was reverted in every base locale, so fr and the others keep their earlier pins.
+// Re-pinned 2026-12-10 for the removed "More CLI connections" settings row (owner request): every
+// locale drops its label and hint; no other string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b24c69dc67e089714a718a00d86f33a19b56992e86bb90aff49c9f8d7285251a",
-  en: "c41c0891bb9171d831097de6d01f308c5c304d97e22e8644791699c111f31b6e",
-  es: "5a755663bdb4def7e4d432c65b3166e9fc957f3a44878d46274e10632a94a251",
-  fr: "f3ccd5a60eb91dcd6e41d699b14ca41a1d2f332d87ed462cebfaa3bcbb27653a",
-  ja: "3ddc21a0b97bdb6777361354e141158f236caa451a1c1509b43553c23518b50b",
-  ko: "141652a990a5fd0a0ded468a45e969b76be67b32610c2507ef02bb490b79a744",
-  "pt-BR": "8d18a5943cae3d0ca6d859c7880478c5b5063ebcf3e7791970f4e89ac250213f",
-  ru: "9bf898e695f965f5e984de014de1c584b2d71ac72a281390148ed8610db5d7f9",
-  "zh-CN": "0fa76974281093f529c9c3c5044018935780e4622d77f39fbb03d304e229c293",
-  uk: "950574f60ad6d86ddddb8f5cf057d598ac26cd0a0e9253fdf03fe2ec88784f2c",
+  ar: "49ab4231a3616440add776db5583a46c8d84b13c020f666ddbfe0746efaf7376",
+  en: "8306b6a0fe632e954227f46b099d1f40ea4fac6a71d0e3d12c017af1dab657b5",
+  es: "d23aa89c45b2d90920aedce736627e275995a75e28442b3adb48c2a1e6aa4348",
+  fr: "c986a158fa98211a29c3a57dcf43d17e53f662baf99e98deabcab61bd1bc85e0",
+  ja: "9ff55897672d2e0c731288f08a18f7d2f2046107775de8a1202537324b9e0f5a",
+  ko: "57f25c74ab0d9bb867cc2cbfe18e7e64b0930720ff1cdbda358a1d036bad3f70",
+  "pt-BR": "fc5a13817a11d2a6978dc94280c6ac205652bdefa883016c146946f82275748f",
+  ru: "ba24e3cc395d6ac4955b95461ae3a078d7c5930c18b7fb799cb9493a905eef52",
+  "zh-CN": "e93e3c7e13d6f9d6267df93b96daf96b366fa8377960e7f97c36694c326bba02",
+  uk: "3ce21be346f19a623d8f36d400a8d0d9426b470fe5d3b685edd16976a2d59b62",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
