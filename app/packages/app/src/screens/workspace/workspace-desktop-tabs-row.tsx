@@ -69,6 +69,8 @@ import {
 } from "@/screens/workspace/workspace-tab-chip-backdrop";
 import type { Theme } from "@/styles/theme";
 import { RenderProfile } from "@/utils/render-profiler";
+import { WorkspaceCloseBesideButton } from "@/screens/workspace/workspace-close-beside-button";
+import { useWorkspaceCloseBeside } from "@/screens/workspace/workspace-close-beside-context";
 import { TrailingActionScrim } from "@/components/ui/trailing-action-scrim";
 import { useKeyboardActionHandler } from "@/hooks/use-keyboard-action-handler";
 import { useCompactTimeAgo } from "@/hooks/use-time-ago";
@@ -396,12 +398,15 @@ function WorkspaceExitFocusModeButton({
 }) {
   const { t } = useTranslation();
   const focusModeKeys = useShortcutKeys("toggle-focus");
+  // Amble: focus mode hides the header, so an Open beside pane keeps its close action here.
+  const closeBeside = useWorkspaceCloseBeside();
   if (!visible) {
     return null;
   }
 
   return (
     <View style={styles.exitFocusModeSlot} onLayout={onLayout}>
+      {closeBeside ? <WorkspaceCloseBesideButton onPress={closeBeside} /> : null}
       <ToolbarButton
         label={t("workspace.tabs.actions.exitFocusMode")}
         shortcut={focusModeKeys}

@@ -168,6 +168,7 @@ import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { toErrorMessage } from "@/utils/error-messages";
 import { confirmSharedChatClose } from "@/features/conversations/workspace-share/close/index";
 import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
+import { WorkspaceCloseBesideProvider } from "./workspace-close-beside-context";
 import { closeFinishedAgentTabs, selectFinishedAgentTabs } from "@/workspace-tabs/finished-agents";
 import { useWorkspaceArchiveUndoRunning } from "@/workspace/archive-undo";
 import { useStableEvent } from "@/hooks/use-stable-event";
@@ -516,15 +517,17 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   }, [serverId, workspaceId]);
   const focused = isRouteFocused ?? navigationFocused;
   return (
-    <WorkspaceScreenContent
-      serverId={serverId}
-      workspaceId={workspaceId}
-      isRouteFocused={focused}
-      isRouteVisible={isRouteVisible ?? focused}
-      recoveryRequested={recoveryRequested ?? false}
-      onCloseBeside={onCloseBeside}
-      managerPresentation={managerPresentation}
-    />
+    <WorkspaceCloseBesideProvider value={onCloseBeside ?? null}>
+      <WorkspaceScreenContent
+        serverId={serverId}
+        workspaceId={workspaceId}
+        isRouteFocused={focused}
+        isRouteVisible={isRouteVisible ?? focused}
+        recoveryRequested={recoveryRequested ?? false}
+        onCloseBeside={onCloseBeside}
+        managerPresentation={managerPresentation}
+      />
+    </WorkspaceCloseBesideProvider>
   );
 });
 
@@ -4143,6 +4146,7 @@ function WorkspaceScreenContent({
           isRouteFocused={isRouteFocused}
           isCompact={isMobile}
           previewControl={compactPreviewControl}
+          trailingAction={closeBesideAction}
           tabSwitcher={tabSwitcher}
           inDesktopTitlebar={explorerControls.inDesktopTitlebar}
           explorerAction={explorerControls.compactAction}
@@ -4197,6 +4201,7 @@ function WorkspaceScreenContent({
       handleCreateTerminalWithProfile,
       handleOpenSetupTab,
       compactPreviewControl,
+      closeBesideAction,
       isMobile,
       isRouteFocused,
       isWorkspaceHeaderLoading,
