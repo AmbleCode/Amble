@@ -40493,7 +40493,7 @@ domhandler@5.0.3 [bundled] — BSD-2-Clause — notice required — license text
   Copyright: Copyright (c) Felix Böhm
 domhandler@6.0.1 [bundled] — BSD-2-Clause — notice required — license text [L208]
   Copyright: Copyright (c) Felix Böhm
-dompurify@3.4.17 [bundled] — (MPL-2.0 OR Apache-2.0) — notice required — license text [L260]
+dompurify@3.5.0 [bundled] — (MPL-2.0 OR Apache-2.0) — notice required — license text [L260]
   Copyright: copyright notice that is included in or attached to the work | copyright license to reproduce, prepare Derivative Works of, | (c) You must retain, in the Source form of any Derivative Works | Copyright [yyyy] [name of copyright owner] | (c) under Patent Claims infringed by Covered Software in the absence of
 domutils@3.2.2 [bundled] — BSD-2-Clause — notice required — license text [L208]
   Copyright: Copyright (c) Felix Böhm

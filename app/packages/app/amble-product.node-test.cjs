@@ -8,7 +8,7 @@ const {
   isValidAmblePlayVersionCode,
   MIN_REVIEWED_LYRE_PLAY_VERSION_CODE,
 } = require("./amble-product.cjs");
-const { getConfig } = require("@expo/config");
+const { getConfig } = require("expo/config");
 const { version, androidVersionCode } = require("./amble-version.json");
 
 const PASEO_EXPO_PROJECT_ID = "0e7f65ce-0367-46c8-a238-2b65963d235a";

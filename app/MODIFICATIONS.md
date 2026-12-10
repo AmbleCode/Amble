@@ -54,7 +54,6 @@ Paths are relative to `app/`. Keep this list current with
 - `nix/package.nix`
 - `package-lock.json`
 - `package.json`
-- `packages/app/.eas/workflows/release-ios-beta.yml`
 - `packages/app/Gemfile.lock`
 - `packages/app/app.config.js`
 - `packages/app/app.config.test.ts`
@@ -293,6 +292,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown-text.ios.tsx`
 - `packages/app/src/components/markdown-text.native.tsx`
 - `packages/app/src/components/markdown-text.web.tsx`
+- `packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs`
 - `packages/app/src/components/markdown/fence/mermaid/host.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/iframe-runtime.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/runtime/html.gen.ts`

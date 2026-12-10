@@ -1,8 +1,14 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const test = require("node:test");
-const { getConfig } = require("@expo/config");
-const { getPrebuildConfigAsync } = require("@expo/prebuild-config/build/getPrebuildConfig");
+const { createRequire } = require("node:module");
+const { getConfig } = require("expo/config");
+// Load the copy the Expo CLI uses for prebuild.
+const requireFromExpo = createRequire(require.resolve("expo/package.json"));
+const requireFromExpoCli = createRequire(requireFromExpo.resolve("@expo/cli/package.json"));
+const { getPrebuildConfigAsync } = requireFromExpoCli(
+  "@expo/prebuild-config/build/getPrebuildConfig",
+);
 const imagePicker = require("expo-image-picker/plugin/build/withImagePicker.js").default;
 
 const appRoot = path.resolve(__dirname, "..");
