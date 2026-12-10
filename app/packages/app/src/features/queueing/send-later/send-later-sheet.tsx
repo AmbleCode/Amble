@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/form-field";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { describeLaterWhen, parseLaterWhen, type LaterWhen } from "./later";
 
 /**
@@ -34,7 +33,7 @@ export function SendLaterSheet({
   const firstLine = message.split("\n")[0]?.trim() ?? "";
 
   const submit = useCallback(() => {
-    if (!when || pending) return;
+    if (!when || pending || message.trim().length === 0) return;
     void (async () => {
       setPending(true);
       setError(null);
@@ -47,7 +46,7 @@ export function SendLaterSheet({
         setPending(false);
       }
     })();
-  }, [onSchedule, pending, when]);
+  }, [message, onSchedule, pending, when]);
 
   const footer = useMemo(
     () => (
@@ -89,9 +88,13 @@ export function SendLaterSheet({
           hint={t("sendLater.whenHint")}
           error={whenText.trim() && !when ? t("sendLater.whenInvalid") : undefined}
         >
-          <TextInput
+          <FormTextInput
             initialValue={whenText}
             onChangeText={setWhenText}
+            onSubmitEditing={submit}
+            autoFocus
+            autoCapitalize="none"
+            invalid={Boolean(whenText.trim()) && !when}
             placeholder={t("sendLater.whenPlaceholder")}
             autoCorrect={false}
             accessibilityLabel={t("sendLater.whenLabel")}

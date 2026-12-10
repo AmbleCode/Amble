@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { describeLaterWhen, laterRunAt, parseLaterCommand, parseLaterWhen } from "./later";
+import {
+  describeLaterWhen,
+  laterRunAt,
+  offersSendLater,
+  parseLaterCommand,
+  parseLaterWhen,
+} from "./later";
 
 const NOW = new Date("2026-12-04T21:00:00").getTime();
 
@@ -128,5 +134,13 @@ describe("describeLaterWhen", () => {
     expect(laterRunAt({ kind: "delay", ms: 60_000 }, NOW)).toBe(NOW + 60_000);
     expect(laterRunAt({ kind: "at", at: NOW + 5_000 }, NOW)).toBe(NOW + 5_000);
     expect(laterRunAt({ kind: "reset" }, NOW)).toBeNull();
+  });
+});
+
+describe("offersSendLater", () => {
+  it("offers Send later only under the Queue choice", () => {
+    expect(offersSendLater("queue")).toBe(true);
+    expect(offersSendLater("steer")).toBe(false);
+    expect(offersSendLater("interrupt")).toBe(false);
   });
 });
