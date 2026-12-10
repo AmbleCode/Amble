@@ -4550,6 +4550,7 @@ ee257000ef23b741512f2c0093dbb49d0b515020aa7d2e90ff29e6b590cd19af  app/packages/s
 6e7402b9ee241cb665f8e71c13feae1254833a409d223a1cc2614668d649fa06  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.ts
 3b25191659f56b7edc3a3c1e1a273207ed53cf03b423446e2f147e3b97487d71  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
 737a49f2e3dc922c1e33a49ab8155c33742df51ecd851ecbb6897e937a057fb5  app/packages/server/src/server/agent/providers/cli-installation.ts
+72ede4d76ea1520cbdfecb35a330c56dc2600fb28e4c90f08d1c1a646a4ff43e  app/packages/server/src/server/agent/providers/codex-app-server-agent.catalog.test.ts
 8a01847549587874a37a432e277501c8e7ef0af4bc790f27aa9d06f3b183d93f  app/packages/server/src/server/agent/providers/codex-app-server-agent.local.e2e.test.ts
 d5a37cc6ff5a69f3d67232483e5b66167cd7792f07f3ffd123a205cdb4b1f8e3  app/packages/server/src/server/agent/providers/codex-app-server-agent.process-exit.test.ts
 dfae89e659a358e4e581c03138977192b3c3578f70500d5e7e9b8a4e2c90a6f3  app/packages/server/src/server/agent/providers/codex-app-server-agent.real.e2e.test.ts
