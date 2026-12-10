@@ -1693,21 +1693,9 @@ export const koLocalePorted = {
     historyFilters: {
       archived: "보관된 채팅",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "{{provider}} 채팅 모두 추가",
+      hint: "이 컴퓨터에 저장된 모든 {{provider}} 채팅을 프로젝트 폴더와 함께 추가합니다. 아무것도 전송되지 않습니다.",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1731,6 +1719,12 @@ export const koLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "완료",

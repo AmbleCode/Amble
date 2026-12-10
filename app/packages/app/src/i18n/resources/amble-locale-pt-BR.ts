@@ -1447,21 +1447,9 @@ export const ptBRLocalePorted = {
     historyFilters: {
       archived: "Conversas arquivadas",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "Adicionar todos os chats do {{provider}}",
+      hint: "Adiciona todos os chats salvos do {{provider}} neste computador, com a pasta do projeto. Nada é enviado.",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1485,6 +1473,12 @@ export const ptBRLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "Concluir",

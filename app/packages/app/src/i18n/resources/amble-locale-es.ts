@@ -1444,21 +1444,9 @@ export const esLocalePorted = {
     historyFilters: {
       archived: "Chats archivados",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Elige una app para encontrar y agregar sus conversaciones guardadas y carpetas de proyecto en este equipo. Tus conversaciones existentes de Amble no cambian. No se envía ninguna solicitud nueva.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Chats web y de apps",
-      loading: "Comprobando las apps disponibles…",
-      updateHost:
-        "Actualiza el host de Amble de este equipo para agregar el historial de un proveedor automáticamente. Las sesiones individuales y el historial de Amble siguen disponibles en las otras pestañas.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "Iniciar sesión en ChatGPT no da a Amble acceso a tu historial de chats web o de app ni a tus proyectos. Las sesiones de Codex de este equipo se pueden agregar eligiendo Codex.",
-      claudeUnavailable:
-        "Amble no puede leer automáticamente los chats web o de app de Claude ni sus proyectos mediante una conexión de historial personal compatible. Las sesiones de Claude Code de este equipo se pueden agregar eligiendo Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "Añadir todos los chats de {{provider}}",
+      hint: "Añade todos los chats guardados de {{provider}} en este ordenador, con su carpeta de proyecto. No se envía nada.",
       added_one: "{{count}} conversación agregada a Amble.",
       added_other: "{{count}} conversaciones agregadas a Amble.",
       failed_one: "No se pudo agregar {{count}} conversación.",
@@ -1482,6 +1470,12 @@ export const esLocalePorted = {
         incomplete:
           "El host devolvió conversaciones que ya se habían procesado. La detección no pudo confirmar que terminó. Actualiza la conexión del host y vuelve a intentarlo.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "Iniciar sesión en ChatGPT no da a Amble acceso a tu historial de chats web o de app ni a tus proyectos. Las sesiones de Codex de este equipo se pueden agregar eligiendo Codex.",
+      claudeUnavailable:
+        "Amble no puede leer automáticamente los chats web o de app de Claude ni sus proyectos mediante una conexión de historial personal compatible. Las sesiones de Claude Code de este equipo se pueden agregar eligiendo Claude Code.",
     },
     bulk: {
       done: "Listo",
