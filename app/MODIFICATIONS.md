@@ -88,6 +88,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/claude-workflow-subagent.real.spec.ts`
 - `packages/app/e2e/browser/client-slash-commands.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
+- `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/creation-idempotency.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
@@ -590,6 +591,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/commits-section/commit-row.tsx`
 - `packages/app/src/git/commits-section/commits-section.tsx`
 - `packages/app/src/git/diff-document/paint.web.ts`
+- `packages/app/src/git/diff-document/surface.web.tsx`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
