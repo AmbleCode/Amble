@@ -621,6 +621,21 @@ export class PrivatePreviewHost {
     if (dependencies.renderedEngine)
       this.rendered = new RenderedPreviewSessions(this.sessions, dependencies.renderedEngine);
   }
+  isViewerConnected(id: string, target: PreviewTarget): boolean {
+    if (this.closed || !this.access.allows(id, target)) return false;
+    if (this.sessions.hasConnectedViewer(transportScopes(id), target)) return true;
+    for (const [socket, lease] of this.nativeLeases) {
+      if (
+        lease.deviceId === id &&
+        lease.workspaceId === target.workspaceId &&
+        this.sockets.has(socket) &&
+        !lease.signal.aborted
+      )
+        return true;
+    }
+    return false;
+  }
+
   targetChanged(target: PreviewTarget, sourceChanged = false) {
     if (sourceChanged)
       for (const id of this.access.viewerIdsForTarget(target)) this.retireViewer(id);
@@ -1304,6 +1319,17 @@ export class PrivatePreviewHost {
     }
   }
 
+  private recordViewerSeen(principalId: string): void {
+    try {
+      // Presence is recorded only for a paired grant. Host and synthetic principals
+      // are ignored by PreviewAccess when they have no matching grant.
+      this.access.markSeen(transportPrincipal(principalId));
+    } catch {
+      // A local metadata write failure must not end an admitted viewing session.
+      console.warn("[preview-access] Could not save viewer last seen.");
+    }
+  }
+
   private async sendPreviewStatus(
     socket: PreviewSocket,
     device: { id: string; target: PreviewTarget },
@@ -1325,6 +1351,7 @@ export class PrivatePreviewHost {
     await socket.send(
       JSON.stringify({ active: true, ...renewal, ...(reportContext ? { reportContext } : {}) }),
     );
+    this.recordViewerSeen(device.id);
     this.waitForResponseReceipt(socket);
     return;
   }
@@ -1731,6 +1758,7 @@ export class PrivatePreviewHost {
       lease.assertAuthorized("frame");
       if (!this.allowsNativeLease(device, lease)) throw new Error("PREVIEW_ACCESS_DENIED");
       await socket.send(JSON.stringify(this.nativeOpenedResponse(input, lease)));
+      this.recordViewerSeen(device.id);
     } catch (error) {
       remoteTime?.release();
       hostLease.abort();
@@ -2051,6 +2079,7 @@ export class PrivatePreviewHost {
       this.sessions.revoke(lease.token);
       throw error;
     }
+    this.recordViewerSeen(device.id);
     this.waitForResponseReceipt(socket);
   }
   private assertCurrentViewerTarget(device: { id: string; target: PreviewTarget }) {

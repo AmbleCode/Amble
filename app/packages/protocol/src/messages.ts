@@ -6248,6 +6248,7 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(previewAccessManagement): added 2026-10-09. Older hosts retain
         // local IPC sharing; remote owners must wait for this optional feature.
         previewAccessManagement: z.boolean().optional(),
+        previewAccessPresence: z.boolean().optional(),
         // COMPAT(previewOverlayDirect): added in the v0.2.0 integration build. Advertise only
         // while an owner-overlay direct preview listener is live. A capable client then asks
         // for the overlay direct endpoint; older clients ignore the flag and stay relay-only.

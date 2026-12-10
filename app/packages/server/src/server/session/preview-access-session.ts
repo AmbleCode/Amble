@@ -30,7 +30,10 @@ export class PreviewAccessSession {
       if (!service) throw new Error("PREVIEW_ACCESS_UNAVAILABLE");
       switch (input.type) {
         case "preview.access.state.request": {
-          let state = await service.state(assertAuthorized);
+          let state =
+            input.includePresence && this.options.canManage()
+              ? await service.state(assertAuthorized, true)
+              : await service.state(assertAuthorized);
           assertAuthorized();
           if (!this.options.canManage())
             state = { ...state, devices: [], nativeTargets: [], streamSources: [] };

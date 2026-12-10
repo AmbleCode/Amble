@@ -218,7 +218,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async getPreviewAccessState(): Promise<PreviewAccessState> {
     this.requirePreviewAccessManagement();
     return this.sendCorrelatedSessionRequest({
-      message: { type: "preview.access.state.request" },
+      message: {
+        type: "preview.access.state.request",
+        ...(this.lastServerInfoMessage?.features?.previewAccessPresence
+          ? { includePresence: true }
+          : {}),
+      },
       responseType: "preview.access.state.response",
       selectPayload: (payload) => payload.state,
     });

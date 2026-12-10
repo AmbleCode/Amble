@@ -16,7 +16,7 @@ import type { PreviewTarget } from "./sessions.js";
 import { isLocalPublishTarget } from "../../store-publishing/local-publish/index.js";
 
 export interface PreviewAccessManagement {
-  state(assertAuthorized: () => void): Promise<PreviewAccessState>;
+  state(assertAuthorized: () => void, includePresence?: boolean): Promise<PreviewAccessState>;
   approve(
     input: PreviewAccessApproval,
     assertAuthorized: () => void,
@@ -36,7 +36,7 @@ export function createPreviewAccessManagement(
   },
 ): PreviewAccessManagement {
   return {
-    async state(assertAuthorized) {
+    async state(assertAuthorized, includePresence = false) {
       assertAuthorized();
       const configured = await deps.targets(true);
       assertAuthorized();
@@ -78,6 +78,9 @@ export function createPreviewAccessManagement(
           pairedBy: device.pairedBy,
           pairedAt: device.pairedAt,
           lastSeenAt: device.lastSeenAt,
+          ...(includePresence
+            ? { connected: deps.host.isViewerConnected(device.id, device.target) }
+            : {}),
           workspaceId: device.target.workspaceId,
           scriptName: device.target.scriptName,
           launchPolicy: device.launchPolicy,
