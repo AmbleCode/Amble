@@ -35,6 +35,7 @@ const files = [
   "sidebar-board.browser.test.tsx",
   "roster-menu/roster-menu.browser.test.tsx",
   "owner-approvals/approvals-panel.browser.test.tsx",
+  "owner-approvals/space-grants.browser.test.tsx",
   "extensions/slot.browser.test.tsx",
   "bots-overview/panel.browser.test.tsx",
   "settings-page/page.browser.test.tsx",

@@ -14,19 +14,69 @@ export interface SpaceGrantPayload {
   /** New default Space; it is authorized with it. */
   spaceId?: string;
   authorizeSpaceIds: string[];
+  /** Raised by a client's save in Bot settings, not prepared by an agent. */
+  fromSettings?: true;
+  /** From settings only: the Space was also chosen as the default. */
+  makeDefault?: boolean;
+}
+
+/** The Space on a computer that a document Space stands for. */
+export const spaceHostTarget = (space: BotDocument["spaces"][number]) =>
+  space.hostBinding?.spaceId ?? space.id;
+
+const targetOf = (document: BotDocument, spaceId: string) => {
+  const space = document.spaces.find((row) => row.id === spaceId);
+  if (!space) throw new ChordsBotAssignmentError("CHORDS_BOT_SPACE_NOT_FOUND");
+  return spaceHostTarget(space);
+};
+
+const requestedSpaces = (payload: SpaceGrantPayload) => [
+  ...new Set([...(payload.spaceId ? [payload.spaceId] : []), ...payload.authorizeSpaceIds]),
+];
+
+export function settingsSpaceGrantPayload(
+  dotId: string,
+  spaceId: string,
+  makeDefault: boolean,
+): Record<string, unknown> {
+  return { dotId, authorizeSpaceIds: [spaceId], fromSettings: true, makeDefault };
+}
+
+/**
+ * Each Space asked for in settings is its own request, so approving or removing one does not
+ * expire another. It is stale once the Bot or the Space is gone, or the Space points elsewhere.
+ */
+export function settingsSpaceGrantStamp(
+  document: BotDocument,
+  dotId: string,
+  spaceId: string,
+): string {
+  if (!document.bots.some((row) => row.id === dotId))
+    throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_SYNCED");
+  return `space-grant-settings:${JSON.stringify([dotId, spaceId, targetOf(document, spaceId)])}`;
 }
 
 const STAMP = "space-grant:";
 
-/** What the bot may use now. A change to it after preparing makes the approval stale. */
-export function spaceGrantStamp(document: BotDocument, dotId: string): string {
+/**
+ * What the bot may use now, and where the requested Spaces point. A change to either after
+ * preparing makes the approval stale.
+ */
+export function spaceGrantStamp(
+  document: BotDocument,
+  dotId: string,
+  requested: readonly string[] = [],
+): string {
   const bot = document.bots.find((row) => row.id === dotId);
   if (!bot) throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_SYNCED");
   const authorized = [...(bot.authorizedSpaceIds ?? (bot.spaceId ? [bot.spaceId] : []))].sort();
-  return `${STAMP}${JSON.stringify({ spaceId: bot.spaceId, authorized })}`;
+  const targets = [...requested].sort().map((id) => [id, targetOf(document, id)]);
+  return `${STAMP}${JSON.stringify({ spaceId: bot.spaceId, authorized, targets })}`;
 }
 
-function readPayload(raw: Readonly<Record<string, unknown>> | null): SpaceGrantPayload {
+export function readSpaceGrantPayload(
+  raw: Readonly<Record<string, unknown>> | null,
+): SpaceGrantPayload {
   const value = raw as Partial<SpaceGrantPayload> | null;
   if (
     !value ||
@@ -47,14 +97,36 @@ export function createGrantSpaceApplier(
 ): OwnerApprovalApplier {
   return {
     currentStamp: async (record) => {
-      const payload = readPayload(record.payload);
-      return spaceGrantStamp((await store.read()).document, payload.dotId);
+      const payload = readSpaceGrantPayload(record.payload);
+      const { document } = await store.read();
+      return payload.fromSettings
+        ? settingsSpaceGrantStamp(document, payload.dotId, payload.authorizeSpaceIds[0] ?? "")
+        : spaceGrantStamp(document, payload.dotId, requestedSpaces(payload));
+    },
+    // A client that was answered with its own document drops the Space on its next read.
+    declined: async (record) => {
+      if (!readSpaceGrantPayload(record.payload).fromSettings) return;
+      const state = await store.read();
+      await store.write(state.generation, state.document);
     },
     apply: async (record) => {
-      const payload = readPayload(record.payload);
+      const payload = readSpaceGrantPayload(record.payload);
       if (!record.targetBotId) throw new Error("OWNER_APPROVAL_STALE");
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const state = await store.read();
+        if (payload.fromSettings) {
+          // Settings access links no Space; the host's follow-up gives the Bot's conversations it.
+          const bot = state.document.bots.find((row) => row.id === payload.dotId);
+          const next = applyChordsBotAssignment(state.document, payload.dotId, {
+            agentId: payload.dotId,
+            authorizeSpaceIds: payload.authorizeSpaceIds,
+            ...(payload.makeDefault && bot?.spaceId === null
+              ? { spaceId: payload.authorizeSpaceIds[0] }
+              : {}),
+          });
+          if ((await store.write(state.generation, next)).type === "saved") return;
+          continue;
+        }
         const assigned = applyChordsBotAssignment(state.document, payload.dotId, {
           agentId: record.targetBotId,
           authorizeSpaceIds: payload.authorizeSpaceIds,

@@ -130,6 +130,7 @@ import { BotsConversationHeaderControls } from "./conversation-header-controls";
 import { BotsCallPanel } from "./call-panel";
 import { selectBotsModel, botsModelSelectionKey } from "./model-selection";
 import { createPageActions, moveBotToComputer } from "./actions";
+import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "./host-capabilities";
 import { useHostLinks } from "./host-sync/links";
 import { exportDotPage } from "./export";
 import { DotsWorkspace, type BotsHeaderContent, type BotsConversationControls } from "./workspace";
@@ -990,6 +991,15 @@ function DotsScreenContent() {
       })),
       profileHostId,
       selectProfileHost,
+      spaceGrants: {
+        hostIds: hosts.map((host) => host.serverId),
+        supported: supportsBotsOwnerApprovals,
+        request: requestBotsOwnerApprovals,
+        decided: (serverId) => {
+          const link = useHostLinks.getState().links[serverId];
+          if (link?.kind === "linked") void link.controller.refresh();
+        },
+      },
       settingsDot: setSettingsDotId,
       renderModelPicker: (dot) => (
         <BotsModelPicker dot={dot} serverId={profileHostId} onChange={changeModel} />

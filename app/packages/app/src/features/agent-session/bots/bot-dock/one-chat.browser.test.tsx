@@ -6,7 +6,9 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { Text, View } from "react-native";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { i18n } from "@/i18n/i18next";
+import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import type { RoutingRowModel } from "@/features/routing/amble-routing/types";
 import { ForkHiddenProvider, useForkAllowed } from "@/hooks/fork-chat-destination";
@@ -482,7 +484,15 @@ async function mount(width: number, mode: "light" | "dark", options: HarnessOpti
       </>
     );
   }
-  await act(async () => root.render(<Harness />));
+  await act(async () =>
+    root.render(
+      <KeyboardActionDispatcherProvider>
+        <CommandCenterProvider>
+          <Harness />
+        </CommandCenterProvider>
+      </KeyboardActionDispatcherProvider>,
+    ),
+  );
   return {
     api,
     container,
@@ -503,17 +513,16 @@ async function openBot(name: string) {
 const toggle = () => page.getByTestId("bot-panel-toggle");
 const selector = () => page.getByTestId("bot-panel-model-selector");
 
-/**
- * Walks the model selector: Provider, then Key (only when the provider has more than one), then
- * Model. The selector may open on the current model's list, so go back to the first step first.
- */
+/** A provider with several keys or accounts is one entry holding them. */
+const codexEntry = () => page.getByTestId("model-provider-direct-key-source:cli:codex");
+
+/** Walks the composer's picker: provider, then key (only when it has several), then model. */
 async function pickModel(path: { provider: string; key?: string; keyId: string; model: string }) {
   await selector().click();
-  const back = page.getByTestId("bot-panel-model-back");
-  for (let step = 0; step < 3 && back.query(); step += 1) await back.click();
-  await page.getByTestId(`bot-panel-provider-${path.provider}`).click();
-  if (path.key) await page.getByTestId(`bot-panel-key-${path.key}`).click();
-  await page.getByTestId(`bot-panel-choice-${path.keyId}-${path.model}`).click();
+  const entry = path.key ? `direct-key-source:${path.provider}` : path.keyId;
+  await page.getByTestId(`model-provider-${entry}`).click();
+  if (path.key) await page.getByTestId(`model-provider-${path.key}`).click();
+  await page.getByTestId(`model-row-${path.keyId}-${path.model}`).click();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -537,7 +546,10 @@ test("selecting a bot opens its current chat; no control starts a second chat", 
     await openBot("Growth: daily videos");
     await expect.element(page.getByTestId("shell-chat-v1")).toBeVisible();
     await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-    await page.getByRole("button", { name: "More actions for Job applier", exact: true }).click();
+    await page
+      .getByRole("button", { name: "More actions for Job applier", exact: true })
+      .last()
+      .click();
     await expect
       .element(page.getByRole("menuitem", { name: /New chat with/ }))
       .not.toBeInTheDocument();
@@ -746,16 +758,13 @@ test("a provider with one key skips the key step; one with several shows it", as
     await openBot("Growth: SEO and content");
     await toggle().click();
     await selector().click();
-    const back = page.getByTestId("bot-panel-model-back");
-    for (let step = 0; step < 3 && back.query(); step += 1) await back.click();
-    await page.getByTestId("bot-panel-provider-deepseek").click();
+    await page.getByTestId("model-provider-direct-key-deepseek-1").click();
     await expect
-      .element(page.getByTestId("bot-panel-choice-direct-key-deepseek-1-deepseek-chat"))
+      .element(page.getByTestId("model-row-direct-key-deepseek-1-deepseek-chat"))
       .toBeVisible();
-    await back.click();
-    await page.getByTestId("bot-panel-provider-cli:codex").click();
-    await expect.element(page.getByTestId("bot-panel-key-cli-account-codex-work")).toBeVisible();
-    await expect.element(page.getByTestId("bot-panel-key-cli-account-codex-team")).toBeVisible();
+    await codexEntry().click();
+    await expect.element(page.getByTestId("model-provider-cli-account-codex-work")).toBeVisible();
+    await expect.element(page.getByTestId("model-provider-cli-account-codex-team")).toBeVisible();
     expect(fixture.api.continueCalls).toHaveLength(0);
   } finally {
     await fixture.cleanup();
@@ -769,12 +778,15 @@ test("a host without provider continuation disables the move and says to update"
     await toggle().click();
     await expect.element(page.getByTestId("bot-panel-switch-unsupported")).toBeVisible();
     await selector().click();
-    const back = page.getByTestId("bot-panel-model-back");
-    for (let step = 0; step < 3 && back.query(); step += 1) await back.click();
-    await expect.element(page.getByTestId("bot-panel-provider-cli:codex")).toBeDisabled();
+    await codexEntry().click();
+    await page.getByTestId("model-provider-cli-account-codex-work").click();
+    await expect.element(page.getByText("Needs a computer update")).toBeVisible();
+    expect(page.getByTestId("model-row-cli-account-codex-work-gpt-codex").elements()).toHaveLength(
+      0,
+    );
     // The chat's own provider still changes models in place.
-    await page.getByTestId("bot-panel-provider-claude").click();
-    await page.getByTestId("bot-panel-choice-claude-sonnet").click();
+    await page.getByTestId("model-provider-claude").click();
+    await page.getByTestId("model-row-claude-sonnet").click();
     await expect.poll(() => fixture.api.modelCalls.length).toBe(1);
     expect(fixture.api.continueCalls).toHaveLength(0);
   } finally {
@@ -793,7 +805,6 @@ test("a refused move leaves the chat on its provider and explains why", async ()
     await openBot("Growth: SEO and content");
     await toggle().click();
     await pickModel({ ...codexWork, model: "gpt-codex" });
-    await page.getByRole("button", { name: "Switch to Codex", exact: true }).click();
     await expect
       .element(page.getByTestId("bot-panel-switch-error"))
       .toHaveTextContent("Wait for the current reply to finish");
@@ -828,8 +839,10 @@ test.each([
     if (compact) {
       await openBot("Growth: SEO and content");
       await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+      // A phone has no navigation sheet: the menu button shows the Bots overview instead.
+      await expect.element(page.getByTestId("bots-overview")).toBeVisible();
       await shot("c-sidebar-chat-only", width, mode);
-      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await openBot("Growth: SEO and content");
     } else {
       await openBot("Growth: SEO and content");
       await shot("c-sidebar-chat-only", width, mode);
@@ -846,14 +859,12 @@ test.each([
     await shot("c-earlier-conversations", width, mode);
 
     await selector().click();
-    const back = page.getByTestId("bot-panel-model-back");
-    for (let step = 0; step < 3 && back.query(); step += 1) await back.click();
     await shot("d1-selector-providers", width, mode);
-    await page.getByTestId("bot-panel-provider-cli:codex").click();
+    await codexEntry().click();
     await shot("d2-selector-keys", width, mode);
-    await page.getByTestId("bot-panel-key-cli-account-codex-work").click();
+    await page.getByTestId("model-provider-cli-account-codex-work").click();
     await shot("d3-selector-models", width, mode);
-    await page.getByTestId("bot-panel-choice-cli-account-codex-work-gpt-codex").click();
+    await page.getByTestId("model-row-cli-account-codex-work-gpt-codex").click();
     await expect.poll(() => fixture.api.provider("agent-s1")).toBe("cli-account-codex-work");
     await expect.element(page.getByTestId("timeline-note")).toBeVisible();
     await shot("f-switched", width, mode);

@@ -334,6 +334,8 @@ async function prepareSave() {
   await page
     .getByRole("textbox", { name: "Next check", exact: true })
     .fill(new Date(Date.now() + 3600_000).toISOString());
+  // Limits and budget sit behind this collapsed disclosure.
+  await page.getByRole("button", { name: "Limits and sources", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Budget expiry", exact: true })
     .fill(new Date(Date.now() + 7200_000).toISOString());
@@ -550,6 +552,12 @@ test("lost dispatch acknowledgement survives composition unmount/reinspection wi
   await expect
     .element(page.getByText("Inspect the original request", { exact: true }))
     .toBeVisible();
+  // The panel shows the pending request before its write lands; the computer is only called after it.
+  await vi.waitFor(() =>
+    expect(a.botResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
+      true,
+    ),
+  );
   const journal = JSON.parse([...environment.saved.values()][0]);
   expect(journal.pending.request).toMatchObject({ action: "create", requestId: "1" });
   await mounted.render({ visible: false });
@@ -579,6 +587,8 @@ test("a foreign or archived canonical inspection never exposes responsibility da
 
 test("an older host receives no new RPC and shows update guidance for its existing selected conversation", async () => {
   const a = host(chatA, "canonical-model-A", false);
+  // An older computer the owner is connected to: it has Bots, only not tasks.
+  Object.assign(environment.sessions["computer-A"]!.serverInfo.features, { botPages: true });
   const mounted = await mount();
   expect(a.fetchAgent).not.toHaveBeenCalled();
   expect(a.botResponsibilities).not.toHaveBeenCalled();

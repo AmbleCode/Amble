@@ -97,7 +97,8 @@ vi.mock("react-native-unistyles", async () => {
 /** The narrow sheet opens on the provider list; the wide popover opens on the models. */
 async function openOnModels(providerRow: string, modelRow: string) {
   await page.getByTestId("combined-model-selector").click();
-  await expect.element(page.getByTestId("model-search-input")).toBeVisible();
+  // The sheet searches all connections; the wide popover searches the open connection's models.
+  await expect.element(page.getByTestId(/^model-search-(all-)?input$/)).toBeVisible();
   const row = page.getByTestId(modelRow);
   if (row.elements().length === 0) {
     await page.getByTestId(providerRow).click();
@@ -818,8 +819,9 @@ async function openPicker() {
   await trigger().click();
   await expect.element(byId("model-search-input")).toBeVisible();
 }
+// The wide popover keeps every connection on a rail beside the models; there is no page to go back to.
 async function toProviders() {
-  await byId("sheet-header-back").click();
+  await expect.element(byId("model-picker-rail")).toBeVisible();
 }
 
 test("Model: the card is the composer's model picker, opening on the current provider's models", async () => {

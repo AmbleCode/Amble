@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, expect, test, vi } from "vitest";
 import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
+import { withLegacyCapabilityIds } from "@getpaseo/protocol/bots-compat-aliases";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import { DaemonClient, type DaemonTransport } from "./daemon-client";
 import { LegacySubscriptions } from "./connection/legacy";
@@ -237,8 +238,11 @@ test("a plain client omits caller-owned browser hosts, People, dictation and app
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginDictationAudio);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginTerminalAppearance);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginChords);
+    // A 0.2.3 computer knows the Bots capabilities by their former ids, so both are sent.
     expect(h.sent[0].capabilities).toEqual(
-      Object.fromEntries(Object.values(protocolCapabilities).map((key) => [key, true])),
+      withLegacyCapabilityIds(
+        Object.fromEntries(Object.values(protocolCapabilities).map((key) => [key, true])),
+      ),
     );
   } finally {
     await h.client.close();

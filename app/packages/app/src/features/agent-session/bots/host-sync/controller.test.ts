@@ -494,3 +494,52 @@ test("a Bot removed on the computer while no sync was running stays removed", as
   expect(f.onComputer()).toEqual([]);
   next.close();
 });
+
+/** A computer that keeps a Space added to a Bot waiting for the Owner. */
+function holdingHost() {
+  const space = { id: "notes", name: "Notes", description: "" };
+  const start = { ...emptyHostDocument(), bots: [bot("scout")], spaces: [space] };
+  const server = host(start);
+  const inner = server.request.getMockImplementation()!;
+  server.request.mockImplementation(async (input) => {
+    if (input.action !== "save") return inner(input);
+    return inner({
+      ...input,
+      document: {
+        ...input.document,
+        bots: input.document.bots.map((row) => ({
+          ...row,
+          spaceId: null,
+          authorizedSpaceIds: [],
+        })),
+      },
+    });
+  });
+  return server;
+}
+
+test("a Space the computer keeps waiting is dropped here and not sent again", async () => {
+  const f = await fixture(holdingHost());
+  await f.controller.start();
+  const saves = () => f.server.request.mock.calls.filter(([input]) => input.action === "save");
+  f.repository.change((data) => ({
+    ...data,
+    dots: data.dots.map((dot) => ({ ...dot, spaceId: "notes", authorizedSpaceIds: ["notes"] })),
+  }));
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(saves()).toHaveLength(1);
+  expect(f.repository.getSnapshot().data.dots[0]).toMatchObject({
+    spaceId: null,
+    authorizedSpaceIds: [],
+  });
+  expect(f.controller.getSnapshot().phase).toBe("ready");
+
+  // The Owner approves on the computer: the next read brings the Space.
+  const approved = f.server.read().document;
+  f.server.change({
+    ...approved,
+    bots: [{ ...approved.bots[0]!, authorizedSpaceIds: ["notes"] }],
+  });
+  await f.controller.refresh();
+  expect(f.repository.getSnapshot().data.dots[0]?.authorizedSpaceIds).toEqual(["notes"]);
+});

@@ -110,8 +110,20 @@ describe("current -> previous release", () => {
     // receives the newer `cancel` action; the rest of this request is already older syntax.
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
+    // COMPAT(botSkillGrants): `list_skill_grants` and `set_skill_grant` are new actions. A 0.2.3
+    // host rejects them; the Apps screen then lists no skill as on and switches none.
+    "bot.knowledge.request":
+      "COMPAT(botSkillGrants): bots/seams/api/bot-grants.ts treats a refusal as no skills",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botSkillGrants): the `skill-grants` result only answers the two skill actions, which a
+    // 0.2.3 client cannot send.
+    "bot.knowledge.response":
+      "COMPAT(botSkillGrants): knowledge/service.ts answers skill-grants only to a skill action",
+    // COMPAT(botSpaceGrantHold): `spaceGrant` is added to a row only for a client that advertised
+    // the capability.
+    "bot.owner-approvals.response":
+      "COMPAT(botSpaceGrantHold): owner-approvals/rpc.ts adds spaceGrant only for a capable client",
     // COMPAT(timelineProviderSwitches): session.ts supportsTimelineItem drops provider_switch
     // items for a source without the capability, for both live agent_stream events and
     // fetch_agent_timeline_response pages.

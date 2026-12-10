@@ -198,8 +198,8 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
    * Owner-only. The installed skills this Bot may use: every installed skill with its switch (none
    * on until the Owner turns one on). A host that predates this rejects the action.
    */
-  z.strictObject({ action: z.literal("list_skill_grants"), agentId: id }),
-  z.strictObject({
+  z.object({ action: z.literal("list_skill_grants"), agentId: id }),
+  z.object({
     action: z.literal("set_skill_grant"),
     agentId: id,
     skillId: z.string().min(1).max(150),
@@ -269,7 +269,9 @@ export const BotKnowledgeSkillSchema = z.strictObject({
 });
 export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
   revision: true,
-}).extend({ enabled: z.boolean() });
+})
+  .extend({ enabled: z.boolean() })
+  .strip();
 export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
@@ -277,7 +279,7 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
   z.strictObject({ type: z.literal("proposal"), proposal: BotLearningProposalSchema }),
   z.strictObject({ type: z.literal("skills"), skills: z.array(BotKnowledgeSkillSchema).max(256) }),
-  z.strictObject({
+  z.object({
     type: z.literal("skill-grants"),
     skills: z.array(BotKnowledgeSkillGrantSchema).max(256),
   }),
