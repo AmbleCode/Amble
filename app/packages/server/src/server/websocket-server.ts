@@ -2190,6 +2190,13 @@ export class VoiceAssistantWebSocketServer {
    * Re-publish `server_info` and re-check cross-host tool access. Called when the host's
    * verified entitlement lease changes, so a lapsed tier revokes lent routes without reconnecting.
    */
+  /** Host-originated push with no prompt source, such as a preview becoming ready. */
+  public sendPushNotification(
+    payload: Parameters<PushNotificationSender["send"]>[0],
+  ): Promise<void> {
+    return this.pushNotificationSender.send(payload);
+  }
+
   public refreshServerInfo(): void {
     for (const session of this.listSessions()) session.reconcileCrossHostToolAccess();
     this.broadcastCapabilitiesUpdate();

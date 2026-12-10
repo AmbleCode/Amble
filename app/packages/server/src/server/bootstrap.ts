@@ -197,6 +197,19 @@ import {
 import { createPreviewComposition } from "./preview-composition.js";
 import { createPairedDeviceManagement } from "../features/pairing/paired-device-management/index.js";
 import { isLocalOwnerPrincipalId } from "./authorization/local-owner.js";
+import { connectHostAgentMessageAuthority } from "../features/pairing/owner-connection-authority/host.js";
+import { connectHostRunEvidenceAdmission } from "../features/verification/run-evidence-admission/host.js";
+import { createHostScheduleReceiptWriter } from "../features/events-and-schedules/schedule-receipts/host.js";
+import { createHostConversationFeatures } from "../features/conversations/context-handoff/host.js";
+import { createHostManagerLifecycle } from "../features/manager-suite/manager-background-lifecycle/host.js";
+import { createManagerLifecycleOwnerRoutes } from "../features/manager-suite/manager-background-lifecycle/index.js";
+import { createPreviewNotificationDispatcher } from "../features/mobile-viewer/preview-notifications/index.js";
+import { LOCAL_PREVIEW_UPGRADE_PATHS } from "./preview-composition.js";
+import { createHostFolderAccess } from "../features/host-presence/host-distribution/index.js";
+import {
+  configureGitRepositoryDiscoveryBoundary,
+  resolveRepositoryDiscoveryBoundary,
+} from "../utils/run-git-command.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import {
   cloudRuntimeConfiguration,
@@ -1381,7 +1394,17 @@ async function assemblePaseoDaemon({
     ? parseListenString(config.serviceProxy.standaloneListen)
     : null;
   let scriptHealthMonitor!: ScriptHealthMonitor;
+  const dispatchPreviewNotifications = createPreviewNotificationDispatcher({
+    serverId,
+    send: (payload) => wsServer?.sendPushNotification(payload),
+    onError: (error, event) =>
+      logger.warn(
+        { err: error, workspaceId: event.workspaceId, scriptName: event.scriptName },
+        "Failed to send preview notification",
+      ),
+  });
   const emitScriptStatus = createScriptStatusEmitter({
+    onProjected: dispatchPreviewNotifications,
     sessions: () =>
       wsServer?.listSessions().map((session) => ({
         emit: (message) => session.emitServerMessage(message),
@@ -1534,6 +1557,7 @@ async function assemblePaseoDaemon({
       // in-flight reads, then end its live sessions.
       downloadTokenStore.revokeForPrincipal(principalId);
       harnessExperiments.revokePrincipal(principalId);
+      conversations.revokePrincipal(principalId);
       // The relay door shares this pairing authority: a revoked device's grants,
       // leases and engine sessions end with it.
       streamRelayHost?.revokeDevice(principalId);
@@ -1682,8 +1706,15 @@ async function assemblePaseoDaemon({
       "/api/schedule-webhooks",
       "/api/cross-host-agent",
       "/api/public-links",
+      "/api/manager-lifecycle",
     ],
     requirePreviewLocalOwner,
+  );
+  // Composed after the manager host; the route reads it per request.
+  let managerLifecycle: ReturnType<typeof createHostManagerLifecycle> | undefined;
+  app.use(
+    "/api/manager-lifecycle",
+    createManagerLifecycleOwnerRoutes(() => managerLifecycle),
   );
 
   const httpResourceBudget = new HttpResourceBudget();
@@ -1888,10 +1919,19 @@ async function assemblePaseoDaemon({
   const harnessExperiments = createHarnessExperimentService(config.paseoHome, (id) =>
     projectRegistry.get(id),
   );
+  const conversations = createHostConversationFeatures();
+  // Git discovery must not climb above the data root into an unrelated repository.
+  configureGitRepositoryDiscoveryBoundary(
+    await resolveRepositoryDiscoveryBoundary(config.paseoHome),
+  );
+  // Mac App Store hosts regain access to selected folders; other editions do nothing.
+  const hostFolderAccess = createHostFolderAccess(resolveHostDistribution(), config.paseoHome);
+  hostFolderAccess.refresh();
   // A captured unload admission must not survive a placement change (ADR-0082).
   let chatUnloadPlacementRevision = 0;
   const unsubscribeHarnessProjects = projectRegistry.subscribeToMutations((mutation) => {
     chatUnloadPlacementRevision++;
+    conversations.invalidateProject(mutation.projectId);
     harnessExperiments.revokeProject(mutation.projectId);
   });
   workspaceRegistry = new FileBackedWorkspaceRegistry(
@@ -1918,6 +1958,7 @@ async function assemblePaseoDaemon({
   workspaceGitService.onSnapshotUpdated((snapshot) => workspaceRuntimeStore.set(snapshot));
   workspaceRegistry.subscribeToMutations(async (mutation) => {
     chatUnloadPlacementRevision++;
+    conversations.invalidateWorkspace(mutation.workspaceId);
     if (mutation.kind === "remove" && mutation.workspace) {
       const cwd = path.resolve(mutation.workspace.cwd);
       const workspaces = await workspaceRegistry.listActive();
@@ -2033,6 +2074,7 @@ async function assemblePaseoDaemon({
   const agentManager: AgentManager = new AgentManager({
     imageInputStaging: imageInput.owner,
     idleRuntimeSettings: () => daemonConfigStore.get(),
+    deferGoalContinuation: conversations.isTransitioning,
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
     idleRuntimeScheduleGuard: (agentId) =>
       chatUnloadWork?.scheduleGuard(agentId) ?? Promise.resolve(() => false),
@@ -2293,8 +2335,8 @@ async function assemblePaseoDaemon({
   // keeps the fixture backend away from model-generated workspace names and titles.
   const previewTestSecretFile = readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE");
   let closePreviewTestSession: (() => void) | undefined;
-  let closeLocalNativePreview: (() => void) | undefined;
-  let closeOwnerLocalNativePreview: (() => void) | undefined;
+  let closeLocalPreviews: (() => void) | undefined;
+  let closeOwnerLocalPreviews: (() => void) | undefined;
   const workspaceAutoName = new WorkspaceAutoName({
     ...(previewTestSecretFile
       ? { generateWorkspaceName: async () => null, generateConversationTitle: async () => null }
@@ -2616,6 +2658,13 @@ async function assemblePaseoDaemon({
     createPaseoWorktreeWorkspace: createSchedulePaseoWorktreeExternal,
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
+    recordRunReceipt: createHostScheduleReceiptWriter({
+      agentManager,
+      agentStorage,
+      workspaces: workspaceRegistry,
+      projects: projectRegistry,
+      access: remoteOwner.access,
+    }),
     admitDueRun: (schedule) => autoRestart.service.admitDueRun(schedule),
     continuationAttachment: (schedule, scheduledFor) =>
       autoRestart.service.continuationAttachment(schedule, scheduledFor),
@@ -3028,6 +3077,11 @@ async function assemblePaseoDaemon({
       authorize,
     };
   };
+  const runEvidenceAdmission = connectHostRunEvidenceAdmission({
+    agentManager,
+    computerId: serverId,
+    resolveAccess: resolveEngineeringAgentAccess,
+  });
   // Owner approval of agent-proposed skills runs the static skill guard (ADR-0198); the same
   // scanner reviews setup-import skill packages. `acknowledgeScan` stays an owner decision.
   const skillAuthoring = createSkillAuthoringHost({
@@ -3394,6 +3448,25 @@ async function assemblePaseoDaemon({
   });
   const privatePreview = previewComposition.privatePreview;
   directPreviewHost = privatePreview;
+  // Anyone who joined through a team invitation can never enrol as an Owner.
+  remoteOwner.access.setTeamGuard(privatePreview.teams);
+  connectHostAgentMessageAuthority({
+    agentManager,
+    agentStorage,
+    workspaces: workspaceRegistry,
+    projects: projectRegistry,
+    access: remoteOwner.access,
+    logger,
+  });
+  conversations.connect({
+    agentManager,
+    config: daemonConfigStore,
+    workspaces: workspaceRegistry,
+    projects: projectRegistry,
+    access: remoteOwner.access,
+    handoffAllowed: !previewTestSecretFile,
+    logger,
+  });
   const cloudCheckpointsComposition = createCloudCheckpointComposition({
     controlUrl: process.env.LYRE_CLOUD_CHECKPOINT_CONTROL_URL,
     serverId,
@@ -4071,6 +4144,30 @@ async function assemblePaseoDaemon({
     warn: (id, code) => logger.warn({ agentId: id, code }, "Agent restart recovery failed"),
   });
 
+  const { onLifecycleIntent } = config;
+  managerLifecycle = createHostManagerLifecycle({
+    home: config.paseoHome,
+    serverId,
+    hasApprovedWork: () => {
+      if (!managerHost) throw new Error("MANAGER_UNAVAILABLE");
+      return managerHost.store.listApprovedBackgroundTasks().length > 0;
+    },
+    shutdown:
+      onLifecycleIntent &&
+      ((requestId, reason) => {
+        wsServer?.prepareForShutdown();
+        agentManager.prepareForShutdown();
+        onLifecycleIntent({
+          type: "shutdown",
+          clientId: "manager-lifecycle-owner-ipc",
+          requestId,
+          reason,
+          // Nothing is left running for a successor: the app that asked is quitting.
+          keepTerminals: false,
+        });
+      }),
+  });
+
   const start = async () => {
     let mainStarted = false;
     try {
@@ -4227,10 +4324,10 @@ async function assemblePaseoDaemon({
                   authenticatedOverlayOffer: ownerOverlay.offer(),
                 }),
                 peerRuntime: createPeerRuntime({ paseoHome: config.paseoHome }),
-                // The sample session owns its own upgrade path on this server.
-                ...(previewTestSecretFile
-                  ? { excludedUpgradePaths: [PREVIEW_TEST_SESSION_PATH] }
-                  : {}),
+                // The local preview endpoints and the sample session own their upgrade paths.
+                excludedUpgradePaths: previewTestSecretFile
+                  ? [...LOCAL_PREVIEW_UPGRADE_PATHS, PREVIEW_TEST_SESSION_PATH]
+                  : [...LOCAL_PREVIEW_UPGRADE_PATHS],
                 startPaused: true,
               },
               workspaceAutoName,
@@ -4452,7 +4549,10 @@ async function assemblePaseoDaemon({
             wsServer.setViewerApps(previewComposition.viewerApps);
             wsServer.setPreviewAccessManagement(previewComposition.accessManagement);
             wsServer.setPreviewOverlayDirect(() => previewComposition.previewOverlayAvailable());
-            closeLocalNativePreview = previewComposition.mountLocalNativePreview(httpServer);
+            closeLocalPreviews = previewComposition.mountLocalPreviews(httpServer, {
+              rtc: previewRtcSessions,
+              readLocalProof: () => localCredential,
+            });
             wsServer.setConnectedBuild(connectedBuild);
             wsServer.setSemanticSearch(semanticSearch);
             wsServer.setAgentHistoryCache(agentHistoryCache);
@@ -4715,10 +4815,11 @@ async function assemblePaseoDaemon({
         listenTarget,
         logger,
       });
-      if (ownerIpcListener) {
-        closeOwnerLocalNativePreview = previewComposition.mountLocalNativePreview(
-          ownerIpcListener.server,
-        );
+      if (ownerIpcListener && previewRtcSessions) {
+        closeOwnerLocalPreviews = previewComposition.mountLocalPreviews(ownerIpcListener.server, {
+          rtc: previewRtcSessions,
+          readLocalProof: () => localCredential,
+        });
       }
 
       // Start speech service after listening so synchronous Sherpa native
@@ -4758,6 +4859,9 @@ async function assemblePaseoDaemon({
       agentRestartRecovery.stop();
       localCredential = null;
       await deleteLocalCredential(config.paseoHome);
+      await conversations.close();
+      runEvidenceAdmission.dispose();
+      hostFolderAccess.close();
       unsubscribePluginProviders();
       unsubscribeServiceTunnelStatus();
       await tunnelManager.closeAll().catch(() => undefined);
@@ -4810,8 +4914,8 @@ async function assemblePaseoDaemon({
       await idleRuntimeCleanup.close();
       // Freeze both ingress and registration before taking the agent closure snapshot.
       closePreviewTestSession?.();
-      closeLocalNativePreview?.();
-      closeOwnerLocalNativePreview?.();
+      closeLocalPreviews?.();
+      closeOwnerLocalPreviews?.();
       streamRelayHost?.close();
       remoteAccessTime.close();
       wholeDesktop?.agentDesktop?.revokeAll();
@@ -4841,6 +4945,8 @@ async function assemblePaseoDaemon({
       }).catch((error) =>
         logger.warn({ err: error }, "Agent message dispatches did not finish before shutdown"),
       );
+      // No new handoff or archive may start once agents begin to close.
+      await conversations.close();
       agentManager.prepareForShutdown();
       await restartRecovery.captureRunningAgents();
       await closeAllAgents(logger, agentManager);
@@ -4921,6 +5027,8 @@ async function assemblePaseoDaemon({
       await slackAgentService?.dispose();
       await workspaceManagement?.dispose();
       await harnessExperiments.dispose();
+      runEvidenceAdmission.dispose();
+      hostFolderAccess.close();
       await semanticSearch.service.dispose();
       await engineeringSourceFiles.close();
       await providerInstallation.close();

@@ -45,7 +45,7 @@ function parseOptionalPidLockFields(
   };
 }
 
-function parsePidLockInfo(raw: unknown): PidLockInfo | null {
+export function parsePidLockInfo(raw: unknown): PidLockInfo | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const record = raw as Record<string, unknown>;
   if (typeof record.pid !== "number" || !Number.isInteger(record.pid) || record.pid <= 0) {

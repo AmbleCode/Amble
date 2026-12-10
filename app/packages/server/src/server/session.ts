@@ -576,6 +576,7 @@ import { LocalPublishSession } from "./session/local-publish-session.js";
 import { ViewerAppSession } from "./session/viewer-app-session.js";
 import { PreviewAccessSession } from "./session/preview-access-session.js";
 import { appActionCapability } from "./authorization/index.js";
+import { ownerConnectionActor } from "../features/pairing/owner-connection-authority/index.js";
 import { isLocalOwnerPrincipalId, localOwnerPrincipal } from "./authorization/local-owner.js";
 import {
   createAgentWorkflowAccess,
@@ -15213,6 +15214,17 @@ export class Session {
     return [...images, ...(msg.attachments ?? [])];
   }
 
+  /** An Owner connection's authority stands in for another stored credential (ISS-058). */
+  private async authorizeQueuedAgentMessage(sourceAgentId: string, agentId: string): Promise<void> {
+    const actor = ownerConnectionActor({
+      isRemote: this.isRemote,
+      principalId: this.principalId,
+      isCleanedUp: () => this.isCleanedUp,
+      revalidate: this.revalidatePrincipal,
+    });
+    await this.agentManager.authorizeAgentMessage?.(sourceAgentId, agentId, actor);
+  }
+
   private async handleSendAgentMessageRequest(
     msg: Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
   ): Promise<void> {
@@ -15291,6 +15303,10 @@ export class Session {
         if (!msg.sourceAgentId) {
           await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
+        } else if (!msg.sourceAgentServerId) {
+          // The queue delivers without a sender check, so a local sender is admitted here. A
+          // sender on another computer is admitted by the peer connection that carried it.
+          await this.authorizeQueuedAgentMessage(msg.sourceAgentId, agentId);
         }
         const receipt = await this.agentMessages.enqueue({
           routingEntryBlocked,

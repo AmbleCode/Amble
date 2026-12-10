@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AsyncLocalStorage } from "node:async_hooks";
+import { realpath } from "node:fs/promises";
+import path from "node:path";
 import type { Logger } from "pino";
 import {
   createExternalCommandProcessEnv,
@@ -68,6 +70,12 @@ let gitRepositoryDiscoveryBoundary: string | null = null;
  */
 export function configureGitRepositoryDiscoveryBoundary(root: string | null): void {
   gitRepositoryDiscoveryBoundary = root;
+}
+
+/** The canonical data root used as that boundary; a relative home sets none. */
+export async function resolveRepositoryDiscoveryBoundary(dataRoot: string): Promise<string | null> {
+  if (!path.isAbsolute(dataRoot)) return null;
+  return realpath(dataRoot).catch(() => path.resolve(dataRoot));
 }
 
 export interface GitCommandOptions {

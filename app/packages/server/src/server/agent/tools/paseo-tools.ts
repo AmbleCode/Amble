@@ -3404,21 +3404,26 @@ function createToolCatalog(
       }
 
       if (callerAgentId) {
-        const receipt = await agentMessages()
-          .enqueue({
-            recipientId: agentId,
-            messageId,
-            text: prompt,
-            source: {
-              kind: "agent-message",
-              agentId: callerAgentId,
-              title: resolveCallerAgent()?.config.title ?? undefined,
-            },
-            sessionMode,
-            modeActor,
-            activeTurnBehavior,
-            onDispatch: confirmDispatch,
-          })
+        // The queue delivers without a sender check, so the sender is admitted here.
+        const receipt = await Promise.resolve(
+          agentManager.authorizeAgentMessage?.(callerAgentId, agentId),
+        )
+          .then(() =>
+            agentMessages().enqueue({
+              recipientId: agentId,
+              messageId,
+              text: prompt,
+              source: {
+                kind: "agent-message",
+                agentId: callerAgentId,
+                title: resolveCallerAgent()?.config.title ?? undefined,
+              },
+              sessionMode,
+              modeActor,
+              activeTurnBehavior,
+              onDispatch: confirmDispatch,
+            }),
+          )
           .catch((error) => {
             rejectNotification();
             throw error;

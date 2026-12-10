@@ -72,7 +72,7 @@ describe("native preview composition", () => {
       expect(composition.nativeDevelopment).toBeDefined();
       expect(composition.ownerNativePreviews.list("missing-device")).toEqual([]);
       expect(typeof composition.nativeBuildStatus.read).toBe("function");
-      expect(typeof composition.mountLocalNativePreview).toBe("function");
+      expect(typeof composition.mountLocalPreviews).toBe("function");
       expect(composition.ownerRoutes).toBeDefined();
     } finally {
       await composition.dispose();
