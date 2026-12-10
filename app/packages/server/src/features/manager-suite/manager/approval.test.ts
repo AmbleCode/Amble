@@ -19,6 +19,7 @@ import { proposal, placement } from "./test-fixtures.js";
 import {
   createManagerReviewService,
   type ManagerReviewInspectionReceipt,
+  createManagerReviewRequest,
 } from "../manager-review/index.js";
 import { managerDigest } from "./digest.js";
 import type { ManagerExecutionRecord } from "./execution-store.js";
@@ -1176,7 +1177,7 @@ async function admissionReview(verdict: "needs_rework" | "passed" = "needs_rewor
     readDeliverable: async () => ({ bytes: readFileSync(file), revision: digest }),
     revalidateSources: async () => [],
     readReviewEvidence: async () => undefined,
-    assertEvidenceCurrent: () => {
+    assertEvidenceCurrent: async () => {
       throw new Error("Native verdict qualification is outside this metadata test");
     },
     assertInspectionCurrent: () => {
@@ -1757,7 +1758,7 @@ test("negative review repair requires actual changed output and a fresh review; 
     },
     revalidateSources: async () => [],
     readReviewEvidence: async () => undefined,
-    assertEvidenceCurrent: () => {
+    assertEvidenceCurrent: async () => {
       throw new Error("Native review qualification is a separate owner check");
     },
     assertInspectionCurrent: (_task, receipt) => {
@@ -2423,7 +2424,7 @@ test.each([
       },
       revalidateSources: async () => [],
       readReviewEvidence: async () => undefined,
-      assertEvidenceCurrent: () => {
+      assertEvidenceCurrent: async () => {
         throw new Error("Native review is outside this controller unit test");
       },
       assertInspectionCurrent: (_task, receipt) => {
@@ -2640,6 +2641,47 @@ test.each([
     code: "MANAGER_RESULT_STALE",
   },
 ])("the host outcome fence with $change reads in the order $log", async ({ change, log, code }) => {
+  const { evidence, task, reviewer, actor, reads, digest, qualify } = await fencedReview(change);
+  try {
+    await qualify();
+    reads.length = 0;
+    const outcome = evidence.assertOutcomeCurrent(
+      task,
+      task.deliverables,
+      {
+        attemptId: "fence-attempt",
+        resultRevision: 1,
+        status: "passed",
+        reviewer: reviewer.placement,
+        outputDigests: [digest()],
+        summary: "Passed",
+      },
+      actor,
+    );
+    if (code) await expect(outcome).rejects.toMatchObject({ code });
+    else await outcome;
+    expect(reads).toEqual(log);
+  } finally {
+    await evidence.dispose();
+  }
+});
+
+test.each([
+  { change: "none", refused: false },
+  { change: "rejected canonical read", refused: true },
+  { change: "output replaced during the canonical read", refused: true },
+])("review qualification through the host with $change", async ({ change, refused }) => {
+  const { evidence, qualify } = await fencedReview(change, { verdict: true });
+  try {
+    if (refused) await expect(qualify()).rejects.toThrow("MANAGER_REVIEW_REQUIRED");
+    else await expect(qualify()).resolves.toMatchObject({ status: "passed" });
+  } finally {
+    await evidence.dispose();
+  }
+});
+
+/** A real Manager evidence host over one reviewed output; `change` happens during its reads. */
+async function fencedReview(change: string, options: { verdict?: boolean } = {}) {
   const sha = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
   let content = Buffer.from("Verified 2025 and 2026 figures");
   const body = edit();
@@ -2670,7 +2712,13 @@ test.each([
     ],
   };
   const agent = (agentId: string) => ({
-    placement: { ...placement(agentId), ...task.proposal.reviewer, agentId },
+    placement: {
+      ...placement(agentId),
+      hostId: task.proposal.reviewer.hostId,
+      projectId: task.proposal.reviewer.projectId,
+      workspaceId: task.proposal.reviewer.workspaceId,
+      agentId,
+    },
     availability: "available" as const,
     conversation: { provider: "claude", nativeId: `native-${agentId}` },
   });
@@ -2682,7 +2730,9 @@ test.each([
   let reviewerChanged = false;
   let objective = "";
   let receipt: ManagerReviewInspectionReceipt | undefined;
-  const answer = "No verdict is needed to record the committed read position.";
+  let answer = "No verdict is needed to record the committed read position.";
+  // One recorded turn: both reviewer reads must see the same completion time.
+  const completedAt = new Date().toISOString();
   const evidence = createManagerEvidence({
     runtime: () =>
       ({
@@ -2709,7 +2759,7 @@ test.each([
               promptDigest: sha(objective),
               objectiveDigest: sha(objective),
               terminal: { turnId: "fence-turn", status: "completed" },
-              completedAt: new Date().toISOString(),
+              completedAt,
             }),
           },
         },
@@ -2759,13 +2809,19 @@ test.each([
         throw new ManagerError("MANAGER_REVIEW_REQUIRED");
     },
   });
-  try {
-    const actor = authority();
-    const prepared = await evidence.prepareReviewObjective(task, "fence-attempt", actor);
-    objective = prepared.objective;
-    receipt = prepared.inspectionReceipt;
-    // The host records the reviewer read position while qualifying, whatever the verdict.
-    await evidence.qualifyReview({
+  const actor = authority();
+  const prepared = await evidence.prepareReviewObjective(task, "fence-attempt", actor);
+  objective = prepared.objective;
+  receipt = prepared.inspectionReceipt;
+  if (options.verdict)
+    answer = JSON.stringify({
+      ...createManagerReviewRequest(task, "fence-attempt", receipt),
+      verdict: "passed",
+      summary: "Verified",
+    });
+  // The host records the reviewer read position while qualifying, whatever the verdict.
+  const qualify = () =>
+    evidence.qualifyReview({
       task,
       reviewer,
       producers: [producer],
@@ -2778,27 +2834,8 @@ test.each([
       } as never,
       authority: actor,
     });
-    reads.length = 0;
-    const outcome = evidence.assertOutcomeCurrent(
-      task,
-      task.deliverables,
-      {
-        attemptId: "fence-attempt",
-        resultRevision: 1,
-        status: "passed",
-        reviewer: reviewer.placement,
-        outputDigests: [sha(content)],
-        summary: "Passed",
-      },
-      actor,
-    );
-    if (code) await expect(outcome).rejects.toMatchObject({ code });
-    else await outcome;
-    expect(reads).toEqual(log);
-  } finally {
-    await evidence.dispose();
-  }
-});
+  return { evidence, task, reviewer, actor, reads, qualify, digest: () => sha(content) };
+}
 
 test("native reuse requires the persisted prior source envelope and current approved selection", async () => {
   const first = await approve();

@@ -102,8 +102,14 @@ export interface ManagerReviewPorts {
   readReviewEvidence(
     input: ManagerReviewInput,
   ): Promise<ManagerCanonicalReviewEvidence | undefined>;
-  /** Synchronously fences canonical/native identity and the final output/source snapshots. */
-  assertEvidenceCurrent(input: ManagerReviewInput, evidence: ManagerCanonicalReviewEvidence): void;
+  /**
+   * Fences canonical/native identity and the final output/source snapshots. It reads the committed
+   * reviewer timeline, so callers must await it and treat a rejection as refusing the verdict.
+   */
+  assertEvidenceCurrent(
+    input: ManagerReviewInput,
+    evidence: ManagerCanonicalReviewEvidence,
+  ): Promise<void>;
   /** Final source/output snapshot fence before the actual decoded content can be queued. */
   assertInspectionCurrent(
     task: ManagerTask,

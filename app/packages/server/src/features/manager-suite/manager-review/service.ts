@@ -137,6 +137,18 @@ function reviewSummary(input: ManagerReviewInput, summary: string): string {
     : summary;
 }
 
+/** The last fence before a verdict is returned. */
+async function finalEvidenceFence(
+  ports: ManagerReviewPorts,
+  input: BoundReviewInput,
+  evidence: ManagerCanonicalReviewEvidence,
+): Promise<void> {
+  await ports.assertEvidenceCurrent(input, evidence);
+  // The review can be cancelled or revoked while the evidence fence is awaited.
+  if (input.signal?.aborted || input.authority.signal?.aborted) throw new ManagerReviewError();
+  input.authority.assertCurrent();
+}
+
 /** Independent review qualification only. It never completes, dispatches or rewrites a task. */
 export class ManagerReviewService {
   private readonly active = new Set<AbortController>();
@@ -211,6 +223,17 @@ export class ManagerReviewService {
     authority.assertCurrent();
   }
 
+  private async nativeAwaitedFence(
+    authority: ManagerReviewAuthority,
+    run: (native: ManagerReviewAuthority) => Promise<void>,
+  ): Promise<void> {
+    const native = this.nativeActors.get(authority);
+    if (!native) return run(authority);
+    authority.assertCurrent();
+    await run(native);
+    authority.assertCurrent();
+  }
+
   /** Original actor identity stays private to this class; wire/model values cannot register a facade. */
   private readPorts(): ManagerReviewPorts {
     const ports = { ...this.ports };
@@ -242,7 +265,7 @@ export class ManagerReviewService {
         );
     if (typeof this.ports.assertEvidenceCurrent === "function")
       ports.assertEvidenceCurrent = (input, evidence) =>
-        this.nativeFence(input.authority, (native) =>
+        this.nativeAwaitedFence(input.authority, (native) =>
           this.ports.assertEvidenceCurrent(
             native === input.authority ? input : { ...input, authority: native },
             evidence,
@@ -434,8 +457,7 @@ export class ManagerReviewService {
       return { ...base, status: "stale", summary: "The reviewer evidence changed." };
     if (!(await inspectManagerReviewAgents(ports, fixed, current))) return base;
     await current();
-    ports.assertEvidenceCurrent(fixed, fresh);
-    fixed.authority.assertCurrent();
+    await finalEvidenceFence(ports, fixed, fresh);
     return ManagerReviewSchema.parse({
       ...base,
       status: verdict.verdict,

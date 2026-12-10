@@ -1463,7 +1463,7 @@ async function prepareRemoteReviewer(
       )
         throw new ManagerError("MANAGER_RESULT_STALE");
     },
-    assertEvidenceCurrent() {
+    async assertEvidenceCurrent() {
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
     },
   });

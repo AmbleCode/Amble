@@ -297,14 +297,17 @@ export function createManagerEvidence(ports: ManagerEvidencePorts) {
       assertInspection(task, receipt, authority as ManagerAuthority),
     assertEvidenceCurrent: async (input, evidence) => {
       const authority = input.authority as ManagerAuthority;
-      assertInspection(input.task, input.inspectionReceipt!, authority);
       const cursor = canonicalReads.get(evidence.reviewer.placement.agentId);
       if (!cursor) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      await ports.assertCanonicalCurrent(
-        evidence.reviewer.placement.agentId,
-        cursor.epoch,
-        cursor.sequence,
-        cursor.nativeId,
+      await assertAcrossCanonicalRead(
+        () => assertInspection(input.task, input.inspectionReceipt!, authority),
+        () =>
+          ports.assertCanonicalCurrent(
+            evidence.reviewer.placement.agentId,
+            cursor.epoch,
+            cursor.sequence,
+            cursor.nativeId,
+          ),
       );
     },
   });
