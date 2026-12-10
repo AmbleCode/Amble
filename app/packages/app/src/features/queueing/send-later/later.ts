@@ -140,6 +140,15 @@ export function parseLaterCommand(text: string, now: number): ParsedLater | null
   return readWhen(match[1] ?? "", now);
 }
 
+/**
+ * Send later belongs to the "Queue" choice of Default send. It reads the person's saved choice,
+ * not the running turn's behavior, so idle and busy chats offer the same thing. Messages already
+ * scheduled stay listed and cancellable under every choice.
+ */
+export function offersSendLater(sendBehavior: "interrupt" | "steer" | "queue"): boolean {
+  return sendBehavior === "queue";
+}
+
 /** The sheet's whole field is the time; trailing words make it invalid rather than a message. */
 export function parseLaterWhen(input: string, now: number): LaterWhen | null {
   const parsed = readWhen(input, now);

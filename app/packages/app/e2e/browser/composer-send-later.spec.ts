@@ -33,6 +33,21 @@ test("the composer sends a message later from its sheet and from /later", async 
     await agent.client.waitForFinish(agent.agentId);
 
     await page.setViewportSize({ width: 1280, height: 900 });
+    // Send later belongs to the Queue choice, so the default (Steer) offers neither entry.
+    await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.agentId });
+    await expectComposerVisible(page);
+    await fillComposerDraft(page, "Ship the release");
+    await expect(page.getByTestId("composer-send-later")).toHaveCount(0);
+    await submitMessage(page, "/later 2h Not offered");
+    await expect(page.getByText("to use /later")).toBeVisible();
+    await expectComposerDraft(page, "/later 2h Not offered");
+    expect(await schedulesOf(agent.client)).toEqual([]);
+
+    await page.evaluate(() => {
+      const key = "@paseo:app-settings";
+      const stored = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
+      localStorage.setItem(key, JSON.stringify({ ...stored, sendBehavior: "queue" }));
+    });
     await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.agentId });
     await expectComposerVisible(page);
     await expectAgentIdle(page);
@@ -41,6 +56,7 @@ test("the composer sends a message later from its sheet and from /later", async 
     await fillComposerDraft(page, "Ship the release");
     await page.getByTestId("composer-send-later").click();
     await expect(page.getByTestId("send-later-sheet")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("send-later-when")).toBeFocused();
     await page.getByTestId("send-later-when").fill("2h");
     await expect(page.getByTestId("send-later-preview")).toHaveText("In 2h", { timeout: 5_000 });
     await page.getByTestId("send-later-submit").click();

@@ -52,6 +52,8 @@ interface UseAgentAutocompleteInput {
   onAutocompleteApplied?: () => void;
   onClientSlashCommand?: (command: ClientSlashCommand) => void;
   canExecuteClientSlashCommand?: boolean;
+  /** `/later` is listed only when true; see `offersSendLater`. */
+  offerSendLater?: boolean;
   pluginClientSlashCommands?: readonly PluginClientSlashCommand[];
   /** Offer Bots and this chat's workers after `@`. */
   tagging?: boolean;
@@ -249,6 +251,7 @@ interface BuildAutocompleteOptionsInput {
   pluginCommands: readonly PluginClientSlashCommand[];
   pluginNames: ReadonlyMap<string, string>;
   isDraftContext: boolean;
+  offerSendLater: boolean | undefined;
   commandFilterQuery: string;
   activeSlashCommand: SlashCommandRange | null;
   activeFileMention: FileMentionRange | null;
@@ -263,7 +266,9 @@ function buildAutocompleteOptions(input: BuildAutocompleteOptionsInput): AgentAu
       command,
     }));
     const rootCommands: AvailableCommand[] = mergeSlashCommandSources({
-      builtIn: availableClientSlashCommands(),
+      builtIn: availableClientSlashCommands().filter(
+        (command) => input.offerSendLater || command.kind !== "send-later",
+      ),
       plugins: input.pluginCommands,
       provider: input.commands,
       onPluginCollision(command, winner) {
@@ -550,6 +555,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     onAutocompleteApplied,
     onClientSlashCommand,
     canExecuteClientSlashCommand,
+    offerSendLater,
     pluginClientSlashCommands = [],
     tagging = false,
   } = input;
@@ -699,6 +705,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
         activeSlashCommand,
         fileSuggestions: fileSuggestionsQuery.data ?? [],
         isDraftContext,
+        offerSendLater,
         mode,
         t,
       });
@@ -723,6 +730,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
   }, [
     activeFileMention,
     activeSlashCommand,
+    offerSendLater,
     commandFilterQuery,
     commandsEmptyText,
     commandsQuery.commands,

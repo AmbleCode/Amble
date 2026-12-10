@@ -90,7 +90,7 @@ import {
 import { UsageComposerPill } from "@/usage/composer-pill";
 import { ContextControls } from "@/features/retrieval/context-controls";
 import { useComposerSendLater } from "@/features/queueing/send-later/composer";
-import { parseLaterCommand } from "@/features/queueing/send-later/later";
+import { offersSendLater, parseLaterCommand } from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
@@ -1449,6 +1449,7 @@ function ComposerContentImpl({
   });
 
   const { settings: appSettings, updateSettings } = useAppSettings();
+  const offerSendLater = offersSendLater(appSettings.sendBehavior);
   // Task modes are removed (2026-11-15): there is no picker and no saved choice. Only a
   // Manager coordinator conversation keeps its role, which the host reads from the wire field.
   const managerCoordinator = useManagerConversationRole(serverId, agentId);
@@ -2358,6 +2359,11 @@ function ComposerContentImpl({
       // `/later <2h|9:30 pm|reset> <message>` queues this draft instead of sending it. A bare
       // `/later` says how to use it rather than reaching the agent as text.
       const later = parseLaterCommand(payload.text, Date.now());
+      // Outside Queue the command is not offered. Keep the draft rather than sending it now.
+      if (!offerSendLater && /^\/later\b/i.test(payload.text.trim())) {
+        setSendError('Set Default send to "Queue" to use /later.');
+        return;
+      }
       if (later) {
         if (!hasAgent) {
           setSendError("Open a chat before scheduling a message.");
@@ -2436,6 +2442,7 @@ function ComposerContentImpl({
       pluginClientSlashCommands,
       runPluginClientSlashCommand,
       isNativeControl,
+      offerSendLater,
       sendLater,
       sendMessageWithContent,
       sharedEditEntry,
@@ -2890,7 +2897,7 @@ function ComposerContentImpl({
     () =>
       hasAgent ? (
         <View style={styles.contextWindowMeterSlot}>
-          {hasText && !readOnly ? (
+          {offerSendLater && hasText && !readOnly ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("sendLater.open")}
@@ -2917,6 +2924,7 @@ function ComposerContentImpl({
     [
       hasAgent,
       hasText,
+      offerSendLater,
       sendLater.open,
       serverId,
       agentId,
@@ -3303,6 +3311,7 @@ function ComposerContentImpl({
       agentId,
       draft: commandDraft,
       canExecuteClientSlashCommand: buildOutgoingAttachments(attachments).length === 0,
+      offerSendLater,
       onClientSlashCommand: runClientSlashCommand,
       pluginClientSlashCommands: [...pluginClientSlashCommands, ...appCommands.menu],
       tagging: canTag,
@@ -3315,6 +3324,7 @@ function ComposerContentImpl({
       commandDraft,
       buildOutgoingAttachments,
       attachments,
+      offerSendLater,
       runClientSlashCommand,
       pluginClientSlashCommands,
       appCommands.menu,
