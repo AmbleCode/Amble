@@ -251,7 +251,7 @@ c5a41abd786bbcdb2b6b0da7c804a9ffb3935e2d12ba81302b55cdc0d0925b93  app/packages/a
 cd0776791a4539c2e1dbd789a7d8c78336775c53819e2090171f7735b8d12cde  app/packages/app/e2e/browser/workspace-split-header.spec.ts
 9ec2a20a9d21e40d8834634af5c464222832359d573b3671efe07f3291e53505  app/packages/app/e2e/browser/workspace-switcher.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
-8438fd0e69dd5a13a513c0c33dd6b3d6cdba201faee81d715f5eceb5538c03f4  app/packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts
+8e1b711286909c35ee9ece6b90a86c46d4c2ad907fdd99413792736b78b01fcd  app/packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts
 f4e43580938d4138497830b8cd5755f249cfa027515dedd697022ee4060d0557  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
 9b68b6d30f121d7cadc74788cfa682b475716bd58e9a8b3a1bbe1703030119f7  app/packages/app/e2e/browser/worktree-archive.spec.ts
@@ -462,7 +462,7 @@ fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/a
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
 63cf8db69bc76db067dfb881a1b172804c7eb3be54765f7a99c94be06416a01a  app/packages/app/e2e/support/helpers/workspace-setup.ts
-0043407bbfd15cb2e9849f445baf5565baea0ad7ffd72347e7dd0444b754b1ff  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
+f1b2488a5e2848ac3e2f9c3eb78a6f71514e95193cc85b5e1bc76251684ac7bb  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
 66eff1a13b116455a84eb26ec693671d0c407f2a75e61f077877baf8bd04dc67  app/packages/app/e2e/support/helpers/workspace-tabs.ts
 ba17ce9f6bea6add3177d51197cae8bfbbae90676a54146ab6d617cdd994b8cc  app/packages/app/e2e/support/helpers/workspace-ui.ts
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
