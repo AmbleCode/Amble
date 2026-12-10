@@ -5158,8 +5158,8 @@ e7a96e68c2d22b79a723adbc08836797e6a69ef844aefc72929d7856914e171a  app/packages/s
 69c26b779cc9ca3f6abfc7923da61a56afc3b2b517404f56949f8edf372c3564  app/packages/server/src/server/speech/providers/openai/runtime.ts
 8d1ca8843505d65f52b1f03eb3c137859caeb8991cd97e3369cb420eba7afb6d  app/packages/server/src/server/speech/providers/openai/test-utils/prefetched-playback.ts
 0ae4fe78573ef3ad388ea04fc17907e0248ee0f6fdebab83bcc320c91ff934d6  app/packages/server/src/server/speech/providers/openai/tts-playback.test.ts
-02b68a9d1f6afd6524db85eb4b26bdab74b36899e973ce40cb6d05e8b3aaef00  app/packages/server/src/server/speech/providers/openai/tts.test.ts
-9f548a00b19f07f5d738ef07eec0f637ac0b0bd4eedc37ec21430b8a45eab0d3  app/packages/server/src/server/speech/providers/openai/tts.ts
+c18f6335459f38340d0405b5f7419c84e202ee02811677822298438456008ec4  app/packages/server/src/server/speech/providers/openai/tts.test.ts
+8e775be91dc484a0af0b45517a6470d2d4301db579a956cfeea14122225f8c81  app/packages/server/src/server/speech/providers/openai/tts.ts
 32da100c40b563d30ce02e4abc3c0c3a409ca52cef79e6644065e7c2bd75e675  app/packages/server/src/server/speech/speech-provider.ts
 959cc05756b9360d0909be4a42e05fc24a3c175ff2caae85446ef47a2fe79ac8  app/packages/server/src/server/speech/speech-settings.ts
 80c00a18e75c8b9c4c11857fc7150b29dd3b2b4b6c35c87c41bf2b92d561d201  app/packages/server/src/server/speech/speech-types.ts
