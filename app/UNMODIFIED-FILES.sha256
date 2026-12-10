@@ -4782,7 +4782,7 @@ d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/s
 f7ae049959fcd251e3e6e3632aa3f457e45fbfef42198f6edb46de19b2d2e0a9  app/packages/server/src/server/connected-hosts/link.ts
 cd0cf1b5a6a6c09f702893544cf1ac95cb22fd27aaa4cb41c226c47573c29bf0  app/packages/server/src/server/connected-hosts/session.test.ts
 6f34f4b6360cee66e553eb3b48ee366159ca03d147e54fc521af1d8823759636  app/packages/server/src/server/connected-hosts/session.ts
-af0344a632348be3fe595ae03542a952aa67fae7e7ddc7148d472b4b989b6f01  app/packages/server/src/server/creation/creation.e2e.test.ts
+738e1761d2872170e9527c7fdcc1a1b5dc8122f66953932991d83c41f78331cf  app/packages/server/src/server/creation/creation.e2e.test.ts
 ca2ec7d399e8a7bd52783876180cf09ae98ccf4f0646253084e01ab68e376ed6  app/packages/server/src/server/creation/index.test.ts
 1a6070992e355bb8bc3bebb2d92f353d609fa5ed07797decbf981477b3f3aeef  app/packages/server/src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts
 0b140708d452f71826f72a9fcf70c88f460585a9d4c30e745d8005f6ffa7a144  app/packages/server/src/server/daemon-e2e/acp-echo-fixture.cjs
@@ -5032,7 +5032,7 @@ e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/s
 5748a5c9099600cb02cb66dfe990f0e9c821aa6ebf93f0023d37edc24be54594  app/packages/server/src/server/resolve-workspace-id-for-path.test.ts
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
 d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
-a8c26cdb7c0af5c8f58f29b844ddb8d7cc58333630891e64f4ca7466e78199ab  app/packages/server/src/server/resolve-worktree-creation-intent.ts
+7d7109b787f747b53d7f26c483e9f1c2238326069f8afed4d743d6e243180553  app/packages/server/src/server/resolve-worktree-creation-intent.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 48ec774b582727afebd3be40df7c0642516fbb9da1956ca7d6dbccde47bb3d09  app/packages/server/src/server/schedule/cron.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
@@ -5143,6 +5143,7 @@ ec2f91cfb46e9c8f9c63f7a803f4c615d75817c030a7e4dcd1527f3cb572cb7a  app/packages/s
 b15a2818754bcb2b9264dca744c1ece97ee326e66d1f2764ea416e3f7fe87545  app/packages/server/src/server/websocket/physical-socket.ts
 5eb72ddbc4bd1eccdd1db47d29fc8adafa845fb0edbac4056dc2b9616726bcc3  app/packages/server/src/server/websocket/runtime-metrics.test.ts
 d025b4a5a3d13cbb8cac3346e0f842c5d1e27dbec1bb2e0bd5d0229e82ef9b7b  app/packages/server/src/server/websocket/runtime-metrics.ts
+a1738793ba72f77952cfc889bd8b45611616b2f014869e609555b9c515c0dfe9  app/packages/server/src/server/wire-error.ts
 8aa6da21429937f23a893314495b8053b7a5e28d523ecd45efc84d0c61e1c4ab  app/packages/server/src/server/workspace-archive-operations.test.ts
 97a4bc49d545664f63d3def7696af37bc7548a04d74214a4d68df9967e7cb6ce  app/packages/server/src/server/workspace-archive-operations.ts
 333f920515c302b3f86ea804a3c92f4b627fe389ada714111a8a8fa65ca39137  app/packages/server/src/server/workspace-archive-service.test.ts
@@ -5184,7 +5185,7 @@ b65d7647eb81493e2378a3ca13c9d4a148f3170b43f6c757a76c5fbc9544ee60  app/packages/s
 35a38abdf7b72c57a798a5b5bcce1d803e9ee7b75ee3214fcbcf1a05f3e7390d  app/packages/server/src/server/worktree-branch-name-generator.test.ts
 aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/server/src/server/worktree-branch-name-generator.ts
 83b089fa05ffb2ba797322d388f2b136caa68fd4685c258d38df5fd23eaa3765  app/packages/server/src/server/worktree-core.posix.test.ts
-530f39ac8290c077160e7f1faa7b66ea503147745f5ef26d92fc9c62fef54546  app/packages/server/src/server/worktree-errors.ts
+316eceb27dd0d15f5b435f0604d51bbb6e9b803b21a2feb19dfc50f6f52d8c33  app/packages/server/src/server/worktree-errors.ts
 60bb9c5c72974333b1a1269118ef005a81b4552bf5876605caa4a56c08392639  app/packages/server/src/services/change-request-poller.test.ts
 5b4870fa8be1a132ec49c804f860e198644cf51b84ec6d4d3898c2ce65d42fcd  app/packages/server/src/services/change-request-poller.ts
 fc8004cdffd75be2babe7968791a8249d3bf3399e394b6640a6c90f491e68f6e  app/packages/server/src/services/change-request-router.test.ts
