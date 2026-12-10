@@ -20,6 +20,8 @@ for (const experienceMode of ["developer", "guided"] as const) {
         { experienceMode, theme },
       );
       await page.reload();
+      // The root route redirects once the app loads; record the address after that.
+      await expect(page).toHaveURL(/\/open-project$/);
       const originalUrl = page.url();
       for (const [testID, description] of [
         ["sidebar-search", sidebarTooltipResources.en.search],

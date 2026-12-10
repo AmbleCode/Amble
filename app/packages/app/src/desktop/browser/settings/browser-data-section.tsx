@@ -60,28 +60,30 @@ export function BrowserDataSection() {
 
   return (
     <>
-      <SettingsSection title={t("settings.general.browserData.title")}>
-        <View style={settingsStyles.card}>
-          <View style={settingsStyles.row}>
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>
-                {t("settings.general.browserData.siteData")}
-              </Text>
-              <Text style={settingsStyles.rowHint}>
-                {t("settings.general.browserData.description")}
-              </Text>
+      <View testID="settings-browser-data">
+        <SettingsSection title={t("settings.general.browserData.title")}>
+          <View style={settingsStyles.card}>
+            <View style={settingsStyles.row}>
+              <View style={settingsStyles.rowContent}>
+                <Text style={settingsStyles.rowTitle}>
+                  {t("settings.general.browserData.siteData")}
+                </Text>
+                <Text style={settingsStyles.rowHint}>
+                  {t("settings.general.browserData.description")}
+                </Text>
+              </View>
+              <Button
+                variant="outline"
+                loading={isClearing}
+                disabled={isClearing}
+                onPress={handleClear}
+              >
+                {clearButtonLabel}
+              </Button>
             </View>
-            <Button
-              variant="outline"
-              loading={isClearing}
-              disabled={isClearing}
-              onPress={handleClear}
-            >
-              {clearButtonLabel}
-            </Button>
           </View>
-        </View>
-      </SettingsSection>
+        </SettingsSection>
+      </View>
       <View testID="settings-browser-profiles">
         <BrowserProfilesPanel
           bridge={getDesktopHost()?.browser?.profiles}
