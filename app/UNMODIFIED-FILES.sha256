@@ -4628,7 +4628,7 @@ b63391e11b565ff336289043fc8673a1b79e01675b9b66f05b64df467af594dc  app/packages/s
 b326a730fe14768157aae5fefa6874b4a1b083b1dbbb6ad132ae0f997eef1832  app/packages/server/src/server/agent/providers/omp/rpc-ui-permission-mapper.test.ts
 a05f389336d7b735ba623cb506291f0f5c34085b0221489ee0d23f757c627486  app/packages/server/src/server/agent/providers/omp/rpc-ui-permission-mapper.ts
 77ec02d21aabcc2d11ac22a56288ff9e68484792413222560403414f057e1f2c  app/packages/server/src/server/agent/providers/omp/runtime.test.ts
-f9c32a90bca10a9f39719c0d491951cb1ca27134f5212f6ea781995240f96e19  app/packages/server/src/server/agent/providers/omp/session-descriptor.test.ts
+a4cce99e3ecf82dd1fdd77a142098183e8c0972a6fc32bcf01c4b3ccb3809ff1  app/packages/server/src/server/agent/providers/omp/session-descriptor.test.ts
 55434ab85b7894f4ced1b40fcc57eb26315bd68ad10edf7cd7491b78bee8dc19  app/packages/server/src/server/agent/providers/omp/subagent-card-tracker.test.ts
 4b65897a223a3aa2d04ae194c62e7c0a777a6dd8535d9fa8572e4da1720652ce  app/packages/server/src/server/agent/providers/omp/subagent-card-tracker.ts
 11a2e768bf54a91e1b6eb53d1ee661f8dfc52d32e7c6fdb3c609eb167fcb74e0  app/packages/server/src/server/agent/providers/omp/subagent-index.test.ts
@@ -4757,8 +4757,8 @@ d3611e533927cc9e7ce6a0eed13362118b98316b378f58eddc4d9613a09d10a9  app/packages/s
 f476d592a87ac7f16e4b5a68660935e9b65149fd95a04f36920e1e6e0509844b  app/packages/server/src/server/agent/providers/pi/rewind.ts
 e863f41b6a553831410e0c7bd63b408a9c9ed6c0fc538fee052848e6532f62b4  app/packages/server/src/server/agent/providers/pi/rpc-types.ts
 5b46393b4f8fe27a7f4659a354cb8a8a5083221f17983c3d53bf6fd29e8c6f5b  app/packages/server/src/server/agent/providers/pi/runtime.ts
-b376c1ba92cbdd214e580a621199572d94d6c8d65836f17081745dfe818037cc  app/packages/server/src/server/agent/providers/pi/session-descriptor.test.ts
-4946391a6297e855999a8453d6cf76bbd4da0623b21f4edf77789f677c9c3089  app/packages/server/src/server/agent/providers/pi/session-descriptor.ts
+5d4c235c2b45c951515696a5fe2eb1d5d15af668df60ebaf7683e6c283ac9023  app/packages/server/src/server/agent/providers/pi/session-descriptor.test.ts
+e24508db023668f77f2d557a05722986811b602a9f90a9627b0f9f9a83b467c1  app/packages/server/src/server/agent/providers/pi/session-descriptor.ts
 58b0e3dfcaee0730f8b17569debbefc41eb7568d663403bb6b64e5cd067c7865  app/packages/server/src/server/agent/providers/pi/test-utils/fake-pi.ts
 0ca5fc6df7bf3262d787f13a5a6063c5fd252a0d9e6b304efb90946b4e3a3f3e  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts
 2f9a06b628fe3f2ee001d45eeb8609f88ba5db046c94a8c8a69cb0eab9cc12d2  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.ts
