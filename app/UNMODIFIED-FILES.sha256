@@ -3293,7 +3293,7 @@ dbe19d4515a33937e39cb844c132c926e422d5293198db1fce58c2bdd1c061aa  app/packages/p
 1a33c6fa9182ecdd55013365333b5e68cbf206a3c85c58bf966bcd3376d6e8f4  app/packages/plugin/src/server/acp-internal/elicitation.test.ts
 0b0e2aef0b6918b07c69225eb85db9913e5b25945fb66da480073956b35bc410  app/packages/plugin/src/server/acp-internal/tool-call-detail.ts
 cc106533b48aedf7bd93b7884aaad7b4f320bdc17d478cc7b4dd3da06444a87c  app/packages/plugin/src/server/acp.test.ts
-f751d603d6df4159b20deca8973a9aa170b5f32f88d52389669f9b5d7323ec10  app/packages/plugin/src/server/notifications.ts
+552f31e57c99c5fb5251189e42f241a5cde01b33fce0c8b4ebcf27124c2f8a28  app/packages/plugin/src/server/notifications.ts
 567c45d3d0897674721cea9f23c9ef1bd30e2399e01861db4bb178d5cfd44559  app/packages/plugin/src/server/tunnel.ts
 81011246b2316bc61a3f18a6618c9707e09bc86a18f8cf4e6f8bad1298c70c0e  app/packages/plugin/src/server/worktree.ts
 fb0742af783f60a7c6af568e496f52f39d873e8b55da9b89b2dcd3fbeb594d45  app/packages/plugin/src/settings.ts
@@ -5061,9 +5061,9 @@ cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/s
 907dd5b2b0dc7d0a7a5d56a4f883bd3d888d0bdbb099bc5935069ee446fcec66  app/packages/server/src/server/plugins/managed-source.ts
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
 322b67b9a24213d718ba0494c07909e1e69f2d8777e83271768b41f8b6a4a06c  app/packages/server/src/server/plugins/managed-update.e2e.test.ts
-eabde9f8e2259f9ba8da03e1ef62af59e964196aefebf883a004353488775154  app/packages/server/src/server/plugins/notifications.test.ts
-636833166466d7d576b92da7c176ece3b832d2c8748c7cf8190026801062a782  app/packages/server/src/server/plugins/notifications.ts
-75bdd2bd24df7b4e94d7a921299c4940ef810b211d0e1d6ec5d6b63ced52e523  app/packages/server/src/server/plugins/plugin-notifications.e2e.test.ts
+1612764355ec564614712b92ce6b2439c372660b59fdb5a264a3d639f49afc26  app/packages/server/src/server/plugins/notifications.test.ts
+3e82122a71e92575cd1ce3fb9128e42d3640a47f8437b71d3c07e1bfa045f3fa  app/packages/server/src/server/plugins/notifications.ts
+cf96f4f11412c83fa3efa3037124bd3ce58db8c896f449803613ae577ebf856d  app/packages/server/src/server/plugins/plugin-notifications.e2e.test.ts
 e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/server/src/server/plugins/plugin-process.test.ts
 5eab59c1c76b085c93133954a584f0b07a6c37e26fa5f59f7974294bae7ebced  app/packages/server/src/server/plugins/plugin-session-identity.ts
 ee901cf439523061eeeab38bca917761b9af1fed5b4e40ed7fee8142f5a0d19d  app/packages/server/src/server/plugins/plugin-subscriptions.e2e.test.ts
