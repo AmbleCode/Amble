@@ -5358,7 +5358,7 @@ fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/no
 be72c502396a1353f35453ea61c5412e3cab7e17574faaae54f65619465535da  app/patches/react-native-draggable-flatlist+4.0.3.patch
 4e1780af979b5bcad01a9d24811367892f0578cfdff0141460b8e57cec61244c  app/patches/react-native-gesture-handler+2.32.0.patch
 2983dd0408221dad7c23bce0e0b9af0b5fb880aec994bcfc08eab194ad09bf8d  app/patches/react-native-reanimated+4.5.5.patch
-f89e956b1881c8d782a9453e67f8df92525d4baa824be3c41a2a4ea40fa4ef1a  app/patches/react-native-unistyles+3.2.4.patch
+f205e61c006025f047b6075579b8119b3fa953bfae1f3e63acd4739153f04abd  app/patches/react-native-unistyles+3.2.4.patch
 19f37d33c487fb3a1a3beff034a6562eba58c66a2ca4e9e3ccd94dfc7b73c70d  app/plugin-examples/agent-configuration/index.server.ts
 e9f1bac1be878b39b1f221be19056f5c8b5d86e075a2fd7b15a03f386a946ed0  app/plugin-examples/agent-configuration/paseo-plugin.json
 57bebf9e912f2d9be20618c0501187ba392995f9e46c325c07a7c9c7212699ce  app/plugin-examples/agent-tools/index.server.ts
@@ -5701,3 +5701,4 @@ cfc6a1eec733fbdd8451eb39393a082e8786ce1d59fa1659cd4b8e5935dc709d  app/scripts/va
 b98ec157dbbaafe551ac9595e356e2859f5fd3f9fde85193d28d0111eeaaa3a8  app/scripts/validate-desktop-manifests.test.mjs
 53f842baba7b47b8667b3ce1f6cd6816f52e3d2c7508e7b24a117bd478c909ce  app/tsconfig.base.json
 6ab9dbbac0fb5647c93cbf0cbd665330d42da8ffdec12751b48e03d6ad6c2695  app/tsconfig.json
+a52cf25ff1972046de89abfd389a91588b542a5294e06b38b3da4b127609c886  app/packages/app/src/styles/unistyles-adaptive-theme.test.ts
