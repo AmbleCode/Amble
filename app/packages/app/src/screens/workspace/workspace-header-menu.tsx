@@ -106,7 +106,6 @@ export interface WorkspaceHeaderWorkspaceActions {
   /** Present only when this computer can list dependency alerts for the project. */
   onOpenDependencyAlerts?: () => void;
   /** Present only when this connection may publish the workspace. */
-  onOpenPublish?: () => void;
   /** Present only where the header has no Share app button and the app can be shared. */
   onOpenShareApp?: () => void;
   onCopyWorkspacePath: () => void;
@@ -123,7 +122,6 @@ function WorkspaceHeaderWorkspaceActionItems({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
-  onOpenPublish,
   onOpenShareApp,
   onCopyWorkspacePath,
   onCopyBranchName,
@@ -182,15 +180,6 @@ function WorkspaceHeaderWorkspaceActionItems({
           onSelect={onOpenDependencyAlerts}
         >
           {t("workspace.header.actions.dependencyAlerts")}
-        </DropdownMenuItem>
-      ) : null}
-      {onOpenPublish ? (
-        <DropdownMenuItem
-          testID="workspace-header-publish"
-          leading={MENU_IMPORT_ICON}
-          onSelect={onOpenPublish}
-        >
-          {t("storePublish.title", { defaultValue: "Publish" })}
         </DropdownMenuItem>
       ) : null}
       {onOpenShareApp ? (

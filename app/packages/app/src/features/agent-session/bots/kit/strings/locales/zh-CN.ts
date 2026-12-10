@@ -331,15 +331,12 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Bot limit reached. Delete a bot before adding another.":
     "已达到 Bot 数量上限。请先删除一个 Bot 再添加。",
   "Connect a computer that keeps Bots to see them here.": "连接保存 Bot 的电脑后即可在这里查看。",
-  "Turn off the new layout": "关闭新布局",
   "Home · {{count}} need you": "首页 · {{count}} 项需要你",
-  Home: "首页",
   Loading: "正在加载",
   "Connect a computer that keeps Bots to see what needs you.":
     "连接保存 Bot 的电脑后即可查看需要你处理的事。",
   "Checking what needs you…": "正在检查需要你处理的事…",
   "This fills in once the computer sends its list.": "电脑发送列表后会在这里显示。",
-  "Nothing open beside the chat": "聊天旁没有打开任何内容",
   "Back to chat": "返回聊天",
   "{{label}}, {{count}} waiting for you": "{{label}}，{{count}} 项等你处理",
   "That is not part of Amble's Bots.": "这不属于 Amble 的 Bot。",

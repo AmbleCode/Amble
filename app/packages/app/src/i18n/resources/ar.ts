@@ -347,10 +347,6 @@ export const ar: TranslationResources = {
   waiting: {
     title: "قيد الانتظار",
     subtitle: "محادثات تنتظر وقتًا أو عودة الاستخدام",
-    connecting: "جارٍ الاتصال بأجهزتك",
-    emptyTitle: "لا شيء في الانتظار",
-    emptyDescription: "تظهر هنا المحادثات التي تنتظر وقتًا أو عودة الاستخدام.",
-    loadFailed: "تعذّر تحميل المحادثات المنتظرة",
   },
   sendLater: {
     title: "إرسال لاحقًا",
@@ -1439,7 +1435,6 @@ export const ar: TranslationResources = {
       sessions: "السجل",
       search: "بحث",
       schedules: "الجداول",
-      waiting: "قيد الانتظار",
     },
     worktreeSetup: {
       title: "إعداد البرامج النصية لشجرة العمل",
@@ -3272,6 +3267,9 @@ export const ar: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "مخفية: لا توجد شارة في الشريط الجانبي.",
+          rowOff: "تسميات الكمبيوتر متوقفة في صفوف الشريط الجانبي.",
+          singleHost: "تظهر عند وجود كمبيوتر ثانٍ في الشريط الجانبي.",
         },
       },
       notFound: "لم يتم العثور على Host",

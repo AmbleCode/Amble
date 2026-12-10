@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { expect, test } from "vitest";
@@ -74,4 +74,23 @@ test("authority re-resolves actor, grants and project/workspace/root identities 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("a record refresh keeps access, and a change of placement ends it", async () => {
+  const root = await realpath(process.cwd());
+  let workspace = { cwd: root, projectId: "project-a", worktreeRoot: root, updatedAt: "1" };
+  const resolve = createCodeIntelligenceAccessResolver({
+    getAgent: () => ({ cwd: root, provider: "codex", workspaceId: "workspace-a" }),
+    getWorkspace: async () => workspace,
+    getProject: async () => ({ rootPath: root, updatedAt: workspace.updatedAt }),
+    isRemoteModelProvider: () => false,
+    requirePrincipal: () => ({ permissions: [] }),
+  });
+  const access = (await resolve("agent-a"))!;
+
+  workspace = { ...workspace, worktreeRoot: root.replaceAll("\\", "/"), updatedAt: "2" };
+  await expect(access.authorize()).resolves.toBe(true);
+
+  workspace = { ...workspace, cwd: path.dirname(root) };
+  await expect(access.authorize()).resolves.toBe(false);
 });

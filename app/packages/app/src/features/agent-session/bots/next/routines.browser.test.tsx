@@ -235,7 +235,6 @@ let pauseFails = false;
 let confirmRun = vi.fn<(routine: unknown) => Promise<boolean>>(async () => true);
 let cleanup: (() => Promise<void>) | null = null;
 const openInCurrent = vi.fn();
-const NOTHING = () => undefined;
 
 /** Whether the host was sent a request by that method name. */
 function didSend(method: string): boolean {
@@ -448,7 +447,6 @@ async function mount(width = 1440) {
                 data={data}
                 hostId="host"
                 linkedBotId={width < 600 ? "writer" : null}
-                turnOff={NOTHING}
                 openInCurrent={openInCurrent}
               />
             </SharedScreenTheme>

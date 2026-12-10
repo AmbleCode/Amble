@@ -1641,8 +1641,24 @@ export class Session {
   private createSessionAgentAuthority(provider: string) {
     return {
       initializationAdmission: this.remoteProviderInitializationAdmission(),
+      owner: this.pairedDeviceStamp(),
       assertCanRun: () => this.assertRemoteProviderAllowed(provider),
     };
+  }
+
+  /**
+   * Chats created by a paired device record it. This computer's own chats record no owner, so
+   * nothing has to look the local owner up among pairings.
+   */
+  private pairedDeviceStamp(): { kind: "device"; principalId: string } | undefined {
+    const principalId = this.principalId;
+    if (!this.isRemote || this.viewerDesktop || !principalId) return undefined;
+    if (isLocalOwnerPrincipalId(principalId)) return undefined;
+    try {
+      return this.revalidatePrincipal?.(principalId) ? { kind: "device", principalId } : undefined;
+    } catch {
+      return undefined; // Not a pairing on this computer.
+    }
   }
 
   private async assertRemoteCreateAdmission(provider: string, _workspaceId: string): Promise<void> {

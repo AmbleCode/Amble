@@ -35,7 +35,7 @@ import { expandTilde } from "../../utils/path.js";
 import { runPluginBuild } from "./preparation.js";
 import { PluginRuntime, type PluginWorktreeManagerRuntime } from "./runtime.js";
 import type { PluginRuntimeSubscription } from "./runtime-subscription.js";
-import { BuiltinPluginLoader, type BuiltinPlugin } from "./builtin/index.js";
+import { BuiltinPluginLoader, retiredBuiltinPlugins, type BuiltinPlugin } from "./builtin/index.js";
 import {
   bundledAddonVersion,
   dropUnbundledAddonEntries,
@@ -660,7 +660,7 @@ export class PluginService {
     if (pluginId === "paseo") {
       throw new Error(`Plugin ID "${pluginId}" is reserved for Paseo`);
     }
-    if (this.builtinPluginIds.has(pluginId)) {
+    if (this.builtinPluginIds.has(pluginId) || retiredBuiltinPlugins.includes(pluginId)) {
       throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);
     }
   }

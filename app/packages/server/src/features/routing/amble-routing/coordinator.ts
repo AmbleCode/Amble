@@ -397,7 +397,7 @@ export class AmbleRoutingCoordinator {
   }
 
   /**
-   * Every connection and model reading the host holds, for the model picker and the Waiting list.
+   * Every connection and model reading the host holds, for the model picker and the Waiting section.
    * Reference ids, percentages and times only; no label, key or provider output.
    */
   connectionUsage(): AmbleRoutingConnectionUsage[] {

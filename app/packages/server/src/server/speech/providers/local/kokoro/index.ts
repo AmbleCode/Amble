@@ -33,7 +33,7 @@ export async function createKokoroResources(config: KokoroConfig): Promise<Kokor
   ]);
   const vocabulary = readTokenVocabulary(tokens);
   const styles = readVoiceStyles(voices, profile);
-  const session = await ort.InferenceSession.create(path.join(config.modelDir, "model.onnx"), {
+  const session = await ort.InferenceSession.create(path.join(config.modelDir, profile.modelFile), {
     executionProviders: ["cpu"],
     intraOpNumThreads: config.numThreads ?? 2,
   });

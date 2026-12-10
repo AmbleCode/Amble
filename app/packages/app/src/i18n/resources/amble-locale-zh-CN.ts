@@ -499,7 +499,7 @@ export const zhCNLocalePorted = {
         title: "Publish an app or create a local build",
         text: "Publishing prepares a release for a supported destination. A preview link, shared-app invitation and published store or web release are different outcomes.",
         steps: [
-          "Open Publish in the workspace toolbar, or More > Publish on compact layouts. Simplified and Full offer the same destinations supported by the host.",
+          "Open the Explorer sidebar from the workspace header and choose the Publish tab. Simplified and Full offer the same destinations supported by the host.",
           "Check the project, computer, selected source and destination. Use Local for an available local build workflow, or choose the supported store, desktop, web or custom destination you intend.",
           "Complete the destination's missing setup, review the release effect and confirm its explicit publish or build action. Saved drafts and destination configuration remain with that workflow.",
           "After completion, inspect the resulting artifact or destination. A command finishing or returning a URL does not by itself verify public availability.",
@@ -1645,21 +1645,9 @@ export const zhCNLocalePorted = {
     historyFilters: {
       archived: "已归档的聊天",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "添加全部 {{provider}} 聊天",
+      hint: "添加此计算机上保存的全部 {{provider}} 聊天及其项目文件夹。不会发送任何内容。",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1683,6 +1671,12 @@ export const zhCNLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "完成",
@@ -3957,7 +3951,6 @@ export const zhCNLocalePorted = {
           teal: "青绿",
           plum: "梅紫",
           rose: "玫瑰",
-          amber: "琥珀",
         },
       },
       composerIndicator: {
@@ -4547,8 +4540,6 @@ export const zhCNLocalePorted = {
         lastConnected: "上次连接：{{time}}",
         otherConnections: "其他 CLI 连接",
         otherConnectionsHint: "已打开的 Amble 终端和此前支持的 AI 会话仍可在此使用。",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "所有终端配置",
         browseTools: "项目 CLI",
         offline: "此计算机已离线。",

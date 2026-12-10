@@ -28,6 +28,16 @@ import {
 } from "./workspace-pair-resize";
 import { useWorkspacePairStore, type WorkspacePairSide } from "./workspace-pair-store";
 
+/** The second workspace, when there is room for it and it is not the one already shown. */
+function selectVisibleSecondary(
+  primary: ActiveWorkspaceSelection | null,
+  secondary: ActiveWorkspaceSelection | null,
+  canShow: boolean,
+): ActiveWorkspaceSelection | null {
+  if (!canShow || !primary || areWorkspaceSelectionsEqual(primary, secondary)) return null;
+  return secondary;
+}
+
 /**
  * Open beside: the route's workspace is the primary pane and the pair store's workspace sits
  * next to it on wide web layouts. The route deck keeps Paseo's retention; this hook supplies
@@ -72,23 +82,17 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
     }
   }, [activeSelection, focus]);
 
-  const visibleSecondary =
-    !isNative &&
-    !isCompact &&
-    deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2 &&
-    secondaryAvailable &&
-    activeSelection &&
-    !areWorkspaceSelectionsEqual(activeSelection, secondary)
-      ? secondary
-      : null;
+  const fitsPair = !isNative && !isCompact && deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2;
+  const visibleSecondary = selectVisibleSecondary(
+    activeSelection,
+    secondary,
+    fitsPair && secondaryAvailable,
+  );
   // A narrow deck hides the second pane without expiring its mounted drafts.
   const retainedSecondary = isNative || !secondaryAvailable ? null : secondary;
   const pairResize = useWorkspacePairResize(deckWidth, Boolean(visibleSecondary));
 
-  const { deckRef, dragSide } = useWorkspacePairDropTarget(
-    activeSelection,
-    !isNative && !isCompact && deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2,
-  );
+  const { deckRef, dragSide } = useWorkspacePairDropTarget(activeSelection, fitsPair);
   const paired = Boolean(visibleSecondary);
 
   const rank = (selection: ActiveWorkspaceSelection) => {

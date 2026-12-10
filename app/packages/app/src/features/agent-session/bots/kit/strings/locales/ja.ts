@@ -346,16 +346,13 @@ export const ja: Readonly<Record<Source, string>> = {
     "Bot の上限に達しました。追加する前に Bot を 1 つ削除してください。",
   "Connect a computer that keeps Bots to see them here.":
     "Bot を保持するコンピュータに接続すると、ここに表示されます。",
-  "Turn off the new layout": "新しいレイアウトをオフにする",
   "Home · {{count}} need you": "ホーム · {{count}} 件が対応待ち",
-  Home: "ホーム",
   Loading: "読み込み中",
   "Connect a computer that keeps Bots to see what needs you.":
     "Bot を保持するコンピュータに接続すると、対応が必要なものを確認できます。",
   "Checking what needs you…": "対応が必要なものを確認中…",
   "This fills in once the computer sends its list.":
     "コンピュータが一覧を送信するとここに表示されます。",
-  "Nothing open beside the chat": "チャットの横に開いているものはありません",
   "Back to chat": "チャットに戻る",
   "{{label}}, {{count}} waiting for you": "{{label}}、{{count}} 件が対応待ち",
   "That is not part of Amble's Bots.": "それは Amble の Bot の一部ではありません。",

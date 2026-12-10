@@ -1,6 +1,8 @@
 export { BotMentionProvider, useBotMentions, useBotMentionRouter } from "./context";
 export { MentionSuggestions } from "./mention-suggestions";
-export { useComposerMentions } from "./use-composer-mentions";
+export { useComposerTags, useTagTargets } from "./composer-tags";
+export { TagReceipts } from "./tag-receipts";
+export { applyTag, findActiveTag, matchTargets, type ActiveTag, type TagTarget } from "./tags";
 export {
   applySuggestion,
   mentionErrorMessage,

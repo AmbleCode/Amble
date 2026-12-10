@@ -211,7 +211,6 @@ let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
 let hostMode: "off" | "ask" | "allowed" = "allowed";
 const openInCurrent = vi.fn();
-const NOTHING = () => undefined;
 
 /** Anything sent to the computer's connection settings besides the read. */
 function connectionWrites(): string[] {
@@ -344,7 +343,6 @@ async function mount(width = 1440) {
                 data={data}
                 hostId="host"
                 linkedBotId={width < 600 ? "writer" : null}
-                turnOff={NOTHING}
                 openInCurrent={openInCurrent}
               />
             </SharedScreenTheme>

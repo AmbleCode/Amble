@@ -30,7 +30,6 @@ export default defineConfig({
       "**/dist/**",
       "**/.claude/**",
       "**/.dev/**",
-      "scripts/builtin-plugin-dependencies.test.mjs",
       "scripts/copy-native-assets.test.mjs",
       "src/utils/project-process.native.test.mts",
     ],

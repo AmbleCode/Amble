@@ -45,7 +45,7 @@ import {
   seamQuestionsOf,
   seamRequestsOf,
 } from "./host-binding";
-import { leavePreviewForSession, setDeviceBotsLayout } from "./switch";
+import { leavePreviewForSession } from "./switch";
 import { keepDeviceWords } from "./device-words";
 
 const ALL_KINDS = Object.keys(KINDS) as Kind[];
@@ -185,11 +185,6 @@ export function NextBotsScreen() {
   );
   const linkedPage = link?.kind === "bots" && "spaceId" in link.location ? link.location : null;
 
-  const turnOff = useCallback(() => {
-    void setDeviceBotsLayout("current")
-      .catch(() => leavePreviewForSession())
-      .finally(() => appRouter.setParams({ ui: undefined }));
-  }, []);
   const showBotsSettings = useCallback(() => appRouter.push("/settings/bots"), []);
   // Extension slots (`chords-v1`) and their theme work here as they do in the current layout.
   const themeScope = useMemo(
@@ -229,7 +224,6 @@ export function NextBotsScreen() {
                   linkedBotId={linkedBot}
                   linkedPage={linkedPage}
                   linkedChat={linkedChat}
-                  turnOff={turnOff}
                   openInCurrent={openInCurrent}
                   showBotsSettings={showBotsSettings}
                 />

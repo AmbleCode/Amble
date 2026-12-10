@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "url";
-import { applyProductEnvAliases } from "../src/utils/amble-env.js";
+import { applyProductEnvAliases, readAmbleEnv } from "../src/utils/amble-env.js";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
@@ -112,7 +112,10 @@ async function main(): Promise<void> {
       : null;
 
   const paseoHome = resolvePaseoHome(workerEnv);
-  const persistedConfig = loadPersistedConfig(paseoHome);
+  // The supervisor usually reads first, so it creates a new desktop home's config.
+  const persistedConfig = loadPersistedConfig(paseoHome, undefined, {
+    desktopManaged: readAmbleEnv(workerEnv, "DESKTOP_MANAGED") === "1",
+  });
   const supervisorLogFile = resolveSupervisorLogFile(paseoHome, persistedConfig, workerEnv);
 
   try {

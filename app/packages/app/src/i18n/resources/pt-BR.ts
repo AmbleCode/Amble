@@ -351,10 +351,6 @@ export const ptBR: TranslationResources = {
   waiting: {
     title: "Em espera",
     subtitle: "Conversas esperando um horário ou o retorno do uso",
-    connecting: "Conectando aos seus computadores",
-    emptyTitle: "Nada em espera",
-    emptyDescription: "Conversas esperando um horário ou o retorno do uso aparecem aqui.",
-    loadFailed: "Não foi possível carregar as conversas em espera",
   },
   sendLater: {
     title: "Enviar mais tarde",
@@ -1466,7 +1462,6 @@ export const ptBR: TranslationResources = {
       sessions: "Histórico",
       search: "Buscar",
       schedules: "Agendamentos",
-      waiting: "Em espera",
     },
     worktreeSetup: {
       title: "Configurar scripts de worktree",
@@ -3285,6 +3280,9 @@ export const ptBR: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Oculto: sem selo na barra lateral.",
+          rowOff: "Os rótulos de computador estão desativados na barra lateral.",
+          singleHost: "Aparece quando a barra lateral tiver um segundo computador.",
         },
       },
       notFound: "Host não encontrado",

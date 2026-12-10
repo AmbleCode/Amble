@@ -11,6 +11,8 @@ const fixture = vi.hoisted(() => ({
   connected: true,
   client: { getPreviewAccessState: vi.fn(), revokePreviewAccess: vi.fn() },
   confirm: vi.fn(),
+  canShare: true,
+  openSheet: vi.fn(),
   workspaces: new Map([
     [
       "ws-1",
@@ -56,17 +58,32 @@ vi.mock("@/stores/session-store", () => ({
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 vi.mock("./share-app", () => ({
-  ShareAppButton: ({
-    label,
+  useShareAppSheet: ({ workspaceId, scriptName }: { workspaceId: string; scriptName: string }) => ({
+    canShare: fixture.canShare,
+    openSheet: () => fixture.openSheet(workspaceId, scriptName),
+    sheet: null,
+  }),
+}));
+vi.mock("@/components/ui/dropdown-menu", () => ({
+  DropdownMenu: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  DropdownMenuTrigger: ({
+    children,
     accessibilityLabel,
-    compact,
-  }: {
-    label: string;
-    accessibilityLabel?: string;
-    compact?: boolean;
-  }) => (
-    <button type="button" aria-label={accessibilityLabel ?? label} data-compact={compact}>
-      {label}
+  }: React.PropsWithChildren<{ accessibilityLabel: string }>) => (
+    <button type="button" aria-label={accessibilityLabel}>
+      {children}
+    </button>
+  ),
+  DropdownMenuContent: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  DropdownMenuLabel: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
+  DropdownMenuItem: ({
+    children,
+    onSelect,
+    disabled,
+    testID,
+  }: React.PropsWithChildren<{ onSelect: () => void; disabled?: boolean; testID: string }>) => (
+    <button type="button" data-testid={testID} onClick={onSelect} disabled={disabled}>
+      {children}
     </button>
   ),
 }));
@@ -116,6 +133,7 @@ const state = {
 beforeEach(() => {
   vi.clearAllMocks();
   fixture.allowed = fixture.supported = fixture.connected = true;
+  fixture.canShare = true;
   fixture.client.getPreviewAccessState.mockResolvedValue(state);
   fixture.client.revokePreviewAccess.mockResolvedValue({ ok: true });
   fixture.confirm.mockResolvedValue(true);
@@ -208,7 +226,7 @@ const preview = (workspaceId: string) => ({
   available: true,
 });
 
-it("groups apps by project and workspace, each with a compact share action", async () => {
+it("lists each project's devices with the app they can open, and one share per project", async () => {
   fixture.client.getPreviewAccessState.mockResolvedValue({
     ...state,
     targets: [preview("ws-1"), preview("ws-2")],
@@ -216,19 +234,51 @@ it("groups apps by project and workspace, each with a compact share action", asy
   });
   const view = render(<RemoteAppAccessSection serverId="host" />);
 
-  await waitFor(() => expect(view.getAllByText("preview")).toHaveLength(2));
-  for (const heading of ["Admin", "admin-dashboard", "Marketing", "marketing-site"])
-    expect(view.getByText(heading)).toBeTruthy();
+  await waitFor(() => expect(view.getByText("Alex's phone")).toBeTruthy());
+  expect(view.getByText("Can open preview")).toBeTruthy();
   expect(view.getByText("1 app · 1 access grant")).toBeTruthy();
   expect(view.getByText("1 app · No devices have access")).toBeTruthy();
-  const share = view.getByRole("button", {
-    name: "Share preview, marketing-site · Marketing",
-  });
-  expect(share.getAttribute("data-compact")).toBe("true");
+  expect(view.getAllByText("Share")).toHaveLength(2);
+  // Nothing opens until the person asks.
+  expect(fixture.openSheet).not.toHaveBeenCalled();
+  fireEvent.click(view.getByRole("button", { name: "Share preview, marketing-site · Marketing" }));
+  expect(fixture.openSheet).toHaveBeenCalledExactlyOnceWith("ws-1", "preview");
   expect(
     view.getByRole("button", { name: "Revoke app access for Alex's phone, preview" }),
   ).toBeTruthy();
   expect(view.queryByText("Access to apps not listed here")).toBeNull();
+});
+
+it("asks which app to share when a project has several, and opens only that one", async () => {
+  fixture.client.getPreviewAccessState.mockResolvedValue({
+    ...state,
+    targets: [
+      preview("ws-1"),
+      { workspaceId: "ws-1", scriptName: "admin", title: "admin", available: true },
+      { workspaceId: "ws-1", scriptName: "old", title: "old", available: false },
+    ],
+    devices: [],
+  });
+  const view = render(<RemoteAppAccessSection serverId="host" />);
+
+  await waitFor(() =>
+    expect(view.getByRole("button", { name: "Share an app from Marketing" })).toBeTruthy(),
+  );
+  expect(view.getByTestId("remote-app-access-share-ws-1-old")).toHaveProperty("disabled", true);
+  expect(fixture.openSheet).not.toHaveBeenCalled();
+  fireEvent.click(view.getByTestId("remote-app-access-share-ws-1-preview"));
+  expect(fixture.openSheet).toHaveBeenCalledExactlyOnceWith("ws-1", "preview");
+});
+
+it("offers no share action without sharing authority", async () => {
+  fixture.canShare = false;
+  fixture.client.getPreviewAccessState.mockResolvedValue({
+    ...state,
+    targets: [preview("ws-1")],
+  });
+  const view = render(<RemoteAppAccessSection serverId="host" />);
+  await waitFor(() => expect(view.getByText("1 app · No devices have access")).toBeTruthy());
+  expect(view.queryByText("Share")).toBeNull();
 });
 
 it("keeps a grant revocable when its app is no longer listed", async () => {

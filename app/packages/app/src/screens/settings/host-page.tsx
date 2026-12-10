@@ -19,11 +19,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import type { TerminalProfile } from "@getpaseo/protocol/messages";
 import { DEFAULT_TERMINAL_PROFILES } from "@getpaseo/protocol/terminal-profiles";
-import {
-  ConnectedCliAgentsSection,
-  TerminalProfileCliActions,
-} from "@/features/providers/connected-cli-agents";
-import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { TerminalProfileCliActions } from "@/features/providers/connected-cli-agents";
 import { getTerminalProfileIcon } from "@/features/providers/cli-icons";
 import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { AgentProfilesPage, type AgentProfilesBeforeLeaveGuard } from "@/agent-profiles";
@@ -81,7 +77,6 @@ import { HostAgentToolsRow } from "./agent-tools-row";
 import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
-import { HostWakeCard } from "@/features/host-presence/host-wake/wake-card";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -476,7 +471,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
   const isLocalDaemon = useIsLocalDaemon(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
 
   if (!host) {
     return <HostNotFound />;
@@ -488,10 +482,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostConnectionError serverId={serverId} />
       <HostWakeSection key={host.serverId} host={host} />
       <PublicLinkMigrationNotice serverId={serverId} />
-
-      {/* The Daemon tab keeps the recovery action for a computer that is asleep: the card sends
-          the packet from cached state and renders only while this computer is not connected. */}
-      <HostWakeCard serverId={host.serverId} hostLabel={host.label} isConnected={isConnected} />
 
       <HostOptionsCard serverId={serverId} />
 
@@ -1408,7 +1398,6 @@ function TerminalProfilesSection({ serverId }: { serverId: string }) {
 }
 
 export function HostTerminalsPage({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
   const host = useHostProfile(serverId);
 
   if (!host) {
@@ -1421,13 +1410,6 @@ export function HostTerminalsPage({ serverId }: { serverId: string }) {
         <EnableTerminalAgentHooksCard serverId={serverId} />
       </SettingsSection>
       <TerminalProfilesSection serverId={serverId} />
-      <SettingsDisclosureRow
-        title={t("settings.host.cliAgents.moreConnections")}
-        description={t("settings.host.cliAgents.moreConnectionsHint")}
-        testID="terminal-more-cli-connections"
-      >
-        <ConnectedCliAgentsSection serverId={serverId} hideToolActions />
-      </SettingsDisclosureRow>
     </View>
   );
 }

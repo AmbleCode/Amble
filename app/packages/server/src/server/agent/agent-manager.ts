@@ -832,6 +832,8 @@ export interface AgentManagerOptions {
   authorizeManagedGoal?: (agent: ManagedAgent, principalId?: string) => Promise<GoalAdmission>;
   /** Defers Goal continuation while the context-handoff owner is transitioning the agent. */
   deferGoalContinuation?: (agentId: string) => boolean;
+  /** Whether a stored agent owner is still an Owner of this computer. */
+  agentOwnerCheck?: (owner: AgentOwner) => boolean;
   /** Host-only source evidence capture at actual foreground admission; never a provider option. */
   runEvidenceAdmission?: RunEvidenceAdmissionPort;
   pluginLifecycle?: PluginLifecycle;
@@ -1741,7 +1743,15 @@ export class AgentManager {
     Set<{ lease: ImageInputLease; turnId: string | null }>
   >();
 
+  private readonly agentOwnerCheck: AgentManagerOptions["agentOwnerCheck"];
+
+  /** No stored owner (this computer's own chats), or one verified as an Owner now. */
+  isOwnerHeld(owner: AgentOwner | undefined): boolean {
+    return !owner || this.agentOwnerCheck?.(owner) === true;
+  }
+
   constructor(options: AgentManagerOptions) {
+    this.agentOwnerCheck = options.agentOwnerCheck;
     this.imageValidator = options.imageValidator ?? new HostImageValidator();
     this.imageInputStaging = options.imageInputStaging ?? new InputImageStaging();
     this.pluginLifecycle = options.pluginLifecycle;
@@ -5089,7 +5099,7 @@ export class AgentManager {
       hydrateTimelineFromProvider: (agentId) => manager.hydrateTimelineFromProvider(agentId),
       recordTimeline: (agentId, item, options) => manager.recordTimeline(agentId, item, options),
       mayApplyOwnedRoutingEntry: (agent) =>
-        !agent.owner && !manager.workspaceShare?.isShared(agent.id),
+        manager.isOwnerHeld(agent.owner) && !manager.workspaceShare?.isShared(agent.id),
       reloadAgentSession: (agentId, overrides, options) =>
         manager.reloadAgentSession(agentId, overrides, options),
       requireAgent: (id) => manager.requireAgent(id),

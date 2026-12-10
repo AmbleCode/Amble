@@ -11,6 +11,10 @@ import { LOCAL_PREVIEW_PATH } from "../features/mobile-viewer/client-preview/ind
 import { TeamAccess } from "../features/mobile-viewer/client-preview/teams.js";
 import { verifiedTestIdentity } from "../features/pairing/client-identity/testing.js";
 import { RemoteAccess } from "../features/remote-routes/remote-access/access.js";
+import { AgentRestartRecovery } from "./agent/restart-recovery/recovery.js";
+import type { RestartRecoveryDependencies } from "./agent/restart-recovery/recovery.js";
+import { TaskQueueService } from "./agent/multitask-team/task-queue-service.js";
+import { DaemonClient } from "./test-utils/daemon-client.js";
 import { runGitCommand } from "../utils/run-git-command.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { ScheduleService } from "./schedule/service.js";
@@ -93,13 +97,13 @@ function observeInstance<T extends object, K extends keyof T>(prototype: T, meth
 
 function createAgent(
   started: TestPaseoDaemon,
-  options: { principalId?: string; labels?: Record<string, string> } = {},
+  options: { principalId?: string; labels?: Record<string, string>; workspaceId?: string } = {},
 ) {
   return started.daemon.agentManager.createAgent(
     { provider: "codex", cwd: createRoot() },
     undefined,
     {
-      workspaceId: undefined,
+      workspaceId: options.workspaceId,
       labels: options.labels,
       owner: options.principalId ? { kind: "device", principalId: options.principalId } : undefined,
     },
@@ -146,6 +150,85 @@ test("the agent message tool refuses a sender whose credential was revoked", asy
   );
 
   expect(await response.text()).toContain("OWNER_CREDENTIAL_DENIED");
+});
+
+test("restart recovery, managed goals and queued tasks still work for the local owner", async () => {
+  const recovery = observeInstance(AgentRestartRecovery.prototype, "start");
+  const queue = observeInstance(TaskQueueService.prototype, "start");
+  const started = await startDaemon();
+  const client = new DaemonClient({ url: `ws://127.0.0.1:${started.port}/ws` });
+  await client.connect();
+  const created = await client.createAgent({ config: { provider: "codex", cwd: createRoot() } });
+  await client.close();
+  const manager = started.daemon.agentManager;
+  const agent = manager.getAgent(created.id)!;
+  expect(agent.owner).toBeUndefined();
+  await manager.runAgent(agent.id, "hello");
+  await started.daemon.agentStorage.flush();
+  const record = (await started.daemon.agentStorage.get(agent.id))!;
+
+  const recover = Reflect.get(recovery.instance!, "dependencies") as RestartRecoveryDependencies;
+  expect(await recover.authorize(record)).toBeTypeOf("function");
+
+  const goal = Reflect.get(manager, "authorizeManagedGoal") as (a: unknown) => Promise<unknown>;
+  await expect(goal.call(manager, agent)).resolves.toBeDefined();
+
+  // The queue starts after the daemon is already listening.
+  await expect.poll(() => queue.instance).toBeDefined();
+  const options = Reflect.get(queue.instance!, "ports") as {
+    authorize(parentId: string, tasks: [], assertCurrent: () => void): Promise<unknown>;
+  };
+  await expect(options.authorize(agent.id, [], () => {})).resolves.toBeDefined();
+});
+
+test("a paired device's stamp is inherited and counts only while it is an Owner", async () => {
+  const access = observeInstance(RemoteAccess.prototype, "list");
+  const started = await startDaemon();
+  const remoteAccess = access.instance!;
+  const { code } = remoteAccess.approve({ permissions: [...OWNER_PERMISSIONS] });
+  const { principalId } = remoteAccess.enroll(code, verifiedTestIdentity(code));
+  const client = new DaemonClient({ url: `ws://127.0.0.1:${started.port}/ws` });
+  await client.connect();
+  const local = await client.createAgent({ config: { provider: "codex", cwd: createRoot() } });
+  await client.close();
+  const parent = await createAgent(started, { principalId, workspaceId: local.workspaceId });
+
+  const response = await fetch(
+    `http://127.0.0.1:${started.port}/mcp/agents?callerAgentId=${parent.id}`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/event-stream",
+        "Content-Type": "application/json",
+        Authorization: started.mcpAuthorization(parent.id),
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: {
+          name: "create_agent",
+          arguments: {
+            provider: "codex/gpt-5.4",
+            title: "Child",
+            initialPrompt: "hello",
+            notifyOnFinish: false,
+          },
+        },
+      }),
+    },
+  );
+  expect(response.status).toBe(200);
+  await expect(response.text()).resolves.not.toContain("isError");
+  const manager = started.daemon.agentManager;
+  await expect
+    .poll(() => manager.listAgents().find((a) => a.id !== parent.id && a.id !== local.id)?.owner)
+    .toEqual({ kind: "device", principalId });
+
+  expect(manager.isOwnerHeld(parent.owner)).toBe(true);
+  expect(manager.isOwnerHeld(undefined)).toBe(true);
+  remoteAccess.revoke(principalId);
+  expect(manager.isOwnerHeld(parent.owner)).toBe(false);
 });
 
 test("a team identity cannot redeem an Owner invitation", async () => {

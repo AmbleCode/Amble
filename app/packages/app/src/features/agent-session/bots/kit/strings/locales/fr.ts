@@ -352,16 +352,13 @@ export const fr: Readonly<Record<Source, string>> = {
     "Limite de Bots atteinte. Supprimez un Bot avant d'en ajouter un autre.",
   "Connect a computer that keeps Bots to see them here.":
     "Connectez un ordinateur qui conserve des Bots pour les voir ici.",
-  "Turn off the new layout": "Désactiver la nouvelle disposition",
   "Home · {{count}} need you": "Accueil · {{count}} ont besoin de vous",
-  Home: "Accueil",
   Loading: "Chargement",
   "Connect a computer that keeps Bots to see what needs you.":
     "Connectez un ordinateur qui conserve des Bots pour voir ce qui a besoin de vous.",
   "Checking what needs you…": "Recherche de ce qui a besoin de vous…",
   "This fills in once the computer sends its list.":
     "Ceci se remplit dès que l'ordinateur envoie sa liste.",
-  "Nothing open beside the chat": "Rien d'ouvert à côté de la discussion",
   "Back to chat": "Retour à la discussion",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} vous attendent",
   "That is not part of Amble's Bots.": "Cela ne fait pas partie des Bots d'Amble.",

@@ -348,16 +348,13 @@ export const ru: Readonly<Record<Source, string>> = {
     "Достигнут предел числа ботов. Удалите бота, прежде чем добавлять нового.",
   "Connect a computer that keeps Bots to see them here.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть их здесь.",
-  "Turn off the new layout": "Выключить новый макет",
   "Home · {{count}} need you": "Главная · ждут вас: {{count}}",
-  Home: "Главная",
   Loading: "Загрузка",
   "Connect a computer that keeps Bots to see what needs you.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть, что ждёт вас.",
   "Checking what needs you…": "Проверяем, что ждёт вас…",
   "This fills in once the computer sends its list.":
     "Это заполнится, когда компьютер пришлёт список.",
-  "Nothing open beside the chat": "Рядом с чатом ничего не открыто",
   "Back to chat": "Назад к чату",
   "{{label}}, {{count}} waiting for you": "{{label}}, ждут вас: {{count}}",
   "That is not part of Amble's Bots.": "Это не часть ботов Amble.",

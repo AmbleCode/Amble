@@ -352,10 +352,6 @@ export const ja: TranslationResources = {
   waiting: {
     title: "待機中",
     subtitle: "時間または利用枠の回復を待っているチャット",
-    connecting: "コンピューターに接続中",
-    emptyTitle: "待機中のものはありません",
-    emptyDescription: "時間または利用枠の回復を待っているチャットがここに表示されます。",
-    loadFailed: "待機中のチャットを読み込めませんでした",
   },
   sendLater: {
     title: "後で送信",
@@ -1454,7 +1450,6 @@ export const ja: TranslationResources = {
       sessions: "履歴",
       search: "検索",
       schedules: "スケジュール",
-      waiting: "待機中",
     },
     worktreeSetup: {
       title: "ワークツリースクリプトを設定",
@@ -3266,6 +3261,9 @@ export const ja: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "非表示：サイドバーにバッジは出ません。",
+          rowOff: "サイドバーの行でコンピューター名の表示がオフです。",
+          singleHost: "サイドバーに2台目のコンピューターがあると表示されます。",
         },
       },
       notFound: "ホストが見つかりません",

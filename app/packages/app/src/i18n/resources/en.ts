@@ -346,10 +346,6 @@ export const en = {
   waiting: {
     title: "Waiting",
     subtitle: "Chats waiting for a time or for usage to return",
-    connecting: "Connecting to your computers",
-    emptyTitle: "Nothing is waiting",
-    emptyDescription: "Chats waiting for a time or for usage to return appear here.",
-    loadFailed: "Could not load waiting chats",
   },
   sendLater: {
     title: "Send later",
@@ -1450,7 +1446,6 @@ export const en = {
       sessions: "History",
       search: "Search",
       schedules: "Schedules",
-      waiting: "Waiting",
     },
     worktreeSetup: {
       title: "Set up worktree scripts",
@@ -3387,6 +3382,9 @@ export const en = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Hidden: no badge in the sidebar.",
+          rowOff: "Computer labels are off for sidebar rows.",
+          singleHost: "Shows once the sidebar has a second computer.",
         },
       },
       notFound: "Host not found",

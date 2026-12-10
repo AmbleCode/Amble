@@ -342,15 +342,12 @@ export const ko: Readonly<Record<Source, string>> = {
     "Bot 한도에 도달했습니다. 다른 Bot을 추가하기 전에 하나를 삭제하세요.",
   "Connect a computer that keeps Bots to see them here.":
     "Bot을 보관하는 컴퓨터에 연결하면 여기에 표시됩니다.",
-  "Turn off the new layout": "새 레이아웃 끄기",
   "Home · {{count}} need you": "홈 · {{count}}개 확인 필요",
-  Home: "홈",
   Loading: "불러오는 중",
   "Connect a computer that keeps Bots to see what needs you.":
     "Bot을 보관하는 컴퓨터에 연결하면 확인이 필요한 항목을 볼 수 있습니다.",
   "Checking what needs you…": "확인이 필요한 항목을 찾는 중…",
   "This fills in once the computer sends its list.": "컴퓨터가 목록을 보내면 여기에 채워집니다.",
-  "Nothing open beside the chat": "채팅 옆에 열린 항목이 없습니다",
   "Back to chat": "채팅으로 돌아가기",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}}개 확인 대기",
   "That is not part of Amble's Bots.": "이것은 Amble Bot의 일부가 아닙니다.",

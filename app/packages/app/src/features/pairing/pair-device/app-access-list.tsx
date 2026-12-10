@@ -1,12 +1,21 @@
-import { useCallback, useMemo } from "react";
-import { Text, View } from "react-native";
-import { AppWindow, Package, Smartphone } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Text, View, type PressableStateCallbackType } from "react-native";
+import { ChevronDown, Share2, Smartphone } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ProjectIconView } from "@/components/project-icon-view";
 import { SettingsCard } from "@/components/settings";
 import { Button } from "@/components/ui/button";
+import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { isWeb } from "@/constants/platform";
 import { useProjectIcons } from "@/projects/icons";
 import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE } from "@/styles/theme";
@@ -19,10 +28,10 @@ import type {
   AppAccessProject,
   AppStatus,
 } from "./app-access-model";
-import { ShareAppButton } from "./share-app";
+import { useShareAppSheet } from "./share-app";
 
-const ThemedAppWindow = withUnistyles(AppWindow);
-const ThemedPackage = withUnistyles(Package);
+const ThemedChevronDown = withUnistyles(ChevronDown);
+const ThemedShare2 = withUnistyles(Share2);
 const ThemedSmartphone = withUnistyles(Smartphone);
 
 const PROJECT_ICON_SIZE = 24;
@@ -72,7 +81,7 @@ function deviceSeen(device: AppAccessDevice): string {
   return "";
 }
 
-/** Every shareable app, grouped by project and workspace, with who has access shown on the app. */
+/** One card per project: who has access, to which app, and one action to share another. */
 export function AppAccessList({ serverId, groups, busy, onRevoke }: ListProps) {
   const targets = useMemo(
     () =>
@@ -103,6 +112,20 @@ export function AppAccessList({ serverId, groups, busy, onRevoke }: ListProps) {
   );
 }
 
+interface ProjectApp {
+  app: AppAccessApp;
+  /** Empty when the project has one workspace, where naming it tells nothing apart. */
+  workspaceName: string;
+}
+
+function projectApps(project: AppAccessProject): ProjectApp[] {
+  const named = project.workspaces.length > 1;
+  return project.workspaces.flatMap((workspace) =>
+    workspace.apps.map((app) => ({ app, workspaceName: named ? workspace.name : "" })),
+  );
+}
+
+/** One project: a single share action, then the devices that hold access and what each can open. */
 function ProjectCard({
   serverId,
   project,
@@ -118,6 +141,10 @@ function ProjectCard({
 }) {
   const name = project.name || "Other apps";
   const label = projectIconPlaceholderLabelFromDisplayName(name);
+  const apps = useMemo(() => projectApps(project), [project]);
+  const devices = apps
+    .flatMap((entry) => entry.app.devices.map((device) => ({ device, ...entry })))
+    .sort((left, right) => left.device.label.localeCompare(right.device.label));
   return (
     <SettingsCard testID={`remote-app-access-project-${project.key}`}>
       <View style={styles.projectHeader}>
@@ -136,88 +163,123 @@ function ProjectCard({
           </Text>
           <Text style={styles.detail}>{projectSummary(project)}</Text>
         </View>
+        <ProjectShare serverId={serverId} projectName={name} apps={apps} />
       </View>
-      {project.workspaces.map((workspace) => (
-        <View key={workspace.key}>
-          {workspace.name ? (
-            <Text accessibilityRole="header" style={styles.workspaceName}>
-              {workspace.name}
-            </Text>
-          ) : null}
-          {workspace.apps.map((app) => (
-            <AppRow key={app.key} serverId={serverId} app={app} busy={busy} onRevoke={onRevoke} />
-          ))}
+      {devices.map(({ device, app, workspaceName }) => (
+        <View key={device.id} style={[styles.deviceItem, settingsStyles.rowBorder]}>
+          <DeviceRow
+            device={device}
+            appName={app.target.title}
+            detail={["Can open " + app.target.title, workspaceName].filter(Boolean).join(" · ")}
+            status={app.status}
+            busy={busy}
+            onRevoke={onRevoke}
+          />
         </View>
       ))}
     </SettingsCard>
   );
 }
 
-function StatusPill({ status }: { status: AppStatus }) {
-  if (!status) return null;
-  const badge = STATUS_BADGES[status];
-  return <StatusBadge size="xs" label={badge.label} variant={badge.variant} />;
+function choiceDetail({ app, workspaceName }: ProjectApp): string {
+  const status = app.status ? STATUS_BADGES[app.status].label : "";
+  return [workspaceName, appDetail(app), status].filter(Boolean).join(" · ");
 }
 
-function AppRow({
+/**
+ * One invitation covers one app, so a project's share asks which app first and then runs the
+ * ordinary share sheet for it. Nothing is picked until the person picks it.
+ */
+function ProjectShare({
   serverId,
-  app,
-  busy,
-  onRevoke,
+  projectName,
+  apps,
 }: {
   serverId: string;
-  app: AppAccessApp;
-  busy: boolean;
-  onRevoke: Revoke;
+  projectName: string;
+  apps: ProjectApp[];
 }) {
-  const { target, context } = app;
-  const detail = appDetail(app);
-  const Glyph = target.publishedBuild ? ThemedPackage : ThemedAppWindow;
-  const identity = `${target.workspaceId}-${target.scriptName}`;
-  return (
-    <View testID={`remote-app-access-app-${identity}`}>
-      <View style={styles.appRow}>
-        <View style={styles.leading} aria-hidden>
-          <View style={styles.tile}>
-            <Glyph size={ICON_SIZE.sm} uniProps={mutedIconColorMapping} />
-          </View>
-        </View>
-        <View style={styles.column}>
-          <View style={styles.titleLine}>
-            <Text style={settingsStyles.rowTitle}>{target.title}</Text>
-            <StatusPill status={app.status} />
-          </View>
-          {detail ? <Text style={styles.detail}>{detail}</Text> : null}
-        </View>
-        {target.available ? (
-          <ShareAppButton
-            serverId={serverId}
-            workspaceId={target.workspaceId}
-            scriptName={target.scriptName}
-            label="Share"
-            accessibilityLabel={`Share ${target.title}${context ? `, ${context}` : ""}`}
-            compact
-          />
-        ) : null}
-      </View>
-      {app.devices.length ? (
-        <View
-          style={styles.devices}
-          accessibilityLabel={`Devices with access to ${target.title}`}
-          testID={`remote-app-access-devices-${identity}`}
+  const [picked, setPicked] = useState("");
+  const [request, setRequest] = useState(0);
+  const handled = useRef(0);
+  const current =
+    apps.find((entry) => entry.app.key === picked) ??
+    apps.find((entry) => entry.app.target.available) ??
+    apps[0];
+  const { canShare, openSheet, sheet } = useShareAppSheet({
+    serverId,
+    workspaceId: current.app.target.workspaceId,
+    scriptName: current.app.target.scriptName,
+  });
+  const pick = useCallback((key: string) => {
+    setPicked(key);
+    setRequest((value) => value + 1);
+  }, []);
+  // Runs after the sheet's own reset for a newly picked app, so the sheet opens on that app.
+  useEffect(() => {
+    if (request === handled.current) return;
+    handled.current = request;
+    openSheet();
+  }, [openSheet, request]);
+  const only = apps.length === 1 ? apps[0] : null;
+  const pickOnly = useCallback(() => {
+    if (only) pick(only.app.key);
+  }, [only, pick]);
+
+  if (!canShare) return null;
+  let action = null;
+  if (only) {
+    action = only.app.target.available ? (
+      <Button
+        variant="outline"
+        size="sm"
+        leftIcon={Share2}
+        onPress={pickOnly}
+        accessibilityLabel={`Share ${only.app.target.title}, ${only.app.context}`}
+      >
+        Share
+      </Button>
+    ) : null;
+  } else if (apps.some((entry) => entry.app.target.available)) {
+    action = (
+      <DropdownMenu compactMode={isWeb ? "popover" : "sheet"}>
+        <DropdownMenuTrigger
+          accessibilityRole="button"
+          accessibilityLabel={`Share an app from ${projectName}`}
+          style={shareTriggerStyle}
         >
-          {app.devices.map((device) => (
-            <DeviceRow
-              key={device.id}
-              device={device}
-              appName={target.title}
-              busy={busy}
-              onRevoke={onRevoke}
-            />
+          <ThemedShare2 size={ICON_SIZE.sm} uniProps={mutedIconColorMapping} />
+          <Text style={styles.shareText}>Share</Text>
+          <ThemedChevronDown size={ICON_SIZE.sm} uniProps={mutedIconColorMapping} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent width={320} scrollable sheetTitle="Choose an app to share">
+          <DropdownMenuLabel>Choose an app to share</DropdownMenuLabel>
+          {apps.map((entry) => (
+            <ShareChoice key={entry.app.key} entry={entry} onPick={pick} />
           ))}
-        </View>
-      ) : null}
-    </View>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+  return (
+    <>
+      {action}
+      {sheet}
+    </>
+  );
+}
+
+function ShareChoice({ entry, onPick }: { entry: ProjectApp; onPick: (key: string) => void }) {
+  const select = useCallback(() => onPick(entry.app.key), [entry.app.key, onPick]);
+  return (
+    <DropdownMenuItem
+      testID={`remote-app-access-share-${entry.app.target.workspaceId}-${entry.app.target.scriptName}`}
+      description={choiceDetail(entry) || undefined}
+      disabled={!entry.app.target.available}
+      onSelect={select}
+    >
+      {entry.app.target.title}
+    </DropdownMenuItem>
   );
 }
 
@@ -225,14 +287,16 @@ function DeviceRow({
   device,
   appName,
   detail,
+  status = null,
   busy,
   onRevoke,
 }: {
   device: AppAccessDevice;
   /** The app's visible title, for the control's accessible name. */
   appName: string;
-  /** Which app this is, for a grant shown away from its app row. */
-  detail?: string;
+  /** Which app this device can open. */
+  detail: string;
+  status?: AppStatus;
   busy: boolean;
   onRevoke: Revoke;
 }) {
@@ -240,19 +304,21 @@ function DeviceRow({
     void onRevoke(device.id, device.label);
   }, [device, onRevoke]);
   const seen = deviceSeen(device);
+  const badge = status && status !== "running" ? STATUS_BADGES[status] : null;
   return (
     <View style={styles.deviceRow} testID={`remote-app-access-device-${device.id}`}>
-      <View style={styles.deviceGlyph} aria-hidden>
+      <View style={styles.leading} aria-hidden>
         <ThemedSmartphone size={ICON_SIZE.sm} uniProps={mutedIconColorMapping} />
       </View>
       <View style={styles.column}>
         <View style={styles.titleLine}>
-          <Text style={styles.deviceName}>{device.label}</Text>
+          <Text style={settingsStyles.rowTitle}>{device.label}</Text>
           {device.desktopAccess ? (
             <StatusBadge size="xs" label="Desktop access" variant="warning" />
           ) : null}
+          {badge ? <StatusBadge size="xs" label={badge.label} variant={badge.variant} /> : null}
         </View>
-        {detail ? <Text style={styles.detail}>{detail}</Text> : null}
+        <Text style={styles.detail}>{detail}</Text>
         {seen ? <Text style={styles.detail}>{seen}</Text> : null}
       </View>
       <Button
@@ -287,7 +353,7 @@ export function OtherAppAccess({
         </Text>
       </View>
       {devices.map(({ device, context }) => (
-        <View key={device.id} style={styles.otherRow}>
+        <View key={device.id} style={[styles.deviceItem, settingsStyles.rowBorder]}>
           <DeviceRow
             device={device}
             appName={context}
@@ -319,30 +385,6 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
-  workspaceName: {
-    color: theme.colors.foregroundMuted,
-    fontFamily: theme.fontFamily.ui,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-    paddingHorizontal: theme.spacing[4],
-    paddingTop: theme.spacing[3],
-    paddingBottom: theme.spacing[1],
-  },
-  appRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[2],
-  },
-  tile: {
-    width: theme.spacing[8],
-    height: theme.spacing[8],
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.surface3,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   titleLine: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -355,20 +397,32 @@ const styles = StyleSheet.create((theme) => ({
     fontFamily: theme.fontFamily.ui,
     fontSize: theme.fontSize.sm,
   },
-  // Starts on the app title's rail: card inset, then the leading column and its gap.
-  devices: {
-    paddingLeft: theme.spacing[4] + theme.spacing[8] + theme.spacing[3],
-    paddingRight: theme.spacing[4],
-    paddingBottom: theme.spacing[2],
+  shareTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: theme.spacing[1],
+    minHeight: CONTROL_HEIGHTS.sm,
+    paddingHorizontal: theme.spacing[3],
+    borderRadius: theme.borderRadius.md,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
   },
-  deviceRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  deviceGlyph: { width: ICON_SIZE.sm, alignItems: "center" },
-  deviceName: {
+  shareTriggerActive: { backgroundColor: theme.colors.surface2 },
+  shareText: {
     color: theme.colors.foreground,
     fontFamily: theme.fontFamily.ui,
     fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
   },
+  deviceItem: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[2] },
+  deviceRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   otherHeader: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[3] },
-  otherRow: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[2] },
 }));
+
+const shareTriggerStyle = ({
+  pressed,
+  hovered = false,
+}: PressableStateCallbackType & { hovered?: boolean }) => [
+  styles.shareTrigger,
+  (hovered || pressed) && styles.shareTriggerActive,
+];

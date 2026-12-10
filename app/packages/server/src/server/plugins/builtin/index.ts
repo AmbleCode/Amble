@@ -3,8 +3,13 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+/**
+ * Built-ins Amble no longer ships. The app ignores them when an older computer still offers one,
+ * so the ID stays reserved: a plugin installed under it would never show.
+ */
+export const retiredBuiltinPlugins: readonly string[] = ["claude-code-mods"];
+
 export const builtinPlugins = [
-  "claude-code-mods",
   "antigravity-provider",
   "claude-usage-source",
   "cloudflared-tunnel",

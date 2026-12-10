@@ -17,7 +17,6 @@ export const BUILTIN_SIDEBAR_ITEM_IDS = {
     "shared-apps",
     "history",
     "schedules",
-    "waiting",
     "new-workspace",
     "dots",
   ],
@@ -39,7 +38,6 @@ const FIRST_INSTALL_HEADER_ORDER = [
   "new-workspace",
   "library",
   "schedules",
-  "waiting",
   "dots",
 ] as const;
 
@@ -76,7 +74,6 @@ const BUILTIN_LABEL_KEYS: Record<BuiltinSidebarItemId, string> = {
   history: "sidebar.sections.sessions",
   library: "sidebar.actions.library",
   schedules: "sidebar.sections.schedules",
-  waiting: "sidebar.sections.waiting",
   search: "sidebar.sections.search",
   "shared-apps": "sidebar.sections.sharedApps",
   usage: "sidebar.footer.usage",
@@ -99,7 +96,6 @@ const BUILTIN_SHORTCUT_ACTIONS: Record<BuiltinSidebarItemId, string | null> = {
   history: null,
   library: null,
   schedules: null,
-  waiting: null,
   search: "toggle-command-center",
   "shared-apps": null,
   usage: null,

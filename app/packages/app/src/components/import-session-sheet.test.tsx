@@ -122,7 +122,11 @@ vi.mock("@/features/agent-session/agent-intake", () => ({
     <div data-testid="intake-form" data-remote={props.remoteUrl ?? ""} />
   ),
 }));
-vi.mock("@/features/providers/provider-history", () => ({ ProviderHistoryPanel: () => null }));
+vi.mock("@/features/providers/provider-history", () => ({
+  AddAllChats: (props: { provider: { provider: string } }) => (
+    <div data-testid="add-all" data-provider={props.provider.provider} />
+  ),
+}));
 vi.mock("@/components/import-session-archived", () => ({ ImportSessionArchived: () => null }));
 vi.mock("@/features/navigation/archived-chats", () => ({
   archivedChatsQueryKey: (serverId: string | null) => ["archived-chats", serverId],
@@ -289,6 +293,7 @@ interface RenderOptions {
   cwd?: string | null;
   workspaceId?: string;
   supportsSearch?: boolean;
+  automaticImport?: boolean;
   conversationClient?: object | null;
   intakeClient?: object | null;
   remoteUrl?: string | null;
@@ -307,6 +312,7 @@ function applyHostMocks(options?: RenderOptions) {
   mockHostFeatures.current = {
     importSessionSearch: options?.supportsSearch ?? true,
     importSessionWorkspaceTarget: true,
+    automaticSessionImport: options?.automaticImport === true,
   };
   mockHostProjects.current = options?.projects ?? [];
 }
@@ -1518,6 +1524,54 @@ describe("ImportSessionSheet", () => {
     act(() => switcherProps.current?.onChange("conversation"));
     const form = await screen.findByTestId("handoff-form");
     expect(form.getAttribute("data-targets")).toBe("/repo/paseo");
+  });
+
+  it("offers adding all of one provider's chats once that provider is chosen", async () => {
+    const client = createRecentSessionsClient(
+      vi.fn(async () => ({ requestId: "r", entries: [] })),
+      vi.fn(),
+    );
+    renderSheet(client, {
+      automaticImport: true,
+      snapshot: {
+        supportsSnapshot: true,
+        entries: [createSnapshotEntry("claude"), createSnapshotEntry("codex")],
+      },
+    });
+    await screen.findByTestId("import-session-filter-trigger");
+    expect(screen.queryByTestId("add-all")).toBeNull();
+    fireEvent.click(screen.getByTestId("import-session-filter-trigger"));
+    fireEvent.click(screen.getByTestId("import-session-filter-codex"));
+    expect(screen.getByTestId("add-all").getAttribute("data-provider")).toBe("codex");
+  });
+
+  it("offers it at once for the only provider, and not on a host without automatic import", async () => {
+    const client = createRecentSessionsClient(
+      vi.fn(async () => ({ requestId: "r", entries: [] })),
+      vi.fn(),
+    );
+    const snapshot = { supportsSnapshot: true, entries: [createSnapshotEntry("codex")] };
+    const old = renderSheet(client, { snapshot });
+    await screen.findByText("No recent sessions to import.");
+    expect(screen.queryByTestId("add-all")).toBeNull();
+    old.unmount();
+    renderSheet(client, { snapshot, automaticImport: true });
+    expect((await screen.findByTestId("add-all")).getAttribute("data-provider")).toBe("codex");
+  });
+
+  it("says why web and app chats come in as a file or text", async () => {
+    const client = createRecentSessionsClient(
+      vi.fn(async () => ({ requestId: "r", entries: [] })),
+      vi.fn(),
+    );
+    renderSheet(client, {
+      conversationClient: {},
+      snapshot: { supportsSnapshot: true, entries: [createSnapshotEntry("claude")] },
+    });
+    act(() => switcherProps.current?.onChange("conversation"));
+    expect((await screen.findByTestId("import-session-web-chats-note")).textContent).toContain(
+      "ChatGPT",
+    );
   });
 
   it("opens the link intake form with the workspace remote once a provider is enabled", async () => {

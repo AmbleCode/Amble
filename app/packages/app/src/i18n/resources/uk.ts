@@ -1226,10 +1226,6 @@ const ukBase = {
   waiting: {
     title: "Очікування",
     subtitle: "Чати, що очікують часу або повернення ліміту",
-    connecting: "Підключення до ваших комп'ютерів",
-    emptyTitle: "Нічого не очікує",
-    emptyDescription: "Тут з'являються чати, що очікують часу або повернення ліміту.",
-    loadFailed: "Не вдалося завантажити чати в очікуванні",
   },
   sendLater: {
     title: "Надіслати пізніше",
@@ -1521,21 +1517,9 @@ const ukBase = {
       failed_few: "Помилок: {{count}}",
       failed_many: "Помилок: {{count}}",
     },
-    apps: {
-      title: "Вибрати застосунок",
-      hint: "Виберіть застосунок, щоб знайти й додати його збережені розмови та папки проєктів на цьому комп’ютері. Наявні розмови Amble не зміняться. Новий запит не надсилається.",
-      claudeWeb: "Чати Claude",
-      codingSessions: "Сеанси розробки",
-      webChats: "Чати вебсайтів і застосунків",
-      loading: "Перевірка доступних застосунків…",
-      updateHost:
-        "Оновіть Amble на цьому комп’ютері, щоб автоматично додавати історію провайдера. Окремі сеанси та історія Amble доступні на інших вкладках.",
-      unavailable: "Автоматичний пошук чатів недоступний",
-      chatgptUnavailable:
-        "Вхід у ChatGPT не надає Amble доступу до історії чатів і проєктів у вебверсії чи застосунку. Щоб додати сеанси Codex із цього комп’ютера, виберіть Codex.",
-      claudeUnavailable:
-        "Amble не може автоматично читати чати й проєкти Claude у вебверсії чи застосунку через підтримуване з’єднання особистої історії. Щоб додати сеанси Claude Code із цього комп’ютера, виберіть Claude Code.",
-      fileFallback: "Імпортувати файл або текст",
+    addAll: {
+      action: "Додати всі чати {{provider}}",
+      hint: "Додає всі збережені чати {{provider}} на цьому комп’ютері разом із папками проєктів. Нічого не надсилається.",
       added_one: "До Amble додано розмов: {{count}}.",
       added_other: "До Amble додано розмов: {{count}}.",
       failed_one: "Не вдалося додати розмов: {{count}}.",
@@ -1563,6 +1547,12 @@ const ukBase = {
       added_many: "До Amble додано розмов: {{count}}.",
       failed_few: "Не вдалося додати розмов: {{count}}.",
       failed_many: "Не вдалося додати розмов: {{count}}.",
+    },
+    webApps: {
+      chatgptUnavailable:
+        "Вхід у ChatGPT не надає Amble доступу до історії чатів і проєктів у вебверсії чи застосунку. Щоб додати сеанси Codex із цього комп’ютера, виберіть Codex.",
+      claudeUnavailable:
+        "Amble не може автоматично читати чати й проєкти Claude у вебверсії чи застосунку через підтримуване з’єднання особистої історії. Щоб додати сеанси Claude Code із цього комп’ютера, виберіть Claude Code.",
     },
     providerSessions: "Сеанси агентів",
     continuationHint:
@@ -2451,7 +2441,6 @@ const ukBase = {
       sessions: "Історія",
       search: "Пошук",
       schedules: "Розклади",
-      waiting: "Очікування",
       activity: "Активність",
       sharedApps: "Спільні застосунки",
       yourProjects: "Ваші проєкти",
@@ -5444,7 +5433,6 @@ const ukBase = {
           teal: "Бірюзовий",
           plum: "Слива",
           rose: "Троянда",
-          amber: "Бурштиновий",
         },
       },
       detailLevel: {
@@ -5783,6 +5771,9 @@ const ukBase = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Приховано: значка на бічній панелі немає.",
+          rowOff: "Позначки комп’ютерів на бічній панелі вимкнено.",
+          singleHost: "З’явиться, коли на бічній панелі буде другий комп’ютер.",
           label: "Перегляд",
         },
         icon: {
@@ -6247,8 +6238,6 @@ const ukBase = {
         launchUncertain:
           "Результат запуску невизначений. Перед повторною спробою перевірте підключену роботу й термінал робочого простору.",
         disconnectFailed: "Не вдалося відключити роботу CLI.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
       },
       peerConsent: {
         sectionTitle: "Координація комп’ютерів",

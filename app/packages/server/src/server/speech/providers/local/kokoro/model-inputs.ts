@@ -3,13 +3,22 @@
  * changed shape in v1.0: v0.19 stores 11 speakers in one `voices.bin`, while the multi-lang v1.0
  * table holds 54 speakers and 510 style rows per voice. Row count is also the style-table index,
  * so it must match the model that will consume it.
+ *
+ * The int8 releases are quantized graphs of the same two models, with identical voice and token
+ * tables; only the graph's file name differs.
  */
-export type KokoroModelId = "kokoro-en-v0_19" | "kokoro-multi-lang-v1_0";
+export type KokoroModelId =
+  | "kokoro-en-v0_19"
+  | "kokoro-multi-lang-v1_0"
+  | "kokoro-int8-en-v0_19"
+  | "kokoro-int8-multi-lang-v1_0";
 
 export interface KokoroModelProfile {
   id: KokoroModelId;
   speakers: number;
   styleRows: number;
+  /** Name of the ONNX graph inside the release archive and the installed model. */
+  modelFile: string;
   /** Voice used when the saved speaker id is absent; v1.0's af_heart is its flagship female voice. */
   defaultSpeakerId: number;
 }
@@ -17,13 +26,17 @@ export interface KokoroModelProfile {
 export const KOKORO_STYLE_DIM = 256;
 export const KOKORO_SAMPLE_RATE = 24000;
 
+const V0_19 = { speakers: 11, styleRows: 511, defaultSpeakerId: 0 };
+const V1_0 = { speakers: 54, styleRows: 510, defaultSpeakerId: 3 };
+
 const KOKORO_MODEL_PROFILES: Record<KokoroModelId, KokoroModelProfile> = {
-  "kokoro-en-v0_19": { id: "kokoro-en-v0_19", speakers: 11, styleRows: 511, defaultSpeakerId: 0 },
-  "kokoro-multi-lang-v1_0": {
-    id: "kokoro-multi-lang-v1_0",
-    speakers: 54,
-    styleRows: 510,
-    defaultSpeakerId: 3,
+  "kokoro-en-v0_19": { id: "kokoro-en-v0_19", modelFile: "model.onnx", ...V0_19 },
+  "kokoro-multi-lang-v1_0": { id: "kokoro-multi-lang-v1_0", modelFile: "model.onnx", ...V1_0 },
+  "kokoro-int8-en-v0_19": { id: "kokoro-int8-en-v0_19", modelFile: "model.int8.onnx", ...V0_19 },
+  "kokoro-int8-multi-lang-v1_0": {
+    id: "kokoro-int8-multi-lang-v1_0",
+    modelFile: "model.int8.onnx",
+    ...V1_0,
   },
 };
 

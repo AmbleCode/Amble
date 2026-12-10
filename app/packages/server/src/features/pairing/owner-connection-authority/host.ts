@@ -1,5 +1,6 @@
 import type { Logger } from "pino";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
+import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
 import {
   isLocalOwnerPrincipalId,
@@ -7,7 +8,21 @@ import {
 } from "../../../server/authorization/local-owner.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { RemoteAccess } from "../../remote-routes/remote-access/access.js";
-import { createAgentMessageAuthority } from "./authority.js";
+import { createAgentMessageAuthority, isOwnerPrincipal } from "./authority.js";
+
+/** Whether a stored agent owner is still an Owner of this computer. Daemon owners never are. */
+export function createAgentOwnerCheck(access: Pick<RemoteAccess, "requirePrincipal">) {
+  return (owner: AgentOwner): boolean => {
+    if (owner.kind !== "device") return false;
+    try {
+      return isOwnerPrincipal(
+        localOwnerPrincipal(owner.principalId) ?? access.requirePrincipal(owner.principalId),
+      );
+    } catch {
+      return false;
+    }
+  };
+}
 
 /** Connects the daemon's own pairing, placement and agent owners to the agent-message check. */
 export function connectHostAgentMessageAuthority(host: {

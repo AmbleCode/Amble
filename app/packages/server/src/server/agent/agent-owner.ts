@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
+import { isLocalOwnerPrincipalId } from "../authorization/local-owner.js";
 
 export const AgentOwnerSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -14,6 +15,12 @@ export const AgentOwnerSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type AgentOwner = z.infer<typeof AgentOwnerSchema>;
+
+/** The stamp a subagent inherits: a paired device's. The local owner is never stamped. */
+export function pairedDeviceOwner(owner: AgentOwner | undefined): AgentOwner | undefined {
+  if (owner?.kind !== "device" || isLocalOwnerPrincipalId(owner.principalId)) return undefined;
+  return owner;
+}
 export type DaemonAgentOwner = Extract<AgentOwner, { kind: "daemon" }>;
 
 export function daemonExecutionKey(owner: DaemonAgentOwner): string {

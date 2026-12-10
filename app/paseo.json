@@ -11,7 +11,8 @@
   "scripts": {
     "daemon": {
       "type": "service",
-      "command": "node ./scripts/dev-service.mjs daemon"
+      "command": "node ./scripts/dev-service.mjs daemon",
+      "app": false
     },
     "app": {
       "type": "service",
@@ -19,7 +20,8 @@
     },
     "desktop": {
       "type": "service",
-      "command": "node ./scripts/dev-service.mjs desktop"
+      "command": "node ./scripts/dev-service.mjs desktop",
+      "app": false
     },
     "ios-simulator": {
       "type": "service",

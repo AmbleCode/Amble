@@ -68,17 +68,19 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-09 (recorded decision, not a waiver): en changed because chatHistory.open now reads
 // "Open chat history attachment" (lengthened on purpose with the e2e green-up). The setup-row rewording
 // from #114 was reverted in every base locale, so fr and the others keep their earlier pins.
+// Re-pinned 2026-12-10 for the removed "Choose app" step of conversation import (owner request):
+// only that step's strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b24c69dc67e089714a718a00d86f33a19b56992e86bb90aff49c9f8d7285251a",
-  en: "c41c0891bb9171d831097de6d01f308c5c304d97e22e8644791699c111f31b6e",
-  es: "5a755663bdb4def7e4d432c65b3166e9fc957f3a44878d46274e10632a94a251",
-  fr: "f3ccd5a60eb91dcd6e41d699b14ca41a1d2f332d87ed462cebfaa3bcbb27653a",
-  ja: "3ddc21a0b97bdb6777361354e141158f236caa451a1c1509b43553c23518b50b",
-  ko: "141652a990a5fd0a0ded468a45e969b76be67b32610c2507ef02bb490b79a744",
-  "pt-BR": "8d18a5943cae3d0ca6d859c7880478c5b5063ebcf3e7791970f4e89ac250213f",
-  ru: "9bf898e695f965f5e984de014de1c584b2d71ac72a281390148ed8610db5d7f9",
-  "zh-CN": "0fa76974281093f529c9c3c5044018935780e4622d77f39fbb03d304e229c293",
-  uk: "950574f60ad6d86ddddb8f5cf057d598ac26cd0a0e9253fdf03fe2ec88784f2c",
+  ar: "a7a96d8ca442e86c56284e20f81b897e99215aff043ddcccf5cfb31a542b65cb",
+  en: "5b7b0f840139e0ce567066350cb95cd8d8d84aceacff986eb6d239bf96536aa6",
+  es: "7271911fbce69346690267683b2c2aeba7874d4b459519f1b18b53f284f95f7c",
+  fr: "260707039936223ae90c29f15f1340c1086c0cdc565444a7318cd0e3be41e21f",
+  ja: "3050025e3628f3b0b4c7372d4f15411d4169459922009e791da1944e62fd5522",
+  ko: "9b33df85030ec76f9ed7748c32f263784e018788301393fd788f6d19056e236f",
+  "pt-BR": "b4da845f82be3d8ea80e1798076550576a59978556990795c77db347975ba510",
+  ru: "064a064db62006d126d4ef3384e5b59b4fc88906d08e833db89f32c6a8f0cbe5",
+  "zh-CN": "5c816c2c9d5153df30b79026b9d041d4fae3837df2f635e2849aef9c38ebf1e1",
+  uk: "3b06355ab18203f4cac6591ea5ae6d2ad52251ffde6903579319f6735d7a638b",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -134,7 +136,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "projectRemovalSchedules",
   "sharedChat",
   "waiting",
-  "sidebar.sections.waiting",
   "sendLater",
   "composer.clientCommands.sendLater",
   "productHelp.developerNoteTitle",

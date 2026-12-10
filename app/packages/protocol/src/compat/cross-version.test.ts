@@ -127,10 +127,6 @@ describe("current -> previous release", () => {
       "COMPAT(browserDeviceEmulation): app desktop/browser/automation/handler.ts requires the feature",
     "browser.automation.execute.response":
       "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
-    // COMPAT(botSkillGrants): `list_skill_grants` and `set_skill_grant` are new actions. A 0.2.3
-    // host rejects them; the Apps screen then lists no skill as on and switches none.
-    "bot.knowledge.request":
-      "COMPAT(botSkillGrants): bots/seams/api/bot-grants.ts treats a refusal as no skills",
   };
   const GATED_OUTBOUND = {
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
@@ -157,10 +153,6 @@ describe("current -> previous release", () => {
       "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
     "schedule/update/response":
       "COMPAT(scheduleAtReset): session/schedule/schedule-session.ts supportsCadence",
-    // COMPAT(botSkillGrants): the `skill-grants` result only answers the two skill actions, which a
-    // 0.2.3 client cannot send.
-    "bot.knowledge.response":
-      "COMPAT(botSkillGrants): knowledge/service.ts answers skill-grants only to a skill action",
     // COMPAT(botSpaceGrantHold): `spaceGrant` is added to a row only for a client that advertised
     // the capability.
     "bot.owner-approvals.response":

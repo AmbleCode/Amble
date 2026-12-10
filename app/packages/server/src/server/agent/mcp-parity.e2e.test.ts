@@ -605,6 +605,7 @@ describe("Suite A: Core Fixes", () => {
               text: expect.stringContaining(`${childId} (Follow-up child) ${outcome}.`),
               icon: "bot",
             },
+            metadata: { senderAgentId: childId },
           },
         ]);
         expect(daemonHandle.daemon.agentManager.getAgent(childId)?.lifecycle).toBe(status);

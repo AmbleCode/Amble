@@ -36,7 +36,7 @@ function voice(
   return { speakerId, name, language, gender };
 }
 
-const KOKORO_VOICES: Record<string, readonly KokoroVoice[]> = {
+const BASE_VOICES: Record<string, readonly KokoroVoice[]> = {
   // 11 speakers.
   "kokoro-en-v0_19": [
     voice(0, "Default", "american", "female"),
@@ -110,10 +110,11 @@ const KOKORO_VOICES: Record<string, readonly KokoroVoice[]> = {
   ],
 };
 
-// Total speakers in each model's table, which bounds a valid `speakerId` (server `model-inputs.ts`).
-const KOKORO_SPEAKER_COUNT: Record<string, number> = {
-  "kokoro-en-v0_19": 11,
-  "kokoro-multi-lang-v1_0": 54,
+// The int8 downloads are quantized graphs with the same voice table as their full-size model.
+const KOKORO_VOICES: Record<string, readonly KokoroVoice[]> = {
+  ...BASE_VOICES,
+  "kokoro-int8-en-v0_19": BASE_VOICES["kokoro-en-v0_19"],
+  "kokoro-int8-multi-lang-v1_0": BASE_VOICES["kokoro-multi-lang-v1_0"],
 };
 
 /** True for the American and British voices, which the host's English frontend can speak. */
@@ -142,7 +143,8 @@ export function kokoroVoicesFor(modelId: string): readonly KokoroVoice[] {
 
 /** False only when the model is known and the speaker is outside its table. */
 export function isSpeakerValidForModel(modelId: string, speakerId: number): boolean {
-  const count = KOKORO_SPEAKER_COUNT[modelId];
+  // Speaker ids run from 0 with no gaps, so the list length is the size of the model's table.
+  const count = KOKORO_VOICES[modelId]?.length;
   return (
     count === undefined || (Number.isInteger(speakerId) && speakerId >= 0 && speakerId < count)
   );
@@ -150,7 +152,7 @@ export function isSpeakerValidForModel(modelId: string, speakerId: number): bool
 
 /** The speaker the host uses when none is saved (`kokoroModelProfile.defaultSpeakerId`). */
 export function defaultSpeakerFor(modelId: string): number {
-  return modelId === "kokoro-multi-lang-v1_0" ? 3 : 0;
+  return KOKORO_VOICES[modelId] === BASE_VOICES["kokoro-multi-lang-v1_0"] ? 3 : 0;
 }
 
 /** The voice a sheet shows as selected: the picked or saved one, if this model has it. */

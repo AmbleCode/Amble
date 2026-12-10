@@ -41,7 +41,7 @@ import {
   routeSessionCreation,
   type RoutingEnrollment,
 } from "../../../features/routing/amble-routing/index.js";
-import type { AgentOwner } from "../agent-owner.js";
+import { pairedDeviceOwner, type AgentOwner } from "../agent-owner.js";
 import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import { startCreatedAgentInitialPrompt } from "../agent-prompt.js";
 import { resolveCreateAgentTitles } from "../create-agent-title.js";
@@ -428,6 +428,14 @@ function resolveRemovedHostedSelection(
   };
 }
 
+/** Saved routing settings apply only to chats this computer's Owner holds. */
+function isOwnerHeld(
+  dependencies: CreateAgentCommandDependencies,
+  owner: AgentOwner | undefined,
+): boolean {
+  return !owner || dependencies.agentManager.isOwnerHeld(owner);
+}
+
 async function routeRoutingCreation(
   dependencies: CreateAgentCommandDependencies,
   input: CreateAgentFromSessionInput,
@@ -437,7 +445,8 @@ async function routeRoutingCreation(
   );
   if (!routed.routing) return routed.input;
   const routedInput =
-    (input.routingEntryOwner || input.source?.kind === "agent-message") && !input.owner
+    (input.routingEntryOwner || input.source?.kind === "agent-message") &&
+    isOwnerHeld(dependencies, input.owner)
       ? routed.input
       : await keepValidRoutingDefaultMode(dependencies, routed.input);
   return { ...routedInput, routing: routed.routing };
@@ -539,7 +548,7 @@ async function resolveSessionCreateAgent(
   const savedModeId =
     input.routing &&
     (input.source?.kind === "agent-message" ? creator : input.routingEntryOwner) &&
-    !input.owner
+    isOwnerHeld(dependencies, input.owner)
       ? builtSessionConfig.modeId
       : undefined;
   const resolvedCreateConfig = await dependencies.providerSnapshotManager.resolveCreateConfig({
@@ -609,7 +618,7 @@ async function resolveSessionCreateAgent(
   return {
     config: sessionConfig,
     createOptions: {
-      owner: input.owner,
+      owner: input.owner ?? inheritedSessionOwner(dependencies, input),
       ...(input.initializationAdmission
         ? { initializationAdmission: input.initializationAdmission }
         : {}),
@@ -660,6 +669,16 @@ function buildSessionInitialRunOptions(
       : {}),
   };
   return Object.keys(options).length > 0 ? options : undefined;
+}
+
+/** A chat created by a local agent is its subagent and keeps a paired device's stamp. */
+function inheritedSessionOwner(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentFromSessionInput,
+): AgentOwner | undefined {
+  const source = input.source;
+  if (source?.kind !== "agent-message" || source.serverId) return undefined;
+  return pairedDeviceOwner(dependencies.agentManager.getAgent(source.agentId)?.owner);
 }
 
 export async function resolveMcpCreateAgent(
@@ -740,7 +759,7 @@ export async function resolveMcpCreateAgent(
       ...(Object.keys(intent.labels).length > 0 ? { labels: intent.labels } : {}),
       ...(input.routing ? { routing: input.routing } : {}),
       workspaceId: intent.workspaceId,
-      owner: input.owner,
+      owner: input.owner ?? pairedDeviceOwner(parentAgent?.owner),
       background: inheritAgentBackground(input.background, parentAgent),
       env: input.env,
     },
@@ -805,7 +824,7 @@ async function resolveMcpProviderCreateConfig(
   const minimum = requiredCeiling ?? (agentCreator && parent ? callerCeiling(parent) : 3);
   const useSaved =
     params.input.routing &&
-    !params.input.owner &&
+    isOwnerHeld(params.dependencies, params.input.owner) &&
     !params.input.routingEntryBlocked &&
     (params.input.routingEntryOwner || agentCreator || ceiling !== undefined);
   let selection: { modeId: string | undefined; modes: readonly AgentMode[] } | undefined;

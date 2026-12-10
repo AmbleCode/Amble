@@ -74,6 +74,7 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
+import { BotsLayoutSettingRow } from "@/features/agent-session/bots/next/preview-setting";
 import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
 import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
@@ -497,6 +498,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           </View>
           {isNative ? null : <ShowSetupAgainRow />}
           <PluginExecutionBypassRow />
+          <BotsLayoutSettingRow />
         </View>
       </SettingsSection>
       <SettingsSection title={t("settings.general.syncSection")} testID="settings-general-sync">

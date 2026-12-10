@@ -20,6 +20,7 @@ import SettingsScreen from "./settings-screen";
 const visual = vi.hoisted(() => ({
   dark: true,
   desktopApp: false,
+  hostWakePolicy: false,
   navigations: [] as string[],
 }));
 /** A module stand-in whose unlisted exports are inert, so the screen's deep imports resolve. */
@@ -141,7 +142,8 @@ const HOSTS = vi.hoisted(() => {
 // The computer in this fixture can run temporary containers, which adds that row.
 vi.mock("@/runtime/host-features", (importOriginal) =>
   stub(importOriginal, {
-    useHostFeature: (_serverId: string, feature: string) => feature === "temporaryContainers",
+    useHostFeature: (_serverId: string, feature: string) =>
+      feature === "temporaryContainers" || (feature === "hostWakePolicy" && visual.hostWakePolicy),
   }),
 );
 // The sound group belongs to the desktop app, so the tests that check it run as one.
@@ -218,6 +220,7 @@ function railLabels(): string[] {
 beforeEach(() => {
   visual.navigations.length = 0;
   visual.desktopApp = false;
+  visual.hostWakePolicy = false;
 });
 afterEach(() => cleanup());
 
@@ -323,6 +326,25 @@ describe("settings order and grouping", () => {
     expect(page.getByText("Mac mini", { exact: true }).elements().length).toBeGreaterThan(0);
   });
 
+  test.each([
+    { width: DEFAULT_WIDTH, serverId: "studio-pc", hostWakePolicy: false },
+    { width: 390, serverId: "mac-mini", hostWakePolicy: true },
+  ])(
+    "Daemon shows one Wake card and setup for $serverId at width $width",
+    async ({ width, serverId, hostWakePolicy }) => {
+      visual.hostWakePolicy = hostWakePolicy;
+      await renderSettings(
+        { kind: "host", serverId, section: "daemon" },
+        width,
+        true,
+        "host-page-wake-card",
+      );
+      expect(page.getByTestId("host-page-wake-card").elements()).toHaveLength(1);
+      expect(page.getByTestId("host-wake-action").elements()).toHaveLength(1);
+      expect(page.getByTestId("host-wake-setup-toggle").elements()).toHaveLength(1);
+    },
+  );
+
   test("Notifications renders one master control and keeps the event switches", async () => {
     visual.desktopApp = true;
     await renderSettings({ kind: "section", section: "notifications" }, DEFAULT_WIDTH, true);
@@ -337,6 +359,14 @@ describe("settings order and grouping", () => {
     // The former duplicate System group is gone; the one sound group stays above.
     expect(document.querySelector('[data-testid="notification-sound"]')).not.toBeNull();
     await page.screenshot({ path: ".vitest-screenshots/settings-notifications-desktop.png" });
+  });
+
+  test("Chat renders the Terminal settings once", async () => {
+    visual.desktopApp = true;
+    await renderSettings({ kind: "section", section: "chat" }, DEFAULT_WIDTH, true);
+    const fields = () => document.querySelectorAll('[aria-label="Terminal scrollback lines"]');
+    await waitFor(() => expect(fields().length).toBeGreaterThan(0));
+    expect(fields()).toHaveLength(1);
   });
 
   test("compact Notifications keeps the same one master control", async () => {

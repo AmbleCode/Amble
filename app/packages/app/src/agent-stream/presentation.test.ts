@@ -839,6 +839,7 @@ it("presents a legacy notification as the plain tool call current daemons send",
     status: "completed",
     error: null,
     detail: { type: "plain_text", label: "Child", text: "Done", icon: "bot" },
+    metadata: { senderAgentId: "child" },
   });
 });
 

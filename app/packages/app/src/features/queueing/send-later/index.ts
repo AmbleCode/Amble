@@ -1,4 +1,4 @@
-export { WaitingScreen } from "./waiting-screen";
+export { useWaitingRows, WaitingSection } from "./waiting-section";
 export { WaitingRowView } from "./waiting-row";
 export {
   AUTO_RESTART_NAME_PREFIX,

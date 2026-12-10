@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,12 +15,13 @@ const directories: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.mocked(spawnProcess).mockReset();
   for (const directory of directories.splice(0))
     await rm(directory, { recursive: true, force: true });
 });
 async function staging() {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-kokoro-transport-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-kokoro-transport-"));
   directories.push(directory);
   return directory;
 }
@@ -87,6 +88,7 @@ describe("Kokoro archive transport with non-executable fixtures", () => {
     expect(spawnProcess).not.toHaveBeenCalled();
   });
   it("extracts only the exact selected member with shell disabled and validates bytes", async () => {
+    vi.spyOn(os, "platform").mockReturnValue("linux");
     const directory = await staging();
     const file = sourceFor(Buffer.from("archive")).files[0];
     vi.mocked(spawnProcess).mockReturnValue(childWithOutput("abc"));
@@ -103,32 +105,46 @@ describe("Kokoro archive transport with non-executable fixtures", () => {
       expect.objectContaining({ shell: false }),
     );
   });
-  it("reads and extracts a newer model from its own archive directory", async () => {
-    const directory = await staging();
-    const bytes = Buffer.from("not an archive: mocked tar");
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(new Uint8Array(bytes))),
-    );
-    const source = { ...sourceFor(bytes), modelId: "kokoro-multi-lang-v1_0" };
-    vi.mocked(spawnProcess).mockImplementation(() =>
-      childWithOutput("-rw-r--r-- owner/group 3 date kokoro-multi-lang-v1_0/tokens.txt"),
-    );
-    const archive = await readKokoroArchiveMembers({
-      source,
-      staging: directory,
-    });
-    vi.mocked(spawnProcess).mockReturnValue(childWithOutput("abc"));
-    await extractKokoroMember({
-      archive,
-      staging: directory,
-      modelId: source.modelId,
-      file: source.files[0],
-    });
-    expect(spawnProcess).toHaveBeenLastCalledWith(
-      "tar",
-      ["xOf", archive, "kokoro-multi-lang-v1_0/tokens.txt"],
-      expect.objectContaining({ shell: false }),
-    );
-  });
+  it.each([
+    { platform: "linux", tar: "tar" },
+    { platform: "win32", tar: "D:\\Windows\\System32\\tar.exe" },
+  ] as const)(
+    "lists and extracts the newer model with $tar on $platform",
+    async ({ platform, tar }) => {
+      vi.spyOn(os, "platform").mockReturnValue(platform);
+      vi.stubEnv("SystemRoot", "D:\\Windows");
+      vi.stubEnv("PATH", "C:\\Program Files\\Git\\usr\\bin");
+      const directory = await staging();
+      const bytes = Buffer.from("not an archive: mocked tar");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => new Response(new Uint8Array(bytes))),
+      );
+      const source = { ...sourceFor(bytes), modelId: "kokoro-multi-lang-v1_0" };
+      vi.mocked(spawnProcess).mockImplementation(() =>
+        childWithOutput("-rw-r--r-- owner/group 3 date kokoro-multi-lang-v1_0/tokens.txt"),
+      );
+      const archive = await readKokoroArchiveMembers({
+        source,
+        staging: directory,
+      });
+      expect(spawnProcess).toHaveBeenCalledWith(
+        tar,
+        ["tvf", archive],
+        expect.objectContaining({ shell: false }),
+      );
+      vi.mocked(spawnProcess).mockReturnValue(childWithOutput("abc"));
+      await extractKokoroMember({
+        archive,
+        staging: directory,
+        modelId: source.modelId,
+        file: source.files[0],
+      });
+      expect(spawnProcess).toHaveBeenLastCalledWith(
+        tar,
+        ["xOf", archive, "kokoro-multi-lang-v1_0/tokens.txt"],
+        expect.objectContaining({ shell: false }),
+      );
+    },
+  );
 });
