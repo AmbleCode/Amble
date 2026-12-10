@@ -348,16 +348,13 @@ export const uk: Readonly<Record<Source, string>> = {
     "Досягнуто ліміту ботів. Видаліть бота, перш ніж додавати нового.",
   "Connect a computer that keeps Bots to see them here.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити їх тут.",
-  "Turn off the new layout": "Вимкнути новий макет",
   "Home · {{count}} need you": "Головна · чекають на вас: {{count}}",
-  Home: "Головна",
   Loading: "Завантаження",
   "Connect a computer that keeps Bots to see what needs you.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити, що чекає на вас.",
   "Checking what needs you…": "Перевіряємо, що чекає на вас…",
   "This fills in once the computer sends its list.":
     "Це заповниться, коли комп'ютер надішле список.",
-  "Nothing open beside the chat": "Поруч із чатом нічого не відкрито",
   "Back to chat": "Назад до чату",
   "{{label}}, {{count}} waiting for you": "{{label}}, чекають на вас: {{count}}",
   "That is not part of Amble's Bots.": "Це не частина ботів Amble.",

@@ -189,7 +189,6 @@ const SCHEDULE = {
 let sent: Array<[string, unknown]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 const openInCurrent = vi.fn();
-const NOTHING = () => undefined;
 
 /** Everything sent to the computer that changes something. */
 function writes(): string[] {
@@ -293,7 +292,6 @@ async function mount(width = 1440) {
                 data={data}
                 hostId="host"
                 linkedBotId={width < 600 ? "writer" : null}
-                turnOff={NOTHING}
                 openInCurrent={openInCurrent}
               />
             </SharedScreenTheme>

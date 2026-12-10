@@ -204,7 +204,6 @@ async function mount(
                 linkedBotId={link.bot ?? null}
                 linkedPage={link.page}
                 linkedChat={link.chat}
-                turnOff={NOTHING}
                 openInCurrent={NOTHING}
                 showBotsSettings={NOTHING}
               />

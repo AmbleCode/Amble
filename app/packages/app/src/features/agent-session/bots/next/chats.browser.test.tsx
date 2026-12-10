@@ -150,7 +150,6 @@ const CHATS = [
 
 let sent: Array<[string, unknown]> = [];
 let cleanup: (() => Promise<void>) | null = null;
-const NOTHING = () => undefined;
 const openInCurrent = vi.fn();
 
 /** Everything sent to the computer that changes or answers something. */
@@ -277,7 +276,6 @@ async function mount(
         data={useSyncExternalStore(dotsRepository.subscribe, snapshot, snapshot)}
         hostId="host"
         linkedBotId={null}
-        turnOff={NOTHING}
         openInCurrent={openInCurrent}
       />
     );

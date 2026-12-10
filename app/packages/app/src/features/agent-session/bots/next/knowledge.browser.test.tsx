@@ -184,7 +184,6 @@ let sent: Array<[string, Record<string, unknown>]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
 const openInCurrent = vi.fn();
-const NOTHING = () => undefined;
 
 function knowledgeRequests(action?: string): Array<Record<string, unknown>> {
   return sent
@@ -284,7 +283,6 @@ async function mount(width = 1440) {
                 data={data}
                 hostId="host"
                 linkedBotId={width < 600 ? "writer" : null}
-                turnOff={NOTHING}
                 openInCurrent={openInCurrent}
               />
             </SharedScreenTheme>

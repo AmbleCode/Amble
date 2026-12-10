@@ -1,11 +1,11 @@
-// The new Bots layout (`DESIGN.md` §2): on a wide window the Bots column, the chat and the right
-// pane (the shown Bot's panel) side by side; between 600 and 1099 points the column and the chat;
+// The new Bots layout (`DESIGN.md` §2): on a wide window the Bots column and the chat, with the
+// right pane (the shown Bot's panel) beside them only while it has something to show; between 600 and 1099 points the column and the chat;
 // on a phone the tabs Bots, Chats and Needs you, with a Bot's chat pushed over them. Shared screens fill the places
 // through `screens.ts`; the chat body itself stays Amble's composer and agent panel. Beside the
 // column, Home (the message box, then Needs you) takes the chat's place while no Bot is open, and
-// opens from the column's foot or a notification's link; on a phone the message box leads the Bots
+// opens from a notification's link, or from the column's foot while something waits there; on a phone the message box leads the Bots
 // tab and Needs you is its own tab. Without a right pane, the Bot panel takes the chat's place.
-import { ArrowLeft, Bell, PanelRight } from "lucide-react-native";
+import { ArrowLeft, Bell } from "lucide-react-native";
 import {
   useCallback,
   useEffect,
@@ -105,7 +105,6 @@ export interface BotsFrameProps {
   /** The computers New Bot can put a Bot on. */
   hosts?: readonly CreateBotHost[];
   /** Turns the preview off on this device and shows the current layout. */
-  turnOff(): void;
   /** Shows the current layout for this app session, opening `botId` there. */
   openInCurrent(botId?: string): void;
   /** Opens Bots settings (the computer's Bots page in Settings). */
@@ -169,7 +168,6 @@ interface ColumnProps {
   loading: boolean;
   /** The device holds as many Bots as it can (64). */
   atLimit: boolean;
-  turnOff(): void;
   openInCurrent(): void;
   notify(message: string): void;
   /** Opens Home beside the column; on a phone the Bots tab is Home. */
@@ -188,7 +186,6 @@ function BotsColumn({
   loading,
   full,
   atLimit,
-  turnOff,
   openInCurrent,
   notify,
   openHome,
@@ -239,15 +236,16 @@ function BotsColumn({
         ) : null}
         {tools}
         <HiddenBots enabled={Boolean(hostId)} notify={notify} />
-        <Button variant="ghost" size="sm" onPress={turnOff} testID="bots-next-turn-off">
-          {t("Turn off the new layout")}
-        </Button>
       </View>
     </View>
   );
 }
 
-/** Home at the column's foot, with how many things wait on the person there once that is known. */
+/**
+ * Home at the column's foot, only while something is known to wait on the person there, with how
+ * many. With nothing waiting it holds only the message box and team chats, which a Bot's chat and
+ * the Chats list already offer.
+ */
 function HomeButton({
   hostId,
   loading,
@@ -259,13 +257,10 @@ function HomeButton({
 }) {
   const { t } = useBotsStrings();
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
-  const label =
-    waiting > 0
-      ? t("Home · {{count}} need you", { count: waiting > 99 ? "99+" : waiting })
-      : t("Home");
+  if (waiting === 0) return null;
   return (
     <Button variant="ghost" size="sm" onPress={open} testID="bots-next-open-home">
-      {label}
+      {t("Home · {{count}} need you", { count: waiting > 99 ? "99+" : waiting })}
     </Button>
   );
 }
@@ -333,12 +328,15 @@ function HostNeedsYou({
   );
 }
 
-/** The right pane: one thing beside the chat at a time, the Bot panel when it is open. */
-function RightPane({ children }: { children?: ReactNode }) {
-  const { t } = useBotsStrings();
+/**
+ * The right pane: one thing beside the chat at a time, the Bot panel when it is open. With nothing
+ * to show it is not drawn, and the chat takes the width.
+ */
+function RightPane({ children }: { children: ReactNode }) {
+  if (!children) return null;
   return (
     <View style={styles.right} testID="bots-next-right">
-      {children ?? <EmptyState icon={PanelRight} title={t("Nothing open beside the chat")} />}
+      {children}
     </View>
   );
 }
@@ -503,7 +501,6 @@ function FrameBody({
   linkedBotId,
   linkedPage,
   linkedChat,
-  turnOff,
   openInCurrent,
   showBotsSettings,
   rosterNotice,
@@ -873,7 +870,6 @@ function FrameBody({
     hostId,
     loading,
     atLimit: data.dots.length >= BOT_LIMIT,
-    turnOff,
     openInCurrent: toCurrent,
     notify: setNotice,
     openHome,

@@ -357,7 +357,6 @@ async function mountAtNeedsYou(
                   hostId="host"
                   loading={loading}
                   linkedBotId={null}
-                  turnOff={NOTHING}
                   openInCurrent={NOTHING}
                 />
               </SharedScreenTheme>
@@ -798,7 +797,8 @@ describe("Needs you in the new layout", () => {
       if (width === 390) {
         expect(page.getByRole("tab", { name: /waiting for you/ }).query()).toBeNull();
       } else {
-        await expect.element(page.getByTestId("bots-next-open-home")).toHaveTextContent(/^Home$/);
+        // Home is offered at the column's foot only once something is known to wait.
+        expect(page.getByTestId("bots-next-open-home").query()).toBeNull();
         expect(page.getByTestId("bots-next-home-waiting").query()).toBeNull();
         // No Bot reads as ready, working or waiting yet.
         await expect.element(page.getByText("Loading…").first()).toBeVisible();

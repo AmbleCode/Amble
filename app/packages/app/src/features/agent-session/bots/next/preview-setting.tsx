@@ -1,4 +1,5 @@
-// Bots settings > Advanced: "Preview the new Bots layout", saved on this device only.
+// "Preview the new Bots layout", saved on this device only: a row in Settings > General and one in
+// the current layout's Bots settings > Advanced.
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
@@ -6,9 +7,10 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "../kit/components/text";
 import { Toggle } from "../kit/components/toggle";
+import { SettingsSwitch } from "@/components/settings";
 import { setDeviceBotsLayout, useBotsLayoutPreference } from "./switch";
 
-export function BotsLayoutPreviewRow() {
+function useBotsLayoutRow() {
   const { t } = useBotsStrings();
   const { on, loaded } = useBotsLayoutPreference();
   const [saving, setSaving] = useState(false);
@@ -28,19 +30,41 @@ export function BotsLayoutPreviewRow() {
     },
     [t],
   );
+  const hint = t("Only on this device. Turn it off to go back to the current layout.");
+  return { label, hint, on, disabled: !loaded || saving, change, problem };
+}
+
+/** The switch as a row of the app's own Settings, which everyone reaches on every screen size. */
+export function BotsLayoutSettingRow() {
+  const { label, hint, on, disabled, change, problem } = useBotsLayoutRow();
+  return (
+    <SettingsSwitch
+      label={label}
+      hint={hint}
+      value={on}
+      onValueChange={change}
+      disabled={disabled}
+      error={problem || undefined}
+      testID="settings-bots-layout-row"
+    />
+  );
+}
+
+export function BotsLayoutPreviewRow() {
+  const { label, hint, on, disabled, change, problem } = useBotsLayoutRow();
   return (
     <View style={styles.root}>
       <View style={styles.row}>
         <View style={styles.words}>
           <Text>{label}</Text>
           <Text variant="caption" tone="muted">
-            {t("Only on this device. Turn it off to go back to the current layout.")}
+            {hint}
           </Text>
         </View>
         <Toggle
           value={on}
           onValueChange={change}
-          disabled={!loaded || saving}
+          disabled={disabled}
           label={label}
           testID="bots-layout-preview"
         />

@@ -164,9 +164,9 @@ test("Home in the new layout opens the chosen Bot's chat with the message ready,
   test.setTimeout(120_000);
   await seedBots(page, getServerId());
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/dots?ui=next");
+  // Nothing waits here, so the column's foot has no Home: a Needs you link opens it.
+  await page.goto("/dots?ui=next&view=approvals");
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
-  await page.getByTestId("bots-next-open-home").click();
   const home = page.getByTestId("bots-next-home");
   await expect(home.getByTestId("bot-home-continue")).toBeDisabled();
   await home.getByTestId("bot-home-input").fill("@Planner Draft the launch note");

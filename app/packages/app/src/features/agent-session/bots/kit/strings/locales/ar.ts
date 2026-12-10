@@ -337,15 +337,12 @@ export const ar: Readonly<Record<Source, string>> = {
   "Bot limit reached. Delete a bot before adding another.":
     "تم الوصول إلى الحد الأقصى لـ Bots. احذف Bot قبل إضافة آخر.",
   "Connect a computer that keeps Bots to see them here.": "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا.",
-  "Turn off the new layout": "إيقاف التخطيط الجديد",
   "Home · {{count}} need you": "الرئيسية · {{count}} تحتاج إليك",
-  Home: "الرئيسية",
   Loading: "جارٍ التحميل",
   "Connect a computer that keeps Bots to see what needs you.":
     "اربط كمبيوتراً يحتفظ بـ Bots لترى ما يحتاج إليك.",
   "Checking what needs you…": "جارٍ التحقق مما يحتاج إليك…",
   "This fills in once the computer sends its list.": "يمتلئ هذا بمجرد أن يرسل الكمبيوتر قائمته.",
-  "Nothing open beside the chat": "لا شيء مفتوح بجانب المحادثة",
   "Back to chat": "العودة إلى المحادثة",
   "{{label}}, {{count}} waiting for you": "{{label}}، {{count}} في انتظارك",
   "That is not part of Amble's Bots.": "هذا ليس جزءاً من Bots في Amble.",

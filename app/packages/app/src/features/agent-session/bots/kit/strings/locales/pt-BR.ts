@@ -347,16 +347,13 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Limite de Bots atingido. Exclua um Bot antes de adicionar outro.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecte um computador que guarde Bots para vê-los aqui.",
-  "Turn off the new layout": "Desativar o novo layout",
   "Home · {{count}} need you": "Início · {{count}} precisam de você",
-  Home: "Início",
   Loading: "Carregando",
   "Connect a computer that keeps Bots to see what needs you.":
     "Conecte um computador que guarde Bots para ver o que precisa de você.",
   "Checking what needs you…": "Verificando o que precisa de você…",
   "This fills in once the computer sends its list.":
     "Isto é preenchido quando o computador enviar a lista.",
-  "Nothing open beside the chat": "Nada aberto ao lado da conversa",
   "Back to chat": "Voltar à conversa",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} aguardando você",
   "That is not part of Amble's Bots.": "Isso não faz parte dos Bots do Amble.",
