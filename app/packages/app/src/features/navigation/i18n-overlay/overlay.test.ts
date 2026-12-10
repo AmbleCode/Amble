@@ -1,3 +1,5 @@
+// Re-pinned en for "Open chat history attachment" (chatHistory.open), lengthened on purpose with the
+// end-to-end fixes; no other served string changed and the other locales keep their pins.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -56,7 +58,7 @@ import { mergeResources } from "./merge";
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
-  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
+  en: "2cda64854b1326a06dc6b7e711430a33422b93e6f241fb6393978fe27db54a42",
   es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
   fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
   ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
