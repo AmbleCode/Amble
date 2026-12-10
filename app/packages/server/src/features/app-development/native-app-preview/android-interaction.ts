@@ -81,6 +81,15 @@ function settle(signal: AbortSignal, milliseconds: number): Promise<void> {
     if (signal.aborted) abort();
   });
 }
+/** The viewer sends one editing key as its own text input. */
+const KEY_EVENTS: Readonly<Record<string, string>> = {
+  "\n": "66",
+  "\b": "67",
+  "\uF700": "19",
+  "\uF701": "20",
+  "\uF702": "21",
+  "\uF703": "22",
+};
 function textArg(value: string): string {
   if (!/^[A-Za-z0-9 .,!?@_+\-/:=]{1,4096}$/u.test(value))
     throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
@@ -194,7 +203,12 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
         );
         return;
       case "text":
-        await command(["shell", "input", "text", textArg(input.text)], "input");
+        await command(
+          Object.hasOwn(KEY_EVENTS, input.text)
+            ? ["shell", "input", "keyevent", KEY_EVENTS[input.text]!]
+            : ["shell", "input", "text", textArg(input.text)],
+          "input",
+        );
         return;
       case "orientation":
         await command(

@@ -62,6 +62,34 @@ async function availableDestinations(
   );
 }
 
+/** Screen size classes as Apple's device names spell them. */
+function sizeClass(deviceType: string): string {
+  const name = deviceType.slice(deviceType.lastIndexOf(".") + 1);
+  return (
+    /(Pro-Max|Pro|Plus|Air|Duo|mini|SE|\d+e)\b/u.exec(name)?.[1]?.replace(/^\d+e$/u, "e") ?? ""
+  );
+}
+
+/**
+ * Product policy: offer the newest phone of every size class, then fill up to
+ * eight with the next newest. The incoming newest-first order is kept.
+ */
+export function offeredPhones<T extends { deviceType: string }>(newestFirst: T[]): T[] {
+  const classes = new Set<string>();
+  const picked = new Set<T>();
+  for (const item of newestFirst) {
+    const key = sizeClass(item.deviceType);
+    if (classes.has(key)) continue;
+    classes.add(key);
+    picked.add(item);
+  }
+  for (const item of newestFirst) {
+    if (picked.size >= 8) break;
+    picked.add(item);
+  }
+  return newestFirst.filter((item) => picked.has(item));
+}
+
 /** Passive discovery and explicit scheme/destination IDs, revalidated on launch. */
 export function createSystemIosPreviewDriver(
   inputOptions: SystemIosPreviewDriverOptions,
@@ -128,8 +156,7 @@ export function createSystemIosPreviewDriver(
         ? "Compatible installed iPhone simulator destinations are available."
         : "Install a compatible iOS runtime in Xcode Settings, then retry.";
     }
-    // Product policy: expose the eight newest compatible simulator choices per scheme.
-    destinations = destinations.slice(0, 8);
+    destinations = offeredPhones(destinations);
     const includeWatchos = options.watchEnabled && input.includeWatchos === true;
     const watchDestinations = includeWatchos
       ? (

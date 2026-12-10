@@ -353,7 +353,7 @@ export function createXCTestInputBridgeFactory(
           signal: AbortSignal.any([input.session.signal, input.signal, resource.signal]),
         },
         filesystem,
-        viewport: input.viewport,
+        viewport: input.orientedViewport ?? input.viewport,
         verifyTarget: input.verifyTarget,
         nextSequence: () => ++resource.sequence,
       });
