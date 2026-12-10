@@ -500,7 +500,7 @@ export const jaLocalePorted = {
         title: "Publish an app or create a local build",
         text: "Publishing prepares a release for a supported destination. A preview link, shared-app invitation and published store or web release are different outcomes.",
         steps: [
-          "Open Publish in the workspace toolbar, or More > Publish on compact layouts. Simplified and Full offer the same destinations supported by the host.",
+          "Open the Explorer sidebar from the workspace header and choose the Publish tab. Simplified and Full offer the same destinations supported by the host.",
           "Check the project, computer, selected source and destination. Use Local for an available local build workflow, or choose the supported store, desktop, web or custom destination you intend.",
           "Complete the destination's missing setup, review the release effect and confirm its explicit publish or build action. Saved drafts and destination configuration remain with that workflow.",
           "After completion, inspect the resulting artifact or destination. A command finishing or returning a URL does not by itself verify public availability.",

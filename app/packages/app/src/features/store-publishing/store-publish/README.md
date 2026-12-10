@@ -98,7 +98,7 @@ re-selecting Web reuses those rows until the panel's own refresh or a new comput
   connections, or explicitly permitted Developer connections, when the host advertises
   `localPublish` and the workspace is registered and approved for that connection.
   Both Simplified and Full add Local after the existing destinations through
-  **More → Publish**. It uses the current workspace files;
+  the **Publish** tab in the Explorer sidebar. It uses the current workspace files;
   the existing branch/store source controls keep their own publishing owner.
 - **Custom:** a publish script an Owner saved on that computer. Owners create, edit and
   delete them here (`owner-scripts-panel.tsx`); project files appear as suggestions that
@@ -155,7 +155,7 @@ identity and retained across close/reopen. It preserves input drafts through gui
 navigation, rechecks and failures. Pasted keys stay in memory until saved and are
 never included in the remembered preferences; successful saves clear them.
 `WorkspaceScreenContent` composes the sheet above the desktop/compact header swap, so
-resizing preserves the owner while each layout keeps its single **More → Publish**
+resizing preserves the owner while each layout keeps its single **Publish** tab
 entry on desktop and phone. Simplified and Full use the same sheet and
 host-supported destinations, including local publishing. Source radio
 controls stay mounted during reinspection to preserve keyboard focus; the current model's
