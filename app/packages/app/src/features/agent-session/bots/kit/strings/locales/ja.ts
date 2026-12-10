@@ -37,6 +37,8 @@ export const ja: Readonly<Record<Source, string>> = {
 
   "New Bot": "新しい Bot",
   Name: "名前",
+  "Give this Bot a name before sending a message.":
+    "メッセージを送る前に、このBotに名前を付けてください。",
   Research: "リサーチ",
   "What it does": "できること",
   "Finds and sums up what's out there": "世の中の情報を探して要約します",

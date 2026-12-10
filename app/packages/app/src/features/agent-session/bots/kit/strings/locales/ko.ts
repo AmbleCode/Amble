@@ -37,6 +37,8 @@ export const ko: Readonly<Record<Source, string>> = {
 
   "New Bot": "새 Bot",
   Name: "이름",
+  "Give this Bot a name before sending a message.":
+    "메시지를 보내기 전에 이 Bot의 이름을 정하세요.",
   Research: "리서치",
   "What it does": "하는 일",
   "Finds and sums up what's out there": "세상에 있는 정보를 찾아 요약합니다",

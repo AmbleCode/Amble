@@ -519,6 +519,18 @@ export function BotsChat({
         </BotsBrowserPanelContext.Provider>
       ) : (
         <View style={styles.fill}>
+          {dot.name.trim() ? null : (
+            <View style={styles.nameNeeded} testID="bots-next-chat-name-needed">
+              <Text accessibilityRole="alert" tone="muted">
+                {t("Give this Bot a name before sending a message.")}
+              </Text>
+              {panelOpen ? null : (
+                <Button size="sm" variant="outline" onPress={togglePanel}>
+                  {t("Bot settings")}
+                </Button>
+              )}
+            </View>
+          )}
           <BotsStartComposer
             key={dot.id}
             dot={dot}
@@ -559,4 +571,13 @@ const styles = StyleSheet.create((theme) => ({
   names: { flex: 1, minWidth: 0 },
   actions: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
   fill: { flex: 1, minHeight: 0 },
+  nameNeeded: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+  },
 }));
