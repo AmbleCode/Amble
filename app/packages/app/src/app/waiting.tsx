@@ -1,10 +1,7 @@
-import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
-import { WaitingScreen } from "@/features/queueing/send-later";
+import { Redirect } from "expo-router";
+import { buildSchedulesRoute } from "@/utils/host-routes";
 
+/** Waiting is a section of Schedules; old links to it land there. */
 export default function WaitingRoute() {
-  return (
-    <HostRouteBootstrapBoundary>
-      <WaitingScreen />
-    </HostRouteBootstrapBoundary>
-  );
+  return <Redirect href={buildSchedulesRoute()} />;
 }

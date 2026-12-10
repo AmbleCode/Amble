@@ -40,7 +40,6 @@ const DEFAULT_HEADER = [
   "shared-apps",
   "history",
   "schedules",
-  "waiting",
   "new-workspace",
   "dots",
 ] as const;
@@ -50,7 +49,17 @@ function visibleDefaults(): SidebarNavPreference[] {
 }
 
 describe("resolveSidebarNavItems", () => {
-  it("first install shows Search, New, Projects, Schedules, Waiting, Bots and hides the rest", () => {
+  it("draws no Waiting row for a saved order that still lists it", () => {
+    const items = resolveSidebarNavItems({
+      section: "header",
+      pluginGroups: [],
+      preferences: [{ key: "waiting", visible: true }],
+    });
+    expect(items.map((item) => item.key)).not.toContain("waiting");
+    expect(items.map((item) => item.key)).toContain("schedules");
+  });
+
+  it("first install shows Search, New, Projects, Schedules, Bots and hides the rest", () => {
     const items = resolveSidebarNavItems({
       section: "header",
       pluginGroups: [kanban],
@@ -62,7 +71,6 @@ describe("resolveSidebarNavItems", () => {
       { key: "new-workspace", visible: true },
       { key: "library", visible: true },
       { key: "schedules", visible: true },
-      { key: "waiting", visible: true },
       { key: "dots", visible: true },
       { key: "activity", visible: false },
       { key: "artifacts", visible: false },
@@ -117,7 +125,6 @@ describe("resolveSidebarNavItems", () => {
       { key: "activity", visible: true },
       { key: "shared-apps", visible: true },
       { key: "history", visible: true },
-      { key: "waiting", visible: true },
       { key: notesKey, visible: true },
     ]);
   });
@@ -142,7 +149,6 @@ describe("resolveSidebarNavItems", () => {
       { key: "artifacts", visible: true },
       { key: "shared-apps", visible: true },
       { key: "schedules", visible: true },
-      { key: "waiting", visible: true },
       { key: "dots", visible: true },
     ]);
   });
@@ -186,7 +192,6 @@ describe("resolveSidebarNavItems", () => {
       "artifacts",
       "shared-apps",
       "schedules",
-      "waiting",
       "new-workspace",
       "dots",
     ]);
@@ -256,7 +261,6 @@ describe("setSidebarNavItemVisible", () => {
       { key: "artifacts", visible: true },
       { key: "shared-apps", visible: true },
       { key: "schedules", visible: true },
-      { key: "waiting", visible: true },
       { key: "new-workspace", visible: true },
       { key: "dots", visible: true },
     ]);
@@ -329,7 +333,6 @@ describe("moveSidebarNavItem", () => {
       "shared-apps",
       "history",
       "schedules",
-      "waiting",
       "new-workspace",
       "dots",
       kanbanKey,
@@ -346,9 +349,8 @@ describe("moveSidebarNavItem", () => {
       "artifacts",
       "shared-apps",
       "history",
-      "waiting",
-      "schedules",
       "new-workspace",
+      "schedules",
       "dots",
       kanbanKey,
     ]);

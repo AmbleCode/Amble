@@ -1226,10 +1226,6 @@ const ukBase = {
   waiting: {
     title: "Очікування",
     subtitle: "Чати, що очікують часу або повернення ліміту",
-    connecting: "Підключення до ваших комп'ютерів",
-    emptyTitle: "Нічого не очікує",
-    emptyDescription: "Тут з'являються чати, що очікують часу або повернення ліміту.",
-    loadFailed: "Не вдалося завантажити чати в очікуванні",
   },
   sendLater: {
     title: "Надіслати пізніше",
@@ -2451,7 +2447,6 @@ const ukBase = {
       sessions: "Історія",
       search: "Пошук",
       schedules: "Розклади",
-      waiting: "Очікування",
       activity: "Активність",
       sharedApps: "Спільні застосунки",
       yourProjects: "Ваші проєкти",

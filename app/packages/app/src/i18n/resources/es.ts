@@ -352,10 +352,6 @@ export const es: TranslationResources = {
   waiting: {
     title: "En espera",
     subtitle: "Chats que esperan una hora o que vuelva el uso",
-    connecting: "Conectando con tus ordenadores",
-    emptyTitle: "No hay nada en espera",
-    emptyDescription: "Aquí aparecen los chats que esperan una hora o que vuelva el uso.",
-    loadFailed: "No se pudieron cargar los chats en espera",
   },
   sendLater: {
     title: "Enviar más tarde",
@@ -1476,7 +1472,6 @@ export const es: TranslationResources = {
       sessions: "Historial",
       search: "Buscar",
       schedules: "Horarios",
-      waiting: "En espera",
     },
     worktreeSetup: {
       title: "Configurar secuencias de comandos del árbol de trabajo",

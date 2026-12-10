@@ -98,11 +98,13 @@ async function scheduleIsDueNow(workspace: SeededWorkspace, id: string): Promise
 }
 
 async function openWaiting(page: Page): Promise<void> {
+  // The old Waiting link lands on Schedules, which lists what waits.
   await page.goto(buildWaitingRoute());
-  await expect(page.getByTestId("waiting-list")).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/schedules/);
+  await expect(page.getByTestId("schedules-list")).toBeVisible({ timeout: 30_000 });
 }
 
-test.describe("Waiting list", () => {
+test.describe("Waiting section of Schedules", () => {
   test("counts down, moves ten minutes, sends now, and cancels", async ({ page }) => {
     test.setTimeout(240_000);
     const workspace = await seedWorkspace({ repoPrefix: "send-later-waiting-", git: false });

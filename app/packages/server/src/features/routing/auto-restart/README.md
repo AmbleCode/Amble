@@ -68,7 +68,7 @@ whether they are already looking at the chat; nothing here adds a setting or byp
 
 The wording is fixed by the host. It never carries the chat's title, a message, or an account name.
 Amble has no quiet-hours setting, so none applies. A chat that is not loaded when the host starts
-cannot show the Not sent notification; it still shows Not sent in the Waiting list.
+cannot show the Not sent notification; it still shows Not sent in the Waiting section of Schedules.
 
 ## When it is cancelled
 

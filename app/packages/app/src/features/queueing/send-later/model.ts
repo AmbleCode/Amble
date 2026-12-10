@@ -2,7 +2,7 @@ import type { ScheduleCadence, ScheduleSummary } from "@getpaseo/protocol/schedu
 
 /**
  * The host's own recognition of an automatic continuation: a one-time schedule on an existing chat,
- * named and worded by Auto Restart. The name is what the Waiting list reads, so the two must stay
+ * named and worded by Auto Restart. The name is what the Waiting section reads, so the two must stay
  * in step with `features/routing/auto-restart/schedule.ts`.
  */
 export const AUTO_RESTART_NAME_PREFIX = "Auto Restart: ";

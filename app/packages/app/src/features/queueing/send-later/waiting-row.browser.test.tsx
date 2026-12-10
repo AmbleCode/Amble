@@ -32,6 +32,7 @@ const actions = {
   onCancel: vi.fn(),
   onSendNow: vi.fn(),
   onLater: vi.fn(),
+  onPause: vi.fn(),
   onEdit: vi.fn(),
   onSendAgain: vi.fn(),
 };
@@ -136,14 +137,16 @@ describe("waiting row", () => {
     expect(render(passed).textContent).toContain("When usage resets");
   });
 
-  it("offers send now, ten more minutes, edit and cancel", () => {
+  it("offers send now, ten more minutes, pause, edit and cancel", () => {
     render(row());
     act(() => button("waiting-send-now-schedule-1").click());
     act(() => button("waiting-later-schedule-1").click());
+    act(() => button("waiting-pause-schedule-1").click());
     act(() => button("waiting-edit-schedule-1").click());
     act(() => button("waiting-cancel-schedule-1").click());
     expect(actions.onSendNow).toHaveBeenCalledTimes(1);
     expect(actions.onLater).toHaveBeenCalledTimes(1);
+    expect(actions.onPause).toHaveBeenCalledTimes(1);
     expect(actions.onEdit).toHaveBeenCalledTimes(1);
     expect(actions.onCancel).toHaveBeenCalledTimes(1);
   });

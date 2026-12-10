@@ -134,7 +134,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "projectRemovalSchedules",
   "sharedChat",
   "waiting",
-  "sidebar.sections.waiting",
   "sendLater",
   "composer.clientCommands.sendLater",
   "productHelp.developerNoteTitle",

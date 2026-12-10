@@ -14,6 +14,7 @@ export interface WaitingRowActions {
   onCancel: () => void;
   onSendNow: () => void;
   onLater: () => void;
+  onPause: () => void;
   onEdit: () => void;
   onSendAgain: () => void;
 }
@@ -45,6 +46,7 @@ export function WaitingRowView({
   onCancel,
   onSendNow,
   onLater,
+  onPause,
   onEdit,
   onSendAgain,
 }: WaitingRowActions & {
@@ -125,6 +127,16 @@ export function WaitingRowView({
               testID={`waiting-later-${row.schedule.id}`}
             >
               +10m
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              accessibilityLabel={`Pause. ${label}`}
+              disabled={pending}
+              onPress={onPause}
+              testID={`waiting-pause-${row.schedule.id}`}
+            >
+              Pause
             </Button>
             <Button
               variant="ghost"

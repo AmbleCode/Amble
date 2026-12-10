@@ -352,11 +352,6 @@ export const fr: TranslationResources = {
   waiting: {
     title: "En attente",
     subtitle: "Discussions qui attendent une heure ou le retour de l’usage",
-    connecting: "Connexion à vos ordinateurs",
-    emptyTitle: "Rien n’est en attente",
-    emptyDescription:
-      "Les discussions qui attendent une heure ou le retour de l’usage apparaissent ici.",
-    loadFailed: "Impossible de charger les discussions en attente",
   },
   sendLater: {
     title: "Envoyer plus tard",
@@ -1470,7 +1465,6 @@ export const fr: TranslationResources = {
       sessions: "Historique",
       search: "Recherche",
       schedules: "Planifications",
-      waiting: "En attente",
     },
     worktreeSetup: {
       title: "Configurer les scripts de worktree",

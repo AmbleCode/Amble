@@ -1,5 +1,17 @@
 import type { AggregateLoadState, AggregatedSchedule } from "@/schedules/aggregated-schedules";
 
+/** The loaded list without the messages the Waiting section already shows. */
+export function withoutWaiting(
+  loadState: AggregateLoadState<AggregatedSchedule>,
+  waitingKeys: ReadonlySet<string>,
+): AggregateLoadState<AggregatedSchedule> {
+  if (loadState.status !== "loaded") return loadState;
+  return {
+    ...loadState,
+    data: loadState.data.filter((item) => !waitingKeys.has(`${item.serverId}:${item.id}`)),
+  };
+}
+
 export type SchedulesScreenBodyState =
   | { kind: "loading" }
   | { kind: "load-error" }
