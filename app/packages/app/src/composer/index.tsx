@@ -250,6 +250,7 @@ import { normalizeNativePastedImages, type NativePastedFile } from "./native-pas
 import { PluginResourceAttachmentPill, usePluginAttachmentPicker } from "@/plugins";
 import { generateMessageId } from "@/types/stream";
 import { SideAnswerCard } from "./side-answer-card";
+import { TagReceipts, useComposerTags } from "@/features/agent-session/bots/mentions";
 import { parseSideQuestionText, readSideAnswer } from "./side-question";
 import { keepSideAnswer, useSideAnswer } from "@/features/queueing/side-questions";
 import { expandHatchCommand } from "./hatch-command";
@@ -1617,6 +1618,8 @@ function ComposerContentImpl({
   const isFullscreen = useComposerFullscreen(editingSession);
   const [sendError, setSendError] = useState<string | null>(null);
   const sideAnswer = useSideAnswer(serverId, agentId);
+  const canTag = resolveComposerInputMode(inputMode).showAutocomplete;
+  const tags = useComposerTags({ serverId, agentId, enabled: canTag });
   const [isMessageInputFocused, setIsMessageInputFocused] = useState(false);
   const [isGithubPickerOpen, setIsGithubPickerOpen] = useState(false);
   const [githubSearchQuery, setGithubSearchQuery] = useState("");
@@ -2333,6 +2336,21 @@ function ComposerContentImpl({
     );
   };
 
+  // `@Name` goes to that Bot or worker instead of this chat. Only the person's Send and Queue
+  // pass through here, never text an agent produced.
+  const sendToTagged = useCallback(
+    (text: string, outgoingAttachments: ComposerAttachment[]) =>
+      !sharedEditEntry &&
+      tags.intercept({
+        text,
+        hasAttachments: outgoingAttachments.length > 0,
+        acceptDraft: captureDraftAcceptance(text, outgoingAttachments),
+        setError: setSendError,
+        setSending: setIsProcessing,
+      }),
+    [sharedEditEntry, tags, captureDraftAcceptance],
+  );
+
   const handleSubmit = useCallback(
     (payload: MessagePayload) => {
       if (isSubmitDisabledByOwner) return;
@@ -2380,6 +2398,7 @@ function ComposerContentImpl({
       }
       const appRefusal = appCommands.refusal(payload.text);
       if (appRefusal) return setSendError(appRefusal);
+      if (sendToTagged(payload.text, outgoingAttachments)) return;
 
       if (!sharedEditEntry && parseSideQuestionText(payload.text) !== null) {
         if (outgoingAttachments.length > 0) {
@@ -2408,6 +2427,7 @@ function ComposerContentImpl({
     [
       isSubmitDisabledByOwner,
       appCommands,
+      sendToTagged,
       attachments,
       blurOnSubmit,
       buildOutgoingAttachments,
@@ -2698,6 +2718,7 @@ function ComposerContentImpl({
       }
       const appRefusal = appCommands.refusal(payload.text);
       if (appRefusal) return setSendError(appRefusal);
+      if (sendToTagged(payload.text, outgoingAttachments)) return;
       if (parseSideQuestionText(payload.text) !== null) {
         handleSubmit(payload);
         return;
@@ -2714,6 +2735,7 @@ function ComposerContentImpl({
       queueMessage,
       runClientSlashCommand,
       runPluginClientSlashCommand,
+      sendToTagged,
     ],
   );
 
@@ -3283,8 +3305,10 @@ function ComposerContentImpl({
       canExecuteClientSlashCommand: buildOutgoingAttachments(attachments).length === 0,
       onClientSlashCommand: runClientSlashCommand,
       pluginClientSlashCommands: [...pluginClientSlashCommands, ...appCommands.menu],
+      tagging: canTag,
     }),
     [
+      canTag,
       replaceUserInput,
       serverId,
       agentId,
@@ -3424,6 +3448,7 @@ function ComposerContentImpl({
             {!isFullscreen && sideAnswer.value ? (
               <SideAnswerCard value={sideAnswer.value} onDismiss={sideAnswer.dismiss} />
             ) : null}
+            {!isFullscreen && <TagReceipts serverId={serverId} agentId={agentId} />}
             {!isFullscreen && sharedEdit.entry && client ? (
               <SharedQueueEditDetails
                 entry={sharedEdit.entry}

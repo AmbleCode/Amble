@@ -23,7 +23,6 @@ import {
 } from "@/composer/attachments/submit";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
 import { MenuHeader } from "@/components/headers/menu-header";
-import { ComposerSubmitRedirected } from "@/composer/submit-redirect";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-context";
 import { draftCreationKey } from "@/composer/draft/creation-key";
@@ -1633,7 +1632,6 @@ export function NewWorkspaceScreen({
         }
       } catch (error) {
         setPendingAction(null);
-        if (error instanceof ComposerSubmitRedirected) return;
         const message = toErrorMessage(error);
         setErrorMessage(message);
         if (!isStillOnCreateScreen()) {
