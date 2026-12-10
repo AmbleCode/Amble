@@ -15,6 +15,7 @@
     "!server/**/*.test.ts",
     "!shared/**/*.test.ts",
     "!client/**/*.test.ts",
+    "!client/codesign/generated/**",
     "README.md",
     "INSTALL.md",
     "LICENSE",

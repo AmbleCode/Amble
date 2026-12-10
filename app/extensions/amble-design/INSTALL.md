@@ -23,7 +23,7 @@ from the downloaded folder instead.
 
 Requirements: Amble `>=0.1.9 <0.3.0` and foundation `>=0.11.2 <0.12.0`. Agent
 tools require a host that advertises extension tools. The live preview needs
-Amble desktop or a browser; phones show an availability state.
+Amble desktop or a browser; the phone app does not show Design.
 
 ## Later releases (public add-on list)
 
