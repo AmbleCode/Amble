@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
@@ -88,14 +89,13 @@ export async function createIdleAgent(
   client: IdleAgentSeedClient,
   input: { cwd: string; workspaceId: string; title: string },
 ): Promise<ArchiveTabAgent> {
+  // The shared e2e daemon does not install vendor CLIs; its development mock provider is the
+  // enabled provider every UI spec can rely on. Specs that exercise a real vendor agent set
+  // one up explicitly.
   return seedIdleAgent(client, input, {
-    provider: "opencode",
-    model: "opencode/gpt-5-nano",
-    // OpenCode has no "bypassPermissions" mode (that's Claude's). Use build with
-    // auto_accept for unattended full access — mode validation now rejects modes
-    // the provider doesn't define.
-    modeId: "build",
-    featureValues: { auto_accept: true },
+    provider: "mock",
+    model: "e2e-fast-stream",
+    modeId: "load-test",
   });
 }
 
@@ -164,7 +164,10 @@ export async function resetSeededPageState(page: Page): Promise<void> {
   await page.goto("/");
   await page.evaluate(
     ({ daemon: seededDaemon, preferences: seededPreferences }) => {
+      // The saved settings stay: they hold the sidebar rows this spec turned on.
+      const settings = localStorage.getItem("@paseo:app-settings");
       localStorage.clear();
+      if (settings) localStorage.setItem("@paseo:app-settings", settings);
       localStorage.setItem("@paseo:e2e", "1");
       localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
       localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));

@@ -40,8 +40,21 @@ async function setup(initial: Record<string, unknown> = {}) {
   });
   const register = () =>
     (service as unknown as { registerBundledAddons(): Promise<void> }).registerBundledAddons();
-  return { store, register, root: addons, directory: path.join(addons, "sample") };
+  return { store, register, service, root: addons, directory: path.join(addons, "sample") };
 }
+
+describe("plugin catalog ownership", () => {
+  it("marks add-ons that ship with Amble, and not a plugin the person added", async () => {
+    const { register, service } = await setup({
+      community: { source: "directory", path: "C:/plugins/community", enabled: true },
+    });
+    await register();
+    const runtime = (service as unknown as { runtime: { catalog(): unknown } }).runtime;
+    runtime.catalog = () => [{ id: "sample" }, { id: "community" }];
+
+    expect(service.catalog()).toEqual([{ id: "sample", ambleOwned: true }, { id: "community" }]);
+  });
+});
 
 describe("bundled add-on registration", () => {
   it("adds a valid, enabled directory entry for a bundled add-on", async () => {

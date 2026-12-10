@@ -1,12 +1,7 @@
 // Modified by Amble; new feature for switching the composer's send behavior in place.
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import {
-  Pressable,
-  Text,
-  View,
-  type PressableProps,
-  type PressableStateCallbackType,
-} from "react-native";
+import { Text, View, type PressableProps, type PressableStateCallbackType } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Compass, ListPlus, OctagonX } from "lucide-react-native";

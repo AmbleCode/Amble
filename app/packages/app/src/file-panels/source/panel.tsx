@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   useCallback,
   useEffect,
@@ -8,15 +9,13 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import {
-  useFileText,
-  type PluginFilePanelProps,
-  type PluginFilePanelParams,
-} from "@getpaseo/plugin/client";
+import { useFileText, type PluginFilePanelParams } from "@getpaseo/plugin/client";
+import type { BuiltinFilePanelProps } from "../panels";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { RetainedPanel } from "@/components/retained-panel";
+import { FileCheckpoints } from "@/file-pane/editor/checkpoints";
 import { Button } from "@/components/ui/button";
 import { isWeb } from "@/constants/platform";
 import { useAppSettings } from "@/hooks/use-settings";
@@ -56,12 +55,12 @@ const MAX_EDITABLE_BYTES = 1024 * 1024;
 /** A rendered view of the file's text: the panel's Preview, shown instead of its source. */
 export interface TextFilePreviewProps {
   text: string;
-  params: PluginFilePanelProps["params"];
+  params: BuiltinFilePanelProps["params"];
   workspaceId: string;
-  host: PluginFilePanelProps["host"];
+  host: BuiltinFilePanelProps["host"];
 }
 
-type TextFilePanelProps = PluginFilePanelProps & {
+type TextFilePanelProps = BuiltinFilePanelProps & {
   /** The panel's Preview; with one, the toolbar switches between Preview and Source. */
   preview?: ComponentType<TextFilePreviewProps>;
 };
@@ -76,7 +75,7 @@ type TextFilePanelProps = PluginFilePanelProps & {
  */
 export function TextFilePanel(props: TextFilePanelProps) {
   const size = props.file.size;
-  const presentation = selectSourcePresentation({ size, platform: isWeb ? "web" : "native" });
+  const presentation = selectSourcePresentation({ size });
   if (presentation === "unsupported") return <TooLargeTextFile size={size} />;
   if (isWeb && size <= MAX_EDITABLE_BYTES) return <EditableTextFile {...props} />;
   return <ReadonlyTextFile {...props} presentation={presentation} />;
@@ -126,6 +125,13 @@ function ReadonlyTextFile({
     () => ({ path: params.path, lineStart: params.lineStart, lineEnd: params.lineEnd }),
     [params.lineEnd, params.lineStart, params.path],
   );
+  const content = text.status === "ready" ? text.text : "";
+  const buffer = useMemo(() => {
+    const snapshot = { status: "clean", modified: false, content };
+    return { subscribe: () => () => {}, getSnapshot: () => snapshot };
+  }, [content]);
+  // The read hook follows the file on disk, so a restore shows without asking.
+  const refresh = useCallback(() => {}, []);
   if (text.status === "loading") return <FilePanelLoading />;
   if (text.status === "error") {
     return (
@@ -137,6 +143,14 @@ function ReadonlyTextFile({
   const showPreview = Preview !== undefined && view === "preview";
   return (
     <View style={styles.container}>
+      <FileCheckpoints
+        serverId={host.id}
+        workspaceId={workspaceId}
+        path={params.path}
+        size={file.size}
+        buffer={buffer}
+        refresh={refresh}
+      />
       <TextFileToolbar
         size={file.size}
         lineCount={text.text.split("\n").length}
@@ -239,6 +253,14 @@ function EditableTextFile({
   const showPreview = Preview !== undefined && view === "preview";
   return (
     <View style={styles.container}>
+      <FileCheckpoints
+        serverId={host.id}
+        workspaceId={workspaceId}
+        path={params.path}
+        size={file.size}
+        buffer={model}
+        refresh={handleRetry}
+      />
       <TextFileToolbar
         size={file.size}
         lineCount={snapshot.content.split("\n").length}

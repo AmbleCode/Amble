@@ -90,7 +90,7 @@ test("system setup exposes reviewed JDK and all selected SDK offers on supported
         },
       });
       const packages = await setup.inspectSdkPackages?.();
-      expect(packages).toHaveLength(5);
+      expect(packages).toHaveLength(10);
       expect(packages?.every((item) => item.state === "missing" && !!item.offer)).toBe(true);
     }
   } finally {

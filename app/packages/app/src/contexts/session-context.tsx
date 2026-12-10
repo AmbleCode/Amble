@@ -41,6 +41,10 @@ import {
   useSessionStore,
 } from "@/stores/session-store";
 import { sendOsNotification } from "@/utils/os-notifications";
+import {
+  disposeCompletionDigest,
+  startCompletionDigest,
+} from "@/features/navigation/notifications/digest";
 import { getIsAppVisible } from "@/utils/app-visibility";
 import {
   getInitKey,
@@ -601,7 +605,11 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
       });
     });
 
+    // The digest keeps its timer for as long as this computer delivers attention events.
+    startCompletionDigest();
+
     return () => {
+      disposeCompletionDigest();
       void feeds
         .release()
         .catch((error) => console.warn("[Session] Failed to release feeds", error));

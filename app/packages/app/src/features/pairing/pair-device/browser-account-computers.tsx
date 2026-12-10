@@ -264,6 +264,8 @@ export function BrowserAccountComputers({
         const profile = await enrollAccountHost({
           offer: { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls },
           accessToken,
+          hostname: entry.offer.hostname,
+          platform: entry.offer.platform,
         });
         if (!isCurrentAccountAdmission(operation, generation.current, userId, accountGeneration))
           return;

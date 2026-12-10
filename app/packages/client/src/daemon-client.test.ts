@@ -1179,6 +1179,7 @@ test("advertises client capabilities in hello", async () => {
       schedule_at_v1: true,
       bot_runtime_call_ended_v1: true,
       bot_pet_library_v1: true,
+      schedule_at_reset_v1: true,
       bot_live_browser_generation_v1: true,
       bot_run_target_v1: true,
       channel_agent_webhook_channels_v1: true,

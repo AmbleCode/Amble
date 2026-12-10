@@ -141,6 +141,13 @@ final class AmblePreviewTests: XCTestCase {
     private func swipe(_ input: [String: Any]) throws {
         let from = try point(input, x: "x1", y: "y1")
         let to = try point(input, x: "x2", y: "y2")
+        // A swipe that ends where it started is a press and hold for its duration.
+        if let x1 = input["x1"] as? NSNumber, let y1 = input["y1"] as? NSNumber,
+           x1 == input["x2"] as? NSNumber, y1 == input["y2"] as? NSNumber,
+           let duration = input["durationMs"] as? NSNumber {
+            from.press(forDuration: min(max(duration.doubleValue, 1), 30_000) / 1000)
+            return
+        }
         from.press(forDuration: 0.05, thenDragTo: to)
     }
     private func text(_ input: [String: Any]) throws {

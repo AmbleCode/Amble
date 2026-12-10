@@ -48,6 +48,8 @@ export interface ManagerPeerAuthority {
   grant: ManagerPeerGrant;
   reservationId: string;
   requestId: string;
+  /** Set for a read of finished, digest-bound content: no live issuer lease is required or implied. */
+  finishedRead?: true;
   assertCurrent(): void;
 }
 

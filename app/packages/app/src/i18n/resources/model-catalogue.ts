@@ -1,0 +1,73 @@
+// Model catalogue notes in the picker and the retired-model notice, in every supported locale.
+export const modelCatalogueResources = {
+  en: {
+    costLow: "Lower cost",
+    costHigh: "Higher cost",
+    retiresOn: "Retires {{date}}",
+    retired: "Retired",
+    remapped: "{{from}} has retired, so Amble is using {{to}}.",
+  },
+  ar: {
+    costLow: "تكلفة أقل",
+    costHigh: "تكلفة أعلى",
+    retiresOn: "يتوقف في {{date}}",
+    retired: "متوقف",
+    remapped: "تم إيقاف {{from}}، لذا يستخدم Amble النموذج {{to}}.",
+  },
+  es: {
+    costLow: "Menor coste",
+    costHigh: "Mayor coste",
+    retiresOn: "Se retira el {{date}}",
+    retired: "Retirado",
+    remapped: "{{from}} se ha retirado, así que Amble usa {{to}}.",
+  },
+  fr: {
+    costLow: "Coût réduit",
+    costHigh: "Coût élevé",
+    retiresOn: "Retiré le {{date}}",
+    retired: "Retiré",
+    remapped: "{{from}} a été retiré, Amble utilise donc {{to}}.",
+  },
+  ja: {
+    costLow: "低コスト",
+    costHigh: "高コスト",
+    retiresOn: "{{date}}に終了",
+    retired: "終了済み",
+    remapped: "{{from}} は終了したため、Amble は {{to}} を使用します。",
+  },
+  ko: {
+    costLow: "낮은 비용",
+    costHigh: "높은 비용",
+    retiresOn: "{{date}} 종료",
+    retired: "종료됨",
+    remapped: "{{from}}이(가) 종료되어 Amble이 {{to}}을(를) 사용합니다.",
+  },
+  "pt-BR": {
+    costLow: "Custo menor",
+    costHigh: "Custo maior",
+    retiresOn: "Sai em {{date}}",
+    retired: "Aposentado",
+    remapped: "{{from}} foi aposentado, então o Amble está usando {{to}}.",
+  },
+  ru: {
+    costLow: "Дешевле",
+    costHigh: "Дороже",
+    retiresOn: "Отключается {{date}}",
+    retired: "Отключена",
+    remapped: "Модель {{from}} отключена, поэтому Amble использует {{to}}.",
+  },
+  uk: {
+    costLow: "Дешевше",
+    costHigh: "Дорожче",
+    retiresOn: "Вимикається {{date}}",
+    retired: "Вимкнено",
+    remapped: "Модель {{from}} вимкнено, тому Amble використовує {{to}}.",
+  },
+  "zh-CN": {
+    costLow: "成本较低",
+    costHigh: "成本较高",
+    retiresOn: "{{date}} 停用",
+    retired: "已停用",
+    remapped: "{{from}} 已停用，Amble 改用 {{to}}。",
+  },
+} as const;

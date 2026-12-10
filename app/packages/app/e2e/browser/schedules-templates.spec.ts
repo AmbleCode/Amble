@@ -128,6 +128,8 @@ for (const mode of ["developer", "guided"] as const) {
       await expectStableHeight(row);
       await capture(`schedules-populated-${mode}-desktop.png`);
       await page.setViewportSize({ width: 390, height: 844 });
+      // The sidebar stays for a moment after the resize and squeezes the row; wait for the phone layout.
+      await expect(page.getByTestId("schedules-compact-new")).toBeVisible();
       await expectStableHeight(row);
       await capture(`schedules-populated-${mode}-mobile.png`);
       await menu.click();

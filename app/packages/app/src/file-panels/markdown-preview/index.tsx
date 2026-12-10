@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { resolveMarkdownFileDirectory } from "@/components/markdown/image-source";
 import {
@@ -61,6 +62,7 @@ export function FileMarkdownPreview({
             workspaceRoot={workspaceRoot}
             client={client}
             serverId={serverId}
+            remoteImages="block"
           />
         </AssistantFileLinkResolverProvider>
       </View>

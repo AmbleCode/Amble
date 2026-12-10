@@ -2,6 +2,7 @@
 import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import type { ScheduleService } from "../../schedule/service.js";
+import { isInterruptedScheduleRun } from "../../../features/routing/auto-restart/index.js";
 import type { CapturedScheduleCancellationAuthority } from "./cancellation-authority.js";
 export {
   captureScheduleCancellationAuthority,
@@ -13,8 +14,18 @@ export interface ScheduleSessionHost {
   emit(msg: SessionOutboundMessage): void;
 }
 
+/** What the sender may start a turn in, by the rules that decide whether it may send a message. */
+export interface SchedulePromptAuthority {
+  agent(agentId: string): Promise<void>;
+  provider(provider: string): void;
+}
+
 export interface ScheduleSessionOptions {
+  /** Absent or null for this computer's own sessions, which are not limited. */
+  promptAuthority?: () => SchedulePromptAuthority | null;
   supportsAt?: () => boolean;
+  supportsAtReset?: () => boolean;
+  routingEntryBlocked?: () => boolean;
   captureRunCancellation?: () => CapturedScheduleCancellationAuthority;
   host: ScheduleSessionHost;
   scheduleService: ScheduleService;
@@ -26,20 +37,48 @@ export class ScheduleSession {
   private readonly scheduleService: ScheduleService;
   private readonly logger: pino.Logger;
   private readonly captureRunCancellation: ScheduleSessionOptions["captureRunCancellation"];
+  private readonly routingEntryBlocked: () => boolean;
   private readonly supportsAt: () => boolean;
+  private readonly supportsAtReset: () => boolean;
+  private readonly promptAuthority: () => SchedulePromptAuthority | null;
 
   constructor(options: ScheduleSessionOptions) {
     this.host = options.host;
     this.scheduleService = options.scheduleService;
     this.logger = options.logger;
     this.captureRunCancellation = options.captureRunCancellation;
+    this.routingEntryBlocked = options.routingEntryBlocked ?? (() => true);
     this.supportsAt = options.supportsAt ?? (() => false);
+    this.supportsAtReset = options.supportsAtReset ?? (() => options.supportsAt?.() === true);
+    this.promptAuthority = options.promptAuthority ?? (() => null);
+  }
+
+  private supportsCadence(cadence: { type: string }): boolean {
+    if (cadence.type === "at") return this.supportsAt();
+    if (cadence.type === "atReset") return this.supportsAtReset();
+    return true;
+  }
+
+  /** A schedule sends prompts, so setting one off needs what sending to its target needs. */
+  private async assertMayPrompt(
+    id: string | null,
+    next?: {
+      target?: Awaited<ReturnType<ScheduleService["inspect"]>>["target"];
+      provider?: string;
+    },
+  ): Promise<void> {
+    const authority = this.promptAuthority();
+    if (!authority) return;
+    const target = next?.target ?? (id ? (await this.scheduleService.inspect(id)).target : null);
+    if (target?.type === "agent") await authority.agent(target.agentId);
+    else if (target) authority.provider(next?.provider ?? target.config.provider);
   }
 
   private async assertCompatibleSchedule(id: string): Promise<void> {
-    if (this.supportsAt()) return;
+    if (this.supportsAt() && this.supportsAtReset()) return;
     const schedule = await this.scheduleService.inspect(id);
-    if (schedule.cadence.type === "at") throw new Error("SCHEDULE_AT_UNSUPPORTED");
+    if (!this.supportsCadence(schedule.cadence))
+      throw new Error(`SCHEDULE_${schedule.cadence.type.toUpperCase()}_UNSUPPORTED`);
   }
 
   private toScheduleSummary(
@@ -48,8 +87,11 @@ export class ScheduleSession {
     SessionOutboundMessage,
     { type: "schedule/list/response" }
   >["payload"]["schedules"][number] {
-    const { runs: _runs, ...summary } = schedule;
-    return summary;
+    const { runs, routingEntryBlocked: _routingEntryBlocked, ...summary } = schedule;
+    const last = runs[runs.length - 1];
+    return last && isInterruptedScheduleRun(last)
+      ? { ...summary, lastRunInterrupted: true }
+      : summary;
   }
 
   private emitScheduleRpcError(
@@ -90,11 +132,15 @@ export class ScheduleSession {
     try {
       if (request.cadence.type === "at" && !this.supportsAt())
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
+      if (request.cadence.type === "atReset" && !this.supportsAtReset())
+        throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
       const target =
         request.target.type === "self"
           ? { type: "agent" as const, agentId: request.target.agentId }
           : request.target;
+      await this.assertMayPrompt(null, { target });
       const schedule = await this.scheduleService.create({
+        routingEntryBlocked: this.routingEntryBlocked(),
         prompt: request.prompt,
         ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
         name: request.name,
@@ -128,7 +174,7 @@ export class ScheduleSession {
         payload: {
           requestId: request.requestId,
           schedules: schedules
-            .filter((schedule) => schedule.cadence.type !== "at" || this.supportsAt())
+            .filter((schedule) => this.supportsCadence(schedule.cadence))
             .map((schedule) => this.toScheduleSummary(schedule)),
           error: null,
         },
@@ -143,8 +189,8 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       const schedule = await this.scheduleService.inspect(request.scheduleId);
-      if (schedule.cadence.type === "at" && !this.supportsAt())
-        throw new Error("SCHEDULE_AT_UNSUPPORTED");
+      if (!this.supportsCadence(schedule.cadence))
+        throw new Error(`SCHEDULE_${schedule.cadence.type.toUpperCase()}_UNSUPPORTED`);
       this.host.emit({
         type: "schedule/inspect/response",
         payload: {
@@ -200,6 +246,7 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
+      await this.assertMayPrompt(request.scheduleId);
       const schedule = await this.scheduleService.resume(request.scheduleId);
       this.host.emit({
         type: "schedule/resume/response",
@@ -238,6 +285,7 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       await this.assertCompatibleSchedule(request.scheduleId);
+      await this.assertMayPrompt(request.scheduleId);
       const schedule = await this.scheduleService.runOnce(request.scheduleId);
       this.host.emit({
         type: "schedule/run-once/response",
@@ -296,17 +344,31 @@ export class ScheduleSession {
       await this.assertCompatibleSchedule(request.scheduleId);
       if (request.cadence?.type === "at" && !this.supportsAt())
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
-      const schedule = await this.scheduleService.update({
-        id: request.scheduleId,
-        ...(request.name !== undefined ? { name: request.name } : {}),
-        ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
-        ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
-        ...(request.cadence !== undefined ? { cadence: request.cadence } : {}),
-        ...(request.newAgentConfig !== undefined ? { newAgentConfig: request.newAgentConfig } : {}),
-        ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
-        ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
-        ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
-      });
+      if (request.cadence?.type === "atReset" && !this.supportsAtReset())
+        throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
+      const routingEntryBlocked = this.routingEntryBlocked();
+      // Both what it targets now and what the edit would make it target.
+      await this.assertMayPrompt(request.scheduleId);
+      if (request.newAgentConfig?.provider)
+        await this.assertMayPrompt(request.scheduleId, {
+          provider: request.newAgentConfig.provider,
+        });
+      const schedule = await this.scheduleService.update(
+        {
+          id: request.scheduleId,
+          ...(request.name !== undefined ? { name: request.name } : {}),
+          ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
+          ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
+          ...(request.cadence !== undefined ? { cadence: request.cadence } : {}),
+          ...(request.newAgentConfig !== undefined
+            ? { newAgentConfig: request.newAgentConfig }
+            : {}),
+          ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
+          ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
+          ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
+        },
+        routingEntryBlocked,
+      );
       this.host.emit({
         type: "schedule/update/response",
         payload: {

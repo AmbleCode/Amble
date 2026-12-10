@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import {
   attachFileFromMenu,
@@ -31,6 +32,8 @@ import {
 } from "../support/helpers/new-workspace";
 import { gotoAppShell } from "../support/helpers/app";
 import { seedWorkspace } from "../support/helpers/seed-client";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 const TEST_COMMANDS = [
   {

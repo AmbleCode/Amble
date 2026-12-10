@@ -63,6 +63,8 @@ export const BROWSER_AUTOMATION_COMMAND_NAMES = [
   "scroll",
   "resize",
   "close_tab",
+  // Additive: hosts that predate device emulation do not list it, so tools can say so.
+  "emulate_device",
   // COMPAT(botLiveBrowser): daemon-issued only (never an agent tool); older hosts omit them.
   "live_frame",
   "live_input",
@@ -285,6 +287,14 @@ export const BrowserAutomationResizeCommandSchema = z.object({
   }),
 });
 
+export const BrowserAutomationEmulateDeviceCommandSchema = z.object({
+  command: z.literal("emulate_device"),
+  args: BrowserAutomationTabTargetSchema.extend({
+    /** A preset id from `BROWSER_DEVICE_PRESETS`, or "none" to clear emulation. */
+    device: z.string().min(1).max(64),
+  }),
+});
+
 export const BrowserAutomationCloseTabCommandSchema = z.object({
   command: z.literal("close_tab"),
   args: BrowserAutomationTabTargetSchema,
@@ -318,6 +328,7 @@ export const BrowserAutomationCommandSchema = z.discriminatedUnion("command", [
   BrowserAutomationScrollCommandSchema,
   BrowserAutomationResizeCommandSchema,
   BrowserAutomationCloseTabCommandSchema,
+  BrowserAutomationEmulateDeviceCommandSchema,
   BrowserAutomationLiveFrameCommandSchema,
   BrowserAutomationLiveInputCommandSchema,
 ]);
@@ -532,6 +543,20 @@ export const BrowserAutomationResizeResultSchema = z.object({
   height: z.number().int().positive(),
 });
 
+export const BrowserAutomationEmulateDeviceResultSchema = z.object({
+  command: z.literal("emulate_device"),
+  browserId: BrowserAutomationBrowserIdSchema,
+  /** The active preset id, or null when emulation is off. */
+  device: z.string().nullable(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  deviceScaleFactor: z.number().positive(),
+  mobile: z.boolean(),
+  touch: z.boolean(),
+  /** False when the host could not reach the page (for example no desktop bridge): size only. */
+  emulationApplied: z.boolean(),
+});
+
 export const BrowserAutomationCloseTabResultSchema = z.object({
   command: z.literal("close_tab"),
   browserId: BrowserAutomationBrowserIdSchema,
@@ -565,6 +590,7 @@ export const BrowserAutomationResultSchema = z.discriminatedUnion("command", [
   BrowserAutomationScrollResultSchema,
   BrowserAutomationResizeResultSchema,
   BrowserAutomationCloseTabResultSchema,
+  BrowserAutomationEmulateDeviceResultSchema,
   BrowserAutomationLiveFrameResultSchema,
   BrowserAutomationLiveInputResultSchema,
 ]);

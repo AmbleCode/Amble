@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const zhCNLocalePorted = {
   botsLearning: botsLearningResources["zh-CN"],
   botsTeach: botsTeachResources["zh-CN"],
   agentBrowserPreview: agentBrowserPreviewResources["zh-CN"],
+  browserAgentAccess: browserAgentAccessResources["zh-CN"],
   botsKnowledge: botsKnowledgeResources["zh-CN"],
   botsSettings: botsSettingsResources["zh-CN"],
   helpCenter: {
@@ -1747,6 +1750,7 @@ export const zhCNLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["zh-CN"],
       sort: {
         name: "名称",
         modified: "修改时间",
@@ -3231,7 +3235,7 @@ export const zhCNLocalePorted = {
     empty: "没有可显示的变更",
   },
   serviceUrl: {
-    title: "打开服务 URL",
+    title: "打开链接",
     message: "打开 {{url}}？",
     inPaseo: "在 Amble 中",
     externalBrowser: "外部浏览器",
@@ -3291,6 +3295,7 @@ export const zhCNLocalePorted = {
           apple: "Apple 文档",
           spreadsheet: "电子表格",
           ebook: "电子书",
+          archive: "压缩包",
           source: "源代码",
         },
       },

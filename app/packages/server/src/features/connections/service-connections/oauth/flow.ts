@@ -7,7 +7,12 @@ import type {
 import type { OAuthServiceDefinition } from "../catalog.js";
 import { OAUTH_ENDPOINTS, type OAuthClients } from "./clients.js";
 import { exchangeOAuthToken } from "./exchange.js";
-import { parseOAuthCallback } from "./callback.js";
+import {
+  CALLBACK_MAX_CODE_LENGTH,
+  CALLBACK_MAX_HEADER_BYTES,
+  parseOAuthCallback,
+  rejectUnreadableCallback,
+} from "./callback.js";
 import type { OAuthCredential, OAuthCredentialStore } from "./storage.js";
 
 const ATTEMPT_TTL_MS = 5 * 60 * 1000;
@@ -117,63 +122,67 @@ export function createOAuthFlow(options: {
       let revision: string;
       try {
         revision = options.store.revision(service.providerId);
-        const server = createServer({ maxHeaderSize: 8192 }, (request, response) => {
-          response.setHeader("Cache-Control", "no-store");
-          response.setHeader("Content-Type", "text/plain; charset=utf-8");
-          response.setHeader("X-Content-Type-Options", "nosniff");
-          response.setHeader("Referrer-Policy", "no-referrer");
-          response.setHeader(
-            "Content-Security-Policy",
-            "default-src 'none'; frame-ancestors 'none'",
-          );
-          const reject = () => {
-            response.writeHead(400);
-            response.end("Invalid connection callback.");
-          };
-          const url = parseOAuthCallback(request, redirectUri, state);
-          if (!url || attempt.consumed || attempt.status !== "pending") return reject();
-          try {
-            current(attempt, revision);
-          } catch {
-            finish(attempt, "failed");
-            return reject();
-          }
-          attempt.consumed = true; // Consume before any asynchronous token exchange.
-          const providerError = url.searchParams.get("error");
-          const code = url.searchParams.get("code");
-          if (
-            providerError ||
-            !code ||
-            code.length > 4096 ||
-            url.searchParams.getAll("code").length !== 1
-          ) {
-            response.end("Connection was not completed. Return to Amble.");
-            finish(attempt, providerError === "access_denied" ? "denied" : "failed");
-            return;
-          }
-          // No token, code, identity or provider error is reflected into the page.
-          response.end("Authorization received. Return to Amble to check the connection.");
-          const task = (async () => {
+        const server = createServer(
+          { maxHeaderSize: CALLBACK_MAX_HEADER_BYTES },
+          (request, response) => {
+            response.setHeader("Cache-Control", "no-store");
+            response.setHeader("Content-Type", "text/plain; charset=utf-8");
+            response.setHeader("X-Content-Type-Options", "nosniff");
+            response.setHeader("Referrer-Policy", "no-referrer");
+            response.setHeader(
+              "Content-Security-Policy",
+              "default-src 'none'; frame-ancestors 'none'",
+            );
+            const reject = () => {
+              response.writeHead(400);
+              response.end("Invalid connection callback.");
+            };
+            const url = parseOAuthCallback(request, redirectUri, state);
+            if (!url || attempt.consumed || attempt.status !== "pending") return reject();
             try {
-              const credential: OAuthCredential = await exchangeOAuthToken({
-                service,
-                client,
-                grant: { code, verifier, redirectUri },
-                signal: attempt.controller.signal,
-                fetchImpl: options.fetchImpl,
-                now: options.now(),
-              });
               current(attempt, revision);
-              options.store.write(service.providerId, credential);
-              finish(attempt, "connected");
             } catch {
-              if (attempt.status === "pending")
-                finish(attempt, options.now() >= attempt.expiresAt ? "expired" : "failed");
+              finish(attempt, "failed");
+              return reject();
             }
-          })();
-          work.add(task);
-          void task.finally(() => work.delete(task));
-        });
+            attempt.consumed = true; // Consume before any asynchronous token exchange.
+            const providerError = url.searchParams.get("error");
+            const code = url.searchParams.get("code");
+            if (
+              providerError ||
+              !code ||
+              code.length > CALLBACK_MAX_CODE_LENGTH ||
+              url.searchParams.getAll("code").length !== 1
+            ) {
+              response.end("Connection was not completed. Return to Amble.");
+              finish(attempt, providerError === "access_denied" ? "denied" : "failed");
+              return;
+            }
+            // No token, code, identity or provider error is reflected into the page.
+            response.end("Authorization received. Return to Amble to check the connection.");
+            const task = (async () => {
+              try {
+                const credential: OAuthCredential = await exchangeOAuthToken({
+                  service,
+                  client,
+                  grant: { code, verifier, redirectUri },
+                  signal: attempt.controller.signal,
+                  fetchImpl: options.fetchImpl,
+                  now: options.now(),
+                });
+                current(attempt, revision);
+                options.store.write(service.providerId, credential);
+                finish(attempt, "connected");
+              } catch {
+                if (attempt.status === "pending")
+                  finish(attempt, options.now() >= attempt.expiresAt ? "expired" : "failed");
+              }
+            })();
+            work.add(task);
+            void task.finally(() => work.delete(task));
+          },
+        );
+        server.on("clientError", rejectUnreadableCallback);
         server.requestTimeout = 5000;
         server.headersTimeout = 5000;
         server.timeout = 5000;

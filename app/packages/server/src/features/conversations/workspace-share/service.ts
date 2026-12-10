@@ -7,12 +7,14 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 import type { WorkspaceShareDiagnosticCode } from "@getpaseo/protocol/errors";
 import {
   encodeWorkspaceShareLink,
+  WORKSPACE_SHARE_DURATIONS_MS,
   WORKSPACE_SHARE_LINK_TTL_MS,
   WORKSPACE_SHARE_MAX_GUESTS,
   WORKSPACE_SHARE_MAX_PROMPT_CHARS,
   WORKSPACE_SHARE_MESSAGE_ID_PREFIX,
   type WorkspaceShareAgentStatus,
   type WorkspaceShareHostFrame,
+  type WorkspaceShareMode,
   type WorkspaceShareLink,
   type WorkspaceShareSummary,
 } from "@getpaseo/protocol/workspace-share";
@@ -98,6 +100,8 @@ export interface GuestPort {
 export interface GuestHandle {
   /** Sends the welcome and the history, then keeps the guest up to date. */
   start(): void;
+  /** A view-only guest's `prompt` always refuses, and the door never offers it. */
+  readonly mode: WorkspaceShareMode;
   prompt(text: string): Promise<void>;
   rename(name: string): void;
   leave(): void;
@@ -105,6 +109,7 @@ export interface GuestHandle {
 
 interface Guest {
   shareId: string;
+  mode: WorkspaceShareMode;
   /** Unique among the share's connected guests. */
   name: string;
   port: GuestPort;
@@ -145,6 +150,19 @@ function closesChat(labels: Record<string, string>): boolean {
     return false;
   }
 }
+
+/** The longest and shortest a link can last; a request outside it is clamped, never refused. */
+const MIN_DURATION_MS = WORKSPACE_SHARE_DURATIONS_MS[0];
+const MAX_DURATION_MS = WORKSPACE_SHARE_LINK_TTL_MS;
+
+export function clampShareDuration(requested: number | undefined): number {
+  if (requested === undefined || !Number.isFinite(requested)) return MAX_DURATION_MS;
+  return Math.min(MAX_DURATION_MS, Math.max(MIN_DURATION_MS, Math.round(requested)));
+}
+
+/** Records and requests that do not say are links that can send, as before view-only existed. */
+export const modeOf = (share: { mode?: WorkspaceShareMode }): WorkspaceShareMode =>
+  share.mode ?? "send";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -353,6 +371,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       status,
       expiresAt: current.expiresAt,
       guestName: guest.name,
+      mode: guest.mode,
     });
     const [first = [], ...rest] = snapshotBatches(history.items);
     emit(guest, { type: "amble.workspace-share.snapshot", items: first });
@@ -482,6 +501,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       participants: namesIn(share.id),
       endedReason: share.ended?.reason ?? null,
       endedAt: share.ended?.at ?? null,
+      mode: modeOf(share),
     };
   }
 
@@ -596,6 +616,9 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
   }
 
   async function prompt(guest: Guest, text: string): Promise<void> {
+    // Checked against the saved share, as well as the guest's own copy of the mode.
+    if (guest.mode !== "send" || modeOf(required(guest.shareId)) !== "send")
+      throw new WorkspaceShareError(CODES.DENIED);
     // A guest who was disconnected is told why, if the share itself is over.
     const { agentId } = await authorize(guest.shareId);
     if (!present(guest)) throw new WorkspaceShareError(CODES.ENDED);
@@ -633,7 +656,11 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     },
 
     /** `acceptedRisk` says the Owner accepted the warning. */
-    create(agentId: string, acceptedRisk?: boolean) {
+    create(
+      agentId: string,
+      acceptedRisk?: boolean,
+      choice: { mode?: WorkspaceShareMode; durationMs?: number } = {},
+    ) {
       return exclusive(async () => {
         await expireDue();
         if (openShares().length >= MAX_LIVE_SHARES)
@@ -644,6 +671,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
         if (refusal) throw new WorkspaceShareError(refusal);
         if (acceptedRisk !== true) throw new WorkspaceShareError(CODES.CONFIRMATION_REQUIRED);
         const secret = randomBytes(32).toString("base64url");
+        const durationMs = clampShareDuration(choice.durationMs);
         const created: ShareRecord = {
           id: randomUUID(),
           createdAt: now(),
@@ -652,7 +680,9 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           agentId,
           title: view.title.slice(0, 200),
           secretDigest: digest(secret),
-          expiresAt: now() + WORKSPACE_SHARE_LINK_TTL_MS,
+          expiresAt: now() + durationMs,
+          mode: choice.mode === "view" ? "view" : "send",
+          durationMs,
           failedAttempts: 0,
           ended: null,
         };
@@ -695,7 +725,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
         store.update((shares) => {
           const share = shares.find((candidate) => candidate.id === shareId);
           if (!share || share.ended) throw new WorkspaceShareError(CODES.ENDED);
-          share.expiresAt = now() + WORKSPACE_SHARE_LINK_TTL_MS;
+          share.expiresAt = now() + clampShareDuration(share.durationMs);
         });
         notify(shareId);
         return summary(required(shareId));
@@ -722,6 +752,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       const requested = normalizeGuestName(input.name ?? "") || `Guest ${guestNumber}`;
       const guest: Guest = {
         shareId: known.id,
+        mode: modeOf(known),
         name: uniqueGuestName(requested, namesIn(known.id)),
         port,
         pending: [],
@@ -736,6 +767,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           load(guest);
           announceParticipants(guest.shareId, guest);
         },
+        mode: guest.mode,
         prompt: (text) => prompt(guest, text),
         rename(name) {
           const wanted = normalizeGuestName(name);

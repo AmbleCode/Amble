@@ -336,6 +336,7 @@ export function setupWindowStatePersistence(win: BrowserWindow, store: WindowSta
 export function buildStandardContextMenuItems(
   contents: WebContents,
   params: Electron.ContextMenuParams,
+  linkItems?: MenuItemConstructorOptions[],
 ): MenuItemConstructorOptions[] {
   const items: MenuItemConstructorOptions[] = [];
 
@@ -358,7 +359,9 @@ export function buildStandardContextMenuItems(
     items.push({ type: "separator" });
   }
 
-  if (params.linkURL && /^https?:/i.test(params.linkURL)) {
+  if (linkItems) {
+    items.push(...linkItems);
+  } else if (params.linkURL && /^https?:/i.test(params.linkURL)) {
     items.push({
       label: "Open Link in Browser",
       click: () => {

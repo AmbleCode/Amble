@@ -38,11 +38,11 @@ export function appResourcesForExecutable(executable: string): string | null {
   const bundle = appBundleForExecutable(executable);
   if (!bundle) return null;
   const helperOwner =
-    /^(\/[\s\S]*\.app)\/Contents\/Frameworks\/(Amble|Lyre(?: Studio)?) Helper\.app$/.exec(bundle);
+    /^(\/[\s\S]*\.app)\/Contents\/Frameworks\/((?:Amble|Lyre(?: Studio)?) Helper(?: \(Plugin\))?)\.app$/.exec(
+      bundle,
+    );
   const owner =
-    helperOwner && path.posix.basename(executable) === `${helperOwner[2]} Helper`
-      ? helperOwner[1]!
-      : bundle;
+    helperOwner && path.posix.basename(executable) === helperOwner[2] ? helperOwner[1]! : bundle;
   return path.posix.join(owner, "Contents/Resources");
 }
 

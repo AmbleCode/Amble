@@ -7,7 +7,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ArrowLeft, Menu, PanelLeft, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useBotScopeView, type BotScope } from "./use-bot-scope";
@@ -17,7 +18,7 @@ import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-pane
 import { BotsOverview } from "./bots-overview";
 import { moveBotsProject } from "./project-headings/model";
 import { dotsRepository } from "./device-store";
-import { BotsHostLinks, BotsHostSync } from "./host-sync";
+import { BotsHostSync, BotsHostSyncOwner } from "./host-sync";
 import { ProjectBoard } from "./project-board";
 import {
   ProjectSettingsToggle,
@@ -30,6 +31,7 @@ import { useBotSettingsPane } from "./use-bot-settings-pane";
 import { BotSettingsSwipeSurface } from "./settings-swipe";
 import { MascotChoiceProvider } from "./mascot-choice";
 import { NotificationAvatarCopies } from "./notification-avatar-copies";
+import { BotsSaveRecovery } from "./save-recovery";
 import { MascotStatusProvider } from "./mascot-status";
 import {
   LookPreferenceProvider,
@@ -105,12 +107,6 @@ function workspaceSaveLabel(status: DotsSnapshot["status"]): string {
   if (status === "saving") return "Saving…";
   if (status === "loading") return "Loading…";
   return "Changes need attention";
-}
-function workspaceSaveNotice(status: DotsSnapshot["status"], ready: boolean): string {
-  if (status === "conflict")
-    return "Bots changed in another window. Your edits are still here. Copy a backup before loading the saved version.";
-  if (ready) return "Could not save Bots. Your edits are still here. Retry or copy a backup.";
-  return "Could not load saved Bots. Existing data has been kept. Retry to load it.";
 }
 function useCloseDrawerOnEscape(enabled: boolean, close: () => void) {
   useEffect(() => {
@@ -902,7 +898,7 @@ export function DotsWorkspace({
       <MascotStatusProvider dots={data.dots} chats={data.chats}>
         <PetLibraryHosts />
         <NotificationAvatarCopies dots={data.dots} ready={ready} />
-        <BotsHostLinks repository={dotsRepository} />
+        <BotsHostSyncOwner repository={dotsRepository} />
         <BotPetHost
           dots={data.dots}
           selectedDotId={data.tab === "dots" ? data.selectedDotId : null}
@@ -929,7 +925,7 @@ export function DotsWorkspace({
                 {header.status}
               </View>
             )}
-            <WorkspaceSaveRecovery
+            <BotsSaveRecovery
               snapshot={snapshot}
               retry={retry}
               copyBackup={copyBackup}
@@ -1467,50 +1463,6 @@ function WorkspaceContent({
           settings={settings}
         />
       )}
-    </View>
-  );
-}
-
-function WorkspaceSaveRecovery({
-  snapshot,
-  retry,
-  copyBackup,
-  reloadSaved,
-}: {
-  snapshot: DotsSnapshot;
-  retry(): void;
-  copyBackup(): void;
-  reloadSaved(): void;
-}) {
-  const styles = useChordsStyles();
-  const { t } = useTranslation();
-  const { status, ready, code } = snapshot;
-  if (status !== "error" && status !== "conflict") return null;
-  return (
-    <View style={styles.notice}>
-      <Text accessibilityRole="alert" style={styles.error}>
-        {t(workspaceSaveNotice(status, ready))}
-      </Text>
-      <Text selectable style={styles.muted}>
-        {code}
-      </Text>
-      <View style={styles.row}>
-        {status !== "conflict" && (
-          <Button size="sm" variant="outline" onPress={retry}>
-            {t("Retry")}
-          </Button>
-        )}
-        {ready && (
-          <Button size="sm" variant="outline" onPress={copyBackup}>
-            {t("Copy all Bots data")}
-          </Button>
-        )}
-        {status === "conflict" && (
-          <Button size="sm" variant="outline" onPress={reloadSaved}>
-            {t("Load saved version")}
-          </Button>
-        )}
-      </View>
     </View>
   );
 }

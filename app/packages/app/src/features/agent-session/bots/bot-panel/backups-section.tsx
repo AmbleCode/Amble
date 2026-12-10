@@ -198,6 +198,25 @@ const MODE_GLYPH: Record<BotBackupMode, { icon: LucideIcon; tone: GlyphTone }> =
   unavailable: { icon: CircleAlert, tone: "muted" },
 };
 
+/** Switches between the host Routing list and this Bot's own ordered subset. */
+function ScopeButton({ backups, compact }: { backups: BotPanelBackups; compact: boolean }) {
+  const { t } = useTranslation();
+  if (backups.mode !== "routing" || !backups.onToggleScope) return null;
+  return (
+    <Button
+      variant="outline"
+      size={compact ? "md" : "sm"}
+      style={styles.fullButton}
+      onPress={backups.onToggleScope}
+      testID="bot-panel-toggle-backup-scope"
+    >
+      {backups.scope === "bot"
+        ? t("Use the computer's backup list")
+        : t("Save this order as this Bot's backups")}
+    </Button>
+  );
+}
+
 export interface BackupsSectionProps {
   backups: BotPanelBackups;
   compact: boolean;
@@ -268,6 +287,7 @@ export function BackupsSection({
             {view.action === "enable" ? t("Turn on Amble Routing") : t("Use Amble Routing instead")}
           </Button>
         ) : null}
+        <ScopeButton backups={backups} compact={compact} />
       </View>
 
       {view.showList ? (

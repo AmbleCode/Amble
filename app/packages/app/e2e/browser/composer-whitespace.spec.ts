@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createMockIdleAgent, openWorkspaceWithAgents } from "../support/helpers/archive-tab";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { expect, test, type Page } from "../support/fixtures";
@@ -40,6 +41,8 @@ import {
   expectMobileAgentSidebarVisible,
   openMobileAgentSidebarWithKeyboard,
 } from "../support/helpers/sidebar";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 async function composerHeight(page: Page): Promise<number> {
   return composerLocator(page).evaluate((element) => element.getBoundingClientRect().height);

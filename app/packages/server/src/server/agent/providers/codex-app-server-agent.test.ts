@@ -46,6 +46,7 @@ import {
   normalizeCodexOutputSchema,
   toAgentUsage,
 } from "./codex-app-server-agent.js";
+import { projectTimelineRows } from "../timeline-projection.js";
 import { AgentTimeline, type TimelineEntry } from "../timeline/index.js";
 
 interface CodexClientLike {
@@ -3972,6 +3973,13 @@ describe("Codex app-server provider", () => {
           requires_openai_auth: false,
           wire_api: "responses",
         },
+        "codex-iisb": {
+          name: "Custom Codex",
+          base_url: "https://custom-relay.example.com/v1",
+          env_key: "OPENAI_API_KEY",
+          requires_openai_auth: false,
+          wire_api: "responses",
+        },
       },
     });
   });
@@ -3986,6 +3994,9 @@ describe("Codex app-server provider", () => {
       model_provider: "paseo:codex-custom",
       model_providers: {
         "paseo:codex-custom": expect.objectContaining({
+          base_url: "https://custom-relay.example.com/v1",
+        }),
+        "codex-custom": expect.objectContaining({
           base_url: "https://custom-relay.example.com/v1",
         }),
       },
@@ -8963,6 +8974,14 @@ describe("Codex app-server provider", () => {
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
       model_provider: "paseo:direct-key-work",
       model_providers: {
+        // Also under the bare id, so chats saved by earlier versions still resolve.
+        "direct-key-work": {
+          name: "Custom Codex",
+          base_url: "https://api.openai.com/v1",
+          env_key: "OPENAI_API_KEY",
+          requires_openai_auth: false,
+          wire_api: "responses",
+        },
         "paseo:direct-key-work": {
           name: "Custom Codex",
           base_url: "https://api.openai.com/v1",
@@ -10114,6 +10133,112 @@ test("Codex runtime safety queries live terminals and retains unsupported app se
   }
 });
 
+test("lets idle cleanup release a Codex session after the app-server exits", async () => {
+  const appServer = createFakeCodexAppServer();
+  const session = new CodexAppServerAgentSession(
+    createConfig(),
+    null,
+    createTestLogger(),
+    async () => appServer.child,
+  );
+  try {
+    await session.startTurn("hello");
+    await appServer.waitForTurnStart();
+    appServer.completeTurn();
+    await expect.poll(() => session.canStopRuntime()).toBe(true);
+
+    appServer.disconnect();
+    await expect(session.canStopRuntime()).resolves.toBe(true);
+    appServer.assertNoErrors();
+  } finally {
+    await session.close();
+  }
+});
+
+test("retains a disconnected Codex session while it reconnects", async () => {
+  const initialize = deferred<{ userAgent: string }>();
+  const first = createFakeCodexAppServer();
+  const replacement = createFakeCodexAppServer({ initialize: () => initialize.promise });
+  let child = first.child;
+  const session = new CodexAppServerAgentSession(
+    createConfig(),
+    null,
+    createTestLogger(),
+    async () => child,
+  );
+  let reconnect: Promise<void> | undefined;
+  try {
+    await session.startTurn("hello");
+    await first.waitForTurnStart();
+    first.completeTurn();
+    await expect.poll(() => session.canStopRuntime()).toBe(true);
+    first.disconnect();
+    child = replacement.child;
+
+    reconnect = session.connect();
+    await replacement.waitForRequest("initialize");
+    await expect(session.canStopRuntime()).resolves.toBe(false);
+    initialize.resolve({ userAgent: "codex/0.150.0" });
+    await reconnect;
+    await expect(session.canStopRuntime()).resolves.toBe(true);
+    first.assertNoErrors();
+    replacement.assertNoErrors();
+  } finally {
+    initialize.resolve({ userAgent: "codex/0.150.0" });
+    await reconnect?.catch(() => undefined);
+    await session.close();
+  }
+});
+
+test("projects a Codex shell completion after the reply onto its original row", async () => {
+  const appServer = createFakeCodexAppServer();
+  const session = new CodexAppServerAgentSession(
+    createConfig(),
+    null,
+    createTestLogger(),
+    async () => appServer.child,
+  );
+  const events: Extract<AgentStreamEvent, { type: "timeline" }>[] = [];
+  session.subscribe((event) => {
+    if (event.type === "timeline") events.push(event);
+  });
+
+  try {
+    await session.startTurn("Start the command and reply without waiting");
+    await appServer.waitForTurnStart();
+    const threadId = "thread-1";
+    const callId = "background-command";
+    const command = "sleep 40; echo DONE-AFTER-REPLY";
+    const started = waitForTimelineToolCall(session, callId);
+    appServer.startsLegacyCommand({ threadId, callId, command });
+    await expect(started).resolves.toMatchObject({ item: { status: "running" } });
+
+    appServer.says({ threadId, itemId: "reply", text: "Sleep started." });
+    const replied = waitForNextEvent(session, "turn_completed");
+    appServer.completeTurn();
+    await replied;
+
+    const finished = waitForTimelineToolCall(session, callId);
+    appServer.completesSilentLegacyCommand({ threadId, callId, command, cwd: "/workspace" });
+    await expect(finished).resolves.toMatchObject({ item: { status: "completed" } });
+
+    const rows = projectTimelineRows({
+      mode: "projected",
+      rows: events.map((event, index) => ({
+        seq: index + 1,
+        timestamp: "2026-01-01T00:00:00Z",
+        turnId: event.turnId,
+        item: event.item,
+      })),
+    });
+    expect(rows.filter(({ item }) => item.type === "tool_call")).toMatchObject([
+      { item: { callId, status: "completed", detail: { exitCode: 0 } } },
+    ]);
+  } finally {
+    await session.close();
+  }
+});
+
 test("publishes a materialized image before dispatching the following turn completion", async () => {
   const appServer = createFakeCodexAppServer();
   const session = new CodexAppServerAgentSession(
@@ -10258,5 +10383,30 @@ describe("legacy empty additions", () => {
       "diff --git a/empty.txt b/empty.txt\n--- /dev/null\n+++ b/empty.txt",
     );
     expect(item.detail.unifiedDiff).toContain("diff --git a/second.txt b/second.txt");
+  });
+});
+
+test("a failed turn carries the structured usage limit from its error", async () => {
+  const session = createSession();
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+
+  await asInternals(session).handleNotification("turn/started", {
+    turn: { id: "turn-limit" },
+  });
+  await asInternals(session).handleNotification("turn/completed", {
+    turn: {
+      id: "turn-limit",
+      status: "failed",
+      error: {
+        type: "usage_limit_reached",
+        window: "five_hour",
+        resets_in_seconds: 3600,
+      },
+    },
+  });
+
+  expect(events.find((event) => event.type === "turn_failed")).toMatchObject({
+    limit: { kind: "usage", source: "codex", window: "five_hour" },
   });
 });

@@ -459,3 +459,100 @@ test("unknown upload survives Back and reopening the tools view", async () => {
     model.dispose();
   }
 });
+
+test.each([320, 720])(
+  "submitting for review is confirmed with the built-in action list at %ipx",
+  async (width) => {
+    resetFixtures();
+    fixture.client.listStoreActions.mockReset().mockRejectedValue(new Error("unavailable"));
+    const { container, root, cleanup } = await mount(width);
+    try {
+      await act(async () =>
+        root.render(
+          <ReleaseToolsPage
+            serverId="s1"
+            cwd={`/review-built-in-list-${width}`}
+            platform="ios"
+            onBack={vi.fn()}
+          />,
+        ),
+      );
+      await expect
+        .element(page.getByTestId("store-publish-tools-refresh"))
+        .toHaveTextContent("Check setup again");
+      await act(async () => page.getByTestId("store-publish-options-ios.deliver").click());
+      await act(async () =>
+        page.getByTestId("store-publish-option-ios.deliver-submitForReview").click(),
+      );
+      await act(async () => page.getByTestId("store-publish-action-ios.deliver").click());
+      await expect.element(page.getByTestId("store-publish-action-warning")).toBeVisible();
+      expect(fixture.client.runStoreAction).not.toHaveBeenCalled();
+      expectNoOverflow(container, width);
+      await act(async () => page.getByTestId("store-publish-action-cancel").click());
+      expect(fixture.client.runStoreAction).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+    }
+  },
+);
+
+test.each([320, 720])(
+  "the confirmation appears in view beside the action that asked for it at %ipx",
+  async (width) => {
+    resetFixtures();
+    fixture.client.listStoreActions.mockReset().mockResolvedValue({
+      registryVersion: 2,
+      actions: [
+        {
+          ...supply,
+          id: "ios.deliver",
+          platform: "ios",
+          label: "Upload to App Store Connect",
+          parameters: [
+            "submitForReview",
+            "automaticRelease",
+            "phasedRelease",
+            "uploadMetadata",
+            "uploadScreenshots",
+            "changelog",
+            "locales",
+          ],
+          requiredParameters: [],
+        },
+      ],
+    });
+    const { container, root, cleanup } = await mount(width);
+    try {
+      await act(async () =>
+        root.render(
+          <ReleaseToolsPage
+            serverId="s1"
+            cwd={`/confirm-in-view-${width}`}
+            platform="ios"
+            onBack={vi.fn()}
+          />,
+        ),
+      );
+      const run = page.getByTestId("store-publish-action-ios.deliver");
+      await expect.element(run).toBeEnabled();
+      await act(async () => run.click());
+      const warning = container.querySelector<HTMLElement>(
+        '[data-testid="store-publish-action-warning"]',
+      )!;
+      const button = container.querySelector<HTMLElement>(
+        '[data-testid="store-publish-action-ios.deliver"]',
+      )!;
+      expect(warning.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        button.getBoundingClientRect().bottom,
+      );
+      expect(warning.getBoundingClientRect().bottom).toBeLessThanOrEqual(844);
+      expect(document.activeElement?.getAttribute("data-testid")).toBe(
+        "store-publish-action-cancel",
+      );
+      expect(fixture.client.runStoreAction).not.toHaveBeenCalled();
+      expectNoOverflow(container, width);
+    } finally {
+      cleanup();
+    }
+  },
+);

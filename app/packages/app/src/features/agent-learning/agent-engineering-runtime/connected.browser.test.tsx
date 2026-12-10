@@ -331,7 +331,7 @@ it.each([
   },
 );
 it("uses the exact native Windows directory for connected reads and explicit diagnosis", async () => {
-  fixture.uiCwd = "C:/project";
+  fixture.uiCwd = "c:/project";
   fixture.agentCwd = "C:\\project";
   mount();
   await expect.element(page.getByText("Goal active · native authority")).toBeVisible();
@@ -381,9 +381,9 @@ it.each([
   },
   { reason: "empty directories", uiCwd: "", agentCwd: "", workspaceId: "workspace" },
   {
-    reason: "different path case",
+    reason: "different directory name case on Windows",
     uiCwd: "C:/project",
-    agentCwd: "c:\\project",
+    agentCwd: "C:\\Project",
     workspaceId: "workspace",
   },
 ])("rejects $reason before runtime reads", async ({ uiCwd, agentCwd, workspaceId }) => {

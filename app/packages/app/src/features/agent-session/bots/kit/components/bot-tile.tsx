@@ -1,0 +1,162 @@
+import { ChevronRight } from "lucide-react-native";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
+import { getStatusDotColor } from "@/utils/status-dot-color";
+import { botsColor } from "../tokens";
+import { BotFace } from "./bot-face";
+import { Icon } from "./icon";
+import { PressRow } from "./press-row";
+import { Text } from "./text";
+
+/** What the frame knows about one Bot that a shared list does not pass to its tiles. */
+export interface BotTileDetail {
+  /** The Bot's one status line (`DESIGN.md` §5). */
+  status?: string;
+  /** The status dot's state, drawn with `getStatusDotColor`; null draws none. */
+  bucket?: SidebarStateBucket | null;
+  /** Puts the tile in its roster menu (right click and More), which then replaces the chevron. */
+  frame?: (tile: ReactNode) => ReactNode;
+  /** What an installed extension adds under the Bot's lines, such as its badges. */
+  extra?: ReactNode;
+}
+
+/**
+ * The frame's details for a Bot, by its id (a tile's `seed`). Shared lists draw tiles with a name
+ * and a title only; inside this provider each tile also gets its status line, dot and menu.
+ */
+export const BotTileDetails = createContext<((botId: string) => BotTileDetail | undefined) | null>(
+  null,
+);
+
+/** One line of the list of Bots: a Bot's tile, or a heading the frame draws between them. */
+export type BotListEntry<Bot> =
+  | { kind: "bot"; key: string; bot: Bot }
+  | { kind: "heading"; key: string; node: ReactNode }
+  /**
+   * Bots listed together (one heading's Bots, or all of them). With `reorder`, a person can drag
+   * one among the others; it is given the group's Bot ids in their new order.
+   */
+  | { kind: "group"; key: string; bots: readonly Bot[]; reorder?: (ids: string[]) => void };
+
+/**
+ * How the frame arranges the Bots a shared list shows: it may put headings between them (the
+ * projects the Bots belong to). Without a provider the list is the Bots, one tile each.
+ */
+export const BotListArrangement = createContext<
+  (<Bot extends { id: string }>(bots: readonly Bot[]) => BotListEntry<Bot>[]) | null
+>(null);
+
+/** The lines of the list of Bots, arranged by the frame when it provides an arrangement. */
+export function useBotListEntries<Bot extends { id: string }>(
+  bots: readonly Bot[],
+): BotListEntry<Bot>[] {
+  const arrange = useContext(BotListArrangement);
+  return useMemo(
+    () =>
+      arrange ? arrange(bots) : bots.map((bot) => ({ kind: "bot" as const, key: bot.id, bot })),
+    [arrange, bots],
+  );
+}
+
+/**
+ * What starts dragging the Bot a tile shows, when the tile sits in a group a person can reorder:
+ * a long press on touch. On the web the whole row is the drag target, so a tile need not use it.
+ */
+export const BotTileDrag = createContext<(() => void) | null>(null);
+
+/**
+ * A Bot in the list of Bots: its face, its name, its status line and what it does. `menu` (the
+ * roster menu) takes the chevron's place when given.
+ */
+export function BotTile({
+  name,
+  seed,
+  title,
+  status,
+  menu,
+  onPress,
+  testID,
+}: {
+  name: string;
+  seed: string;
+  /** What the Bot does. */
+  title?: string;
+  /** The Bot's one status line (`DESIGN.md` §5). */
+  status?: string;
+  menu?: ReactNode;
+  working?: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
+  const detail = useContext(BotTileDetails)?.(seed);
+  const drag = useContext(BotTileDrag);
+  const line = status ?? detail?.status;
+  const framed = Boolean(menu || detail?.frame);
+  const tile = (
+    <View style={styles.frame}>
+      <PressRow
+        accessibilityRole="button"
+        accessibilityLabel={name}
+        onPress={onPress}
+        onLongPress={drag ?? undefined}
+        delayLongPress={220}
+        style={styles.tile}
+        testID={testID}
+      >
+        <View>
+          <BotFace seed={seed} name={name} size={44} />
+          {detail?.bucket ? (
+            <View style={styles.dot(detail.bucket)} testID={`bot-tile-dot-${seed}`} />
+          ) : null}
+        </View>
+        <View style={styles.text}>
+          <Text variant="label" numberOfLines={1}>
+            {name}
+          </Text>
+          {line ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {line}
+            </Text>
+          ) : null}
+          {title ? (
+            <Text tone="muted" numberOfLines={2}>
+              {title}
+            </Text>
+          ) : null}
+          {detail?.extra ?? null}
+        </View>
+        {framed ? null : <Icon icon={ChevronRight} size={14} color="muted-foreground" />}
+      </PressRow>
+      {menu ? <View style={styles.menu}>{menu}</View> : null}
+    </View>
+  );
+  return detail?.frame ? detail.frame(tile) : tile;
+}
+
+const styles = StyleSheet.create((theme) => ({
+  frame: { flexDirection: "row", alignItems: "center" },
+  tile: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[3],
+  },
+  text: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  menu: { paddingRight: theme.spacing[2] },
+  dot: (bucket: SidebarStateBucket) => ({
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 10,
+    height: 10,
+    borderRadius: theme.borderRadius.full,
+    borderWidth: theme.borderWidth[2],
+    borderColor: botsColor(theme, "background"),
+    backgroundColor: getStatusDotColor({ theme, bucket }) ?? "transparent",
+  }),
+}));

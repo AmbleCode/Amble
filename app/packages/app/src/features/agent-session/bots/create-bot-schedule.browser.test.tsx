@@ -113,7 +113,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function show(width: number) {
+async function show(width: number, onClose: () => void = () => undefined) {
   await page.viewport(width, 900);
   const frame = { x: 0, y: 0, width, height: 900 };
   const insets = { top: 0, left: 0, right: 0, bottom: 0 };
@@ -124,7 +124,7 @@ async function show(width: number) {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <BottomSheetModalProvider>
               <ReducedMotionConfig mode={ReduceMotion.Always} />
-              <CreateBotSheet visible onClose={() => undefined} create={create} hosts={hosts} />
+              <CreateBotSheet visible onClose={onClose} create={create} hosts={hosts} />
             </BottomSheetModalProvider>
           </GestureHandlerRootView>
         </SafeAreaFrameContext.Provider>
@@ -222,5 +222,37 @@ test.each([390, 1280])(
       runSchedule: { type: "hourly" },
     });
     await page.screenshot({ path: `${OUT}/edit-bot-schedule-${width}.png` });
+  },
+);
+
+test.each([390, 1280])(
+  "New Bot asks for a name first and grants nothing on its own at %ipx",
+  async (width) => {
+    const onClose = vi.fn();
+    await show(width, onClose);
+    const submit = page.getByTestId("bot-create-bot-submit");
+    // No name, no Bot: the hint says why and Create stays off.
+    await expect.element(submit).toBeDisabled();
+    await expect
+      .element(page.getByTestId("bot-create-bot-name-field"))
+      .toHaveTextContent("Give this bot a name to create it.");
+    await page.getByTestId("bot-create-bot-name").fill("   ");
+    await expect.element(submit).toBeDisabled();
+    // Cancel closes without creating anything.
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(create).not.toHaveBeenCalled();
+
+    await page.getByTestId("bot-create-bot-name").fill("  Researcher  ");
+    await expect.element(submit).toBeEnabled();
+    await submit.click();
+    expect(create).toHaveBeenCalledTimes(1);
+    const values = create.mock.calls[0]![0];
+    // Instructions are optional and empty; every capability starts off; no computer or Space.
+    expect(values).toEqual({
+      name: "Researcher",
+      instructions: "",
+      policy: { research: false, memory: false, connectedApps: false, learning: false },
+    });
   },
 );

@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
+import { WindowLayoutProvider } from "@/window-layout";
 import { ChatMediaViewerHost } from "./viewer";
 import { useChatMediaViewerStore } from "./store";
 
@@ -21,7 +22,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeConnectionStatus: () => "online",
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({ sessions: { "windows-host": { client: { readFile: fixture.readFile } } } }),
 }));
@@ -38,8 +40,11 @@ vi.mock("@/features/preview-lifecycle/preview-idle", () => ({
   HostPreviewIdleSettingsObserver: () => null,
   useClientPreviewInactivityRoute: () => null,
 }));
-vi.mock("@/utils/desktop-window", () => ({
+vi.mock("@/utils/desktop-window", async () => ({
+  ...(await vi.importActual("@/utils/desktop-window")),
   WindowChromeRootRegion: ({ children }: { children: ReactNode }) => children,
+  WindowChromeSafeArea: ({ children }: { children: ReactNode }) => children,
+  useHasWindowChromeObstruction: () => false,
 }));
 vi.mock("react-native-safe-area-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -120,7 +125,13 @@ async function openImage(name: string) {
     kind: "image",
     label: `${name}.png`,
   });
-  flushSync(() => root.render(<ChatMediaViewerHost />));
+  flushSync(() =>
+    root.render(
+      <WindowLayoutProvider>
+        <ChatMediaViewerHost />
+      </WindowLayoutProvider>,
+    ),
+  );
   await expect.element(page.getByTestId("chat-media-close")).toBeVisible();
   return document.querySelector('[aria-modal="true"]');
 }
@@ -141,8 +152,14 @@ for (const [mode, width, height] of [
     await expect.element(page.getByTestId("attachment-lightbox")).toBeVisible();
     expect(document.querySelector('[aria-modal="true"]')).toBe(modal);
     expect(fixture.readFile).toHaveBeenCalledWith("C:/project", `output/picker-${mode}.png`);
-    const image = document.querySelector('[data-testid="attachment-lightbox-image"] img')!;
-    await expect.poll(() => (image as HTMLImageElement).naturalWidth).toBe(390);
+    // The lightbox can be visible a frame before its image element exists.
+    await expect
+      .poll(
+        () =>
+          document.querySelector<HTMLImageElement>('[data-testid="attachment-lightbox-image"] img')
+            ?.naturalWidth,
+      )
+      .toBe(390);
     const close = page.getByTestId("attachment-lightbox-close");
     await page.getByTestId("attachment-lightbox-canvas").hover();
     await expect.element(close).toBeVisible();

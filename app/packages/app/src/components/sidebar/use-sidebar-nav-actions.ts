@@ -8,11 +8,13 @@ import {
   FolderOpen,
   Plus,
   Search,
+  Timer,
   type LucideIcon,
 } from "lucide-react-native";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AmbleBotIcon } from "@/components/icons/amble-bot-icon";
+import { usePreloadBots } from "@/components/sidebar/use-preload-bots";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { canCreateWorktreeForProjectKind } from "@/projects/host-projects";
 import { useHostFeature } from "@/runtime/host-features";
@@ -30,6 +32,7 @@ import {
   buildNewWorkspaceRoute,
   buildSchedulesRoute,
   buildSessionsRoute,
+  buildWaitingRoute,
 } from "@/utils/host-routes";
 
 export interface SidebarNavAction {
@@ -53,6 +56,7 @@ export interface SidebarNavAction {
 export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNavAction> {
   const { t } = useTranslation();
   const pathname = usePathname();
+  usePreloadBots();
 
   const activeWorkspaceSelection = useActiveWorkspaceSelection();
   const activeWorkspaceServerId = activeWorkspaceSelection?.serverId ?? null;
@@ -93,6 +97,7 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
   const openHistory = useCallback(() => router.push(buildSessionsRoute()), []);
   const openSearch = useCallback(() => setCommandCenterOpen(true), [setCommandCenterOpen]);
   const openSchedules = useCallback(() => router.push(buildSchedulesRoute()), []);
+  const openWaiting = useCallback(() => router.push(buildWaitingRoute()), []);
 
   const newWorkspaceShortcuts = useShortcutKeys(builtinSidebarNavShortcutAction("new-workspace"));
   const searchShortcuts = useShortcutKeys(builtinSidebarNavShortcutAction("search"));
@@ -180,6 +185,15 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
         testID: "sidebar-schedules",
         onPress: openSchedules,
       },
+      waiting: {
+        id: "waiting",
+        label: t(builtinSidebarNavLabelKey("waiting")),
+        icon: Timer,
+        isActive: pathname === "/waiting",
+        shortcutKeys: null,
+        testID: "sidebar-waiting",
+        onPress: openWaiting,
+      },
     }),
     [
       newWorkspaceShortcuts,
@@ -190,6 +204,7 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
       openSchedules,
       openSearch,
       openSharedApps,
+      openWaiting,
       pathname,
       searchShortcuts,
       t,

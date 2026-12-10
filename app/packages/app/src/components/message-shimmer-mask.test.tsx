@@ -14,7 +14,12 @@ vi.mock(
 
 // The native branch of the shimmer is what regressed, so the platform has to read as native
 // before `message.tsx` is imported.
-vi.mock("@/constants/platform", () => ({ isWeb: false, isNative: true }));
+vi.mock("@/constants/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/platform")>()),
+  isWeb: false,
+  isNative: true,
+  supportsMaskedEffects: true,
+}));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => compactState.compact,

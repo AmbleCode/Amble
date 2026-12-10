@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type {
   PluginDictationAudioSourceConfig,
   PluginDictationAudioSource,
-} from "@lyre/plugin/client";
+} from "@getpaseo/plugin/client";
 import type { createPluginHosts } from "../hosts";
 import { useDictationAudioSource as useRecorder } from "@/hooks/use-dictation-audio-source";
 import { createCaptureLease } from "./lease";

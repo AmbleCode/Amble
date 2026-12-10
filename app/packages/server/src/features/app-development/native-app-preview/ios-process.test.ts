@@ -92,3 +92,22 @@ describe("system iOS process owner", () => {
     await expect(waiting).rejects.toBeInstanceOf(IosProcessError);
   });
 });
+
+describe("watch-only declaration check", () => {
+  const options = { cwd: "/tmp", env: {}, signal: new AbortController().signal, timeoutMs: 1000 };
+  const read = ["-extract", "WKWatchOnly", "raw", "-o", "-", "/tmp/Probe.app/Info.plist"];
+  it("reads the built Watch app's declaration", async () => {
+    const f = owner();
+    await expect(f.owner.run("plutil", read, options)).resolves.toMatchObject({ exitCode: 0 });
+  });
+  it("refuses every other plutil call", async () => {
+    const f = owner();
+    for (const args of [
+      ["-p", read[5]!],
+      [...read, "x"],
+      [...read.slice(0, 5), "/etc/hosts"],
+    ])
+      await expect(f.owner.run("plutil", args, options)).rejects.toBeInstanceOf(IosProcessError);
+    expect(f.run).not.toHaveBeenCalled();
+  });
+});

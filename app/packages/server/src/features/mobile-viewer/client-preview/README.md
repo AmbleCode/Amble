@@ -14,6 +14,14 @@ current grant and exact runtime again. Renewal preserves the token and abort
 signal and cannot revive expired/revoked/replaced sessions. Ordinary status keeps
 its exact legacy `{active:true}` response. Status never extends inactivity.
 
+The Owner's own paired device on a route the host observed to be direct (OS IPC,
+the encrypted LAN or overlay listener, or attested local RTC) gets a 30-minute
+silence window instead of five minutes, renewed the same way. Developer, Viewer,
+app-only and team access, relayed and unattested routes are unchanged. Explicit
+close, device revocation, a changed runtime and listener withdrawal end it at
+once; a device that stops being the Owner's drops to five minutes when it renews.
+App inactivity settings are separate and still apply.
+
 Native v4 may request `includeIdleSettings: true` only after explicit capability
 advertisement (developer server info or a new enrollment). Its session-bound
 `lyre.native.idle-status` uses existing principal/runtime/frame-grant/revocation

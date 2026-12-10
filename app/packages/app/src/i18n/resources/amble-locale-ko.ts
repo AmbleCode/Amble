@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const koLocalePorted = {
   botsLearning: botsLearningResources["ko"],
   botsTeach: botsTeachResources["ko"],
   agentBrowserPreview: agentBrowserPreviewResources["ko"],
+  browserAgentAccess: browserAgentAccessResources["ko"],
   botsKnowledge: botsKnowledgeResources["ko"],
   botsSettings: botsSettingsResources["ko"],
   helpCenter: {
@@ -1796,6 +1799,7 @@ export const koLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ko,
       sort: {
         name: "이름",
         modified: "수정일",
@@ -3359,7 +3363,7 @@ export const koLocalePorted = {
     empty: "표시할 변경 사항이 없습니다",
   },
   serviceUrl: {
-    title: "서비스 URL 열기",
+    title: "링크 열기",
     message: "{{url}}을(를) 열까요?",
     inPaseo: "Amble에서",
     externalBrowser: "외부 브라우저",
@@ -3420,6 +3424,7 @@ export const koLocalePorted = {
           apple: "Apple 문서",
           spreadsheet: "스프레드시트",
           ebook: "전자책",
+          archive: "압축 파일",
           source: "소스",
         },
       },

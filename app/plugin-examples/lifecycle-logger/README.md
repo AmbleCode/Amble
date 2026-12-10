@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Lifecycle logger
 
 Registers agent, workspace, worktree, terminal, and command hooks and logs their data as JSON. It
@@ -8,15 +10,15 @@ the request unchanged. Environment values are redacted; prompts and timeline con
 Install it on a daemon where plugins are enabled:
 
 ```bash
-paseo plugin install /absolute/path/to/plugin-examples/lifecycle-logger
-paseo plugin logs lifecycle-logger
+amble plugin install /absolute/path/to/plugin-examples/lifecycle-logger
+amble plugin logs lifecycle-logger
 ```
 
 The same entries appear in the target daemon's `daemon.log`. The plugin log viewer retains a bounded
 tail; use the daemon log for longer captures. Log lines are capped at 16 KiB, so a large timeline can
 be truncated.
 
-See the [lifecycle reference](../../public-docs/plugins/reference.md#lifecycle-hooks) for callback
+See the lifecycle reference for callback
 shapes and delivery rules. The real-provider test in
 `packages/server/src/server/plugins/lifecycle.real.e2e.test.ts` runs both examples on an isolated daemon
 and saves evidence under `.dev/lifecycle-proof/`.

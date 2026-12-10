@@ -160,6 +160,7 @@ export function enqueueIntoQueue(
     urgency: input.urgency,
     held: input.held,
     state: "queued",
+    ...(input.routingEntryBlocked ? { routingEntryBlocked: true } : {}),
     ...(input.sessionMode !== undefined ? { sessionMode: input.sessionMode } : {}),
     ...(input.modeActor !== undefined ? { modeActor: { ...input.modeActor } } : {}),
     ...(input.providerSwitch !== undefined

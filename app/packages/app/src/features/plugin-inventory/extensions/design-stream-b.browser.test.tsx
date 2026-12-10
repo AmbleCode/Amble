@@ -13,6 +13,8 @@ import {
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 /**
  * Amble Design stream B: comment mode and the tweaks panel against the real sandboxed preview
  * iframe. The fixtures keep comments and design source in memory and answer the same RPCs the
@@ -295,6 +297,7 @@ async function mount(options: {
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: options.platform ?? "web" }}
           />

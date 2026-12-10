@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { inspectIosDestinations } from "./ios-destinations.js";
+import { offeredPhones } from "./ios-driver.js";
 const device = {
   identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
   name: "iPhone 16",
@@ -129,4 +130,34 @@ test("fails closed on malformed and oversized simulator metadata", () => {
       "arm64",
     ),
   ).toThrow("NATIVE_IOS_SELECTION_INVALID");
+});
+
+test("offers every phone size class before filling up with newer phones", () => {
+  const names = [
+    "iPhone-17-Pro",
+    "iPhone-17-Pro-Max",
+    "iPhone-17e",
+    "iPhone-Air",
+    "iPhone-17",
+    "iPhone-16-Pro",
+    "iPhone-16-Pro-Max",
+    "iPhone-16e",
+    "iPhone-16",
+    "iPhone-16-Plus",
+    "iPhone-SE-3rd-generation",
+    "iPhone-13-mini",
+  ];
+  const offered = offeredPhones(
+    names.map((name) => ({ deviceType: `com.apple.CoreSimulator.SimDeviceType.${name}` })),
+  ).map((item) => item.deviceType.split(".").at(-1));
+  expect(offered).toEqual([
+    "iPhone-17-Pro",
+    "iPhone-17-Pro-Max",
+    "iPhone-17e",
+    "iPhone-Air",
+    "iPhone-17",
+    "iPhone-16-Plus",
+    "iPhone-SE-3rd-generation",
+    "iPhone-13-mini",
+  ]);
 });

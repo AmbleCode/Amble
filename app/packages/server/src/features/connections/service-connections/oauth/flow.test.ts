@@ -19,6 +19,28 @@ function malformedCallbackStatus(callback: URL) {
   });
 }
 
+function callbackWithCookies(callback: URL, cookieBytes: number) {
+  return new Promise<{ status: number | undefined; body: string }>((resolve, reject) => {
+    const sent = request(
+      {
+        hostname: "127.0.0.1",
+        port: callback.port,
+        path: `${callback.pathname}${callback.search}`,
+        method: "GET",
+        headers: { host: callback.host, cookie: `synthetic=${"c".repeat(cookieBytes)}` },
+      },
+      (response) => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk: string) => (body += chunk));
+        response.on("end", () => resolve({ status: response.statusCode, body }));
+      },
+    );
+    sent.on("error", reject);
+    sent.end();
+  });
+}
+
 describe("OAuth loopback connection", () => {
   const fixture = connectionFixture();
   function setup(fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse())) {
@@ -172,6 +194,32 @@ describe("OAuth loopback connection", () => {
     expect(callback.hostname).toBe("localhost");
     await fetch(callback);
     await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("connected"));
+  });
+  it("accepts a long code with a large cookie header and refuses an unbounded one readably", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse("Mail.Read offline_access"));
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      clients: { microsoft: { clientId: "test" } },
+      isAuthorized: () => true,
+      fetchImpl,
+    });
+    const start = await service.start("outlook");
+    if (start.status !== "started") throw new Error();
+    const code = `M.${"x".repeat(6000)}`;
+    const callback = callbackFrom(start.authorizationUrl, code);
+
+    const refused = await callbackWithCookies(callback, 70 * 1024);
+    expect(refused.status).toBe(431);
+    expect(refused.body).toContain("cookies");
+    expect(refused.body).not.toContain("xxxx");
+    expect(service.status(start.attemptId).attemptStatus).toBe("pending");
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    // The refusal consumed nothing, so a reload with fewer cookies still completes.
+    expect((await callbackWithCookies(callback, 48 * 1024)).status).toBe(200);
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("connected"));
+    const init = fetchImpl.mock.calls[0]?.[1] as RequestInit;
+    expect((init.body as URLSearchParams).get("code")).toBe(code);
   });
   it("closes a listener when disposed during startup", async () => {
     const { service, fetchImpl } = setup();

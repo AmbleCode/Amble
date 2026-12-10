@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test as baseTest } from "../support/fixtures";
 import {
@@ -65,6 +66,8 @@ import {
   emitSettledAssistantImage,
   expectAssistantImageRendered,
 } from "../support/helpers/assistant-images";
+
+baseTest.use({ e2eSidebarRows: ["history"] });
 
 const IMAGE = {
   name: "message-submission.png",
@@ -1370,7 +1373,7 @@ test.describe("Agent message submission", () => {
         ).toHaveCount(0);
       });
 
-      await test.step("tapping Send still steers and takes the queued row along", async () => {
+      await test.step("tapping Send still steers without sweeping the queued row", async () => {
         const steeredPrompt = "Steer this turn with a tap.";
         await fillComposerDraft(page, steeredPrompt);
         await page.getByRole("button", { name: "Send and steer", exact: true }).click();
@@ -1379,13 +1382,13 @@ test.describe("Agent message submission", () => {
         expect(request.text).toBe(steeredPrompt);
         expect(request.activeTurnBehavior).toBe("steer");
         gate.accept(1);
-        await expect(
-          page.getByTestId("user-message").filter({ hasText: steeredPrompt }),
-        ).toHaveCount(1);
-        await expect(page.getByRole("button", { name: "Send queued message now" })).toHaveCount(0);
+        const steeredMessage = page.getByTestId("user-message").filter({ hasText: steeredPrompt });
+        await expect(steeredMessage).toHaveCount(1);
+        await expect(steeredMessage).toHaveAttribute("aria-busy", "false");
+        await expect(page.getByRole("button", { name: "Send queued message now" })).toHaveCount(1);
         await expect(
           page.getByTestId("user-message").filter({ hasText: queuedPrompt }),
-        ).toHaveCount(1);
+        ).toHaveCount(0);
       });
     } finally {
       await agent.cleanup();

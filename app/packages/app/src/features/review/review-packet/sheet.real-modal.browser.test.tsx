@@ -31,6 +31,22 @@ const io = vi.hoisted(() => ({
   ),
   release: vi.fn(async () => undefined),
 }));
+// Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
+vi.mock("@/components/ui/menu/menu-surface", () => ({
+  MenuSurface: () => null,
+  useMenuSurface: () => null,
+  isSubPageOpen: () => false,
+}));
+vi.mock("@/components/ui/menu/menu-item", () => ({
+  MenuCheckboxItem: () => null,
+  MenuHint: () => null,
+  MenuItem: () => null,
+  MenuLabel: () => null,
+  MenuPage: () => null,
+  MenuSeparator: () => null,
+  MenuTextField: () => null,
+  menuRowContentInset: () => 0,
+}));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.width < 700,

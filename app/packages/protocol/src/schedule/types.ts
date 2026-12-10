@@ -12,6 +12,18 @@ export const ScheduleCadenceSchema = z.discriminatedUnion("type", [
     type: z.literal("at"),
     at: z.iso.datetime({ offset: true }).refine((value) => Number.isFinite(Date.parse(value))),
   }),
+  /**
+   * One run when the named connection's usage window ends. The anchor is the window end last
+   * known when it was set; the host reconciles it with the live window on every tick, following a
+   * materially later end (a rollover) and an earlier revision. Negotiated by `scheduleAtReset`.
+   */
+  z.object({
+    type: z.literal("atReset"),
+    connectionId: z.string().trim().min(1),
+    anchorResetsAt: z.iso
+      .datetime({ offset: true })
+      .refine((value) => Number.isFinite(Date.parse(value))),
+  }),
   z.object({
     type: z.literal("every"),
     everyMs: z.number().int().positive(),
@@ -83,6 +95,8 @@ export const ScheduleRunSchema = z.object({
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 
 export const StoredScheduleSchema = z.object({
+  /** Optional routing sender restriction exposed on schedule details and omitted from summaries. */
+  routingEntryBlocked: z.boolean().optional(),
   id: z.string(),
   name: z.string().nullable(),
   prompt: z.string().min(1),
@@ -105,10 +119,18 @@ export type StoredSchedule = z.infer<typeof StoredScheduleSchema>;
 
 export const ScheduleSummarySchema = StoredScheduleSchema.omit({
   runs: true,
+  routingEntryBlocked: true,
+}).extend({
+  /**
+   * COMPAT(scheduleAtReset): derived, never stored. True when the last run was claimed but the
+   * host stopped before the message left, so the app offers "Not sent" with Send again.
+   */
+  lastRunInterrupted: z.boolean().optional(),
 });
 export type ScheduleSummary = z.infer<typeof ScheduleSummarySchema>;
 
 export interface CreateScheduleInput {
+  routingEntryBlocked?: boolean | undefined;
   name?: string | null;
   prompt: string;
   taskMode?: PromptTaskMode;

@@ -9,6 +9,7 @@ type LocalOwnerFeature =
   | "managed-ai"
   | "locked-host"
   | "web-access"
+  | "browser-access"
   | "computer-use"
   | "public-links"
   | "manager-lifecycle"
@@ -24,6 +25,7 @@ function unavailableError(feature: LocalOwnerFeature): Error {
       "remote-access": "PREVIEW_HOST_UNAVAILABLE",
       "locked-host": "PREVIEW_HOST_UNAVAILABLE",
       "web-access": "PREVIEW_HOST_UNAVAILABLE",
+      "browser-access": "PREVIEW_HOST_UNAVAILABLE",
       "computer-use": "PREVIEW_HOST_UNAVAILABLE",
       "public-links": "PUBLIC_LINK_UNAVAILABLE",
       "cross-host-agent": "CROSS_HOST_BRIDGE_UNAVAILABLE",

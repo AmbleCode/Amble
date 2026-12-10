@@ -16,7 +16,8 @@ import { PendingInputAnswerInPlace } from "./answer-in-place";
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
 }));
-vi.mock("@/features/account-billing/account/session", () => ({
+vi.mock("@/features/account-billing/account/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/account-billing/account/session")>()),
   getAccountBridge: () => ({ request: async () => ({ phase: "connected", userId: "account-a" }) }),
   subscribeAccountSession: () => () => {},
 }));

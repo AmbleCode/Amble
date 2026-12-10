@@ -12,6 +12,7 @@ import { getActiveTabTestId } from "../support/helpers/launcher";
 import type { Page, Locator } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { expectComposerVisible } from "../support/helpers/composer";
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { withDirectoryPlugin } from "../support/helpers/plugin-timeline";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
@@ -189,6 +190,7 @@ export default function contribute(client) {
         run: async () => {
           await page.setViewportSize({ width: 1280, height: 1000 });
           await openAgentRoute(page, agent);
+          await approveClientPluginsInUi(page, ["reply-fold-e2e"]);
           await expectComposerVisible(page);
           for (const width of [1280, 390]) {
             await page.setViewportSize({ width, height: 1000 });
@@ -702,63 +704,55 @@ test("loads complete long turns and preserves expansion while revealing older hi
   }
 });
 
-async function useThinkingDisplay(
-  page: Page,
-  autoExpandReasoning: boolean,
-  chatDisplay: ChatDisplay,
-) {
-  await page.addInitScript(
-    (settings) => {
-      localStorage.setItem(
-        "@paseo:app-settings",
-        JSON.stringify({
-          ...settings,
-          chatDisplay: sessionStorage.getItem("e2e-chat-display") ?? settings.chatDisplay,
-        }),
-      );
-    },
-    { autoExpandReasoning, chatDisplay },
-  );
-}
-
-for (const autoExpandReasoning of [false, true]) {
-  test(`reasoning follows Expand thinking (${autoExpandReasoning}) when opening its turn`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 1000 });
-    await useThinkingDisplay(page, autoExpandReasoning, "collapseToolCalls");
-    const agent = await seedMockAgentWorkspace({
-      repoPrefix: "thinking-group-",
-      title: "Thinking with tools",
-      model: "ten-second-stream",
-      initialPrompt: "Inspect the scroll container",
-    });
-    try {
-      await agent.client.waitForFinish(agent.agentId, 30_000);
-      await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
-      const reasoning = page
-        .getByText(/Need to find the scroll container, the layout effect/)
-        .filter({ visible: true })
-        .first();
-      await expectThinkingPresentation(page, autoExpandReasoning);
-      await switchToCollapsedTurns(page);
-      await expectComposerVisible(page);
-      const summary = page.getByTestId("turn-summary").last().getByRole("button");
-      await expect(summary).toBeVisible();
-      await expect(summary).not.toContainText(/thought/i);
-      await expect(reasoning).toHaveCount(0);
-      await summary.click();
-      await expect(reasoning).toHaveCount(autoExpandReasoning ? 1 : 0);
-      await expect.poll(() => groupedToolsInsideLatestTurn(page)).toEqual([]);
-      await openOneToolOutput(page);
-      await summary.click();
-      await expect(reasoning).toHaveCount(0);
-    } finally {
-      await agent.cleanup();
-    }
+test("reasoning follows Expand thinking when opening its turn", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.addInitScript(() => {
+    const initialSettings = { autoExpandReasoning: false, chatDisplay: "collapseToolCalls" };
+    localStorage.setItem(
+      "@paseo:app-settings",
+      sessionStorage.getItem("e2e-thinking-display") ?? JSON.stringify(initialSettings),
+    );
   });
-}
+  const agent = await seedMockAgentWorkspace({
+    repoPrefix: "thinking-group-",
+    title: "Thinking with tools",
+    model: "ten-second-stream",
+    initialPrompt: "Inspect the scroll container",
+  });
+  try {
+    await agent.client.waitForFinish(agent.agentId, 30_000);
+    await openAgentRoute(page, agent);
+    const reasoning = page
+      .getByText(/Need to find the scroll container, the layout effect/)
+      .filter({ visible: true })
+      .first();
+
+    for (const autoExpandReasoning of [false, true]) {
+      await test.step(`Expand thinking is ${autoExpandReasoning ? "on" : "off"}`, async () => {
+        if (autoExpandReasoning) {
+          await reloadWithThinkingDisplay(page, autoExpandReasoning, "collapseToolCalls");
+        }
+        await expectComposerVisible(page);
+        await expectThinkingPresentation(page, autoExpandReasoning);
+
+        await reloadWithThinkingDisplay(page, autoExpandReasoning, "collapseTurns");
+        await expectComposerVisible(page);
+        const summary = page.getByTestId("turn-summary").last().getByRole("button");
+        await expect(summary).toBeVisible();
+        await expect(summary).not.toContainText(/thought/i);
+        await expect(reasoning).toHaveCount(0);
+        await summary.click();
+        await expect(reasoning).toHaveCount(autoExpandReasoning ? 1 : 0);
+        await expect.poll(() => groupedToolsInsideLatestTurn(page)).toEqual([]);
+        await openOneToolOutput(page);
+        await summary.click();
+        await expect(reasoning).toHaveCount(0);
+      });
+    }
+  } finally {
+    await agent.cleanup();
+  }
+});
 
 async function openOneToolOutput(page: Page) {
   const output = page.getByText(/\[burst\] tick 1 userIsAtBottom=true/).filter({ visible: true });
@@ -808,10 +802,15 @@ async function expectThinkingPresentation(page: Page, autoExpandReasoning: boole
   }
 }
 
-async function switchToCollapsedTurns(page: Page) {
-  await page.evaluate(() => {
-    sessionStorage.setItem("e2e-chat-display", "collapseTurns");
-  });
+async function reloadWithThinkingDisplay(
+  page: Page,
+  autoExpandReasoning: boolean,
+  chatDisplay: ChatDisplay,
+) {
+  await page.evaluate(
+    (settings) => sessionStorage.setItem("e2e-thinking-display", JSON.stringify(settings)),
+    { autoExpandReasoning, chatDisplay },
+  );
   await page.reload();
 }
 

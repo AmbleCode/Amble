@@ -12,6 +12,7 @@ import {
   type CloudWorkspaceCatalog,
   type CloudWorkspaceConnection,
   type CloudWorkspaceList,
+  type CloudWorkspaceMeter,
   type CloudWorkspaceMutationResult,
   type CloudWorkspaceUsage,
   CloudWorkspaceCheckpointBindingSchema,
@@ -38,6 +39,7 @@ export interface CloudTransportOptions {
 const CLOUD_READ_ACTIONS: ReadonlySet<string> = new Set([
   "catalog",
   "list",
+  "meter",
   "environments",
   "github",
   "get",
@@ -52,6 +54,7 @@ export interface CloudResponseMap {
   "github-remove": { removed: true };
   catalog: CloudWorkspaceCatalog;
   list: CloudWorkspaceList;
+  meter: CloudWorkspaceMeter;
   environments: CloudEnvironmentList;
   "environment-save": CloudEnvironment;
   "environment-delete": CloudEnvironment;

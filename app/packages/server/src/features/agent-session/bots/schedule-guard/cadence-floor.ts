@@ -149,7 +149,8 @@ export function evaluateCadenceFloor(input: {
   ports: CadenceFloorPorts;
 }): CadenceFloorResult {
   const { cadence, floorMs } = input;
-  if (cadence.type === "at") return { status: "allowed", minGapMs: null };
+  if (cadence.type === "at" || cadence.type === "atReset")
+    return { status: "allowed", minGapMs: null };
   if (cadence.type === "every") {
     return cadence.everyMs < floorMs
       ? { status: "rejected", reason: "below-floor", minGapMs: cadence.everyMs, floorMs }

@@ -78,6 +78,9 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botsWireNames): this host understands the Bots wire names; see bots-compat-aliases.ts.
     botsWireNames: true,
     scheduleAt: session.supports?.(CLIENT_CAPS.scheduleAt) === true,
+    scheduleAtReset:
+      session.supports?.(CLIENT_CAPS.scheduleAt) === true &&
+      session.supports?.(CLIENT_CAPS.scheduleAtReset) === true,
     // COMPAT(botRunTarget): a scheduled Bot run may name this computer or Amble Cloud. A host
     // with no waker and no Cloud identity never offers the choice, so no run can be skipped by it.
     botRunTarget:

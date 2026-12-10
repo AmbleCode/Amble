@@ -4,7 +4,8 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { auditPackagedImageArtifacts } from '../app/packages/desktop/e2e/packaged-image-smoke.js';
 import { auditReleasePayload } from './audit-release-payload.mjs';
-import { verifyWindowsProductName, verifyWindowsUnsigned } from './foundation-release-helpers.mjs';
+import { verifyWindowsProductName, verifyWindowsSignature, verifyWindowsUnsigned } from './foundation-release-helpers.mjs';
+import windowsSigning from '../app/packages/desktop/scripts/windows-signing.cjs';
 import { isFoundationBuildVersion } from './bump-foundation-version.mjs';
 import {
   auditLegalResources,
@@ -23,22 +24,27 @@ export {
 // `electron-builder --config electron-builder.updates.cjs --publish never`.
 // Do not forward another --publish here: a repeated flag parses as an array, which
 // electron-builder treats as publish-on-tag and then requires GH_TOKEN.
-export const buildArguments = [
-  'run',
-  'build:desktop:win:updates',
-  '--',
-  '--win',
-  'nsis',
-  'zip',
-  '--x64',
-  '-c.forceCodeSigning=false',
-];
+const buildTargets = ['run', 'build:desktop:win:updates', '--', '--win', 'nsis', 'zip', '--x64'];
+
+// Unsigned candidates keep the exact build they have today.
+export const buildArguments = [...buildTargets, '-c.forceCodeSigning=false'];
+
+// A signed candidate requires a certificate: electron-builder fails the build
+// when forceCodeSigning is true and no usable signing configuration is present.
+export const signedBuildArguments = [...buildTargets, '-c.forceCodeSigning=true'];
+
+export function buildArgumentsFor(signing = { native: false }) {
+  return signing.native ? signedBuildArguments : buildArguments;
+}
 
 export function auditCandidate(
   stage,
   {
     audit = auditReleasePayload,
     unsigned = verifyWindowsUnsigned,
+    signed = false,
+    signature = verifyWindowsSignature,
+    signatureSubject,
     productName = verifyWindowsProductName,
     images = auditPackagedImageArtifacts,
     releaseDirectory,
@@ -88,10 +94,13 @@ export function auditCandidate(
   // Both Windows targets use the existing win.artifactName template.
   const names = [`Amble-Setup-${pkg.version}-x64.exe`, `Amble-Setup-${pkg.version}-x64.zip`];
   const executable = join(unpacked, 'Amble.exe');
-  unsigned(executable);
+  if (signed && (typeof signatureSubject !== 'string' || !signatureSubject.startsWith('CN=')))
+    throw new Error('A signed candidate requires the exact certificate subject.');
+  const verifySignature = signed ? (file) => signature(file, signatureSubject) : unsigned;
+  verifySignature(executable);
   // The installer title, shortcuts and exe properties all come from productName.
   productName(executable);
-  unsigned(join(release, names[0]));
+  verifySignature(join(release, names[0]));
   const artifacts = [...names, 'win-unpacked/Amble.exe', 'win-unpacked/resources/app.asar'].map(
     (name) => {
       const full = join(release, name);
@@ -106,7 +115,7 @@ export function auditCandidate(
     payload,
     legalFiles,
     imageArtifacts,
-    signing: 'NotSigned',
+    signing: signed ? 'Signed' : 'NotSigned',
     artifacts,
   };
 }
@@ -115,7 +124,10 @@ export function main(args) {
   return executeCandidate(parseArguments(args));
 }
 
-export function executeCandidate(options, { runBuild, audit = auditCandidate } = {}) {
+export function executeCandidate(
+  options,
+  { runBuild, audit = auditCandidate, signing = windowsSigning.resolveWindowsSigning(process.env) } = {},
+) {
   if (process.platform !== 'win32' || process.arch !== 'x64')
     throw new Error('Windows x64 host required for mandatory packaged smoke.');
   return executeDesktopCandidate(options, {
@@ -137,10 +149,11 @@ export function executeCandidate(options, { runBuild, audit = auditCandidate } =
       'bump-foundation-version.mjs',
       '../app/packages/desktop/e2e/packaged-image-smoke.js',
       '../app/packages/desktop/e2e/packaged-image-probe.cjs',
+      '../app/packages/desktop/scripts/windows-signing.cjs',
     ],
     command: 'cmd.exe',
-    args: ['/d', '/s', '/c', 'npm ' + buildArguments.join(' ')],
-    audit,
+    args: ['/d', '/s', '/c', 'npm ' + buildArgumentsFor(signing).join(' ')],
+    audit: (stage) => audit(stage, { signed: signing.native, signatureSubject: signing.subject }),
     requiredSmoke: [
       'Packaged desktop smoke passed:',
       'Packaged image smoke passed: win32/validated; text=usable; cleanup=complete',

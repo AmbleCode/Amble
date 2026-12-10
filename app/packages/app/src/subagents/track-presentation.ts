@@ -105,7 +105,12 @@ export function buildSubagentPillPresentation(
   }
   const labels = counts.map(({ bucket, count }) => statusLabel(t, bucket, count));
   return {
-    segments: counts.map(({ bucket }, index) => ({ bucket, text: labels[index] ?? "" })),
+    segments: counts.map(({ bucket, count }, index) => ({
+      bucket,
+      text: labels[index] ?? "",
+      // A full rail keeps the mark and the number: the state is already the mark's job.
+      compactText: String(count),
+    })),
     // Marks separate the segments on screen; a screen reader needs the pause spelled out.
     accessibilityLabel: labels.join(", "),
   };

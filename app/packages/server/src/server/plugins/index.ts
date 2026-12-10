@@ -396,6 +396,11 @@ export class PluginService {
     return this.usageSources.subscribe(listener);
   }
 
+  /** Read-only: the usage windows already held for an agent's account; never fetches. */
+  cachedAgentUsageWindows(agentId: string) {
+    return this.usageSources.cachedAgentWindows(agentId);
+  }
+
   /** Merges usage an agent observed into its account's report; see UsageSourceRegistry. */
   observeUsage(agentId: string, observation: UsageObservation): void {
     void this.usageSources.observeUsage(agentId, observation).catch((error) => {
@@ -561,6 +566,7 @@ export class PluginService {
           path: source.path,
           enabled,
           status: resolvePluginStatus({ enabled, running: running.has(id) }),
+          trusted: source.trusted || undefined,
         };
         if (kinds.length) item.kinds = kinds;
         if (agentToolCount) item.agentToolCount = agentToolCount;
@@ -599,8 +605,22 @@ export class PluginService {
     return this.runtime.getLogs(pluginId);
   }
 
-  catalog(): ReturnType<PluginRuntime["catalog"]> {
-    return this.runtime.catalog();
+  catalog(): Array<ReturnType<PluginRuntime["catalog"]>[number] & { ambleOwned?: boolean }> {
+    return this.runtime
+      .catalog()
+      .map((plugin) =>
+        this.isAmbleOwned(plugin.id) ? Object.assign({}, plugin, { ambleOwned: true }) : plugin,
+      );
+  }
+
+  /** Built in, shipped with the app, or installed by Amble's own add-on download. */
+  private isAmbleOwned(pluginId: string): boolean {
+    if (this.builtinPluginIds.has(pluginId)) return true;
+    const source = this.configStore.get().plugins?.[pluginId];
+    if (!source) return false;
+    const home = this.dependencies.home;
+    if (home && releaseInstallVersion(source.path, home, pluginId) !== null) return true;
+    return this.bundledAddonCopy(pluginId, source.path) !== null;
   }
 
   getAgentTools(): ReturnType<PluginRuntime["getAgentTools"]> {
@@ -902,6 +922,82 @@ export class PluginService {
       }
       return results;
     });
+  }
+
+  /**
+   * The owner's per-plugin "trusted" choice: a trusted registry plugin applies its reviewed update
+   * pin by itself. Only the owner sets this; it never selects a version, it only skips the wait
+   * for a person to press apply on a pin Amble has already reviewed.
+   */
+  async setPluginTrusted(pluginId: string, trusted: boolean): Promise<PluginListItem> {
+    await this.patchSource(pluginId, (source) => {
+      const { trusted: _previous, ...rest } = source;
+      return trusted ? { ...rest, trusted: true } : rest;
+    });
+    this.heldAutoUpdates.delete(pluginId);
+    this.notify(pluginId);
+    return this.requireItem(pluginId);
+  }
+
+  /**
+   * Applies reviewed registry pins for trusted plugins through the same preview and apply path a
+   * person uses: the proposal carries the expected installed identity and the catalog's integrity
+   * hash, the acquired artifact is compared against it, requirements and validation run before
+   * activation, and a failed activation restores the previous version. A target that failed once
+   * stays held until the pin moves again, so a bad release is not retried on every check. Plugins
+   * installed from an explicit source, local directories and disabled plugins are never touched.
+   */
+  async applyTrustedUpdates(): Promise<PluginUpdateResult[]> {
+    const sources = this.configStore.get().plugins ?? {};
+    const trustedIds = Object.entries(sources)
+      .filter(([, source]) => source.trusted === true && source.enabled !== false)
+      .map(([id]) => id)
+      .sort();
+    const proposals: PluginUpdateProposal[] = [];
+    for (const id of trustedIds) {
+      const proposal = await this.pendingTrustedProposal(id);
+      if (proposal) proposals.push(proposal);
+    }
+    if (proposals.length === 0) return [];
+    const results = await this.applyUpdates(proposals);
+    for (const result of results) {
+      const proposal = proposals.find((candidate) => candidate.id === result.id);
+      if (proposal) this.recordTrustedUpdate(result, proposal);
+    }
+    return results;
+  }
+
+  /** The reviewed registry pin waiting for this plugin, unless it already failed to apply. */
+  private async pendingTrustedProposal(pluginId: string): Promise<PluginUpdateProposal | null> {
+    const [preview] = await this.previewUpdates({ pluginId });
+    if (preview?.outcome !== "update" || !preview.proposal) return null;
+    const identity = preview.proposal.expected.identity;
+    if (identity.kind === "directory" || !identity.registry) return null;
+    const held = this.heldAutoUpdates.get(pluginId) === JSON.stringify(preview.proposal.target);
+    return held ? null : preview.proposal;
+  }
+
+  private recordTrustedUpdate(result: PluginUpdateResult, proposal: PluginUpdateProposal): void {
+    const { target } = proposal;
+    if (result.outcome !== "updated") {
+      this.heldAutoUpdates.set(result.id, JSON.stringify(target));
+      this.logger.warn(
+        { code: "PLUGIN_AUTO_UPDATE_HELD", pluginId: result.id, error: result.error },
+        "A trusted plugin update did not apply; the previous version stays until the pin changes",
+      );
+      return;
+    }
+    this.heldAutoUpdates.delete(result.id);
+    this.logger.info(
+      {
+        code: "PLUGIN_AUTO_UPDATED",
+        pluginId: result.id,
+        from: proposal.expected.revision,
+        to: target.kind === "npm" ? target.version : target.commit,
+        trusted: true,
+      },
+      "Amble updated a trusted plugin to its reviewed version",
+    );
   }
 
   async reloadPlugin(pluginId: string): Promise<PluginListItem> {
@@ -1410,6 +1506,9 @@ export class PluginService {
     });
   }
 
+  /** Reviewed targets that failed to apply automatically, by plugin, until the pin moves. */
+  private readonly heldAutoUpdates = new Map<string, string>();
+
   private async updateSource(proposal: PluginUpdateProposal): Promise<PluginUpdateResult> {
     const pluginId = proposal.id;
     const managedSources = this.requireManagedSources();
@@ -1430,42 +1529,37 @@ export class PluginService {
     const current = this.requireSource(pluginId);
     const isRunning = this.runtime.catalog().some((plugin) => plugin.id === pluginId);
     const shouldActivate = current.enabled !== false;
-    if (shouldActivate) {
-      await this.restart(async () => {
-        if (isRunning) await this.stopPlugin(pluginId);
+    await this.restart(async () => {
+      if (shouldActivate && isRunning) await this.stopPlugin(pluginId);
+      try {
+        if (shouldActivate) await this.startExplicit(pluginId, candidate.directory);
+        if (!this.configStore.get().plugins?.[pluginId])
+          throw new Error(`Plugin is no longer configured: ${pluginId}`);
+        await this.patchSource(pluginId, (currentSource) => ({
+          ...currentSource,
+          path: candidate.directory,
+        }));
+      } catch (error) {
         try {
-          await this.startExplicit(pluginId, candidate.directory);
-        } catch (error) {
-          let recoveryError: unknown;
+          if (shouldActivate) await this.stopPlugin(pluginId);
           try {
             this.errors.delete(pluginId);
             if (isRunning && this.canPublish(pluginId))
               await this.startExplicit(pluginId, source.path);
-          } catch (restoreError) {
-            recoveryError = restoreError;
           } finally {
             await managedSources.discard(candidate);
-            this.notify(pluginId);
           }
-          if (recoveryError)
-            throw new Error(
-              `Update failed: ${error instanceof Error ? error.message : String(error)}; restoring previous plugin also failed: ${recoveryError instanceof Error ? recoveryError.message : String(recoveryError)}`,
-              { cause: error },
-            );
-          throw error;
+        } catch (recoveryError) {
+          throw new Error(
+            `Update failed: ${error instanceof Error ? error.message : String(error)}; restoring previous plugin also failed: ${recoveryError instanceof Error ? recoveryError.message : String(recoveryError)}`,
+            { cause: recoveryError },
+          );
+        } finally {
+          this.notify(pluginId);
         }
-      });
-    }
-    const activatedSource = this.configStore.get().plugins?.[pluginId];
-    if (!activatedSource) {
-      await this.stopPlugin(pluginId);
-      await managedSources.discard(candidate);
-      throw new Error(`Plugin is no longer configured: ${pluginId}`);
-    }
-    await this.patchSource(pluginId, (currentSource) => ({
-      ...currentSource,
-      path: candidate.directory,
-    }));
+        throw error;
+      }
+    });
     this.errors.delete(pluginId);
     this.notify(pluginId);
     let warning: string | undefined;

@@ -24,6 +24,25 @@ export interface ReadConnectionInput {
 /** A pasted access token has no refresh path; providers usually issue one hour. */
 const PASTED_TOKEN_TTL_MS = 55 * 60 * 1000;
 
+/**
+ * Values people paste in place of a token: an application (client) or tenant ID,
+ * a Google client ID or secret, a refresh token or sign-in code, an email address
+ * or a link. Access token formats vary, so nothing is required of a real one.
+ */
+const NOT_ACCESS_TOKEN_PATTERNS: readonly RegExp[] = [
+  /^\{?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}?$/i,
+  /\.apps\.googleusercontent\.com$/i,
+  /^GOCSPX-/,
+  /^[14]\/\/?/,
+  /^[^@/]+@[^@/]+\.[a-z]{2,}$/i,
+  /:\/\//,
+];
+
+function isObviouslyNotAccessToken(value: string): boolean {
+  const unquoted = value.replace(/^["']+|["',;]+$/g, "");
+  return NOT_ACCESS_TOKEN_PATTERNS.some((pattern) => pattern.test(unquoted));
+}
+
 export interface CreateServiceConnectionsOptions {
   paseoHome: string;
   isAuthorized: () => boolean;
@@ -60,6 +79,8 @@ export function createServiceConnectionsService(options: CreateServiceConnection
       displayName: service.displayName,
       category: service.category,
       authKind: "oauth" as const,
+      // The same lookup `read` uses, so the sheet cannot disagree with the read tool.
+      contentReadable: findContentAdapter(providerId) !== null,
     };
     try {
       const credential = store.read(providerId);
@@ -190,7 +211,7 @@ export function createServiceConnectionsService(options: CreateServiceConnection
         };
       }
       const accessToken = input.accessToken.trim();
-      if (!/^[\x21-\x7e]+$/.test(accessToken)) {
+      if (!/^[\x21-\x7e]+$/.test(accessToken) || isObviouslyNotAccessToken(accessToken)) {
         return {
           status: "error",
           code: "invalid_token",

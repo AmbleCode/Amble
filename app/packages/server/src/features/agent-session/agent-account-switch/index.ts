@@ -3,7 +3,9 @@ export {
   turnFailureText,
   type AccountSwitchHost,
   type AccountSwitchProviderDefinition,
+  type PersonSwitchOptions,
 } from "./coordinator.js";
+export { SYSTEM_ERROR_PREFIX } from "./interrupted-turn.js";
 export {
   promptBlocks,
   promptHasImages,

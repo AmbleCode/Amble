@@ -117,7 +117,8 @@ vi.mock("react-native-svg", async () => {
     return [name, Component];
   });
   const components = Object.fromEntries(entries);
-  return { ...components, default: components.Svg };
+  const original = await vi.importActual<typeof import("react-native-svg")>("react-native-svg");
+  return { ...original, ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -164,4 +165,5 @@ vi.mock("react-i18next", async (importOriginal) => ({
         ? "Close"
         : key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name]),
   }),
+  initReactI18next: { type: "3rdParty", init: () => undefined },
 }));

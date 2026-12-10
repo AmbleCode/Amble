@@ -993,3 +993,34 @@ describe("createWindowsInputSink", () => {
     sink.endSession?.("s1");
   });
 });
+
+describe("protected window notices from the helper", () => {
+  test("reach only the session that pressed, and leave control in place", async () => {
+    let onData!: (chunk: unknown) => void;
+    const child = fakeHelper(() => {});
+    child.stdout = { on: (_event, listener) => (onData = listener) };
+    const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+    const first = vi.fn();
+    const second = vi.fn();
+    const unavailable = vi.fn();
+    const screenBounds = { x: 0, y: 0, width: 100, height: 100 };
+    await sink.startSession!("one", {
+      screenBounds,
+      onProtected: first,
+      onUnavailable: unavailable,
+    });
+    await sink.startSession!("two", { screenBounds, onProtected: second });
+    onData("blocked one\r\n");
+    onData("clear ");
+    onData("one\n");
+    expect(first.mock.calls).toEqual([[true], [false]]);
+    expect(second).not.toHaveBeenCalled();
+    expect(unavailable).not.toHaveBeenCalled();
+    expect(sink.applyInput("one", { kind: "key", key: "a", down: true })).toEqual({
+      status: "accepted",
+    });
+    sink.endSession!("one");
+    onData("blocked one\n");
+    expect(first).toHaveBeenCalledTimes(2);
+  });
+});

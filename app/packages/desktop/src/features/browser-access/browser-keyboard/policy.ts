@@ -5,6 +5,7 @@ export interface BrowserShortcutPrefix {
   codeFallback?: true;
   control: boolean;
   editable?: false;
+  holdRelease?: true;
   key?: string;
   meta: boolean;
   repeat?: false;
@@ -24,6 +25,7 @@ export interface BrowserShortcutInput {
   control: boolean;
   key: string;
   meta: boolean;
+  phase?: "up";
   repeat: boolean;
   shift: boolean;
 }
@@ -51,6 +53,7 @@ function hasValidOptionalPrefixFields(value: Record<string, unknown>): boolean {
     (value.shiftedKey === undefined || typeof value.shiftedKey === "string") &&
     (value.codeFallback === undefined || value.codeFallback === true) &&
     (value.editable === undefined || value.editable === false) &&
+    (value.holdRelease === undefined || value.holdRelease === true) &&
     (value.repeat === undefined || value.repeat === false)
   );
 }
@@ -76,6 +79,7 @@ function parsePrefix(value: unknown): BrowserShortcutPrefix | null {
     ...(value.codeFallback === true ? { codeFallback: true } : {}),
     control: value.control,
     ...(value.editable === false ? { editable: false } : {}),
+    ...(value.holdRelease === true ? { holdRelease: true } : {}),
     ...(typeof value.key === "string" ? { key: value.key.toLowerCase() } : {}),
     meta: value.meta,
     ...(value.repeat === false ? { repeat: false } : {}),
@@ -120,7 +124,8 @@ export function parseBrowserShortcutInput(value: unknown): BrowserShortcutInput 
     typeof value.alt !== "boolean" ||
     typeof value.control !== "boolean" ||
     typeof value.meta !== "boolean" ||
-    typeof value.shift !== "boolean"
+    typeof value.shift !== "boolean" ||
+    (value.phase !== undefined && value.phase !== "down" && value.phase !== "up")
   ) {
     return null;
   }
@@ -131,6 +136,7 @@ export function parseBrowserShortcutInput(value: unknown): BrowserShortcutInput 
     control: value.control,
     key: value.key,
     meta: value.meta,
+    ...(value.phase === "up" ? { phase: "up" as const } : {}),
     repeat: value.repeat === true,
     shift: value.shift,
   };

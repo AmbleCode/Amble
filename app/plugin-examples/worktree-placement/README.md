@@ -9,7 +9,7 @@ For `/home/me/src/paseo` on branch `feature/x`, the new worktree is
 Install on a host whose daemon package (`@getpaseo/server`) is 0.14.0-beta.1 or newer, with plugins enabled:
 
 ```bash
-paseo plugin install /absolute/path/to/plugin-examples/worktree-placement
+amble plugin install /absolute/path/to/plugin-examples/worktree-placement
 ```
 
 The plugin is one file, `index.server.ts`:
@@ -34,5 +34,5 @@ and removes the worktree through the normal workspace workflow. Restoring uses t
 path without running the hook. Git can choose a unique branch name after this hook runs;
 the path retains the branch name received by the hook.
 
-See [worktree.create.before](../../public-docs/plugins/hooks.md#worktreecreatebefore)
+See worktree.create.before
 for the request fields and validation rules.

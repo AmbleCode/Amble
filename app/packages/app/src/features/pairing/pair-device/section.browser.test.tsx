@@ -1,3 +1,4 @@
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { requestAddDevice } from "./add-device-request";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -142,9 +143,10 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
   getClientPreviewBridge: () => fixture.preview,
   clientPreviewInvitationLink: vi.fn(),
 }));
-vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/components/adaptive-modal-sheet")>()),
-  AdaptiveModalSheet: ({
+// Spy mode loads the module graph before applying the frame substitute.
+vi.mock("@/components/adaptive-modal-sheet", { spy: true });
+vi.mocked(AdaptiveModalSheet).mockImplementation(
+  ({
     visible,
     children,
     footer,
@@ -155,7 +157,7 @@ vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
         {footer}
       </div>
     ) : null,
-}));
+);
 vi.mock("./connection-settings", () => ({ ConnectionSettingsPanel: () => null }));
 vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/remote-routes/remote-access/client")>()),

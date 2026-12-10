@@ -49,14 +49,7 @@ export function hostedHtmlPolicy(
     throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   for (const policy of policies) {
     const ancestors = directives(policy).get("frame-ancestors");
-    if (
-      ancestors &&
-      ((!ancestors.includes("'self'") && !ancestors.includes("*")) ||
-        (!ancestors.includes("https://app.amblecode.com") &&
-          !ancestors.includes("https://app.lyrestudio.net") &&
-          !ancestors.includes("*")))
-    )
-      throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
+    if (ancestors && !allowsAppEmbedding(ancestors)) throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   }
   const nonces = policies.flatMap((value) =>
     (scriptSource(value) ?? [])
@@ -69,6 +62,22 @@ export function hostedHtmlPolicy(
   if (!policies.every((policy) => allowsRuntime(scriptSource(policy), nonce)))
     throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   return { ...(nonce ? { nonce } : {}), csp: policies };
+}
+
+/** The only hosts whose embedding policy this app can satisfy. */
+const APP_FRAME_ANCESTOR_ORIGINS: ReadonlySet<string> = new Set([
+  "https://app.amblecode.com",
+  "https://app.lyrestudio.net",
+]);
+/**
+ * A policy may be embedded when it names `'self'` (or any host) and one of this app's origins
+ * (or any host). Origins are compared as whole entries, so a look-alike host is not enough.
+ */
+function allowsAppEmbedding(sources: readonly string[]): boolean {
+  if (sources.includes("*")) return true;
+  return (
+    sources.includes("'self'") && sources.some((source) => APP_FRAME_ANCESTOR_ORIGINS.has(source))
+  );
 }
 
 function escapeJson(value: unknown): string {

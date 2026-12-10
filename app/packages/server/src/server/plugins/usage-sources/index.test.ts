@@ -2,13 +2,20 @@
 import { expect, test } from "vitest";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 import { UsageSourceRegistry } from "./index.js";
+import {
+  CLAUDE_ISOLATING_FLAGS as SERVER_CLAUDE_ISOLATING_FLAGS,
+  CODEX_ISOLATING_FLAGS as SERVER_CODEX_ISOLATING_FLAGS,
+  selectProviderUsageEnv,
+} from "./provider-env.js";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  CLAUDE_ISOLATING_FLAGS as PLUGIN_CLAUDE_ISOLATING_FLAGS,
   discover as discoverClaude,
   fetchUsage as fetchClaudeUsage,
 } from "../../../../../../plugins/claude-usage-source/server/usage.js";
+import { CODEX_ISOLATING_FLAGS as PLUGIN_CODEX_ISOLATING_FLAGS } from "../../../../../../plugins/codex-usage-source/server/usage.js";
 import { inputSchema as claudeInputSchema } from "../../../../../../plugins/claude-usage-source/shared/input.js";
 import {
   discover as discoverCursor,
@@ -1727,6 +1734,26 @@ test("#3589: configured provider discovery strips secret and arbitrary env vars 
       },
       {
         provider: "claude",
+        label: "Claude (chrome)",
+        env: {
+          HOME: "/home/alice",
+          CLAUDE_CONFIG_DIR: "/claude-chrome",
+        },
+        configuredEnvKeys: ["CLAUDE_CONFIG_DIR"],
+        launch: { command: "claude", args: ["--chrome"] },
+      },
+      {
+        provider: "claude",
+        label: "Claude (settings flag)",
+        env: {
+          HOME: "/home/alice",
+          CLAUDE_CONFIG_DIR: "/claude-settings",
+        },
+        configuredEnvKeys: ["CLAUDE_CONFIG_DIR"],
+        launch: { command: "claude", args: ["--settings", "/tmp/work.json"] },
+      },
+      {
+        provider: "claude",
         label: "Claude (wrapper)",
         env: {
           HOME: "/home/alice",
@@ -1787,6 +1814,26 @@ test("#3589: configured provider discovery strips secret and arbitrary env vars 
       },
       {
         provider: "codex",
+        label: "Codex (search)",
+        env: {
+          HOME: "/home/alice",
+          CODEX_HOME: "/codex-search",
+        },
+        configuredEnvKeys: ["CODEX_HOME"],
+        launch: { command: "codex", args: ["--search"] },
+      },
+      {
+        provider: "codex",
+        label: "Codex (profile flag)",
+        env: {
+          HOME: "/home/alice",
+          CODEX_HOME: "/codex-profile",
+        },
+        configuredEnvKeys: ["CODEX_HOME"],
+        launch: { command: "codex", args: ["--profile", "work"] },
+      },
+      {
+        provider: "codex",
         label: "Codex (wrapper)",
         env: {
           HOME: "/home/alice",
@@ -1838,6 +1885,20 @@ test("#3589: configured provider discovery strips secret and arbitrary env vars 
       env: {
         HOME: "/home/alice",
         CODEX_HOME: "/codex-work",
+      },
+    },
+    {
+      source: "claude",
+      env: {
+        HOME: "/home/alice",
+        CLAUDE_CONFIG_DIR: "/claude-chrome",
+      },
+    },
+    {
+      source: "codex",
+      env: {
+        HOME: "/home/alice",
+        CODEX_HOME: "/codex-search",
       },
     },
   ]);
@@ -2496,4 +2557,68 @@ test("a manual result survives agents joining and leaving the account", async ()
   agents.delete("a");
   expect((await registry.listReports())[0]?.report.status).toBe("available");
   expect(fetches).toBe(1);
+});
+
+test("#11529: selectProviderUsageEnv keeps stock binaries with harmless flags and isolates wrapper or account-switching flags", () => {
+  const claudeEnv = { HOME: "/home/alice", CLAUDE_CONFIG_DIR: "/claude-work" };
+  for (const launch of [
+    { command: "claude", args: ["--chrome"] },
+    { command: "C:\\Users\\alice\\.local\\bin\\claude.exe", args: ["--chrome", "-p", "-c"] },
+  ]) {
+    expect(selectProviderUsageEnv({ provider: "claude", env: claudeEnv, launch })).toEqual(
+      claudeEnv,
+    );
+  }
+  for (const launch of [
+    { command: "/home/alice/.local/bin/claude-worker-sdk", args: [] },
+    { command: "claude", args: ["--settings", "/tmp/alt.json"] },
+    { command: "claude", args: ["--settings=/tmp/alt.json"] },
+    { command: "claude", args: ["--setting-sources", "project,local"] },
+    { command: "claude", args: ["--bare"] },
+  ]) {
+    expect(selectProviderUsageEnv({ provider: "claude", env: claudeEnv, launch })).toBeNull();
+  }
+
+  const codexEnv = { HOME: "/home/alice", CODEX_HOME: "/codex-work" };
+  for (const launch of [
+    { command: "codex", args: ["--search"] },
+    { command: "codex.exe", args: ["--no-alt-screen", "-C", "/tmp/work"] },
+  ]) {
+    expect(selectProviderUsageEnv({ provider: "codex", env: codexEnv, launch })).toEqual(codexEnv);
+  }
+  for (const launch of [
+    { command: "/usr/local/bin/codex-proxy-wrapper", args: [] },
+    { command: "codex", args: ["-c", "model_provider=azure"] },
+    { command: "codex", args: ["--config=profile=work"] },
+    { command: "codex", args: ["-p", "work"] },
+    { command: "codex", args: ["--profile", "work"] },
+    { command: "codex", args: ["--oss"] },
+    { command: "codex", args: ["--local-provider", "ollama"] },
+    { command: "codex", args: ["--remote", "ws://127.0.0.1:9000"] },
+    { command: "codex", args: ["--remote-auth-token-env", "TOK"] },
+    { command: "codex", args: ["--startup-sign-out"] },
+  ]) {
+    expect(selectProviderUsageEnv({ provider: "codex", env: codexEnv, launch })).toBeNull();
+  }
+
+  expect(SERVER_CLAUDE_ISOLATING_FLAGS).toEqual(PLUGIN_CLAUDE_ISOLATING_FLAGS);
+  expect(SERVER_CODEX_ISOLATING_FLAGS).toEqual(PLUGIN_CODEX_ISOLATING_FLAGS);
+});
+
+test("an agent's cached windows are read without discovering or fetching", async () => {
+  const { registry, fetched } = observedUsageRegistry(() => 1_000);
+  expect(await registry.cachedAgentWindows("working")).toEqual([]);
+  expect(await registry.cachedAgentWindows("gone")).toEqual([]);
+  expect(fetched).toEqual([]);
+
+  await registry.listReports({ agentId: "working" });
+  expect(fetched).toEqual(["work"]);
+  expect((await registry.cachedAgentWindows("working")).map((window) => window.id)).toEqual([
+    "five_hour",
+    "weekly",
+    "weekly_model_fable",
+  ]);
+  // Another agent's account is not borrowed.
+  expect(await registry.cachedAgentWindows("codex-agent")).toEqual([]);
+  expect(fetched).toEqual(["work"]);
 });

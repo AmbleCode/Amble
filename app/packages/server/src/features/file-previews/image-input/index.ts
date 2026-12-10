@@ -5,6 +5,7 @@ export {
   type ImageInputLease,
   type ImageInputStagingOwner,
 } from "./input-staging.js";
+export { createHostImageInputStaging } from "./host-staging.js";
 export {
   HostImageValidator,
   hasPromptImages,

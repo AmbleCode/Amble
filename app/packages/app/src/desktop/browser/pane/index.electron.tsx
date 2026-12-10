@@ -15,7 +15,11 @@ import {
 } from "@/features/app-development/app-preview";
 import type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import { renderSplitDisplayFrame } from "./split-display-frame";
+import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
+import { useDeviceEmulation } from "./use-device-emulation";
 import { useDisplayFeature } from "./use-display-feature";
+import { usePreviewSizeMemory } from "./use-preview-size-memory";
+import type { PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import {
   PREVIEW_TOOLBAR_CONTROL_HEIGHT,
@@ -714,11 +718,15 @@ function useDeviceSizeDimensions({
   viewport,
   selectedId,
   onSelect,
+  rememberedPresetId,
+  onSelectCustom,
 }: {
   browserId: string;
   viewport: BrowserViewport;
   selectedId: DeviceSizeId | null;
   onSelect(id: string): void;
+  rememberedPresetId?: string | null;
+  onSelectCustom?(): void;
 }) {
   const { t } = useTranslation();
   const responsiveLabel = t(RESPONSIVE_DEVICE_LABEL_KEY);
@@ -735,6 +743,8 @@ function useDeviceSizeDimensions({
     presets,
     selectedId,
     onSelectPreset: onSelect,
+    rememberedPresetId,
+    onSelectCustom,
   });
 }
 
@@ -826,6 +836,8 @@ interface BrowserPaneChromeProps {
   selectedDeviceSizeId: DeviceSizeId | null;
   handleSelectDeviceSize: (id: string) => void;
   handleViewportChange: (viewport: BrowserViewport) => void;
+  rememberedPresetId?: string | null;
+  handleSelectCustomSize?: () => void;
   baseIconButtonStyle: ComponentProps<typeof ToolbarButton>["style"];
   backIconButtonStyle: ComponentProps<typeof ToolbarButton>["style"];
   forwardIconButtonStyle: ComponentProps<typeof ToolbarButton>["style"];
@@ -896,6 +908,8 @@ function PreviewNavigationHeader({
   selectedDeviceSizeId,
   handleSelectDeviceSize,
   handleViewportChange,
+  rememberedPresetId,
+  handleSelectCustomSize,
   handleBack,
   handleForward,
   backIconButtonStyle,
@@ -907,6 +921,8 @@ function PreviewNavigationHeader({
   selectedDeviceSizeId: DeviceSizeId | null;
   handleSelectDeviceSize: (id: string) => void;
   handleViewportChange: (viewport: BrowserViewport) => void;
+  rememberedPresetId?: string | null;
+  handleSelectCustomSize?: () => void;
   handleBack: () => void;
   handleForward: () => void;
   backIconButtonStyle: BrowserPaneChromeProps["backIconButtonStyle"];
@@ -917,6 +933,8 @@ function PreviewNavigationHeader({
     viewport,
     selectedId: selectedDeviceSizeId,
     onSelect: handleSelectDeviceSize,
+    rememberedPresetId,
+    onSelectCustom: handleSelectCustomSize,
   });
   return (
     <PreviewToolbarRow style={styles.chromeRow} testID="desktop-preview-navigation-header">
@@ -945,6 +963,8 @@ export function BrowserPaneChrome({
   selectedDeviceSizeId,
   handleSelectDeviceSize,
   handleViewportChange,
+  rememberedPresetId,
+  handleSelectCustomSize,
   baseIconButtonStyle,
   backIconButtonStyle,
   forwardIconButtonStyle,
@@ -985,6 +1005,8 @@ export function BrowserPaneChrome({
     viewport,
     selectedId: selectedDeviceSizeId,
     onSelect: handleSelectDeviceSize,
+    rememberedPresetId,
+    onSelectCustom: handleSelectCustomSize,
   });
   return (
     <>
@@ -1293,6 +1315,7 @@ export function BrowserPane({
   expanded = false,
   toolbarActions,
   renderAppControls,
+  previewSize,
 }: {
   browserId: string;
   serverId: string;
@@ -1305,6 +1328,8 @@ export function BrowserPane({
   expanded?: boolean;
   toolbarActions?: ReactNode;
   renderAppControls?: RenderBrowserAppControls;
+  /** Set for App Previews, whose chosen size is saved for the workspace. */
+  previewSize?: PreviewSizeScope;
 }) {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
@@ -1316,6 +1341,7 @@ export function BrowserPane({
   const { closeControls } = useStudioExpansion();
   const updateBrowser = useBrowserStore((state) => state.updateBrowser);
   const setBrowserViewport = useBrowserStore((state) => state.setBrowserViewport);
+  const setBrowserDevice = useBrowserStore((state) => state.setBrowserDevice);
   const setBrowserRoutingMode = useBrowserStore((state) => state.setBrowserRoutingMode);
   // Amble: private previews, named profiles and the app-only viewer keep their own session on
   // this computer, so they are never routed through the workspace computer.
@@ -1846,6 +1872,14 @@ export function BrowserPane({
     viewport: browserViewport.mode === "fixed" ? browserViewport : null,
     guestReadyRevision,
     enabled: isPresented,
+  });
+  useDeviceEmulation({
+    browserId,
+    deviceId: browser?.deviceEmulationId ?? null,
+    viewport: contentBrowserViewport.mode === "fixed" ? contentBrowserViewport : null,
+    guestReadyRevision,
+    enabled: isPresented,
+    foldActive: foldLayout !== null,
   });
 
   const navigate = useCallback(
@@ -2471,25 +2505,39 @@ export function BrowserPane({
     ],
     [browser?.canGoForward],
   );
+  const { rememberedPresetId, rememberSize, handleSelectCustomSize } = usePreviewSizeMemory({
+    browserId,
+    scope: previewSize,
+  });
   const handleViewportChange = useCallback(
-    (viewport: BrowserViewport) => setBrowserViewport(browserId, viewport),
-    [browserId, setBrowserViewport],
+    (viewport: BrowserViewport) => {
+      setBrowserViewport(browserId, viewport);
+      rememberSize(viewport);
+    },
+    [browserId, setBrowserViewport, rememberSize],
   );
   const isResponsiveDevice = browserViewport.mode === "responsive";
 
   const handleSelectDeviceSize = useCallback(
     (deviceSizeId: string) => {
+      // A named phone or tablet also emulates pixel ratio, touch and user agent.
+      const device = findBrowserDevicePreset(deviceSizeId);
+      if (device) {
+        setBrowserDevice(browserId, device);
+        rememberSize(createFixedBrowserViewport(device.width, device.height), device.id);
+        return;
+      }
       const preset =
         DEVICE_SIZE_PRESETS.find((candidate) => candidate.id === deviceSizeId) ??
         DEVICE_SIZE_PRESETS[0];
-      setBrowserViewport(
-        browserId,
+      const viewport =
         preset.width === null || preset.height === null
           ? RESPONSIVE_BROWSER_VIEWPORT
-          : createFixedBrowserViewport(preset.width, preset.height),
-      );
+          : createFixedBrowserViewport(preset.width, preset.height);
+      setBrowserViewport(browserId, viewport);
+      rememberSize(viewport, preset.id);
     },
-    [browserId, setBrowserViewport],
+    [browserId, setBrowserDevice, setBrowserViewport, rememberSize],
   );
 
   const webviewHostStyle = useMemo<CSSProperties>(
@@ -2549,6 +2597,8 @@ export function BrowserPane({
         selectedDeviceSizeId={selectedDeviceSizeId}
         handleSelectDeviceSize={handleSelectDeviceSize}
         handleViewportChange={handleViewportChange}
+        rememberedPresetId={rememberedPresetId}
+        handleSelectCustomSize={handleSelectCustomSize}
         handleBack={handleBack}
         handleForward={handleForward}
         backIconButtonStyle={backIconButtonStyle}
@@ -2562,6 +2612,8 @@ export function BrowserPane({
       selectedDeviceSizeId,
       handleSelectDeviceSize,
       handleViewportChange,
+      rememberedPresetId,
+      handleSelectCustomSize,
       handleBack,
       handleForward,
       backIconButtonStyle,
@@ -2631,6 +2683,8 @@ export function BrowserPane({
       selectedDeviceSizeId={selectedDeviceSizeId}
       handleSelectDeviceSize={handleSelectDeviceSize}
       handleViewportChange={handleViewportChange}
+      rememberedPresetId={rememberedPresetId}
+      handleSelectCustomSize={handleSelectCustomSize}
       baseIconButtonStyle={baseIconButtonStyle}
       backIconButtonStyle={backIconButtonStyle}
       forwardIconButtonStyle={forwardIconButtonStyle}

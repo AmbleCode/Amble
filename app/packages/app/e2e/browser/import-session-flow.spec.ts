@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { copyFile, mkdir, rm, utimes, writeFile } from "node:fs/promises";
@@ -17,6 +18,8 @@ import {
   type OpenedProject,
 } from "../support/helpers/new-workspace";
 import { createTempDirectory, createTempGitRepo } from "../support/helpers/workspace";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 const SCREENSHOT_DIRECTORY = path.join(
   process.env.HOME ?? tmpdir(),
@@ -292,6 +295,22 @@ test("Import Session keeps listings tied to their host during a switch and a pen
   } finally {
     await secondaryHost.close();
   }
+});
+
+test("New workspace imports a session into a new workspace beside the one open at its directory", async ({
+  page,
+}, testInfo) => {
+  const flow = new ImportSessionFlow(page);
+  await flow.openWorkspace(scenario.project.workspaceId, { width: 1280, height: 844 });
+
+  await flow.openGlobally();
+  await flow.importSession("fixture-root-07");
+
+  await flow.expectImportedIntoNewWorkspace({
+    existingWorkspaceId: scenario.project.workspaceId,
+    userText: "Review fixture item 7",
+  });
+  await page.screenshot({ path: testInfo.outputPath("new-workspace-import.png") });
 });
 
 test("captures the compact import-session journey", async ({ page }, testInfo) => {

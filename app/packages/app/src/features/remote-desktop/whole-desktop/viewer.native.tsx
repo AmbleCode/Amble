@@ -2,7 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import type { ComponentType, Ref } from "react";
-import { AppState, BackHandler, Platform, Text, View, type LayoutChangeEvent } from "react-native";
+import {
+  AppState,
+  BackHandler,
+  Keyboard,
+  Platform,
+  Text,
+  View,
+  type LayoutChangeEvent,
+} from "react-native";
 import {
   Maximize,
   Minus,
@@ -88,10 +96,13 @@ import {
 import { DesktopQualityEffects } from "./quality-effects";
 import { DesktopBitrateOptions, useDesktopBitrateControl } from "./live-bitrate";
 import {
+  DesktopKeyBar,
   DesktopKeyboardTools,
   type KeyboardToolSender,
   type KeyboardToolsAdmission,
+  type KeyboardToolsLauncherState,
 } from "./keyboard-tools";
+import { useDesktopKeyBarChoice } from "./keyboard-tools/key-bar-preference";
 import {
   TrackpadSensitivityControl,
   trackpadSensitivityScale,
@@ -275,6 +286,7 @@ export function DesktopViewer({
   source,
   active = true,
   embedded = false,
+  hostPlatform,
 }: {
   serverId: string;
   title: string;
@@ -287,6 +299,8 @@ export function DesktopViewer({
   source?: DesktopSource | null;
   active?: boolean;
   embedded?: boolean;
+  /** The computer's operating system, when known: a Mac pastes with Command. */
+  hostPlatform?: string | null;
 }) {
   const client = useHostRuntimeClient(serverId);
   const previewActivity = useStableEvent(usePreviewActivity());
@@ -309,6 +323,12 @@ export function DesktopViewer({
     viewingPreference;
   const inputPreferenceRef = useRef(viewingPreference);
   inputPreferenceRef.current = viewingPreference;
+  // On by default on this touch device; "Show keyboard tools" turns the bar off and on.
+  const keyBar = useDesktopKeyBarChoice({
+    hostId: serverId,
+    compact: false,
+    optIn: showKeyboardTools,
+  });
   const [consented, setConsented] = useState(false);
   const [fullscreenHost, setFullscreenHost] = useState<string | null>(null);
   // New viewers take control; a host that only allows viewing drops this to View only.
@@ -326,6 +346,7 @@ export function DesktopViewer({
   const stopIcon = useMemo(() => <ThemedStop size={18} uniProps={stopIconColor} />, []);
   const [error, setError] = useState("");
   const [live, setLive] = useState(false);
+  const [inputProtected, setInputProtected] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [textInput, setTextInput] = useState(false);
   const [nativeClipboard, setNativeClipboard] = useState(false);
@@ -471,6 +492,22 @@ export function DesktopViewer({
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const [draft, setDraft] = useState("");
   const draftInputRef = useRef<EditingTextInputHandle>(null);
+  // The key bar's keyboard key raises and lowers the system keyboard through the draft field.
+  const [systemKeyboardVisible, setSystemKeyboardVisible] = useState(false);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", () => setSystemKeyboardVisible(true));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setSystemKeyboardVisible(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  const toggleSystemKeyboard = useCallback(() => {
+    const input = draftInputRef.current;
+    if (!input) return;
+    if (systemKeyboardVisible || input.isFocused()) input.blur();
+    else input.focus();
+  }, [systemKeyboardVisible]);
   const cancelText = useCallback(() => {
     textAction.current.cancel();
     setTextPending(false);
@@ -582,14 +619,14 @@ export function DesktopViewer({
       generation: keyboardGeneration,
       connected,
       controlAllowed: control && controlAllowed,
-      ready: showKeyboardTools && pointerAllowed && !fullscreenActive,
+      ready: keyBar.enabled && pointerAllowed && !fullscreenActive,
     }),
     [
       keyboardGeneration,
       connected,
       control,
       controlAllowed,
-      showKeyboardTools,
+      keyBar.enabled,
       pointerAllowed,
       fullscreenActive,
     ],
@@ -641,6 +678,28 @@ export function DesktopViewer({
       sendInput(keyboardSessionId, event);
     },
     [client, keyboardSessionId, keyboardGeneration, sendInput],
+  );
+  const renderKeyBar = useCallback(
+    ({ open, expanded }: KeyboardToolsLauncherState) => (
+      <DesktopKeyBar
+        admission={keyboardAdmission}
+        getAdmission={getKeyboardAdmission}
+        sendKey={sendKeyboardKey}
+        expanded={expanded}
+        onOpenTools={open}
+        onToggleKeyboard={toggleSystemKeyboard}
+        keyboardVisible={systemKeyboardVisible}
+        hostPlatform={hostPlatform}
+      />
+    ),
+    [
+      hostPlatform,
+      keyboardAdmission,
+      getKeyboardAdmission,
+      sendKeyboardKey,
+      toggleSystemKeyboard,
+      systemKeyboardVisible,
+    ],
   );
   const dragging = draggingOwner === pageOwner && pointerAllowed;
   const injectPointer = useCallback(
@@ -959,6 +1018,9 @@ export function DesktopViewer({
           case "input-channel":
             if (directSession.current?.id === currentId) directSession.current.open = message.open;
             break;
+          case "input-protected":
+            if (directSession.current?.id === currentId) setInputProtected(message.protected);
+            break;
           case "input-unsent":
             // The channel closed under an admitted event: relay it, and stop using the channel.
             if (directSession.current?.id !== currentId) break;
@@ -1133,6 +1195,7 @@ export function DesktopViewer({
       setLiveBitrateSupported(descriptor.liveBitrateUpdate === true);
       sessionId.current = currentId;
       directSession.current = descriptor.directInput ? { id: currentId, open: false } : null;
+      setInputProtected(false);
       onSessionOpen?.(currentId);
       iceServers = descriptor.iceServers ?? [];
       if (pageLoaded.current) flushPage.current();
@@ -1357,10 +1420,11 @@ export function DesktopViewer({
     () => setShowCompactStats((value) => !value),
     [setShowCompactStats],
   );
-  const toggleKeyboardTools = useCallback(
-    () => setShowKeyboardTools((value) => !value),
-    [setShowKeyboardTools],
-  );
+  const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } = keyBar;
+  const toggleKeyboardTools = useCallback(() => {
+    if (keyBarByDefault) toggleKeyBarDefault();
+    else setShowKeyboardTools((value) => !value);
+  }, [keyBarByDefault, toggleKeyBarDefault, setShowKeyboardTools]);
   const scroll = useCallback(
     (steps: number) => {
       const id = sessionId.current;
@@ -1407,7 +1471,7 @@ export function DesktopViewer({
               setSwapMouseButtons={setSwapMouseButtons}
               setReverseScrolling={setReverseScrolling}
             />
-            <DropdownMenuItem selected={showKeyboardTools} onSelect={toggleKeyboardTools}>
+            <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
               Show keyboard tools
             </DropdownMenuItem>
             {control && pointerMode === "trackpad" && (
@@ -1686,6 +1750,12 @@ export function DesktopViewer({
               </Text>
             )}
             {!error && !live && <Text style={nativeStyles.text}>Connecting to the desktop…</Text>}
+            {live && inputProtected && (
+              <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
+                Windows is protecting this window. Remote input can’t reach it; answer it at the
+                computer.
+              </Text>
+            )}
             {live && active && foreground && !error && !reconnecting && showCompactStats && (
               <View style={nativeStyles.performanceOverlay} pointerEvents="none">
                 <CompactDesktopPerformance metrics={metrics} />
@@ -1784,12 +1854,12 @@ export function DesktopViewer({
             </View>
           )}
           <DesktopKeyboardTools
-            visible={
-              showKeyboardTools && control && live && active && foreground && !fullscreenActive
-            }
+            visible={keyBar.enabled && control && live && active && foreground && !fullscreenActive}
             admission={keyboardAdmission}
             getAdmission={getKeyboardAdmission}
             sendKey={sendKeyboardKey}
+            shortcutModifier={hostPlatform === "macos" ? "Meta" : undefined}
+            launcher={renderKeyBar}
           />
         </>
       )}

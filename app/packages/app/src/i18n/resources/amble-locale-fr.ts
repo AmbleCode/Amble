@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -61,6 +63,7 @@ export const frLocalePorted = {
   botsLearning: botsLearningResources["fr"],
   botsTeach: botsTeachResources["fr"],
   agentBrowserPreview: agentBrowserPreviewResources["fr"],
+  browserAgentAccess: browserAgentAccessResources["fr"],
   botsKnowledge: botsKnowledgeResources["fr"],
   botsSettings: botsSettingsResources["fr"],
   helpCenter: {
@@ -1660,6 +1663,7 @@ export const frLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.fr,
       context: {
         modified: "Modifié",
       },
@@ -2877,7 +2881,7 @@ export const frLocalePorted = {
     empty: "Aucune modification à afficher",
   },
   serviceUrl: {
-    title: "Ouvrir l’URL du service",
+    title: "Ouvrir le lien",
     message: "Ouvrir {{url}} ?",
   },
   downloads: {
@@ -2916,6 +2920,7 @@ export const frLocalePorted = {
           apple: "Document Apple",
           spreadsheet: "Feuille de calcul",
           ebook: "Livre numérique",
+          archive: "Archive",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",

@@ -140,7 +140,11 @@ describe("createForgeResolver", () => {
 
     expect(resolver.resolveFromRemoteUrl(remoteUrl)).toBeNull();
     await resolver.resolve("/repo");
-    expect(resolver.resolveFromRemoteUrl(remoteUrl)).toMatchObject({ forge: "github" });
+    expect(resolver.resolveFromRemoteUrl(remoteUrl)).toMatchObject({
+      forge: "github",
+      host: "github.com",
+    });
+    expect(resolver.resolveFromRemoteUrl("https://github-work/acme/repo.git")).toBeNull();
   });
 
   it("lets the sync resolver reuse an SSH-alias forge discovered through the probe", async () => {
@@ -153,7 +157,10 @@ describe("createForgeResolver", () => {
 
     expect(resolver.resolveFromRemoteUrl(remoteUrl)).toBeNull();
     await resolver.resolve("/repo");
-    expect(resolver.resolveFromRemoteUrl(remoteUrl)).toMatchObject({ forge: "gitlab" });
+    expect(resolver.resolveFromRemoteUrl(remoteUrl)).toMatchObject({
+      forge: "gitlab",
+      host: "gitlab.example.com",
+    });
   });
 
   it("returns null when an SSH alias cannot be resolved to a forge host", async () => {

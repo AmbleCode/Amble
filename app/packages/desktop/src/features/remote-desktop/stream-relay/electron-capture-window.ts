@@ -804,6 +804,10 @@ async function start() {
       // Input skips the daemon on this channel; the main process admits each event.
       const input = pc.createDataChannel(${JSON.stringify(DIRECT_INPUT_CHANNEL)}, { ordered: true });
       input.onopen = () => ipcRenderer.send("lyre:capture.diagnostic", "input-channel-open");
+      ipcRenderer.on("lyre:capture.input-protected", (_event, value) => {
+        if (input.readyState === "open")
+          input.send(JSON.stringify({ type: "input-protected", protected: value === true }));
+      });
       input.onmessage = (event) => {
         if (typeof event.data === "string" && event.data.length <= ${DIRECT_INPUT_MAX_MESSAGE_LENGTH})
           ipcRenderer.send("lyre:capture.input", event.data);
@@ -1403,6 +1407,10 @@ export function createElectronCaptureWindowFactory(dependencies?: {
         },
         setDirectInput: (enabled: boolean) => {
           directInput = enabled;
+        },
+        setInputProtected: (value: boolean) => {
+          if (!captureWindow.isDestroyed())
+            captureWindow.webContents.send("lyre:capture.input-protected", value);
         },
         onInput: (listener: (event: StreamInputEvent) => void) => {
           inputListeners.add(listener);

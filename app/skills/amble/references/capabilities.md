@@ -240,7 +240,7 @@ host/project execution authority remain separate from this product reference.
 
 **Settings > AI & agents** owns model connections/accounts, agent software,
 routing and usage. Host/provider capabilities, configured profiles and user
-preferences decide availability. **Settings > Add-ons**, skills and plugins retain
+preferences decide availability. **Settings > Plugins**, skills and plugins retain
 installation, trust, compatibility and platform gates.
 Catalog-only Extensions are distinct from executable Plugins. Optional experiments
 are not automatically enabled. Use **amble-help** for setup and troubleshooting and

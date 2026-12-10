@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** The sidebar footer's icon line, in row order. */
 export const SIDEBAR_FOOTER_ACTIONS = [
   "add-project",
@@ -38,8 +39,10 @@ export function resolveSidebarFooterLayout(input: {
   controlSize: number;
   rowPadding: number;
   actions: readonly SidebarFooterAction[];
+  /** Actions that are not drawn in this row at any width, so the caret always shows. */
+  behindCaret?: readonly SidebarFooterAction[];
 }): SidebarFooterLayout {
-  const { rowWidth, controlSize, rowPadding, actions } = input;
+  const { rowWidth, controlSize, rowPadding, actions, behindCaret = [] } = input;
   // An unmeasured row stays empty: any guess would paint a clipped row for a frame on a narrow
   // sidebar before the real width arrives.
   if (rowWidth <= 0) {
@@ -48,7 +51,7 @@ export function resolveSidebarFooterLayout(input: {
   const slots = Math.floor(
     (rowWidth - rowPadding * 2 + MEASUREMENT_TOLERANCE) / Math.max(controlSize, 1),
   );
-  if (slots >= actions.length) {
+  if (behindCaret.length === 0 && slots >= actions.length) {
     return { inline: [...actions], overflow: [] };
   }
   const inlineCount = Math.max(slots - 1, 0);
@@ -57,6 +60,8 @@ export function resolveSidebarFooterLayout(input: {
   );
   return {
     inline: actions.filter((action) => kept.has(action)),
-    overflow: actions.filter((action) => !kept.has(action)),
+    overflow: SIDEBAR_FOOTER_ACTIONS.filter(
+      (action) => behindCaret.includes(action) || (actions.includes(action) && !kept.has(action)),
+    ),
   };
 }

@@ -72,6 +72,8 @@ export const es: SharedChatCopy = {
   joining: "Conectando...",
   openBefore: "Este enlace estaba previsto que caducara el {{time}}.",
   saved: "Tus chats compartidos",
+  sectionTitle: "Chats compartidos",
+  empty: "Aún no hay chats compartidos. Únete a uno con un enlace.",
   open: "Abrir",
   remove: "Quitar",
   back: "Atrás",
@@ -114,6 +116,33 @@ export const es: SharedChatCopy = {
   unreachable:
     "No se pudo contactar con el otro ordenador. Comprueba que esté encendido y conectado. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "Algo salió mal. ({{code}})",
+  accessLabel: "Acceso",
+  viewOnly: "Solo ver",
+  viewOnlyHint: "Pueden leer este chat en directo. No pueden enviar mensajes.",
+  canSend: "Pueden enviar mensajes",
+  canSendHint: "Pueden escribirle al agente. No pueden aprobar solicitudes ni cambiar ajustes.",
+  durationLabel: "El enlace dura",
+  durationHour: "1 hora",
+  durationDay: "1 día",
+  durationWeek: "7 días",
+  detailsTitle: "Qué pueden ver y hacer",
+  seesHistory:
+    "Leer todo el historial de este chat en directo, incluidos comandos, su salida y el contenido de archivos. Pueden contener secretos.",
+  canRunCommands:
+    "Enviar mensajes que pueden hacer que el agente ejecute comandos y lea o cambie archivos en este equipo.",
+  onlyYouApprove: "Solo tú, en tu propia app de Amble, puedes permitir una solicitud.",
+  cannotDo:
+    "No pueden responder solicitudes de permiso, cambiar el modelo, el modo o los ajustes, ni abrir otros chats, archivos o terminales.",
+  limitsLine: "Hasta 8 personas a la vez. Cerrar o archivar este chat termina la compartición.",
+  modeBadge: "Modo de permisos: {{mode}}. El agente puede actuar sin preguntarte.",
+  viewOnlyNotice: "Solo lectura. Puedes leer este chat, pero no enviar mensajes.",
+  renewLink: "Renovar enlace",
+  viewOnlyUnsupported:
+    "El Amble de este equipo es demasiado antiguo para crear enlaces de solo lectura. Actualízalo primero. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "El Amble de este equipo es demasiado antiguo para crear enlaces de solo lectura, así que los enlaces de aquí pueden enviar mensajes. Actualízalo para tener solo lectura.",
+  modeTagView: "Solo ver",
+  modeTagSend: "Puede enviar",
 };
 
 export const fr: SharedChatCopy = {
@@ -188,6 +217,8 @@ export const fr: SharedChatCopy = {
   joining: "Connexion...",
   openBefore: "Ce lien devait expirer le {{time}}.",
   saved: "Vos discussions partagées",
+  sectionTitle: "Discussions partagées",
+  empty: "Aucune discussion partagée pour le moment. Rejoignez-en une avec un lien.",
   open: "Ouvrir",
   remove: "Retirer",
   back: "Retour",
@@ -229,6 +260,36 @@ export const fr: SharedChatCopy = {
   unreachable:
     "Impossible de joindre l'autre ordinateur. Vérifiez qu'il est allumé et en ligne. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "Un problème est survenu. ({{code}})",
+  accessLabel: "Accès",
+  viewOnly: "Lecture seule",
+  viewOnlyHint:
+    "Ils peuvent lire cette discussion en direct. Ils ne peuvent pas envoyer de messages.",
+  canSend: "Peuvent envoyer des messages",
+  canSendHint:
+    "Ils peuvent écrire à l'agent. Ils ne peuvent pas approuver de demandes ni modifier les réglages.",
+  durationLabel: "Durée du lien",
+  durationHour: "1 heure",
+  durationDay: "1 jour",
+  durationWeek: "7 jours",
+  detailsTitle: "Ce qu'ils peuvent voir et faire",
+  seesHistory:
+    "Lire tout l'historique de cette discussion en direct, y compris les commandes, leur sortie et le contenu des fichiers. Il peut contenir des secrets.",
+  canRunCommands:
+    "Envoyer des messages qui peuvent faire exécuter des commandes à l'agent et lire ou modifier des fichiers sur cet ordinateur.",
+  onlyYouApprove: "Seul vous, dans votre propre application Amble, pouvez autoriser une demande.",
+  cannotDo:
+    "Ils ne peuvent pas répondre aux demandes d'autorisation, changer le modèle, le mode ou les réglages, ni ouvrir d'autres discussions, fichiers ou terminaux.",
+  limitsLine:
+    "Jusqu'à 8 personnes à la fois. Fermer ou archiver cette discussion met fin au partage.",
+  modeBadge: "Mode d'autorisation : {{mode}}. L'agent peut agir sans vous demander.",
+  viewOnlyNotice: "Lecture seule. Vous pouvez lire cette discussion, mais pas envoyer de messages.",
+  renewLink: "Renouveler le lien",
+  viewOnlyUnsupported:
+    "Amble sur cet ordinateur est trop ancien pour créer des liens en lecture seule. Mettez-le d'abord à jour. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "Amble sur cet ordinateur est trop ancien pour créer des liens en lecture seule : les liens créés ici peuvent envoyer des messages. Mettez-le à jour pour obtenir la lecture seule.",
+  modeTagView: "Lecture seule",
+  modeTagSend: "Peut envoyer",
 };
 
 export const ptBR: SharedChatCopy = {
@@ -302,6 +363,8 @@ export const ptBR: SharedChatCopy = {
   joining: "Conectando...",
   openBefore: "Este link estava marcado para expirar em {{time}}.",
   saved: "Suas conversas compartilhadas",
+  sectionTitle: "Conversas compartilhadas",
+  empty: "Ainda não há conversas compartilhadas. Entre em uma com um link.",
   open: "Abrir",
   remove: "Remover",
   back: "Voltar",
@@ -344,6 +407,34 @@ export const ptBR: SharedChatCopy = {
   unreachable:
     "Não foi possível alcançar o outro computador. Verifique se ele está ligado e conectado. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "Algo deu errado. ({{code}})",
+  accessLabel: "Acesso",
+  viewOnly: "Somente leitura",
+  viewOnlyHint: "Podem ler este chat ao vivo. Não podem enviar mensagens.",
+  canSend: "Podem enviar mensagens",
+  canSendHint: "Podem escrever para o agente. Não podem aprovar pedidos nem alterar configurações.",
+  durationLabel: "Duração do link",
+  durationHour: "1 hora",
+  durationDay: "1 dia",
+  durationWeek: "7 dias",
+  detailsTitle: "O que podem ver e fazer",
+  seesHistory:
+    "Ler todo o histórico deste chat ao vivo, incluindo comandos, a saída deles e o conteúdo de arquivos. Podem conter segredos.",
+  canRunCommands:
+    "Enviar mensagens que podem fazer o agente executar comandos e ler ou alterar arquivos neste computador.",
+  onlyYouApprove: "Só você, no seu próprio app Amble, pode permitir um pedido.",
+  cannotDo:
+    "Não podem responder a pedidos de permissão, alterar o modelo, o modo ou as configurações, nem abrir outros chats, arquivos ou terminais.",
+  limitsLine:
+    "Até 8 pessoas ao mesmo tempo. Fechar ou arquivar este chat encerra o compartilhamento.",
+  modeBadge: "Modo de permissão: {{mode}}. O agente pode agir sem perguntar.",
+  viewOnlyNotice: "Somente leitura. Você pode ler este chat, mas não enviar mensagens.",
+  renewLink: "Renovar link",
+  viewOnlyUnsupported:
+    "O Amble deste computador é antigo demais para criar links somente leitura. Atualize-o primeiro. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "O Amble deste computador é antigo demais para criar links somente leitura, então os links daqui podem enviar mensagens. Atualize-o para ter somente leitura.",
+  modeTagView: "Somente leitura",
+  modeTagSend: "Pode enviar",
 };
 
 export const ru: SharedChatCopy = {
@@ -417,6 +508,8 @@ export const ru: SharedChatCopy = {
   joining: "Подключение...",
   openBefore: "Срок этой ссылки был назначен до {{time}}.",
   saved: "Ваши общие чаты",
+  sectionTitle: "Общие чаты",
+  empty: "Общих чатов пока нет. Присоединитесь по ссылке.",
   open: "Открыть",
   remove: "Удалить",
   back: "Назад",
@@ -458,6 +551,33 @@ export const ru: SharedChatCopy = {
   unreachable:
     "Не удалось связаться с другим компьютером. Проверьте, что он включён и в сети. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "Что-то пошло не так. ({{code}})",
+  accessLabel: "Доступ",
+  viewOnly: "Только просмотр",
+  viewOnlyHint: "Могут читать этот чат в реальном времени. Не могут отправлять сообщения.",
+  canSend: "Могут отправлять сообщения",
+  canSendHint: "Могут писать агенту. Не могут подтверждать запросы и менять настройки.",
+  durationLabel: "Срок действия ссылки",
+  durationHour: "1 час",
+  durationDay: "1 день",
+  durationWeek: "7 дней",
+  detailsTitle: "Что они видят и могут делать",
+  seesHistory:
+    "Читать всю историю этого чата в реальном времени, включая команды, их вывод и содержимое файлов. В ней могут быть секреты.",
+  canRunCommands:
+    "Отправлять сообщения, из-за которых агент может выполнять команды и читать или изменять файлы на этом компьютере.",
+  onlyYouApprove: "Разрешить запрос можете только вы в своём приложении Amble.",
+  cannotDo:
+    "Они не могут отвечать на запросы разрешений, менять модель, режим или настройки, а также открывать другие чаты, файлы и терминалы.",
+  limitsLine: "До 8 человек одновременно. Закрытие или архивация чата прекращает доступ.",
+  modeBadge: "Режим разрешений: {{mode}}. Агент может действовать без вопросов.",
+  viewOnlyNotice: "Только просмотр. Вы можете читать этот чат, но не отправлять сообщения.",
+  renewLink: "Продлить ссылку",
+  viewOnlyUnsupported:
+    "Amble на этом компьютере слишком старый, чтобы создавать ссылки только для просмотра. Сначала обновите его. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "Amble на этом компьютере слишком старый для ссылок только для просмотра, поэтому ссылки здесь позволяют отправлять сообщения. Обновите его, чтобы получить режим только просмотра.",
+  modeTagView: "Только просмотр",
+  modeTagSend: "Может писать",
 };
 
 export const uk: SharedChatCopy = {
@@ -531,6 +651,8 @@ export const uk: SharedChatCopy = {
   joining: "Під’єднання...",
   openBefore: "Термін цього посилання було встановлено до {{time}}.",
   saved: "Ваші спільні чати",
+  sectionTitle: "Спільні чати",
+  empty: "Спільних чатів поки немає. Приєднайтеся за посиланням.",
   open: "Відкрити",
   remove: "Вилучити",
   back: "Назад",
@@ -572,4 +694,31 @@ export const uk: SharedChatCopy = {
   unreachable:
     "Не вдалося зв’язатися з іншим комп’ютером. Перевірте, чи він увімкнений і в мережі. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "Щось пішло не так. ({{code}})",
+  accessLabel: "Доступ",
+  viewOnly: "Лише перегляд",
+  viewOnlyHint: "Можуть читати цей чат наживо. Не можуть надсилати повідомлення.",
+  canSend: "Можуть надсилати повідомлення",
+  canSendHint: "Можуть писати агенту. Не можуть підтверджувати запити й змінювати налаштування.",
+  durationLabel: "Термін дії посилання",
+  durationHour: "1 година",
+  durationDay: "1 день",
+  durationWeek: "7 днів",
+  detailsTitle: "Що вони бачать і можуть робити",
+  seesHistory:
+    "Читати всю історію цього чату наживо, зокрема команди, їхній вивід і вміст файлів. У ній можуть бути секрети.",
+  canRunCommands:
+    "Надсилати повідомлення, через які агент може виконувати команди та читати або змінювати файли на цьому комп'ютері.",
+  onlyYouApprove: "Дозволити запит можете лише ви у своєму застосунку Amble.",
+  cannotDo:
+    "Вони не можуть відповідати на запити дозволів, змінювати модель, режим чи налаштування, а також відкривати інші чати, файли й термінали.",
+  limitsLine: "До 8 людей одночасно. Закриття або архівація чату припиняє доступ.",
+  modeBadge: "Режим дозволів: {{mode}}. Агент може діяти без запитань.",
+  viewOnlyNotice: "Лише перегляд. Ви можете читати цей чат, але не надсилати повідомлення.",
+  renewLink: "Продовжити посилання",
+  viewOnlyUnsupported:
+    "Amble на цьому комп'ютері надто старий, щоб створювати посилання лише для перегляду. Спершу оновіть його. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "Amble на цьому комп'ютері надто старий для посилань лише для перегляду, тож посилання тут дозволяють надсилати повідомлення. Оновіть його, щоб отримати режим лише перегляду.",
+  modeTagView: "Лише перегляд",
+  modeTagSend: "Може писати",
 };

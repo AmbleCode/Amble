@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
@@ -9,6 +10,7 @@ import {
   LEGACY_PLUGIN_ID,
   SHOWCASE_PLUGIN_ID,
   WIDE,
+  approveSidebarPluginsInUi,
   closeScreen,
   expectRowActive,
   footerItem,
@@ -45,18 +47,20 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
   else await page.screenshot({ path: file });
 }
 
-/** Footer rows sit above the fixed bottom line, spanning it from Add project to Settings. */
+/**
+ * Footer rows sit above the fixed bottom line and span its width. Amble keeps Add project as its
+ * own button above these rows on desktop, so the line itself is the anchor.
+ */
 async function expectFooterRow(page: Page, row: Locator) {
   // Polled: on compact the drawer is still sliding in when the row first shows.
   await expect
     .poll(async () => {
-      const addProject = (await visibleTestId(page, "sidebar-add-project").boundingBox())!;
-      const settings = (await visibleTestId(page, "sidebar-settings").boundingBox())!;
+      const line = (await visibleTestId(page, "sidebar-footer-bottom-line").boundingBox())!;
       const box = (await row.boundingBox())!;
       return {
-        aboveBottomLine: box.y + box.height <= addProject.y,
-        alignedLeft: Math.abs(box.x - addProject.x) < 1,
-        alignedRight: Math.abs(box.x + box.width - (settings.x + settings.width)) < 1,
+        aboveBottomLine: box.y + box.height <= line.y,
+        alignedLeft: Math.abs(box.x - line.x) < 1,
+        alignedRight: Math.abs(box.x + box.width - (line.x + line.width)) < 1,
       };
     })
     .toEqual({ aboveBottomLine: true, alignedLeft: true, alignedRight: true });
@@ -182,6 +186,7 @@ test.describe("Plugin sidebar items", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 600 });
     await gotoAppShell(page);
+    await approveSidebarPluginsInUi(page);
     await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
@@ -213,6 +218,7 @@ test.describe("Plugin sidebar items", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 480 });
     await gotoAppShell(page);
+    await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "status")).toBeAttached();
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
@@ -240,6 +246,7 @@ test.describe("Plugin sidebar items", () => {
   test("a restored plugin screen waits for its catalog before rendering", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const row = headerRow(page, SHOWCASE_PLUGIN_ID, "deploys");
     await expect(row).toBeVisible({ timeout: 30_000 });
     await row.click();
@@ -278,6 +285,7 @@ test.describe("Plugin sidebar items", () => {
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const row = headerRow(page, SHOWCASE_PLUGIN_ID, "deploys");
     const sync = footerItem(page, SHOWCASE_PLUGIN_ID, "sync");
     await expect(row).toBeVisible({ timeout: 30_000 });
@@ -365,6 +373,7 @@ test.describe("Plugin sidebar items", () => {
   test("a plugin screen reads workspaces through the state hooks", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeVisible({ timeout: 30_000 });
     await runCommand(page, "Open plugin workspaces");
     await expect(screenTitle(page)).toHaveText("Workspaces");
@@ -375,6 +384,7 @@ test.describe("Plugin sidebar items", () => {
   test("a plugin screen keeps the sidebar toggle before its title", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeVisible({ timeout: 30_000 });
     await runCommand(page, "Open plugin workspaces");
     await expect(screenTitle(page)).toHaveText("Workspaces");
@@ -394,6 +404,7 @@ test.describe("Plugin sidebar items", () => {
   test("a header row's shortcut hint presses the row", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const newWorkspace = visibleTestId(page, "sidebar-global-new-workspace");
     await expect(newWorkspace).toBeVisible({ timeout: 30_000 });
     await newWorkspace.hover();
@@ -419,6 +430,7 @@ test.describe("Plugin sidebar items", () => {
     );
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const entry = headerRow(page, LEGACY_PLUGIN_ID, "entry");
     await expect(entry).toBeVisible({ timeout: 30_000 });
     let entryIcon = "";
@@ -503,6 +515,7 @@ test.describe("Plugin sidebar items", () => {
     test.setTimeout(180_000);
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     const bot1 = botRow(page, "bot-1");
     const bot2 = botRow(page, "bot-2");
     const status = botRow(page, "status");
@@ -569,7 +582,12 @@ test.describe("Plugin sidebar items", () => {
       await expect(
         header.getByTestId(`sidebar-nav-item-plugin:${BOTS_PLUGIN_ID}:bots`),
       ).toHaveCount(1);
-      await expect(header.getByText("Bots", { exact: true })).toHaveCount(1);
+      // Amble has its own built-in Bots row, so count the name inside the plugin's item.
+      await expect(
+        header
+          .getByTestId(`sidebar-nav-item-plugin:${BOTS_PLUGIN_ID}:bots`)
+          .getByText("Bots", { exact: true }),
+      ).toHaveCount(1);
       await expect(header.getByText("Bot 1", { exact: true })).toHaveCount(0);
       await leaveSettings(page);
     });
@@ -578,6 +596,9 @@ test.describe("Plugin sidebar items", () => {
       await page.setViewportSize(COMPACT);
       await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
       await expect(botRow(page, "bot-1")).toBeInViewport();
+      // Navigation scrolls within its half: Amble's own rows put the last one below the fold.
+      await visibleTestId(page, "sidebar-global-new-workspace").hover();
+      await page.mouse.wheel(0, 800);
       await expect(botRow(page, "status")).toBeInViewport();
       await qaScreenshot(page, "phase6-compact-sidebar-bots");
     });
@@ -587,6 +608,7 @@ test.describe("Plugin sidebar items", () => {
     test.setTimeout(120_000);
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "bot-1")).toBeVisible({ timeout: 30_000 });
     const alerts = footerItem(page, BOTS_PLUGIN_ID, "alerts");
     await expect(alerts).toHaveCount(0);
@@ -606,6 +628,7 @@ test.describe("Plugin sidebar items", () => {
     const alerts = footerItem(page, BOTS_PLUGIN_ID, "alerts");
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
+    await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "bot-1")).toBeVisible({ timeout: 30_000 });
 
     await runCommand(page, "Add bot alerts");

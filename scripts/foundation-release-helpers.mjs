@@ -78,30 +78,41 @@ function run(program, args, options = {}) {
   return result.stdout.trim();
 }
 
-export function verifyWindowsSignature(file, publisher) {
+export function assertWindowsSignatureStatus(status, subject, expectedSubject) {
+  const safeStatus = /^[A-Za-z]+$/.test(status ?? '') ? status : 'Unrecognized';
+  if (status !== 'Valid') {
+    throw new Error(`Expected a valid Authenticode signature; status was ${safeStatus}.`);
+  }
+  if (subject !== expectedSubject) {
+    throw new Error('Authenticode signer differs from the expected certificate subject.');
+  }
+}
+
+export function verifyWindowsSignature(file, expectedSubject) {
   if (process.platform !== 'win32')
     throw new Error('Run this Windows installer command on Windows.');
-  if (!publisher || !/^CN=.+,\s*O=.+,\s*C=[A-Z]{2}$/.test(publisher)) {
+  if (!expectedSubject || !expectedSubject.startsWith('CN=')) {
     throw new Error(
-      'Set AMBLE_WINDOWS_PUBLISHER to the exact expected signing certificate Subject.',
+      'Set AMBLE_WINDOWS_SIGNER_SUBJECT to the exact expected signing certificate Subject.',
     );
   }
-  run(
+  const receipt = run(
     'powershell.exe',
     [
       '-NoProfile',
       '-NonInteractive',
       '-Command',
-      '$ErrorActionPreference = "Stop"; $signature = Get-AuthenticodeSignature -LiteralPath $env:AMBLE_RELEASE_AUDIT_FILE; if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -cne $env:AMBLE_RELEASE_AUDIT_PUBLISHER) { exit 1 }',
+      '$ErrorActionPreference = "Stop"; $signature = Get-AuthenticodeSignature -LiteralPath $env:AMBLE_RELEASE_AUDIT_FILE; [Console]::Out.Write((@{ status = $signature.Status.ToString(); subject = $signature.SignerCertificate.Subject } | ConvertTo-Json -Compress))',
     ],
     {
       env: {
         ...process.env,
         AMBLE_RELEASE_AUDIT_FILE: file,
-        AMBLE_RELEASE_AUDIT_PUBLISHER: publisher,
       },
     },
   );
+  const signature = JSON.parse(receipt);
+  assertWindowsSignatureStatus(signature.status, signature.subject, expectedSubject);
 }
 
 export function verifyWindowsUnsigned(file) {
@@ -193,11 +204,7 @@ export async function stageInstaller(
     throw new Error('The selected file is not a Windows executable.');
   }
   if (options.unsigned) await verifyUnsigned(destination);
-  else
-    await verify(
-      destination,
-      process.env.AMBLE_WINDOWS_PUBLISHER ?? process.env.LYRE_WINDOWS_PUBLISHER,
-    );
+  else await verify(destination, process.env.AMBLE_WINDOWS_SIGNER_SUBJECT);
   const digest = createHash('sha256').update(bytes).digest('hex');
   // The digest stays in the caller's private receipt, outside public uploads.
   return { files: [destination], digest };

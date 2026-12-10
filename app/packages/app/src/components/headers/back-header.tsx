@@ -27,6 +27,7 @@ export function BackHeader({ title, titleAccessory, rightContent, onBack }: Back
     return (
       <CompactHeader
         navigation="back"
+        standalone
         title={title}
         titleAccessory={titleAccessory}
         onBack={onBack}

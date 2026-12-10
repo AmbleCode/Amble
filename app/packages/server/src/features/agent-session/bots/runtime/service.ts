@@ -180,6 +180,10 @@ export class BotsRuntimeService {
       throw new BotsRuntimeError("BOT_RUNTIME_CONFLICT");
     let next = state.value;
     if (!existing) {
+      // A caller's Bot id never overrides what this computer already knows about the conversation.
+      const recorded = await this.ports.recordedDotIds?.(current.ownerId, request.agentId);
+      if (recorded?.length && !recorded.includes(request.dotId))
+        throw new BotsRuntimeError("BOT_RUNTIME_CONFLICT");
       if (state.value.agents.length >= 2048) throw new BotsRuntimeError("BOT_RUNTIME_LIMIT");
       next = {
         ...state.value,

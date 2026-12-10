@@ -211,6 +211,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsInitialConnectionPending: () => false,
   useHostRuntimeAgentDirectoryStatus: () => "ready",
   useHostRuntimeIsDirectoryLoading: () => false,
+  isHostRuntimeDirectoryLoading: () => false,
   getHostRuntimeConnectionStatusSince: () => null,
 }));
 vi.mock("@/runtime/host-features", () => ({

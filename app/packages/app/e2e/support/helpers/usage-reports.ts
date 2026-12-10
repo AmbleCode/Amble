@@ -4,6 +4,7 @@ import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protoc
 import type { Page } from "@playwright/test";
 import type { UsageReportEntry, ProviderUsage } from "@getpaseo/protocol/messages";
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import type { AmbleRoutingConnectionUsage } from "@getpaseo/protocol/amble-routing";
 import { daemonWsRoutePattern, wsRoutePatternForPort } from "./daemon-port";
 
 export interface UsageListRequest {
@@ -64,6 +65,11 @@ interface UsageReportsFixtureOptions {
   providerUsageListOnly?: boolean;
   /** The host daemon's port; defaults to the E2E daemon. */
   port?: number;
+  /**
+   * Per-connection readings answered to `lyre.routing.usage.get.request`, as the host's routing
+   * usage store would. Setting it also advertises Amble Routing on the host.
+   */
+  routingConnections?: AmbleRoutingConnectionUsage[];
 }
 
 /**
@@ -102,6 +108,7 @@ function withUsageSupportFeature(
   resets: boolean,
   agentScope: boolean,
   usageReportUpdates?: boolean,
+  routing?: boolean,
 ): string | null {
   const envelope = parseJson(message) as {
     type?: unknown;
@@ -131,6 +138,7 @@ function withUsageSupportFeature(
           usageResets: resets,
           usageAgentScope: enabled && !providerUsageListOnly && agentScope,
           ...(usageReportUpdates !== undefined ? { usageReportUpdates } : {}),
+          ...(routing ? { ambleRouting: true } : {}),
         },
       },
     },
@@ -209,6 +217,29 @@ function handleProviderSnapshotRequest(
   return true;
 }
 
+function handleRoutingUsageRequest(
+  request: Record<string, unknown> | null,
+  connections: AmbleRoutingConnectionUsage[] | undefined,
+  send: (message: string) => void,
+): boolean {
+  if (
+    !connections ||
+    request?.type !== "lyre.routing.usage.get.request" ||
+    typeof request.requestId !== "string"
+  )
+    return false;
+  send(
+    JSON.stringify({
+      type: "session",
+      message: {
+        type: "lyre.routing.usage.get.response",
+        payload: { requestId: request.requestId, entries: [], connections, error: null },
+      },
+    }),
+  );
+  return true;
+}
+
 function handleResetRequest(
   request: Record<string, unknown> | null,
   resets: UsageReportsFixtureOptions["resets"],
@@ -281,6 +312,19 @@ function handleProviderSummaryRequest(
     }),
   );
   return true;
+}
+
+/** Provider summaries, usage resets and routing usage, each answered from the fixture's script. */
+function handleScriptedRequest(
+  request: Record<string, unknown> | null,
+  options: UsageReportsFixtureOptions,
+  send: (message: string) => void,
+): boolean {
+  return (
+    handleProviderSummaryRequest(request, options, send) ||
+    handleResetRequest(request, options.resets, send) ||
+    handleRoutingUsageRequest(request, options.routingConnections, send)
+  );
 }
 
 function handleAgentReportRequest(
@@ -390,8 +434,7 @@ export async function installUsageReportsFixture(
         )
       )
         return;
-      if (handleProviderSummaryRequest(request, options, (response) => ws.send(response))) return;
-      if (handleResetRequest(request, options.resets, (response) => ws.send(response))) return;
+      if (handleScriptedRequest(request, options, (response) => ws.send(response))) return;
       if (request?.type === requestType && typeof requestId === "string") {
         const listRequest: UsageListRequest = {
           forceRefresh: request.forceRefresh === true,
@@ -412,7 +455,7 @@ export async function installUsageReportsFixture(
                   }
                 : {
                     type: "usage.list_reports.response",
-                    payload: { requestId, error: response.error },
+                    payload: { requestId, reports: [], error: response.error },
                   },
             }),
           );
@@ -546,6 +589,7 @@ export async function installUsageReportsFixture(
               Boolean(options.resets),
               options.usageAgentScope ?? true,
               options.usageReportUpdates,
+              options.routingConnections !== undefined,
             )
           : null;
       const scope = agentUsageScope(message);

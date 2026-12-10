@@ -39,9 +39,19 @@ describe("bundled connected-app logos", () => {
   });
 
   test("every source records its licence, pin and a licence file in the notices", () => {
-    // The notice generator lives in the private release tree. The public tree ships its
-    // output, so check the published notices carry each source's licence text instead.
+    // The published notices are the public record of each source's licence.
     const notices = readFileSync(path.join(repository, "legal/third-party-notices.txt"), "utf8");
+    const noticeLines = notices.split("\n");
+    const licenceText: Record<string, RegExp> = {
+      MIT: /Permission is hereby granted, free of charge/,
+      "Apache-2.0": /Apache License/,
+      "CC0-1.0": /CC0|Creative Commons/,
+    };
+    const noticeWord: Record<string, string> = {
+      MIT: "MIT",
+      "Apache-2.0": "Apache-2.0",
+      "CC0-1.0": "CC0",
+    };
     for (const [id, source] of Object.entries(manifest.sources)) {
       // CC0 is allowed only for Simple Icons, the fallback the owner is told about.
       expect(
@@ -51,14 +61,18 @@ describe("bundled connected-app logos", () => {
         id,
       ).toBe(true);
       expect(source.pin.length, id).toBeGreaterThan(10);
-      const licenceText = readFileSync(path.join(repository, source.licenseFile), "utf8");
-      expect(licenceText.length, id).toBeGreaterThan(200);
-      const copyright = licenceText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .find((line) => /copyright/i.test(line));
-      // CC0 waives attribution, so its file names the source instead of a copyright line.
-      expect(notices.includes(copyright ?? "") || notices.includes(source.name), id).toBe(true);
+      expect(source.licenseFile.startsWith("legal/licenses/"), id).toBe(true);
+      const licence = readFileSync(path.join(repository, source.licenseFile), "utf8");
+      expect(licence.length, id).toBeGreaterThan(200);
+      expect(licence, id).toMatch(licenceText[source.license]!);
+      // The published notices name the source with its licence, so the licence file is not orphaned.
+      const label = source.name.replace(/ \(.*\)$/, "");
+      expect(
+        noticeLines.some(
+          (line) => line.startsWith(label) && line.includes(noticeWord[source.license]!),
+        ),
+        `${id}: no line in legal/third-party-notices.txt names ${label} with ${source.license}`,
+      ).toBe(true);
     }
     expect(manifest.note).toMatch(/trademarks/);
   });

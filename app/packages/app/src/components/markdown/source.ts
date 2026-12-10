@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
 import { classifyAssistantFileLink } from "@/assistant-file-links";
 import { ASSISTANT_FILE_EXTENSIONS } from "@/assistant-file-links/extensions";
@@ -9,11 +10,56 @@ import { decodeString } from "micromark-util-decode-string";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Link, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 
+// CJK, fullwidth and typographic punctuation (、。，：（）【】「」“”…) ends bare URLs and prose
+// paths; CJK letters do not.
+const PUNCTUATION_BOUNDARY_RANGES: readonly (readonly [number, number])[] = [
+  [0x2018, 0x2019],
+  [0x201c, 0x201d],
+  [0x2026, 0x2026],
+  [0x3000, 0x3003],
+  [0x3008, 0x3011],
+  [0x3014, 0x301f],
+  [0xff01, 0xff0f],
+  [0xff1a, 0xff20],
+  [0xff3b, 0xff40],
+  [0xff5b, 0xff65],
+];
+
+function formatCharacterRanges(ranges: readonly (readonly [number, number])[]): string {
+  const escape = (codePoint: number) =>
+    `\\u${codePoint.toString(16).toUpperCase().padStart(4, "0")}`;
+  return ranges
+    .map(([start, end]) => (start === end ? escape(start) : `${escape(start)}-${escape(end)}`))
+    .join("");
+}
+
+/** The parts of `from`..`to` that no excluded range covers. */
+function subtractCharacterRanges(
+  from: number,
+  to: number,
+  excluded: readonly (readonly [number, number])[],
+): [number, number][] {
+  const kept: [number, number][] = [];
+  let next = from;
+  for (const [start, end] of excluded) {
+    if (start > next) kept.push([next, start - 1]);
+    next = end + 1;
+  }
+  if (next <= to) kept.push([next, to]);
+  return kept;
+}
+
+const URL_BOUNDARY = formatCharacterRanges(PUNCTUATION_BOUNDARY_RANGES);
+// Non-ASCII characters a path can contain: everything from U+0080 except boundary punctuation.
+const PATH_NON_ASCII = formatCharacterRanges(
+  subtractCharacterRanges(0x80, 0xffff, PUNCTUATION_BOUNDARY_RANGES),
+);
+
 // Keep this regex in the syntax shared by JavaScript, ICU and java.util.regex.
 // The Unicode flag makes Metro expand it to escapes rejected by native engines.
-const PATH_CHARACTER = String.raw`[a-zA-Z0-9\u0080-\uFFFF_@.%+-]`;
+const PATH_CHARACTER = String.raw`[a-zA-Z0-9${PATH_NON_ASCII}_@.%+-]`;
 const PATH_LETTER = String.raw`[a-zA-Z]`;
-const PATH_SEGMENT = String.raw`${PATH_CHARACTER}*[a-zA-Z0-9\u0080-\uFFFF_@%+-]`;
+const PATH_SEGMENT = String.raw`${PATH_CHARACTER}*[a-zA-Z0-9${PATH_NON_ASCII}_@%+-]`;
 const LINE_SUFFIX = String.raw`(?::\d+(?::\d+)?(?:-\d+(?::\d+)?)?)?`;
 const FILE_EXTENSIONS = [...ASSISTANT_FILE_EXTENSIONS]
   .map((extension) => extension.replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`))
@@ -30,16 +76,13 @@ function createTextPattern(path: string, forgeReferencePattern?: string): RegExp
   const forgeReference = forgeReferencePattern ? `|${forgeReferencePattern}` : "";
   // The native adapter mistakes a literal + in lookbehind for a quantifier; use its hex escape.
   return new RegExp(
-    String.raw`(?:${BARE_URL}${forgeReference}|(?<![a-zA-Z0-9\u0080-\uFFFF_@.%\x2b~:/\\-])(?:${path}|${FILE_NAME})${LINE_SUFFIX}(?![a-zA-Z0-9\u0080-\uFFFF_@%+:/\\-]|\.${PATH_CHARACTER}))`,
+    String.raw`(?:${BARE_URL}${forgeReference}|(?<![a-zA-Z0-9${PATH_NON_ASCII}_@.%\x2b~:/\\-])(?:${path}|${FILE_NAME})${LINE_SUFFIX}(?![a-zA-Z0-9${PATH_NON_ASCII}_@%+:/\\-]|\.${PATH_CHARACTER}))`,
     "g",
   );
 }
 
 // Matches bare URLs that MD4C does not autolink, like single-label or bracketed hosts.
 // Quotes and unbalanced closing parentheses end the URL. Trailing sentence punctuation stays outside.
-// CJK, fullwidth and typographic punctuation (、。，（）【】「」“”…) also ends it; CJK letters do not.
-const URL_BOUNDARY =
-  "\\u2018\\u2019\\u201C\\u201D\\u2026\\u3000-\\u3003\\u3008-\\u3011\\u3014-\\u301F\\uFF01-\\uFF0F\\uFF1A-\\uFF20\\uFF3B-\\uFF40\\uFF5B-\\uFF65";
 const URL_CHARACTER = String.raw`[^\s<>()"'\x60${URL_BOUNDARY}]`;
 const URL_GROUP = String.raw`\(${URL_CHARACTER}*\)`;
 const BARE_URL = String.raw`https?://(?:${URL_CHARACTER}|${URL_GROUP})*(?:[^\s<>()"'\x60.,;:!?${URL_BOUNDARY}]|${URL_GROUP})`;
@@ -368,9 +411,23 @@ export function prepareMarkdownSource(
       urls: ReadonlyMap<string, string> = new Map(),
       unavailableImages: ReadonlySet<string> = new Set(),
       pendingImages: ReadonlySet<string> = new Set(),
+      /**
+       * Present when web images are not allowed: the sources found, shown as a labelled
+       * placeholder. Any other image syntax that could still request one is made literal.
+       */
+      blocked?: { sources: ReadonlySet<string>; label: string },
     ) {
       const replacements = [...edits];
       for (const image of images) {
+        if (blocked?.sources.has(image.source)) {
+          const note = `*${escapeMarkdownText(blocked.label)}*`;
+          replacements.push({
+            start: image.start,
+            end: image.end,
+            text: image.alt ? `${note} ${escapeMarkdownText(image.alt)}` : note,
+          });
+          continue;
+        }
         const unavailable = unavailableImages.has(image.source);
         const pending = pendingImages.has(image.source);
         if (!unavailable && !pending && /^(https?:|data:|blob:)/i.test(image.source)) continue;
@@ -388,9 +445,50 @@ export function prepareMarkdownSource(
       for (const edit of replacements.sort((a, b) => b.start - a.start)) {
         result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
       }
-      return result;
+      return blocked ? defuseUnvettedImages(result, new Set(urls.values())) : result;
     },
   };
+}
+
+/**
+ * The engine that draws Markdown is not the parser that found the images above. Where the two
+ * read a document differently, an unlisted web image could still be requested, so every image
+ * opener this parser cannot vouch for is escaped. Code keeps its spelling.
+ */
+function defuseUnvettedImages(markdown: string, resolved: ReadonlySet<string>): string {
+  if (!markdown.includes("![")) return markdown;
+  const tree = fromMarkdown(markdown, {
+    extensions: [gfmTable()],
+    mdastExtensions: [gfmTableFromMarkdown()],
+  });
+  const definitions = new Map<string, string>();
+  const references: { identifier: string; start: number }[] = [];
+  const vetted = new Set<number>();
+  const code: { start: number; end: number }[] = [];
+  const isLocal = (url: string | undefined) =>
+    url !== undefined && (/^(data|blob):/i.test(url) || resolved.has(url));
+  function walk(node: Nodes) {
+    const start = node.position?.start.offset;
+    const end = node.position?.end.offset;
+    if (node.type === "definition" && !definitions.has(node.identifier))
+      definitions.set(node.identifier, node.url);
+    if (start !== undefined && end !== undefined) {
+      if (node.type === "code" || node.type === "inlineCode") code.push({ start, end });
+      if (node.type === "image" && isLocal(node.url)) vetted.add(start);
+      if (node.type === "imageReference") references.push({ identifier: node.identifier, start });
+    }
+    if ("children" in node) node.children.forEach(walk);
+  }
+  walk(tree);
+  for (const reference of references) {
+    if (isLocal(definitions.get(reference.identifier))) vetted.add(reference.start);
+  }
+  return markdown.replace(/(\\*)!\[/g, (match, slashes: string, offset: number) => {
+    const start = offset + slashes.length;
+    if (slashes.length % 2 === 1 || vetted.has(start)) return match;
+    if (code.some((range) => start >= range.start && start < range.end)) return match;
+    return `${slashes}\\![`;
+  });
 }
 
 function escapeMarkdownText(text: string): string {

@@ -14,7 +14,7 @@ test("sidebar collapse has one owner and compact keeps both distinct openers", a
   const workspace = await withWorkspace({ prefix: "sidebar-controls-long-project-name-" });
   await page.setViewportSize({ width: 1280, height: 800 });
   await workspace.navigateTo();
-  const collapse = page.getByTestId("sidebar-collapse").filter({ visible: true });
+  const collapse = page.getByTestId("sidebar-close").filter({ visible: true });
   const menu = page.getByTestId("menu-button").filter({ visible: true });
   await expect(collapse).toBeVisible();
   await expect(menu).toHaveCount(0);
@@ -101,10 +101,10 @@ test("Files and Changes stay reachable with a saved replacement main pane", asyn
     await page.screenshot({ path: testInfo.outputPath("files-opener-light.png") });
 
     await toggle.click();
-    await expect(explorer.getByTestId("explorer-sidebar-tab-files")).toBeVisible();
-    await expect(explorer.getByTestId("explorer-sidebar-tab-changes_tree")).toBeVisible();
+    await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
+    await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();
     await expect(toggle).toHaveCount(1);
-    await explorer.getByTestId("explorer-sidebar-tab-changes_tree").click();
+    await explorer.getByTestId("workspace-tab-changes_tree").click();
     await expect(explorer.getByTestId("changes-tree-panel")).toBeVisible();
     await toggle.click();
     await expect(explorer).toHaveCount(0);

@@ -11,6 +11,7 @@
  * docs/research/connector-evidence-20261129.md.
  */
 import type { ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import { CONNECTOR_CATALOG_HINTS } from "./catalog-hints.js";
 import { HIDDEN_CONNECTORS } from "./catalog-hidden.js";
 import { VENDOR_CONNECTORS } from "./catalog-vendor.js";
 
@@ -264,10 +265,16 @@ const CORE_CONNECTORS: readonly ConnectorDefinition[] = [
   },
 ];
 
+/** A definition with its presentation hints, as a new object; the source entry is not changed. */
+function withCatalogHint(definition: ConnectorDefinition): ConnectorDefinition {
+  if (!Object.hasOwn(CONNECTOR_CATALOG_HINTS, definition.id)) return definition;
+  return Object.assign({}, definition, CONNECTOR_CATALOG_HINTS[definition.id]);
+}
+
 export const CONNECTORS: readonly ConnectorDefinition[] = [
   ...CORE_CONNECTORS,
   ...VENDOR_CONNECTORS,
-];
+].map(withCatalogHint);
 
 /** Apps considered and left out. Reasons are for maintainers, not for display. */
 export const CONNECTORS_NOT_INCLUDED: readonly { id: string; reason: string }[] = [

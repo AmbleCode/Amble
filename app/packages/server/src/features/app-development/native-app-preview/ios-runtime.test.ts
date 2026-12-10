@@ -288,3 +288,18 @@ test("retains a revoked bridge whose cleanup failed so runtime stop can retry", 
   await runtime.stop();
   expect(f.bridge.stop).toHaveBeenCalledTimes(2);
 });
+
+test("a viewer opened after a rotation is told the rotated screen", async () => {
+  const f = dependencies();
+  const runtime = await launchSystemIosPreview(f.base);
+  const rotate = (value: string) =>
+    runtime.input({
+      session: { signal: new AbortController().signal, assertAuthorized: () => {} } as never,
+      envelope: { input: { kind: "orientation", value } },
+    });
+  await rotate("portrait");
+  expect({ ...runtime }.viewport).toEqual({ width: 240, height: 320 });
+  await rotate("landscape");
+  expect({ ...runtime }.viewport).toEqual({ width: 320, height: 240 });
+  await runtime.stop();
+});

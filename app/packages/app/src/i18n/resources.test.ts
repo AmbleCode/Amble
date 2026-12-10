@@ -479,7 +479,7 @@ describe("translation resources", () => {
     expect(en.rewind.actions.conversation).toBe("Rewind conversation");
     expect(en.rewind.warning).toBe("This action cannot be undone");
     expect(en.diffViewer.empty).toBe("No changes to display");
-    expect(en.serviceUrl.title).toBe("Open service URL");
+    expect(en.serviceUrl.title).toBe("Open link");
   });
 
   it("includes keyboard shortcut help keys for the Batch 4G migration", () => {

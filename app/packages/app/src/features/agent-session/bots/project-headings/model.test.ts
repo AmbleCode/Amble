@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { buildHub } from "../bots-overview/hub-model";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
-import { addBotToNewProject, moveBotsProject, OTHER_HEADING, projectHeadings } from "./model";
+import {
+  addBotToNewProject,
+  addGroupProject,
+  moveBotsProject,
+  OTHER_HEADING,
+  projectHeadings,
+} from "./model";
 
 const bot = (id: string) => ({ id, name: id, instructions: "", spaceId: null });
 const project = (id: string, dotIds: string[]) => ({ id, name: id, spaceId: null, dotIds });
@@ -73,5 +79,15 @@ describe("addBotToNewProject", () => {
     expect(next.selectedProjectId).toBe("x");
     expect(next.spaces).toEqual(saved.spaces);
     expect(next.dots).toEqual(saved.dots);
+  });
+});
+
+describe("addGroupProject", () => {
+  it("makes a project of the picked Bots, named after them, with no Space", () => {
+    const next = addGroupProject(data([]), { projectId: "group", dotIds: ["a", "b"] });
+    expect(next.projects).toEqual([
+      { id: "group", name: "a, b", spaceId: null, dotIds: ["a", "b"] },
+    ]);
+    expect(next.dots).toEqual(data([]).dots);
   });
 });

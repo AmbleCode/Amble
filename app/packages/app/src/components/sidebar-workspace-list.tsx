@@ -66,6 +66,12 @@ import {
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
+import {
+  useSplitWorkspaceRowDrags,
+  useWorkspaceRowPairDrag,
+  WorkspaceRowReorderHandle,
+} from "@/components/sidebar/workspace-row-drag-handles";
 import { useProjectIcons } from "@/projects/icons";
 import {
   buildNewWorkspaceRoute,
@@ -467,7 +473,6 @@ function ProjectRowTrailingActions({
   settingsTarget,
   projectPath,
   isHovered,
-  isMobileBreakpoint,
   isProjectActive,
   onBeginWorkspaceSetup,
   onRemoveProject,
@@ -479,13 +484,13 @@ function ProjectRowTrailingActions({
   settingsTarget: { serverId: string; projectId: string } | null;
   projectPath: string;
   isHovered: boolean;
-  isMobileBreakpoint: boolean;
   isProjectActive: boolean;
   onBeginWorkspaceSetup: () => void;
   onRemoveProject?: () => void;
   removeProjectStatus: "idle" | "pending" | "success";
 }) {
-  const actionsVisible = isHovered || platformIsNative || isMobileBreakpoint;
+  const revealsWithoutHover = useRevealsWithoutHover();
+  const actionsVisible = isHovered || revealsWithoutHover;
   return (
     <View style={styles.projectTrailingActions}>
       {worktreeTarget ? (
@@ -1055,7 +1060,6 @@ function ProjectHeaderRow({
   const [isHovered, setIsHovered] = useState(false);
   const [isHighlighted, setIsHighlighted] = useState(false);
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
-  const isMobileBreakpoint = useIsCompactFormFactor();
   const localDaemonServerId = useLocalDaemonServerId();
   const projectPath = resolveSidebarProjectLocalPath(project, localDaemonServerId);
   const settingsTarget = project.hosts[0] ?? null;
@@ -1139,7 +1143,6 @@ function ProjectHeaderRow({
         settingsTarget={settingsTarget}
         projectPath={projectPath}
         isHovered={isHovered}
-        isMobileBreakpoint={isMobileBreakpoint}
         isProjectActive={isProjectActive}
         onBeginWorkspaceSetup={handleBeginWorkspaceSetup}
         onRemoveProject={onRemoveProject}
@@ -1259,11 +1262,13 @@ function WorkspaceRowInner({
   onTogglePin,
   reserveIdleStatusIndicatorSpace = true,
 }: WorkspaceRowInnerProps) {
-  const isCompact = useIsCompactFormFactor();
   const [isHighlighted, setIsHighlighted] = useState(false);
   const isSelectionMode = useIsSidebarSelectionMode();
   const isBulkSelected = useIsWorkspaceBulkSelected(workspace.workspaceKey);
-  const isTouchPlatform = platformIsNative || isCompact;
+  const isTouchPlatform = useRevealsWithoutHover();
+  // Service status is row metadata, not a hover control: it follows the layout, not the pointer.
+  const isCompact = useIsCompactFormFactor();
+  const showsServiceStatus = !(platformIsNative || isCompact);
   const interaction = useLongPressDragInteraction({
     drag,
     menuController,
@@ -1294,6 +1299,19 @@ function WorkspaceRowInner({
   );
   const isEditingTitle = titleEditor !== null;
   const disableDrag = isEditingTitle || isSelectionMode;
+  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
+  const splitDrags = useSplitWorkspaceRowDrags();
+  const pairDragRef = useWorkspaceRowPairDrag({
+    enabled: splitDrags && !disableDrag,
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+  });
+  const containerDragProps = splitDrags
+    ? null
+    : { ...dragAttributes, ...(disableDrag ? null : dragHandleProps?.listeners) };
+  const containerRef = splitDrags
+    ? pairDragRef
+    : (dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>);
 
   return (
     <SidebarWorkspaceRowFrame
@@ -1304,8 +1322,9 @@ function WorkspaceRowInner({
       showArchiveIndicator={showArchiveIndicator}
     >
       {({ isHovered, contextMenuOpen, onContextMenuOpenChange, hoverHandlers }) => {
-        const isDesktop = !isTouchPlatform;
-        const serviceSummary = isDesktop ? selectWorkspaceServiceSummary(workspace.scripts) : null;
+        const serviceSummary = showsServiceStatus
+          ? selectWorkspaceServiceSummary(workspace.scripts)
+          : null;
         const workspaceRowStyle = getProjectWorkspaceRowStyle({
           isDragging,
           selected: rowSelected,
@@ -1319,12 +1338,17 @@ function WorkspaceRowInner({
         });
         return (
           <View
-            {...dragAttributes}
-            {...(disableDrag ? null : dragHandleProps?.listeners)}
-            ref={dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>}
+            {...containerDragProps}
+            ref={containerRef}
             style={styles.workspaceRowContainer}
             {...hoverHandlers}
           >
+            <WorkspaceRowReorderHandle
+              enabled={splitDrags && !disableDrag}
+              dragHandleProps={dragHandleProps}
+              workspaceName={workspace.name}
+              visible={isHovered || Boolean(isDragging)}
+            />
             <SidebarWorkspaceContextMenu
               contextMenuOpen={contextMenuOpen}
               onContextMenuOpenChange={onContextMenuOpenChange}

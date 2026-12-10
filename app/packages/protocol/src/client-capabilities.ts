@@ -25,6 +25,10 @@ export const CLIENT_CAPS = {
   // them and the app never sends those actions to a host without the flag. Retain while older peers are supported.
   botTeachDrafts: "bot_teach_drafts_v1",
   scheduleAt: "schedule_at_v1",
+  // COMPAT(scheduleAtReset): added 2026-12-05. Older peers reject an `atReset` cadence, so the
+  // host omits those schedules from their list and refuses to create one for them. Retain while
+  // older peers are supported (remove after 2027-12-05).
+  scheduleAtReset: "schedule_at_reset_v1",
   // COMPAT(botRunTarget): added 2026-11-25. Older peers receive schedules without
   // `runOn` because they cannot show or preserve it. Remove after 2027-11-25 and
   // once the supported client floor advertises it.

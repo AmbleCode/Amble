@@ -23,15 +23,39 @@ async function pressProjectRow(rows: Locator) {
   await rows.page().mouse.down();
 }
 
+// On wide web layouts a workspace row reorders from the grip over its leading edge; the row
+// body is the native drag that opens a workspace beside.
 async function pressWorkspaceRow(rows: Locator) {
-  const solidScrimStop = rows
-    .nth(0)
-    .getByTestId("sidebar-workspace-trailing-scrim")
-    .locator("stop")
-    .nth(1);
-  const hoverScrimColor = await solidScrimStop.getAttribute("stop-color");
   await rows.page().mouse.down();
-  await expect.poll(() => solidScrimStop.getAttribute("stop-color")).not.toBe(hoverScrimColor);
+}
+
+function reorderHandle(row: Locator): Locator {
+  return row.locator(
+    'xpath=ancestor::*[.//*[@data-testid="sidebar-workspace-reorder-handle"]][1]//*[@data-testid="sidebar-workspace-reorder-handle"]',
+  );
+}
+
+/** Hovers the row and returns the centre of its reorder grip once the grip takes the pointer. */
+async function workspaceGripPoint(row: Locator) {
+  const page = row.page();
+  // Keep the row clear of the sidebar's sticky footer before aiming at its grip.
+  await row.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const rowBox = await visibleBoundingBox(row);
+  await page.mouse.move(rowBox.x + rowBox.width / 2, rowBox.y + rowBox.height / 2);
+  const grip = await visibleBoundingBox(reorderHandle(row));
+  const point = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
+  await page.mouse.move(point.x, point.y);
+  // Report what covers the grip, not just that something does.
+  await expect
+    .poll(() =>
+      page.evaluate(({ x, y }) => {
+        const hit = document.elementFromPoint(x, y);
+        if (hit?.closest('[data-testid="sidebar-workspace-reorder-handle"]')) return "grip";
+        return hit?.closest("[data-testid]")?.getAttribute("data-testid") ?? hit?.tagName ?? "none";
+      }, point),
+    )
+    .toBe("grip");
+  return point;
 }
 
 async function quickDragFirstRowAfterSecond(
@@ -44,7 +68,10 @@ async function quickDragFirstRowAfterSecond(
   const targetBox = await visibleBoundingBox(rows.nth(1));
 
   const page = rows.page();
-  const source = { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
+  const source =
+    pressRow === pressWorkspaceRow
+      ? await workspaceGripPoint(rows.nth(0))
+      : { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
   const target = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height / 2 };
 
   await page.mouse.move(source.x, source.y);

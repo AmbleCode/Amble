@@ -103,7 +103,7 @@ for (const mode of ["light", "dark"] as const) {
       // Icon buttons sit in rows that clip overflow, so their ring is inset inside the frame.
       expect(getComputedStyle(button).outlineOffset).toBe("-2px");
       expect(getComputedStyle(button).outlineColor).toBe(
-        mode === "light" ? "rgb(24, 24, 27)" : "rgb(145, 190, 232)",
+        mode === "light" ? "rgb(50, 107, 158)" : "rgb(145, 190, 232)",
       );
     } finally {
       stylesheet.remove();

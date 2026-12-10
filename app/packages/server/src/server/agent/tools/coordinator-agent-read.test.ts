@@ -8,19 +8,23 @@ const OUTSIDER = "ffbb6d96-5f0a-4bea-80d9-6dec5eeba5f9";
 const MISSING = "99999999-2222-4333-8444-555555555555";
 
 function fixture(callerAgentId: string, coordinatorScope?: ReadonlySet<string> | null) {
-  const known = new Set([COORDINATOR, MEMBER, OUTSIDER]);
-  const getAgent = vi.fn((id: string) =>
-    known.has(id) ? { id, currentModeId: "build", lifecycle: "idle" } : null,
+  const known = new Map(
+    [COORDINATOR, MEMBER, OUTSIDER].map((id) => [
+      id,
+      { id, currentModeId: "build", lifecycle: "idle" },
+    ]),
   );
+  const getAgent = vi.fn((id: string) => known.get(id) ?? null);
   const catalog = createPaseoToolCatalog({
     callerAgentId,
     agentManager: {
       getPluginTools: () => [],
+      listAgents: () => [...known.values()],
       getAgent,
       getTimeline: () => [],
       managedAiScreeningOriginForAgent: () => undefined,
     },
-    agentStorage: { get: async () => null },
+    agentStorage: { get: async () => null, listActive: async () => [] },
     providerSnapshotManager: {},
     logger: createTestLogger(),
     botAgentSetups: {

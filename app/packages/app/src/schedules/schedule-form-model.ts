@@ -611,7 +611,9 @@ function resolveInitialSubmitCadence(
   schedule: ScheduleFormSnapshot["schedule"],
   initialCadence: NormalizedScheduleCadence,
 ): CronCadence | undefined {
-  return schedule || initialCadence.type === "at" ? undefined : initialCadence;
+  return schedule || initialCadence.type === "at" || initialCadence.type === "atReset"
+    ? undefined
+    : initialCadence;
 }
 
 function resolveInitialIsolation(input: {
@@ -1551,10 +1553,11 @@ export function openScheduleForm(snapshot: ScheduleFormSnapshot): ScheduleFormMo
       publish({ ...state, maxRuns: value });
     },
     setCadence(value) {
-      // The recurring editor cannot retime or convert an existing one-shot schedule.
-      if (state.cadence.type === "at" || value.type === "at") return;
+      // The recurring editor cannot retime or convert an existing one-shot or reset schedule.
+      if (state.cadence.type === "at" || state.cadence.type === "atReset" || value.type === "at")
+        return;
       const cadence = normalizeScheduleFormCadence(value, timezone);
-      if (cadence.type === "at") return;
+      if (cadence.type === "at" || cadence.type === "atReset") return;
       publish({ ...state, cadence, submitCadence: cadence });
     },
     setRunOn(value) {

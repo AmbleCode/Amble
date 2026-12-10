@@ -2,6 +2,8 @@ import { StyleSheet } from "react-native-unistyles";
 
 /** Hub-only styling. Shared bot row text styles stay in the Bots stylesheet. */
 export const hubStyles = StyleSheet.create((theme) => ({
+  /** A control a thumb presses: at least 44 high on a phone. */
+  touch: { minHeight: 44 },
   headerText: { flexShrink: 1, minWidth: 0, gap: theme.spacing[1] },
   subtitle: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   clear: {

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { fileSearchResources } from "./file-search";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
 
@@ -200,6 +201,7 @@ export const en = {
       addFile: "Upload file",
       addIssueOrPr: "Add issue or PR",
       addIssueOrPr_mr: "Add issue or MR",
+      attachPluginSource: "Attach {{source}}",
       dropImagesHere: "Drop images here",
       dropFilesHere: "Drop files here",
       openImage: "Open image attachment",
@@ -233,6 +235,7 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      sendLater: "Queue this message for a time or for when usage resets",
     },
     github: {
       searching: "Searching...",
@@ -339,6 +342,25 @@ export const en = {
       loadMore: "Load more",
       clearSearch: "Clear search",
     },
+  },
+  waiting: {
+    title: "Waiting",
+    subtitle: "Chats waiting for a time or for usage to return",
+    connecting: "Connecting to your computers",
+    emptyTitle: "Nothing is waiting",
+    emptyDescription: "Chats waiting for a time or for usage to return appear here.",
+    loadFailed: "Could not load waiting chats",
+  },
+  sendLater: {
+    title: "Send later",
+    cancel: "Cancel",
+    submit: "Schedule",
+    scheduling: "Scheduling...",
+    whenLabel: "When",
+    whenHint: "A delay (2h, 45m), a time (9:30 pm), a date (2026-12-10) or reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 or reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 or reset.",
+    open: "Send later",
   },
   agentList: {
     fallbackTitle: "New session",
@@ -596,6 +618,7 @@ export const en = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.en,
       filter: {
         placeholder: "Search files",
         clear: "Clear search",
@@ -1427,6 +1450,7 @@ export const en = {
       sessions: "History",
       search: "Search",
       schedules: "Schedules",
+      waiting: "Waiting",
     },
     worktreeSetup: {
       title: "Set up worktree scripts",
@@ -1490,6 +1514,8 @@ export const en = {
         select: "Select",
         archive: "Archive",
         archiveWorkspace: "Archive workspace",
+        markAsRead: "Mark as read",
+        markAsUnread: "Mark as unread",
         hideFromSidebar: "Hide from sidebar",
         archiving: "Archiving...",
         hiding: "Hiding...",
@@ -2312,7 +2338,7 @@ export const en = {
     empty: "No changes to display",
   },
   serviceUrl: {
-    title: "Open service URL",
+    title: "Open link",
     message: "Open {{url}}?",
     inPaseo: "In Amble",
     externalBrowser: "External browser",
@@ -2353,6 +2379,9 @@ export const en = {
     archiveFinishedRetry: "Retry ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Unable to show this panel",
+    },
     draft: {
       newAgent: "New Agent",
       creatingAgent: "Creating agent",
@@ -2476,6 +2505,11 @@ export const en = {
   },
   sidebarCallout: {
     dismiss: "Dismiss",
+    olderRelayDevice: {
+      title: "Device needs an update",
+      description:
+        "A device with an older Amble tried to connect over the relay. Update Amble on that device.",
+    },
   },
   contextWindow: {
     noData: "No context data",
@@ -2775,6 +2809,24 @@ export const en = {
         unavailable: "This plugin settings screen is unavailable.",
         backToPlugins: "Back to plugins",
       },
+      clientExecution: {
+        promptTitle: "Allow plugin in this app?",
+        promptDescription:
+          "This plugin runs unsandboxed code in Amble and can reach your connected hosts. Only allow plugins you trust.",
+        pluginLabel: "Plugin",
+        hostLabel: "Host",
+        queueProgress: "{{step}} of {{total}}",
+        allow: "Allow",
+        decline: "Don't allow",
+        blockedBadge: "blocked",
+        blockedTitle: "Blocked on this device",
+        blockedDescription: "This plugin runs on the host, but its app code is blocked here.",
+        surfaceBlocked: "App code for this plugin is blocked on this device.",
+        allowAction: "Allow on this device",
+        blockAction: "Block on this device",
+        allowedToast: "Allowed {{name}} on this device",
+        blockedToast: "Blocked {{name}} on this device",
+      },
       trustedTitle: "Plugins are trusted code",
       trustedDescription:
         "They run on this host and inside the app without sandboxing. Install only code you trust.",
@@ -2919,6 +2971,15 @@ export const en = {
         label: "First-run setup",
         description: "Walk through appearance, providers, projects and phone pairing again",
         action: "Show setup again",
+      },
+      pluginExecutionBypass: {
+        label: "Run plugins without asking",
+        description:
+          "Any connected host can run plugin code inside Amble and reach your other hosts",
+        confirmTitle: "Run plugins without asking?",
+        confirmMessage:
+          "Any connected host can run plugin code inside Amble and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
+        confirmAction: "Turn on",
       },
       browserData: {
         title: "Browser data",
@@ -3204,6 +3265,8 @@ export const en = {
         newTab: "New tab",
         closeCurrentTab: "Close current tab",
         jumpToWorkspace: "Jump to workspace",
+        switchRecentWorkspace: "Switch recent workspace",
+        switchRecentWorkspaceReverse: "Switch recent workspace (reverse)",
         jumpToTab: "Jump to tab",
         previousWorkspace: "Previous workspace",
         nextWorkspace: "Next workspace",
@@ -3820,6 +3883,18 @@ export const en = {
         saving: "Saving...",
         cancel: "Cancel",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Recent workspaces",
+    empty: "No recent workspaces",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "cycle",
+      jump: "jump",
+      releaseKey: "Release {{modifier}}",
+      switch: "switch",
+      cancel: "cancel",
     },
   },
 } as const;

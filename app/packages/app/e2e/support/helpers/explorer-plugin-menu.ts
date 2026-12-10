@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -5,6 +6,7 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 import { gotoWorkspace } from "./launcher";
 import { buildAgentRoute } from "./mock-agent";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { pluginRequirements } from "./plugin-fixture";
 import { seedWorkspace } from "./seed-client";
 import { ensureExplorerSidebar } from "./workspace-tabs";
@@ -63,6 +65,7 @@ export async function withExplorerPanelPlugins(
     await client.installDirectoryPlugin(second);
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await approveClientPluginsInUi(page, ["explorer-review", "explorer-other"]);
 
     await run(workspace);
   } finally {

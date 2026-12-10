@@ -11,12 +11,12 @@ import {
 } from "react";
 import {
   Image as ReactNativeImage,
-  Pressable,
   Text,
   View,
   type LayoutChangeEvent,
   type GestureResponderEvent,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { SimulatorVideo } from "./simulator-video";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
@@ -27,6 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Keyboard, RotateCwSquare } from "lucide-react-native";
 import { isWeb } from "@/constants/platform";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
+import { NATIVE_LONG_PRESS_MS, NATIVE_MAX_GESTURE_MS } from "./native-input-dispatch";
 import {
   delayBeforeNextCapture,
   INTERACTION_ACTIVE_WINDOW_MS,
@@ -203,6 +204,7 @@ function useSimulatorView({
   const wakeInputRef = useRef<(() => void) | null>(null);
   const activeRef = useRef(false);
   const touchStartRef = useRef<Point | null>(null);
+  const touchStartedAtRef = useRef(0);
   const textInputRef = useRef<EditingTextInputHandle | null>(null);
   const textDraftRef = useRef(text);
   textDraftRef.current = text;
@@ -594,6 +596,7 @@ function useSimulatorView({
   }, [canControl, enqueue, text]);
 
   const rememberTouchStart = useCallback((event: GestureResponderEvent) => {
+    touchStartedAtRef.current = Date.now();
     touchStartRef.current = {
       x: event.nativeEvent.locationX,
       y: event.nativeEvent.locationY,
@@ -612,7 +615,9 @@ function useSimulatorView({
       const end = mapPoint({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY });
       const down = mapPoint(start);
       if (!end || !down) return;
-      if (Math.abs(end.x - down.x) + Math.abs(end.y - down.y) < 6) {
+      const heldMs = Date.now() - touchStartedAtRef.current;
+      const still = Math.abs(end.x - down.x) + Math.abs(end.y - down.y) < 6;
+      if (still && heldMs < NATIVE_LONG_PRESS_MS) {
         enqueue(async () => {
           const channel = channelRef.current;
           if (channel)
@@ -627,9 +632,9 @@ function useSimulatorView({
               kind: "swipe",
               x1: down.x,
               y1: down.y,
-              x2: end.x,
-              y2: end.y,
-              durationMs: 200,
+              x2: still ? down.x : end.x,
+              y2: still ? down.y : end.y,
+              durationMs: still ? Math.min(heldMs, NATIVE_MAX_GESTURE_MS) : 200,
             });
         });
       }

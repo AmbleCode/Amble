@@ -331,10 +331,10 @@ test("real typing sends text, and named keys are refused by name", async () => {
     expect(channel.input).toHaveBeenNthCalledWith(2, { kind: "text", text: "i" });
 
     await act(async () => {
-      viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Enter" }));
+      viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
     });
     await expect.element(page.getByTestId("simulator-input-notice")).toBeVisible();
-    await expect.element(page.getByTestId("simulator-input-notice")).toHaveTextContent(/Enter/);
+    await expect.element(page.getByTestId("simulator-input-notice")).toHaveTextContent(/Escape/);
     expect(channelInputCount()).toBe(2);
   } finally {
     await dispose();

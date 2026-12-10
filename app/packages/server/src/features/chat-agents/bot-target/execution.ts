@@ -35,7 +35,10 @@ export interface ChannelBotAgent {
     provider?: string;
     modeId?: string | null;
     featureValues?: Readonly<Record<string, unknown>>;
+    providerOptions?: Readonly<Record<string, unknown>>;
   };
+  /** A live agent's options with the host's provider defaults applied under them. */
+  effectiveOptions?: Readonly<Record<string, unknown>>;
   labels: Readonly<Record<string, string>>;
 }
 
@@ -95,8 +98,15 @@ export function isBotConnection(connection: ChannelConnection): connection is Ch
 export function botAsksFirst(agent: ChannelBotAgent): boolean {
   const modeId = agent.currentModeId ?? agent.config.modeId ?? null;
   if (!modeId || requestedTier(modeId, agent.availableModes) < 3) return false;
-  return !Object.entries(agent.config.featureValues ?? {}).some(([id, value]) =>
-    featureGrantsPermissions(id, value, agent.provider),
+  const settings = [
+    agent.config.featureValues,
+    agent.config.providerOptions,
+    agent.effectiveOptions,
+  ];
+  return !settings.some((values) =>
+    Object.entries(values ?? {}).some(([id, value]) =>
+      featureGrantsPermissions(id, value, agent.provider),
+    ),
   );
 }
 

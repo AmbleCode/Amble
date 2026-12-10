@@ -3,7 +3,8 @@ import { AppearanceText as Text } from "@/appearance/text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   SYNTAX_THEME_OPTIONS,
@@ -45,6 +46,7 @@ import {
 import { DEFAULT_MONO_FONT_STACK, DEFAULT_UI_FONT_STACK } from "@/styles/theme";
 import { isNative } from "@/constants/platform";
 import { settingsStyles } from "@/styles/settings";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { AppearancePreview } from "./appearance-preview";
 
 // Subscribe the input leaf to numeric theme changes without resetting its editing state.
@@ -101,6 +103,10 @@ function FontFamilyRow({
   kind,
   systemLabel = "",
 }: FontFamilyRowProps) {
+  // Beside the controls, a phone leaves the description a column one word wide.
+  const isCompact = useIsCompactFormFactor();
+  const sideBySide = withBorder ? styles.rowWithBorder : settingsStyles.row;
+  const stacked = withBorder ? styles.rowStackedWithBorder : styles.rowStacked;
   const inputRef = useRef<EditingTextInputHandle>(null);
   const handleCommit = useCallback(() => {
     const committed = onCommit(draft);
@@ -167,8 +173,8 @@ function FontFamilyRow({
   }, [value]);
 
   return (
-    <View style={withBorder ? styles.rowWithBorder : settingsStyles.row}>
-      <View style={settingsStyles.rowContent}>
+    <View style={isCompact ? stacked : sideBySide}>
+      <View style={isCompact ? undefined : settingsStyles.rowContent}>
         <Text style={settingsStyles.rowTitle}>{title}</Text>
         <Text style={settingsStyles.rowHint}>{hint}</Text>
       </View>
@@ -643,6 +649,16 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
     paddingVertical: theme.spacing[4],
     paddingHorizontal: theme.spacing[4],
+    borderTopWidth: theme.borderWidth[1],
+    borderTopColor: theme.colors.border,
+  },
+  rowStacked: {
+    gap: theme.spacing[3],
+    padding: theme.spacing[4],
+  },
+  rowStackedWithBorder: {
+    gap: theme.spacing[3],
+    padding: theme.spacing[4],
     borderTopWidth: theme.borderWidth[1],
     borderTopColor: theme.colors.border,
   },

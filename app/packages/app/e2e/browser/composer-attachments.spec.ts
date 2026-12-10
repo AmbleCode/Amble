@@ -243,14 +243,6 @@ test.describe("Composer attachments", () => {
     }
   });
 
-  test.fixme("workspace-review pill suppresses on X-click and reappears after send", async () => {
-    // The review attachment is created via InlineReviewEditor in surface.tsx (addComment action).
-    // Automating this requires: a workspace with staged changes, navigating to the diff panel,
-    // hovering the gutter "+" button, typing a comment, and submitting. A dedicated
-    // helpers/review.ts with addInlineReviewComment(page, filePath, lineNumber, comment) is
-    // needed before this can be exercised end-to-end.
-  });
-
   test("attaches files from the menu, clipboard, and drag and drop", async ({
     page,
     withWorkspace,

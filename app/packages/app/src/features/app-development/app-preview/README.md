@@ -1,5 +1,13 @@
 # Preview setup and mobile development
 
+## Preview size per workspace
+
+A size chosen in the picker (a device, Responsive, Custom, a saved size or a rotation) is
+saved for that workspace in the persisted browser store, apart from any one tab's browser
+record. It returns when a preview browser appears: a new tab, a restart, or a rebuilt private
+viewer. Each named view keeps its own choice until the view's size is edited. Automation
+resizes and ordinary browser tabs are not saved. Only the desktop pane has the picker.
+
 ## Native builds across computers (2026-10-23 source)
 
 The native preview tab and compact sheet retain local target, preparation, stop and
