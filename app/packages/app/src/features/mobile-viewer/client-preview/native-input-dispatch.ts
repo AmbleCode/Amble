@@ -204,10 +204,9 @@ export function nativeWheelInput(
   if (!validFrame(frame) || box.width <= 0 || box.height <= 0) return null;
   const centerX = box.left + box.width / 2;
   const centerY = box.top + box.height / 2;
-  const travelled = Math.max(
-    1,
-    Math.round(frame[vertical ? "height" : "width"] * NATIVE_WHEEL_FRACTION),
-  );
+  // A fraction of the picture as displayed: the endpoints below are client coordinates.
+  const scale = Math.min(box.width / frame.width, box.height / frame.height);
+  const travelled = frame[vertical ? "height" : "width"] * scale * NATIVE_WHEEL_FRACTION;
   const near: NativeInputPoint = vertical
     ? { x: centerX, y: centerY - travelled / 2 }
     : { x: centerX - travelled / 2, y: centerY };

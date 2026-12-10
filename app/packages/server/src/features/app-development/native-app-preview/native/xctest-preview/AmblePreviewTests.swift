@@ -10,6 +10,7 @@ final class AmblePreviewTests: XCTestCase {
     private var ipcURL: URL!
     private var sequence: Int64 = -1
     private var captureSequence: Int64 = -1
+    private var screenSizes: [Int: CGSize] = [:]
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -59,11 +60,26 @@ final class AmblePreviewTests: XCTestCase {
         }
         captureSequence = next.int64Value
         do {
-            try autoreleasepool { try write(uprightPNG(XCUIScreen.main.screenshot()), name: "frame.png") }
+            try autoreleasepool { try write(uprightPNG(appScreen().screenshot()), name: "frame.png") }
             return ["token": token, "sequence": captureSequence, "ok": true]
         } catch {
             return ["token": token, "sequence": captureSequence, "ok": false]
         }
+    }
+
+    // A folding device has two screens, and the main one is dark while it is open. Take the one
+    // whose size matches the app's window.
+    private func appScreen() -> XCUIScreen {
+        let screens = XCUIScreen.screens
+        guard screens.count > 1 else { return XCUIScreen.main }
+        let window = app.windows.firstMatch.frame.size
+        for (index, screen) in screens.enumerated() {
+            let size = screenSizes[index] ?? screen.screenshot().image.size
+            screenSizes[index] = size
+            if abs(max(size.width, size.height) - max(window.width, window.height)) < 2,
+               abs(min(size.width, size.height) - min(window.width, window.height)) < 2 { return screen }
+        }
+        return XCUIScreen.main
     }
 
     // A rotated device reports portrait pixels plus an orientation; viewers expect upright pixels.
@@ -134,7 +150,9 @@ final class AmblePreviewTests: XCTestCase {
               width.doubleValue > 0, height.doubleValue > 0, width.doubleValue <= 7680, height.doubleValue <= 7680,
               px.doubleValue >= 0, py.doubleValue >= 0,
               px.doubleValue < width.doubleValue, py.doubleValue < height.doubleValue else { throw NSError(domain: "AmblePreview", code: 4) }
-        return app.coordinate(withNormalizedOffset: CGVector(dx: px.doubleValue / width.doubleValue, dy: py.doubleValue / height.doubleValue))
+        // With two screens the app object keeps the closed screen's shape; its window does not.
+        let surface: XCUIElement = XCUIScreen.screens.count > 1 ? app.windows.firstMatch : app
+        return surface.coordinate(withNormalizedOffset: CGVector(dx: px.doubleValue / width.doubleValue, dy: py.doubleValue / height.doubleValue))
     }
 
     private func tap(_ input: [String: Any]) throws { try point(input, x: "x", y: "y").tap() }

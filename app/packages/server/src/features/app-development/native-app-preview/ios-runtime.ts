@@ -40,6 +40,8 @@ export interface IosInputTarget {
   viewport: { width: number; height: number };
   /** The screen as currently rotated, when it differs from the prepared viewport. */
   orientedViewport?: { width: number; height: number };
+  /** The size of the frame last captured; input is expressed in those pixels. */
+  currentViewport?(): { width: number; height: number };
   verifyTarget(signal: AbortSignal): Promise<boolean>;
   signal: AbortSignal;
   authorize(): boolean;
@@ -401,6 +403,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         bundleId: adapterSession!.bundleId,
         viewport,
         orientedViewport: { ...screen },
+        currentViewport: () => ({ ...screen }),
         verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
         session,
         signal: bridgeSignal,
@@ -458,7 +461,10 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
             timeoutMs: Math.min(timeoutMs, 10_000),
             platform,
           });
-          return capture.captureFrame(request);
+          const frame = await capture.captureFrame(request);
+          screen.width = frame.width;
+          screen.height = frame.height;
+          return frame;
         }),
       input: ({
         session,

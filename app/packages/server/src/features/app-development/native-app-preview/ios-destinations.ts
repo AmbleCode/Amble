@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
-const runtimeId = z.string().regex(/^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]{1,20}$/u);
+// Apple ships some devices their own runtime, named for the hardware (iPhone Duo's ends in iPhone19-4).
+const runtimeId = z
+  .string()
+  .regex(
+    /^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]{1,20}(?:-iPhone[0-9]{1,3}-[0-9]{1,3})?$/u,
+  );
 const deviceId = z
   .string()
   .regex(/^com\.apple\.CoreSimulator\.SimDeviceType\.iPhone-[A-Za-z0-9-]{1,90}$/u);

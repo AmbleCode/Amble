@@ -150,9 +150,10 @@ export function createIosCaptureAdapter(options: IosCaptureAdapterOptions) {
       if (result.exitCode !== 0) throw new IosCaptureError("IOS_CAPTURE_FAILED");
       if (result.bytes.byteLength > MAX_PNG_BYTES)
         throw new IosCaptureError("IOS_CAPTURE_FRAME_TOO_LARGE");
+      // The screen can differ from what the viewer asked for: it did not turn, or a folding
+      // device was opened. Send what it shows; the frame carries its own size.
       const dimensions = pngDimensions(result.bytes);
-      if (!dimensions || dimensions.width !== request.width || dimensions.height !== request.height)
-        throw new IosCaptureError("IOS_CAPTURE_FRAME_INVALID");
+      if (!dimensions) throw new IosCaptureError("IOS_CAPTURE_FRAME_INVALID");
       return session.authorizeFrame({
         ...request,
         width: dimensions.width,

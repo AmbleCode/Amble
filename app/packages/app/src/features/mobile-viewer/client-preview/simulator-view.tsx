@@ -117,6 +117,16 @@ function portraitViewport(viewport: { width: number; height: number }) {
     : { ...viewport };
 }
 
+/** The size a PNG frame declares, which is the shape the screen really has. */
+function frameSizeOf(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes.byteLength < 24 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47)
+    return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const width = view.getUint32(16);
+  const height = view.getUint32(20);
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
 function imageUri(bytes: Uint8Array): string {
   return `data:image/png;base64,${importedBuffer.from(bytes).toString("base64")}`;
 }
@@ -188,6 +198,7 @@ function useSimulatorView({
   const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
   const [canControl, setCanControl] = useState(false);
   const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
+  const [shownSize, setShownSize] = useState<{ width: number; height: number } | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [idleNow, setIdleNow] = useState(Date.now());
   const [keepError, setKeepError] = useState(false);
@@ -218,7 +229,8 @@ function useSimulatorView({
   }, [keyboardOpen, canControl, panelActive, appVisible]);
   const toggleKeyboard = useCallback(() => setKeyboardOpen((open) => !open), []);
 
-  const frameDimensions = orientedViewport(viewport, orientation);
+  // The last frame wins over what rotation implies: a screen may not turn, or may be unfolded.
+  const frameDimensions = shownSize ?? orientedViewport(viewport, orientation);
   const frameDimensionsRef = useRef(frameDimensions);
   frameDimensionsRef.current = frameDimensions;
   const imageSource = useMemo(() => (image ? { uri: image } : undefined), [image]);
@@ -228,7 +240,9 @@ function useSimulatorView({
   const targetSizeRef = useRef<{ width: number; height: number } | null>(null);
   targetSizeRef.current = viewport ? frameDimensions : null;
   const viewportRef = useRef<View | null>(null);
-  const detachInputRef = useRef<(() => void) | null>(null);
+  // React Native Web hands a View's ref the same node again on every render. State
+  // ignores that, so the listeners and a drag in progress survive each new frame.
+  const [viewportNode, setViewportNode] = useState<View | null>(null);
 
   const reportRefusal = useCallback((refusal: NativeInputRefusal) => {
     setInputNotice(inputRefusalNotice(refusal));
@@ -293,15 +307,16 @@ function useSimulatorView({
    * a React Native responder cannot express: a drag, a wheel notch, a hardware
    * key. Phone input keeps the existing responder path unchanged.
    */
-  const attachViewport = useCallback(
-    (node: View | null) => {
-      detachInputRef.current?.();
-      detachInputRef.current = null;
-      viewportRef.current = node;
-      if (!isWeb || !node) return;
-      const element = node as unknown as HTMLElement;
+  const attachViewport = useCallback((node: View | null) => {
+    viewportRef.current = node;
+    setViewportNode(node);
+  }, []);
+  useEffect(
+    () => {
+      if (!isWeb || !viewportNode) return;
+      const element = viewportNode as unknown as HTMLElement;
       if (typeof element.addEventListener !== "function") return;
-      detachInputRef.current = attachNativeInputTarget({
+      return attachNativeInputTarget({
         element,
         canInteract: () => canInteractRef.current(),
         frameSize: () => targetSizeRef.current,
@@ -321,11 +336,8 @@ function useSimulatorView({
         refuse: reportRefusal,
       });
     },
-    [enqueue, reportRefusal],
+    [viewportNode, enqueue, reportRefusal],
   );
-
-  // The DOM listeners belong to the module that registered them.
-  useEffect(() => () => detachInputRef.current?.(), []);
 
   useEffect(() => {
     if (!panelActive || manuallyStopped.current) return;
@@ -342,6 +354,7 @@ function useSimulatorView({
     videoReadyRef.current = false;
     setOrientation("portrait");
     setViewport(null);
+    setShownSize(null);
     frameDimensionsRef.current = { width: 1, height: 1 };
     touchStartRef.current = null;
     setCanControl(false);
@@ -460,6 +473,12 @@ function useSimulatorView({
             const bytes = await channel.capture({ ...frameDimensionsRef.current });
             if (!isCurrent()) return false;
             setImage(imageUri(bytes));
+            const size = frameSizeOf(bytes);
+            const asked = frameDimensionsRef.current;
+            if (size && (size.width !== asked.width || size.height !== asked.height)) {
+              frameDimensionsRef.current = size;
+              setShownSize(size);
+            }
             unchangedStreak = nextUnchangedStreak({
               previousFrame,
               nextFrame: bytes,
@@ -652,6 +671,7 @@ function useSimulatorView({
       await channel.input({ kind: "orientation", value: next });
       if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
       frameDimensionsRef.current = orientedViewport(viewport, next);
+      setShownSize(null);
       setOrientation(next);
     });
   }, [canControl, enqueue, orientation, viewport]);

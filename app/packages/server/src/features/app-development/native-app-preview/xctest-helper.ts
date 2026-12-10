@@ -354,6 +354,7 @@ export function createXCTestInputBridgeFactory(
         },
         filesystem,
         viewport: input.orientedViewport ?? input.viewport,
+        currentViewport: input.currentViewport,
         verifyTarget: input.verifyTarget,
         nextSequence: () => ++resource.sequence,
       });

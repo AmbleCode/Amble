@@ -20,6 +20,7 @@ export interface XCTestInputOptions {
   session: NativeInteractionSession;
   filesystem: XCTestIpcFilesystem;
   viewport: { width: number; height: number };
+  currentViewport?(): { width: number; height: number };
   verifyTarget(signal: AbortSignal): Promise<boolean>;
   timeoutMs?: number;
   /** Target-owned sequence survives viewer reconnects; client replay checks remain session-scoped. */
@@ -214,6 +215,8 @@ export async function createXCTestInputBridge(
   const send = async (raw: unknown): Promise<void> => {
     if (closed || pending) throw new Error("IOS_XCTEST_INPUT_BUSY");
     session.assertAuthorized("input");
+    const live = options.currentViewport?.();
+    if (live && validViewport(live)) viewport = Object.freeze({ ...live });
     const envelope = readEnvelope(raw);
     const input = session.sendInput(raw);
     if (input.kind === "touch" && input.pointerId !== 0) throw invalid();

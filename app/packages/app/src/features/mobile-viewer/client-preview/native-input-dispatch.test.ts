@@ -220,3 +220,9 @@ test("a still press held long enough is sent as a press and hold, not a tap", ()
     { kind: "swipe", x1: 100, y1: 100, x2: 100, y2: 100, durationMs: 900 },
   ]);
 });
+
+test("a wheel notch still scrolls when the device is far larger than its picture", () => {
+  const box = { left: 320, top: 154, width: 880, height: 522 };
+  const scrolled = nativeWheelInput(box, { width: 1170, height: 2532 }, 0, 300, false);
+  expect(scrolled?.input).toMatchObject({ kind: "swipe" });
+});

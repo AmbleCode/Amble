@@ -161,3 +161,23 @@ test("offers every phone size class before filling up with newer phones", () => 
     "iPhone-13-mini",
   ]);
 });
+
+test("offers a device whose runtime is named for its hardware", () => {
+  const duo = {
+    identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+    name: "iPhone Duo",
+  };
+  const own = {
+    ...runtime,
+    identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
+    version: "27.2",
+    supportedDeviceTypes: [{ identifier: duo.identifier }],
+  };
+  expect(
+    inspectIosDestinations(
+      JSON.stringify({ runtimes: [own] }),
+      JSON.stringify({ devicetypes: [duo] }),
+      "arm64",
+    ),
+  ).toMatchObject([{ runtime: own.identifier, label: "iPhone Duo / iOS 27.2" }]);
+});

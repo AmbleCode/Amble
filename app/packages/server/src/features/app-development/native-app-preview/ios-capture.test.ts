@@ -152,8 +152,21 @@ test("denies revocation while a capture is in flight and rejects malformed dimen
   f.session.stop("revoked");
   gate.resolve();
   await expect(pending).rejects.toThrow();
-  const malformed = fixture({
+  const turned = fixture({
     operations: { screenshot: async () => ({ exitCode: 0, bytes: png(4, 4) }) },
+  });
+  await expect(
+    turned.adapter.captureFrame({
+      sessionId: "s",
+      grantId: "g",
+      generation: 1,
+      sequence: 0,
+      width: 2,
+      height: 3,
+    }),
+  ).resolves.toMatchObject({ width: 4, height: 4 });
+  const malformed = fixture({
+    operations: { screenshot: async () => ({ exitCode: 0, bytes: new Uint8Array(40) }) },
   });
   await expect(
     malformed.adapter.captureFrame({
