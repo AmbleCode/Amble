@@ -290,3 +290,52 @@ describe("admission", () => {
     }
   });
 });
+
+describe("when the account service cannot be reached", () => {
+  const renewAfter = async (error: string) => {
+    const f = setup();
+    let failing = false;
+    const admission = createTeamAdmission({
+      hostId: "host-1",
+      daemonPublicKeyB64: "key",
+      store: f.store,
+      now: () => f.clock.time,
+      monotonicNow: () => f.clock.time,
+      verify: async (context) => {
+        if (failing) throw new Error(error);
+        return {
+          ...context,
+          accountId: member,
+          // The proof itself is short-lived; the lease it earns is not tied to that.
+          expiresAt: new Date(f.clock.time + 90_000).toISOString(),
+          member: true,
+          entitled: true,
+        };
+      },
+    });
+    f.share();
+    const signal = new AbortController().signal;
+    const session = await admission.admit(admission.challenge(), proof, signal);
+    failing = true;
+    f.clock.time += 60_000;
+    const renewed = await session.renew(admission.challenge(), proof);
+    return { f, session, renewed };
+  };
+
+  it("keeps the access already earned for five minutes and no longer", async () => {
+    const { f, session, renewed } = await renewAfter("TEAM_ACCESS_UNAVAILABLE");
+    expect(renewed).toBe(true);
+    f.clock.time += TEAM_LEASE_MS - 60_000 - 1;
+    expect(session.allows(chat)).toBe(true);
+    f.clock.time += 1;
+    expect(session.allows(chat)).toBe(false);
+    expect(session.signal.aborted).toBe(true);
+    expect(TEAM_LEASE_MS).toBe(5 * 60_000);
+  });
+
+  it("ends at once when the service refuses instead", async () => {
+    const { session, renewed } = await renewAfter("TEAM_ACCESS_DENIED");
+    expect(renewed).toBe(false);
+    expect(session.signal.aborted).toBe(true);
+  });
+});

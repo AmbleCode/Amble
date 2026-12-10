@@ -1,8 +1,7 @@
 # Teams People account facade
 
 The beta.105 facade lets trusted desktop/browser extensions exchange human task
-records with the existing Amble account service. Members come from the account's team
-(`organizations`); this facade cannot create teams, invite or remove people. It supplies public account identity,
+records with the existing Amble account service. It supplies public account identity,
 a per-session scope, retry IDs and typed commands. Credentials stay in the platform
 account owner. Native downloaded-plugin catalogs remain disabled.
 

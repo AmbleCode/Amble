@@ -127,6 +127,8 @@ interface Run {
   agentId: string;
   clientMessageId: string;
   steered: boolean;
+  /** Sent by a teammate, not through a link. Kept after their share is gone. */
+  member: boolean;
 }
 
 const MAX_LIVE_SHARES = 16;
@@ -234,6 +236,11 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     return openShares().some((share) => share.agentId === agentId);
   }
 
+  /** The chat then gets none of this computer's Amble tools (ADR-0420). */
+  function isTeamTurn(agentId: string): boolean {
+    return [...runs].some((run) => run.member && run.agentId === agentId);
+  }
+
   function stopRun(run: Run): void {
     // Not awaited: this may run inside the very turn admission that the stop waits for.
     void host
@@ -295,6 +302,11 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
 
   /** The only gate for guest traffic, in both directions. */
   async function authorize(shareId: string): Promise<ShareRecord> {
+    // A teammate's lease is read from the clock, so a computer that slept past it refuses at once.
+    if (!store.memberAlive(shareId)) {
+      await end(shareId, "revoked");
+      throw new WorkspaceShareError(CODES.ENDED);
+    }
     // Closing or archiving the chat, or changing what was shared, ends the share.
     const reason = await endingReason(await live(shareId));
     if (reason) {
@@ -314,6 +326,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     if (!present(guest)) return;
     const record = store.get(guest.shareId);
     if (!record || record.ended || now() >= record.expiresAt) return;
+    if (!store.memberAlive(guest.shareId)) return;
     guest.port.send(frame);
   }
 
@@ -594,6 +607,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       agentId,
       clientMessageId: `${WORKSPACE_SHARE_MESSAGE_ID_PREFIX}${randomUUID()}`,
       steered: false,
+      member: store.memberName(guest.shareId) !== undefined,
     };
     runs.add(run);
     let accepted: Awaited<ReturnType<WorkspaceShareHost["send"]>>;
@@ -615,8 +629,10 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
         runs.delete(run);
         notify(run.shareId);
       });
-    // Ended while the message was on its way: stop it, now that we know where it went.
-    if (store.get(run.shareId)?.ended) stopRun(run);
+    // Ended while the message was on its way: stop it, now that we know where it went. A removed
+    // teammate's share is already gone, which counts as ended.
+    const after = store.get(run.shareId);
+    if (!after || after.ended) stopRun(run);
     notify(run.shareId);
   }
 
@@ -641,6 +657,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
 
   return {
     isShared,
+    isTeamTurn,
     reconcile,
     sweep,
 
@@ -748,7 +765,10 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
      * A share for one teammate, made by this computer after its own grant check. The caller ends
      * it when that person's access ends.
      */
-    openMember(agentId: string, choice: { mode: WorkspaceShareMode; name: string }) {
+    openMember(
+      agentId: string,
+      choice: { mode: WorkspaceShareMode; name: string; alive?: () => boolean },
+    ) {
       return exclusive(async () => {
         await expireDue();
         const members = openShares().length - openLinks().length;
@@ -776,7 +796,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           failedAttempts: 0,
           ended: null,
         };
-        store.addMember(record, choice.name);
+        store.addMember(record, choice.name, choice.alive);
         host.markPendingPermissions(agentId);
         return {
           shareId: record.id,
@@ -811,7 +831,9 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       if (!known || !sameDigest(known.secretDigest, input.secret)) return refuseJoin(known, key);
       await authorize(known.id);
       const room = rooms.get(known.id) ?? new Set<Guest>();
-      if (room.size >= WORKSPACE_SHARE_MAX_GUESTS) throw new WorkspaceShareError(CODES.GUESTS_FULL);
+      // A teammate's invitation admits one connection, so passing it on lets nobody else in.
+      const seats = store.memberName(known.id) === undefined ? WORKSPACE_SHARE_MAX_GUESTS : 1;
+      if (room.size >= seats) throw new WorkspaceShareError(CODES.GUESTS_FULL);
       allow(joins, known.id, MAX_JOINS_PER_MINUTE);
       guestNumber += 1;
       // A teammate is named by this computer, never by what their app sends.

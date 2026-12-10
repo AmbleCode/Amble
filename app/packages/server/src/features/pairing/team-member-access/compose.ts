@@ -21,7 +21,7 @@ export interface TeamAccessPorts {
     shareable(chatId: string): Promise<boolean>;
     openMember(
       chatId: string,
-      choice: { mode: "view" | "send"; name: string },
+      choice: { mode: "view" | "send"; name: string; alive?: () => boolean },
     ): Promise<{ shareId: string; invitation: string }>;
     closeMember(shareId: string): Promise<void>;
   };

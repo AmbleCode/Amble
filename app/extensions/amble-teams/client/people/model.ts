@@ -21,6 +21,8 @@ export function peopleError(error: unknown): string {
     TEAMS_PEOPLE_INVALID:
       "Check the fields and try again. A changed task needs a new send identity.",
     TEAMS_PEOPLE_LIMIT: "This team has reached a size limit. Shorten the task or use another team.",
+    TEAMS_PEOPLE_INVITE_INVALID:
+      "That invitation was used, revoked or expired. Ask the owner for a new code.",
     TEAMS_PEOPLE_UNAVAILABLE:
       "People could not reach the account service. Your input is kept; refresh before retrying an uncertain send.",
   };

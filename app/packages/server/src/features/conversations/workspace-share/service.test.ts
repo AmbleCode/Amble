@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { WORKSPACE_SHARE_LINK_TTL_MS } from "@getpaseo/protocol/workspace-share";
 import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
+import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseGuestPrompt } from "./collab/guest-envelope.js";
 import { AGENT, guestPort, settled, shareFixture, type ShareFixture } from "./fixtures.js";
@@ -619,4 +620,25 @@ describe("saved record", () => {
     await expect(f.service.create(AGENT, true)).rejects.toThrow("WORKSPACE_SHARE_STORAGE_FAILED");
     await expect(f.service.join(link.parsed, guestPort())).rejects.toThrow(INVALID);
   });
+});
+
+it("removing a teammate while their message is joining a running turn still stops it", async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let admitted = false;
+  f.host.send = async (_agent, _prompt, _id, admit) => {
+    await admit();
+    admitted = true;
+    await gate; // the provider is taking the message into the turn
+    return { done: new Promise<void>(() => {}), steered: true };
+  };
+  f.agents.set(AGENT, { ...f.view(AGENT), busy: true });
+  const made = await f.service.openMember(AGENT, { mode: "send", name: "Sam" });
+  const { guest } = await f.enter(parseWorkspaceShareLink(made.invitation));
+  const sending = guest.prompt("do the thing");
+  await settled(() => admitted);
+  await f.service.closeMember(made.shareId);
+  release();
+  await sending;
+  await settled(() => f.state.stopped.some((stop) => stop.steered));
 });

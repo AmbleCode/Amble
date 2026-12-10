@@ -2904,8 +2904,11 @@ async function assemblePaseoDaemon({
   const retireAccountOwners = accountOwnerChange.current;
   accountOwnerChange.current = (accountId) => {
     // Signing out of this computer stops sharing it with a Team.
-    if (accountId === null) teamAccess.owner.unlink();
-    retireAccountOwners?.(accountId);
+    try {
+      if (accountId === null) teamAccess.owner.unlink();
+    } finally {
+      retireAccountOwners?.(accountId);
+    }
   };
 
   // Owner/App-Only: there are no remote model providers or non-owner principals on this host, so a

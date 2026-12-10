@@ -264,3 +264,18 @@ test.each([
     expect.any(String),
   );
 });
+
+test("a chat answering a teammate can run no Amble tool, plugin ones included", async () => {
+  const f = fixture();
+  let teamTurn = true;
+  Object.assign(f.options.agentManager, { isTeamTurn: () => teamTurn });
+  const catalog = f.build();
+  expect(catalog.tools.size).toBeGreaterThan(10);
+  for (const tool of catalog.tools.values())
+    await expect(tool.handler({}, {})).rejects.toThrow("while a teammate's message");
+  await expect(catalog.executeTool("list_hosts", {})).rejects.toThrow("teammate");
+  expect(f.desktopCall).not.toHaveBeenCalled();
+  teamTurn = false;
+  const listed = await catalog.getTool("list_hosts")!.handler({}, {}).catch(String);
+  expect(String(listed)).not.toContain("teammate");
+});

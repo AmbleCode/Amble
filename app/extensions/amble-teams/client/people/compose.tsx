@@ -208,9 +208,7 @@ export function ComposeTask({
             onToggle={changeAssignee}
           />
           {!assignees.length ? (
-            <Text style={s.small}>
-              Add a person in Settings &gt; Account &gt; Team before sending a task.
-            </Text>
+            <Text style={s.small}>Invite a person from the People tab before sending a task.</Text>
           ) : null}
         </Field>
         <Field

@@ -75,7 +75,15 @@ export const OrganizationSchema = OrganizationSummarySchema.extend({
   }),
   billedToMe: z.boolean(),
   members: z
-    .array(z.object({ userId: id, name: personName, role: OrganizationRoleSchema }))
+    .array(
+      z.object({
+        userId: id,
+        name: personName,
+        role: OrganizationRoleSchema,
+        /** Shown to owners and admins only, so two people with one name can be told apart. */
+        email: z.string().max(320).nullable().optional(),
+      }),
+    )
     .max(1000),
   invites: z
     .array(

@@ -31,9 +31,14 @@ export function createTeamProofIssuer(
         body: JSON.stringify({ p_context: input.context, p_proof: input.receipt }),
       });
       const text = await response.text();
+      // Busy or broken is not a refusal: the connection keeps its lease and asks again.
+      if (response.status === 429 || response.status >= 500)
+        throw new Error("TEAM_ACCESS_UNAVAILABLE");
       const reply = response.ok && text.length <= 4096 ? (JSON.parse(text) as unknown) : null;
-      if (!reply || typeof reply !== "object" || !("expiresAt" in reply))
-        throw new Error("TEAM_ACCESS_DENIED");
+      if (!reply || typeof reply !== "object" || !("expiresAt" in reply)) {
+        const rate = !!reply && (reply as { denied?: unknown }).denied === "rate";
+        throw new Error(rate ? "TEAM_ACCESS_UNAVAILABLE" : "TEAM_ACCESS_DENIED");
+      }
     } finally {
       clearTimeout(timer);
     }

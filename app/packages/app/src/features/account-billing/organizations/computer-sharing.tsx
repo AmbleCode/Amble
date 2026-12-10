@@ -1,6 +1,6 @@
 // What a computer's owner chooses: which teammates reach which chats on it. The computer keeps
 // and enforces these; the account service has no say in them.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Clipboard from "expo-clipboard";
 import type { Organization } from "@getpaseo/protocol/account-organizations";
 import type {
@@ -21,7 +21,9 @@ import { useHostRuntimeClient, useHosts } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
 
 export const SEND_WARNING =
-  "Someone who can send messages can have the agent run anything on this computer as you. It is trust, not a sandbox: only give it to someone you would let use this computer.";
+  "Someone who can send messages can have the agent run anything on this computer as you, including whatever your AI provider is connected to. It is trust, not a sandbox: only give it to someone you would let use this computer.";
+
+const READ_NOTE = "They see the whole chat, including anything the agent has already shown in it.";
 
 const LEVELS: { value: TeamChatLevel; label: string }[] = [
   { value: "off", label: "No chats" },
@@ -29,7 +31,15 @@ const LEVELS: { value: TeamChatLevel; label: string }[] = [
   { value: "send", label: "Read and send" },
 ];
 
-export function ComputerSharing({ team, userId }: { team: Organization; userId: string }) {
+interface SharingProps {
+  /** The team on screen, or null when this account has none. */
+  team: Organization | null;
+  userId: string;
+  /** Every team this account is in, from a list that loaded. */
+  teamIds: readonly string[];
+}
+
+export function ComputerSharing({ team, userId, teamIds }: SharingProps) {
   const hosts = useHosts();
   return (
     <>
@@ -40,17 +50,16 @@ export function ComputerSharing({ team, userId }: { team: Organization; userId: 
           name={host.label}
           team={team}
           userId={userId}
+          teamIds={teamIds}
         />
       ))}
     </>
   );
 }
 
-interface HostProps {
+interface HostProps extends SharingProps {
   serverId: string;
   name: string;
-  team: Organization;
-  userId: string;
 }
 
 function HostSharing(props: HostProps) {
@@ -91,13 +100,42 @@ function useAccess(send: Send) {
   return { state, busy, error, run };
 }
 
-function SupportedHost({ serverId, name, team, userId, send }: HostProps & { send: Send }) {
+/**
+ * Takes away what the team no longer supports: sharing with a team this account has left, and the
+ * access of people who are no longer members. Removing never waits for a question.
+ */
+function useRetireStale(
+  state: TeamMemberAccessState | null,
+  { team, teamIds }: Pick<SharingProps, "team" | "teamIds">,
+  busy: boolean,
+  run: Run,
+) {
+  const left = !!state?.orgId && !teamIds.includes(state.orgId);
+  const gone =
+    state && team && state.orgId === team.id
+      ? state.people.find((person) => !team.members.some((m) => m.userId === person.accountId))
+      : undefined;
+  const goneId = gone?.accountId;
+  // Each is asked once: a computer that does not accept it must not be asked in a loop.
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    if (busy) return;
+    const stale = left ? "unlink" : goneId;
+    if (!stale || asked.current.has(stale)) return;
+    asked.current.add(stale);
+    void run(left ? { kind: "unlink" } : { kind: "revoke", accountId: stale });
+  }, [busy, goneId, left, run]);
+}
+
+function SupportedHost(props: HostProps & { send: Send }) {
+  const { serverId, name, team, teamIds, userId, send } = props;
   const { state, busy, error, run } = useAccess(send);
+  useRetireStale(state, { team, teamIds }, busy, run);
   const [copied, setCopied] = useState(false);
-  const shared = state?.orgId === team.id;
+  const shared = !!team && state?.orgId === team.id;
   const toggle = useCallback(
     async (next: boolean) => {
-      if (next) return run({ kind: "link", orgId: team.id });
+      if (next) return team && run({ kind: "link", orgId: team.id });
       const confirmed = await confirmDialog({
         title: `Stop sharing ${name}?`,
         message: "Everyone is disconnected and their access on this computer is removed.",
@@ -106,14 +144,14 @@ function SupportedHost({ serverId, name, team, userId, send }: HostProps & { sen
       });
       if (confirmed) await run({ kind: "unlink" });
     },
-    [name, run, team.id],
+    [name, run, team],
   );
   const copy = useCallback(async () => {
     if (!state?.computerLink) return;
     await Clipboard.setStringAsync(state.computerLink);
     setCopied(true);
   }, [state?.computerLink]);
-  if (!state) return null;
+  if (!state || !team) return null;
   const others = team.members.filter((member) => member.userId !== userId);
   return (
     <SettingsCard testID="team-computer-sharing">
@@ -143,6 +181,7 @@ function SupportedHost({ serverId, name, team, userId, send }: HostProps & { sen
               serverId={serverId}
               accountId={member.userId}
               name={member.name}
+              email={member.email ?? null}
               access={state.people.find((person) => person.accountId === member.userId)}
               busy={busy}
               run={run}
@@ -158,6 +197,7 @@ function Person({
   serverId,
   accountId,
   name,
+  email,
   access,
   busy,
   run,
@@ -165,6 +205,7 @@ function Person({
   serverId: string;
   accountId: string;
   name: string;
+  email: string | null;
   access: TeamMemberAccessState["people"][number] | undefined;
   busy: boolean;
   run: Run;
@@ -215,8 +256,8 @@ function Person({
   return (
     <>
       <SettingsSelect
-        label={name}
-        hint={level === "send" ? SEND_WARNING : undefined}
+        label={email ? `${name} (${email})` : name}
+        hint={level === "send" ? SEND_WARNING : level === "read" ? READ_NOTE : undefined}
         value={level}
         options={LEVELS}
         onValueChange={choose}

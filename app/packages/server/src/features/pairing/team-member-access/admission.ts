@@ -2,9 +2,10 @@
  * Decides whether a teammate's connection may do something, now.
  *
  * The teammate's app proves who it is with a single-use proof made for this computer and this
- * challenge; it never sends their account token here. Membership lasts only as long as the
- * proof's short lease, so a person removed from the team stops within `TEAM_LEASE_MS` because
- * the account service gives them no further proof. Every operation rereads the stored grant.
+ * challenge; it never sends their account token here. Each accepted proof gives a lease of
+ * `TEAM_LEASE_MS`. The app renews it often; a person removed from the team is given no further
+ * proof, and a refused one ends access at once. While the account service cannot be reached the
+ * lease simply runs out. Every operation rereads the stored grant.
  */
 import { randomBytes } from "node:crypto";
 import { TeamProofContextSchema, type TeamProofContext } from "@getpaseo/protocol/team-member";
@@ -12,9 +13,10 @@ import { z } from "zod";
 import { grantAllows, type TeamGrant, type TeamOperation } from "./grant.js";
 import type { TeamAccessStore } from "./store.js";
 
-export const TEAM_LEASE_MS = 2 * 60_000;
+export const TEAM_LEASE_MS = 5 * 60_000;
 const CHALLENGE_MS = 60_000;
-const MAX_PENDING = 32;
+/** The service could not be asked. Any other failure is a refusal. */
+export const TEAM_UNAVAILABLE = "TEAM_ACCESS_UNAVAILABLE";
 
 /** The account service's answer. Anything else, including an extra field, refuses. */
 export const TeamProofVerifiedSchema = TeamProofContextSchema.extend({
@@ -82,8 +84,8 @@ export function createTeamAdmission(deps: {
   function challenge(): TeamProofContext {
     const orgId = deps.store.linkedOrg();
     if (!orgId) throw denied();
+    // The door holds one challenge per connection and bounds connections, so this stays small.
     for (const [key, value] of pending) if (value.deadline <= monotonic()) pending.delete(key);
-    if (pending.size >= MAX_PENDING) throw denied();
     const context: TeamProofContext = {
       purpose: "team-member-admission",
       hostId: deps.hostId,
@@ -110,13 +112,15 @@ export function createTeamAdmission(deps: {
     try {
       answer = await deps.verify(issued.context, proof, signal);
     } catch (error) {
-      throw new Error("TEAM_ACCESS_DENIED", { cause: error });
+      const unreachable = error instanceof Error && error.message === TEAM_UNAVAILABLE;
+      throw new Error(unreachable ? TEAM_UNAVAILABLE : "TEAM_ACCESS_DENIED", { cause: error });
     }
     const verified = TeamProofVerifiedSchema.safeParse(answer);
     if (signal.aborted || !verified.success || !matches(verified.data)) throw denied();
-    const duration = Math.min(TEAM_LEASE_MS, Date.parse(verified.data.expiresAt) - now());
-    if (!(duration > 0) || deps.store.linkedOrg() !== verified.data.orgId) throw denied();
-    return { accountId: verified.data.accountId, duration };
+    // `expiresAt` bounds redeeming the proof; the lease it earns is this computer's own.
+    const redeemable = Date.parse(verified.data.expiresAt) > now();
+    if (!redeemable || deps.store.linkedOrg() !== verified.data.orgId) throw denied();
+    return { accountId: verified.data.accountId, duration: TEAM_LEASE_MS };
   }
 
   async function admit(
@@ -155,6 +159,15 @@ export function createTeamAdmission(deps: {
     deps.store.record({ accountId, action: "admitted", resource: "" });
 
     /** The grant, only while the lease runs and the switches are the ones admitted. */
+    const logged = new Map<string, number>();
+    /** One log line a minute for a repeated allowed action, so a loop cannot push others out. */
+    function note(operation: TeamOperation, allowed: boolean) {
+      const resource = describe(operation);
+      if (allowed && (logged.get(resource) ?? -Infinity) > monotonic() - 60_000) return;
+      if (allowed) logged.set(resource, monotonic());
+      deps.store.record({ accountId, action: allowed ? "allowed" : "refused", resource });
+    }
+
     function current() {
       if (lifetime.signal.aborted) return null;
       // Both clocks: sleep stops the monotonic one, and the wall clock can be set back.
@@ -176,11 +189,7 @@ export function createTeamAdmission(deps: {
       allows(operation) {
         const live = current();
         const allowed = !!live && grantAllows(live, operation);
-        deps.store.record({
-          accountId,
-          action: allowed ? "allowed" : "refused",
-          resource: describe(operation),
-        });
+        note(operation, allowed);
         return allowed;
       },
       grant: current,
@@ -193,7 +202,10 @@ export function createTeamAdmission(deps: {
           wallEnds = now() + renewed.duration;
           arm(renewed.duration);
           return true;
-        } catch {
+        } catch (error) {
+          // Not reachable: keep the lease already earned, and no longer.
+          if (error instanceof Error && error.message === TEAM_UNAVAILABLE && current())
+            return true;
           lifetime.abort();
           return false;
         }
@@ -208,6 +220,9 @@ export function createTeamAdmission(deps: {
     for (const lifetime of open.keys()) lifetime.abort();
   }
 
-  return { challenge, admit, close };
+  /** Drops a challenge whose connection ended or asked for another. */
+  const discard = (context: TeamProofContext) => void pending.delete(context.challenge);
+
+  return { challenge, discard, admit, close };
 }
 export type TeamAdmission = ReturnType<typeof createTeamAdmission>;

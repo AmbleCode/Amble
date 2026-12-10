@@ -131,30 +131,10 @@ test("an unavailable service preserves input and another account cannot inherit 
     createId: () => teamId,
     async exchange(command) {
       if (command.kind !== "list") throw new Error("TEAMS_PEOPLE_UNAVAILABLE");
-      const board: PeopleBoard = {
-        id: teamId,
-        name: "Navigation team",
-        ownerId: sender,
-        revision: 0,
-        members: [
-          { userId: sender, name: "Jon" },
-          { userId: recipient, name: "Maya" },
-        ],
-        tasks: [],
-      };
-      return {
-        userId,
-        teams: [{ id: teamId, name: board.name, ownerId: sender }],
-        board: command.teamId === null ? null : board,
-        invite: null,
-      };
+      return { userId, teams: [], board: null, invite: null };
     },
   });
   fixture.account = account(sender);
-  fixture.workspaces.mockResolvedValue({
-    entries: [{ id: "workspace-a", name: "Navigation app", projectDisplayName: "Product" }],
-    pageInfo: { nextCursor: null, prevCursor: null, hasMore: false },
-  });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const container = await mountContainer(390);
   const root = createRoot(container);
@@ -170,28 +150,23 @@ test("an unavailable service preserves input and another account cannot inherit 
         />
       </QueryClientProvider>,
     );
-  const openDraft = async () => {
-    await page.getByRole("radio", { name: "Navigation team", exact: true }).click();
-    await page.getByRole("button", { name: "Send a task", exact: true }).click();
-  };
   try {
     await act(async () => render());
-    await openDraft();
-    await page.getByRole("textbox", { name: "Task title" }).fill("Private draft");
-    await page.getByRole("radio", { name: "Maya", exact: true }).click();
-    await page.getByRole("radio", { name: "Navigation app, Product" }).click();
-    await page.getByRole("button", { name: "Send task", exact: true }).click();
+    await page.getByRole("button", { name: "Create or join team" }).click();
+    await page.getByRole("textbox", { name: "Your name in this team" }).fill("Jon");
+    await page.getByRole("textbox", { name: "Team name" }).fill("Private draft");
+    await page.getByRole("button", { name: "Create team", exact: true }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Team name" }))
+      .toHaveValue("Private draft");
     await expect
       .element(page.getByRole("alert").first())
       .toHaveTextContent("TEAMS_PEOPLE_UNAVAILABLE");
-    await expect
-      .element(page.getByRole("textbox", { name: "Task title" }))
-      .toHaveValue("Private draft");
     await capturePeople(container, "unavailable-390");
     fixture.account = account(recipient);
     await act(async () => render());
-    await openDraft();
-    await expect.element(page.getByRole("textbox", { name: "Task title" })).toHaveValue("");
+    await page.getByRole("button", { name: "Create or join team" }).click();
+    await expect.element(page.getByRole("textbox", { name: "Team name" })).toHaveValue("");
   } catch (error) {
     await captureFailure(container, "account-switch-390", { scope: fixture.account.scope });
     throw error;

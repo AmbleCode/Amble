@@ -3,14 +3,17 @@
 import type { ShareRecord, ShareStore } from "./store.js";
 
 export interface MemberShareStore extends ShareStore {
-  addMember(record: ShareRecord, memberName: string): void;
+  /** `alive` is the person's access, asked again before anything is read or sent. */
+  addMember(record: ShareRecord, memberName: string, alive?: () => boolean): void;
+  /** False once that access has ended; true for a link anyone can use. */
+  memberAlive(shareId: string): boolean;
   /** The teammate's name, or undefined for a link anyone can use. */
   memberName(shareId: string): string | undefined;
   removeMember(shareId: string): void;
 }
 
 export function withMemberShares(store: ShareStore): MemberShareStore {
-  const members = new Map<string, { record: ShareRecord; name: string }>();
+  const members = new Map<string, { record: ShareRecord; name: string; alive?: () => boolean }>();
   const own = (id: string) => members.get(id)?.record;
   return {
     get readable() {
@@ -39,9 +42,10 @@ export function withMemberShares(store: ShareStore): MemberShareStore {
         });
       return result;
     },
-    addMember(record, name) {
-      members.set(record.id, { record: structuredClone(record), name });
+    addMember(record, name, alive) {
+      members.set(record.id, { record: structuredClone(record), name, alive });
     },
+    memberAlive: (id) => members.get(id)?.alive?.() !== false,
     memberName: (id) => members.get(id)?.name,
     removeMember: (id) => void members.delete(id),
   };

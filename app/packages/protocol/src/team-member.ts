@@ -107,7 +107,15 @@ export const TeamComputerLinkSchema = z
     relay: RemoteOfferSchema.optional(),
     lan: OwnerLanOfferSchema.optional(),
   })
-  .refine((link) => link.relay !== undefined || link.lan !== undefined);
+  .refine((link) => link.relay !== undefined || link.lan !== undefined)
+  // Both routes must reach the same computer. Otherwise a crafted link could connect the app to one
+  // computer while the proof it asks for admits its sender to another.
+  .refine(
+    ({ lan, relay }) =>
+      !lan ||
+      !relay ||
+      (lan.serverId === relay.serverId && lan.daemonPublicKeyB64 === relay.daemonPublicKeyB64),
+  );
 export type TeamComputerLink = z.infer<typeof TeamComputerLinkSchema>;
 
 export function encodeTeamComputerLink(link: TeamComputerLink): string {

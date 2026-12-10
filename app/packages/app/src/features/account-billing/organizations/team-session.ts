@@ -8,7 +8,7 @@ import {
   type TeamMemberHostFrame,
   type TeamProofContext,
 } from "@getpaseo/protocol/team-member";
-import type { GuestChannel, GuestPorts } from "@/features/conversations/workspace-share";
+import type { GuestPorts } from "@/features/conversations/workspace-share";
 
 /** Well inside the computer's two-minute lease. */
 export const TEAM_RENEW_MS = 40_000;
@@ -31,11 +31,12 @@ export interface TeamSessionInput {
   timeoutMs?: number;
 }
 
-async function connect(input: TeamSessionInput): Promise<GuestChannel> {
+/** The channel and the computer it is pinned to; a proof is made for that computer only. */
+async function connect(input: TeamSessionInput) {
   for (const route of [input.link.lan, input.link.relay]) {
     if (!route) continue;
     try {
-      return await input.ports.open(route);
+      return { channel: await input.ports.open(route), route };
     } catch {
       // Try the next route.
     }
@@ -44,7 +45,7 @@ async function connect(input: TeamSessionInput): Promise<GuestChannel> {
 }
 
 export async function openTeamSession(input: TeamSessionInput): Promise<TeamSession> {
-  const channel = await connect(input);
+  const { channel, route } = await connect(input);
   let done = false;
   let renewal: ReturnType<typeof setInterval> | undefined;
   let opening: { chatId: string; settle(invitation: string | null): void } | undefined;
@@ -65,14 +66,20 @@ export async function openTeamSession(input: TeamSessionInput): Promise<TeamSess
 
   async function answer(context: TeamProofContext) {
     try {
-      // The proof is for the computer this link names, and for no other.
-      const named = input.link.relay ?? input.link.lan;
-      if (context.hostId !== named?.serverId) throw new Error();
-      if (context.daemonPublicKeyB64 !== named.daemonPublicKeyB64) throw new Error();
+      // The proof is for the computer this channel is pinned to, and for no other.
+      if (
+        context.hostId !== route.serverId ||
+        context.daemonPublicKeyB64 !== route.daemonPublicKeyB64
+      )
+        throw new Error("TEAM_ACCESS_DENIED");
       const proof = await input.prove(context);
       if (!done) say({ type: "amble.team-member.prove", context, proof });
-    } catch {
-      finish(true);
+    } catch (error) {
+      // A renewal that cannot reach the account service is tried again; the computer ends the
+      // connection if none gets through before its lease runs out.
+      const message = error instanceof Error ? error.message : "";
+      const refused = /TEAM_ACCESS_DENIED|ACCOUNT_AUTH_REQUIRED/.test(message);
+      if (ready || refused) finish(true);
     }
   }
 

@@ -11,7 +11,7 @@ export function createTeamProofVerifier(
   fetcher: typeof fetch = fetch,
 ) {
   return async (context: TeamProofContext, proof: string, signal: AbortSignal) => {
-    const response = await fetcher(`${config.projectUrl}/functions/v1/amble-team-access/consume`, {
+    const request = fetcher(`${config.projectUrl}/functions/v1/amble-team-access/consume`, {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
@@ -22,7 +22,16 @@ export function createTeamProofVerifier(
       },
       body: JSON.stringify(context),
     });
-    const text = await response.text();
+    let response: Response;
+    let text: string;
+    try {
+      response = await request;
+      text = await response.text();
+    } catch (error) {
+      throw new Error("TEAM_ACCESS_UNAVAILABLE", { cause: error });
+    }
+    if (response.status === 429 || response.status >= 500)
+      throw new Error("TEAM_ACCESS_UNAVAILABLE");
     if (!response.ok || text.length > MAX_RESPONSE_CHARS) throw new Error("TEAM_ACCESS_DENIED");
     return JSON.parse(text) as unknown;
   };

@@ -4901,6 +4901,10 @@ export class AgentManager {
     );
   }
 
+  isTeamTurn(agentId: string): boolean {
+    return this.workspaceShare?.isTeamTurn(agentId) === true;
+  }
+
   isManagerCoordinator(agentId: string): boolean {
     return (
       this.managerCoordinatorProfiles.get(agentId) ??

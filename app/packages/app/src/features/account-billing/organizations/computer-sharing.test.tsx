@@ -120,11 +120,13 @@ afterEach(() => {
   container.remove();
 });
 
-async function render() {
+async function render(teamIds: string[] = [team.id], shown: Organization | null = team) {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => root.render(<ComputerSharing team={team} userId={me} />));
+  await act(async () =>
+    root.render(<ComputerSharing team={shown} userId={me} teamIds={teamIds} />),
+  );
 }
 async function press(label: string) {
   const button = [...container.querySelectorAll("button")].find((b) => b.textContent === label);
@@ -185,4 +187,27 @@ test("grants one project and removes access", async () => {
   );
   await press("No chats");
   expect(host.send).toHaveBeenLastCalledWith({ kind: "revoke", accountId: sam });
+});
+
+test("stops sharing with a team this account is no longer in, even with no team left", async () => {
+  await render([], null);
+  expect(host.send).toHaveBeenCalledWith({ kind: "unlink" });
+});
+
+test("removes the access of someone who is no longer in the team", async () => {
+  const former = "44444444-4444-4444-8444-444444444444";
+  host.send.mockResolvedValueOnce({
+    ...shared,
+    people: [
+      {
+        accountId: former,
+        label: "Alex",
+        revision: 1,
+        chats: { level: "read", projectIds: [], chatIds: [] },
+      },
+    ],
+  });
+  await render();
+  expect(host.send).toHaveBeenCalledWith({ kind: "revoke", accountId: former });
+  expect(host.send).not.toHaveBeenCalledWith({ kind: "unlink" });
 });

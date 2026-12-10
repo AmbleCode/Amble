@@ -108,3 +108,32 @@ test("fails against a computer that does not offer teams", async () => {
   void say;
   await expect(openTeamSession(input)).rejects.toThrow("TEAM_ACCESS_DENIED");
 });
+
+test("a link whose routes name two computers cannot borrow the other one's challenge", async () => {
+  // The channel is the LAN one; the challenge names the relay computer.
+  const { input } = computer();
+  input.link = {
+    ...link,
+    lan: {
+      kind: "lyre-owner-lan-v1",
+      serverId: "mallory",
+      daemonPublicKeyB64: Buffer.alloc(32, 2).toString("base64"),
+      endpoint: { address: "192.168.1.66", port: 1 },
+    } as TeamComputerLink["lan"],
+  };
+  await expect(openTeamSession(input)).rejects.toThrow("TEAM_ACCESS_DENIED");
+  expect(input.prove).not.toHaveBeenCalled();
+});
+
+test("stays connected when a renewal cannot reach the account service, not when it is refused", async () => {
+  vi.useFakeTimers();
+  const { input, sent } = computer();
+  await openTeamSession(input);
+  vi.mocked(input.prove).mockRejectedValueOnce(new Error("TEAM_ACCESS_UNAVAILABLE"));
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(input.ended).not.toHaveBeenCalled();
+  vi.mocked(input.prove).mockRejectedValueOnce(new Error("TEAM_ACCESS_DENIED"));
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(input.ended).toHaveBeenCalledTimes(1);
+  expect(sent.filter((frame) => frame.type === "amble.team-member.prove")).toHaveLength(1);
+});

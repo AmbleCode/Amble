@@ -219,6 +219,64 @@ describe("a teammate's connection", () => {
   });
 });
 
+describe("refusals from the security review", () => {
+  it("lets anonymous peers neither use up challenges nor hold the door shut", async () => {
+    share();
+    for (let i = 0; i < 40; i++) {
+      const stranger = connect();
+      await stranger.next("amble.team-member.challenge");
+      if (i % 2) stranger.say({ type: "amble.team-member.bad" });
+    }
+    await expect(connect().enter()).resolves.toMatchObject({ chats: [{ chatId: AGENT }] });
+  });
+
+  it("keeps an admitted teammate renewing while strangers arrive", async () => {
+    share();
+    const connection = connect();
+    await connection.enter();
+    for (let i = 0; i < 40; i++) connect();
+    connection.say({ type: "amble.team-member.renew" });
+    const { context } = await connection.next("amble.team-member.challenge");
+    connection.say({ type: "amble.team-member.prove", context, proof });
+    await connection.open();
+    expect(connection.isClosed()).toBe(false);
+  });
+
+  it("cuts off a peer that opens chats in a loop", async () => {
+    share();
+    const connection = connect();
+    await connection.enter();
+    for (let i = 0; i < 21; i++) {
+      connection.say({ type: "amble.team-member.open", chatId: "missing" });
+      if (i < 20) await connection.next("amble.team-member.refused");
+    }
+    await settled(connection.isClosed);
+  });
+
+  it("admits one connection per invitation, so passing it on lets nobody else in", async () => {
+    share();
+    const connection = connect();
+    await connection.enter();
+    const { link } = await connection.open();
+    await expect(
+      f.service.join({ shareId: link.shareId, secret: link.secret }, guestPort()),
+    ).rejects.toThrow("WORKSPACE_SHARE_GUESTS_FULL");
+  });
+
+  it("marks the chat as a teammate's turn while their message runs", async () => {
+    share("send");
+    const connection = connect();
+    await connection.enter();
+    const { guest } = await connection.open();
+    expect(f.service.isTeamTurn(AGENT)).toBe(false);
+    await guest.prompt("run the tests");
+    expect(f.service.isTeamTurn(AGENT)).toBe(true);
+    // Removing them does not hand the tools back while their turn is still stopping.
+    access.owner.run({ kind: "revoke", accountId: account });
+    expect(f.service.isTeamTurn(AGENT)).toBe(true);
+  });
+});
+
 describe("the owner's requests", () => {
   it("gives out a computer link that holds no credential, only while shared", () => {
     expect(access.owner.run({ kind: "get" }).computerLink).toBeNull();

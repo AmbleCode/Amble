@@ -30,6 +30,15 @@ export type TeamActivity = z.infer<typeof TeamActivitySchema>;
 
 export type TeamStoreChange = { grantId: string } | "all";
 
+/** A line this build cannot read is skipped; the log must never block pairing. */
+function parseActivity(record: string): TeamActivity | null {
+  try {
+    return TeamActivitySchema.safeParse(JSON.parse(record)).data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function hasTables(sql: PairingMetadataReader): boolean {
   return !!sql.get("SELECT name FROM sqlite_master WHERE type='table' AND name=?", ACTIVITY);
 }
@@ -236,7 +245,8 @@ export class TeamAccessStore {
         );
         if (!row) break;
         before = Number(row.seq);
-        entries.push(TeamActivitySchema.parse(JSON.parse(String(row.record))));
+        const entry = parseActivity(String(row.record));
+        if (entry) entries.push(entry);
       }
       return entries;
     });

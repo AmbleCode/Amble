@@ -1001,7 +1001,33 @@ export function shouldThrowOnDuplicateRegistration(env: NodeJS.ProcessEnv): bool
 
 /** COMPAT(botToolNames): former Bot/Chords tool names still resolve; see legacy-bot-tool-names.ts. */
 export function createPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
-  return withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+  const catalog = withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+  const { callerAgentId, agentManager } = options;
+  return callerAgentId
+    ? refuseDuringTeamTurn(catalog, () => agentManager.isTeamTurn?.(callerAgentId) === true)
+    : catalog;
+}
+
+/**
+ * While a teammate's message runs, the chat gets no Amble tools: they reach the owner's connected
+ * accounts, other chats and other computers, none of which that person was given (ADR-0420).
+ * The tool objects are made fresh for each catalog, so wrapping them here touches no other chat.
+ */
+function refuseDuringTeamTurn(
+  catalog: PaseoToolCatalog,
+  teamTurn: () => boolean,
+): PaseoToolCatalog {
+  for (const tool of catalog.tools.values()) {
+    const run = tool.handler;
+    tool.handler = async (...args: Parameters<typeof run>) => {
+      if (teamTurn())
+        throw new Error(
+          "Amble tools are unavailable while a teammate's message is being answered.",
+        );
+      return run(...args);
+    };
+  }
+  return catalog;
 }
 
 function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {

@@ -24,7 +24,7 @@ import {
 } from "../ui";
 import { usePeopleBoard } from "./data";
 import { retainPeopleAccount, usePeopleDraft } from "./drafts";
-import { TEAM_SETTINGS, TeamMembers, type PeopleRun } from "./team";
+import { TeamDialog, TeamMembers, type PeopleRun } from "./team";
 import { ComposeTask } from "./compose";
 import { PersonTask } from "./task";
 import { memberName, taskStatus } from "./model";
@@ -146,6 +146,7 @@ function PeopleBoardView({
     `selected-task:${teamId}`,
     null,
   );
+  const [teamDialog, setTeamDialog] = useState(false);
   const [compose, setCompose] = useState(false);
   const selectedTeams = useMemo(() => (teamId ? [teamId] : []), [teamId]);
   const teamOptions = useMemo(
@@ -158,6 +159,8 @@ function PeopleBoardView({
   }, [refreshBoard]);
   const openCompose = useCallback(() => setCompose(true), []);
   const closeCompose = useCallback(() => setCompose(false), []);
+  const openTeamDialog = useCallback(() => setTeamDialog(true), []);
+  const closeTeamDialog = useCallback(() => setTeamDialog(false), []);
   const allTeams = useCallback(() => selectTeam(null), [selectTeam]);
   const backToTasks = useCallback(() => setSelected(null), [setSelected]);
   const changeTab = useCallback(
@@ -201,19 +204,18 @@ function PeopleBoardView({
           onToggle={selectTeam}
         />
       ) : null}
-      {teamId ? (
-        <View style={L.wrap}>
-          <Button label="All teams" onPress={allTeams} disabled={state.busy} />
-        </View>
-      ) : null}
+      <View style={L.wrap}>
+        <Button label="Create or join team" onPress={openTeamDialog} disabled={state.busy} />
+        {teamId ? <Button label="All teams" onPress={allTeams} disabled={state.busy} /> : null}
+      </View>
       {!board && !state.loading ? (
         <Notice
           tone="neutral"
           title={teams.length ? "Choose a team" : "Work together, across accounts"}
         >
           <Text style={s.small}>
-            Create or join a team in {TEAM_SETTINGS}. Its members can send tasks, share progress and
-            review results here.
+            Create a team or enter an invitation code. Members can send tasks, share progress and
+            review results together.
           </Text>
         </Notice>
       ) : null}
@@ -227,6 +229,7 @@ function PeopleBoardView({
             selected={selected}
             onSelect={setSelected}
             onBack={backToTasks}
+            onLeft={allTeams}
             run={state.run}
             busy={state.busy}
           />
@@ -243,6 +246,16 @@ function PeopleBoardView({
           />
         </>
       ) : null}
+      <TeamDialog
+        account={account}
+        open={teamDialog}
+        onClose={closeTeamDialog}
+        run={state.run}
+        busy={state.busy}
+        onJoined={selectTeam}
+        failure={state.error}
+        teams={teams}
+      />
     </ScrollView>
   );
 }
@@ -254,6 +267,7 @@ function PeopleBoardContent({
   selected,
   onSelect,
   onBack,
+  onLeft,
   run,
   busy,
 }: {
@@ -263,11 +277,13 @@ function PeopleBoardContent({
   selected: string | null;
   onSelect(id: string): void;
   onBack(): void;
+  onLeft(): void;
   run: PeopleRun;
   busy: boolean;
 }) {
   const s = useStyles();
-  if (tab === "people") return <TeamMembers account={account} board={board} />;
+  if (tab === "people")
+    return <TeamMembers account={account} board={board} run={run} busy={busy} onLeft={onLeft} />;
   const task = board.tasks.find((candidate) => candidate.id === selected);
   if (task)
     return (

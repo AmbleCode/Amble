@@ -69,6 +69,7 @@ export function TeamSection({
     () => (reply?.organizations ?? []).map((team) => ({ value: team.id, label: team.name })),
     [reply],
   );
+  const teamIds = useMemo(() => (reply?.organizations ?? []).map((team) => team.id), [reply]);
   if (!reply) return null;
   const team = reply.organization;
   return (
@@ -86,7 +87,12 @@ export function TeamSection({
         <SettingsAction label="Latest changes" actionLabel="Refresh" onPress={refresh} />
       </SettingsCard>
       {team ? <TeamDetail team={team} userId={userId} busy={busy} run={run} /> : null}
-      {team ? <ComputerSharing key={`share-${team.id}`} team={team} userId={userId} /> : null}
+      <ComputerSharing
+        key={`share-${team?.id ?? "none"}`}
+        team={team}
+        userId={userId}
+        teamIds={teamIds}
+      />
       {team ? <TeamComputers userId={userId} /> : null}
       <JoinTeam busy={busy} run={run} />
       <CreateTeam busy={busy} run={run} />
@@ -173,7 +179,8 @@ function MemberRow({
       if (value === "remove") {
         const confirmed = await confirmDialog({
           title: `Remove ${member.name}?`,
-          message: "They leave the team and open invitations they sent are cancelled.",
+          message:
+            "They leave the team and open invitations they sent are cancelled. Anything their messages already did on a computer stays done, including files and programs left running.",
           confirmLabel: "Remove",
           destructive: true,
         });

@@ -34,9 +34,10 @@ export function createTeamProofHandler(deps: {
         { context: parsed.data.context, receipt: parsed.data.receipt },
         identity.accessToken,
       );
-    } catch {
+    } catch (error) {
+      const refused = error instanceof Error && error.message === "TEAM_ACCESS_DENIED";
       // eslint-disable-next-line preserve-caught-error -- IPC exposes only the safe code.
-      throw new Error("TEAM_ACCESS_DENIED");
+      throw new Error(refused ? "TEAM_ACCESS_DENIED" : "TEAM_ACCESS_UNAVAILABLE");
     }
   };
 }
