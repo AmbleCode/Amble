@@ -26,7 +26,6 @@ test("records settled phone font row bounds", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoAppShell(page);
   await page.goto("/settings/appearance");
-  await page.getByRole("button", { name: "Fonts & code", exact: true }).click();
   // Let the stacked layout settle before measuring.
   await page.waitForTimeout(1500);
 
