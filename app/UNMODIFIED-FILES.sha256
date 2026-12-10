@@ -224,7 +224,7 @@ fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/a
 39f0dba5f75e17a701a358c234aa7d3503348f43f17f74a791c745cfcc411b4a  app/packages/app/e2e/browser/sidebar-workspace-pin-shortcut.spec.ts
 017e49d7d4d5e4e84a385f2bb3ef13f75394b967d7666ae566283c99544df50f  app/packages/app/e2e/browser/sidebar-workspace-rename.spec.ts
 7d2c4f2aab12bb14de69bdc3e237b5d8ee6241591bbabf6ddd7cf5d70c09eec3  app/packages/app/e2e/browser/sidebar-workspace-selection.spec.ts
-6350ad44cf7db137a04654ffeb4c968f08fa847294824e87e65df61a6f3b93e2  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
+190da3f7d4ec6a0dd3fbdf90317274068dbc774f9a94b0856cff0bcbc017781c  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
 ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/app/e2e/browser/split-pane-drag-tracking.spec.ts
 4f976d17bdefad989237a65adb21f21a4ebd2d419dd51fd09af8970190712a71  app/packages/app/e2e/browser/split-pane-resize.spec.ts
 5bb726e0ef607ae78ecbf2cf958e2d4382d65e34fa102eeab969aab5e0f7bfaf  app/packages/app/e2e/browser/startup-loading.spec.ts
