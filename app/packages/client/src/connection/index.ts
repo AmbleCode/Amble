@@ -143,6 +143,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botResponsibilities]: true,
   [CLIENT_CAPS.botConnectionsV2]: true,
   [CLIENT_CAPS.botApprovalAnswers]: true,
+  [CLIENT_CAPS.botSpaceGrantHold]: true,
   [CLIENT_CAPS.botHostBrowser]: true,
   [CLIENT_CAPS.botPetLibrary]: true,
   [CLIENT_CAPS.botPetsChanged]: true,

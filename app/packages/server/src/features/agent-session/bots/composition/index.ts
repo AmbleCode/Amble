@@ -75,6 +75,7 @@ import {
 import { createBotsLiveBrowserWiring } from "../live-browser/index.js";
 import { createBotsScheduleRemoval } from "../removal/index.js";
 import { OwnerApprovalService, createBotsOwnerApprovalsRpc } from "../owner-approvals/index.js";
+import { createSpaceGrantHold } from "../bot-sync/space-grant-hold.js";
 import { createBotsRunAuditAsk, createBotsRunAuditRpc } from "../run-audit/index.js";
 import {
   BotsCheckpointsService,
@@ -1819,7 +1820,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     (reply) => void botsReplyHandoff.onReply(reply),
   );
   const botsCapabilities: BotsSessionServices = {
-    bots: botsBotsService,
+    // Clients cannot widen a Bot's Spaces by saving; that is an Owner approval.
+    bots: createSpaceGrantHold(botsBotsService, {
+      approvals: chordsOwnerApprovals,
+      diagnose: (detail) => logger.warn(detail, "Bot Space request could not be raised"),
+    }),
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
     roomTranscript: botsRoomTranscript,

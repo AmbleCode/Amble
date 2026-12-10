@@ -7,6 +7,10 @@ export const CLIENT_CAPS = {
   botResponsibilities: "bot_responsibilities_v1",
   botConnectionsV2: "bot_connections_v2",
   botApprovalAnswers: "bot_approval_answers_v1",
+  // COMPAT(botSpaceGrantHold): added in 0.2.5. A Bots save never adds a Space to a Bot; the client
+  // understands the answer without it and `spaceGrant` on approval rows. Other clients are
+  // answered with the document they sent. Remove once the supported client floor is >= 0.2.5.
+  botSpaceGrantHold: "bot_space_grant_hold_v1",
   // COMPAT(botHostBrowser): older clients reject a bot document containing a host-browser
   // computer source, so hosts project it to no source for them. Retain while older peers are supported.
   botHostBrowser: "bot_host_browser_v1",
