@@ -1,11 +1,19 @@
 import { createWriteStream } from "node:fs";
 import { lstat, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createHash } from "node:crypto";
 import { spawnProcess } from "../../../../../utils/spawn.js";
 import type { KokoroSource } from "./model-assets.js";
+
+function archiveTar(): string {
+  // GNU tar can interpret a Windows drive-letter path as a remote archive.
+  return os.platform() === "win32"
+    ? path.win32.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
+    : "tar";
+}
 
 function limitedHashStream(limit: number, expected: string): Transform {
   let count = 0;
@@ -41,7 +49,7 @@ async function* responseBytes(body: ReadableStream<Uint8Array>) {
 }
 
 async function listMembers(archive: string, signal?: AbortSignal): Promise<string[]> {
-  const child = spawnProcess("tar", ["tvf", archive], {
+  const child = spawnProcess(archiveTar(), ["tvf", archive], {
     shell: false,
     stdio: ["ignore", "pipe", "pipe"],
     signal,
@@ -108,7 +116,7 @@ export async function extractKokoroMember(options: {
   signal?: AbortSignal;
 }): Promise<void> {
   const child = spawnProcess(
-    "tar",
+    archiveTar(),
     ["xOf", options.archive, `${options.modelId}/${options.file.name}`],
     { shell: false, stdio: ["ignore", "pipe", "pipe"], signal: options.signal },
   );
