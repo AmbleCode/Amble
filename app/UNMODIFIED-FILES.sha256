@@ -3179,9 +3179,9 @@ bc32465e1384fbea714ddf43e4849aae2e3662ab8a7c8c4a35a1bf41c7b5ad81  app/packages/e
 9bf280145085c97744ca11fc6c247444c814412471d7d013803ac6d2a3ae9fc7  app/packages/expo-two-way-audio/README.md
 a31e23e2f96170da27925881de2549a1ddd5bf24b77a82efe9676cd266381526  app/packages/expo-two-way-audio/android/build.gradle
 315ff68de911e2fa2bb621c1e3077e778b23cb0e575937cbca65ec5722f54a7e  app/packages/expo-two-way-audio/android/src/androidTest/AndroidManifest.xml
-e901547555255edef3562a3a1967ba55821ea3bae056c1c087381c5a345dcae6  app/packages/expo-two-way-audio/android/src/androidTest/java/expo/modules/twowayaudio/AudioEngineTest.kt
+72b6ec9865ace714650566f9b06bdd2a031d065277f683f28a682c064861bb18  app/packages/expo-two-way-audio/android/src/androidTest/java/expo/modules/twowayaudio/AudioEngineTest.kt
 21058c692532098e42afc39cf09de946c38229ec414bb7ac32f4fc90ba9a5f45  app/packages/expo-two-way-audio/android/src/main/AndroidManifest.xml
-889097b9b2502e97d98ec4b2306108f39483a742d80a76971e88b08af07eec5a  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
+4f88f139491acbd9c1d1306fe5e0a11e8ea76512c803d93b0a838ef73c168158  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
 e2cf2be8bd984e27c045c0691b31d73cb24a8b526e98f2915c1eb843ab82287e  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioLifeCycleListener.kt
 d1fe87f4a704da0f8c37e234be59038dc4c9658befc5f1f78a30e5f02b38f1c2  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioModule.kt
 f9673f26ee87f7142e83bdefffba5c6aefc3f006056c8af5e8d964093e890433  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioPackage.kt
