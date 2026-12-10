@@ -332,3 +332,11 @@ reviewed-through pin in `docs/architecture/upstream-dependencies.json` is `38e21
 file changed in the range falls in the declined application, package, plugin, test or repository
 areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
 for each area.
+
+## Preview of the Open CoDesign interface (local builds only)
+
+`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts Open CoDesign's own
+interface (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors). Its source is not in this
+repository and no release contains it. `tools/codesign-ui/build.mjs` builds it from a separate
+checkout into `client/codesign/generated/`, and writes the licence texts of everything bundled there
+(MIT, ISC, Apache-2.0 and OFL-1.1 fonts) to `THIRD-PARTY-NOTICES.txt` beside it.
