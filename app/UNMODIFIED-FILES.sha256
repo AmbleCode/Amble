@@ -69,7 +69,7 @@ b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/a
 7bd8f7c47c5c577619fcb2eb93951c39093ce3ab5e5271476031e5a3ad3ec68c  app/packages/app/e2e/browser/agent-turn-end.spec.ts
 5120e6ffd2a0a3a10dc26c6b56fed610cb68a9f4ab5ea26bd4cdd4fd52b0657c  app/packages/app/e2e/browser/agent-update-cost.spec.ts
 7fb4f14129b3cd8d6c92d9995120154cc41c9319805618a580aa543c20f08b86  app/packages/app/e2e/browser/appearance-font-family.spec.ts
-e2fff53d2bbd38c4881c979ffd60b2e7749d6205e454e3397d3b34dab500da0c  app/packages/app/e2e/browser/appearance-theme-picker.spec.ts
+c569ea780e5057cf5376a70aa43e81d3dbd905a8b148e46fe4632ecfdd0ae6cf  app/packages/app/e2e/browser/appearance-theme-picker.spec.ts
 87b3a3f1163b9ab158ea6179c499144377d89a470d958a14e3fd4a3ce2c259a6  app/packages/app/e2e/browser/archive-finished-subagents.spec.ts
 de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
 0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
