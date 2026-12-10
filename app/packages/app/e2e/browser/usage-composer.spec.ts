@@ -492,7 +492,13 @@ test("the model picker says when a model is back and how much its connection use
 }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
-  const backAt = new Date(Date.now() + 2 * 3_600_000).toISOString();
+  const back = new Date(Date.now() + 2 * 3_600_000);
+  const backAt = back.toISOString();
+  // A time on another day carries its weekday.
+  const weekday =
+    back.toDateString() === new Date().toDateString()
+      ? ""
+      : `${back.toLocaleDateString("en-US", { weekday: "short" })} `;
   const usage = await installUsageReportsFixture(page, {
     lists: [[]],
     routingConnections: [
@@ -512,7 +518,7 @@ test("the model picker says when a model is back and how much its connection use
     const picker = page.getByTestId("combobox-desktop-container");
     // The model the provider reported a limit for says when it is back; the others do not.
     const limited = picker.getByTestId("model-row-mock-ten-second-stream");
-    await expect(limited).toContainText(/Back at \d{1,2}[:.]\d{2}/);
+    await expect(limited).toContainText(new RegExp(`Back at ${weekday}\\d{1,2}[:.]\\d{2}`));
     await expect(
       picker.locator('[data-testid^="model-row-mock-"]').filter({ hasText: "Back at" }),
     ).toHaveCount(1);
