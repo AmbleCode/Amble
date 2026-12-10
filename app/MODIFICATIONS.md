@@ -131,6 +131,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
+- `packages/app/e2e/browser/sidebar-reorder.spec.ts`
 - `packages/app/e2e/browser/sidebar-touch-laptop.spec.ts`
 - `packages/app/e2e/browser/sidebar-workspace.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
@@ -179,6 +180,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/usage-reports.ts`
 - `packages/app/e2e/support/helpers/usage-sidebar-item.ts`
 - `packages/app/e2e/support/helpers/with-workspace.ts`
+- `packages/app/e2e/support/helpers/workspace-setup.ts`
 - `packages/app/e2e/support/helpers/workspace.ts`
 - `packages/app/e2e/support/metro-warmup.mjs`
 - `packages/app/eas.json`
