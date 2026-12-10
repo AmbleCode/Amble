@@ -387,8 +387,9 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
 
   return (
     <View>
-      <AgentSoftwareSection serverId={serverId} />
-      {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
+      <AgentSoftwareSection serverId={serverId}>
+        {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
+      </AgentSoftwareSection>
     </View>
   );
 }
@@ -940,21 +941,17 @@ function AgentProfilesLinkRow({ serverId }: { serverId: string }) {
   );
 
   return (
-    <View style={settingsStyles.card}>
-      <Pressable
-        style={settingsStyles.row}
-        onPress={handleOpen}
-        accessibilityRole="button"
-        testID="host-page-agent-profiles-row"
-      >
-        <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>
-            {t("settings.host.agentProfiles.sectionTitle")}
-          </Text>
-        </View>
-        <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
-      </Pressable>
-    </View>
+    <Pressable
+      style={settingsStyles.row}
+      onPress={handleOpen}
+      accessibilityRole="button"
+      testID="host-page-agent-profiles-row"
+    >
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("settings.host.agentProfiles.sectionTitle")}</Text>
+      </View>
+      <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
+    </Pressable>
   );
 }
 
