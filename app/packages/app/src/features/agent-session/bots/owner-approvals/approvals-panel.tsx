@@ -69,7 +69,11 @@ function ApprovalRow({
     <View style={styles.row}>
       <Text style={styles.summary}>{row.summary}</Text>
       {kindLabel ? <Text style={styles.muted}>{kindLabel}</Text> : null}
-      <Text style={styles.muted}>{t("Prepared by an agent. Approving applies it once.")}</Text>
+      <Text style={styles.muted}>
+        {row.spaceGrant?.fromSettings
+          ? t("botsActions.spaceRequested")
+          : t("Prepared by an agent. Approving applies it once.")}
+      </Text>
       <View style={styles.actions}>
         {offered.length > 0 ? (
           <ApprovalAnswerGroup

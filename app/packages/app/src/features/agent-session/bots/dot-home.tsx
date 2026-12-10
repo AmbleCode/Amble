@@ -26,6 +26,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { Switch } from "@/components/ui/switch";
 import { addDot, setDefaultSpace, setBotSpaceAccess } from "./actions";
+import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./owner-approvals";
 import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
 import { resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
@@ -185,6 +186,8 @@ export interface DotsWorkspaceActions {
   exportConversation?(chat: DotChat, spaceId: string): Promise<BotPageReview>;
   grantChatPages?(chat: DotChat, dot: Dot, mode: "read" | "write"): Promise<void>;
   setSpaceAccess?(dot: Dot, spaceId: string, enabled: boolean): Promise<void>;
+  /** Spaces a computer holds for the Owner to approve; absent where it cannot be reached. */
+  spaceGrants?: SpaceGrantPorts;
   deleteSpecialist?(dot: Dot): Promise<void>;
   profiles?: readonly { serverId: string; id: string; name: string }[];
   profileHostId?: string | null;
@@ -375,6 +378,7 @@ export function DotSettings({
   // A phone's sheet keeps its scroll view to itself, so a sheet opened for the tasks brings its own.
   const [ownsSheetScroll] = useState(() => isNative && initialGroup === "conversations");
   const [changingAccess, setChangingAccess] = useState(false);
+  const spaceGrants = useSpaceGrants(dot.id, actions.spaceGrants);
   const connectedSections = tools?.renderConnected?.({ openSettings: showGroup }) ?? null;
   const update = useCallback(
     (patch: Partial<Dot>) =>
@@ -525,6 +529,7 @@ export function DotSettings({
       " · ",
     );
   let spacesDescription = t("No Space");
+  if (spaceGrants.pending.size) spacesDescription = t("botsActions.spaceWaiting");
   if (accessNotice) spacesDescription = t("Needs attention");
   else if (space) spacesDescription = t("Default: {{space}}", { space: displays.space.label });
   const footer = useMemo(
@@ -700,16 +705,29 @@ export function DotSettings({
                     name: item.name || t("Unnamed Space"),
                   })}
                   value={canUseBotsSpace(dot, item.id)}
-                  disabled={changingAccess}
+                  disabled={changingAccess || spaceGrants.pending.has(item.id)}
                   onValueChange={accessHandlers.get(item.id)}
                 />
               </View>
+              {spaceGrants.pending.has(item.id) && (
+                <PendingSpaceGrantActions
+                  grant={spaceGrants.pending.get(item.id)!}
+                  busy={spaceGrants.busy}
+                  onDecide={spaceGrants.decide}
+                />
+              )}
               {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
                 <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
               )}
             </View>
           ))}
           {/* eslint-enable react/jsx-max-depth */}
+          {spaceGrants.error && (
+            <Text style={styles.muted} accessibilityRole="alert">
+              {t("That request could not be applied. It may have expired or changed.")} (
+              {spaceGrants.error})
+            </Text>
+          )}
           <Text style={styles.muted}>
             {t(
               "The default Space is the save destination. Authorizing a device-only Space does not share it with a computer.",

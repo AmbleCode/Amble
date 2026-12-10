@@ -45,3 +45,12 @@ Spaces. Stored IDs cannot create or broaden grants.
 Older hosts omit the optional flag; new clients send nothing and preserve their
 device-local repository. Older clients ignore it and preserve existing workflows.
 Migration is a client upload (automatic since 2026-11-18, after the first pull, with a device copy kept), never a host startup import. The upload goes only to a computer that holds no Bots yet: a computer that already has Bots is the source of truth, as for workspaces, and is never given a device's older copy. A removed Bot is simply absent, so pushing the device's rows would bring it back (2026-11-23). Device-only Bots stay on the device.
+
+A client's `save` never adds a Space to a Bot (`space-grant-hold.ts`). A removal applies at once;
+an addition, including any Space of a Bot that is new to this computer, is raised as a
+`grant_space` Owner approval, one per Bot and Space, and is written only when the Owner approves.
+A saved Space also keeps pointing at the same Space on the computer. A client without
+`bot_space_grant_hold_v1` is answered with the document it sent, unless a request could not be
+raised. Host writers use `BotsService` directly and keep their own rules. Page bindings
+(`bot.pages.request` `bind_agent` and a creation request's Spaces) are separate Owner actions that
+this rule does not cover.

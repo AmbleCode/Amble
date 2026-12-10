@@ -645,7 +645,7 @@ export function registerBotsAgentToolsInScope(
           targetBotId: input.agentId,
           preparedBy: source,
           summary: grantSummary(target.title ?? input.agentId, names, document, [...wanted]),
-          stamp: spaceGrantStamp(document, dotId),
+          stamp: spaceGrantStamp(document, dotId, [...wanted]),
           payload: {
             dotId,
             authorizeSpaceIds: split.authorizeSpaceIds,

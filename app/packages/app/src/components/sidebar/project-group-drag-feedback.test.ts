@@ -78,4 +78,33 @@ describe("sidebar drop feedback", () => {
       targetLabel: "Reviews",
     });
   });
+
+  it("places the line inside a group only for projects landing among its members", () => {
+    expect(projectDropFeedback(alpha, member, "before", true)?.indicator).toEqual({
+      kind: "line",
+      anchorId: "project:b",
+      edge: "top",
+      inside: true,
+    });
+    expect(projectDropFeedback(alpha, beta, "after", true)?.indicator).toEqual({
+      kind: "line",
+      anchorId: "project:b",
+      edge: "bottom",
+      inside: false,
+    });
+    expect(
+      projectDropFeedback({ id: "group:other", label: "Other" }, member, "after", true)?.indicator,
+    ).toEqual({ kind: "line", anchorId: "group:reviews", edge: "bottom", inside: false });
+  });
+
+  it("highlights the whole group when joining from a member, and the row when creating one", () => {
+    expect(projectDropFeedback(alpha, member, "center", true)?.indicator).toEqual({
+      kind: "into",
+      anchorId: "group:reviews",
+    });
+    expect(projectDropFeedback(alpha, beta, "center", true)?.indicator).toEqual({
+      kind: "into",
+      anchorId: "project:b",
+    });
+  });
 });

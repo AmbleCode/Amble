@@ -408,7 +408,7 @@ async function accept(value: unknown, generation: number, provider?: AccountStat
   if (epoch !== generation) return;
   const sessionChange = acceptedSessionChange(candidate.user.id, generation);
   const wasSignedIn = retainWakeAccount(candidate.user.id);
-  session = { ...candidate, provider: signInMethod(candidate.user, provider) };
+  session = { ...candidate, provider: signInMethod(candidate, provider) };
   if (sessionChange) notifyAccountSession(sessionChange);
   // A real sign-in resumes any connected host's wake sync in place.
   if (!wasSignedIn) rearmHostWakeSync();
@@ -417,7 +417,10 @@ async function accept(value: unknown, generation: number, provider?: AccountStat
 const signInMethodKey = () => `${refreshKey()}.method`;
 
 /** The method used now, else the one already known for this account. */
-function signInMethod(user: WebSession["user"], chosen: AccountStatus["provider"]) {
+function signInMethod(
+  { user, access_token }: Pick<WebSession, "user" | "access_token">,
+  chosen: AccountStatus["provider"],
+) {
   if (chosen) {
     try {
       window.localStorage.setItem(signInMethodKey(), encodeSignInMethod(user.id, chosen));
@@ -429,7 +432,7 @@ function signInMethod(user: WebSession["user"], chosen: AccountStatus["provider"
   return (
     (session?.user.id === user.id ? session.provider : null) ??
     rememberedSignInMethod(readStorage(signInMethodKey()), user.id) ??
-    linkedSignInMethod(user.app_metadata)
+    linkedSignInMethod(user.app_metadata, access_token)
   );
 }
 

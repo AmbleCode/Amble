@@ -635,6 +635,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/commits-section/commit-row.tsx`
 - `packages/app/src/git/commits-section/commits-section.tsx`
 - `packages/app/src/git/diff-document/paint.web.ts`
+- `packages/app/src/git/diff-document/surface.web.tsx`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
@@ -789,6 +790,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/gallery/installed-tab.tsx`
 - `packages/app/src/plugins/gallery/menus.tsx`
 - `packages/app/src/plugins/gallery/plugin-page.tsx`
+- `packages/app/src/plugins/gallery/plugin-row.tsx`
 - `packages/app/src/plugins/gallery/plugin-sidebar.tsx`
 - `packages/app/src/plugins/host-navigation-model.ts`
 - `packages/app/src/plugins/host-navigation.ts`

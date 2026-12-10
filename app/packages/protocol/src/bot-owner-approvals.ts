@@ -50,6 +50,19 @@ export const BotOwnerApprovalRowSchema = z.strictObject({
   answers: z.array(BotOwnerApprovalAnswerSchema).max(3).optional(),
   /** COMPAT(botApprovalAnswers, ADR-0160): optional. */
   target: BotOwnerApprovalTargetSchema.optional(),
+  /**
+   * COMPAT(botSpaceGrantHold): added in 0.2.5. Which Bot and Spaces a `grant_space` request asks
+   * for, so Bot settings can show it as waiting. Sent only to a client that advertised
+   * `bot_space_grant_hold_v1`.
+   */
+  spaceGrant: z
+    .object({
+      botId: z.string().min(1).max(120),
+      spaceIds: z.array(z.string().min(1).max(120)).max(65),
+      /** Asked for in Bot settings rather than prepared by an agent. */
+      fromSettings: z.boolean(),
+    })
+    .optional(),
 });
 export type BotOwnerApprovalRow = z.infer<typeof BotOwnerApprovalRowSchema>;
 

@@ -582,3 +582,26 @@ test("a host claim refusal on v2 is never retried against the original name", as
   expect(request).toHaveBeenCalledTimes(1);
   expect(String(request.mock.calls[0]![0])).toContain("lyre_server_connection_v2");
 });
+
+test("a restored session names its method from the token only when that cannot be a guess", async () => {
+  const cases = [
+    { amr: "password", providers: ["google", "email"], expected: "email" },
+    { amr: "otp", providers: ["google"], expected: "email" },
+    { amr: "oauth", providers: ["email", "github"], expected: "github" },
+    { amr: "oauth", providers: ["google", "github"], expected: undefined },
+  ];
+  for (const { amr, providers, expected } of cases) {
+    const claims = Buffer.from(JSON.stringify({ amr: [{ method: amr }] })).toString("base64url");
+    const request = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async (url) =>
+        Response.json(
+          String(url).endsWith("/user")
+            ? { ...user, app_metadata: { provider: "google", providers } }
+            : { ...tokens, access_token: `header.${claims}.signature` },
+        ),
+      );
+    const client = createSupabaseAuthClient(config, { fetch: request });
+    expect((await client.refresh("fixture-refresh", signal())).user.provider).toBe(expected);
+  }
+});

@@ -97,7 +97,7 @@ function inspectionMessage(input: {
   if (!supported && !ownerSession)
     return `This connection to ${computer} is not the owner’s, so tasks can’t be managed here. Connect with the owner’s device to manage tasks. Existing conversations and schedules remain available.`;
   if (!supported)
-    return `${computer} is running an older Amble${version ? ` (${version})` : ""} without task support. Quit and relaunch Amble on ${computer} to finish updating it. Existing conversations and schedules remain available.`;
+    return `${computer} is running an older Amble${version ? ` (${version})` : ""} without task support. Quit and relaunch Amble on ${computer} to finish the update. Existing conversations and schedules remain available.`;
   return error ?? "Inspecting the conversation’s current computer and model…";
 }
 

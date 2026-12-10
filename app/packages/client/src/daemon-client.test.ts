@@ -1174,6 +1174,7 @@ test("advertises client capabilities in hello", async () => {
       bot_responsibilities_v1: true,
       bot_connections_v2: true,
       bot_approval_answers_v1: true,
+      bot_space_grant_hold_v1: true,
       bot_pets_changed_v1: true,
       workspace_cleanup_origin_reasons_v1: true,
       schedule_at_v1: true,

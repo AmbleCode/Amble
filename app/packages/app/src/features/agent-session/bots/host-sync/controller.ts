@@ -123,12 +123,12 @@ export function createHostSyncController(ports: {
     for (const listener of listeners) listener();
   };
   /** The last synced and the incoming document, reduced to the rows this computer speaks for. */
-  const owned = (data: Parameters<typeof deviceDocument>[0], remote: BotDocument) => {
-    const [, incoming, base] = onlyOwned(ports.owns, [
-      deviceDocument(data),
-      remote,
-      cache.document,
-    ]);
+  const owned = (
+    data: Parameters<typeof deviceDocument>[0],
+    remote: BotDocument,
+    since: BotDocument,
+  ) => {
+    const [, incoming, base] = onlyOwned(ports.owns, [deviceDocument(data), remote, since]);
     return { base, incoming };
   };
   const outgoing = () =>
@@ -163,14 +163,19 @@ export function createHostSyncController(ports: {
       applying = false;
     }
   };
-  const applyRemote = async (generation: number, document: BotDocument) => {
+  /** `since` is what this device last agreed with the computer. */
+  const applyRemote = async (
+    generation: number,
+    document: BotDocument,
+    since: BotDocument = cache.document,
+  ) => {
     if (!current()) return;
     if (adoptionPending) return adopt(generation, document);
     const data = ports.repository.getSnapshot().data;
-    const { base, incoming } = owned(data, document);
+    const { base, incoming } = owned(data, document, since);
     const merged = mergeHostDocument(data, base, incoming);
     if (!merged) {
-      await rebase(generation, document);
+      await rebase(generation, document, since);
       if (current()) publish({ phase: "ready", remote: document, migrated: cache.migrated });
       return;
     }
@@ -195,11 +200,15 @@ export function createHostSyncController(ports: {
       applying = false;
     }
   };
-  const rebase = async (generation: number, document: BotDocument) => {
+  const rebase = async (
+    generation: number,
+    document: BotDocument,
+    since: BotDocument = cache.document,
+  ) => {
     await ports.backup();
     if (!current()) return;
     const data = ports.repository.getSnapshot().data;
-    const { base, incoming } = owned(data, document);
+    const { base, incoming } = owned(data, document, since);
     const rebased = rebaseHostDocument(data, base, incoming);
     applying = true;
     try {
@@ -251,6 +260,17 @@ export function createHostSyncController(ports: {
       busy = false;
     }
   };
+  /** Keeps what the computer answered to a save of `sent`. */
+  const settleSave = async (generation: number, saved: BotDocument, sent: BotDocument) => {
+    cache = { ...cache, migrated: cache.migrated || migrationPending };
+    migrationPending = false;
+    // The computer can save less than was sent: a Space added to a Bot waits for the Owner. What
+    // it kept replaces what was sent here, or this device would send it again and again.
+    if (!equal(saved, sent)) return applyRemote(generation, saved, sent);
+    cache = { ...cache, generation, document: saved };
+    await ports.save(cache);
+    if (current()) publish({ phase: "ready", remote: saved, migrated: cache.migrated });
+  };
   const sync = async () => {
     if (busy || !current() || state.phase !== "ready") return;
     const snapshot = ports.repository.getSnapshot();
@@ -292,15 +312,7 @@ export function createHostSyncController(ports: {
       // The look has its own action and its own service; a save here always answers with a document.
       if (result.type !== "document") throw new Error();
       conflicts = 0;
-      cache = {
-        ...cache,
-        generation: result.generation,
-        document: result.document,
-        migrated: cache.migrated || migrationPending,
-      };
-      migrationPending = false;
-      await ports.save(cache);
-      if (current()) publish({ phase: "ready", remote: result.document, migrated: cache.migrated });
+      await settleSave(result.generation, result.document, document);
     } catch (error) {
       if (current()) fail(error);
     } finally {
@@ -432,7 +444,7 @@ export function createHostSyncController(ports: {
         if (!current() || remote.type !== "document") return;
         await ports.backup();
         if (!current() || ports.repository.getSnapshot().data !== before) return;
-        const { base, incoming } = owned(before, remote.document);
+        const { base, incoming } = owned(before, remote.document, cache.document);
         const merged = resolveHostDocument(before, base, incoming, cache.tracked, device);
         applying = true;
         if (!ports.repository.change(() => merged)) throw new Error();
