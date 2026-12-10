@@ -2069,7 +2069,6 @@ eb07a8741324cf99e2c9aa80c2f4bd085b50025641171094ea1a55ddf0e87db2  app/packages/a
 eb5979bfa96e04d2c11102c66d86848cd259985d38b37c74c494103c547321d0  app/packages/app/src/plugins/gallery/listing.test.ts
 3e0cc054a192e17eaf34471083091d46b61a38f0b1291b4bfe3a51dbfe1dc539  app/packages/app/src/plugins/gallery/listing.ts
 4b9e9e686bdccade5d1fb363b221c7f42b0776e9fb8181fd6e507cb41dc68c6a  app/packages/app/src/plugins/gallery/operations.ts
-dea9c9d1e6ad0a6ed286a50d50796e72453e0000a2b163de98f3b5d7c412e8cc  app/packages/app/src/plugins/gallery/plugin-row.tsx
 0313a3455abd6bfd3b7ed73973685a95a26f45e3dc5731ac40967f28f5100fd2  app/packages/app/src/plugins/gallery/plugin-scorecard.tsx
 ce81088ccf6613658b3db8425687db127075fc0b6593d34fe395709adb00b713  app/packages/app/src/plugins/gallery/plugin-updates.tsx
 049e710a8da16b966ff482d63cc007c3378f306137c367779ad423c662290cfc  app/packages/app/src/plugins/gallery/plugins-off-alert.tsx
