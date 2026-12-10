@@ -38,6 +38,8 @@ export interface IosInputTarget {
   projectRoot: string;
   bundleId: string;
   viewport: { width: number; height: number };
+  /** The screen as currently rotated, when it differs from the prepared viewport. */
+  orientedViewport?: { width: number; height: number };
   verifyTarget(signal: AbortSignal): Promise<boolean>;
   signal: AbortSignal;
   authorize(): boolean;
@@ -128,6 +130,15 @@ async function createSelectedAppleTarget(
 async function prepareSelectedInput(options: SystemIosPreviewSelection, target: IosInputTarget) {
   if (options.simulatorPlatform === "watchos") return undefined;
   return options.inputBridge.prepare?.(target);
+}
+
+function rotate(screen: { width: number; height: number }, envelope: unknown): void {
+  const { input } = envelope as { input?: { kind?: string; value?: string } };
+  if (input?.kind !== "orientation") return;
+  const { width, height } = screen;
+  if ((input.value === "landscape") === width > height) return;
+  screen.width = height;
+  screen.height = width;
 }
 
 /** Composes the host-owned iOS build, simulator, capture and target-scoped input seams. */
@@ -362,6 +373,8 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     if (initial.exitCode !== 0) throw new Error("NATIVE_FRAME_INVALID");
     const viewport = pngViewport(initial.bytes);
     reportStep({ step: "first-frame", phase: "succeeded" });
+    // Rotated in place: every later viewer reads the screen as it is now, even through a copy.
+    const screen = { ...viewport };
     const inputTarget: IosInputTarget = {
       simulatorId,
       projectRoot: options.projectRoot,
@@ -387,6 +400,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         projectRoot: options.projectRoot,
         bundleId: adapterSession!.bundleId,
         viewport,
+        orientedViewport: { ...screen },
         verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
         session,
         signal: bridgeSignal,
@@ -426,7 +440,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     };
     return {
       ...(viewOnly ? { viewOnly: true } : {}),
-      viewport,
+      viewport: screen,
       leaseSignal: signal,
       capture: ({ session, request }: Parameters<NativePreviewResolvedTarget["capture"]>[0]) =>
         tracked(async () => {
@@ -454,6 +468,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);
+          rotate(screen, envelope);
           session.assertAuthorized("input");
         }),
       stop,

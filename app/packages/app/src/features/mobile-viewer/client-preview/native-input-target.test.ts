@@ -350,11 +350,11 @@ describe("hardware keyboard", () => {
   });
 
   test("an unsupported key is reported by name and keeps its own default", () => {
-    const event = keyEvent({ key: "Enter" });
+    const event = keyEvent({ key: "Tab" });
     target.element.emitFromFrame("keydown", event);
     expect(target.dispatched).toEqual([]);
-    expect(target.refusals).toEqual([{ reason: "key", key: "Enter" }]);
-    // Tab and Enter keep working for Amble and the browser.
+    expect(target.refusals).toEqual([{ reason: "key", key: "Tab" }]);
+    // Tab keeps moving focus.
     expect(event.preventDefault).not.toHaveBeenCalled();
   });
 
@@ -365,10 +365,10 @@ describe("hardware keyboard", () => {
   });
 
   test("a held unsupported key is reported once, not on every repeat", () => {
-    target.element.emitFromFrame("keydown", keyEvent({ key: "Backspace", repeat: false }));
-    target.element.emitFromFrame("keydown", keyEvent({ key: "Backspace", repeat: true }));
-    target.element.emitFromFrame("keydown", keyEvent({ key: "Backspace", repeat: true }));
-    expect(target.refusals).toEqual([{ reason: "key", key: "Backspace" }]);
+    target.element.emitFromFrame("keydown", keyEvent({ key: "Delete", repeat: false }));
+    target.element.emitFromFrame("keydown", keyEvent({ key: "Delete", repeat: true }));
+    target.element.emitFromFrame("keydown", keyEvent({ key: "Delete", repeat: true }));
+    expect(target.refusals).toEqual([{ reason: "key", key: "Delete" }]);
   });
 
   test.each([

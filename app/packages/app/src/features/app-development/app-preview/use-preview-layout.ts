@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useWorkspace, useWorkspaceDirectory } from "@/stores/session-store-hooks";
 import type { PreviewLayout } from "./unified-preview-state";
-import { detectPreviewLayout, hasNativeAppDependencies } from "./preview-layout";
+import {
+  detectPreviewLayout,
+  hasNativeAppDependencies,
+  hasNativeProjectEntries,
+} from "./preview-layout";
 
 export interface DetectedPreviewLayout {
   /** Null while the manifest is unread, so the caller can hold a stable frame. */
@@ -37,17 +41,22 @@ export function useDetectedPreviewLayout({
   useEffect(() => {
     let cancelled = false;
     if (!enabled || !client || !directory) return;
-    void client.readFile(directory, "package.json").then(
-      (manifest) => {
-        if (!cancelled)
-          setResult({ identity, hasNative: hasNativeAppDependencies(manifest.bytes) });
-        return undefined;
-      },
-      () => {
-        if (!cancelled) setResult({ identity, hasNative: false });
-        return undefined;
-      },
-    );
+    const detect = async () => {
+      const declared = await client.readFile(directory, "package.json").then(
+        (manifest) => hasNativeAppDependencies(manifest.bytes),
+        () => false,
+      );
+      if (declared) return true;
+      // An Xcode or Gradle project has no package.json to declare itself.
+      return client.listDirectory(directory, ".").then(
+        (listing) => hasNativeProjectEntries(listing.entries.map((entry) => entry.name)),
+        () => false,
+      );
+    };
+    void detect().then((hasNative) => {
+      if (!cancelled) setResult({ identity, hasNative });
+      return undefined;
+    });
     return () => {
       cancelled = true;
     };
