@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Download } from "lucide-react-native";
@@ -379,7 +380,7 @@ function PluginIdentityHeader({
   const { t } = useTranslation();
   return (
     <View style={styles.identityHeader}>
-      <PluginTile name={model.name} icon={listing.icon} size="lg" />
+      <PluginTile name={model.name} icon={listing.icon} installedId={plugin?.id} size="lg" />
       <View style={styles.identity}>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={2} testID="plugin-page-name">
@@ -534,7 +535,7 @@ function UnlistedPluginView({
         </View>
       )}
       <View style={styles.localHeader}>
-        <PluginTile name={model.name} size="lg" />
+        <PluginTile name={model.name} installedId={plugin?.id} size="lg" />
         <View style={styles.identity}>
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1} testID="plugin-page-name">
