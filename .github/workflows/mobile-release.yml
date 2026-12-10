@@ -20,6 +20,14 @@ on:
         description: Include the Apple Watch app in the iOS build (TestFlight testing)
         type: boolean
         default: false
+      android_key_only:
+        description: Only open the Android release key with the stored inputs; build, sign and upload nothing
+        type: boolean
+        default: false
+      android_only:
+        description: Release Android only; no iOS build, TestFlight or store submission
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,7 +67,7 @@ jobs:
   checks:
     name: Release checks
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
     uses: ./.github/workflows/release-checks.yml
     permissions:
       actions: read
@@ -69,7 +77,7 @@ jobs:
   ios-number:
     name: Next iOS build number
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true && inputs.android_only != true
     runs-on: ubuntu-24.04
     environment: apple-signing
     timeout-minutes: 5
@@ -93,7 +101,7 @@ jobs:
   android-code:
     name: Check the Play counter
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true
     runs-on: ubuntu-24.04
     environment: android-play-release
     timeout-minutes: 5
@@ -112,7 +120,7 @@ jobs:
   ios-types:
     name: iOS app type-check
     needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_key_only != true && inputs.android_only != true
     # The app type-check needs about 8 GB; the 7 GB Mac runner pages for the best part of an hour, so
     # the same command runs here and the iOS build waits for it.
     runs-on: ubuntu-24.04
@@ -156,7 +164,7 @@ jobs:
 
   ios:
     needs: [plan, checks, ios-number, ios-types]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     outputs:
       artifact_id: ${{ steps.ipa.outputs.artifact-id }}
     # macos-26 ships Xcode 26.5 and later; macos-15 stops at Xcode 26.3 (iPhoneOS SDK 26.2), below
@@ -322,7 +330,7 @@ jobs:
 
   testflight:
     needs: [plan, ios]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     runs-on: macos-15
     environment: apple-signing
     timeout-minutes: 12
@@ -347,9 +355,38 @@ jobs:
         if: always()
         run: python3 scripts/apple-cloud-credentials.py cleanup
 
+  # Opens the release key with the same checks the signer uses, so a badly saved secret stops the
+  # release in minutes instead of after the Android build.
+  android-key:
+    name: Check the Android signing key
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    environment: android-signing
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Open the intended release key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: node scripts/sign-foundation-android.mjs --check-keystore
+
   android-build:
     name: Android build
-    needs: [plan, checks, android-code]
+    needs: [plan, checks, android-code, android-key]
     if: needs.plan.outputs.release == 'true'
     uses: ./.github/workflows/foundation-android-build.yml
     with:
@@ -382,7 +419,11 @@ jobs:
           set -euo pipefail
           sdkmanager_path="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sdkmanager_path"
-          "$sdkmanager_path" 'build-tools;36.0.0'
+          "$sdkmanager_path" 'build-tools;36.0.0' 'platforms;android-36'
+      - name: Rehearse signing with a disposable key before credentials
+        env:
+          AMBLE_SIGNING_REHEARSAL: '1'
+        run: node --test scripts/android-release-preflight.test.mjs
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ${{ needs.android-build.outputs.artifact_name }}
@@ -430,7 +471,7 @@ jobs:
   store-submission:
     name: Submit to App Review and Play production (one approval)
     needs: [plan, ios-number, testflight, android-internal]
-    if: needs.plan.outputs.release == 'true'
+    if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     runs-on: ubuntu-24.04
     # Requires approval: this is the one click before the stores.
     environment: store-submission
