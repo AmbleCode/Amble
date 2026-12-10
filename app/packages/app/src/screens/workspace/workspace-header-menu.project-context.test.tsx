@@ -72,7 +72,7 @@ vi.mock("@/features/agent-session/compare-implementations", () => ({
 
 afterEach(cleanup);
 
-it("offers Review result and no Project context or Workspace tools entry", () => {
+it("offers Review result and no Project context, Workspace tools or Publish entry", () => {
   const noop = () => {};
   const props = {
     normalizedServerId: "host",
@@ -84,6 +84,7 @@ it("offers Review result and no Project context or Workspace tools entry", () =>
     onOpenImportSheet: noop,
     onOpenProjectContext: noop,
     onOpenReviewPacket: noop,
+    onOpenPublish: noop,
     onCopyWorkspacePath: noop,
     onCopyBranchName: noop,
     onOpenSetupTab: noop,
@@ -92,4 +93,5 @@ it("offers Review result and no Project context or Workspace tools entry", () =>
   expect(screen.getByTestId("workspace-header-review-packet")).toBeTruthy();
   expect(screen.queryByTestId("workspace-header-project-context")).toBeNull();
   expect(screen.queryByTestId("workspace-header-workspace-tools")).toBeNull();
+  expect(screen.queryByTestId("workspace-header-publish")).toBeNull();
 });

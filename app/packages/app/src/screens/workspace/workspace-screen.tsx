@@ -571,7 +571,6 @@ interface WorkspaceHeaderTitleBarProps {
   onOpenProjectContext?: () => void;
   onOpenReviewPacket?: () => void;
   onOpenDependencyAlerts?: () => void;
-  onOpenPublish?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
   onOpenSetupTab: () => void;
@@ -592,7 +591,6 @@ function WorkspaceHeaderTitleBar({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
-  onOpenPublish,
   onCopyWorkspacePath,
   onCopyBranchName,
   onOpenSetupTab,
@@ -632,7 +630,6 @@ function WorkspaceHeaderTitleBar({
             onOpenProjectContext={onOpenProjectContext}
             onOpenReviewPacket={onOpenReviewPacket}
             onOpenDependencyAlerts={onOpenDependencyAlerts}
-            onOpenPublish={onOpenPublish}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
             onOpenSetupTab={onOpenSetupTab}
@@ -1298,9 +1295,6 @@ function WorkspaceScreenContent({
       }),
     [normalizedServerId, normalizedWorkspaceId],
   );
-  const openPublish = useCallback(() => {
-    openExplorerSidebarView({ isCompact: isMobile, workspaceKey: persistenceKey, view: "publish" });
-  }, [isMobile, persistenceKey]);
   const openTab = useWorkspaceLayoutStore((state) => state.openTab);
   const replaceWorkspaceTabTarget = useWorkspaceLayoutStore((state) => state.replaceTab);
   const openWorkspaceTabFocused = useCallback(
@@ -4022,7 +4016,6 @@ function WorkspaceScreenContent({
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
                 onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
                 onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
-                onOpenPublish={canOpenPublish ? openPublish : undefined}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
                 onOpenSetupTab={handleOpenSetupTab}
@@ -4046,8 +4039,6 @@ function WorkspaceScreenContent({
       normalizedWorkspaceId,
       openImportSheet,
       openProjectContext,
-      openPublish,
-      canOpenPublish,
       openReviewPacket,
       showScreenHeader,
       showWorkspaceSetup,
@@ -4170,7 +4161,6 @@ function WorkspaceScreenContent({
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
             onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
             onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
-            onOpenPublish={canOpenPublish ? openPublish : undefined}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
             onCopyBranchName={handleCopyBranchName}
@@ -4205,8 +4195,6 @@ function WorkspaceScreenContent({
       normalizedWorkspaceId,
       openImportSheet,
       openProjectContext,
-      openPublish,
-      canOpenPublish,
       openShareApp,
       openReviewPacket,
       showCreateBrowserTab,

@@ -20,11 +20,13 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveAccessibleName(
     "More options",
   );
-  // Publish is an Explorer tab, reached from More; the toolbar carries no Publish button.
+  // Publish is an Explorer tab; neither the toolbar nor More carries an entry for it.
   await expect(page.getByTestId("workspace-publish-deploy-button")).toHaveCount(0);
-  await page.getByTestId("workspace-header-menu-trigger").click();
-  await page.getByTestId("workspace-header-publish").click();
+  const explorerToggle = page.getByTestId("workspace-explorer-toggle").first();
+  await explorerToggle.click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
   await expect(page.getByTestId("store-publish-panel")).toBeVisible();
+  await explorerToggle.click();
   const commit = page.getByTestId("changes-primary-cta");
   const caret = page.getByTestId("changes-primary-cta-caret");
   await expect(commit).toBeVisible({ timeout: 20_000 });
@@ -46,7 +48,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await expect(page.getByTestId("changes-primary-cta-menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByTestId("workspace-header-menu-trigger").click();
-  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(1);
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   const editorChoices = page.locator('[data-testid^="workspace-open-in-editor-item-"]');
   const editorCount = await editorChoices.count();
   if (editorCount > 0) await expect(editorChoices.first()).toBeVisible();
@@ -56,12 +58,13 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByTestId("workspace-header-menu-trigger").click();
   await expect(page.getByTestId("changes-menu-commit")).toBeInViewport({ ratio: 1 });
-  // The compact header has no Publish button, so the Workspace actions sheet is the entry.
-  await expect(page.getByTestId("workspace-header-publish")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("developer-compact-commit-menu.png") });
-  // Selecting it reveals the Publish tab in the Explorer on a phone. The destination selector
-  // is its first decision, so it has to be reachable without horizontal scrolling at this width.
-  await page.getByTestId("workspace-header-publish").click();
+  await page.keyboard.press("Escape");
+  // A phone reaches Publish through the Explorer. The destination selector is its first
+  // decision, so it has to be reachable without horizontal scrolling at this width.
+  await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
   const publishPanel = page.getByTestId("store-publish-panel");
   await expect(publishPanel).toBeVisible();
   await expect(
@@ -89,7 +92,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await expect(page.getByTestId("changes-menu-commit")).toHaveCount(0);
   await expect(editorChoices).toHaveCount(editorCount);
   if (editorCount > 0) await expect(editorChoices.first()).toBeVisible();
-  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(1);
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.screenshot({ path: testInfo.outputPath("guided-commit-header.png") });
 
@@ -99,8 +102,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   expect((await compactTitle.boundingBox())?.width ?? 0).toBeGreaterThan(80);
   await page.getByTestId("workspace-header-menu-trigger").click();
   await expect(page.getByTestId("changes-menu-commit")).toBeInViewport({ ratio: 1 });
-  // Simplified keeps the full publishing flow in More.
-  await expect(page.getByTestId("workspace-header-publish")).toHaveText("Publish");
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: testInfo.outputPath("guided-compact-commit-menu.png") });
   await page.keyboard.press("Escape");

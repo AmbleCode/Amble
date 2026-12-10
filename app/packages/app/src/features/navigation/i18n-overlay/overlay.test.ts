@@ -68,17 +68,19 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-09 (recorded decision, not a waiver): en changed because chatHistory.open now reads
 // "Open chat history attachment" (lengthened on purpose with the e2e green-up). The setup-row rewording
 // from #114 was reverted in every base locale, so fr and the others keep their earlier pins.
+// Re-pinned 2026-12-10 for the removed Publish entry in the workspace menu (owner request): only
+// that entry's label and the help text that pointed at it changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b24c69dc67e089714a718a00d86f33a19b56992e86bb90aff49c9f8d7285251a",
-  en: "c41c0891bb9171d831097de6d01f308c5c304d97e22e8644791699c111f31b6e",
+  ar: "b935f87ac17cc7e873c426ed47ae665ca43621d3785dd34c441b9aaf908471d1",
+  en: "bec5d3952afeb160e75769fb4fa6f1b551d7dc8296a72912cfa5e137e5cecea2",
   es: "5a755663bdb4def7e4d432c65b3166e9fc957f3a44878d46274e10632a94a251",
-  fr: "f3ccd5a60eb91dcd6e41d699b14ca41a1d2f332d87ed462cebfaa3bcbb27653a",
-  ja: "3ddc21a0b97bdb6777361354e141158f236caa451a1c1509b43553c23518b50b",
-  ko: "141652a990a5fd0a0ded468a45e969b76be67b32610c2507ef02bb490b79a744",
-  "pt-BR": "8d18a5943cae3d0ca6d859c7880478c5b5063ebcf3e7791970f4e89ac250213f",
+  fr: "bf5cdfdbb8d9b04eadedf79f63e9055297b3b9909dc97b5a6f09960ee801a1cc",
+  ja: "48b5e1b8fa45937e44d093b1c921d881934682e8a6720c1473deb94ebc23d4a8",
+  ko: "799ac66c074a0991e94acc317e48fb889fafd395ceaafc97ea307a8cd09a41a7",
+  "pt-BR": "d62ffb7ffc7293f334a389dfc5d966a7b4b4772df03cb09e9da7aa35e468da3b",
   ru: "9bf898e695f965f5e984de014de1c584b2d71ac72a281390148ed8610db5d7f9",
-  "zh-CN": "0fa76974281093f529c9c3c5044018935780e4622d77f39fbb03d304e229c293",
-  uk: "950574f60ad6d86ddddb8f5cf057d598ac26cd0a0e9253fdf03fe2ec88784f2c",
+  "zh-CN": "9dd1589e85d05d67a270b70ca9247c8d74b6a6b9c56874dccc966206fe186ae0",
+  uk: "30bbe2cfc53e1df1e2ffe91390671a5ee825942b4c99b3c3b14a5d5d909aa74b",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
