@@ -2,6 +2,7 @@
 import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
+import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
@@ -2139,6 +2140,12 @@ async function assemblePaseoDaemon({
       );
     },
     logger,
+  });
+  const finishedSubagentCleanup = new FinishedSubagentCleanup({
+    manager: agentManager,
+    enabled: () => daemonConfigStore.get().autoArchiveFinishedSubagents === true,
+    report: (agentId) =>
+      logger.warn({ agentId, code: "SUBAGENT_AUTO_ARCHIVE_FAILED" }, "Subagent was not archived"),
   });
   const agUiHost = createAgUiHost({
     paseoHome: config.paseoHome,
@@ -4929,6 +4936,12 @@ async function assemblePaseoDaemon({
       }).catch((error) =>
         logger.warn({ err: error }, "Agent message dispatches did not finish before shutdown"),
       );
+      finishedSubagentCleanup.close();
+      await withTimeout({
+        promise: finishedSubagentCleanup.settled(),
+        timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
+        label: "finish subagent cleanup",
+      }).catch((error) => logger.warn({ err: error }, "Subagent cleanup did not finish"));
       agentManager.prepareForShutdown();
       await restartRecovery.captureRunningAgents();
       await closeAllAgents(logger, agentManager);

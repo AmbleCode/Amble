@@ -1,5 +1,5 @@
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
-import type { AgentManager, ManagedAgent } from "../../../server/agent/agent-manager.js";
+import type { AgentManager } from "../../../server/agent/agent-manager.js";
 
 /** Host-owned policy; archive is scheduled outside the manager's event tail. */
 export class FinishedSubagentCleanup {
@@ -8,15 +8,7 @@ export class FinishedSubagentCleanup {
   private closed = false;
 
   constructor(dependencies: {
-    // `archiveFinishedSubagent` is the Amble AgentManager lifecycle method, declared here
-    // until the AgentManager hook is wired.
-    manager: Pick<AgentManager, "subscribe" | "getAgent"> & {
-      archiveFinishedSubagent(
-        agentId: string,
-        session: ManagedAgent["session"],
-        enabled: () => boolean,
-      ): Promise<void>;
-    };
+    manager: Pick<AgentManager, "subscribe" | "getAgent" | "archiveFinishedSubagent">;
     enabled(): boolean;
     report(agentId: string): void;
   }) {
