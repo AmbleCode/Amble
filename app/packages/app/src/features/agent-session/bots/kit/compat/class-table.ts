@@ -12,13 +12,67 @@ type ThemeScales = Pick<
   "colors" | "spacing" | "fontSize" | "fontWeight" | "borderRadius" | "borderWidth"
 >;
 /**
- * A style a class gives: plain layout, type and color values (no shadows, filters or
- * transforms), with `overflow` only `hidden` or `visible`, as the app's stylesheets take them.
+ * The layout, type and color properties emitted by the class table.
+ * Keeping the shape to these keys makes it usable by both native views and Unistyles.
  */
-export type ClassStyle = Omit<
+export type ClassStyle = Pick<
   ViewStyle & TextStyle,
-  "overflow" | "boxShadow" | "filter" | "transform" | "shadowOffset" | "textShadowOffset"
-> & { overflow?: "hidden" | "visible" };
+  | "alignItems"
+  | "alignSelf"
+  | "backgroundColor"
+  | "borderBottomLeftRadius"
+  | "borderBottomRightRadius"
+  | "borderBottomWidth"
+  | "borderColor"
+  | "borderLeftWidth"
+  | "borderRadius"
+  | "borderRightWidth"
+  | "borderTopLeftRadius"
+  | "borderTopRightRadius"
+  | "borderTopWidth"
+  | "borderWidth"
+  | "bottom"
+  | "color"
+  | "columnGap"
+  | "flex"
+  | "flexDirection"
+  | "flexGrow"
+  | "flexShrink"
+  | "flexWrap"
+  | "fontSize"
+  | "fontWeight"
+  | "gap"
+  | "height"
+  | "justifyContent"
+  | "left"
+  | "letterSpacing"
+  | "lineHeight"
+  | "margin"
+  | "marginBottom"
+  | "marginHorizontal"
+  | "marginLeft"
+  | "marginRight"
+  | "marginTop"
+  | "marginVertical"
+  | "maxHeight"
+  | "maxWidth"
+  | "minHeight"
+  | "minWidth"
+  | "opacity"
+  | "padding"
+  | "paddingBottom"
+  | "paddingHorizontal"
+  | "paddingLeft"
+  | "paddingRight"
+  | "paddingTop"
+  | "paddingVertical"
+  | "right"
+  | "rowGap"
+  | "textAlign"
+  | "textDecorationLine"
+  | "top"
+  | "width"
+> & { overflow?: "hidden"; position?: "absolute" };
 /** When a class applies: always, while pressed (`active:`), or while disabled (`disabled:`). */
 export type ClassState = "rest" | "active" | "disabled";
 
