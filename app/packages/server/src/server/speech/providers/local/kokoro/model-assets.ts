@@ -7,7 +7,7 @@ import {
   extractKokoroMember,
   removeKokoroTransport,
 } from "./model-transport.js";
-import type { KokoroModelId } from "./model-inputs.js";
+import { isKokoroModelId, kokoroModelProfile, type KokoroModelId } from "./model-inputs.js";
 
 export interface KokoroSource {
   schemaVersion: number;
@@ -18,15 +18,21 @@ export interface KokoroSource {
   files: Array<{ name: string; sha256: string | null; bytes: number | null }>;
 }
 
-const NAMES = ["LICENSE", "model.onnx", "tokens.txt", "voices.bin"];
 const MAX_MODEL_BYTES = 1024 * 1024 * 1024;
 const readyModels = new Map<string, string>();
 
-/** Each Kokoro release pins its own archive; the member names are the same for both. */
+/** Each Kokoro release pins its own archive. */
 const KOKORO_SOURCE_FILES: Record<KokoroModelId, string> = {
   "kokoro-en-v0_19": "./assets/model-source.json",
   "kokoro-multi-lang-v1_0": "./assets/model-source.v1_0.json",
+  "kokoro-int8-en-v0_19": "./assets/model-source.int8-en-v0_19.json",
+  "kokoro-int8-multi-lang-v1_0": "./assets/model-source.int8-v1_0.json",
 };
+
+/** The only members extracted from a release archive, in sorted order. */
+function memberNames(modelId: KokoroModelId): string[] {
+  return ["LICENSE", kokoroModelProfile(modelId).modelFile, "tokens.txt", "voices.bin"];
+}
 
 export async function readKokoroSource(
   modelId: KokoroModelId = "kokoro-en-v0_19",
@@ -39,7 +45,7 @@ export async function readKokoroSource(
 export function assertKokoroSource(source: KokoroSource): void {
   if (
     source.schemaVersion !== 1 ||
-    !(source.modelId in KOKORO_SOURCE_FILES) ||
+    !isKokoroModelId(source.modelId) ||
     source.qualification !== "qualified"
   )
     throw new Error("KOKORO_MODEL_SOURCE_UNQUALIFIED");
@@ -49,7 +55,7 @@ export function assertKokoroSource(source: KokoroSource): void {
     source.files
       .map((file) => file.name)
       .sort()
-      .join(",") !== NAMES.join(",")
+      .join(",") !== memberNames(source.modelId).join(",")
   )
     throw new Error("KOKORO_MODEL_MEMBERS_INVALID");
   for (const file of source.files) {
@@ -109,7 +115,8 @@ export async function assertCleanKokoroModel(
   assertKokoroSource(approved);
   await assertModelMembers(directory, approved);
   const names = (await readdir(directory)).sort();
-  if (names.join(",") !== [...NAMES, "component-manifest.json"].sort().join(","))
+  const expected = [...approved.files.map((file) => file.name), "component-manifest.json"];
+  if (names.join(",") !== expected.sort().join(","))
     throw new Error("KOKORO_MODEL_UNEXPECTED_MEMBER");
   const manifestPath = path.join(directory, "component-manifest.json");
   const manifestInfo = await lstat(manifestPath);
@@ -129,7 +136,8 @@ export async function isCleanKokoroModelReady(
     assertKokoroSource(source);
     await assertNoLinkedModelPath(directory);
     const names = (await readdir(directory)).sort();
-    if (names.join(",") !== [...NAMES, "component-manifest.json"].sort().join(",")) return false;
+    const expected = [...memberNames(modelId), "component-manifest.json"];
+    if (names.join(",") !== expected.sort().join(",")) return false;
     const identities = await Promise.all(
       names.map(async (name) => {
         const info = await lstat(path.join(directory, name));
