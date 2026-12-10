@@ -3297,9 +3297,6 @@ export const esLocalePorted = {
         otherConnections: "Otras conexiones CLI",
         otherConnectionsHint:
           "Los terminales de Amble abiertos y las sesiones de IA compatibles anteriormente siguen disponibles aquí.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint:
-          "Búsqueda de CLI del proyecto, terminales de Amble y trabajo de CLI conectado.",
         allProfiles: "Todos los perfiles de terminal",
         browseTools: "CLI del proyecto",
         offline: "Este equipo está desconectado.",

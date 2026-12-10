@@ -4858,8 +4858,6 @@ export const ruLocalePorted = {
         otherConnections: "Other CLI connections",
         otherConnectionsHint:
           "Open Amble terminals and previously supported AI sessions remain available here.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "All terminal profiles",
         browseTools: "Project CLIs",
         offline: "This computer is offline.",

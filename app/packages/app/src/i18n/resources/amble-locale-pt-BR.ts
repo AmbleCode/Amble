@@ -3341,8 +3341,6 @@ export const ptBRLocalePorted = {
         otherConnections: "Outras conexões CLI",
         otherConnectionsHint:
           "Os terminais abertos do Amble e as sessões de IA anteriormente compatíveis continuam disponíveis aqui.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "Todos os perfis de terminal",
         browseTools: "CLIs do projeto",
         offline: "Este computador está desconectado.",

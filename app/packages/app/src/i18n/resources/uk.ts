@@ -6236,8 +6236,6 @@ const ukBase = {
         launchUncertain:
           "Результат запуску невизначений. Перед повторною спробою перевірте підключену роботу й термінал робочого простору.",
         disconnectFailed: "Не вдалося відключити роботу CLI.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
       },
       peerConsent: {
         sectionTitle: "Координація комп’ютерів",

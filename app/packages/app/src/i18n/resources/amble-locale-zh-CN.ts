@@ -4541,8 +4541,6 @@ export const zhCNLocalePorted = {
         lastConnected: "上次连接：{{time}}",
         otherConnections: "其他 CLI 连接",
         otherConnectionsHint: "已打开的 Amble 终端和此前支持的 AI 会话仍可在此使用。",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "所有终端配置",
         browseTools: "项目 CLI",
         offline: "此计算机已离线。",

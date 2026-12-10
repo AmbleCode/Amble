@@ -4801,8 +4801,6 @@ export const jaLocalePorted = {
         otherConnections: "その他のCLI接続",
         otherConnectionsHint:
           "開いているAmbleターミナルと、従来から対応しているAIセッションをここから利用できます。",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "すべてのターミナルプロファイル",
         browseTools: "プロジェクトのCLI",
         offline: "このコンピューターはオフラインです。",

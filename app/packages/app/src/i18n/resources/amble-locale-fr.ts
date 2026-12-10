@@ -4015,8 +4015,6 @@ export const frLocalePorted = {
         otherConnections: "Autres connexions CLI",
         otherConnectionsHint:
           "Les terminaux Amble ouverts et les sessions d’IA déjà prises en charge restent disponibles ici.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "Tous les profils de terminal",
         browseTools: "CLI du projet",
         offline: "Cet ordinateur est hors ligne.",

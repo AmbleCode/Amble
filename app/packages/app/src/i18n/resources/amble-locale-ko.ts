@@ -4785,8 +4785,6 @@ export const koLocalePorted = {
         otherConnections: "기타 CLI 연결",
         otherConnectionsHint:
           "열린 Amble 터미널과 이전부터 지원되던 AI 세션은 여기에서 계속 사용할 수 있습니다.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "모든 터미널 프로필",
         browseTools: "프로젝트 CLI",
         offline: "이 컴퓨터는 오프라인입니다.",

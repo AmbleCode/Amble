@@ -4695,8 +4695,6 @@ export const arLocalePorted = {
         otherConnections: "اتصالات CLI أخرى",
         otherConnectionsHint:
           "تظل طرفيات Amble المفتوحة وجلسات الذكاء الاصطناعي المدعومة سابقًا متاحة هنا.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "كل ملفات تعريف الطرفية",
         browseTools: "أدوات CLI للمشروع",
         offline: "هذا الكمبيوتر غير متصل.",
