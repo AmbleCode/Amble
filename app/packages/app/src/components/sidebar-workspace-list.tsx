@@ -1307,6 +1307,12 @@ function WorkspaceRowInner({
     serverId: workspace.serverId,
     workspaceId: workspace.workspaceId,
   });
+  const containerDragProps = splitDrags
+    ? null
+    : { ...dragAttributes, ...(disableDrag ? null : dragHandleProps?.listeners) };
+  const containerRef = splitDrags
+    ? pairDragRef
+    : (dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>);
 
   return (
     <SidebarWorkspaceRowFrame
@@ -1332,23 +1338,17 @@ function WorkspaceRowInner({
         });
         return (
           <View
-            {...(splitDrags ? null : dragAttributes)}
-            {...(disableDrag || splitDrags ? null : dragHandleProps?.listeners)}
-            ref={
-              splitDrags
-                ? pairDragRef
-                : (dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>)
-            }
+            {...containerDragProps}
+            ref={containerRef}
             style={styles.workspaceRowContainer}
             {...hoverHandlers}
           >
-            {splitDrags && !disableDrag ? (
-              <WorkspaceRowReorderHandle
-                dragHandleProps={dragHandleProps}
-                workspaceName={workspace.name}
-                visible={isHovered || Boolean(isDragging)}
-              />
-            ) : null}
+            <WorkspaceRowReorderHandle
+              enabled={splitDrags && !disableDrag}
+              dragHandleProps={dragHandleProps}
+              workspaceName={workspace.name}
+              visible={isHovered || Boolean(isDragging)}
+            />
             <SidebarWorkspaceContextMenu
               contextMenuOpen={contextMenuOpen}
               onContextMenuOpenChange={onContextMenuOpenChange}

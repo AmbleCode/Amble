@@ -61,10 +61,12 @@ export function useWorkspaceRowPairDrag(input: {
 }
 
 export const WorkspaceRowReorderHandle = memo(function WorkspaceRowReorderHandle({
+  enabled,
   dragHandleProps,
   workspaceName,
   visible,
 }: {
+  enabled: boolean;
   dragHandleProps?: DraggableListDragHandleProps;
   workspaceName: string;
   visible: boolean;
@@ -80,7 +82,7 @@ export const WorkspaceRowReorderHandle = memo(function WorkspaceRowReorderHandle
     [setActivatorNodeRef],
   );
 
-  if (!dragHandleProps?.listeners) return null;
+  if (!enabled || !dragHandleProps?.listeners) return null;
   return (
     <View
       ref={setNode}
