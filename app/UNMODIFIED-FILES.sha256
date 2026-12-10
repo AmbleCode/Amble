@@ -2464,6 +2464,7 @@ f78319e92a23f9b1b1a7e7eab33fec4ddda7000f7a29d67ccad381ab43191d24  app/packages/a
 cd178fc2c1da78d01a473138ea72280dbe4e183d42208a81f94b3664d7158336  app/packages/app/src/styles/surface-backdrop.ts
 e2ba6184aa9a5b926433016aa747de8ed5fc7c72c90cb5964ca602d7b5c7e1d3  app/packages/app/src/styles/syntax-token-styles.test.ts
 6d1bea0af94b4ae136905ce193953e85caaae356f63fde4b14ed2a33027953c1  app/packages/app/src/styles/syntax-token-styles.ts
+a52cf25ff1972046de89abfd389a91588b542a5294e06b38b3da4b127609c886  app/packages/app/src/styles/unistyles-adaptive-theme.test.ts
 771039a61c1b48280c7160590c9203dca2dd711c3b2a6618e6a29e416be4cdfa  app/packages/app/src/styles/unistyles-inline-style.native.ts
 04fa7776d61e4e42f53df437c4cc0bdd510c5a55fcd92f7166f8a9418ce275ba  app/packages/app/src/styles/unistyles-inline-style.ts
 8fd286524218b2fbdebbe04b50f30ac235bf77a93c7d17c0c496e9b9b938adde  app/packages/app/src/styles/unistyles-inline-style.web.ts
@@ -5434,7 +5435,7 @@ fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/no
 be72c502396a1353f35453ea61c5412e3cab7e17574faaae54f65619465535da  app/patches/react-native-draggable-flatlist+4.0.3.patch
 4e1780af979b5bcad01a9d24811367892f0578cfdff0141460b8e57cec61244c  app/patches/react-native-gesture-handler+2.32.0.patch
 2983dd0408221dad7c23bce0e0b9af0b5fb880aec994bcfc08eab194ad09bf8d  app/patches/react-native-reanimated+4.5.5.patch
-f89e956b1881c8d782a9453e67f8df92525d4baa824be3c41a2a4ea40fa4ef1a  app/patches/react-native-unistyles+3.2.4.patch
+f205e61c006025f047b6075579b8119b3fa953bfae1f3e63acd4739153f04abd  app/patches/react-native-unistyles+3.2.4.patch
 65d5be405a3c399d5bb474c084861944065a1e125fe55ffb9596c00f3af5d5e8  app/plugin-examples/agent-configuration/README.md
 19f37d33c487fb3a1a3beff034a6562eba58c66a2ca4e9e3ccd94dfc7b73c70d  app/plugin-examples/agent-configuration/index.server.ts
 e9f1bac1be878b39b1f221be19056f5c8b5d86e075a2fd7b15a03f386a946ed0  app/plugin-examples/agent-configuration/paseo-plugin.json
