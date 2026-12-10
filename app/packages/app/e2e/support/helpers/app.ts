@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { escapeRegex } from "./regex";
+import { openSidebarSettings } from "./quick-access";
 
 export const gotoAppShell = async (page: Page) => {
   await page.goto("/");
@@ -32,9 +33,7 @@ export const gotoHome = async (page: Page) => {
 
 export const openSettings = async (page: Page) => {
   // Navigate through the real app control so route changes stay aligned with UI behavior.
-  const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
-  await expect(settingsButton).toBeVisible();
-  await settingsButton.click();
+  await openSidebarSettings(page);
   await expect(page).toHaveURL(/\/settings\/general$/);
 };
 

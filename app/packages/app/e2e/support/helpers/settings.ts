@@ -17,7 +17,7 @@ const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
 const REGISTRY_KEY = "@paseo:daemon-registry";
 
 export async function openSidebarHostPicker(page: Page) {
-  await page.getByRole("button", { name: "Hosts", exact: true }).click();
+  await page.getByRole("button", { name: "Computers", exact: true }).click();
 }
 
 export function sidebarHostRowButton(page: Page) {

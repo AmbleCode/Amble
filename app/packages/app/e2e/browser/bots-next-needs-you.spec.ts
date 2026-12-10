@@ -75,7 +75,8 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dots");
   await expect(page.getByTestId("wide-shell")).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByRole("button", { name: "Hosts", exact: true })).toContainText(
+  await expect(page.getByTestId("sidebar-host-connection-status")).toHaveAttribute(
+    "aria-label",
     "Connected",
     { timeout: 45_000 },
   );

@@ -62,6 +62,7 @@ import {
 import { normalizeWorkspaceDescriptor, type WorkspaceDescriptor } from "@/stores/session-store";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import { buildNewWorkspaceDraftKey, generateDraftId } from "@/stores/draft-keys";
+import { usePreferredComputer } from "@/stores/preferred-computer-store";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { isActiveCreateFlowForDraft, useCreateFlowStore } from "@/stores/create-flow-store";
 import {
@@ -833,11 +834,13 @@ function useNewWorkspaceHostSelector(input: {
   workspaceMultiplicityByServerId: ReadonlyMap<string, boolean>;
 }) {
   const routeServerId = input.initialServerId.trim();
+  const preferredServerId = usePreferredComputer((state) => state.serverId);
   const defaultServerId = useMemo(
     () =>
       resolveNewWorkspaceInitialServerId({
         allServerIds: input.allServerIds,
         routeServerId: input.initialServerId,
+        preferredServerId,
         lastActiveProject: input.lastActiveProject,
         projects: input.projects,
         hostConnectionStatusByServerId: input.hostConnectionStatusByServerId,
@@ -850,6 +853,7 @@ function useNewWorkspaceHostSelector(input: {
       input.lastActiveProject,
       input.projects,
       input.workspaceMultiplicityByServerId,
+      preferredServerId,
     ],
   );
   const [automaticSelection, setAutomaticSelection] = useState(() => ({
@@ -861,6 +865,17 @@ function useNewWorkspaceHostSelector(input: {
     serverId: string;
   } | null>(null);
   const [hostPickerOpen, setHostPickerOpen] = useState(false);
+
+  // Picking a computer in the Quick Access Bar while this screen is open retargets the draft the
+  // same way picking it here does.
+  useEffect(
+    () =>
+      usePreferredComputer.subscribe((state, previous) => {
+        if (!state.serverId || state.serverId === previous.serverId) return;
+        setManualSelection({ routeServerId, serverId: state.serverId });
+      }),
+    [routeServerId],
+  );
 
   useEffect(() => {
     setAutomaticSelection((current) => {

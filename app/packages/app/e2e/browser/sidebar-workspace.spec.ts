@@ -32,6 +32,7 @@ import {
   readSharedStylesheetChanges,
   rememberSharedStylesheet,
 } from "../support/helpers/shared-stylesheet";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test.use({ e2eSidebarRows: ["history"] });
 
@@ -744,11 +745,11 @@ test.describe("Half-screen desktop layout", () => {
 
   test("yields app navigation to the settings split", async ({ page }) => {
     await gotoAppShell(page);
-    await page.getByTestId("sidebar-settings").click();
+    await openSidebarSettings(page);
 
     await expect(page.getByTestId("settings-sidebar")).toBeVisible();
     await expect(page.getByTestId("settings-detail-pane")).toBeVisible();
-    await expect(page.getByTestId("sidebar-settings")).not.toBeVisible();
+    await expect(page.getByTestId("sidebar-account-menu")).not.toBeVisible();
   });
 
   test("yields app navigation to Explorer and restores it when Explorer closes", async ({

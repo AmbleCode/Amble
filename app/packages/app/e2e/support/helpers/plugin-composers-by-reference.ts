@@ -31,6 +31,7 @@ import {
   dragTabIntoExplorer,
   ensureExplorerSidebar,
 } from "./workspace-tabs";
+import { openSidebarSettings } from "./quick-access";
 
 const WIDE = { width: 1440, height: 900 };
 const COMPACT = { width: 390, height: 844 };
@@ -509,7 +510,7 @@ export default function contribute(client) {
         }),
       openSettings: () =>
         test.step("push Settings over the New workspace screen", async () => {
-          await page.getByTestId("sidebar-settings").filter({ visible: true }).click();
+          await openSidebarSettings(page);
           await expect(page.getByTestId("settings-sidebar")).toBeVisible();
         }),
       openThinkingPicker: () =>

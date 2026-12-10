@@ -32,6 +32,7 @@ import {
 } from "../support/helpers/new-workspace";
 import { gotoAppShell } from "../support/helpers/app";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test.use({ e2eSidebarRows: ["history"] });
 
@@ -225,7 +226,7 @@ async function openAppWideNewWorkspace(page: Page): Promise<void> {
 }
 
 async function openSettingsThenBackToWorkspace(page: Page): Promise<void> {
-  await page.getByTestId("sidebar-settings").filter({ visible: true }).first().click();
+  await openSidebarSettings(page);
   await expect(page).toHaveURL(/\/settings\/general$/, { timeout: 30_000 });
   await page.getByTestId("settings-back-to-workspace").click();
   await page.waitForURL((url) => url.pathname.includes("/workspace/"), { timeout: 30_000 });
@@ -820,7 +821,9 @@ test.describe("Composer autocomplete", () => {
     const agent = await openReadyMockAgent(page);
 
     try {
-      await expect(page.getByTestId("sidebar-sessions")).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible({
+        timeout: 30_000,
+      });
       const input = composerLocator(page);
       await expect(input).toBeEditable({ timeout: 30_000 });
 

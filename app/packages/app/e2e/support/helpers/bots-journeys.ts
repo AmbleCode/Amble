@@ -111,7 +111,8 @@ export async function seedBots(
 export async function waitForHost(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.getByTestId("wide-shell")).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByRole("button", { name: "Hosts", exact: true })).toContainText(
+  await expect(page.getByTestId("sidebar-host-connection-status")).toHaveAttribute(
+    "aria-label",
     "Connected",
     { timeout: 45_000 },
   );

@@ -5,6 +5,7 @@ import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 // These actions used to be reachable only from the sidebar workspace ⋯ menu, the workspace header
 // menu, or an unlisted keybind. Rename was the worst of them: its dialog lived inside the sidebar
@@ -232,7 +233,7 @@ test.describe("Command center workspace management", () => {
       await page.keyboard.press("Escape");
       await expect(page.getByTestId("command-center-panel")).toHaveCount(0);
 
-      await page.locator('[data-testid="sidebar-settings"]:visible').first().click();
+      await openSidebarSettings(page);
       await expect(page.getByTestId("settings-sidebar")).toBeVisible({ timeout: 30_000 });
 
       const panel = await openCommandCenter(page);

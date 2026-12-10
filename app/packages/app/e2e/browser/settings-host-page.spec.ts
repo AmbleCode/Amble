@@ -309,7 +309,7 @@ test("sidebar Add host preserves its caller and stays closed after theme changes
 });
 
 async function openSidebarAddHost(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Hosts", exact: true }).click();
+  await page.getByRole("button", { name: "Computers", exact: true }).click();
   await page.getByRole("button", { name: "Add host", exact: true }).click();
   await expect(page.getByRole("button", { name: "Direct connection", exact: true })).toBeVisible();
 }
@@ -359,7 +359,7 @@ test("sidebar Add host completes without navigating", async ({ page }) => {
   await openSidebarAddHost(page);
   await connectToTestHost(page);
   await expect(page).toHaveURL(originalUrl);
-  await expect(page.getByRole("button", { name: "Hosts", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Computers", exact: true })).toBeVisible();
 });
 
 test("Settings Add host opens the saved host detail", async ({ page }) => {

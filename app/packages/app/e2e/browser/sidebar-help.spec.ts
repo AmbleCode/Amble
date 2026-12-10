@@ -10,6 +10,7 @@ import {
   serveChangelog,
   showAllChanges,
 } from "../support/helpers/changelog";
+import { openSidebarHelp } from "../support/helpers/quick-access";
 
 const GITHUB_ISSUE_DESTINATION =
   /^https:\/\/github\.com\/(?:AmbleCode\/amble-releases\/issues\/new(?:\/choose)?(?:[/?#]|$)|login\?return_to=https%3A%2F%2Fgithub\.com%2FAmbleCode%2Famble-releases%2Fissues%2Fnew$)/;
@@ -17,7 +18,7 @@ const CHANGELOG_DESTINATION =
   /^https:\/\/github\.com\/AmbleCode\/amble-releases\/releases(?:[/?#]|$)/;
 
 async function openHelpMenu(page: Page): Promise<void> {
-  await page.getByTestId("sidebar-help").click();
+  await openSidebarHelp(page);
   await expect(page.getByTestId("sidebar-help-menu")).toBeVisible();
 }
 
@@ -55,7 +56,7 @@ async function expectExternalPage(
 
 test("opens troubleshooting and support destinations", async ({ page }) => {
   await gotoAppShell(page);
-  await expect(page.getByTestId("sidebar-help")).toBeVisible();
+  await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
 
   await test.step("opens diagnostics and keyboard shortcuts", async () => {
     await openHelpMenu(page);

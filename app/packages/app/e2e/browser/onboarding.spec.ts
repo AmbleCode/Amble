@@ -46,6 +46,7 @@ import {
   openSettingsHostSection,
 } from "../support/helpers/settings";
 import { createTempDirectory, createTempGitRepo } from "../support/helpers/workspace";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 // Midnight's muted foreground (#9a9db0), which the step description is drawn in.
 const MIDNIGHT_MUTED_FOREGROUND = "rgb(154, 157, 176)";
@@ -411,7 +412,7 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
 
     await test.step("Finish closes setup and Settings shows the same Paseo tools value", async () => {
       await finishSetup(page);
-      await page.locator('[data-testid="sidebar-settings"]:visible').first().click();
+      await openSidebarSettings(page);
       await openSettingsHostSection(page, host.serverId, "tools");
       await expect(paseoToolsSwitch(page)).toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("7-settings-agents.png") });

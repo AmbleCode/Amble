@@ -11,6 +11,7 @@ import {
   buildHostWorkspaceRoute,
   buildSessionsRoute,
 } from "@/utils/host-routes";
+import { openSidebarHistory } from "./quick-access";
 
 export interface ArchiveTabAgent {
   id: string;
@@ -256,9 +257,7 @@ export async function reloadWorkspace(page: Page, workspaceId: string): Promise<
 }
 
 export async function openSessions(page: Page): Promise<void> {
-  const sessionsButton = page.getByTestId("sidebar-sessions");
-  await expect(sessionsButton).toBeVisible({ timeout: 30_000 });
-  await sessionsButton.click();
+  await openSidebarHistory(page);
   await expectAppRoute(page, buildSessionsRoute(), { timeout: 30_000 });
   await expect(page.getByText("History", { exact: true }).last()).toBeVisible({
     timeout: 30_000,

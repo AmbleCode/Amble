@@ -58,6 +58,17 @@ function footerLine(page: Page): Locator {
   return page.locator('[data-testid="sidebar-footer-bottom-line"]:visible');
 }
 
+/** The Quick Access Bar's lower controls are on screen and large enough for a finger. */
+export async function expectBarTouchControls(page: Page): Promise<void> {
+  for (const testID of ["sidebar-hosts-trigger", "sidebar-usage-icon", "sidebar-account-menu"]) {
+    const control = page.getByTestId(testID);
+    await expect(control).toBeInViewport({ ratio: 1 });
+    const box = (await control.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44 - GEOMETRY_TOLERANCE);
+    expect(box.height).toBeGreaterThanOrEqual(44 - GEOMETRY_TOLERANCE);
+  }
+}
+
 export function footerOverflowMenu(page: Page): Locator {
   return page.getByTestId("sidebar-footer-overflow-menu");
 }

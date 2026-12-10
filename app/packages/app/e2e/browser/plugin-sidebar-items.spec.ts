@@ -29,10 +29,12 @@ import {
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
-import { claudeAndCodexReports } from "../support/helpers/usage-sidebar-item";
+import { claudeAndCodexReports, openCompactSidebar } from "../support/helpers/usage-sidebar-item";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
 
 const APP_SETTINGS_KEY = "@paseo:app-settings";
+/** The widest window that still has the phone navigation. */
+const NARROW = { width: 599, height: 900 };
 
 /** Set PASEO_QA_SCREENSHOT_DIR to keep QA screenshots of each state. */
 async function qaScreenshot(page: Page, name: string, area?: Locator) {
@@ -48,19 +50,25 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
 }
 
 /**
- * Footer rows sit above the fixed bottom line and span its width. Amble keeps Add project as its
- * own button above these rows on desktop, so the line itself is the anchor.
+ * Footer rows span the footer's width above its fixed controls: the icon line on a phone, Add
+ * project on a wide window. A wide footer has no icon line to match, and Add project sits a step
+ * inside the rows, so there the rows are measured against the footer's 8px row rail.
  */
 async function expectFooterRow(page: Page, row: Locator) {
+  const bottomLine = page.locator('[data-testid="sidebar-footer-bottom-line"]:visible');
   // Polled: on compact the drawer is still sliding in when the row first shows.
   await expect
     .poll(async () => {
-      const line = (await visibleTestId(page, "sidebar-footer-bottom-line").boundingBox())!;
+      const compact = (await bottomLine.count()) > 0;
+      const below = compact ? bottomLine : visibleTestId(page, "sidebar-add-project");
+      const rail = compact ? bottomLine : visibleTestId(page, "sidebar-footer");
+      const inset = compact ? 0 : 8;
+      const line = (await rail.boundingBox())!;
       const box = (await row.boundingBox())!;
       return {
-        aboveBottomLine: box.y + box.height <= line.y,
-        alignedLeft: Math.abs(box.x - line.x) < 1,
-        alignedRight: Math.abs(box.x + box.width - (line.x + line.width)) < 1,
+        aboveBottomLine: box.y + box.height <= (await below.boundingBox())!.y,
+        alignedLeft: Math.abs(box.x - (line.x + inset)) < 1,
+        alignedRight: Math.abs(box.x + box.width - (line.x + line.width - inset)) < 1,
       };
     })
     .toEqual({ aboveBottomLine: true, alignedLeft: true, alignedRight: true });
@@ -216,7 +224,7 @@ test.describe("Plugin sidebar items", () => {
   test("a short desktop sidebar keeps workspaces usable while navigation scrolls", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 480 });
+    await page.setViewportSize({ width: 1280, height: 400 });
     await gotoAppShell(page);
     await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "status")).toBeAttached();
@@ -226,12 +234,12 @@ test.describe("Plugin sidebar items", () => {
 
     await test.step("navigation stays within half the sidebar", async () => {
       const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));
-      expect(nav.height).toBeLessThanOrEqual(480 / 2 + 1);
+      expect(nav.height).toBeLessThanOrEqual(400 / 2 + 1);
     });
 
     await test.step("scrolling navigation reaches its last row without moving workspaces", async () => {
       const before = await boxOf(workspace);
-      await visibleTestId(page, "sidebar-global-new-workspace").hover();
+      await visibleTestId(page, "sidebar-nav-scroll").hover();
       await page.mouse.wheel(0, 800);
       await expect(botRow(page, "status")).toBeInViewport({ ratio: 1 });
       await expect(workspace).toBeInViewport({ ratio: 1 });
@@ -297,7 +305,7 @@ test.describe("Plugin sidebar items", () => {
       );
       await expect(footerItem(page, SHOWCASE_PLUGIN_ID, "broken")).toHaveCount(0);
       await expect(page.getByText("Plugin failed", { exact: false })).toHaveCount(0);
-      await expect(visibleTestId(page, "sidebar-settings")).toBeVisible();
+      await expect(visibleTestId(page, "sidebar-account-menu")).toBeVisible();
     });
 
     await test.step("the header row highlights while its screen is open", async () => {
@@ -405,6 +413,9 @@ test.describe("Plugin sidebar items", () => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
     await approveSidebarPluginsInUi(page);
+    // The phone sidebar draws New as a row with its hint; wide windows put it in a tooltip.
+    await page.setViewportSize(NARROW);
+    await openCompactSidebar(page);
     const newWorkspace = visibleTestId(page, "sidebar-global-new-workspace");
     await expect(newWorkspace).toBeVisible({ timeout: 30_000 });
     await newWorkspace.hover();
@@ -440,12 +451,16 @@ test.describe("Plugin sidebar items", () => {
       await expect(entry.locator("svg")).toHaveCount(1);
       entryIcon = await entry.locator("svg").innerHTML();
       await expect(headerRow(page, LEGACY_PLUGIN_ID, "hidden")).toHaveCount(0);
+      // A wide window draws plugin rows under New Chat; their order against New shows on a phone.
+      await page.setViewportSize(NARROW);
+      await openCompactSidebar(page);
       const entryBox = (await entry.boundingBox())!;
       const newWorkspaceBox = (await visibleTestId(
         page,
         "sidebar-global-new-workspace",
       ).boundingBox())!;
       expect(entryBox.y).toBeLessThan(newWorkspaceBox.y);
+      await page.setViewportSize(WIDE);
     });
 
     await test.step("the row opens its surface on its own sidebar route and highlights", async () => {

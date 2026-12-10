@@ -9,6 +9,7 @@ import { gotoAppShell, openSettings } from "./app";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample } from "./plugin-fixture";
+import { openSidebarSettings } from "./quick-access";
 
 async function chooseChinese(page: Page) {
   await openSettings(page);
@@ -18,7 +19,7 @@ async function chooseChinese(page: Page) {
 }
 
 async function chooseEnglish(page: Page) {
-  await page.getByTestId("sidebar-settings").click();
+  await openSidebarSettings(page);
   await page.getByRole("button", { name: "简体中文", exact: true }).click();
   await page.getByRole("menuitem", { name: "English - 英语", exact: true }).click();
   await page.goBack();

@@ -277,7 +277,7 @@ async function openRemoteAgentFromPlugin(
 
 async function openCompactSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
-  await expect(page.getByTestId("sidebar-search")).toBeVisible();
+  await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
 }
 
 async function openPluginScreenFromButton(
