@@ -811,8 +811,6 @@
     "|session.message|bot.knowledge.response.payload.result|skill.skill",
     "|session.message|bot.knowledge.response.payload.result|skills",
     "|session.message|bot.knowledge.response.payload.result|skills.skills[]",
-    "|session.message|bot.knowledge.response.payload.result|skill-grants",
-    "|session.message|bot.knowledge.response.payload.result|skill-grants.skills[]",
     "|session.message|bot.knowledge.response.payload.result|snapshot",
     "|session.message|bot.knowledge.response.payload.result|snapshot.snapshot",
     "|session.message|bot.knowledge.response.payload.result|snapshot.snapshot.binding",

@@ -100,6 +100,12 @@ export function validateScheduleCadence(cadence: ScheduleCadence): void {
   }
 }
 
+function offsetReaderFor(timeZone: string | undefined) {
+  return timeZone === undefined || timeZone === "UTC"
+    ? undefined
+    : createCronOffsetReader(timeZone);
+}
+
 export function computeNextRunAt(cadence: ScheduleCadence, after: Date): Date {
   // This is the sole eligibility timestamp; the service never asks for a successor.
   if (cadence.type === "at") return new Date(cadence.at);
@@ -130,10 +136,7 @@ export function computeNextRunAt(cadence: ScheduleCadence, after: Date): Date {
   const firstMinute = (Math.floor(after.getTime() / MINUTE_MS) + 1) * MINUTE_MS;
   const firstDay = Math.floor(firstMinute / DAY_MS) * DAY_MS;
   const limit = firstDay + (GREGORIAN_CYCLE_DAYS + 2) * DAY_MS;
-  const readOffset =
-    cadence.timezone === undefined || cadence.timezone === "UTC"
-      ? undefined
-      : createCronOffsetReader(cadence.timezone);
+  const readOffset = offsetReaderFor(cadence.timezone);
   const matchingMinutes = getMatchingMinutes(cron);
 
   const findMatch = (start: number, end: number, offset: number): number | undefined => {

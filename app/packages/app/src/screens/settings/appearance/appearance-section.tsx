@@ -46,7 +46,6 @@ import {
 } from "@/hooks/use-settings";
 import { DEFAULT_MONO_FONT_STACK, DEFAULT_UI_FONT_STACK } from "@/styles/theme";
 import { isNative } from "@/constants/platform";
-import { useIsCompactFormFactor } from "@/constants/layout";
 import { settingsStyles } from "@/styles/settings";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { AppearancePreview } from "./appearance-preview";
