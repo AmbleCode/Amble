@@ -5033,7 +5033,7 @@ e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/s
 d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
 a8c26cdb7c0af5c8f58f29b844ddb8d7cc58333630891e64f4ca7466e78199ab  app/packages/server/src/server/resolve-worktree-creation-intent.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
-0d0d8a0271d3101bc9d4e3fe73fb075918231fadb3094974866a549bb0d41067  app/packages/server/src/server/schedule/cron.test.ts
+48ec774b582727afebd3be40df7c0642516fbb9da1956ca7d6dbccde47bb3d09  app/packages/server/src/server/schedule/cron.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
 f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/server/src/server/session-admission-auth.ts
 4fb856093fb09d9b1ec94e05adb7914465d2d1fd7aa6da12fda7fccd4fb4cfe9  app/packages/server/src/server/session.create-agent-title.test.ts
