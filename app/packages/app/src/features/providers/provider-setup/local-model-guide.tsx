@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
-import { Check, Cpu } from "lucide-react-native";
+import { Check, ChevronRight } from "lucide-react-native";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
@@ -8,6 +9,7 @@ import {
   SHEET_HORIZONTAL_PADDING_SCALE,
 } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { settingsStyles } from "@/styles/settings";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import { useHostFeature } from "@/runtime/host-features";
@@ -104,7 +106,8 @@ function LocalModelChecklist({
   );
 }
 
-export function LocalModelHelp({ serverId }: { serverId?: string }) {
+/** A settings row; the caller supplies the card so it can share one with its neighbours. */
+export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bordered?: boolean }) {
   const supportsCatalog = useHostFeature(serverId, "localModelCatalog");
   const [modelsOpen, setModelsOpen] = useState(false);
   const [open, setOpen] = useState(false);
@@ -117,15 +120,18 @@ export function LocalModelHelp({ serverId }: { serverId?: string }) {
   }, [supportsCatalog]);
   return (
     <>
-      <Button
-        variant="outline"
-        leftIcon={Cpu}
+      <PressHighlight
+        style={[settingsStyles.row, bordered ? settingsStyles.rowBorder : null]}
         onPress={openLocalModels}
+        accessibilityRole="button"
         accessibilityHint="Find, manage, and set up local AI models"
         testID="local-models-entry"
       >
-        Local models
-      </Button>
+        <View style={settingsStyles.rowContent}>
+          <Text style={settingsStyles.rowTitle}>Local models</Text>
+        </View>
+        <RowChevron />
+      </PressHighlight>
       {modelsOpen && supportsCatalog ? (
         <LocalModelsSheet
           key={`models-${serverId}`}
@@ -325,6 +331,11 @@ function SuccessCheck({ text }: { text: string }) {
     </View>
   );
 }
+
+const RowChevron = withUnistyles(ChevronRight, (theme) => ({
+  color: theme.colors.foregroundMuted,
+  size: theme.iconSize.sm,
+}));
 
 const SuccessIcon = withUnistyles(Check, (theme) => ({
   color: theme.colors.statusSuccess,
