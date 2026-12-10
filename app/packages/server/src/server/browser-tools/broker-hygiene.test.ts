@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type {
   BrowserAutomationCommandName,
   BrowserAutomationExecuteRequest,
@@ -227,5 +227,37 @@ describe("redacted diagnostics", () => {
     for (const secret of ["example.test", "token=secret", "Private page", TAB_A, "@e1", '"w"']) {
       expect(text).not.toContain(secret);
     }
+  });
+});
+
+describe("what the daemon is told about served commands", () => {
+  const client = (id: string, supportedCommands: readonly BrowserAutomationCommandName[]) => ({
+    id,
+    instanceId: id,
+    hostKind: id,
+    supportedCommands,
+    sendBrowserAutomationRequest: () => {},
+  });
+
+  test("a desktop app registering after a phone is announced, and so is its leaving", () => {
+    const changes: boolean[] = [];
+    const broker = new BrowserToolsBroker({
+      onAvailabilityChanged: () => changes.push(broker.supportsCommand("screenshot")),
+    });
+    broker.registerClient(client("phone", ["focus_view"]));
+    const leave = broker.registerClient(client("desktop", ["screenshot", "focus_view"]));
+    expect(changes).toEqual([false, true]);
+    leave();
+    expect(changes).toEqual([false, true, false]);
+  });
+
+  test("a window replacing itself or adding nothing new announces nothing", () => {
+    const onAvailabilityChanged = vi.fn();
+    const broker = new BrowserToolsBroker({ onAvailabilityChanged });
+    broker.registerClient(client("desktop", ["screenshot"]));
+    broker.registerClient(client("desktop", ["screenshot"]));
+    const leave = broker.registerClient(client("second", ["screenshot"]));
+    leave();
+    expect(onAvailabilityChanged).toHaveBeenCalledTimes(1);
   });
 });
