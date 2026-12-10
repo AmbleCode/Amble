@@ -44,6 +44,7 @@ import type { TurnPresentation } from "@/timeline/turn-liveness";
 import type { PendingPermission } from "@/types/shared";
 import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
 import type { AgentScreenAgent } from "@/hooks/use-agent-screen-state-machine";
+import { useNotificationSenderDetail } from "@/features/agent-session/bots/sender-name";
 import { useSessionStore } from "@/stores/session-store";
 import { useRevealedText } from "@/hooks/use-revealed-text";
 import { useFileExplorerActions } from "@/hooks/use-file-explorer-actions";
@@ -1598,12 +1599,18 @@ function ToolCallSlot({
   onInlineDetailsExpandedChangeByItemId,
   ...rest
 }: ToolCallSlotProps) {
+  const detail = useNotificationSenderDetail(rest.detail, rest.metadata, rest.serverId);
   const handleExpandedChange = useCallback(
     (expanded: boolean) => onInlineDetailsExpandedChangeByItemId(itemId, expanded),
     [onInlineDetailsExpandedChangeByItemId, itemId],
   );
   return (
-    <ToolCall {...rest} itemId={itemId} onInlineDetailsExpandedChange={handleExpandedChange} />
+    <ToolCall
+      {...rest}
+      detail={detail}
+      itemId={itemId}
+      onInlineDetailsExpandedChange={handleExpandedChange}
+    />
   );
 }
 
