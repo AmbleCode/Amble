@@ -10,8 +10,6 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { View, type StyleProp, type ViewStyle } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
 import {
   DndContext,
   KeyboardSensor,
@@ -32,22 +30,29 @@ import {
 import type { DraggableListDragHandleProps } from "@/components/draggable-list.types";
 import type { ProjectDropPlacement } from "./project-group-drop";
 import {
+  canGroupProjects,
   projectDropFeedback,
   type ProjectDragItem,
   type ProjectDropFeedback,
 } from "./project-group-drag-feedback";
-import { ProjectGroupDropHint } from "./project-group-drop-hint";
+import {
+  ProjectDragPreview,
+  ProjectDropAnnouncement,
+  ProjectDropIndicatorMark,
+} from "./project-group-drop-indicator";
+import { projectDropPlacementAt } from "./project-group-drag-target";
 import type {
   ProjectGroupDragCellProps,
   ProjectGroupDragSurfaceProps,
 } from "./project-group-drag.types";
 
 const GROUP_HOVER_MS = 360;
+// The preview's height plus clearance for a line just above the pointer.
+const PREVIEW_LIFT = 48;
 interface Hover {
   id: string;
   placement: ProjectDropPlacement;
   ready: boolean;
-  height: number;
   feedback: ProjectDropFeedback;
 }
 const DragVisualContext = createContext<{ hover: Hover | null; activeId: string | null }>({
@@ -55,24 +60,20 @@ const DragVisualContext = createContext<{ hover: Hover | null; activeId: string 
   activeId: null,
 });
 
-function pointerY(event: DragMoveEvent): number | null {
-  const start = event.activatorEvent;
-  if (start instanceof MouseEvent) return start.clientY + event.delta.y;
-  if (start instanceof TouchEvent) {
-    const touch = start.touches[0] ?? start.changedTouches[0];
-    return touch ? touch.clientY + event.delta.y : null;
-  }
+/** `pointer` is where the pointer is on screen; a keyboard drag has none and uses the dragged row. */
+function dropPlacement(event: DragMoveEvent, pointer: number | null): ProjectDropPlacement {
   const translated = event.active.rect.current.translated;
-  return translated ? translated.top + translated.height / 2 : null;
-}
-
-function dropPlacement(event: DragMoveEvent): ProjectDropPlacement {
-  const y = pointerY(event);
+  const y = pointer ?? (translated ? translated.top + translated.height / 2 : null);
   if (y === null || !event.over) return "center";
+  const source = event.active.data.current?.item as ProjectDragItem | undefined;
+  const target = event.over.data.current?.item as ProjectDragItem | undefined;
   const { top, height } = event.over.rect;
-  if (y < top + height * 0.28) return "before";
-  if (y > top + height * 0.72) return "after";
-  return "center";
+  return projectDropPlacementAt(
+    String(event.over.id),
+    y - top,
+    height,
+    !source || !target || canGroupProjects(source, target),
+  );
 }
 
 function prefersReducedMotion(): boolean {
@@ -129,6 +130,9 @@ export function ProjectGroupDragSurface({ children, onDrop }: ProjectGroupDragSu
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const hoverRef = useRef<Hover | null>(null);
+  // dnd-kit's `delta` adds the scroll distance on top of a pointer that did not move, so the screen
+  // position is taken from collision detection, which is also what picks the row under it.
+  const pointerRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -150,7 +154,7 @@ export function ProjectGroupDragSurface({ children, onDrop }: ProjectGroupDragSu
   const updateHover = useCallback(
     (event: DragMoveEvent) => {
       const id = event.over ? String(event.over.id) : null;
-      const placement = dropPlacement(event);
+      const placement = dropPlacement(event, pointerRef.current);
       const current = hoverRef.current;
       if (current?.id === id && current.placement === placement) return;
       clearHover();
@@ -164,7 +168,6 @@ export function ProjectGroupDragSurface({ children, onDrop }: ProjectGroupDragSu
         id,
         placement,
         ready: placement !== "center",
-        height: event.over?.rect.height ?? 0,
         feedback,
       };
       hoverRef.current = next;
@@ -193,13 +196,12 @@ export function ProjectGroupDragSurface({ children, onDrop }: ProjectGroupDragSu
     },
     [clearHover, onDrop],
   );
-  const collisionDetection = useCallback<CollisionDetection>(
-    (args) =>
-      (args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)).filter(
-        (hit) => hit.id !== args.active.id,
-      ),
-    [],
-  );
+  const collisionDetection = useCallback<CollisionDetection>((args) => {
+    pointerRef.current = args.pointerCoordinates?.y ?? null;
+    return (args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)).filter(
+      (hit) => hit.id !== args.active.id,
+    );
+  }, []);
   const handleStart = useCallback(
     (event: DragStartEvent) => {
       clearHover();
@@ -242,6 +244,7 @@ export function ProjectGroupDragSurface({ children, onDrop }: ProjectGroupDragSu
     >
       <DragVisualContext.Provider value={visual}>
         <div ref={surfaceRef}>{children}</div>
+        <ProjectDropAnnouncement feedback={hover?.feedback ?? null} />
       </DragVisualContext.Provider>
     </DndContext>
   );
@@ -281,18 +284,36 @@ export function ProjectGroupDragCell({
     [setDropRef],
   );
   const isTarget = hover?.id === id;
+  const isActive = activeId === id;
   const reducedMotion = prefersReducedMotion();
-  let zIndex = activeId === id ? 20 : undefined;
-  if (isTarget) zIndex = 30;
-  const style = useMemo<CSSProperties>(
+  // The cell that draws the indicator sits above its neighbours, since a line straddles an edge.
+  const indicator = hover?.feedback.indicator;
+  const drawn = indicator?.anchorId === id ? indicator : null;
+  let zIndex = isActive ? 20 : undefined;
+  if (drawn) zIndex = 30;
+  const style = useMemo<CSSProperties>(() => ({ position: "relative", zIndex }), [zIndex]);
+  const contentStyle = useMemo<CSSProperties>(
     () => ({
-      position: "relative",
-      transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-      zIndex,
-      opacity: activeId === id ? 0.35 : 1,
+      opacity: isActive ? 0.45 : 1,
       transition: reducedMotion ? undefined : "opacity 140ms ease",
     }),
-    [activeId, id, reducedMotion, transform, zIndex],
+    [isActive, reducedMotion],
+  );
+  // The row stays put until release; only this preview of it follows the drag. It rides above the
+  // pointer so it never covers the line being aimed.
+  const previewStyle = useMemo<CSSProperties | null>(
+    () =>
+      isActive && transform
+        ? {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            pointerEvents: "none",
+            transform: `translate3d(${transform.x}px, ${transform.y - PREVIEW_LIFT}px, 0)`,
+          }
+        : null,
+    [isActive, transform],
   );
   const dragHandleProps = useMemo<DraggableListDragHandleProps>(
     () => ({
@@ -309,15 +330,6 @@ export function ProjectGroupDragCell({
     },
     [listeners],
   );
-  const indicatorStyle = useMemo(() => {
-    if (!isTarget || !hover) return undefined;
-    if (hover.placement === "center") return { height: hover.height };
-    if (hover.placement === "after") return { top: hover.height - 3 };
-    return undefined;
-  }, [hover, isTarget]);
-  let placementStyle: StyleProp<ViewStyle> = styles.after;
-  if (hover?.placement === "center") placementStyle = styles.center;
-  if (hover?.placement === "before") placementStyle = styles.before;
   return (
     <div
       ref={setNodeRef}
@@ -332,37 +344,13 @@ export function ProjectGroupDragCell({
       data-drop-placement={isTarget ? hover.placement : "none"}
       data-drop-ready={isTarget && hover.ready ? "true" : "false"}
     >
-      {children(dragHandleProps)}
-      {isTarget ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.highlight,
-            placementStyle,
-            hover.ready ? undefined : styles.pending,
-            indicatorStyle,
-          ]}
-          testID={`sidebar-project-drop-${id}`}
-        >
-          <ProjectGroupDropHint feedback={hover.feedback} />
-        </View>
+      <div style={contentStyle}>{children(dragHandleProps)}</div>
+      {drawn ? <ProjectDropIndicatorMark indicator={drawn} ready={Boolean(hover?.ready)} /> : null}
+      {previewStyle ? (
+        <div style={previewStyle}>
+          <ProjectDragPreview label={label} />
+        </div>
       ) : null}
     </div>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  highlight: { position: "absolute", left: 0, right: 0, zIndex: 10 },
-  center: {
-    top: 0,
-    borderWidth: 2,
-    borderRadius: theme.borderRadius.lg,
-    borderColor: theme.colors.accentBorder,
-    backgroundColor: theme.colors.accentTint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  before: { top: 0, height: 3, backgroundColor: theme.colors.accentBorder },
-  after: { height: 3, backgroundColor: theme.colors.accentBorder },
-  pending: { borderStyle: "dashed" },
-}));
