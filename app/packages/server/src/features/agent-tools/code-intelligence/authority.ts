@@ -17,6 +17,7 @@ interface WorkspaceIdentity {
   cwd: string;
   projectId: string;
   archivedAt?: string | null;
+  untrustedSource?: unknown;
 }
 interface ProjectIdentity {
   rootPath: string;
@@ -62,6 +63,24 @@ function identityOf(agent: AgentIdentity | null | undefined) {
     : null;
 }
 
+// The fields the registry treats as placement. Names, branches and refresh times change while a
+// run starts and say nothing about who may read the folder.
+function workspacePlacement(workspace: WorkspaceIdentity | null) {
+  return (
+    workspace &&
+    JSON.stringify([
+      workspace.projectId,
+      workspace.cwd,
+      workspace.archivedAt,
+      workspace.untrustedSource,
+    ])
+  );
+}
+
+function projectPlacement(project: ProjectIdentity | null) {
+  return project && JSON.stringify([project.rootPath, project.archivedAt]);
+}
+
 function principalAllows(
   agent: AgentIdentity,
   projectId: string,
@@ -93,8 +112,8 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
     const projectId = initialWorkspace.projectId;
     const initialProject = await deps.getProject(projectId);
     if (!initialProject || initialProject.archivedAt) return null;
-    const workspaceIdentity = JSON.stringify(initialWorkspace);
-    const projectIdentity = JSON.stringify(initialProject);
+    const workspaceIdentity = workspacePlacement(initialWorkspace);
+    const projectIdentity = projectPlacement(initialProject);
     let root: string;
     let workspaceRoot: string;
     try {
@@ -115,8 +134,8 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         const workspace = await deps.getWorkspace(workspaceId);
         const project = await deps.getProject(projectId);
         if (
-          JSON.stringify(workspace) !== workspaceIdentity ||
-          JSON.stringify(project) !== projectIdentity
+          workspacePlacement(workspace) !== workspaceIdentity ||
+          projectPlacement(project) !== projectIdentity
         )
           return false;
         if (
@@ -127,8 +146,8 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         // Metadata and actor are re-resolved after filesystem awaits; principal is
         // checked last so a mid-read revocation cannot authorize outgoing data.
         if (
-          JSON.stringify(await deps.getWorkspace(workspaceId)) !== workspaceIdentity ||
-          JSON.stringify(await deps.getProject(projectId)) !== projectIdentity ||
+          workspacePlacement(await deps.getWorkspace(workspaceId)) !== workspaceIdentity ||
+          projectPlacement(await deps.getProject(projectId)) !== projectIdentity ||
           identityOf(deps.getAgent(callerAgentId)) !== identity ||
           deps.getAgent(callerAgentId)?.session !== session
         )
