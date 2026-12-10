@@ -12,8 +12,16 @@ their existing owners. See the [runtime responsiveness record](../../../../../..
 
 ## Beside view
 
-The sidebar workspace context menu and edge drop zones open a second workspace
-on either side. `workspace-pair-store.ts` persists its selection, physical side
+The sidebar workspace context menu (**Open beside on right/left**, wide web layouts
+only) opens a second workspace on either side. `workspace-pair-deck.tsx` supplies
+the route deck with the second selection to retain, pane order, panes and divider,
+so the Paseo route keeps its own retention, and accepts a sidebar row dropped on
+either deck edge (outer 28%) through `workspace-pair-drop-zone.ts`. On wide web
+layouts the row body is the native drag source and reordering moves to a grip
+shown over the row's leading edge on hover
+(`components/sidebar/workspace-row-drag-handles.tsx`), because dnd-kit's sensor
+cancels any native drag started from its own element. Compact layouts and touch
+pointers keep Paseo's whole-row long-press reorder. `workspace-pair-store.ts` persists its selection, physical side
 and preferred left-pane fraction. Existing saved pairs default to equal widths.
 Keyboard shortcuts follow the focused workspace.
 
