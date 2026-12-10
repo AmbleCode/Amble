@@ -99,9 +99,10 @@ export interface BrowserToolsBrokerOptions {
    * their own headless browser over a connected client's browser). */
   preferredHostKind?: string | undefined;
   /**
-   * Called when the first browser host registers or the last one leaves, the only changes that flip
-   * what the daemon advertises (the Bots live screen needs a registered host). Not called for the
-   * second of two hosts, so a reconnecting window that replaces itself never announces anything.
+   * Called when the set of commands the registered browser hosts can serve changes, including the
+   * first host registering and the last one leaving. What the daemon advertises follows that set: the
+   * Bots live screen needs a host that can capture, so a desktop app registering after a phone or web
+   * client must be announced too. A window that reconnects and replaces itself announces nothing.
    */
   onAvailabilityChanged?: (available: boolean) => void;
   /**
@@ -178,7 +179,7 @@ export class BrowserToolsBroker {
     const browserHostId = createHmac("sha256", this.hostIdKey)
       .update(client.instanceId ? `instance:${client.instanceId}` : `connection:${client.id}`)
       .digest("hex");
-    const wasAvailable = this.clients.size > 0;
+    const servedBefore = this.servedCommands();
     this.unregisterHost(browserHostId, undefined, false);
     const registeredAt = ++this.registrationSequence;
     const label = client.label?.trim() || `${client.hostKind} · Connection ${registeredAt}`;
@@ -199,13 +200,23 @@ export class BrowserToolsBroker {
       this.strandedTabs.delete(tabId);
       this.browserHostByBrowserId.set(tabId, browserHostId);
     }
-    if (!wasAvailable) this.notifyAvailability(true);
+    this.announceIfServedChanged(servedBefore);
     return () => this.unregisterHost(browserHostId, registeredAt);
   }
 
-  private notifyAvailability(available: boolean): void {
+  /** The commands at least one registered host serves, as a comparable string. */
+  private servedCommands(): string {
+    const commands = new Set<string>();
+    for (const host of this.clients.values()) {
+      for (const command of host.supportedCommands) commands.add(command);
+    }
+    return [...commands].sort().join(",");
+  }
+
+  private announceIfServedChanged(servedBefore: string): void {
+    if (this.servedCommands() === servedBefore) return;
     try {
-      this.onAvailabilityChanged?.(available);
+      this.onAvailabilityChanged?.(this.clients.size > 0);
     } catch {
       // A failed announcement must never break registering or releasing a host.
     }
@@ -216,6 +227,7 @@ export class BrowserToolsBroker {
     if (!current || (registeredAt !== undefined && current.registeredAt !== registeredAt)) {
       return;
     }
+    const servedBefore = this.servedCommands();
     this.clients.delete(browserHostId);
     for (const [tabId, owner] of this.browserHostByBrowserId) {
       if (owner !== browserHostId) continue;
@@ -242,7 +254,8 @@ export class BrowserToolsBroker {
         }),
       );
     }
-    if (announce && this.clients.size === 0) this.notifyAvailability(false);
+    // A replaced registration is announced once, by the registration that follows it.
+    if (announce) this.announceIfServedChanged(servedBefore);
   }
 
   private rememberStranded(tabId: string, browserHostId: string): void {

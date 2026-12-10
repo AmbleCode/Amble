@@ -2481,7 +2481,7 @@ export class VoiceAssistantWebSocketServer {
 
   private sendHelloResponse(ws: WebSocketLike, session: Session, hello: WSHelloMessage): void {
     // The peer learns our support from this ordinary response before receiving chunks.
-    this.sendToClient(ws, this.createServerInfoMessage(session));
+    this.sendToClient(ws, this.createServerInfoMessage(session, ws));
     this.chunkedSocket(ws).enabled = hello.capabilities?.[CLIENT_CAPS.binaryChunkingV1] === true;
   }
 
@@ -4097,11 +4097,19 @@ export class VoiceAssistantWebSocketServer {
     });
   }
 
-  private createServerInfoMessage(session: Session): WSOutboundMessage {
+  private createServerInfoMessage(session: Session, ws: WebSocketLike): WSOutboundMessage {
     const payload = this.buildServerInfoStatusPayload(session);
-    // What a client was last told must include hello/resume, or a later revert to an
-    // earlier broadcast would be dropped as a duplicate.
-    this.lastBroadcastServerInfo.set(session, JSON.stringify(payload));
+    const serialized = JSON.stringify(payload);
+    // This reply reaches one socket. A client's other sockets (a reconnect probe shares its session)
+    // were told nothing, so a change must not be recorded as already announced to them.
+    const others = (this.sessions.get(ws)?.sockets.size ?? 1) > 1;
+    if (others && this.lastBroadcastServerInfo.get(session) !== serialized) {
+      this.lastBroadcastServerInfo.delete(session);
+    } else {
+      // What a client was last told must include hello/resume, or a later revert to an
+      // earlier broadcast would be dropped as a duplicate.
+      this.lastBroadcastServerInfo.set(session, serialized);
+    }
     return {
       type: "session",
       message: { type: "status", payload },
