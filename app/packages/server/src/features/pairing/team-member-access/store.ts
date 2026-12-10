@@ -114,8 +114,9 @@ export class TeamAccessStore {
   unlink(): void {
     // Sessions close first, so a failed write cannot leave one running.
     this.announce("all");
+    // A computer that never shared with a Team is not written to at sign-out.
+    if (!this.pairing.readMetadata(hasTables)) return;
     this.pairing.transaction((_state, sql) => {
-      if (!hasTables(sql)) return;
       sql.run(`DELETE FROM ${GRANTS}`);
       sql.run(`DELETE FROM ${LINK}`);
       append(sql, { at: this.now(), accountId: null, action: "unlinked", resource: "" });

@@ -157,6 +157,15 @@ describe("store", () => {
     expect(store.grantFor(member)).toBeNull();
   });
 
+  it("leaves a computer that never shared with a Team unwritten at sign-out", () => {
+    const { home, store } = setup();
+    const pairing = new PairingSnapshot(home);
+    const before = pairing.read().generation;
+    store.unlink();
+    expect(pairing.read().generation).toBe(before);
+    pairing.close();
+  });
+
   it("reads an unfamiliar isolation or switch as no grant", () => {
     const { home, store, share } = setup();
     const saved = share()!;
