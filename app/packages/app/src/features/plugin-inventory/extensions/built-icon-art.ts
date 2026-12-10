@@ -1,3 +1,4 @@
+import context from "./assets/amble-context.png";
 import terminal from "./assets/terminal-appearance.png";
 import githubPanel from "./assets/github-panel.png";
 import marimo from "./assets/research-marimo.png";
@@ -11,6 +12,7 @@ import vscodium from "./assets/vscodium.png";
 
 const icons: Record<string, number> = {
   "amble-teams": teams,
+  "amble-context": context,
   "terminal-appearance": terminal,
   "github-panel": githubPanel,
   "research-marimo": marimo,
