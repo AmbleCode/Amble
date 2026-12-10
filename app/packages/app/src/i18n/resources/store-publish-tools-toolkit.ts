@@ -213,6 +213,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "The configuration changed after you reviewed it. Read it again.",
       },
       common: {
+        upload: "Upload",
         back: "Back",
         cancel: "Cancel",
         tryAgain: "Try again",
@@ -333,6 +334,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "Still awaiting a response",
       },
       action: {
+        openSetup: "Open Setup",
+        checkAgain: "Check again",
+        waiting: "Wait for the running tool to finish",
         blocked: "This build cannot set an option this action needs. Update Amble to run it.",
         runningLabel: "{{label}} is running",
         notReady: "Not ready",
@@ -362,6 +366,7 @@ export const storePublishToolsToolkitResources = {
         savePassword: "Save password",
       },
       page: {
+        disconnected: "Not connected to this computer. Tools return when the connection does.",
         intro:
           "Release tools for the current workspace on the selected computer. Setup, capture and framing do not upload a release.",
         checkingSetup: "Checking setup...",
@@ -601,6 +606,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "La configuración cambió después de revisarla. Léela de nuevo.",
       },
       common: {
+        upload: "Subir",
         back: "Atrás",
         cancel: "Cancelar",
         tryAgain: "Reintentar",
@@ -720,6 +726,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "Aún esperando una respuesta",
       },
       action: {
+        openSetup: "Abrir configuración",
+        checkAgain: "Volver a comprobar",
+        waiting: "Espera a que termine la herramienta en ejecución",
         blocked:
           "Esta versión no puede establecer una opción que necesita esta acción. Actualiza Amble para ejecutarla.",
         runningLabel: "{{label}} se está ejecutando",
@@ -751,6 +760,8 @@ export const storePublishToolsToolkitResources = {
         savePassword: "Guardar contraseña",
       },
       page: {
+        disconnected:
+          "Sin conexión con este equipo. Las herramientas vuelven cuando se recupere la conexión.",
         intro:
           "Herramientas de lanzamiento para el espacio de trabajo actual en el equipo seleccionado. La configuración, la captura y el enmarcado no suben una versión.",
         checkingSetup: "Comprobando la configuración...",
@@ -993,6 +1004,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "La configuration a changé après votre relecture. Relisez-la.",
       },
       common: {
+        upload: "Envoyer",
         back: "Retour",
         cancel: "Annuler",
         tryAgain: "Réessayer",
@@ -1116,6 +1128,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "En attente d’une réponse",
       },
       action: {
+        openSetup: "Ouvrir la configuration",
+        checkAgain: "Vérifier à nouveau",
+        waiting: "Attendez la fin de l'outil en cours",
         blocked:
           "Ce build ne peut pas définir une option dont cette action a besoin. Mettez à jour Amble pour l’exécuter.",
         runningLabel: "{{label}} est en cours d’exécution",
@@ -1147,6 +1162,8 @@ export const storePublishToolsToolkitResources = {
         savePassword: "Enregistrer le mot de passe",
       },
       page: {
+        disconnected:
+          "Pas de connexion avec cet ordinateur. Les outils reviennent avec la connexion.",
         intro:
           "Outils de publication pour l’espace de travail actuel sur l’ordinateur sélectionné. La configuration, la capture et l’encadrement n’envoient pas de version.",
         checkingSetup: "Vérification de la configuration...",
@@ -1384,6 +1401,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "A configuração mudou depois da sua revisão. Leia novamente.",
       },
       common: {
+        upload: "Enviar",
         back: "Voltar",
         cancel: "Cancelar",
         tryAgain: "Tentar novamente",
@@ -1510,6 +1528,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "Ainda aguardando uma resposta",
       },
       action: {
+        openSetup: "Abrir configuração",
+        checkAgain: "Verificar novamente",
+        waiting: "Aguarde a ferramenta em execução terminar",
         blocked:
           "Este build não consegue definir uma opção de que esta ação precisa. Atualize o Amble para executá-la.",
         runningLabel: "{{label}} está em execução",
@@ -1541,6 +1562,8 @@ export const storePublishToolsToolkitResources = {
         savePassword: "Salvar senha",
       },
       page: {
+        disconnected:
+          "Sem conexão com este computador. As ferramentas voltam quando a conexão voltar.",
         intro:
           "Ferramentas de lançamento para o espaço de trabalho atual no computador selecionado. Configuração, captura e emolduramento não enviam um lançamento.",
         checkingSetup: "Verificando a configuração...",
@@ -1781,6 +1804,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "Конфигурация изменилась после проверки. Прочитайте её снова.",
       },
       common: {
+        upload: "Загрузить",
         back: "Назад",
         cancel: "Отмена",
         tryAgain: "Повторить",
@@ -1902,6 +1926,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "Всё ещё ожидание ответа",
       },
       action: {
+        openSetup: "Открыть настройку",
+        checkAgain: "Проверить снова",
+        waiting: "Дождитесь завершения запущенного инструмента",
         blocked:
           "Эта сборка не может задать параметр, нужный для этого действия. Обновите Amble, чтобы запустить его.",
         runningLabel: "{{label}}: выполняется",
@@ -1934,6 +1961,8 @@ export const storePublishToolsToolkitResources = {
         savePassword: "Сохранить пароль",
       },
       page: {
+        disconnected:
+          "Нет соединения с этим компьютером. Инструменты вернутся вместе с соединением.",
         intro:
           "Инструменты выпуска для текущего рабочего пространства на выбранном компьютере. Настройка, съёмка и добавление рамок не загружают выпуск.",
         checkingSetup: "Проверка настройки...",
@@ -2174,6 +2203,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "Конфігурація змінилася після перегляду. Прочитайте її знову.",
       },
       common: {
+        upload: "Завантажити",
         back: "Назад",
         cancel: "Скасувати",
         tryAgain: "Повторити",
@@ -2293,6 +2323,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "Усе ще очікування відповіді",
       },
       action: {
+        openSetup: "Відкрити налаштування",
+        checkAgain: "Перевірити знову",
+        waiting: "Дочекайтеся завершення запущеного інструмента",
         blocked:
           "Ця збірка не може задати параметр, потрібний для цієї дії. Оновіть Amble, щоб запустити її.",
         runningLabel: "{{label}}: виконується",
@@ -2325,6 +2358,8 @@ export const storePublishToolsToolkitResources = {
         savePassword: "Зберегти пароль",
       },
       page: {
+        disconnected:
+          "Немає з'єднання з цим комп'ютером. Інструменти повернуться разом зі з'єднанням.",
         intro:
           "Інструменти випуску для поточного робочого простору на вибраному комп’ютері. Налаштування, зйомка та додавання рамок не завантажують випуск.",
         checkingSetup: "Перевірка налаштування...",
@@ -2542,6 +2577,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "تغيّرت الإعدادات بعد مراجعتك لها. اقرأها مرة أخرى.",
       },
       common: {
+        upload: "رفع",
         back: "رجوع",
         cancel: "إلغاء",
         tryAgain: "حاول مرة أخرى",
@@ -2661,6 +2697,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "لا يزال في انتظار استجابة",
       },
       action: {
+        openSetup: "فتح الإعداد",
+        checkAgain: "إعادة التحقق",
+        waiting: "انتظر حتى تنتهي الأداة قيد التشغيل",
         blocked: "لا يستطيع هذا الإصدار ضبط خيار يحتاجه هذا الإجراء. حدّث Amble لتشغيله.",
         runningLabel: "{{label}} قيد التشغيل",
         notReady: "غير جاهز",
@@ -2690,6 +2729,7 @@ export const storePublishToolsToolkitResources = {
         savePassword: "حفظ كلمة المرور",
       },
       page: {
+        disconnected: "لا يوجد اتصال بهذا الكمبيوتر. تعود الأدوات عند عودة الاتصال.",
         intro:
           "أدوات الإصدار لمساحة العمل الحالية على الكمبيوتر المحدد. لا ترفع عمليات الإعداد والالتقاط وإضافة الإطارات أي إصدار.",
         checkingSetup: "جارٍ فحص الإعداد...",
@@ -2924,6 +2964,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "確認後に構成が変更されました。もう一度読み込んでください。",
       },
       common: {
+        upload: "アップロード",
         back: "戻る",
         cancel: "キャンセル",
         tryAgain: "再試行",
@@ -3051,6 +3092,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "応答を待っています",
       },
       action: {
+        openSetup: "設定を開く",
+        checkAgain: "再確認",
+        waiting: "実行中のツールが終わるまでお待ちください",
         blocked:
           "このビルドでは、この操作に必要なオプションを設定できません。実行するには Amble を更新してください。",
         runningLabel: "{{label}}を実行中",
@@ -3083,6 +3127,7 @@ export const storePublishToolsToolkitResources = {
         savePassword: "パスワードを保存",
       },
       page: {
+        disconnected: "このコンピューターに接続されていません。接続が戻るとツールも使えます。",
         intro:
           "選択したコンピューター上の現在のワークスペース用のリリースツールです。セットアップ、撮影、フレーム追加ではリリースはアップロードされません。",
         checkingSetup: "セットアップを確認中...",
@@ -3307,6 +3352,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "검토한 뒤 구성이 변경되었습니다. 다시 읽으세요.",
       },
       common: {
+        upload: "업로드",
         back: "뒤로",
         cancel: "취소",
         tryAgain: "다시 시도",
@@ -3424,6 +3470,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "아직 응답을 기다리는 중",
       },
       action: {
+        openSetup: "설정 열기",
+        checkAgain: "다시 확인",
+        waiting: "실행 중인 도구가 끝날 때까지 기다리세요",
         blocked:
           "이 빌드에서는 이 작업에 필요한 옵션을 설정할 수 없습니다. 실행하려면 Amble를 업데이트하세요.",
         runningLabel: "{{label}} 실행 중",
@@ -3454,6 +3503,8 @@ export const storePublishToolsToolkitResources = {
         savePassword: "비밀번호 저장",
       },
       page: {
+        disconnected:
+          "이 컴퓨터에 연결되어 있지 않습니다. 연결되면 도구를 다시 사용할 수 있습니다.",
         intro:
           "선택한 컴퓨터의 현재 작업 공간용 릴리스 도구입니다. 설정, 캡처, 프레임 추가는 릴리스를 업로드하지 않습니다.",
         checkingSetup: "설정 확인 중...",
@@ -3645,6 +3696,7 @@ export const storePublishToolsToolkitResources = {
         consentStale: "配置在你查看后已更改。请重新读取。",
       },
       common: {
+        upload: "上传",
         back: "返回",
         cancel: "取消",
         tryAgain: "重试",
@@ -3752,6 +3804,9 @@ export const storePublishToolsToolkitResources = {
         awaiting: "仍在等待响应",
       },
       action: {
+        openSetup: "打开设置",
+        checkAgain: "重新检查",
+        waiting: "请等待正在运行的工具完成",
         blocked: "此构建无法设置该操作所需的选项。请更新 Amble 后再运行。",
         runningLabel: "{{label}} 正在运行",
         notReady: "未就绪",
@@ -3781,6 +3836,7 @@ export const storePublishToolsToolkitResources = {
         savePassword: "保存密码",
       },
       page: {
+        disconnected: "未连接到此电脑。恢复连接后即可使用工具。",
         intro: "所选电脑上当前工作区的发布工具。设置、捕获和添加边框不会上传发布。",
         checkingSetup: "正在检查设置...",
         checkSetup: "重新检查设置",

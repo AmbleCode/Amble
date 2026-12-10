@@ -128,7 +128,7 @@ credential, screenshot-scaffold and irreversible-action safeguards.
 Each action carries its own outcome, not one page-level line, so a result stays with
 the action that produced it when the group changes. A completed run, a failed run and a
 lost response are three different states: a lost response is reported as unknown and
-Run stays disabled until **I checked the destination — re-check** clears it, because the
+Run is withheld until **I checked the destination — re-check** clears it, because the
 command may still have reached the store. A failure shows Amble's own copy
 (`toolFailureMessage`), never process stderr. Fixed host-authored `nextStep` guidance is used
 only for missing-input and not-ready diagnostics. Optional diagnostic codes remain visible.
@@ -137,9 +137,11 @@ A read-only action's answer is the point of running it, so the host's `value` re
 under the message in a monospace line. The sheet never renders raw process output.
 
 An action whose `unmet` line is present is marked **Not ready** and names the step that
-fixes it (the store key, the signed bundle, the certificates repository). Run stays
-disabled until missing setup is fixed and checked again; the host repeats its checks
-before execution. The line is
+fixes it (the store key, the signed bundle, the certificates repository). Its Run,
+parameters and options are not shown until that is fixed and checked again; the notice
+carries one button, **Open Setup** (back to Publish setup) when setup resolves it and
+**Check again** otherwise. Several actions waiting for the same thing share one notice.
+The host repeats its checks before execution. The line is
 absent, not green, when the host reported no readiness, so an older host never looks
 ready. Saving a signing credential re-reads the catalog so the requirement clears.
 
