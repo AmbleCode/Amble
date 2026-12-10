@@ -72,6 +72,17 @@ import {
   VideoThumbnailCache,
   supportsVideoThumbnails,
 } from "../features/remote-desktop/video-thumbnails/index.js";
+import {
+  createQueuedMessageDetails,
+  type QueuedMessageDetailsStore,
+} from "../features/queueing/host-queue/details.js";
+import { assertRemoteTurnAuthority } from "../features/models/model-lending/remote-turn-authority.js";
+import { createQueueRetry } from "../features/queueing/host-queue/retry.js";
+import {
+  createQueuedTurnOptions,
+  type QueuedTurnOptions,
+} from "../features/queueing/host-queue/turn-options.js";
+import { queuedRunOptions } from "../features/queueing/host-queue/task-mode.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
 import {
   createSubmittedCheck,
@@ -802,6 +813,9 @@ export class VoiceAssistantWebSocketServer {
   private readonly sharedQueueImageLifetime = new AbortController();
   private readonly videoThumbnails: VideoThumbnailCache;
   readonly agentMessages: AgentMessageDelivery;
+  private readonly queueRetry: ReturnType<typeof createQueueRetry>;
+  readonly queuedDetails: QueuedMessageDetailsStore;
+  readonly queuedTurns: QueuedTurnOptions;
   /** Synced agent queues. Callers evict an agent's partition when it is archived or deleted. */
   readonly agentQueue: AgentQueueBackend;
   private readonly creationService: CreationService;
@@ -1052,6 +1066,48 @@ export class VoiceAssistantWebSocketServer {
     this.orchestrationSkills = orchestrationSkills;
     this.agentManager = agentManager;
     this.agentStorage = agentStorage;
+    const readQueueHistory = async (agentId: string) => {
+      // Saved history is read without opening the provider, so it also reads when the
+      // provider cannot be opened.
+      await loadAgentHistory(agentId, {
+        agentManager,
+        agentStorage,
+        logger: this.logger,
+        purpose: "history",
+      });
+      return agentManager.getTimeline(agentId);
+    };
+    const queueRetry = createQueueRetry({
+      delivery: () => this.agentMessages,
+      readHistory: readQueueHistory,
+      isBusy: (agentId) =>
+        agentManager.hasInFlightRun(agentId) || agentManager.hasPendingPermissions(agentId),
+      onError: (err, agentId) => this.logger.warn({ err, agentId }, "Queued message retry failed"),
+    });
+    agentManager.onStop(queueRetry.stopped);
+    this.queueRetry = queueRetry;
+    this.queuedDetails = createQueuedMessageDetails(
+      join(paseoHome, "queued-message-details.json"),
+      (err) => this.logger.warn({ err }, "Failed to keep queued message details"),
+    );
+    this.queuedTurns = createQueuedTurnOptions({
+      readSender: async (agentId, messageId) => {
+        const kept = await this.queuedDetails.read(agentId, messageId);
+        if (!kept?.principalId && !kept?.reasoningSummary) return undefined;
+        return { principalId: kept.principalId, reasoningSummary: kept.reasoningSummary };
+      },
+      assertSenderAllowed: (agentId, principalId) =>
+        assertRemoteTurnAuthority({
+          provider: agentManager.getAgent(agentId)?.config.provider,
+          definition: (id) =>
+            this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[id],
+          principalId,
+          revalidate: this.revalidatePrincipal,
+          admittedToManage:
+            this.revalidatePrincipal?.(principalId)?.permissions.includes("daemon.manage") === true,
+          hubExecution: false,
+        }),
+    });
     this.agentMessages = createAgentMessageDelivery({
       store: resolveAgentMessageQueueStore(agentMessageQueueStore),
       paseoHome,
@@ -1070,17 +1126,7 @@ export class VoiceAssistantWebSocketServer {
             purpose: "history",
           }),
       }),
-      readHistory: async (agentId) => {
-        // Saved history is read without opening the provider, so it also reads when the
-        // provider cannot be opened.
-        await loadAgentHistory(agentId, {
-          agentManager,
-          agentStorage,
-          logger: this.logger,
-          purpose: "history",
-        });
-        return agentManager.getTimeline(agentId);
-      },
+      readHistory: readQueueHistory,
       onDelivered: async ({ recipientId, id, fingerprint }) => {
         if (fingerprint)
           await this.messageReceipts.complete({
@@ -1128,6 +1174,9 @@ export class VoiceAssistantWebSocketServer {
           unarchive: batch.unarchive,
           logger: this.logger,
         };
+        const senderOptions = await this.queuedTurns.forBatch(batch.recipientId, batch.messageIds);
+        // A switch starts its own turn, so the senders are checked before the chat moves.
+        if (batch.providerSwitch) senderOptions.assertCanRun?.();
         const dispatch = batch.providerSwitch
           ? await runQueuedProviderSwitch({
               ...send,
@@ -1136,8 +1185,13 @@ export class VoiceAssistantWebSocketServer {
             })
           : await sendPreparedPromptToAgent({
               ...send,
+              replaceRunning: batch.replaceRunning,
               sessionMode: batch.sessionMode,
-              runOptions: { clientMessageId: batch.messageIds[0] },
+              runOptions: {
+                clientMessageId: batch.messageIds[0],
+                ...queuedRunOptions(batch.prompt),
+                ...senderOptions,
+              },
             });
         if (dispatch.disposition === "turn_started")
           await waitForQueuedRunStart(agentManager, batch.recipientId, dispatch.started);
@@ -1145,14 +1199,25 @@ export class VoiceAssistantWebSocketServer {
       },
       awaitStart: (agentId, started) =>
         waitForAgentRunStartWithTimeout(agentManager, agentId, started),
-      onError: (err, batch) =>
+      onError: (err, batch) => {
         this.logger.error(
           { err, agentId: batch.recipientId, messageIds: batch.messageIds },
           "Agent message delivery failed",
-        ),
+        );
+        queueRetry.failed(batch.recipientId, batch.messageIds, err);
+      },
     });
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
+      describe: async (agentId, messageId) => {
+        const kept = await this.queuedDetails.read(agentId, messageId);
+        if (!kept) return undefined;
+        const { deviceName, editedBy, editedAt } = kept;
+        return {
+          ...(deviceName ? { deviceName } : {}),
+          ...(editedBy ? { editedBy, editedAt } : {}),
+        };
+      },
       onError: (err, { agentId }) =>
         this.logger.error({ err, agentId }, "Failed to emit agent queue update"),
     });
@@ -2287,6 +2352,7 @@ export class VoiceAssistantWebSocketServer {
     this.networkTunnel.close();
     this.agentQueue.close();
     this.connectedClientsNotifier.close();
+    this.queueRetry.close();
     await this.agentMessages.close();
     await this.connectedHosts.close();
     this.pushNotifications.dispose();
@@ -2927,6 +2993,8 @@ export class VoiceAssistantWebSocketServer {
       agentStorage: this.agentStorage,
       messageReceipts: this.messageReceipts,
       agentMessages: this.agentMessages,
+      queuedDetails: this.queuedDetails,
+      queuedTurns: this.queuedTurns,
       agentQueue: this.agentQueue,
       creationService: this.creationService,
       projectRegistry: this.projectRegistry,
@@ -4005,6 +4073,8 @@ export class VoiceAssistantWebSocketServer {
         nonAgentMessageQueue: true,
         // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
         agentMessageQueue: true,
+        // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+        queuedMessageDetails: true,
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
         stableProjectIdentity: true,
         // COMPAT(workspaceScriptManagement): added in v0.1.105, remove gate after 2027-01-10.

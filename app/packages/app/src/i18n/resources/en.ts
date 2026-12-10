@@ -1,9 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
 
 export const en = {
   publicLinks: publicLinkResources.en,
+  heldQueue: heldQueueResources.en,
   pluginCombobox: {
     searching: "Searching…",
     empty: "No results",

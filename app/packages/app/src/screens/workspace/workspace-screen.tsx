@@ -111,6 +111,8 @@ import {
 } from "@/workspace-tabs/open-beside";
 import { openWorkspacePullRequest } from "@/workspace-tabs/open-supporting-view";
 import { traceInstant } from "@/performance/native-trace";
+import { readHeld } from "@/features/queueing/host-queue/hold";
+import { hostHoldsMessages } from "@/features/queueing/host-queue/pending";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import {
   collectAllTabs,
@@ -2017,7 +2019,8 @@ function WorkspaceScreenContent({
       tabs: uiTabs,
       agents: session.agents,
       workspaceId: normalizedWorkspaceId,
-      hasQueuedMessages: (agentId) => Boolean(session.queuedMessages.get(agentId)?.length),
+      hasQueuedMessages: (agentId) =>
+        readHeld({ serverId: normalizedServerId, agentId }).length > 0,
     }).length;
   });
   const bulkCloseConfirmationLabels = useMemo<BulkCloseConfirmationLabels>(
@@ -2720,13 +2723,19 @@ function WorkspaceScreenContent({
         tabs: useWorkspaceLayoutStore.getState().getWorkspaceTabs(persistenceKey),
         agents: session.agents,
         workspaceId: normalizedWorkspaceId,
-        hasQueuedMessages: (agentId) => Boolean(session.queuedMessages.get(agentId)?.length),
+        hasQueuedMessages: (agentId) =>
+          readHeld({ serverId: normalizedServerId, agentId }).length > 0,
       });
     };
     closingFinishedAgents.current = true;
     try {
       await closeFinishedAgentTabs({
         readFinishedTabs,
+        hasPendingMessages: (agentId) =>
+          hostHoldsMessages(
+            useSessionStore.getState().sessions[normalizedServerId]?.client ?? null,
+            agentId,
+          ),
         confirm: (count) =>
           confirmDialog({
             title: t("workspace.tabs.confirmations.closeFinishedAgentsTitle"),

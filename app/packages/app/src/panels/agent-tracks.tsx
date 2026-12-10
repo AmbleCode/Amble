@@ -6,18 +6,13 @@ import { StyleSheet } from "react-native-unistyles";
 import { BackgroundWorkTrack, createHostBackgroundWorkModel } from "@/background-work";
 import { WorkspaceDiffStatPill } from "@/composer/diff-stat-pill";
 import { AgentTaskList } from "@/composer/task-list";
-import { ComposerQueuePill } from "@/composer/queue-pill";
 import {
   AgentArtifactsPill,
   useAgentArtifactsAvailable,
 } from "@/features/agent-session/agent-artifacts";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
 import { ComputerControlPill } from "@/features/safety/computer-use";
-import {
-  queueDisclosureScope,
-  useHostQueueToggle,
-  useQueueDisclosure,
-} from "@/features/queueing/shared-queue";
+import { useQueuePill } from "@/features/queueing/host-queue/pill";
 import { ComposerTrackBar } from "@/composer/tracks";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
@@ -72,14 +67,8 @@ export const AgentTracks = memo(function AgentTracks({
     rows: subagentRows,
   });
   const { tabId, openFileInWorkspace } = usePaneContext();
-  const queueScope = queueDisclosureScope(serverId, agentId);
-  useHostQueueToggle(queueScope);
-  const queue = useQueueDisclosure(queueScope);
   const hasAgentArtifacts = useAgentArtifactsAvailable(serverId, agentId);
-  const queuePill = useMemo(
-    () => (queue.count > 0 ? <ComposerQueuePill scope={queueScope} /> : null),
-    [queue.count, queueScope],
-  );
+  const queuePill = useQueuePill(serverId, agentId);
   const backgroundWorkCount = useSessionStore((state) => {
     const session = state.sessions[serverId];
     const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);

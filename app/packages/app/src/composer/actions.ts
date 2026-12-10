@@ -2,10 +2,14 @@
 import type { SelectedFile } from "@/attachments/selected-file";
 import type { FileUploadInput, FileUploadSource } from "@getpaseo/client";
 import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
-import { prepareImageAttachmentsForSend } from "@/attachments/service";
+import { prepareImageAttachmentsForSend, withRetainedAttachments } from "@/attachments/service";
 import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
+import { optimisticEnqueueAgentMessage } from "@/agent-queue";
+import type { SyncClient } from "@/sync";
 import type {
   ActiveTurnBehavior,
+  AgentActiveTurnBehavior,
+  AgentAttachment,
   AgentSnapshotPayload,
   ForgeSearchItem,
   UploadedFileAttachment,
@@ -42,13 +46,6 @@ import {
 import type { PromptTaskMode as PromptTaskModeId } from "@getpaseo/protocol/task-mode";
 import { composerSubmissionText } from "./provider-commands";
 
-export interface QueuedComposerMessage {
-  id: string;
-  text: string;
-  attachments: ComposerAttachment[];
-  taskMode?: PromptTaskModeId;
-}
-
 export interface AttachmentPersister {
   persistFromBlob: (input: {
     blob: Blob;
@@ -78,7 +75,8 @@ export interface ComposerSendClient {
       confirmRemoteAgent?: boolean;
       /** Task intent for this request; a host without the field ignores it. */
       taskMode?: PromptTaskModeId;
-      activeTurnBehavior?: ActiveTurnBehavior;
+      activeTurnBehavior?: AgentActiveTurnBehavior;
+      queuedMessage?: { deviceName?: string; insertBeforeId?: string; editedBy?: string };
       images?: Array<{ data: string; mimeType: string }>;
       attachments: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
     },
@@ -95,6 +93,7 @@ export interface ComposerSendClient {
       messageId: string;
       images?: Array<{ data: string; mimeType: string }>;
       attachments?: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
+      activeTurnBehavior?: "queue";
     },
   ) => Promise<{ agent?: AgentSnapshotPayload }>;
   uploadFile: (input: FileUploadInput) => Promise<{
@@ -103,6 +102,7 @@ export interface ComposerSendClient {
     error: string | null;
   }>;
   getLastServerInfoMessage: () => { features?: { uploadedImageAttachments?: boolean } } | null;
+  sync?: SyncClient["sync"];
 }
 
 export interface ComposerCancelClient {
@@ -117,13 +117,6 @@ export interface MessageSubmissionWriter {
   ) => void;
   accept: (agentId: string, clientMessageId: string) => void;
   reject: (agentId: string, clientMessageId: string) => MessageSubmissionRejectionOutcome;
-}
-
-export interface QueueWriter {
-  read: (agentId: string) => QueuedComposerMessage[];
-  write: (
-    updater: (prev: Map<string, QueuedComposerMessage[]>) => Map<string, QueuedComposerMessage[]>,
-  ) => void;
 }
 
 export async function pickAndPersistImages(input: {
@@ -395,12 +388,7 @@ export async function dispatchComposerAgentMessage(
       pendingProviderSwitch ? { providerSwitch: pendingProviderSwitch } : undefined,
     );
     began = true;
-    const imagePayload = input.uploadImages
-      ? { attachments: await input.uploadImages(wirePayload.images) }
-      : await prepareImageAttachmentsForSend({
-          client: input.client,
-          images: wirePayload.images,
-        });
+    const imagePayload = await prepareImagePayload(input, wirePayload.images);
     await deliverComposerMessage({
       request: input,
       clientMessageId,
@@ -420,137 +408,133 @@ export async function dispatchComposerAgentMessage(
   }
 }
 
-export interface QueueComposerMessageInput {
-  agentId: string;
-  text: string;
-  attachments: ComposerAttachment[];
-  queue: QueueWriter;
-  taskMode?: PromptTaskModeId;
-}
-
-export interface QueueComposerMessageResult {
-  queued: QueuedComposerMessage | null;
-}
-
-export function queueComposerMessage(input: QueueComposerMessageInput): QueueComposerMessageResult {
-  const trimmed = composerSubmissionText(input.text);
-  if (!trimmed && input.attachments.length === 0) {
-    return { queued: null };
-  }
-  const item: QueuedComposerMessage = {
-    id: generateMessageId(),
-    text: trimmed,
-    attachments: input.attachments,
-    ...(input.taskMode ? { taskMode: input.taskMode } : {}),
-  };
-  input.queue.write((prev) => {
-    const next = new Map(prev);
-    next.set(input.agentId, [...(prev.get(input.agentId) ?? []), item]);
-    return next;
+async function prepareImagePayload(
+  input: Pick<DispatchComposerAgentMessageInput, "client" | "uploadImages">,
+  images: AttachmentMetadata[],
+) {
+  return await withRetainedAttachments(images, async () => {
+    if (input.uploadImages) return { attachments: await input.uploadImages(images) };
+    return await prepareImageAttachmentsForSend({ client: input.client, images });
   });
-  return { queued: item };
 }
 
-export interface EditQueuedComposerMessageInput {
-  agentId: string;
+function buildOptimisticQueueItem(input: {
   messageId: string;
-  queue: QueueWriter;
-}
-
-export interface EditQueuedComposerMessageResult {
   text: string;
-  attachments: UserComposerAttachment[];
-  taskMode?: PromptTaskModeId;
-}
-
-export function editQueuedComposerMessage(
-  input: EditQueuedComposerMessageInput,
-): EditQueuedComposerMessageResult | null {
-  const item = removeQueuedComposerMessage(input);
-  if (!item) return null;
+  wirePayload: ReturnType<typeof splitComposerAttachmentsForSubmit>;
+  stagedProviderSwitch: StagedProviderSwitch | null | undefined;
+  canSwitchProvider: boolean;
+}) {
+  const attachments: AgentAttachment[] = [
+    ...input.wirePayload.attachments,
+    ...input.wirePayload.images.map(
+      (image): UploadedFileAttachment => ({
+        type: "uploaded_file",
+        id: image.id,
+        fileName: image.fileName ?? "image",
+        mimeType: image.mimeType,
+        size: 0,
+        path: "",
+        role: "image",
+      }),
+    ),
+  ];
+  const sw = input.canSwitchProvider ? input.stagedProviderSwitch : null;
+  const providerSwitch = sw
+    ? {
+        provider: sw.provider,
+        ...(sw.model !== null ? { model: sw.model } : {}),
+        ...(sw.modeId !== null ? { modeId: sw.modeId } : {}),
+        ...(sw.thinkingOptionId !== null ? { thinkingOptionId: sw.thinkingOptionId } : {}),
+        ...(sw.providerOptions ? { providerOptions: sw.providerOptions } : {}),
+      }
+    : undefined;
   return {
-    text: item.text,
-    attachments: userAttachmentsOnly(item.attachments),
-    ...(item.taskMode ? { taskMode: item.taskMode } : {}),
+    id: input.messageId,
+    enqueuedAt: new Date().toISOString(),
+    text: input.text,
+    ...(attachments.length > 0 ? { attachments } : {}),
+    ...(providerSwitch ? { providerSwitch } : {}),
+    sender: { kind: "user" as const },
+    held: false,
+    state: "queued" as const,
   };
 }
 
-export function removeQueuedComposerMessage(
-  input: EditQueuedComposerMessageInput,
-): QueuedComposerMessage | null {
-  const item = input.queue.read(input.agentId).find((q) => q.id === input.messageId);
-  if (!item) return null;
-  input.queue.write((prev) => {
-    const next = new Map(prev);
-    next.set(
-      input.agentId,
-      (prev.get(input.agentId) ?? []).filter((q) => q.id !== input.messageId),
-    );
-    return next;
+export type EnqueueComposerAgentMessageInput = Omit<
+  DispatchComposerAgentMessageInput,
+  | "submission"
+  | "activeTurnBehavior"
+  | "activeTurnId"
+  | "onProviderSwitchCommitted"
+  | "reasoningSummary"
+> & {
+  /** Kept beside the message by a host with `queuedMessageDetails`. */
+  queuedMessage?: { deviceName?: string; insertBeforeId?: string; editedBy?: string };
+};
+
+/**
+ * Hands a message to the host's queue. The timeline gets no row until the host dispatches it;
+ * until then the queue track shows it optimistically while the send is in flight. A staged
+ * provider switch goes with the message: the host switches when the message's turn comes.
+ */
+export async function enqueueComposerAgentMessage(
+  input: EnqueueComposerAgentMessageInput,
+): Promise<void> {
+  const body = composerSubmissionText(input.text);
+  if (!body && input.attachments.length === 0) return;
+  const taskMode = input.taskMode ?? "agent";
+  const text = buildTaskModePrompt({
+    mode: taskMode,
+    text: body,
+    ...(input.orchestration ? { orchestration: input.orchestration } : {}),
   });
-  return item;
-}
-
-export interface SendQueuedComposerMessageNowInput {
-  agentId: string;
-  messageId: string;
-  queue: QueueWriter;
-  submitMessage: (input: {
-    messageId: string;
-    text: string;
-    attachments: ComposerAttachment[];
-    taskMode?: PromptTaskModeId;
-  }) => Promise<void>;
-  failedToSendMessage?: string;
-}
-
-export type SendQueuedComposerMessageNowResult =
-  | { status: "missing" }
-  | { status: "submitted" }
-  | { status: "failed"; errorMessage: string };
-
-export async function sendQueuedComposerMessageNow(
-  input: SendQueuedComposerMessageNowInput,
-): Promise<SendQueuedComposerMessageNowResult> {
-  const original = input.queue.read(input.agentId);
-  const index = original.findIndex((queued) => queued.id === input.messageId);
-  const item = original[index];
-  if (!item) return { status: "missing" };
-  input.queue.write((prev) => {
-    const next = new Map(prev);
-    next.set(
-      input.agentId,
-      (prev.get(input.agentId) ?? []).filter((q) => q.id !== input.messageId),
-    );
-    return next;
+  const wirePayload = splitComposerAttachmentsForSubmit(input.attachments, {
+    format: input.attachmentSubmitFormat,
   });
+  const messageId = input.messageId ?? generateMessageId();
+  const optimistic = input.client.sync
+    ? optimisticEnqueueAgentMessage(
+        { sync: input.client.sync },
+        input.agentId,
+        buildOptimisticQueueItem({
+          messageId,
+          text,
+          wirePayload,
+          stagedProviderSwitch: input.stagedProviderSwitch,
+          canSwitchProvider: Boolean(input.client.switchAgentProvider),
+        }),
+      )
+    : null;
   try {
-    await input.submitMessage({
-      messageId: item.id,
-      text: item.text,
-      attachments: item.attachments,
-      ...(item.taskMode ? { taskMode: item.taskMode } : {}),
-    });
-    return { status: "submitted" };
-  } catch (error) {
-    input.queue.write((prev) => {
-      const next = new Map(prev);
-      const remaining = prev.get(input.agentId) ?? [];
-      if (remaining.some((queued) => queued.id === item.id)) return prev;
-      const preceding = new Set(original.slice(0, index).map((queued) => queued.id));
-      const restored = [...remaining];
-      const restoreAt = remaining.findLastIndex((queued) => preceding.has(queued.id)) + 1;
-      restored.splice(restoreAt, 0, item);
-      next.set(input.agentId, restored);
-      return next;
-    });
-    return {
-      status: "failed",
-      errorMessage:
-        error instanceof Error
-          ? error.message
-          : (input.failedToSendMessage ?? i18n.t("composer.errors.failedToSend")),
+    const imagePayload = await prepareImagePayload(input, wirePayload.images);
+    const queued = {
+      messageId,
+      activeTurnBehavior: "queue" as const,
+      ...(imagePayload.images ? { images: imagePayload.images } : {}),
+      attachments: [...wirePayload.attachments, ...(imagePayload.attachments ?? [])],
     };
+    if (input.stagedProviderSwitch && input.client.switchAgentProvider) {
+      await input.client.switchAgentProvider(input.agentId, {
+        ...input.stagedProviderSwitch,
+        ...queued,
+        text,
+      });
+      optimistic?.commit();
+      input.onProviderSwitchQueued?.();
+      return;
+    }
+    await input.client.sendAgentMessage(input.agentId, text, {
+      ...queued,
+      confirmRemoteAgent: true,
+      // The ordinary mode needs no field; a host queue refuses the others it cannot keep.
+      ...(taskMode !== "agent" ? { taskMode } : {}),
+      ...(input.queuedMessage ? { queuedMessage: input.queuedMessage } : {}),
+    });
+    optimistic?.commit();
+  } catch (error) {
+    optimistic?.rollback();
+    throw error;
   }
 }
 

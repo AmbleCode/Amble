@@ -595,6 +595,11 @@ export interface SendMessageOptions {
    * still receives the same guidance inside `text`.
    */
   taskMode?: PromptTaskMode;
+  /** Omitted on the wire until the connected host advertises queuedMessageDetails. */
+  queuedMessage?: SendAgentMessageRequest["queuedMessage"];
+}
+function queuedMessageDetails(options: SendMessageOptions | undefined, supported: boolean) {
+  return supported && options?.queuedMessage ? { queuedMessage: options.queuedMessage } : {};
 }
 function agentMessageOptions(options?: SendMessageOptions, supportsReasoningSummary = false) {
   return {
@@ -4833,6 +4838,20 @@ export class DaemonClientCore extends AmbleClientHost {
     return { withdrawn: false, reason: payload.reason };
   }
 
+  /** One image of a waiting message, or null when the host has none to give. */
+  async getQueuedAgentImage(
+    agentId: string,
+    messageId: string,
+    imageIndex: number,
+  ): Promise<{ data: string; mimeType: string } | null> {
+    this.assertAgentMessageQueueSupported();
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"agent.queue.image.response">(
+      { message: { type: "agent.queue.image.request", agentId, messageId, imageIndex } },
+    );
+    if (payload.error) throw new Error(payload.error);
+    return payload.image;
+  }
+
   async promoteAgentQueueItem(
     agentId: string,
     messageId: string,
@@ -5036,6 +5055,10 @@ export class DaemonClientCore extends AmbleClientHost {
         ...agentMessageOptions(
           options,
           this.lastServerInfoMessage?.features?.agentReasoningSummary === true,
+        ),
+        ...queuedMessageDetails(
+          options,
+          this.lastServerInfoMessage?.features?.queuedMessageDetails === true,
         ),
         activeTurnBehavior,
       });

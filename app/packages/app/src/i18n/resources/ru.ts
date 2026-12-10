@@ -1,10 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ru: TranslationResources = {
   publicLinks: publicLinkResources["ru"],
+  heldQueue: heldQueueResources.ru,
   pluginCombobox: {
     searching: "Поиск…",
     empty: "Нет результатов",

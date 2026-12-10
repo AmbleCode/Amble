@@ -1,10 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const zhCN: TranslationResources = {
   publicLinks: publicLinkResources["zh-CN"],
+  heldQueue: heldQueueResources["zh-CN"],
   pluginCombobox: {
     searching: "搜索中…",
     empty: "无结果",

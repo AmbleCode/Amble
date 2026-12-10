@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -8,6 +9,7 @@ import {
   ArrowUp,
   Bot,
   GitPullRequest,
+  Monitor,
   Paperclip,
   Pause,
   Pencil,
@@ -22,6 +24,9 @@ import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { SendBehavior } from "@/composer/input/state";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
+import { placeOfRow, rememberEditPlace } from "@/features/queueing/host-queue/edit-place";
+import { QueuedImages } from "@/features/queueing/host-queue/images";
+import { QueueMessageText } from "@/features/queueing/host-queue/message";
 import { useSessionStore } from "@/stores/session-store";
 import { ICON_SIZE } from "@/styles/theme";
 import {
@@ -36,6 +41,7 @@ const ThemedArrowRightLeft = withUnistyles(ArrowRightLeft);
 const ThemedArrowUp = withUnistyles(ArrowUp);
 const ThemedBot = withUnistyles(Bot);
 const ThemedGitPullRequest = withUnistyles(GitPullRequest);
+const ThemedMonitor = withUnistyles(Monitor);
 const ThemedPaperclip = withUnistyles(Paperclip);
 const ThemedPause = withUnistyles(Pause);
 const ThemedPencil = withUnistyles(Pencil);
@@ -86,11 +92,14 @@ export function ComposerQueueTrack({
       editQueuedMessage({
         model,
         messageId,
-        restore: onRestore,
+        restore: (message) => {
+          onRestore(message);
+          rememberEditPlace(serverId, agentId, placeOfRow(queue.items, messageId));
+        },
         alreadySending: onAlreadySending,
       }).catch(onError);
     },
-    [model, onRestore, onAlreadySending, onError],
+    [agentId, model, onRestore, onAlreadySending, onError, serverId, queue.items],
   );
   const handleCancel = useCallback(
     (messageId: string) => {
@@ -133,6 +142,8 @@ export function ComposerQueueTrack({
             {view.rows.map((row) => (
               <QueueRow
                 key={row.id}
+                serverId={serverId}
+                agentId={agentId}
                 row={row}
                 onEdit={handleEdit}
                 onCancel={handleCancel}
@@ -166,11 +177,15 @@ function selectSenderTitles(items: readonly PaseoAgentQueueItem[], hostId: strin
 }
 
 function QueueRow({
+  serverId,
+  agentId,
   row,
   onEdit,
   onCancel,
   onSendNow,
 }: {
+  serverId: string;
+  agentId: string;
   row: QueueRowView;
   onEdit: (messageId: string) => void;
   onCancel: (messageId: string) => void;
@@ -189,7 +204,9 @@ function QueueRow({
         {row.label ? (
           <View style={styles.meta}>
             <LineIcon>
-              {row.icon === "change_request" ? (
+              {row.icon === "device" ? (
+                <ThemedMonitor size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+              ) : row.icon === "change_request" ? (
                 <ThemedGitPullRequest size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
               ) : (
                 <ThemedBot size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
@@ -200,11 +217,8 @@ function QueueRow({
             </Text>
           </View>
         ) : null}
-        {row.preview ? (
-          <Text style={styles.preview} numberOfLines={2} ellipsizeMode="tail">
-            {row.preview}
-          </Text>
-        ) : null}
+        {row.preview ? <QueueMessageText text={row.preview} /> : null}
+        <QueuedImages serverId={serverId} agentId={agentId} messageId={row.id} />
         {row.attachmentLabel ? (
           <View style={styles.meta}>
             <LineIcon>
@@ -321,10 +335,6 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 1,
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
-  },
-  preview: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
   },
   actions: {
     flexDirection: "row",

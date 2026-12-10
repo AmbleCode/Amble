@@ -6,13 +6,11 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 interface ListSessionFixture {
   agents: Map<string, { id: string; workspaceId: string }>;
-  queuedMessages: SessionState["queuedMessages"];
   agentStreamTail: SessionState["agentStreamTail"];
   agentStreamHead: SessionState["agentStreamHead"];
 }
 const session = (workspaceId = "workspace"): ListSessionFixture => ({
   agents: new Map([["a", { id: "a", workspaceId }]]),
-  queuedMessages: new Map(),
   agentStreamTail: new Map(),
   agentStreamHead: new Map(),
 });

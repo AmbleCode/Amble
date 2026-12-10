@@ -225,6 +225,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/attachments/attachment-file-system.ts`
 - `packages/app/src/attachments/attachment-pill-content.tsx`
 - `packages/app/src/attachments/file-types.ts`
+- `packages/app/src/attachments/gc-retention.ts`
 - `packages/app/src/attachments/selected-file.ts`
 - `packages/app/src/attachments/service.test.ts`
 - `packages/app/src/attachments/service.ts`
@@ -420,6 +421,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input-mode.ts`
 - `packages/app/src/composer/input/input.tsx`
 - `packages/app/src/composer/pill-styles.ts`
+- `packages/app/src/composer/queue/track.tsx`
+- `packages/app/src/composer/queue/view.ts`
 - `packages/app/src/composer/submit.test.ts`
 - `packages/app/src/composer/submit.ts`
 - `packages/app/src/composer/task-list/index.tsx`
@@ -536,6 +539,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/catalog.ts`
 - `packages/app/src/file-panels/choice/picker.tsx`
 - `packages/app/src/file-panels/choice/presentation.ts`
+- `packages/app/src/file-panels/file/daemon-session.ts`
 - `packages/app/src/file-panels/html-preview.tsx`
 - `packages/app/src/file-panels/html-preview.web.tsx`
 - `packages/app/src/file-panels/resolve.ts`
@@ -736,6 +740,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/directory-sync/agent-replica.ts`
 - `packages/app/src/runtime/directory-sync/index.test.ts`
 - `packages/app/src/runtime/directory-sync/index.ts`
+- `packages/app/src/runtime/directory-sync/internal/agent-store.ts`
 - `packages/app/src/runtime/directory-sync/workspace-replica.ts`
 - `packages/app/src/runtime/host-confirmation.ts`
 - `packages/app/src/runtime/host-features.ts`
@@ -821,8 +826,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/download-store.test.ts`
 - `packages/app/src/stores/download-store.ts`
 - `packages/app/src/stores/draft-store/index.ts`
+- `packages/app/src/stores/draft-store/metadata.test.ts`
 - `packages/app/src/stores/draft-store/persistence.test.ts`
 - `packages/app/src/stores/draft-store/persistence.ts`
+- `packages/app/src/stores/draft-store/state.test.ts`
 - `packages/app/src/stores/draft-store/state.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/index.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/navigation.ts`
@@ -1350,10 +1357,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-manager.test.ts`
 - `packages/server/src/server/agent/agent-manager.ts`
 - `packages/server/src/server/agent/agent-mcp.e2e.test.ts`
+- `packages/server/src/server/agent/agent-messages/delivery.test.ts`
 - `packages/server/src/server/agent/agent-messages/delivery.ts`
 - `packages/server/src/server/agent/agent-messages/durability.test.ts`
 - `packages/server/src/server/agent/agent-messages/envelope.test.ts`
+- `packages/server/src/server/agent/agent-messages/envelope.ts`
+- `packages/server/src/server/agent/agent-messages/guidance.ts`
 - `packages/server/src/server/agent/agent-messages/index.ts`
+- `packages/server/src/server/agent/agent-messages/internal/memory-store.ts`
 - `packages/server/src/server/agent/agent-messages/internal/queue-state.ts`
 - `packages/server/src/server/agent/agent-messages/internal/sqlite-store.ts`
 - `packages/server/src/server/agent/agent-messages/internal/store-contract.test.ts`
@@ -1520,6 +1531,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/runtime-mcp-config.ts`
 - `packages/server/src/server/agent/stt-manager.ts`
 - `packages/server/src/server/agent/timeline-projection.ts`
+- `packages/server/src/server/agent/timeline/agent-timeline.test.ts`
 - `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
 - `packages/server/src/server/agent/timeline/internal/backend.ts`
 - `packages/server/src/server/agent/timeline/internal/provider-history.ts`
@@ -1690,6 +1702,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session.workspaces.test.ts`
 - `packages/server/src/server/session/agent-config/agent-config-session.test.ts`
 - `packages/server/src/server/session/agent-config/agent-config-session.ts`
+- `packages/server/src/server/session/agent-queue-source.ts`
 - `packages/server/src/server/session/checkout/checkout-session.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.test.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.ts`

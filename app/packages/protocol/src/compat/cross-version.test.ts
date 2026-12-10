@@ -147,6 +147,8 @@ describe("current -> previous release", () => {
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
     "agent.provider.switch.request",
+    // Sent only to a host that advertises features.queuedMessageDetails (host-queue/images.tsx).
+    "agent.queue.image.request",
     "agent.queue.promote.request",
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
@@ -159,6 +161,7 @@ describe("current -> previous release", () => {
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
     "agent.provider.switch.response",
+    "agent.queue.image.response",
     "agent.queue.promote.response",
     "agent.queue.sync.response",
     "agent.queue.update",

@@ -2847,6 +2847,16 @@ export const FetchAgentRequestMessageSchema = z.object({
   agentId: z.string(),
 });
 
+/** What the host queue keeps beside a queued message, for hosts with `queuedMessageDetails`. */
+export const QueuedMessageDetailsSchema = z.object({
+  /** Where the person queued it from, as that device names itself. */
+  deviceName: z.string().max(64).optional(),
+  /** Queue it in front of this waiting message, such as where an edited one came from. */
+  insertBeforeId: z.string().optional(),
+  /** Set when this is an edit of a waiting message: the device that edited it. */
+  editedBy: z.string().max(64).optional(),
+});
+
 export const SendAgentMessageRequestSchema = z.object({
   /** Per-turn summary request; clients send only to hosts advertising agentReasoningSummary. */
   reasoningSummary: z.enum(["auto", "none"]).optional(),
@@ -2865,6 +2875,8 @@ export const SendAgentMessageRequestSchema = z.object({
   activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
   /** Opt-in targeted collaboration; preserves pending input and never replaces a turn. */
   safeFollowup: z.literal(true).optional(),
+  // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+  queuedMessage: QueuedMessageDetailsSchema.optional(),
   images: z.array(ImageAttachmentSchema).optional(),
   imageReview: ImageReviewProofSchema.optional(),
   attachments: AgentAttachmentsSchema,
@@ -3575,6 +3587,11 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   state: z.enum(["queued", "dispatching"]),
   // The message moves the agent to this provider before it runs.
   providerSwitch: QueuedProviderSwitchSchema.optional(),
+  // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+  deviceName: z.string().optional(),
+  editedBy: z.string().optional(),
+  /** When the host received the edit. */
+  editedAt: z.string().optional(),
 });
 
 export type QueuedAgentMessagePayload = z.infer<typeof QueuedAgentMessagePayloadSchema>;
@@ -3604,6 +3621,16 @@ export const AgentQueuePromoteRequestMessageSchema = z.object({
   agentId: z.string(),
   messageId: z.string(),
   activeTurnBehavior: ActiveTurnBehaviorSchema,
+  requestId: z.string(),
+});
+
+// COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+export const AgentQueueImageRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.image.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  /** Which of the queued message's images, in the order it lists them. */
+  imageIndex: z.number().int().min(0).max(19),
   requestId: z.string(),
 });
 
@@ -5593,6 +5620,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentBackgroundWorkStopRequestMessageSchema,
   AgentQueueSyncRequestMessageSchema,
   AgentQueueWithdrawRequestMessageSchema,
+  AgentQueueImageRequestMessageSchema,
   AgentQueuePromoteRequestMessageSchema,
   ProviderSubagentTimelineRequestMessageSchema,
   SetAgentTimelineSubscriptionRequestMessageSchema,
@@ -6948,6 +6976,9 @@ export const ServerInfoStatusPayloadSchema = z
         nonAgentMessageQueue: z.boolean().optional(),
         // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
         agentMessageQueue: z.boolean().optional(),
+        // The queue keeps a message's task mode, the device it came from and its position.
+        // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
+        queuedMessageDetails: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
@@ -8210,6 +8241,18 @@ export const AgentQueueWithdrawResponseMessageSchema = z.object({
     withdrawn: z.boolean(),
     item: QueuedAgentMessagePayloadSchema.nullable().optional(),
     reason: AgentQueueMissReasonSchema.nullable().optional(),
+    error: z.string().nullable(),
+  }),
+});
+
+export const AgentQueueImageResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.image.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    imageIndex: z.number().int(),
+    image: z.object({ data: z.string(), mimeType: z.string() }).nullable(),
     error: z.string().nullable(),
   }),
 });
@@ -11144,6 +11187,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentBackgroundWorkUpdateMessageSchema,
   typeof AgentQueueSyncResponseMessageSchema,
   typeof AgentQueueWithdrawResponseMessageSchema,
+  typeof AgentQueueImageResponseMessageSchema,
   typeof AgentQueuePromoteResponseMessageSchema,
   typeof AgentQueueUpdateMessageSchema,
   typeof SetAgentTimelineSubscriptionResponseMessageSchema,
@@ -11785,6 +11829,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentBackgroundWorkUpdateMessageSchema,
   AgentQueueSyncResponseMessageSchema,
   AgentQueueWithdrawResponseMessageSchema,
+  AgentQueueImageResponseMessageSchema,
   AgentQueuePromoteResponseMessageSchema,
   AgentQueueUpdateMessageSchema,
   SetAgentTimelineSubscriptionResponseMessageSchema,
