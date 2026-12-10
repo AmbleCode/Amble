@@ -126,6 +126,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sessions-search-hosts.spec.ts`
 - `packages/app/e2e/browser/sessions-search.spec.ts`
 - `packages/app/e2e/browser/settings-navigation.spec.ts`
+- `packages/app/e2e/browser/settings-toggle-tab-regression.spec.ts`
 - `packages/app/e2e/browser/sidebar-footer-overflow.spec.ts`
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
