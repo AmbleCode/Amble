@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Play, Square } from "lucide-react-native";
 import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
-import { playAudioBase64 } from "@/features/voice/reply-speech/host-audio";
+import { playAudioBase64 } from "@/features/voice/reply-speech/playback/index";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { createVoicePreviewController } from "./preview-controller";
 import { ChangeTestMessageRow } from "./change-test-message-row";

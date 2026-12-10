@@ -10,7 +10,7 @@ import type { Logger } from "pino";
 import {
   createPublicLinkWindowCounter,
   publicLinkAddressKey,
-} from "../features/remote-routes/public-links/window-counter.js";
+} from "../features/remote-routes/public-links/window/index.js";
 import type { PublicLinkAccess } from "../features/remote-routes/public-links/index.js";
 
 export type ServiceProxyListenTarget =

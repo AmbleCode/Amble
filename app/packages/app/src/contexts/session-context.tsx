@@ -27,7 +27,7 @@ import {
   deliverTerminalAttentionOsNotification,
   getCurrentNotificationPreferences,
 } from "./session-notifications";
-import { recordAgentAttentionForRating } from "@/features/navigation/product-help/rating-prompt";
+import { recordAgentAttentionForRating } from "@/features/navigation/product-help/rating-prompt/index";
 
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";

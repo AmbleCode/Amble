@@ -27,7 +27,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => host.client,
   useHostRuntimeIsConnected: () => host.connected,
 }));
-vi.mock("@/features/voice/reply-speech/host-audio", () => ({
+vi.mock("@/features/voice/reply-speech/playback/index", () => ({
   // Plays until stopped.
   playAudioBase64: (_base64: string, _mimeType: string, signal: AbortSignal) => {
     signals.push(signal);
