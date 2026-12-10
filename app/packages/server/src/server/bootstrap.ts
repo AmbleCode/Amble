@@ -200,7 +200,6 @@ import { isLocalOwnerPrincipalId } from "./authorization/local-owner.js";
 import { connectHostAgentMessageAuthority } from "../features/pairing/owner-connection-authority/host.js";
 import { connectHostRunEvidenceAdmission } from "../features/verification/run-evidence-admission/host.js";
 import { createHostScheduleReceiptWriter } from "../features/events-and-schedules/schedule-receipts/host.js";
-import { createHostConversationFeatures } from "../features/conversations/context-handoff/host.js";
 import { createHostManagerLifecycle } from "../features/manager-suite/manager-background-lifecycle/host.js";
 import { createManagerLifecycleOwnerRoutes } from "../features/manager-suite/manager-background-lifecycle/index.js";
 import { createPreviewNotificationDispatcher } from "../features/mobile-viewer/preview-notifications/index.js";
@@ -1557,7 +1556,6 @@ async function assemblePaseoDaemon({
       // in-flight reads, then end its live sessions.
       downloadTokenStore.revokeForPrincipal(principalId);
       harnessExperiments.revokePrincipal(principalId);
-      conversations.revokePrincipal(principalId);
       // The relay door shares this pairing authority: a revoked device's grants,
       // leases and engine sessions end with it.
       streamRelayHost?.revokeDevice(principalId);
@@ -1919,7 +1917,6 @@ async function assemblePaseoDaemon({
   const harnessExperiments = createHarnessExperimentService(config.paseoHome, (id) =>
     projectRegistry.get(id),
   );
-  const conversations = createHostConversationFeatures();
   // Git discovery must not climb above the data root into an unrelated repository.
   configureGitRepositoryDiscoveryBoundary(
     await resolveRepositoryDiscoveryBoundary(config.paseoHome),
@@ -1931,7 +1928,6 @@ async function assemblePaseoDaemon({
   let chatUnloadPlacementRevision = 0;
   const unsubscribeHarnessProjects = projectRegistry.subscribeToMutations((mutation) => {
     chatUnloadPlacementRevision++;
-    conversations.invalidateProject(mutation.projectId);
     harnessExperiments.revokeProject(mutation.projectId);
   });
   workspaceRegistry = new FileBackedWorkspaceRegistry(
@@ -1958,7 +1954,6 @@ async function assemblePaseoDaemon({
   workspaceGitService.onSnapshotUpdated((snapshot) => workspaceRuntimeStore.set(snapshot));
   workspaceRegistry.subscribeToMutations(async (mutation) => {
     chatUnloadPlacementRevision++;
-    conversations.invalidateWorkspace(mutation.workspaceId);
     if (mutation.kind === "remove" && mutation.workspace) {
       const cwd = path.resolve(mutation.workspace.cwd);
       const workspaces = await workspaceRegistry.listActive();
@@ -2074,7 +2069,6 @@ async function assemblePaseoDaemon({
   const agentManager: AgentManager = new AgentManager({
     imageInputStaging: imageInput.owner,
     idleRuntimeSettings: () => daemonConfigStore.get(),
-    deferGoalContinuation: conversations.isTransitioning,
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
     idleRuntimeScheduleGuard: (agentId) =>
       chatUnloadWork?.scheduleGuard(agentId) ?? Promise.resolve(() => false),
@@ -3456,15 +3450,6 @@ async function assemblePaseoDaemon({
     workspaces: workspaceRegistry,
     projects: projectRegistry,
     access: remoteOwner.access,
-    logger,
-  });
-  conversations.connect({
-    agentManager,
-    config: daemonConfigStore,
-    workspaces: workspaceRegistry,
-    projects: projectRegistry,
-    access: remoteOwner.access,
-    handoffAllowed: !previewTestSecretFile,
     logger,
   });
   const cloudCheckpointsComposition = createCloudCheckpointComposition({
@@ -4859,7 +4844,6 @@ async function assemblePaseoDaemon({
       agentRestartRecovery.stop();
       localCredential = null;
       await deleteLocalCredential(config.paseoHome);
-      await conversations.close();
       runEvidenceAdmission.dispose();
       hostFolderAccess.close();
       unsubscribePluginProviders();
@@ -4945,8 +4929,6 @@ async function assemblePaseoDaemon({
       }).catch((error) =>
         logger.warn({ err: error }, "Agent message dispatches did not finish before shutdown"),
       );
-      // No new handoff or archive may start once agents begin to close.
-      await conversations.close();
       agentManager.prepareForShutdown();
       await restartRecovery.captureRunningAgents();
       await closeAllAgents(logger, agentManager);

@@ -3,10 +3,8 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { afterEach, expect, test, vi } from "vitest";
 import { LOCAL_NATIVE_PREVIEW_PATH } from "../features/app-development/native-app-preview/index.js";
-import { ContextHandoffService } from "../features/conversations/context-handoff/service.js";
 import { PREVIEW_RTC_LOCAL_PATH } from "@getpaseo/protocol/preview-rtc";
 import { STUDIO_LOCAL_AUTHORITY_PATH } from "@getpaseo/protocol/studio-local-preview";
 import { LOCAL_PREVIEW_PATH } from "../features/mobile-viewer/client-preview/index.js";
@@ -15,7 +13,6 @@ import { verifiedTestIdentity } from "../features/pairing/client-identity/testin
 import { RemoteAccess } from "../features/remote-routes/remote-access/access.js";
 import { runGitCommand } from "../utils/run-git-command.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
-import { DaemonConfigStore } from "./daemon-config-store.js";
 import { ScheduleService } from "./schedule/service.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
@@ -172,23 +169,6 @@ test("startup composes run evidence admission and Mac App Store folder access", 
   await started.close();
   daemon = undefined;
   expect(observed.folderAccess).toEqual(["refresh", "close"]);
-});
-
-test("the saved chat settings act: handoff follows them and finished subagents archive", async () => {
-  const config = observeInstance(DaemonConfigStore.prototype, "onChange");
-  const handoff = vi.spyOn(ContextHandoffService.prototype, "configurationChanged");
-  const started = await startDaemon();
-  await config.instance!.patch({ autoArchiveFinishedSubagents: true });
-  expect(handoff).toHaveBeenCalled();
-
-  const parent = await createAgent(started);
-  const child = await createAgent(started, { labels: { [PARENT_AGENT_ID_LABEL]: parent.id } });
-  await started.daemon.agentManager.runAgent(child.id, "hello");
-
-  await expect
-    .poll(async () => (await started.daemon.agentStorage.get(child.id))?.archivedAt ?? null)
-    .not.toBeNull();
-  expect((await started.daemon.agentStorage.get(parent.id))?.archivedAt ?? null).toBeNull();
 });
 
 test("a scheduled run leaves a receipt in its originating chat", async () => {
