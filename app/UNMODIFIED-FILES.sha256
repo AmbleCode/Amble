@@ -106,7 +106,6 @@ bde948c3f1ae99828c83fc939a1fd34435e3120b59bfc71a0bb28d2542fad8aa  app/packages/a
 4f45c1b0ba6e9f42b3bff966938c47dee0991686d9c95f456638c28ecfeaa2f9  app/packages/app/e2e/browser/composer-diff-stat.spec.ts
 247c847860a843b4ff5869c2740f5064907e77fc0fabcffb0e9831ae202ec6b9  app/packages/app/e2e/browser/composer-email-mentions.spec.ts
 c6b2123eddda2393aac95f639779485a8162525af3b8bdc59c16cf05f9f2909c  app/packages/app/e2e/browser/composer-focus-hint.spec.ts
-741e231ab97e763302dff3400863c5943bf39d1cf9466a689534506484ce0ebf  app/packages/app/e2e/browser/composer-focus.spec.ts
 37a7b707e48316b82c350e7c7ce6034a02672112e2c27363497cc7cf2e621a65  app/packages/app/e2e/browser/composer-queue.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
 553e97329bbe472040c31598c1a474dfd4cac8123b1556c2847f66e5927846b0  app/packages/app/e2e/browser/composer-toolbar-tone.spec.ts

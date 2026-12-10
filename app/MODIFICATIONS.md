@@ -88,6 +88,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/claude-workflow-subagent.real.spec.ts`
 - `packages/app/e2e/browser/client-slash-commands.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
+- `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/creation-idempotency.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
