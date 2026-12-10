@@ -64,7 +64,7 @@ test("bounds names, task content, membership and revision", () => {
       ownerId: id,
       revision: 0,
       tasks: [],
-      members: Array(21).fill({ userId: id, name: "Person" }),
+      members: Array(1001).fill({ userId: id, name: "Person" }),
     },
   };
   expect(PeopleResponseSchema.safeParse(reply).success).toBe(false);

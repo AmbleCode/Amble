@@ -799,6 +799,11 @@ export interface AccountBridge {
   teamsPeople?(
     input: import("@getpaseo/protocol/account-teams").PeopleRequest,
   ): Promise<import("@getpaseo/protocol/account-teams").PeopleResponse>;
+  teamProof?(input: {
+    userId: string;
+    context: import("@getpaseo/protocol/team-member").TeamProofContext;
+    receipt: string;
+  }): Promise<void>;
   organizations?(
     input: import("@getpaseo/protocol/account-organizations").OrganizationRequest,
   ): Promise<import("@getpaseo/protocol/account-organizations").OrganizationResponse>;

@@ -80,6 +80,7 @@ const desktopBridge = {
     verificationRequired: () => ipcRenderer.invoke("lyre:account:verificationRequired"),
     teamsPeople: (input: unknown) => ipcRenderer.invoke("lyre:account:teamsPeople", input),
     organizations: (input: unknown) => ipcRenderer.invoke("lyre:account:organizations", input),
+    teamProof: (input: unknown) => ipcRenderer.invoke("lyre:account:team-proof", input),
     conversationShares: (input: unknown) =>
       ipcRenderer.invoke("lyre:account:conversationShares", input),
     request: (input: unknown) => ipcRenderer.invoke("lyre:account:request", input),

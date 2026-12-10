@@ -1,3 +1,4 @@
+import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { Router } from "express";
 import { z } from "zod";
@@ -248,6 +249,7 @@ export class RemoteOwnerAdmission {
     attach(socket: AdmissionSocket, initial: unknown): void;
   };
   private workspaceShareDoor?: { attach(socket: AdmissionSocket, initial: unknown): void };
+  private teamMemberDoor?: { attach(socket: AdmissionSocket, initial: unknown): void };
   private readonly sockets = new Map<AdmissionSocket, string | null>();
   private readonly releases = new Map<AdmissionSocket, () => void>();
   private readonly viewerSockets = new Map<AdmissionSocket, string>();
@@ -347,6 +349,10 @@ export class RemoteOwnerAdmission {
   setWorkspaceShareDoor(door: { attach(socket: AdmissionSocket, initial: unknown): void }) {
     this.workspaceShareDoor = door;
   }
+  /** A teammate proves who they are at their own door (ADR-0420); never a Session. */
+  setTeamMemberDoor(door: { attach(socket: AdmissionSocket, initial: unknown): void }) {
+    this.teamMemberDoor = door;
+  }
   /** Hands a collaborator's connection to its door. LAN and relay only, never the overlay. */
   private admitCollaborator(
     socket: AdmissionSocket,
@@ -356,11 +362,14 @@ export class RemoteOwnerAdmission {
     detach: () => void,
   ): boolean {
     const type = parsed?.type;
-    if (typeof type !== "string" || !type.startsWith(WORKSPACE_SHARE_FRAME_PREFIX)) return false;
-    if (!this.workspaceShareDoor || options?.allowEnrollment === false)
-      throw new Error("OWNER_ADMISSION_DENIED");
+    if (typeof type !== "string") return false;
+    let door: typeof this.workspaceShareDoor;
+    if (type.startsWith(WORKSPACE_SHARE_FRAME_PREFIX)) door = this.workspaceShareDoor;
+    else if (type.startsWith(TEAM_MEMBER_FRAME_PREFIX)) door = this.teamMemberDoor;
+    else return false;
+    if (!door || options?.allowEnrollment === false) throw new Error("OWNER_ADMISSION_DENIED");
     detach();
-    this.workspaceShareDoor.attach(socket, raw);
+    door.attach(socket, raw);
     return true;
   }
   revokeViewerDesktop() {

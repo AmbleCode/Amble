@@ -472,6 +472,10 @@ import {
   type WorkspaceShareService,
   ownerDecisionFor,
 } from "../features/conversations/workspace-share/index.js";
+import {
+  createTeamMemberSessionHandler,
+  type TeamMemberOwner,
+} from "../features/pairing/team-member-access/index.js";
 import { isPluginClientId as isPluginConnection } from "./plugins/plugin-session-identity.js";
 import {
   createSkillProposalsSessionHandler,
@@ -1055,6 +1059,7 @@ export interface SessionOptions {
   ownerAccountTransfer?: OwnerAccountTransferHost;
   providerInstallation?: HostProviderInstallation;
   workspaceShare?: WorkspaceShareService;
+  teamMemberOwner?: TeamMemberOwner;
   slackAgent?: SlackAgentSessionService;
   skillProposals?: SkillProposalsSessionService;
   channelAgent?: ChannelAgentSessionService;
@@ -2080,6 +2085,7 @@ export class Session {
   private readonly lockedHost: LockedHostService | undefined;
   private readonly pairedDeviceSession: PairedDeviceSession;
   private readonly workspaceShareSession: ReturnType<typeof createWorkspaceShareSessionHandler>;
+  private readonly teamMemberSession: ReturnType<typeof createTeamMemberSessionHandler>;
   private readonly slackAgentSession: ReturnType<typeof createSlackAgentSessionHandler>;
   private readonly skillProposalsSession: ReturnType<typeof createSkillProposalsSessionHandler>;
   private readonly channelAgentSession: ReturnType<typeof createChannelAgentSessionHandler>;
@@ -2480,6 +2486,11 @@ export class Session {
     });
     this.workspaceShareSession = createWorkspaceShareSessionHandler({
       service: options.workspaceShare,
+      isOwner: () => this.isOwnerClient(),
+      emit: (message) => this.emit(message),
+    });
+    this.teamMemberSession = createTeamMemberSessionHandler({
+      owner: options.teamMemberOwner,
       isOwner: () => this.isOwnerClient(),
       emit: (message) => this.emit(message),
     });
@@ -5838,6 +5849,7 @@ export class Session {
   }
 
   private dispatchWorkspaceShareMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    if (msg.type === "team.member_access.request") return this.teamMemberSession(msg);
     if (!msg.type.startsWith("workspace.share.")) return undefined;
     return this.workspaceShareSession(msg as WorkspaceShareRequest);
   }

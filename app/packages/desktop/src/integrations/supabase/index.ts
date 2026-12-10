@@ -33,3 +33,4 @@ export { createAccountUsageTransport } from "./account-usage.js";
 export { createAccountVerificationTransport } from "./account-verification.js";
 export { createPeopleTransport, type PeopleAuthorization } from "./teams-people.js";
 export { createOrganizationTransport, type OrganizationAuthorization } from "./organizations.js";
+export { createTeamProofIssuer } from "./team-proof.js";

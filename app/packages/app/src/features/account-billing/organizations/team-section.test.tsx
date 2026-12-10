@@ -7,6 +7,8 @@ import { TeamSection } from "./team-section";
 import type { OrganizationExchange } from "./use-team";
 
 vi.mock("./transport", () => ({ exchangeOrganization: vi.fn() }));
+vi.mock("./computer-sharing", () => ({ ComputerSharing: () => null }));
+vi.mock("./team-computers", () => ({ TeamComputers: () => null }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 vi.mock("@/features/account-billing/subscriptions/availability/index", () => ({

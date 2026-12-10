@@ -16,6 +16,8 @@ import {
 } from "@/components/settings";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { ComputerSharing } from "./computer-sharing";
+import { TeamComputers } from "./team-computers";
 import { canManagePeople, ROLE_LABELS, rolesFor } from "./policy";
 import { exchangeOrganization } from "./transport";
 import { useTeam, type OrganizationExchange } from "./use-team";
@@ -84,6 +86,8 @@ export function TeamSection({
         <SettingsAction label="Latest changes" actionLabel="Refresh" onPress={refresh} />
       </SettingsCard>
       {team ? <TeamDetail team={team} userId={userId} busy={busy} run={run} /> : null}
+      {team ? <ComputerSharing key={`share-${team.id}`} team={team} userId={userId} /> : null}
+      {team ? <TeamComputers userId={userId} /> : null}
       <JoinTeam busy={busy} run={run} />
       <CreateTeam busy={busy} run={run} />
     </SettingsSection>

@@ -853,6 +853,7 @@ export class VoiceAssistantWebSocketServer {
   private ownerAccountTransfer?: OwnerAccountTransferHost;
   private providerInstallation?: HostProviderInstallation;
   private workspaceShare: SessionOptions["workspaceShare"];
+  private teamMemberOwner: SessionOptions["teamMemberOwner"];
   private cloudCheckpoints: SessionOptions["cloudCheckpoints"];
   private semanticSearch: SessionOptions["semanticSearch"];
   private agentHistoryCache: SessionOptions["agentHistoryCache"];
@@ -2008,6 +2009,10 @@ export class VoiceAssistantWebSocketServer {
     this.workspaceShare = service;
   }
 
+  public setTeamMemberOwner(owner: SessionOptions["teamMemberOwner"]): void {
+    this.teamMemberOwner = owner;
+  }
+
   private offersWorkspaceShare(session: Session): boolean {
     return Boolean(this.workspaceShare) && session.allowsPermission("daemon.manage");
   }
@@ -2987,6 +2992,7 @@ export class VoiceAssistantWebSocketServer {
       ownerAccountTransfer: this.ownerAccountTransfer,
       providerInstallation: this.providerInstallation,
       workspaceShare: this.workspaceShare,
+      teamMemberOwner: this.teamMemberOwner,
       cloudCheckpoints: this.cloudCheckpoints,
       cloudRuntimeAdmission: this.cloudRuntimeAdmission,
       semanticSearch: this.semanticSearch,
@@ -3740,6 +3746,9 @@ export class VoiceAssistantWebSocketServer {
         // advertises it, so an older app that still offers it finds it unavailable.
         // COMPAT(workspaceShare): added 2026-11-28, remove after 2027-05-28.
         workspaceShare: this.offersWorkspaceShare(session),
+        // COMPAT(teamMemberAccess): added 2026-12-09, remove after 2027-06-09.
+        teamMemberAccess:
+          Boolean(this.teamMemberOwner) && session.allowsPermission("access.manage"),
         // COMPAT(providerKeys): older hosts have no provider-key RPC.
         providerKeys: true,
         // COMPAT(providerCliAccounts): older hosts cannot create or verify CLI sign-in accounts.

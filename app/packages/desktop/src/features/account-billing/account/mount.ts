@@ -10,6 +10,7 @@ import { resolveCloudControlOrigin } from "./cloud-control-origin.js";
 import { createAccountVerificationHandler } from "./verification-handler.js";
 import { createPeopleHandler } from "./teams-people-handler.js";
 import { createOrganizationHandler } from "./organization-handler.js";
+import { createTeamProofHandler } from "./team-proof-handler.js";
 import { createConversationSharesHandler } from "./conversation-shares-handler.js";
 import { createConversationSharesTransport } from "@getpaseo/client/conversation-shares";
 import {
@@ -27,6 +28,7 @@ import {
   createSupabaseAuthClient,
   createPeopleTransport,
   createOrganizationTransport,
+  createTeamProofIssuer,
   createAccountListSyncTransport,
   createAccountUsageTransport,
   createAccountVerificationTransport,
@@ -451,6 +453,15 @@ export function registerAccountIpc(
     }),
   );
   ipcMain.handle(
+    "lyre:account:team-proof",
+    createTeamProofHandler({
+      trusted: isTrustedRequest,
+      identity: bindingAuthorization,
+      current: (identity) => controller.isBindingAuthorizationCurrent(identity),
+      issue: deletionConfig ? createTeamProofIssuer(deletionConfig) : null,
+    }),
+  );
+  ipcMain.handle(
     "lyre:account:organizations",
     createOrganizationHandler({
       trusted: isTrustedRequest,
@@ -579,6 +590,7 @@ export function registerAccountIpc(
     ipcMain.removeHandler("lyre:account:verificationRequired");
     ipcMain.removeHandler("lyre:account:teamsPeople");
     ipcMain.removeHandler("lyre:account:organizations");
+    ipcMain.removeHandler("lyre:account:team-proof");
     ipcMain.removeHandler("lyre:account:conversationShares");
   });
   // Main-only bearer accessor for account-scoped owner admission. Remote-access
