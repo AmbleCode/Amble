@@ -148,9 +148,11 @@ import {
   createHostDirectoryResponder,
   hostDirectoryOffer,
 } from "../features/pairing/account-access/index.js";
+import { composeTeamMemberAccess } from "../features/pairing/team-member-access/index.js";
 import { createConfiguredAccountOwnerAdmission } from "./account-owner-admission.js";
 import {
   createAccountHostProofVerifier,
+  createTeamProofVerifier,
   createAccountSessionVerifier,
   createManagedVoiceServiceClient,
   createRemoteAccessTimeClient,
@@ -2871,6 +2873,40 @@ async function assemblePaseoDaemon({
   });
   agentManager.setWorkspaceShareAuthority(workspaceShare);
   remoteOwner.setWorkspaceShareDoor(createWorkspaceShareDoor({ service: workspaceShare }));
+  // Teammates reach only what the owner switched on for them (ADR-0420).
+  const teamAccess = composeTeamMemberAccess({
+    pairings,
+    hostId: serverId,
+    daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
+    // The configuration was already validated where account verifiers were made.
+    verify:
+      config.accountAccess && verifyAccountSession
+        ? createTeamProofVerifier(config.accountAccess)
+        : null,
+    ports: {
+      chats: () => agentStorage.listActive(),
+      workspaceProject: async (workspaceId) => {
+        const workspace = await workspaceRegistry.get(workspaceId);
+        const project = workspace ? await projectRegistry.get(workspace.projectId) : null;
+        return project ? { projectId: project.projectId, projectName: project.displayName } : null;
+      },
+      shares: workspaceShare,
+      routes: () => {
+        const relay = ownerRelayOffer();
+        const lan = ownerLanOffer();
+        return { ...(relay ? { relay } : {}), ...(lan ? { lan } : {}) };
+      },
+      computerName: () =>
+        resolveDaemonHostDisplayName(undefined, daemonConfigStore.get().displayName) ?? "Computer",
+    },
+  });
+  remoteOwner.setTeamMemberDoor(teamAccess.door);
+  const retireAccountOwners = accountOwnerChange.current;
+  accountOwnerChange.current = (accountId) => {
+    // Signing out of this computer stops sharing it with a Team.
+    if (accountId === null) teamAccess.owner.unlink();
+    retireAccountOwners?.(accountId);
+  };
 
   // Owner/App-Only: there are no remote model providers or non-owner principals on this host, so a
   // caller agent owned by a paired device is refused and every local-owner agent is admitted.
@@ -4472,6 +4508,7 @@ async function assemblePaseoDaemon({
               }),
             );
             wsServer.setWorkspaceShare(workspaceShare);
+            wsServer.setTeamMemberOwner(teamAccess.owner);
             wsServer.setMediaRelay(mediaRelay);
             wsServer.setPairedDeviceManagement(
               createPairedDeviceManagement({
@@ -5008,6 +5045,7 @@ async function assemblePaseoDaemon({
       }
       appIdle.dispose();
       scriptRuntimeStore.dispose();
+      teamAccess.close();
       workspaceShare.close();
       disposeBotsParity();
       await chatArtifacts.dispose().catch(() => undefined);

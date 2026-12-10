@@ -3,9 +3,10 @@ import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscri
 import type { AccountStatus } from "@/desktop/host";
 import { AccountSection, AccountDeletionSection } from "@/features/account-billing/account";
 import { AccountSubscriptionSummary } from "@/features/account-billing/subscriptions";
+import { TeamSection } from "@/features/account-billing/organizations";
 
 /**
- * The app Settings Account destination: identity, sign-in, computer pairing and deletion.
+ * The app Settings Account destination: identity, sign-in, computer pairing, team and deletion.
  * Plans, invoices, cancellation, referrals and Hosted usage moved to Settings > Billing
  * (`billing-page.tsx`); the Account card keeps only the plan badge as a pointer.
  *
@@ -31,6 +32,7 @@ export function AccountSettingsPage() {
         heading={false}
         renderIdentityDetail={subscriptionsEnabled ? accountSubscription : undefined}
       />
+      {accountIdentity ? <TeamSection key={accountIdentity} userId={accountIdentity} /> : null}
       <AccountDeletionSection accountIdentity={accountIdentity} />
     </>
   );

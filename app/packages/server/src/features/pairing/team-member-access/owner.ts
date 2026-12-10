@@ -1,0 +1,88 @@
+/**
+ * The owner's requests: share this computer with a team and choose what each person gets. Only
+ * the computer owner's own connection reaches these; a teammate has no daemon session at all.
+ */
+import type {
+  TeamMemberAccessCommand,
+  TeamMemberAccessState,
+} from "@getpaseo/protocol/team-member";
+import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
+import { noTeamSwitches } from "./grant.js";
+import type { TeamAccessStore } from "./store.js";
+
+export function createTeamMemberOwner(input: {
+  store: TeamAccessStore;
+  /** Null when this computer has no LAN or relay route a teammate could use. */
+  computerLink: () => string | null;
+}) {
+  const { store } = input;
+
+  function state(): TeamMemberAccessState {
+    return {
+      orgId: store.linkedOrg(),
+      people: store.grants().map(({ accountId, label, revision, switches }) => ({
+        accountId,
+        label,
+        revision,
+        chats: switches.chats,
+      })),
+      activity: store.activity(100),
+      computerLink: store.linkedOrg() ? input.computerLink() : null,
+    };
+  }
+
+  function run(command: TeamMemberAccessCommand): TeamMemberAccessState {
+    switch (command.kind) {
+      case "get":
+        break;
+      case "link":
+        store.link(command.orgId);
+        break;
+      case "unlink":
+        store.unlink();
+        break;
+      case "set": {
+        // Only switches this build enforces can be turned on from here.
+        const saved = store.setGrant({
+          accountId: command.accountId,
+          label: command.label,
+          revision: command.revision,
+          switches: { ...noTeamSwitches(), chats: command.chats },
+        });
+        if (!saved) throw new Error("TEAM_ACCESS_STALE");
+        break;
+      }
+      case "revoke":
+        store.revoke(command.accountId);
+        break;
+    }
+    return state();
+  }
+
+  return { run, unlink: () => store.unlink() };
+}
+export type TeamMemberOwner = ReturnType<typeof createTeamMemberOwner>;
+
+type Request = Extract<SessionInboundMessage, { type: "team.member_access.request" }>;
+
+export function createTeamMemberSessionHandler(input: {
+  owner: TeamMemberOwner | undefined;
+  /** True only for the owner's own client connection. */
+  isOwner: () => boolean;
+  emit: (message: SessionOutboundMessage) => void;
+}) {
+  return async function handle(message: Request): Promise<void> {
+    const { requestId } = message;
+    let state: TeamMemberAccessState | null = null;
+    let error: string | null = null;
+    try {
+      if (!input.isOwner()) throw new Error("TEAM_ACCESS_DENIED");
+      if (!input.owner) throw new Error("TEAM_ACCESS_UNAVAILABLE");
+      state = input.owner.run(message.command);
+    } catch (failure) {
+      const code = failure instanceof Error ? failure.message : "";
+      error = /^TEAM_ACCESS_[A-Z_]+$/.test(code) ? code : "TEAM_ACCESS_UNAVAILABLE";
+    }
+    input.emit({ type: "team.member_access.response", payload: { requestId, state, error } });
+  };
+}

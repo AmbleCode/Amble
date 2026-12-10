@@ -1,4 +1,5 @@
 export { createAccountHostProofVerifier, createAccountSessionVerifier } from "./account-access.js";
+export { createTeamProofVerifier } from "./team-access.js";
 export { createHostAccountClient } from "./host-account.js";
 export { createManagedVoiceServiceClient } from "./managed-voice.js";
 export { createRemoteAccessTimeClient } from "./remote-access-time.js";

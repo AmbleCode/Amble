@@ -61,8 +61,9 @@ installing a different CLI does not upgrade the running host.
 ## People tasks in the source candidate
 
 Open **People tasks** in the Teams panel, or use **Open People tasks** in the
-Command Center. Sign in through Amble's existing Account settings. Create a team
-or enter a one-use invitation from its owner; members share that team's records.
+Command Center. Sign in through Amble's existing Account settings. People tasks has
+no member list of its own: create or join a team in **Settings > Account > Team**,
+and its members share that team's task records.
 
 - **Send a task:** choose another person, a workspace on the selected computer,
   a description and optional acceptance checks. The workspace is shared as a label.
@@ -70,17 +71,15 @@ or enter a one-use invitation from its owner; members share that team's records.
 - **Incoming / Sent:** see assignments addressed to you or sent by you. The
   recipient can start, save progress, decline or return a result for review.
   The sender can accept, request changes or cancel recorded work.
-- **People:** the owner creates 24-hour single-use invitation codes, revokes codes
-  or removes members. A non-owner can leave. Removal ends future team access;
-  recorded tasks remain for other members. Deleting the owner's account deletes
-  that team and its tasks under the migration's existing deletion references.
+- **People:** a read-only list. Invitations, roles, removal and leaving are in the
+  account's Team settings. Removal ends access to the team's tasks at once;
+  recorded tasks remain for other members. Deleting a team deletes its tasks.
 - **Recovery:** uncertain sends retain their retry identity and typed input.
   Refresh before retrying; already-recorded sends do not create duplicate tasks.
   A new account/session gets a separate private view. No mutation is replayed
   automatically. The deployed account service enforces membership and roles.
 
-People has limits of 20 joined teams, 20 members per team and 100 retained tasks
-per team, with bounded text/results. An unavailable or undeployed service is shown
+People has limits of 20 joined teams and 100 retained tasks per team, with bounded text/results. An unavailable or undeployed service is shown
 as unavailable. Native store clients do not execute downloaded extensions.
 
 ## Agent tasks (retained)

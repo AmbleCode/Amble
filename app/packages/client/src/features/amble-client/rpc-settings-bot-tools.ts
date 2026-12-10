@@ -1,3 +1,4 @@
+import type { TeamMemberAccessCommand } from "@getpaseo/protocol/team-member";
 import { assertHostAnswered } from "./host-answered.js";
 import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import type {
@@ -2544,6 +2545,21 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       throw new Error("WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED");
     }
     return payload;
+  }
+
+  /** Owner only: who in a Team may reach this computer. */
+  async teamMemberAccess(command: TeamMemberAccessCommand) {
+    // COMPAT(teamMemberAccess): added 2026-12-09, remove after 2027-06-09.
+    if (this.lastServerInfoMessage?.features?.teamMemberAccess !== true)
+      throw new Error("TEAM_ACCESS_UNSUPPORTED");
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"team.member_access.response">({
+        message: { type: "team.member_access.request", command },
+        timeout: 15000,
+      });
+    if (payload.error || !payload.state)
+      throw new Error(payload.error ?? "TEAM_ACCESS_UNAVAILABLE");
+    return payload.state;
   }
 
   async listWorkspaceShares() {

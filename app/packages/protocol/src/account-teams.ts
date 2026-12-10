@@ -7,15 +7,10 @@ export const PeopleWorkspaceSchema = z.strictObject({
   workspaceId: z.string().min(1).max(200),
   name,
 });
+// Teams, invitations and roles are made through account-organizations.ts; these are tasks only.
 const teamRevision = { teamId: id, revision: z.number().int().nonnegative().max(2147483647) };
 export const PeopleCommandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("list"), teamId: id.nullable() }),
-  z.strictObject({ kind: z.literal("createTeam"), teamId: id, name, displayName: name }),
-  z.strictObject({ kind: z.literal("join"), code: id, displayName: name }),
-  z.strictObject({ kind: z.literal("invite"), ...teamRevision, inviteId: id }),
-  z.strictObject({ kind: z.literal("revokeInvites"), ...teamRevision }),
-  z.strictObject({ kind: z.literal("removeMember"), ...teamRevision, memberId: id }),
-  z.strictObject({ kind: z.literal("leave"), ...teamRevision }),
   z.strictObject({
     kind: z.literal("addTask"),
     ...teamRevision,
@@ -56,13 +51,14 @@ export const PeopleTaskSchema = z.strictObject({
 export const PeopleTeamSummarySchema = z.strictObject({ id, name, ownerId: id });
 export const PeopleBoardSchema = PeopleTeamSummarySchema.extend({
   revision: z.number().int().nonnegative().max(2147483647),
-  members: z.array(PeopleMemberSchema).max(20),
+  members: z.array(PeopleMemberSchema).max(1000),
   tasks: z.array(PeopleTaskSchema).max(100),
 });
 export const PeopleResponseSchema = z.strictObject({
   userId: id,
   teams: z.array(PeopleTeamSummarySchema).max(20),
   board: PeopleBoardSchema.nullable(),
+  // Always null: kept so replies parse the same for older clients.
   invite: z.strictObject({ code: id, expiresAt: z.string().datetime({ offset: true }) }).nullable(),
 });
 export type PeopleCommand = z.infer<typeof PeopleCommandSchema>;
@@ -78,7 +74,6 @@ export const PEOPLE_CODES = [
   "TEAMS_PEOPLE_DENIED",
   "TEAMS_PEOPLE_STALE",
   "TEAMS_PEOPLE_LIMIT",
-  "TEAMS_PEOPLE_INVITE_INVALID",
   "TEAMS_PEOPLE_UNAVAILABLE",
 ] as const;
 

@@ -1399,6 +1399,10 @@ import {
   WorkspaceShareRevokeResponseMessageSchema,
   WorkspaceShareRenewResponseMessageSchema,
 } from "./workspace-share.js";
+import {
+  TeamMemberAccessRequestMessageSchema,
+  TeamMemberAccessResponseMessageSchema,
+} from "./team-member.js";
 
 // Chat share RPC (Amble-owned).
 import {
@@ -5399,6 +5403,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WorkspaceShareListRequestMessageSchema,
   WorkspaceShareRevokeRequestMessageSchema,
   WorkspaceShareRenewRequestMessageSchema,
+  TeamMemberAccessRequestMessageSchema,
   AiGatewayProbeRequestSchema,
   ModelServerDiscoveryRequestSchema,
   ManagedLocalModelRequestSchema,
@@ -6620,6 +6625,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(workspaceShare): added 2026-11-28, remove after 2027-05-28. Older hosts have no
         // workspace collaboration; the app hides it.
         workspaceShare: z.boolean().optional(),
+        // COMPAT(teamMemberAccess): added 2026-12-09, remove after 2027-06-09. Older hosts cannot
+        // share with a Team; the app hides it.
+        teamMemberAccess: z.boolean().optional(),
         containerInventory: z.boolean().optional(),
         containerManagement: z.boolean().optional(),
         setupImport: z.boolean().optional(),
@@ -11058,6 +11066,7 @@ type SessionOutboundMessageOptions = [
   typeof WorkspaceShareListResponseMessageSchema,
   typeof WorkspaceShareRevokeResponseMessageSchema,
   typeof WorkspaceShareRenewResponseMessageSchema,
+  typeof TeamMemberAccessResponseMessageSchema,
   typeof AiGatewayProbeResponseSchema,
   typeof ModelServerDiscoveryResponseSchema,
   typeof ManagedLocalModelResponseSchema,
@@ -11703,6 +11712,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WorkspaceShareListResponseMessageSchema,
   WorkspaceShareRevokeResponseMessageSchema,
   WorkspaceShareRenewResponseMessageSchema,
+  TeamMemberAccessResponseMessageSchema,
   AiGatewayProbeResponseSchema,
   ModelServerDiscoveryResponseSchema,
   ManagedLocalModelResponseSchema,
