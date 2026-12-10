@@ -635,6 +635,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/commits-section/commit-row.tsx`
 - `packages/app/src/git/commits-section/commits-section.tsx`
 - `packages/app/src/git/diff-document/paint.web.ts`
+- `packages/app/src/git/diff-document/surface.web.tsx`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
