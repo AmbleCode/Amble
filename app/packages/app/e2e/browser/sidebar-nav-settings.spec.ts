@@ -36,6 +36,8 @@ import {
   setSidebarNavItemVisible,
 } from "../support/helpers/sidebar-nav-settings";
 
+const HIDDEN_ROWS_TURNED_OFF = FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: false }));
+
 async function showDeveloperToast(page: Page): Promise<void> {
   await page.evaluate(() => {
     document.getElementById("error-toast")?.remove();
@@ -173,7 +175,7 @@ test.describe("Sidebar items in Appearance settings", () => {
         { key: "new-workspace", visible: true },
         { key: "library", visible: true },
         { key: "dots", visible: true },
-        ...FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: false })),
+        ...HIDDEN_ROWS_TURNED_OFF,
       ]);
 
       await leaveSettings(page);
