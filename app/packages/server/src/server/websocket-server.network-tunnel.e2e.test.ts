@@ -4,7 +4,7 @@ import {
   type AddressInfo,
   type Server as TcpServer,
 } from "node:net";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
@@ -21,6 +21,9 @@ import {
   type Transport as RelayClientTransport,
 } from "@getpaseo/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
+import { enrollTest } from "../features/pairing/client-identity/testing.js";
+import { RemoteAccess } from "../features/remote-routes/remote-access/access.js";
+import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import {
   WSOutboundMessageSchema,
   WSTunnelHandshakeResponseSchema,
@@ -316,6 +319,8 @@ async function openRelayE2eeTunnel(params: {
   serverId: string;
   daemonPublicKeyB64: string;
   ticket: string;
+  /** This device's pairing credential. The relay door admits an Owner before any ticket. */
+  credential?: string;
 }): Promise<TunnelClientHandle> {
   const wsUrl = buildRelayWebSocketUrl({
     endpoint: `127.0.0.1:${params.relayPort}`,
@@ -368,6 +373,16 @@ async function openRelayE2eeTunnel(params: {
   }> = [];
 
   let readyResolved = false;
+  let awaitingAdmission = params.credential !== undefined;
+  let resolveAdmission!: (message: unknown) => void;
+  const admission = new Promise<unknown>((resolve) => {
+    resolveAdmission = resolve;
+  });
+  // A refused socket fails the step that is waiting instead of running out the test clock.
+  const refused = new Promise<never>((_resolve, reject) => {
+    rawWs.once("close", (code, reason) => reject(new Error(`closed ${code} ${reason.toString()}`)));
+  });
+  refused.catch(() => {});
   let resolveHandshake!: (msg: WSTunnelHandshakeResponse) => void;
   const handshakePromise = new Promise<WSTunnelHandshakeResponse>((resolve) => {
     resolveHandshake = resolve;
@@ -379,7 +394,10 @@ async function openRelayE2eeTunnel(params: {
     events: {
       onmessage: (data) => {
         if (typeof data === "string") {
-          if (!readyResolved) {
+          if (awaitingAdmission) {
+            awaitingAdmission = false;
+            resolveAdmission(JSON.parse(data));
+          } else if (!readyResolved) {
             readyResolved = true;
             resolveHandshake(WSTunnelHandshakeResponseSchema.parse(JSON.parse(data)));
           } else {
@@ -401,8 +419,12 @@ async function openRelayE2eeTunnel(params: {
     },
   });
 
+  if (params.credential !== undefined) {
+    await channel.send(JSON.stringify({ type: "lyre.owner.admit", credential: params.credential }));
+    expect(await Promise.race([admission, refused])).toMatchObject({ type: "lyre.owner.ready" });
+  }
   await channel.send(JSON.stringify({ type: "tunnel_hello", ticket: params.ticket }));
-  const handshake = await handshakePromise;
+  const handshake = await Promise.race([handshakePromise, refused]);
   if (handshake.type !== "tunnel_ready") {
     throw new Error(`Expected tunnel_ready, got ${handshake.type}: ${handshake.code}`);
   }
@@ -660,6 +682,9 @@ describe("WebSocketServer network tunnel E2E", () => {
       const tcpTarget = await startLocalHalfCloseTcpTarget();
       const relay = await startLocalRelayBridge();
 
+      // The daemon's own pairing store, taken from the instance its startup composes.
+      const listed = vi.spyOn(RemoteAccess.prototype, "list");
+
       daemon = await createTestPaseoDaemon({
         relayEnabled: true,
         relayEndpoint: `127.0.0.1:${relay.port}`,
@@ -672,12 +697,20 @@ describe("WebSocketServer network tunnel E2E", () => {
       const control = await connectDirectDaemonClient(daemon.port, "relay-tunnel-control");
       const { ticket } = await control.createNetworkTunnelTicket();
 
-      const tunnel = await openRelayE2eeTunnel({
+      const door = {
         relayPort: relay.port,
         serverId: daemon.daemon.getServerId(),
         daemonPublicKeyB64: keyPair.publicKeyB64,
-        ticket,
-      });
+      };
+      // A ticket alone never opens the relay door.
+      await expect(openRelayE2eeTunnel({ ...door, ticket })).rejects.toThrow(
+        "PREVIEW_ACCESS_DENIED",
+      );
+      const access = listed.mock.contexts[0] as RemoteAccess | undefined;
+      if (!access) throw new Error("The daemon composed no pairing store");
+      const invitation = access.approve({ permissions: [...OWNER_PERMISSIONS] });
+      const { credential } = enrollTest(access, invitation.code);
+      const tunnel = await openRelayE2eeTunnel({ ...door, ticket, credential });
       expect(tunnel.ready.maxFramePayloadBytes).toBe(64 * 1024);
 
       // HTTP over E2EE relay binary tunnel
