@@ -20,7 +20,6 @@ import React, {
 import { useTranslation } from "react-i18next";
 import { StyleSheet as RNStyleSheet, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ContextHandoffNotice } from "@/features/conversations/context-handoff";
 import { ConversationAgentGoal } from "@/features/agent-session/agent-goals";
 import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
 import invariant from "tiny-invariant";
@@ -1300,7 +1299,6 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       pointerEvents="box-none"
       onStartShouldSetResponderCapture={handleAttentionInteraction}
     >
-      <ContextHandoffNotice serverId={serverId} agentId={agentId} />
       {draft ? null : <ConversationAgentGoal serverId={serverId} agentId={agentId} />}
       {showsComposer ? null : <SheetAgentFacts serverId={serverId} agentId={agentId} />}
       <RenderProfile id={`AgentStreamSection:${agentId}`}>

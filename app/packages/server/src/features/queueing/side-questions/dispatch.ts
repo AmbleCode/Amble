@@ -29,9 +29,6 @@ export function shouldDispatchAgentAssist(params: SendPromptToAgentParams): bool
   return Boolean(
     params.agentManager.agentAssists?.hasBusyPreferences &&
     !params.activeTurnBehavior &&
-    !run?.goalHandoffStart &&
-    !run?.goalHandoffSummary &&
-    !run?.goalHandoffSource &&
     !run?.isRestartRecovery &&
     params.source?.kind !== "agent-notification",
   );

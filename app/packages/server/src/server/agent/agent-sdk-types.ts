@@ -302,12 +302,6 @@ export interface AgentRunOptions {
   goalAuthorityForAgent?: (agentId: string) => AgentRunOptions;
   /** Host-owned request source; automatic deliveries never acknowledge a user turn. */
   goalUserRequest?: boolean;
-  /** Host-owned context successor activation; durable intent is paused until acceptance. */
-  goalHandoffStart?: { goalId: string; revision: number };
-  /** The existing handoff owner requests a summary, without goal execution guidance. */
-  goalHandoffSummary?: boolean;
-  /** Context owner captures Goal presence/generation before deferring an attempt. */
-  goalHandoffSource?: { agentId: string; goalId?: string; revision?: number };
   /** Host-private goal generation; never a wire field or provider option. */
   managedGoalContinuation?: { goalId: string; revision: number };
   /** Host-only targeted worker follow-up; safe steering does not request nested delegation. */
