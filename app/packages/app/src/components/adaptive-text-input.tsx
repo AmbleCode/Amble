@@ -25,6 +25,11 @@ const ThemedTextInput = withUnistyles(EditingTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
 }));
 
+/**
+ * Pass styles straight to this component. Never wrap it in `withUnistyles`: on web a second wrapper
+ * puts the caller's box styles on the inner `display: contents` element, so the field draws with no
+ * background, border or padding.
+ */
 export const AdaptiveTextInput = forwardRef<EditingTextInputHandle, AdaptiveTextInputProps>(
   function AdaptiveTextInputInner(props, ref) {
     const { initialValue, resetKey, style, onChangeText, ...inputProps } = props;
