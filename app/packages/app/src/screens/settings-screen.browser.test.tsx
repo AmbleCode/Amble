@@ -339,6 +339,14 @@ describe("settings order and grouping", () => {
     await page.screenshot({ path: ".vitest-screenshots/settings-notifications-desktop.png" });
   });
 
+  test("Chat renders the Terminal settings once", async () => {
+    visual.desktopApp = true;
+    await renderSettings({ kind: "section", section: "chat" }, DEFAULT_WIDTH, true);
+    const fields = () => document.querySelectorAll('[aria-label="Terminal scrollback lines"]');
+    await waitFor(() => expect(fields().length).toBeGreaterThan(0));
+    expect(fields()).toHaveLength(1);
+  });
+
   test("compact Notifications keeps the same one master control", async () => {
     await renderSettings(
       { kind: "section", section: "notifications" },
