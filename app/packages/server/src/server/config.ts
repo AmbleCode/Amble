@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolvePaseoNodeEnv } from "./paseo-env.js";
 import { z } from "zod";
+import { readAmbleEnv } from "../utils/amble-env.js";
 import { expandTilde } from "../utils/path.js";
 
 import type { PaseoDaemonConfig } from "./bootstrap.js";
@@ -799,7 +800,10 @@ export function loadConfig(
   paseoHome: string,
   options?: Omit<ResolveConfigFromPersistedOptions, "relayEnabledFallback">,
 ): PaseoDaemonConfig {
-  const persisted = loadPersistedConfig(paseoHome);
+  // A desktop-managed home that has no config yet starts on its local owner pipe.
+  const persisted = loadPersistedConfig(paseoHome, undefined, {
+    desktopManaged: readAmbleEnv(options?.env ?? process.env, "DESKTOP_MANAGED") === "1",
+  });
   return resolveConfigFromPersisted(paseoHome, persisted, options);
 }
 
