@@ -593,6 +593,20 @@ test.each([
     expected: "default",
   },
   { kind: "mcp", saved: "bypassPermissions", expected: undefined },
+  {
+    kind: "mcp",
+    owner: true,
+    storedOwner: "verified",
+    saved: "bypassPermissions",
+    expected: "bypassPermissions",
+  },
+  {
+    kind: "mcp",
+    owner: true,
+    storedOwner: "revoked",
+    saved: "bypassPermissions",
+    expected: undefined,
+  },
   { kind: "session", childOf: "default", saved: "bypassPermissions", expected: "plan" },
   { kind: "session", childOf: "read-only", saved: "bypassPermissions", expected: "plan" },
   { kind: "mcp", parentMode: "default", saved: "bypassPermissions", expected: "plan" },
@@ -632,6 +646,7 @@ test.each([
       createAgent,
       getAgent: (id: string) => (id === "parent" ? parent : snapshot),
       getRoutingModeCeiling: () => undefined,
+      isOwnerHeld: () => "storedOwner" in scenario && scenario.storedOwner === "verified",
       resolveRoutingStart: () => ({
         providerId: "codex",
         modelId: "saved-model",
@@ -670,6 +685,9 @@ test.each([
           kind: "mcp",
           provider: "amble-routing",
           routingEntryOwner: "owner" in scenario ? true : undefined,
+          ...("storedOwner" in scenario
+            ? { owner: { kind: "device" as const, principalId: "paired" } }
+            : {}),
           routingModeCeiling: "ceiling" in scenario ? scenario.ceiling : undefined,
           mode: "explicit" in scenario ? scenario.explicit : undefined,
           callerAgentId: "parentMode" in scenario ? parent.id : undefined,

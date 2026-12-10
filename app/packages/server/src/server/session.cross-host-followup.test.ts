@@ -179,3 +179,25 @@ test("a queued message from another agent is admitted under the Owner connection
   expect(context.agentMessages.enqueue).toHaveBeenCalledTimes(1);
   expect(replies.at(-1)).toMatchObject({ payload: { accepted: false } });
 });
+
+test.each([
+  { name: "a paired device", isRemote: true, principalId: "phone", stamped: true },
+  { name: "this computer", isRemote: false, principalId: "owner", stamped: false },
+  {
+    name: "the local owner over the network",
+    isRemote: true,
+    principalId: "owner",
+    stamped: false,
+  },
+  { name: "a principal without a pairing", isRemote: true, principalId: "hub:1", stamped: false },
+])("a chat created by $name records its owner: $stamped", ({ isRemote, principalId, stamped }) => {
+  const stamp = Reflect.get(Session.prototype, "pairedDeviceStamp").call({
+    isRemote,
+    principalId,
+    revalidatePrincipal: (id: string) => {
+      if (id.startsWith("hub:")) throw new Error("OWNER_CREDENTIAL_DENIED");
+      return { permissions: [] };
+    },
+  });
+  expect(stamp).toEqual(stamped ? { kind: "device", principalId } : undefined);
+});

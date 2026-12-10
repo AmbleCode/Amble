@@ -198,7 +198,10 @@ import {
 import { createPreviewComposition } from "./preview-composition.js";
 import { createPairedDeviceManagement } from "../features/pairing/paired-device-management/index.js";
 import { isLocalOwnerPrincipalId } from "./authorization/local-owner.js";
-import { connectHostAgentMessageAuthority } from "../features/pairing/owner-connection-authority/host.js";
+import {
+  connectHostAgentMessageAuthority,
+  createAgentOwnerCheck,
+} from "../features/pairing/owner-connection-authority/host.js";
 import { connectHostRunEvidenceAdmission } from "../features/verification/run-evidence-admission/host.js";
 import { createHostScheduleReceiptWriter } from "../features/events-and-schedules/schedule-receipts/host.js";
 import { createHostManagerLifecycle } from "../features/manager-suite/manager-background-lifecycle/host.js";
@@ -2069,6 +2072,7 @@ async function assemblePaseoDaemon({
   const imageInput = await createHostImageInputStaging(config.paseoHome, logger);
   const agentManager: AgentManager = new AgentManager({
     imageInputStaging: imageInput.owner,
+    agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
     idleRuntimeScheduleGuard: (agentId) =>
@@ -2180,6 +2184,7 @@ async function assemblePaseoDaemon({
     }),
     // COMPAT(amble): Amble's AgentRestartRecovery owns unfinished turns it can resume.
     claimed: (record) => isRestartRecoveryPending(record),
+    ownerEligible: createAgentOwnerCheck(remoteOwner.access),
     eligible: async (record) =>
       !record.workspaceId || !(await workspaceRegistry?.get(record.workspaceId))?.archivedAt,
     dispatch: (agentId, prompt) => {
@@ -2872,8 +2877,8 @@ async function assemblePaseoDaemon({
   agentManager.setWorkspaceShareAuthority(workspaceShare);
   remoteOwner.setWorkspaceShareDoor(createWorkspaceShareDoor({ service: workspaceShare }));
 
-  // Owner/App-Only: there are no remote model providers or non-owner principals on this host, so a
-  // caller agent owned by a paired device is refused and every local-owner agent is admitted.
+  // Owner/App-Only: there are no remote model providers on this host. A caller agent owned by a
+  // paired device is admitted only while that device is still an Owner.
   const codeIntelligence = {
     service: createCodeIntelligenceService(),
     resolveAccess: createCodeIntelligenceAccessResolver({
@@ -2893,9 +2898,7 @@ async function assemblePaseoDaemon({
       getWorkspace: (id) => workspaceRegistry.get(id),
       getProject: (id) => projectRegistry.get(id),
       isRemoteModelProvider: () => false,
-      requirePrincipal: () => {
-        throw new Error("PRINCIPAL_UNAVAILABLE");
-      },
+      requirePrincipal: (id) => remoteOwner.access.requirePrincipal(id),
     }),
   };
   const workspaceManagement = await initializeWorkspaceManagementHost(

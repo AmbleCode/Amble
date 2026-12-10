@@ -2,6 +2,7 @@ import { realpath } from "node:fs/promises";
 import { isAbsolute, relative, sep } from "node:path";
 import type { CodeIntelligenceAccess } from "./contracts.js";
 import type { SourceReadPolicy } from "../../../server/file-explorer/workspace-search.js";
+import { isOwnerPrincipal } from "../../pairing/owner-connection-authority/index.js";
 
 interface AgentIdentity {
   cwd: string;
@@ -97,6 +98,15 @@ function principalAllows(
   );
 }
 
+function heldByOwner(agent: AgentIdentity, deps: CodeIntelligenceAuthorityDependencies): boolean {
+  if (agent.owner?.kind !== "device") return false;
+  try {
+    return isOwnerPrincipal(deps.requirePrincipal(agent.owner.principalId));
+  } catch {
+    return false;
+  }
+}
+
 /** Retained MCP caller identity, never a tool argument. No remote inference tools. */
 export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAuthorityDependencies) {
   return async (callerAgentId: string | undefined): Promise<CodeIntelligenceAccess | null> => {
@@ -124,6 +134,10 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
     }
     const within = relative(workspaceRoot, root);
     if (within === ".." || within.startsWith(`..${sep}`) || isAbsolute(within)) return null;
+    const sourcePolicy =
+      initial.owner?.kind === "device"
+        ? deps.sourceReadPolicy?.(initial.owner.principalId, projectId)
+        : null;
     const authorize = async (): Promise<boolean> => {
       try {
         if (
@@ -153,16 +167,17 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         )
           return false;
         const current = deps.getAgent(callerAgentId);
-        return usableActor(current, deps) && principalAllows(current, projectId, deps);
+        return (
+          usableActor(current, deps) &&
+          principalAllows(current, projectId, deps) &&
+          // Without a source policy, only an Owner may read.
+          (!!sourcePolicy || !current.owner || heldByOwner(current, deps))
+        );
       } catch {
         return false;
       }
     };
-    const sourcePolicy =
-      initial.owner?.kind === "device"
-        ? deps.sourceReadPolicy?.(initial.owner.principalId, projectId)
-        : null;
-    if (initial.owner && !sourcePolicy) return null;
+    if (initial.owner && !sourcePolicy && !heldByOwner(initial, deps)) return null;
     const authorizePath = async (relativePath: string) => {
       if (!(await authorize())) return false;
       if (sourcePolicy) {
