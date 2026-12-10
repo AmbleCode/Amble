@@ -140,7 +140,7 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 2b589225c4e59d70ca55aed5289904f73e093c2768ebaa3e185dbf96306709df  app/packages/app/e2e/browser/host-confirmation.spec.ts
 201363782c03d9805e76ef66443d21a7d50b0dd94576b7a46c191f46aa1c9c69  app/packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
-71fb1503d2a29889c7dfaec36d206dbd83ab476641ee56c3f0f4813467f15ad3  app/packages/app/e2e/browser/import-session-flow.spec.ts
+155bb4c08bf4a52bfdc7debbb942fd003bce1337a0f802e737c65bfcd035c29a  app/packages/app/e2e/browser/import-session-flow.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
 c78db22a9be00c04a06b782f57cac4d10a7712d757452ff31658e915457b5faf  app/packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts
 51730274657cf4096f7caa294636bab75cdfbcd2421b8692b86b3c87109cb9fe  app/packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts
