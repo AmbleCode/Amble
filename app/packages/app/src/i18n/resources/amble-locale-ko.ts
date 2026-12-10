@@ -4124,7 +4124,6 @@ export const koLocalePorted = {
           teal: "틸",
           plum: "플럼",
           rose: "로즈",
-          amber: "앰버",
         },
       },
       composerIndicator: {

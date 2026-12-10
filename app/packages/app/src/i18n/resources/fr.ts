@@ -3303,6 +3303,9 @@ export const fr: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Masqué : aucun badge dans la barre latérale.",
+          rowOff: "Les noms d'ordinateur sont désactivés dans la barre latérale.",
+          singleHost: "S'affiche dès qu'un second ordinateur est dans la barre latérale.",
         },
       },
       notFound: "Hôte introuvable",

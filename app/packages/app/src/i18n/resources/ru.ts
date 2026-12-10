@@ -3287,6 +3287,9 @@ export const ru: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Скрыто: значка в боковой панели нет.",
+          rowOff: "Метки компьютеров в боковой панели отключены.",
+          singleHost: "Появится, когда в боковой панели будет второй компьютер.",
         },
       },
       notFound: "Хост не найден",

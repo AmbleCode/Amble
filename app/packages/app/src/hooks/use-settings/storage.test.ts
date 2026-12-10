@@ -168,6 +168,17 @@ describe("loadAppSettingsFromStorage", () => {
     expect(result.theme).toBe("auto");
   });
 
+  it("opens the removed Amber theme as Dark", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ theme: "amber" }),
+      }),
+    });
+
+    const result = await loadAppSettingsFromStorage(deps);
+    expect(result.theme).toBe("dark");
+  });
+
   it.each(THEME_OPTIONS)("loads the persisted $name theme", async ({ name }) => {
     const deps = makeDeps({
       storage: createInMemoryKeyValueStorage({

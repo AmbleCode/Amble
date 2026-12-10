@@ -3951,7 +3951,6 @@ export const zhCNLocalePorted = {
           teal: "青绿",
           plum: "梅紫",
           rose: "玫瑰",
-          amber: "琥珀",
         },
       },
       composerIndicator: {

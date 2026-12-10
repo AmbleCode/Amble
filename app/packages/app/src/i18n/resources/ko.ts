@@ -3305,6 +3305,9 @@ export const ko: TranslationResources = {
         },
         preview: {
           workspaceName: "내-워크스페이스",
+          hidden: "숨김: 사이드바에 배지가 없어요.",
+          rowOff: "사이드바 행의 컴퓨터 라벨이 꺼져 있어요.",
+          singleHost: "사이드바에 두 번째 컴퓨터가 있으면 표시돼요.",
         },
       },
       notFound: "호스트를 찾을 수 없습니다",

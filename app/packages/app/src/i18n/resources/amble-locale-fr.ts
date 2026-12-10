@@ -3466,7 +3466,6 @@ export const frLocalePorted = {
           teal: "Sarcelle",
           plum: "Prune",
           rose: "Rose",
-          amber: "Ambre",
         },
       },
       composerIndicator: {

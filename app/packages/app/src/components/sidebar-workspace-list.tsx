@@ -2308,11 +2308,13 @@ export function SidebarWorkspaceList({
   const hosts = useHosts();
   const rowItems = useSidebarRowItems();
   // Host badge visibility is a lattice, not three competing switches: this gate is the global
-  // "off", `shouldShowSidebarHostLabels` is the automatic "there is only one host so it says
-  // nothing", and each host's own `badgeDisplay` decides name vs icon vs hidden. Turning the
-  // item off here removes the badge everywhere; leaving it on defers to the per-host setting.
+  // "off", and each host's own `badgeDisplay` decides name vs icon vs hidden. With only one
+  // computer in view an automatic badge says nothing, so `shouldShowSidebarHostLabels` limits the
+  // badges to computers whose badge the person chose. Turning the item off here removes the badge
+  // everywhere.
   const hostBadgeByServerId = useHostBadges({
-    enabled: rowItems.host && shouldShowSidebarHostLabels(projects),
+    enabled: rowItems.host,
+    chosenOnly: !shouldShowSidebarHostLabels(projects),
   });
   const serverIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
   const supportsMultiplicityByServerId = useHostFeatureMap(serverIds, "workspaceMultiplicity");

@@ -3195,6 +3195,9 @@ export const zhCN: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "已隐藏：侧边栏中不显示徽章。",
+          rowOff: "侧边栏行的电脑标签已关闭。",
+          singleHost: "侧边栏中有第二台电脑时显示。",
         },
       },
       notFound: "Host 未找到",

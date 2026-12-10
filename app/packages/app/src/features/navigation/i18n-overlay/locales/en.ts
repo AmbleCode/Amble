@@ -735,7 +735,6 @@ export const enDelta = {
           teal: "Teal",
           plum: "Plum",
           rose: "Rose",
-          amber: "Amber",
         },
       },
       composerIndicator: {

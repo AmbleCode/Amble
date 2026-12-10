@@ -3298,6 +3298,9 @@ export const es: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Oculta: no hay insignia en la barra lateral.",
+          rowOff: "Las etiquetas de computadora están desactivadas en la barra lateral.",
+          singleHost: "Aparece cuando la barra lateral tiene una segunda computadora.",
         },
       },
       notFound: "Hostno encontrado",

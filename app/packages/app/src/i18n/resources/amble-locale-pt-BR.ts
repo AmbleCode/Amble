@@ -2881,7 +2881,6 @@ export const ptBRLocalePorted = {
           teal: "Verde azulado",
           plum: "Ameixa",
           rose: "Rosa",
-          amber: "Âmbar",
         },
       },
       composerIndicator: {

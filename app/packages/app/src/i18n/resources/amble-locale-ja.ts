@@ -4128,7 +4128,6 @@ export const jaLocalePorted = {
           teal: "ティール",
           plum: "プラム",
           rose: "ローズ",
-          amber: "アンバー",
         },
       },
       composerIndicator: {

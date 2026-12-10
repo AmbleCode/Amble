@@ -276,7 +276,10 @@ const DEFAULT_STORED_APP_SETTINGS = {
 
 const StoredAppSettingsSchema = z
   .looseObject({
-    theme: ThemePreferenceSchema.catch(DEFAULT_THEME_PREFERENCE),
+    // Amber was removed on 2026-12-10: a saved or synced choice of it opens as Dark.
+    theme: z
+      .preprocess((value) => (value === "amber" ? "dark" : value), ThemePreferenceSchema)
+      .catch(DEFAULT_THEME_PREFERENCE),
     pluginThemeId: z.string().nullable().catch(null),
     language: z
       .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])

@@ -3280,6 +3280,9 @@ export const ptBR: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Oculto: sem selo na barra lateral.",
+          rowOff: "Os rótulos de computador estão desativados na barra lateral.",
+          singleHost: "Aparece quando a barra lateral tiver um segundo computador.",
         },
       },
       notFound: "Host não encontrado",

@@ -3382,6 +3382,9 @@ export const en = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Hidden: no badge in the sidebar.",
+          rowOff: "Computer labels are off for sidebar rows.",
+          singleHost: "Shows once the sidebar has a second computer.",
         },
       },
       notFound: "Host not found",

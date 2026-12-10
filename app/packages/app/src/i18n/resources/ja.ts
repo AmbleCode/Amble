@@ -3261,6 +3261,9 @@ export const ja: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "非表示：サイドバーにバッジは出ません。",
+          rowOff: "サイドバーの行でコンピューター名の表示がオフです。",
+          singleHost: "サイドバーに2台目のコンピューターがあると表示されます。",
         },
       },
       notFound: "ホストが見つかりません",

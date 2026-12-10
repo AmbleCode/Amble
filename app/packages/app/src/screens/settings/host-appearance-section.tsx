@@ -35,7 +35,8 @@ import {
 import { HostIconGlyph } from "@/hosts/host-icon-glyph";
 import { useLocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
 import { useHostRename } from "@/features/host-presence/hosts";
-import { useHostMutations } from "@/runtime/host-runtime";
+import { useHostMutations, useHosts } from "@/runtime/host-runtime";
+import { useSidebarMetaPreferences } from "@/components/sidebar/display-preferences/model";
 import { useSessionStore } from "@/stores/session-store";
 import { identityColor } from "@/styles/identity-colors";
 import { settingsStyles } from "@/styles/settings";
@@ -337,6 +338,8 @@ function BadgePreview({
   badgeDisplay: HostBadgeDisplay;
 }) {
   const { t } = useTranslation();
+  const { rowItems } = useSidebarMetaPreferences();
+  const hostCount = useHosts().length;
   const hostBadge = useMemo(
     () =>
       badgeDisplay === "hidden"
@@ -350,6 +353,13 @@ function BadgePreview({
           },
     [badgeDisplay, host, resolvedIcon],
   );
+  // Why the sidebar may not match the choice above, in a few words.
+  let note: string | null = null;
+  if (!rowItems.host) note = t("settings.host.appearance.preview.rowOff");
+  else if (badgeDisplay === "hidden") note = t("settings.host.appearance.preview.hidden");
+  else if (!host.appearance.badgeDisplay && hostCount < 2) {
+    note = t("settings.host.appearance.preview.singleHost");
+  }
   // The real sidebar row, so the preview can't drift from what the setting actually does.
   return (
     <View style={styles.preview} testID="host-appearance-preview">
@@ -365,6 +375,11 @@ function BadgePreview({
         prHint={null}
         serviceSummary={null}
       />
+      {note ? (
+        <Text style={settingsStyles.rowHint} testID="host-appearance-preview-note">
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }

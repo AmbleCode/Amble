@@ -2864,7 +2864,6 @@ export const esLocalePorted = {
           teal: "Verde azulado",
           plum: "Ciruela",
           rose: "Rosa",
-          amber: "Ámbar",
         },
       },
       composerIndicator: {

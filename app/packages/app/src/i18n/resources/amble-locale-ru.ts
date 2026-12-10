@@ -4188,7 +4188,6 @@ export const ruLocalePorted = {
           teal: "Бирюзовая",
           plum: "Сливовая",
           rose: "Розовая",
-          amber: "Янтарная",
         },
       },
       composerIndicator: {

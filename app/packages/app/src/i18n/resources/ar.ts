@@ -3267,6 +3267,9 @@ export const ar: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "مخفية: لا توجد شارة في الشريط الجانبي.",
+          rowOff: "تسميات الكمبيوتر متوقفة في صفوف الشريط الجانبي.",
+          singleHost: "تظهر عند وجود كمبيوتر ثانٍ في الشريط الجانبي.",
         },
       },
       notFound: "لم يتم العثور على Host",

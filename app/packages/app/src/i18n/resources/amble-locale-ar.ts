@@ -4093,7 +4093,6 @@ export const arLocalePorted = {
           teal: "أزرق مخضر",
           plum: "برقوقي",
           rose: "وردي",
-          amber: "كهرماني",
         },
       },
       composerIndicator: {
