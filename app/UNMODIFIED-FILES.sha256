@@ -222,7 +222,6 @@ fadc3300ac5d66635dcd4c3370f7eeae23a2430bd69f751a49a39feee358484d  app/packages/a
 6a6bca012a8a99c27388541440b21700249d669927a72fe08aede03cc3d2afd7  app/packages/app/e2e/browser/terminal-protocol-query.spec.ts
 249cf0afc6ce71bef1348aac42617b405c30222650158161d5f66db17778e797  app/packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts
 fcf8d425d3d142c4c986a0abdb3baa5f3a4a58ff7d9cc8675ddc373f3d717f5e  app/packages/app/e2e/browser/terminal-stuck-size.spec.ts
-2704f75c064ed02521a9f2699a424b194d138fb8a99aa21197cc781e63b63a9f  app/packages/app/e2e/browser/terminal-tab-close-after-rename.spec.ts
 eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/app/e2e/browser/terminal-tab-title-loading.spec.ts
 8a31276c7581a4f30192b3c70a5631feb7427c7cf2433e2ca91ed3359d8f5884  app/packages/app/e2e/browser/tool-call-overview-sheet.spec.ts
 69eb4b370273244b5603bc86b9a29de937cce910a9173027f9c8809bbe2baa71  app/packages/app/e2e/browser/tool-call-shimmer.spec.ts
@@ -253,7 +252,7 @@ cd0776791a4539c2e1dbd789a7d8c78336775c53819e2090171f7735b8d12cde  app/packages/a
 9ec2a20a9d21e40d8834634af5c464222832359d573b3671efe07f3291e53505  app/packages/app/e2e/browser/workspace-switcher.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
 8438fd0e69dd5a13a513c0c33dd6b3d6cdba201faee81d715f5eceb5538c03f4  app/packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts
-213d7817c0c8c265cdc06b97dbd4c6e4b6a437ead2fa159963160bf8d6e6495b  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
+f4e43580938d4138497830b8cd5755f249cfa027515dedd697022ee4060d0557  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
 9b68b6d30f121d7cadc74788cfa682b475716bd58e9a8b3a1bbe1703030119f7  app/packages/app/e2e/browser/worktree-archive.spec.ts
 d2745da74209c35a92dad851ba7572988b9bcf6038c6a6b2000ce4aa81db3628  app/packages/app/e2e/browser/worktree-codex-restore.real.spec.ts
