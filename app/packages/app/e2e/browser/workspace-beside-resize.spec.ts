@@ -172,7 +172,9 @@ test("dragging a sidebar workspace onto the deck edge opens it beside", async ({
   await expect(
     page.getByTestId(`workspace-pair-heading-${serverId}:${secondary.workspaceId}`),
   ).toBeVisible();
-  await expect(page.getByTestId(`workspace-pair-heading-${serverId}:${primary.workspaceId}`)).toBeVisible();
+  await expect(
+    page.getByTestId(`workspace-pair-heading-${serverId}:${primary.workspaceId}`),
+  ).toBeVisible();
   const second = page.getByTestId(`workspace-deck-entry-${serverId}:${secondary.workspaceId}`);
   expect((await bounds(second)).x).toBeGreaterThan((await bounds(first)).x);
 });

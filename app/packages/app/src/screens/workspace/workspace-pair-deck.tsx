@@ -17,7 +17,10 @@ import {
 } from "./workspace-deck-retention";
 import { WorkspacePairDeckEntry } from "./workspace-pair-deck-entry";
 import { canDragWorkspaceBeside } from "./workspace-pair-drag-source";
-import { attachWorkspacePairDropZone, type WorkspacePairDropSide } from "./workspace-pair-drop-zone";
+import {
+  attachWorkspacePairDropZone,
+  type WorkspacePairDropSide,
+} from "./workspace-pair-drop-zone";
 import {
   WORKSPACE_PAIR_MIN_WIDTH,
   WorkspacePairDivider,
@@ -82,23 +85,10 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
   const retainedSecondary = isNative || !secondaryAvailable ? null : secondary;
   const pairResize = useWorkspacePairResize(deckWidth, Boolean(visibleSecondary));
 
-  // Dropping a sidebar row on either edge of the deck opens that workspace beside.
-  const deckRef = useRef<View>(null);
-  const [dragSide, setDragSide] = useState<WorkspacePairDropSide | null>(null);
-  const dropEnabled =
-    !isNative && !isCompact && deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2 && Boolean(activeSelection);
-  useEffect(() => {
-    if (!dropEnabled || !activeSelection) return;
-    const element = deckRef.current as unknown as HTMLElement | null;
-    if (!element) return;
-    return attachWorkspacePairDropZone(element, {
-      primary: activeSelection,
-      exists: (selection) =>
-        selectWorkspaceExists(useSessionStore.getState(), selection.serverId, selection.workspaceId),
-      hover: setDragSide,
-      drop: (selection, side) => useWorkspacePairStore.getState().openBeside(selection, side),
-    });
-  }, [activeSelection, dropEnabled]);
+  const { deckRef, dragSide } = useWorkspacePairDropTarget(
+    activeSelection,
+    !isNative && !isCompact && deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2,
+  );
   const paired = Boolean(visibleSecondary);
 
   const rank = (selection: ActiveWorkspaceSelection) => {
@@ -157,6 +147,32 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
   );
 
   return { deckRef, onLayout, paired, retainedSecondary, orderEntries, renderEntry, overlay };
+}
+
+/** Dropping a sidebar row on either edge of the deck opens that workspace beside. */
+function useWorkspacePairDropTarget(
+  activeSelection: ActiveWorkspaceSelection | null,
+  fits: boolean,
+) {
+  const deckRef = useRef<View>(null);
+  const [dragSide, setDragSide] = useState<WorkspacePairDropSide | null>(null);
+  useEffect(() => {
+    if (!fits || !activeSelection) return;
+    const element = deckRef.current as unknown as HTMLElement | null;
+    if (!element) return;
+    return attachWorkspacePairDropZone(element, {
+      primary: activeSelection,
+      exists: (selection) =>
+        selectWorkspaceExists(
+          useSessionStore.getState(),
+          selection.serverId,
+          selection.workspaceId,
+        ),
+      hover: setDragSide,
+      drop: (selection, side) => useWorkspacePairStore.getState().openBeside(selection, side),
+    });
+  }, [activeSelection, fits]);
+  return { deckRef, dragSide };
 }
 
 /**
