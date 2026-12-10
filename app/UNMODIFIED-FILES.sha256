@@ -4543,7 +4543,8 @@ cee13d786623a53902b5339cd87dd567a58ec4352aa60e9d481e2605a5fe459e  app/packages/s
 db68377c0e0946c7b2aca6c80d637ffe3d362ee562b4d9b2337fd664a114ed7a  app/packages/server/src/server/agent/providers/claude/task-state.ts
 81e9fe4cd5c9784b6b0272c229161ff414f2d739d08c2c3cc14fa2ca3bf8cea7  app/packages/server/src/server/agent/providers/claude/test-fixtures/import-session-native-titles.jsonl
 66fd375df53f6d087cdbc7080e504b3800168ce492592bb559ed2fe1beea100e  app/packages/server/src/server/agent/providers/claude/test-rewind-claude-sdk.ts
-6c5b62d76c118d9fc44d063670f7876807c3865cd9fa9fbb1c4a30852a823222  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts
+351a580a339abc8228bb31929875e7278a6d766e834a943f55b4afb2ea3d7207  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.test.ts
+634ea8ae0c93a538ff160b67973531126537dabc86320f257e576887004db838  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts
 ee257000ef23b741512f2c0093dbb49d0b515020aa7d2e90ff29e6b590cd19af  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts
 6e7402b9ee241cb665f8e71c13feae1254833a409d223a1cc2614668d649fa06  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.ts
 3b25191659f56b7edc3a3c1e1a273207ed53cf03b423446e2f147e3b97487d71  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
