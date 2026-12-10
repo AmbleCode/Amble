@@ -34,6 +34,8 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
@@ -47,6 +49,8 @@ export const enDelta = {
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
+  connectionUsage: connectionUsageResources.en,
+  modelCatalogue: modelCatalogueResources.en,
   reactions: messageReactionsResources.en,
   computerControl: computerControlResources.en,
   appBadge: appBadgeResources.en,

@@ -292,7 +292,6 @@ a2d43fabcfa49a3b48a74fc1bc8ae02dd84a07ead4f96a3263ab086a65644e28  app/packages/a
 dde7d3d09597720678a4dda1447a6ec41e5e718d99f284dc07bd32ae000ff6e8  app/packages/app/e2e/browser/workspace-setup-runtime.spec.ts
 80c19fafb27bb78e37675363c6501d739dfed095d53f4f282871ef0cd6aa02a2  app/packages/app/e2e/browser/workspace-setup-streaming.spec.ts
 db67a327379e3f56126f59acea003412861bb94439ff2f1ccce90b84f462e10b  app/packages/app/e2e/browser/workspace-split-header.spec.ts
-db49b9326dc3783b2c82d8d23eda3629e683b2ffab3992ef3fbc4f162379ddc6  app/packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
 213d7817c0c8c265cdc06b97dbd4c6e4b6a437ead2fa159963160bf8d6e6495b  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
@@ -2302,7 +2301,6 @@ bd5ebc3be89a2c26c295b75f9f1ae49bb8ec07d1a50c54bc6bc19e941160016e  app/packages/a
 3c08591b911e92e2bd5b81e2521aa90740bdcdf6c5cf50a4bf0d69131dcbcc72  app/packages/app/src/runtime/websocket-test-global-setup.ts
 9f96e9c13c31b686bc8e421b4037e7c0ff600dec23d8a216f1f93e5aaed734d4  app/packages/app/src/runtime/websocket-transport.browser.test.ts
 db92fbff3dd20b7f063ac504aba4b459ad46bfbca0c5ae99c7d581e076746b45  app/packages/app/src/schedules/aggregated-schedules.test.ts
-fd047f5d4ac522f5e67ccc0dc551e77e62a6516e941c76e43b4febb3e7ed967f  app/packages/app/src/schedules/schedule-cadence-options.test.ts
 f09ea27aea477d81ef6c0484bc33336f7e00846a7c9bc1b5de8beeae87c967c8  app/packages/app/src/schedules/schedule-derivation.test.ts
 45d256ade6d51011be9778e7b0d3cbe0079b7fc33933007629ff458fc70d4462  app/packages/app/src/schedules/schedule-derivation.ts
 42acdab0e747a9a2bb6a6feb54f209c73303a7a3ee434ad6ba045d32f1efb66c  app/packages/app/src/schedules/schedule-project-targets.test.ts

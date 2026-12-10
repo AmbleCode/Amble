@@ -18,14 +18,17 @@ import {
 import {
   backupContext,
   backupEntries,
+  backupScopeIds,
   buildBackups,
   buildProviderCatalog,
   earlierChats,
   modelStatus,
   panelCapabilities,
   panelRows,
+  scopedBackupRows,
   type Translate,
 } from "./data";
+import { LYRE_ROUTING_BACKUPS_LABEL } from "@getpaseo/protocol/amble-routing";
 import type { BotPanelSources } from "./use-bot-panel-sources";
 
 /**
@@ -217,6 +220,28 @@ export function usePanelSections(props: BotPanelContainerProps) {
   const { sources, dot, data, chat, actions, hostLabel, titleFor } = props;
   const { routing, agent } = sources;
   const labels = agent?.labels;
+  const agentId = agent?.id;
+  const canEditScope = Boolean(agentId && sources.client?.updateAgent);
+  const scopeIds = useMemo(() => backupScopeIds(labels), [labels]);
+  const saveScope = useCallback(
+    (ids: string[] | null) => {
+      if (!sources.client?.updateAgent || !agentId) return;
+      void sources.client
+        .updateAgent(agentId, {
+          labels: { [LYRE_ROUTING_BACKUPS_LABEL]: ids ? JSON.stringify(ids) : "" },
+        })
+        .catch(() => undefined);
+    },
+    [sources.client, agentId],
+  );
+  const toggleScope = useCallback(() => {
+    if (scopeIds.length > 0) {
+      saveScope(null);
+      return;
+    }
+    const ids = routing.rows.filter((row) => row.enabled !== false).map((row) => row.entry.id);
+    if (ids.length > 0) saveScope(ids);
+  }, [routing.rows, saveScope, scopeIds]);
   const backups = useMemo(() => {
     const context = backupContext(labels);
     return buildBackups({
@@ -224,14 +249,41 @@ export function usePanelSections(props: BotPanelContainerProps) {
       routingOptIn: routing.optIn,
       context,
       load: routing.load,
-      entries: backupEntries(routing.rows, context, t),
+      entries: backupEntries(scopedBackupRows(routing.rows, labels), context, t),
       saveError: routing.saveError,
+      ownScope: scopeIds.length > 0,
+      onToggleScope: canEditScope ? toggleScope : undefined,
       t,
     });
-  }, [routing, labels, t]);
+  }, [routing, labels, t, scopeIds, canEditScope, toggleScope]);
   const moveBackup = useCallback(
-    (id: string, direction: "up" | "down") => routing.move(id, direction === "up" ? -1 : 1),
-    [routing],
+    (id: string, direction: "up" | "down") => {
+      if (scopeIds.length === 0) {
+        routing.move(id, direction === "up" ? -1 : 1);
+        return;
+      }
+      const next = [...scopeIds];
+      const index = next.indexOf(id);
+      const target = index + (direction === "up" ? -1 : 1);
+      if (index < 0 || target < 0 || target >= next.length) return;
+      const current = next[index];
+      const other = next[target];
+      if (!current || !other) return;
+      next[index] = other;
+      next[target] = current;
+      saveScope(next);
+    },
+    [routing, scopeIds, saveScope],
+  );
+  const toggleBackup = useCallback(
+    (id: string, enabled: boolean) => {
+      if (scopeIds.length === 0) {
+        routing.setEnabled(id, enabled);
+        return;
+      }
+      saveScope(enabled ? [...scopeIds, id] : scopeIds.filter((value) => value !== id));
+    },
+    [routing, scopeIds, saveScope],
   );
   const { taskSources, policy, chats } = data;
   const rows = useMemo(
@@ -277,6 +329,7 @@ export function usePanelSections(props: BotPanelContainerProps) {
   return {
     backups,
     moveBackup,
+    toggleBackup,
     rows,
     capabilities,
     earlier,
@@ -328,7 +381,7 @@ export function BotPanelContainer(props: BotPanelContainerProps) {
       onSelectModel={selector.onSelectModel}
       onConnectProvider={actions.openConnections}
       backups={sections.backups}
-      onToggleBackupEntry={sources.routing.setEnabled}
+      onToggleBackupEntry={sections.toggleBackup}
       onMoveBackupEntry={sections.moveBackup}
       rows={sections.rows}
       capabilities={sections.capabilities}

@@ -28,6 +28,7 @@ import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { resolveProviderLabel } from "@/utils/provider-definitions";
 import {
   View,
+  Pressable,
   Text,
   StyleSheet as RNStyleSheet,
   type PressableStateCallbackType,
@@ -76,6 +77,7 @@ import {
   ClipboardPaste,
   Paperclip,
   History,
+  Timer,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { FOOTER_HEIGHT } from "@/constants/layout";
@@ -86,6 +88,8 @@ import {
 } from "@/composer/agent-controls";
 import { UsageComposerPill } from "@/usage/composer-pill";
 import { ContextControls } from "@/features/retrieval/context-controls";
+import { useComposerSendLater } from "@/features/queueing/send-later/composer";
+import { parseLaterCommand } from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
@@ -1523,6 +1527,11 @@ function ComposerContentImpl({
   const { finePointer: hasFinePointer } = usePointerCapabilities();
   const isDesktopLayout = resolveIsDesktopWebBreakpoint(isCompactLayout);
   const messagePlaceholder = resolveMessagePlaceholder(inputMode, isDesktopLayout, t, placeholder);
+  const hasText = useSyncExternalStore(
+    textSource.subscribe,
+    () => textSource.getSnapshot().trim().length > 0,
+    () => textSource.getSnapshot().trim().length > 0,
+  );
   const { commands: providerCommands } = useAgentCommandsQuery({
     serverId,
     agentId,
@@ -1649,9 +1658,21 @@ function ComposerContentImpl({
   );
 
   const getTaskText = useCallback(
-    () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
+    () => messageInputRef.current?.getInputSnapshot().text ?? textSource.getSnapshot(),
     [textSource],
   );
+  // "Send later" keeps the draft as the message; the sheet only chooses when.
+  const sendLater = useComposerSendLater({
+    client,
+    agentId,
+    provider: liveAgentProvider ?? null,
+    getText: getTaskText,
+    clearDraft: () => {
+      clearDraft("sent");
+      replaceUserInput("");
+    },
+    notify: (message) => toast.show(message),
+  });
   // The Orchestrate sheet's "On this computer" mode submits through this composer's
   // send path. The ref carries the send implementation declared later.
   const submitOrchestrationRef = useRef<((run: OrchestrateLocalRun) => void) | null>(null);
@@ -2315,6 +2336,32 @@ function ComposerContentImpl({
     (payload: MessagePayload) => {
       if (isSubmitDisabledByOwner) return;
       const outgoingAttachments = buildOutgoingAttachments(attachments);
+      // `/later <2h|9:30 pm|reset> <message>` queues this draft instead of sending it. A bare
+      // `/later` says how to use it rather than reaching the agent as text.
+      const later = parseLaterCommand(payload.text, Date.now());
+      if (later) {
+        if (!hasAgent) {
+          setSendError("Open a chat before scheduling a message.");
+          return;
+        }
+        if (outgoingAttachments.length > 0) {
+          setSendError("Send later takes text only. Remove the attachments to schedule it.");
+          return;
+        }
+        setSendError(null);
+        void sendLater
+          .submit(later.when, later.message)
+          .catch((cause: unknown) =>
+            setSendError(cause instanceof Error ? cause.message : String(cause)),
+          );
+        return;
+      }
+      if (/^\/later\b/i.test(payload.text.trim())) {
+        setSendError(
+          "Use /later 2h, /later 9:30 pm, /later 2026-12-10 or /later reset, then the message.",
+        );
+        return;
+      }
       const clientSlashCommand = resolveClientSlashCommand({
         text: payload.text,
         hasAttachments: outgoingAttachments.length > 0,
@@ -2363,10 +2410,12 @@ function ComposerContentImpl({
       attachments,
       blurOnSubmit,
       buildOutgoingAttachments,
+      hasAgent,
       runClientSlashCommand,
       pluginClientSlashCommands,
       runPluginClientSlashCommand,
       isNativeControl,
+      sendLater,
       sendMessageWithContent,
       sharedEditEntry,
     ],
@@ -2818,6 +2867,17 @@ function ComposerContentImpl({
     () =>
       hasAgent ? (
         <View style={styles.contextWindowMeterSlot}>
+          {hasText && !readOnly ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("sendLater.open")}
+              testID="composer-send-later"
+              onPress={sendLater.open}
+              style={styles.sendLaterButton}
+            >
+              <ThemedTimer size={ICON_SIZE.sm} uniProps={iconForegroundMutedMapping} />
+            </Pressable>
+          ) : null}
           {mode.showAgentControls && !readOnly ? (
             <SendBehaviorSelector
               value={activeSendBehavior}
@@ -2833,6 +2893,8 @@ function ComposerContentImpl({
       ) : null,
     [
       hasAgent,
+      hasText,
+      sendLater.open,
       serverId,
       agentId,
       usageContext,
@@ -2841,6 +2903,7 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
+      t,
     ],
   );
 
@@ -3346,6 +3409,7 @@ function ComposerContentImpl({
       >
         {taskModes.orchestrationSheet &&
           cloneElement(taskModes.orchestrationSheet, { attachmentContent: attachmentTray })}
+        {sendLater.sheet}
         <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
         {/* Input area */}
         <View
@@ -3558,6 +3622,12 @@ const styles = StyleSheet.create((theme: Theme) => ({
     alignItems: "center",
     gap: TOOLBAR_CONTROL_GAP,
   },
+  sendLaterButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: theme.spacing[1],
+    borderRadius: theme.borderRadius.base,
+  },
   contextWindowMeterRing: {
     ...toolbarSlot(),
     alignItems: "center",
@@ -3667,6 +3737,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
 
 const ThemedAttachmentSpinner = withUnistyles(LoadingSpinner);
 const ThemedArrowRightLeft = withUnistyles(ArrowRightLeft);
+const ThemedTimer = withUnistyles(Timer);
 const ThemedGitPullRequest = withUnistyles(GitPullRequest);
 const ThemedCircleDot = withUnistyles(CircleDot);
 const ThemedAudioLines = withUnistyles(AudioLines);

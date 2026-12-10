@@ -357,6 +357,20 @@ export const PASEO_TOOL_CATALOG = {
     detail: { promptField: "prompt", inputOrder: AUTOMATION_FIELDS },
   },
   list_schedules: { label: "List schedules", completedLabel: "Listed schedules" },
+  schedule_message: {
+    label: "Schedule message",
+    completedLabel: "Scheduled message",
+    context: field("at", "delay", "reset"),
+    detail: { promptField: "message", inputOrder: ["message", "at", "delay", "reset"] },
+  },
+  list_scheduled_messages: {
+    label: "List scheduled messages",
+    completedLabel: "Listed scheduled messages",
+  },
+  get_usage_status: {
+    label: "Check usage",
+    completedLabel: "Checked usage",
+  },
   inspect_schedule: {
     label: "Inspect schedule",
     completedLabel: "Inspected schedule",

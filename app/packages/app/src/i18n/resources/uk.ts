@@ -19,6 +19,8 @@ import { watchCompanionResources } from "./watch-companion";
 import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
+import { connectionUsageResources } from "./connection-usage";
+import { modelCatalogueResources } from "./model-catalogue";
 import { messageReactionsResources } from "./message-reactions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
@@ -115,6 +117,8 @@ const ukBase = {
   ambleCloud: ambleCloudResources["uk"],
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
+  connectionUsage: connectionUsageResources.uk,
+  modelCatalogue: modelCatalogueResources.uk,
   reactions: messageReactionsResources.uk,
   computerControl: computerControlResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
@@ -1087,6 +1091,7 @@ const ukBase = {
     clientCommands: {
       archiveAgent: "Архівувати поточного агента",
       freshDraft: "Архівувати цього агента й почати нову чернетку",
+      sendLater: "Надіслати це повідомлення у вибраний час або коли повернеться ліміт",
       orchestration:
         "Виконати одне завдання за допомогою моделей цього комп’ютера та інших ваших пристроїв",
       togglePet: "Показати або сховати плаваючого улюбленця",
@@ -1205,6 +1210,25 @@ const ukBase = {
     contentSearchLimited: "{{host}}: Досягнуто межі пошуку повідомлень. Спробуйте вужчий запит.",
     matchUser: "Повідомлення користувача",
     matchAssistant: "Відповідь асистента",
+  },
+  waiting: {
+    title: "Очікування",
+    subtitle: "Чати, що очікують часу або повернення ліміту",
+    connecting: "Підключення до ваших комп'ютерів",
+    emptyTitle: "Нічого не очікує",
+    emptyDescription: "Тут з'являються чати, що очікують часу або повернення ліміту.",
+    loadFailed: "Не вдалося завантажити чати в очікуванні",
+  },
+  sendLater: {
+    title: "Надіслати пізніше",
+    cancel: "Скасувати",
+    submit: "Запланувати",
+    scheduling: "Планування...",
+    whenLabel: "Коли",
+    whenHint: "Затримка (2h, 45m), час (9:30 pm), дата (2026-12-10) або reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 або reset",
+    whenInvalid: "Використовуйте 2h, 9:30 pm, 2026-12-10 або reset.",
+    open: "Надіслати пізніше",
   },
   agentList: {
     fallbackTitle: "Нова сесія",
@@ -2414,6 +2438,7 @@ const ukBase = {
       sessions: "Історія",
       search: "Пошук",
       schedules: "Розклади",
+      waiting: "Очікування",
       activity: "Активність",
       sharedApps: "Спільні застосунки",
       yourProjects: "Ваші проєкти",

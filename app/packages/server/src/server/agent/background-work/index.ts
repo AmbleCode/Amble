@@ -19,7 +19,7 @@ export interface AgentBackgroundWorkItem extends AgentBackgroundWorkInput, Heart
 
 export interface DaemonBackgroundWorkKey {
   agentId: string;
-  namespace: "heartbeat" | "change-request-watch";
+  namespace: "heartbeat" | "change-request-watch" | "usage-hold";
   id: string;
 }
 

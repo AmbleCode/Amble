@@ -52,6 +52,7 @@ import {
 } from "./idle-runtime/index.js";
 import {
   isRoutingSwitchableFailure,
+  parseLimitInfo,
   stripRoutingLabels,
   type AmbleRoutingCoordinator,
   type RoutingConnection,
@@ -59,7 +60,9 @@ import {
   type RoutingStart,
 } from "../../features/routing/amble-routing/index.js";
 import type { AutoRestartPort } from "../../features/routing/auto-restart/index.js";
+import { UsageResetResolver } from "../../features/providers/usage-resets/index.js";
 import { classifyProviderAccountFailure } from "./providers/account-switching/index.js";
+import { readThrownLimitSignal } from "./providers/account-switching/limit-signal.js";
 import { ProviderKeyHealth } from "./providers/account-switching/key-health.js";
 import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
 import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
@@ -209,6 +212,7 @@ import {
   type ProviderSwitchTimelineItem,
   RewindAppliedError,
   RewindNotAppliedError,
+  type ProviderLimitSignal,
 } from "./agent-sdk-types.js";
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
 import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
@@ -811,6 +815,11 @@ export interface AgentManagerOptions {
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
   /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
+  /**
+   * When a connection has usage again. Fed with the usage each agent's provider reports while
+   * working; absent, a resolver without the usage registry is used.
+   */
+  usageResets?: UsageResetResolver;
   /** Credential pool bridge (ADR-0208): pooled logins refresh on a 401 and persist benches. */
   credentialPoolBridge?: import("../../features/providers/credential-pool/index.js").PoolConnectionBridge;
   /** Host-owned side-question and Goal judge ports. Absent leaves side questions unavailable. */
@@ -1607,6 +1616,7 @@ export class AgentManager {
   private readonly providerKeyHealth = new ProviderKeyHealth();
   private ambleRouting: AmbleRoutingCoordinator | undefined;
   private autoRestart: AutoRestartPort | undefined;
+  private usageResets = new UsageResetResolver();
   private credentialPoolBridge: AgentManagerOptions["credentialPoolBridge"];
   private readonly accountContinuations = new Map<string, AccountContinuation>();
   readonly agentAssists: AgentAssists;
@@ -1895,6 +1905,7 @@ export class AgentManager {
   private configureHostIntegrations(options: AgentManagerOptions): void {
     this.runEvidenceAdmission = options.runEvidenceAdmission ?? null;
     this.ambleRouting = options.ambleRouting;
+    if (options.usageResets) this.usageResets = options.usageResets;
     this.credentialPoolBridge = options.credentialPoolBridge;
   }
 
@@ -4895,6 +4906,23 @@ export class AgentManager {
     return this.accountSwitch.resolveRoutingStart(strategy);
   }
 
+  /**
+   * When the connection an agent is on has usage again: the failure's own time, else the live
+   * usage window its provider last reported, else the usage registry's cached report. Null when
+   * none is known. Read-only; no provider is contacted.
+   */
+  async resolveUsageReset(agentId: string, message: string): Promise<number | null> {
+    const agent = this.agents.get(agentId);
+    if (!agent) return null;
+    const hint = parseLimitInfo({ message, now: Date.now() }).resetsAt;
+    const resolved = await this.usageResets.resolve({
+      connectionId: agent.provider,
+      agentId,
+      failure: { message, ...(hint !== undefined ? { resetsAt: hint } : {}) },
+    });
+    return resolved?.resetsAt ?? null;
+  }
+
   /** Composed after the schedule service, which holds the pending continuations. */
   setAutoRestart(autoRestart: AutoRestartPort): void {
     this.autoRestart = autoRestart;
@@ -4904,13 +4932,18 @@ export class AgentManager {
     return this.accountSwitch.describeRoutingConnection(providerId);
   }
 
-  private shouldFailoverDirectKey(agent: ActiveManagedAgent, error: string): boolean {
+  private shouldFailoverDirectKey(
+    agent: ActiveManagedAgent,
+    error: string,
+    limit?: ProviderLimitSignal,
+  ): boolean {
     // A chat uses Amble Routing or Automatic, never both.
-    if (this.ambleRouting?.chats.has(agent.id) === true) return isRoutingSwitchableFailure(error);
+    if (this.ambleRouting?.chats.has(agent.id) === true)
+      return isRoutingSwitchableFailure(error) || limit !== undefined;
     return (
       agent.labels["lyre.keys.autoFailover"] === "true" &&
       Boolean(providerSwitchingSource(this.providerDefinitions.get(agent.provider))) &&
-      classifyProviderAccountFailure(error) !== null
+      classifyProviderAccountFailure(error, limit) !== null
     );
   }
 
@@ -4919,8 +4952,16 @@ export class AgentManager {
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
+    limit?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null> {
-    return this.accountSwitch.failoverAfterTurnFailure(agent, failure, continuation, options);
+    return this.accountSwitch.failoverAfterTurnFailure(
+      agent,
+      failure,
+      continuation,
+      options,
+      false,
+      limit,
+    );
   }
 
   private accountSwitchHost(): AccountSwitchHost {
@@ -4939,6 +4980,9 @@ export class AgentManager {
       },
       get autoRestart() {
         return manager.autoRestart;
+      },
+      get usageResets() {
+        return manager.usageResets;
       },
       get credentialPoolBridge() {
         return manager.credentialPoolBridge;
@@ -4981,8 +5025,8 @@ export class AgentManager {
       assertAcceptingAgentRegistrations: () => manager.assertAcceptingAgentRegistrations(),
       dispatchStream: (agentId, event, metadata) =>
         manager.dispatchStream(agentId, event, metadata),
-      failoverAfterTurnFailure: (agent, failure, continuation, options) =>
-        manager.failoverAfterTurnFailure(agent, failure, continuation, options),
+      failoverAfterTurnFailure: (agent, failure, continuation, options, limit) =>
+        manager.failoverAfterTurnFailure(agent, failure, continuation, options, limit),
       getAgent: (id) => manager.getAgent(id),
       getProviderAvailability: (provider) => manager.getProviderAvailability(provider),
       getTimelineRows: (id) => manager.getTimelineRows(id),
@@ -4997,7 +5041,8 @@ export class AgentManager {
       requireSessionAgent: (id) => manager.requireSessionAgent(id),
       runLifecycleMutation: (agentId, mutation) => manager.runLifecycleMutation(agentId, mutation),
       setLabels: (agentId, labels) => manager.setLabels(agentId, labels),
-      shouldFailoverDirectKey: (agent, error) => manager.shouldFailoverDirectKey(agent, error),
+      shouldFailoverDirectKey: (agent, error, limit) =>
+        manager.shouldFailoverDirectKey(agent, error, limit),
       streamAgent: (agentId, prompt, options, promptStart) =>
         manager.streamAgent(agentId, prompt, options, promptStart),
       streamAgentTurn: (agentId, prompt, options, continuation, promptStart) =>
@@ -6255,6 +6300,22 @@ export class AgentManager {
     });
   }
 
+  /**
+   * One host-written notification for a chat, with no change to its unread or attention state.
+   * It goes through the same presence plan, user preferences and workspace mutes as every other
+   * attention event: `error` for something the person should look at, `finished` for news.
+   * The text is fixed by the host and never carries message content.
+   */
+  announceAttention(
+    agentId: string,
+    reason: "finished" | "error",
+    notice: { title: string; body: string },
+  ): void {
+    const agent = this.agents.get(agentId);
+    if (!agent) return;
+    this.broadcastAgentAttention(agent, reason, undefined, notice);
+  }
+
   /** Clears the browser-help attention only: a real pending permission keeps its own attention. */
   async clearBotBrowserHelpAttention(agentId: string): Promise<void> {
     const agent = this.agents.get(agentId);
@@ -7047,7 +7108,11 @@ export class AgentManager {
       agent.pendingReplacement = false;
       const errorMsg = error instanceof Error ? error.message : "Failed to start turn";
       if (attempt.providerTurnAttempted)
-        this.accountSwitch.rememberAccountStartFailure(params, errorMsg);
+        this.accountSwitch.rememberAccountStartFailure(
+          params,
+          errorMsg,
+          readThrownLimitSignal(error),
+        );
       this.runs.settleForegroundStart(pendingRun, { status: "failed", error: errorMsg });
       try {
         // A terminal rejection belongs after the submitted prompt even though no provider turn exists.
@@ -7705,7 +7770,7 @@ export class AgentManager {
   ): void {
     if (event.type === "turn_failed") {
       const failure = turnFailureText(event);
-      if (this.shouldFailoverDirectKey(agent, failure)) {
+      if (this.accountSwitch.handlesTurnFailure(agent, failure)) {
         accountContinuation.failure = failure;
       }
     } else if (event.type === "turn_completed" && this.accountSwitch.isRouted(agent.id)) {
@@ -10334,6 +10399,7 @@ export class AgentManager {
       return;
     }
     if (event.type === "usage_observed") {
+      this.usageResets.observe(agent.provider, event.windows);
       for (const listener of this.usageListeners) listener(agent.id, event);
       return;
     }

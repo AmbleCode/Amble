@@ -1,4 +1,5 @@
 import {
+  LYRE_ROUTING_BACKUPS_LABEL,
   LYRE_ROUTING_ENABLED_LABEL,
   type AmbleRoutingStrategy,
 } from "@getpaseo/protocol/amble-routing";
@@ -21,13 +22,20 @@ export interface ChatRoutingState {
   usedServices: ReadonlySet<string>;
   /** How this chat picks its starting entry. Absent keeps the ordered priority behavior. */
   strategy?: AmbleRoutingStrategy;
+  /**
+   * Host-validated entry ids from the Bot's `lyre.routing.backups` label. It only narrows the
+   * host list on a failover; starting and creating a chat still use the host list.
+   */
+  backupEntryIds?: readonly string[];
 }
 
-/** Drop every `lyre.routing.*` label. Client-supplied labels pass through this. */
+/** Drop every `lyre.routing.*` label, except the Bot's own backup list (ids that only narrow it). */
 export function stripRoutingLabels<T extends Record<string, string> | undefined>(labels: T): T {
   if (!labels) return labels;
   return Object.fromEntries(
-    Object.entries(labels).filter(([key]) => !key.startsWith(LYRE_ROUTING_LABEL_PREFIX)),
+    Object.entries(labels).filter(
+      ([key]) => !key.startsWith(LYRE_ROUTING_LABEL_PREFIX) || key === LYRE_ROUTING_BACKUPS_LABEL,
+    ),
   ) as T;
 }
 

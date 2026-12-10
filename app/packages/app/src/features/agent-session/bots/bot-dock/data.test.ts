@@ -10,8 +10,10 @@ import {
   earlierChats,
   modelStatus,
   buildProviderCatalog,
+  scopedBackupRows,
   taskListChat,
 } from "./data";
+import type { RoutingRowModel } from "@/features/routing/amble-routing";
 
 const t = (key: string) => key;
 const row = (provider: string, label: string, modelId: string, modelLabel: string) => ({
@@ -129,6 +131,20 @@ describe("backups", () => {
     entries: [],
     t,
   };
+  it("keeps the Bot's own backup order and drops ids the host no longer has", () => {
+    const rows = [
+      { entry: { id: "k1" } },
+      { entry: { id: "k2" } },
+      { entry: { id: "k3" } },
+    ] as RoutingRowModel[];
+    expect(
+      scopedBackupRows(rows, {
+        "lyre.routing.backups": JSON.stringify(["k3", "gone", "k1"]),
+      }).map((entry) => entry.entry.id),
+    ).toEqual(["k3", "k1"]);
+    expect(scopedBackupRows(rows, {}).map((entry) => entry.entry.id)).toEqual(["k1", "k2", "k3"]);
+  });
+
   it("shows which failover is on from the host display labels", () => {
     expect(backupContext({ "lyre.keys.autoFailover": "true" }).kind).toBe("automatic");
     expect(backupContext({ "lyre.routing.enabled": "true", "lyre.routing.entry": "e1" })).toEqual({
@@ -150,6 +166,22 @@ describe("backups", () => {
     ] as const) {
       expect(buildBackups({ ...base, context }).canEnableRouting).toBe(false);
     }
+  });
+
+  it("says when the Bot uses its own backup order", () => {
+    expect(
+      buildBackups({
+        ...base,
+        context: { kind: "routing", entryId: null },
+        ownScope: true,
+      }),
+    ).toMatchObject({
+      scope: "bot",
+      reason: expect.stringContaining("own backup order"),
+    });
+    expect(buildBackups({ ...base, context: { kind: "routing", entryId: null } })).toMatchObject({
+      scope: "host",
+    });
   });
 
   it("says why backups are unavailable", () => {

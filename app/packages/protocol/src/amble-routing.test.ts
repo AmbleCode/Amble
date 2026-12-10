@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import {
   ambleRoutingModelId,
   parseAmbleRoutingStrategy,
+  parseRoutingBackupIds,
   AmbleRoutingListGetResponseSchema,
   AmbleRoutingListSaveRequestSchema,
   AmbleRoutingUsageGetResponseSchema,
+  LYRE_ROUTING_MAX_ENTRIES,
 } from "./amble-routing.js";
 import { SessionInboundMessageSchema, SessionOutboundMessageSchema } from "./messages.js";
 
@@ -97,6 +99,48 @@ test("activeEntryId on the usage response is optional in both directions", () =>
   expect(parse({ ...base, activeEntryId: "e1" }).activeEntryId).toBe("e1");
 });
 
+test("the usage response carries per-connection readings additively", () => {
+  const parse = (payload: object) =>
+    AmbleRoutingUsageGetResponseSchema.parse({
+      type: "lyre.routing.usage.get.response",
+      payload: { requestId: "r", entries: [], error: null, ...payload },
+    }).payload;
+  expect(parse({}).connections).toBeUndefined();
+  expect(
+    parse({
+      connections: [
+        {
+          providerId: "codex",
+          usedPct: 87,
+          backAt: null,
+          runsOutAt: "2026-12-05T20:30:00.000Z",
+          observedAt: "2026-12-05T20:00:00.000Z",
+        },
+        {
+          providerId: "codex",
+          modelId: "gpt-5",
+          usedPct: 40,
+          backAt: "2026-12-05T21:40:00.000Z",
+        },
+      ],
+    }).connections,
+  ).toEqual([
+    {
+      providerId: "codex",
+      usedPct: 87,
+      backAt: null,
+      runsOutAt: "2026-12-05T20:30:00.000Z",
+      observedAt: "2026-12-05T20:00:00.000Z",
+    },
+    {
+      providerId: "codex",
+      modelId: "gpt-5",
+      usedPct: 40,
+      backAt: "2026-12-05T21:40:00.000Z",
+    },
+  ]);
+});
+
 test("the list diagnostic is optional and has the shape the UI reads", () => {
   const parse = (list: object) =>
     AmbleRoutingListGetResponseSchema.parse({
@@ -111,4 +155,21 @@ test("the list diagnostic is optional and has the shape the UI reads", () => {
       diagnostic: { code: "LYRE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." },
     })?.diagnostic,
   ).toEqual({ code: "LYRE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." });
+});
+
+test("a Bot backup list is an ordered, deduplicated array of entry ids", () => {
+  expect(parseRoutingBackupIds(undefined)).toEqual([]);
+  expect(parseRoutingBackupIds("")).toEqual([]);
+  expect(parseRoutingBackupIds("not json")).toEqual([]);
+  expect(parseRoutingBackupIds(JSON.stringify({ id: "e1" }))).toEqual([]);
+  expect(
+    parseRoutingBackupIds(JSON.stringify(["e2", " e1 ", "e2", 3, "", "x".repeat(201)])),
+  ).toEqual(["e2", "e1"]);
+  expect(
+    parseRoutingBackupIds(
+      JSON.stringify(
+        Array.from({ length: LYRE_ROUTING_MAX_ENTRIES + 5 }, (_, index) => `e${index}`),
+      ),
+    ),
+  ).toHaveLength(LYRE_ROUTING_MAX_ENTRIES);
 });

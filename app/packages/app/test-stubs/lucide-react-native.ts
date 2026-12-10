@@ -219,6 +219,7 @@ export const Lock = StubIcon;
 export const MonitorX = StubIcon;
 export const OctagonAlert = StubIcon;
 export const TimerOff = StubIcon;
+export const Timer = StubIcon;
 export const Unplug = StubIcon;
 export const UserX = StubIcon;
 export const AlertCircle = StubIcon;

@@ -96,3 +96,32 @@ test("same-target restore retains existing composer owner and forwards reviewed 
   expect(client.rewindAgent).toHaveBeenCalledWith("agent", "message", "both", "token");
   expect(fixture.complete).toHaveBeenCalledExactlyOnceWith("MESSAGE");
 });
+test("restores the draft when the rewound prompt leaves the timeline before the host replies", async () => {
+  fixture.complete.mockClear();
+  let finish!: () => void;
+  const client = {
+    rewindAgent: vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    ),
+  } as unknown as DaemonClient;
+  let mutation!: ReturnType<typeof useRewindAgentMutation>;
+  // The Command Center follows the latest prompt, which the rewind itself removes.
+  function Probe({ messageId }: { messageId: string }) {
+    mutation = useRewindAgentMutation({ serverId: "host", agentId: "agent", messageId, client });
+    return null;
+  }
+  const screen = render(<Probe messageId="latest" />);
+  let operation!: Promise<void>;
+  act(() => {
+    operation = mutation.rewindAgent({ mode: "conversation", rewoundText: "LATEST PROMPT" });
+  });
+  screen.rerender(<Probe messageId="earlier" />);
+  await act(async () => {
+    finish();
+    await operation;
+  });
+  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith("LATEST PROMPT");
+});

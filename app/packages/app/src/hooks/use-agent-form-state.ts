@@ -21,6 +21,7 @@ import { filterSelectableModels, findModelByReference } from "@/provider-selecti
 import { OptimisticFormPreferences } from "@/create-agent-preferences/optimistic-preferences";
 import { applyAgentProfilePreferences } from "@/create-agent-preferences/preferences";
 import { useProvidersSnapshot } from "./use-providers-snapshot";
+import { useRetiredModelRemapNotice } from "@/features/models/model-retirement-notice";
 import { useDraftKeyOrder } from "@/features/connections/direct-provider-connections/computer-order/index";
 import { useHostFeature } from "@/runtime/host-features";
 import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
@@ -42,9 +43,11 @@ import {
   type FormInitialValues,
   type FormState,
   type ProviderModelsByProvider,
+  remapRetiredModelId,
 } from "@/provider-selection/resolve-agent-form";
 import { openAgentForm, type AgentFormCatalog } from "@/provider-selection/agent-form-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { applyConnectionUsage, useConnectionUsage } from "@/usage/connection-usage";
 import type { MaterializedAgentProfile } from "@/agent-profiles";
 
 export type { FormInitialValues } from "@/provider-selection/resolve-agent-form";
@@ -237,6 +240,26 @@ function usePreferenceOverlayReconciliation(input: {
   }, [keyOrderOverride, preferences.keyOrder, setKeyOrderOverride]);
 }
 
+/** Says once that the model a draft or preference saved has retired and its replacement is in use. */
+function useSavedModelRemapNotice(input: {
+  isCreateFlow: boolean;
+  isPreferencesLoading: boolean;
+  provider: AgentProvider | null;
+  savedModel: string | null | undefined;
+  preferences: FormPreferences;
+  availableModels: AgentModelDefinition[] | null;
+}): void {
+  const { isCreateFlow, isPreferencesLoading, provider, savedModel, preferences, availableModels } =
+    input;
+  const active = isCreateFlow && !isPreferencesLoading;
+  const reference =
+    savedModel?.trim() ||
+    (provider ? preferences.providerPreferences?.[provider]?.model : "") ||
+    "";
+  const remap = remapRetiredModelId(availableModels, reference);
+  useRetiredModelRemapNotice(active && remap.from ? { from: remap.from, to: remap.modelId } : null);
+}
+
 export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFormStateResult {
   const { serverId, initialValues, workingDir, isVisible = true, isCreateFlow = true } = options;
 
@@ -380,16 +403,27 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
   );
   useSyncHostHiddenModels(serverId || null);
   const hiddenModelsByScope = useModelVisibilityStore((state) => state.hiddenByScope);
+  const connectionUsage = useConnectionUsage(serverId);
   const snapshotModelSelectorProviders = useMemo(() => {
-    const providers = buildSelectableProviderSelectorProviders(snapshotEntries, {
-      isConnected,
-      selectedProvider: formState.provider || null,
-    });
+    const providers = applyConnectionUsage(
+      buildSelectableProviderSelectorProviders(snapshotEntries, {
+        isConnected,
+        selectedProvider: formState.provider || null,
+      }),
+      connectionUsage,
+    );
     if (!serverId) return providers;
     return filterHiddenModelRows(providers, (provider, modelId) =>
       isModelHidden(hiddenModelsByScope, serverId, provider, modelId),
     );
-  }, [hiddenModelsByScope, snapshotEntries, isConnected, serverId, formState.provider]);
+  }, [
+    connectionUsage,
+    hiddenModelsByScope,
+    snapshotEntries,
+    isConnected,
+    serverId,
+    formState.provider,
+  ]);
   const snapshotSelectedEntry = useMemo(
     () => selectSnapshotEntry(snapshotEntries, formState.provider),
     [formState.provider, snapshotEntries],
@@ -658,6 +692,14 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
     ? providerDefinitionMap.get(formState.provider)
     : undefined;
   const effectiveModel = resolveEffectiveModel(availableModels, formState.model);
+  useSavedModelRemapNotice({
+    isCreateFlow,
+    isPreferencesLoading,
+    provider: formState.provider,
+    savedModel: initialValues?.model,
+    preferences,
+    availableModels,
+  });
   const availableThinkingOptionsRaw = effectiveModel?.thinkingOptions;
   const availableThinkingOptions = useMemo(
     () => availableThinkingOptionsRaw ?? [],

@@ -115,6 +115,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
 - `packages/app/e2e/browser/voice-settings.spec.ts`
 - `packages/app/e2e/browser/workspace-draft-thinking-preferences.spec.ts`
+- `packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts`
 - `packages/app/e2e/browser/worktree-archive-risk-warning.spec.ts`
 - `packages/app/e2e/mobile/terminal-rendering/render.mjs`
 - `packages/app/e2e/support/fixtures.ts`
@@ -746,6 +747,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/replica-cache/index.ts`
 - `packages/app/src/runtime/websocket-factory.ts`
 - `packages/app/src/schedules/aggregated-schedules.ts`
+- `packages/app/src/schedules/schedule-cadence-options.test.ts`
 - `packages/app/src/schedules/schedule-cadence-options.ts`
 - `packages/app/src/schedules/schedule-form-model.test.ts`
 - `packages/app/src/schedules/schedule-form-model.ts`

@@ -237,6 +237,7 @@ export const ja: TranslationResources = {
     clientCommands: {
       archiveAgent: "現在のエージェントをアーカイブ",
       freshDraft: "このエージェントをアーカイブして新しい下書きを開始",
+      sendLater: "このメッセージを指定時刻または利用枠の回復時に送信",
     },
     github: {
       searching: "検索中...",
@@ -345,6 +346,25 @@ export const ja: TranslationResources = {
       loadMore: "さらに読み込む",
       clearSearch: "検索をクリア",
     },
+  },
+  waiting: {
+    title: "待機中",
+    subtitle: "時間または利用枠の回復を待っているチャット",
+    connecting: "コンピューターに接続中",
+    emptyTitle: "待機中のものはありません",
+    emptyDescription: "時間または利用枠の回復を待っているチャットがここに表示されます。",
+    loadFailed: "待機中のチャットを読み込めませんでした",
+  },
+  sendLater: {
+    title: "後で送信",
+    cancel: "キャンセル",
+    submit: "予約",
+    scheduling: "予約中...",
+    whenLabel: "いつ",
+    whenHint: "遅延（2h、45m）、時刻（9:30 pm）、日付（2026-12-10）、または reset。",
+    whenPlaceholder: "2h、9:30 pm、2026-12-10、reset",
+    whenInvalid: "2h、9:30 pm、2026-12-10、reset のいずれかを使用してください。",
+    open: "後で送信",
   },
   agentList: {
     fallbackTitle: "新しいセッション",
@@ -1431,6 +1451,7 @@ export const ja: TranslationResources = {
       sessions: "履歴",
       search: "検索",
       schedules: "スケジュール",
+      waiting: "待機中",
     },
     worktreeSetup: {
       title: "ワークツリースクリプトを設定",
