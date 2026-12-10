@@ -51,6 +51,10 @@ test("the composer sends a message later from its sheet and from /later", async 
     await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.agentId });
     await expectComposerVisible(page);
     await expectAgentIdle(page);
+    // The reloaded composer shows from cache before the host connection is back.
+    await expect(
+      page.getByTestId("sidebar-hosts-trigger").getByText("Connected", { exact: true }),
+    ).toBeVisible({ timeout: 45_000 });
 
     // The toolbar button schedules the draft for a chosen time.
     await fillComposerDraft(page, "Ship the release");
