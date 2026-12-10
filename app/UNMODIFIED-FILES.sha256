@@ -63,7 +63,7 @@ bafa47ff14f20d18f2e34269eb7abb17e6d0d32d6dfff501e44988a6c3232b99  app/packages/a
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
 6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
-5fbcd423bc0ba1c090b2b6e45b99c5de29c2afe5175bb787cbb403117dfcee8d  app/packages/app/e2e/browser/agent-stream-ui.spec.ts
+4e35e1abebd70b0e0be77a283550dc129c36c3f029ede078c5a3cf6c137a6024  app/packages/app/e2e/browser/agent-stream-ui.spec.ts
 b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/app/e2e/browser/agent-tab-image-stability.spec.ts
 99d32fa8ddc039fd865046e96f70f8f368a1dca3f128fbec23913acb9e824b05  app/packages/app/e2e/browser/agent-timeline-pagination.spec.ts
 2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
@@ -4597,7 +4597,7 @@ d03d769b3170ef71bce0829e4629da1465a795a7bd63e0c96f881666b9aa400e  app/packages/s
 b5e20d8f44e3b54620a9d796f997d71d2075d15286b6b8e49fe03b400eb58020  app/packages/server/src/server/agent/providers/metrics.ts
 d4a7c983180e4901e7a36cbeff4eb3124d0ce75181b4db218a6c9f09be753c42  app/packages/server/src/server/agent/providers/mock-load-test-agent-rewind.test.ts
 af4d61860b1ad0d0c1a82f9fd023d303f04aa4d3db91eb6a34121e3df70b7e54  app/packages/server/src/server/agent/providers/mock-load-test-agent.test.ts
-4676c4a5c00ae5e5d46d7532690e81bf9d9ef12b04470881ef40b4f1f7f56734  app/packages/server/src/server/agent/providers/mock-load-test-agent.ts
+8d7eead76dc901ccc04228495f146cc49a7836175d70f4eff38472407701b6e3  app/packages/server/src/server/agent/providers/mock-load-test-agent.ts
 64ca8a310c443e88ffbcdca3f4c54d259520287b09cc9198bfdc6a8ddc8577db  app/packages/server/src/server/agent/providers/mock-slow-provider.ts
 ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/server/src/server/agent/providers/model-label.ts
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
