@@ -84,10 +84,7 @@ test("sidebar save failures stay visible when sync is off and do not hide accoun
   });
   await expect
     .element(
-      page.getByText(
-        "Sync storage is full. Changes stay on this device. Reconnecting won't free space.",
-        { exact: true },
-      ),
+      page.getByText("Sync storage is full. New changes stay on this device.", { exact: true }),
     )
     .toBeVisible();
 });
@@ -118,17 +115,16 @@ for (const width of [320, 390, 1280])
       expect(page.getByTestId("settings-account-list-sync-status").query()).toBeNull();
       await expect
         .element(
-          page.getByText(
-            "Connected computers sync open and closed chats. Your account syncs pins and list order. Drafts and pane layout stay on this device. Project and workspace order, expanded sections, grouping and filters follow you between connected devices. Offline edits sync after reconnection. Requires the updated Host daemon.",
-            { exact: true },
-          ),
+          page.getByText("Syncs your chats, pins and sidebar layout across devices.", {
+            exact: true,
+          }),
         )
         .toBeVisible();
       const control = page.getByRole("switch", { name: "Sync chat and workspace lists" });
       const described = host.querySelector('[role="switch"]')?.getAttribute("aria-describedby");
       expect(described).toBeTruthy();
       const description = document.getElementById(described!);
-      expect(description?.textContent).toContain("Your account syncs pins and list order");
+      expect(description?.textContent).toContain("Syncs your chats, pins and sidebar layout");
       // Normal states share one explanation, without repeated sign-in/off guidance.
       for (const phase of ["signed-out", "checking", "synced"] as const) {
         await act(async () => useAccountListSyncStore.setState({ phase }));
@@ -197,10 +193,7 @@ for (const width of [320, 390, 1280])
       // Capacity is permanent, so the copy must say so and must not promise a fix.
       await expect
         .element(
-          page.getByText(
-            "Sync storage is full. Changes stay on this device. Reconnecting won't free space.",
-            { exact: true },
-          ),
+          page.getByText("Sync storage is full. New changes stay on this device.", { exact: true }),
         )
         .toBeVisible();
       const status = host.querySelector('[data-testid="settings-account-list-sync-status"]');

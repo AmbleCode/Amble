@@ -398,8 +398,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "مزامنة قوائم المحادثات ومساحات العمل",
-          description:
-            "تزامن الكمبيوترات المتصلة المحادثات المفتوحة والمغلقة. يزامن حسابك المثبّتات وترتيب القوائم. تبقى المسودات وتخطيط الألواح على هذا الجهاز.\n\nيتبعك ترتيب المشاريع ومساحات العمل والأقسام الموسّعة والتجميع والمرشحات بين الأجهزة المتصلة. تتم مزامنة التعديلات دون اتصال بعد إعادة الاتصال. يتطلب خدمة Host المحدّثة.",
+          description: "تتم مزامنة محادثاتك ومثبّتاتك وتخطيط الشريط الجانبي بين أجهزتك.",
           offEffect: "إيقاف المزامنة يُبقي القوائم الحالية هنا. لا تتأثر الأجهزة الأخرى.",
           "signed-out":
             "سجّل الدخول لمزامنة المثبّتات وترتيب القوائم. تتم مزامنة علامات تبويب المحادثات عبر المضيفين المتصلين.",
@@ -407,8 +406,7 @@ export const workspaceChromeResources = {
           syncing: "جارٍ المزامنة…",
           synced: "محدَّث",
           unavailable: "تتعذّر المزامنة الآن. تبقى التغييرات على هذا الجهاز؛ تابع العمل محليًا.",
-          capacity:
-            "مساحة المزامنة ممتلئة. تبقى التغييرات على هذا الجهاز. إعادة الاتصال لن تحرر مساحة.",
+          capacity: "مساحة المزامنة ممتلئة. تبقى التغييرات الجديدة هنا.",
           storageFull:
             "مساحة تخزين القوائم ممتلئة على هذا الجهاز. التغييرات غير محفوظة؛ أبقِ Amble مفتوحًا.",
           storageFailed:
@@ -887,8 +885,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Sync chat and workspace lists",
-          description:
-            "Connected computers sync open and closed chats. Your account syncs pins and list order. Drafts and pane layout stay on this device.\n\nProject and workspace order, expanded sections, grouping and filters follow you between connected devices. Offline edits sync after reconnection. Requires the updated Host daemon.",
+          description: "Syncs your chats, pins and sidebar layout across devices.",
           offEffect: "Turning off sync keeps current lists here. Other devices are unaffected.",
           "signed-out":
             "Sign in to sync pins and list order. Chat tabs sync through connected hosts.",
@@ -896,8 +893,7 @@ export const workspaceChromeResources = {
           syncing: "Syncing?",
           synced: "Up to date",
           unavailable: "Can't sync right now. Changes stay on this device; keep working locally.",
-          capacity:
-            "Sync storage is full. Changes stay on this device. Reconnecting won't free space.",
+          capacity: "Sync storage is full. New changes stay on this device.",
           storageFull: "List storage is full on this device. Changes are unsaved; keep Amble open.",
           storageFailed:
             "Couldn't save chat/workspace list changes on this device. Keep Amble open to retain them.",
@@ -1389,8 +1385,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Sincronizar listas de chats y espacios de trabajo",
-          description:
-            "Las computadoras conectadas sincronizan los chats abiertos y cerrados. Tu cuenta sincroniza los elementos fijados y el orden de las listas. Los borradores y el diseño de paneles se quedan en este dispositivo.\n\nEl orden de proyectos y espacios de trabajo, las secciones expandidas, la agrupación y los filtros te siguen entre dispositivos conectados. Los cambios sin conexión se sincronizan al reconectarte. Requiere el daemon del Host actualizado.",
+          description: "Sincroniza tus chats, fijados y barra lateral entre dispositivos.",
           offEffect:
             "Al desactivar la sincronización, las listas actuales se conservan aquí. Los demás dispositivos no se ven afectados.",
           "signed-out":
@@ -1400,8 +1395,7 @@ export const workspaceChromeResources = {
           synced: "Al día",
           unavailable:
             "No se puede sincronizar ahora. Los cambios se quedan en este dispositivo; sigue trabajando en local.",
-          capacity:
-            "El almacenamiento de sincronización está lleno. Los cambios se quedan en este dispositivo. Reconectarte no liberará espacio.",
+          capacity: "Almacenamiento de sincronización lleno. Lo nuevo se queda aquí.",
           storageFull:
             "El almacenamiento de listas está lleno en este dispositivo. Los cambios no se han guardado; mantén Amble abierto.",
           storageFailed:
@@ -1897,8 +1891,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Synchroniser les listes de chats et d'espaces de travail",
-          description:
-            "Les ordinateurs connectés synchronisent les chats ouverts et fermés. Votre compte synchronise les éléments épinglés et l'ordre des listes. Les brouillons et la disposition des volets restent sur cet appareil.\n\nL'ordre des projets et des espaces de travail, les sections développées, le regroupement et les filtres vous suivent d'un appareil connecté à l'autre. Les modifications hors ligne se synchronisent après la reconnexion. Nécessite le démon Host à jour.",
+          description: "Synchronise vos chats, épingles et barre latérale entre appareils.",
           offEffect:
             "La désactivation de la synchronisation conserve les listes actuelles ici. Les autres appareils ne sont pas affectés.",
           "signed-out":
@@ -1908,8 +1901,7 @@ export const workspaceChromeResources = {
           synced: "À jour",
           unavailable:
             "Synchronisation impossible pour le moment. Les modifications restent sur cet appareil ; continuez à travailler en local.",
-          capacity:
-            "Le stockage de synchronisation est plein. Les modifications restent sur cet appareil. Se reconnecter ne libérera pas d'espace.",
+          capacity: "Stockage de synchro plein. Les changements restent ici.",
           storageFull:
             "Le stockage des listes est plein sur cet appareil. Les modifications ne sont pas enregistrées ; gardez Amble ouvert.",
           storageFailed:
@@ -2400,8 +2392,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "チャットとワークスペースの一覧を同期",
-          description:
-            "接続済みのコンピューター間で、開いているチャットと閉じたチャットが同期されます。ピン留めと一覧の順序はアカウントで同期されます。下書きとペインのレイアウトはこのデバイスに残ります。\n\nプロジェクトとワークスペースの順序、展開したセクション、グループ化、フィルターは、接続済みのデバイス間で引き継がれます。オフライン中の編集は再接続後に同期されます。更新されたHostデーモンが必要です。",
+          description: "チャット、ピン留め、サイドバーの配置をデバイス間で同期します。",
           offEffect:
             "同期をオフにしても、現在の一覧はここに残ります。他のデバイスには影響しません。",
           "signed-out":
@@ -2411,8 +2402,7 @@ export const workspaceChromeResources = {
           synced: "最新の状態",
           unavailable:
             "現在同期できません。変更はこのデバイスに保持されます。ローカルで作業を続けてください。",
-          capacity:
-            "同期用のストレージがいっぱいです。変更はこのデバイスに保持されます。再接続しても空き容量は増えません。",
+          capacity: "同期ストレージがいっぱいです。新しい変更はこのデバイスに残ります。",
           storageFull:
             "このデバイスの一覧用ストレージがいっぱいです。変更は保存されていません。Ambleを開いたままにしてください。",
           storageFailed:
@@ -2894,8 +2884,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "채팅 및 워크스페이스 목록 동기화",
-          description:
-            "연결된 컴퓨터 간에 열려 있는 채팅과 닫은 채팅이 동기화돼요. 고정 항목과 목록 순서는 계정으로 동기화돼요. 초안과 창 레이아웃은 이 기기에 남아 있어요.\n\n프로젝트와 워크스페이스 순서, 펼친 섹션, 그룹화, 필터는 연결된 기기 간에 그대로 이어져요. 오프라인에서 편집한 내용은 다시 연결되면 동기화돼요. 업데이트된 Host 데몬이 필요해요.",
+          description: "채팅, 고정 항목, 사이드바 구성을 기기 간에 동기화해요.",
           offEffect:
             "동기화를 꺼도 현재 목록은 여기에 그대로 유지돼요. 다른 기기에는 영향이 없어요.",
           "signed-out":
@@ -2905,8 +2894,7 @@ export const workspaceChromeResources = {
           synced: "최신 상태",
           unavailable:
             "지금은 동기화할 수 없어요. 변경 사항은 이 기기에 유지되니 로컬에서 계속 작업해 주세요.",
-          capacity:
-            "동기화 저장 공간이 가득 찼어요. 변경 사항은 이 기기에 유지돼요. 다시 연결해도 공간이 확보되지 않아요.",
+          capacity: "동기화 저장 공간이 가득 찼어요. 새 변경 사항은 이 기기에 남아요.",
           storageFull:
             "이 기기의 목록 저장 공간이 가득 찼어요. 변경 사항이 저장되지 않았으니 Amble를 열어 두세요.",
           storageFailed:
@@ -3398,8 +3386,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Sincronizar listas de chats e workspaces",
-          description:
-            "Os computadores conectados sincronizam chats abertos e fechados. Sua conta sincroniza itens fixados e a ordem das listas. Rascunhos e o layout dos painéis ficam neste dispositivo.\n\nA ordem de projetos e workspaces, as seções expandidas, o agrupamento e os filtros acompanham você entre dispositivos conectados. Edições offline são sincronizadas após a reconexão. Requer o daemon do Host atualizado.",
+          description: "Sincroniza chats, itens fixados e a barra lateral entre dispositivos.",
           offEffect:
             "Desativar a sincronização mantém as listas atuais aqui. Os outros dispositivos não são afetados.",
           "signed-out":
@@ -3409,8 +3396,7 @@ export const workspaceChromeResources = {
           synced: "Atualizado",
           unavailable:
             "Não é possível sincronizar agora. As alterações ficam neste dispositivo; continue trabalhando localmente.",
-          capacity:
-            "O armazenamento de sincronização está cheio. As alterações ficam neste dispositivo. Reconectar não liberará espaço.",
+          capacity: "Armazenamento de sincronização cheio. O que for novo fica aqui.",
           storageFull:
             "O armazenamento de listas está cheio neste dispositivo. As alterações não foram salvas; mantenha o Amble aberto.",
           storageFailed:
@@ -3903,8 +3889,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Синхронизировать списки чатов и рабочих областей",
-          description:
-            "Подключённые компьютеры синхронизируют открытые и закрытые чаты. Ваша учётная запись синхронизирует закреплённые элементы и порядок списков. Черновики и расположение панелей остаются на этом устройстве.\n\nПорядок проектов и рабочих областей, раскрытые разделы, группировка и фильтры следуют за вами между подключёнными устройствами. Изменения, сделанные офлайн, синхронизируются после повторного подключения. Требуется обновлённая служба Host.",
+          description: "Синхронизирует чаты, закрепления и боковую панель между устройствами.",
           offEffect:
             "После отключения синхронизации текущие списки останутся здесь. Другие устройства не затрагиваются.",
           "signed-out":
@@ -3914,8 +3899,7 @@ export const workspaceChromeResources = {
           synced: "Актуально",
           unavailable:
             "Сейчас синхронизация невозможна. Изменения остаются на этом устройстве; продолжайте работать локально.",
-          capacity:
-            "Хранилище синхронизации заполнено. Изменения остаются на этом устройстве. Повторное подключение не освободит место.",
+          capacity: "Хранилище синхронизации заполнено. Изменения остаются здесь.",
           storageFull:
             "Хранилище списков на этом устройстве заполнено. Изменения не сохранены; не закрывайте Amble.",
           storageFailed:
@@ -4407,8 +4391,7 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Синхронізувати списки чатів і робочих просторів",
-          description:
-            "Підключені комп’ютери синхронізують відкриті й закриті чати. Ваш обліковий запис синхронізує закріплення та порядок проєктів і робочих просторів. Чернетки й розташування панелей залишаються на цьому пристрої.",
+          description: "Синхронізує чати, закріплення й бічну панель між пристроями.",
           offEffect:
             "Вимкнення синхронізації збереже поточні списки тут. Інші пристрої не зміняться.",
           "signed-out":
@@ -4418,8 +4401,7 @@ export const workspaceChromeResources = {
           synced: "Оновлено",
           unavailable:
             "Зараз не вдається синхронізувати. Зміни залишаються на цьому пристрої; продовжуйте працювати локально.",
-          capacity:
-            "Сховище синхронізації заповнено. Зміни залишаються на цьому пристрої. Повторне підключення не звільнить місце.",
+          capacity: "Сховище синхронізації заповнене. Зміни залишаються тут.",
           storageFull:
             "Сховище списків на цьому пристрої заповнено. Зміни не збережено; не закривайте Amble.",
           storageFailed:
@@ -4888,15 +4870,14 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "同步聊天和工作区列表",
-          description:
-            "已连接的电脑会同步已打开和已关闭的聊天。你的账户会同步置顶项和列表顺序。草稿和窗格布局保留在此设备上。\n\n项目和工作区的顺序、展开的分区、分组和筛选器会在已连接的设备之间跟随你。离线编辑会在重新连接后同步。需要更新后的 Host 守护进程。",
+          description: "在设备之间同步聊天、置顶项和侧边栏布局。",
           offEffect: "关闭同步后，当前列表会保留在此设备上。其他设备不受影响。",
           "signed-out": "登录以同步置顶项和列表顺序。聊天标签页通过已连接的主机同步。",
           disabled: "此设备上已关闭。你的其他设备不受影响。",
           syncing: "正在同步…",
           synced: "已是最新",
           unavailable: "暂时无法同步。更改会保留在此设备上；请继续在本地工作。",
-          capacity: "同步存储空间已满。更改会保留在此设备上。重新连接不会释放空间。",
+          capacity: "同步存储空间已满。新的更改会保留在此设备上。",
           storageFull: "此设备上的列表存储空间已满。更改尚未保存；请保持 Amble 打开。",
           storageFailed:
             "无法在此设备上保存聊天/工作区列表的更改。请保持 Amble 打开以保留这些更改。",
