@@ -66,7 +66,6 @@ import {
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 import {
   useSplitWorkspaceRowDrags,
   useWorkspaceRowPairDrag,

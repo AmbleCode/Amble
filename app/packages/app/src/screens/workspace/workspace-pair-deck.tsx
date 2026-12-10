@@ -72,10 +72,9 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
     }
   }, [activeSelection, focus]);
 
+  const fitsPair = !isNative && !isCompact && deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2;
   const visibleSecondary =
-    !isNative &&
-    !isCompact &&
-    deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2 &&
+    fitsPair &&
     secondaryAvailable &&
     activeSelection &&
     !areWorkspaceSelectionsEqual(activeSelection, secondary)
@@ -85,10 +84,7 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
   const retainedSecondary = isNative || !secondaryAvailable ? null : secondary;
   const pairResize = useWorkspacePairResize(deckWidth, Boolean(visibleSecondary));
 
-  const { deckRef, dragSide } = useWorkspacePairDropTarget(
-    activeSelection,
-    !isNative && !isCompact && deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2,
-  );
+  const { deckRef, dragSide } = useWorkspacePairDropTarget(activeSelection, fitsPair);
   const paired = Boolean(visibleSecondary);
 
   const rank = (selection: ActiveWorkspaceSelection) => {

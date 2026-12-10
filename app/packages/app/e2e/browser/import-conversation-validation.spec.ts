@@ -93,7 +93,7 @@ async function seedNative(fixture: ImportFixtures, cwd: string, title: string) {
 async function openImport(page: Page) {
   await gotoAppShell(page);
   await openAddProjectFlow(page);
-  await page.getByTestId("add-project-flow-method-import-session").click();
+  await page.getByTestId("add-project-flow-import-session").click();
   await expect(page.getByTestId("import-session-sheet")).toBeVisible();
 }
 
@@ -413,7 +413,7 @@ test.describe("Import a conversation completed journeys", () => {
         endpoint: `localhost:${secondary.port}`,
       });
       await openAddProjectFlow(page);
-      await page.getByTestId("add-project-flow-method-import-session").click();
+      await page.getByTestId("add-project-flow-import-session").click();
       await page.getByTestId(`host-chooser-row-${secondary.serverId}`).click();
       await expect(page.getByTestId("import-session-scope")).toHaveText(
         "Sessions on Other import computer",

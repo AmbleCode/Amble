@@ -29,10 +29,13 @@ for (const mode of ["guided", "developer"] as const) {
       if (width === 390) await openMobileAgentSidebar(page);
 
       if (mode === "guided") {
-        await page.getByTestId(width === 390 ? "sidebar-nav-overflow" : "sidebar-more").click();
-        await expect(page.getByTestId("sidebar-more-new-workspace")).toBeVisible();
-        await page.screenshot({ path: testInfo.outputPath(`guided-more-${width}.png`) });
-        await page.getByTestId("sidebar-more-new-workspace").click();
+        const newWorkspace = page
+          .getByTestId("sidebar-global-new-workspace")
+          .filter({ visible: true })
+          .first();
+        await expect(newWorkspace).toBeVisible();
+        await page.screenshot({ path: testInfo.outputPath(`guided-new-${width}.png`) });
+        await newWorkspace.click();
         await expect(page).toHaveURL(/\/new\?/);
         const route = new URL(page.url());
         expect(route.searchParams.get("serverId")).toBe(getServerId());
@@ -41,7 +44,6 @@ for (const mode of ["guided", "developer"] as const) {
         await expect(page.getByRole("button", { name: "Workspace project" })).toContainText(
           "Creation-access-",
         );
-        await expect(page.getByTestId("sidebar-more-new-workspace")).toBeHidden();
         if (width === 390) await openMobileAgentSidebar(page);
       }
 
