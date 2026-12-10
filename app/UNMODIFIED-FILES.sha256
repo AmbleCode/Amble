@@ -4908,7 +4908,7 @@ d685922b5278eed8675c3160a7fc2deacdbeb1b314b11bb440d472ad275e1b6d  app/packages/s
 c56c28df3455a8874d0405ec0a4a7ad91b1dcf709201a1883aaa4411e9285e17  app/packages/server/src/server/file-download/content-disposition.ts
 8e138b6ed213968d575218e1f6b0f2d2516161668e91bc5c2e595535260c65f9  app/packages/server/src/server/file-explorer/observer.test.ts
 16942afe53ddc9525d93930ecf61247e83c85f55cafb4ecf59d78e43ca68801c  app/packages/server/src/server/file-explorer/observer.ts
-cea3b013cb8f8d283cab2346e4ec8c7ce50ab830f7034dc09e28bb0b901e6ff4  app/packages/server/src/server/file-explorer/service.posix.test.ts
+adec7c8f85fc8bf0796b1f71178d26d1858689fcaf6a481cb49fc5cf583d3316  app/packages/server/src/server/file-explorer/service.posix.test.ts
 9e209327244660da4c5a13de5d30499c7cbce85d4ea8e218dad2c34f3db65e12  app/packages/server/src/server/file-observer/index.test.ts
 71f56630b6b7d89d8fa7d9885117f7722b53b86cba346948081ccea0f8aef279  app/packages/server/src/server/file-observer/index.ts
 693ba5fde2e4fba877556837a6c25b509647571ae21bfa94eba04e4d1d84f599  app/packages/server/src/server/file-observer/internal/contracts.ts
