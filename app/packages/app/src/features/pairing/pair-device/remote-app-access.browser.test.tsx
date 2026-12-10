@@ -70,17 +70,7 @@ vi.mock("@/stores/session-store", () => ({
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 vi.mock("./share-app", () => ({
-  ShareAppButton: ({
-    label,
-    accessibilityLabel,
-  }: {
-    label: string;
-    accessibilityLabel?: string;
-  }) => (
-    <button type="button" aria-label={accessibilityLabel ?? label}>
-      {label}
-    </button>
-  ),
+  useShareAppSheet: () => ({ canShare: true, openSheet: () => undefined, sheet: null }),
 }));
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
@@ -134,7 +124,7 @@ test.each([
   { width: 820, mode: "light", scale: 1 },
   { width: 1100, mode: "dark", scale: 1 },
 ])(
-  "groups apps with their grants without overflowing at $width px in $mode at $scale font scale",
+  "lists devices by project without overflowing at $width px in $mode at $scale font scale",
   async ({ width, mode, scale }) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     fixture.mode = mode;
@@ -150,28 +140,27 @@ test.each([
     try {
       await act(async () => root.render(<RemoteAppAccessSection serverId="host" />));
       await expect.element(page.getByTestId("remote-app-access-apps")).toBeVisible();
-      await expect.element(page.getByTestId("remote-app-access-app-ws-1-preview")).toBeVisible();
-
-      for (const heading of ["Admin", "admin-dashboard", "Marketing", "marketing-site"])
+      for (const heading of ["Admin", "Marketing"])
         await expect
           .element(page.getByRole("heading", { name: heading, exact: true }))
           .toBeVisible();
       for (const name of [
-        "Share preview, marketing-site · Marketing",
+        "Share an app from Marketing",
         "Share preview, admin-dashboard · Admin",
         "Refresh apps and devices",
         "Revoke app access for Alex's phone, preview",
         "Revoke app access for Family iPad, backend",
       ])
         await expect.element(page.getByRole("button", { name })).toBeVisible();
-      // Each grant sits inside its own app's block.
+      // Each grant names the app it opens, inside its project.
       await expect
-        .element(page.getByTestId("remote-app-access-app-ws-1-backend").getByText("Family iPad"))
+        .element(page.getByTestId("remote-app-access-project-marketing").getByText("Family iPad"))
         .toBeVisible();
+      await expect.element(page.getByText("Can open backend")).toBeVisible();
 
       expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
       for (const row of container.querySelectorAll<HTMLElement>(
-        "[data-testid^='remote-app-access-app-'], [data-testid^='remote-app-access-device-']",
+        "[data-testid^='remote-app-access-project-'], [data-testid^='remote-app-access-device-']",
       ))
         expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
       for (const button of container.querySelectorAll<HTMLElement>("button, [role='button']"))

@@ -1,12 +1,26 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { MoreHorizontal } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
+import { bySizing } from "@/components/ui/control-sizing";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Field, FormTextInput } from "@/components/ui/form-field";
-import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { useIsCompactFormFactor } from "@/constants/layout";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -79,6 +93,16 @@ function useCurrentSwitchTarget(
   return currentTarget;
 }
 
+/** What the open name field is for. Only one is open at a time. */
+type Editor = { kind: "create" } | { kind: "rename" | "clone"; profileId: string };
+/** Where the latest progress, error or result is shown: beside what the person acted on. */
+type Anchor = "row" | "create" | "list";
+
+const ThemedMore = withUnistyles(MoreHorizontal, (theme) => ({
+  color: theme.colors.foregroundMuted,
+  size: theme.iconSize.md,
+}));
+
 function OpenBrowserProfilesPanel({
   bridge,
   initialProfileId = "default",
@@ -90,160 +114,420 @@ function OpenBrowserProfilesPanel({
   const presented = useRetainedPanelActive();
   useRefreshWhenRevealed(model, presented, active);
   const currentTarget = useCurrentSwitchTarget(switchTarget, presented);
-  const compact = useIsCompactFormFactor();
-  const fieldSize = compact ? "md" : "sm";
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
-  const profile = state.profiles.find((item) => item.id === state.selectedId);
-  const unavailable = !profile || state.loading;
-  const selectedDisplay = useMemo(() => (profile ? { label: profile.name } : null), [profile]);
-  const profileOptions = useMemo(
-    () =>
-      state.profiles.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: item.name,
-        description: `${item.activeTabs} active tabs or windows`,
-      })),
-    [state.profiles],
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const [anchor, setAnchor] = useState<Anchor>("row");
+
+  const openEditor = useCallback(
+    (next: Editor) => {
+      if (next.kind !== "create") model.selectProfile(next.profileId);
+      else model.selectProfile(model.getState().selectedId);
+      const renamed =
+        next.kind === "rename"
+          ? model.getState().profiles.find((item) => item.id === next.profileId)?.name
+          : undefined;
+      model.setName(renamed ?? "");
+      setAnchor(next.kind === "create" ? "create" : "row");
+      setEditor(next);
+    },
+    [model],
+  );
+  const closeEditor = useCallback(() => {
+    model.selectProfile(model.getState().selectedId);
+    setEditor(null);
+    setAnchor("row");
+  }, [model]);
+  const submitEditor = useCallback(async () => {
+    if (!editor || model.getState().busy || !model.getState().name.trim()) return;
+    const before = model.getState().selectedId;
+    if (editor.kind === "create") await model.create();
+    else if (editor.kind === "rename") await model.rename();
+    else await model.clone(confirmProfileClone);
+    const after = model.getState();
+    // A failure, or a declined clone, leaves the field open with its draft.
+    if (after.error) return;
+    if (editor.kind === "clone" && after.selectedId === before) return;
+    setEditor(null);
+    setAnchor("row");
+  }, [editor, model]);
+  // An open rename or copy field belongs to one profile, so acting on another closes it.
+  // The new-profile draft is not tied to a profile and stays.
+  const leaveRowEditor = useCallback(() => {
+    setEditor((open) => (open?.kind === "create" ? open : null));
+  }, []);
+  const importFor = useCallback(
+    (profileId: string) => {
+      leaveRowEditor();
+      setAnchor("row");
+      model.selectProfile(profileId);
+      void model.reviewImport();
+    },
+    [model, leaveRowEditor],
+  );
+  const removeProfile = useCallback(
+    async (profileId: string) => {
+      leaveRowEditor();
+      setAnchor("row");
+      model.selectProfile(profileId);
+      await model.remove(confirmProfileRemoval);
+      if (!model.getState().profiles.some((item) => item.id === profileId)) setAnchor("list");
+    },
+    [model, leaveRowEditor],
+  );
+  const useInTab = useCallback(
+    (profileId: string) => {
+      if (!currentTarget) return;
+      leaveRowEditor();
+      setAnchor("row");
+      model.selectProfile(profileId);
+      void model.switchProfile(currentTarget, confirmProfileSwitch);
+    },
+    [model, currentTarget, leaveRowEditor],
   );
   const refresh = useCallback(() => {
     void model.refresh();
   }, [model]);
-  const reviewImport = useCallback(() => {
-    void model.reviewImport();
-  }, [model]);
-  const switchSelected = useCallback(() => {
-    if (currentTarget) void model.switchProfile(currentTarget, confirmProfileSwitch);
-  }, [model, currentTarget]);
+  const create = useCallback(() => openEditor({ kind: "create" }), [openEditor]);
+
+  const empty = state.profiles.length === 0;
+  const hasRow = state.profiles.some((item) => item.id === state.selectedId);
+  const feedback = <ProfileFeedback state={state} />;
+  const rowFeedback = anchor === "row" && hasRow;
+  const createFeedback = anchor === "create" && editor?.kind === "create";
   return (
     <View style={styles.panel}>
       <SettingsSection title="Browser profiles" heading={heading}>
-        <View style={styles.fields}>
-          <View style={styles.selection}>
-            <SelectField
-              label="Profile"
-              value={state.selectedId}
-              selectedDisplay={selectedDisplay}
-              options={profileOptions}
-              onChange={model.selectProfile}
-              placeholder="Select a profile"
-              emptyText="No browser profiles available"
-              loading={state.loading}
-              disabled={state.busy}
-              size={fieldSize}
-            />
-            <View style={styles.actions}>
-              <Button
-                size={fieldSize}
-                variant="ghost"
-                disabled={state.busy || state.loading}
-                onPress={refresh}
+        {empty ? (
+          <Text style={settingsStyles.rowHint}>
+            {state.loading ? "Loading browser profiles…" : "No browser profiles available"}
+          </Text>
+        ) : (
+          <View style={settingsStyles.card}>
+            {state.profiles.map((item, index) => (
+              <ProfileRow
+                key={item.id}
+                model={model}
+                state={state}
+                profile={item}
+                first={index === 0}
+                editor={editor && editor.kind !== "create" ? editor : null}
+                inTab={currentTarget ? item.id === currentTarget.currentProfileId : null}
+                canUse={presented}
+                onUse={useInTab}
+                onEdit={openEditor}
+                onImport={importFor}
+                onRemove={removeProfile}
+                onCheck={refresh}
+                onCancelEditor={closeEditor}
+                onSubmitEditor={submitEditor}
               >
-                Refresh
-              </Button>
-              {currentTarget ? (
-                <Button
-                  size={fieldSize}
-                  variant="outline"
-                  disabled={
-                    !presented ||
-                    unavailable ||
-                    state.busy ||
-                    state.selectedId === currentTarget.currentProfileId
-                  }
-                  onPress={switchSelected}
-                >
-                  Use in this tab
-                </Button>
-              ) : null}
-            </View>
-            {profile?.activeTabs ? (
-              <Text style={settingsStyles.rowHint}>
-                Close this profile’s tabs and windows before cloning, importing cookies or deleting
-                it.
-              </Text>
-            ) : null}
-            <ProfileMetadata profile={profile} />
+                {rowFeedback && item.id === state.selectedId ? feedback : null}
+              </ProfileRow>
+            ))}
           </View>
-          <View style={styles.management}>
-            <Field label="Profile name">
-              <FormTextInput
-                key={state.nameKey}
-                initialValue={state.name}
-                onChangeText={model.setName}
-                placeholder="Customer test account"
-                accessibilityLabel="Profile name"
-                size={fieldSize}
-                editable={!state.busy}
-              />
-            </Field>
-            <BrowserProfileNameActions
+        )}
+        {editor?.kind === "create" ? (
+          <View style={[settingsStyles.card, styles.row]}>
+            <NameEditor
+              key="create"
               model={model}
               state={state}
-              fieldSize={fieldSize}
-              unavailable={unavailable}
-              profile={profile}
+              label="New profile name"
+              submitLabel="Create profile"
+              onCancel={closeEditor}
+              onSubmit={submitEditor}
             />
-            <Text style={settingsStyles.rowHint}>{cloneHint(profile?.name)}</Text>
+            {createFeedback ? feedback : null}
           </View>
-          <View style={styles.signInData}>
-            <View style={styles.actions}>
-              <Button
-                size={fieldSize}
-                variant="outline"
-                disabled={unavailable || state.busy || Boolean(profile?.activeTabs)}
-                onPress={reviewImport}
-              >
-                Import cookie file
-              </Button>
-              <BrowserProfileDeleteAction
-                model={model}
-                state={state}
-                fieldSize={fieldSize}
-                unavailable={unavailable}
-                profile={profile}
-              />
-            </View>
-            {state.review ? (
-              <BrowserProfileCookieReview
-                model={model}
-                state={state}
-                review={state.review}
-                profile={profile}
-                fieldSize={fieldSize}
-              />
-            ) : null}
-          </View>
-          {state.busy ? (
-            <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
-              Updating browser profiles…
-            </Text>
-          ) : null}
-          {state.error ? (
-            <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-              {state.error}
-            </Text>
-          ) : null}
-          {state.status ? (
-            <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
-              {state.status}
-            </Text>
-          ) : null}
-        </View>
+        ) : null}
+        {!editor && !state.review && !empty ? (
+          <Button
+            variant="default"
+            disabled={state.busy}
+            onPress={create}
+            style={styles.start}
+            testID="browser-profile-new"
+          >
+            New profile
+          </Button>
+        ) : null}
+        {!rowFeedback && !createFeedback ? feedback : null}
+        {empty && !state.loading ? (
+          <Button variant="outline" onPress={refresh} style={styles.start}>
+            Try again
+          </Button>
+        ) : null}
       </SettingsSection>
     </View>
   );
 }
 
-function ProfileMetadata({ profile }: { profile: BrowserIdentity | undefined }) {
-  if (!profile) return null;
+function ProfileFeedback({ state }: { state: BrowserProfilesFormState }) {
+  if (state.busy)
+    return (
+      <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
+        Updating browser profiles…
+      </Text>
+    );
+  if (state.error)
+    return (
+      <Text accessibilityRole="alert" style={settingsStyles.rowError}>
+        {state.error}
+      </Text>
+    );
+  if (state.status)
+    return (
+      <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
+        {state.status}
+      </Text>
+    );
+  return null;
+}
+
+function tabCount(count: number) {
+  return count === 1 ? "1 tab or window" : `${count} tabs or windows`;
+}
+
+function describeProfile(profile: BrowserIdentity) {
+  return [
+    profile.id === "default" ? "Default profile" : null,
+    profile.activeTabs ? `Open in ${tabCount(profile.activeTabs)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Why some actions are missing from an open profile, and what brings them back. */
+function blockedHint(profile: BrowserIdentity) {
+  const them = profile.activeTabs === 1 ? "it" : "them";
+  return profile.id === "default"
+    ? `Close ${them} to clone this profile or import cookies.`
+    : `Close ${them} to clone this profile, import cookies or delete it.`;
+}
+
+interface ProfileRowProps {
+  model: BrowserProfilesFormModel;
+  state: BrowserProfilesFormState;
+  profile: BrowserIdentity;
+  first: boolean;
+  editor: Extract<Editor, { profileId: string }> | null;
+  /** Null outside a browser tab, where there is nothing to switch. */
+  inTab: boolean | null;
+  canUse: boolean;
+  onUse(profileId: string): void;
+  onEdit(editor: Editor): void;
+  onImport(profileId: string): void;
+  onRemove(profileId: string): void;
+  onCheck(): void;
+  onCancelEditor(): void;
+  onSubmitEditor(): void;
+  children: ReactNode;
+}
+
+function ProfileRow({
+  model,
+  state,
+  profile,
+  first,
+  editor,
+  inTab,
+  canUse,
+  onUse,
+  onEdit,
+  onImport,
+  onRemove,
+  onCheck,
+  onCancelEditor,
+  onSubmitEditor,
+  children,
+}: ProfileRowProps) {
+  const use = useCallback(() => onUse(profile.id), [onUse, profile.id]);
+  const editing = editor?.profileId === profile.id ? editor.kind : null;
+  const reviewing = state.review?.profileId === profile.id ? state.review : null;
+  const meta = describeProfile(profile);
   return (
-    <View style={styles.profileMetadata}>
-      <StatusBadge
-        label={profile.id === "default" ? "Default profile" : "Named profile"}
-        size="xs"
-      />
-      <Text style={settingsStyles.rowHint}>{profile.activeTabs} active tabs or windows</Text>
+    <View
+      style={[styles.row, !first && settingsStyles.rowBorder]}
+      testID={`browser-profile-row-${profile.id}`}
+    >
+      <View style={styles.head}>
+        <View style={styles.name}>
+          <Text style={settingsStyles.rowTitle}>{profile.name}</Text>
+          {meta ? <Text style={settingsStyles.rowHint}>{meta}</Text> : null}
+        </View>
+        {inTab === true ? <StatusBadge label="This tab" /> : null}
+        {inTab === false ? (
+          <Button
+            variant="outline"
+            size="sm"
+            accessibilityLabel={`Use ${profile.name} in this tab`}
+            disabled={!canUse || state.busy || state.loading}
+            onPress={use}
+          >
+            Use in this tab
+          </Button>
+        ) : null}
+        <ProfileMenu
+          profile={profile}
+          busy={state.busy || state.loading}
+          onEdit={onEdit}
+          onImport={onImport}
+          onRemove={onRemove}
+        />
+      </View>
+      {profile.activeTabs ? (
+        <View style={styles.blocked}>
+          <Text style={[settingsStyles.rowHint, styles.blockedText]}>{blockedHint(profile)}</Text>
+          <Button variant="ghost" size="sm" disabled={state.busy} onPress={onCheck}>
+            Check again
+          </Button>
+        </View>
+      ) : null}
+      {editing ? (
+        <NameEditor
+          key={editing}
+          model={model}
+          state={state}
+          label={editing === "rename" ? "New name" : "Name for the copy"}
+          hint={editing === "clone" ? cloneHint(profile.name) : undefined}
+          submitLabel={editing === "rename" ? "Rename" : "Clone cookies"}
+          onCancel={onCancelEditor}
+          onSubmit={onSubmitEditor}
+        />
+      ) : null}
+      {reviewing ? (
+        <BrowserProfileCookieReview
+          model={model}
+          state={state}
+          review={reviewing}
+          profile={profile}
+        />
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+/** Only the actions this profile allows right now; no menu when there are none. */
+function ProfileMenu({
+  profile,
+  busy,
+  onEdit,
+  onImport,
+  onRemove,
+}: {
+  profile: BrowserIdentity;
+  busy: boolean;
+  onEdit(editor: Editor): void;
+  onImport(profileId: string): void;
+  onRemove(profileId: string): void;
+}) {
+  const named = profile.id !== "default";
+  const idle = !profile.activeTabs;
+  const handlers = useMemo(
+    () => ({
+      rename: () => onEdit({ kind: "rename", profileId: profile.id }),
+      clone: () => onEdit({ kind: "clone", profileId: profile.id }),
+      importCookies: () => onImport(profile.id),
+      remove: () => onRemove(profile.id),
+    }),
+    [profile.id, onEdit, onImport, onRemove],
+  );
+  if (!named && !idle) return <View style={styles.menuSlot} />;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        style={styles.menuSlot}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={`Actions for ${profile.name}`}
+        testID={`browser-profile-menu-${profile.id}`}
+      >
+        <ThemedMore />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        width={240}
+        testID={`browser-profile-menu-${profile.id}-content`}
+      >
+        {named ? (
+          <DropdownMenuItem
+            onSelect={handlers.rename}
+            testID={`browser-profile-rename-${profile.id}`}
+          >
+            Rename
+          </DropdownMenuItem>
+        ) : null}
+        {idle ? (
+          <DropdownMenuItem
+            onSelect={handlers.clone}
+            testID={`browser-profile-clone-${profile.id}`}
+          >
+            Clone cookies to new profile
+          </DropdownMenuItem>
+        ) : null}
+        {idle ? (
+          <DropdownMenuItem
+            onSelect={handlers.importCookies}
+            testID={`browser-profile-import-${profile.id}`}
+          >
+            Import cookie file
+          </DropdownMenuItem>
+        ) : null}
+        {named && idle ? (
+          <DropdownMenuItem
+            destructive
+            onSelect={handlers.remove}
+            testID={`browser-profile-delete-${profile.id}`}
+          >
+            Delete profile
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function NameEditor({
+  model,
+  state,
+  label,
+  hint,
+  submitLabel,
+  onCancel,
+  onSubmit,
+}: {
+  model: BrowserProfilesFormModel;
+  state: BrowserProfilesFormState;
+  label: string;
+  hint?: string;
+  submitLabel: string;
+  onCancel(): void;
+  onSubmit(): void;
+}) {
+  return (
+    <View style={styles.stack}>
+      <Field label={label}>
+        <FormTextInput
+          key={state.nameKey}
+          initialValue={state.name}
+          onChangeText={model.setName}
+          onSubmitEditing={onSubmit}
+          placeholder="Customer test account"
+          accessibilityLabel={label}
+          autoFocus
+          editable={!state.busy}
+        />
+      </Field>
+      {hint ? <Text style={settingsStyles.rowHint}>{hint}</Text> : null}
+      <View style={styles.actions}>
+        <Button variant="default" disabled={state.busy || !state.name.trim()} onPress={onSubmit}>
+          {submitLabel}
+        </Button>
+        <Button variant="ghost" disabled={state.busy} onPress={onCancel}>
+          Cancel
+        </Button>
+      </View>
     </View>
   );
 }
@@ -257,9 +541,8 @@ function confirmProfileSwitch() {
   });
 }
 
-function cloneHint(source: string | undefined) {
-  const from = source ?? "the selected profile";
-  return `Copies sign-ins from ${from} into a new profile named above. Other site data stays in ${from}.`;
+function cloneHint(from: string) {
+  return `Copies sign-ins from ${from} into the new profile. Other site data stays in ${from}.`;
 }
 
 function confirmProfileClone({ source, name }: { source: string; name: string }) {
@@ -278,90 +561,6 @@ function confirmProfileRemoval() {
     confirmLabel: "Delete profile",
     destructive: true,
   });
-}
-
-interface ProfileActionsProps {
-  model: BrowserProfilesFormModel;
-  state: BrowserProfilesFormState;
-  fieldSize: "md" | "sm";
-  unavailable: boolean;
-  profile: BrowserIdentity | undefined;
-}
-
-function BrowserProfileNameActions({
-  model,
-  state,
-  fieldSize,
-  unavailable,
-  profile,
-}: ProfileActionsProps) {
-  const handlers = useMemo(
-    () => ({
-      create: () => {
-        void model.create();
-      },
-      rename: () => {
-        void model.rename();
-      },
-      clone: () => {
-        void model.clone(confirmProfileClone);
-      },
-    }),
-    [model],
-  );
-  const unnamed = !state.name.trim();
-  return (
-    <View style={styles.actions}>
-      <Button
-        size={fieldSize}
-        variant="default"
-        disabled={state.busy || unnamed}
-        onPress={handlers.create}
-      >
-        Create profile
-      </Button>
-      <Button
-        size={fieldSize}
-        variant="outline"
-        disabled={unavailable || state.busy || unnamed || profile?.id === "default"}
-        onPress={handlers.rename}
-      >
-        Rename
-      </Button>
-      <Button
-        size={fieldSize}
-        variant="outline"
-        disabled={unavailable || state.busy || unnamed || Boolean(profile?.activeTabs)}
-        onPress={handlers.clone}
-      >
-        Clone cookies to new profile
-      </Button>
-    </View>
-  );
-}
-
-function BrowserProfileDeleteAction({
-  model,
-  state,
-  fieldSize,
-  unavailable,
-  profile,
-}: ProfileActionsProps) {
-  const remove = useCallback(() => {
-    void model.remove(confirmProfileRemoval);
-  }, [model]);
-  return (
-    <Button
-      size={fieldSize}
-      variant="outline"
-      disabled={
-        unavailable || state.busy || profile?.id === "default" || Boolean(profile?.activeTabs)
-      }
-      onPress={remove}
-    >
-      Delete profile
-    </Button>
-  );
 }
 
 function CookieDomainRow({
@@ -401,13 +600,11 @@ function BrowserProfileCookieReview({
   state,
   review,
   profile,
-  fieldSize,
 }: {
   model: BrowserProfilesFormModel;
   state: BrowserProfilesFormState;
   review: CookieImportReview;
-  profile: BrowserIdentity | undefined;
-  fieldSize: "md" | "sm";
+  profile: BrowserIdentity;
 }) {
   const importCookies = useCallback(() => {
     void model.importCookies();
@@ -416,7 +613,7 @@ function BrowserProfileCookieReview({
     <View style={styles.review}>
       <Text style={styles.heading}>Review cookie replacement</Text>
       <Text style={settingsStyles.rowHint}>
-        Replace cookies only on the selected exact domains in {profile?.name}. Other domains remain
+        Replace cookies only on the selected exact domains in {profile.name}. Other domains remain
         signed in. JSON and Netscape exports contain sensitive sign-in data.
       </Text>
       {review.domains.map((item) => (
@@ -440,15 +637,16 @@ function BrowserProfileCookieReview({
         </Text>
       ) : null}
       <View style={styles.actions}>
-        <Button
-          size={fieldSize}
-          variant="outline"
-          disabled={state.busy || state.domains.length === 0}
-          onPress={importCookies}
-        >
-          Replace selected cookies
-        </Button>
-        <Button size={fieldSize} variant="ghost" disabled={state.busy} onPress={model.cancelReview}>
+        {review.domains.length > 0 ? (
+          <Button
+            variant="default"
+            disabled={state.busy || state.domains.length === 0}
+            onPress={importCookies}
+          >
+            Replace selected cookies
+          </Button>
+        ) : null}
+        <Button variant="ghost" disabled={state.busy} onPress={model.cancelReview}>
           Cancel import
         </Button>
       </View>
@@ -458,34 +656,36 @@ function BrowserProfileCookieReview({
 
 const styles = StyleSheet.create((theme) => ({
   panel: { flexShrink: 1, minWidth: 0 },
-  fields: { gap: theme.spacing[3] },
-  selection: {
+  row: {
     gap: theme.spacing[3],
-    padding: theme.spacing[3],
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.lg,
-    backgroundColor: theme.colors.surface1,
+    paddingVertical: theme.spacing[3],
+    paddingHorizontal: theme.spacing[4],
   },
-  profileMetadata: {
+  head: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  name: { flex: 1, minWidth: 0 },
+  // Keeps every row's trailing controls on one rail, with or without a menu.
+  menuSlot: {
+    width: bySizing({ touch: 44, pointer: 28 }),
+    height: bySizing({ touch: 44, pointer: 28 }),
+    borderRadius: theme.borderRadius.full,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  blocked: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: theme.spacing[2],
+    columnGap: theme.spacing[2],
   },
-  management: { gap: theme.spacing[3], paddingVertical: theme.spacing[2] },
-  signInData: {
-    gap: theme.spacing[3],
-    paddingTop: theme.spacing[3],
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-  },
+  blockedText: { flexShrink: 1, marginTop: 0 },
+  stack: { gap: theme.spacing[2] },
+  start: { alignSelf: "flex-start" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   review: {
     gap: theme.spacing[3],
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
-    paddingTop: theme.spacing[4],
+    paddingTop: theme.spacing[3],
   },
   heading: {
     fontFamily: theme.fontFamily.ui,

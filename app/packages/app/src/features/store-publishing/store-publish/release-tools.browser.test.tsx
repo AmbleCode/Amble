@@ -199,7 +199,10 @@ test.each([320, 720])(
           />,
         ),
       );
-      await expect.element(page.getByTestId("store-publish-action-android.supply")).toBeDisabled();
+      await expect.element(page.getByTestId("store-publish-unmet-android.supply")).toBeVisible();
+      expect(container.querySelector('[data-testid="store-publish-action-android.supply"]')).toBe(
+        null,
+      );
       await vi.waitFor(() => expect(fixture.client.listStoreActions).toHaveBeenCalled());
       expect(
         fixture.client.listStoreActions.mock.calls.every(([input]) => !input.allowProjectCode),
@@ -290,7 +293,9 @@ test.each([320, 720])(
         ),
       );
       await expect.element(page.getByTestId("store-publish-unmet-android.supply")).toBeVisible();
-      await expect.element(page.getByTestId("store-publish-action-android.supply")).toBeDisabled();
+      expect(container.querySelector('[data-testid="store-publish-action-android.supply"]')).toBe(
+        null,
+      );
       expect(fixture.client.runStoreAction).not.toHaveBeenCalled();
       fixture.client.listStoreActions.mockResolvedValue({ registryVersion: 2, actions: [supply] });
       await act(async () => page.getByTestId("store-publish-tools-refresh").click());
@@ -450,8 +455,10 @@ test("unknown upload survives Back and reopening the tools view", async () => {
       .toHaveTextContent("Result unknown");
     act(() => root.render(<div>Publish review</div>));
     await act(async () => render());
-    await expect.element(page.getByTestId("store-publish-action-android.supply")).toBeDisabled();
     expect(container.textContent).toContain("This tool may still be running");
+    expect(container.querySelector('[data-testid="store-publish-action-android.supply"]')).toBe(
+      null,
+    );
     expect(fixture.client.runStoreAction).toHaveBeenCalledTimes(1);
     await screenshot("unknown-after-back-390");
   } finally {

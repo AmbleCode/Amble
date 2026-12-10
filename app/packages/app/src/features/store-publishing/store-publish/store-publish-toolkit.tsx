@@ -41,6 +41,7 @@ import { useTranslation } from "react-i18next";
 import { storePublishToolsToolkitResources } from "@/i18n/resources/store-publish-tools-toolkit";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { bySizing } from "@/components/ui/control-sizing";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useReducedMotion } from "react-native-reanimated";
 import { ScrollView } from "@/components/ui/scroll-view";
@@ -417,6 +418,61 @@ function errorMessage(_error: unknown): string {
 const REQUEST_FAILED_ENGLISH = englishToolkitText("common.requestFailed");
 function localizeToolMessageOrRequest(text: string, tk: ToolkitText): string {
   return text === REQUEST_FAILED_ENGLISH ? tk("common.requestFailed") : text;
+}
+
+/** Missing requirements that Publish setup resolves. Matched on the host's fixed English. */
+const SETUP_REQUIREMENTS = new Set(
+  [
+    "needPlayKey",
+    "needAppStoreKey",
+    "needIdentity",
+    "needIdentityNextStep",
+    "fastlaneMissing",
+    "needAndroidBundle",
+    "needIosArtifact",
+  ].map((key) => `messages.${key}`),
+);
+
+function fixedInSetup(message: string): boolean {
+  return SETUP_REQUIREMENTS.has(localizeToolMessage(message, (path) => path));
+}
+
+/** The one button that gets a blocked requirement moving: open Setup, or check again. */
+function RequirementNotice({
+  message,
+  testID,
+  disabled,
+  onOpenSetup,
+  onCheckAgain,
+}: {
+  message: string;
+  testID: string;
+  disabled: boolean;
+  onOpenSetup: () => void;
+  onCheckAgain: () => void;
+}): ReactElement {
+  const tk = useToolkitText();
+  const setup = fixedInSetup(message);
+  return (
+    <View style={styles.requirement}>
+      <View style={styles.requirementLead}>
+        <StatusBadge variant="muted" label={tk("action.notReady")} />
+        <Text style={styles.requirementText} testID={testID}>
+          {localizeToolMessage(message, tk)}
+        </Text>
+      </View>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!setup && disabled}
+        onPress={setup ? onOpenSetup : onCheckAgain}
+        style={styles.cardAction}
+        testID={`${testID}-fix`}
+      >
+        {setup ? tk("action.openSetup") : tk("action.checkAgain")}
+      </Button>
+    </View>
+  );
 }
 
 /** Resource key segment for an action id, since ids contain dots. */
@@ -1806,11 +1862,13 @@ function ActionOutcome({
   awaitingResponse,
   result,
   onRecheck,
+  onOpenSetup,
 }: {
   id: FastlaneActionId;
   awaitingResponse: boolean;
   result: ActionResult | undefined;
   onRecheck: () => void;
+  onOpenSetup: () => void;
 }): ReactElement | null {
   const tk = useToolkitText();
   if (!result) return null;
@@ -1833,6 +1891,17 @@ function ActionOutcome({
       ) : null}
       {result.code ? (
         <Text style={styles.rowHint}>{tk("results.diagnostic", { code: result.code })}</Text>
+      ) : null}
+      {result.status === "failed" && fixedInSetup(result.message) ? (
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onOpenSetup}
+          style={styles.cardAction}
+          testID={`store-publish-result-${id}-setup`}
+        >
+          {tk("action.openSetup")}
+        </Button>
       ) : null}
       {uncertain ? (
         <Button
@@ -1886,47 +1955,66 @@ function ActionConfirmation({
   );
 }
 
-const ActionRow = memo(function ActionRow({
-  children,
+function RunButton({
+  id,
+  label,
+  running,
+  primary,
+  uploads,
+  disabled,
+  onPress,
+}: {
+  id: FastlaneActionId;
+  label: string;
+  running: boolean;
+  primary: boolean;
+  uploads: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}): ReactElement {
+  const tk = useToolkitText();
+  return (
+    <Button
+      variant={primary ? "default" : "outline"}
+      size="sm"
+      loading={running}
+      disabled={disabled}
+      style={styles.toolAction}
+      accessibilityLabel={running ? tk("action.runningLabel", { label }) : label}
+      onPress={onPress}
+      testID={`store-publish-action-${id}`}
+    >
+      {running ? tk("common.running") : tk(uploads ? "common.upload" : "common.run")}
+    </Button>
+  );
+}
+
+/** Track, release status and the optional parameters of an action that can run. */
+function ActionSettings({
   action,
-  awaitingResponse,
-  platform,
   track,
   releaseStatus,
   options,
-  disabled,
-  running,
-  blocked,
   expanded,
-  first,
-  result,
-  onRun,
+  disabled,
+  error,
   onTrackChange,
   onReleaseStatusChange,
   onToggleOptions,
   onOptionChange,
-  onRecheck,
 }: {
-  /** The confirmation for this row, when its Run is waiting on one. */
-  children: ReactElement | null;
   action: PublishAction;
-  awaitingResponse: boolean;
-  platform: StorePlatform;
   track: TrackName;
   releaseStatus: ReleaseStatusName;
   options: Record<string, unknown>;
-  disabled: boolean;
-  running: boolean;
-  blocked: boolean;
   expanded: boolean;
-  first: boolean;
-  result: ActionResult | undefined;
-  onRun: (id: FastlaneActionId) => void;
+  disabled: boolean;
+  /** Why these values cannot be sent, said next to them. */
+  error: string | null;
   onTrackChange: (id: FastlaneActionId, value: TrackName) => void;
   onReleaseStatusChange: (id: FastlaneActionId, value: ReleaseStatusName) => void;
   onToggleOptions: (id: FastlaneActionId) => void;
   onOptionChange: (id: FastlaneActionId, name: ParameterName, value: unknown) => void;
-  onRecheck: (id: FastlaneActionId) => void;
 }): ReactElement {
   const tk = useToolkitText();
   const trackOptions = useMemo<SegmentedControlOption<TrackName>[]>(
@@ -1937,7 +2025,7 @@ const ActionRow = memo(function ActionRow({
     () => RELEASE_STATUS_VALUES.map((value) => ({ value, label: tk(`releaseStatuses.${value}`) })),
     [tk],
   );
-  const label = actionText(tk, action, "label");
+  const optionNames = optionalParameters(action);
   const optionCount = Object.keys(options).length;
   let optionsToggleLabel = tk("action.options");
   if (expanded) optionsToggleLabel = tk("action.hideOptions");
@@ -1950,51 +2038,16 @@ const ActionRow = memo(function ActionRow({
     (value: ReleaseStatusName) => onReleaseStatusChange(action.id, value),
     [action.id, onReleaseStatusChange],
   );
-  const handleRun = useCallback(() => onRun(action.id), [onRun, action.id]);
   const handleToggleOptions = useCallback(
     () => onToggleOptions(action.id),
     [onToggleOptions, action.id],
   );
-  const handleRecheck = useCallback(() => onRecheck(action.id), [onRecheck, action.id]);
   const handleOptionChange = useCallback(
     (name: ParameterName, value: unknown) => onOptionChange(action.id, name, value),
     [onOptionChange, action.id],
   );
-  const parameters = toolParameters(action.parameters, { track, releaseStatus, options }, platform);
-  const optionNames = optionalParameters(action);
-  // An unknown outcome has to be settled at the destination before another run.
-  const uncertain = result?.status === "unknown";
   return (
-    <View style={[styles.row, !first && settingsStyles.rowBorder]}>
-      <View style={styles.rowHead}>
-        <View style={styles.rowText}>
-          <Text style={styles.rowLabel}>{label}</Text>
-          <Text style={styles.rowHint}>{actionText(tk, action, "hint")}</Text>
-          {blocked ? <Text style={styles.rowHint}>{tk("action.blocked")}</Text> : null}
-        </View>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={
-            disabled || blocked || uncertain || Boolean(action.unmet) || Boolean(parameters.error)
-          }
-          style={styles.toolAction}
-          accessibilityLabel={running ? tk("action.runningLabel", { label }) : label}
-          onPress={handleRun}
-          testID={`store-publish-action-${action.id}`}
-        >
-          {running ? tk("common.running") : tk("common.run")}
-        </Button>
-      </View>
-      {children}
-      {action.unmet ? (
-        <View style={styles.requirement}>
-          <StatusBadge variant="muted" label={tk("action.notReady")} />
-          <Text style={styles.requirementText} testID={`store-publish-unmet-${action.id}`}>
-            {localizeToolMessage(action.unmet, tk)}
-          </Text>
-        </View>
-      ) : null}
+    <>
       {showsTrack(action) || showsReleaseStatus(action) ? (
         <View style={styles.params}>
           {showsTrack(action) ? (
@@ -2050,16 +2103,137 @@ const ActionRow = memo(function ActionRow({
             : null}
         </View>
       ) : null}
-      {parameters.error ? (
+      {error ? (
         <Text style={styles.rowHint} accessibilityLiveRegion="polite">
-          {localizeToolMessage(parameters.error, tk)}
+          {localizeToolMessage(error, tk)}
         </Text>
       ) : null}
+    </>
+  );
+}
+
+const ActionRow = memo(function ActionRow({
+  children,
+  action,
+  awaitingResponse,
+  platform,
+  track,
+  releaseStatus,
+  options,
+  disabled,
+  running,
+  blocked,
+  expanded,
+  first,
+  result,
+  onRun,
+  onTrackChange,
+  onReleaseStatusChange,
+  onToggleOptions,
+  onOptionChange,
+  onRecheck,
+  onOpenSetup,
+  onCheckAgain,
+  waiting,
+  primary,
+  sharedNotice,
+  uploads,
+}: {
+  /** Another tool is running, so this one has to wait. */
+  waiting: boolean;
+  /** The only runnable action in its group carries the accent. */
+  primary: boolean;
+  /** The group already says what is missing above its rows. */
+  sharedNotice: boolean;
+  uploads: boolean;
+  onOpenSetup: () => void;
+  onCheckAgain: () => void;
+  /** The confirmation for this row, when its Run is waiting on one. */
+  children: ReactElement | null;
+  action: PublishAction;
+  awaitingResponse: boolean;
+  platform: StorePlatform;
+  track: TrackName;
+  releaseStatus: ReleaseStatusName;
+  options: Record<string, unknown>;
+  disabled: boolean;
+  running: boolean;
+  blocked: boolean;
+  expanded: boolean;
+  first: boolean;
+  result: ActionResult | undefined;
+  onRun: (id: FastlaneActionId) => void;
+  onTrackChange: (id: FastlaneActionId, value: TrackName) => void;
+  onReleaseStatusChange: (id: FastlaneActionId, value: ReleaseStatusName) => void;
+  onToggleOptions: (id: FastlaneActionId) => void;
+  onOptionChange: (id: FastlaneActionId, name: ParameterName, value: unknown) => void;
+  onRecheck: (id: FastlaneActionId) => void;
+}): ReactElement {
+  const tk = useToolkitText();
+  const label = actionText(tk, action, "label");
+  const handleRun = useCallback(() => onRun(action.id), [onRun, action.id]);
+  const handleRecheck = useCallback(() => onRecheck(action.id), [onRecheck, action.id]);
+  const parameters = toolParameters(action.parameters, { track, releaseStatus, options }, platform);
+  // An unknown outcome has to be settled at the destination before another run.
+  const uncertain = result?.status === "unknown";
+  // A control that cannot run is not shown; what it waits for is said instead.
+  const runnable = !blocked && !uncertain && !action.unmet;
+  const hasSettings =
+    showsTrack(action) || showsReleaseStatus(action) || optionalParameters(action).length > 0;
+  const runButton = (
+    <RunButton
+      id={action.id}
+      label={label}
+      running={running}
+      primary={primary && !children}
+      uploads={uploads}
+      disabled={disabled || Boolean(parameters.error)}
+      onPress={handleRun}
+    />
+  );
+  return (
+    <View style={[styles.row, !first && settingsStyles.rowBorder]}>
+      <View style={styles.rowHead}>
+        <View style={styles.rowText}>
+          <Text style={styles.rowLabel}>{label}</Text>
+          <Text style={styles.rowHint}>{actionText(tk, action, "hint")}</Text>
+        </View>
+        {runnable && !hasSettings ? runButton : null}
+      </View>
+      {blocked ? <Text style={styles.rowHint}>{tk("action.blocked")}</Text> : null}
+      {action.unmet && !sharedNotice ? (
+        <RequirementNotice
+          message={action.unmet}
+          testID={`store-publish-unmet-${action.id}`}
+          disabled={disabled}
+          onOpenSetup={onOpenSetup}
+          onCheckAgain={onCheckAgain}
+        />
+      ) : null}
+      {runnable ? (
+        <ActionSettings
+          action={action}
+          track={track}
+          releaseStatus={releaseStatus}
+          options={options}
+          expanded={expanded}
+          disabled={disabled}
+          error={parameters.error}
+          onTrackChange={onTrackChange}
+          onReleaseStatusChange={onReleaseStatusChange}
+          onToggleOptions={onToggleOptions}
+          onOptionChange={onOptionChange}
+        />
+      ) : null}
+      {runnable && waiting ? <Text style={styles.rowHint}>{tk("action.waiting")}</Text> : null}
+      {runnable && hasSettings ? runButton : null}
+      {children}
       <ActionOutcome
         id={action.id}
         result={result}
         awaitingResponse={awaitingResponse}
         onRecheck={handleRecheck}
+        onOpenSetup={onOpenSetup}
       />
     </View>
   );
@@ -2071,7 +2245,10 @@ const ScaffoldRow = memo(function ScaffoldRow({
   first,
   onWrite,
   result,
+  children,
 }: {
+  /** This starter's preview, while it is open. */
+  children: ReactElement | null;
   result?: string;
   item: ToolScaffold;
   disabled: boolean;
@@ -2095,16 +2272,19 @@ const ScaffoldRow = memo(function ScaffoldRow({
               : tk("scaffold.starterFor", { path: item.path })}
           </Text>
         </View>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={disabled || item.exists || Boolean(item.unmet) || !item.content}
-          onPress={handleWrite}
-          testID={`store-publish-scaffold-${item.id}`}
-          style={styles.toolAction}
-        >
-          {item.exists ? tk("scaffold.present") : tk("scaffold.preview")}
-        </Button>
+        {item.exists ? <StatusBadge label={tk("scaffold.present")} /> : null}
+        {!item.exists && !item.unmet && item.content ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onPress={handleWrite}
+            testID={`store-publish-scaffold-${item.id}`}
+            style={styles.toolAction}
+          >
+            {tk("scaffold.preview")}
+          </Button>
+        ) : null}
       </View>
       {item.unmet ? (
         <Text style={styles.rowHint}>{localizeToolMessage(item.unmet, tk)}</Text>
@@ -2117,6 +2297,7 @@ const ScaffoldRow = memo(function ScaffoldRow({
           {localizeToolMessage(result, tk)}
         </Text>
       ) : null}
+      {children}
     </View>
   );
 });
@@ -2165,16 +2346,18 @@ function SigningCredentialsCard({
           testID="store-publish-signing-repo-input"
           style={styles.monoInput}
         />
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={onSaveRepo}
-          disabled={saving || repo.trim().length === 0}
-          testID="store-publish-signing-repo-save"
-          style={styles.cardAction}
-        >
-          {tk("signing.saveRepo")}
-        </Button>
+        {repo.trim().length > 0 ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={onSaveRepo}
+            disabled={saving}
+            testID="store-publish-signing-repo-save"
+            style={styles.cardAction}
+          >
+            {tk("signing.saveRepo")}
+          </Button>
+        ) : null}
         <Text style={styles.paramLabel}>{tk("signing.matchPassword")}</Text>
         <EditingTextInput
           key={`password-${passwordRevision}`}
@@ -2188,16 +2371,18 @@ function SigningCredentialsCard({
           testID="store-publish-signing-password-input"
           style={styles.input}
         />
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={onSavePassword}
-          disabled={saving || password.trim().length === 0}
-          testID="store-publish-signing-password-save"
-          style={styles.cardAction}
-        >
-          {tk("signing.savePassword")}
-        </Button>
+        {password.trim().length > 0 ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={onSavePassword}
+            disabled={saving}
+            testID="store-publish-signing-password-save"
+            style={styles.cardAction}
+          >
+            {tk("signing.savePassword")}
+          </Button>
+        ) : null}
         {message ? (
           <Text style={styles.message} accessibilityLiveRegion="polite">
             {localizeToolMessage(message, tk)}
@@ -2233,7 +2418,7 @@ function ScaffoldPreview({
   }, [preview]);
   if (!preview) return null;
   return (
-    <View style={styles.card} testID="store-publish-scaffold-preview">
+    <View style={styles.preview} testID="store-publish-scaffold-preview">
       <Text accessibilityRole="header" style={styles.cardTitle}>
         {tk("scaffold.createTitle", { path: preview.path })}
       </Text>
@@ -2321,6 +2506,13 @@ function selectedToolGroup(
   if (active && groups.includes(active as ActionGroup)) return active as ActionGroup;
   return groups[0] ?? null;
 }
+/** The one requirement every action in a group waits for, when there are several. */
+function sharedRequirement(actions: readonly PublishAction[]): string | undefined {
+  const first = actions[0]?.unmet;
+  if (actions.length < 2 || !first) return undefined;
+  return actions.every((action) => action.unmet === first) ? first : undefined;
+}
+
 function blockedToolAction(action: PublishAction, platform: StorePlatform): boolean {
   if (!collectableParameters(action)) return true;
   return (
@@ -2439,6 +2631,7 @@ function ScopedReleaseToolsPage({
   );
   const handleRecheck = useCallback((id: FastlaneActionId) => model.recheck(id), [model]);
   const refresh = useCallback(() => model.recheck(), [model]);
+  const handleCheckAgain = useCallback(() => model.recheck(), [model]);
   const handleTrackChange = useCallback(
     (id: FastlaneActionId, track: TrackName) => model.setDraft(id, { track }),
     [model],
@@ -2482,6 +2675,11 @@ function ScopedReleaseToolsPage({
     [actions, selectedGroup],
   );
   const showScaffolds = selectedGroup === "Screenshots" && scaffolds.length > 0;
+  // When every action here waits for the same thing, say it once above them.
+  const sharedUnmet = sharedRequirement(groupActions);
+  const runnableCount = groupActions.filter(
+    (action) => !action.unmet && !blockedToolAction(action, platform),
+  ).length;
   const showNav = visibleGroups.length > 1;
   const selectGroup = useCallback(
     (group: ActionGroup) => {
@@ -2506,32 +2704,38 @@ function ScopedReleaseToolsPage({
   return (
     <ScrollView ref={scrollRef} style={styles.scroller} testID="store-publish-tools-page">
       <View style={styles.body}>
-        <Button
-          variant="ghost"
-          size="sm"
-          leftIcon={ArrowLeft}
-          onPress={onBack}
-          testID="store-publish-tools-back"
-          style={styles.back}
-        >
-          {tk("common.back")}
-        </Button>
+        <View style={styles.topBar}>
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={ArrowLeft}
+            onPress={onBack}
+            testID="store-publish-tools-back"
+          >
+            {tk("common.back")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy || state.loading}
+            onPress={refresh}
+            testID="store-publish-tools-refresh"
+          >
+            {state.loading ? tk("page.checkingSetup") : tk("page.checkSetup")}
+          </Button>
+        </View>
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={styles.heading}>
             {tk("tools.title")}
           </Text>
-          <Text style={styles.status}>{tk("page.intro")}</Text>
+          <Text style={styles.rowHint}>{tk("page.intro")}</Text>
         </View>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={busy || state.loading}
-          onPress={refresh}
-          testID="store-publish-tools-refresh"
-          style={styles.cardAction}
-        >
-          {state.loading ? tk("page.checkingSetup") : tk("page.checkSetup")}
-        </Button>
+        {!state.connected ? (
+          <Alert variant="warning" description={tk("page.disconnected")} />
+        ) : null}
+        {message ? (
+          <Alert variant="warning" description={localizeToolMessage(message, tk)} />
+        ) : null}
         {state.projectCodeConsent?.status === "required" ||
         state.projectCodeConsent?.status === "stale" ? (
           <View style={styles.card}>
@@ -2543,6 +2747,7 @@ function ScopedReleaseToolsPage({
               disabled={busy || state.consentBusy}
               onPress={model.grantProjectCodeConsent}
               testID="store-publish-tools-consent"
+              style={styles.cardAction}
             >
               {t("storePublish.consent.action")}
             </Button>
@@ -2551,61 +2756,83 @@ function ScopedReleaseToolsPage({
             ) : null}
           </View>
         ) : null}
-        <View style={styles.toolsLayout}>
-          {showNav ? (
-            <View
-              style={styles.groupNav}
-              accessibilityRole="tablist"
-              accessibilityLabel={tk("page.groupsLabel")}
-            >
-              {visibleGroups.map((group) => (
-                <ToolGroupTab
-                  key={group}
-                  group={group}
-                  selected={selectedGroup}
-                  onSelect={selectGroup}
-                  onNavigate={navigateGroups}
-                />
+        {showNav ? (
+          <View
+            style={styles.groupNav}
+            accessibilityRole="tablist"
+            accessibilityLabel={tk("page.groupsLabel")}
+          >
+            {visibleGroups.map((group) => (
+              <ToolGroupTab
+                key={group}
+                group={group}
+                selected={selectedGroup}
+                onSelect={selectGroup}
+                onNavigate={navigateGroups}
+              />
+            ))}
+          </View>
+        ) : null}
+        <View style={styles.groupContent}>
+          {selectedGroup ? (
+            <View style={styles.intro}>
+              <Text style={styles.rowHint}>
+                {tk(`groups.${GROUP_KEYS[selectedGroup]}.description`)}
+              </Text>
+              {selectedGroup === "TestFlight" ? (
+                <Text style={styles.rowHint}>{tk("page.testflightNote")}</Text>
+              ) : null}
+            </View>
+          ) : null}
+          {showScaffolds ? (
+            <View style={styles.groupCard}>
+              {scaffolds.map((item, index) => (
+                <ScaffoldRow
+                  key={item.id}
+                  item={item}
+                  first={index === 0}
+                  disabled={busy}
+                  onWrite={handleWriteScaffold}
+                  result={state.scaffoldResults[item.id]}
+                >
+                  {preview?.id === item.id ? (
+                    <ScaffoldPreview
+                      preview={preview}
+                      disabled={busy}
+                      onCancel={cancelPreview}
+                      onConfirm={confirmPreview}
+                    />
+                  ) : null}
+                </ScaffoldRow>
               ))}
             </View>
           ) : null}
-          <View style={styles.groupContent}>
-            {selectedGroup ? (
-              <View style={styles.intro}>
-                <Text accessibilityRole="header" style={styles.heading}>
-                  {tk(`groups.${GROUP_KEYS[selectedGroup]}.label`)}
-                </Text>
-                <Text style={styles.status}>
-                  {tk(`groups.${GROUP_KEYS[selectedGroup]}.description`)}
-                </Text>
-                {selectedGroup === "TestFlight" ? (
-                  <Text style={styles.rowHint}>{tk("page.testflightNote")}</Text>
-                ) : null}
-              </View>
-            ) : null}
-            {selectedGroup === "Screenshots" ? (
-              <>
-                <ScreenshotGuide key={platform} platform={platform} />
-                <ScaffoldPreview
-                  preview={preview}
-                  disabled={busy}
-                  onCancel={cancelPreview}
-                  onConfirm={confirmPreview}
-                />
-                <View style={styles.groupCard}>
-                  {scaffolds.map((item, index) => (
-                    <ScaffoldRow
-                      key={item.id}
-                      item={item}
-                      first={index === 0}
-                      disabled={busy}
-                      onWrite={handleWriteScaffold}
-                      result={state.scaffoldResults[item.id]}
-                    />
-                  ))}
-                </View>
-              </>
-            ) : null}
+          {selectedGroup === "Code signing" && platform === "ios" ? (
+            <SigningCredentialsCard
+              repoRevision={state.signingRepoRevision}
+              passwordRevision={state.signingPasswordRevision}
+              saving={busy}
+              repo={signingRepo}
+              password={signingPassword}
+              message={signingMessage}
+              onRepoChange={handleRepoChange}
+              onPasswordChange={handlePasswordChange}
+              onSaveRepo={handleSaveRepo}
+              onSavePassword={handleSavePassword}
+            />
+          ) : null}
+          {sharedUnmet ? (
+            <View style={styles.card}>
+              <RequirementNotice
+                message={sharedUnmet}
+                testID="store-publish-unmet-group"
+                disabled={busy || state.loading}
+                onOpenSetup={onBack}
+                onCheckAgain={handleCheckAgain}
+              />
+            </View>
+          ) : null}
+          {groupActions.length > 0 || !showScaffolds ? (
             <View
               style={styles.groupCard}
               testID={
@@ -2627,6 +2854,10 @@ function ScopedReleaseToolsPage({
                     options={draft.options}
                     disabled={busy || state.loading}
                     running={runningId === action.id}
+                    waiting={runningId !== null && runningId !== action.id}
+                    primary={runnableCount === 1}
+                    sharedNotice={Boolean(sharedUnmet)}
+                    uploads={selectedGroup === "Upload" || selectedGroup === "TestFlight"}
                     blocked={blockedToolAction(action, platform)}
                     expanded={expandedId === action.id}
                     first={index === 0}
@@ -2637,6 +2868,8 @@ function ScopedReleaseToolsPage({
                     onToggleOptions={toggleOptions}
                     onOptionChange={handleOptionChange}
                     onRecheck={handleRecheck}
+                    onOpenSetup={onBack}
+                    onCheckAgain={handleCheckAgain}
                   >
                     {pending?.action.id === action.id ? (
                       <ActionConfirmation
@@ -2656,33 +2889,17 @@ function ScopedReleaseToolsPage({
                   </ActionRow>
                 );
               })}
-              {groupActions.length === 0 && !showScaffolds ? (
+              {groupActions.length === 0 ? (
                 <View style={styles.row}>
                   <Text style={styles.rowHint}>{tk("page.noActions")}</Text>
                 </View>
               ) : null}
             </View>
-            {selectedGroup === "Code signing" && platform === "ios" ? (
-              <SigningCredentialsCard
-                repoRevision={state.signingRepoRevision}
-                passwordRevision={state.signingPasswordRevision}
-                saving={busy}
-                repo={signingRepo}
-                password={signingPassword}
-                message={signingMessage}
-                onRepoChange={handleRepoChange}
-                onPasswordChange={handlePasswordChange}
-                onSaveRepo={handleSaveRepo}
-                onSavePassword={handleSavePassword}
-              />
-            ) : null}
-          </View>
+          ) : null}
+          {selectedGroup === "Screenshots" ? (
+            <ScreenshotGuide key={platform} platform={platform} />
+          ) : null}
         </View>
-        {message ? (
-          <Text style={styles.message} accessibilityLiveRegion="polite">
-            {localizeToolMessage(message, tk)}
-          </Text>
-        ) : null}
       </View>
     </ScrollView>
   );
@@ -2694,8 +2911,13 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[4],
     padding: theme.spacing[4],
   },
-  back: { alignSelf: "flex-start" },
-  intro: { gap: theme.spacing[2] },
+  topBar: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+  },
+  intro: { gap: theme.spacing[1] },
   heading: {
     fontSize: theme.fontSize.lg,
     fontWeight: theme.fontWeight.medium,
@@ -2706,28 +2928,18 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foregroundMuted,
     lineHeight: theme.fontSize.base * 1.5,
   },
-  toolsLayout: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "flex-start",
-    gap: theme.spacing[4],
-  },
   groupNav: {
-    flexBasis: "100%",
-    flexGrow: 0,
-    flexShrink: 1,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.spacing[1],
   },
   navItem: {
-    minHeight: theme.spacing[12],
+    minHeight: bySizing({ touch: 44, pointer: 32 }),
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.borderRadius.full,
   },
   navItemActive: {
     backgroundColor: theme.colors.interactionHighlight,
@@ -2739,13 +2951,7 @@ const styles = StyleSheet.create((theme) => ({
   navLabelActive: {
     color: theme.colors.foreground,
   },
-  groupContent: {
-    flexBasis: 360,
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 0,
-    gap: theme.spacing[4],
-  },
+  groupContent: { minWidth: 0, gap: theme.spacing[3] },
   group: { gap: theme.spacing[2] },
   sectionLabel: {
     fontSize: theme.fontSize.sm,
@@ -2790,20 +2996,20 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[3],
   },
   rowHead: {
-    flexWrap: { xs: "nowrap", md: "wrap" },
-    flexDirection: { xs: "column", md: "row" },
+    flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: theme.spacing[3],
   },
   rowText: {
-    flexGrow: { xs: 0, md: 1 },
-    width: { xs: "100%", md: "auto" },
-    flexBasis: { xs: "auto", md: 180 },
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 200,
     minWidth: 0,
-    alignSelf: "stretch",
     gap: theme.spacing[1],
   },
-  toolAction: { minHeight: theme.spacing[12], alignSelf: "flex-start" },
+  toolAction: { alignSelf: "flex-start" },
   rowLabel: {
     maxWidth: "100%",
     fontSize: theme.fontSize.base,
@@ -2825,7 +3031,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   options: { gap: theme.spacing[2] },
   optionsToggle: { alignSelf: "flex-start" },
-  requirement: {
+  requirement: { gap: theme.spacing[2] },
+  requirementLead: {
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",
@@ -2903,6 +3110,12 @@ const styles = StyleSheet.create((theme) => ({
   message: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
+  },
+  preview: {
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: theme.colors.surface0,
   },
   previewCode: {
     fontFamily: theme.fontFamily.mono,
