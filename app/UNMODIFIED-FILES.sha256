@@ -128,7 +128,7 @@ af0fc6012bb58e0f76b744b09d5612f4c62099e1be6d810756dbfd9a225c6a66  app/packages/a
 c7bee506160d83468283558eee6c6c57b2f98a401efda94acd860da6bb687501  app/packages/app/e2e/browser/explorer-sidebar.spec.ts
 edb9037ff2bb3ce50a99f32b81cd341f54e3b0c093967410d785742ba3fd86ba  app/packages/app/e2e/browser/file-change-conflicts.spec.ts
 330f87a038b3ddcd75f92680f0d0d864305a4cdb7ebac2d9cff4763417ae1760  app/packages/app/e2e/browser/file-editing.spec.ts
-c46de7795b055de4c6ebb7959349f3ed46521d5921e3ab448bb5d6108314fe14  app/packages/app/e2e/browser/file-explorer-collapse.spec.ts
+fd389acee3497850038ce01dd06ce8a7894fd83f4075d185f3cc022f56bf2e3f  app/packages/app/e2e/browser/file-explorer-collapse.spec.ts
 b9548c3cbf45f4c1259e6df0f8813b0211ef3fc289b9ed80c14bed1025c76d5d  app/packages/app/e2e/browser/file-explorer-context-actions.spec.ts
 c3aca6f05ff4844e58ee3d5a95851507481f2a719ff03c6dd56cee5c56e45ba9  app/packages/app/e2e/browser/file-explorer-filter.spec.ts
 eb43bea58646fc5acc75cadaff82ccab8557e5d8324450535f857aac24bbe17a  app/packages/app/e2e/browser/file-link-context-menu.spec.ts
