@@ -263,11 +263,21 @@ describe("a Bot's chat in the new layout", () => {
     expect(testId("start-send")).not.toBeNull();
   });
 
-  it("R9 keeps Send disabled until the Bot is named", async () => {
-    await mount({
+  it("R9 keeps Send disabled until the Bot is named, and says so", async () => {
+    const { showBotPanel } = await mount({
       dot: { id: "writer", name: "   ", instructions: "", spaceId: null },
     });
     await expect.element(page.getByTestId("start-disabled")).toHaveTextContent("true");
+    const notice = page.getByTestId("bots-next-chat-name-needed");
+    await expect
+      .element(notice)
+      .toHaveTextContent("Give this Bot a name before sending a message.");
+    await notice.getByRole("button", { name: "Bot settings" }).click();
+    expect(showBotPanel).toHaveBeenCalledWith("writer");
+    await cleanup?.();
+    cleanup = null;
+    await mount({});
+    expect(testId("bots-next-chat-name-needed")).toBeNull();
   });
 
   it("R69 blocks Send for an incomplete source page URL and allows a complete one", async () => {

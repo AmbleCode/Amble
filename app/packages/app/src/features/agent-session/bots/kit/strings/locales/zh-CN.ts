@@ -36,6 +36,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
 
   "New Bot": "新建 Bot",
   Name: "名称",
+  "Give this Bot a name before sending a message.": "发送消息前，请先为此 Bot 命名。",
   Research: "研究",
   "What it does": "它做什么",
   "Finds and sums up what's out there": "查找并总结现有的信息",
