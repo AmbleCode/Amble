@@ -1667,8 +1667,8 @@ ab4b5d327ebdb7516592d5b105ac62b02988a95c1e8314051f7988c4b05739d6  app/packages/a
 ef0cb37d377985d1025ed026c94efd791166c831c4b4d40c0cd39b983c743e4d  app/packages/app/src/git/diff-document/document-file-header.tsx
 479d28ebde3f84ca2b07f6003599b317f6801895977aa6bd92e30c6bdfe64933  app/packages/app/src/git/diff-document/header-layout.test.ts
 2ffbcbc6f54644f8fac9af0eb2c21a54c2aa30d43ffaa50949903fb451d57d7b  app/packages/app/src/git/diff-document/header-layout.ts
-842682e073fe22dba85bd0b3a4d14c7beb2b817881201f33254b1beef3965d3f  app/packages/app/src/git/diff-document/hit-testing.test.ts
-0342fca39ccef6429dfe1a4f1cbfe7c94cad72ea65bdbbb79b361f5f69f05a4e  app/packages/app/src/git/diff-document/hit-testing.ts
+7d62b28a6dc33c79e575bfec085c303cd66da07cf4dc3e5f5669ad1e3a82ffff  app/packages/app/src/git/diff-document/hit-testing.test.ts
+dbb476f2e4b289dd5e0b55ec95b26571968ff570698eb26212ec9e567a82ca2a  app/packages/app/src/git/diff-document/hit-testing.ts
 136574c2abbde7fb3ef6c416295df4c2fafcaa4aac641eecfefb927c45d1ec04  app/packages/app/src/git/diff-document/horizontal-offsets.test.ts
 a254034cb759e7b6bdd39525b68bb74095c5167d374c82873ebfff4ea6c74e2b  app/packages/app/src/git/diff-document/horizontal-offsets.ts
 4eda54ec36afc9df7d4dd769efd59730492cac914deb7e86a29c2ac23d70bfd3  app/packages/app/src/git/diff-document/horizontal-scroll.native.tsx
@@ -1694,7 +1694,6 @@ d0d436ae448e64906ca92c3b0309eca26632d2b55c8099865095b9ff31f9d5a4  app/packages/a
 beddb4e200a913c803a2e9b3ca1115017cd67e053dfbe8b8a07838c8d86a2045  app/packages/app/src/git/diff-document/review-paint.ts
 b6f1aca78316fdee8386dd3407da4ecb3e3c4d4845d0e50fbdbf750dc77e30e1  app/packages/app/src/git/diff-document/surface.native.tsx
 b5bc65bb9b9eef1b246398cecac5e4a97a9257ff600f4787da415cd363d5cd23  app/packages/app/src/git/diff-document/surface.tsx
-be13c79749ce8f71cb1ae542a301fb09ed8dfb008e09d093c0c70ad4991219bb  app/packages/app/src/git/diff-document/surface.web.tsx
 308a89c5be8cce252d481eaef4dbc51202c1ca9fba6ffc867373410027d83bed  app/packages/app/src/git/diff-document/text-measurement.test.ts
 3c2882c250ef1cb293898eaad1b579549cf784ec116c958119c41c911796574c  app/packages/app/src/git/diff-document/text-measurement.ts
 d75def337359e8e41b3a324838e48a713c44eb92753f8fd39f4bf4b25639b5de  app/packages/app/src/git/diff-document/text.native.ts
