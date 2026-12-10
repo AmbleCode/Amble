@@ -32,13 +32,35 @@ export interface AuthSession {
   }>;
 }
 
-function restoredProvider(metadata: { provider?: unknown; providers?: unknown } | null) {
-  const method = metadata?.provider;
-  const unambiguous = !Array.isArray(metadata?.providers) || metadata.providers.length === 1;
-  return unambiguous &&
-    (method === "apple" || method === "google" || method === "github" || method === "email")
-    ? method
-    : null;
+const METHODS = ["apple", "google", "github", "email"] as const;
+const EMAIL_AMR = new Set<unknown>(["password", "otp", "magiclink", "email/signup"]);
+
+/** How this session signed in, from its access token's `amr` claim. Display only, never authority. */
+function sessionAmr(accessToken: string): "email" | "oauth" | null {
+  try {
+    const payload = Buffer.from(accessToken.split(".")[1] ?? "", "base64url").toString("utf8");
+    const { amr } = JSON.parse(payload) as { amr?: Array<{ method?: unknown }> };
+    if (amr?.some((entry) => EMAIL_AMR.has(entry?.method))) return "email";
+    return amr?.some((entry) => entry?.method === "oauth") ? "oauth" : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The method of a restored session; the same rules as the app's `linkedSignInMethod`. */
+function restoredProvider(
+  metadata: { provider?: unknown; providers?: unknown } | null,
+  accessToken: string,
+) {
+  const amr = sessionAmr(accessToken);
+  if (amr === "email") return "email" as const;
+  let method = metadata?.provider;
+  const providers = Array.isArray(metadata?.providers) ? metadata.providers : null;
+  if (providers && providers.length !== 1) {
+    const oauth = providers.filter((provider) => provider !== "email");
+    method = amr === "oauth" && oauth.length === 1 ? oauth[0] : null;
+  }
+  return METHODS.find((known) => known === method) ?? null;
 }
 export interface SupabaseAuthClient {
   hostOwnership(
@@ -378,8 +400,8 @@ export function createSupabaseAuthClient(
     if (typeof user.id !== "string" || !UUID.test(user.id) || user.id !== claimed.id) fail();
     const email = user.email == null ? null : emailAddress(user.email);
     const metadata = user.app_metadata as { provider?: unknown; providers?: unknown } | null;
-    // The original signup provider identifies a restored session only for an unlinked account.
-    const provider = restoredProvider(metadata);
+    // A sign-in made now records its own method; this names a restored session that has none.
+    const provider = restoredProvider(metadata, accessToken);
     return Object.freeze({
       accessToken,
       refreshToken,
