@@ -68,10 +68,6 @@ and nothing else starts. Shutdown disposes the config listener and timer. Failur
 reported with the provider and retried at the next 5-hour check, never in a loop.
 Diagnostics use fixed codes rather than process output. No real CLI is installed by the
 source tests. See [the 2026-11-27 record](../../../../../../docs/implementation/provider-cli-auto-updates-20261127.md).
-The bundled Claude Code Mods manager uses this host's selected command and native
-plugin settings. Its recipe and paired server/desktop registry assets are one
-reviewed delta; native UI replacements remain outside Amble's SDK interface. See
-[the Mods record](../../../../../../docs/implementation/claude-code-mods-20261002.md).
 Activation still checks the exact configuration snapshot, and the update job reaches
 `installed` only after the newly selected CLI reports the intended version. A failed
 post-activation check restores the previous override only if it still matches the

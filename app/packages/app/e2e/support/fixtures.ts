@@ -155,11 +155,6 @@ const test = daemonTest.extend<{
   e2eOnboardingCompleted: boolean;
   /** Sidebar rows a fresh install hides that this spec turns on, as a user would. */
   e2eSidebarRows: BuiltinSidebarNavId[];
-  /**
-   * A browser is asked before it runs the built-in Claude Code mods plugin. Specs start with that
-   * one plugin already allowed on the test host; the approval specs opt out to see the prompt.
-   */
-  e2eBuiltinPluginAllowed: boolean;
   paseoE2ESetup: void;
   outdatedDaemon: OutdatedDaemon;
   desktopManagedOutdatedDaemon: OutdatedDaemon;
@@ -171,16 +166,9 @@ const test = daemonTest.extend<{
 }>({
   e2eOnboardingCompleted: [true, { option: true }],
   e2eSidebarRows: [[], { option: true }],
-  e2eBuiltinPluginAllowed: [true, { option: true }],
   paseoE2ESetup: [
     async (
-      {
-        page,
-        e2eOnboardingCompleted,
-        e2eSidebarRows,
-        e2eBuiltinPluginAllowed,
-        e2eGenuineEnrollment,
-      },
+      { page, e2eOnboardingCompleted, e2eSidebarRows, e2eGenuineEnrollment },
       provide,
       testInfo,
     ) => {
@@ -232,14 +220,7 @@ const test = daemonTest.extend<{
       // A genuine browser must save its own record through invitation acceptance.
       if (!e2eGenuineEnrollment)
         await page.addInitScript(
-          ({
-            daemon,
-            preferences,
-            seedNonce: nonce,
-            extraHostsKey,
-            onboardingCompleted,
-            builtinPluginAllowed,
-          }) => {
+          ({ daemon, preferences, seedNonce: nonce, extraHostsKey, onboardingCompleted }) => {
             // `addInitScript` runs on every navigation (including reloads). Some tests intentionally
             // override storage and reload; they can opt out of seeding for the *next* navigation by
             // setting this flag before the reload.
@@ -274,16 +255,6 @@ const test = daemonTest.extend<{
                 JSON.stringify({ completedAt: new Date(0).toISOString() }),
               );
             }
-            if (builtinPluginAllowed) {
-              // Adds to what is saved and never replaces a choice a spec has made.
-              const key = "@paseo:plugin-execution-approvals";
-              const approvals = JSON.parse(localStorage.getItem(key) ?? "{}");
-              approvals[daemon.serverId] = {
-                "claude-code-mods": "approved",
-                ...approvals[daemon.serverId],
-              };
-              localStorage.setItem(key, JSON.stringify(approvals));
-            }
           },
           {
             daemon: testDaemon,
@@ -291,7 +262,6 @@ const test = daemonTest.extend<{
             seedNonce,
             extraHostsKey: EXTRA_HOSTS_KEY,
             onboardingCompleted: e2eOnboardingCompleted,
-            builtinPluginAllowed: e2eBuiltinPluginAllowed,
           },
         );
 

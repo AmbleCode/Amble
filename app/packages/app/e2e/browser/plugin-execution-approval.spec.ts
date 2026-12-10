@@ -27,12 +27,6 @@ import {
 } from "../support/helpers/plugin-execution-approval";
 
 const REPO_ROOT = path.resolve(__dirname, "../../../..");
-/** Ships with every computer. Prompts follow plugin ID order, so it comes after alpha and beta. */
-const BUILTIN_ID = "claude-code-mods";
-
-// Nothing is allowed ahead of time here, so the prompts are what a new browser sees.
-test.use({ e2eBuiltinPluginAllowed: false });
-
 const ALPHA: ClientProbePluginSpec = {
   id: "alpha-probe",
   name: "Alpha Probe",
@@ -65,7 +59,7 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
     await gotoAppShell(page);
 
     await test.step("no client plugin executes before user approval", async () => {
-      await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 4" });
+      await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 3" });
       expect(await getExecutedPluginMarkers(page)).toEqual([]);
       await expect(page.getByText(ALPHA.sidebarTitle, { exact: true })).toHaveCount(0);
       await expect(page.getByText(BETA.sidebarTitle, { exact: true })).toHaveCount(0);
@@ -83,7 +77,7 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
       expect(beforeDecline).not.toBeNull();
 
       await allowPluginExecution(page);
-      await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 4" });
+      await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 3" });
       await expectExecutedPluginMarkers(page, [ALPHA.markerKey]);
       await expect(page.getByText(ALPHA.sidebarTitle, { exact: true })).toBeVisible();
       await expect(page.getByText(BETA.sidebarTitle, { exact: true })).toHaveCount(0);
@@ -97,10 +91,7 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
 
     await test.step("declining the second and approving the third settles cleanly", async () => {
       await declinePluginExecution(page);
-      // A browser is asked about the built-in plugin too.
-      await expectPluginApprovalPrompt(page, { pluginId: BUILTIN_ID, progress: "3 of 4" });
-      await allowPluginExecution(page);
-      await expectPluginApprovalPrompt(page, { pluginId: GAMMA.id, progress: "4 of 4" });
+      await expectPluginApprovalPrompt(page, { pluginId: GAMMA.id, progress: "3 of 3" });
       expect(await getExecutedPluginMarkers(page)).toEqual([ALPHA.markerKey]);
 
       await allowPluginExecution(page);
@@ -156,7 +147,7 @@ test("presents the queued approval bottom sheet cleanly on compact viewports and
     await gotoAppShell(page);
 
     await test.step("shows the first prompt in a compact bottom sheet", async () => {
-      await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 3" });
+      await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 2" });
       await waitForSettledPosition(pluginApprovalSheet(page));
       expect(await getExecutedPluginMarkers(page)).toEqual([]);
       await page.screenshot({ path: path.join(artifacts, "06-after-compact-sheet-1-of-2.png") });
@@ -164,7 +155,7 @@ test("presents the queued approval bottom sheet cleanly on compact viewports and
 
     await test.step("approves the first and dismisses the remaining queue cleanly", async () => {
       await allowPluginExecution(page);
-      await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 3" });
+      await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 2" });
       await expectExecutedPluginMarkers(page, [ALPHA.markerKey]);
 
       await page.getByRole("button", { name: "Close", exact: true }).click();
@@ -185,12 +176,10 @@ test("lets Settings -> General toggle bypass client plugin approval, persists ac
     await gotoAppShell(page);
 
     await test.step("approve one plugin and decline the other before opening Settings -> General", async () => {
-      await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 3" });
+      await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 2" });
       await allowPluginExecution(page);
-      await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 3" });
+      await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 2" });
       await declinePluginExecution(page);
-      await expectPluginApprovalPrompt(page, { pluginId: BUILTIN_ID, progress: "3 of 3" });
-      await allowPluginExecution(page);
       await expect(pluginApprovalSheet(page)).toHaveCount(0);
       await expectExecutedPluginMarkers(page, [ALPHA.markerKey]);
     });

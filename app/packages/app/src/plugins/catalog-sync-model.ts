@@ -9,6 +9,12 @@ import { pluginSettingsKey, pluginSettingsPrefix } from "./settings/query";
 
 type CatalogPlugin = Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[number];
 
+/**
+ * Plugins Amble used to ship. An older computer still offers them; this app neither asks about nor
+ * loads them.
+ */
+const RETIRED_PLUGIN_IDS: ReadonlySet<string> = new Set(["claude-code-mods"]);
+
 interface CatalogSyncInput {
   serverId: string;
   client: DaemonClient;
@@ -141,9 +147,10 @@ export function syncPluginCatalog({
             }
           }
         }
+        const offered = catalog.filter((entry) => !RETIRED_PLUGIN_IDS.has(entry.id));
         latestCatalog = ambleOwnedTrusted
-          ? catalog
-          : catalog.map((entry) => Object.assign({}, entry, { ambleOwned: false }));
+          ? offered
+          : offered.map((entry) => Object.assign({}, entry, { ambleOwned: false }));
         applyCatalog(replacePluginId);
         registry.setCatalogStatus(serverId, "ready");
       } catch (error) {
