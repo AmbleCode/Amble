@@ -7,7 +7,12 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager, type ManagedAgent } from "../agent/agent-manager.js";
 import { AgentStorage } from "../agent/agent-storage.js";
-import type { AgentClient, AgentSession, AgentStreamEvent } from "../agent/agent-sdk-types.js";
+import {
+  turnStoppedEarly,
+  type AgentClient,
+  type AgentSession,
+  type AgentStreamEvent,
+} from "../agent/agent-sdk-types.js";
 import {
   scheduleRunClientMessageId,
   type ScheduleLiveRunAttempt,
@@ -732,9 +737,25 @@ test("stop fences a reserved execution still awaiting its receipt, while a fresh
   expect(f.legacyCancel).not.toHaveBeenCalled();
 });
 
-test.each(["turn_canceled", "turn_completed"] as const)(
-  "early idle waits for the original %s receipt before saving an outcome",
-  async (terminal) => {
+test.each([
+  {
+    terminal: "turn_canceled",
+    stoppedEarly: false,
+    expected: { status: "failed", error: "SCHEDULE_RUN_CANCELED" },
+  },
+  {
+    terminal: "turn_completed",
+    stoppedEarly: false,
+    expected: { status: "succeeded", error: null },
+  },
+  {
+    terminal: "turn_completed",
+    stoppedEarly: true,
+    expected: { status: "failed", error: "SCHEDULE_RUN_STOPPED_EARLY: The turn stopped early." },
+  },
+] as const)(
+  "early idle waits for the original receipt before saving $expected.status ($expected.error)",
+  async ({ terminal, stoppedEarly, expected }) => {
     const f = await fixture({ holdTerminal: true });
     const run = await f.start();
     await f.waitForCapability();
@@ -747,7 +768,12 @@ test.each(["turn_canceled", "turn_completed"] as const)(
     f.emit(
       terminal === "turn_canceled"
         ? { type: "turn_canceled", provider: "codex", turnId: f.turn(), reason: "interrupted" }
-        : { type: "turn_completed", provider: "codex", turnId: f.turn() },
+        : {
+            type: "turn_completed",
+            provider: "codex",
+            turnId: f.turn(),
+            ...(stoppedEarly ? { [turnStoppedEarly]: true } : {}),
+          },
     );
     await f.managerInternal.drainSessionEvents(f.agent.id);
     await f.terminalEntered.promise;
@@ -759,11 +785,10 @@ test.each(["turn_canceled", "turn_completed"] as const)(
     });
     f.releaseTerminal.resolve();
     await completed;
-    expect((await f.service.inspect(f.schedule.id)).runs[0]).toMatchObject(
-      terminal === "turn_canceled"
-        ? { id: run.id, status: "failed", error: "SCHEDULE_RUN_CANCELED" }
-        : { id: run.id, status: "succeeded", error: null },
-    );
+    expect((await f.service.inspect(f.schedule.id)).runs[0]).toMatchObject({
+      id: run.id,
+      ...expected,
+    });
     expect(f.expectedCancel).not.toHaveBeenCalled();
     expect(f.interrupt).not.toHaveBeenCalled();
   },

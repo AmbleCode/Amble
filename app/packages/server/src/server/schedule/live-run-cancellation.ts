@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { AgentRunController } from "../agent/agent-prompt.js";
-import type { AgentStreamEvent } from "../agent/agent-sdk-types.js";
+import { turnStoppedEarly, type AgentStreamEvent } from "../agent/agent-sdk-types.js";
 
 /** Host-private scope, captured from this persisted attempt before dispatch. */
 export interface ScheduleRunCancellationScope {
@@ -26,6 +26,7 @@ export type ScheduleForegroundRunReceipt =
       readonly status: "recorded";
       readonly turnId: string;
       readonly terminal: "turn_completed" | "turn_canceled" | "turn_failed";
+      readonly stoppedEarly?: true;
     }
   | { readonly status: "unavailable" };
 
@@ -111,6 +112,9 @@ export class ScheduleLiveRunAttempt {
             status: "recorded",
             turnId: this.capability.turnId,
             terminal: event.type,
+            ...(event.type === "turn_completed" && event[turnStoppedEarly]
+              ? { stoppedEarly: true as const }
+              : {}),
           }),
         );
         this.close();

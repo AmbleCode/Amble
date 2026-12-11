@@ -8,20 +8,21 @@ import { AgentManager } from "../agent/agent-manager.js";
 import { buildProviderRegistry } from "../agent/provider-registry.js";
 import { AgentStorage } from "../agent/agent-storage.js";
 import { createAgentCommand } from "../agent/create-agent/create.js";
-import type {
-  AgentCapabilityFlags,
-  AgentClient,
-  AgentMode,
-  AgentModelDefinition,
-  AgentPermissionRequest,
-  AgentPermissionResponse,
-  AgentPersistenceHandle,
-  AgentPromptInput,
-  AgentRunOptions,
-  AgentRunResult,
-  AgentSession,
-  AgentSessionConfig,
-  AgentStreamEvent,
+import {
+  turnStoppedEarly,
+  type AgentCapabilityFlags,
+  type AgentClient,
+  type AgentMode,
+  type AgentModelDefinition,
+  type AgentPermissionRequest,
+  type AgentPermissionResponse,
+  type AgentPersistenceHandle,
+  type AgentPromptInput,
+  type AgentRunOptions,
+  type AgentRunResult,
+  type AgentSession,
+  type AgentSessionConfig,
+  type AgentStreamEvent,
 } from "../agent/agent-sdk-types.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -1186,45 +1187,60 @@ describe("ScheduleService", () => {
     expect(inspected.nextRunAt).toBeNull();
   });
 
-  test("executes new-agent schedules through AgentManager with real fake clients", async () => {
-    const manager = new AgentManager({
-      logger: createTestLogger(),
-      clients: createTestAgentClients(),
-      registry: agentStorage,
-    });
-    const service = createScheduleService({
-      paseoHome: tempDir,
-      logger: createTestLogger(),
-      agentManager: manager,
-      agentStorage,
-      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
-      now: () => now,
-    });
+  test.each([false, true])(
+    "settles new-agent schedules (turn stopped early: %s)",
+    async (early) => {
+      const manager = new AgentManager({
+        logger: createTestLogger(),
+        clients: createTestAgentClients(),
+        registry: agentStorage,
+      });
+      const streamAgent = manager.streamAgent.bind(manager);
+      vi.spyOn(manager, "streamAgent").mockImplementation(async function* (...args) {
+        for await (const event of streamAgent(...args)) {
+          yield early && event.type === "turn_completed"
+            ? { ...event, [turnStoppedEarly]: true }
+            : event;
+        }
+      });
+      const service = createScheduleService({
+        paseoHome: tempDir,
+        logger: createTestLogger(),
+        agentManager: manager,
+        agentStorage,
+        providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+        now: () => now,
+      });
 
-    const created = await service.create({
-      prompt: "Respond with exactly hello",
-      cadence: { type: "every", everyMs: 60_000 },
-      target: {
-        type: "new-agent",
-        config: {
-          provider: "claude",
-          model: "test-model",
-          cwd: tempDir,
+      const created = await service.create({
+        prompt: "Respond with exactly hello",
+        cadence: { type: "every", everyMs: 60_000 },
+        target: {
+          type: "new-agent",
+          config: {
+            provider: "claude",
+            model: "test-model",
+            cwd: tempDir,
+          },
         },
-      },
-      maxRuns: 1,
-    });
+        maxRuns: 1,
+      });
 
-    now = new Date("2026-01-01T00:01:00.000Z");
-    await service.tick();
+      now = new Date("2026-01-01T00:01:00.000Z");
+      await service.tick();
 
-    const inspected = await service.inspect(created.id);
-    expect(inspected.runs).toHaveLength(1);
-    expect(inspected.runs[0]?.status).toBe("succeeded");
-    expect(inspected.runs[0]?.agentId).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
-    );
-  });
+      const inspected = await service.inspect(created.id);
+      expect(inspected.runs).toHaveLength(1);
+      expect(inspected.runs[0]).toMatchObject(
+        early
+          ? { status: "failed", error: "SCHEDULE_RUN_STOPPED_EARLY: The turn stopped early." }
+          : { status: "succeeded", error: null },
+      );
+      expect(inspected.runs[0]?.agentId).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+      );
+    },
+  );
 
   test.each([undefined, "debug"] as const)(
     "delivers agent-target schedules with task mode %s through the steer-or-interrupt path",
