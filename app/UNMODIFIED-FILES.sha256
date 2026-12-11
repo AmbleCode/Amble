@@ -443,7 +443,6 @@ ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/a
 9777cb5e9f25d63bf89939f34ef8b2bd11eb44bc5a792dd0cd6e1d5fb4a78b84  app/packages/app/e2e/support/helpers/permissions.ts
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
 fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts
-abcae6b921b4c370bb7ec338662893e48f718a43b914cf2e81665721df1f2dd3  app/packages/app/e2e/support/helpers/plugin-navigation-lifetime.ts
 0c03f00eb8f4f0823abfee99ad332ec6b42c72e10ed5c57ecd77a03438dab767  app/packages/app/e2e/support/helpers/pr-pane.ts
 521ce8832e7288b3ed7457cef404844fa7303043ad7210b8f016f31ea27b7943  app/packages/app/e2e/support/helpers/project-grouping.ts
 539d27ad1d59a3d886376137894f67184d8de82453ec3f6c434610cf9766261b  app/packages/app/e2e/support/helpers/project-picker-fixture.ts
@@ -5439,7 +5438,6 @@ c5698ab7afdf3fa8ffb58073287499b772741db502f563df7f3f174229ab4cb8  app/plugin-exa
 82d38158851417a5cb11d6d273c20062ed5a3dbcc28808eb3534207026080c2f  app/plugin-examples/buttons/screenshots/popover.png
 95230b5ac111cf00900213b11d0cb1b6af40ac2b1cc28dcb560e9f0cfa89ae86  app/plugin-examples/catppuccin/index.client.ts
 322d81b64c285c174187cc7e04704722ab634985bd0ac974e3a714317841ae02  app/plugin-examples/catppuccin/paseo-plugin.json
-911a3a90aaa95b7b84a397dd3d796944dc38968335ec8766b760e4a04101f879  app/plugin-examples/chat-footer-items/README.md
 ea55c76b14127e7c70e918b2884d15fa1708ab5259a55a7ded9dd57d5215ee66  app/plugin-examples/chat-footer-items/index.client.tsx
 78f3a84b99498b4a57d64325b1d14dcf78097feeca501b2eae30b1fe71b822bb  app/plugin-examples/chat-footer-items/paseo-plugin.json
 4ebb418cc399b774e672146f676d9b6fad3b13cd2a2305d1f534863f49536ae6  app/plugin-examples/composer-controls/client/controls.tsx

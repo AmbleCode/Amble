@@ -7,4 +7,4 @@ The component reads its own state with `useAgent(agentId, selector)`, returns `n
 nothing to show, and supplies its own padding and card chrome inside the raw bounded chat-column
 canvas.
 
-See the [reference](../../public-docs/plugins/reference.md#chat-footer-items).
+See the [Amble plugin guide](../../skills/amble-plugin/SKILL.md#add-a-chat-footer-item).

@@ -10,7 +10,7 @@ import path from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { experimental_createMCPClient } from "ai";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { chromium } from "playwright";
 import { expect } from "@playwright/test";
@@ -396,7 +396,7 @@ function mcpPayload(result, command) {
 }
 
 async function callBrowserTool(client, name, args = {}) {
-  return mcpPayload(await client.callTool({ name, args }), name);
+  return mcpPayload(await client.callTool({ name, arguments: args }), name);
 }
 
 async function connectBrowserToolClient(daemonPort, callerAgentId) {
@@ -405,7 +405,13 @@ async function connectBrowserToolClient(daemonPort, callerAgentId) {
       `http://127.0.0.1:${daemonPort}/mcp/agents?callerAgentId=${encodeURIComponent(callerAgentId)}`,
     ),
   );
-  return experimental_createMCPClient({ transport });
+  return connectMcpClient(transport);
+}
+
+async function connectMcpClient(transport) {
+  const client = new Client({ name: "desktop-browser-regression", version: "1" });
+  await client.connect(transport);
+  return client;
 }
 
 async function openBrowserWorkspace(page, workspaceKey) {
@@ -420,7 +426,7 @@ async function openSecondDesktopWindow(page) {
 }
 
 async function listBrowserHosts(client) {
-  const reply = await client.callTool({ name: "browser_list_hosts", args: {} });
+  const reply = await client.callTool({ name: "browser_list_hosts", arguments: {} });
   assert(Array.isArray(reply.structuredContent?.browserHosts), JSON.stringify(reply));
   return reply.structuredContent.browserHosts;
 }
@@ -452,7 +458,10 @@ async function verifyBrowserHostRouting({ page, client, targetUrl, workspaceKey 
     assert(secondHost?.label && secondHost.label !== firstHost.label, "Windows share a host label");
     await expectBrowserHostNameInCommandCenter(secondWindow, secondHost.label);
 
-    const ambiguous = await client.callTool({ name: "browser_new_tab", args: { url: targetUrl } });
+    const ambiguous = await client.callTool({
+      name: "browser_new_tab",
+      arguments: { url: targetUrl },
+    });
     expect(ambiguous.structuredContent).toMatchObject({
       ok: false,
       error: { code: "browser_host_ambiguous", browserHosts: [firstHost, secondHost] },
@@ -519,7 +528,7 @@ async function verifyExpiredWaitNamesItsCondition(client, targetUrl) {
     // The page title is not body text, so this wait expires.
     const response = await client.callTool({
       name: "browser_wait",
-      args: { browserId, text: "Desktop browser target", timeoutMs: 1_000 },
+      arguments: { browserId, text: "Desktop browser target", timeoutMs: 1_000 },
     });
     const text = response.content?.[0]?.text;
     assert(
@@ -572,11 +581,11 @@ async function createCallerAgent(daemonPort, workspaceId = workspaceIds[0]) {
   const transport = new StreamableHTTPClientTransport(
     new URL(`http://127.0.0.1:${daemonPort}/mcp/agents`),
   );
-  const client = await experimental_createMCPClient({ transport });
+  const client = await connectMcpClient(transport);
   try {
     const response = await client.callTool({
       name: "create_agent",
-      args: {
+      arguments: {
         relationship: { kind: "detached" },
         workspace: { kind: "existing", workspaceId },
         title: "Browser desktop browser E2E caller",
@@ -841,7 +850,10 @@ async function verifyHiddenBrowserScreenshots({
       browserId,
       function: "() => { document.body.style.background = 'rgb(0,255,0)'; }",
     });
-    const response = await client.callTool({ name: "browser_screenshot", args: { browserId } });
+    const response = await client.callTool({
+      name: "browser_screenshot",
+      arguments: { browserId },
+    });
     mcpPayload(response, "browser_screenshot");
     const screenshot = response.content.find((item) => item.type === "image");
     assert(screenshot, "browser_screenshot returned no image");

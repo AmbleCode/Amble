@@ -173,6 +173,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/plugin-composers-by-reference.ts`
 - `packages/app/e2e/support/helpers/plugin-directory.ts`
 - `packages/app/e2e/support/helpers/plugin-hosts.ts`
+- `packages/app/e2e/support/helpers/plugin-navigation-lifetime.ts`
 - `packages/app/e2e/support/helpers/plugin-new-workspace-items.ts`
 - `packages/app/e2e/support/helpers/plugin-provider-icons.ts`
 - `packages/app/e2e/support/helpers/plugin-reconnect.ts`
@@ -1939,6 +1940,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/buttons/README.md`
 - `plugin-examples/buttons/client/examples.tsx`
 - `plugin-examples/catppuccin/README.md`
+- `plugin-examples/chat-footer-items/README.md`
 - `plugin-examples/composer-controls/README.md`
 - `plugin-examples/lifecycle-actions/README.md`
 - `plugin-examples/linear/README.md`
