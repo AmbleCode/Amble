@@ -58,6 +58,13 @@ test.beforeEach(({ fakeStoreToolchain }) => {
   fakeStoreToolchain.reset();
 });
 
+/** Narrowing to a phone closes the Explorer drawer, so Publish is opened again there. */
+async function showPublishOnPhone(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
+}
+
 async function openPublish(page: Page): Promise<void> {
   await gotoAppShell(page);
   await page.getByTestId("workspace-explorer-toggle").first().click();
@@ -126,7 +133,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-missing-setup-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showPublishOnPhone(page);
     await expect(page.getByText(/Finish setup/)).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-missing-setup-390.png` });
   });
@@ -159,7 +166,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-android-review-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showPublishOnPhone(page);
     await expect(page.getByTestId("store-publish-public-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-android-review-390.png` });
   });
@@ -189,7 +196,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showPublishOnPhone(page);
     await expect(page.getByTestId("store-publish-web-provider-vercel")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-390.png` });
   });
@@ -221,7 +228,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-ready-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showPublishOnPhone(page);
     await expect(page.getByTestId("store-publish-web-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-ready-390.png` });
   });
@@ -246,7 +253,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-desktop-options-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showPublishOnPhone(page);
     await expect(page.getByTestId("store-publish-desktop-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-desktop-options-390.png` });
   });
@@ -258,6 +265,8 @@ test.describe("Publish settled states (real theme)", () => {
   }) => {
     test.setTimeout(180_000);
     const workspace = await withWorkspace({ prefix: "publish-tools-" });
+    // A tool that is not ready shows what it needs instead of its parameters.
+    seedAndroidReview(workspace.repoPath);
     await workspace.navigateTo();
     await openPublish(page);
 
@@ -287,7 +296,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-tools-anchor-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showPublishOnPhone(page);
     await expect(page.getByTestId("store-publish-tools-page")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-tools-anchor-390.png` });
   });

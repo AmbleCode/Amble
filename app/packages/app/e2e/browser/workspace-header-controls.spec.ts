@@ -18,7 +18,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   const title = await page.getByTestId("workspace-header-title").textContent();
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveText("");
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveAccessibleName(
-    "More options",
+    "Workspace actions",
   );
   // Publish is an Explorer tab; neither the toolbar nor More carries an entry for it.
   await expect(page.getByTestId("workspace-publish-deploy-button")).toHaveCount(0);

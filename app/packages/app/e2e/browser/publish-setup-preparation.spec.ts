@@ -43,7 +43,15 @@ test("prepared Publish setup stays visible while the real host refreshes it", as
     });
   });
   await workspace.navigateTo();
+  const openPublish = async () => {
+    await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+    await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
+  };
+  // Setup is first read when Publish is opened; close it again before changing the project.
+  await openPublish();
   await expect.poll(() => responses, { timeout: 60_000 }).toBeGreaterThan(0);
+  await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+  await expect(page.getByTestId("store-publish-panel")).toBeHidden();
   expect(requests.filter((request) => request.allowProjectCode)).toEqual([]);
 
   // Change actual setup after the startup inspection. Delay only its next reply,
@@ -53,8 +61,7 @@ test("prepared Publish setup stays visible while the real host refreshes it", as
     JSON.stringify({ expo: { android: { package: "net.example.prepared" } } }),
   );
   hold = true;
-  await page.getByTestId("workspace-explorer-toggle").first().click();
-  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
+  await openPublish();
   const sheet = page.getByTestId("store-publish-panel");
   const identity = page.getByTestId("store-publish-identity-input");
   await expect(identity).toBeVisible();
@@ -70,6 +77,7 @@ test("prepared Publish setup stays visible while the real host refreshes it", as
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await openPublish();
   await expect(identity).toHaveValue("com.example.retained");
   await expect(page.getByTestId("store-publish-setup-loading")).toHaveCount(0);
   await page.screenshot({

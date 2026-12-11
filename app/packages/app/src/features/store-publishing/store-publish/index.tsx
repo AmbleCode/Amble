@@ -1712,7 +1712,7 @@ function PublishDestinationViews({
       <View style={selected === "local" ? styles.hidden : styles.fill}>{children}</View>
       {localSupported && workspaceId ? (
         <View style={selected !== "local" ? styles.hidden : styles.fill}>
-          {!localOnly ? (
+          {!localOnly && selected === "local" ? (
             <View style={styles.body}>
               <StoreTargetControl
                 value="local"
