@@ -51,8 +51,9 @@ const sessionMock = vi.hoisted(() => {
 
   class MockSession {
     readonly delivery = new SessionDelivery((source, message) => {
-      const send = this.args.onMessageToSource as (source: object, message: unknown) => void;
-      send(source, message);
+      const send = this.args.onMessageToSource as (source: object, message: unknown) => unknown;
+      // Like Session, hand the promise back so the delivery layer sees a failed send.
+      return send(source, message) as void | Promise<void>;
     });
     cleanup = vi.fn(async () => {
       await this.delivery.close();
@@ -1427,6 +1428,96 @@ describe("relay external socket reconnect behavior", () => {
     expect(frame.slot).toBe(12);
     expect(new TextDecoder().decode(frame.payload ?? new Uint8Array())).toBe("ok");
 
+    await server.close();
+  });
+});
+
+describe("connected-host channels keep the physical connection's restrictions", () => {
+  async function openChannel(
+    admission: Parameters<VoiceAssistantWebSocketServer["attachExternalSocket"]>[2],
+  ) {
+    const server = createServer();
+    const socket = new MockSocket();
+    sessionMock.instances.length = 0;
+    await server.attachExternalSocket(socket, { transport: "relay" }, admission);
+    socket.emit(
+      "message",
+      JSON.stringify(createHelloMessage("paired", { capabilities: { owned_subscriptions: true } })),
+    );
+    await vi.waitFor(() => expect(sessionMock.instances.length).toBe(1));
+    socket.emit(
+      "message",
+      JSON.stringify({
+        type: "session",
+        message: { type: "hosts.link.open.request", requestId: "open", channelId: "scope" },
+      }),
+    );
+    const routeId = await vi.waitFor(() => {
+      const response = sentEnvelopes(socket).find(
+        (envelope) => envelope.message?.type === "hosts.link.open.response",
+      );
+      expect(response).toBeDefined();
+      return (response!.message!.payload as { routeId: string }).routeId;
+    });
+    socket.emit(
+      "message",
+      JSON.stringify({
+        type: "session",
+        message: {
+          type: "hosts.route.frame.request",
+          routeId,
+          binary: false,
+          data: JSON.stringify(createHelloMessage("inner")),
+        },
+      }),
+    );
+    await vi.waitFor(() => expect(sessionMock.instances.length).toBe(2));
+    return { server, socket, routeId, nested: sessionMock.instances[1]! };
+  }
+
+  test("a channel keeps the viewing route of the connection it runs over", async () => {
+    const { server, socket, routeId, nested } = await openChannel({
+      principalId: "paired-device",
+      permissions: OWNER_PERMISSIONS,
+    });
+    socket.emit(
+      "message",
+      JSON.stringify({
+        type: "session",
+        message: {
+          type: "hosts.route.frame.request",
+          routeId,
+          binary: false,
+          data: JSON.stringify({
+            type: "session",
+            message: { type: "fetch_agents_request", requestId: "inner-fetch" },
+          }),
+        },
+      }),
+    );
+    await vi.waitFor(() => expect(nested.handleMessage).toHaveBeenCalled());
+    const source = (nested.handleMessage.mock.calls[0] as unknown[])[1] as object;
+    const route = nested.args.remoteViewingRoute as (source: object) => string;
+    expect(route(source)).toBe("relay");
+    await server.close();
+  });
+
+  test("a channel opened by a paired device is still a remote session", async () => {
+    const { server, nested } = await openChannel({
+      principalId: "paired-device",
+      permissions: OWNER_PERMISSIONS,
+    });
+    expect(nested.args.isRemote).toBe(true);
+    await server.close();
+  });
+
+  test("a channel keeps a viewer's desktop-only restriction", async () => {
+    const { server, nested } = await openChannel({
+      principalId: "viewer-device",
+      permissions: ["desktop.use"],
+      viewerDesktop: true,
+    });
+    expect(nested.args.viewerDesktop).toBe(true);
     await server.close();
   });
 });

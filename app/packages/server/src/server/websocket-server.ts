@@ -296,6 +296,8 @@ export interface SessionAdmission {
   isRemote?: boolean;
   /** App-Only (viewer) admission: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
+  /** A virtual channel has no address of its own; it keeps its physical socket's peer. */
+  inheritedPeer?: WebSocketConnectionIdentity["peer"];
 }
 
 interface PendingConnection {
@@ -805,6 +807,8 @@ export class VoiceAssistantWebSocketServer {
   private readonly sessions: Map<WebSocketLike, SessionConnection> = new Map();
   private readonly socketLocalEndpoints = new WeakMap<object, string>();
   private readonly socketViaSessionIds = new WeakMap<WebSocketLike, string>();
+  /** What each physical socket was admitted with, so a channel over it cannot get more. */
+  private readonly socketAdmissions = new WeakMap<WebSocketLike, SessionAdmission>();
   private readonly socketIdentities: Map<WebSocketLike, WebSocketConnectionIdentity> = new Map();
   private readonly externalSessionsByKey: Map<string, ReconnectableSessionConnection> = new Map();
   private readonly pluginSocketIds = new WeakMap<WebSocketLike, string>();
@@ -3251,6 +3255,7 @@ export class VoiceAssistantWebSocketServer {
     this.clearPendingConnection(ws);
     const admitted = applySessionPermissionCeiling(pending.admission, message.sessionPermissions);
     pending.admission = admitted;
+    this.socketAdmissions.set(ws, admitted);
     pending.identity.clientId = clientId;
     if (message.appVersion) {
       pending.identity.appVersion = message.appVersion;
@@ -4693,6 +4698,7 @@ export class VoiceAssistantWebSocketServer {
         admit: (socket, permissions) => {
           this.socketViaSessionIds.set(socket, connection.session.getSessionId());
           return this.attachSocket(socket, undefined, undefined, false, {
+            ...this.channelRestrictions(ws),
             principalId: connection.principalId,
             permissions,
           });
@@ -4704,6 +4710,22 @@ export class VoiceAssistantWebSocketServer {
       this.connectedClientsNotifier.notify();
     }
     return link;
+  }
+
+  /**
+   * A connected-host channel runs over this socket, so it stays exactly as remote, as
+   * restricted and on the same viewing route as the socket itself.
+   */
+  private channelRestrictions(ws: WebSocketLike): Partial<SessionAdmission> {
+    const admission = this.socketAdmissions.get(ws);
+    const identity = this.socketIdentities.get(ws);
+    if (!admission || !identity) throw new Error("Host channel admission unavailable");
+    return {
+      ...(this.isRemoteAdmission(ws, admission) ? { isRemote: true } : {}),
+      ...(admission.viewerDesktop ? { viewerDesktop: true as const } : {}),
+      attestedRoute: identity.attestedRoute,
+      inheritedPeer: identity.peer,
+    };
   }
 
   private async dispatchSessionMessage(
@@ -5259,16 +5281,17 @@ function createWebSocketConnectionIdentity(
   metadata: ExternalSocketMetadata | undefined,
   admission?: SessionAdmission | null,
 ): WebSocketConnectionIdentity {
+  const peer = admission?.inheritedPeer ?? resolveConnectionPeer(requestMetadata, metadata);
   return {
     connectionId: `conn_${randomUUID().replaceAll("-", "")}`,
     transport: metadata?.transport ?? "direct",
     attestedRoute: resolveAttestedViewingRoute({
-      peer: resolveConnectionPeer(requestMetadata, metadata),
+      peer,
       external: admission?.isRemote === true || metadata !== undefined,
       transport: metadata?.transport,
       attestedRoute: admission?.attestedRoute,
     }),
-    peer: resolveConnectionPeer(requestMetadata, metadata),
+    peer,
     browserOrigin: requestMetadata.origin !== undefined,
     ...(requestMetadata.host ? { host: requestMetadata.host } : {}),
     ...(requestMetadata.origin ? { origin: requestMetadata.origin } : {}),
