@@ -346,7 +346,15 @@ export const ja: Readonly<Record<Source, string>> = {
     "Bot の上限に達しました。追加する前に Bot を 1 つ削除してください。",
   "Connect a computer that keeps Bots to see them here.":
     "Bot を保持するコンピュータに接続すると、ここに表示されます。",
-  "Home · {{count}} need you": "ホーム · {{count}} 件が対応待ち",
+  "{{count}} need you": "{{count}}件があなたの対応待ち",
+  "New project": "新しいプロジェクト",
+  "Create project": "プロジェクトを作成",
+  "This creates a new project with its own new Space.":
+    "専用の新しい Space を持つプロジェクトを作成します。",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "プロジェクトを作成できませんでした。DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "プロジェクトの上限に達しました。追加する前にいずれかを削除してください。",
   Loading: "読み込み中",
   "Connect a computer that keeps Bots to see what needs you.":
     "Bot を保持するコンピュータに接続すると、対応が必要なものを確認できます。",

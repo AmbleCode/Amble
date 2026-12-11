@@ -19,11 +19,32 @@ export function boardEntryKeys(entries: readonly BoardEntry[]): string[] {
   return entries.map(boardEntryKey);
 }
 
+/** What the new layout's selector changes about the list; the current layout passes none. */
+export interface BoardListOptions {
+  /** Lists each project's Coordinator as its own row too, with its status, facts and menu. */
+  coordinators?: boolean;
+  /** Bots hidden from the list on this device. */
+  hidden?: ReadonlySet<string>;
+  /** Bots pinned to the top of the list on this device. */
+  pinned?: ReadonlySet<string>;
+}
+
 /**
  * Bots and projects in one list. A saved device order wins; rows it does not name keep the
  * recency order, so new bots and remotely added rows appear without a write.
  */
-export function boardEntries(data: DotsData): BoardEntry[] {
+export function boardEntries(data: DotsData, options: BoardListOptions = {}): BoardEntry[] {
+  const { coordinators, hidden, pinned } = options;
+  const listed = (coordinators ? data.dots : standaloneBots(data)).filter(
+    (dot) => !hidden?.has(dot.id),
+  );
+  const pinnedFirst = (entries: BoardEntry[]) =>
+    pinned?.size
+      ? [
+          ...entries.filter((entry) => entry.kind === "bot" && pinned.has(entry.id)),
+          ...entries.filter((entry) => entry.kind !== "bot" || !pinned.has(entry.id)),
+        ]
+      : entries;
   const latestByDot = new Map<string, DotChat>();
   for (const chat of data.chats) {
     const current = latestByDot.get(chat.dotId);
@@ -46,7 +67,7 @@ export function boardEntries(data: DotsData): BoardEntry[] {
         latest: latestOf([projectCoordinatorId(project.id), ...project.dotIds]),
       }),
     ),
-    ...standaloneBots(data).map(
+    ...listed.map(
       (dot): BoardEntry => ({
         kind: "bot",
         id: dot.id,
@@ -63,7 +84,7 @@ export function boardEntries(data: DotsData): BoardEntry[] {
     )
     .map(({ entry }) => entry);
   const saved = data.messageOrder;
-  if (!saved?.length) return recent;
+  if (!saved?.length) return pinnedFirst(recent);
   const byKey = new Map(recent.map((entry) => [boardEntryKey(entry), entry]));
   const ordered: BoardEntry[] = [];
   for (const key of saved) {
@@ -72,5 +93,5 @@ export function boardEntries(data: DotsData): BoardEntry[] {
     ordered.push(entry);
     byKey.delete(key);
   }
-  return [...ordered, ...recent.filter((entry) => byKey.has(boardEntryKey(entry)))];
+  return pinnedFirst([...ordered, ...recent.filter((entry) => byKey.has(boardEntryKey(entry)))]);
 }

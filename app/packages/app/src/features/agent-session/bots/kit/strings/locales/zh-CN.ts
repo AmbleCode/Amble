@@ -331,7 +331,13 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Bot limit reached. Delete a bot before adding another.":
     "已达到 Bot 数量上限。请先删除一个 Bot 再添加。",
   "Connect a computer that keeps Bots to see them here.": "连接保存 Bot 的电脑后即可在这里查看。",
-  "Home · {{count}} need you": "首页 · {{count}} 项需要你",
+  "{{count}} need you": "{{count}} 项需要你处理",
+  "New project": "新建项目",
+  "Create project": "创建项目",
+  "This creates a new project with its own new Space.": "这会创建一个带有专属新 Space 的新项目。",
+  "Could not create the project. DOTS_PROJECT_UNSAVED": "无法创建项目。DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "项目数量已达上限。请先删除一个项目再添加。",
   Loading: "正在加载",
   "Connect a computer that keeps Bots to see what needs you.":
     "连接保存 Bot 的电脑后即可查看需要你处理的事。",

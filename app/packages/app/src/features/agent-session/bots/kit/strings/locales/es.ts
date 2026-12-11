@@ -347,7 +347,15 @@ export const es: Readonly<Record<Source, string>> = {
     "Límite de Bots alcanzado. Elimina un Bot antes de añadir otro.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecta una computadora que guarde Bots para verlos aquí.",
-  "Home · {{count}} need you": "Inicio · {{count}} te necesitan",
+  "{{count}} need you": "{{count}} te necesitan",
+  "New project": "Nuevo proyecto",
+  "Create project": "Crear proyecto",
+  "This creates a new project with its own new Space.":
+    "Esto crea un proyecto nuevo con su propio Space nuevo.",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "No se pudo crear el proyecto. DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "Se alcanzó el límite de proyectos. Elimina uno antes de añadir otro.",
   Loading: "Cargando",
   "Connect a computer that keeps Bots to see what needs you.":
     "Conecta una computadora que guarde Bots para ver qué te necesita.",

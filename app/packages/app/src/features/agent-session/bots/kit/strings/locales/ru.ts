@@ -348,7 +348,15 @@ export const ru: Readonly<Record<Source, string>> = {
     "Достигнут предел числа ботов. Удалите бота, прежде чем добавлять нового.",
   "Connect a computer that keeps Bots to see them here.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть их здесь.",
-  "Home · {{count}} need you": "Главная · ждут вас: {{count}}",
+  "{{count}} need you": "Требуют вашего внимания: {{count}}",
+  "New project": "Новый проект",
+  "Create project": "Создать проект",
+  "This creates a new project with its own new Space.":
+    "Будет создан новый проект со своим новым пространством Space.",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "Не удалось создать проект. DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "Достигнут предел проектов. Удалите проект, прежде чем добавлять новый.",
   Loading: "Загрузка",
   "Connect a computer that keeps Bots to see what needs you.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть, что ждёт вас.",
