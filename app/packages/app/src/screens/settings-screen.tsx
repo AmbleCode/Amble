@@ -1945,6 +1945,7 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
       const labelTarget =
         needle.length > 0
           ? (candidates.find((element) => accessibleLabel(element) === needle) ??
+            candidates.find((element) => accessibleLabel(element).startsWith(`${needle} (`)) ??
             candidates.find((element) => accessibleLabel(element).includes(needle)))
           : undefined;
       // A row's label is plain text beside its control, so also look for the text itself.
