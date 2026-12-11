@@ -150,25 +150,66 @@ describe("SiteLogins", () => {
     expect(h.events).toEqual([]);
   });
 
-  test("an unlocked password manager signs in without asking and the agent never sees the login", async () => {
-    const h = harness({
-      loginSource: {
-        fillFor: async (origin, fill) => {
-          expect(origin).toBe("https://crm.acme.com");
-          return { filled: await fill({ username: "mgr@acme.com", password: SECRET }) };
-        },
-      },
-    });
-    const result = await h.service.request({ context: h.context, url: h.state.url });
-    expect(result).toEqual({
-      status: "signed_in",
-      origin: "https://crm.acme.com",
-      source: "password_manager",
-      identifierFilled: false,
-    });
-    expect(h.events).toEqual([]);
-    expect(h.fills().map((f) => f.value)).toEqual(["mgr@acme.com", SECRET]);
-    expect(JSON.stringify(result)).not.toContain(SECRET);
+  const managerLogin: NonNullable<Parameters<typeof harness>[0]>["loginSource"] = {
+    fillFor: async (_origin, fill, approve) => {
+      if (!(await approve({ manager: "bitwarden", itemName: "Acme CRM" }))) {
+        return { filled: false };
+      }
+      return { filled: await fill({ username: "mgr@acme.com", password: SECRET }) };
+    },
+  };
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const firstId = (events: SiteLoginEvent[]) => (events[0] as { requestId: string }).requestId;
+
+  test("a password manager login is filled only after the person agrees to that use", async () => {
+    const h = harness({ loginSource: managerLogin });
+    for (const round of [1, 2]) {
+      const pending = h.service.request({ context: h.context, url: h.state.url });
+      await tick();
+      const asked = h.events.at(-1) as { type: string; requestId: string };
+      expect(asked).toMatchObject({
+        type: "approval_requested",
+        manager: "bitwarden",
+        itemName: "Acme CRM",
+        origin: "https://crm.acme.com",
+      });
+      expect(h.fills()).toHaveLength((round - 1) * 2);
+      h.service.decideApproval("someone-else", asked.requestId, true);
+      expect(h.fills()).toHaveLength((round - 1) * 2);
+      h.service.decideApproval("agent-1", asked.requestId, true);
+      const result = await pending;
+      expect(result).toMatchObject({ status: "signed_in", source: "password_manager" });
+      expect(JSON.stringify([result, h.events])).not.toContain(SECRET);
+    }
+  });
+
+  test("declining the saved login shows the sign-in card and fills nothing", async () => {
+    const h = harness({ loginSource: managerLogin });
+    const pending = h.service.request({ context: h.context, url: h.state.url });
+    await tick();
+    h.service.decideApproval("agent-1", firstId(h.events), false);
+    await tick();
+    expect(h.events.map((event) => event.type)).toEqual([
+      "approval_requested",
+      "approval_resolved",
+      "requested",
+    ]);
+    h.service.cancel("agent-1", (h.events[2] as { requestId: string }).requestId);
+    await pending;
+    expect(h.fills()).toEqual([]);
+  });
+
+  test("closing the agent while asking ends the request without a second card", async () => {
+    const h = harness({ loginSource: managerLogin });
+    const pending = h.service.request({ context: h.context, url: h.state.url });
+    await tick();
+    h.service.dispose("agent-1");
+    await expect(pending).resolves.toMatchObject({ status: "cancelled" });
+    expect(h.events.map((event) => event.type)).toEqual([
+      "approval_requested",
+      "approval_resolved",
+    ]);
+    expect(h.fills()).toEqual([]);
   });
 
   test("a locked, empty or failing password manager falls back to asking the person", async () => {

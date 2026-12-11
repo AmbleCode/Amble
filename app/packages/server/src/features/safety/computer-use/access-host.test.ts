@@ -162,7 +162,12 @@ describe("connecting the prompt to the host", () => {
     );
     expect(host.settings().appAllowlist).toEqual([]);
     await host.respond()("a1", "sign-in", { behavior: "allow" }, { owner: true });
-    expect(host.otherwise).toHaveBeenCalledWith("a1", "sign-in", { behavior: "allow" });
+    expect(host.otherwise).toHaveBeenCalledWith(
+      "a1",
+      "sign-in",
+      { behavior: "allow" },
+      { owner: true },
+    );
   });
 
   it("names a request to continue after Stop", async () => {

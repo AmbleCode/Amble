@@ -26,7 +26,7 @@ export async function handlePasswordManagersRequest(
       if (msg.action === "unlock" && msg.manager) {
         await admin.unlock(msg.manager, msg.masterPassword);
       } else if (msg.action === "lock") {
-        admin.lock(msg.manager);
+        await admin.lock(msg.manager);
       } else if (msg.action === "set_enabled" && msg.manager && msg.enabled !== undefined) {
         await admin.setEnabled(msg.manager, msg.enabled);
       } else if (msg.action !== "status") {

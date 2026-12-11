@@ -6,11 +6,20 @@ browser. The agent still gets only a status.
 
 - **Order.** `SiteLogins.request` tries the login saved in Amble, then an unlocked password
   manager, then asks the person in the private card. `ignoreSaved` skips both.
+- **Approve each use.** Unlocking does not hand logins to agents. For every use the person is
+  asked, with the manager, the saved item's name and the site; only the host owner's own app can
+  say yes. No fills nothing and shows the sign-in card. Locking while the question is open
+  withdraws the login. With no client able to show the question, the manager is not used.
 - **Unlock.** The person unlocks in Settings > Integrations > Password managers
   (`password_managers.manage.request`, owner-only, ADR-0127). The master password is sent once.
   `bw` receives it through the child's environment (`--passwordenv`), `op signin` on stdin. Only
   the returned session token is kept, in memory, for 30 minutes; it reaches only the one `op` or
   `bw` command that needs it (`BW_SESSION` / `OP_SESSION`), never a command line.
+- **Environment.** `op` and `bw` get only the variables they need to start, reach their server
+  and read their own settings, not the host service's whole environment.
+- **Bitwarden state.** `bw sync` runs after unlock and again before reporting that there is no
+  login. A signed-out tool is reported as such. **Lock** also runs `bw lock`, so the token stops
+  working; this locks the same `bw` session everywhere it was shared.
 - **Origin lock.** A manager item fills only on an origin saved on that item (exact match; a
   look-alike such as `acme.test.evil.com` does not match). The existing `fill.ts` re-reads the tab
   URL before every fill.
@@ -20,6 +29,12 @@ browser. The agent still gets only a status.
   `password-managers.json` under the Amble home.
 
 ## Upstream
+
+Approving each use follows `server/approvals.ts` in
+[paseo-secrets-manager](https://github.com/Assistedly-Inc/paseo-secrets-manager) at
+`0cec8b66e92848435b9bab5b405f1a6768a43da7` (Apache-2.0, Copyright 2026 Zhou Yurui):
+an unlocked vault is not standing permission. Reimplemented over Amble's own permission prompts;
+no code was copied.
 
 Behavior includes MIT-licensed credential vault work.
 and `tools/browser_vault_tool.py` at `3a0b60989fc7a2dfcef6575a3c20c3d8a28edcd4`.

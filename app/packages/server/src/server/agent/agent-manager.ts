@@ -8843,10 +8843,11 @@ export class AgentManager {
         enabled: boolean;
         unlocked: boolean;
         version?: string;
+        signedOut?: boolean;
       }>
     >;
     unlock(id: "1password" | "bitwarden", masterPassword?: string): Promise<void>;
-    lock(id?: "1password" | "bitwarden"): void;
+    lock(id?: "1password" | "bitwarden"): Promise<void>;
     setEnabled(id: "1password" | "bitwarden", enabled: boolean): Promise<void>;
   } | null = null;
 

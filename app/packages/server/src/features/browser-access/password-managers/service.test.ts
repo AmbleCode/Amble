@@ -105,4 +105,91 @@ describe("PasswordManagerService", () => {
     expect(itemName).toBe("Acme");
     expect(got).toEqual({ username: "u", password: "p" });
   });
+
+  it("syncs after unlock and again before reporting that Bitwarden has no login", async () => {
+    let synced = 0;
+    const { exec, calls } = fakeExec({
+      bw: (args) => {
+        if (args[0] === "status") return JSON.stringify({ status: "locked" });
+        if (args[0] === "unlock") return "tok\n";
+        if (args[0] === "sync") {
+          synced += 1;
+          return "";
+        }
+        return JSON.stringify(
+          synced < 2
+            ? []
+            : [
+                {
+                  name: "New",
+                  login: { username: "u", password: "p", uris: [{ uri: "https://new.test/" }] },
+                },
+              ],
+        );
+      },
+    });
+    const service = new PasswordManagerService({ exec });
+    await service.unlock("bitwarden", "master");
+    expect(synced).toBe(1);
+    await expect(
+      service.fillLogin("bitwarden", "https://new.test", async () => {}),
+    ).resolves.toEqual({ itemName: "New" });
+    expect(calls.filter((call) => call.args[0] === "list")).toHaveLength(2);
+  });
+
+  it("reports a signed-out Bitwarden and says how to sign in", async () => {
+    const { exec, calls } = fakeExec({
+      bw: () => JSON.stringify({ status: "unauthenticated" }),
+    });
+    const service = new PasswordManagerService({ exec });
+    expect(await service.status("bitwarden")).toMatchObject({ signedOut: true, unlocked: false });
+    await expect(service.unlock("bitwarden", "master")).rejects.toMatchObject({
+      code: "PASSWORD_MANAGER_SIGNED_OUT",
+    });
+    expect(calls.some((call) => call.args[0] === "unlock")).toBe(false);
+  });
+
+  it("locks Bitwarden itself, not only the remembered token", async () => {
+    const locked: (string | undefined)[] = [];
+    const { exec } = fakeExec({
+      bw: (args, env) => {
+        if (args[0] === "lock") locked.push(env?.BW_SESSION);
+        return args[0] === "unlock" ? "tok\n" : "{}";
+      },
+    });
+    const service = new PasswordManagerService({ exec });
+    await service.lock("bitwarden");
+    await service.unlock("bitwarden", "master");
+    await service.lock();
+    expect(locked).toEqual(["tok"]);
+    expect((await service.status("bitwarden")).unlocked).toBe(false);
+  });
+
+  it("fills nothing when the person declines or locks while deciding", async () => {
+    const { exec } = fakeExec({
+      bw: (args) =>
+        args[0] === "unlock"
+          ? "tok\n"
+          : JSON.stringify([
+              {
+                name: "Acme",
+                login: { username: "u", password: "p", uris: [{ uri: "https://acme.test/" }] },
+              },
+            ]),
+    });
+    const service = new PasswordManagerService({ exec });
+    await service.unlock("bitwarden", "master");
+    const filled: unknown[] = [];
+    const fill = async (credentials: unknown) => void filled.push(credentials);
+    await expect(
+      service.fillLogin("bitwarden", "https://acme.test", fill, async () => false),
+    ).resolves.toEqual({ itemName: "Acme", declined: true });
+    await expect(
+      service.fillLogin("bitwarden", "https://acme.test", fill, async () => {
+        await service.lock("bitwarden");
+        return true;
+      }),
+    ).rejects.toMatchObject({ code: "PASSWORD_MANAGER_LOCKED" });
+    expect(filled).toEqual([]);
+  });
 });

@@ -87,6 +87,7 @@ export function registerSiteLoginTool(options: RegisterSiteLoginToolOptions): vo
         "Ask the person to sign in to the website open in an Amble browser tab, when a task needs a login. " +
         "They enter credentials in a private Amble prompt; you never receive them, only a status. " +
         "Open the site's login page in the tab first. A previously saved login for the same site is used automatically. " +
+        "A login from the person's password manager is used only after they approve it. " +
         "After a successful first sign-in Amble separately asks the person whether to remember it. " +
         "Never ask for passwords in chat and never type credentials with browser_fill.",
       inputSchema: {

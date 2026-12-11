@@ -44,6 +44,8 @@ export const PasswordManagersManageResponseMessageSchema = z.object({
         enabled: z.boolean(),
         unlocked: z.boolean(),
         version: z.string().optional(),
+        // The tool is installed but nobody is signed in to it.
+        signedOut: z.boolean().optional(),
       }),
     ),
     error: z.object({ code: z.string(), message: z.string() }).optional(),

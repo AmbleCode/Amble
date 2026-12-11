@@ -24,6 +24,7 @@ interface ManagerEntry {
   enabled: boolean;
   unlocked: boolean;
   version?: string;
+  signedOut?: boolean;
 }
 
 interface ManagerAction {
@@ -85,11 +86,18 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
         "Not detected. Install the {{label}} command-line tool and sign in to it; Amble picks it up automatically.",
       label,
     });
+  } else if (manager.signedOut) {
+    hint = t("passwordManagers.signedOut", {
+      defaultValue: "Signed out. Run `{{command}} login` on this computer, then unlock it here.",
+      command,
+    });
   } else if (manager.unlocked) {
-    hint = t("passwordManagers.unlocked", { defaultValue: "Unlocked for this session." });
+    hint = t("passwordManagers.unlockedAsks", {
+      defaultValue: "Unlocked. Amble asks you before each saved login is used.",
+    });
   } else {
-    hint = t("passwordManagers.locked", {
-      defaultValue: "Locked. Agents ask you to unlock it the first time they need a login.",
+    hint = t("passwordManagers.lockedUseCard", {
+      defaultValue: "Locked. Unlock it here, or sign in on the private card when an agent asks.",
     });
   }
 
@@ -103,7 +111,7 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
         onValueChange={handleEnabled}
         testID={`password-manager-${manager.id}`}
       />
-      {manager.detected && manager.enabled && !manager.unlocked ? (
+      {manager.detected && manager.enabled && !manager.unlocked && !manager.signedOut ? (
         <>
           <SettingsInput
             ref={input}
@@ -211,9 +219,9 @@ export function PasswordManagers({ serverId }: { serverId: string }) {
     >
       <SettingsCard>
         <SettingsRow
-          label={t("passwordManagers.intro", {
+          label={t("passwordManagers.introAsks", {
             defaultValue:
-              "Installed password managers are picked up automatically. The agent asks you to unlock one the first time it needs a login from it (once per session); only a session token stays in memory, and the agent never sees your master password or any login.",
+              "Installed password managers are picked up automatically. Unlock one here to let agents sign in with its saved logins. Amble asks you before each use; only a session token stays in memory, and the agent never sees your master password or any login.",
           })}
         />
         {managers.map((manager) => (
