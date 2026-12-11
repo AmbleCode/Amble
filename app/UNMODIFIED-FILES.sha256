@@ -262,7 +262,7 @@ a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/a
 7eb18abdfbdf638a0a53bf7f6204f4596876852f81e192969af3dd6f9f962f57  app/packages/app/e2e/browser/workspace-model-regressions.spec.ts
 32f5bcb944f817d78facf6290a731b158a48c85e93ad6170ce2a26d12a9bb3e8  app/packages/app/e2e/browser/workspace-model-restart.spec.ts
 821e573f9af6b8dd61f05e58a8aaaf3480d14c088a4aa050186704c024488174  app/packages/app/e2e/browser/workspace-multiplicity.spec.ts
-3acb7eeea07ae2ca9e477b89b9ffe933563ec9e773ed9cfb6fc64276ee6a953d  app/packages/app/e2e/browser/workspace-navigation-regression.spec.ts
+aa58b6de5a04c31bf4e88f11454c4c7a808ff4c2dcf49d52c35f8faf457b59f9  app/packages/app/e2e/browser/workspace-navigation-regression.spec.ts
 9eb7401591e66c549b33e0438da4c460bd40861e0a6a735dcf453be508eb87c7  app/packages/app/e2e/browser/workspace-pane-remount.spec.ts
 a2d43fabcfa49a3b48a74fc1bc8ae02dd84a07ead4f96a3263ab086a65644e28  app/packages/app/e2e/browser/workspace-relative-navigation.spec.ts
 42a67415b10bf56c07e5093cc47dba502b984e3cc54236e71078af41453b3fe7  app/packages/app/e2e/browser/workspace-scripts-menu-resize.spec.ts
@@ -420,6 +420,7 @@ f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/a
 52d340c81991ada928f4748cf01bcb9316e39f6990af9a86673898f2512a6892  app/packages/app/e2e/support/helpers/daemon-port.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
 29d5a88efe987fda90d2db39ceee1ca9f46e4dc02f410a0cfdc950d5bd281c8e  app/packages/app/e2e/support/helpers/daemon-websocket-gate.ts
+39b80343445033a54c34314d0a963f9a3ed875d3db2110a4b4aa36f1a13245de  app/packages/app/e2e/support/helpers/delayed-history.ts
 7d40e53071076a41085d1ee08d1581a2a8fd0936bf72255550c2f4a72d5f32ab  app/packages/app/e2e/support/helpers/diagram.ts
 74cf9191e1365703e71b19153060a9431609689591172d8445301a0de8f74c8a  app/packages/app/e2e/support/helpers/directory-bootstrap-scenario.ts
 e89017295170bc912faa871bf15f1de04d88f8c24acfed7a8c70454d1a28febc  app/packages/app/e2e/support/helpers/directory-listing-gate.ts
@@ -1993,6 +1994,7 @@ b135010278d0048ce6db51e25a2e5d9fb10a9169f1f18e71c03f0aa65454bb6d  app/packages/a
 70a29e7605145766748653c4e6447dbfac6123387d91cdbb6e8878fbd857bdcc  app/packages/app/src/navigation/agent-route-resolution-view.tsx
 48c5a94410ddecc45487364bfae15772a1089a3ad6eb4ab8c99f420378bf4a9c  app/packages/app/src/navigation/agent-route-resolution.test.ts
 6848244d4ce2d5b2160a2b710eff99fc5f5520f94e9caec00e3845905fd49354  app/packages/app/src/navigation/agent-route-resolution.ts
+425a86300475ca449cabc6ce1c7c71ab252e476188dd1be2b2a605be0bf74fe1  app/packages/app/src/navigation/create-memory-history.test.ts
 356baf108fef698efb3c84fcda5dc726400a916709f1de8ad1eab0d0a1631cd6  app/packages/app/src/navigation/host-route-context.tsx
 bb22da4524f4fbbfeb22ff47faf4f4f75dd684635f6ccc17d7e06e0cbecc4364  app/packages/app/src/navigation/host-runtime-bootstrap.test.ts
 9cf5a036d021363aabab0e00243f679f24ce390aa23318104ae829605c7f7fa8  app/packages/app/src/navigation/host-runtime-bootstrap.ts
@@ -2677,7 +2679,8 @@ e7ce0068ad5f24cf0002bc2c829f1cc8539c4c2ff9ff6be12176918754e1db05  app/packages/a
 dcc71dd97525586a3e4c6faf0a63bd1c669dbe4b89b1752782162eccefa0a43b  app/packages/app/src/utils/format-shortcut.ts
 8e122f0b2a3e10263bfafc181a0033d2f4b9a7cedeb9b2f97a1ba230d831414a  app/packages/app/src/utils/highlight-cache.test.ts
 9ad18825c3e3445cf15c39ff52abc74c2c7fdf5f0056578a4bb360880da8b2e7  app/packages/app/src/utils/highlight-cache.ts
-ee95e77df0491486c5d847ca03b4bdce2809d3339396ef2082ed86fd7f111f03  app/packages/app/src/utils/host-route-browser.ts
+5845cdee6f55b10e9e6755587e3892db1a145b6e2c03a676180dda6bf1f4b68b  app/packages/app/src/utils/host-route-browser.browser.test.ts
+592c9b174248a395f4489d6d64cedad4b72f10796f8d5856dd69f2e1ffe3bfc7  app/packages/app/src/utils/host-route-browser.ts
 78533bee046729d84024b144e4dde6c27d505c12efb7964e44ac83e471896b13  app/packages/app/src/utils/http-url.ts
 bcaa3c96866d234b9ff9a2e7da0db5e26eff5ff629b70aab92379826bf42eb55  app/packages/app/src/utils/image-attachments-from-files.test.ts
 d4c29e59637e396ff372b4eda0fa43cccafb9e56967acef2062cef7203650d3a  app/packages/app/src/utils/image-attachments-from-files.ts
@@ -5425,6 +5428,7 @@ ac354686e99cf350ddd6c04379c9978a0a573ab735eff478058213ce669bb714  app/patches/@g
 16308cade768b5fb786b3f0dc1fa13a64d737942f7b9664fb832792485d461d7  app/patches/@legendapp+list+3.7.1.patch
 306527ea5044e8fb3fa051ffbc53f66f282e9a9c85265fb25770d5279801b50c  app/patches/@mattermost+react-native-paste-input+2.0.1.patch
 a52a31a2bb6271c3d6c3df29ad5f9f58814a4d10029dfe6d3d093ac0a5b13216  app/patches/@opencode-ai+sdk+1.14.46.patch
+029a6151e7f7a593d12049b4ad0002fd97a2288f59e5646e5572e0237dd6a04b  app/patches/expo-router+57.0.28.patch
 fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/node-pty+1.2.0-beta.15.patch
 11099a53b685b54f14e061a4967d9b532c5b1e22e58c63d6759a109566e12b16  app/patches/react-dom+19.2.3.patch
 be72c502396a1353f35453ea61c5412e3cab7e17574faaae54f65619465535da  app/patches/react-native-draggable-flatlist+4.0.3.patch
