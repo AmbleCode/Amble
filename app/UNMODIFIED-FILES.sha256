@@ -178,7 +178,6 @@ ed7551cb31ffeef015350d4b16563dc088d3a6ce79108703ee5b686e0c7c0403  app/packages/a
 0429c6c1c108480bc436481847b69ea72186cf3e7667311f2835563baf97aed7  app/packages/app/e2e/browser/plugin-new-workspace-items.spec.ts
 6df4cb0f36be64f96d4101933fc486860c226e164d416ad3eba2e373390ab145  app/packages/app/e2e/browser/plugin-provider-icons.spec.ts
 7821a21e970e3d98e02eecf840076c0dc737fd843a2e17c36c780689ad1052d2  app/packages/app/e2e/browser/plugin-settings.spec.ts
-0a398dcfd708b387fc6288adcd6710570bb32d25a42b513176cfbff7cec865c2  app/packages/app/e2e/browser/plugin-timeline.spec.ts
 4dce377d5dbf6ded2811f1743396bf75fce9eeb5dc0804de4912e5bb557b64de  app/packages/app/e2e/browser/pr-pane.spec.ts
 d5ff79db4f4731834bc8d4669efab8ef9c63e0ae624e9b27bb40d70b9b7c3b30  app/packages/app/e2e/browser/project-path-spaces.spec.ts
 caa84f7465efd65b87a7f473c3e836c499e103d0008ce62a5c16168ed817b089  app/packages/app/e2e/browser/project-status-badge.spec.ts
@@ -442,7 +441,6 @@ d7a24828bb064a8d210a2b68cce009ddcecabfc058ff7ce6406b0c207f7b9239  app/packages/a
 1cbc06cfdebe706223b2f4ac097c0aa483ff59b97e7d081b711feef44e3953fe  app/packages/app/e2e/support/helpers/packaged-web-daemon.ts
 ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/app/e2e/support/helpers/paseo-home-fork.ts
 9777cb5e9f25d63bf89939f34ef8b2bd11eb44bc5a792dd0cd6e1d5fb4a78b84  app/packages/app/e2e/support/helpers/permissions.ts
-6013bfa28a1dbf9bcec14bd802f7876924f9495a8dff0b3df2fe6d2e0d05c6ec  app/packages/app/e2e/support/helpers/plugin-chat-footer.ts
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
 fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts
 abcae6b921b4c370bb7ec338662893e48f718a43b914cf2e81665721df1f2dd3  app/packages/app/e2e/support/helpers/plugin-navigation-lifetime.ts

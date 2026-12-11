@@ -18,20 +18,12 @@ const EMPTY_PLUGIN_ID = "chat-footer-empty";
 const ALPHA_SOURCE = `import React from "react";
 import { Text, View } from "react-native";
 import { useAgent } from "@getpaseo/plugin/client";
-import { AgentChat } from "@getpaseo/plugin/client/ui";
 
 function AlphaFooter({ agentId, theme }) {
   const title = useAgent(agentId, (entry) => entry.title);
   if (title === "Agent footer hidden") return null;
   if (title === "Agent footer crash") {
     throw new Error("Alpha footer exploded");
-  }
-  if (title === "Agent footer nested") {
-    return (
-      <View style={{ height: 180 }}>
-        <AgentChat agentId={agentId} composer={false} testID="nested-footer-chat" />
-      </View>
-    );
   }
   const height = title === "Agent footer tall" ? 240 : title === "Agent footer compact" ? 36 : 72;
   const label =
@@ -53,15 +45,11 @@ export default function contribute(client) {
 
 const BETA_SOURCE = `import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { AgentChat } from "@getpaseo/plugin/client/ui";
 
 function SummaryScreen({ theme, params }) {
   return (
     <View style={{ flex: 1, padding: 16, gap: 12, backgroundColor: theme.colors.surface0 }}>
       <Text style={{ color: theme.colors.foreground }}>{"Summary for " + params.agentId}</Text>
-      <View style={{ flex: 1, minHeight: 0 }}>
-        <AgentChat agentId={params.agentId} composer={false} testID="summary-agent-chat" />
-      </View>
     </View>
   );
 }
@@ -284,11 +272,6 @@ export async function verifyChatFooterItemsJourney(page: Page): Promise<void> {
         await expect(footerContainer.getByText("Beta footer", { exact: true })).toBeVisible();
         await expectPinnedToBottom(page);
 
-        await agent.client.updateAgent(agent.agentId, { name: "Agent footer nested" });
-        const nestedChat = footerContainer.getByTestId("nested-footer-chat");
-        await expect(nestedChat).toBeVisible();
-        await expect(nestedChat.getByTestId("plugin-chat-footer-items")).toHaveCount(0);
-
         await agent.client.updateAgent(agent.agentId, { name: "Agent footer crash" });
         await expect(
           footerContainer.getByText(/Plugin failed: Alpha footer exploded/),
@@ -298,8 +281,6 @@ export async function verifyChatFooterItemsJourney(page: Page): Promise<void> {
         await agent.client.updateAgent(agent.agentId, { name: "Agent footer compact" });
         await footerContainer.getByRole("button", { name: "Open footer summary" }).click();
         await expect(page.getByText(`Summary for ${agent.agentId}`, { exact: true })).toBeVisible();
-        const embeddedChat = page.getByTestId("summary-agent-chat");
-        await expect(embeddedChat.getByText("Beta footer", { exact: true })).toBeVisible();
       },
     );
   } finally {

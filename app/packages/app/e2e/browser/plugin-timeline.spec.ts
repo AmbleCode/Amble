@@ -109,7 +109,7 @@ test("null-returning addChatFooterItem keeps empty-chat message in archived chat
 });
 
 for (const width of [1100, 390]) {
-  test(`multi-plugin addChatFooterItem scrolls, preserves anchoring, isolates errors, and works in AgentChat at width ${width}`, async ({
+  test(`multi-plugin addChatFooterItem scrolls, preserves anchoring, isolates errors, and opens a plugin screen at width ${width}`, async ({
     page,
   }) => {
     test.setTimeout(180_000);

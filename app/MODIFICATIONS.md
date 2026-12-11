@@ -123,6 +123,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-subscription-examples.spec.ts`
 - `packages/app/e2e/browser/plugin-tab-set-title.spec.ts`
 - `packages/app/e2e/browser/plugin-theme.spec.ts`
+- `packages/app/e2e/browser/plugin-timeline.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-layout.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-panels.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-row-badges.spec.ts`
@@ -167,6 +168,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/pair-device.ts`
 - `packages/app/e2e/support/helpers/plugin-button-example.ts`
 - `packages/app/e2e/support/helpers/plugin-buttons.ts`
+- `packages/app/e2e/support/helpers/plugin-chat-footer.ts`
 - `packages/app/e2e/support/helpers/plugin-composer-items.ts`
 - `packages/app/e2e/support/helpers/plugin-composers-by-reference.ts`
 - `packages/app/e2e/support/helpers/plugin-directory.ts`
