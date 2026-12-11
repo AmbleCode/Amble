@@ -5048,7 +5048,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   private async readThreadHistory(
     client: CodexAppServerClientLike | null,
     fallbackClient: CodexAppServerClientLike | null = null,
-    threadId: string | null = this.currentThreadId,
+    threadId: string | null = this.savedCurrentThreadId(),
     recovery = this.accountRecovery,
   ): Promise<CodexThreadHistory> {
     this.assertAccountRecoveryActive(recovery);
