@@ -1235,9 +1235,8 @@ f6847319312d8b467cd9ae468f8df70f50eadb4ddee667661935ebeed8e04d04  app/packages/a
 9948e81f530379c14a0383beebd20640dddec657871e402a5cb6f649a659545e  app/packages/app/src/components/terminal-pane-focus-claim.ts
 e36741bc0de1e3ec5ae89d08c5f2d02fed0434a67e47a4cbe22dd3a629c652d6  app/packages/app/src/components/terminal-resize-debouncer.test.ts
 844cba1b0d0e9625e3580682e6d301e9785229e7694b10b823f8e22d68a0e0fe  app/packages/app/src/components/terminal-resize-debouncer.ts
-2d20ff9157853a09ace7c06a72da57d818e852282a9028eb9d7ad926b629bf44  app/packages/app/src/components/toast-host.browser.test.tsx
+3f707d02555ca87f1bafba1ff38bfa729ccf72072cd671a184c37572e8a41e8e  app/packages/app/src/components/toast-host.browser.test.tsx
 54b4a261cff73c255632f234b308c2fb9b526fc5b4ec224933dad7727f6313f9  app/packages/app/src/components/toast-host.test.tsx
-c3091641d48f72d72c7323f8a55730ff7757c0203794f63f030bca8f48050400  app/packages/app/src/components/toast-host.tsx
 2b73ecf34e255105d17c812fe06b94f320c04bd08be2c93251d39beb090cecf3  app/packages/app/src/components/tool-call-details.tsx
 7a714a912b5d751de5f08e4b9b4c1042ec988027665b6dd9e686af7939f7b8cb  app/packages/app/src/components/tool-call-sheet.tsx
 bab9983ae7f426330d3ad02a9bc877e810f25727a672fbf3f73b22cf0abcd45e  app/packages/app/src/components/tree-primitives.test.ts

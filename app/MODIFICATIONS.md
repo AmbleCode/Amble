@@ -409,6 +409,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/split-drop-zone.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
+- `packages/app/src/components/toast-host.tsx`
 - `packages/app/src/components/ui/button.tsx`
 - `packages/app/src/components/ui/choice-card.tsx`
 - `packages/app/src/components/ui/combobox-frame-style.test.ts`
