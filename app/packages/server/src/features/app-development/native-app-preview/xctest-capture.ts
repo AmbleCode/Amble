@@ -93,15 +93,9 @@ export function createXCTestCapture(options: XCTestCaptureOptions): XCTestFrameS
   };
 }
 
-function pngHasSize(bytes: Uint8Array, width: number, height: number): boolean {
-  if (bytes.byteLength < 33) return false;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return view.getUint32(16) === width && view.getUint32(20) === height;
-}
-
 /**
- * Uses the helper's frame when it belongs to this simulator and has the size the viewer asked
- * for; every other case keeps the original `simctl` screenshot.
+ * Uses the helper's frame when it belongs to this simulator; every other case keeps the
+ * original `simctl` screenshot.
  */
 export function preferHelperFrames(
   operations: IosCaptureOperations,
@@ -113,9 +107,7 @@ export function preferHelperFrames(
     async screenshot(requested, options) {
       if (requested === simulatorId) {
         const bytes = await frames(options.signal);
-        const { width, height } = options;
-        if (bytes && width && height && pngHasSize(bytes, width, height))
-          return { exitCode: 0, bytes };
+        if (bytes) return { exitCode: 0, bytes };
       }
       return operations.screenshot(requested, options);
     },

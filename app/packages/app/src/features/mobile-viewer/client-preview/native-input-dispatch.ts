@@ -34,6 +34,8 @@ export interface NativeInputPoint {
 /** Matches the target-scoped slop the host applies before calling a touch a tap. */
 export const NATIVE_TAP_SLOP_PX = 8;
 export const NATIVE_MAX_GESTURE_MS = 30_000;
+/** A still press held this long is a long press, not a tap. */
+export const NATIVE_LONG_PRESS_MS = 500;
 export const NATIVE_MAX_TEXT = 4096;
 /** A wheel notch smaller than this is a stray trackpad pixel, not a scroll. */
 const NATIVE_MIN_WHEEL_DELTA = 24;
@@ -163,6 +165,8 @@ export function nativeDragDistance(from: NativeInputPoint, to: NativeInputPoint)
 
 /**
  * A completed drag is a tap only while it stayed inside the target's own slop.
+ * A still press held long enough travels as a swipe that goes nowhere, which the
+ * host performs as a press and hold; a touch pair carries no duration.
  * The host re-checks the same threshold, so agreeing here keeps the viewer from
  * labelling a real drag as a tap. The press and release keep their own
  * coordinates because the host takes the tap's position from the release.
@@ -172,7 +176,10 @@ export function nativeGestureInputs(
   end: NativeInputPoint,
   durationMs: number,
 ): NativePreviewInput[] {
-  if (nativeDragDistance(start, end) < NATIVE_TAP_SLOP_PX) return nativeTapInputs(start, end);
+  if (nativeDragDistance(start, end) < NATIVE_TAP_SLOP_PX) {
+    if (durationMs >= NATIVE_LONG_PRESS_MS) return [nativeSwipeInput(start, start, durationMs)];
+    return nativeTapInputs(start, end);
+  }
   return [nativeSwipeInput(start, end, durationMs)];
 }
 
@@ -197,10 +204,9 @@ export function nativeWheelInput(
   if (!validFrame(frame) || box.width <= 0 || box.height <= 0) return null;
   const centerX = box.left + box.width / 2;
   const centerY = box.top + box.height / 2;
-  const travelled = Math.max(
-    1,
-    Math.round(frame[vertical ? "height" : "width"] * NATIVE_WHEEL_FRACTION),
-  );
+  // A fraction of the picture as displayed: the endpoints below are client coordinates.
+  const scale = Math.min(box.width / frame.width, box.height / frame.height);
+  const travelled = frame[vertical ? "height" : "width"] * scale * NATIVE_WHEEL_FRACTION;
   const near: NativeInputPoint = vertical
     ? { x: centerX, y: centerY - travelled / 2 }
     : { x: centerX - travelled / 2, y: centerY };
@@ -216,10 +222,20 @@ export function nativeWheelInput(
   return { input: nativeSwipeInput(start, end, NATIVE_WHEEL_DURATION_MS), point: start };
 }
 
+/** Editing keys travel as the text each platform's keyboard driver reads as that key. */
+const CONTROL_KEY_TEXT: Readonly<Record<string, string>> = {
+  Enter: "\n",
+  Backspace: "\b",
+  ArrowUp: "\uF700",
+  ArrowDown: "\uF701",
+  ArrowLeft: "\uF702",
+  ArrowRight: "\uF703",
+};
+
 /**
  * Decide what a hardware key means for the running app.
  *
- * Only printable characters and bounded paste text can reach a native app
+ * Printable characters, editing keys and bounded paste text reach a native app
  * through this contract. Modifiers, chords and browser shortcuts are ignored so
  * the viewer never steals Amble's own commands, and named keys are refused by
  * name because the host cannot deliver them.
@@ -232,6 +248,8 @@ export function nativeKeyIntent(event: NativeKeyEventLike): NativeKeyIntent {
   if (event.altKey) return { outcome: "ignored" };
   if (IGNORED_KEYS.has(event.key)) return { outcome: "ignored" };
   if (event.key.length === 1) return { outcome: "text", text: event.key };
+  const control = Object.hasOwn(CONTROL_KEY_TEXT, event.key) ? CONTROL_KEY_TEXT[event.key] : null;
+  if (control) return { outcome: "text", text: control };
   return { outcome: "unsupported", key: event.key };
 }
 

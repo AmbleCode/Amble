@@ -12,6 +12,10 @@ import {
   WandSparkles,
   MoreHorizontal,
   FlaskConical,
+  ChevronDown,
+  ChevronUp,
+  House,
+  Zap,
 } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -26,6 +30,8 @@ import { useScreenshotAction } from "./use-screenshot-action";
 import { useStudioExpansion } from "./presentation";
 import { ExpandedPreviewControls } from "./expanded-controls";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { deviceControlsFor } from "@/features/mobile-viewer/client-preview/screen-shape";
+import { useSessionStore } from "@/stores/session-store";
 
 /** Same preview rail, with only operations the native app actually supports. */
 export function NativePreviewToolbar({
@@ -38,7 +44,9 @@ export function NativePreviewToolbar({
   onStop,
   onRestart,
   busy,
+  deviceLabel,
 }: {
+  deviceLabel?: string;
   serverId: string;
   workspaceId: string;
   projectId: string;
@@ -110,6 +118,7 @@ export function NativePreviewToolbar({
     showAgent();
   }, [closeTools, showAgent]);
   const size = compact ? ("md" as const) : ("sm" as const);
+  const device = deviceControlsFor(deviceLabel);
   return (
     <>
       <PreviewToolbarRow style={styles.row} testID="native-preview-toolbar">
@@ -121,26 +130,8 @@ export function NativePreviewToolbar({
         <Text style={styles.status} accessibilityLiveRegion="polite" testID="simulator-status">
           {controls.status}
         </Text>
-        <PreviewActionHint label={controls.keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
-          <Button
-            variant="ghost"
-            size={size}
-            leftIcon={Keyboard}
-            accessibilityLabel={controls.keyboardOpen ? "Hide keyboard" : "Show keyboard"}
-            onPress={controls.toggleKeyboard}
-            disabled={!controls.canControl}
-          />
-        </PreviewActionHint>
-        <PreviewActionHint label="Rotate device between portrait and landscape">
-          <Button
-            variant="ghost"
-            size={size}
-            leftIcon={RotateCwSquare}
-            accessibilityLabel="Change orientation"
-            onPress={controls.rotate}
-            disabled={!controls.canControl}
-          />
-        </PreviewActionHint>
+        <NativeScreenButtons watch={device.watch} controls={controls} size={size} />
+        <NativeDeviceButtons serverId={serverId} device={device} controls={controls} size={size} />
         <PreviewActionHint label="Rebuild and restart app">
           <Button
             variant="ghost"
@@ -282,6 +273,89 @@ export function NativePreviewToolbar({
       </ExpandedPreviewControls>
     </>
   );
+}
+
+function NativeScreenButtons({
+  watch,
+  controls,
+  size,
+}: {
+  watch: boolean;
+  controls: SimulatorViewControls;
+  size: "md" | "sm";
+}) {
+  if (watch) return null;
+  const keyboardLabel = controls.keyboardOpen ? "Hide keyboard" : "Show keyboard";
+  return (
+    <>
+      <PreviewActionHint label={keyboardLabel}>
+        <Button
+          variant="ghost"
+          size={size}
+          leftIcon={Keyboard}
+          accessibilityLabel={keyboardLabel}
+          onPress={controls.toggleKeyboard}
+          disabled={!controls.canControl}
+        />
+      </PreviewActionHint>
+      <PreviewActionHint label="Rotate device between portrait and landscape">
+        <Button
+          variant="ghost"
+          size={size}
+          leftIcon={RotateCwSquare}
+          accessibilityLabel="Change orientation"
+          onPress={controls.rotate}
+          disabled={!controls.canControl}
+        />
+      </PreviewActionHint>
+    </>
+  );
+}
+
+function NativeDeviceButtons({
+  serverId,
+  device,
+  controls,
+  size,
+}: {
+  serverId: string;
+  device: ReturnType<typeof deviceControlsFor>;
+  controls: SimulatorViewControls;
+  size: "md" | "sm";
+}) {
+  const supported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.nativePreviewDeviceInput === true,
+  );
+  const home = useCallback(() => controls.press({ kind: "button", value: "home" }), [controls]);
+  const action = useCallback(() => controls.press({ kind: "button", value: "action" }), [controls]);
+  const crownUp = useCallback(() => controls.press({ kind: "crown", delta: -0.25 }), [controls]);
+  const crownDown = useCallback(() => controls.press({ kind: "crown", delta: 0.25 }), [controls]);
+  if (!supported) return null;
+  const buttons = [
+    { show: device.home, label: "Press Home", icon: House, onPress: home },
+    { show: device.action, label: "Press the Action button", icon: Zap, onPress: action },
+    { show: device.watch, label: "Turn the Digital Crown up", icon: ChevronUp, onPress: crownUp },
+    {
+      show: device.watch,
+      label: "Turn the Digital Crown down",
+      icon: ChevronDown,
+      onPress: crownDown,
+    },
+  ];
+  return buttons
+    .filter((button) => button.show)
+    .map((button) => (
+      <PreviewActionHint key={button.label} label={button.label}>
+        <Button
+          variant="ghost"
+          size={size}
+          leftIcon={button.icon}
+          accessibilityLabel={button.label}
+          onPress={button.onPress}
+          disabled={!controls.canControl}
+        />
+      </PreviewActionHint>
+    ));
 }
 
 const styles = StyleSheet.create((theme) => ({

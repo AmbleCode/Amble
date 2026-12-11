@@ -19,7 +19,7 @@ function png(width = 2, height = 3): ArrayBuffer {
   return bytes.buffer;
 }
 function channelFixture(
-  mode: "normal" | "bad-frame" | "stale" | "duplicate" | "oversize" = "normal",
+  mode: "normal" | "bad-frame" | "stale" | "duplicate" | "oversize" | "other-shape" = "normal",
   grant: "view" | "control" = "view",
 ) {
   const messages = new Set<(data: string | ArrayBuffer) => void>();
@@ -63,7 +63,8 @@ function channelFixture(
             }),
           );
       } else if (request.type === "lyre.native.frame") {
-        let binary = png(request.width, request.height);
+        const shown = mode === "other-shape" ? { width: 4, height: 5 } : request;
+        let binary = png(shown.width, shown.height);
         if (mode === "bad-frame") binary = new ArrayBuffer(2);
         if (mode === "oversize") binary = new ArrayBuffer(4 * 1024 * 1024 + 1);
 
@@ -73,8 +74,8 @@ function channelFixture(
               type: "lyre.native.frame",
               ...binding,
               sequence: mode === "stale" ? 99 : request.sequence,
-              width: request.width,
-              height: request.height,
+              width: shown.width,
+              height: shown.height,
               codec: "png",
               byteLength: binary.byteLength,
               chunkCount: 1,
@@ -479,4 +480,11 @@ test("inactivity classification uses only the authenticated selected offer, not 
     client.close();
     expect(f.listenerCounts()).toEqual({ messages: 0, closes: 0 });
   }
+});
+
+test("takes a frame whose screen is not the shape that was asked for", async () => {
+  const f = channelFixture("other-shape");
+  const client = await createNativeSimulatorChannel(options(f.channel));
+  await expect(client.capture({ width: 2, height: 3 })).resolves.toBeInstanceOf(Uint8Array);
+  client.close();
 });

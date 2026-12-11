@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { NativePreviewInputSchema } from "@getpaseo/protocol/native-preview";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
-const MAX_FRAME_BYTES = 4 * 1024 * 1024;
+const MAX_FRAME_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const MAX_STOP_REASON = 64;
 const MAX_SEQUENCE = Number.MAX_SAFE_INTEGER;
 

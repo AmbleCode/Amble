@@ -40,6 +40,18 @@ function mapError(error: unknown): IosProcessError {
   return new IosProcessError("IOS_PROCESS_FAILED");
 }
 
+/** The one other read the adapter makes: the built Watch app's WKWatchOnly declaration. */
+function isWatchOnlyCheck(executable: string, args: readonly string[]): boolean {
+  const [verb, key, format, output, destination, plist, ...rest] = args;
+  return (
+    executable === "plutil" &&
+    [verb, key, format, output, destination].join(" ") === "-extract WKWatchOnly raw -o -" &&
+    plist !== undefined &&
+    plist.endsWith(".app/Info.plist") &&
+    rest.length === 0
+  );
+}
+
 export function createSystemIosPreviewProcessOwner(
   options: IosProcessOwnerOptions,
 ): IosPreviewProcessOwner {
@@ -116,7 +128,7 @@ export function createSystemIosPreviewProcessOwner(
       return process;
     },
     run(executable, args, commandOptions) {
-      if (executable !== "xcodebuild")
+      if (executable !== "xcodebuild" && !isWatchOnlyCheck(executable, args))
         return Promise.reject(new IosProcessError("IOS_PROCESS_INVALID"));
       return execute(executable, Object.freeze([...args]), {
         ...commandOptions,
