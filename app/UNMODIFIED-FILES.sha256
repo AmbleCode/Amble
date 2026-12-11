@@ -5320,6 +5320,7 @@ c441b1a7113dcabcb0f51b02f22260eab0f596210117960da6f6fbb91a080515  app/packages/s
 f463f24f0573a8a973c038edda7f45260173be42675d4c3885aa62b3bdee1f30  app/packages/server/src/terminal/terminal-worker-launch.ts
 9d04fc5ec858e95710f2d26aecec5fd624928d2cc836fa51fd714bf34c7501c8  app/packages/server/src/terminal/terminal-worker-ownership.test.ts
 c9d2ab83e3a0a66563eeae7725dae18f8e003a8378f40e8da3ea541754fba541  app/packages/server/src/terminal/terminal-worker-ownership.ts
+ce9a83f0050576004fe6e0e53093da74ee36ff142abcd326911b65855d236e1d  app/packages/server/src/terminal/terminal-worker-pool.test.ts
 b7a0e28e59e8a3b9cae94508c1b0ae550c914d987efceed495f346e735af3729  app/packages/server/src/terminal/terminal-worker-process.ts
 cae4e9bcf30e462913126ed47d366d35ad4124e123e5186a838d40aa58184ef4  app/packages/server/src/terminal/terminal-worker-processes.ts
 53d37dc6f59b5298430f8582e85e91a52f87d16b37dd71363ef5b40041b885f5  app/packages/server/src/terminal/terminal-worker-reaper.test.ts
