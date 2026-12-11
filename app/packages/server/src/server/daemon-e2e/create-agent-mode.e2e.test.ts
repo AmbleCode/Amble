@@ -57,7 +57,10 @@ test("an attended MCP caller can launch a child in a less restrictive provider m
       arguments: { ...args, settings: { modeId: "full-access" } },
     });
     expect(created.isError).not.toBe(true);
-    expect(created.structuredContent).toMatchObject({ type: "codex", currentModeId: "full-access" });
+    expect(created.structuredContent).toMatchObject({
+      type: "codex",
+      currentModeId: "full-access",
+    });
     const childId = (created.structuredContent as { agentId: string }).agentId;
     expect((await ctx.client.fetchAgent(childId))?.agent.currentModeId).toBe("full-access");
     expect((await ctx.client.waitForFinish(childId, 5000)).status).toBe("idle");
