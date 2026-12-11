@@ -632,6 +632,7 @@ f1e11f0b8e75585d38209b6ba6849772c189d2a440247258db52664d13f8d238  app/packages/a
 ec02cdee62eb068e09c0cfef19996407aa3ba0a96d644ab9de9644d8bc6e6517  app/packages/app/scripts/profile-workspace-switching.mjs
 ac0324199ca57cb55ba53ee46a57c5fa87474ec39afe42e7b0085d9301cc326c  app/packages/app/scripts/profile-workspace-tabs.mjs
 2f60cad2a2295b80c40e5cc7f3fa6a46a5a3a64bf04e433fc538a5d9733ca507  app/packages/app/scripts/reset-project.js
+70bff0f85cd8ff3ab45a2dbf06b07872938d0d24b85c668fd3873855de95f267  app/packages/app/scripts/run-tests.mjs
 aa40b10fb188114c309f5d87e4750260b7e8531ed6a2935ed6fb6d29ca703217  app/packages/app/scripts/verify-android-ndk.gradle
 542768f1b473d69acd5f516684a540a2035d0b14b6dc97422d4cb9a31f10e287  app/packages/app/src/add-project-flow/clone-tab.tsx
 e72e0677dd97180a33f7436164f64de3215c4b06af51a7c3c491a67034cbf22c  app/packages/app/src/add-project-flow/existing-tab.tsx
