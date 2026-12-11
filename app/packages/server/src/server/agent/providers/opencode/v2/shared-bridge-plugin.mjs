@@ -20,8 +20,9 @@ export async function registerSharedBridge(context) {
   const adopted = new Set();
   // Same-named tools that OpenCode registered before Amble's MCP tools, by tool name.
   const natives = new Map();
-  // MCP tools run only after OpenCode's own permission check, which older servers lack.
-  const runsMcpTools = typeof context.permission?.assert === "function";
+  // OpenCode leaves permission checks to plugin tools. Older servers have no check to call:
+  // they keep running Amble tools through Amble approval, without Amble-hosted MCP tools.
+  const checksPermissions = typeof context.permission?.assert === "function";
   let updating = Promise.resolve();
   async function request(binding, pathname, body, allowMissing = false, signal) {
     const requestSignal = signal ?? (body === undefined ? AbortSignal.timeout(5_000) : undefined);
@@ -104,7 +105,7 @@ export async function registerSharedBridge(context) {
     });
     if (conflicts.length > 0) await retireUnusedDefinitions(conflicts);
     for (const definition of manifest.tools) await installDefinition(definition);
-    if (runsMcpTools)
+    if (checksPermissions)
       for (const definition of manifest.mcpTools ?? []) await installMcpTool(definition.name);
   }
   // One registration serves every session that has an MCP tool of this name. The context hook
@@ -134,15 +135,7 @@ export async function registerSharedBridge(context) {
                 : "OpenCode session is not bound to an Amble agent",
             );
           }
-          await context.permission.assert({
-            sessionID: call.sessionID,
-            agent: call.agent,
-            action: name,
-            resources: ["*"],
-            save: ["*"],
-            metadata: { input: input ?? {} },
-            source: { type: "tool", messageID: call.messageID, id: call.id },
-          });
+          await assertPermission(name, input, call);
           const result = await request(
             scope,
             `/sessions/${encodeURIComponent(scope.sessionID)}/mcp-tools/${encodeURIComponent(name)}`,
@@ -166,6 +159,17 @@ export async function registerSharedBridge(context) {
     });
     registrations.set(key, registration);
     definitions.set(key, { mcpTool: name });
+  }
+  async function assertPermission(action, input, call) {
+    await context.permission.assert({
+      sessionID: call.sessionID,
+      agent: call.agent,
+      action,
+      resources: ["*"],
+      save: ["*"],
+      metadata: { input: input ?? {} },
+      source: { type: "tool", messageID: call.messageID, id: call.id },
+    });
   }
   async function ownsMcpTool(scope, name) {
     const own = await request(
@@ -219,6 +223,7 @@ export async function registerSharedBridge(context) {
         options: { codemode: false },
         async execute(input, call) {
           await bound(call.sessionID);
+          if (checksPermissions) await assertPermission(`paseo_${definition.name}`, input, call);
           await approve(call, definition.name);
           // Approval can outlive the caller's binding. Resolve it again, then let
           // the host enforce that binding's current tool grants.
@@ -250,7 +255,7 @@ export async function registerSharedBridge(context) {
   // Definitions are kept in memory, so unavailable owners cannot delay reload.
   for (const definition of definitions.values())
     if (definition.mcpTool === undefined) await installDefinition(definition);
-    else if (runsMcpTools) await installMcpTool(definition.mcpTool);
+    else if (checksPermissions) await installMcpTool(definition.mcpTool);
   // A provider that caps the tools array resolves the catalog through these two
   // entries instead of one schema per tool. Sessions opt in when they bind.
   const compactRegistration = await context.tool.transform((editor) => {
@@ -309,6 +314,8 @@ export async function registerSharedBridge(context) {
         const { tools } = await available(call.sessionID);
         const definition = tools.find((tool) => tool.name === input.name);
         if (!definition) throw new Error("Unknown or unavailable Amble tool");
+        if (checksPermissions)
+          await assertPermission(`paseo_${definition.name}`, input.arguments, call);
         await approve(call, definition.name);
         // Re-resolve after approval: a revoked binding cannot use the old catalog.
         const current = await available(call.sessionID);
@@ -367,7 +374,7 @@ export async function registerSharedBridge(context) {
               token: input.token,
               ...(input.compactTools === true ? { compactTools: true } : {}),
             });
-            return { features: { mcpTools: runsMcpTools } };
+            return { features: { mcpTools: checksPermissions } };
           });
         updating = next;
         return await next;
