@@ -29,6 +29,40 @@ import {
 import { useWorkspacePairStore, type WorkspacePairSide } from "./workspace-pair-store";
 
 /**
+ * Which pane a workspace sits in: 0 on the left, 1 on the right, 2 for neither. Kept outside the
+ * hook so the deck's own branching stays within the lint limit.
+ */
+function pairRank(
+  selection: ActiveWorkspaceSelection,
+  paired: ActiveWorkspaceSelection | null,
+  activeSelection: ActiveWorkspaceSelection | null,
+  secondarySide: WorkspacePairSide,
+): number {
+  if (!paired) return 0;
+  if (areWorkspaceSelectionsEqual(selection, activeSelection)) {
+    return secondarySide === "left" ? 1 : 0;
+  }
+  if (areWorkspaceSelectionsEqual(selection, paired)) return secondarySide === "left" ? 0 : 1;
+  return 2;
+}
+
+/**
+ * The second pane shows only where it can: never on native or compact layouts, never on a deck too
+ * narrow for two panes, never for a workspace that is gone, and never for the one already open as
+ * the primary.
+ */
+function visiblePair(
+  secondary: ActiveWorkspaceSelection | null,
+  activeSelection: ActiveWorkspaceSelection | null,
+  layout: { native: boolean; compact: boolean; deckWidth: number; available: boolean },
+): ActiveWorkspaceSelection | null {
+  if (layout.native || layout.compact) return null;
+  if (layout.deckWidth < WORKSPACE_PAIR_MIN_WIDTH * 2) return null;
+  if (!layout.available || !activeSelection) return null;
+  return areWorkspaceSelectionsEqual(activeSelection, secondary) ? null : secondary;
+}
+
+/**
  * Open beside: the route's workspace is the primary pane and the pair store's workspace sits
  * next to it on wide web layouts. The route deck keeps Paseo's retention; this hook supplies
  * the second selection to retain, the pane order, each pane and the divider.
@@ -72,15 +106,12 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
     }
   }, [activeSelection, focus]);
 
-  const visibleSecondary =
-    !isNative &&
-    !isCompact &&
-    deckWidth >= WORKSPACE_PAIR_MIN_WIDTH * 2 &&
-    secondaryAvailable &&
-    activeSelection &&
-    !areWorkspaceSelectionsEqual(activeSelection, secondary)
-      ? secondary
-      : null;
+  const visibleSecondary = visiblePair(secondary, activeSelection, {
+    native: isNative,
+    compact: isCompact,
+    deckWidth,
+    available: secondaryAvailable,
+  });
   // A narrow deck hides the second pane without expiring its mounted drafts.
   const retainedSecondary = isNative || !secondaryAvailable ? null : secondary;
   const pairResize = useWorkspacePairResize(deckWidth, Boolean(visibleSecondary));
@@ -91,14 +122,8 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
   );
   const paired = Boolean(visibleSecondary);
 
-  const rank = (selection: ActiveWorkspaceSelection) => {
-    if (!visibleSecondary) return 0;
-    if (areWorkspaceSelectionsEqual(selection, activeSelection))
-      return secondarySide === "left" ? 1 : 0;
-    if (areWorkspaceSelectionsEqual(selection, visibleSecondary))
-      return secondarySide === "left" ? 0 : 1;
-    return 2;
-  };
+  const rank = (selection: ActiveWorkspaceSelection) =>
+    pairRank(selection, visibleSecondary, activeSelection, secondarySide);
 
   function orderEntries<T extends { selection: ActiveWorkspaceSelection }>(entries: T[]): T[] {
     return paired ? [...entries].sort((a, b) => rank(a.selection) - rank(b.selection)) : entries;
