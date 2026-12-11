@@ -58,11 +58,13 @@ test.beforeEach(({ fakeStoreToolchain }) => {
   fakeStoreToolchain.reset();
 });
 
-async function openPublish(page: Page): Promise<void> {
+async function openPublish(page: Page) {
   await gotoAppShell(page);
   await page.getByTestId("workspace-header-menu-trigger").click();
   await page.getByTestId("workspace-header-publish").click();
-  await expect(page.getByTestId("store-publish-panel")).toBeVisible({ timeout: 30_000 });
+  const panel = page.getByTestId("store-publish-panel");
+  await expect(panel).toBeVisible({ timeout: 30_000 });
+  return panel;
 }
 
 function seedAndroidReview(repoPath: string): void {
@@ -172,25 +174,28 @@ test.describe("Publish settled states (real theme)", () => {
     test.setTimeout(180_000);
     const workspace = await withWorkspace({ prefix: "publish-web-setup-" });
     await workspace.navigateTo();
-    await openPublish(page);
+    const panel = await openPublish(page);
 
-    await page.getByTestId("store-publish-target-web").click();
+    await panel.getByTestId("store-publish-target-web").click();
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
-    // The stub `vercel --version` succeeds, so Vercel is installed but has no saved token; the
-    // netlify/railway stubs fail `--version`, so those providers are deterministically CLI-needed.
-    await expect(page.getByTestId("store-publish-web-provider-vercel")).toBeVisible();
-    // Scope to the Vercel provider tile: the selected-provider summary repeats the same label.
-    await expect(
-      page
-        .getByTestId("store-publish-web-provider-vercel")
-        .getByText("Token needed", { exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText("CLI needed", { exact: true }).first()).toBeVisible();
+    // The Vercel CLI is installed but signed out. Netlify and Railway fail their version probes.
+    const providerSelect = panel.getByTestId("store-publish-web-provider-select");
+    await providerSelect.click();
+    const vercel = page.getByTestId("store-publish-web-provider-vercel");
+    await expect(vercel.getByText("Sign in needed", { exact: true })).toBeVisible();
+    for (const provider of ["netlify", "railway"]) {
+      await expect(
+        page
+          .getByTestId(`store-publish-web-provider-${provider}`)
+          .getByText("CLI needed", { exact: true }),
+      ).toBeVisible();
+    }
+    await vercel.click();
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-1280.png` });
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId("store-publish-web-provider-vercel")).toBeVisible();
+    await expect(providerSelect).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-390.png` });
   });
 
@@ -203,9 +208,9 @@ test.describe("Publish settled states (real theme)", () => {
     const workspace = await withWorkspace({ prefix: "publish-web-ready-" });
     seedWebReady(workspace.repoPath);
     await workspace.navigateTo();
-    await openPublish(page);
+    const panel = await openPublish(page);
 
-    await page.getByTestId("store-publish-target-web").click();
+    await panel.getByTestId("store-publish-target-web").click();
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Project configuration", { exact: true })).toBeVisible();
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
@@ -235,9 +240,9 @@ test.describe("Publish settled states (real theme)", () => {
     const workspace = await withWorkspace({ prefix: "publish-desktop-" });
     seedDesktop(workspace.repoPath);
     await workspace.navigateTo();
-    await openPublish(page);
+    const panel = await openPublish(page);
 
-    await page.getByTestId("store-publish-target-desktop").click();
+    await panel.getByTestId("store-publish-target-desktop").click();
     await expect(page.getByTestId("store-publish-desktop")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId("store-publish-desktop-destination")).toBeVisible();
     await expect(page.getByTestId("store-publish-desktop-signing")).toBeVisible();
