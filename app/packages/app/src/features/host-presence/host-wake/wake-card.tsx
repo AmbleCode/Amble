@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { SettingsBlock } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
 import { useHostWakeAction } from "./use-host-wake";
 import { useHostFeature } from "@/runtime/host-features";
@@ -54,40 +55,44 @@ function EnabledHostWakeCard({
   const message = wakeMessage({ status, idle: t("settings.host.wake.description") });
   const handleWake = useCallback(() => void wake(), [wake]);
   return (
-    <View style={[settingsStyles.card, styles.card]} testID="host-page-wake-card">
-      <View style={[styles.row, compact && styles.rowCompact]}>
-        <View style={[styles.rowContent, compact && styles.rowContentCompact]}>
-          <Text style={settingsStyles.rowTitle}>{t("settings.host.wake.title")}</Text>
-          <Text style={settingsStyles.rowHint}>
-            {isConnected ? t("settings.host.wake.setupRequired", { computer: hostLabel }) : message}
-          </Text>
+    <SettingsBlock>
+      <View style={[settingsStyles.card, styles.card]} testID="host-page-wake-card">
+        <View style={[styles.row, compact && styles.rowCompact]}>
+          <View style={[styles.rowContent, compact && styles.rowContentCompact]}>
+            <Text style={settingsStyles.rowTitle}>{t("settings.host.wake.title")}</Text>
+            <Text style={settingsStyles.rowHint}>
+              {isConnected
+                ? t("settings.host.wake.setupRequired", { computer: hostLabel })
+                : message}
+            </Text>
+          </View>
+          {!isConnected ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={status.status === "waking"}
+              onPress={handleWake}
+              accessibilityLabel={`Wake ${hostLabel}`}
+              testID="host-wake-action"
+            >
+              Wake
+            </Button>
+          ) : null}
         </View>
-        {!isConnected ? (
+        {/* On modern hosts the permissions row owns Wake setup, even while offline. */}
+        {legacy ? <WakeSetup legacy /> : null}
+        {isConnected && onManagePermissions ? (
           <Button
             variant="outline"
             size="sm"
-            disabled={status.status === "waking"}
-            onPress={handleWake}
-            accessibilityLabel={`Wake ${hostLabel}`}
-            testID="host-wake-action"
+            onPress={onManagePermissions}
+            testID="host-wake-settings"
           >
-            Wake
+            Manage wake permissions
           </Button>
         ) : null}
       </View>
-      {/* On modern hosts the permissions row owns Wake setup, even while offline. */}
-      {legacy ? <WakeSetup legacy /> : null}
-      {isConnected && onManagePermissions ? (
-        <Button
-          variant="outline"
-          size="sm"
-          onPress={onManagePermissions}
-          testID="host-wake-settings"
-        >
-          Manage wake permissions
-        </Button>
-      ) : null}
-    </View>
+    </SettingsBlock>
   );
 }
 
