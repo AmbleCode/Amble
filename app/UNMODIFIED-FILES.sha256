@@ -2079,7 +2079,6 @@ e7e303fddb7a7a711a1aba96cea989b0cf647f4e0ed47183a3a6c365a05c2e8b  app/packages/a
 7bf58fd3a24a06418bff58f1e521dc17973d7f0551752c57c795f4d4f98e5387  app/packages/app/src/plugins/buttons/store.ts
 f7b47e87c360167302c3cb8c805222e8e6867845a5f88ee48df23b35b0ced991  app/packages/app/src/plugins/buttons/validation.ts
 601f035a53bfe21c7ef7422de13117258d7b94262cef96ba5087cf98a1224a04  app/packages/app/src/plugins/buttons/view.tsx
-d8d9870333a8b34f63c54ae1ef270d1e86c95159d3710406c48b242423f51569  app/packages/app/src/plugins/catalog-sync.test.ts
 3bbd555d5bc8272c279a594c9bc8eb6eddb07791217fefd1f991a60d2ba4780a  app/packages/app/src/plugins/chat-footer-items/index.browser.test.tsx
 814aa2308eaff9180bb1d62eace9e9f22bd77bd8598c9abb66352080f37f5ef1  app/packages/app/src/plugins/chat-footer-items/index.tsx
 9ee7726d85bb56674e2f8d3017baa04610a57f6bd38f183a98e1299bba4971a4  app/packages/app/src/plugins/client-bundles/index.ts

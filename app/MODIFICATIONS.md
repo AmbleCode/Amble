@@ -737,6 +737,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/buttons/model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.ts`
+- `packages/app/src/plugins/catalog-sync.test.ts`
 - `packages/app/src/plugins/catalog-sync.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
 - `packages/app/src/plugins/client-runtime.ts`

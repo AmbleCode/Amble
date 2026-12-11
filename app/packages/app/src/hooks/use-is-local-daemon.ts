@@ -73,10 +73,13 @@ export type LocalDaemonServerIdState =
   | { status: "resolved"; serverId: string | null };
 
 export function useLocalDaemonServerIdState(): LocalDaemonServerIdState {
-  const isDesktopApp = shouldUseDesktopDaemon();
-  const query = useLocalDaemonServerIdQuery();
+  return localDaemonServerIdState(useLocalDaemonServerIdQuery());
+}
 
-  if (!isDesktopApp) {
+function localDaemonServerIdState(
+  query: ReturnType<typeof useLocalDaemonServerIdQuery>,
+): LocalDaemonServerIdState {
+  if (!shouldUseDesktopDaemon()) {
     return { status: "resolved", serverId: null };
   }
   if (query.isError) {

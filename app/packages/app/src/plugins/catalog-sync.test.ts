@@ -1,6 +1,7 @@
 import appPackage from "../../package.json";
 import { afterEach, expect, it } from "vitest";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { observeLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import type { HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import type { DaemonServerInfo } from "@/stores/session-store";
 import { createPluginAudioOutput } from "./audio-output";
@@ -271,10 +272,11 @@ function createHarness(initialApprovals?: Record<string, Record<string, "approve
     originalClearHostPending(serverId);
   };
 
-  function start() {
+  function start(localDaemon?: Parameters<typeof startPluginCatalogSync>[0]["localDaemon"]) {
     const stop = startPluginCatalogSync({
       hosts,
       features,
+      ...(localDaemon ? { localDaemon } : {}),
       audio,
       registry,
       approvals,
@@ -312,7 +314,7 @@ it("starts one sync for a host with client and ignores repeated notifications wi
   h.hosts.setHost("host-a", { client, connected: true });
   h.features.setServerInfo("host-a", serverInfo("host-a", true));
 
-  h.start();
+  h.start(observeLocalDaemonServerId());
   await expect.poll(() => h.registry.getSnapshot().map((item) => item.id)).toEqual(["alpha"]);
   expect(client.observations).toBe(1);
   expect(client.fetches).toBe(1);
