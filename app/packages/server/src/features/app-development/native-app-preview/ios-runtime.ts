@@ -146,15 +146,6 @@ function rotate(screen: { width: number; height: number }, envelope: unknown): v
   screen.height = width;
 }
 
-function rotate(screen: { width: number; height: number }, envelope: unknown): void {
-  const { input } = envelope as { input?: { kind?: string; value?: string } };
-  if (input?.kind !== "orientation") return;
-  const { width, height } = screen;
-  if ((input.value === "landscape") === width > height) return;
-  screen.width = height;
-  screen.height = width;
-}
-
 /** Composes the host-owned iOS build, simulator, capture and target-scoped input seams. */
 export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
   const platform = input.platform ?? process.platform;
