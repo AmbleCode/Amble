@@ -348,7 +348,15 @@ export const uk: Readonly<Record<Source, string>> = {
     "Досягнуто ліміту ботів. Видаліть бота, перш ніж додавати нового.",
   "Connect a computer that keeps Bots to see them here.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити їх тут.",
-  "Home · {{count}} need you": "Головна · чекають на вас: {{count}}",
+  "{{count}} need you": "Потребують вашої уваги: {{count}}",
+  "New project": "Новий проєкт",
+  "Create project": "Створити проєкт",
+  "This creates a new project with its own new Space.":
+    "Буде створено новий проєкт із власним новим простором Space.",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "Не вдалося створити проєкт. DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "Досягнуто межі проєктів. Видаліть проєкт, перш ніж додавати новий.",
   Loading: "Завантаження",
   "Connect a computer that keeps Bots to see what needs you.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити, що чекає на вас.",

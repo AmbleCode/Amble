@@ -1,14 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { CalendarClock, BookOpen, Settings } from "lucide-react-native";
+import { CalendarClock, BookOpen, MessagesSquare, Settings } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isNative } from "@/constants/platform";
+import { useBotsStrings } from "./kit/strings";
 import type { DotsData } from "./model";
-import { BotsBoardList } from "./board-list";
+import { BotsBoardList, type BoardListing } from "./board-list";
 import type { BotRosterActions } from "./roster-menu";
 import { useChordsStyles } from "./styles";
 
@@ -44,6 +45,10 @@ export interface BotsNavigationTools {
   schedules?(): void;
   knowledge?(): void;
   settings?(): void;
+  /** Every chat, in the new layout. */
+  chats?(): void;
+  /** A further footer button that draws itself, such as Amble tools. */
+  more?: ReactNode;
 }
 
 function FooterAction({
@@ -85,10 +90,20 @@ function FooterAction({
 export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
+  const bots = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const touch = compact || isNative;
   return (
     <View style={styles.navFooter} testID="bot-navigation-footer">
+      {tools.chats && (
+        <FooterAction
+          touch={touch}
+          label={bots.t("Chats")}
+          icon={MessagesSquare}
+          onPress={tools.chats}
+          testID="bot-footer-chats"
+        />
+      )}
       {tools.schedules && (
         <FooterAction
           touch={touch}
@@ -116,6 +131,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
           testID="bot-footer-settings"
         />
       )}
+      {tools.more}
     </View>
   );
 }
@@ -139,6 +155,7 @@ export function DotsNavigation({
   newProject,
   newDot,
   roster,
+  listing,
 }: {
   active?: boolean;
   destination?: "bots" | "projects" | "room" | null;
@@ -154,6 +171,7 @@ export function DotsNavigation({
   reorderMessages?(order: readonly string[]): void;
   sharedSpecialists?(active: boolean): ReactNode;
   roster?: BotRosterActions;
+  listing?: BoardListing;
 }) {
   const styles = useChordsStyles();
   const [snapOffsets, setSnapOffsets] = useState<number[]>();
@@ -173,6 +191,7 @@ export function DotsNavigation({
             newProject={newProject}
             reorderMessages={reorderMessages}
             roster={roster}
+            listing={listing}
           />
           {sharedSpecialists?.(active)}
         </BotsPrimaryNavigation>

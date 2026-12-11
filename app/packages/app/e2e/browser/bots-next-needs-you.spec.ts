@@ -121,7 +121,7 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
   });
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
   // Home holds Needs you beside the column.
-  await page.getByTestId("bots-next-open-home").click();
+  await page.getByTestId("bot-board-overview").click();
   const needsYou = page.getByTestId("bots-next-needs-you");
   await expect(needsYou.getByText("Which surface should this apply to?")).toBeVisible({
     timeout: 45_000,
@@ -144,7 +144,7 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
     await page.waitForTimeout(3_000);
     await page.reload();
     await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
-    await page.getByTestId("bots-next-open-home").click();
+    await page.getByTestId("bot-board-overview").click();
     await expect(
       needsYou.getByText("Which surface should this apply to?"),
       `listed after reload ${reload}`,
