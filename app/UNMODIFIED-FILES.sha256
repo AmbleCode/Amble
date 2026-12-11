@@ -5366,7 +5366,7 @@ a5adcfce172946414fb2bcebb72e740e13ade98c9a39fc659fc76c2d067957d7  app/packages/s
 c6672f5018561782b2f3c73da6ed96cff40704abd87ab95288923403acaf7af6  app/packages/server/src/utils/checkout-git.commits.test.ts
 8d9150839bbd5d0b22b6456b0c224d4b2001fc786cfb15a68276fd02a543cc15  app/packages/server/src/utils/checkout-git.patch-format.test.ts
 df40e77f0c922dc6b60866e7a9c0a0abe5258d9e231e73787d7cc1b70b0c85f2  app/packages/server/src/utils/checkout-read-session.ts
-876fa4f800f24da7b2c21e81aa63838cafc27fc3b16790e6af27052b11cc16a3  app/packages/server/src/utils/directory-suggestions.test.ts
+4f3f6ad94609da10e6fadf24b78dbbdd1c6cc47d02a7631c09a241511ef4cd42  app/packages/server/src/utils/directory-suggestions.test.ts
 20548ebf986ce76259155af5fe53e947c990e87312d6780d24f8e32114a9cf91  app/packages/server/src/utils/git-command-runtime-metrics.test.ts
 40677e2f51795efef2a6f65143f178b99aa637279f01f2a0acf04e573c289a48  app/packages/server/src/utils/git-command-runtime-metrics.ts
 dce43a14be5dc93814dc9f083953412a41c56e412dbcf6bb11329f31a394796f  app/packages/server/src/utils/git-file-contents.test.ts
@@ -5390,6 +5390,7 @@ b4176d1c492e2f7d27e79a8bd0a8594233b125d0065196c865e0219733d612b6  app/packages/s
 8aeb094f39889315b06a2776e7097c54f1cffd97e73f950baed3889563c9c952  app/packages/server/src/utils/run-git-command-trace.integration.test.ts
 074b383df39b06326b95db2a6928f87df5da163d1c55bfcd99f80e7037d0db95  app/packages/server/src/utils/run-git-command.posix.test.ts
 1b06f0f0465e06bfb9cc983f605acde21998ee055e119b4a3c533788f9c747e4  app/packages/server/src/utils/run-git-command.windows-shell.test.ts
+b3add20666e5aece8ca9bfbf0d56ce0bb8b8404a67a565ddfa549b60357d5963  app/packages/server/src/utils/search-filesystem.ts
 207369922a15c3fcbbd44e16e60d12869ae2f8e3ea07634072f050a583a2190c  app/packages/server/src/utils/spawn.launch-regression.test.ts
 95b5df6edc7eef8c4ad628d37face04b560759e56d27fa81b9cd0606a1b7bb67  app/packages/server/src/utils/spawn.percent-escape.test.ts
 461cdf5ea6ffbbe36502391312bb2ffe0161e381ee89c58f3f1f481ea3d877c8  app/packages/server/src/utils/spawn.test.ts
