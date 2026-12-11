@@ -1907,6 +1907,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-files.ts`
 - `packages/server/src/server/daemon-instance.test.ts`
 - `packages/server/src/server/daemon-instance.ts`
+- `packages/server/src/server/daemon-keypair.test.ts`
+- `packages/server/src/server/daemon-keypair.ts`
 - `packages/server/src/server/daemon-state-guard.ts`
 - `packages/server/src/server/daemon-version.test.ts`
 - `packages/server/src/server/daemon-version.ts`
