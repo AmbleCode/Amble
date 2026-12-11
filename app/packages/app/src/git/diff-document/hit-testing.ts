@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileAtDocumentOffset, fragmentWidthForRange } from "./model";
 import type {
   DiffCell,

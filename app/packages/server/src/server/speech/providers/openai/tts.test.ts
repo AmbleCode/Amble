@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 

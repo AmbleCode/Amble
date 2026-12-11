@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { toWireError, type WireError } from "./wire-error.js";
 
 export class WorktreeRequestError extends Error {
