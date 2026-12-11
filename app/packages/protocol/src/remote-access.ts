@@ -32,6 +32,37 @@ export const OwnerApprovalSchema = z
     permissions: RemotePermissionsSchema,
   })
   .strict();
+/**
+ * The names a limited device can be given (ADR-0426). Plain strings on the wire: the host
+ * decides which it knows, so a newer name never breaks an older reader.
+ * COMPAT(deviceToggles): added in v0.2.5, keep the fields optional until 2027-06-30.
+ */
+/** What an owner can offer today, and what each one implies. The host enforces all of it. */
+export const DEVICE_TOGGLES = [
+  "chats.read",
+  "chats.send",
+  "files.read",
+  "files.write",
+  "terminal",
+] as const;
+export type DeviceToggle = (typeof DEVICE_TOGGLES)[number];
+export const DEVICE_TOGGLE_RULES: Record<
+  DeviceToggle,
+  { fullControl: boolean; requires?: DeviceToggle }
+> = {
+  "chats.read": { fullControl: false },
+  "chats.send": { fullControl: true, requires: "chats.read" },
+  "files.read": { fullControl: false },
+  "files.write": { fullControl: true, requires: "files.read" },
+  terminal: { fullControl: true },
+};
+export const DeviceTogglesSchema = z.array(z.string().min(1).max(40)).min(1).max(32);
+export const OwnerLimitedApprovalSchema = z
+  .object({
+    label: z.string().trim().min(1).max(80).optional(),
+    toggles: DeviceTogglesSchema,
+  })
+  .strict();
 export const OwnerInvitationSchema = z
   .object({
     kind: z.enum(OWNER_V1_KINDS),
@@ -67,6 +98,8 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       // Opt-in so an older client parsing a strict list item schema still
       // receives only the fields it knows. See ADR-0034.
       includePairingFacts: z.boolean().optional(),
+      // Opt-in for the same reason: only an app that knows limited devices is told about them.
+      includeToggles: z.boolean().optional(),
     })
     .strict(),
   z
@@ -76,6 +109,18 @@ export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
       credential: z.string().min(1).max(128),
       accessToken: OwnerManagementAccessTokenSchema.optional(),
       label: z.string().trim().min(1).max(80),
+      // A limited device. An older host refuses the field, so it can never become Full Access.
+      toggles: DeviceTogglesSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("set-toggles"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      principalId: z.string().min(1).max(128),
+      toggles: DeviceTogglesSchema,
     })
     .strict(),
   z
@@ -113,6 +158,7 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
               label: z.string(),
               projectIds: z.array(z.string()).optional(),
               self: z.boolean().optional(),
+              toggles: z.array(z.string().max(40)).max(32).optional(),
               pairedBy: z.string().max(80).optional(),
               pairedAt: z.number().int().nonnegative().optional(),
               lastSeenAt: z.number().int().nonnegative().optional(),
@@ -143,6 +189,13 @@ export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
       type: z.literal("lyre.owner.managed"),
       action: z.literal("approve"),
       invitation: OwnerInvitationSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("set-toggles"),
+      ok: z.literal(true),
     })
     .strict(),
   z

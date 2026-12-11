@@ -11,6 +11,7 @@ const REASONS: Record<string, SharedChatKey> = {
   WORKSPACE_SHARE_AGENT_ALREADY_SHARED: "reasonShared",
   WORKSPACE_SHARE_WORKSPACE_UNAVAILABLE: "reasonWorkspace",
   WORKSPACE_SHARE_NO_ROUTE: "reasonNoRoute",
+  WORKSPACE_SHARE_PLAN_REQUIRED: "reasonPlan",
   WORKSPACE_SHARE_LIMIT_REACHED: "reasonLimit",
   WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED: "viewOnlyUnsupported",
 };

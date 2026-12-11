@@ -117,6 +117,7 @@ async function boot(modeId = "default") {
   const service = createWorkspaceShareService({
     store: createShareStore(path.join(base, "record")),
     host: createWorkspaceShareHost({
+      paid: () => true,
       agentManager: manager,
       agentStorage: storage,
       workspaces: { get: async () => workspace as never },

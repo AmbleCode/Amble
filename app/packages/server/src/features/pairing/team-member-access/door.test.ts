@@ -266,17 +266,17 @@ describe("refusals from the security review", () => {
     ).rejects.toThrow("WORKSPACE_SHARE_GUESTS_FULL");
   });
 
-  it("marks the chat as a teammate's turn while their message runs", async () => {
+  it("marks the chat as a guest's turn while their message runs", async () => {
     await share("send");
     const connection = connect();
     await connection.enter();
     const { guest } = await connection.open();
-    expect(f.service.isTeamTurn(AGENT)).toBe(false);
+    expect(f.service.isGuestTurn(AGENT)).toBe(false);
     await guest.prompt("run the tests");
-    expect(f.service.isTeamTurn(AGENT)).toBe(true);
+    expect(f.service.isGuestTurn(AGENT)).toBe(true);
     // Removing them does not hand the tools back while their turn is still stopping.
     await access.owner.run({ kind: "revoke", accountId: account });
-    expect(f.service.isTeamTurn(AGENT)).toBe(true);
+    expect(f.service.isGuestTurn(AGENT)).toBe(true);
   });
 });
 

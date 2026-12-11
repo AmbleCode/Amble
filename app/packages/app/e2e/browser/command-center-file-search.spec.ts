@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { openSettings } from "../support/helpers/app";
 import {

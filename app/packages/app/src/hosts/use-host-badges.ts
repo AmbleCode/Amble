@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useHosts } from "@/runtime/host-runtime";

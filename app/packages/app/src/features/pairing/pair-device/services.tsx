@@ -31,6 +31,7 @@ export interface PairDeviceServices {
     | "hostState"
     | "manageHost"
     | "approve"
+    | "setToggles"
     | "revoke"
     | "setWake"
     | "lanState"

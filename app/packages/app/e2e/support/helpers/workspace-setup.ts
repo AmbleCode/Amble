@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { realpathSync } from "node:fs";

@@ -1,16 +1,13 @@
-import { createServer as createHttpServer, type Server as HttpServer } from "node:http";
+import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, expect, test } from "vitest";
-import { WebSocket, WebSocketServer, type RawData } from "ws";
+import { WebSocket } from "ws";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
 import {
   decodeNetworkTunnelFrame,
   encodeNetworkTunnelFrame,
-  type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
 } from "@getpaseo/protocol/network-tunnel";
-import { openClientSecureChannel, type SecureChannel } from "@getpaseo/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
@@ -20,6 +17,7 @@ import {
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
 import { RemoteAccess } from "./access.js";
+import { openRelayChannel, startRelay } from "./relay-testing.js";
 
 // A paired computer's relay door admits an owner before the session server sees a frame
 // (index.ts, RemoteOwnerAdmission). The browser tunnel has to go through that admission:
@@ -32,136 +30,21 @@ afterEach(async () => {
   closeTestSnapshots();
 });
 
-/** Untrusted relay stand-in: pairs a client socket with the daemon's data socket. */
-async function startRelay() {
-  const server: HttpServer = createHttpServer();
-  const wss = new WebSocketServer({ server, path: "/ws" });
-  let control: WebSocket | null = null;
-  let controlReady!: () => void;
-  const ready = new Promise<void>((resolve) => (controlReady = resolve));
-  const clients = new Map<string, { ws: WebSocket; queue: Array<[RawData, boolean]> }>();
-  let seq = 0;
-  wss.on("connection", (ws, req) => {
-    const url = new URL(req.url ?? "/ws", "http://127.0.0.1");
-    const role = url.searchParams.get("role");
-    const connectionId = url.searchParams.get("connectionId");
-    if (role === "server" && !connectionId) {
-      control = ws;
-      ws.send(JSON.stringify({ type: "sync", connectionIds: [] }));
-      controlReady();
-      return;
-    }
-    if (role === "client") {
-      const id = `conn-${++seq}`;
-      const entry = { ws, queue: [] as Array<[RawData, boolean]> };
-      clients.set(id, entry);
-      ws.on("message", (data, isBinary) => entry.queue.push([data, isBinary]));
-      control?.send(JSON.stringify({ type: "connected", connectionId: id }));
-      return;
-    }
-    const client = connectionId ? clients.get(connectionId) : undefined;
-    if (!client) {
-      ws.close(1008, "Unknown connectionId");
-      return;
-    }
-    for (const [data, isBinary] of client.queue) ws.send(data, { binary: isBinary });
-    client.ws.removeAllListeners("message");
-    client.ws.on("message", (data, isBinary) => ws.send(data, { binary: isBinary }));
-    ws.on("message", (data, isBinary) => client.ws.send(data, { binary: isBinary }));
-    client.ws.on("close", () => ws.close());
-    ws.on("close", (code, reason) => {
-      if (client.ws.readyState === WebSocket.OPEN) client.ws.close(code, reason.toString());
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  cleanups.push(
-    () =>
-      new Promise<void>((resolve) => {
-        for (const ws of wss.clients) ws.terminate();
-        wss.close();
-        server.close(() => resolve());
-      }),
-  );
-  return { port: (server.address() as AddressInfo).port, ready };
-}
-
-/** Opens the encrypted relay channel to the daemon and records every text reply in order. */
-async function openRelayChannel(input: {
+/** The channel to the host, with its binary replies read as tunnel frames. */
+async function openTunnelChannel(input: {
   relayPort: number;
   serverId: string;
   daemonPublicKeyB64: string;
 }) {
-  const raw = new WebSocket(
-    buildRelayWebSocketUrl({
-      endpoint: `127.0.0.1:${input.relayPort}`,
-      useTls: false,
-      serverId: input.serverId,
-      role: "client",
-    }),
-  );
-  cleanups.push(() => raw.terminate());
-  await new Promise<void>((resolve, reject) => {
-    raw.once("open", resolve);
-    raw.once("error", reject);
-  });
-  const texts: string[] = [];
-  const frames: DecodedNetworkTunnelFrame[] = [];
-  let closed: { code: number; reason: string } | null = null;
-  const waiters: Array<() => void> = [];
-  const wake = () => {
-    for (const waiter of waiters.splice(0)) waiter();
-  };
-  const transport = {
-    send: (data: string | ArrayBuffer) =>
-      new Promise<void>((resolve, reject) => {
-        raw.send(data, (err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      }),
-    close: (code?: number, reason?: string) => raw.close(code, reason),
-    onmessage: null as null | ((event: { data: string | ArrayBuffer; isBinary: boolean }) => void),
-    onclose: null as null | ((code: number, reason: string) => void),
-    onerror: null as null | ((error: Error) => void),
-  };
-  raw.on("message", (data, isBinary) => {
-    const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data as ArrayBuffer);
-    if (!isBinary) transport.onmessage?.({ data: buffer.toString("utf8"), isBinary: false });
-    else transport.onmessage?.({ data: new Uint8Array(buffer).buffer, isBinary: true });
-  });
-  raw.on("close", (code, reason) => transport.onclose?.(code, reason.toString()));
-  const channel: SecureChannel = await openClientSecureChannel(transport, {
-    daemonPublicKeyB64: input.daemonPublicKeyB64,
-    events: {
-      onmessage: (data) => {
-        if (typeof data === "string") texts.push(data);
-        else frames.push(decodeNetworkTunnelFrame(new Uint8Array(data)));
-        wake();
-      },
-      onclose: (code, reason) => {
-        closed = { code, reason };
-        wake();
-      },
-    },
-  });
-  cleanups.push(() => channel.close());
-  const nextText = async (index: number) => {
-    const deadline = Date.now() + 10_000;
-    const isClosed = () => closed !== null;
-    while (texts.length <= index && !isClosed() && Date.now() < deadline)
-      await new Promise<void>((resolve) => {
-        waiters.push(resolve);
-        setTimeout(resolve, 200).unref();
-      });
-    return texts[index] === undefined ? null : JSON.parse(texts[index]!);
-  };
+  const open = await openRelayChannel(cleanups, input);
+  const frames = () => open.binaries.map((data) => decodeNetworkTunnelFrame(data));
   const sendFrame = (frame: NetworkTunnelFrame) =>
-    channel.send(new Uint8Array(encodeNetworkTunnelFrame(frame)).buffer);
-  return { channel, nextText, sendFrame, frames, closed: () => closed };
+    open.channel.send(new Uint8Array(encodeNetworkTunnelFrame(frame)).buffer);
+  return { channel: open.channel, nextText: open.nextText, sendFrame, frames };
 }
 
 async function startPairedHost() {
-  const relay = await startRelay();
+  const relay = await startRelay(cleanups);
   const daemon: TestPaseoDaemon = await createTestPaseoDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
@@ -188,7 +71,7 @@ async function startPairedHost() {
   cleanups.push(() => control.close());
   await control.connect();
   const { ticket } = await control.createNetworkTunnelTicket();
-  const channel = await openRelayChannel({
+  const channel = await openTunnelChannel({
     relayPort: relay.port,
     serverId: daemon.daemon.getServerId(),
     daemonPublicKeyB64: keyPair.publicKeyB64,
@@ -242,7 +125,7 @@ test("an admitted tunnel carries a page from the host's loopback server in binar
   const { port } = target.address() as AddressInfo;
   await host.sendFrame({ type: "open", streamId: 1, host: "127.0.0.1", port });
   await expect
-    .poll(() => host.frames.some((frame) => frame.type === "opened"), { timeout: 10_000 })
+    .poll(() => host.frames().some((frame) => frame.type === "opened"), { timeout: 10_000 })
     .toBe(true);
   await host.sendFrame({
     type: "data",
@@ -253,7 +136,7 @@ test("an admitted tunnel carries a page from the host's loopback server in binar
   });
   const body = () =>
     Buffer.concat(
-      host.frames.flatMap((frame) => (frame.type === "data" ? [Buffer.from(frame.data)] : [])),
+      host.frames().flatMap((frame) => (frame.type === "data" ? [Buffer.from(frame.data)] : [])),
     ).toString("utf8");
   await expect.poll(() => body().endsWith(page), { timeout: 10_000 }).toBe(true);
 }, 60_000);

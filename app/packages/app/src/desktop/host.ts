@@ -872,8 +872,9 @@ export interface DesktopHostBridge {
   remoteOwner?: {
     manageHost?(
       input:
-        | { serverId: string; action: "list"; includePairingFacts?: true }
-        | { serverId: string; action: "approve"; label: string }
+        | { serverId: string; action: "list"; includePairingFacts?: true; includeToggles?: true }
+        | { serverId: string; action: "approve"; label: string; toggles?: string[] }
+        | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
         | { serverId: string; action: "revoke"; principalId: string; kind: "owner" | "user" },
     ): Promise<import("@getpaseo/protocol/remote-access").OwnerManagementResponse>;
@@ -906,9 +907,17 @@ export interface DesktopHostBridge {
         lastSeenAt?: number;
         /** Explicit per-device wake opt-in; absent means off. */
         wakeOnLan?: boolean;
+        /** Set for a limited device (ADR-0426). */
+        toggles?: string[];
       }>;
     }>;
-    approve(input: { label?: string; permissions: DaemonPermission[] }): Promise<OwnerInvitation>;
+    approve(
+      input:
+        | { label?: string; permissions: DaemonPermission[] }
+        | { label?: string; toggles: string[] },
+    ): Promise<OwnerInvitation>;
+    /** Absent on a bridge that predates limited devices. */
+    setToggles?(input: { principalId: string; toggles: string[] }): Promise<unknown>;
     revoke(input: { principalId: string }): Promise<unknown>;
     /** Owner-authorized per-device wake opt-in; host-local route only. */
     setWake?(input: { principalId: string; enabled: boolean }): Promise<{ ok: boolean }>;

@@ -97,6 +97,16 @@ When it ends:
   7 days. Any other request is rounded into that range (never shorter than 1 hour, never longer
   than 7 days, never unlimited). Renewing gives the same length again.
 
+- **SL-15 Sharing needs the person's paid plan.** A computer without a verified paid lease makes,
+  renews and serves no link, over the local network or the relay. When the plan ends, guests are
+  disconnected and their running work is stopped. The link itself is kept: it works again if the
+  plan returns before it expires. The guest needs no account or plan, and gains no relay access
+  beyond this one chat.
+- **SL-16 A guest's message runs without Amble's tools.** While it is being worked on, the chat's
+  agent cannot use this computer's Amble tools, which reach other chats, terminals and connected
+  services. On a link that can send, the agent can still run commands in its permission mode, so
+  only view only is a limit on what a person can reach.
+
 ## Joining
 
 - **SC-U1 A new person is not shown "Join a shared chat" in Add computer.** The choice appears
@@ -116,6 +126,7 @@ rules in more depth.
 | SL-7, SL-8, SL-9             | `spec-contract.test.ts`, `service.test.ts` ("ending"), `host-enforcement.test.ts`                                                           |
 | SL-10, SL-11, SL-12          | `spec-contract.test.ts`, `service.test.ts` ("joining", "saved record")                                                                      |
 | SL-13, SL-14                 | `spec-contract.test.ts` ("SL-13 View only", "SL-14 ..."); app: `invite-sheet.test.tsx`, `invite-model.test.ts`, `guest.test.ts`             |
+| SL-15, SL-16                 | `paid-plan.test.ts`; `server/agent/tools/paseo-tools-registration.test.ts` for the tool refusal                                             |
 | SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                            |
 
 ## Compatibility

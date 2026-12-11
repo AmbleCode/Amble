@@ -62,6 +62,7 @@ const en = {
   reasonShared: "This chat is already shared.",
   reasonWorkspace: "The workspace isn't available.",
   reasonNoRoute: "Turn on local network or remote access on this computer first.",
+  reasonPlan: "Sharing a chat needs a paid plan on this computer.",
   reasonLimit: "Too many chats are shared. Stop sharing one first.",
   failed: "Sharing could not be updated. ({{code}})",
   guestTitle: "Shared chat",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
   FlatList,

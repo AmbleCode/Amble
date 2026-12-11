@@ -73,6 +73,7 @@ export async function shareFixture() {
     turns: [] as Array<{ agentId: string; prompt: string; clientMessageId: string }>,
     stopped: [] as Array<{ clientMessageId: string; steered: boolean }>,
     marked: [] as string[],
+    paid: true,
     routes: {
       relay: {
         serverId: "host-1",
@@ -94,6 +95,7 @@ export async function shareFixture() {
     listener: (agentId: string, update: TimelineUpdate) => void;
   }>();
   const host: WorkspaceShareHost = {
+    paid: () => state.paid,
     workspace: async (id) => (state.workspace?.id === id ? { ...state.workspace } : null),
     agent: async (id) => {
       const found = agents.get(id);

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AggregateLoadState, AggregatedSchedule } from "@/schedules/aggregated-schedules";
 
 /** The loaded list without the messages the Waiting section already shows. */

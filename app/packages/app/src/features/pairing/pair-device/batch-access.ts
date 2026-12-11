@@ -5,8 +5,9 @@ interface PairingFacts {
   lastSeenAt?: number;
 }
 export type PairedEntry = PairingFacts &
+  // `toggles` marks a limited device (ADR-0426); without it an owner entry has Full Access.
   (
-    | { kind: "owner"; id: string; label: string; wakeOnLan?: boolean }
+    | { kind: "owner"; id: string; label: string; wakeOnLan?: boolean; toggles?: string[] }
     | { kind: "user"; id: string; label: string; app: string }
   );
 

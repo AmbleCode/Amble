@@ -265,17 +265,17 @@ test.each([
   );
 });
 
-test("a chat answering a teammate can run no Amble tool, plugin ones included", async () => {
+test("a chat answering a shared-chat guest can run no Amble tool, plugin ones included", async () => {
   const f = fixture();
-  let teamTurn = true;
-  Object.assign(f.options.agentManager, { isTeamTurn: () => teamTurn });
+  let guestTurn = true;
+  Object.assign(f.options.agentManager, { isGuestTurn: () => guestTurn });
   const catalog = f.build();
   expect(catalog.tools.size).toBeGreaterThan(10);
   for (const tool of catalog.tools.values())
-    await expect(tool.handler({}, {})).rejects.toThrow("while a teammate's message");
-  await expect(catalog.executeTool("list_hosts", {})).rejects.toThrow("teammate");
+    await expect(tool.handler({}, {})).rejects.toThrow("while a shared-chat guest's message");
+  await expect(catalog.executeTool("list_hosts", {})).rejects.toThrow("shared-chat guest");
   expect(f.desktopCall).not.toHaveBeenCalled();
-  teamTurn = false;
+  guestTurn = false;
   const listed = await catalog.getTool("list_hosts")!.handler({}, {}).catch(String);
-  expect(String(listed)).not.toContain("teammate");
+  expect(String(listed)).not.toContain("shared-chat guest");
 });
