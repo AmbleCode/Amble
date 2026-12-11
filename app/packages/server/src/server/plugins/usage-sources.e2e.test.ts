@@ -145,7 +145,12 @@ test("lists built-in and subprocess usage; validates input and isolates fetch er
     const updates: string[] = [];
     await untilUsageCount(client, 4);
     const first = await client.listUsageReports({}, (report) => updates.push(report.id));
-    expect(updates).toEqual(first.reports.map((report) => report.id));
+    // The host streams each report as its source answers, in any order, and the client then
+    // replays the final response, which is authoritative.
+    const ids = first.reports.map((report) => report.id);
+    expect(updates).toHaveLength(ids.length * 2);
+    expect(updates.slice(0, ids.length).sort()).toEqual([...ids].sort());
+    expect(updates.slice(ids.length)).toEqual(ids);
     // Amble keeps the previous host contract for unknown/unresolvable agents (UsageSession
     // answers with no reports); the registry itself still rejects an unknown agent id.
     // This must never fall back to the computer-wide account list above.
@@ -867,9 +872,13 @@ export default function contribute(server) {
     logger: createTestLogger(),
     // The fixture runtime replaces the CLI; the host must not probe for an installed binary.
     isOpenCodeAvailable: async () => true,
+    // The provider snapshot also asks this client whether the launcher is installed. Point that
+    // check at a binary every runner has; without it a machine lacking OpenCode reports the
+    // provider as not installed and createAgent refuses it.
     // Explicit provider environment: the launch env's OPENCODE_DB would otherwise point at the
     // host's own database instead of this fixture's.
     settings: {
+      command: { mode: "replace", argv: [process.execPath, "--version"] },
       env: {
         HOME: home,
         XDG_DATA_HOME: dataHome,
@@ -1449,6 +1458,7 @@ export default function contribute(server) {
   try {
     await client.connect();
     expect(client.getLastServerInfoMessage()?.features?.usageReportUpdates).toBe(true);
+    expect(client.getLastServerInfoMessage()?.features?.usageReportStreaming).toBe(true);
 
     feed = client.observeEvents(["status.usage_report_changed"]);
     feed.subscribe({

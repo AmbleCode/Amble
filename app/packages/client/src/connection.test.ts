@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withLegacyCapabilityIds } from "@getpaseo/protocol/bots-compat-aliases";
 import { beforeAll, expect, test, vi } from "vitest";
 import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
@@ -238,7 +239,10 @@ test("a plain client omits caller-owned browser hosts, People, dictation and app
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginTerminalAppearance);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginChords);
     expect(h.sent[0].capabilities).toEqual(
-      Object.fromEntries(Object.values(protocolCapabilities).map((key) => [key, true])),
+      // The hello also carries the pre-rename ids older hosts still read.
+      withLegacyCapabilityIds(
+        Object.fromEntries(Object.values(protocolCapabilities).map((key) => [key, true])),
+      ),
     );
   } finally {
     await h.client.close();

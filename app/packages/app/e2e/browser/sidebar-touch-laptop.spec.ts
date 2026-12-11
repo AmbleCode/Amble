@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import {
@@ -27,10 +28,11 @@ test("a touchscreen laptop keeps sidebar actions visible with a fine primary poi
     })),
   ).toEqual({ finePrimary: true, touchScreen: true });
   await expectFooterActionsInline(page, [
-    "sidebar-add-project",
-    "sidebar-usage-icon",
-    "sidebar-hosts-trigger",
-    "sidebar-help",
     "sidebar-settings",
+    "sidebar-more",
+    "sidebar-usage-icon",
+    "sidebar-help",
   ]);
+  await expect(page.getByTestId("sidebar-add-project")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("sidebar-hosts-trigger")).toBeInViewport({ ratio: 1 });
 });

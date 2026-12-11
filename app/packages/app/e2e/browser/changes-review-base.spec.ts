@@ -84,11 +84,10 @@ for (const theme of ["light", "dark"] as const) {
       await page.setViewportSize({ width: 1180, height: 900 });
       // Set presentation through the product, without injecting settings or review state.
       await page.goto("/settings/appearance");
-      await page.getByTestId("settings-theme-selector").click();
-      await page.getByTestId(`settings-theme-option-${theme}`).click();
-      await expect(page.getByTestId("settings-theme-selector")).toContainText(
-        theme === "light" ? "Light" : "Dark",
-      );
+      const themeName = theme === "light" ? "Light" : "Dark";
+      const themeTile = page.getByRole("radio", { name: themeName, exact: true });
+      await themeTile.click();
+      await expect(themeTile).toHaveAttribute("aria-checked", "true");
       await page.goto(buildHostWorkspaceRoute(getServerId(), created.workspace!.id));
       await waitForWorkspaceTabsVisible(page);
       await openChangesPanel(page);

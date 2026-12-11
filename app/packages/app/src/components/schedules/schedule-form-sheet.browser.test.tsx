@@ -79,7 +79,8 @@ vi.mock("@/components/provider-icons", () => ({
   useProviderIcon: () => () => null,
   getProviderIcon: () => () => null,
 }));
-vi.mock("@/features/connections/direct-provider-connections", () => ({
+vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useCreateProviderConnection: () => undefined,
 }));
 vi.mock("expo-router", () => ({

@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmod, readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import type { WebSocketRoute } from "@playwright/test";
 import { gotoAppShell, openSettings } from "./app";
+import { ensureSettingsScopeOpen } from "./settings";
 import { daemonWsRoutePattern } from "./daemon-port";
 import { getServerId } from "./server-id";
 import { buildProjectsSettingsRoute } from "@/utils/host-routes";
@@ -33,10 +35,16 @@ function getSessionMessage(message: WebSocketMessage): Record<string, unknown> |
 
 // --- Navigation ---
 
+/** Projects is listed under Computers in the Settings sidebar. */
+export async function selectProjectsSection(page: Page): Promise<void> {
+  await ensureSettingsScopeOpen(page, "computer");
+  await page.getByRole("button", { name: "Projects", exact: true }).click();
+}
+
 export async function openProjects(page: Page): Promise<void> {
   await gotoAppShell(page);
   await openSettings(page);
-  await page.getByRole("button", { name: "Projects", exact: true }).click();
+  await selectProjectsSection(page);
   await expect(page).toHaveURL(buildProjectsSettingsRoute(getServerId()));
 }
 

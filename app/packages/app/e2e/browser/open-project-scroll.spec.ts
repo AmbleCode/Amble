@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 
@@ -12,7 +13,7 @@ async function scrollToHomeFooter(page: Page) {
 }
 
 async function expectHomeActionsReachable(page: Page) {
-  const providers = page.getByTestId("open-project-setup-providers");
+  const providers = page.getByTestId("library-setup-setup-providers");
   const community = page.getByRole("button", { name: "Community", exact: true });
   await expect(providers).toBeInViewport({ ratio: 1 });
   await expect(community).toBeInViewport({ ratio: 1 });
@@ -35,7 +36,7 @@ test("home actions fit on a desktop screen without overlap", async ({ page }) =>
   await page.setViewportSize({ width: 1280, height: 900 });
   await openProjectHome(page);
   await expectHomeActionsReachable(page);
-  await expect(page.getByTestId("open-project-setup-providers")).toHaveCSS(
+  await expect(page.getByTestId("library-setup-setup-providers")).toHaveCSS(
     "-webkit-app-region",
     "none",
   );

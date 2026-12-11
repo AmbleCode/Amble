@@ -61,7 +61,7 @@ export async function recordFirstLaunch(page: Page): Promise<void> {
       }
       if (
         document.querySelector(
-          '[data-testid="open-project-submit"], [data-testid="sidebar-settings"]',
+          '[data-testid="library-empty-projects-action"], [data-testid="sidebar-settings"]',
         )
       ) {
         record.appBeforeSetup = true;
@@ -84,7 +84,7 @@ export function loadingScreen(page: Page): Locator {
 
 /** The empty home a host with no projects lands on. */
 export function emptyHome(page: Page): Locator {
-  return page.getByTestId("open-project-submit");
+  return page.getByTestId("library-empty-projects-action");
 }
 
 export function setupModal(page: Page): Locator {

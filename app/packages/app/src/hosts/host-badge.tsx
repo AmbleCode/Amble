@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { type HostBadgeModel, type HostColor } from "@/hosts/appearance";
@@ -84,6 +85,9 @@ const styles = StyleSheet.create((theme) => ({
   },
   icon: {
     flexShrink: 0,
+    // The glyph keeps its square frame in a squeezed header; only the label yields.
+    width: HOST_BADGE_ICON_SIZE,
+    height: HOST_BADGE_ICON_SIZE,
   },
   label: {
     color: theme.colors.foregroundMuted,

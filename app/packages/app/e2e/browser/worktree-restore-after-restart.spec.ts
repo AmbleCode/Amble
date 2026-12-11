@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -26,6 +27,7 @@ import {
   openProjectViaDaemon,
 } from "../support/helpers/new-workspace";
 import { connectSeedClient } from "../support/helpers/seed-client";
+import { seedSidebarRows } from "../support/helpers/sidebar-rows";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
@@ -132,6 +134,7 @@ test.describe("Worktree restore after daemon restart", () => {
       ownProjects: false,
     });
 
+    await seedSidebarRows(page.context(), ["history"]);
     await seedBrowser(page);
     await gotoAppShell(page);
     await waitForSidebarHydration(page);

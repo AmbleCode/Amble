@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test as baseTest } from "../support/fixtures";
 import {
@@ -65,6 +66,8 @@ import {
   emitSettledAssistantImage,
   expectAssistantImageRendered,
 } from "../support/helpers/assistant-images";
+
+baseTest.use({ e2eSidebarRows: ["history"] });
 
 const IMAGE = {
   name: "message-submission.png",

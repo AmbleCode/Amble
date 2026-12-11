@@ -105,6 +105,8 @@ vi.mock("react-native-svg", async () => {
     "Polygon",
     "Ellipse",
     "Defs",
+    "LinearGradient",
+    "Stop",
     "ClipPath",
   ].map((name) => {
     const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();
@@ -117,7 +119,9 @@ vi.mock("react-native-svg", async () => {
     return [name, Component];
   });
   const components = Object.fromEntries(entries);
-  return { ...components, default: components.Svg };
+  const XmlSvg = ({ width, height }: { width?: number; height?: number }) =>
+    react.createElement("svg", { width, height });
+  return { ...components, SvgXml: XmlSvg, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

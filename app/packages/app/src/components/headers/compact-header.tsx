@@ -84,6 +84,7 @@ export function CompactHeader({
             usesTitlebarHeight ? styles.titlebarRow : styles.row,
             inDesktopTitlebar && styles.desktopTitlebarDividerSpace,
           ]}
+          testID="compact-header-row"
         >
           <View style={styles.island}>
             {navigation === "menu" ? <SidebarMenuToggle /> : <BackButton onBack={onBack} />}

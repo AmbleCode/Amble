@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import type { Page } from "@playwright/test";
 import { openAddProjectFlow, addProjectFlow } from "../support/helpers/add-project-flow";
@@ -11,7 +12,9 @@ import {
 import { gotoAppShell } from "../support/helpers/app";
 import { SHOWCASE_PLUGIN_ID, installSidebarPlugins } from "../support/helpers/plugin-sidebar-items";
 import {
-  expectFooterIconRow,
+  FRESH_INSTALL_HIDDEN_ROWS,
+  FRESH_INSTALL_ROWS,
+  expectFooter,
   expectFooterSeparator,
   hoverFooterAddProject,
   footerScreenshot,
@@ -33,6 +36,8 @@ import {
   setSidebarNavItemVisible,
 } from "../support/helpers/sidebar-nav-settings";
 
+const HIDDEN_ROWS_TURNED_OFF = FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: false }));
+
 async function showDeveloperToast(page: Page): Promise<void> {
   await page.evaluate(() => {
     document.getElementById("error-toast")?.remove();
@@ -51,11 +56,11 @@ async function showDeveloperToast(page: Page): Promise<void> {
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
   await gotoAppShell(page);
   await showDeveloperToast(page);
-  await expectSidebarOrder(page, ["new-workspace", "history", "search", "schedules"]);
+  await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
   await expect(page.locator("#error-toast")).toBeHidden();
 });
 
-test("fixed footer line keeps its five icons, Help and Settings at the end", async ({ page }) => {
+test("the footer keeps its fixed controls, Settings first and Help last", async ({ page }) => {
   test.setTimeout(120_000);
   await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
   await seedSidebarFooterPreferences(page, [
@@ -65,7 +70,7 @@ test("fixed footer line keeps its five icons, Help and Settings at the end", asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoAppShell(page);
   await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-  await expectFooterIconRow(page);
+  await expectFooter(page, "docked");
   await expectFooterSeparator(page, true);
   await footerScreenshot(page, "footer-desktop-with-rows");
   await hoverFooterAddProject(page);
@@ -77,13 +82,15 @@ test("fixed footer line keeps its five icons, Help and Settings at the end", asy
   await expectFooterSettingsKeys(page, ["usage"]);
   await setFooterItemVisible(page, "usage", false);
   await leaveSettings(page);
-  await expectFooterSeparator(page, false);
-  await expectFooterIconRow(page);
+  await expectFooterItemHidden(page, "usage");
+  await expectFooterSeparator(page, true);
+  await expectFooter(page, "docked");
   await footerScreenshot(page, "footer-desktop-without-rows");
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
+  await expectFooterItemHidden(page, "usage");
   await expectFooterSeparator(page, false);
-  await expectFooterIconRow(page);
+  await expectFooter(page, "compact");
   await footerScreenshot(page, "footer-compact-without-rows");
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   await expect(page.getByTestId("sidebar-add-project-tooltip")).toHaveCount(0);
@@ -99,8 +106,8 @@ test("fixed footer line keeps its five icons, Help and Settings at the end", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
   await expectCompactSidebarOpen(page);
-  await expectFooterSeparator(page, true);
-  await expectFooterIconRow(page);
+  await expectFooterSeparator(page, false);
+  await expectFooter(page, "compact");
   await footerScreenshot(page, "footer-compact-with-rows");
 });
 
@@ -109,7 +116,7 @@ test.describe("Sidebar items in Appearance settings", () => {
     await gotoAppShell(page);
 
     await test.step("the sidebar starts in the default order", async () => {
-      await expectSidebarOrder(page, ["new-workspace", "history", "search", "schedules"]);
+      await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
       await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(1);
     });
 
@@ -120,15 +127,13 @@ test.describe("Sidebar items in Appearance settings", () => {
         "About Header",
       );
       await expectSidebarNavSettingsOrder(page, [
-        "new-workspace",
-        "history",
-        "search",
-        "schedules",
+        ...FRESH_INSTALL_ROWS,
+        ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
       await expectSidebarNavSettingsRow(page, {
         key: "history",
         label: "History",
-        visible: true,
+        visible: false,
       });
       // Items with a keyboard shortcut badge it next to their name. Chords render
       // with Ctrl off macOS, which is what the browser project runs on.
@@ -137,65 +142,69 @@ test.describe("Sidebar items in Appearance settings", () => {
       ).toBeVisible();
     });
 
-    await test.step("moving Schedules up twice lifts it above History", async () => {
+    await test.step("moving Schedules up twice lifts it above New", async () => {
       await moveSidebarNavItemUp(page, "schedules");
       await expectSidebarNavSettingsOrder(page, [
-        "new-workspace",
-        "history",
-        "schedules",
         "search",
+        "new-workspace",
+        "schedules",
+        "library",
+        "dots",
+        ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
       await moveSidebarNavItemUp(page, "schedules");
       await expectSidebarNavSettingsOrder(page, [
-        "new-workspace",
-        "schedules",
-        "history",
         "search",
+        "schedules",
+        "new-workspace",
+        "library",
+        "dots",
+        ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
 
       await leaveSettings(page);
-      await expectSidebarOrder(page, ["new-workspace", "schedules", "history", "search"]);
+      await expectSidebarOrder(page, ["search", "schedules", "new-workspace", "library", "dots"]);
     });
 
-    await test.step("turning History off removes it from the sidebar", async () => {
+    await test.step("turning Schedules off removes it from the sidebar", async () => {
       await openSidebarNavSettings(page);
-      await setSidebarNavItemVisible(page, "history", false);
+      await setSidebarNavItemVisible(page, "schedules", false);
       await expectStoredSidebarNav(page, [
-        { key: "new-workspace", visible: true },
-        { key: "schedules", visible: true },
-        { key: "history", visible: false },
         { key: "search", visible: true },
+        { key: "schedules", visible: false },
+        { key: "new-workspace", visible: true },
+        { key: "library", visible: true },
+        { key: "dots", visible: true },
+        ...HIDDEN_ROWS_TURNED_OFF,
       ]);
 
       await leaveSettings(page);
-      await expectSidebarItemHidden(page, "history");
-      await expectSidebarOrder(page, ["new-workspace", "schedules", "search"]);
+      await expectSidebarItemHidden(page, "schedules");
+      await expectSidebarOrder(page, ["search", "new-workspace", "library", "dots"]);
     });
 
     await test.step("the sidebar keeps that shape across a reload", async () => {
       await page.reload();
-      await expectSidebarItemHidden(page, "history");
-      await expectSidebarOrder(page, ["new-workspace", "schedules", "search"]);
+      await expectSidebarItemHidden(page, "schedules");
+      await expectSidebarOrder(page, ["search", "new-workspace", "library", "dots"]);
     });
   });
 
   test("renders no top-level items when every one is turned off", async ({ page }) => {
-    await seedSidebarNavPreferences(page, [
-      { key: "new-workspace", visible: false },
-      { key: "history", visible: false },
-      { key: "search", visible: false },
-      { key: "schedules", visible: false },
-    ]);
+    await seedSidebarNavPreferences(
+      page,
+      [...FRESH_INSTALL_ROWS, ...FRESH_INSTALL_HIDDEN_ROWS].map((key) => ({
+        key,
+        visible: false,
+      })),
+    );
     await gotoAppShell(page);
 
     // The sidebar itself still renders; only its top-level nav items are gone.
     await expect(page.locator('[data-testid="sidebar-settings"]:visible')).toBeVisible({
       timeout: 30_000,
     });
-    await expectSidebarItemHidden(page, "new-workspace");
-    await expectSidebarItemHidden(page, "history");
-    await expectSidebarItemHidden(page, "search");
-    await expectSidebarItemHidden(page, "schedules");
+    await expectSidebarOrder(page, []);
     // Nothing is left above the Workspaces section: no drag strip, no empty divider.
     await expect(page.locator('[data-testid="sidebar-nav-drag-strip"]:visible')).toHaveCount(0);
     await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(0);
@@ -236,7 +245,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await expectFooterSettingsKeys(page, ["usage", syncKey, brokenKey]);
       await leaveSettings(page);
       await expectFooterOrder(page, ["usage", syncKey]);
-      await expectFooterIconRow(page);
+      await expectFooter(page, "docked");
       await expectFooterSeparator(page, true);
     });
 
@@ -250,7 +259,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await expect(
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible();
-      await expectFooterIconRow(page);
+      await expectFooter(page, "docked");
       await expectFooterSeparator(page, true);
     });
 
@@ -260,10 +269,15 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible({ timeout: 30_000 });
       await expectFooterItemHidden(page, "usage");
-      await expectFooterIconRow(page);
+      await expectFooter(page, "docked");
       await expectFooterSeparator(page, true);
       await openSidebarNavSettings(page);
       await expectFooterSettingsKeys(page, [syncKey, "usage", brokenKey]);
     });
   });
+});
+
+test("a fresh install shows the short sidebar", async ({ page }) => {
+  await gotoAppShell(page);
+  await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
 });

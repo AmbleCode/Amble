@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import {
   pasteRichTextIntoComposer,
@@ -43,6 +44,8 @@ import {
   seedLongMockAgentTimeline,
   waitForTimelineGeometryToSettle,
 } from "../support/helpers/timeline-pagination";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 test("clicking chat text or background focuses the feed for keyboard paging", async ({
   page,

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { buildClientHostSettingsRoute, buildSettingsHostSectionRoute } from "@/utils/host-routes";
 
 /**
  * Serialized Settings acceptance on the reveal-ownership freeze. Client navigation is used where a
@@ -219,57 +219,35 @@ test.describe("Settings acceptance", () => {
     expect(box?.x ?? 0).toBeGreaterThanOrEqual(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(391);
     await page.screenshot({ path: `${SHOTS}/settings-agent-software-390.png` });
-
-    // Also capture the unavailable/disabled presentation (managed Amble AI row).
-    await page.getByText("Amble AI", { exact: false }).first().scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `${SHOTS}/settings-agent-unavailable-390.png` });
   });
 
-  test("390 managed provider Details reveals the full diagnostic and preserves enablement", async ({
-    page,
-  }) => {
+  // Hosted Amble AI was removed (owner decision, ADR-0148), so no managed row may come back.
+  test("390 agent software offers no hosted Amble AI provider", async ({ page }) => {
     test.setTimeout(120_000);
     await openSettingsRoot(page, 390, 844);
     await page.goto(buildSettingsHostSectionRoute(getServerId(), "ai"));
     await page.getByTestId("ai-agents-page-chooser").click();
     await page.getByTestId("ai-agents-chooser-agentSoftware").click();
-    const details = page.getByTestId("provider-managed-amble-ai-details");
-    await expect(details).toBeVisible({ timeout: 30_000 });
-    const managedRow = page.getByTestId("provider-managed-amble-ai");
-    // Managed entitlement controls access, so there is deliberately no enable switch here.
-    expect(await managedRow.getByRole("switch").count()).toBe(0);
-    await expect(managedRow.getByText("Disabled", { exact: true })).toBeVisible();
-    const collapsedText = await managedRow.textContent();
-    await details.scrollIntoViewIfNeeded();
-    await details.click();
-    const error = page.getByTestId("provider-managed-amble-ai-error");
-    await expect(error).toBeVisible();
-    await expect(error).toContainText("MANAGED_PROVIDER_UNAVAILABLE");
-    await page.screenshot({ path: `${SHOTS}/settings-managed-error-details-390.png` });
-    // Close: the collapsed row is back to its unchanged state and no switch appeared.
-    await details.click();
-    await expect(error).toHaveCount(0);
-    expect(await managedRow.textContent()).toBe(collapsedText);
-    expect(await managedRow.getByRole("switch").count()).toBe(0);
-    // Reopen: the full diagnostic is reachable again.
-    await details.click();
-    await expect(error).toBeVisible();
-    await expect(error).toContainText("MANAGED_PROVIDER_UNAVAILABLE");
+    await expect(
+      page
+        .getByText(/\d+ models?/)
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("provider-managed-amble-ai")).toHaveCount(0);
+    await expect(page.getByText("Amble AI", { exact: true })).toHaveCount(0);
+    await page.screenshot({ path: `${SHOTS}/settings-agent-unavailable-390.png` });
   });
 
-  test("Connections row More -> Remove shows a confirmation and Cancel keeps the row", async ({
-    page,
-  }) => {
+  test("Connections row Remove shows a confirmation and Cancel keeps the row", async ({ page }) => {
     test.setTimeout(120_000);
     await openSettingsRoot(page, 1280, 900);
-    await page.goto(buildSettingsHostSectionRoute(getServerId(), "daemon"));
-    await page.getByTestId("network-advanced-details-toggle").click();
-    const more = page.locator('[data-testid^="connection-actions-"]').first();
-    await expect(more).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("host-page-connections-card")).toBeVisible();
+    await page.goto(buildClientHostSettingsRoute(getServerId()));
+    const card = page.getByTestId("host-page-connections-card");
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    const remove = card.getByRole("button", { name: "Remove", exact: true }).first();
 
-    await more.click();
-    await page.locator('[data-testid^="connection-remove-"]').first().click();
+    await remove.click();
     const modal = page.getByTestId("remove-connection-confirm-modal");
     await expect(modal).toBeVisible();
     // The sheet testID wraps the header only; the confirmation actions are siblings. Use the sole
@@ -282,12 +260,11 @@ test.describe("Settings acceptance", () => {
     await page.screenshot({ path: `${SHOTS}/settings-connection-remove-confirm-1280.png` });
     await cancel.click();
     await expect(modal).toHaveCount(0);
-    await expect(more).toBeVisible();
+    await expect(remove).toBeVisible();
 
-    // Compact: the row menu and confirmation remain reachable at 390.
+    // The remove action and confirmation remain reachable at 390px.
     await page.setViewportSize({ width: 390, height: 844 });
-    await more.click();
-    await page.locator('[data-testid^="connection-remove-"]').first().click();
+    await remove.click();
     await expect(modal).toBeVisible();
     const cancelCompact = page
       .getByRole("button", { name: "Cancel", exact: true })
@@ -297,6 +274,6 @@ test.describe("Settings acceptance", () => {
     await page.screenshot({ path: `${SHOTS}/settings-connection-remove-confirm-390.png` });
     await cancelCompact.click();
     await expect(modal).toHaveCount(0);
-    await expect(more).toBeVisible();
+    await expect(remove).toBeVisible();
   });
 });

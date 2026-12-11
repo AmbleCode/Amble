@@ -21,7 +21,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeConnectionStatus: () => "online",
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({ sessions: { "windows-host": { client: { readFile: fixture.readFile } } } }),
 }));

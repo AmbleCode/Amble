@@ -51,7 +51,7 @@ interface SavedSettingsHostInput {
 
 const SECTION_LABELS = {
   general: "General",
-  chat: "Chat",
+  chat: "Chat & panes",
   appearance: "Appearance",
   sidebar: "Sidebar",
   editor: "Editor",
@@ -68,6 +68,20 @@ const SECTION_LABELS = {
 } as const;
 
 export type SettingsSection = keyof typeof SECTION_LABELS;
+
+/**
+ * Amble folds several sections into one sidebar row; their old links redirect there. Opening the
+ * section means opening the row that holds it (see LEGACY_SETTINGS_SECTION_SLUGS).
+ */
+const SECTION_ROW: Partial<Record<SettingsSection, SettingsSection>> = {
+  editor: "chat",
+  files: "chat",
+  terminal: "chat",
+  browser: "chat",
+  permissions: "notifications",
+  diagnostics: "about",
+  integrations: "general",
+};
 
 type HostSection = Parameters<typeof buildSettingsHostSectionRoute>[1];
 
@@ -90,8 +104,9 @@ export async function openSettingsSection(page: Page, section: SettingsSection):
   await expect(sidebar).toBeVisible();
   await ensureSettingsScopeOpen(page, "this-device");
 
-  await sidebar.getByRole("button", { name: SECTION_LABELS[section], exact: true }).click();
-  await expectAppRoute(page, buildSettingsSectionRoute(section as SettingsSectionSlug));
+  const row = SECTION_ROW[section] ?? section;
+  await sidebar.getByRole("button", { name: SECTION_LABELS[row], exact: true }).click();
+  await expectAppRoute(page, buildSettingsSectionRoute(row as SettingsSectionSlug));
 }
 
 export async function revealSettingsSidebarSection(
@@ -210,12 +225,13 @@ export async function expectSettingsDetailScrollOffset(page: Page, offset: numbe
 }
 
 export async function openSettingsHost(page: Page, serverId: string): Promise<void> {
-  // Host sections are now flat top-level rows under the Host group. Navigate by
-  // clicking the Connections section row; the picker only matters when >1 host.
+  // Host sections are flat top-level rows under the Computers group; the picker only matters when
+  // more than one host is connected. Amble's computer page is the Daemon row (the old Connections
+  // slug redirects there) and the routes card lives on This device > Hosts instead.
   await ensureSettingsScopeOpen(page, "computer");
-  await page.getByTestId("settings-host-section-connections").click();
+  await page.getByTestId("settings-host-section-daemon").click();
   await expectHostSettingsUrl(page, serverId);
-  await expect(page.getByTestId("host-page-connections-card")).toBeVisible();
+  await expect(page.getByTestId("host-page-restart-card")).toBeVisible();
 }
 
 export async function openSettingsHostSection(
@@ -510,7 +526,7 @@ export async function expectDirectFormFullyVisible(page: Page): Promise<void> {
 }
 
 export async function expectDiagnosticsContent(page: Page): Promise<void> {
-  await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Play test" })).toBeVisible();
 }
 
@@ -612,8 +628,9 @@ export async function serveJson(page: Page, url: string, body: unknown): Promise
   });
 }
 
+/** Amble lists a computer's agent software on its page and adds more from a catalog sheet. */
 export async function openAddProvider(page: Page): Promise<void> {
-  await page.getByTestId("provider-list-add").click();
+  await page.getByTestId("browse-agent-catalog").click();
   await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
 }
 
@@ -625,28 +642,41 @@ export async function findAcpCatalogProvider(page: Page, providerName: string): 
 export async function installAcpCatalogProvider(page: Page, providerName: string): Promise<void> {
   await findAcpCatalogProvider(page, providerName);
   await page.getByRole("button", { name: `Add ${providerName}`, exact: true }).click();
-  // The sheet closes once the add is done. Adding probes the new provider, which can outlast an
-  // assertion's default wait.
-  await expect(page.getByRole("textbox", { name: "Search providers" })).toHaveCount(0, {
-    timeout: 60_000,
-  });
+  // Adding probes the new provider, which can outlast an assertion's default wait; the provider's
+  // setup sheet opens once it is saved.
+  await expect(page.getByTestId("provider-setup-sheet")).toBeVisible({ timeout: 60_000 });
 }
 
-/** Adding opens the new provider's page; its row waits in the list behind it. */
+/** Adding opens the provider's setup sheet over the catalog, where its row is listed. */
 export async function expectProviderInstalledInSettings(
   page: Page,
   providerName: string,
 ): Promise<void> {
-  await expect(page.getByTestId("provider-detail-title")).toHaveText(providerName);
-  await page.getByTestId("provider-detail-back").click();
+  await closeProviderSetup(page);
   await expect(
     page.getByRole("button", { name: `${providerName} provider details`, exact: true }),
   ).toBeVisible();
 }
 
+/**
+ * Closes the setup sheet. The catalog sheet stays: a provider whose software isn't installed is
+ * listed there, and opening its row closes the catalog.
+ */
+async function closeProviderSetup(page: Page): Promise<void> {
+  const setup = page.getByTestId("provider-setup-sheet");
+  if (await setup.isVisible()) {
+    await page.keyboard.press("Escape");
+    await expect(setup).toHaveCount(0);
+  }
+}
+
+export function providerSheet(page: Page) {
+  return page.getByTestId("provider-settings-sheet");
+}
+
 export async function openProviderDetail(page: Page, providerName: string): Promise<void> {
   await page.getByRole("button", { name: `${providerName} provider details`, exact: true }).click();
-  await expect(page.getByTestId("provider-detail-title")).toHaveText(providerName);
+  await expect(providerSheet(page).getByText(providerName, { exact: true }).first()).toBeVisible();
 }
 
 /** Load a provider's Settings page from its URL, as a reload or a shared link does. */
@@ -699,8 +729,9 @@ export async function expectInstallOpensGuide(page: Page, guideUrl: string): Pro
 }
 
 export async function leaveProviderDetail(page: Page): Promise<void> {
-  await page.getByTestId("provider-detail-back").click();
-  await expect(page.getByTestId("provider-list")).toBeVisible();
+  await providerSheet(page).getByRole("button", { name: "Close", exact: true }).click();
+  await expect(providerSheet(page)).toHaveCount(0);
+  await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
 }
 
 export async function expectHostNoDaemonLifecycleRow(page: Page): Promise<void> {

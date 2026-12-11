@@ -66,6 +66,11 @@ import {
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import {
+  useSplitWorkspaceRowDrags,
+  useWorkspaceRowPairDrag,
+  WorkspaceRowReorderHandle,
+} from "@/components/sidebar/workspace-row-drag-handles";
 import { useProjectIcons } from "@/projects/icons";
 import {
   buildNewWorkspaceRoute,
@@ -1294,6 +1299,19 @@ function WorkspaceRowInner({
   );
   const isEditingTitle = titleEditor !== null;
   const disableDrag = isEditingTitle || isSelectionMode;
+  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
+  const splitDrags = useSplitWorkspaceRowDrags();
+  const pairDragRef = useWorkspaceRowPairDrag({
+    enabled: splitDrags && !disableDrag,
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+  });
+  const containerDragProps = splitDrags
+    ? null
+    : { ...dragAttributes, ...(disableDrag ? null : dragHandleProps?.listeners) };
+  const containerRef = splitDrags
+    ? pairDragRef
+    : (dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>);
 
   return (
     <SidebarWorkspaceRowFrame
@@ -1319,12 +1337,17 @@ function WorkspaceRowInner({
         });
         return (
           <View
-            {...dragAttributes}
-            {...(disableDrag ? null : dragHandleProps?.listeners)}
-            ref={dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>}
+            {...containerDragProps}
+            ref={containerRef}
             style={styles.workspaceRowContainer}
             {...hoverHandlers}
           >
+            <WorkspaceRowReorderHandle
+              enabled={splitDrags && !disableDrag}
+              dragHandleProps={dragHandleProps}
+              workspaceName={workspace.name}
+              visible={isHovered || Boolean(isDragging)}
+            />
             <SidebarWorkspaceContextMenu
               contextMenuOpen={contextMenuOpen}
               onContextMenuOpenChange={onContextMenuOpenChange}

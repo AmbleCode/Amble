@@ -103,7 +103,8 @@ vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) =
   LocalVideoViewer: () => null,
   useLocalVideoSource: () => ({ status: "blocked" }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
   useHostRuntimeClient: () => null,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHosts: () => [],

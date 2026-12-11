@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -141,6 +142,8 @@ export default function contribute(client) {
 
 const pluginSharedSource = `import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 export const recordComposerOpen = defineRpc({
   name: "composer.open",

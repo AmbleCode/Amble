@@ -6,6 +6,7 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { Text, View } from "react-native";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { i18n } from "@/i18n/i18next";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import type { RoutingRowModel } from "@/features/routing/amble-routing/types";
@@ -482,7 +483,13 @@ async function mount(width: number, mode: "light" | "dark", options: HarnessOpti
       </>
     );
   }
-  await act(async () => root.render(<Harness />));
+  await act(async () =>
+    root.render(
+      <CommandCenterProvider>
+        <Harness />
+      </CommandCenterProvider>,
+    ),
+  );
   return {
     api,
     container,

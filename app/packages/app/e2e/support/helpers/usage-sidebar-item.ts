@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -280,7 +281,13 @@ export async function togglePin(scope: Locator, source: string, window: string) 
  * sidebar drawer has to be open.
  */
 export async function openUsageFromIcon(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Usage", exact: true }).click({ timeout: 30_000 });
+  // Below 600 points the footer is one line, and Usage sits behind its caret.
+  if ((page.viewportSize()?.width ?? 600) < 600) {
+    await page.getByTestId("sidebar-footer-overflow").filter({ visible: true }).click();
+    await page.getByRole("menuitem", { name: "Usage", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "Usage", exact: true }).click({ timeout: 30_000 });
+  }
   await expect(usageModal(page)).toBeVisible();
 }
 

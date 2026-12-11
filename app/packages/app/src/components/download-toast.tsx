@@ -13,7 +13,6 @@ import { useDownloadStore, formatSpeed, formatEta, type Download } from "@/store
 import { shouldAutoDismissDownload } from "@/stores/download-toast-policy";
 import { getElectronHost } from "@/desktop/electron/host";
 import { isWeb } from "@/constants/platform";
-import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
 import { getOverlayRoot, OVERLAY_Z } from "@/lib/overlay-root";
 
@@ -122,7 +121,6 @@ function canShareNativeFile(download: Download): boolean {
 export function DownloadToast() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const compact = useIsCompactFormFactor();
   const downloads = useDownloadStore((state) => state.downloads);
   const activeDownloadId = useDownloadStore((state) => state.activeDownloadId);
   const cancelDownload = useDownloadStore((state) => state.cancelDownload);
@@ -163,7 +161,6 @@ export function DownloadToast() {
   }
   const canUseFileActions = canUseDesktopFileActions(activeDownload);
   const canShare = canShareNativeFile(activeDownload);
-  const buttonSize = compact ? "md" : "sm";
 
   const content = (
     <View
@@ -218,7 +215,7 @@ export function DownloadToast() {
         {canUseFileActions && (
           <FileActions
             download={activeDownload}
-            size={buttonSize}
+            size="md"
             onOpen={handleOpen}
             onReveal={handleReveal}
           />
@@ -226,7 +223,7 @@ export function DownloadToast() {
         {canShare && (
           <View style={styles.actions}>
             <Button
-              size={buttonSize}
+              size="md"
               onPress={handleShare}
               disabled={activeDownload.fileAction?.status === "pending"}
               loading={activeDownload.fileAction?.status === "pending"}

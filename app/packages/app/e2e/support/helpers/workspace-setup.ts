@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { realpathSync } from "node:fs";
@@ -78,7 +79,13 @@ export async function seedProjectForWorkspaceSetup(
 }
 
 export function projectNameFromPath(repoPath: string): string {
-  return repoPath.replace(/\/+$/, "").split("/").findLast(Boolean) ?? repoPath;
+  // Windows temp paths use backslashes; the sidebar shows only the last segment either way.
+  return (
+    repoPath
+      .replace(/[\\/]+$/, "")
+      .split(/[\\/]/)
+      .findLast(Boolean) ?? repoPath
+  );
 }
 
 export async function openHomeWithProject(page: Page, repoPath: string): Promise<void> {

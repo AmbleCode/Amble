@@ -328,6 +328,8 @@ test.each(["modern", "legacy"] as const)(
     Object.assign(session, {
       gitToolsSession: handler,
       authorization: { allowsOutbound: () => true },
+      clientSources: new Map(),
+      clientCapabilities: new Set(),
       isCleanedUp: false,
       developerPolicy: undefined,
       onMessageToSource: (_socket: object, message: SessionOutboundMessage) => sent.push(message),

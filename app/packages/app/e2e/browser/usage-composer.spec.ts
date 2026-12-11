@@ -310,10 +310,10 @@ for (const width of [1280, 390])
       await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
       await expect(card.getByText(/^58%/)).toBeVisible();
       await expect(card.getByText("Code review", { exact: true })).toBeVisible();
-      const credits = card.getByTestId("usage-balance-credits");
-      await expect(credits.getByText("Credits", { exact: true })).toBeVisible();
-      await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
-      await expect(credits.getByRole("progressbar")).toHaveCount(0);
+      const credits = card.getByTestId("provider-usage-balance-credits-value");
+      await expect(card.getByText("Credits", { exact: true })).toBeVisible();
+      await expect(credits).toHaveText("250 left");
+      await expect(credits.locator("../..").getByRole("progressbar")).toHaveCount(0);
       await expect(card.getByText("999 left", { exact: true })).toHaveCount(0);
       const popover = page.getByRole("dialog", { name: "Context window", exact: true });
       const contextSection = popover.getByTestId("context-window-summary");
@@ -352,7 +352,7 @@ for (const width of [1280, 390])
       }
       await card.getByRole("button", { name: "Refresh Codex", exact: true }).click();
       await expect(card.getByText(/^36%/)).toBeVisible();
-      await expect(credits.getByText("180 left", { exact: true })).toBeVisible();
+      await expect(credits).toHaveText("180 left");
       await expect(pill).toHaveText("24%");
       await expect(usageSection.getByText("24% weekly", { exact: true })).toHaveCount(0);
       await expect(contextSection.getByText("25% used", { exact: true })).toBeVisible();
@@ -501,7 +501,7 @@ test("a conversation without a report never displays another account's quota", a
     await openUsageDetails(page);
     await expect(page.getByRole("progressbar", { name: "Context window" })).toBeVisible();
     await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
-    await expect(page.getByTestId("usage-balance-credits")).toHaveCount(0);
+    await expect(page.getByTestId("provider-usage-balance-credits-value")).toHaveCount(0);
   } finally {
     await session.cleanup();
   }
@@ -553,8 +553,8 @@ test("failed active-key refresh retains the cached report and recovers", async (
     await expect(card.getByText("Exampleaccount1", { exact: true })).toBeVisible();
     await expect(card.getByText("Pro", { exact: true })).toBeVisible();
     await expect(card.getByText(/^58%/)).toBeVisible();
-    const credits = card.getByTestId("usage-balance-credits");
-    await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
+    const credits = card.getByTestId("provider-usage-balance-credits-value");
+    await expect(credits).toHaveText("250 left");
     expect(usage.agentRequests().every((request) => request.agentId === session.agentId)).toBe(
       true,
     );
@@ -566,13 +566,13 @@ test("failed active-key refresh retains the cached report and recovers", async (
     await refresh.click();
     await expect(card.getByTestId("usage-refresh-error")).toHaveText("Unable to refresh usage");
     await expect(card.getByText(/^58%/)).toBeVisible();
-    await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
+    await expect(credits).toHaveText("250 left");
     await expect(pill).toHaveText("12%");
     await expect(refresh).toBeEnabled();
 
     await refresh.click();
     await expect(card.getByText(/^36%/)).toBeVisible();
-    await expect(credits.getByText("180 left", { exact: true })).toBeVisible();
+    await expect(credits).toHaveText("180 left");
     await expect(pill).toHaveText("12%");
     await expect(card.getByTestId("usage-refresh-error")).toHaveCount(0);
     await expect(refresh).toBeEnabled();

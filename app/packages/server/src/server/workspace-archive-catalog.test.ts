@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import path from "node:path";
 import os from "node:os";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -129,6 +130,9 @@ function sessionFixture(qualified = true) {
     }),
   };
   Object.assign(session, {
+    // A current client: outgoing messages need no legacy projection.
+    delivery: { currentSource: undefined },
+    clientCapabilities: new Set([CLIENT_CAPS.botsWireNames]),
     isRemote: false,
     principalId: undefined,
     viewerDesktop: false,

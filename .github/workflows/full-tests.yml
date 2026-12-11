@@ -127,6 +127,19 @@ jobs:
           || matrix.suite == 'vscode' || matrix.suite == 'desktop')
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
+      # The end-to-end suites start Metro on an empty transform cache, and compiling the web bundle
+      # from nothing takes as long as the warm-up allows one request to take, so whether a shard ran
+      # any test depended on runner speed. Metro keys entries by file content, so an older cache is
+      # safe to restore.
+      - name: Restore the web bundle cache
+        id: metro-cache
+        if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'app-e2e')
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-web-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-${{ matrix.suite }}-${{ github.sha }}
+          restore-keys: |
+            metro-web-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-
       - name: Run suite
         if: env.ACTIVE == 'true'
         shell: bash
@@ -213,6 +226,15 @@ jobs:
               done ;;
           esac
           exit "$failed"
+      # Saved even when tests fail. One shard saves; the others would store the same bundle.
+      - name: Save the web bundle cache
+        if: >-
+          always() && env.ACTIVE == 'true' && matrix.suite == 'app-e2e-1'
+          && steps.metro-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /tmp/metro-cache
+          key: ${{ steps.metro-cache.outputs.cache-primary-key }}
       - name: Upload reports
         if: always() && env.ACTIVE == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
