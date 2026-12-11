@@ -73,6 +73,37 @@ runStartup(
       },
     },
     {
+      name: "plugin-catalog",
+      run: () => {
+        const { queryClient } = require("./src/data/query-client");
+        const { observeLocalDaemonServerId } = require("./src/hooks/use-is-local-daemon");
+        const { getHostRuntimeStore } = require("./src/runtime/host-runtime");
+        const { useSessionStore } = require("./src/stores/session-store");
+        const { pluginAudioOutput } = require("./src/plugins/audio-output");
+        const {
+          startPluginCatalogSync,
+        }: typeof import("./src/plugins/catalog-sync") = require("./src/plugins/catalog-sync");
+        const { pluginExecutionApprovals } = require("./src/plugins/execution-approval");
+        const { pluginListQueryKey } = require("./src/plugins/plugin-list");
+        const { pluginRegistry } = require("./src/plugins/registry");
+        startPluginCatalogSync({
+          hosts: getHostRuntimeStore(),
+          features: {
+            get: (serverId) => useSessionStore.getState().sessions[serverId]?.serverInfo ?? null,
+            subscribe: (listener) => useSessionStore.subscribe(listener),
+          },
+          localDaemon: observeLocalDaemonServerId(),
+          audio: pluginAudioOutput,
+          registry: pluginRegistry,
+          approvals: pluginExecutionApprovals,
+          onCatalogChanged: (serverId) => {
+            void queryClient.invalidateQueries({ queryKey: pluginListQueryKey(serverId) });
+          },
+        });
+        void require("./src/workspace-tabs/sweep-orphaned-drafts").sweepOrphanedWorkspaceDrafts();
+      },
+    },
+    {
       name: "app-root-renderer",
       run: () => {
         renderRootComponent = require("expo-router/build/renderRootComponent").renderRootComponent;

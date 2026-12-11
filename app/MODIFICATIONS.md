@@ -734,7 +734,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/performance/native-trace.ts`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.ts`
-- `packages/app/src/plugins/catalog-sync.tsx`
+- `packages/app/src/plugins/catalog-sync.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
 - `packages/app/src/plugins/client-runtime.ts`
 - `packages/app/src/plugins/client-state/connected-hosts.ts`
