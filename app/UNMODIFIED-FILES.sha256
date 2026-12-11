@@ -4424,10 +4424,6 @@ c5cb5944210f65361e7b19d07fb6401a534968112eb5f0bb45104543382990c2  app/packages/s
 5b55dce35355a5caf4c6195acc24619c83c564e321acba61f83eec2906045fcf  app/packages/server/src/server/agent/exif-orientation.ts
 7cfd348071b3358e9ccedb8cdec4ac67d54e96bdf93d10a6926188a2e8eed48e  app/packages/server/src/server/agent/finish-subscriptions/internal/following.ts
 dfc201d99a652c9d0ba3487d4d3175f6ee128594d80a3c1d9b86b2341c721ca1  app/packages/server/src/server/agent/finish-subscriptions/internal/json-store.test.ts
-bed7178a384767bb76d74e9aa37927b4f8cb5a994dac28211f6f6f2ac032ec6f  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-buffer.ts
-287dd98983ecdc01ab3b6d4fa60dd7af945b720016e5563597622502f0f98c20  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-stream.test.ts
-aa1369d8898835a98fe2e732b947d77c05aed0c1c130e9b5d183fcbe4863a648  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-stream.ts
-180287147df57f63a02ac83a5b0a93ec0420e732035094120e7886c191280d3d  app/packages/server/src/server/agent/finish-subscriptions/internal/observation.ts
 c261efce49011afc2916b741a2e1e9234cc7f4392778b400fa732bfd660ccf4c  app/packages/server/src/server/agent/finish-subscriptions/internal/report-tracker.ts
 2699ccfc2f25255861ffeca7f96be9cd78b416da38e92b2de3c94763e38eec23  app/packages/server/src/server/agent/idle-runtime-cleanup/idle-runtime-cleanup.test.ts
 b793d1f9b7563639f2039e677095cc779f8fc2e660c82d340e21bf7a7eb44212  app/packages/server/src/server/agent/idle-runtime-cleanup/index.ts

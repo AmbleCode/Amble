@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 import type { AgentManager } from "../../agent-manager.js";
 import type { AgentStorage } from "../../agent-storage.js";
@@ -18,6 +19,8 @@ export function createFinishObservation(input: {
   hosts(): ToolHosts;
   serverId: string;
   logger: Logger;
+  /** Whether a plugin may answer child permissions, so parents are told only after a grace period. */
+  holdPermissionNotices?: () => boolean;
 }): FinishObservation {
   const { agentManager, agentStorage } = input;
   const resolver = createHostObservationResolver({
@@ -130,7 +133,15 @@ export function createFinishObservation(input: {
   });
   return {
     open: (record, signal, reportTracker) =>
-      openFinishObservation(resolver, record, signal, reportTracker),
+      openFinishObservation(
+        resolver,
+        record,
+        signal,
+        reportTracker,
+        !record.serverId || record.serverId === input.serverId
+          ? input.holdPermissionNotices
+          : undefined,
+      ),
     pendingWork(record) {
       // Only this daemon can tell what will wake its own agents.
       if (record.serverId && record.serverId !== input.serverId) return [];
