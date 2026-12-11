@@ -3509,7 +3509,7 @@ export class VoiceAssistantWebSocketServer {
 
   private pairedDeviceFeatures(session: Session): NonNullable<ServerInfoStatusPayload["features"]> {
     return this.pairedDeviceManagement && session.allowsPairedDeviceManagement()
-      ? { pairedDeviceManagement: true }
+      ? { pairedDeviceManagement: true, deviceToggles: true }
       : {};
   }
 

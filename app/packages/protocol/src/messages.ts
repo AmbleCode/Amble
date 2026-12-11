@@ -6260,6 +6260,8 @@ export const ServerInfoStatusPayloadSchema = z
         previewOverlayDirect: z.boolean().optional(),
         // COMPAT(pairedDeviceManagement): added 2026-10-10; retain old-host fallback through 2027-04-10.
         pairedDeviceManagement: z.boolean().optional(),
+        // COMPAT(deviceToggles): added in v0.2.5, keep optional until 2027-06-30.
+        deviceToggles: z.boolean().optional(),
         // COMPAT(storePublishActions): added in Amble v0.1.x staging. Advertise only when
         // the host runs the curated fastlane action registry. Remove after 2027-03-18.
         storePublishActions: z.boolean().optional(),

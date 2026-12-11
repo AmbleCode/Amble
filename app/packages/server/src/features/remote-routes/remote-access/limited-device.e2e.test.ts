@@ -5,9 +5,10 @@ import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket } from "ws";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
 import { createTestPaseoDaemon } from "../../../server/test-utils/index.js";
-import type { DeviceToggle } from "../../../server/authorization/index.js";
+import { OWNER_PERMISSIONS, type DeviceToggle } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
   closeTestSnapshots,
@@ -90,7 +91,39 @@ async function startHost() {
       revoke: () => access.revoke(paired.principalId),
     };
   };
-  return { owner, access, project, outside, workspaceId, pair, daemon };
+  /** Send one management request over the relay, as a paired Full Access device does. */
+  const manage = async (credential: string, request: object) => {
+    const channel = await openRelayChannel(cleanups, {
+      relayPort: relay.port,
+      serverId: daemon.daemon.getServerId(),
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+    });
+    await channel.channel.send(
+      JSON.stringify({ type: "lyre.owner.manage", credential, ...request }),
+    );
+    return channel.nextText(0);
+  };
+  /** Redeem an invitation the host issued, proving the new device's key, as a phone does. */
+  const redeem = async (code: string) => {
+    const channel = await openRelayChannel(cleanups, {
+      relayPort: relay.port,
+      serverId: daemon.daemon.getServerId(),
+      daemonPublicKeyB64: (await loadOrCreateDaemonKeyPair(daemon.paseoHome)).publicKeyB64,
+    });
+    let replies = 0;
+    return performIdentityOperation(
+      async (message) => {
+        await channel.channel.send(JSON.stringify(message));
+        return channel.nextText(replies++);
+      },
+      createSigningIdentity(),
+      daemon.daemon.getServerId(),
+      "owner.enroll",
+      code,
+      { type: "lyre.owner.enroll", code },
+    ) as Promise<{ principalId: string; credential: string; permissions: string[] }>;
+  };
+  return { owner, access, project, outside, workspaceId, pair, manage, redeem, daemon };
 }
 
 /** "open" when the host answered, "refused" when its authorization turned the request down. */
@@ -208,4 +241,51 @@ test("the chat toggles reach history and stopping a turn, and the terminal toggl
   device.client.sendTerminalInput(terminalId, { type: "input", data: "echo limited-ok\r" });
   const seen = async () => (await device.client.captureTerminal(terminalId)).lines.join("\n");
   await expect.poll(seen, { timeout: 15_000 }).toContain("limited-ok");
+}, 120_000);
+
+test("only a Full Access device can create, list or change a limited device", async () => {
+  const host = await startHost();
+  const mine = enrollTest(
+    host.access,
+    host.access.approve({ label: "Phone", permissions: [...OWNER_PERMISSIONS] }).code,
+  );
+  const created = await host.manage(mine.credential, {
+    action: "approve",
+    label: "Kitchen tablet",
+    toggles: ["chats.read"],
+  });
+  expect(created).toMatchObject({
+    action: "approve",
+    invitation: { permissions: ["workspace.read"] },
+  });
+  const tablet = await host.redeem(created.invitation.code);
+  expect(tablet.permissions).toEqual(["workspace.read"]);
+  expect(host.access.requirePrincipal(tablet.principalId)).toMatchObject({
+    viewer: true,
+    toggles: ["chats.read"],
+    permissions: [],
+  });
+
+  const find = async (request: object) => {
+    const reply = await host.manage(mine.credential, { action: "list", ...request });
+    return reply.principals.find((item: { id: string }) => item.id === tablet.principalId);
+  };
+  expect(await find({ includeToggles: true })).toMatchObject({ toggles: ["chats.read"] });
+  // An app that does not ask is not sent a field it would reject.
+  expect(await find({})).not.toHaveProperty("toggles");
+
+  const change = {
+    action: "set-toggles",
+    principalId: tablet.principalId,
+    toggles: ["terminal"],
+  };
+  expect(await host.manage(tablet.credential, change)).toMatchObject({
+    type: "lyre.identity.denied",
+  });
+  expect(host.access.requirePrincipal(tablet.principalId).toggles).toEqual(["chats.read"]);
+  expect(await host.manage(mine.credential, change)).toMatchObject({
+    action: "set-toggles",
+    ok: true,
+  });
+  expect(host.access.requirePrincipal(tablet.principalId).toggles).toEqual(["terminal"]);
 }, 120_000);

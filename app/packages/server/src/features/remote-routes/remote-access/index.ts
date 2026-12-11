@@ -8,6 +8,8 @@ import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
 import type { OwnerOverlayOffer } from "@getpaseo/protocol/remote-access";
 import {
   OwnerAccountEnrollRequestSchema,
+  DeviceTogglesSchema,
+  OwnerLimitedApprovalSchema,
   OwnerManagementRequestSchema,
   OwnerReadySchema,
 } from "@getpaseo/protocol/remote-access";
@@ -416,18 +418,20 @@ export class RemoteOwnerAdmission {
             serverId: this.hostId,
             principals: this.access
               .list()
-              .map(({ id, label, projectIds, pairedBy, pairedAt, lastSeenAt }) => {
+              .map(({ id, label, projectIds, toggles, pairedBy, pairedAt, lastSeenAt }) => {
                 const item: {
                   id: string;
                   label: string;
                   projectIds?: string[];
                   self?: boolean;
+                  toggles?: string[];
                   pairedBy?: string;
                   pairedAt?: number;
                   lastSeenAt?: number;
                 } = { id, label };
                 if (projectIds) item.projectIds = projectIds;
                 if (id === manager.principalId) item.self = true;
+                if (input.includeToggles && toggles) item.toggles = toggles;
                 if (input.includePairingFacts) {
                   item.pairedBy = pairedBy;
                   item.pairedAt = pairedAt;
@@ -471,16 +475,27 @@ export class RemoteOwnerAdmission {
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "desktop-access", ok: true }),
         );
+      } else if (input.action === "set-toggles") {
+        this.access.setToggles(input.principalId, input.toggles);
+        await socket.send(
+          JSON.stringify({ type: "lyre.owner.managed", action: "set-toggles", ok: true }),
+        );
       } else if (input.action === "approve") {
         if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
         const invitationOffer = this.invitationOffer();
+        const issued = input.toggles
+          ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
+          : this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS });
+        // The invitation keeps its old shape: the saved record, not the link, carries toggles.
+        const { code, permissions } = issued;
         await socket.send(
           JSON.stringify({
             type: "lyre.owner.managed",
             action: "approve",
             invitation: {
               kind: OWNER_V1_EMIT,
-              ...this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS }),
+              code,
+              permissions,
               offer: invitationOffer,
             },
           }),
@@ -878,9 +893,13 @@ export function createRemoteOwnerRoutes(
   );
   router.post("/approve", (req, res) => {
     try {
-      const input = access.validateOwnerApproval(req.body);
+      const limited = OwnerLimitedApprovalSchema.safeParse(req.body);
+      const input = limited.success ? null : access.validateOwnerApproval(req.body);
       const currentOffer = (invitationOffer ?? offer)();
-      res.json({ kind: OWNER_V1_EMIT, ...access.approve(input), offer: currentOffer });
+      const { code, permissions } = input
+        ? access.approve(input)
+        : access.approveLimited(limited.data!);
+      res.json({ kind: OWNER_V1_EMIT, code, permissions, offer: currentOffer });
     } catch (error) {
       if (error instanceof Error && error.message === "WEB_ACCESS_UNAVAILABLE") {
         res.status(409).json({ code: "WEB_ACCESS_UNAVAILABLE" });
@@ -894,6 +913,19 @@ export function createRemoteOwnerRoutes(
   // machine. Remote callers must use the strict credential-only `lyre.owner.revoke`
   // websocket envelope (see the schema and handler above), which derives the principal
   // from the credential instead of accepting one from the request.
+  // Same host-local trust as /revoke: change what one limited device may do.
+  router.post("/toggles", (req, res) => {
+    try {
+      const input = z
+        .object({ principalId: z.string().max(128), toggles: DeviceTogglesSchema })
+        .strict()
+        .parse(req.body);
+      access.setToggles(input.principalId, input.toggles);
+      res.json({ ok: true });
+    } catch {
+      res.status(403).json({ code: "OWNER_APPROVAL_DENIED" });
+    }
+  });
   router.post("/revoke", (req, res) => {
     try {
       access.revoke(
