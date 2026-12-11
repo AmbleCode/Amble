@@ -8,8 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { MoreHorizontal } from "lucide-react-native";
+import { EllipsisVertical, UserRound } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { bySizing } from "@/components/ui/control-sizing";
 import {
@@ -21,7 +22,9 @@ import {
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsAddRow, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { IdentityIconBadge } from "@/components/ui/identity-icon-badge";
+import { ICON_SIZE } from "@/styles/theme";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import type { BrowserIdentity, BrowserProfilesBridge, CookieImportReview } from "./contracts";
@@ -39,6 +42,8 @@ export interface BrowserProfilesPanelProps {
   initialProfileId?: string;
   switchTarget?: BrowserProfileSwitchTarget;
   heading?: boolean;
+  defaultAction?: ReactNode;
+  info?: string;
   /** False while a retained host (for example a closed sheet) hides this panel. */
   active?: boolean;
 }
@@ -98,7 +103,7 @@ type Editor = { kind: "create" } | { kind: "rename" | "clone"; profileId: string
 /** Where the latest progress, error or result is shown: beside what the person acted on. */
 type Anchor = "row" | "create" | "list";
 
-const ThemedMore = withUnistyles(MoreHorizontal, (theme) => ({
+const ThemedMore = withUnistyles(EllipsisVertical, (theme) => ({
   color: theme.colors.foregroundMuted,
   size: theme.iconSize.md,
 }));
@@ -108,8 +113,11 @@ function OpenBrowserProfilesPanel({
   initialProfileId = "default",
   switchTarget,
   heading = true,
+  defaultAction,
+  info,
   active,
 }: BrowserProfilesPanelProps & { bridge: BrowserProfilesBridge }) {
+  const { t } = useTranslation();
   const model = useBrowserProfilesModel(bridge, initialProfileId);
   const presented = useRetainedPanelActive();
   useRefreshWhenRevealed(model, presented, active);
@@ -196,20 +204,24 @@ function OpenBrowserProfilesPanel({
   const createFeedback = anchor === "create" && editor?.kind === "create";
   return (
     <View style={styles.panel}>
-      <SettingsSection title="Browser profiles" heading={heading}>
+      <SettingsSection
+        title={t("settings.general.browserData.profilesTitle")}
+        heading={heading}
+        info={info}
+      >
         {empty ? (
           <Text style={settingsStyles.rowHint}>
             {state.loading ? "Loading browser profiles…" : "No browser profiles available"}
           </Text>
         ) : (
-          <View style={settingsStyles.card}>
-            {state.profiles.map((item, index) => (
+          <SettingsCard testID="settings-browser-profiles-card">
+            {state.profiles.map((item) => (
               <ProfileRow
                 key={item.id}
                 model={model}
                 state={state}
                 profile={item}
-                first={index === 0}
+                action={item.id === "default" ? defaultAction : undefined}
                 editor={editor && editor.kind !== "create" ? editor : null}
                 inTab={currentTarget ? item.id === currentTarget.currentProfileId : null}
                 canUse={presented}
@@ -224,33 +236,28 @@ function OpenBrowserProfilesPanel({
                 {rowFeedback && item.id === state.selectedId ? feedback : null}
               </ProfileRow>
             ))}
-          </View>
+            {editor?.kind === "create" ? (
+              <View style={styles.row}>
+                <NameEditor
+                  key="create"
+                  model={model}
+                  state={state}
+                  label="New profile name"
+                  submitLabel="Create profile"
+                  onCancel={closeEditor}
+                  onSubmit={submitEditor}
+                />
+                {createFeedback ? feedback : null}
+              </View>
+            ) : !editor && !state.review && !state.busy ? (
+              <SettingsAddRow
+                label={t("workspace.browser.profiles.newProfile")}
+                onPress={create}
+                testID="browser-profile-new"
+              />
+            ) : null}
+          </SettingsCard>
         )}
-        {editor?.kind === "create" ? (
-          <View style={[settingsStyles.card, styles.row]}>
-            <NameEditor
-              key="create"
-              model={model}
-              state={state}
-              label="New profile name"
-              submitLabel="Create profile"
-              onCancel={closeEditor}
-              onSubmit={submitEditor}
-            />
-            {createFeedback ? feedback : null}
-          </View>
-        ) : null}
-        {!editor && !state.review && !empty ? (
-          <Button
-            variant="default"
-            disabled={state.busy}
-            onPress={create}
-            style={styles.start}
-            testID="browser-profile-new"
-          >
-            New profile
-          </Button>
-        ) : null}
         {!rowFeedback && !createFeedback ? feedback : null}
         {empty && !state.loading ? (
           <Button variant="outline" onPress={refresh} style={styles.start}>
@@ -289,12 +296,7 @@ function tabCount(count: number) {
 }
 
 function describeProfile(profile: BrowserIdentity) {
-  return [
-    profile.id === "default" ? "Default profile" : null,
-    profile.activeTabs ? `Open in ${tabCount(profile.activeTabs)}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return profile.activeTabs ? `Open in ${tabCount(profile.activeTabs)}` : undefined;
 }
 
 /** Why some actions are missing from an open profile, and what brings them back. */
@@ -309,7 +311,7 @@ interface ProfileRowProps {
   model: BrowserProfilesFormModel;
   state: BrowserProfilesFormState;
   profile: BrowserIdentity;
-  first: boolean;
+  action?: ReactNode;
   editor: Extract<Editor, { profileId: string }> | null;
   /** Null outside a browser tab, where there is nothing to switch. */
   inTab: boolean | null;
@@ -328,7 +330,7 @@ function ProfileRow({
   model,
   state,
   profile,
-  first,
+  action,
   editor,
   inTab,
   canUse,
@@ -344,66 +346,78 @@ function ProfileRow({
   const use = useCallback(() => onUse(profile.id), [onUse, profile.id]);
   const editing = editor?.profileId === profile.id ? editor.kind : null;
   const reviewing = state.review?.profileId === profile.id ? state.review : null;
-  const meta = describeProfile(profile);
-  return (
-    <View
-      style={[styles.row, !first && settingsStyles.rowBorder]}
-      testID={`browser-profile-row-${profile.id}`}
-    >
-      <View style={styles.head}>
-        <View style={styles.name}>
-          <Text style={settingsStyles.rowTitle}>{profile.name}</Text>
-          {meta ? <Text style={settingsStyles.rowHint}>{meta}</Text> : null}
-        </View>
-        {inTab === true ? <StatusBadge label="This tab" /> : null}
-        {inTab === false ? (
-          <Button
-            variant="outline"
-            size="sm"
-            accessibilityLabel={`Use ${profile.name} in this tab`}
-            disabled={!canUse || state.busy || state.loading}
-            onPress={use}
-          >
-            Use in this tab
-          </Button>
-        ) : null}
-        <ProfileMenu
-          profile={profile}
-          busy={state.busy || state.loading}
-          onEdit={onEdit}
-          onImport={onImport}
-          onRemove={onRemove}
-        />
+  const { t } = useTranslation();
+  const meta =
+    profile.id === "default"
+      ? profile.activeTabs > 0
+        ? t("settings.general.browserData.defaultWithTabsHint", { count: profile.activeTabs })
+        : t("settings.general.browserData.defaultHint")
+      : describeProfile(profile);
+  const leading = useMemo(
+    () => (
+      <View style={styles.leadingSlot}>
+        <IdentityIconBadge icon={UserRound} color={null} size="md" />
       </View>
-      {profile.activeTabs ? (
-        <View style={styles.blocked}>
-          <Text style={[settingsStyles.rowHint, styles.blockedText]}>{blockedHint(profile)}</Text>
-          <Button variant="ghost" size="sm" disabled={state.busy} onPress={onCheck}>
-            Check again
-          </Button>
+    ),
+    [],
+  );
+  return (
+    <View testID={`browser-profile-row-${profile.id}`}>
+      <SettingsRow leading={leading} label={profile.name} hint={meta}>
+        <View style={styles.rowControls}>
+          {action}
+          {inTab === true ? <StatusBadge label="This tab" /> : null}
+          {inTab === false ? (
+            <Button
+              variant="outline"
+              size="sm"
+              accessibilityLabel={`Use ${profile.name} in this tab`}
+              disabled={!canUse || state.busy || state.loading}
+              onPress={use}
+            >
+              Use in this tab
+            </Button>
+          ) : null}
+          <ProfileMenu
+            profile={profile}
+            busy={state.busy || state.loading}
+            onEdit={onEdit}
+            onImport={onImport}
+            onRemove={onRemove}
+          />
         </View>
-      ) : null}
-      {editing ? (
-        <NameEditor
-          key={editing}
-          model={model}
-          state={state}
-          label={editing === "rename" ? "New name" : "Name for the copy"}
-          hint={editing === "clone" ? cloneHint(profile.name) : undefined}
-          submitLabel={editing === "rename" ? "Rename" : "Clone cookies"}
-          onCancel={onCancelEditor}
-          onSubmit={onSubmitEditor}
-        />
-      ) : null}
-      {reviewing ? (
-        <BrowserProfileCookieReview
-          model={model}
-          state={state}
-          review={reviewing}
-          profile={profile}
-        />
-      ) : null}
-      {children}
+      </SettingsRow>
+      <View style={styles.details}>
+        {profile.activeTabs ? (
+          <View style={styles.blocked}>
+            <Text style={[settingsStyles.rowHint, styles.blockedText]}>{blockedHint(profile)}</Text>
+            <Button variant="ghost" size="sm" disabled={state.busy} onPress={onCheck}>
+              Check again
+            </Button>
+          </View>
+        ) : null}
+        {editing ? (
+          <NameEditor
+            key={editing}
+            model={model}
+            state={state}
+            label={editing === "rename" ? "New name" : "Name for the copy"}
+            hint={editing === "clone" ? cloneHint(profile.name) : undefined}
+            submitLabel={editing === "rename" ? "Rename" : "Clone cookies"}
+            onCancel={onCancelEditor}
+            onSubmit={onSubmitEditor}
+          />
+        ) : null}
+        {reviewing ? (
+          <BrowserProfileCookieReview
+            model={model}
+            state={state}
+            review={reviewing}
+            profile={profile}
+          />
+        ) : null}
+        {children}
+      </View>
     </View>
   );
 }
@@ -532,7 +546,7 @@ function NameEditor({
   );
 }
 
-function confirmProfileSwitch() {
+export function confirmProfileSwitch() {
   return confirmDialog({
     title: "Switch browser profile?",
     message:
@@ -655,14 +669,27 @@ function BrowserProfileCookieReview({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  leadingSlot: {
+    width: ICON_SIZE.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  details: {
+    paddingHorizontal: theme.spacing[3],
+  },
   panel: { flexShrink: 1, minWidth: 0 },
   row: {
     gap: theme.spacing[3],
     paddingVertical: theme.spacing[3],
     paddingHorizontal: theme.spacing[4],
   },
-  head: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  name: { flex: 1, minWidth: 0 },
+  rowControls: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+  },
   // Keeps every row's trailing controls on one rail, with or without a menu.
   menuSlot: {
     width: bySizing({ touch: 44, pointer: 28 }),

@@ -79,6 +79,16 @@ describe("settings search index", () => {
     expect(language[0]?.matchText).toBeTruthy();
   });
 
+  it("finds browser profile settings only in the desktop app", () => {
+    const appDestinations = [{ id: "chat", labelKey: "settings.sections.chat" }];
+    const desktop = build({ appDestinations, isDesktopApp: true });
+    expect(searchSettings(desktop, "Browser profiles")[0]).toMatchObject({
+      kind: "app",
+      id: "chat",
+      matchText: "Browser profiles",
+    });
+    expect(searchSettings(build({ appDestinations }), "Browser profiles")).toEqual([]);
+  });
   it("scopes computer results to the selected computer", () => {
     const [first] = searchSettings(build(), "Overview");
     expect(first).toMatchObject({ kind: "host-section", id: "host", serverId: "s1" });
@@ -117,9 +127,11 @@ describe("settings search index", () => {
   it("finds Open location and sending rows under Chat on desktop and web, never on native", () => {
     const withChat = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+      isDesktopApp: true,
     });
     const withChatNative = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+      isDesktopApp: true,
       isNative: true,
     });
     for (const query of ["Open location", "pull request", "subagent"]) {
@@ -137,6 +149,7 @@ describe("settings search index", () => {
   it("finds the opening links row under Chat", () => {
     const index = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+      isDesktopApp: true,
     });
     expect(searchSettings(index, "opening links").some((result) => result.id === "chat")).toBe(
       true,

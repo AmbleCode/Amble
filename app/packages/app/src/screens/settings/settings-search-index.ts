@@ -12,6 +12,14 @@ const OPEN_LOCATION_ROW_KEYS = [
   "settings.layout.openInSidePane.sources.pullRequests.label",
 ] as const;
 
+export const DESKTOP_BROWSER_ROW_KEYS = [
+  "settings.general.serviceUrls.label",
+  "settings.general.serviceUrls.description",
+  "settings.general.browserData.profilesTitle",
+  "settings.general.browserData.siteData",
+  "settings.general.browserData.clear",
+] as const;
+
 /**
  * Search metadata for Settings rows and descriptions. This is not a row
  * registry: it renders nothing and owns no behavior. It lists the English i18n
@@ -43,11 +51,7 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "settings.files.title",
     "settings.general.defaultSend.label",
     ...OPEN_LOCATION_ROW_KEYS,
-    "settings.general.serviceUrls.label",
-    "settings.general.serviceUrls.description",
-    "settings.general.browserData.title",
-    "settings.general.browserData.siteData",
-    "settings.general.browserData.clear",
+    ...DESKTOP_BROWSER_ROW_KEYS,
     "settings.editor.vimKeybindings",
     "settings.editor.vimHint",
     "settings.general.chatDisplay.label",
