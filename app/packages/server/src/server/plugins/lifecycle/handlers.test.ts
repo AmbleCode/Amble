@@ -631,3 +631,13 @@ test("describeHookWorkspace exposes untrusted based on untrustedSource", () => {
     }),
   ).toMatchObject({ id: "wks_1", untrusted: true });
 });
+
+test("a workspace create hook cannot turn a chat workspace into another kind", async () => {
+  const hooks = new PluginHookHandlers(() => {});
+  hooks.addHook("workspace.create.before", async () => ({
+    source: { kind: "directory" as const, path: "/repo" },
+  }));
+  await expect(
+    hooks.invoke("operation", "workspace.create.before", { source: { kind: "chat" } }, paseo),
+  ).rejects.toThrow("cannot change a chat workspace's source");
+});
