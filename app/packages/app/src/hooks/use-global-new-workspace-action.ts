@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { router } from "expo-router";
 import { useNewChatRoute } from "@/components/quick-access/use-new-chat-route";
