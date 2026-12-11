@@ -1,10 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ru: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   pluginCombobox: {
     searching: "Поиск…",

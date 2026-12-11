@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { RetainedPanel, useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { attachAgentNote } from "@/features/app-development/app-preview";
@@ -7,6 +8,7 @@ import { useSessionStore, type Agent } from "@/stores/session-store";
 import { createVerificationAuthority } from "@/features/verification/verification-runs/authority/index";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
+import { normalizeWorkspacePath } from "@/utils/workspace-identity";
 import {
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
@@ -19,7 +21,8 @@ function eligibleAgent(agent: Agent | undefined, workspaceId: string, cwd: strin
   return (
     !!agent &&
     !agent.archivedAt &&
-    agent.cwd === cwd &&
+    // Agents keep the host's Windows backslashes; workspace directories are normalized.
+    normalizeWorkspacePath(agent.cwd) === normalizeWorkspacePath(cwd) &&
     (!agent.workspaceId || agent.workspaceId === workspaceId)
   );
 }
@@ -33,6 +36,7 @@ export function RepositoryDependencyAlerts({
   workspaceId: string;
   cwd: string;
 }) {
+  const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const active = useRetainedPanelActive();
@@ -108,9 +112,7 @@ export function RepositoryDependencyAlerts({
   }, [serverId, workspaceId, cwd, client, compact]);
   return (
     <>
-      {!authorized ? (
-        <Text>Dependency alerts require Full Access to this computer and project.</Text>
-      ) : null}
+      {!authorized ? <Text>{t("dependencyAlerts.needsFullAccess")}</Text> : null}
       <RetainedPanel active={active && authorized}>
         <DependencyAlertsPanel
           client={connected ? client : null}

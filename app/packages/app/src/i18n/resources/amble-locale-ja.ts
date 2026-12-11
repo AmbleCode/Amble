@@ -30,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ja catalog, kept apart from the base resource
 export const jaLocalePorted = {
@@ -55,6 +56,7 @@ export const jaLocalePorted = {
   botImport: botsHermesResources["ja"].import,
   scheduleRunOn: scheduleRunOnResources["ja"],
   botsActions: botsActionsResources["ja"],
+  dependencyAlerts: dependencyAlertsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   agUiSettings: agUiSettingsResources["ja"],
   eventTriggers: eventTriggersResources["ja"],

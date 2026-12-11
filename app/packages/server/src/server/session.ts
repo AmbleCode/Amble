@@ -535,6 +535,7 @@ import {
   type AgentUpdatesService,
 } from "./session/agent-updates/agent-updates-service.js";
 import {
+  areEquivalentPaths,
   createRealpathAwarePathMatcher,
   expandTilde,
   isRealpathInsideRoot,
@@ -6181,7 +6182,8 @@ export class Session {
         "workspace",
         input.workspaceId,
       );
-      if (!workspace || workspace.record.cwd !== input.cwd) return null;
+      // Apps send Windows paths with forward slashes; the registry stores them with backslashes.
+      if (!workspace || !areEquivalentPaths(workspace.record.cwd, input.cwd)) return null;
       const project = await this.capturePlacement<PersistedProjectRecord>(
         "project",
         workspace.record.projectId,

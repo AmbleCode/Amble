@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import type { DependencyAlert } from "@getpaseo/protocol/dependency-alerts";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -15,22 +16,6 @@ import {
   type DependencyDraftWriter,
 } from "./model";
 
-const errors: Record<string, string> = {
-  DEPENDENCY_ALERTS_BUSY: "Another alert read is running. Try again when it finishes.",
-  DEPENDENCY_ALERTS_DENIED: "Dependency alerts require current Full Access to this project.",
-  DEPENDENCY_ALERTS_CLI_MISSING: "Install GitHub CLI on this computer, sign in, then refresh.",
-  DEPENDENCY_ALERTS_SIGN_IN_REQUIRED: "Sign in through this computer’s GitHub CLI, then refresh.",
-  DEPENDENCY_ALERTS_ACCESS_UNAVAILABLE:
-    "GitHub could not provide alerts. Check repository security access and whether Dependabot alerts are enabled, then refresh.",
-  DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY:
-    "This view supports repositories with a github.com origin remote.",
-  DEPENDENCY_ALERTS_SCOPE_CHANGED:
-    "The repository, alert or conversation changed. Your draft is retained. Check the source and destination before trying again.",
-  DEPENDENCY_ALERTS_INVALID_RESPONSE:
-    "GitHub returned an unsupported or oversized alert response. Refresh to try again.",
-  DEPENDENCY_ALERTS_UNAVAILABLE:
-    "Alerts are unavailable. Check this computer’s connection and GitHub CLI, then refresh.",
-};
 export interface DependencyAlertsPanelProps {
   client: DependencyAlertsClient | null;
   workspaceId: string;
@@ -52,6 +37,7 @@ function OpenDependencyAlertsPanel({
   supported,
   createDraftWriter,
 }: DependencyAlertsPanelProps) {
+  const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
   const size = compact ? "md" : "sm";
   const [model] = useState(() => openDependencyAlerts(workspaceId, cwd));
@@ -75,7 +61,7 @@ function OpenDependencyAlertsPanel({
   return (
     <ScrollView contentContainerStyle={styles.content} testID="dependency-alerts">
       <View style={styles.heading}>
-        <Text style={styles.title}>Dependency alerts</Text>
+        <Text style={styles.title}>{t("dependencyAlerts.title")}</Text>
         <Button
           size={size}
           variant="outline"
@@ -83,21 +69,17 @@ function OpenDependencyAlertsPanel({
           onPress={refresh}
           testID="dependency-alerts-refresh"
         >
-          {state.busy ? "Reading alerts…" : "Refresh alerts"}
+          {state.busy ? t("dependencyAlerts.reading") : t("dependencyAlerts.refresh")}
         </Button>
       </View>
-      <Text style={styles.muted}>
-        GitHub Dependabot alerts for this repository. Project impact requires investigation.
-      </Text>
-      {!supported ? (
-        <Text style={styles.muted}>Update Amble on this computer to read dependency alerts.</Text>
-      ) : null}
+      <Text style={styles.muted}>{t("dependencyAlerts.subtitle")}</Text>
+      {!supported ? <Text style={styles.muted}>{t("dependencyAlerts.updateHost")}</Text> : null}
       {supported && !client ? (
-        <Text style={styles.muted}>Connect to this computer to read alerts.</Text>
+        <Text style={styles.muted}>{t("dependencyAlerts.connect")}</Text>
       ) : null}
       {state.error ? (
         <Text accessibilityRole="alert" style={styles.muted}>
-          {errors[state.error] ?? errors.DEPENDENCY_ALERTS_UNAVAILABLE} {state.error}
+          {t(`dependencyAlerts.errors.${state.error}`)} ({state.error})
         </Text>
       ) : null}
       <AlertSnapshot state={state} model={model} blocked={blocked} size={size} />
@@ -115,7 +97,7 @@ function OpenDependencyAlertsPanel({
       ) : null}
       {state.notice ? (
         <Text accessibilityLiveRegion="polite" style={styles.body}>
-          {state.notice}
+          {t(`dependencyAlerts.notice.${state.notice}`)}
         </Text>
       ) : null}
     </ScrollView>
@@ -133,20 +115,23 @@ function AlertSnapshot({
   blocked: boolean;
   size: "sm" | "md";
 }) {
+  const { t } = useTranslation();
   const options = useMemo(
     () =>
       ["all", "critical", "high", "medium", "low", "unknown"].map((value) => ({
         id: value,
         value,
-        label: value === "all" ? "All severities" : value[0]!.toUpperCase() + value.slice(1),
+        label: t(`dependencyAlerts.severity.${value}`),
       })),
-    [],
+    [t],
   );
   const selectedDisplay = useMemo(
     () => ({
-      label: options.find((item) => item.value === state.severity)?.label ?? "All severities",
+      label:
+        options.find((item) => item.value === state.severity)?.label ??
+        t("dependencyAlerts.severity.all"),
     }),
-    [options, state.severity],
+    [options, state.severity, t],
   );
   const visible =
     state.snapshot?.alerts.filter(
@@ -154,24 +139,23 @@ function AlertSnapshot({
     ) ?? [];
   if (!state.snapshot)
     return !state.busy && !state.error ? (
-      <Text style={styles.muted}>
-        Refresh to read alerts using this computer’s existing GitHub CLI sign-in.
-      </Text>
+      <Text style={styles.muted}>{t("dependencyAlerts.initial")}</Text>
     ) : null;
   return (
     <>
       <Text selectable style={styles.muted}>
-        {state.snapshot.repository} · Read {new Date(state.snapshot.fetchedAt).toLocaleString()}
+        {t("dependencyAlerts.readAt", {
+          repository: state.snapshot.repository,
+          time: new Date(state.snapshot.fetchedAt).toLocaleString(),
+        })}
       </Text>
       {state.snapshot.limited ? (
-        <Text style={styles.muted}>
-          Showing 50 of the most recently updated alerts. This is a partial list.
-        </Text>
+        <Text style={styles.muted}>{t("dependencyAlerts.partial")}</Text>
       ) : null}
       <SelectField
-        label="Severity"
-        placeholder="Choose severity"
-        emptyText="No severities available."
+        label={t("dependencyAlerts.severityLabel")}
+        placeholder={t("dependencyAlerts.chooseSeverity")}
+        emptyText={t("dependencyAlerts.noSeverities")}
         value={state.severity}
         selectedDisplay={selectedDisplay}
         options={options}
@@ -182,8 +166,8 @@ function AlertSnapshot({
       {!visible.length ? (
         <Text style={styles.muted}>
           {state.snapshot.alerts.length
-            ? "No alerts match this filter."
-            : "GitHub reported no open alerts at this read. This is not a security assessment."}
+            ? t("dependencyAlerts.noMatch")
+            : t("dependencyAlerts.noOpen")}
         </Text>
       ) : null}
       {visible.map((alert) => (
@@ -217,6 +201,7 @@ function AlertDetail({
   apply(): void;
   clear(): void;
 }) {
+  const { t } = useTranslation();
   const fresh =
     state.snapshot?.repository === state.selectedRepository &&
     state.snapshot.alerts.some(
@@ -233,22 +218,22 @@ function AlertDetail({
       </Text>
       <Text style={styles.muted}>
         {state.selectedRepository}
-        {fresh ? "" : " · Previous read; refresh before use."}
+        {fresh ? "" : ` · ${t("dependencyAlerts.previousRead")}`}
       </Text>
       <Text selectable style={styles.body}>
         {selected.summary}
       </Text>
       <Text selectable style={styles.muted}>
-        {selected.ecosystem} · {selected.manifest} · {selected.scope} dependency
+        {selected.ecosystem} · {selected.manifest} · {t(`dependencyAlerts.scope.${selected.scope}`)}
       </Text>
       <Text selectable style={styles.muted}>
-        {selected.advisory} · Affected: {selected.vulnerableRange}
+        {selected.advisory} · {t("dependencyAlerts.affected", { range: selected.vulnerableRange })}
       </Text>
       <Text style={styles.muted}>
         {selected.patchedVersion
-          ? `First patched version: ${selected.patchedVersion}`
-          : "No patched version reported."}{" "}
-        · GitHub status: {selected.state}
+          ? t("dependencyAlerts.firstPatched", { version: selected.patchedVersion })
+          : t("dependencyAlerts.noPatched")}{" "}
+        · {t("dependencyAlerts.githubStatus", { state: selected.state })}
       </Text>
       <Button
         size={size}
@@ -256,11 +241,11 @@ function AlertDetail({
         onPress={prepare}
         disabled={blocked || !!state.draft || selected.state !== "open"}
       >
-        Prepare repair draft
+        {t("dependencyAlerts.prepare")}
       </Button>
       {state.draft ? (
         <View style={styles.detail}>
-          <Field label="Repair draft">
+          <Field label={t("dependencyAlerts.draftField")}>
             <FormTextInput
               multiline
               initialValue={state.draft}
@@ -269,18 +254,16 @@ function AlertDetail({
               onChangeText={model.edit}
               editable={!blocked}
               style={styles.editor}
-              accessibilityLabel="Dependency repair draft"
+              accessibilityLabel={t("dependencyAlerts.draftAccessibility")}
             />
           </Field>
-          <Text style={styles.muted}>
-            Review and edit, then add to your conversation. Sending remains explicit.
-          </Text>
+          <Text style={styles.muted}>{t("dependencyAlerts.draftHint")}</Text>
           <View style={styles.heading}>
             <Button size={size} disabled={blocked} onPress={apply}>
-              Add to conversation draft
+              {t("dependencyAlerts.add")}
             </Button>
             <Button size={size} variant="ghost" disabled={state.busy} onPress={clear}>
-              Clear repair draft
+              {t("dependencyAlerts.clear")}
             </Button>
           </View>
         </View>
@@ -299,6 +282,8 @@ function AlertRow({
   disabled: boolean;
   onSelect(number: number): void;
 }) {
+  const { t } = useTranslation();
+  const severity = t(`dependencyAlerts.severity.${alert.severity}`);
   const select = useCallback(() => onSelect(alert.number), [onSelect, alert.number]);
   const accessibilityState = useMemo(() => ({ selected, disabled }), [selected, disabled]);
   const rowStyle = useMemo(() => [styles.row, selected && styles.selected], [selected]);
@@ -307,12 +292,16 @@ function AlertRow({
       onPress={select}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={`Alert ${alert.number}: ${alert.package}, ${alert.severity}`}
+      accessibilityLabel={t("dependencyAlerts.rowLabel", {
+        number: alert.number,
+        package: alert.package,
+        severity,
+      })}
       accessibilityState={accessibilityState}
       style={rowStyle}
     >
       <Text style={styles.body}>
-        {alert.package} · {alert.severity}
+        {alert.package} · {severity}
       </Text>
       <Text style={styles.muted} numberOfLines={2}>
         {alert.summary}

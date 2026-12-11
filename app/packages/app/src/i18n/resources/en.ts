@@ -1,9 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileSearchResources } from "./file-search";
 import { pluginGallery } from "./plugin-gallery";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const en = {
+  dependencyAlerts: dependencyAlertsResources.en,
   publicLinks: publicLinkResources.en,
   pluginCombobox: {
     searching: "Searching…",
