@@ -164,6 +164,7 @@ import {
 import type { WorkspaceShareAuthority } from "../../features/conversations/workspace-share/index.js";
 import { WORKSPACE_SHARE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type { Logger } from "pino";
+import type { ApiKeys } from "../../features/connections/api-keys/index.js";
 import type { ToolPolicy } from "@getpaseo/protocol/agent-types";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 import { z } from "zod";
@@ -8835,6 +8836,17 @@ export class AgentManager {
     this.siteLoginAdmin?.forget(origin);
   }
 
+  private apiKeysAdmin: ApiKeys | null = null;
+
+  setApiKeysAdmin(admin: ApiKeys): void {
+    this.apiKeysAdmin = admin;
+  }
+
+  /** Owner-only API key setup for Settings. Never exposes the token or a key value. */
+  getApiKeysAdmin(): ApiKeys | null {
+    return this.apiKeysAdmin;
+  }
+
   private passwordManagersAdmin: {
     list(): Promise<
       Array<{
@@ -8843,10 +8855,11 @@ export class AgentManager {
         enabled: boolean;
         unlocked: boolean;
         version?: string;
+        signedOut?: boolean;
       }>
     >;
     unlock(id: "1password" | "bitwarden", masterPassword?: string): Promise<void>;
-    lock(id?: "1password" | "bitwarden"): void;
+    lock(id?: "1password" | "bitwarden"): Promise<void>;
     setEnabled(id: "1password" | "bitwarden", enabled: boolean): Promise<void>;
   } | null = null;
 

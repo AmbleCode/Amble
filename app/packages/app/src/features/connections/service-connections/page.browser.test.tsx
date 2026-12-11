@@ -326,8 +326,10 @@ describe("ServiceConnectionsPage layout", () => {
     const grid = group.querySelector<HTMLElement>('[data-testid="service-connections-grid"]');
     const cards = Array.from(grid?.children ?? []) as HTMLElement[];
     expect(cards.length).toBe(2);
-    const [left, right] = cards.map((card) => card.getBoundingClientRect());
-    expect(Math.abs(left!.top - right!.top)).toBeLessThan(2);
+    const rects = () => cards.map((card) => card.getBoundingClientRect());
+    // The grid sizes itself from its measured width, which can take more than two frames.
+    await expect.poll(() => Math.abs(rects()[0]!.top - rects()[1]!.top)).toBeLessThan(2);
+    const [left, right] = rects();
     expect(Math.abs(left!.height - right!.height)).toBeLessThan(2);
     expect(Math.round(right!.left - left!.right)).toBe(16);
     expect(left!.width).toBeGreaterThan(400);

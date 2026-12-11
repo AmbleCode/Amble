@@ -25,6 +25,8 @@ export interface PasswordManagerStatus {
   detected: boolean;
   unlocked: boolean;
   version?: string;
+  /** The tool is installed but nobody is signed in to it, so it cannot be unlocked. */
+  signedOut?: boolean;
 }
 
 export interface LoginCredentials {
@@ -36,6 +38,7 @@ export type PasswordManagerErrorCode =
   | "PASSWORD_MANAGER_UNKNOWN"
   | "PASSWORD_MANAGER_NOT_DETECTED"
   | "PASSWORD_MANAGER_LOCKED"
+  | "PASSWORD_MANAGER_SIGNED_OUT"
   | "PASSWORD_MANAGER_UNLOCK_FAILED"
   | "PASSWORD_MANAGER_URL_INVALID"
   | "PASSWORD_MANAGER_NO_LOGIN"
@@ -129,6 +132,10 @@ export class PasswordManagerService {
       // Missing binary: not detected.
     }
     const detected = version !== undefined;
+    if (detected && id === "bitwarden" && (await this.isSignedOut())) {
+      this.sessions.delete(id);
+      return { id, detected, unlocked: false, version, signedOut: true };
+    }
     return { id, detected, unlocked: detected && this.hasSession(id), version };
   }
 
@@ -139,7 +146,12 @@ export class PasswordManagerService {
    */
   async unlock(id: PasswordManagerId, masterPassword?: string): Promise<void> {
     this.assertId(id);
-    await this.requireDetected(id);
+    if ((await this.requireDetected(id)).signedOut) {
+      return fail(
+        "PASSWORD_MANAGER_SIGNED_OUT",
+        "Bitwarden is signed out. Run `bw login` on this computer, then unlock it here.",
+      );
+    }
     let result: ExecResult;
     try {
       if (id === "bitwarden") {
@@ -148,7 +160,7 @@ export class PasswordManagerService {
         }
         result = await this.options.exec(
           "bw",
-          ["unlock", "--passwordenv", "AMBLE_BW_MASTER", "--raw"],
+          ["unlock", "--passwordenv", "AMBLE_BW_MASTER", "--raw", "--nointeraction"],
           { env: { AMBLE_BW_MASTER: masterPassword }, timeoutMs: TIMEOUT_MS },
         );
       } else {
@@ -166,22 +178,39 @@ export class PasswordManagerService {
       return fail("PASSWORD_MANAGER_UNLOCK_FAILED", "The password manager could not be unlocked.");
     }
     this.sessions.set(id, { token, expiresAt: this.now() + this.sessionMs });
+    if (id === "bitwarden") await this.syncBitwarden(token);
   }
 
-  lock(id?: PasswordManagerId): void {
+  /**
+   * Drops the session at once, then tells Bitwarden to lock so the token it issued stops working.
+   * 1Password has no equivalent for a raw session token.
+   */
+  async lock(id?: PasswordManagerId): Promise<void> {
+    const bitwarden = !id || id === "bitwarden" ? this.sessions.get("bitwarden") : undefined;
     if (id) this.sessions.delete(id);
     else this.sessions.clear();
+    if (!bitwarden) return;
+    try {
+      await this.options.exec("bw", ["lock", "--nointeraction"], {
+        env: { BW_SESSION: bitwarden.token },
+        timeoutMs: TIMEOUT_MS,
+      });
+    } catch {
+      // The token is already forgotten here; an unreachable tool cannot undo that.
+    }
   }
 
   /**
    * Finds a login for `url` and passes it to `fill`. The credentials are not returned,
-   * so the caller cannot forward them to an agent. Returns the saved item's display name.
+   * so the caller cannot forward them to an agent. When `approve` is given, nothing is filled
+   * until it says yes. Returns the saved item's display name.
    */
   async fillLogin(
     id: PasswordManagerId,
     url: string,
     fill: (credentials: LoginCredentials) => Promise<void>,
-  ): Promise<{ itemName: string }> {
+    approve?: (itemName: string) => Promise<boolean>,
+  ): Promise<{ itemName: string; declined?: boolean }> {
     this.assertId(id);
     const parsed = parseHttpUrl(url);
     await this.requireDetected(id);
@@ -190,16 +219,59 @@ export class PasswordManagerService {
       id === "bitwarden"
         ? await this.findBitwarden(token, parsed)
         : await this.findOnePassword(token, parsed);
+    if (approve) {
+      if (!(await approve(found.name))) return { itemName: found.name, declined: true };
+      // Locking or turning the manager off while the person decides withdraws the login.
+      if (this.requireSession(id) !== token) {
+        return fail("PASSWORD_MANAGER_LOCKED", "The password manager was locked.");
+      }
+    }
     await fill({ username: found.username, password: found.password });
     return { itemName: found.name };
+  }
+
+  /** Best effort: an offline computer still has the copy from the last successful sync. */
+  private async syncBitwarden(token: string): Promise<void> {
+    try {
+      await this.options.exec("bw", ["sync", "--nointeraction"], {
+        env: { BW_SESSION: token },
+        timeoutMs: TIMEOUT_MS,
+      });
+    } catch {
+      // Keep the local copy.
+    }
+  }
+
+  private async isSignedOut(): Promise<boolean> {
+    try {
+      const result = await this.options.exec("bw", ["status", "--nointeraction"], {
+        timeoutMs: DETECT_TIMEOUT_MS,
+      });
+      return asRecord(JSON.parse(result.stdout))?.status === "unauthenticated";
+    } catch {
+      // An older tool or a slow start: let unlock report the real problem.
+      return false;
+    }
   }
 
   private async findBitwarden(
     token: string,
     url: URL,
   ): Promise<LoginCredentials & { name: string }> {
+    const saved = await this.searchBitwarden(token, url);
+    if (saved) return saved;
+    // The login may have been saved on another device since the last sync.
+    await this.syncBitwarden(token);
+    const synced = await this.searchBitwarden(token, url);
+    return synced ?? fail("PASSWORD_MANAGER_NO_LOGIN", `No saved login for ${url.hostname}.`);
+  }
+
+  private async searchBitwarden(
+    token: string,
+    url: URL,
+  ): Promise<(LoginCredentials & { name: string }) | null> {
     // The token travels in the child's environment, never in its argument list.
-    const result = await this.run("bw", ["list", "items", "--url", url.origin], {
+    const result = await this.run("bw", ["list", "items", "--url", url.origin, "--nointeraction"], {
       BW_SESSION: token,
     });
     const items = parseJson(result.stdout);
@@ -223,7 +295,7 @@ export class PasswordManagerService {
         };
       }
     }
-    return fail("PASSWORD_MANAGER_NO_LOGIN", `No saved login for ${url.hostname}.`);
+    return null;
   }
 
   private async findOnePassword(
@@ -294,10 +366,12 @@ export class PasswordManagerService {
     }
   }
 
-  private async requireDetected(id: PasswordManagerId): Promise<void> {
-    if (!(await this.status(id)).detected) {
+  private async requireDetected(id: PasswordManagerId): Promise<PasswordManagerStatus> {
+    const status = await this.status(id);
+    if (!status.detected) {
       fail("PASSWORD_MANAGER_NOT_DETECTED", `Install the ${BINARY[id]} command-line tool first.`);
     }
+    return status;
   }
 
   private hasSession(id: PasswordManagerId): boolean {

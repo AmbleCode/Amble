@@ -213,6 +213,7 @@ import {
   PasswordManagerService,
   createNodeExec,
 } from "../features/browser-access/password-managers/index.js";
+import { createKeyBroker } from "../features/connections/api-keys/index.js";
 import { createChatShareService } from "../features/conversations/chat-share/index.js";
 import {
   createShareStore,
@@ -3052,6 +3053,9 @@ async function assemblePaseoDaemon({
     lock: (id) => passwordManagers.lock(id),
     setEnabled: (id, enabled) => passwordManagers.setEnabled(id, enabled),
   });
+  // API keys agents may use but never see; see features/connections/api-keys/README.md.
+  const keyBroker = createKeyBroker({ home: config.paseoHome, manager: agentManager });
+  agentManager.setApiKeysAdmin(keyBroker.keys);
   agentManager.setSiteLoginAdmin({
     list: () => siteLogins.list(),
     forget: (origin) => siteLogins.forget(origin),
@@ -3060,12 +3064,14 @@ async function assemblePaseoDaemon({
   emitAppAccessEvent = connectComputerUsePrompts({
     manager: agentManager,
     requests: computerUse.accessRequests,
-    otherwise: (agentId, requestId, response) =>
+    otherwise: async (agentId, requestId, response, responder) =>
+      keyBroker.approvals.respond(agentId, requestId, response, responder) ??
       handleSitePromptResponse(
         { manager: agentManager, service: siteLogins },
         agentId,
         requestId,
         response,
+        responder,
       ),
   });
 
@@ -3729,6 +3735,7 @@ async function assemblePaseoDaemon({
     serviceConnections: serviceConnectionTools,
     multitaskTaskQueue,
     siteLogins,
+    keyBroker: keyBroker.keys,
     agentExtensions: {
       resolveAccess: (agentId) =>
         wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),

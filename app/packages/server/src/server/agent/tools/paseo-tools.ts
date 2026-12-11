@@ -53,6 +53,7 @@ import {
   registerSiteLoginTool,
   type SiteLogins,
 } from "../../../features/browser-access/site-logins/index.js";
+import { registerApiKeyTools, type ApiKeys } from "../../../features/connections/api-keys/index.js";
 import {
   registerArtifactsTools,
   type ArtifactsToolPort,
@@ -372,6 +373,8 @@ export interface PaseoToolHostDependencies {
   multitaskTaskQueue?: TaskQueueService;
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
+  /** API keys the agent may use without seeing; every call is approved by the owner. */
+  keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
   /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
   skillAuthoring?: SkillAuthoringToolPort;
@@ -1963,6 +1966,10 @@ function createToolCatalog(
         readTabUrl: createTabUrlReader(options.browserToolsBroker),
       });
     }
+  }
+
+  if (options.keyBroker && !options.voiceOnly) {
+    registerApiKeyTools({ registerTool, service: options.keyBroker, resolveCallerAgent });
   }
 
   registerTool(

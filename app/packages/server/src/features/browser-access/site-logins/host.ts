@@ -17,6 +17,8 @@ const SITE_ACTION_IDS: ReadonlySet<string> = new Set([
   "dismiss",
   "remember",
   "not_now",
+  "approve",
+  "decline",
 ]);
 
 /** The slice of AgentManager the bridge needs. */
@@ -98,6 +100,30 @@ function signInPrompt(
   };
 }
 
+const MANAGER_NAMES = { "1password": "1Password", bitwarden: "Bitwarden" } as const;
+
+function approvalPrompt(
+  provider: AgentProvider,
+  event: Extract<SiteLoginEvent, { type: "approval_requested" }>,
+): AgentPermissionRequest {
+  const host = hostOf(event.origin);
+  const manager = MANAGER_NAMES[event.manager];
+  const ask = `Fill "${event.itemName}" into ${host}. The agent never sees the login.`;
+  return {
+    id: event.requestId,
+    provider,
+    name: "site_login_approve",
+    kind: "other",
+    title: `Use your ${manager} login for ${host}?`,
+    description: event.reason ? `${event.reason}\n${ask}` : ask,
+    metadata: { [SITE_LOGIN_METADATA_KEY]: { step: "approve", origin: event.origin, host } },
+    actions: [
+      { id: "approve", label: "Use it", behavior: "allow", variant: "primary" },
+      { id: "decline", label: "Don't use it", behavior: "deny", variant: "secondary" },
+    ],
+  };
+}
+
 function rememberPrompt(
   provider: AgentProvider,
   event: Extract<SiteLoginEvent, { type: "resolved" }>,
@@ -142,6 +168,20 @@ export function createSitePromptBridge(manager: SitePromptManager) {
     void (async () => {
       const agent = manager.getAgent(agentId);
       if (!agent) return;
+      if (event.type === "approval_requested") {
+        await manager.publishSitePrompt(agentId, approvalPrompt(agent.provider, event));
+        return;
+      }
+      if (event.type === "approval_resolved") {
+        await manager.resolveSitePrompt(
+          agentId,
+          event.requestId,
+          event.state === "approved"
+            ? { behavior: "allow", selectedActionId: "approve" }
+            : { behavior: "deny", selectedActionId: "decline" },
+        );
+        return;
+      }
       if (event.type === "requested") {
         await manager.publishSitePrompt(agentId, signInPrompt(agent.provider, event));
         return;
@@ -174,7 +214,14 @@ async function routeSitePromptResponse(
   requestId: string,
   response: AgentPermissionResponse,
   safe: AgentPermissionResponse,
+  owner: boolean,
 ): Promise<void> {
+  if (deps.service.isApprovalRequest(agentId, requestId)) {
+    const allow = response.behavior === "allow" && response.selectedActionId === "approve";
+    // The password manager is the computer owner's, so only the owner's own app can allow it.
+    if (!allow || owner) deps.service.decideApproval(agentId, requestId, allow);
+    return;
+  }
   if (requestId.endsWith(REMEMBER_SUFFIX)) {
     const base = requestId.slice(0, -REMEMBER_SUFFIX.length);
     const save = response.behavior === "allow" && response.selectedActionId === "remember";
@@ -216,6 +263,7 @@ export async function handleSitePromptResponse(
   agentId: string,
   requestId: string,
   response: AgentPermissionResponse,
+  responder: { owner?: boolean } = {},
 ): Promise<AgentPermissionResponse | null> {
   // A settled request stays recognizable, so a duplicate or late answer is still consumed here
   // instead of falling through to the provider path (which forwards and echoes its input).
@@ -234,7 +282,11 @@ export async function handleSitePromptResponse(
       ? { behavior: "allow", ...actionId }
       : { behavior: "deny", ...actionId };
   try {
-    await routeSitePromptResponse(deps, agentId, requestId, response, safe);
+    const owner = responder.owner === true;
+    if (!owner && response.selectedActionId === "approve" && response.behavior === "allow") {
+      return { behavior: "deny", message: "Only the owner of this computer can allow this." };
+    }
+    await routeSitePromptResponse(deps, agentId, requestId, response, safe, owner);
   } catch {
     // A thrown message could quote a client field or a storage value and would otherwise reach
     // the session logger and activity log. Settle the prompt without exposing anything.

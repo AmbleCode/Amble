@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { PasswordManagers } from "./source.js";
 import { PasswordManagerService, type Exec } from "./service.js";
 
+const yes = async () => true;
 const homes: string[] = [];
 afterEach(() => {
   for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
@@ -40,10 +41,12 @@ describe("PasswordManagers", () => {
     ]);
     const seen: unknown[] = [];
     expect(
-      await managers.fillFor("https://acme.test", async (c) => (seen.push(c), true)),
+      await managers.fillFor("https://acme.test", async (c) => (seen.push(c), true), yes),
     ).toBeNull();
     await managers.unlock("bitwarden", "master");
-    expect(await managers.fillFor("https://acme.test", async (c) => (seen.push(c), true))).toEqual({
+    expect(
+      await managers.fillFor("https://acme.test", async (c) => (seen.push(c), true), yes),
+    ).toEqual({
       manager: "bitwarden",
       filled: true,
     });
@@ -64,6 +67,6 @@ describe("PasswordManagers", () => {
     await expect(restarted.unlock("bitwarden", "master")).rejects.toMatchObject({
       code: "PASSWORD_MANAGER_NOT_DETECTED",
     });
-    expect(await restarted.fillFor("https://acme.test", async () => true)).toBeNull();
+    expect(await restarted.fillFor("https://acme.test", async () => true, yes)).toBeNull();
   });
 });

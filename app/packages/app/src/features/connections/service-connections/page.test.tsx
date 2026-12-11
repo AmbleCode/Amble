@@ -58,6 +58,7 @@ vi.mock("@/features/connections/connectors/use-agent-apps", () => ({
     refresh: vi.fn(),
   }),
 }));
+vi.mock("./api-keys", () => ({ ApiKeys: () => null }));
 vi.mock("./password-managers", () => ({ PasswordManagers: () => null }));
 vi.mock("./saved-sign-ins", () => ({ SavedSignIns: () => null }));
 vi.mock("react-i18next", () => ({

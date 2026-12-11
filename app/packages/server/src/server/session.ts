@@ -445,6 +445,10 @@ import {
   type PasswordManagersSessionContext,
 } from "../features/browser-access/password-managers/index.js";
 import {
+  handleApiKeysRequest,
+  type ApiKeysSessionContext,
+} from "../features/connections/api-keys/index.js";
+import {
   handleTaskBudgetRequest,
   type TaskBudgetSessionContext,
 } from "../features/agent-session/task-budgets/index.js";
@@ -7525,6 +7529,12 @@ export class Session {
     admin: () => this.agentManager.getPasswordManagersAdmin(),
     emit: (message) => this.emit(message),
   };
+
+  private readonly apiKeysContext: ApiKeysSessionContext = {
+    allowsOwner: () => this.allowsOwnerAccountTransfer(),
+    admin: () => this.agentManager.getApiKeysAdmin(),
+    emit: (message) => this.emit(message),
+  };
   private readonly siteLoginsContext: SiteLoginsSessionContext = {
     allowsOwner: () => this.allowsOwnerAccountTransfer(),
     agentManager: () => this.agentManager,
@@ -7541,6 +7551,8 @@ export class Session {
         return handleNativeReviewRequest(this.nativeReviewContext, msg);
       case "password_managers.manage.request":
         return handlePasswordManagersRequest(this.passwordManagersContext, msg);
+      case "api_keys.manage.request":
+        return handleApiKeysRequest(this.apiKeysContext, msg);
       case "site_logins.list.request":
       case "site_logins.forget.request":
         return handleSiteLoginsRequest(this.siteLoginsContext, msg);

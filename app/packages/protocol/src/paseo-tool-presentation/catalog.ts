@@ -242,6 +242,8 @@ export const PASEO_TOOL_CATALOG = {
     context: workspaceContext(),
     detail: { inputOrder: WORKSPACE_FIELDS, outputFields: ["workspaceId", "projectId"] },
   },
+  list_api_keys: { label: "List API keys", completedLabel: "Listed API keys" },
+  call_api: { label: "Call an API", completedLabel: "Called an API", context: field("key") },
   list_hosts: { label: "List hosts", completedLabel: "Listed hosts" },
   list_workspaces: { label: "List workspaces", completedLabel: "Listed workspaces" },
   rename_workspace: {
