@@ -35,6 +35,9 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }));
 vi.mock("@/styles/settings", () => ({ settingsStyles: {} }));
+vi.mock("@/components/settings/headings/settings-section", () => ({
+  SettingsBlock: Passthrough,
+}));
 vi.mock("@/features/host-presence/host-wake", async () => ({
   HostWakeCard: (await import("@/features/host-presence/host-wake/wake-card")).HostWakeCard,
 }));

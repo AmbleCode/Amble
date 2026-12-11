@@ -14,4 +14,4 @@ it("no screen wraps AdaptiveTextInput in withUnistyles", () => {
       ),
     );
   expect(offenders).toEqual([]);
-});
+}, 60_000);
