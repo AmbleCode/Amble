@@ -151,7 +151,9 @@ function hasInstalledBundledSkill(
   disks: readonly TargetSkills[],
   available: readonly string[],
 ): boolean {
-  return disks.some((disk) => available.some((name) => disk.has(name)));
+  return disks.some((disk) =>
+    [...disk.keys()].some((name) => available.includes(currentSkillName(name))),
+  );
 }
 
 function installedSkillNames(disks: readonly TargetSkills[], names: readonly string[]): string[] {
