@@ -42,9 +42,6 @@ import { useShownModelsEditor, type ShownModelsEditor } from "./use-shown-models
 
 const ThemedTrash = withUnistyles(Trash2);
 const destructiveColorMapping = (theme: Theme) => ({ color: theme.colors.destructive });
-const ThemedTextInput = withUnistyles(AdaptiveTextInput, (theme: Theme) => ({
-  placeholderTextColor: theme.colors.foregroundMuted,
-}));
 
 function rankModels<T>(items: T[], query: string, fields: (item: T) => string[]): T[] {
   if (!query) return items;
@@ -548,7 +545,7 @@ function AddCustomModelSheet({
     >
       <View style={styles.formGroup}>
         <Text style={styles.formLabel}>{t("settings.providers.models.modelId")}</Text>
-        <ThemedTextInput
+        <AdaptiveTextInput
           initialValue={input}
           resetKey={`add-custom-${visible}`}
           onChangeText={setInput}

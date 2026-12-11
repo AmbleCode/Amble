@@ -25,7 +25,7 @@ import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { AgentProfilesPage, type AgentProfilesBeforeLeaveGuard } from "@/agent-profiles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { PageLayout } from "@/components/page-layout";
-import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { SettingsTextAreaCard } from "@/components/settings-textarea";
 import { AgentSkillsSection } from "@/agent-skills";
 import { Alert as InlineAlert } from "@/components/ui/alert";
@@ -387,8 +387,9 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
 
   return (
     <View>
-      <AgentSoftwareSection serverId={serverId} />
-      {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
+      <AgentSoftwareSection serverId={serverId}>
+        {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
+      </AgentSoftwareSection>
     </View>
   );
 }
@@ -491,7 +492,11 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
 
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 
-      {!isLocalDaemon ? <UpdateDaemonCard key={host.serverId} host={host} /> : null}
+      {!isLocalDaemon ? (
+        <SettingsBlock>
+          <UpdateDaemonCard key={host.serverId} host={host} />
+        </SettingsBlock>
+      ) : null}
 
       <HostAgentRuntimeSection serverId={serverId} />
 
@@ -940,21 +945,17 @@ function AgentProfilesLinkRow({ serverId }: { serverId: string }) {
   );
 
   return (
-    <View style={settingsStyles.card}>
-      <Pressable
-        style={settingsStyles.row}
-        onPress={handleOpen}
-        accessibilityRole="button"
-        testID="host-page-agent-profiles-row"
-      >
-        <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>
-            {t("settings.host.agentProfiles.sectionTitle")}
-          </Text>
-        </View>
-        <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
-      </Pressable>
-    </View>
+    <Pressable
+      style={settingsStyles.row}
+      onPress={handleOpen}
+      accessibilityRole="button"
+      testID="host-page-agent-profiles-row"
+    >
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("settings.host.agentProfiles.sectionTitle")}</Text>
+      </View>
+      <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
+    </Pressable>
   );
 }
 
@@ -1334,13 +1335,15 @@ function TerminalProfilesSection({ serverId }: { serverId: string }) {
 
   if (!isConnected) {
     return (
-      <View style={settingsStyles.card} testID="terminal-profiles-unavailable">
-        <View style={terminalProfileStyles.emptyCard}>
-          <Text style={terminalProfileStyles.emptyText}>
-            {t("settings.host.terminalProfiles.unavailable")}
-          </Text>
+      <SettingsBlock>
+        <View style={settingsStyles.card} testID="terminal-profiles-unavailable">
+          <View style={terminalProfileStyles.emptyCard}>
+            <Text style={terminalProfileStyles.emptyText}>
+              {t("settings.host.terminalProfiles.unavailable")}
+            </Text>
+          </View>
         </View>
-      </View>
+      </SettingsBlock>
     );
   }
 

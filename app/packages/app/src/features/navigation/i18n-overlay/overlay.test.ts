@@ -70,17 +70,18 @@ import { mergeResources } from "./merge";
 // from #114 was reverted in every base locale, so fr and the others keep their earlier pins.
 // Re-pinned 2026-12-10 for the removed "Choose app" step of conversation import (owner request):
 // only that step's strings changed.
+// Re-pinned for the Quick Access bar strings (2026-12-10).
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a7a96d8ca442e86c56284e20f81b897e99215aff043ddcccf5cfb31a542b65cb",
-  en: "5b7b0f840139e0ce567066350cb95cd8d8d84aceacff986eb6d239bf96536aa6",
-  es: "7271911fbce69346690267683b2c2aeba7874d4b459519f1b18b53f284f95f7c",
-  fr: "260707039936223ae90c29f15f1340c1086c0cdc565444a7318cd0e3be41e21f",
-  ja: "3050025e3628f3b0b4c7372d4f15411d4169459922009e791da1944e62fd5522",
-  ko: "9b33df85030ec76f9ed7748c32f263784e018788301393fd788f6d19056e236f",
-  "pt-BR": "b4da845f82be3d8ea80e1798076550576a59978556990795c77db347975ba510",
-  ru: "064a064db62006d126d4ef3384e5b59b4fc88906d08e833db89f32c6a8f0cbe5",
-  "zh-CN": "5c816c2c9d5153df30b79026b9d041d4fae3837df2f635e2849aef9c38ebf1e1",
-  uk: "3b06355ab18203f4cac6591ea5ae6d2ad52251ffde6903579319f6735d7a638b",
+  ar: "2d842cb162628d5be5577d90a7daf7220b61db07aab7164e3d13fd53db1c535b",
+  en: "52aa7b5a28cfd2646c4db431fe84ab50439da72a63f84be2bcd717349d1977cc",
+  es: "676d188e9a1de4c07b5a3e653f3adf2cf0076b929acd48f9fb59873d6dbcd784",
+  fr: "e6b1f54630fcbcb62b068ed84f1f37ce3af6693c295531b11e509ff4cedfc98f",
+  ja: "14afce75807174f20b1490915d1f01e718fd601b46bfc449c63782928620cc63",
+  ko: "40d3b87c5e14ebd5e85b924dab884fafa5a69b7143275e286a7ff9aa9bffa18b",
+  "pt-BR": "0b272dfaf7d9a268cf924158f79448fc9f5d0961530f95b14609670b9f00fc4a",
+  ru: "0882064c45e75f56d365c198e5115a8e605e7044f8149f2e539459939d013c8e",
+  "zh-CN": "81d1e0a62e1d6e2d6717b0a9a6f5edae8eb637d55f3a17ccb78ec2deb92aaca3",
+  uk: "005ff4a767b9b6940729f751ba89bc7f7d78820bc44133088d5e69542d77a844",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

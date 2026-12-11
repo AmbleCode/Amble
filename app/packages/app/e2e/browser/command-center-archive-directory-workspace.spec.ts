@@ -50,7 +50,9 @@ test.describe("Command center archive for a non-Git workspace", () => {
       await openWorkspaceFromCommandCenter(page, seeded, title);
 
       await page.getByTestId("menu-button").click();
-      await expect(page.getByTestId("sidebar-search")).toBeHidden({ timeout: 10_000 });
+      await expect(page.getByTestId("sidebar-global-new-workspace")).toBeHidden({
+        timeout: 10_000,
+      });
 
       const modifier = process.platform === "darwin" ? "Meta" : "Control";
       await page.keyboard.press(`${modifier}+k`);

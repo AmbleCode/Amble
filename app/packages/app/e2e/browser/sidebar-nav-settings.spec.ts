@@ -36,6 +36,7 @@ import {
   openSidebarNavSettings,
   seedSidebarFooterPreferences,
   seedSidebarNavPreferences,
+  type SidebarNavKey,
   setFooterItemVisible,
   setSidebarNavItemVisible,
 } from "../support/helpers/sidebar-nav-settings";
@@ -57,14 +58,38 @@ async function showDeveloperToast(page: Page): Promise<void> {
 
 const HIDDEN_ROWS_OFF = FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: false }));
 
+const PHONE = { width: 390, height: 844 };
+
+/**
+ * Header rows are drawn by the phone sidebar; a wide window keeps those destinations in the Quick
+ * Access Bar and account menu. Settings are changed wide, and the rows are read on a phone.
+ */
+async function expectPhoneRows(
+  page: Page,
+  rows: SidebarNavKey[],
+  { hidden, separator }: { hidden?: SidebarNavKey; separator?: boolean } = {},
+): Promise<void> {
+  const wide = page.viewportSize()!;
+  await page.setViewportSize(PHONE);
+  await openCompactSidebar(page);
+  if (hidden) await expectSidebarItemHidden(page, hidden);
+  await expectSidebarOrder(page, rows);
+  if (separator) {
+    await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(1);
+  }
+  await page.setViewportSize(wide);
+}
+
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await gotoAppShell(page);
+  await openCompactSidebar(page);
   await showDeveloperToast(page);
   await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
   await expect(page.locator("#error-toast")).toBeHidden();
 });
 
-test("the footer keeps its fixed controls, Settings first and Help last", async ({ page }) => {
+test("the footer and the Quick Access Bar keep their fixed controls", async ({ page }) => {
   test.setTimeout(120_000);
   await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
   await seedSidebarFooterPreferences(page, [
@@ -120,8 +145,7 @@ test.describe("Sidebar items in Appearance settings", () => {
     await gotoAppShell(page);
 
     await test.step("the sidebar starts in the default order", async () => {
-      await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
-      await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(1);
+      await expectPhoneRows(page, FRESH_INSTALL_ROWS, { separator: true });
     });
 
     await test.step("the Sidebar section lists every item in the same order", async () => {
@@ -167,7 +191,7 @@ test.describe("Sidebar items in Appearance settings", () => {
       ]);
 
       await leaveSettings(page);
-      await expectSidebarOrder(page, ["search", "schedules", "new-workspace", "library", "dots"]);
+      await expectPhoneRows(page, ["search", "schedules", "new-workspace", "library", "dots"]);
     });
 
     await test.step("turning Schedules off removes it from the sidebar", async () => {
@@ -183,14 +207,16 @@ test.describe("Sidebar items in Appearance settings", () => {
       ]);
 
       await leaveSettings(page);
-      await expectSidebarItemHidden(page, "schedules");
-      await expectSidebarOrder(page, ["search", "new-workspace", "library", "dots"]);
+      await expectPhoneRows(page, ["search", "new-workspace", "library", "dots"], {
+        hidden: "schedules",
+      });
     });
 
     await test.step("the sidebar keeps that shape across a reload", async () => {
       await page.reload();
-      await expectSidebarItemHidden(page, "schedules");
-      await expectSidebarOrder(page, ["search", "new-workspace", "library", "dots"]);
+      await expectPhoneRows(page, ["search", "new-workspace", "library", "dots"], {
+        hidden: "schedules",
+      });
     });
   });
 
@@ -202,14 +228,19 @@ test.describe("Sidebar items in Appearance settings", () => {
         visible: false,
       })),
     );
+    await page.setViewportSize(PHONE);
     await gotoAppShell(page);
+    await openCompactSidebar(page);
 
     // The sidebar itself still renders; only its top-level nav items are gone.
     await expect(page.locator('[data-testid="sidebar-settings"]:visible')).toBeVisible({
       timeout: 30_000,
     });
     await expectSidebarOrder(page, []);
-    // Nothing is left above the Workspaces section: no drag strip, no empty divider.
+
+    // Wide: nothing is left above the project list: no drag strip, no empty divider.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
     await expect(page.locator('[data-testid="sidebar-nav-drag-strip"]:visible')).toHaveCount(0);
     await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(0);
   });
@@ -283,6 +314,8 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
 });
 
 test("a fresh install shows the short sidebar", async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await gotoAppShell(page);
+  await openCompactSidebar(page);
   await expectSidebarOrder(page, FRESH_INSTALL_ROWS);
 });

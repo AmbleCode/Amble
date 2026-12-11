@@ -280,7 +280,7 @@ test.describe("Compact sidebar inspection", () => {
 
   async function openSidebar(page: import("@playwright/test").Page) {
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
-    await expect(page.getByTestId("sidebar-search")).toBeVisible();
+    await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
   }
 
   async function expectSidebarPreserved(page: import("@playwright/test").Page) {
@@ -288,7 +288,7 @@ test.describe("Compact sidebar inspection", () => {
       "aria-expanded",
       "true",
     );
-    await expect(page.getByTestId("sidebar-search")).toBeVisible();
+    await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
   }
 
   test("canceling Search retains the compact sidebar", async ({ page }) => {

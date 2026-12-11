@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { openSidebarHelp } from "./quick-access";
 
 const CHANGELOG_SOURCE_URL =
   "https://api.github.com/repos/AmbleCode/amble-releases/releases?per_page=30";
@@ -36,7 +37,7 @@ export async function serveChangelog(
 }
 
 export async function openWhatsNew(page: Page): Promise<Locator> {
-  await page.getByTestId("sidebar-help").click();
+  await openSidebarHelp(page);
   await expect(page.getByTestId("sidebar-help-menu")).toBeVisible();
   await page.getByTestId("sidebar-help-changelog").click();
 

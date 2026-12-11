@@ -4,6 +4,7 @@ import { test, expect } from "../support/fixtures";
 import { openSettingsSection } from "../support/helpers/settings";
 import { getServerId } from "../support/helpers/server-id";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test("dirty checkout retains matching Full and Simplified toolbar actions", async ({
   page,
@@ -76,7 +77,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await openSidebarSettings(page);
   await openSettingsSection(page, "appearance");
   await page.getByTestId("experience-guided").click();
   const back = page.getByRole("button", { name: "Back to workspace" });
@@ -153,7 +154,7 @@ test("projects without an app keep setup in More in Developer and Guided", async
     await page.setViewportSize({ width: 1280, height: 800 });
 
     if (mode === "developer") {
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await openSidebarSettings(page);
       await openSettingsSection(page, "appearance");
       await page.getByTestId("experience-guided").click();
       await page.getByRole("button", { name: "Back to workspace" }).click();

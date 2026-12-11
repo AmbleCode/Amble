@@ -474,7 +474,7 @@ test.describe("Compact Add project context", () => {
       "aria-expanded",
       "true",
     );
-    await expect(page.getByTestId("sidebar-search")).toBeVisible();
+    await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
   });
   test("successful Add project reveals the new workspace page", async ({
     page,

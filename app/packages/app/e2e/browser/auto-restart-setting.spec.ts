@@ -17,7 +17,9 @@ const COMPACT = { width: 390, height: 844 } as const;
  * before the page is judged, rather than leaving a cold start to look like a missing control.
  */
 async function waitForComputerOnline(page: Page): Promise<void> {
-  const online = page.getByTestId("sidebar-hosts-trigger").getByText("Connected", { exact: true });
+  const online = page.locator(
+    '[data-testid="sidebar-host-connection-status"][aria-label="Connected"]',
+  );
   for (let attempt = 0; attempt < 10; attempt += 1) {
     if (
       await online

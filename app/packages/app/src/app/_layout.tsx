@@ -119,6 +119,8 @@ import {
   resolveSidebarActivity,
   resolveLeftSidebarPresentation,
 } from "@/components/desktop-sidebar-layout";
+import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
+import { QuickAccessBar } from "@/components/quick-access/quick-access-bar";
 import { isNative, isWeb } from "@/constants/platform";
 import { HorizontalScrollProvider } from "@/contexts/horizontal-scroll-context";
 import { SessionProvider } from "@/contexts/session-context";
@@ -444,6 +446,26 @@ interface AppContainerProps {
 
 const WINDOW_SIDEBAR_TOGGLE_HORIZONTAL_PADDING = 12;
 
+/** The Quick Access Bar on the far left of wide layouts. */
+function QuickAccessRegion({
+  compact,
+  chromeEnabled,
+  focusMode,
+}: {
+  compact: boolean;
+  chromeEnabled: boolean;
+  focusMode: boolean;
+}) {
+  if (compact || !chromeEnabled || focusMode) return null;
+  return (
+    <WindowChromeRegion corners="top-left">
+      <AppearanceStyleBoundary>
+        <QuickAccessBar />
+      </AppearanceStyleBoundary>
+    </WindowChromeRegion>
+  );
+}
+
 function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppContainerProps) {
   const keyboardActionDispatcher = useKeyboardActionDispatcher();
   const daemons = useHosts();
@@ -531,7 +553,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
     canShare: canDesktopAppSidebarShare({
       contentMinimumWidth: appContentMinimumWidth,
       requestedSidebarWidth: sidebarWidth,
-      viewportWidth,
+      viewportWidth: viewportWidth - QUICK_ACCESS_BAR_WIDTH,
     }),
   });
   const { presentation: sidebarPresentation, visible: sidebarVisible } =
@@ -569,6 +591,11 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   const workspaceChrome = (
     <WindowLayoutSurface compact={isCompactLayout} style={rowStyle}>
       <WorkspaceLayoutModePublisher />
+      <QuickAccessRegion
+        compact={isCompactLayout}
+        chromeEnabled={chromeEnabled}
+        focusMode={isWorkspaceFocusModeEnabled}
+      />
       {!isCompactLayout ? (
         <WindowChromeRegion corners={appChromeLayout.sidebarCorners}>
           {themedSidebarChrome}

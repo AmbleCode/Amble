@@ -4,6 +4,7 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { clickSettingsBackToWorkspace, openSettingsSection } from "../support/helpers/settings";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test("keeps the selected workspace visible when switching themes", async ({ page }, testInfo) => {
   const workspace = await seedWorkspace({
@@ -103,7 +104,7 @@ test("applies the content font size to an already-open chat", async ({ page }) =
     const timeOrigin = await page.evaluate(() => performance.timeOrigin);
 
     await test.step("Increase Content font size and return to the same chat", async () => {
-      await page.getByTestId("sidebar-settings").filter({ visible: true }).first().click();
+      await openSidebarSettings(page);
       await openSettingsSection(page, "appearance");
       const size = page.getByRole("textbox", { name: "Content font size", exact: true });
       await size.fill("21");

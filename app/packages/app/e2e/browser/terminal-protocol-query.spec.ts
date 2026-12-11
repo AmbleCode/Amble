@@ -9,6 +9,7 @@ import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
 import { clickSettingsBackToWorkspace, openSettingsSection } from "../support/helpers/settings";
 import { TerminalE2EHarness } from "../support/helpers/terminal-dsl";
 import { getTerminalBufferText, waitForTerminalContent } from "../support/helpers/terminal-perf";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 const OSC11_CAPTURE_SCRIPT = `
 let captured = Buffer.alloc(0);
@@ -110,7 +111,7 @@ async function selectAppThemeInApp(
   page: Page,
   label: TerminalPaletteScenario["label"],
 ): Promise<void> {
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await openSidebarSettings(page);
   await expect(page.getByTestId("settings-sidebar")).toBeVisible();
   await openSettingsSection(page, "appearance");
 

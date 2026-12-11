@@ -13,6 +13,7 @@ import { addProjectFlow, addProjectFlowInput, expectAddProjectTab } from "./add-
 import { connectDaemonClient } from "./daemon-client-loader";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
 import { startIsolatedHostDaemon, type IsolatedHostDaemonOptions } from "./isolated-host-daemon";
+import { openSidebarSettings } from "./quick-access";
 
 /** Points a fresh browser profile at one host, with no first-run record and no app settings. */
 export async function openAppAsNewUser(
@@ -61,7 +62,7 @@ export async function recordFirstLaunch(page: Page): Promise<void> {
       }
       if (
         document.querySelector(
-          '[data-testid="open-project-submit"], [data-testid="sidebar-settings"]',
+          '[data-testid="open-project-submit"], [data-testid="sidebar-account-menu"]',
         )
       ) {
         record.appBeforeSetup = true;
@@ -134,7 +135,7 @@ export async function addProjectFromSetup(page: Page, projectPath: string): Prom
 }
 
 export async function showSetupAgainFromSettings(page: Page): Promise<void> {
-  await page.locator('[data-testid="sidebar-settings"]:visible').first().click();
+  await openSidebarSettings(page);
   await page.getByRole("button", { name: "Show", exact: true }).click();
 }
 

@@ -23,6 +23,7 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
+import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
@@ -40,6 +41,7 @@ export const zhCNDelta = {
   botsHeadings: botsHeadingsResources["zh-CN"],
   replySpeed: replySpeedResources["zh-CN"],
   connectionUsage: connectionUsageResources["zh-CN"],
+  quickAccess: quickAccessResources["zh-CN"],
   cloudUsage: cloudUsageResources["zh-CN"],
   modelCatalogue: modelCatalogueResources["zh-CN"],
   reactions: messageReactionsResources["zh-CN"],
