@@ -14,6 +14,7 @@ import { connectSeedClient, type SeedDaemonClient } from "./helpers/seed-client"
 import { createWithWorkspace, type WithWorkspace } from "./helpers/with-workspace";
 import type { GenuineHostEnrollment } from "./helpers/pair-device";
 import { seedSidebarRows } from "./helpers/sidebar-rows";
+import { readSidebarSync, restoreSidebarSync } from "./helpers/sidebar-sync-restore";
 import type { BuiltinSidebarNavId } from "@/sidebar-nav/model";
 
 const EXTRA_HOSTS_KEY = "@paseo:e2e-extra-hosts";
@@ -49,7 +50,7 @@ async function readBotsDocument(client: SeedDaemonClient) {
 }
 
 const daemonTest = metroTest.extend<
-  { projectOwnership: void; botsDocumentOwnership: void },
+  { projectOwnership: void; botsDocumentOwnership: void; sidebarSyncOwnership: void },
   {
     e2eDaemonConfig: Record<string, unknown> | undefined;
     e2eDaemonEnvironment: Record<string, string>;
@@ -125,6 +126,16 @@ const daemonTest = metroTest.extend<
         if (testInfo.status === testInfo.expectedStatus) throw new Error(message);
         await testInfo.attach("project-leaks", { body: message, contentType: "text/plain" });
       }
+    },
+    { auto: true },
+  ],
+  // Sidebar choices are shared through the computer too: one test's grouping or sort must not be
+  // how the next one opens.
+  sidebarSyncOwnership: [
+    async ({ e2eWorkerClient }, provide) => {
+      const before = await readSidebarSync(e2eWorkerClient);
+      await provide();
+      if (before) await restoreSidebarSync(e2eWorkerClient, before);
     },
     { auto: true },
   ],

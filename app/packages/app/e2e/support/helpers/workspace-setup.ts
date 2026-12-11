@@ -79,13 +79,9 @@ export async function seedProjectForWorkspaceSetup(
 }
 
 export function projectNameFromPath(repoPath: string): string {
-  // Windows temp paths use backslashes; the sidebar shows only the last segment either way.
-  return (
-    repoPath
-      .replace(/[\\/]+$/, "")
-      .split(/[\\/]/)
-      .findLast(Boolean) ?? repoPath
-  );
+  // The path uses the host's separator, and the sidebar shows only the last segment.
+  const segments = repoPath.split(/[\\/]/).filter(Boolean);
+  return segments.at(-1) ?? repoPath;
 }
 
 export async function openHomeWithProject(page: Page, repoPath: string): Promise<void> {

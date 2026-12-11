@@ -52,6 +52,7 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 0d0a8f3bd7a265d0209763c6c1168e92ce89c54186e0874230be337ce1c01158  app/packages/app/e2e/browser/acp-permission-choices.real.spec.ts
 ae79eb832637dbb92d77012eac45813b7b94179d3b06f2c45ed51de6a239c760  app/packages/app/e2e/browser/acp-provider-catalog.spec.ts
 bbdddc13a20517363d3e0a0662b183749140cb4fc84ede8f9d0d7aee3bc0eea0  app/packages/app/e2e/browser/add-changed-file-to-chat.spec.ts
+d8ce322df4a78a7eb62025f19f752d390c801de8937743444324032439922661  app/packages/app/e2e/browser/add-project-flow.spec.ts
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
 bafa47ff14f20d18f2e34269eb7abb17e6d0d32d6dfff501e44988a6c3232b99  app/packages/app/e2e/browser/agent-consecutive-turns.spec.ts
 6525d19f4cbb76957adc4c225bb107fa5023114ca73a57695fe4674d28413593  app/packages/app/e2e/browser/agent-message-rewind.spec.ts
@@ -59,7 +60,7 @@ bafa47ff14f20d18f2e34269eb7abb17e6d0d32d6dfff501e44988a6c3232b99  app/packages/a
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
 6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
-4e35e1abebd70b0e0be77a283550dc129c36c3f029ede078c5a3cf6c137a6024  app/packages/app/e2e/browser/agent-stream-ui.spec.ts
+5fbcd423bc0ba1c090b2b6e45b99c5de29c2afe5175bb787cbb403117dfcee8d  app/packages/app/e2e/browser/agent-stream-ui.spec.ts
 b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/app/e2e/browser/agent-tab-image-stability.spec.ts
 99d32fa8ddc039fd865046e96f70f8f368a1dca3f128fbec23913acb9e824b05  app/packages/app/e2e/browser/agent-timeline-pagination.spec.ts
 2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
@@ -68,6 +69,7 @@ b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/a
 7bd8f7c47c5c577619fcb2eb93951c39093ce3ab5e5271476031e5a3ad3ec68c  app/packages/app/e2e/browser/agent-turn-end.spec.ts
 5120e6ffd2a0a3a10dc26c6b56fed610cb68a9f4ab5ea26bd4cdd4fd52b0657c  app/packages/app/e2e/browser/agent-update-cost.spec.ts
 7fb4f14129b3cd8d6c92d9995120154cc41c9319805618a580aa543c20f08b86  app/packages/app/e2e/browser/appearance-font-family.spec.ts
+e2fff53d2bbd38c4881c979ffd60b2e7749d6205e454e3397d3b34dab500da0c  app/packages/app/e2e/browser/appearance-theme-picker.spec.ts
 87b3a3f1163b9ab158ea6179c499144377d89a470d958a14e3fd4a3ce2c259a6  app/packages/app/e2e/browser/archive-finished-subagents.spec.ts
 de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
 0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
@@ -82,10 +84,14 @@ c713d09019240cab2dce79d81baa7639fbaad311ac8c0737f688161ccbf90806  app/packages/a
 ed69651d135699b59eb7a70dba3b364ac386fc3e1d806282ed25445433bdfbbb  app/packages/app/e2e/browser/codex-plan-approval.spec.ts
 e5688c010eb507c10f6e274b17aeb1a0bea8a7d0699ebec167bdca86e6ae0115  app/packages/app/e2e/browser/codex-speed.spec.ts
 f7dd6ba60c758639e2eb7caae7aade5d069f856c72dcc54868d13bf3b32d093b  app/packages/app/e2e/browser/command-center-agent-controls.spec.ts
+50cf4c5888533022fe690e1f0830bb3be81d0bca1fd9d633c32185e937c214a6  app/packages/app/e2e/browser/command-center-archive-directory-workspace.spec.ts
+12facb6497b08e6a108bec306c08c595ccf0e5fec585d9012497a284dedceee7  app/packages/app/e2e/browser/command-center-file-search.spec.ts
 991bea2dfb9e661cce0046e72da4428e3f2352b4c1fed0afe217f33b329a07ee  app/packages/app/e2e/browser/command-center-grouping.spec.ts
 def54da610aeeef41670761ff2a150b3b913868da1a15e683575ca8c9b8e4c3d  app/packages/app/e2e/browser/command-center-scroll.spec.ts
 1f215467bb480f2f3ca627c360a1074026ada72b4d048b0051ffa0d219afe6ff  app/packages/app/e2e/browser/command-center-workspace-actions.spec.ts
-cd402de624e8b924c2309562b8392a973c18d7276f9ad6dcb8a3c1b8dfb357ee  app/packages/app/e2e/browser/commit-diff-panel.spec.ts
+ee6be0fb2ea750985cb77c04348bd94eca9952e327bd0b913a9eed504d577f55  app/packages/app/e2e/browser/command-center-workspace-management.spec.ts
+c5e9c6393095612330933b68b108a81df6c31502a5db2cfd7db78c4218b6c1e5  app/packages/app/e2e/browser/command-center-workspaces.spec.ts
+7f79cfcb9eae22bd7b00a4437792ec5759cd4a7c4eeabff33934f0b6740327e7  app/packages/app/e2e/browser/commit-diff-panel.spec.ts
 7a8e3292050676e8d619089418f08c06424c4b053064cd8bac48dec7fb608fc2  app/packages/app/e2e/browser/compact-git-actions-menu.spec.ts
 83f8748b7979b244eaa47904ba2a09e5421fa082b21d6a4e4991eae9062c19bf  app/packages/app/e2e/browser/compact-workspace-header.spec.ts
 ed7ad81e7ee846377eefb36531425c500c6e1f9c135beaa9e49431298fc0bbda  app/packages/app/e2e/browser/compact-workspace-sheet.spec.ts
@@ -112,7 +118,7 @@ af0fc6012bb58e0f76b744b09d5612f4c62099e1be6d810756dbfd9a225c6a66  app/packages/a
 c7bee506160d83468283558eee6c6c57b2f98a401efda94acd860da6bb687501  app/packages/app/e2e/browser/explorer-sidebar.spec.ts
 edb9037ff2bb3ce50a99f32b81cd341f54e3b0c093967410d785742ba3fd86ba  app/packages/app/e2e/browser/file-change-conflicts.spec.ts
 330f87a038b3ddcd75f92680f0d0d864305a4cdb7ebac2d9cff4763417ae1760  app/packages/app/e2e/browser/file-editing.spec.ts
-fd389acee3497850038ce01dd06ce8a7894fd83f4075d185f3cc022f56bf2e3f  app/packages/app/e2e/browser/file-explorer-collapse.spec.ts
+c46de7795b055de4c6ebb7959349f3ed46521d5921e3ab448bb5d6108314fe14  app/packages/app/e2e/browser/file-explorer-collapse.spec.ts
 b9548c3cbf45f4c1259e6df0f8813b0211ef3fc289b9ed80c14bed1025c76d5d  app/packages/app/e2e/browser/file-explorer-context-actions.spec.ts
 c3aca6f05ff4844e58ee3d5a95851507481f2a719ff03c6dd56cee5c56e45ba9  app/packages/app/e2e/browser/file-explorer-filter.spec.ts
 eb43bea58646fc5acc75cadaff82ccab8557e5d8324450535f857aac24bbe17a  app/packages/app/e2e/browser/file-link-context-menu.spec.ts
@@ -122,8 +128,10 @@ b64325ce704ae02cbe1b07712ceb14d1402184c65f93750a1ea1f5953373a912  app/packages/a
 b2f68d222d03282b4e8f5f58de5344bdcc77e7f261832de3997e2344053469ca  app/packages/app/e2e/browser/fork-workspace-setup-gate.spec.ts
 e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/app/e2e/browser/hoplite-model-discovery.real.spec.ts
 2b589225c4e59d70ca55aed5289904f73e093c2768ebaa3e185dbf96306709df  app/packages/app/e2e/browser/host-confirmation.spec.ts
+201363782c03d9805e76ef66443d21a7d50b0dd94576b7a46c191f46aa1c9c69  app/packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
+c78db22a9be00c04a06b782f57cac4d10a7712d757452ff31658e915457b5faf  app/packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts
 51730274657cf4096f7caa294636bab75cdfbcd2421b8692b86b3c87109cb9fe  app/packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts
 13837ab2b4f0fa090e6f97daf8b4a554979de657bb855ac6fbc8afc93f9b4da4  app/packages/app/e2e/browser/markdown-relative-links.spec.ts
 332a80637f14c35be20a7600ae0182d037c5c986b8ee1f2d71709c751d553f92  app/packages/app/e2e/browser/mermaid-fullscreen.spec.ts
@@ -185,6 +193,7 @@ a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/a
 9783e293146b42be8dc6db8cb8a5339b08332c1385671eb49a5388b49f4d7655  app/packages/app/e2e/browser/sidebar-context-menu.spec.ts
 e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/app/e2e/browser/sidebar-host-filter-multi.spec.ts
 590719f8c3267109131444aae1776d1634124061beacfe8994f1ec626dd53a21  app/packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts
+98cba2872d0ce084a39b020671e945076ba6fa8f2ccf5592c914d28a809be861  app/packages/app/e2e/browser/sidebar-model-b.spec.ts
 fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/app/e2e/browser/sidebar-project-filter-scroll.spec.ts
 188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 341a00f269b1d9a8058ff3efd91fbbf8dd4e66d18ff1c58a866ca94cf565fcc2  app/packages/app/e2e/browser/sidebar-project-grouping.spec.ts
@@ -209,8 +218,10 @@ e2a93f454782dde7b29b19a67ca461ef5460382cfadf50ed368e89a40aefa6bc  app/packages/a
 049b31c837c0ae81e3220bba7169177b7aa194a357568cd36c989b3bf6905486  app/packages/app/e2e/browser/terminal-keystroke-stress.spec.ts
 ec0819b75079259a9436c5e6aeb837f24cd113eba08f40b0a7baa7543c456752  app/packages/app/e2e/browser/terminal-performance.spec.ts
 fadc3300ac5d66635dcd4c3370f7eeae23a2430bd69f751a49a39feee358484d  app/packages/app/e2e/browser/terminal-profile-icons.spec.ts
+6a6bca012a8a99c27388541440b21700249d669927a72fe08aede03cc3d2afd7  app/packages/app/e2e/browser/terminal-protocol-query.spec.ts
 249cf0afc6ce71bef1348aac42617b405c30222650158161d5f66db17778e797  app/packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts
 fcf8d425d3d142c4c986a0abdb3baa5f3a4a58ff7d9cc8675ddc373f3d717f5e  app/packages/app/e2e/browser/terminal-stuck-size.spec.ts
+2704f75c064ed02521a9f2699a424b194d138fb8a99aa21197cc781e63b63a9f  app/packages/app/e2e/browser/terminal-tab-close-after-rename.spec.ts
 eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/app/e2e/browser/terminal-tab-title-loading.spec.ts
 8a31276c7581a4f30192b3c70a5631feb7427c7cf2433e2ca91ed3359d8f5884  app/packages/app/e2e/browser/tool-call-overview-sheet.spec.ts
 69eb4b370273244b5603bc86b9a29de937cce910a9173027f9c8809bbe2baa71  app/packages/app/e2e/browser/tool-call-shimmer.spec.ts
@@ -225,11 +236,13 @@ ae246ff41bec8abdbc742e7c8bf9062a0d769578b3809585bb1f4501a99ea55b  app/packages/a
 351c6f42f182fa3b2495c7aef84d0b3d0685c4bdb673a4b9d15e59230eabb778  app/packages/app/e2e/browser/workspace-agent-title-handoff.spec.ts
 6cd3af9c940d6e43b0cab3caaad99e89d34d9d7e0e9071b436e33c1ec4b0cc8e  app/packages/app/e2e/browser/workspace-archive-cache.spec.ts
 d5e9f8ad84b8f8a095843189ee0add21a61258f6d13e8745a76f46daadac7ffd  app/packages/app/e2e/browser/workspace-archive-shortcut.spec.ts
+8e1050a55cf7e766ef591c81865977e8566b9ae63706b2fbdc687d2dbc249007  app/packages/app/e2e/browser/workspace-focus-mode.spec.ts
 3f7227a901c19a2062737f7fa00017dd1f8d6debbb172165b3ade02d0f4d4e45  app/packages/app/e2e/browser/workspace-labels.spec.ts
 a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/app/e2e/browser/workspace-lifecycle.spec.ts
 7eb18abdfbdf638a0a53bf7f6204f4596876852f81e192969af3dd6f9f962f57  app/packages/app/e2e/browser/workspace-model-regressions.spec.ts
 32f5bcb944f817d78facf6290a731b158a48c85e93ad6170ce2a26d12a9bb3e8  app/packages/app/e2e/browser/workspace-model-restart.spec.ts
 821e573f9af6b8dd61f05e58a8aaaf3480d14c088a4aa050186704c024488174  app/packages/app/e2e/browser/workspace-multiplicity.spec.ts
+3acb7eeea07ae2ca9e477b89b9ffe933563ec9e773ed9cfb6fc64276ee6a953d  app/packages/app/e2e/browser/workspace-navigation-regression.spec.ts
 9eb7401591e66c549b33e0438da4c460bd40861e0a6a735dcf453be508eb87c7  app/packages/app/e2e/browser/workspace-pane-remount.spec.ts
 a2d43fabcfa49a3b48a74fc1bc8ae02dd84a07ead4f96a3263ab086a65644e28  app/packages/app/e2e/browser/workspace-relative-navigation.spec.ts
 42a67415b10bf56c07e5093cc47dba502b984e3cc54236e71078af41453b3fe7  app/packages/app/e2e/browser/workspace-scripts-menu-resize.spec.ts
@@ -238,8 +251,8 @@ c5a41abd786bbcdb2b6b0da7c804a9ffb3935e2d12ba81302b55cdc0d0925b93  app/packages/a
 cd0776791a4539c2e1dbd789a7d8c78336775c53819e2090171f7735b8d12cde  app/packages/app/e2e/browser/workspace-split-header.spec.ts
 9ec2a20a9d21e40d8834634af5c464222832359d573b3671efe07f3291e53505  app/packages/app/e2e/browser/workspace-switcher.spec.ts
 8a2cd42b49ae80abdf6291a8e4f57a360cabd289f1fd6fc608ad619eae98e711  app/packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts
-8e1b711286909c35ee9ece6b90a86c46d4c2ad907fdd99413792736b78b01fcd  app/packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts
-f4e43580938d4138497830b8cd5755f249cfa027515dedd697022ee4060d0557  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
+8438fd0e69dd5a13a513c0c33dd6b3d6cdba201faee81d715f5eceb5538c03f4  app/packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts
+213d7817c0c8c265cdc06b97dbd4c6e4b6a437ead2fa159963160bf8d6e6495b  app/packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
 9b68b6d30f121d7cadc74788cfa682b475716bd58e9a8b3a1bbe1703030119f7  app/packages/app/e2e/browser/worktree-archive.spec.ts
 d2745da74209c35a92dad851ba7572988b9bcf6038c6a6b2000ce4aa81db3628  app/packages/app/e2e/browser/worktree-codex-restore.real.spec.ts
@@ -360,6 +373,7 @@ cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/a
 ad8f35b8a8820bacb692218ba0a689f7e484f3aa3ef1084f6b5601a09c9adbe4  app/packages/app/e2e/support/helpers/agent-skills.ts
 ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/app/e2e/support/helpers/agent-stream.ts
 32f04ce4ba8f7da22b31f59bcdba2334ed55b9fb03a2f54286cdc31596875e63  app/packages/app/e2e/support/helpers/agent-timeline-gate.ts
+f8e0a55161cd383b4b71331e6d7d159d599b2e07da6e807a6bf7b11c0d4acae7  app/packages/app/e2e/support/helpers/app.ts
 4a2be0b86d70311d3c3ac6ce74141def25e85b7b6cc399523400cf9ac04d0612  app/packages/app/e2e/support/helpers/assistant-fork.ts
 7aa1d4248ba254f30cf2de46df4550b42fe7b2df23d8308c3e29a6baee6078c2  app/packages/app/e2e/support/helpers/assistant-images.ts
 711c1423f3e2ba4f378f1236ef0d65b15fd622ed83f909201492c18766cfa4f3  app/packages/app/e2e/support/helpers/background-agents.ts
@@ -382,6 +396,7 @@ f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/a
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
 29d5a88efe987fda90d2db39ceee1ca9f46e4dc02f410a0cfdc950d5bd281c8e  app/packages/app/e2e/support/helpers/daemon-websocket-gate.ts
 7d40e53071076a41085d1ee08d1581a2a8fd0936bf72255550c2f4a72d5f32ab  app/packages/app/e2e/support/helpers/diagram.ts
+74cf9191e1365703e71b19153060a9431609689591172d8445301a0de8f74c8a  app/packages/app/e2e/support/helpers/directory-bootstrap-scenario.ts
 e89017295170bc912faa871bf15f1de04d88f8c24acfed7a8c70454d1a28febc  app/packages/app/e2e/support/helpers/directory-listing-gate.ts
 a8548046f46fb000749b7db3fadff94b9e97897bfa54ca2bdb72150f33c7c48a  app/packages/app/e2e/support/helpers/file-callouts.ts
 369ea8f64d917a2d177bab5025e91818af34858418714232ae68ba26f237ba89  app/packages/app/e2e/support/helpers/file-explorer.ts
@@ -404,6 +419,7 @@ ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/a
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
 fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts
 0c03f00eb8f4f0823abfee99ad332ec6b42c72e10ed5c57ecd77a03438dab767  app/packages/app/e2e/support/helpers/pr-pane.ts
+521ce8832e7288b3ed7457cef404844fa7303043ad7210b8f016f31ea27b7943  app/packages/app/e2e/support/helpers/project-grouping.ts
 539d27ad1d59a3d886376137894f67184d8de82453ec3f6c434610cf9766261b  app/packages/app/e2e/support/helpers/project-picker-fixture.ts
 55ebcb9895843b59b175c0bef750c0611302c8a8c10ece068916c94484f70dbc  app/packages/app/e2e/support/helpers/project-picker-ui.ts
 4e853deddc0c0cd913e82b8b4ef8c5d7d1f49e9ef384b8ac8db0c038751e4a9e  app/packages/app/e2e/support/helpers/project-view-key.ts
@@ -411,6 +427,7 @@ fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/a
 49b94e17f006ae130017086d89352837c51beecae30ebd63497111d4e19f2384  app/packages/app/e2e/support/helpers/questions.ts
 4d680350bb22dd183e04e40de60a39ac7b29cd82d6589af7eadd94cbc42cd250  app/packages/app/e2e/support/helpers/react-renders.ts
 9b9ede6949129b438a5070452e6f4644ef561394cb509780cbc03cf8233321b8  app/packages/app/e2e/support/helpers/regex.ts
+c10780d1cb82df1631fa41424fcc819c0f325c52071196844fa73ef4e3030bc7  app/packages/app/e2e/support/helpers/relay-deployment.ts
 cb7af0152bd895e787be49e7672c4db56bfc6137c6e1d28bbcaa1d69b1b03ac7  app/packages/app/e2e/support/helpers/rename.ts
 41a347e749931ea76df9c8d0f2e9b5da4b5210eeb27e88ee00fe4a1b1577b473  app/packages/app/e2e/support/helpers/rewind-flow.ts
 deb5a9e376f8eb10576c82c975ea91483b4aebc7edfb52209e2628b352ca6288  app/packages/app/e2e/support/helpers/route-assertions.ts
@@ -444,7 +461,7 @@ bd05c8bae929399add9e76899b1bfcd7ddc1816da9ce44890892c8cea0acf056  app/packages/a
 fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/app/e2e/support/helpers/workspace-layout.ts
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
-f1b2488a5e2848ac3e2f9c3eb78a6f71514e95193cc85b5e1bc76251684ac7bb  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
+0043407bbfd15cb2e9849f445baf5565baea0ad7ffd72347e7dd0444b754b1ff  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
 66eff1a13b116455a84eb26ec693671d0c407f2a75e61f077877baf8bd04dc67  app/packages/app/e2e/support/helpers/workspace-tabs.ts
 ba17ce9f6bea6add3177d51197cae8bfbbae90676a54146ab6d617cdd994b8cc  app/packages/app/e2e/support/helpers/workspace-ui.ts
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
@@ -913,6 +930,7 @@ d9bbd27d2b9abb2dcc6961a62a229a87a496101f7aae42044eb535c9fdf6dc78  app/packages/a
 68cc1e224559a9ba9954f3c3370d467eea01c2436d1d2d0b9aeecf7b433ab338  app/packages/app/src/command-center/workspace-shortcuts.ts
 2aee92a8e41a6346890f63690bafa3411fc5be2ab416c8bce2885b0c0ba3da70  app/packages/app/src/components/adaptive-modal-sheet.browser.test.tsx
 6db0d1c00ade19331ae5174f6b21d6201f2d506d5a9cac67c6fc40e120c14cec  app/packages/app/src/components/adaptive-modal-sheet.test.tsx
+c2e002582ca04fc7eede2f5c4240537701af9a9a93d96721d1c504d1326ccef8  app/packages/app/src/components/adaptive-text-input.tsx
 ac99db8a6de4307a8110848601a90f2c067e539bf6278411cfb4d56a06c9cd9d  app/packages/app/src/components/adaptive-text-input.web.browser.test.tsx
 f5906b0d9c666e0c2e2ea126be5113af63b28a3b0b7adff592807b691806a71a  app/packages/app/src/components/appearance-style-boundary.test.ts
 b5e80095fe6574555e7488f25ee3ffb4064b3fc9fb83476777209701f668f426  app/packages/app/src/components/appearance-style-boundary.tsx
@@ -1203,6 +1221,7 @@ b2955ebdc9cd433099afb42bb242af3e5beb2dbd419a09270016a0b04225eae7  app/packages/a
 3fc47c811892a301b2362061a65574250cd987118b04c7d45b8d5e99c7399d6d  app/packages/app/src/components/ui/autocomplete-popover/internal/placement.ts
 a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/app/src/components/ui/autocomplete-utils.test.ts
 68031b3fdcc6ea19b0d80f2c3eac6dd8cce9e9f6442c157b9de19597b0ccb916  app/packages/app/src/components/ui/autocomplete-utils.ts
+cdb5ffa4faf51add8a4e968f409869db7e1ded917f39323c658a46520668fc0d  app/packages/app/src/components/ui/autocomplete.tsx
 2bcd854789c97a3bb9926fe2546dc3869679c73e185f2a58e80e60879a532f19  app/packages/app/src/components/ui/bottom-safe-area-inset.browser.test.tsx
 80609142a26ac2ae4f7c0a8555e6d6ffc29fd906d7fda6a5324474f049934be4  app/packages/app/src/components/ui/bottom-safe-area-inset.tsx
 09b25224fb4021c406fd18359b72c681955a7e0cedbdd73470e027ae622fab90  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
@@ -1301,6 +1320,8 @@ b7ed278653074b9f3537d10738ef4b84a08687a2344458ecbd63a3a8ef7f6291  app/packages/a
 57cc99dd14e616d585ce87c04bd8e622b16b8a11455c60f55466db44866ca2d5  app/packages/app/src/components/user-message/expansion-context.tsx
 67615789dc4deacbeaea98708c086c11a5827b835e8dd771cd25583f178dee5f  app/packages/app/src/components/user-message/expansion.test.ts
 273a04afa2f1079aa9ee8d76ceb0b96350466bbede5fa5e5c05f374159785562  app/packages/app/src/components/user-message/expansion.ts
+db7d12450db57f61177ce6b5357616b78ff138a481efb4b0292817a5616d1153  app/packages/app/src/components/user-message/index.browser.test.tsx
+5f623ad6dbf91a9e98ab2696ca4cd60435a3019b68cbb9bb706363d574652b7f  app/packages/app/src/components/user-message/index.tsx
 75bab345813f1e67206daea92a9e18aa898852b9545935ea03fdef4446f8dce7  app/packages/app/src/components/volume-meter.tsx
 5ded443e9f26aba19780a0898a6c3ca33603e62b5666facaf67266b91cff045f  app/packages/app/src/components/workspace-archive-shortcut-handler.tsx
 7b8a52957f5694420d577cf79ee74886d0bcc840c37b7e0f7f39385d799b6cb6  app/packages/app/src/components/workspace-pin-shortcut-handler.tsx
@@ -1411,6 +1432,7 @@ dce69392a8dcd820a71cc3c2322eff4674b864bd86150c180b9ade13b5571615  app/packages/a
 fc88104ce02a21fa0e0d12a9feb72280eb706f05896564b3e080a9b9a21122b8  app/packages/app/src/composer/provider-switch/store.ts
 5b0b7e30226d3abc40b5bdfc878f9934c672221dffcd4bf1951c3b33057c203e  app/packages/app/src/composer/queue/actions.test.ts
 a9698358cd47a0d2ecf68b48410601510980be55dbbcaeeb8d5ef46611be68c9  app/packages/app/src/composer/queue/actions.ts
+85b0b12c3643b227b4ff8c4430722f167cbac11d3d681caae3df53e60a87ff89  app/packages/app/src/composer/queue/track.tsx
 1fac3da13527fd9ee232c4b5edb6cb41ca317882fb6ab2c2d650c62bf89ebb2c  app/packages/app/src/composer/queue/view.test.ts
 baa823236d0845b457660ab9cf9ff49679b6e7278ffdfb1d0ee5e293704fd67e  app/packages/app/src/composer/queue/view.ts
 42af60671b466319d541104e2f6076996ef9171dab541ce522092fe7a29628b0  app/packages/app/src/composer/recall.test.ts
@@ -1595,13 +1617,13 @@ e712d24a835ef12748b60429248e12b6531a53cf2068dc4f8cd9dcdd4c804e06  app/packages/a
 8cbc81c3309e83f9b96e1009119c1522be694ce2b02dd96026212c81d20dca9c  app/packages/app/src/git/commit-file-diff-query.test.ts
 6d11899212d2330ee6c647b10ba2f3d7308a7a2bb190bf9148b19c7c31c59d9c  app/packages/app/src/git/commit-file-diff-query.ts
 32f5b23a34ba9437c6e78db910b75595554e31d93ded998550cdeaab8e67e770  app/packages/app/src/git/commits-section/commit-graph-node.tsx
-5079c7fc38bea4d0ca4c92645b88d1b078f09977056425f56c532251f3aedaf8  app/packages/app/src/git/commits-section/commits-section.test.tsx
+c87931cb09c20936b2be5d01826b867c28a485f7dbb32dd835c78b15544cc05b  app/packages/app/src/git/commits-section/commits-section.test.tsx
 ab4b5d327ebdb7516592d5b105ac62b02988a95c1e8314051f7988c4b05739d6  app/packages/app/src/git/diff-document/benchmark-corpus.ts
 ef0cb37d377985d1025ed026c94efd791166c831c4b4d40c0cd39b983c743e4d  app/packages/app/src/git/diff-document/document-file-header.tsx
 479d28ebde3f84ca2b07f6003599b317f6801895977aa6bd92e30c6bdfe64933  app/packages/app/src/git/diff-document/header-layout.test.ts
 2ffbcbc6f54644f8fac9af0eb2c21a54c2aa30d43ffaa50949903fb451d57d7b  app/packages/app/src/git/diff-document/header-layout.ts
-7d62b28a6dc33c79e575bfec085c303cd66da07cf4dc3e5f5669ad1e3a82ffff  app/packages/app/src/git/diff-document/hit-testing.test.ts
-dbb476f2e4b289dd5e0b55ec95b26571968ff570698eb26212ec9e567a82ca2a  app/packages/app/src/git/diff-document/hit-testing.ts
+842682e073fe22dba85bd0b3a4d14c7beb2b817881201f33254b1beef3965d3f  app/packages/app/src/git/diff-document/hit-testing.test.ts
+0342fca39ccef6429dfe1a4f1cbfe7c94cad72ea65bdbbb79b361f5f69f05a4e  app/packages/app/src/git/diff-document/hit-testing.ts
 136574c2abbde7fb3ef6c416295df4c2fafcaa4aac641eecfefb927c45d1ec04  app/packages/app/src/git/diff-document/horizontal-offsets.test.ts
 a254034cb759e7b6bdd39525b68bb74095c5167d374c82873ebfff4ea6c74e2b  app/packages/app/src/git/diff-document/horizontal-offsets.ts
 4eda54ec36afc9df7d4dd769efd59730492cac914deb7e86a29c2ac23d70bfd3  app/packages/app/src/git/diff-document/horizontal-scroll.native.tsx
@@ -1627,6 +1649,7 @@ d0d436ae448e64906ca92c3b0309eca26632d2b55c8099865095b9ff31f9d5a4  app/packages/a
 beddb4e200a913c803a2e9b3ca1115017cd67e053dfbe8b8a07838c8d86a2045  app/packages/app/src/git/diff-document/review-paint.ts
 b6f1aca78316fdee8386dd3407da4ecb3e3c4d4845d0e50fbdbf750dc77e30e1  app/packages/app/src/git/diff-document/surface.native.tsx
 b5bc65bb9b9eef1b246398cecac5e4a97a9257ff600f4787da415cd363d5cd23  app/packages/app/src/git/diff-document/surface.tsx
+be13c79749ce8f71cb1ae542a301fb09ed8dfb008e09d093c0c70ad4991219bb  app/packages/app/src/git/diff-document/surface.web.tsx
 308a89c5be8cce252d481eaef4dbc51202c1ca9fba6ffc867373410027d83bed  app/packages/app/src/git/diff-document/text-measurement.test.ts
 3c2882c250ef1cb293898eaad1b579549cf784ec116c958119c41c911796574c  app/packages/app/src/git/diff-document/text-measurement.ts
 d75def337359e8e41b3a324838e48a713c44eb92753f8fd39f4bf4b25639b5de  app/packages/app/src/git/diff-document/text.native.ts
@@ -1783,6 +1806,7 @@ b00be4554f5eb71d9f5025e950ed80ea1e68c5479c2ea5e1ba40b0308dddfd75  app/packages/a
 98c3c00e10a474c4c6ace93231f1bbd21d17a50bc95b01d815501c26adf7f1ea  app/packages/app/src/hooks/use-file-explorer-actions.ts
 2dabb11a76efcf33be8b10464c9069fd006ef08c6799175ecacbca4d5e8c399c  app/packages/app/src/hooks/use-form-preferences.test.ts
 04a8371fcdda4d5109297e4522ab6856042909d4fcab4c2f6f4b619b36b1509e  app/packages/app/src/hooks/use-form-preferences.ts
+871aaa10ceb759e4a11bfec81da20f58bc1ecbfd5d6c7340cbc496fac348d119  app/packages/app/src/hooks/use-global-new-workspace-action.ts
 d0356d2211a1f6d9f2d547458e6b1ad89620acf31c2b5d00d0539d58967664a2  app/packages/app/src/hooks/use-global-workspace-archive-action.ts
 fe7be337ba46db5a33e58db4c876af9987315985f301bd490358582e8e862961  app/packages/app/src/hooks/use-global-workspace-pin-action.ts
 ea81ea567cfd010db33fa999cf99adc607068768ffd21db90a5ce3be080c13d0  app/packages/app/src/hooks/use-hover-safe-zone.ts
@@ -1825,6 +1849,7 @@ ee92a829ce55bf3b52adedaa3b1deb894f4c774ae7e7ffcf27a43586b95e106d  app/packages/a
 d4150ef3093c0debea36bffa686706c0bb0d5cc8686de6bf44b4ec312375afe6  app/packages/app/src/hosts/connection-display.test.ts
 636a648bac200d1286ce5906f45ac07924f7f88365479d6f567c6bc91888f149  app/packages/app/src/hosts/host-confirmation-sheet.tsx
 292254f967780c4f9138948f9c2d7ed12549d6d6eed704cbc2797ed43495a4bb  app/packages/app/src/hosts/host-icon.tsx
+4b0639708178f1e96c291f50a3d0fdcc33e24cab834f0f4ede52740e5f93ad9a  app/packages/app/src/hosts/use-host-badges.ts
 305957a65aa7083676653db99fffb9a89fdad76e59123564ef2d3395a88dee47  app/packages/app/src/html-frame/bootstrap-native.test.tsx
 6f600101d46567f593a06016c9f4b2b83493eea8ca1caa73bf3e8b7a209e917f  app/packages/app/src/html-frame/bootstrap.ts
 2d551689ad8e1d9e794fc35dc6920dda26547a21b6769fabb2457bfa281038fe  app/packages/app/src/html-frame/document.test.ts
@@ -2042,6 +2067,7 @@ eb07a8741324cf99e2c9aa80c2f4bd085b50025641171094ea1a55ddf0e87db2  app/packages/a
 eb5979bfa96e04d2c11102c66d86848cd259985d38b37c74c494103c547321d0  app/packages/app/src/plugins/gallery/listing.test.ts
 3e0cc054a192e17eaf34471083091d46b61a38f0b1291b4bfe3a51dbfe1dc539  app/packages/app/src/plugins/gallery/listing.ts
 4b9e9e686bdccade5d1fb363b221c7f42b0776e9fb8181fd6e507cb41dc68c6a  app/packages/app/src/plugins/gallery/operations.ts
+dea9c9d1e6ad0a6ed286a50d50796e72453e0000a2b163de98f3b5d7c412e8cc  app/packages/app/src/plugins/gallery/plugin-row.tsx
 0313a3455abd6bfd3b7ed73973685a95a26f45e3dc5731ac40967f28f5100fd2  app/packages/app/src/plugins/gallery/plugin-scorecard.tsx
 ce81088ccf6613658b3db8425687db127075fc0b6593d34fe395709adb00b713  app/packages/app/src/plugins/gallery/plugin-updates.tsx
 049e710a8da16b966ff482d63cc007c3378f306137c367779ad423c662290cfc  app/packages/app/src/plugins/gallery/plugins-off-alert.tsx
@@ -2239,6 +2265,7 @@ b061f14700b26900e95aeab9548ead0a35e4a3369aed75e54d721db67935d094  app/packages/a
 d8276c2595b6ef3de251c89e6d47c55b6b6f5ad1c7db533095c1d664c74c75e2  app/packages/app/src/screens/new-workspace-fork-context.test.ts
 883270684bc9940d456fb25afd3ded185020572f7476789f0dc069047b775898  app/packages/app/src/screens/new-workspace-fork-context.ts
 3491fd7d5c806d3c97f66374bcd95c3f4a3984b0cae9b6f41a2e415e6391df28  app/packages/app/src/screens/new-workspace-initial-context.test.ts
+92a2bf09bdacb9f3f59f7ecf40e19cce34451b16375d0c2d2d8aa9538e33e3ca  app/packages/app/src/screens/new-workspace-initial-context.ts
 615612aad4ad0d4ac5d8376dbb00a0141f8298b7d8bc62500eddd94b9e819c69  app/packages/app/src/screens/new-workspace-picker-item.test.ts
 4b3af2d9aa255cf88fe629e0b2c96ed4c82dd748da044c77d462c9e7188b6784  app/packages/app/src/screens/new-workspace-picker-item.ts
 82da44bfa3e2b9710f798d2c10d5a41a74aeccb86761f4108bce7cd847573e14  app/packages/app/src/screens/new-workspace-picker-state.test.ts
@@ -2261,6 +2288,8 @@ ba6a4219cc84478953e405262ca896319622ff470c6553e54b75c6a61b668e60  app/packages/a
 5c6a2c61c1f7d6d376373c7dd5034ffae2c3c44299e23361e3b0ffc3e371a616  app/packages/app/src/screens/new-workspace/project-selection.test.ts
 3f06b9fcd712bb0816bf0815bd9c76d5d08dfc6339634d8b56f1000239870ca9  app/packages/app/src/screens/new-workspace/project-selection.ts
 e6dbcbe06b49629d1287c309f18e01f18d7f80f953455145c252845c020c5c96  app/packages/app/src/screens/new-workspace/setup-model.test.ts
+a590928a7bcb14a18b04d47347ab5d6709858165e50d0eaa0da5f64a47c9a711  app/packages/app/src/screens/schedules-screen-state.test.ts
+7a0e374d8427f77f6ac3cd5502dac00fc93075c62fdd918359fcab3142620659  app/packages/app/src/screens/schedules-screen-state.ts
 d411e77e585a1e052472924744db4e21e983f6b9654cc5343e043688b7e7038f  app/packages/app/src/screens/sessions-screen.tsx
 48e7f37555fdd7717a1ca62a235519c49d59485aa5efc9ced005018f1451da9f  app/packages/app/src/screens/settings/agent-tools-config.test.ts
 59d80224876a58cf65b9af281c5051fe7fcf638f5211fb1e49ebd55e4c86c25c  app/packages/app/src/screens/settings/agent-tools-config.ts
@@ -2381,7 +2410,6 @@ f78319e92a23f9b1b1a7e7eab33fec4ddda7000f7a29d67ccad381ab43191d24  app/packages/a
 cd178fc2c1da78d01a473138ea72280dbe4e183d42208a81f94b3664d7158336  app/packages/app/src/styles/surface-backdrop.ts
 e2ba6184aa9a5b926433016aa747de8ed5fc7c72c90cb5964ca602d7b5c7e1d3  app/packages/app/src/styles/syntax-token-styles.test.ts
 6d1bea0af94b4ae136905ce193953e85caaae356f63fde4b14ed2a33027953c1  app/packages/app/src/styles/syntax-token-styles.ts
-a52cf25ff1972046de89abfd389a91588b542a5294e06b38b3da4b127609c886  app/packages/app/src/styles/unistyles-adaptive-theme.test.ts
 771039a61c1b48280c7160590c9203dca2dd711c3b2a6618e6a29e416be4cdfa  app/packages/app/src/styles/unistyles-inline-style.native.ts
 04fa7776d61e4e42f53df437c4cc0bdd510c5a55fcd92f7166f8a9418ce275ba  app/packages/app/src/styles/unistyles-inline-style.ts
 8fd286524218b2fbdebbe04b50f30ac235bf77a93c7d17c0c496e9b9b938adde  app/packages/app/src/styles/unistyles-inline-style.web.ts
@@ -2530,6 +2558,7 @@ cfc9574b11a7cce29d92ecadfa80bef360f8d7642962fb52c9f68124f152867a  app/packages/a
 a61f8001c0dcc090d2c56ef656fd65c2c953440e268e1e2fcfad91d76cdc48a1  app/packages/app/src/usage/pinned.ts
 c21b40826a892cee16e98723bc7b94f3d47299c6fd8e5d5c26408f0e317ad59c  app/packages/app/src/usage/refresh-button.tsx
 aefce0b9260fd7cbd0742058b01df3780d1e147bbb363d3436a797110421971c  app/packages/app/src/usage/setting.ts
+0d5231ffaf5a4c26ffadb2900b3692860c20dc218ed0bfe445536c81ab814560  app/packages/app/src/usage/sidebar-item.tsx
 dcd236a51e153d297f73715cf023a3474851eeedb6c8d523f326785461ffd0a8  app/packages/app/src/usage/source-icon.tsx
 60791f359e0e4fbf603249a0420a894117034055409aad6c75c187a566e968da  app/packages/app/src/usage/tone.ts
 7d152fb64d16f58e88f5941ec6261a4aced8a372e46095793e635fb3cfa3c50a  app/packages/app/src/usage/types.ts
@@ -3090,9 +3119,9 @@ bc32465e1384fbea714ddf43e4849aae2e3662ab8a7c8c4a35a1bf41c7b5ad81  app/packages/e
 9bf280145085c97744ca11fc6c247444c814412471d7d013803ac6d2a3ae9fc7  app/packages/expo-two-way-audio/README.md
 a31e23e2f96170da27925881de2549a1ddd5bf24b77a82efe9676cd266381526  app/packages/expo-two-way-audio/android/build.gradle
 315ff68de911e2fa2bb621c1e3077e778b23cb0e575937cbca65ec5722f54a7e  app/packages/expo-two-way-audio/android/src/androidTest/AndroidManifest.xml
-72b6ec9865ace714650566f9b06bdd2a031d065277f683f28a682c064861bb18  app/packages/expo-two-way-audio/android/src/androidTest/java/expo/modules/twowayaudio/AudioEngineTest.kt
+e901547555255edef3562a3a1967ba55821ea3bae056c1c087381c5a345dcae6  app/packages/expo-two-way-audio/android/src/androidTest/java/expo/modules/twowayaudio/AudioEngineTest.kt
 21058c692532098e42afc39cf09de946c38229ec414bb7ac32f4fc90ba9a5f45  app/packages/expo-two-way-audio/android/src/main/AndroidManifest.xml
-4f88f139491acbd9c1d1306fe5e0a11e8ea76512c803d93b0a838ef73c168158  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
+889097b9b2502e97d98ec4b2306108f39483a742d80a76971e88b08af07eec5a  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/AudioEngine.kt
 e2cf2be8bd984e27c045c0691b31d73cb24a8b526e98f2915c1eb843ab82287e  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioLifeCycleListener.kt
 d1fe87f4a704da0f8c37e234be59038dc4c9658befc5f1f78a30e5f02b38f1c2  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioModule.kt
 f9673f26ee87f7142e83bdefffba5c6aefc3f006056c8af5e8d964093e890433  app/packages/expo-two-way-audio/android/src/main/java/expo/modules/twowayaudio/ExpoTwoWayAudioPackage.kt
@@ -3203,7 +3232,7 @@ dbe19d4515a33937e39cb844c132c926e422d5293198db1fce58c2bdd1c061aa  app/packages/p
 1a33c6fa9182ecdd55013365333b5e68cbf206a3c85c58bf966bcd3376d6e8f4  app/packages/plugin/src/server/acp-internal/elicitation.test.ts
 0b0e2aef0b6918b07c69225eb85db9913e5b25945fb66da480073956b35bc410  app/packages/plugin/src/server/acp-internal/tool-call-detail.ts
 cc106533b48aedf7bd93b7884aaad7b4f320bdc17d478cc7b4dd3da06444a87c  app/packages/plugin/src/server/acp.test.ts
-552f31e57c99c5fb5251189e42f241a5cde01b33fce0c8b4ebcf27124c2f8a28  app/packages/plugin/src/server/notifications.ts
+f751d603d6df4159b20deca8973a9aa170b5f32f88d52389669f9b5d7323ec10  app/packages/plugin/src/server/notifications.ts
 567c45d3d0897674721cea9f23c9ef1bd30e2399e01861db4bb178d5cfd44559  app/packages/plugin/src/server/tunnel.ts
 81011246b2316bc61a3f18a6618c9707e09bc86a18f8cf4e6f8bad1298c70c0e  app/packages/plugin/src/server/worktree.ts
 fb0742af783f60a7c6af568e496f52f39d873e8b55da9b89b2dcd3fbeb594d45  app/packages/plugin/src/settings.ts
@@ -4301,6 +4330,7 @@ e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/s
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 334ba5eac5dd225c996ba2fe788a1ffb297af70b3f2694d9fad2280ed39ddd2f  app/packages/server/src/server/agent/agent-archive.ts
 0ea0eb540f9a97c8cf9e2634b798702830a29b6161ac99fd89aab2ff7bc2b832  app/packages/server/src/server/agent/agent-messages/delivery.test.ts
+f94898ab9ada7ea2d2a9f53ad7496ae4f049661328dd12ed01d31724a65eb7a6  app/packages/server/src/server/agent/agent-messages/envelope.ts
 38240b396d1f9a3a8e80c50954136feeea4975f459b794f08adfaa850583bfb6  app/packages/server/src/server/agent/agent-messages/guidance.ts
 abaa90512108a1c8fa303e425403567e978c2eb192b02ee6d16059f4d5035ea4  app/packages/server/src/server/agent/agent-messages/internal/memory-store.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
@@ -4445,13 +4475,11 @@ cee13d786623a53902b5339cd87dd567a58ec4352aa60e9d481e2605a5fe459e  app/packages/s
 db68377c0e0946c7b2aca6c80d637ffe3d362ee562b4d9b2337fd664a114ed7a  app/packages/server/src/server/agent/providers/claude/task-state.ts
 81e9fe4cd5c9784b6b0272c229161ff414f2d739d08c2c3cc14fa2ca3bf8cea7  app/packages/server/src/server/agent/providers/claude/test-fixtures/import-session-native-titles.jsonl
 66fd375df53f6d087cdbc7080e504b3800168ce492592bb559ed2fe1beea100e  app/packages/server/src/server/agent/providers/claude/test-rewind-claude-sdk.ts
-351a580a339abc8228bb31929875e7278a6d766e834a943f55b4afb2ea3d7207  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.test.ts
-634ea8ae0c93a538ff160b67973531126537dabc86320f257e576887004db838  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts
+6c5b62d76c118d9fc44d063670f7876807c3865cd9fa9fbb1c4a30852a823222  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts
 ee257000ef23b741512f2c0093dbb49d0b515020aa7d2e90ff29e6b590cd19af  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts
 6e7402b9ee241cb665f8e71c13feae1254833a409d223a1cc2614668d649fa06  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.ts
 3b25191659f56b7edc3a3c1e1a273207ed53cf03b423446e2f147e3b97487d71  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
 737a49f2e3dc922c1e33a49ab8155c33742df51ecd851ecbb6897e937a057fb5  app/packages/server/src/server/agent/providers/cli-installation.ts
-72ede4d76ea1520cbdfecb35a330c56dc2600fb28e4c90f08d1c1a646a4ff43e  app/packages/server/src/server/agent/providers/codex-app-server-agent.catalog.test.ts
 8a01847549587874a37a432e277501c8e7ef0af4bc790f27aa9d06f3b183d93f  app/packages/server/src/server/agent/providers/codex-app-server-agent.local.e2e.test.ts
 d5a37cc6ff5a69f3d67232483e5b66167cd7792f07f3ffd123a205cdb4b1f8e3  app/packages/server/src/server/agent/providers/codex-app-server-agent.process-exit.test.ts
 dfae89e659a358e4e581c03138977192b3c3578f70500d5e7e9b8a4e2c90a6f3  app/packages/server/src/server/agent/providers/codex-app-server-agent.real.e2e.test.ts
@@ -4498,7 +4526,7 @@ d03d769b3170ef71bce0829e4629da1465a795a7bd63e0c96f881666b9aa400e  app/packages/s
 b5e20d8f44e3b54620a9d796f997d71d2075d15286b6b8e49fe03b400eb58020  app/packages/server/src/server/agent/providers/metrics.ts
 d4a7c983180e4901e7a36cbeff4eb3124d0ce75181b4db218a6c9f09be753c42  app/packages/server/src/server/agent/providers/mock-load-test-agent-rewind.test.ts
 af4d61860b1ad0d0c1a82f9fd023d303f04aa4d3db91eb6a34121e3df70b7e54  app/packages/server/src/server/agent/providers/mock-load-test-agent.test.ts
-8d7eead76dc901ccc04228495f146cc49a7836175d70f4eff38472407701b6e3  app/packages/server/src/server/agent/providers/mock-load-test-agent.ts
+4676c4a5c00ae5e5d46d7532690e81bf9d9ef12b04470881ef40b4f1f7f56734  app/packages/server/src/server/agent/providers/mock-load-test-agent.ts
 64ca8a310c443e88ffbcdca3f4c54d259520287b09cc9198bfdc6a8ddc8577db  app/packages/server/src/server/agent/providers/mock-slow-provider.ts
 ad9221a984dceb069aee39c04aeda3fc7c24d90fb820e80c080e154fbf52930c  app/packages/server/src/server/agent/providers/model-label.ts
 5efc5fb197ca790f3ab642d8b3951d64f40080dc208d396e8e0cbf8d6c4e8a89  app/packages/server/src/server/agent/providers/omp/advisor-message.ts
@@ -4530,7 +4558,7 @@ b63391e11b565ff336289043fc8673a1b79e01675b9b66f05b64df467af594dc  app/packages/s
 b326a730fe14768157aae5fefa6874b4a1b083b1dbbb6ad132ae0f997eef1832  app/packages/server/src/server/agent/providers/omp/rpc-ui-permission-mapper.test.ts
 a05f389336d7b735ba623cb506291f0f5c34085b0221489ee0d23f757c627486  app/packages/server/src/server/agent/providers/omp/rpc-ui-permission-mapper.ts
 77ec02d21aabcc2d11ac22a56288ff9e68484792413222560403414f057e1f2c  app/packages/server/src/server/agent/providers/omp/runtime.test.ts
-a4cce99e3ecf82dd1fdd77a142098183e8c0972a6fc32bcf01c4b3ccb3809ff1  app/packages/server/src/server/agent/providers/omp/session-descriptor.test.ts
+f9c32a90bca10a9f39719c0d491951cb1ca27134f5212f6ea781995240f96e19  app/packages/server/src/server/agent/providers/omp/session-descriptor.test.ts
 55434ab85b7894f4ced1b40fcc57eb26315bd68ad10edf7cd7491b78bee8dc19  app/packages/server/src/server/agent/providers/omp/subagent-card-tracker.test.ts
 4b65897a223a3aa2d04ae194c62e7c0a777a6dd8535d9fa8572e4da1720652ce  app/packages/server/src/server/agent/providers/omp/subagent-card-tracker.ts
 11a2e768bf54a91e1b6eb53d1ee661f8dfc52d32e7c6fdb3c609eb167fcb74e0  app/packages/server/src/server/agent/providers/omp/subagent-index.test.ts
@@ -4659,8 +4687,8 @@ d3611e533927cc9e7ce6a0eed13362118b98316b378f58eddc4d9613a09d10a9  app/packages/s
 f476d592a87ac7f16e4b5a68660935e9b65149fd95a04f36920e1e6e0509844b  app/packages/server/src/server/agent/providers/pi/rewind.ts
 e863f41b6a553831410e0c7bd63b408a9c9ed6c0fc538fee052848e6532f62b4  app/packages/server/src/server/agent/providers/pi/rpc-types.ts
 5b46393b4f8fe27a7f4659a354cb8a8a5083221f17983c3d53bf6fd29e8c6f5b  app/packages/server/src/server/agent/providers/pi/runtime.ts
-5d4c235c2b45c951515696a5fe2eb1d5d15af668df60ebaf7683e6c283ac9023  app/packages/server/src/server/agent/providers/pi/session-descriptor.test.ts
-e24508db023668f77f2d557a05722986811b602a9f90a9627b0f9f9a83b467c1  app/packages/server/src/server/agent/providers/pi/session-descriptor.ts
+b376c1ba92cbdd214e580a621199572d94d6c8d65836f17081745dfe818037cc  app/packages/server/src/server/agent/providers/pi/session-descriptor.test.ts
+4946391a6297e855999a8453d6cf76bbd4da0623b21f4edf77789f677c9c3089  app/packages/server/src/server/agent/providers/pi/session-descriptor.ts
 58b0e3dfcaee0730f8b17569debbefc41eb7568d663403bb6b64e5cd067c7865  app/packages/server/src/server/agent/providers/pi/test-utils/fake-pi.ts
 0ca5fc6df7bf3262d787f13a5a6063c5fd252a0d9e6b304efb90946b4e3a3f3e  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts
 2f9a06b628fe3f2ee001d45eeb8609f88ba5db046c94a8c8a69cb0eab9cc12d2  app/packages/server/src/server/agent/providers/pi/tool-call-mapper.ts
@@ -4753,7 +4781,8 @@ d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/s
 f7ae049959fcd251e3e6e3632aa3f457e45fbfef42198f6edb46de19b2d2e0a9  app/packages/server/src/server/connected-hosts/link.ts
 cd0cf1b5a6a6c09f702893544cf1ac95cb22fd27aaa4cb41c226c47573c29bf0  app/packages/server/src/server/connected-hosts/session.test.ts
 6f34f4b6360cee66e553eb3b48ee366159ca03d147e54fc521af1d8823759636  app/packages/server/src/server/connected-hosts/session.ts
-738e1761d2872170e9527c7fdcc1a1b5dc8122f66953932991d83c41f78331cf  app/packages/server/src/server/creation/creation.e2e.test.ts
+af0344a632348be3fe595ae03542a952aa67fae7e7ddc7148d472b4b989b6f01  app/packages/server/src/server/creation/creation.e2e.test.ts
+ca2ec7d399e8a7bd52783876180cf09ae98ccf4f0646253084e01ab68e376ed6  app/packages/server/src/server/creation/index.test.ts
 1a6070992e355bb8bc3bebb2d92f353d609fa5ed07797decbf981477b3f3aeef  app/packages/server/src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts
 0b140708d452f71826f72a9fcf70c88f460585a9d4c30e745d8005f6ffa7a144  app/packages/server/src/server/daemon-e2e/acp-echo-fixture.cjs
 f2f49889225b943b1581d5cc6c8e3ccbdf5060efc772a85638d76272973205bf  app/packages/server/src/server/daemon-e2e/acp-thinking-resume-fixture.cjs
@@ -4878,7 +4907,7 @@ d685922b5278eed8675c3160a7fc2deacdbeb1b314b11bb440d472ad275e1b6d  app/packages/s
 c56c28df3455a8874d0405ec0a4a7ad91b1dcf709201a1883aaa4411e9285e17  app/packages/server/src/server/file-download/content-disposition.ts
 8e138b6ed213968d575218e1f6b0f2d2516161668e91bc5c2e595535260c65f9  app/packages/server/src/server/file-explorer/observer.test.ts
 16942afe53ddc9525d93930ecf61247e83c85f55cafb4ecf59d78e43ca68801c  app/packages/server/src/server/file-explorer/observer.ts
-adec7c8f85fc8bf0796b1f71178d26d1858689fcaf6a481cb49fc5cf583d3316  app/packages/server/src/server/file-explorer/service.posix.test.ts
+cea3b013cb8f8d283cab2346e4ec8c7ce50ab830f7034dc09e28bb0b901e6ff4  app/packages/server/src/server/file-explorer/service.posix.test.ts
 9e209327244660da4c5a13de5d30499c7cbce85d4ea8e218dad2c34f3db65e12  app/packages/server/src/server/file-observer/index.test.ts
 71f56630b6b7d89d8fa7d9885117f7722b53b86cba346948081ccea0f8aef279  app/packages/server/src/server/file-observer/index.ts
 693ba5fde2e4fba877556837a6c25b509647571ae21bfa94eba04e4d1d84f599  app/packages/server/src/server/file-observer/internal/contracts.ts
@@ -4954,11 +4983,12 @@ faf4a6874e8e6788534ae1842a1759d399efad1e54b171992752f9cd80161bdd  app/packages/s
 94938124c435cb1ed61e03baa39bec2c54750766305695b7c999888668aa64e3  app/packages/server/src/server/plugins/internal-child.ts
 12ebabedf7f61bb8b39f00fe0ca036256b891b72a54d5ad0f2086c3c31709435  app/packages/server/src/server/plugins/lifecycle-archive.e2e.test.ts
 cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/server/src/server/plugins/lifecycle.real.e2e.test.ts
+4681ac04b3a5deff84abca5efc0056bf88a30136d51770cc3e2028038f468865  app/packages/server/src/server/plugins/lifecycle/handlers.test.ts
 907dd5b2b0dc7d0a7a5d56a4f883bd3d888d0bdbb099bc5935069ee446fcec66  app/packages/server/src/server/plugins/managed-source.ts
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
-1612764355ec564614712b92ce6b2439c372660b59fdb5a264a3d639f49afc26  app/packages/server/src/server/plugins/notifications.test.ts
-3e82122a71e92575cd1ce3fb9128e42d3640a47f8437b71d3c07e1bfa045f3fa  app/packages/server/src/server/plugins/notifications.ts
-cf96f4f11412c83fa3efa3037124bd3ce58db8c896f449803613ae577ebf856d  app/packages/server/src/server/plugins/plugin-notifications.e2e.test.ts
+eabde9f8e2259f9ba8da03e1ef62af59e964196aefebf883a004353488775154  app/packages/server/src/server/plugins/notifications.test.ts
+636833166466d7d576b92da7c176ece3b832d2c8748c7cf8190026801062a782  app/packages/server/src/server/plugins/notifications.ts
+75bdd2bd24df7b4e94d7a921299c4940ef810b211d0e1d6ec5d6b63ced52e523  app/packages/server/src/server/plugins/plugin-notifications.e2e.test.ts
 e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/server/src/server/plugins/plugin-process.test.ts
 5eab59c1c76b085c93133954a584f0b07a6c37e26fa5f59f7974294bae7ebced  app/packages/server/src/server/plugins/plugin-session-identity.ts
 ee901cf439523061eeeab38bca917761b9af1fed5b4e40ed7fee8142f5a0d19d  app/packages/server/src/server/plugins/plugin-subscriptions.e2e.test.ts
@@ -5001,9 +5031,9 @@ e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/s
 5748a5c9099600cb02cb66dfe990f0e9c821aa6ebf93f0023d37edc24be54594  app/packages/server/src/server/resolve-workspace-id-for-path.test.ts
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
 d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
-7d7109b787f747b53d7f26c483e9f1c2238326069f8afed4d743d6e243180553  app/packages/server/src/server/resolve-worktree-creation-intent.ts
+a8c26cdb7c0af5c8f58f29b844ddb8d7cc58333630891e64f4ca7466e78199ab  app/packages/server/src/server/resolve-worktree-creation-intent.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
-48ec774b582727afebd3be40df7c0642516fbb9da1956ca7d6dbccde47bb3d09  app/packages/server/src/server/schedule/cron.test.ts
+0d0d8a0271d3101bc9d4e3fe73fb075918231fadb3094974866a549bb0d41067  app/packages/server/src/server/schedule/cron.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
 f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/server/src/server/session-admission-auth.ts
 4fb856093fb09d9b1ec94e05adb7914465d2d1fd7aa6da12fda7fccd4fb4cfe9  app/packages/server/src/server/session.create-agent-title.test.ts
@@ -5051,8 +5081,8 @@ e7a96e68c2d22b79a723adbc08836797e6a69ef844aefc72929d7856914e171a  app/packages/s
 69c26b779cc9ca3f6abfc7923da61a56afc3b2b517404f56949f8edf372c3564  app/packages/server/src/server/speech/providers/openai/runtime.ts
 8d1ca8843505d65f52b1f03eb3c137859caeb8991cd97e3369cb420eba7afb6d  app/packages/server/src/server/speech/providers/openai/test-utils/prefetched-playback.ts
 0ae4fe78573ef3ad388ea04fc17907e0248ee0f6fdebab83bcc320c91ff934d6  app/packages/server/src/server/speech/providers/openai/tts-playback.test.ts
-c18f6335459f38340d0405b5f7419c84e202ee02811677822298438456008ec4  app/packages/server/src/server/speech/providers/openai/tts.test.ts
-8e775be91dc484a0af0b45517a6470d2d4301db579a956cfeea14122225f8c81  app/packages/server/src/server/speech/providers/openai/tts.ts
+02b68a9d1f6afd6524db85eb4b26bdab74b36899e973ce40cb6d05e8b3aaef00  app/packages/server/src/server/speech/providers/openai/tts.test.ts
+9f548a00b19f07f5d738ef07eec0f637ac0b0bd4eedc37ec21430b8a45eab0d3  app/packages/server/src/server/speech/providers/openai/tts.ts
 32da100c40b563d30ce02e4abc3c0c3a409ca52cef79e6644065e7c2bd75e675  app/packages/server/src/server/speech/speech-provider.ts
 959cc05756b9360d0909be4a42e05fc24a3c175ff2caae85446ef47a2fe79ac8  app/packages/server/src/server/speech/speech-settings.ts
 80c00a18e75c8b9c4c11857fc7150b29dd3b2b4b6c35c87c41bf2b92d561d201  app/packages/server/src/server/speech/speech-types.ts
@@ -5105,13 +5135,13 @@ ac94b74c39441f5c94c9724178c7b3bd8e38d26b6beab01f395b587403eb6643  app/packages/s
 52669b91b5b5b0afc0f2cfc3de206003460066ace856d7b1a104f346e0aedb22  app/packages/server/src/server/web-ui.ts
 5c005b8f8dd230079c00c3e9e7a4a37cc1ab74c9450f0360eb4edb740a37cc5a  app/packages/server/src/server/websocket-server.file-transfer.e2e.test.ts
 014485571f6496f7a82c8b4d8d803658220d7827fdd23f19ee3600fbf8278016  app/packages/server/src/server/websocket-server.liveness.e2e.test.ts
+b5ca97fb9c35a8043cf5acdaeb742091c28736c03529e9f3b162d6b6c70c2f78  app/packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts
 400c0d5bc0318350643adbbd88e2518a2c03ec238ed73225007eda8a0160e177  app/packages/server/src/server/websocket-server.origin.test.ts
 dbc229a8a86613f2d6429d59ba223dab8e758fe2ec5218ec90d70238a0c7cc0b  app/packages/server/src/server/websocket/encrypted-relay-socket.test.ts
 ec2f91cfb46e9c8f9c63f7a803f4c615d75817c030a7e4dcd1527f3cb572cb7a  app/packages/server/src/server/websocket/physical-socket.test.ts
 b15a2818754bcb2b9264dca744c1ece97ee326e66d1f2764ea416e3f7fe87545  app/packages/server/src/server/websocket/physical-socket.ts
 5eb72ddbc4bd1eccdd1db47d29fc8adafa845fb0edbac4056dc2b9616726bcc3  app/packages/server/src/server/websocket/runtime-metrics.test.ts
 d025b4a5a3d13cbb8cac3346e0f842c5d1e27dbec1bb2e0bd5d0229e82ef9b7b  app/packages/server/src/server/websocket/runtime-metrics.ts
-a1738793ba72f77952cfc889bd8b45611616b2f014869e609555b9c515c0dfe9  app/packages/server/src/server/wire-error.ts
 8aa6da21429937f23a893314495b8053b7a5e28d523ecd45efc84d0c61e1c4ab  app/packages/server/src/server/workspace-archive-operations.test.ts
 97a4bc49d545664f63d3def7696af37bc7548a04d74214a4d68df9967e7cb6ce  app/packages/server/src/server/workspace-archive-operations.ts
 333f920515c302b3f86ea804a3c92f4b627fe389ada714111a8a8fa65ca39137  app/packages/server/src/server/workspace-archive-service.test.ts
@@ -5153,7 +5183,7 @@ b65d7647eb81493e2378a3ca13c9d4a148f3170b43f6c757a76c5fbc9544ee60  app/packages/s
 35a38abdf7b72c57a798a5b5bcce1d803e9ee7b75ee3214fcbcf1a05f3e7390d  app/packages/server/src/server/worktree-branch-name-generator.test.ts
 aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/server/src/server/worktree-branch-name-generator.ts
 83b089fa05ffb2ba797322d388f2b136caa68fd4685c258d38df5fd23eaa3765  app/packages/server/src/server/worktree-core.posix.test.ts
-316eceb27dd0d15f5b435f0604d51bbb6e9b803b21a2feb19dfc50f6f52d8c33  app/packages/server/src/server/worktree-errors.ts
+530f39ac8290c077160e7f1faa7b66ea503147745f5ef26d92fc9c62fef54546  app/packages/server/src/server/worktree-errors.ts
 60bb9c5c72974333b1a1269118ef005a81b4552bf5876605caa4a56c08392639  app/packages/server/src/services/change-request-poller.test.ts
 5b4870fa8be1a132ec49c804f860e198644cf51b84ec6d4d3898c2ce65d42fcd  app/packages/server/src/services/change-request-poller.ts
 fc8004cdffd75be2babe7968791a8249d3bf3399e394b6640a6c90f491e68f6e  app/packages/server/src/services/change-request-router.test.ts
@@ -5178,8 +5208,8 @@ a2fd61339f0f90bfa0a5ff32c47a0d1e75b57c49ae19c435264f0d3113637b8a  app/packages/s
 940320be576b2577ba6e64c2fb616630c13ac1a5b850fe2c2ccffd2f3909564b  app/packages/server/src/services/gitlab-change-requests.test.ts
 a9e02695aaa7854afeda6d71c38b96fa83217f9a98edbe03ab89671fa234fa67  app/packages/server/src/services/gitlab-change-requests.ts
 97b2bfef93ecf36029049214974ac2987f58c733c19320f71b3c2b54ed2f32ff  app/packages/server/src/services/gitlab-facts.ts
-3e2e932beae0aed1c42297a9bfa5aaa26633c6ad1be4819ad2498bc7d39b9502  app/packages/server/src/services/gitlab-service.test.ts
-a77ac29f5e72d7455ba3b19321d829064c31c838d663876f627b767657a8e238  app/packages/server/src/services/gitlab-service.ts
+cdf7f3d757798d16c984d92a3b62bc73c439c851cd7e565cc63f281c93a7869e  app/packages/server/src/services/gitlab-service.test.ts
+7ccfddae347091694a48e35bce311707228e8c6c6a967e31f48b87b634e0416f  app/packages/server/src/services/gitlab-service.ts
 f77540073b812b3664ef38a34434ab80fb60b10d176cb0d1d3b4d1c78752b8ae  app/packages/server/src/tasks/execution-order.test.ts
 1a567c270f93095d059ffe1d437dc5e1d01946fa1e8ab61d6e0c58cdf6106a7a  app/packages/server/src/tasks/execution-order.ts
 532461cc5c6622a5cf76e67e5fd60da238b527feaf1a27be3c9873a3d045d30f  app/packages/server/src/tasks/task-document.ts
@@ -5241,7 +5271,7 @@ e210c263140971e9d8a6e83116ba1607a4306a0383ba46330c5b70e6eed560c0  app/packages/s
 26c9abd942cc11a1754ff3041a04ba2339dcb5ae194e711eb40300ae2edec59a  app/packages/server/src/terminal/terminal.posix.test.ts
 8396e259cb0c1e83ebbff5adb2823239befeb1140609547d755239a938052ac9  app/packages/server/src/terminal/terminal.test.ts
 94c9539e016f12d5e1a82f0b25c1441247ccc7a1b4f247f669b1939f17988981  app/packages/server/src/terminal/test-utils/terminal-state.ts
-4850117b38d4acd6bc1ea8ffb9e96da7a1bf114d7cec844b7ff5d111642c9051  app/packages/server/src/terminal/worker-terminal-manager.test.ts
+13d5fd2d3ed9d89082ea1e332bf1edc22fd39dea9386d9dbbebe941205aebbd8  app/packages/server/src/terminal/worker-terminal-manager.test.ts
 2e4116a1cf63293cb48a5b632b0993b4374197dc834e6c366352708f68f6168e  app/packages/server/src/test-utils/isolated-paseo-home.ts
 768dab5879870d97983b99dd5972ad3586638423b1e2c49b717e9553b28300a0  app/packages/server/src/test-utils/main-thread-work.ts
 8baedd1b8d40678d7291aa0b0e97d8b34cefc5797006e1bde74e7111e5da8926  app/packages/server/src/test-utils/platform.ts
@@ -5326,7 +5356,7 @@ fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/no
 be72c502396a1353f35453ea61c5412e3cab7e17574faaae54f65619465535da  app/patches/react-native-draggable-flatlist+4.0.3.patch
 4e1780af979b5bcad01a9d24811367892f0578cfdff0141460b8e57cec61244c  app/patches/react-native-gesture-handler+2.32.0.patch
 2983dd0408221dad7c23bce0e0b9af0b5fb880aec994bcfc08eab194ad09bf8d  app/patches/react-native-reanimated+4.5.5.patch
-f205e61c006025f047b6075579b8119b3fa953bfae1f3e63acd4739153f04abd  app/patches/react-native-unistyles+3.2.4.patch
+f89e956b1881c8d782a9453e67f8df92525d4baa824be3c41a2a4ea40fa4ef1a  app/patches/react-native-unistyles+3.2.4.patch
 19f37d33c487fb3a1a3beff034a6562eba58c66a2ca4e9e3ccd94dfc7b73c70d  app/plugin-examples/agent-configuration/index.server.ts
 e9f1bac1be878b39b1f221be19056f5c8b5d86e075a2fd7b15a03f386a946ed0  app/plugin-examples/agent-configuration/paseo-plugin.json
 57bebf9e912f2d9be20618c0501187ba392995f9e46c325c07a7c9c7212699ce  app/plugin-examples/agent-tools/index.server.ts
