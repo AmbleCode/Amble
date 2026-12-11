@@ -6,7 +6,7 @@ import {
   formatAgentMessage,
   formatSystemNotificationPrompt,
 } from "./agent-messages/index.js";
-import { expect, test, vi, onTestFinished } from "vitest";
+import { describe, expect, test, vi, onTestFinished } from "vitest";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -5153,7 +5153,7 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
     resolvePaseoToolPolicy: () => ({ enabled: true }),
     paseoToolCatalogFactory: () => {
       catalogFactoryCalls += 1;
-      return paseoTools;
+      throw new Error("Disabled Amble tools must not build a catalog");
     },
   });
   const disabledAgent = await disabledManager.createAgent(

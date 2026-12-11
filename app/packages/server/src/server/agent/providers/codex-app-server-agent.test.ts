@@ -194,6 +194,7 @@ import {
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { asInternals as castInternals, createStub } from "../../test-utils/class-mocks.js";
 import { AgentManager } from "../agent-manager.js";
+import { deriveAgentMcpCapability } from "../runtime-mcp-config.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
 import { isolatePaseoHome } from "../../../test-utils/isolated-paseo-home.js";
@@ -9254,8 +9255,7 @@ describe("Codex app-server provider", () => {
     );
   });
 
-  // Needs deriveAgentMcpCapability (agent MCP capability layer), not available here.
-  test.skip("real manager registers a retained MCP caller before native resume and hydrates its history", async () => {
+  test("real manager registers a retained MCP caller before native resume and hydrates its history", async () => {
     const agentId = "00000000-0000-4000-8000-000000000002";
     const token = deriveAgentMcpCapability("manager-run-fixture", agentId);
     let manager: AgentManager;
@@ -9282,14 +9282,14 @@ describe("Codex app-server provider", () => {
       }),
       "thread/resume": async (input) => {
         const params = input as {
-          config: { mcp_servers: { lyre: { http_headers: { Authorization: string } } } };
+          config: { "mcp_servers.amble": { http_headers: { Authorization: string } } };
         };
         if (
           !(await isAgentMcpRequestAuthorized({
             password: undefined,
             capabilityToken: null,
             scopedCapabilityToken: manager.getAgent(agentId) ? token : null,
-            authorizationHeader: params.config.mcp_servers.lyre.http_headers.Authorization,
+            authorizationHeader: params.config["mcp_servers.amble"]?.http_headers.Authorization,
           }))
         )
           return { __jsonRpcError: { code: 401, message: "Unauthorized" } };
