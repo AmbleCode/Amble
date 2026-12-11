@@ -11,7 +11,8 @@ import {
   OwnerManagementRequestSchema,
   OwnerReadySchema,
 } from "@getpaseo/protocol/remote-access";
-import { RemoteAccess } from "./access.js";
+import { RemoteAccess, type PrincipalAdmission } from "./access.js";
+import { effectiveToggles } from "../../../server/authorization/index.js";
 import type { ReviewerPairing } from "../../pairing/reviewer-pairing/index.js";
 import { PairingSnapshot, IdentityProofSession } from "../../pairing/client-identity/index.js";
 import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
@@ -700,7 +701,7 @@ export class RemoteOwnerAdmission {
         credentialVerified = true;
         this.reserveAt(socket, admission.principalId);
         socket.off!("message", first);
-        await accept(admission);
+        await accept(this.sessionAdmission(admission));
         this.access.requirePrincipal(admission.principalId);
         socket.acceptSessionMessages?.();
         recordLastSeen(this.access, admission.principalId);
@@ -715,6 +716,23 @@ export class RemoteOwnerAdmission {
     };
     socket.on("message", first);
     if (initialFrame !== undefined) first(initialFrame);
+  }
+  /** A limited device enters with no host permission; its toggles are read for each message. */
+  private sessionAdmission(admission: PrincipalAdmission): SessionAdmission {
+    if (!admission.toggles) return admission;
+    const { principalId } = admission;
+    return {
+      principalId,
+      permissions: [],
+      isRemote: true,
+      deviceToggles: () => {
+        try {
+          return effectiveToggles(this.access.requirePrincipal(principalId).toggles ?? []);
+        } catch {
+          return new Set();
+        }
+      },
+    };
   }
   /** Acquire the host-owned slot for one full session; a refusal propagates to the caller. */
   private reserveAt(socket: AdmissionSocket, principalId: string) {

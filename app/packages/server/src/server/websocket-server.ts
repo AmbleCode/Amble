@@ -237,7 +237,11 @@ import type { SecurityMode } from "@getpaseo/relay/e2ee";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
 import type { DaemonRuntimeConfig } from "./session/daemon/daemon-session.js";
 import { DirectorySyncService } from "./directory-sync/index.js";
-import { OWNER_PERMISSIONS, type DaemonPermission } from "./authorization/index.js";
+import {
+  OWNER_PERMISSIONS,
+  type DaemonPermission,
+  type DeviceToggle,
+} from "./authorization/index.js";
 import type { WorkspaceLabelService } from "./workspace-labels/index.js";
 import {
   APPLICATION_SOCKET_LEASE_CHECK_INTERVAL_MS,
@@ -296,6 +300,8 @@ export interface SessionAdmission {
   isRemote?: boolean;
   /** App-Only (viewer) admission: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
+  /** Limited device (ADR-0426): read on every message, so the owner's changes apply live. */
+  deviceToggles?: () => ReadonlySet<DeviceToggle>;
 }
 
 interface PendingConnection {
@@ -695,6 +701,7 @@ interface SocketSessionOptions {
   appVersion: string | null;
   clientCapabilities: Record<string, unknown> | null;
   permissions: readonly DaemonPermission[];
+  deviceToggles?: () => ReadonlySet<DeviceToggle>;
   connectionLogger: pino.Logger;
   onMessage: (message: SessionOutboundMessage) => void;
   onMessageToSource?: (source: object, message: SessionOutboundMessage) => void | Promise<void>;
@@ -2810,6 +2817,7 @@ export class VoiceAssistantWebSocketServer {
       permissions: admission.permissions,
       isRemote: this.isRemoteAdmission(ws, admission),
       ...(admission.viewerDesktop ? { viewerDesktop: true as const } : {}),
+      ...(admission.deviceToggles ? { deviceToggles: admission.deviceToggles } : {}),
       sourceId:
         lifecycle.kind === "ephemeral-plugin"
           ? `plugin:${lifecycle.pluginId}`
@@ -2936,6 +2944,7 @@ export class VoiceAssistantWebSocketServer {
       appVersion: options.appVersion,
       clientCapabilities: options.clientCapabilities,
       permissions: options.permissions,
+      deviceToggles: options.deviceToggles,
       onMessage: options.onMessage,
       onMessageToSource: options.onMessageToSource,
       onBinaryMessage: options.onBinaryMessage,
@@ -4711,8 +4720,10 @@ export class VoiceAssistantWebSocketServer {
     activeConnection: SessionConnection,
     message: Extract<WSInboundMessage, { type: "session" }>,
   ): Promise<void> {
+    // A limited device never links computers: that route runs on permissions, not on toggles.
     const link =
-      message.message.type === "hosts.link.open.request" || this.hostLinks.has(ws)
+      !activeConnection.session.isLimitedDevice?.() &&
+      (message.message.type === "hosts.link.open.request" || this.hostLinks.has(ws))
         ? this.hostLink(ws, activeConnection)
         : null;
     if (link?.handles(message.message)) {
@@ -4946,6 +4957,7 @@ export class VoiceAssistantWebSocketServer {
     }> = [];
 
     for (const [ws, connection] of this.sessions) {
+      if (connection.session.maySee?.("agent_attention_required") === false) continue;
       if (
         connection.session.delivery.isModern(ws)
           ? !connection.session.wantsSourceEvent(ws, "agent_attention_required")
@@ -5074,6 +5086,7 @@ export class VoiceAssistantWebSocketServer {
     }> = [];
 
     for (const [ws, connection] of this.sessions) {
+      if (connection.session.maySee?.("terminal_attention_required") === false) continue;
       if (
         connection.session.delivery.isModern(ws)
           ? !connection.session.wantsSourceEvent(ws, "terminal_attention_required")
@@ -5173,6 +5186,7 @@ export class VoiceAssistantWebSocketServer {
       if (this.pluginSocketIds.has(ws)) {
         continue;
       }
+      if (connection.session.maySee?.("plugin.notification") === false) continue;
       if (!connection.session.wantsSourceEvent(ws, "plugin.notification")) {
         continue;
       }

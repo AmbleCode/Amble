@@ -6,7 +6,20 @@ import {
   requiredPermissionForInbound,
   requiredPermissionForOutbound,
 } from "./operation-permissions.js";
+import {
+  type DeviceToggle,
+  togglesAllowInbound,
+  togglesAllowOutbound,
+  togglesPermissions,
+} from "./device-toggles.js";
 
+export {
+  DEVICE_TOGGLES,
+  TOGGLE_RULES,
+  checkedToggles,
+  effectiveToggles,
+  type DeviceToggle,
+} from "./device-toggles.js";
 export { DAEMON_PERMISSIONS, type DaemonPermission };
 export { appActionCapability } from "./operation-permissions.js";
 
@@ -53,8 +66,18 @@ export class SessionAuthorization {
     permissions: readonly DaemonPermission[],
     private readonly desktopViewer = false,
     private readonly additionalPermission?: (permission: DaemonPermission) => boolean,
+    /**
+     * Set for a limited device (ADR-0426), and read on every check so that a change the owner
+     * makes applies to the open connection. The lists decide; `permissions` is ignored.
+     */
+    private readonly toggles?: () => ReadonlySet<DeviceToggle>,
   ) {
     this.permissions = new Set(permissions);
+  }
+
+  /** Null when this is not a limited device. */
+  deviceToggles(): ReadonlySet<DeviceToggle> | null {
+    return this.toggles?.() ?? null;
   }
 
   // Callers may pass only a message type. The stream grant checks in requiredPermissionForInbound
@@ -62,6 +85,9 @@ export class SessionAuthorization {
   // type-only message falls through to the type's base permission.
   allowsInbound(message: Pick<SessionInboundMessage, "type">): boolean {
     const full = message as SessionInboundMessage;
+    const toggles = this.deviceToggles();
+    // The permission check still runs, so a granted request that needs more is refused.
+    if (toggles && !togglesAllowInbound(toggles, message.type)) return false;
     if (this.isDesktopViewer())
       return (
         VIEWER_DESKTOP_INBOUND.has(message.type) && this.allows(requiredPermissionForInbound(full))
@@ -70,6 +96,8 @@ export class SessionAuthorization {
   }
 
   allowsOutbound(message: SessionOutboundMessage): boolean {
+    const toggles = this.deviceToggles();
+    if (toggles) return togglesAllowOutbound(toggles, message.type);
     if (this.isDesktopViewer())
       return (
         VIEWER_DESKTOP_OUTBOUND.has(message.type) &&
@@ -87,6 +115,8 @@ export class SessionAuthorization {
   }
 
   listPermissions(): DaemonPermission[] {
+    const toggles = this.deviceToggles();
+    if (toggles) return togglesPermissions(toggles);
     return [
       ...new Set([
         ...this.permissions,
@@ -98,6 +128,8 @@ export class SessionAuthorization {
   }
 
   allowsPermission(permission: DaemonPermission): boolean {
+    const toggles = this.deviceToggles();
+    if (toggles) return togglesPermissions(toggles).includes(permission);
     return this.permissions.has(permission) || this.additionalPermission?.(permission) === true;
   }
 

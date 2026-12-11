@@ -643,7 +643,9 @@ import {
   SessionAuthorization,
   withLegacyPublishAuthority,
   type DaemonPermission,
+  type DeviceToggle,
 } from "./authorization/index.js";
+import { folderRequestAllowed, togglesAllowOutbound } from "./authorization/device-toggles.js";
 
 function resolveWorkspaceSetupRuntime(
   runtime: WorkspaceSetupRuntime | undefined,
@@ -903,6 +905,8 @@ export interface SessionOptions {
   previewInactivityRoute?: (source: object) => "local" | "relay" | "unknown";
   /** App-Only (viewer) session: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
+  /** Limited device (ADR-0426): what the owner currently lets it do. */
+  deviceToggles?: () => ReadonlySet<DeviceToggle>;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
   permissions: readonly DaemonPermission[];
@@ -2239,7 +2243,12 @@ export class Session {
     this.browserToolsBroker = options.browserToolsBroker;
     this.createNetworkTunnelTicket = createNetworkTunnelTicket;
     this.clientId = clientId;
-    this.authorization = new SessionAuthorization(withLegacyPublishAuthority(permissions));
+    this.authorization = new SessionAuthorization(
+      withLegacyPublishAuthority(permissions),
+      false,
+      undefined,
+      options.deviceToggles,
+    );
 
     this.appVersion = appVersion ?? null;
     this.clientCapabilities = parseClientCapabilities(clientCapabilities);
@@ -2247,16 +2256,29 @@ export class Session {
     this.hostSourceId = hostSource(options);
     this.connectedHostSession = createHostSession(options, this);
     this.tunnelSession = createTunnelSession(options, this);
-    this.onMessage = (message) => onMessage(this.messageForClient(message));
+    // These four are the only ways out of a session, so a limited device is filtered here too:
+    // some senders reach a socket without passing `emit`.
+    this.onMessage = (message) => {
+      if (this.maySee(message.type)) onMessage(this.messageForClient(message));
+    };
     this.onMessageToSource = onMessageToSource
-      ? (source, message) =>
-          this.observeSourceSend(() =>
+      ? (source, message) => {
+          if (!this.maySee(message.type)) return;
+          return this.observeSourceSend(() =>
             onMessageToSource(source, this.messageForClient(message, source)),
-          )
+          );
+        }
       : null;
-    this.onBinaryMessage = onBinaryMessage ?? null;
+    this.onBinaryMessage = onBinaryMessage
+      ? (frame) => {
+          if (this.maySeeBinary()) onBinaryMessage(frame);
+        }
+      : null;
     this.onBinaryMessageToSource = onBinaryMessageToSource
-      ? (source, frame) => this.observeSourceSend(() => onBinaryMessageToSource(source, frame))
+      ? async (source, frame) => {
+          if (!this.maySeeBinary()) return;
+          await this.observeSourceSend(() => onBinaryMessageToSource(source, frame));
+        }
       : null;
     this.getTransportBufferedAmount = getTransportBufferedAmount ?? (() => 0);
     this.onLifecycleIntent = onLifecycleIntent ?? null;
@@ -4463,7 +4485,12 @@ export class Session {
           "orchestration",
           "owner",
         );
-      if (orchestrationDenied || !this.authorization.allowsInbound(msg)) {
+      if (
+        orchestrationDenied ||
+        !this.authorization.allowsInbound(msg) ||
+        // No await for anyone else: it would change the order their requests run in.
+        (this.isLimitedDevice() && !(await this.deviceMayName(msg)))
+      ) {
         const requestId = sessionRequestId(msg);
         if (requestId) {
           this.emit({
@@ -4516,6 +4543,28 @@ export class Session {
     } finally {
       this.inflightRequests--;
     }
+  }
+
+  /** False when this is a limited device whose toggles do not name this message. */
+  public maySee(type: SessionOutboundMessage["type"]): boolean {
+    const toggles = this.authorization.deviceToggles();
+    return !toggles || togglesAllowOutbound(toggles, type);
+  }
+
+  public isLimitedDevice(): boolean {
+    return this.authorization.deviceToggles() !== null;
+  }
+
+  /** The only binary traffic a limited device can be given is its terminal output. */
+  private maySeeBinary(): boolean {
+    const toggles = this.authorization.deviceToggles();
+    return !toggles || toggles.has("terminal");
+  }
+
+  private async deviceMayName(message: SessionInboundMessage): Promise<boolean> {
+    return folderRequestAllowed(message, async () =>
+      (await this.workspaceRegistry.listActive()).map((workspace) => workspace.cwd),
+    );
   }
 
   public setPermissions(permissions: readonly DaemonPermission[]): void {
@@ -8268,6 +8317,9 @@ export class Session {
     binaryFrame: Exclude<BinaryFrame, { kind: "plugin" }>,
     source: object,
   ): Promise<void> {
+    // A limited device sends binary frames only to type into a terminal it was given.
+    const toggles = this.authorization.deviceToggles();
+    if (toggles && !(binaryFrame.kind === "terminal" && toggles.has("terminal"))) return;
     if (binaryFrame.kind === "host_route") {
       this.connectedHostSession?.binary(binaryFrame.frame, source);
       return;
