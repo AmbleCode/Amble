@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
-import { copyFile, mkdir, readdir, rm, stat } from "fs/promises";
+import { copyFile, mkdir, readdir, rm, rmdir, stat } from "fs/promises";
 import { join, basename, dirname, isAbsolute, resolve, sep } from "path";
 import net from "node:net";
 import { createHash } from "node:crypto";
@@ -1713,7 +1713,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
 
   // Upstream asks for a clean-only removal with `force: false`; Amble's callers ask for the same
   // thing with `preserveUncommittedChanges`. One meaning: either refuses a dirty worktree.
-  if (!force) return removeCleanWorktree(cwd, resolvedWorktree);
+  if (!force) return removeCleanWorktree(cwd, resolvedWorktree, assertLive);
 
   if (
     await removeRegisteredWorktree({
@@ -1758,7 +1758,11 @@ async function assertCleanWorktree(worktreePath: string): Promise<void> {
   }
 }
 
-async function removeCleanWorktree(cwd: string | null, worktreePath: string): Promise<void> {
+async function removeCleanWorktree(
+  cwd: string | null,
+  worktreePath: string,
+  assertCurrent: () => void,
+): Promise<void> {
   if (!(await pathExists(worktreePath))) return;
   if (!cwd) throw new Error("The worktree repository could not be located.");
   const options = { cwd, timeout: 120_000, envOverlay: { LC_ALL: "C" } };
@@ -1771,7 +1775,16 @@ async function removeCleanWorktree(cwd: string | null, worktreePath: string): Pr
         "\nfatal: working trees containing submodules cannot be moved or removed",
       )
     ) {
-      throw error;
+      // Git can unregister the checkout even when removal fails. Only finish
+      // removing an empty directory so files left behind stay recoverable.
+      const registeredPaths = await listExactGitWorktreePaths(cwd).catch(() => null);
+      if (!registeredPaths || registeredPaths.has(normalizePathForIdentity(worktreePath))) {
+        throw error;
+      }
+      await removeDirectoryWithRetries(worktreePath, assertCurrent, rmdir).catch(() => {
+        throw error;
+      });
+      return;
     }
     // Git refuses even a clean initialized submodule. Recheck the contents
     // before using Git's submodule removal path, without a recursive fallback.
@@ -1964,7 +1977,11 @@ async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-async function removeDirectoryWithRetries(path: string, assertCurrent?: () => void): Promise<void> {
+async function removeDirectoryWithRetries(
+  path: string,
+  assertCurrent?: () => void,
+  remove = (directory: string) => rm(directory, { recursive: true, force: true }),
+): Promise<void> {
   if (!(await pathExists(path))) {
     return;
   }
@@ -1977,11 +1994,11 @@ async function removeDirectoryWithRetries(path: string, assertCurrent?: () => vo
     }
     assertCurrent?.();
     try {
-      await rm(path, { recursive: true, force: true });
+      await remove(path);
       if (!(await pathExists(path))) {
         return;
       }
-      lastError = new Error(`Directory still present after rm: ${path}`);
+      lastError = new Error(`Directory still present after removal: ${path}`);
     } catch (error) {
       lastError = error;
     }
