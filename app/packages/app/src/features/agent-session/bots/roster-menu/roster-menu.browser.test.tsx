@@ -105,6 +105,8 @@ vi.mock("react-native-svg", async () => {
     "Polygon",
     "Ellipse",
     "Defs",
+    "LinearGradient",
+    "Stop",
     "ClipPath",
   ].map((name) => {
     const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();

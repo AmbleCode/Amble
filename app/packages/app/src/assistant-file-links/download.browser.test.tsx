@@ -24,7 +24,10 @@ vi.mock("@/hooks/use-file-download", () => ({
     return downloads.download;
   },
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => desktop.local }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
+  useIsLocalDaemon: () => desktop.local,
+}));
 vi.mock("@/desktop/host", async () => ({
   ...(await vi.importActual("@/desktop/host")),
   getDesktopHost: () => ({

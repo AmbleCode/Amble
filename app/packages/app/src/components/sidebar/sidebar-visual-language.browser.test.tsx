@@ -46,7 +46,10 @@ const fixture = vi.hoisted(() => ({
   sharedApps: { available: false, count: 0 },
 }));
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("lucide-react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lucide-react-native")>()),
+  ...(await import("lucide-react")),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");
   const theme = () => (fixture.theme === "dark" ? darkTheme : lightTheme);
