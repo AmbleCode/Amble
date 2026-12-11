@@ -171,6 +171,7 @@ import type { TerminalSession } from "../terminal/terminal.js";
 import { TerminalSessionController } from "../terminal/terminal-session-controller.js";
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
 import {
+  decodeBinaryFrame,
   type BinaryFrame,
   encodePluginEventFrame,
   encodePluginOutputFrame,
@@ -1562,7 +1563,7 @@ export class Session {
       definition: (id) =>
         this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[id],
       principalId: this.principalId,
-      revalidate: this.revalidatePrincipal,
+      revalidate: (principalId) => this.savedGrant(principalId),
       admittedToManage: !this.viewerDesktop && this.authorization.allowsPermission("daemon.manage"),
       hubExecution:
         this.hubExecutionController !== null && this.authorization.allowsPermission("hub.execute"),
@@ -2271,12 +2272,12 @@ export class Session {
       : null;
     this.onBinaryMessage = onBinaryMessage
       ? (frame) => {
-          if (this.maySeeBinary()) onBinaryMessage(frame);
+          if (this.maySeeBinary(frame)) onBinaryMessage(frame);
         }
       : null;
     this.onBinaryMessageToSource = onBinaryMessageToSource
       ? async (source, frame) => {
-          if (!this.maySeeBinary()) return;
+          if (!this.maySeeBinary(frame)) return;
           await this.observeSourceSend(() => onBinaryMessageToSource(source, frame));
         }
       : null;
@@ -4555,10 +4556,26 @@ export class Session {
     return this.authorization.deviceToggles() !== null;
   }
 
-  /** The only binary traffic a limited device can be given is its terminal output. */
-  private maySeeBinary(): boolean {
+  /** A limited device gets terminal output and the files it opens, by their own toggles. */
+  private maySeeBinary(frame: Uint8Array): boolean {
     const toggles = this.authorization.deviceToggles();
-    return !toggles || toggles.has("terminal");
+    if (!toggles) return true;
+    const kind = decodeBinaryFrame(frame)?.kind;
+    if (kind === "terminal") return toggles.has("terminal");
+    return kind === "file_transfer" && toggles.has("files.read");
+  }
+
+  /**
+   * The saved record's permissions, re-read now. A limited device is saved as a Viewer, so for
+   * the chat checks it answers from its toggles; it never answers with management rights.
+   */
+  private savedGrant(principalId: string): { permissions: readonly string[] } | undefined {
+    const toggles = this.authorization.deviceToggles();
+    if (!toggles) return this.revalidatePrincipal?.(principalId);
+    const permissions: DaemonPermission[] = [];
+    if (toggles.has("chats.read")) permissions.push("workspace.read");
+    if (toggles.has("chats.send")) permissions.push("workspace.write");
+    return { permissions };
   }
 
   private async deviceMayName(message: SessionInboundMessage): Promise<boolean> {
@@ -5704,7 +5721,7 @@ export class Session {
       this.isRemote &&
       !hubExecution &&
       this.principalId &&
-      !this.revalidatePrincipal?.(this.principalId)?.permissions.includes("workspace.write")
+      !this.savedGrant(this.principalId)?.permissions.includes("workspace.write")
     )
       throw new Error("ACCESS_DENIED");
     this.assertAgentProviderAllowed(agentId);
@@ -12331,7 +12348,7 @@ export class Session {
     if (!this.isRemote) return true;
     if (!this.principalId) return false;
     try {
-      return !!this.revalidatePrincipal?.(this.principalId)?.permissions.includes("workspace.read");
+      return !!this.savedGrant(this.principalId)?.permissions.includes("workspace.read");
     } catch {
       return false;
     }

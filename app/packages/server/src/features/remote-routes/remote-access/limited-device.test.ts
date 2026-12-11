@@ -182,4 +182,16 @@ describe("folders a limited device may name", () => {
         false,
       );
   });
+
+  test("refuses git views of a repository that is larger than the project", async () => {
+    const commits = () => allowed("checkout.commits.list.request", { cwd: project });
+    await expect(commits()).resolves.toBe(true);
+    mkdirSync(path.join(home, ".git"));
+    await expect(commits()).resolves.toBe(false);
+    await expect(allowed("file_explorer_request", { cwd: project, path: "src" })).resolves.toBe(
+      true,
+    );
+    mkdirSync(path.join(project, ".git"));
+    await expect(commits()).resolves.toBe(true);
+  });
 });

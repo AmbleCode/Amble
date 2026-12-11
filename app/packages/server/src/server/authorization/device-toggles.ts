@@ -1,7 +1,7 @@
 // ADR-0426: what each per-device toggle lets a limited device ask for and receive.
 // These are lists on purpose. A request or event that is not named here is refused, so
 // anything added to the protocol later stays refused until it is added to a toggle.
-import { realpath } from "node:fs/promises";
+import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { DaemonPermission } from "./index.js";
@@ -234,6 +234,17 @@ async function resolved(target: string): Promise<string | null> {
   }
 }
 
+/** Git answers for a whole repository, so its top folder must be inside the project too. */
+async function repositoryOf(folder: string): Promise<string | null> {
+  try {
+    await lstat(path.join(folder, ".git"));
+    return folder;
+  } catch {
+    const parent = path.dirname(folder);
+    return parent === folder ? null : repositoryOf(parent);
+  }
+}
+
 const within = (root: string, target: string) => {
   const relative = path.relative(root, target);
   return !relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative);
@@ -251,9 +262,11 @@ export async function folderRequestAllowed(
   if (folder === null) return false;
   const target = typeof file === "string" ? await resolved(path.resolve(folder, file)) : folder;
   if (target === null) return false;
+  const repository = message.type.startsWith("checkout") ? await repositoryOf(folder) : null;
   for (const root of await roots()) {
     const real = await resolved(root);
-    if (real !== null && within(real, folder) && within(real, target)) return true;
+    if (real === null || !within(real, folder) || !within(real, target)) continue;
+    if (repository === null || within(real, repository)) return true;
   }
   return false;
 }
