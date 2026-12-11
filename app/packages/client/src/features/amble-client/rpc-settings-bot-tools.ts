@@ -1619,7 +1619,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"workspace.dependency_alerts.response">({
         message: { type: "workspace.dependency_alerts.request", ...input },
-        timeout: 30000,
+        timeout: 45000,
       });
     if (response.workspaceId !== input.workspaceId || response.cwd !== input.cwd)
       throw new Error("DEPENDENCY_ALERTS_SCOPE_CHANGED");

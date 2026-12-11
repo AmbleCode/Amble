@@ -30,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the fr catalog, kept apart from the base resource
 export const frLocalePorted = {
@@ -55,6 +56,7 @@ export const frLocalePorted = {
   botImport: botsHermesResources["fr"].import,
   scheduleRunOn: scheduleRunOnResources["fr"],
   botsActions: botsActionsResources["fr"],
+  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],
   eventTriggers: eventTriggersResources["fr"],

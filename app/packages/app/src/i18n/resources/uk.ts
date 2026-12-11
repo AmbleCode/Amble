@@ -53,6 +53,7 @@ import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
@@ -154,6 +155,7 @@ const ukBase = {
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
   botsActions: botsActionsResources["uk"],
+  dependencyAlerts: dependencyAlertsResources["uk"],
   publicLinks: publicLinkResources["uk"],
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
