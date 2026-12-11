@@ -4240,6 +4240,7 @@ a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/s
 9f9f18217e2362b88389848e0d471fb9dc37ecf1dabb2eae832df851ec35f4e8  app/packages/server/src/server/agent/providers/claude/agent.live-settings.test.ts
 2dff3b02499a6cea27abab5d9b6799c736a7b18f8ea07ea6745fa7e1d542409f  app/packages/server/src/server/agent/providers/claude/agent.max-effort.real.e2e.test.ts
 120499877d68bd2f9ea2c41784c27c2edb747d2e0b2b297368557a240c916b43  app/packages/server/src/server/agent/providers/claude/agent.mode-catalog.test.ts
+b296487b112cc95e2b789bd3a66b36094305edd3e35d40bd4a489eb513fef011  app/packages/server/src/server/agent/providers/claude/agent.model-switch-history.test.ts
 309c794d9774dd42f6305565751794dbdf3d0937288a9f11d3df7a157067d1d3  app/packages/server/src/server/agent/providers/claude/agent.nested-subagent-ownership.real.e2e.test.ts
 fc8849497486fd3eb5e062ea0a04fd672eb56da7e1cd14914999d2f6a6d76e09  app/packages/server/src/server/agent/providers/claude/agent.progress-updates.real.e2e.test.ts
 442d8aff49329ca6585acec4dec9b3ded5d3ed9b9f1bb37dadbf081989dbce6f  app/packages/server/src/server/agent/providers/claude/agent.real.e2e.test.ts
