@@ -111,7 +111,7 @@ b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/a
 553e97329bbe472040c31598c1a474dfd4cac8123b1556c2847f66e5927846b0  app/packages/app/e2e/browser/composer-toolbar-tone.spec.ts
 31d9943509998f548ec7ce4fe7036b12fad6eb1ab201f35cadfc32286fce629b  app/packages/app/e2e/browser/composer-whitespace.spec.ts
 4cf935bad0f88b4541b2212da671b9a7a12f88588ad8922178c98ea86003bf1b  app/packages/app/e2e/browser/content-width.spec.ts
-e3dfc9c4b85f57d3b9aa4df25204378ec905c514dbe7e475dd5b08441450174c  app/packages/app/e2e/browser/context-window-meter.spec.ts
+420f7c06bfef73cb070f112f9e125326106299bc3e6d6d099c8c48c4b0025c04  app/packages/app/e2e/browser/context-window-meter.spec.ts
 c6a3a4524f584380a75763ee721b4e077333ede08ea8e4bb899debfd7a6a374f  app/packages/app/e2e/browser/creation-old-daemon.spec.ts
 0076e20b45c2a0836296307de7cd2028856217b830c6c19611faf132432dd5a2  app/packages/app/e2e/browser/custom-model-removal.spec.ts
 387ac673c98134a440f1a3ee8107ad394b92771e449c59daceca41bb107aa3d5  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
@@ -224,7 +224,7 @@ b0b7138bace05b86772149836c54f7da6f047841709b69557a4512d576c0f8e9  app/packages/a
 39f0dba5f75e17a701a358c234aa7d3503348f43f17f74a791c745cfcc411b4a  app/packages/app/e2e/browser/sidebar-workspace-pin-shortcut.spec.ts
 017e49d7d4d5e4e84a385f2bb3ef13f75394b967d7666ae566283c99544df50f  app/packages/app/e2e/browser/sidebar-workspace-rename.spec.ts
 b298e20454d24c011622f5617905a7301c4f949ca64c140a16b29df7e150dab5  app/packages/app/e2e/browser/sidebar-workspace-selection.spec.ts
-190da3f7d4ec6a0dd3fbdf90317274068dbc774f9a94b0856cff0bcbc017781c  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
+15901374df21baa852ff30fa7336305507f732d23f1f89c4d9a551ee9b086c9a  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
 ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/app/e2e/browser/split-pane-drag-tracking.spec.ts
 4f976d17bdefad989237a65adb21f21a4ebd2d419dd51fd09af8970190712a71  app/packages/app/e2e/browser/split-pane-resize.spec.ts
 5bb726e0ef607ae78ecbf2cf958e2d4382d65e34fa102eeab969aab5e0f7bfaf  app/packages/app/e2e/browser/startup-loading.spec.ts
@@ -414,7 +414,7 @@ bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/a
 0c3099dbe264b1c0543606c47fd3e7d86cea8de0619b68e8df0dcbf79a7a35ce  app/packages/app/e2e/support/helpers/composer-toolbar-tone.ts
 48ac3e3be448987e231a338aa5c30b4fa6ce204292805e69c656049e7064adb6  app/packages/app/e2e/support/helpers/composer.ts
 0373faa9159221848847f6898f61ac68f6f70a08a297663c62b652ebfe68be6a  app/packages/app/e2e/support/helpers/content-width.ts
-a1cfdcc77d6ed21af1fb92ad50fa722108a36ac496192690b3c6ad0ae92a8019  app/packages/app/e2e/support/helpers/context-window.ts
+37790c716e9f93a4d42fba53817a16212825d098563a94ce57e0479531faafb8  app/packages/app/e2e/support/helpers/context-window.ts
 25f416d69a6c651b1ce7f564ab3984e7a6c2b0430333757dbba951b71f3bc603  app/packages/app/e2e/support/helpers/custom-models.ts
 f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 52d340c81991ada928f4748cf01bcb9316e39f6990af9a86673898f2512a6892  app/packages/app/e2e/support/helpers/daemon-port.ts
@@ -2053,7 +2053,7 @@ f1ae681fbb24404288ba7b902e1938a267429a83593a058474f0e3a7e2a37561  app/packages/a
 40b8cfa662270021f5f1ccfa8e5bb4f2550bd46625ebf88843ff2481870a05e0  app/packages/app/src/panels/pull-request/discovery.ts
 d96337c8e0d4c52007ed7456967259e12100f4cc959800b1bc2c8dfffb1b56d5  app/packages/app/src/panels/pull-request/index.test.ts
 d292651957b6dca5be1dab745334c5944fa53864bb4868744863cd32dbc0ff72  app/packages/app/src/panels/pull-request/state.ts
-a58b90eca8a5d7fe73c8cb4b48f154fa3f89cd35ec04b763b25eb47947bdbeda  app/packages/app/src/panels/retained-chat-content.browser.test.tsx
+6f8ed935416785759a09189cee85ff1f62a816eb4435df4bdafffe5d8c343eb4  app/packages/app/src/panels/retained-chat-content.browser.test.tsx
 bec12633531a074ae7baa79ae342036d3fe99b8adecf2d438e5de66398d82682  app/packages/app/src/panels/retained-chat-content.native.tsx
 1f078019caa28324be9c3934622e8832201b09f94d0d98a2ac70f981e79377fc  app/packages/app/src/panels/retained-chat-content.tsx
 74a87ef137ab693834bfae822ecc582246659bd4c77d0d5dec3c22a09a4bcd8f  app/packages/app/src/panels/retained-chat-content.web.tsx
