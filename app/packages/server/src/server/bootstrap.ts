@@ -153,6 +153,7 @@ import { createConfiguredAccountOwnerAdmission } from "./account-owner-admission
 import {
   createAccountHostProofVerifier,
   createTeamProofVerifier,
+  createTeamSwitch,
   createAccountSessionVerifier,
   createManagedVoiceServiceClient,
   createRemoteAccessTimeClient,
@@ -2888,6 +2889,9 @@ async function assemblePaseoDaemon({
       config.accountAccess && verifyAccountSession
         ? createTeamProofVerifier(config.accountAccess)
         : null,
+    enabled: config.accountAccess
+      ? createTeamSwitch(config.accountAccess)
+      : () => Promise.resolve(false),
     ports: {
       chats: () => agentStorage.listActive(),
       workspaceProject: async (workspaceId) => {
