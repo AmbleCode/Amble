@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
 import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import type { SubscribeTerminalRequest } from "@getpaseo/protocol/messages";

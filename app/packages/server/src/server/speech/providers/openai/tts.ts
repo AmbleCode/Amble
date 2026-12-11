@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import { OpenAI } from "openai";
 import { Readable } from "node:stream";
