@@ -325,3 +325,62 @@ describe("site login prompts", () => {
     expect(JSON.stringify([echoed, h.resolutions, [...h.prompts.values()]])).not.toContain(SECRET);
   });
 });
+
+describe("password manager approval prompt", () => {
+  const allow: AgentPermissionResponse = { behavior: "allow", selectedActionId: "approve" };
+
+  function ask() {
+    const h = setup();
+    const used: string[] = [];
+    const service = new SiteLogins({
+      broker: h.broker,
+      store: h.store,
+      emit: createSitePromptBridge(h.manager),
+      loginSource: {
+        fillFor: async (_origin, fill, approve) => {
+          if (!(await approve({ manager: "bitwarden", itemName: "Acme CRM" }))) {
+            return { filled: false };
+          }
+          used.push("filled");
+          return { filled: await fill({ username: "me", password: SECRET }) };
+        },
+      },
+    });
+    const result = service.request({ context: h.context, url: "https://crm.acme.com/login" });
+    return { ...h, service, used, result };
+  }
+
+  test("names the manager, the item and the site, and fills on the owner's yes", async () => {
+    const h = ask();
+    await h.flush();
+    const [prompt] = [...h.prompts.values()];
+    expect(prompt).toMatchObject({
+      name: "site_login_approve",
+      title: "Use your Bitwarden login for crm.acme.com?",
+    });
+    expect(prompt!.description).toContain("Acme CRM");
+    const echoed = await handleSitePromptResponse(
+      { manager: h.manager, service: h.service },
+      "agent-1",
+      prompt!.id,
+      allow,
+      { owner: true },
+    );
+    expect(echoed).toEqual(allow);
+    await expect(h.result).resolves.toMatchObject({ source: "password_manager" });
+    expect(h.used).toEqual(["filled"]);
+  });
+
+  test("anyone but the owner cannot allow it, and the question stays open", async () => {
+    const h = ask();
+    await h.flush();
+    const [prompt] = [...h.prompts.values()];
+    const deps = { manager: h.manager, service: h.service };
+    const echoed = await handleSitePromptResponse(deps, "agent-1", prompt!.id, allow);
+    expect(echoed).toMatchObject({ behavior: "deny" });
+    expect(h.used).toEqual([]);
+    expect(h.service.isApprovalRequest("agent-1", prompt!.id)).toBe(true);
+    h.service.dispose("agent-1");
+    await h.result;
+  });
+});

@@ -3060,12 +3060,13 @@ async function assemblePaseoDaemon({
   emitAppAccessEvent = connectComputerUsePrompts({
     manager: agentManager,
     requests: computerUse.accessRequests,
-    otherwise: (agentId, requestId, response) =>
+    otherwise: (agentId, requestId, response, responder) =>
       handleSitePromptResponse(
         { manager: agentManager, service: siteLogins },
         agentId,
         requestId,
         response,
+        responder,
       ),
   });
 
