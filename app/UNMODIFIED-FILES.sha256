@@ -4537,7 +4537,7 @@ cee13d786623a53902b5339cd87dd567a58ec4352aa60e9d481e2605a5fe459e  app/packages/s
 db68377c0e0946c7b2aca6c80d637ffe3d362ee562b4d9b2337fd664a114ed7a  app/packages/server/src/server/agent/providers/claude/task-state.ts
 81e9fe4cd5c9784b6b0272c229161ff414f2d739d08c2c3cc14fa2ca3bf8cea7  app/packages/server/src/server/agent/providers/claude/test-fixtures/import-session-native-titles.jsonl
 66fd375df53f6d087cdbc7080e504b3800168ce492592bb559ed2fe1beea100e  app/packages/server/src/server/agent/providers/claude/test-rewind-claude-sdk.ts
-351a580a339abc8228bb31929875e7278a6d766e834a943f55b4afb2ea3d7207  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.test.ts
+ca5d4ddda60437515c9057f8a10bc4ac0cb49b8814692b47db8d848577d74bc0  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.test.ts
 634ea8ae0c93a538ff160b67973531126537dabc86320f257e576887004db838  app/packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts
 ee257000ef23b741512f2c0093dbb49d0b515020aa7d2e90ff29e6b590cd19af  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts
 6e7402b9ee241cb665f8e71c13feae1254833a409d223a1cc2614668d649fa06  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.ts
@@ -5373,6 +5373,7 @@ d9767ed8507c34277313aadc211c626c3ec318bb121e2ef2c29c44eccc366bef  app/packages/s
 07f92fbc907ebed3ff37e480f49e928131772b5d58e30368dccd5c0a2d71a0c3  app/packages/server/src/utils/git-version.test.ts
 64012610f4a176182cc2a0499b534708962d7f445af3f94298d7561af11316b1  app/packages/server/src/utils/git-version.ts
 7f87c862c35fba18bac74d65c046f968de60ad9e4d3b01f5b550192b82059277  app/packages/server/src/utils/launch-wrap.ts
+0b2a9ca027850d05d0a331a0eef9234638915f88b5a1345d0ee3421466ad984a  app/packages/server/src/utils/output-tail.ts
 5094b8d6a9ce34793a61b37763457cb1742c93105267d3867bc90b8df91d01dc  app/packages/server/src/utils/path.test.ts
 d9be4f94481bfff843ca499280cb31d06bb12c7e2b95944f322070fe05a68a21  app/packages/server/src/utils/project-custom-icon.test.ts
 1a3aca73c764a6d2f5aa31839e19afdc36371e43dfe6c4f4e4b8fbb755781a00  app/packages/server/src/utils/project-custom-icon.ts
@@ -5397,7 +5398,7 @@ b3add20666e5aece8ca9bfbf0d56ce0bb8b8404a67a565ddfa549b60357d5963  app/packages/s
 d2be2627232fc6d84bb593f1d38576ec9b287a0f64aa17a33d20c9248a4f6630  app/packages/server/src/utils/tree-kill.ts
 af587d0dccaf88c6967d99415db9a9801bbd77532b5f8d4df1447ff24511475c  app/packages/server/src/utils/worktree-base-ref.test.ts
 2b84967ae249dd8f3f5257c8ed439f26cb50b8dec13eafea79a5956568ae3123  app/packages/server/src/utils/worktree-shell-selection.test.ts
-2dc7ad353de44c3b2d9109dfc814a484c341dec5173cd44ffa37379cffef3d13  app/packages/server/src/utils/worktree.test.ts
+44d9a6586c32b7ffd614eb364e3d2cd90e39c7b401f3fcf34e69aecb7729acb7  app/packages/server/src/utils/worktree.test.ts
 20b208c11a6a2d6e8c2f1b52af673d4fae32d260a3b9931046e0c0b6af97b7da  app/packages/server/tsconfig.scripts.json
 c84a90457ff6e4d72561149bcb1893b280a7d39ad191778c22e16342433bf1ae  app/packages/server/tsconfig.server.typecheck.json
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/workflows/LICENSE
