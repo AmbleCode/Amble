@@ -20,8 +20,7 @@ export async function registerSharedBridge(context) {
   const adopted = new Set();
   // Same-named tools that OpenCode registered before Amble's MCP tools, by tool name.
   const natives = new Map();
-  // OpenCode leaves permission checks to plugin tools. Older servers have no check to call:
-  // they keep running Amble tools through Amble approval, without Amble-hosted MCP tools.
+  // MCP tools require native permission support. Amble tool calls always assert permission.
   const checksPermissions = typeof context.permission?.assert === "function";
   let updating = Promise.resolve();
   async function request(binding, pathname, body, allowMissing = false, signal) {
@@ -58,17 +57,6 @@ export async function registerSharedBridge(context) {
     const scope = await find(sessionID);
     if (!scope) throw new Error("OpenCode session is not bound to an Amble agent");
     return scope;
-  }
-  // V2's normalized permission owner replaces v1 Tool.Context.ask.
-  async function approve(call, name) {
-    await context.permission.assert({
-      sessionID: call.sessionID,
-      agent: call.agent,
-      action: `amble_${name}`,
-      resources: ["*"],
-      save: ["*"],
-      metadata: {},
-    });
   }
   // The caller's permitted catalog, resolved from the host on every use.
   async function available(sessionID) {
@@ -223,8 +211,7 @@ export async function registerSharedBridge(context) {
         options: { codemode: false },
         async execute(input, call) {
           await bound(call.sessionID);
-          if (checksPermissions) await assertPermission(`paseo_${definition.name}`, input, call);
-          await approve(call, definition.name);
+          await assertPermission(`amble_${definition.name}`, input, call);
           // Approval can outlive the caller's binding. Resolve it again, then let
           // the host enforce that binding's current tool grants.
           const scope = await bound(call.sessionID);
@@ -314,9 +301,7 @@ export async function registerSharedBridge(context) {
         const { tools } = await available(call.sessionID);
         const definition = tools.find((tool) => tool.name === input.name);
         if (!definition) throw new Error("Unknown or unavailable Amble tool");
-        if (checksPermissions)
-          await assertPermission(`paseo_${definition.name}`, input.arguments, call);
-        await approve(call, definition.name);
+        await assertPermission(`amble_${definition.name}`, input.arguments, call);
         // Re-resolve after approval: a revoked binding cannot use the old catalog.
         const current = await available(call.sessionID);
         if (!current.tools.some((tool) => tool.name === input.name))

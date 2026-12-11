@@ -607,18 +607,20 @@ test("a Paseo tool runs only after OpenCode's permission check allows it", async
     });
     await location.bind(bridge, "paseo");
 
-    await expect(location.execute("paseo_echo", { value: "no" }, "paseo")).rejects.toThrow(
+    await expect(location.execute("amble_echo", { value: "no" }, "paseo")).rejects.toThrow(
       "Permission denied",
     );
     expect(executed).toEqual([]);
+    expect(asserted).toHaveLength(1);
 
     decision = "allow";
-    await location.execute("paseo_echo", { value: "yes" }, "paseo");
+    await location.execute("amble_echo", { value: "yes" }, "paseo");
     expect(executed).toEqual([{ value: "yes" }]);
+    expect(asserted).toHaveLength(2);
     expect(asserted.at(-1)).toEqual({
       sessionID: "paseo",
       agent: "build",
-      action: "paseo_echo",
+      action: "amble_echo",
       resources: ["*"],
       save: ["*"],
       metadata: { input: { value: "yes" } },

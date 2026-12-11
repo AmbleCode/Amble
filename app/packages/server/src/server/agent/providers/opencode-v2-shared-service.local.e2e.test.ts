@@ -386,7 +386,7 @@ describe.each<Mode>(["explicit", "discovered"])("OpenCode v2 %s shared service",
         (tool) =>
           tool.name.startsWith("hub_") ||
           tool.name.startsWith("local_") ||
-          tool.name === "paseo_structured_output" ||
+          tool.name === "amble_structured_output" ||
           tool.name.startsWith("amble_"),
       );
     const ordinaryTools = compactionRelevantTools(service.requestsFor(secondCall).at(-1)!);
@@ -459,7 +459,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
   "OpenCode v2 %s server whose configuration asks before tools",
   (mode) => {
     const state = useFixture(mode, {
-      permissions: [{ action: "paseo_*", resource: "*", effect: "ask" }],
+      permissions: [{ action: "amble_*", resource: "*", effect: "ask" }],
     });
 
     async function startSession(config: Partial<AgentSessionConfig> = {}) {
@@ -474,7 +474,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       return { session, executed: echo.executed, permissions: collectPermissions(session) };
     }
 
-    const call = scriptedCall("paseo_echo", { value: "hello" });
+    const call = scriptedCall("amble_echo", { value: "hello" });
 
     test.each(["plan", "build"])(
       "runs a Paseo tool in %s mode only after the user allows it",
@@ -484,7 +484,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
           const turn = session.run(call);
           await expect
             .poll(() => session.getPendingPermissions(), { timeout: 30_000 })
-            .toEqual([expect.objectContaining({ name: "paseo_echo", kind: "tool" })]);
+            .toEqual([expect.objectContaining({ name: "amble_echo", kind: "tool" })]);
           expect(executed).toEqual([]);
           await session.respondToPermission(session.getPendingPermissions()[0]!.id, { behavior });
           await turn;
@@ -515,7 +515,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       {
         grant: "a preapproved tool",
         config: {
-          toolPolicy: { preapproved: [{ kind: "mcp" as const, server: "paseo", tool: "echo" }] },
+          toolPolicy: { preapproved: [{ kind: "mcp" as const, server: "amble", tool: "echo" }] },
         },
       },
       { grant: "an allow rule", config: { providerOptions: { permission: "allow" as const } } },
@@ -534,7 +534,7 @@ describe.each<Mode>(["explicit", "discovered", "owned"])(
       const { session, permissions } = await startSession({
         providerOptions: { permission: "ask" },
       });
-      const result = await session.run(scriptedCall("paseo_structured_output", { value: "done" }), {
+      const result = await session.run(scriptedCall("amble_structured_output", { value: "done" }), {
         outputSchema: { type: "string" },
       });
       expect(result.finalText).toContain("done");
@@ -559,7 +559,7 @@ describe("OpenCode v2 server with default permissions", () => {
       );
       state.cleanups.push(() => session.close());
       const permissions = collectPermissions(session);
-      expect((await session.run(scriptedCall("paseo_echo", { value: "hello" }))).finalText).toBe(
+      expect((await session.run(scriptedCall("amble_echo", { value: "hello" }))).finalText).toBe(
         "RESULT ECHOED",
       );
       expect(permissions).toEqual([]);
@@ -570,7 +570,7 @@ describe("OpenCode v2 server with default permissions", () => {
 
 describe("OpenCode v2 server whose configuration denies Paseo tools", () => {
   const state = useFixture("owned", {
-    permissions: [{ action: "paseo_*", resource: "*", effect: "deny" }],
+    permissions: [{ action: "amble_*", resource: "*", effect: "deny" }],
   });
 
   test("does not offer a Paseo tool to the model", async () => {
@@ -582,10 +582,10 @@ describe("OpenCode v2 server whose configuration denies Paseo tools", () => {
       { persistSession: false },
     );
     state.cleanups.push(() => session.close());
-    const call = scriptedCall("paseo_echo", { value: "hello" });
+    const call = scriptedCall("amble_echo", { value: "hello" });
     await session.run(call);
     expect(service.requestsFor(call)[0]!.tools.map((tool) => tool.name)).not.toContain(
-      "paseo_echo",
+      "amble_echo",
     );
     expect(echo.executed).toEqual([]);
   }, 120_000);
