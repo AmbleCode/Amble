@@ -4939,8 +4939,8 @@ cc307fa42e3ff1eafb8721af89c31b7a66c81e021dfbffe4ffc39765210d2d50  app/packages/s
 6eaa7189ad4ab9180c567fd81134b0173c66f6015a5c32a1a4c0ffbf907e009c  app/packages/server/src/server/daemon-e2e/ui-action-stress.real.e2e.test.ts
 03efd8e402a95c3f5b4623a4b8f44668308d0ad9b19b5ab35fb445e7cc0c55b7  app/packages/server/src/server/daemon-e2e/user-message-contract.real.e2e.test.ts
 01150c18e37145092326c17e9a7ad649ad0fee95fe36bb8fa587fbe4f7cb2f67  app/packages/server/src/server/daemon-e2e/wait-for-idle.e2e.test.ts
-f2da51d50e1ee9103bdb2cb47fc4c3cc6476bf373b45fcaa615c84276ebc4d62  app/packages/server/src/server/daemon-keypair.test.ts
-7aebe9d45ca032cf90c4a0501272cdaff3fad20c4f36838d5702b0e2894562f6  app/packages/server/src/server/daemon-keypair.ts
+e1e4848b2a39fa10f89f96245d9ee7e514d143e841d9dde92236d5251e97c580  app/packages/server/src/server/daemon-keypair.test.ts
+58eb6d257238beb474b6b0a48926d1844f23ac26f986055947b7e80027271dda  app/packages/server/src/server/daemon-keypair.ts
 7738746723b798fbc958abaf77055c58635159e88a53d5e889a404c5b43b0162  app/packages/server/src/server/daemon-state-guard.ts
 34adfb0373759ac18a50c0f537754c70ff8880f1acbc8ccba6048f5de4cafba8  app/packages/server/src/server/database/daemon-database.test.ts
 15fb21c297e22c33b7ca7ff45657ce8e55276750dbeece12544f8eaa8d68c868  app/packages/server/src/server/database/index.ts
@@ -4992,9 +4992,9 @@ c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/s
 8b94ecda7a769078cf03d5599ae72d670546da979f00d148e26c5943a4623f05  app/packages/server/src/server/hub/execution-session.websocket.test.ts
 3e75892aac9f652243e9777a40180920fdfb67af940b7be886ea87939380936f  app/packages/server/src/server/hub/hub-cli-contract.test.ts
 19a00dddbd3079bf11d9af31afa83a01020f18c69b16c50ec07e4470c70c1cda  app/packages/server/src/server/hub/provider-policy.real.e2e.test.ts
-ac26a7a8426d36b00a61e2b933d08e6b0963808c4b49f5beda1ab89e51d3f62e  app/packages/server/src/server/hub/relationship-controller.ts
-1c297f240181f4c97f52d8f3fdc562a88745736ee1c097b60cbbd5adf80fb65d  app/packages/server/src/server/hub/relationship-liveness.test.ts
-16dffb3a394dd0189b5719247f0cdb9222a670006b2d8e16a2e66151cd863057  app/packages/server/src/server/hub/relationship-remote.test.ts
+2ef0e71b35f6fbbe0b604da0f932eac9e57673a629f7906cb01a3c79f348e4d4  app/packages/server/src/server/hub/relationship-controller.ts
+4a9d3959d8571f1527481ca82a98875d417531e2f24a29cc0234b689b7969935  app/packages/server/src/server/hub/relationship-liveness.test.ts
+f2b6d0f10fbb9788bedff6f8222aded66e639ca66a3d6048eba84c54831a3bb6  app/packages/server/src/server/hub/relationship-remote.test.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts
 049e59ff5effa582a3804ad6228af5a8262174d4c5b828948a437590eef63f9b  app/packages/server/src/server/hub/relationship-retry.ts
 9d3cac1d7f9a26699345aad22404ca1ca40a5603296cc1595bba50dd92fd7277  app/packages/server/src/server/hub/test-utils/hub-action-sink.ts
