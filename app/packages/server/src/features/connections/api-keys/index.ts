@@ -10,7 +10,7 @@ export { registerApiKeyTools } from "./tool.js";
 export { handleApiKeysRequest, type ApiKeysSessionContext } from "./session-handler.js";
 
 /** The host's API keys with their approval cards. */
-export function createApiKeys(options: { home: string; manager: ApiKeyPromptManager }) {
+export function createKeyBroker(options: { home: string; manager: ApiKeyPromptManager }) {
   const approvals = new ApiKeyApprovals(options.manager);
   const keys = new ApiKeys({
     store: createApiKeyStore(options.home),

@@ -374,7 +374,7 @@ export interface PaseoToolHostDependencies {
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
-  apiKeys?: Pick<ApiKeys, "available" | "call"> | null;
+  keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
   /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
   skillAuthoring?: SkillAuthoringToolPort;
@@ -1968,8 +1968,8 @@ function createToolCatalog(
     }
   }
 
-  if (options.apiKeys && !options.voiceOnly) {
-    registerApiKeyTools({ registerTool, service: options.apiKeys, resolveCallerAgent });
+  if (options.keyBroker && !options.voiceOnly) {
+    registerApiKeyTools({ registerTool, service: options.keyBroker, resolveCallerAgent });
   }
 
   registerTool(
