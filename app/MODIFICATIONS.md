@@ -475,6 +475,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/constants/build-profile.ts`
 - `packages/app/src/constants/layout.ts`
 - `packages/app/src/constants/resource-budget.test.ts`
+- `packages/app/src/constants/touch-timing.test.ts`
 - `packages/app/src/contexts/session-context.tsx`
 - `packages/app/src/contexts/session-notifications.test.ts`
 - `packages/app/src/contexts/session-notifications.ts`
@@ -681,11 +682,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/actions.ts`
 - `packages/app/src/keyboard/focus-scope.test.ts`
 - `packages/app/src/keyboard/focus-scope.ts`
+- `packages/app/src/keyboard/index.ts`
 - `packages/app/src/keyboard/internal/overlay-contract.ts`
 - `packages/app/src/keyboard/internal/overlay-registration.web.ts`
 - `packages/app/src/keyboard/keyboard-action-dispatcher.ts`
 - `packages/app/src/keyboard/keyboard-shortcuts.test.ts`
 - `packages/app/src/keyboard/keyboard-shortcuts.ts`
+- `packages/app/src/keyboard/native-shortcuts.test.ts`
 - `packages/app/src/keyboard/route-shortcut.test.ts`
 - `packages/app/src/keyboard/route-shortcut.ts`
 - `packages/app/src/keyboard/shortcut-help-search.test.ts`
@@ -883,6 +886,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-tab-trailing-accessory.tsx`
 - `packages/app/src/sidebar-nav/model.test.ts`
 - `packages/app/src/sidebar-nav/model.ts`
+- `packages/app/src/sidebar-selection/internal/sidebar-selection-host.browser.test.tsx`
 - `packages/app/src/sidebar-selection/internal/sidebar-selection-host.tsx`
 - `packages/app/src/sidebar-selection/internal/workspace-selection-toast.tsx`
 - `packages/app/src/stores/add-project-flow-store.ts`

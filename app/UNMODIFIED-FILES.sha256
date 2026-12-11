@@ -213,7 +213,7 @@ e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/a
 fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/app/e2e/browser/sidebar-project-filter-scroll.spec.ts
 188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 341a00f269b1d9a8058ff3efd91fbbf8dd4e66d18ff1c58a866ca94cf565fcc2  app/packages/app/e2e/browser/sidebar-project-grouping.spec.ts
-94637784e38baf2454a101c00e0047a758fd76aa42e6514752de4c836923a1af  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
+b0b7138bace05b86772149836c54f7da6f047841709b69557a4512d576c0f8e9  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
 00c79f92d78934a19725bc18631c1d221249d8c512ccb3e7c9bc34b39168c64e  app/packages/app/e2e/browser/sidebar-sort-old-daemon.spec.ts
 11498be72c2968a579a50de93313bb8c6e3b3ec600e39d1053f0c8dd684c5450  app/packages/app/e2e/browser/sidebar-title-width.spec.ts
 0c32dafe41c5f0ad6fe730600cbc7315507384a4f1a5fecf413d520907faad3a  app/packages/app/e2e/browser/sidebar-touch-laptop.spec.ts
@@ -222,7 +222,7 @@ fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/a
 48999a3082963ae964ee9d3af71229177d11e1c0dbe0adb6bba8e0c999671fd3  app/packages/app/e2e/browser/sidebar-workspace-mark-unread.spec.ts
 39f0dba5f75e17a701a358c234aa7d3503348f43f17f74a791c745cfcc411b4a  app/packages/app/e2e/browser/sidebar-workspace-pin-shortcut.spec.ts
 017e49d7d4d5e4e84a385f2bb3ef13f75394b967d7666ae566283c99544df50f  app/packages/app/e2e/browser/sidebar-workspace-rename.spec.ts
-7d2c4f2aab12bb14de69bdc3e237b5d8ee6241591bbabf6ddd7cf5d70c09eec3  app/packages/app/e2e/browser/sidebar-workspace-selection.spec.ts
+b298e20454d24c011622f5617905a7301c4f949ca64c140a16b29df7e150dab5  app/packages/app/e2e/browser/sidebar-workspace-selection.spec.ts
 190da3f7d4ec6a0dd3fbdf90317274068dbc774f9a94b0856cff0bcbc017781c  app/packages/app/e2e/browser/sidebar-workspace.spec.ts
 ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/app/e2e/browser/split-pane-drag-tracking.spec.ts
 4f976d17bdefad989237a65adb21f21a4ebd2d419dd51fd09af8970190712a71  app/packages/app/e2e/browser/split-pane-resize.spec.ts
@@ -566,11 +566,11 @@ ae8b146a1aee2e714ec3964fd12a5f5a72583fbf19e62c41de4204e31e7a209b  app/packages/a
 4db2f432c21ccadb5585c7c091445097766e6415d285904483c982dbeeca48cf  app/packages/app/modules/paseo-press-feedback/expo-module.config.json
 010c70c3963bc2257e5a82c98d9bd619397f8616ecb4ec6a50acb40833070cd5  app/packages/app/modules/paseo-press-feedback/index.ts
 e7f92d5cfc169ba0032b1bb7455d88dff72d838b069198af8a4d1f0841afd4e1  app/packages/app/modules/paseo-press-feedback/ios/PaseoPressFeedbackModule.swift
-651e3cc6e2d0dbc42b1bce0f7efe54bf4b9f07839001a748148c2e647acbdf4f  app/packages/app/modules/paseo-press-feedback/src/accept.test.ts
-52090e0a01ecd59d5ded667c9e8726c3f7b76b0b1335333796feed96724f300a  app/packages/app/modules/paseo-press-feedback/src/accept.ts
+6a1ab3d6ad615722a28150fa5897a79c2562fd6b7f6877be5600cd24b64fde79  app/packages/app/modules/paseo-press-feedback/src/accept.test.ts
+f0bad2ce4fc4d5dabca089f0a66770a3478d50f5d76684088323a932d688f758  app/packages/app/modules/paseo-press-feedback/src/accept.ts
 afc9c6c95e3794dbc3a7075ab301ead171631e97bf082d61e51ba83957d674a5  app/packages/app/modules/paseo-press-feedback/src/ui/feedback.native.tsx
 0cb13750e941c4e75186ccaef3769804af8acc42142db71f14edc83768dd67ec  app/packages/app/modules/paseo-press-feedback/src/ui/feedback.tsx
-e75de8ad1e188ceedf8bd0a8480adda77a5f3b44b2c7578c9a145ef59435845e  app/packages/app/modules/paseo-press-feedback/src/ui/index.tsx
+cd0f35495b45e5b853e7b0488a39e3714af66d90d91a9b31b97a5fdab4fcad46  app/packages/app/modules/paseo-press-feedback/src/ui/index.tsx
 0f336734a164a2b5820ad8d2d7142047221eef65a3723b600ef16659e0b4cd5f  app/packages/app/modules/paseo-scroll/.gitignore
 f2a6785f29c318464546a57edfdd30e2fa9635efdc51fc7c130264ded05d996a  app/packages/app/modules/paseo-scroll/android/src/androidTest/AndroidManifest.xml
 41580425a363d8b0e4fc84fbdacff0765b7a520f9fefc3f811311e178f8f8f3c  app/packages/app/modules/paseo-scroll/android/src/androidTest/java/sh/paseo/scroll/MountingReactContext.java
@@ -1330,7 +1330,7 @@ b8df076a630e976a2d3b6f3a2b535d204b5a8a85b52f2dec638700cd1a5d1092  app/packages/a
 1a5224302558fe908def114c588a87f4007d7d129cfecc1391f86aa033cd1c72  app/packages/app/src/components/ui/press-highlight.fill.ts
 ee1566adca2e21e190ccdb53d2a6e05149431e20e9af7e43bb59782696756799  app/packages/app/src/components/ui/press-highlight.native.tsx
 b0156b719a7409d7fc2487fc514ac428f80cf79d3e1a47ceb8cdc49608cc1e2e  app/packages/app/src/components/ui/press-highlight.tsx
-f581be97c6b1d472da4dd9f936e252f93be4eef561f1cf636812e9e94d7f1cb3  app/packages/app/src/components/ui/press-highlight.types.ts
+7ddf77f0bcc8651c1bcbb6c6a7db241c9f267b924f081f4b7449e143b4e301cc  app/packages/app/src/components/ui/press-highlight.types.ts
 efe882e4397c2e04f3142ab3b7848d820142bace5018edfa46d3b2374438053c  app/packages/app/src/components/ui/scroll-reveal.test.ts
 0af52579b822b08d33e809748308eafa2cba170d5662de02d14ebff06a193467  app/packages/app/src/components/ui/scroll-reveal.ts
 af79b5fc7d28b3287870a3c702b094b401349abde28027eae635c6c3b4f418a7  app/packages/app/src/components/ui/scroll-view.tsx
@@ -1491,8 +1491,7 @@ c549cdbec8487fe49a20d7e0b20024c296c6501edf33c800efc266ee052a0d1c  app/packages/a
 d594e8c59f9c3a7e3e50e8abc3a8da4811f3bdb5d6c0af215a6d73eac9fec080  app/packages/app/src/constants/resource-budget-tables.ts
 f2ca5463f12ce4b57eaca97f9af8acc0f01e4c9e624d70fdd528e0e481471a22  app/packages/app/src/constants/resource-budget.ts
 59c5bd4a8a91ead92e6add27a29c5d2b44b6b7638737fcf725bcc0368fc8d5df  app/packages/app/src/constants/theme.ts
-961208d687d03c1e2bc07917b3a0c778b1837d6bcc231f5a7ad390a8d54c22e1  app/packages/app/src/constants/touch-timing.test.ts
-baa60910b0ca639131eeb690ff535793b6596eae5d7b98f64f100dbee222acd8  app/packages/app/src/constants/touch-timing.ts
+cc3d5b5d793af65df8d6252bd2a833af4a3131e644cd129f6515c835bbaea8d7  app/packages/app/src/constants/touch-timing.ts
 536c130f3b9bea52c5575f9ed9db70115e5b673c30448b445e01b4353bb41fdf  app/packages/app/src/contexts/horizontal-scroll-context.tsx
 d003bfa0ac60017fdfb1ef3d7663877f4f2808933cf935cc109236c01195785e  app/packages/app/src/contexts/session-status-tracking.test.ts
 907650a0aea2697a7a289815375d6ed034c7fedf8b657b8e950fc744bd33d52d  app/packages/app/src/contexts/session-status-tracking.ts
@@ -1920,7 +1919,6 @@ b7b7ca5054751f92d1411299cbcb02e07b5225aec52ea7a5fc565ba193af9c19  app/packages/a
 1707b6faeda24241f50703a6e32712cbbae0454c98976206a01693c40634fe51  app/packages/app/src/keyboard/availability.ts
 c0285ec898b5a0a0437f5edf7df296213518342ff3bd0398ddc58abbf19143a5  app/packages/app/src/keyboard/handler-id.test.ts
 46082a518e429a695a43394c2264b853f7bbe85087ef1df5138002f9b48715cc  app/packages/app/src/keyboard/handler-id.ts
-49bb0a558902d696394dfd89b16c215eb410e1833d0a81b7fd7f60938c481583  app/packages/app/src/keyboard/index.ts
 1788ce2982869f8773d1ef0de3fe6db30c1a00dcb6e752ba9f6ca3056c7577ba  app/packages/app/src/keyboard/internal/conventions.ts
 88dd95ae9a25f69ef7de371b7f474b6e30de011a3f13250e8fecf2c172e381e9  app/packages/app/src/keyboard/internal/conventions.web.ts
 5f88b24617bfdf9bd56f6b6c5c09171b4f55a95cc242d5ebf47b72df1ea499ad  app/packages/app/src/keyboard/internal/dom-popover.ts
@@ -1937,7 +1935,7 @@ d9c51843642ba8701bb12f9b645fd80fa87f3b5ab0d4810ec708b0634190673f  app/packages/a
 48f6430fb01b493ccb1eee9aea1627712e143c41d7a40992427b1f2bbcb3fc1e  app/packages/app/src/keyboard/internal/pipeline.ts
 429d2211f7ebc0b9b131b8a6f3f020238c43054b6f5af1956957f0adb65c520b  app/packages/app/src/keyboard/internal/presence.ts
 9436a85e87845233f347a1f999a1eaa8a761436564d2b6bd8aa72b7a190a0b51  app/packages/app/src/keyboard/internal/presence.web.ts
-2ae464744201dcd57b1749bf1461c6a0662c1df12bc6238cce67e41801bbac3a  app/packages/app/src/keyboard/internal/press-modifiers.ts
+2e8726b95fb9a70d29ad4ab99fef74c2607d8b893fae1254d57e9e35ad6dfdfc  app/packages/app/src/keyboard/internal/press-modifiers.ts
 8baa965c4bdcb3904758dd30bf45b56ed88b98ced7f7f98cc00cab94f4056d75  app/packages/app/src/keyboard/internal/sources/contract.ts
 a33841f6b62de063a28efcf104993b0f8181b761ebe0663257f3e0eada388b8e  app/packages/app/src/keyboard/internal/sources/dom.web.ts
 bf424a0875437156b3277b04445b926018e9d979a4a7d3a49b53e3452b02156e  app/packages/app/src/keyboard/internal/sources/electron-browser.test.ts
@@ -1955,7 +1953,6 @@ f8a302567b4fe41fd4cadc0adee8bbc54fc82e1ae8bbeae3a07c29ecfc0085e8  app/packages/a
 1c5221fd02aa65afa84ce1a99df0b43d4802932c05b4428f21cf0dce43409481  app/packages/app/src/keyboard/keyboard-shortcut-routing.test.ts
 7cb5d0a42ea4ab805e8efe1936546be4beb6c3354c095cd87affc3c1b36f42f7  app/packages/app/src/keyboard/keyboard-shortcut-routing.ts
 fa18faa7c597bc884a6196f116dcd72915b2589caf3a166e2559e9788bdc643e  app/packages/app/src/keyboard/native-shortcuts.browser.test.ts
-5751e4841cd95bd216b13aa8a714659351e90380edd3fedaded4adea6fd8682e  app/packages/app/src/keyboard/native-shortcuts.test.ts
 4649bb04a9e84f813b832c53e89828a03a98ae925bc6f661e9a270e75d81b502  app/packages/app/src/keyboard/native-terminal-keyboard.test.ts
 341032b1e24861851d429f77767a5d7706b5b195f284d5e049f52c9a0ff8d5b4  app/packages/app/src/keyboard/shift/index.ts
 2c46743bbf22f7bc9904080e5eb9c9f20aa82b5574d070d87cb24c83a5017d53  app/packages/app/src/keyboard/shift/internal/anchor.ts
@@ -2418,8 +2415,7 @@ badf32e45e3af1434948ad5e0337d351b383f7ad8f4beed83af66ca27db5f1f8  app/packages/a
 7bb23b3d5f09d898d91cfa606f905646365235c0fff02023fd92d61ec034f006  app/packages/app/src/sidebar-selection/internal/selection-state.test.ts
 916926714c0efbd7231680959bf97b7fb9cc72a680915106a3206d6c74035d80  app/packages/app/src/sidebar-selection/internal/selection-state.ts
 4e6f21210f5c96833c2d4f128fd5196d7c45617e69b7f073b09fc231181d5be7  app/packages/app/src/sidebar-selection/internal/selection-store.ts
-66d175e1b8d59323b790b784a07cf7baaec7a1e63747cb469f4e0299e955d804  app/packages/app/src/sidebar-selection/internal/sidebar-selection-host.browser.test.tsx
-9e2239951b5b51ae5c25b20efcc98f038700774ccb9e8ad69da63fa67b7c022b  app/packages/app/src/sidebar-selection/internal/workspace-selection-press.ts
+7ed77f2c4960e905d1d39ba991879451bb1dffef965c4390927c72d6a392c5c9  app/packages/app/src/sidebar-selection/internal/workspace-selection-press.ts
 f4452c4d9a3dd6e57e8ed9c3be5a1122e6b951ad0a1b363461e29bdc5248778e  app/packages/app/src/storage/validated-persist-storage.test.ts
 fd8ce2df850836a712c3f40a3492ce33d13684b02b5106764f9a39ced30ffe13  app/packages/app/src/storage/validated-persist-storage.ts
 a5d6ff0d82ad4ef0f70fe2b5557969f3c65ace3fa472004f4ba9c33243f1a574  app/packages/app/src/storage/validated-storage.test.ts
