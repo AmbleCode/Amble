@@ -403,7 +403,7 @@ async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human
         verifyOutcome: async () => {
           throw new ManagerError("MANAGER_REVIEW_REQUIRED");
         },
-        assertOutcomeCurrent() {
+        async assertOutcomeCurrent() {
           throw new ManagerError("MANAGER_REVIEW_REQUIRED");
         },
         delegated: {
@@ -706,6 +706,40 @@ async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human
   fixtures.push(f);
   return f;
 }
+test("drives one task's remote records from one caller at a time", async () => {
+  const f = await fixture();
+  const remote = f.source.ports.execution!.remote!;
+  const entered = deferred<void>();
+  const release = deferred<void>();
+  const calls: string[] = [];
+  const start = remote.start!;
+  const read = remote.read!;
+  remote.start = async (input, authority) => {
+    calls.push("start");
+    entered.resolve();
+    await release.promise;
+    return start(input, authority);
+  };
+  remote.read = async (input, authority) => {
+    calls.push("read");
+    return read(input, authority);
+  };
+  const created = f.create([{ id: "b1", hostId: "B", deps: [] }]);
+  await entered.promise;
+  const [task] = f.source.store.page(f.source.managerId, "owner").tasks;
+  const controller = Reflect.get(f.source.service, "execution") as ManagerExecutionController;
+  const second = controller.dispatch(task!.id, "owner").then(
+    () => "resolved",
+    (error: unknown) => error,
+  );
+  for (let turn = 0; turn < 50; turn++) await new Promise((resolve) => setImmediate(resolve));
+  // The second caller must not observe or resume a record whose first request is still in flight.
+  expect(calls).toEqual(["start"]);
+  release.resolve();
+  await created;
+  expect(await second).toBe("resolved");
+  expect(calls.filter((call) => call === "start")).toHaveLength(1);
+});
 afterEach(async () => {
   for (const f of fixtures.splice(0)) {
     for (const host of f.hosts.values()) {
@@ -1359,8 +1393,12 @@ test("overlapping link retry and approval can reserve only one remote start", as
   await vi.waitFor(() => expect(f.source.store.remote.list()).toHaveLength(1));
   const record = f.source.store.remote.list()[0];
   f.changed(record.taskId);
-  await vi.waitFor(() => expect(prepares).toBe(2));
-  ready.resolve();
+  try {
+    for (let turn = 0; turn < 50; turn++) await new Promise((resolve) => setImmediate(resolve));
+    expect(prepares).toBe(1);
+  } finally {
+    ready.resolve();
+  }
   await approval;
   await f.source.service.settled();
   expect(f.starts).toEqual(["b1"]);
@@ -1463,7 +1501,7 @@ async function prepareRemoteReviewer(
       )
         throw new ManagerError("MANAGER_RESULT_STALE");
     },
-    assertEvidenceCurrent() {
+    async assertEvidenceCurrent() {
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
     },
   });
@@ -1834,7 +1872,7 @@ test("ordinary passed remote review reconnect still restores in_review and keeps
     actor.assertCurrent();
     expect(f.source.store.getTask(task.id, "owner")!.task.state).toBe("in_review");
   };
-  f.source.ports.execution!.assertOutcomeCurrent = (task, _outputs, _review, actor) => {
+  f.source.ports.execution!.assertOutcomeCurrent = async (task, _outputs, _review, actor) => {
     finalFences++;
     f.source.ports.execution!.assertInspectionCurrent!(task, prepared.dispatch!.inspection, actor);
   };
@@ -2880,7 +2918,7 @@ test.each([
       await release.promise;
       finishing = true;
     };
-    f.source.ports.execution!.assertOutcomeCurrent = (task, outputs, review, authority) => {
+    f.source.ports.execution!.assertOutcomeCurrent = async (task, outputs, review, authority) => {
       authority.assertCurrent();
       if (managerDigest(review) !== outcomeReview)
         throw new ManagerError("MANAGER_REVIEW_REQUIRED");

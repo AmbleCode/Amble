@@ -224,7 +224,7 @@ async function fixture(
     readDeliverable: vi.fn(async () => ({ bytes, revision: "output-revision" })),
     revalidateSources: vi.fn(async () => structuredClone(sources)),
     readReviewEvidence: vi.fn(async () => evidence && structuredClone(evidence)),
-    assertEvidenceCurrent: vi.fn(fence),
+    assertEvidenceCurrent: vi.fn(async () => fence()),
     assertInspectionCurrent: vi.fn(fence),
   };
   const service = createManagerReviewService(ports);
@@ -687,9 +687,25 @@ describe("independent Manager review qualification", () => {
     release();
     await expect(result).rejects.toThrow(ManagerReviewError);
   });
-  it("requires the final synchronous evidence fence and refuses missing host ports", async () => {
+  it.each(["rejects", "revokes the authority", "cancels the review"])(
+    "refuses the verdict when the awaited evidence fence %s",
+    async (change) => {
+      const f = await fixture();
+      const cancel = new AbortController();
+      f.ports.assertEvidenceCurrent = async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        if (change === "rejects") throw new Error("Private source detail must not leak");
+        if (change === "revokes the authority") f.revoke();
+        else cancel.abort();
+      };
+      await expect(f.service.qualifyReview({ ...f.input, signal: cancel.signal })).rejects.toThrow(
+        "MANAGER_REVIEW_REQUIRED",
+      );
+    },
+  );
+  it("requires the final evidence fence and refuses missing host ports", async () => {
     const f = await fixture();
-    f.ports.assertEvidenceCurrent = () => {
+    f.ports.assertEvidenceCurrent = async () => {
       throw new Error("Private source detail must not leak");
     };
     await expect(f.service.qualifyReview(f.input)).rejects.toThrow("MANAGER_REVIEW_REQUIRED");

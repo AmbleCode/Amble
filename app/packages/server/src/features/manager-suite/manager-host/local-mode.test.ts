@@ -103,7 +103,7 @@ test("human-approved Manager worker creation uses the approving connection actor
     checkOutcome: async () => {
       throw new Error("Review is outside this approval test");
     },
-    assertOutcome: () => {},
+    assertOutcome: async () => {},
   } as unknown as LocalManagerPorts;
   const host = createLocalManagerHost(ports);
   try {

@@ -39,7 +39,7 @@ packet-produced helper prompt. Actual outputs/sources and canonical evidence are
 again before qualification. Required `assertInspectionCurrent(task, receipt, authority)`
 fences actual output/source snapshots before prepared content is returned;
 `assertEvidenceCurrent(input, evidence)` supplies the final native/canonical/snapshot
-fence. These trusted private ports are not wire fields, copied grants or provider assertions.
+fence. It returns a promise, qualification awaits it, and a rejection refuses the verdict. These trusted private ports are not wire fields, copied grants or provider assertions.
 
 Each inspection has at most 30 passages and 24,000 text characters across all outputs.
 The inherited decoder byte/format limits still apply. Spreadsheet values/formulas are

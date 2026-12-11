@@ -264,10 +264,13 @@ export function createManagerTargetExecution(ports: {
     const assertCurrent = async () => {
       scope.assertCurrent();
       peer.assertCurrent();
-      const stored = ports.host().store.getTask(current.task.id, authority.principalKey);
       // Queued read: settle first, then read, so no publication can overtake an earlier write.
       await ports.agents.awaitTimelineSettled(witness.agentId);
       const cursor = await ports.agents.getTimelineHead(witness.agentId);
+      // The task, lane or execution can change while the timeline read is awaited.
+      scope.assertCurrent();
+      peer.assertCurrent();
+      const stored = ports.host().store.getTask(current.task.id, authority.principalKey);
       if (
         stored?.task.revision !== current.task.revision ||
         managerPeerDigest(
