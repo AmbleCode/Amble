@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
 import {
   usePaseo,
@@ -73,6 +74,7 @@ function installation(invoked: string[]): InstalledPlugin {
     timelineTransformers: [],
     timelineRenderers: [],
     notificationOpenHandlers: [],
+    chatFooterItems: [],
   };
 }
 

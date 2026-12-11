@@ -119,6 +119,8 @@ import { recordRenderProfileReasons } from "@/utils/render-profiler";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useStreamHistoryWindow } from "./use-stream-history-window";
 import { PluginTimelineItemView, useInstalledTimelineTransform } from "@/plugins/timeline";
+import { PluginChatFooterItems, useInsidePluginChatFooter } from "@/plugins/chat-footer-items";
+import { useInstalledPlugins } from "@/plugins/registry";
 
 function renderLiveAuxiliaryNode(input: {
   pendingPermissions: ReactNode;
@@ -1263,6 +1265,17 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           viewportRef,
         }),
     );
+    const insideChatFooter = useInsidePluginChatFooter();
+    const hasChatFooterItems = useInstalledPlugins().some(
+      (plugin) => plugin.serverId === resolvedServerId && plugin.chatFooterItems.length > 0,
+    );
+    const pluginFooters = useMemo(
+      () =>
+        !readOnly && !insideChatFooter && hasChatFooterItems ? (
+          <PluginChatFooterItems agentId={agentId} serverId={resolvedServerId} />
+        ) : null,
+      [readOnly, insideChatFooter, hasChatFooterItems, agentId, resolvedServerId],
+    );
     const renderLiveAuxiliary = useCallback<StreamSegmentRenderers["renderLiveAuxiliary"]>(() => {
       const existingTailSpacing =
         auxiliary.turnFooter && !auxiliary.pendingPermissions ? TURN_FOOTER_BOTTOM_SPACING : 0;
@@ -1360,6 +1373,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
                       boundary,
                       renderers,
                       listEmptyComponent,
+                      pluginFooters,
                       viewportRef,
                       routeBottomAnchorRequest,
                       isAuthoritativeHistoryReady,

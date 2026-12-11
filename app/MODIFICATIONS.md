@@ -240,6 +240,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/presentation.test.ts`
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/strategy-native.tsx`
+- `packages/app/src/agent-stream/strategy-web.tsx`
 - `packages/app/src/agent-stream/text-reveal.ts`
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/view.tsx`
@@ -585,6 +586,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/choice/presentation.ts`
 - `packages/app/src/file-panels/html-preview.tsx`
 - `packages/app/src/file-panels/html-preview.web.tsx`
+- `packages/app/src/file-panels/plugin-host.browser.test.tsx`
 - `packages/app/src/file-panels/resolve.ts`
 - `packages/app/src/file-panels/settings/rows.test.ts`
 - `packages/app/src/file-panels/settings/rows.ts`
@@ -732,6 +734,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/setup-panel.tsx`
 - `packages/app/src/panels/tab-title.ts`
 - `packages/app/src/performance/native-trace.ts`
+- `packages/app/src/plugins/buttons/model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.ts`
 - `packages/app/src/plugins/catalog-sync.ts`
@@ -741,6 +744,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/client-state/fixtures.ts`
 - `packages/app/src/plugins/client-state/snapshots.test.ts`
 - `packages/app/src/plugins/client-state/source.browser.test.tsx`
+- `packages/app/src/plugins/command-center/contributions.test.ts`
+- `packages/app/src/plugins/composer-items/model.test.ts`
+- `packages/app/src/plugins/composer-items/source.test.ts`
 - `packages/app/src/plugins/composer-pill-items/index.browser.test.tsx`
 - `packages/app/src/plugins/evaluate.test.ts`
 - `packages/app/src/plugins/evaluate.ts`
@@ -755,9 +761,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/host-navigation.ts`
 - `packages/app/src/plugins/hosts/index.test.ts`
 - `packages/app/src/plugins/hosts/index.ts`
+- `packages/app/src/plugins/icons.test.tsx`
+- `packages/app/src/plugins/installation-provider.test.tsx`
 - `packages/app/src/plugins/installation-provider.tsx`
+- `packages/app/src/plugins/navigation.test.ts`
 - `packages/app/src/plugins/navigation.ts`
+- `packages/app/src/plugins/notification-open.test.ts`
 - `packages/app/src/plugins/platform.ts`
+- `packages/app/src/plugins/react-native/markdown.browser.test.tsx`
 - `packages/app/src/plugins/react-native/ui.ts`
 - `packages/app/src/plugins/registry-lifecycle.test.ts`
 - `packages/app/src/plugins/registry-requirements.test.ts`
@@ -765,11 +776,15 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/registry.ts`
 - `packages/app/src/plugins/routes.ts`
 - `packages/app/src/plugins/settings/index.tsx`
+- `packages/app/src/plugins/sidebar-groups.test.ts`
+- `packages/app/src/plugins/surface-contribution.test.ts`
 - `packages/app/src/plugins/surface-error-boundary.test.tsx`
 - `packages/app/src/plugins/surface-error-boundary.tsx`
 - `packages/app/src/plugins/surface-screen.browser.test.tsx`
 - `packages/app/src/plugins/surface-screen.tsx`
+- `packages/app/src/plugins/theme.test.ts`
 - `packages/app/src/plugins/theme.ts`
+- `packages/app/src/plugins/timeline/model.test.ts`
 - `packages/app/src/plugins/timeline/model.ts`
 - `packages/app/src/plugins/timeline/view.test.tsx`
 - `packages/app/src/plugins/timeline/view.tsx`
@@ -779,6 +794,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/workspace-panels/locations.test.ts`
 - `packages/app/src/plugins/workspace-panels/panel.browser.test.tsx`
 - `packages/app/src/plugins/workspace-panels/panel.test.tsx`
+- `packages/app/src/plugins/workspace-panels/resolution.test.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`

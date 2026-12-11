@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient } from "@tanstack/react-query";
 import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
 import { createPaseoApi } from "@getpaseo/client";
@@ -98,6 +99,7 @@ function makeInstalledPlugin(input: {
     themes: [],
     timelineTransformers: [],
     timelineRenderers: [],
+    chatFooterItems: [],
     notificationOpenHandlers: input.handlers ?? [],
   };
 }

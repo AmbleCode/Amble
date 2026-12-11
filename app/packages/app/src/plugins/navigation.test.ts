@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   PluginAgentPanelProps,
   PluginFilePanelProps,
@@ -42,6 +43,7 @@ function createTestPlugin(screenIds: readonly string[]): InstalledPlugin {
     clientSlashCommands: [],
     attachmentSources: [],
     themes: [],
+    chatFooterItems: [],
     timelineTransformers: [],
     timelineRenderers: [],
     notificationOpenHandlers: [],
