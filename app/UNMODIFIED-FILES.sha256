@@ -61,7 +61,7 @@ bafa47ff14f20d18f2e34269eb7abb17e6d0d32d6dfff501e44988a6c3232b99  app/packages/a
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 7e32a23daa4a6c4dbb39c94b7bdfb7070f1c79b36be4ba3fdf528e932b036eee  app/packages/app/e2e/browser/agent-relative-time.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
-295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
+68de8f0558d14d6855a2ae867a3a6053e613f3692f5e851f97b87c31cec168d6  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
 6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
 4e35e1abebd70b0e0be77a283550dc129c36c3f029ede078c5a3cf6c137a6024  app/packages/app/e2e/browser/agent-stream-ui.spec.ts
 b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/app/e2e/browser/agent-tab-image-stability.spec.ts
@@ -5028,7 +5028,7 @@ bc8ce5e887638ca23d4583e31dc4f765e23f48c1b0f119e1015be1b919094947  app/packages/s
 a5bc9f00529975a903cc2423a76812eeb424f5db31cdc74d356d46416d389b9c  app/packages/server/src/server/network-tunnel/internal/ticket-store.ts
 75cc1f92a7df6bc74aa163803862e90c460d91c8532396292246a38c89005d5f  app/packages/server/src/server/network-tunnel/internal/tunnel-session.test.ts
 c1996234207ae3ab936b25c377156c796496fca538a1d62bb74d1af12d5739c6  app/packages/server/src/server/network/index.ts
-6bc72ebcf82ff4a1ee92349dcdc8b22d103aa252c25f3b7a5d63e911c7eb4f86  app/packages/server/src/server/orchestration-skills/internal/operations.test.ts
+5c17f3de94c74568d29883508457a2a7996ebb61a2fb1defdd3d83ee5a25d112  app/packages/server/src/server/orchestration-skills/internal/operations.test.ts
 c165dc251d5d320227f49e1f1cab6b53886c1c19b0a5a24f35a00037b82dee3e  app/packages/server/src/server/orchestration-skills/internal/paths.test.ts
 46dcad57bb877c212020069ff33ae45c810e86e1605edf749525de0bc6e457fb  app/packages/server/src/server/orchestration-skills/internal/paths.ts
 be44970c4167108d13e847ac499611505d1c7abae323ad9465fd283ae0e234c8  app/packages/server/src/server/orchestration-skills/internal/sync.ts
