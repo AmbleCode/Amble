@@ -1004,25 +1004,25 @@ export function createPaseoToolCatalog(options: PaseoToolHostDependencies): Pase
   const catalog = withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
   const { callerAgentId, agentManager } = options;
   return callerAgentId
-    ? refuseDuringTeamTurn(catalog, () => agentManager.isTeamTurn?.(callerAgentId) === true)
+    ? refuseDuringGuestTurn(catalog, () => agentManager.isGuestTurn?.(callerAgentId) === true)
     : catalog;
 }
 
 /**
- * While a teammate's message runs, the chat gets no Amble tools: they reach the owner's connected
- * accounts, other chats and other computers, none of which that person was given (ADR-0420).
+ * While a shared-chat guest's message runs, the chat gets no Amble tools: they reach the owner's
+ * connected accounts, other chats, terminals and other computers, none of which the link gave.
  * The tool objects are made fresh for each catalog, so wrapping them here touches no other chat.
  */
-function refuseDuringTeamTurn(
+function refuseDuringGuestTurn(
   catalog: PaseoToolCatalog,
-  teamTurn: () => boolean,
+  guestTurn: () => boolean,
 ): PaseoToolCatalog {
   for (const tool of catalog.tools.values()) {
     const run = tool.handler;
     tool.handler = async (...args: Parameters<typeof run>) => {
-      if (teamTurn())
+      if (guestTurn())
         throw new Error(
-          "Amble tools are unavailable while a teammate's message is being answered.",
+          "Amble tools are unavailable while a shared-chat guest's message is being answered.",
         );
       return run(...args);
     };

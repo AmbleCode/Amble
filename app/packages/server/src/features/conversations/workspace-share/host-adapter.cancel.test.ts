@@ -95,6 +95,7 @@ async function fixture() {
     workspaceId: "shared-workspace",
   });
   const host = createWorkspaceShareHost({
+    paid: () => true,
     agentManager: manager,
     agentStorage: storage,
     workspaces: { get: async () => null },

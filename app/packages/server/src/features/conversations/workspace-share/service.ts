@@ -60,6 +60,8 @@ export type TimelineUpdate =
   | { type: "reset" };
 
 export interface WorkspaceShareHost {
+  /** Whether this computer holds a verified paid lease now. Sharing a chat needs one. */
+  paid(): boolean;
   workspace(id: string): Promise<{ id: string; label: string; archived: boolean } | null>;
   /** Null when the chat was deleted or is private to the host. */
   agent(agentId: string): Promise<SharedAgentView | null>;
@@ -127,8 +129,6 @@ interface Run {
   agentId: string;
   clientMessageId: string;
   steered: boolean;
-  /** Sent by a teammate, not through a link. Kept after their share is gone. */
-  member: boolean;
 }
 
 const MAX_LIVE_SHARES = 16;
@@ -236,9 +236,24 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     return openShares().some((share) => share.agentId === agentId);
   }
 
-  /** The chat then gets none of this computer's Amble tools (ADR-0420). */
-  function isTeamTurn(agentId: string): boolean {
-    return [...runs].some((run) => run.member && run.agentId === agentId);
+  /**
+   * True while a guest's message runs. The chat then gets none of this computer's Amble tools,
+   * which reach its other chats, terminals and connected services.
+   */
+  function isGuestTurn(agentId: string): boolean {
+    return [...runs].some((run) => run.agentId === agentId);
+  }
+
+  /** Ends guest connections and their work once the paid plan is gone. Links are kept. */
+  function planChanged(): void {
+    if (host.paid()) return;
+    // Copied first: leaving removes the guest, and an empty room, from these.
+    for (const room of Array.from(rooms.values()))
+      for (const guest of Array.from(room)) {
+        leave(guest);
+        guest.port.closed(CODES.UNAVAILABLE);
+      }
+    for (const run of runs) stopRun(run);
   }
 
   function stopRun(run: Run): void {
@@ -300,8 +315,14 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     return view.workspaceId !== record.workspaceId || agentRefusal(view) ? "changed" : null;
   }
 
+  function requirePlan(): void {
+    if (!host.paid()) throw new WorkspaceShareError(CODES.PLAN_REQUIRED);
+  }
+
   /** The only gate for guest traffic, in both directions. */
   async function authorize(shareId: string): Promise<ShareRecord> {
+    // A guest is not told about the owner's plan, only that the chat can't be reached.
+    if (!host.paid()) throw new WorkspaceShareError(CODES.UNAVAILABLE);
     // A teammate's lease is read from the clock, so a computer that slept past it refuses at once.
     if (!store.memberAlive(shareId)) {
       await end(shareId, "revoked");
@@ -326,7 +347,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     if (!present(guest)) return;
     const record = store.get(guest.shareId);
     if (!record || record.ended || now() >= record.expiresAt) return;
-    if (!store.memberAlive(guest.shareId)) return;
+    if (!store.memberAlive(guest.shareId) || !host.paid()) return;
     guest.port.send(frame);
   }
 
@@ -607,7 +628,6 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       agentId,
       clientMessageId: `${WORKSPACE_SHARE_MESSAGE_ID_PREFIX}${randomUUID()}`,
       steered: false,
-      member: store.memberName(guest.shareId) !== undefined,
     };
     runs.add(run);
     let accepted: Awaited<ReturnType<WorkspaceShareHost["send"]>>;
@@ -657,7 +677,8 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
 
   return {
     isShared,
-    isTeamTurn,
+    isGuestTurn,
+    planChanged,
     reconcile,
     sweep,
 
@@ -667,11 +688,12 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       await expireDue();
       const { view, workspace, refusal } = await shareTarget(agentId);
       const routes = host.routes();
+      const code = host.paid() ? refusal : CODES.PLAN_REQUIRED;
       return {
         workspaceLabel: workspace.label,
         title: view.title,
-        eligible: refusal === null,
-        code: refusal,
+        eligible: code === null,
+        code,
         mode: view.mode,
         reachable: { lan: routes.lan !== undefined, relay: routes.relay !== undefined },
       };
@@ -684,6 +706,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       choice: { mode?: WorkspaceShareMode; durationMs?: number } = {},
     ) {
       return exclusive(async () => {
+        requirePlan();
         await expireDue();
         if (openLinks().length >= MAX_LIVE_SHARES)
           throw new WorkspaceShareError(CODES.LIMIT_REACHED);
@@ -742,6 +765,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     /** Gives a link that has not ended another seven days from now. */
     renew(shareId: string) {
       return exclusive(async () => {
+        requirePlan();
         required(shareId);
         await live(shareId);
         store.update((shares) => {
@@ -770,6 +794,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       choice: { mode: WorkspaceShareMode; name: string; alive?: () => boolean },
     ) {
       return exclusive(async () => {
+        requirePlan();
         await expireDue();
         const members = openShares().length - openLinks().length;
         if (members >= MAX_MEMBER_SHARES) throw new WorkspaceShareError(CODES.LIMIT_REACHED);

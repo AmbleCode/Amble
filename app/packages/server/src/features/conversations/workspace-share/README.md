@@ -24,6 +24,10 @@ name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../..
 
 ## Rules that code elsewhere depends on
 
+- Sharing needs a verified paid lease (`WorkspaceShareHost.paid`). Whoever composes the service
+  calls `planChanged` when the lease changes, so guests are cut off when it ends.
+- While `isGuestTurn` is true the chat gets no Amble tools. A new way to run a guest's message
+  must be tracked as a run.
 - A Bot's, service's or another computer's chat is never shared (ADR-0396). A new way to make such
   a chat must be recognised in `host-adapter.ts` (labels, owners) or in
   `agent-session/bots/chat-membership` (Bots records). Anything that cannot be read is refused.

@@ -170,6 +170,29 @@ async function until(check: () => boolean | Promise<boolean>, ms = 15_000) {
   }
 }
 
+async function deliverPaidLease(computer: TestPaseoDaemon) {
+  const { requestLocalOwnerForCapturedDaemon } = (await load(
+    `${DESKTOP}/daemon/local-owner-http.ts`,
+  )) as {
+    requestLocalOwnerForCapturedDaemon(
+      feature: string,
+      route: string,
+      target: object,
+      body: object,
+    ): Promise<unknown>;
+  };
+  await requestLocalOwnerForCapturedDaemon(
+    "client-preview",
+    "/entitlement",
+    { home: computer.paseoHome, listen: `127.0.0.1:${computer.port}`, desktopManaged: true },
+    {
+      tier: "business",
+      expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),
+      membershipExpiresAt: new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
+    },
+  );
+}
+
 describe.skipIf(!service)("an owner and a teammate", () => {
   let daemon: TestPaseoDaemon;
   let relay: Awaited<ReturnType<typeof startRelay>>;
@@ -291,6 +314,8 @@ describe.skipIf(!service)("an owner and a teammate", () => {
 
     relay = await startRelay();
     daemon = await createTestPaseoDaemon({
+      // The desktop app's computer: it takes the paid lease over its own local pipe.
+      desktopManaged: true,
       agentClients: createTestAgentClients(),
       accountAccess: config(),
       relayEnabled: true,
@@ -299,6 +324,8 @@ describe.skipIf(!service)("an owner and a teammate", () => {
       relayPublicUseTls: false,
     });
     await relay.registered;
+    // Sharing a chat needs a paid plan on the computer that shares it.
+    await deliverPaidLease(daemon);
     client = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       clientId: `owner-${randomUUID()}`,

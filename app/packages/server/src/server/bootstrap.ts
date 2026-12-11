@@ -2868,6 +2868,8 @@ async function assemblePaseoDaemon({
       workspaces: workspaceRegistry,
       botChat: shareBotChats.check,
       isOwnerPrincipal: ownerPrincipals(remoteOwner.access),
+      // The preview entitlement is composed below; these run only for owner and guest requests.
+      paid: () => isPaidTier(connectionHostTier?.() ?? "free"),
       routes: () => {
         const relay = ownerRelayOffer();
         const lan = ownerLanOffer();
@@ -3482,6 +3484,7 @@ async function assemblePaseoDaemon({
       webAccessEnabled: webAccess.state().enabled,
     }),
     onEntitlementChanged: () => {
+      workspaceShare.planChanged();
       streamRelayHost?.revokeRemoteIfDisallowed();
       wsServer?.refreshServerInfo();
     },
