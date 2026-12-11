@@ -403,6 +403,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/sidebar/sidebar-projection.ts`
 - `packages/app/src/components/sidebar/sidebar-status-list.tsx`
 - `packages/app/src/components/sidebar/sidebar-workspace-menu.tsx`
+- `packages/app/src/components/sidebar/sidebar-workspace-row-content.tsx`
+- `packages/app/src/components/sidebar/workspace-meta-row/index.tsx`
 - `packages/app/src/components/split-container.tsx`
 - `packages/app/src/components/split-drop-zone.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
