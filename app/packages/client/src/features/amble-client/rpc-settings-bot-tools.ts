@@ -560,6 +560,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
+  async manageApiKeys(
+    input: Omit<
+      Extract<SessionInboundMessage, { type: "api_keys.manage.request" }>,
+      "type" | "requestId"
+    > & { requestId?: string },
+  ): Promise<CorrelatedResponsePayload<"api_keys.manage.response">> {
+    // COMPAT(apiKeys): added with ADR-0425; older hosts do not answer.
+    if (this.getLastServerInfoMessage()?.features?.apiKeys !== true) {
+      throw new Error("API_KEYS_UNAVAILABLE: Update the host to use API keys.");
+    }
+    const { requestId, ...fields } = input;
+    return this.sendNamespacedCorrelatedSessionRequest<"api_keys.manage.response">({
+      requestId,
+      message: { type: "api_keys.manage.request", ...fields },
+    });
+  }
+
   protected requireSiteLoginsSupport(): void {
     // COMPAT(siteLogins): added in v0.1.11; retain through 2027-10-31.
     if (this.getLastServerInfoMessage()?.features?.siteLogins !== true) {

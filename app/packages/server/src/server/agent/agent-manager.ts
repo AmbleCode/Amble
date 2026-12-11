@@ -164,6 +164,7 @@ import {
 import type { WorkspaceShareAuthority } from "../../features/conversations/workspace-share/index.js";
 import { WORKSPACE_SHARE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type { Logger } from "pino";
+import type { ApiKeys } from "../../features/connections/api-keys/index.js";
 import type { ToolPolicy } from "@getpaseo/protocol/agent-types";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 import { z } from "zod";
@@ -8833,6 +8834,17 @@ export class AgentManager {
 
   forgetSiteLogin(origin: string): void {
     this.siteLoginAdmin?.forget(origin);
+  }
+
+  private apiKeysAdmin: ApiKeys | null = null;
+
+  setApiKeysAdmin(admin: ApiKeys): void {
+    this.apiKeysAdmin = admin;
+  }
+
+  /** Owner-only API key setup for Settings. Never exposes the token or a key value. */
+  getApiKeysAdmin(): ApiKeys | null {
+    return this.apiKeysAdmin;
   }
 
   private passwordManagersAdmin: {

@@ -31,6 +31,7 @@ import {
   type AgentApps,
 } from "@/features/connections/connectors";
 import { SavedSignIns } from "./saved-sign-ins";
+import { ApiKeys } from "./api-keys";
 import { PasswordManagers } from "./password-managers";
 import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
@@ -1466,6 +1467,7 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
         <>
           <PasswordManagers serverId={serverId} />
           <SavedSignIns serverId={serverId} />
+          <ApiKeys serverId={serverId} />
         </>
       )}
     </View>

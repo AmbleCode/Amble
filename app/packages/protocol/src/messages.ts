@@ -1456,6 +1456,12 @@ import {
   PasswordManagersManageResponseMessageSchema,
   SiteLoginsForgetResponseMessageSchema,
 } from "./site-logins.js";
+// API keys agents use without seeing (Amble-owned).
+import {
+  ApiKeysManageRequestMessageSchema,
+  ApiKeysManageResponseMessageSchema,
+} from "./api-keys.js";
+export { ApiKeysManageRequestMessageSchema, ApiKeysManageResponseMessageSchema };
 export {
   SiteLoginsListRequestMessageSchema,
   SiteLoginsForgetRequestMessageSchema,
@@ -5413,6 +5419,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   SiteLoginsListRequestMessageSchema,
   SiteLoginsForgetRequestMessageSchema,
   PasswordManagersManageRequestMessageSchema,
+  ApiKeysManageRequestMessageSchema,
   CloudCheckpointSessionRequestSchema,
   ConnectedBuildRequestSchema,
   OwnerAccountTransferRequestSchema,
@@ -6687,6 +6694,8 @@ export const ServerInfoStatusPayloadSchema = z
         siteLogins: z.boolean().optional(),
         // COMPAT(passwordManagers): added with ADR-0127; owner-only password manager control.
         passwordManagers: z.boolean().optional(),
+        // COMPAT(apiKeys): added with ADR-0425; owner-only API key setup.
+        apiKeys: z.boolean().optional(),
         // Optional for older peers; installation never grants host authority.
         slackAgent: z.boolean().optional(),
         // COMPAT(slackPromptApp): ADR-0197; write-only owner Slack app tokens for in-chat code prompts.
@@ -10986,6 +10995,7 @@ type SessionOutboundMessageOptions = [
   typeof SiteLoginsListResponseMessageSchema,
   typeof SiteLoginsForgetResponseMessageSchema,
   typeof PasswordManagersManageResponseMessageSchema,
+  typeof ApiKeysManageResponseMessageSchema,
   typeof CloudCheckpointSessionResponseSchema,
   typeof ConnectedBuildResponseSchema,
   typeof ConnectedBuildWatchEventSchema,
@@ -11626,6 +11636,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SiteLoginsListResponseMessageSchema,
   SiteLoginsForgetResponseMessageSchema,
   PasswordManagersManageResponseMessageSchema,
+  ApiKeysManageResponseMessageSchema,
   CloudCheckpointSessionResponseSchema,
   ConnectedBuildResponseSchema,
   ConnectedBuildWatchEventSchema,
