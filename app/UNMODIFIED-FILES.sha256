@@ -197,7 +197,6 @@ e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/a
 fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/app/e2e/browser/sidebar-project-filter-scroll.spec.ts
 188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 341a00f269b1d9a8058ff3efd91fbbf8dd4e66d18ff1c58a866ca94cf565fcc2  app/packages/app/e2e/browser/sidebar-project-grouping.spec.ts
-94637784e38baf2454a101c00e0047a758fd76aa42e6514752de4c836923a1af  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
 00c79f92d78934a19725bc18631c1d221249d8c512ccb3e7c9bc34b39168c64e  app/packages/app/e2e/browser/sidebar-sort-old-daemon.spec.ts
 11498be72c2968a579a50de93313bb8c6e3b3ec600e39d1053f0c8dd684c5450  app/packages/app/e2e/browser/sidebar-title-width.spec.ts
 3400a99632d20ce6ecfe987e86c9be67b6352e52460e8fd612b69d7bb4848ce4  app/packages/app/e2e/browser/sidebar-views.spec.ts
@@ -462,7 +461,6 @@ bd05c8bae929399add9e76899b1bfcd7ddc1816da9ce44890892c8cea0acf056  app/packages/a
 fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/app/e2e/support/helpers/workspace-layout.ts
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
-63cf8db69bc76db067dfb881a1b172804c7eb3be54765f7a99c94be06416a01a  app/packages/app/e2e/support/helpers/workspace-setup.ts
 0043407bbfd15cb2e9849f445baf5565baea0ad7ffd72347e7dd0444b754b1ff  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
 66eff1a13b116455a84eb26ec693671d0c407f2a75e61f077877baf8bd04dc67  app/packages/app/e2e/support/helpers/workspace-tabs.ts
 ba17ce9f6bea6add3177d51197cae8bfbbae90676a54146ab6d617cdd994b8cc  app/packages/app/e2e/support/helpers/workspace-ui.ts

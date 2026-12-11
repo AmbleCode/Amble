@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -37,15 +38,22 @@ async function pressWorkspaceRow(rows: Locator) {
 async function quickDragFirstRowAfterSecond(
   rows: Locator,
   pressRow: (rows: Locator) => Promise<void>,
+  // How far down the second row to release.
+  releaseAt = 0.5,
 ) {
   await expect(rows).toHaveCount(2);
   const before = await rowTestIds(rows);
+  // The list can be left scrolled past these rows, where the pointer would hit the sidebar header.
+  await rows.nth(0).scrollIntoViewIfNeeded();
   const sourceBox = await visibleBoundingBox(rows.nth(0));
   const targetBox = await visibleBoundingBox(rows.nth(1));
 
   const page = rows.page();
   const source = { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
-  const target = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height / 2 };
+  const target = {
+    x: targetBox.x + targetBox.width / 2,
+    y: targetBox.y + targetBox.height * releaseAt,
+  };
 
   await page.mouse.move(source.x, source.y);
   const trailingScrim = rows.nth(0).getByTestId("sidebar-workspace-trailing-scrim");
@@ -102,8 +110,12 @@ test("projects and pinned chats reorder while ordinary workspaces stay newest fi
     const firstProjectTestId = `sidebar-project-row-${projectEquivalenceViewKey(firstProject.projectKey)}`;
     const secondProjectTestId = `sidebar-project-row-${projectEquivalenceViewKey(secondProject.projectKey)}`;
     await quickDragFirstRowAfterSecond(
-      page.locator(`[data-testid="${firstProjectTestId}"], [data-testid="${secondProjectTestId}"]`),
+      // By test id, not a CSS selector: a project key can hold Windows backslashes.
+      page.getByTestId(firstProjectTestId).or(page.getByTestId(secondProjectTestId)),
       pressProjectRow,
+      // The lower edge moves below. The middle of a project row is the hold-to-group target, where
+      // a quick release does nothing.
+      0.9,
     );
     const firstWorkspaceTestId = `sidebar-workspace-row-${getServerId()}:${firstProject.workspaceId}`;
     const secondWorkspaceTestId = `sidebar-workspace-row-${getServerId()}:${secondWorkspace.workspace.id}`;
