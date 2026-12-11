@@ -6,12 +6,12 @@ b36854863010d4784a2d31c2bf40627b4bdfff02285d318c5ad1ae07bfb1bb5f  app/.gitignore
 95125ed693f6c426c612251b3aeeec1e7705f3f826e2cb2f8d062aa4345afc11  app/docker/base/rootfs/usr/local/bin/paseo-docker-entrypoint
 2faad43a5e2892216a197c74b92c6d72cf30df0328ba03171bb55f4e2db87819  app/docs/agent-stream-disclosure.md
 46be4cfe16afced96c268a5db53dba5059c583ddab7895adb4e1f53f91038adb  app/docs/agent-stream-performance.md
-edbe372fb7f5c115cf7e5915143157f55076a4bd805ee2ca6f9ebf02f045b99d  app/docs/browser-capture-harness.md
+c5ec0717fca15a83af8e38f480842ced131bc71bab790567bb98bd9f9e57360d  app/docs/browser-capture-harness.md
 043c0dda624597cc5b109f9d6f99b52d59923311c335d020ca2b95c867e872be  app/docs/coding-standards.md
 f2f3db462d771c40642ba64aa45e7584ecbed4654933eee2b522ccc5804931b1  app/docs/connected-hosts.md
 f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-reorder.md
 1cda26624c89555b6dc70d359c3f4ce7c3241b405fd9b6491137c059238fa013  app/docs/file-icons.md
-ec4b91cf09ee3971b182f8b89a1cbd9be70bd863463d6674e86d5b3c5cff6a03  app/docs/floating-panels.md
+0481a9e556b1cda5ef58ad994ebfabc20d61a0e88bc15c875d89c731a9768edd  app/docs/floating-panels.md
 155c8a068a150dce3fa6993c106186add4fc921e2d789e7f14ce222762923b03  app/docs/forms.md
 f618564665cd8345e6cf3a8fdceb9a4840b2e5389eafbc59bd012bbe60b409e6  app/docs/keyboard-shortcuts.md
 ac2be41d5243fa18346499ce398b3f6ea0d5b5891cf0b5dfd6759e31b469b097  app/docs/menus.md
@@ -1208,6 +1208,9 @@ c81ccd15bae1e3b3c153da468fe90189e7e1c293d21ccb9af9874bbdecce000b  app/packages/a
 1c4a651f0c84c74f4b4b5577ebd94934a241e6f000b71ea4e7dd0a5dd2f9ae09  app/packages/app/src/components/split-container-pane-focus.ts
 3c7618df1ebfa9eb7995c47d663eec4e3f593e3e0dd341b3f35e717e2571da77  app/packages/app/src/components/split-container-tab-drop-preview.test.ts
 1c1a50b6f0178f17c166f890f38fd39f849b9ed090e978d89341659194fcc1af  app/packages/app/src/components/split-container-tab-drop-preview.ts
+f047b8da1589935d33804aa80ec90e0300fb9fed892a3667e502853b4ea5a2f6  app/packages/app/src/components/split-drop-preview-layer.tsx
+b6af2a79d2480d3a429a03516d39276eac7c7ff9b2c1dc09ff702275adc91efc  app/packages/app/src/components/split-drop-preview-layer.web.tsx
+e2e1ebda695df031a5e5a0076b2cc192df489051d1e2fefc54f00b5c5caa8797  app/packages/app/src/components/split-drop-zone.browser.test.tsx
 12a62848c9d523a4b159616ee7ae9f074c9646aa70357a68ea100321540cf38c  app/packages/app/src/components/status-icon.tsx
 a744f69702da3e5fd4a7eb9444e8b6e90fad6c00377851cbe8825c3e51622387  app/packages/app/src/components/status-ring/frame.tsx
 c54a54ac7616247b42ee1952632db39e6875c95b3b690e859ace3abe6749f66f  app/packages/app/src/components/status-ring/geometry.ts
@@ -1365,7 +1368,8 @@ e060b7021323a0a21da8984bf87763a2c22d8d3870ec16e394bbc674b4a2edae  app/packages/a
 687b6670e24a75f50226dba85ada2ce6e0c5e746518867df7019776073ed37c9  app/packages/app/src/components/workspace-tab-drag-context.ts
 8f06b5fc471a8ee44273036068aa228607cb173e5d970f833aec98090a578a68  app/packages/app/src/components/workspace-tab-drag-policy.ts
 b310088ee7d0d2f59114272ab9e44f10775aadeaefa868563248860389121119  app/packages/app/src/components/workspace-tab-drag-scope.tsx
-90d97f814bad99ca202bebfdfd0cdbd7eed9e4b3512050881b124e65441cb102  app/packages/app/src/components/workspace-tab-drag-scope.web.tsx
+73410cf73c329dc052032e654f97af3b45e32536088a433499bbb9289640b963  app/packages/app/src/components/workspace-tab-drag-scope.web.browser.test.tsx
+680d06c8c051d3af9e403af2f1159eeaff0da628f7d8aeb22234b29f16c0e0b7  app/packages/app/src/components/workspace-tab-drag-scope.web.tsx
 4c50f918bc529deb33d5a9c450404826364dfdbe7278822cbc3ae2989287f59a  app/packages/app/src/components/worktree-setup-callout-policy.test.ts
 84cc0508ff67690ad90d30ebeb927616a585cf18eeb7920e608dba7790f8b605  app/packages/app/src/components/worktree-setup-callout-policy.ts
 68a8a9bd1cd26bdb0f26d76a9794532468b691905faf6c374771f51b3b844648  app/packages/app/src/components/worktree-setup-callout-source.tsx
@@ -1971,6 +1975,7 @@ ce14fa0e75b907aabfc7701c4a6f017e59ed1f2fa366c8e50347459046f04306  app/packages/a
 efb28f2f6f5d229c580043bf625b23071cece59841aaa1d3abed4f4ea9b74225  app/packages/app/src/keyboard/shortcut-string.ts
 6997f3bbfa211f402d29d26134e48ed9ebd9b76d7b58f07279dea6f55f6de338  app/packages/app/src/lib/overlay-root.browser.test.tsx
 254cebaff25692097d87fae7a82c99ffa79b836e26ace74adbfd576f51771f93  app/packages/app/src/lib/overlay-root.ts
+191deaef2a85b486127fb4f529638051af4e32d74a110f1028a47b82fa6ac225  app/packages/app/src/lib/use-element-bounds.ts
 31952766a9200a238a916315e9e9910a1bd97a72b345913a7dfb25c98b802c6f  app/packages/app/src/mobile-panels/explorer-open-gesture.tsx
 fe0d758082f82f73f450ce32af5c5190dfd01ac7d56eaf07ae51aa5d6197ba65  app/packages/app/src/mobile-panels/gesture-intent.test.ts
 76930815ae32406b7dd3fe2f5ba9a37dacb7d6232b85d3ade502140dd4ef3e8c  app/packages/app/src/mobile-panels/gesture-intent.ts
@@ -3082,6 +3087,7 @@ ab0d8184ab89a20b0a68dc6b20f85a4476a277fb366ef7882cc30d8ae5c3993a  app/packages/d
 f33462113d1b864752f35fab200071a32ff6b3383082a9acec935c86788d2ebe  app/packages/desktop/e2e/browser-focus.electron.mjs
 4f3f8ccccd615672c81c241f3a0c3dec6145cf9e37e2e0fe361b54404f47b8f6  app/packages/desktop/e2e/browser-permissions.electron.mjs
 0950e6b9b06c4a2c6a5cc1530e321ac0f84dc3ea66efada3ec42eb07e1773c39  app/packages/desktop/e2e/browser-profiles.electron.mjs
+374a4b7f3b6f38601fd54fca1a69d25f8506e1a7179b20d2e08cdda0e5a5ad37  app/packages/desktop/e2e/browser-tab-drag.electron.mjs
 40197d10acc2da4b093fc400eec1e894e6d71912a6e675c2e2f00efc724659dc  app/packages/desktop/e2e/daemon-lifecycle-renderer.electron.mjs
 ba0fd44b4c543cca9f7610151efc940c6b044ce20f52ad03036b5893bff1da56  app/packages/desktop/e2e/explorer-toggle.spec.ts
 b66f3209f6127fd19bab389347688e4f94bcb8c10ab10100b106e97dcb08fbc3  app/packages/desktop/e2e/keyboard-shortcut-unassign.spec.ts
