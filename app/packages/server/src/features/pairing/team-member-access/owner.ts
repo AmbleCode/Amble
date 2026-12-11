@@ -12,12 +12,14 @@ import type { TeamAccessStore } from "./store.js";
 
 export function createTeamMemberOwner(input: {
   store: TeamAccessStore;
+  /** Whether the account service has Team switched on. */
+  enabled: () => Promise<boolean>;
   /** Null when this computer has no LAN or relay route a teammate could use. */
   computerLink: () => string | null;
 }) {
   const { store } = input;
 
-  function state(): TeamMemberAccessState {
+  async function state(): Promise<TeamMemberAccessState> {
     return {
       orgId: store.linkedOrg(),
       people: store.grants().map(({ accountId, label, revision, switches }) => ({
@@ -27,11 +29,14 @@ export function createTeamMemberOwner(input: {
         chats: switches.chats,
       })),
       activity: store.activity(100),
-      computerLink: store.linkedOrg() ? input.computerLink() : null,
+      computerLink: store.linkedOrg() && (await input.enabled()) ? input.computerLink() : null,
     };
   }
 
-  function run(command: TeamMemberAccessCommand): TeamMemberAccessState {
+  async function run(command: TeamMemberAccessCommand): Promise<TeamMemberAccessState> {
+    // Removing access always works; giving it needs Team switched on.
+    if ((command.kind === "link" || command.kind === "set") && !(await input.enabled()))
+      throw new Error("TEAM_ACCESS_OFF");
     switch (command.kind) {
       case "get":
         break;
@@ -78,7 +83,7 @@ export function createTeamMemberSessionHandler(input: {
     try {
       if (!input.isOwner()) throw new Error("TEAM_ACCESS_DENIED");
       if (!input.owner) throw new Error("TEAM_ACCESS_UNAVAILABLE");
-      state = input.owner.run(message.command);
+      state = await input.owner.run(message.command);
     } catch (failure) {
       const code = failure instanceof Error ? failure.message : "";
       error = /^TEAM_ACCESS_[A-Z_]+$/.test(code) ? code : "TEAM_ACCESS_UNAVAILABLE";

@@ -27,16 +27,19 @@ const proof = "a".repeat(64);
 let f: ShareFixture;
 let home: string;
 let member = true;
+let switchOn = true;
 let access: ReturnType<typeof composeTeamMemberAccess>;
 
 beforeEach(async () => {
   f = await shareFixture();
   home = mkdtempSync(path.join(tmpdir(), "team-door-"));
   member = true;
+  switchOn = true;
   access = composeTeamMemberAccess({
     pairings: new PairingSnapshot(home),
     hostId: "host-1",
     daemonPublicKeyB64: "key",
+    enabled: async () => switchOn,
     verify: async (context) => ({
       ...context,
       accountId: account,
@@ -67,8 +70,8 @@ afterEach(async () => {
   await f.dispose();
 });
 
-function share(level: "off" | "read" | "send" = "read") {
-  access.owner.run({ kind: "link", orgId: org });
+async function share(level: "off" | "read" | "send" = "read") {
+  await access.owner.run({ kind: "link", orgId: org });
   return access.owner.run({
     kind: "set",
     accountId: account,
@@ -120,7 +123,7 @@ function connect() {
 
 describe("a teammate's connection", () => {
   it("lists only the chats in the granted project", async () => {
-    share();
+    await share();
     const ready = await connect().enter();
     expect(ready.chats).toEqual([
       { chatId: AGENT, title: "Login fix", projectName: "App", level: "read" },
@@ -128,7 +131,7 @@ describe("a teammate's connection", () => {
   });
 
   it("refuses a chat outside the grant, whatever id is asked for", async () => {
-    share("send");
+    await share("send");
     const connection = connect();
     await connection.enter();
     for (const chatId of ["other", "inner", "missing"]) {
@@ -138,7 +141,7 @@ describe("a teammate's connection", () => {
   });
 
   it("never offers a Bot's chat inside a granted project", async () => {
-    share("send");
+    await share("send");
     f.agents.set(AGENT, { ...f.view(AGENT), managed: true });
     const connection = connect();
     expect((await connection.enter()).chats).toEqual([]);
@@ -147,7 +150,7 @@ describe("a teammate's connection", () => {
   });
 
   it("lets a reader read and not send, under the name the owner gave", async () => {
-    share("read");
+    await share("read");
     const connection = connect();
     await connection.enter();
     const { guest, port } = await connection.open();
@@ -160,12 +163,12 @@ describe("a teammate's connection", () => {
   });
 
   it("cuts the chat off and stops the teammate's turn when the owner removes them", async () => {
-    share("send");
+    await share("send");
     const connection = connect();
     await connection.enter();
     const { guest, port } = await connection.open();
     await guest.prompt("run the tests");
-    access.owner.run({ kind: "revoke", accountId: account });
+    await access.owner.run({ kind: "revoke", accountId: account });
     await settled(() => port.codes.length > 0 && f.state.stopped.length > 0);
     expect(port.codes).toEqual(["WORKSPACE_SHARE_ENDED"]);
     expect(connection.isClosed()).toBe(true);
@@ -180,7 +183,7 @@ describe("a teammate's connection", () => {
   });
 
   it("closes the chat when the teammate's connection goes", async () => {
-    share("send");
+    await share("send");
     const connection = connect();
     await connection.enter();
     const { link, port } = await connection.open();
@@ -192,7 +195,7 @@ describe("a teammate's connection", () => {
   });
 
   it("closes a removed member at the next renewal", async () => {
-    share();
+    await share();
     const connection = connect();
     await connection.enter();
     member = false;
@@ -203,7 +206,7 @@ describe("a teammate's connection", () => {
   });
 
   it("leaves the owner's own link for the same chat alone", async () => {
-    share();
+    await share();
     await f.invite();
     const connection = connect();
     await connection.enter();
@@ -212,7 +215,7 @@ describe("a teammate's connection", () => {
   });
 
   it("closes on anything before the proof", async () => {
-    share();
+    await share();
     const connection = connect();
     connection.say({ type: "amble.team-member.open", chatId: AGENT });
     await settled(connection.isClosed);
@@ -221,7 +224,7 @@ describe("a teammate's connection", () => {
 
 describe("refusals from the security review", () => {
   it("lets anonymous peers neither use up challenges nor hold the door shut", async () => {
-    share();
+    await share();
     for (let i = 0; i < 40; i++) {
       const stranger = connect();
       await stranger.next("amble.team-member.challenge");
@@ -231,7 +234,7 @@ describe("refusals from the security review", () => {
   });
 
   it("keeps an admitted teammate renewing while strangers arrive", async () => {
-    share();
+    await share();
     const connection = connect();
     await connection.enter();
     for (let i = 0; i < 40; i++) connect();
@@ -243,7 +246,7 @@ describe("refusals from the security review", () => {
   });
 
   it("cuts off a peer that opens chats in a loop", async () => {
-    share();
+    await share();
     const connection = connect();
     await connection.enter();
     for (let i = 0; i < 21; i++) {
@@ -254,7 +257,7 @@ describe("refusals from the security review", () => {
   });
 
   it("admits one connection per invitation, so passing it on lets nobody else in", async () => {
-    share();
+    await share();
     const connection = connect();
     await connection.enter();
     const { link } = await connection.open();
@@ -263,32 +266,66 @@ describe("refusals from the security review", () => {
     ).rejects.toThrow("WORKSPACE_SHARE_GUESTS_FULL");
   });
 
-  it("marks the chat as a teammate's turn while their message runs", async () => {
-    share("send");
+  it("marks the chat as a guest's turn while their message runs", async () => {
+    await share("send");
     const connection = connect();
     await connection.enter();
     const { guest } = await connection.open();
-    expect(f.service.isTeamTurn(AGENT)).toBe(false);
+    expect(f.service.isGuestTurn(AGENT)).toBe(false);
     await guest.prompt("run the tests");
-    expect(f.service.isTeamTurn(AGENT)).toBe(true);
+    expect(f.service.isGuestTurn(AGENT)).toBe(true);
     // Removing them does not hand the tools back while their turn is still stopping.
-    access.owner.run({ kind: "revoke", accountId: account });
-    expect(f.service.isTeamTurn(AGENT)).toBe(true);
+    await access.owner.run({ kind: "revoke", accountId: account });
+    expect(f.service.isGuestTurn(AGENT)).toBe(true);
   });
 });
 
 describe("the owner's requests", () => {
-  it("gives out a computer link that holds no credential, only while shared", () => {
-    expect(access.owner.run({ kind: "get" }).computerLink).toBeNull();
-    const state = share();
+  it("gives out a computer link that holds no credential, only while shared", async () => {
+    expect((await access.owner.run({ kind: "get" })).computerLink).toBeNull();
+    const state = await share();
     const link = decodeTeamComputerLink(state.computerLink!);
     expect(link.label).toBe("Desk");
     expect(state.computerLink).not.toMatch(/secret|token/i);
-    expect(access.owner.run({ kind: "unlink" }).computerLink).toBeNull();
+    expect((await access.owner.run({ kind: "unlink" })).computerLink).toBeNull();
   });
 
-  it("refuses an edit made against an older state", () => {
-    share();
-    expect(() => share()).toThrow("TEAM_ACCESS_STALE");
+  it("refuses an edit made against an older state", async () => {
+    await share();
+    await expect(share()).rejects.toThrow("TEAM_ACCESS_STALE");
+  });
+});
+
+describe("with Team switched off", () => {
+  it("gives nothing: no linking, no grant, no computer link", async () => {
+    switchOn = false;
+    await expect(access.owner.run({ kind: "link", orgId: org })).rejects.toThrow("TEAM_ACCESS_OFF");
+    await expect(share()).rejects.toThrow("TEAM_ACCESS_OFF");
+    expect((await access.owner.run({ kind: "get" })).computerLink).toBeNull();
+  });
+
+  it("refuses a teammate who was granted before it was turned off", async () => {
+    await share("send");
+    switchOn = false;
+    await expect(connect().enter()).rejects.toThrow();
+  });
+
+  it("closes a connected teammate at the next renewal", async () => {
+    await share("send");
+    const connection = connect();
+    await connection.enter();
+    switchOn = false;
+    connection.say({ type: "amble.team-member.renew" });
+    const { context } = await connection.next("amble.team-member.challenge");
+    connection.say({ type: "amble.team-member.prove", context, proof });
+    await settled(connection.isClosed);
+  });
+
+  it("still lets the owner remove a person and unlink", async () => {
+    await share();
+    switchOn = false;
+    const revoked = await access.owner.run({ kind: "revoke", accountId: account });
+    expect(revoked.people).toEqual([]);
+    expect((await access.owner.run({ kind: "unlink" })).orgId).toBeNull();
   });
 });

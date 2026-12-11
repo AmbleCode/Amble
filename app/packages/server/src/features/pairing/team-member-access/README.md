@@ -3,6 +3,11 @@
 Which teammate may reach what on this computer. `team` alone already names Share app groups
 (`protocol/src/team-access.ts`); this is the Team of [Settings > Account](../../../../../app/src/features/account-billing/organizations/README.md).
 
+**Team is off.** The account service holds one switch, off by default. While it is off the
+service refuses everything about teams, and this computer refuses to link a team or give anyone
+access (`TEAM_ACCESS_OFF`). Removing access always works. Personal shared chats, pairing and Share
+app do not depend on it.
+
 **Only chats can be granted.** Apps, developer, remote desktop and Bots have switches in the
 record and no door or screen, so nothing can turn them on. A switch appears in the app only once
 something enforces it.

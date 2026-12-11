@@ -269,6 +269,7 @@ describe.skipIf(!service)("an owner and a teammate", () => {
       proof: await load(`${DESKTOP}/integrations/supabase/team-proof.ts`),
     };
     await control("down", { down: false });
+    await control("switch", { on: true });
     owner = await control<Person>("person", { email: `owner-${randomUUID()}@example.test` });
     const samEmail = `sam-${randomUUID()}@example.test`;
     sam = await control<Person>("person", { email: samEmail });
@@ -319,6 +320,19 @@ describe.skipIf(!service)("an owner and a teammate", () => {
     await relay?.close();
     if (folder) rmSync(folder, { recursive: true, force: true });
     vi.unstubAllGlobals();
+  });
+
+  test("switched off, the account service and this computer refuse everything", async () => {
+    await grant("send");
+    await control("switch", { on: false });
+    try {
+      await expect(enter()).rejects.toThrow();
+      await expect(grant("read")).rejects.toThrow("TEAM_ACCESS_OFF");
+      await expect(exchange(owner, { kind: "list", orgId })).rejects.toThrow("ORG_UNAVAILABLE");
+    } finally {
+      await control("switch", { on: true });
+    }
+    await ownerAccess({ kind: "revoke", accountId: sam.userId });
   });
 
   test("membership alone grants nothing", async () => {

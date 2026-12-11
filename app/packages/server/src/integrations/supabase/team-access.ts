@@ -36,3 +36,27 @@ export function createTeamProofVerifier(
     return JSON.parse(text) as unknown;
   };
 }
+
+/**
+ * The one Team switch, held by the account service and off by default. A service that does not
+ * have it, or says anything but yes, means off.
+ */
+export function createTeamSwitch(
+  config: { projectUrl: string; publishableKey: string },
+  fetcher: typeof fetch = fetch,
+) {
+  return async (): Promise<boolean> => {
+    try {
+      const response = await fetcher(`${config.projectUrl}/rest/v1/rpc/lyre_team_enabled`, {
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000),
+        headers: { apikey: config.publishableKey, "Content-Type": "application/json" },
+        body: "{}",
+      });
+      return response.ok && (await response.text()).trim() === "true";
+    } catch {
+      return false;
+    }
+  };
+}

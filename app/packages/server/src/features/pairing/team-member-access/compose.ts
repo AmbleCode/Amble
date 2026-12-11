@@ -29,12 +29,30 @@ export interface TeamAccessPorts {
   computerName(): string;
 }
 
+/**
+ * A proof counts only while the Team switch is on. The proof is checked first, so an account
+ * service that cannot be reached still ends a session by the lease and not at once.
+ */
+function switchedProof(
+  verify: TeamProofVerifier | null,
+  enabled: () => Promise<boolean>,
+): TeamProofVerifier {
+  return async (context, proof, signal) => {
+    if (!verify) throw new Error("TEAM_ACCESS_UNAVAILABLE");
+    const answer = await verify(context, proof, signal);
+    if (!(await enabled())) throw new Error("TEAM_ACCESS_DENIED");
+    return answer;
+  };
+}
+
 export function composeTeamMemberAccess(input: {
   pairings: PairingSnapshot;
   hostId: string;
   daemonPublicKeyB64: string;
   /** Null when no account service is configured: teammates are then refused. */
   verify: TeamProofVerifier | null;
+  /** The account service's one Team switch. While it says no, nobody can be given anything. */
+  enabled: () => Promise<boolean>;
   ports: TeamAccessPorts;
 }) {
   const { ports } = input;
@@ -43,7 +61,7 @@ export function composeTeamMemberAccess(input: {
     hostId: input.hostId,
     daemonPublicKeyB64: input.daemonPublicKeyB64,
     store,
-    verify: input.verify ?? (() => Promise.reject(new Error("TEAM_ACCESS_UNAVAILABLE"))),
+    verify: switchedProof(input.verify, input.enabled),
   });
 
   async function chats(): Promise<TeamChatCandidate[]> {
@@ -63,6 +81,7 @@ export function composeTeamMemberAccess(input: {
   });
   const owner = createTeamMemberOwner({
     store,
+    enabled: input.enabled,
     computerLink: () => {
       const routes = ports.routes();
       if (!routes.relay && !routes.lan) return null;
