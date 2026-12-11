@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Chat footer items
 
 Install this directory as a plugin. Any running agent shows a live banner at the bottom of its
