@@ -1917,6 +1917,7 @@ export class VoiceAssistantWebSocketServer {
       viewFocus: Boolean(this.browserToolsBroker),
       agentWorkflowNavigation: Boolean(this.browserToolsBroker),
       nativePreviewFrames: true,
+      nativePreviewDeviceInput: true,
       nativePreviewIdle: true,
       previewIdleSettings: true,
       nativeProjectSetup: true,

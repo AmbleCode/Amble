@@ -34,12 +34,16 @@ export interface PreparedIosInput {
 
 /** Implementations must be target-scoped; this feature does not provide a generic iOS input path. */
 export interface IosInputTarget {
+  /** Which simulator the input helper is built for; iPhone and iPad when absent. */
+  platform?: "ios" | "watchos";
   simulatorId: string;
   projectRoot: string;
   bundleId: string;
   viewport: { width: number; height: number };
   /** The screen as currently rotated, when it differs from the prepared viewport. */
   orientedViewport?: { width: number; height: number };
+  /** The size of the frame last captured; input is expressed in those pixels. */
+  currentViewport?(): { width: number; height: number };
   verifyTarget(signal: AbortSignal): Promise<boolean>;
   signal: AbortSignal;
   authorize(): boolean;
@@ -128,8 +132,9 @@ async function createSelectedAppleTarget(
 }
 
 async function prepareSelectedInput(options: SystemIosPreviewSelection, target: IosInputTarget) {
-  if (options.simulatorPlatform === "watchos") return undefined;
-  return options.inputBridge.prepare?.(target);
+  if (options.simulatorPlatform !== "watchos") return options.inputBridge.prepare?.(target);
+  // A watch preview that cannot take input still shows its picture.
+  return options.inputBridge.prepare?.(target).catch(() => undefined);
 }
 
 function rotate(screen: { width: number; height: number }, envelope: unknown): void {
@@ -172,11 +177,11 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       onBuildOutput: options.onBuildOutput,
       observations: options.observations,
     });
-  const viewOnly = options.simulatorPlatform === "watchos";
+  const watch = options.simulatorPlatform === "watchos";
   const reportStep = (event: Parameters<NativeLaunchObservations["step"]>[0]) =>
     options.observations?.step(event);
   const reportConsoleAvailability = () => {
-    if (viewOnly)
+    if (watch)
       options.observations?.runtimeState({
         state: "unavailable",
         code: "NATIVE_CONSOLE_UNAVAILABLE",
@@ -217,7 +222,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         ...(await Promise.allSettled([
           Promise.resolve().then(() => preparedInput?.stop()),
           Promise.resolve().then(() =>
-            adapterSession && !viewOnly
+            adapterSession
               ? options.inputBridge.dispose?.({
                   simulatorId: target.simulatorId,
                   projectRoot: options.projectRoot,
@@ -293,7 +298,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           launch: async (bundleId, operation) => {
             options.observations?.step({ step: "launch", phase: "started" });
             const captured =
-              options.observations && !viewOnly
+              options.observations && !watch
                 ? await launchIosAppConsole({
                     simulatorId,
                     bundleId,
@@ -376,6 +381,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     // Rotated in place: every later viewer reads the screen as it is now, even through a copy.
     const screen = { ...viewport };
     const inputTarget: IosInputTarget = {
+      ...(watch ? { platform: "watchos" as const } : {}),
       simulatorId,
       projectRoot: options.projectRoot,
       bundleId: adapterSession.bundleId,
@@ -389,18 +395,19 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     if (preparedInput?.signal?.aborted) abort();
     assertAllowed(options, signal);
     const getBridge = async (session: NativeInteractionSession) => {
-      if (viewOnly) throw new Error("NATIVE_TARGET_DENIED");
       const existing = bridges.get(session);
       if (existing) return existing.pending;
       session.assertAuthorized("input");
       if (bridges.size >= 8) throw new Error("NATIVE_PREVIEW_BUSY");
       const bridgeSignal = AbortSignal.any([signal, session.signal]);
       const pending = options.inputBridge.start({
+        ...(watch ? { platform: "watchos" as const } : {}),
         simulatorId,
         projectRoot: options.projectRoot,
         bundleId: adapterSession!.bundleId,
         viewport,
         orientedViewport: { ...screen },
+        currentViewport: () => ({ ...screen }),
         verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
         session,
         signal: bridgeSignal,
@@ -439,7 +446,6 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       }
     };
     return {
-      ...(viewOnly ? { viewOnly: true } : {}),
       viewport: screen,
       leaseSignal: signal,
       capture: ({ session, request }: Parameters<NativePreviewResolvedTarget["capture"]>[0]) =>
@@ -458,7 +464,10 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
             timeoutMs: Math.min(timeoutMs, 10_000),
             platform,
           });
-          return capture.captureFrame(request);
+          const frame = await capture.captureFrame(request);
+          screen.width = frame.width;
+          screen.height = frame.height;
+          return frame;
         }),
       input: ({
         session,

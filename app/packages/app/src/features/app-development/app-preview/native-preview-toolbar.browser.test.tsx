@@ -224,6 +224,7 @@ function disconnectedControls(retry: () => void) {
     retry,
     snapshot: () => null,
     rotate: vi.fn(),
+    press: vi.fn(),
     toggleKeyboard: vi.fn(),
   } as const;
 }

@@ -48,9 +48,10 @@ Amble-managed installation work that has verified release pins.
 Experimental watchOS discovery is opt-in through `nativeWatchPreview` and
 `includeWatchos`, with `LYRE_NATIVE_WATCH_PREVIEW=1` on the Mac. It reuses the Apple
 adapter and frame owner, classifies the exact shared runnable's bounded project
-metadata, and creates a disposable Watch/iPhone simulator pair. Watch sessions are
-view-only at both admission and runtime; the iPhone XCTest helper is never prepared
-for a Watch. Default inventory and Expo generation retain their previous contracts.
+metadata, and creates a disposable Watch/iPhone simulator pair. A Watch takes taps,
+swipes and the Digital Crown through the same XCTest helper, built for the watch
+simulator; it takes no typing or rotation, and if the helper cannot start the picture
+still shows. Default inventory and Expo generation retain their previous contracts.
 See [watch development and pending acceptance](../../../../../docs/watchos.md)
 and [ADR-0080](../../../../../../docs/adr/0080-negotiated-watch-simulator-preview.md).
 

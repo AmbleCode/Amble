@@ -103,3 +103,40 @@ test("composes Flutter only for opted-in actual framework projects", async () =>
   expect(inventory.setupRequired).toBe(true);
   expect(fixture.android.launch).not.toHaveBeenCalled();
 });
+
+test("drops optional devices before refusing a list longer than 32", async () => {
+  const target = (id: string, optional?: true) => ({
+    id,
+    platform: "ios" as const,
+    label: id,
+    variants: [],
+    schemes: [],
+    ...(optional ? { optional } : {}),
+  });
+  const inventory = (targets: ReturnType<typeof target>[]) => ({
+    targets,
+    requirements: [],
+    setupRequired: false,
+  });
+  fixture.android.inspect.mockResolvedValue(
+    inventory(Array.from({ length: 26 }, (_, index) => target(`android_${index}`))),
+  );
+  fixture.ios.inspect.mockResolvedValue(
+    inventory([
+      ...Array.from({ length: 4 }, (_, index) => target(`phone_${index}`)),
+      ...Array.from({ length: 4 }, (_, index) => target(`tablet_${index}`, true)),
+    ]),
+  );
+  const driver = createSystemNativePreviewDriver({ managedRoot: "/unused", environment: {} });
+  const result = await driver.inspect({
+    root: "/unused",
+    signal: new AbortController().signal,
+    authorize: () => true,
+  });
+  expect(result.targets).toHaveLength(32);
+  expect(result.targets.map((item) => item.id).slice(-3)).toEqual([
+    "phone_3",
+    "tablet_0",
+    "tablet_1",
+  ]);
+});
