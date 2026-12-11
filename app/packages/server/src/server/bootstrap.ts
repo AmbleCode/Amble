@@ -1710,6 +1710,7 @@ async function assemblePaseoDaemon({
       "/api/computer-use",
       "/api/schedule-webhooks",
       "/api/cross-host-agent",
+      "/api/client-preview",
       "/api/public-links",
       "/api/manager-lifecycle",
     ],
