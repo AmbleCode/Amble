@@ -159,6 +159,8 @@ export interface CreateAgentFromMcpInput {
    * its own tier; with a `callerAgentId` and no actor it defaults to that agent.
    */
   modeActor?: ModeChangeActor;
+  /** Local create_agent can select a mode supported by the target provider. */
+  allowProviderLaunchMode?: boolean;
   callerContext?: {
     lockedCwd?: string;
     allowCustomCwd?: boolean;
@@ -691,6 +693,7 @@ async function resolveMcpProviderCreateConfig(params: {
       : undefined);
   // Without a caller or an explicit actor there is nothing to hold to a tier (owner-only host).
   if (modeActor) {
+    const guardedMode = params.input.allowProviderLaunchMode ? undefined : requestedMode;
     const targetModes =
       requestedMode !== undefined && modeActor.kind === "agent"
         ? await providerSnapshotManager
@@ -701,7 +704,7 @@ async function resolveMcpProviderCreateConfig(params: {
       actor: modeActor,
       lookup: agentManager,
       provider: params.provider,
-      modeId: requestedMode,
+      modeId: guardedMode,
       modes: targetModes,
       featureValues: mergeMcpProviderOptions(params.input),
     });

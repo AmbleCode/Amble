@@ -2353,7 +2353,7 @@ function createToolCatalog(
     {
       title: "Create agent",
       description:
-        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. For a different provider, set settings.modeId from inspect_provider; omission is accepted for targets with no modes and for unattended execution supported by the target. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. Select a supported launch mode with settings.modeId from inspect_provider; omission is accepted for targets with no modes and for unattended execution supported by the target. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
       inputSchema: createAgentInputSchema,
       outputSchema: {
         agentId: z.string(),
@@ -2368,7 +2368,8 @@ function createToolCatalog(
     },
     async (args: unknown) => {
       if (callerAgentId) assertIndividualCreationAllowed(agentManager, callerAgentId);
-      return executeCreateAgent(await resolveCreateAgentToolArgs(args));
+      const resolved = await resolveCreateAgentToolArgs(args);
+      return executeCreateAgent({ ...resolved, allowProviderLaunchMode: Boolean(callerAgentId) });
     },
   );
 
@@ -2377,6 +2378,7 @@ function createToolCatalog(
     input: Pick<
       CreateAgentFromMcpInput,
       | "provider"
+      | "allowProviderLaunchMode"
       | "config"
       | "notifyOnFinish"
       | "onCreated"
@@ -2418,7 +2420,7 @@ function createToolCatalog(
   }
 
   async function executeCreateAgent(
-    resolvedArgs: ResolvedCreateAgentToolArgs,
+    resolvedArgs: ResolvedCreateAgentToolArgs & { allowProviderLaunchMode?: boolean },
     preparedDispatch?: ReturnType<typeof prepareCreateAgentDispatch>,
     onCreated?: CreateAgentFromMcpInput["onCreated"],
     assertCanRun?: () => void,
@@ -2444,6 +2446,7 @@ function createToolCatalog(
         assertCanRun,
         ...(assertAdmissionCurrent ? { assertAdmissionCurrent } : {}),
         provider: providerModel,
+        allowProviderLaunchMode: resolvedArgs.allowProviderLaunchMode,
         config: botInstructions
           ? { ...createConfig, systemPrompt: botsAssistantSystemPrompt(botInstructions) }
           : createConfig,

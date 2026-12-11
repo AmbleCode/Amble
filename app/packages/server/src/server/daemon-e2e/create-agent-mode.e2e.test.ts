@@ -6,7 +6,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../test-utils/index.js";
 
-test("an attended MCP caller can discover and supply a cross-provider child mode", async () => {
+test("an attended MCP caller can launch a child in a less restrictive provider mode", async () => {
   const artifacts = path.join(process.cwd(), ".artifacts");
   await mkdir(artifacts, { recursive: true });
   const root = await mkdtemp(path.join(artifacts, "create-agent-mode-"));
@@ -16,7 +16,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
     const parent = await ctx.client.createAgent({
       provider: "claude",
       cwd: root,
-      modeId: "bypassPermissions",
+      modeId: "default",
       title: "Attended parent",
     });
     await mcp.connect(
@@ -54,12 +54,12 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
     });
     const created = await mcp.callTool({
       name: "create_agent",
-      arguments: { ...args, settings: { modeId: "auto" } },
+      arguments: { ...args, settings: { modeId: "full-access" } },
     });
     expect(created.isError).not.toBe(true);
-    expect(created.structuredContent).toMatchObject({ type: "codex", currentModeId: "auto" });
+    expect(created.structuredContent).toMatchObject({ type: "codex", currentModeId: "full-access" });
     const childId = (created.structuredContent as { agentId: string }).agentId;
-    expect((await ctx.client.fetchAgent(childId))?.agent.currentModeId).toBe("auto");
+    expect((await ctx.client.fetchAgent(childId))?.agent.currentModeId).toBe("full-access");
     expect((await ctx.client.waitForFinish(childId, 5000)).status).toBe("idle");
   } finally {
     await mcp.close();
