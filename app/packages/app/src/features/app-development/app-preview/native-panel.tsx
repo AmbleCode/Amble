@@ -256,6 +256,10 @@ function setupPlatformFor(
   return target?.platform ?? requirements.find((item) => item.platform)?.platform;
 }
 
+function nativeDeviceLabel(targets: NativePreviewTarget[], targetId: string | undefined) {
+  return targets.find((target) => target.id === targetId)?.label;
+}
+
 export function NativePreviewStartPanel({
   serverId,
   workspaceId,
@@ -901,6 +905,7 @@ export function NativePreviewStartPanel({
     [compact, selected, selectedDisplay, targetOptions, selectTarget, starting],
   );
   const activeTargetId = viewer ? viewer.targetId : selected;
+  const deviceLabel = nativeDeviceLabel(targets, activeTargetId);
   const renderNativeToolbar = useCallback(
     (controls: SimulatorViewControls) => (
       <NativePreviewToolbar
@@ -913,6 +918,7 @@ export function NativePreviewStartPanel({
         onRestart={restartPreview}
         busy={starting}
         picker={targetPicker}
+        deviceLabel={deviceLabel}
       />
     ),
     [
@@ -924,6 +930,7 @@ export function NativePreviewStartPanel({
       restartPreview,
       starting,
       targetPicker,
+      deviceLabel,
     ],
   );
   const failure = panelFailure(error, state);
@@ -1043,6 +1050,7 @@ export function NativePreviewStartPanel({
           connect={connect}
           onKeepRunning={keepRunning}
           renderToolbar={renderNativeToolbar}
+          deviceLabel={deviceLabel}
         />
       ) : null}
       <NativePreviewFailure diagnostic={view.viewerFailure} />
@@ -1231,7 +1239,7 @@ function NativePanelBuildDiagnostics({
 }
 
 function NativeViewOnlyNote({ target }: { target: NativePreviewTarget | undefined }) {
-  if (target?.platform === "watchos")
+  if (target?.platform === "watchos" && target.viewOnly)
     return (
       <Text style={styles.note}>
         Watch preview is view-only. Touch and Digital Crown controls are not available yet.
@@ -1386,7 +1394,9 @@ function NativeRunStatus({
   connect,
   onKeepRunning,
   renderToolbar,
+  deviceLabel,
 }: {
+  deviceLabel?: string;
   state: NativePreviewState | null;
   connect?: React.ComponentProps<typeof SimulatorView>["connect"];
   onKeepRunning(): void;
@@ -1431,6 +1441,7 @@ function NativeRunStatus({
         <SimulatorView
           connect={connect}
           title="Native app preview"
+          deviceLabel={deviceLabel}
           showStopControl={false}
           showTitle={false}
           renderToolbar={renderToolbar}

@@ -93,7 +93,7 @@ function dependencies() {
   return { base, target, lease, processOwner, screenshot, bridge, pathGateway };
 }
 
-test("Watch preview never prepares or starts the iPhone input helper", async () => {
+test("prepares the input helper for a watch and keeps its picture if that fails", async () => {
   const f = dependencies();
   f.base.simulatorPlatform = "watchos";
   f.base.companion = {
@@ -101,8 +101,9 @@ test("Watch preview never prepares or starts the iPhone input helper", async () 
     deviceType: "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
   };
   f.base.watchTargetFactory = vi.fn(async () => f.target);
-  f.base.inputBridge.prepare = vi.fn();
-  f.base.inputBridge.dispose = vi.fn();
+  f.base.inputBridge.prepare = vi.fn(async () => {
+    throw new Error("IOS_XCTEST_BUILD_FAILED");
+  });
   const original = f.processOwner.run.getMockImplementation()!;
   f.processOwner.run.mockImplementation(async (executable, args) => {
     const result = await original(executable, args);
@@ -114,14 +115,11 @@ test("Watch preview never prepares or starts the iPhone input helper", async () 
     return result;
   });
   const runtime = await launchSystemIosPreview(f.base);
-  expect(runtime.viewOnly).toBe(true);
-  expect(f.base.inputBridge.prepare).not.toHaveBeenCalled();
-  await expect(runtime.input({ session: {} as never, envelope: {} as never })).rejects.toThrow(
-    "NATIVE_TARGET_DENIED",
+  expect(runtime.viewOnly).toBeUndefined();
+  expect(f.base.inputBridge.prepare).toHaveBeenCalledWith(
+    expect.objectContaining({ platform: "watchos" }),
   );
-  expect(f.base.inputBridge.start).not.toHaveBeenCalled();
   await runtime.stop();
-  expect(f.base.inputBridge.dispose).not.toHaveBeenCalled();
   expect(f.target.dispose).toHaveBeenCalled();
 });
 
