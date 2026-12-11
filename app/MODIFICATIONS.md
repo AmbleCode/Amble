@@ -474,6 +474,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/types.ts`
 - `packages/app/src/constants/build-profile.ts`
 - `packages/app/src/constants/layout.ts`
+- `packages/app/src/constants/resource-budget.test.ts`
 - `packages/app/src/contexts/session-context.tsx`
 - `packages/app/src/contexts/session-notifications.test.ts`
 - `packages/app/src/contexts/session-notifications.ts`
@@ -711,6 +712,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/agent-facts-line.ts`
 - `packages/app/src/panels/agent-panel.tsx`
 - `packages/app/src/panels/agent-tracks.tsx`
+- `packages/app/src/panels/diff-panel.tsx`
 - `packages/app/src/panels/draft-panel-descriptor.ts`
 - `packages/app/src/panels/file-panel.tsx`
 - `packages/app/src/panels/files-panel.tsx`
