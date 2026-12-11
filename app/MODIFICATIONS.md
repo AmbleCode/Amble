@@ -154,6 +154,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
+- `packages/app/e2e/browser/sidebar-reorder.spec.ts`
 - `packages/app/e2e/browser/sidebar-touch-laptop.spec.ts`
 - `packages/app/e2e/browser/sidebar-workspace.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
@@ -219,6 +220,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/usage-reports.ts`
 - `packages/app/e2e/support/helpers/usage-sidebar-item.ts`
 - `packages/app/e2e/support/helpers/with-workspace.ts`
+- `packages/app/e2e/support/helpers/workspace-setup.ts`
 - `packages/app/e2e/support/helpers/workspace.ts`
 - `packages/app/e2e/support/metro-warmup.mjs`
 - `packages/app/eas.json`
@@ -435,6 +437,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/split-drop-zone.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
+- `packages/app/src/components/ui/autocomplete.tsx`
 - `packages/app/src/components/ui/button.tsx`
 - `packages/app/src/components/ui/choice-card.tsx`
 - `packages/app/src/components/ui/combobox-frame-style.test.ts`
@@ -470,6 +473,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/toolbar-label-trigger.tsx`
 - `packages/app/src/components/ui/tooltip.test.tsx`
 - `packages/app/src/components/ui/tooltip.tsx`
+- `packages/app/src/components/user-message/index.browser.test.tsx`
+- `packages/app/src/components/user-message/index.tsx`
 - `packages/app/src/components/welcome-screen.tsx`
 - `packages/app/src/components/workspace-hover-card.tsx`
 - `packages/app/src/components/workspace-setup-dialog.tsx`
@@ -506,6 +511,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/state.test.ts`
 - `packages/app/src/composer/input/state.ts`
 - `packages/app/src/composer/pill-styles.ts`
+- `packages/app/src/composer/queue/track.tsx`
 - `packages/app/src/composer/submit.test.ts`
 - `packages/app/src/composer/submit.ts`
 - `packages/app/src/composer/task-list/index.tsx`
@@ -703,6 +709,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hosts/host-badge.tsx`
 - `packages/app/src/hosts/host-chooser.tsx`
 - `packages/app/src/hosts/host-icon-glyph.tsx`
+- `packages/app/src/hosts/use-host-badges.ts`
 - `packages/app/src/i18n/i18next.startup.test.ts`
 - `packages/app/src/i18n/i18next.ts`
 - `packages/app/src/i18n/locales.test.ts`
@@ -872,6 +879,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/project-settings-screen.tsx`
 - `packages/app/src/screens/projects-screen.test.tsx`
 - `packages/app/src/screens/projects-screen.tsx`
+- `packages/app/src/screens/schedules-screen-state.test.ts`
+- `packages/app/src/screens/schedules-screen-state.ts`
 - `packages/app/src/screens/schedules-screen.tsx`
 - `packages/app/src/screens/settings-screen.tsx`
 - `packages/app/src/screens/settings/ai-agents-page.tsx`
@@ -1490,6 +1499,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-messages/delivery.ts`
 - `packages/server/src/server/agent/agent-messages/durability.test.ts`
 - `packages/server/src/server/agent/agent-messages/envelope.test.ts`
+- `packages/server/src/server/agent/agent-messages/envelope.ts`
 - `packages/server/src/server/agent/agent-messages/index.ts`
 - `packages/server/src/server/agent/agent-messages/internal/queue-state.ts`
 - `packages/server/src/server/agent/agent-messages/internal/sqlite-store.ts`
@@ -1903,6 +1913,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/tunnels/session.ts`
 - `packages/server/src/server/voice-config.ts`
 - `packages/server/src/server/websocket-server.browser-tools.test.ts`
+- `packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts`
 - `packages/server/src/server/websocket-server.notifications.test.ts`
 - `packages/server/src/server/websocket-server.relay-reconnect.test.ts`
 - `packages/server/src/server/websocket-server.terminal-notifications.test.ts`

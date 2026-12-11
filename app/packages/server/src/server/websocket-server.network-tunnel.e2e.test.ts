@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer as createHttpServer, type Server as HttpServer } from "node:http";
 import {
   createServer as createTcpServer,

@@ -197,7 +197,6 @@ e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/a
 fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/app/e2e/browser/sidebar-project-filter-scroll.spec.ts
 188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 341a00f269b1d9a8058ff3efd91fbbf8dd4e66d18ff1c58a866ca94cf565fcc2  app/packages/app/e2e/browser/sidebar-project-grouping.spec.ts
-94637784e38baf2454a101c00e0047a758fd76aa42e6514752de4c836923a1af  app/packages/app/e2e/browser/sidebar-reorder.spec.ts
 00c79f92d78934a19725bc18631c1d221249d8c512ccb3e7c9bc34b39168c64e  app/packages/app/e2e/browser/sidebar-sort-old-daemon.spec.ts
 11498be72c2968a579a50de93313bb8c6e3b3ec600e39d1053f0c8dd684c5450  app/packages/app/e2e/browser/sidebar-title-width.spec.ts
 3400a99632d20ce6ecfe987e86c9be67b6352e52460e8fd612b69d7bb4848ce4  app/packages/app/e2e/browser/sidebar-views.spec.ts
@@ -461,7 +460,6 @@ bd05c8bae929399add9e76899b1bfcd7ddc1816da9ce44890892c8cea0acf056  app/packages/a
 fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/app/e2e/support/helpers/workspace-layout.ts
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
-63cf8db69bc76db067dfb881a1b172804c7eb3be54765f7a99c94be06416a01a  app/packages/app/e2e/support/helpers/workspace-setup.ts
 f1b2488a5e2848ac3e2f9c3eb78a6f71514e95193cc85b5e1bc76251684ac7bb  app/packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts
 66eff1a13b116455a84eb26ec693671d0c407f2a75e61f077877baf8bd04dc67  app/packages/app/e2e/support/helpers/workspace-tabs.ts
 ba17ce9f6bea6add3177d51197cae8bfbbae90676a54146ab6d617cdd994b8cc  app/packages/app/e2e/support/helpers/workspace-ui.ts
@@ -1222,7 +1220,6 @@ b2955ebdc9cd433099afb42bb242af3e5beb2dbd419a09270016a0b04225eae7  app/packages/a
 3fc47c811892a301b2362061a65574250cd987118b04c7d45b8d5e99c7399d6d  app/packages/app/src/components/ui/autocomplete-popover/internal/placement.ts
 a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/app/src/components/ui/autocomplete-utils.test.ts
 68031b3fdcc6ea19b0d80f2c3eac6dd8cce9e9f6442c157b9de19597b0ccb916  app/packages/app/src/components/ui/autocomplete-utils.ts
-cdb5ffa4faf51add8a4e968f409869db7e1ded917f39323c658a46520668fc0d  app/packages/app/src/components/ui/autocomplete.tsx
 2bcd854789c97a3bb9926fe2546dc3869679c73e185f2a58e80e60879a532f19  app/packages/app/src/components/ui/bottom-safe-area-inset.browser.test.tsx
 80609142a26ac2ae4f7c0a8555e6d6ffc29fd906d7fda6a5324474f049934be4  app/packages/app/src/components/ui/bottom-safe-area-inset.tsx
 09b25224fb4021c406fd18359b72c681955a7e0cedbdd73470e027ae622fab90  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
@@ -1321,8 +1318,6 @@ b7ed278653074b9f3537d10738ef4b84a08687a2344458ecbd63a3a8ef7f6291  app/packages/a
 57cc99dd14e616d585ce87c04bd8e622b16b8a11455c60f55466db44866ca2d5  app/packages/app/src/components/user-message/expansion-context.tsx
 67615789dc4deacbeaea98708c086c11a5827b835e8dd771cd25583f178dee5f  app/packages/app/src/components/user-message/expansion.test.ts
 273a04afa2f1079aa9ee8d76ceb0b96350466bbede5fa5e5c05f374159785562  app/packages/app/src/components/user-message/expansion.ts
-db7d12450db57f61177ce6b5357616b78ff138a481efb4b0292817a5616d1153  app/packages/app/src/components/user-message/index.browser.test.tsx
-5f623ad6dbf91a9e98ab2696ca4cd60435a3019b68cbb9bb706363d574652b7f  app/packages/app/src/components/user-message/index.tsx
 75bab345813f1e67206daea92a9e18aa898852b9545935ea03fdef4446f8dce7  app/packages/app/src/components/volume-meter.tsx
 5ded443e9f26aba19780a0898a6c3ca33603e62b5666facaf67266b91cff045f  app/packages/app/src/components/workspace-archive-shortcut-handler.tsx
 7b8a52957f5694420d577cf79ee74886d0bcc840c37b7e0f7f39385d799b6cb6  app/packages/app/src/components/workspace-pin-shortcut-handler.tsx
@@ -1433,7 +1428,6 @@ dce69392a8dcd820a71cc3c2322eff4674b864bd86150c180b9ade13b5571615  app/packages/a
 fc88104ce02a21fa0e0d12a9feb72280eb706f05896564b3e080a9b9a21122b8  app/packages/app/src/composer/provider-switch/store.ts
 5b0b7e30226d3abc40b5bdfc878f9934c672221dffcd4bf1951c3b33057c203e  app/packages/app/src/composer/queue/actions.test.ts
 a9698358cd47a0d2ecf68b48410601510980be55dbbcaeeb8d5ef46611be68c9  app/packages/app/src/composer/queue/actions.ts
-85b0b12c3643b227b4ff8c4430722f167cbac11d3d681caae3df53e60a87ff89  app/packages/app/src/composer/queue/track.tsx
 1fac3da13527fd9ee232c4b5edb6cb41ca317882fb6ab2c2d650c62bf89ebb2c  app/packages/app/src/composer/queue/view.test.ts
 baa823236d0845b457660ab9cf9ff49679b6e7278ffdfb1d0ee5e293704fd67e  app/packages/app/src/composer/queue/view.ts
 42af60671b466319d541104e2f6076996ef9171dab541ce522092fe7a29628b0  app/packages/app/src/composer/recall.test.ts
@@ -1849,7 +1843,6 @@ ee92a829ce55bf3b52adedaa3b1deb894f4c774ae7e7ffcf27a43586b95e106d  app/packages/a
 d4150ef3093c0debea36bffa686706c0bb0d5cc8686de6bf44b4ec312375afe6  app/packages/app/src/hosts/connection-display.test.ts
 636a648bac200d1286ce5906f45ac07924f7f88365479d6f567c6bc91888f149  app/packages/app/src/hosts/host-confirmation-sheet.tsx
 292254f967780c4f9138948f9c2d7ed12549d6d6eed704cbc2797ed43495a4bb  app/packages/app/src/hosts/host-icon.tsx
-4b0639708178f1e96c291f50a3d0fdcc33e24cab834f0f4ede52740e5f93ad9a  app/packages/app/src/hosts/use-host-badges.ts
 305957a65aa7083676653db99fffb9a89fdad76e59123564ef2d3395a88dee47  app/packages/app/src/html-frame/bootstrap-native.test.tsx
 6f600101d46567f593a06016c9f4b2b83493eea8ca1caa73bf3e8b7a209e917f  app/packages/app/src/html-frame/bootstrap.ts
 2d551689ad8e1d9e794fc35dc6920dda26547a21b6769fabb2457bfa281038fe  app/packages/app/src/html-frame/document.test.ts
@@ -2287,8 +2280,6 @@ ba6a4219cc84478953e405262ca896319622ff470c6553e54b75c6a61b668e60  app/packages/a
 5c6a2c61c1f7d6d376373c7dd5034ffae2c3c44299e23361e3b0ffc3e371a616  app/packages/app/src/screens/new-workspace/project-selection.test.ts
 3f06b9fcd712bb0816bf0815bd9c76d5d08dfc6339634d8b56f1000239870ca9  app/packages/app/src/screens/new-workspace/project-selection.ts
 e6dbcbe06b49629d1287c309f18e01f18d7f80f953455145c252845c020c5c96  app/packages/app/src/screens/new-workspace/setup-model.test.ts
-a590928a7bcb14a18b04d47347ab5d6709858165e50d0eaa0da5f64a47c9a711  app/packages/app/src/screens/schedules-screen-state.test.ts
-7a0e374d8427f77f6ac3cd5502dac00fc93075c62fdd918359fcab3142620659  app/packages/app/src/screens/schedules-screen-state.ts
 d411e77e585a1e052472924744db4e21e983f6b9654cc5343e043688b7e7038f  app/packages/app/src/screens/sessions-screen.tsx
 48e7f37555fdd7717a1ca62a235519c49d59485aa5efc9ced005018f1451da9f  app/packages/app/src/screens/settings/agent-tools-config.test.ts
 59d80224876a58cf65b9af281c5051fe7fcf638f5211fb1e49ebd55e4c86c25c  app/packages/app/src/screens/settings/agent-tools-config.ts
@@ -2409,6 +2400,7 @@ f78319e92a23f9b1b1a7e7eab33fec4ddda7000f7a29d67ccad381ab43191d24  app/packages/a
 cd178fc2c1da78d01a473138ea72280dbe4e183d42208a81f94b3664d7158336  app/packages/app/src/styles/surface-backdrop.ts
 e2ba6184aa9a5b926433016aa747de8ed5fc7c72c90cb5964ca602d7b5c7e1d3  app/packages/app/src/styles/syntax-token-styles.test.ts
 6d1bea0af94b4ae136905ce193953e85caaae356f63fde4b14ed2a33027953c1  app/packages/app/src/styles/syntax-token-styles.ts
+a52cf25ff1972046de89abfd389a91588b542a5294e06b38b3da4b127609c886  app/packages/app/src/styles/unistyles-adaptive-theme.test.ts
 771039a61c1b48280c7160590c9203dca2dd711c3b2a6618e6a29e416be4cdfa  app/packages/app/src/styles/unistyles-inline-style.native.ts
 04fa7776d61e4e42f53df437c4cc0bdd510c5a55fcd92f7166f8a9418ce275ba  app/packages/app/src/styles/unistyles-inline-style.ts
 8fd286524218b2fbdebbe04b50f30ac235bf77a93c7d17c0c496e9b9b938adde  app/packages/app/src/styles/unistyles-inline-style.web.ts
@@ -4329,7 +4321,6 @@ e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/s
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 334ba5eac5dd225c996ba2fe788a1ffb297af70b3f2694d9fad2280ed39ddd2f  app/packages/server/src/server/agent/agent-archive.ts
 0ea0eb540f9a97c8cf9e2634b798702830a29b6161ac99fd89aab2ff7bc2b832  app/packages/server/src/server/agent/agent-messages/delivery.test.ts
-f94898ab9ada7ea2d2a9f53ad7496ae4f049661328dd12ed01d31724a65eb7a6  app/packages/server/src/server/agent/agent-messages/envelope.ts
 38240b396d1f9a3a8e80c50954136feeea4975f459b794f08adfaa850583bfb6  app/packages/server/src/server/agent/agent-messages/guidance.ts
 abaa90512108a1c8fa303e425403567e978c2eb192b02ee6d16059f4d5035ea4  app/packages/server/src/server/agent/agent-messages/internal/memory-store.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
@@ -5136,7 +5127,6 @@ ac94b74c39441f5c94c9724178c7b3bd8e38d26b6beab01f395b587403eb6643  app/packages/s
 52669b91b5b5b0afc0f2cfc3de206003460066ace856d7b1a104f346e0aedb22  app/packages/server/src/server/web-ui.ts
 5c005b8f8dd230079c00c3e9e7a4a37cc1ab74c9450f0360eb4edb740a37cc5a  app/packages/server/src/server/websocket-server.file-transfer.e2e.test.ts
 014485571f6496f7a82c8b4d8d803658220d7827fdd23f19ee3600fbf8278016  app/packages/server/src/server/websocket-server.liveness.e2e.test.ts
-b5ca97fb9c35a8043cf5acdaeb742091c28736c03529e9f3b162d6b6c70c2f78  app/packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts
 400c0d5bc0318350643adbbd88e2518a2c03ec238ed73225007eda8a0160e177  app/packages/server/src/server/websocket-server.origin.test.ts
 dbc229a8a86613f2d6429d59ba223dab8e758fe2ec5218ec90d70238a0c7cc0b  app/packages/server/src/server/websocket/encrypted-relay-socket.test.ts
 ec2f91cfb46e9c8f9c63f7a803f4c615d75817c030a7e4dcd1527f3cb572cb7a  app/packages/server/src/server/websocket/physical-socket.test.ts
@@ -5701,4 +5691,3 @@ cfc6a1eec733fbdd8451eb39393a082e8786ce1d59fa1659cd4b8e5935dc709d  app/scripts/va
 b98ec157dbbaafe551ac9595e356e2859f5fd3f9fde85193d28d0111eeaaa3a8  app/scripts/validate-desktop-manifests.test.mjs
 53f842baba7b47b8667b3ce1f6cd6816f52e3d2c7508e7b24a117bd478c909ce  app/tsconfig.base.json
 6ab9dbbac0fb5647c93cbf0cbd665330d42da8ffdec12751b48e03d6ad6c2695  app/tsconfig.json
-a52cf25ff1972046de89abfd389a91588b542a5294e06b38b3da4b127609c886  app/packages/app/src/styles/unistyles-adaptive-theme.test.ts

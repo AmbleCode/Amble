@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { resolveSchedulesScreenBodyState, withoutWaiting } from "./schedules-screen-state";
 import type { AggregatedSchedule } from "@/schedules/aggregated-schedules";
