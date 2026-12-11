@@ -119,13 +119,17 @@ export interface ManagerPeerPorts<
     payload: ManagerPeerPayload,
     authority: ManagerPeerAuthority,
   ): Promise<ManagerPeerEvidence>;
-  /** Required final synchronous native association/task/file/source snapshot fence for every evidence read. */
+  /**
+   * Required final native association/task/file/source snapshot fence for every evidence read. A
+   * review read queues a settled timeline read, so callers must await it and treat a rejection as
+   * refusing the evidence.
+   */
   assertEvidenceCurrent?(
     grant: ManagerPeerGrant,
     payload: ManagerPeerPayload,
     evidence: ManagerPeerEvidence,
     authority: ManagerPeerAuthority,
-  ): void;
+  ): Promise<void>;
   /** Called on disconnect/revocation/expiry to pause/cancel affected existing queue work. */
   suspended?(grant: ManagerPeerGrant): void;
 }

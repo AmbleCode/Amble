@@ -300,7 +300,7 @@ function fixture(
       };
     },
     suspended,
-    assertEvidenceCurrent(_grant, _payload, _evidence, authority) {
+    async assertEvidenceCurrent(_grant, _payload, _evidence, authority) {
       authority.assertCurrent();
     },
   };
@@ -1359,7 +1359,7 @@ describe("Manager peer scoped leases, delivery and persistence", () => {
         eof: end === bytes.length,
       };
     };
-    f.ports.assertEvidenceCurrent = (_grant, _payload, evidence, authority) => {
+    f.ports.assertEvidenceCurrent = async (_grant, _payload, evidence, authority) => {
       authority.assertCurrent();
       if (evidence.kind !== "bytes" || sha(readFileSync(file)) !== evidence.digest)
         throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
@@ -1424,7 +1424,7 @@ describe("Manager peer scoped leases, delivery and persistence", () => {
       });
     }
     f.evidence(base);
-    f.ports.assertEvidenceCurrent = () => {
+    f.ports.assertEvidenceCurrent = async () => {
       throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
     };
     await expect(f.request(binding, payload, "changed-after-read")).rejects.toMatchObject({
@@ -1432,6 +1432,34 @@ describe("Manager peer scoped leases, delivery and persistence", () => {
     });
     f.targets.delete("project");
     await expect(f.request(binding, payload, "revoked-byte-read")).rejects.toMatchObject({
+      code: "MANAGER_PEER_ACCESS_DENIED",
+    });
+  });
+  it.each([
+    ["before the result is stored", 1],
+    ["after the result is stored", 2],
+  ])("refuses evidence when the awaited final fence rejects %s", async (_label, refusedCall) => {
+    const f = fixture();
+    const binding = await f.enroll();
+    let calls = 0;
+    f.ports.assertEvidenceCurrent = async () => {
+      await new Promise((resolve) => setImmediate(resolve));
+      calls += 1;
+      if (calls === refusedCall) throw new ManagerPeerError("MANAGER_PEER_REVOKED");
+    };
+    await expect(f.request(binding, { operation: "status" })).rejects.toMatchObject({
+      code: "MANAGER_PEER_REVOKED",
+    });
+    expect(calls).toBe(refusedCall);
+  });
+  it("refuses evidence when the lane is revoked while the final fence is awaited", async () => {
+    const f = fixture();
+    const binding = await f.enroll();
+    f.ports.assertEvidenceCurrent = async () => {
+      await new Promise((resolve) => setImmediate(resolve));
+      f.targets.delete("project");
+    };
+    await expect(f.request(binding, { operation: "status" })).rejects.toMatchObject({
       code: "MANAGER_PEER_ACCESS_DENIED",
     });
   });
@@ -1898,7 +1926,7 @@ describe("issuer lease is dispatch liveness only", () => {
         eof: true,
       };
     };
-    f.ports.assertEvidenceCurrent = (_grant, _payload, evidence, authority) => {
+    f.ports.assertEvidenceCurrent = async (_grant, _payload, evidence, authority) => {
       authority.assertCurrent();
       if (
         evidence.kind !== "bytes" ||

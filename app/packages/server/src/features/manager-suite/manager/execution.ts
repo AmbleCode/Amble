@@ -110,6 +110,7 @@ function sameNative(a: ManagerPlacementInspection, b: ManagerPlacementInspection
 export class ManagerExecutionController {
   private stopped = false;
   private readonly pending = new Map<string, Promise<void>>();
+  private readonly distributing = new Map<string, Promise<void>>();
   private readonly adaptationClaims = new Map<string, AdaptationClaim>();
   private readonly ownedAdmissions = new WeakMap<ManagerAdaptationAdmission, AdaptationClaim>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -2092,7 +2093,25 @@ export class ManagerExecutionController {
       .sort((a, b) => rank(a) - rank(b));
   }
 
-  private async dispatchDistributed(stored: StoredManagerTask): Promise<void> {
+  /**
+   * One distributed driver per task. A direct dispatch and the scheduled reconcile would
+   * otherwise reserve, associate and publish the same remote records at the same time.
+   * This is not the `pending` chain: an adaptation job on that chain may itself dispatch.
+   */
+  private dispatchDistributed(stored: StoredManagerTask): Promise<void> {
+    const taskId = stored.task.id;
+    const inFlight = this.distributing.get(taskId);
+    if (inFlight) return inFlight;
+    const next = this.driveDistributed(stored);
+    this.distributing.set(taskId, next);
+    const release = () => {
+      if (this.distributing.get(taskId) === next) this.distributing.delete(taskId);
+    };
+    void next.then(release, release);
+    return next;
+  }
+
+  private async driveDistributed(stored: StoredManagerTask): Promise<void> {
     if (!this.ports.remote || (!this.ports.dependencies && !this.ports.executionDependencies))
       throw new ManagerError("MANAGER_UNAVAILABLE");
     const authority = await this.sourceAuthority(stored);
@@ -4056,7 +4075,7 @@ export class ManagerExecutionController {
     if (managerDigest(actual) !== managerDigest(task.deliverables))
       throw new ManagerError("MANAGER_RESULT_STALE");
     if (!this.ports.assertOutcomeCurrent) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-    this.ports.assertOutcomeCurrent(reviewed, actual, review, authority);
+    await this.ports.assertOutcomeCurrent(reviewed, actual, review, authority);
     this.current(authority);
     const final = requireTask(this.store, task.id, authority.principalKey);
     if (

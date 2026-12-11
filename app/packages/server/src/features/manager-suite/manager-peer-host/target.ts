@@ -68,8 +68,8 @@ export function createManagerPeerTarget(ports: {
   ): Promise<void>;
 }) {
   const reads = new Map<string, { assertCurrent(): void | Promise<void>; digest: string }>();
-  // Guards can queue a settled timeline read, so a guard may be async; callers await it.
-  const reviewGuards = new Map<string, () => void | Promise<void>>();
+  // Review guards queue a settled timeline read, so they are async and callers await them.
+  const reviewGuards = new Map<string, () => Promise<void>>();
   const original = (grant: ManagerPeerGrant, requestId: string): ManagerAuthority => {
     const ref = grant.receipt.targetPrincipal;
     const authority = captureManagerAuthority(ports.authority, {
@@ -386,7 +386,7 @@ export function createManagerPeerTarget(ports: {
   ) => {
     const authority = await target(grant, peer.requestId, peer.finishedRead === true);
     let evidence: ManagerPeerEvidence;
-    let assertRead = () => authority.assertCurrent();
+    let assertRead: () => void | Promise<void> = () => authority.assertCurrent();
     if (payload.operation === "discover") {
       const catalogue = await ports.host().nativeCatalogue(grant.binding.targetPin, authority);
       evidence = {
@@ -480,6 +480,7 @@ export function createManagerPeerTarget(ports: {
       async assertCurrent() {
         peer.assertCurrent();
         await assertRead();
+        peer.assertCurrent();
       },
     });
     return evidence;
@@ -569,6 +570,9 @@ export function createManagerPeerTarget(ports: {
         if (!evidence) throw new ManagerPeerError("MANAGER_PEER_REVOKED");
         ports.host().assertNativeSourceCurrent(source, evidence, authority);
       }
+      // The task or lane can change while the timeline read is awaited.
+      taskCurrent(grant, actual.task, authority);
+      peer.assertCurrent();
     };
     await assertCurrent();
     reviewGuards.set(attemptId, assertCurrent);
@@ -628,11 +632,11 @@ export function createManagerPeerTarget(ports: {
         if (packet.packetDigest.length !== 64)
           throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
       },
-      assertEvidenceCurrent(_grant, _payload, evidence, peer) {
+      async assertEvidenceCurrent(_grant, _payload, evidence, peer) {
         const read = reads.get(peer.reservationId);
         if (!read || read.digest !== managerPeerDigest(evidence))
           throw new ManagerPeerError("MANAGER_PEER_REVOKED");
-        read.assertCurrent();
+        await read.assertCurrent();
       },
       async reconcile(grant, payload, peer) {
         const authority = await target(grant, peer.requestId);
