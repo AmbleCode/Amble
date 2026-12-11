@@ -5089,7 +5089,7 @@ cd4303d5ca912c4cb20c4bd21bde4e06ca522542dc31d6c1e75c529b7aef5fc8  app/packages/s
 e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/server/src/server/relay-transport.latency.e2e.test.ts
 5748a5c9099600cb02cb66dfe990f0e9c821aa6ebf93f0023d37edc24be54594  app/packages/server/src/server/resolve-workspace-id-for-path.test.ts
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
-d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
+6cc5014b0a9a942c5bc5c7e45dcb1b1fe014f97e3b70fcbf70d13bd7803cbca7  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
 7d7109b787f747b53d7f26c483e9f1c2238326069f8afed4d743d6e243180553  app/packages/server/src/server/resolve-worktree-creation-intent.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 48ec774b582727afebd3be40df7c0642516fbb9da1956ca7d6dbccde47bb3d09  app/packages/server/src/server/schedule/cron.test.ts
@@ -5243,7 +5243,7 @@ b65d7647eb81493e2378a3ca13c9d4a148f3170b43f6c757a76c5fbc9544ee60  app/packages/s
 115f48d1aaa3fe7a0b92518025e158111c0bae278ae131a2f0b449e86388aece  app/packages/server/src/server/worktree-bootstrap.posix.test.ts
 35a38abdf7b72c57a798a5b5bcce1d803e9ee7b75ee3214fcbcf1a05f3e7390d  app/packages/server/src/server/worktree-branch-name-generator.test.ts
 aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/server/src/server/worktree-branch-name-generator.ts
-83b089fa05ffb2ba797322d388f2b136caa68fd4685c258d38df5fd23eaa3765  app/packages/server/src/server/worktree-core.posix.test.ts
+96cdfb845b43c4ad3ff61a521ad671b95fe091d75b37107d99684df5cbbfc88f  app/packages/server/src/server/worktree-core.posix.test.ts
 316eceb27dd0d15f5b435f0604d51bbb6e9b803b21a2feb19dfc50f6f52d8c33  app/packages/server/src/server/worktree-errors.ts
 60bb9c5c72974333b1a1269118ef005a81b4552bf5876605caa4a56c08392639  app/packages/server/src/services/change-request-poller.test.ts
 5b4870fa8be1a132ec49c804f860e198644cf51b84ec6d4d3898c2ce65d42fcd  app/packages/server/src/services/change-request-poller.ts
@@ -5387,7 +5387,7 @@ b3add20666e5aece8ca9bfbf0d56ce0bb8b8404a67a565ddfa549b60357d5963  app/packages/s
 9228090a15a2bd0de62a467d3313934cf5ddc53ed39d122d56a0b931ae5c78df  app/packages/server/src/utils/tool-call-parsers.ts
 1146ea92020908e3fb25b1d59f08d0a060faaebec81aef654245af34b72cda0d  app/packages/server/src/utils/tree-kill.test.ts
 d2be2627232fc6d84bb593f1d38576ec9b287a0f64aa17a33d20c9248a4f6630  app/packages/server/src/utils/tree-kill.ts
-af587d0dccaf88c6967d99415db9a9801bbd77532b5f8d4df1447ff24511475c  app/packages/server/src/utils/worktree-base-ref.test.ts
+b894e84afcffd2e07aafe7c07a19de7d806910e9659ad0df30fad0cef4b632bd  app/packages/server/src/utils/worktree-base-ref.test.ts
 2b84967ae249dd8f3f5257c8ed439f26cb50b8dec13eafea79a5956568ae3123  app/packages/server/src/utils/worktree-shell-selection.test.ts
 44d9a6586c32b7ffd614eb364e3d2cd90e39c7b401f3fcf34e69aecb7729acb7  app/packages/server/src/utils/worktree.test.ts
 20b208c11a6a2d6e8c2f1b52af673d4fae32d260a3b9931046e0c0b6af97b7da  app/packages/server/tsconfig.scripts.json
