@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 import { getStatusDotColor } from "@/utils/status-dot-color";
+import { useBotsStrings } from "../strings";
 import { botsColor } from "../tokens";
 import { BotFace } from "./bot-face";
 import { Icon } from "./icon";
@@ -71,7 +72,7 @@ export const BotTileDrag = createContext<(() => void) | null>(null);
  * roster menu) takes the chevron's place when given.
  */
 export function BotTile({
-  name,
+  name: savedName,
   seed,
   title,
   status,
@@ -90,6 +91,9 @@ export function BotTile({
   onPress: () => void;
   testID?: string;
 }) {
+  const { t } = useBotsStrings();
+  // A Bot saved without a name still reads as one.
+  const name = savedName.trim() || t("Unnamed bot");
   const detail = useContext(BotTileDetails)?.(seed);
   const drag = useContext(BotTileDrag);
   const line = status ?? detail?.status;

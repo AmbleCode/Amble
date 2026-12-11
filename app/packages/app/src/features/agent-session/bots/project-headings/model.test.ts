@@ -36,6 +36,18 @@ describe("projectHeadings", () => {
     ]);
   });
 
+  it("lists a project's Coordinator first under its heading, never under Other", () => {
+    const saved = readDotsData({
+      ...emptyDotsData(),
+      dots: ["a", "b", "c", "coordinator-team"].map(bot),
+      projects: [project("team", ["a", "b"])],
+    });
+    expect(drawn(saved)).toEqual([
+      ["team", ["coordinator-team", "a", "b"]],
+      [OTHER_HEADING, ["c"]],
+    ]);
+  });
+
   it("keeps a bot that needs the person out of the headings", () => {
     const saved = data([project("one", ["a", "b"])]);
     const hub = buildHub(saved.dots, new Map([["a", "waiting" as const]]), {}, new Map());

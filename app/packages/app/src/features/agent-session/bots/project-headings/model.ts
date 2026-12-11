@@ -3,6 +3,7 @@
 import { addBotsProject, assignProjectBot, editBotsProject } from "../actions";
 import type { HubItem } from "../bots-overview/hub-model";
 import type { BotsProject, DotsData } from "../model";
+import { projectCoordinatorId } from "../project-board/model";
 
 /** The heading for resting bots that belong to no project. Project ids never contain a control character. */
 export const OTHER_HEADING = "\u0001other";
@@ -16,7 +17,8 @@ export interface ProjectHeading {
 
 /**
  * The resting bots under their projects, in the saved project order, with bots in no project last.
- * A project with no resting member has no heading. Null when no resting bot is in a project: the hub
+ * A project's Coordinator is never one of its saved members, so it is placed by its id, first under
+ * its heading. A project with no resting member has no heading. Null when no resting bot is in a project: the hub
  * then draws one list, as it does without projects.
  */
 export function projectHeadings(
@@ -26,8 +28,12 @@ export function projectHeadings(
   const filed = new Set<string>();
   const headings: ProjectHeading[] = [];
   for (const project of projects) {
+    const coordinatorId = projectCoordinatorId(project.id);
     const members = new Set(project.dotIds);
-    const items = resting.filter((item) => members.has(item.dot.id));
+    const items = [
+      ...resting.filter((item) => item.dot.id === coordinatorId),
+      ...resting.filter((item) => item.dot.id !== coordinatorId && members.has(item.dot.id)),
+    ];
     if (!items.length) continue;
     for (const item of items) filed.add(item.dot.id);
     headings.push({ key: project.id, project, items });

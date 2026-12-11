@@ -473,7 +473,7 @@ describe("Needs you in the new layout", () => {
     await page.getByTestId("bots-next-home-waiting-writer").click();
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(document.querySelector('[data-testid="bots-next-home"]')).toBeNull();
-    await page.getByTestId("bots-next-open-home").click();
+    await page.getByTestId("bot-board-overview").click();
     await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
     await page.getByRole("button", { name: "Back to chat" }).click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
@@ -506,10 +506,8 @@ describe("Needs you in the new layout", () => {
     ];
     expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Scout · 2", "Writer · 1"]);
     expect(waiting[0]!.getAttribute("aria-label")).toBe("Open Scout, 2 waiting for you");
-    // The foot's count is the Needs you tab's badge count.
-    await expect
-      .element(page.getByTestId("bots-next-open-home"))
-      .toHaveTextContent("Home · 3 need you");
+    // The heading's count is the Needs you tab's badge count.
+    await expect.element(page.getByTestId("bot-board-overview")).toHaveTextContent("3 need you");
     // Home's message box answers nothing either: it opens a chat, it does not send.
     await page.getByTestId("bot-home-input").fill("@Scout Try the corner store");
     await page.getByTestId("bot-home-continue").click();
@@ -645,7 +643,7 @@ describe("Needs you in the new layout", () => {
     await expect(
       answers.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
     ).rejects.toMatchObject({ code: PERSON_PRESS_REQUIRED });
-    await page.getByRole("button", { name: "Writer", exact: true }).click();
+    await page.getByTestId("bot-board-bot-writer").click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     await expect(
       answers.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
@@ -660,9 +658,7 @@ describe("Needs you in the new layout", () => {
     await expect.element(page.getByText("Answer this in its chat.")).toBeVisible();
     expect(page.getByRole("textbox", { name: "Your answer" }).query()).toBeNull();
     expect(buttonsNamed("Send answer")).toHaveLength(0);
-    await expect
-      .element(page.getByTestId("bots-next-open-home"))
-      .toHaveTextContent("Home · 2 need you");
+    await expect.element(page.getByTestId("bot-board-overview")).toHaveTextContent("2 need you");
     const waiting = [
       ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
     ];
@@ -699,9 +695,7 @@ describe("Needs you in the new layout", () => {
     expect(buttonsNamed("Allow once")).toHaveLength(1);
     expect(buttonsNamed("Deny")).toHaveLength(1);
     expect(buttonsNamed("Always allow here")).toHaveLength(0);
-    await expect
-      .element(page.getByTestId("bots-next-open-home"))
-      .toHaveTextContent("Home · 2 need you");
+    await expect.element(page.getByTestId("bot-board-overview")).toHaveTextContent("2 need you");
     expect(answered()).toEqual([]);
   });
 
@@ -748,8 +742,8 @@ describe("Needs you in the new layout", () => {
       ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
     ];
     expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Scout · 1"]);
-    await expect.element(page.getByTestId("bot-tile-dot-scout")).toBeVisible();
-    expect(page.getByTestId("bot-tile-dot-writer").query()).toBeNull();
+    await expect.element(page.getByTestId("bot-board-dot-scout")).toBeVisible();
+    expect(page.getByTestId("bot-board-dot-writer").query()).toBeNull();
     expect(answered()).toEqual([]);
   });
 
@@ -797,12 +791,14 @@ describe("Needs you in the new layout", () => {
       if (width === 390) {
         expect(page.getByRole("tab", { name: /waiting for you/ }).query()).toBeNull();
       } else {
-        // Home is offered at the column's foot only once something is known to wait.
-        expect(page.getByTestId("bots-next-open-home").query()).toBeNull();
+        // The count beside "Messages" shows only once something is known to wait.
+        await expect
+          .element(page.getByTestId("bot-board-overview"))
+          .not.toHaveTextContent("need you");
         expect(page.getByTestId("bots-next-home-waiting").query()).toBeNull();
         // No Bot reads as ready, working or waiting yet.
         await expect.element(page.getByText("Loading…").first()).toBeVisible();
-        expect(document.querySelector('[data-testid^="bot-tile-dot-"]')).toBeNull();
+        expect(document.querySelector('[data-testid^="bot-board-dot-"]')).toBeNull();
       }
       await mounted.listsRead();
       await expect.element(page.getByText("Which store?")).toBeVisible();
@@ -814,8 +810,8 @@ describe("Needs you in the new layout", () => {
           .toBeVisible();
       } else {
         await expect
-          .element(page.getByTestId("bots-next-open-home"))
-          .toHaveTextContent("Home · 2 need you");
+          .element(page.getByTestId("bot-board-overview"))
+          .toHaveTextContent("2 need you");
       }
       expect(answered()).toEqual([]);
     });

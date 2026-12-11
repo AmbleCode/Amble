@@ -8,8 +8,6 @@ export type FrameWidth = "wide" | "medium" | "compact";
 
 /** At least this wide, the right pane sits beside the chat. */
 export const WIDE_MIN_WIDTH = 1100;
-/** The Bots column's width beside the chat. */
-export const BOTS_COLUMN_WIDTH = 320;
 /** The right pane's width beside the chat. */
 export const RIGHT_PANE_WIDTH = 360;
 

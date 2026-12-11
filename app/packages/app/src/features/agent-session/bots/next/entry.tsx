@@ -35,7 +35,7 @@ import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
 import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
 import { BotsFrame } from "./frame";
-import { nameStartedBot } from "./new-bot";
+import { createNamedBot } from "./new-bot";
 import { startGroup } from "./new-group";
 import {
   chooseFrameHost,
@@ -74,7 +74,7 @@ function useFrameHost(serverId: string | null) {
       rooms: () => deviceRooms(repository.getSnapshot().data),
       removeBot: frameBotRemoval(t, (message) => toast?.error(message)),
       confirmRoutineRun: confirmRoutineRun(t),
-      nameNewBot: nameStartedBot,
+      nameNewBot: createNamedBot,
       startGroup,
     });
     reportSessionChanged();

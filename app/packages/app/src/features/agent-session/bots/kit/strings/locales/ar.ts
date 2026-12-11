@@ -337,7 +337,14 @@ export const ar: Readonly<Record<Source, string>> = {
   "Bot limit reached. Delete a bot before adding another.":
     "تم الوصول إلى الحد الأقصى لـ Bots. احذف Bot قبل إضافة آخر.",
   "Connect a computer that keeps Bots to see them here.": "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا.",
-  "Home · {{count}} need you": "الرئيسية · {{count}} تحتاج إليك",
+  "{{count}} need you": "{{count}} بحاجة إليك",
+  "New project": "مشروع جديد",
+  "Create project": "إنشاء المشروع",
+  "This creates a new project with its own new Space.":
+    "يُنشئ هذا مشروعًا جديدًا له مساحة جديدة خاصة به.",
+  "Could not create the project. DOTS_PROJECT_UNSAVED": "تعذر إنشاء المشروع. DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "بلغت الحد الأقصى للمشاريع. احذف مشروعًا قبل إضافة آخر.",
   Loading: "جارٍ التحميل",
   "Connect a computer that keeps Bots to see what needs you.":
     "اربط كمبيوتراً يحتفظ بـ Bots لترى ما يحتاج إليك.",

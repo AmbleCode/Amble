@@ -342,7 +342,15 @@ export const ko: Readonly<Record<Source, string>> = {
     "Bot 한도에 도달했습니다. 다른 Bot을 추가하기 전에 하나를 삭제하세요.",
   "Connect a computer that keeps Bots to see them here.":
     "Bot을 보관하는 컴퓨터에 연결하면 여기에 표시됩니다.",
-  "Home · {{count}} need you": "홈 · {{count}}개 확인 필요",
+  "{{count}} need you": "{{count}}건이 응답을 기다림",
+  "New project": "새 프로젝트",
+  "Create project": "프로젝트 만들기",
+  "This creates a new project with its own new Space.":
+    "자체 새 Space가 있는 새 프로젝트를 만듭니다.",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "프로젝트를 만들 수 없습니다. DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "프로젝트 한도에 도달했습니다. 새로 추가하기 전에 하나를 삭제하세요.",
   Loading: "불러오는 중",
   "Connect a computer that keeps Bots to see what needs you.":
     "Bot을 보관하는 컴퓨터에 연결하면 확인이 필요한 항목을 볼 수 있습니다.",

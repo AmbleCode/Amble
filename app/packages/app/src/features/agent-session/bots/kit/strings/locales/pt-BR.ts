@@ -347,7 +347,15 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Limite de Bots atingido. Exclua um Bot antes de adicionar outro.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecte um computador que guarde Bots para vê-los aqui.",
-  "Home · {{count}} need you": "Início · {{count}} precisam de você",
+  "{{count}} need you": "{{count}} precisam de você",
+  "New project": "Novo projeto",
+  "Create project": "Criar projeto",
+  "This creates a new project with its own new Space.":
+    "Isto cria um novo projeto com um Space novo próprio.",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "Não foi possível criar o projeto. DOTS_PROJECT_UNSAVED",
+  "Project limit reached. Delete a project before adding another.":
+    "Limite de projetos atingido. Exclua um antes de adicionar outro.",
   Loading: "Carregando",
   "Connect a computer that keeps Bots to see what needs you.":
     "Conecte um computador que guarde Bots para ver o que precisa de você.",

@@ -1,11 +1,13 @@
-// The new Bots layout (`DESIGN.md` §2): on a wide window the Bots column and the chat, with the
-// right pane (the shown Bot's panel) beside them only while it has something to show; between 600 and 1099 points the column and the chat;
-// on a phone the tabs Bots, Chats and Needs you, with a Bot's chat pushed over them. Shared screens fill the places
-// through `screens.ts`; the chat body itself stays Amble's composer and agent panel. Beside the
-// column, Home (the message box, then Needs you) takes the chat's place while no Bot is open, and
-// opens from a notification's link, or from the column's foot while something waits there; on a phone the message box leads the Bots
-// tab and Needs you is its own tab. Without a right pane, the Bot panel takes the chat's place.
-import { ArrowLeft, Bell } from "lucide-react-native";
+// The new Bots layout (`DESIGN.md` §2): on a wide window the Bot selector and the chat, with the
+// right pane (the shown Bot's panel) beside them only while it has something to show; between 600 and
+// 1099 points the selector and the chat; on a phone the tabs Bots, Chats and Needs you, with a Bot's
+// chat pushed over them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
+// Shared screens fill the other places through `screens.ts`; the chat body itself stays Amble's
+// composer and agent panel. Beside the selector, Home (the message box, then Needs you) takes the
+// chat's place while no Bot is open, and opens from the "Messages" heading or a notification's link;
+// on a phone the message box leads the Bots tab and Needs you is its own tab. Without a right pane,
+// the Bot panel takes the chat's place. New bot and New project open in a modal over what is shown.
+import { ArrowLeft, Bell, LayoutGrid } from "lucide-react-native";
 import {
   useCallback,
   useEffect,
@@ -45,10 +47,9 @@ import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { useLinkedChat, type LinkedChat } from "./linked-chat";
-import { AmbleTools, type AmbleToolRequest } from "./amble-tools";
+import { AmbleTools, type AmbleToolOpeners, type AmbleToolRequest } from "./amble-tools";
 import { BotGroups } from "./bot-groups";
 import { BotTilesProvider } from "./bot-tiles";
-import { HiddenBots } from "./hidden-bots";
 import { resolveChatRoute, type ChatRoute } from "./chat-route";
 import { ChatsPlace } from "./chats-place";
 import { BotsHome, HomeMessage } from "./home";
@@ -60,10 +61,8 @@ import { BotPanel } from "./bot-panel";
 import type { FrameSettingsHost } from "./bot-settings-ports";
 import { BotsChat, type BotsChatRequest } from "./chat";
 import {
-  BOTS_COLUMN_WIDTH,
   FRAME_TABS,
   frameRoute,
-  newBotIsOpen,
   newChatIsOpen,
   routinesAreOpen,
   upkeepIsOpen,
@@ -72,18 +71,17 @@ import {
   type FrameRoute,
   type FrameWidth,
 } from "./frame-model";
-import { leaveNewBot, startNewBot } from "./new-bot";
-import { NewBotPlace } from "./new-bot-place";
+import { NewBotModal, NewProjectModal, PROJECT_LIMIT } from "./create-modals";
+import { BOT_LIMIT } from "./new-bot";
 import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
+import { BotsSelector } from "./selector";
 import { UpkeepPlace } from "./upkeep";
 import type { UpkeepThing } from "./bot-panel-model";
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
   color: botsColor(theme, "muted-foreground"),
 }));
-/** As many Bots as one device holds. */
-const BOT_LIMIT = 64;
 const BACK = buttonGlyph(ArrowLeft);
 const NO_HOSTS: readonly FrameSettingsHost[] = [];
 
@@ -163,106 +161,68 @@ function NotInPreview({
 }
 
 interface ColumnProps {
+  data: DotsData;
   hostId: string | null;
   /** The host's first list of agents has not arrived yet. */
   loading: boolean;
   /** The device holds as many Bots as it can (64). */
   atLimit: boolean;
+  /** The Bot whose chat is shown. */
+  selectedDotId: string | null;
   openInCurrent(): void;
   notify(message: string): void;
-  /** Opens Home beside the column; on a phone the Bots tab is Home. */
+  openRoom(projectId: string): void;
+  newBot(): void;
+  newProject(): void;
+  /** Opens Home beside the selector; on a phone the Bots tab is Home. */
   openHome?: () => void;
-  /** Opens the Chats list beside the column; on a phone Chats is a tab. */
+  /** Opens the Chats list beside the selector; on a phone Chats is a tab. */
   openChats?: () => void;
   /** Home's message box, which leads the Bots tab on a phone. */
   message?: ReactNode;
-  /** Amble's own tools: Scheduled & activity, Memories & research, a call, Bots settings. */
-  tools?: ReactNode;
+  /** What Amble's tools need; absent where Bots settings cannot open. */
+  tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger">;
 }
 
-/** The Bots column: the list of Bots, with the way back to the current layout at its foot. */
+const MORE = buttonGlyph(LayoutGrid);
+
+/** The Bot selector, its foot opening Amble's own tools. */
 function BotsColumn({
-  hostId,
-  loading,
   full,
-  atLimit,
-  openInCurrent,
-  notify,
   openHome,
   openChats,
-  message,
   tools,
+  openInCurrent: _openInCurrent,
+  ...rest
 }: ColumnProps & {
-  /** On a phone the column is the whole Bots tab. */
+  /** On a phone the selector is the whole Bots tab. */
   full: boolean;
 }) {
   const { t } = useBotsStrings();
-  return (
-    <View style={full ? styles.columnFull : styles.column} testID="bots-next-column">
-      {atLimit ? (
-        <View style={styles.notice}>
-          <Notice
-            tone="info"
-            message={t("Bot limit reached. Delete a bot before adding another.")}
+  const selector = (open?: AmbleToolOpeners) => (
+    <BotsSelector
+      {...rest}
+      full={full}
+      openHome={full ? undefined : openHome}
+      tools={{
+        chats: full ? undefined : openChats,
+        schedules: open?.activity,
+        knowledge: open?.memories,
+        settings: open ? tools?.showBotsSettings : undefined,
+        more: open ? (
+          <Button
+            size={full ? "md" : "sm"}
+            variant="ghost"
+            leftIcon={MORE}
+            accessibilityLabel={t("Amble tools")}
+            onPress={open.menu}
+            testID="bots-next-open-amble-tools"
           />
-        </View>
-      ) : null}
-      {hostId ? null : (
-        <View style={styles.notice}>
-          <Notice
-            tone="warning"
-            message={t("Connect a computer that keeps Bots to see them here.")}
-          />
-        </View>
-      )}
-      {full && message ? <View style={styles.message}>{message}</View> : null}
-      <View style={styles.fill}>
-        <Place view="bots">
-          <NotInPreview
-            title={t("Bots")}
-            openInCurrent={openInCurrent}
-            testID="bots-next-list-empty"
-          />
-        </Place>
-      </View>
-      <View style={styles.footer}>
-        {openHome && !full ? (
-          <HomeButton hostId={hostId} loading={loading} open={openHome} />
-        ) : null}
-        {openChats && !full ? (
-          <Button variant="ghost" size="sm" onPress={openChats} testID="bots-next-open-chats">
-            {t("Chats")}
-          </Button>
-        ) : null}
-        {tools}
-        <HiddenBots enabled={Boolean(hostId)} notify={notify} />
-      </View>
-    </View>
+        ) : null,
+      }}
+    />
   );
-}
-
-/**
- * Home at the column's foot, only while something is known to wait on the person there, with how
- * many. With nothing waiting it holds only the message box and team chats, which a Bot's chat and
- * the Chats list already offer.
- */
-function HomeButton({
-  hostId,
-  loading,
-  open,
-}: {
-  hostId: string | null;
-  loading: boolean;
-  open(): void;
-}) {
-  const { t } = useBotsStrings();
-  const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
-  if (waiting === 0) return null;
-  return (
-    <Button variant="ghost" size="sm" onPress={open} testID="bots-next-open-home">
-      {t("Home · {{count}} need you", { count: waiting > 99 ? "99+" : waiting })}
-    </Button>
-  );
+  return tools ? <AmbleTools {...tools} trigger={selector} /> : selector();
 }
 
 /**
@@ -450,17 +410,6 @@ function TabBody({
   return <BotsColumn {...column} full />;
 }
 
-/** Makes the Bot New Bot names; when it cannot, leaves the place and answers why. */
-function openNewBot(botCount: number, stack: readonly SharedLocation[]) {
-  const refusal = () => {
-    if (botCount >= BOT_LIMIT) return "Bot limit reached. Delete a bot before adding another.";
-    return startNewBot() ? null : "The Bot could not be made. Try again.";
-  };
-  const refused = refusal();
-  if (refused) sharedNavigation.reset(stack[0]);
-  return refused;
-}
-
 /** On a phone Needs you is its tab (true); beside the column it takes the chat's place. */
 function openNeedsYou(
   requestId: string | null,
@@ -491,6 +440,55 @@ function setBotMascot(dotId: string, mascot: string | undefined) {
     ...current,
     dots: current.dots.map((item) => (item.id === dotId ? { ...item, mascot } : item)),
   }));
+}
+
+/** What the frame has to say, above its places. */
+function NoticeRow({ message }: { message: string }) {
+  if (!message) return null;
+  return (
+    <View style={styles.notice}>
+      <Notice tone="info" message={message} />
+    </View>
+  );
+}
+
+function CreatingModal({
+  creating,
+  close,
+  created,
+}: {
+  creating: "bot" | "project" | null;
+  close(): void;
+  created(projectId: string): void;
+}) {
+  if (creating === "bot") return <NewBotModal close={close} />;
+  return creating ? <NewProjectModal close={close} created={created} /> : null;
+}
+
+/** The New bot or New project modal, while one is open; asking past a limit says so instead. */
+function useCreating(data: DotsData, setNotice: (message: string) => void) {
+  const { t } = useBotsStrings();
+  const [creating, setCreating] = useState<"bot" | "project" | null>(null);
+  const bots = data.dots.length;
+  const projects = data.projects?.length ?? 0;
+  const newBot = useCallback(() => {
+    if (bots >= BOT_LIMIT) {
+      setNotice(t("Bot limit reached. Delete a bot before adding another."));
+      return;
+    }
+    setNotice("");
+    setCreating("bot");
+  }, [bots, setNotice, t]);
+  const newProject = useCallback(() => {
+    if (projects >= PROJECT_LIMIT) {
+      setNotice(t("Project limit reached. Delete a project before adding another."));
+      return;
+    }
+    setNotice("");
+    setCreating("project");
+  }, [projects, setNotice, t]);
+  const closeCreating = useCallback(() => setCreating(null), []);
+  return { creating, newBot, newProject, closeCreating };
 }
 
 function FrameBody({
@@ -542,8 +540,6 @@ function FrameBody({
   }, []);
   /** The chat each Bot's place shows, so the panel's chat list and computer follow it. */
   const [shownDrafts, setShownDrafts] = useState<Readonly<Record<string, string | null>>>({});
-  const dotCount = useRef(data.dots.length);
-  dotCount.current = data.dots.length;
   const dataRef = useRef(data);
   dataRef.current = data;
   useEffect(() => {
@@ -601,22 +597,20 @@ function FrameBody({
     },
     [nextChatKey, t],
   );
+  const { creating, newBot, newProject, closeCreating } = useCreating(data, setNotice);
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
-    // Any place but New Bot leaves the Bot it made as it is: a later New Bot makes another.
-    if (route.kind !== "new-bot") leaveNewBot();
     if (route.kind === "stay") return;
     // The routines list, a routine and its form stay on the stack: the place draws them. So do
     // Memory, Skills, a skill and the skill note.
     if (route.kind === "routines" || route.kind === "upkeep") return;
     // New chat stays on the stack too: the place draws the choice of whom to talk to.
     if (route.kind === "new-chat") return;
-    // New Bot stays on the stack too. Opening it makes the unnamed Bot the screen names, unless the
-    // device already holds as many Bots as it can.
+    // New Bot is a modal over wherever it was asked from, so its route leaves the stack at once.
     if (route.kind === "new-bot") {
-      const refused = openNewBot(dotCount.current, stack);
-      setNotice(refused ? t(refused) : "");
+      sharedNavigation.reset(stack.length > 1 ? stack[0] : undefined);
+      newBot();
       return;
     }
     if (route.kind === "tab") {
@@ -628,6 +622,8 @@ function FrameBody({
       return;
     }
     sharedNavigation.reset(stack[0]);
+    // Where Create goes; anything else asked for meanwhile closes the modal too.
+    closeCreating();
     if (
       route.kind === "open-room" ||
       route.kind === "open-conversation" ||
@@ -649,10 +645,11 @@ function FrameBody({
     } else {
       setNotice(t("This part is not in the new layout yet."));
     }
-  }, [nextChatKey, showChatRoute, size, stack, t]);
+  }, [closeCreating, newBot, nextChatKey, showChatRoute, size, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
   const shownId = botId ?? (size === "compact" ? null : data.selectedDotId);
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
+  const shownDotId = dot?.id ?? null;
   const tab = stack[0]?.view ?? "bots";
   const toCurrent = useCallback(() => openInCurrent(), [openInCurrent]);
   const back = useCallback(() => setChatPushed(false), []);
@@ -660,16 +657,9 @@ function FrameBody({
   // shared stack. A Bot New Bot made and nobody named stays, as today's New Bot leaves it.
   const leaveRoutines = useCallback(() => {
     const { stack: shared } = sharedNavigation.getState();
-    if (
-      (routinesAreOpen(shared) ||
-        upkeepIsOpen(shared) ||
-        newBotIsOpen(shared) ||
-        newChatIsOpen(shared)) &&
-      shared[0]
-    ) {
+    if ((routinesAreOpen(shared) || upkeepIsOpen(shared) || newChatIsOpen(shared)) && shared[0]) {
       sharedNavigation.reset(shared[0]);
     }
-    leaveNewBot();
     setChatsOpen(false);
   }, []);
   const showBot = useCallback(
@@ -833,8 +823,6 @@ function FrameBody({
       current[dotId] === draftId ? current : { ...current, [dotId]: draftId },
     );
   }, []);
-  // New bot from Home's Bot selector goes where the list's own New Bot goes.
-  const newBot = useCallback(() => router.push("/new-bot"), []);
   const homeParams = useMemo(
     () => (home?.requestId ? { requestId: home.requestId } : NO_PARAMS),
     [home?.requestId],
@@ -848,39 +836,45 @@ function FrameBody({
     [homeParams, hostId, loading],
   );
   const showMemory = useCallback((id: string) => showUpkeep("memory", id), [showUpkeep]);
-  const tools = showBotsSettings ? (
-    <AmbleTools
-      data={data}
-      botId={dot?.id ?? null}
-      showBot={showBot}
-      showMemory={showMemory}
-      showBotsSettings={showBotsSettings}
-      openInCurrent={toCurrent}
-      hosts={hosts ?? NO_HOSTS}
-      openChat={openBotChat}
-      notify={setNotice}
-      showBotPanel={openBotPanel}
-      showRoutines={showRoutines}
-      openRoom={openRoom}
-      request={toolRequest}
-    />
-  ) : null;
+  const projectCreated = useCallback(
+    (id: string) => {
+      closeCreating();
+      editProject(id);
+    },
+    [closeCreating, editProject],
+  );
   const column: ColumnProps = {
-    tools,
+    data,
+    tools: showBotsSettings
+      ? {
+          data,
+          botId: shownDotId,
+          showBot,
+          showMemory,
+          showBotsSettings,
+          openInCurrent: toCurrent,
+          hosts: hosts ?? NO_HOSTS,
+          openChat: openBotChat,
+          notify: setNotice,
+          showBotPanel: openBotPanel,
+          showRoutines,
+          openRoom,
+          request: toolRequest,
+        }
+      : undefined,
     hostId,
     loading,
     atLimit: data.dots.length >= BOT_LIMIT,
+    selectedDotId: home ? null : shownDotId,
     openInCurrent: toCurrent,
     notify: setNotice,
+    openRoom,
+    newBot,
+    newProject,
     openHome,
     openChats,
   };
-  const shownNotice = notice || rosterNotice;
-  const noticeRow = shownNotice ? (
-    <View style={styles.notice}>
-      <Notice tone="info" message={shownNotice} />
-    </View>
-  ) : null;
+  const noticeRow = <NoticeRow message={notice || rosterNotice} />;
 
   const panelFor = (target: Dot) => (panel?.dotId === target.id ? panel : null);
   const chatPlace = (target: Dot, onBack?: () => void) => (
@@ -941,8 +935,6 @@ function FrameBody({
     ) : null;
   const routinesOpen = routinesAreOpen(stack);
   const upkeepOpen = upkeepIsOpen(stack);
-  const newBotOpen = newBotIsOpen(stack);
-  const newBotPlace = <NewBotPlace close={leaveRoutines} />;
   const newChatOpen = newChatIsOpen(stack);
   const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
   const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
@@ -951,7 +943,7 @@ function FrameBody({
       stack={stack}
       data={data}
       hostId={hostId}
-      botId={dot?.id ?? null}
+      botId={shownDotId}
       openChat={openChatHere}
       notify={setNotice}
     />
@@ -961,7 +953,7 @@ function FrameBody({
       stack={stack}
       data={data}
       hostId={hostId}
-      botId={dot?.id ?? null}
+      botId={shownDotId}
       openInCurrent={openInCurrent}
       showSettings={showAppSettings}
       notify={setNotice}
@@ -972,7 +964,7 @@ function FrameBody({
   const besideChat = () => {
     if (!dot || home) return null;
     if (panelFor(dot)) return botPanel(dot);
-    return chatsOpen || newChatOpen || newBotOpen ? null : roomPaneFor();
+    return chatsOpen || newChatOpen ? null : roomPaneFor();
   };
   // Without a right pane the chat stays mounted under the panel, so its drafts and caret are kept.
   const chatWithPanel = (target: Dot, onBack?: () => void) => {
@@ -995,10 +987,9 @@ function FrameBody({
 
   // A phone: the routines, Memory or Skills place, a pushed chat, or the tabs, in that order.
   const compactBody = () => {
-    if (routinesOpen || upkeepOpen || newBotOpen || newChatOpen) {
+    if (routinesOpen || upkeepOpen || newChatOpen) {
       let place = routinesPlace;
       if (newChatOpen) place = newChatPlace;
-      else if (newBotOpen) place = newBotPlace;
       else if (upkeepOpen) place = upkeepPlace;
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
@@ -1029,7 +1020,6 @@ function FrameBody({
   // Beside the column: the routines place, Home, or the Bot's chat takes the chat's place.
   const mainPlace = () => {
     if (newChatOpen) return <View style={styles.place}>{newChatPlace}</View>;
-    if (newBotOpen) return <View style={styles.place}>{newBotPlace}</View>;
     if (chatsOpen) return <View style={styles.place}>{chatsPlace}</View>;
     if (upkeepOpen) return <View style={styles.place}>{upkeepPlace}</View>;
     if (routinesOpen) return <View style={styles.place}>{routinesPlace}</View>;
@@ -1064,6 +1054,7 @@ function FrameBody({
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
       {size === "compact" ? compactBody() : besideBody()}
+      <CreatingModal creating={creating} close={closeCreating} created={projectCreated} />
     </BotGroups>
   );
 }
@@ -1142,21 +1133,6 @@ const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },
   row: { flex: 1, minHeight: 0, flexDirection: "row" },
   fill: { flex: 1, minHeight: 0 },
-  column: {
-    width: BOTS_COLUMN_WIDTH,
-    minHeight: 0,
-    backgroundColor: botsColor(theme, "frame"),
-    borderRightWidth: theme.borderWidth[1],
-    borderRightColor: botsColor(theme, "border"),
-  },
-  columnFull: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "frame") },
-  footer: {
-    alignItems: "flex-start",
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    borderTopWidth: theme.borderWidth[1],
-    borderTopColor: botsColor(theme, "border"),
-  },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
   place: { flex: 1, minWidth: 0, minHeight: 0 },
   hidden: { display: "none" },
@@ -1167,7 +1143,6 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomWidth: theme.borderWidth[1],
     borderBottomColor: botsColor(theme, "border"),
   },
-  message: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
   right: {
     width: RIGHT_PANE_WIDTH,
     minHeight: 0,

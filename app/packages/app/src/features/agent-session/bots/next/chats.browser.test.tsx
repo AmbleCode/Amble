@@ -310,9 +310,11 @@ function testId(id: string): HTMLElement | null {
 describe("the Chats places", () => {
   it("1440px: the column's Chats button lists Bot chats and the team chat, and writes nothing", async () => {
     await mount();
-    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByTestId("bot-footer-chats").click();
     await expect.element(page.getByTestId("bots-next-conversations-place")).toBeVisible();
-    await expect.element(page.getByText("Notes")).toBeVisible();
+    await expect
+      .element(page.getByTestId("bots-next-conversations-place").getByText("Notes"))
+      .toBeVisible();
     // The team chat is the project, with its Coordinator working; the Coordinator's own chat is
     // not listed a second time.
     await expect
@@ -351,8 +353,8 @@ describe("the Chats places", () => {
 
   it("a Bot's chat row opens that Bot's chat", async () => {
     await mount();
-    await page.getByTestId("bots-next-open-chats").click();
-    await page.getByText("Notes").click();
+    await page.getByTestId("bot-footer-chats").click();
+    await page.getByTestId("bots-next-conversations-place").getByText("Notes").click();
     await expect.element(page.getByTestId("fake-conversation")).toHaveTextContent(WRITER_AGENT);
     expect(testId("bots-next-conversations-place")).toBeNull();
     expect(writes()).toEqual([]);
@@ -360,7 +362,7 @@ describe("the Chats places", () => {
 
   it("the team chat opens the project's Coordinator and its newest chat", async () => {
     await mount();
-    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByTestId("bot-footer-chats").click();
     await page
       .getByTestId("bots-next-conversations-place")
       .getByText("Launch", { exact: true })
@@ -384,7 +386,7 @@ describe("the Chats places", () => {
     const data = dotsRepository.getSnapshot().data;
     bind(() => data);
     await mount(1440, data);
-    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByTestId("bot-footer-chats").click();
     await page
       .getByTestId("bots-next-conversations-place")
       .getByText("Launch", { exact: true })
@@ -405,7 +407,7 @@ describe("the Chats places", () => {
     }));
     bind(() => dotsRepository.getSnapshot().data, { startGroup });
     await mount(1440, dotsRepository.getSnapshot().data, "bots", true);
-    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByTestId("bot-footer-chats").click();
     await page.getByRole("button", { name: "New chat" }).click();
     await page.getByRole("button", { name: "New group" }).click();
     await page.getByRole("checkbox", { name: "Writer" }).click();
@@ -426,7 +428,7 @@ describe("the Chats places", () => {
 
   it("New chat with one Bot opens that Bot; a group with no frame to make it is refused in words", async () => {
     await mount(1440);
-    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByTestId("bot-footer-chats").click();
     await page.getByRole("button", { name: "New chat" }).click();
     await expect.element(page.getByTestId("bots-next-new-conversation-place")).toBeVisible();
     await page.getByRole("button", { name: "New group" }).click();
@@ -495,7 +497,7 @@ describe("a project's room", () => {
   it("1440px: the Coordinator's chat under the room header, with the project's items beside it", async () => {
     addCheckIn();
     await mount();
-    await page.getByTestId("bots-next-open-chats").click();
+    await page.getByTestId("bot-footer-chats").click();
     await openTeamRoom();
     await expect.element(page.getByTestId("bot-project-room-header")).toHaveTextContent("Launch");
     await expect.element(page.getByTestId("bots-next-room-pane")).toBeVisible();
@@ -530,8 +532,8 @@ describe("a project's room", () => {
 
   it("an ordinary Bot's chat is not a room", async () => {
     await mount();
-    await page.getByTestId("bots-next-open-chats").click();
-    await page.getByText("Notes").click();
+    await page.getByTestId("bot-footer-chats").click();
+    await page.getByTestId("bots-next-conversations-place").getByText("Notes").click();
     await expect.element(page.getByTestId("fake-conversation")).toHaveTextContent(WRITER_AGENT);
     expect(testId("bot-project-room")).toBeNull();
     expect(testId("bots-next-room-pane")).toBeNull();

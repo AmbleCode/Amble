@@ -265,7 +265,7 @@ describe("the new Bots layout", () => {
       await page.getByTestId("bots-next-chat-settings").click();
       await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
       const right = testId("bots-next-right")!;
-      expect(getComputedStyle(column).backgroundColor).toBe(role(theme, "frame"));
+      expect(getComputedStyle(column).backgroundColor).toBe(role(theme, "background"));
       expect(getComputedStyle(chat).backgroundColor).toBe(role(theme, "background"));
       const [a, b, c] = [column, chat, right].map((node) => node.getBoundingClientRect());
       expect(a!.right).toBeLessThanOrEqual(b!.left + 1);
@@ -606,7 +606,7 @@ describe("the new Bots layout", () => {
     await mount({ data: saved({ selectedDotId: "writer" }), hostId: "desk" }, 1440);
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(testId("bots-next-home")).toBeNull();
-    expect(testId("bots-next-open-home")).toBeNull();
+    expect(testId("bot-board-overview")!.textContent).not.toContain("need you");
     await cleanup?.();
     cleanup = null;
     await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
@@ -717,7 +717,7 @@ describe("the new Bots layout in another language, and without a mouse", () => {
     let reached = false;
     for (let step = 0; step < 40 && !reached; step++) {
       await userEvent.keyboard("{Tab}");
-      reached = document.activeElement === testId("bots-next-open-chats");
+      reached = document.activeElement === testId("bot-footer-chats");
     }
     expect(reached).toBe(true);
     await userEvent.keyboard("{Enter}");

@@ -69,8 +69,9 @@ for (const [width, theme] of SIZES) {
     });
     await page.goto("/dots");
     await openBots(page, width);
-    await page.getByRole("button", { name: "New Bot", exact: true }).first().click();
-    const place = page.getByTestId("bots-next-new-bot-place");
+    await page.getByTestId("bot-board-add").click();
+    await page.getByTestId("bot-board-new-bot").click();
+    const place = page.getByTestId("bots-next-new-bot");
     const create = place.getByRole("button", { name: "Create", exact: true });
     await expect(create).toBeDisabled({ timeout: 30_000 });
     await place.getByPlaceholder("Research", { exact: true }).fill("Researcher");
@@ -172,7 +173,7 @@ for (const [width, theme] of SIZES) {
       await page.getByTestId("bots-next-chat-back").click();
       await page.getByRole("tab", { name: /Needs you/ }).click();
     } else {
-      await page.getByTestId("bots-next-open-home").click();
+      await page.getByTestId("bot-board-overview").click();
     }
     const open = page.getByRole("button", { name: "Open Planner", exact: true });
     await expect(open).toBeVisible({ timeout: 45_000 });

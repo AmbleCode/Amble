@@ -11,6 +11,18 @@ import { listBots, unhideBot } from "../seams/api/bots";
 import { KINDS } from "../seams/live";
 import { ORGANIZATION_ID } from "../seams/principal";
 
+/** The Bots this device hides, which the ordinary Bot list leaves out. */
+export function useHiddenBots(enabled: boolean) {
+  const listed = useFetchQuery({
+    dataShape: "list",
+    staleTimeMs: 0,
+    queryKey: [...KINDS.bots, "hidden"],
+    queryFn: async () => (await listBots(ORGANIZATION_ID, { hidden: true })).bots,
+    enabled,
+  });
+  return enabled ? listed.data : undefined;
+}
+
 function HiddenBot({ id, name, onShow }: { id: string; name: string; onShow(id: string): void }) {
   const { t } = useBotsStrings();
   const show = useCallback(() => onShow(id), [id, onShow]);
@@ -36,13 +48,7 @@ export function HiddenBots({
   const { t } = useBotsStrings();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
-  const hidden = useFetchQuery({
-    dataShape: "list",
-    staleTimeMs: 0,
-    queryKey: [...KINDS.bots, "hidden"],
-    queryFn: async () => (await listBots(ORGANIZATION_ID, { hidden: true })).bots,
-    enabled,
-  });
+  const hidden = useHiddenBots(enabled);
   const toggle = useCallback(() => setOpen((value) => !value), []);
   const show = useCallback(
     (id: string) =>
@@ -52,7 +58,7 @@ export function HiddenBots({
       ),
     [client, notify, t],
   );
-  const bots = enabled ? (hidden.data ?? []) : [];
+  const bots = hidden ?? [];
   if (!bots.length) return null;
   return (
     <View style={styles.root}>
