@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, {
   act,
   Profiler,
@@ -11,8 +12,7 @@ import React, {
 import { useAgentStreamTail } from "@/agent-stream/use-agent-stream-tail";
 import { useSessionStore } from "@/stores/session-store";
 import type { StreamItem } from "@/types/stream";
-import type { Root } from "react-dom/client";
-import { createRegistriesRoot } from "@/core-actions/testing";
+import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { PortalProvider } from "@gorhom/portal";
@@ -71,7 +71,7 @@ let container: HTMLDivElement;
 beforeEach(() => {
   container = document.createElement("div");
   document.body.appendChild(container);
-  root = createRegistriesRoot(container);
+  root = createRoot(container);
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -488,21 +488,23 @@ it("web keeps a pointer-hovered card open across external focus shifts after re-
     setActiveState = setActive;
     return (
       <PortalProvider shouldAddRootHost={false}>
-        <button type="button">Outside A</button>
-        <button type="button">Outside B</button>
-        <RetainedPanelActivity active={active}>
-          <WebChat>
-            <HoverCard>
-              <HoverCardTrigger focusable accessibilityLabel="Context window">
-                <span>trigger</span>
-              </HoverCardTrigger>
-              <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
-                <span>25% used</span>
-              </HoverCardContent>
-            </HoverCard>
-          </WebChat>
-        </RetainedPanelActivity>
-        <FloatingPanelPortalHost />
+        <FloatingPanelPortalHostNameProvider hostName="test-host">
+          <button type="button">Outside A</button>
+          <button type="button">Outside B</button>
+          <RetainedPanelActivity active={active}>
+            <WebChat>
+              <HoverCard>
+                <HoverCardTrigger focusable accessibilityLabel="Context window">
+                  <span>trigger</span>
+                </HoverCardTrigger>
+                <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
+                  <span>25% used</span>
+                </HoverCardContent>
+              </HoverCard>
+            </WebChat>
+          </RetainedPanelActivity>
+          <FloatingPanelPortalHost name="test-host" />
+        </FloatingPanelPortalHostNameProvider>
       </PortalProvider>
     );
   }
@@ -559,43 +561,49 @@ it("web preserves the 80 ms fade-out on normal dismissal while removing the fadi
     setActiveTab = setTab;
     return (
       <PortalProvider shouldAddRootHost={false}>
-        <button type="button">Outside</button>
-        <HoverCard>
-          <HoverCardTrigger focusable accessibilityLabel="Sidebar workspace">
-            <span>sidebar trigger</span>
-          </HoverCardTrigger>
-          <HoverCardContent placement="right" role="dialog" accessibilityLabel="Sidebar workspace">
-            <span>Workspace preview</span>
-          </HoverCardContent>
-        </HoverCard>
-        <RetainedPanelActivity active={tab === "first"}>
-          <WebChat>
-            <HoverCard>
-              <HoverCardTrigger focusable accessibilityLabel="First context window">
-                <span>first trigger</span>
-              </HoverCardTrigger>
-              <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
-                <span>25% used</span>
-              </HoverCardContent>
-            </HoverCard>
-          </WebChat>
-        </RetainedPanelActivity>
-        <RetainedPanelActivity active={tab === "second"}>
-          <WebChat>
-            <HoverCard>
-              <HoverCardTrigger focusable accessibilityLabel="Second context window">
-                <span>second trigger</span>
-              </HoverCardTrigger>
-              <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
-                <span>50% used</span>
-              </HoverCardContent>
-            </HoverCard>
-          </WebChat>
-        </RetainedPanelActivity>
-        {tab === "second" ? <SecondTabProbe /> : null}
-        <div data-testid="portal-host">
-          <FloatingPanelPortalHost />
-        </div>
+        <FloatingPanelPortalHostNameProvider hostName="test-host">
+          <button type="button">Outside</button>
+          <HoverCard>
+            <HoverCardTrigger focusable accessibilityLabel="Sidebar workspace">
+              <span>sidebar trigger</span>
+            </HoverCardTrigger>
+            <HoverCardContent
+              placement="right"
+              role="dialog"
+              accessibilityLabel="Sidebar workspace"
+            >
+              <span>Workspace preview</span>
+            </HoverCardContent>
+          </HoverCard>
+          <RetainedPanelActivity active={tab === "first"}>
+            <WebChat>
+              <HoverCard>
+                <HoverCardTrigger focusable accessibilityLabel="First context window">
+                  <span>first trigger</span>
+                </HoverCardTrigger>
+                <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
+                  <span>25% used</span>
+                </HoverCardContent>
+              </HoverCard>
+            </WebChat>
+          </RetainedPanelActivity>
+          <RetainedPanelActivity active={tab === "second"}>
+            <WebChat>
+              <HoverCard>
+                <HoverCardTrigger focusable accessibilityLabel="Second context window">
+                  <span>second trigger</span>
+                </HoverCardTrigger>
+                <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
+                  <span>50% used</span>
+                </HoverCardContent>
+              </HoverCard>
+            </WebChat>
+          </RetainedPanelActivity>
+          {tab === "second" ? <SecondTabProbe /> : null}
+          <div data-testid="portal-host">
+            <FloatingPanelPortalHost name="test-host" />
+          </div>
+        </FloatingPanelPortalHostNameProvider>
       </PortalProvider>
     );
   }
@@ -686,45 +694,47 @@ it("web fades out a sibling hover card when switching triggers and removes both 
     setActiveTab = setTab;
     return (
       <PortalProvider shouldAddRootHost={false}>
-        <RetainedPanelActivity active={tab === "first"}>
-          <WebChat>
-            <div style={SIBLING_STACK_STYLE}>
-              <HoverCard>
-                <HoverCardTrigger focusable accessibilityLabel="Sibling A">
-                  <span>sibling A</span>
-                </HoverCardTrigger>
-                <HoverCardContent
-                  placement="right"
-                  role="dialog"
-                  accessibilityLabel="Sibling A card"
-                >
-                  <span>Card A</span>
-                </HoverCardContent>
-              </HoverCard>
-              <HoverCard>
-                <HoverCardTrigger focusable accessibilityLabel="Sibling B">
-                  <span>sibling B</span>
-                </HoverCardTrigger>
-                <HoverCardContent
-                  placement="right"
-                  role="dialog"
-                  accessibilityLabel="Sibling B card"
-                >
-                  <span>Card B</span>
-                </HoverCardContent>
-              </HoverCard>
-            </div>
-          </WebChat>
-        </RetainedPanelActivity>
-        <RetainedPanelActivity active={tab === "second"}>
-          <WebChat>
-            <span>second tab content</span>
-          </WebChat>
-        </RetainedPanelActivity>
-        {tab === "second" ? <SecondTabProbe /> : null}
-        <div data-testid="portal-host">
-          <FloatingPanelPortalHost />
-        </div>
+        <FloatingPanelPortalHostNameProvider hostName="test-host">
+          <RetainedPanelActivity active={tab === "first"}>
+            <WebChat>
+              <div style={SIBLING_STACK_STYLE}>
+                <HoverCard>
+                  <HoverCardTrigger focusable accessibilityLabel="Sibling A">
+                    <span>sibling A</span>
+                  </HoverCardTrigger>
+                  <HoverCardContent
+                    placement="right"
+                    role="dialog"
+                    accessibilityLabel="Sibling A card"
+                  >
+                    <span>Card A</span>
+                  </HoverCardContent>
+                </HoverCard>
+                <HoverCard>
+                  <HoverCardTrigger focusable accessibilityLabel="Sibling B">
+                    <span>sibling B</span>
+                  </HoverCardTrigger>
+                  <HoverCardContent
+                    placement="right"
+                    role="dialog"
+                    accessibilityLabel="Sibling B card"
+                  >
+                    <span>Card B</span>
+                  </HoverCardContent>
+                </HoverCard>
+              </div>
+            </WebChat>
+          </RetainedPanelActivity>
+          <RetainedPanelActivity active={tab === "second"}>
+            <WebChat>
+              <span>second tab content</span>
+            </WebChat>
+          </RetainedPanelActivity>
+          {tab === "second" ? <SecondTabProbe /> : null}
+          <div data-testid="portal-host">
+            <FloatingPanelPortalHost name="test-host" />
+          </div>
+        </FloatingPanelPortalHostNameProvider>
       </PortalProvider>
     );
   }
@@ -838,24 +848,26 @@ it("web restores an open hover card after a Suspense boundary temporarily hides 
     setNullFallbackState = setNullFallback;
     return (
       <PortalProvider shouldAddRootHost={false}>
-        <RetainedPanelActivity active>
-          <WebChat>
-            <HoverCard>
-              <HoverCardTrigger focusable accessibilityLabel="Context window">
-                <TriggerStateProbe />
-              </HoverCardTrigger>
-              <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
-                <span>25% used</span>
-              </HoverCardContent>
-            </HoverCard>
-          </WebChat>
-        </RetainedPanelActivity>
-        <div data-testid="portal-host">
-          <Suspense fallback={nullFallback ? null : "loading"}>
-            <MaybeSuspend suspended={suspended} />
-            <FloatingPanelPortalHost />
-          </Suspense>
-        </div>
+        <FloatingPanelPortalHostNameProvider hostName="test-host">
+          <RetainedPanelActivity active>
+            <WebChat>
+              <HoverCard>
+                <HoverCardTrigger focusable accessibilityLabel="Context window">
+                  <TriggerStateProbe />
+                </HoverCardTrigger>
+                <HoverCardContent placement="top" role="dialog" accessibilityLabel="Context window">
+                  <span>25% used</span>
+                </HoverCardContent>
+              </HoverCard>
+            </WebChat>
+          </RetainedPanelActivity>
+          <div data-testid="portal-host">
+            <Suspense fallback={nullFallback ? null : "loading"}>
+              <MaybeSuspend suspended={suspended} />
+              <FloatingPanelPortalHost name="test-host" />
+            </Suspense>
+          </div>
+        </FloatingPanelPortalHostNameProvider>
       </PortalProvider>
     );
   }

@@ -1710,7 +1710,6 @@ c33987f5ae8813d8e3993ae51026878e5832716b14a82e0896a6b5b212d9923b  app/packages/a
 b4f9be9663ef61ff9e23efe46713ffff1eab929b92d5e535bce49284974d62bd  app/packages/app/src/git/diff-folder-row.tsx
 3b164bfb6d05baeaa1de6ecaf4e47cd7175fb66b3df2aa230fb85ff74a367d50  app/packages/app/src/git/diff-order.test.ts
 0f68bf48c33884f6e305d00568d1918e87d24734d40c6511f8223fceba9ff99a  app/packages/app/src/git/diff-order.ts
-a9d7971a973db6ed57ef867120cc45a30ba2b070775362d4ef701531bd5182c5  app/packages/app/src/git/diff-pane.browser.test.tsx
 8d2073882be3f1c156c0a4acbb9926b270f970bf249c3b7dc39996c015232f68  app/packages/app/src/git/diff-too-large-state.tsx
 c26202b408c3dbea22cea8f900398f1aed78f52ef177c11fff89b6651061d0b1  app/packages/app/src/git/diff-tree.test.ts
 993e2c70b50ce7a43b60c91bb6ad2adb7ade33588cbe11837934e1fbc21b08ae  app/packages/app/src/git/diff-tree.ts
@@ -2055,7 +2054,6 @@ f1ae681fbb24404288ba7b902e1938a267429a83593a058474f0e3a7e2a37561  app/packages/a
 40b8cfa662270021f5f1ccfa8e5bb4f2550bd46625ebf88843ff2481870a05e0  app/packages/app/src/panels/pull-request/discovery.ts
 d96337c8e0d4c52007ed7456967259e12100f4cc959800b1bc2c8dfffb1b56d5  app/packages/app/src/panels/pull-request/index.test.ts
 d292651957b6dca5be1dab745334c5944fa53864bb4868744863cd32dbc0ff72  app/packages/app/src/panels/pull-request/state.ts
-6f8ed935416785759a09189cee85ff1f62a816eb4435df4bdafffe5d8c343eb4  app/packages/app/src/panels/retained-chat-content.browser.test.tsx
 bec12633531a074ae7baa79ae342036d3fe99b8adecf2d438e5de66398d82682  app/packages/app/src/panels/retained-chat-content.native.tsx
 1f078019caa28324be9c3934622e8832201b09f94d0d98a2ac70f981e79377fc  app/packages/app/src/panels/retained-chat-content.tsx
 74a87ef137ab693834bfae822ecc582246659bd4c77d0d5dec3c22a09a4bcd8f  app/packages/app/src/panels/retained-chat-content.web.tsx
@@ -2079,7 +2077,6 @@ e7e303fddb7a7a711a1aba96cea989b0cf647f4e0ed47183a3a6c365a05c2e8b  app/packages/a
 7bf58fd3a24a06418bff58f1e521dc17973d7f0551752c57c795f4d4f98e5387  app/packages/app/src/plugins/buttons/store.ts
 f7b47e87c360167302c3cb8c805222e8e6867845a5f88ee48df23b35b0ced991  app/packages/app/src/plugins/buttons/validation.ts
 601f035a53bfe21c7ef7422de13117258d7b94262cef96ba5087cf98a1224a04  app/packages/app/src/plugins/buttons/view.tsx
-3bbd555d5bc8272c279a594c9bc8eb6eddb07791217fefd1f991a60d2ba4780a  app/packages/app/src/plugins/chat-footer-items/index.browser.test.tsx
 814aa2308eaff9180bb1d62eace9e9f22bd77bd8598c9abb66352080f37f5ef1  app/packages/app/src/plugins/chat-footer-items/index.tsx
 9ee7726d85bb56674e2f8d3017baa04610a57f6bd38f183a98e1299bba4971a4  app/packages/app/src/plugins/client-bundles/index.ts
 9b23f5374203ea994a9351b881688941321e616d627f8de9d18fc16f53119610  app/packages/app/src/plugins/client-bundles/index.web.ts

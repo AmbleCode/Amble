@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act, useCallback, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Pressable, Text, View } from "react-native";
@@ -14,7 +15,6 @@ import { AgentStreamView } from "@/agent-stream/view";
 import type { ToastApi } from "@/components/toast-host";
 import { FloatingPanelPortalHost } from "@/components/ui/floating-panel-portal";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
-import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { createPaneFocusContextValue, PaneFocusProvider } from "@/panels/pane-context";
 import { useSessionStore } from "@/stores/session-store";
 import { seedSessionWorkspaces } from "@/test/seed-session";
@@ -44,12 +44,10 @@ function mount(node: ReactNode, toast: ToastApi): HTMLDivElement {
     root.render(
       <QueryClientProvider client={queryClient}>
         <PortalProvider>
-          <CoreRegistriesProvider>
-            <ToastApiProvider api={toast}>
-              {node}
-              <FloatingPanelPortalHost />
-            </ToastApiProvider>
-          </CoreRegistriesProvider>
+          <ToastApiProvider api={toast}>
+            {node}
+            <FloatingPanelPortalHost />
+          </ToastApiProvider>
         </PortalProvider>
       </QueryClientProvider>,
     ),

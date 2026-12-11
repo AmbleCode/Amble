@@ -597,6 +597,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/diff-document/paint.web.ts`
 - `packages/app/src/git/diff-document/surface.web.tsx`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
+- `packages/app/src/git/diff-pane.browser.test.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
 - `packages/app/src/git/diff-sharing.ts`
@@ -731,6 +732,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/plugin-tab-title.browser.test.tsx`
 - `packages/app/src/panels/pull-request/index.tsx`
 - `packages/app/src/panels/register-panels.ts`
+- `packages/app/src/panels/retained-chat-content.browser.test.tsx`
 - `packages/app/src/panels/setup-panel.tsx`
 - `packages/app/src/panels/tab-title.ts`
 - `packages/app/src/performance/native-trace.ts`
@@ -739,6 +741,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/catalog-sync-model.ts`
 - `packages/app/src/plugins/catalog-sync.test.ts`
 - `packages/app/src/plugins/catalog-sync.ts`
+- `packages/app/src/plugins/chat-footer-items/index.browser.test.tsx`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
 - `packages/app/src/plugins/client-runtime.ts`
 - `packages/app/src/plugins/client-state/connected-hosts.ts`

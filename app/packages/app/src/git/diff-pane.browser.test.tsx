@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act, useState } from "react";
-import type { Root } from "react-dom/client";
-import { createRegistriesRoot } from "@/core-actions/testing";
+import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import type { ParsedDiffFile } from "@getpaseo/protocol/messages";
@@ -170,7 +170,7 @@ beforeEach(() => {
   container = document.createElement("div");
   container.style.cssText = "width: 900px; height: 700px; display: flex; flex-direction: column;";
   document.body.appendChild(container);
-  root = createRegistriesRoot(container);
+  root = createRoot(container);
 });
 
 afterEach(() => {
