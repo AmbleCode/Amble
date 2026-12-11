@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { ChevronDown, Plus, UserRound } from "lucide-react-native";
@@ -12,47 +13,16 @@ import {
   DropdownMenuTrigger,
   type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
-import {
-  MenuHint,
-  MenuSeparator,
-  MenuTextField,
-  menuRowContentInset,
-  useMenuContext,
-} from "@/components/ui/menu";
+import { MenuHint, MenuSeparator, MenuTextField, useMenuContext } from "@/components/ui/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { IdentityIconBadge } from "@/components/ui/identity-icon-badge";
-import {
-  getDesktopHost,
-  type BrowserProfileCatalogEntry,
-  type BrowserProfileColor,
-  type BrowserProfileEntry,
-  type BrowserProfileMutationError,
-} from "@/desktop/host";
-import type { Theme } from "@/styles/theme";
-import { WorkspaceLabelSwatchRow } from "@/workspace-labels/swatch";
-import {
-  DEFAULT_BROWSER_PROFILE_SLUG,
-  pickNextBrowserProfileColor,
-  resolveBrowserProfile,
-} from "../profiles";
-
-const CREATE_PROFILE_PAGE_ID = "browser-profile-create";
-const MENU_ICON_SIZE = 14;
+import type { BrowserProfileEntry } from "@/desktop/host";
 
 const ThemedChevronDown = withUnistyles(ChevronDown);
 const ThemedPlus = withUnistyles(Plus);
-
-const mutedMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
-const CREATE_LEADING = <ThemedPlus size={MENU_ICON_SIZE} uniProps={mutedMapping} />;
-
-const mutationErrorKeys = {
-  duplicate: "workspace.browser.profiles.duplicateName",
-  reserved: "workspace.browser.profiles.reservedName",
-  invalid: "workspace.browser.profiles.invalidName",
-  not_found: "workspace.browser.profiles.notFound",
-  io: "workspace.browser.profiles.saveFailed",
-} as const satisfies Record<BrowserProfileMutationError, string>;
+const CREATE_PROFILE_PAGE_ID = "browser-profile-create";
+const CREATE_LEADING = <ThemedPlus size={14} uniProps={extraMutedIconColorMapping} />;
 
 function ProfileMenuRow({
   profile,
@@ -81,50 +51,34 @@ function ProfileMenuRow({
 }
 
 function CreateProfileMenuPage({
-  defaultColor,
-  onCreated,
+  onCreate,
 }: {
-  defaultColor: BrowserProfileColor;
-  onCreated: (profile: BrowserProfileCatalogEntry) => void;
+  onCreate: (name: string) => Promise<string | null>;
 }): ReactElement {
   const { t } = useTranslation();
   const menu = useMenuContext("CreateProfileMenuPage");
   const [name, setName] = useState("");
-  const [color, setColor] = useState<BrowserProfileColor>(defaultColor);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const trimmed = name.trim();
   const handleChangeName = useCallback((value: string) => {
     setName(value);
     setError(null);
   }, []);
-
-  const submit = useCallback(() => {
+  const submit = useCallback(async () => {
     if (!trimmed || pending) return;
-    const create = getDesktopHost()?.browser?.createProfile;
-    if (!create) {
-      setError(t("workspace.browser.profiles.saveFailed"));
-      return;
-    }
     setPending(true);
     setError(null);
-    void (async () => {
-      try {
-        const result = await create({ name: trimmed, color });
-        if (!result.ok) {
-          setError(t(mutationErrorKeys[result.code]));
-          return;
-        }
-        onCreated(result.profile);
-        menu.setOpen(false);
-      } catch {
-        setError(t("workspace.browser.profiles.saveFailed"));
-      } finally {
-        setPending(false);
-      }
-    })();
-  }, [color, menu, onCreated, pending, t, trimmed]);
+    try {
+      const failure = await onCreate(trimmed);
+      if (failure) setError(failure);
+      else menu.setOpen(false);
+    } catch {
+      setError(t("workspace.browser.profiles.saveFailed"));
+    } finally {
+      setPending(false);
+    }
+  }, [menu, onCreate, pending, t, trimmed]);
 
   return (
     <>
@@ -136,14 +90,6 @@ function CreateProfileMenuPage({
         onSubmitEditing={submit}
         testID="browser-create-profile-input"
       />
-      <View style={styles.swatches}>
-        <WorkspaceLabelSwatchRow
-          value={color}
-          onChange={setColor}
-          disabled={pending}
-          testID="browser-create-profile-colors"
-        />
-      </View>
       <MenuSeparator />
       <DropdownMenuItem
         disabled={!trimmed}
@@ -162,42 +108,29 @@ function CreateProfileMenuPage({
 
 export function ProfileSelector({
   selectedSlug,
-  catalog,
+  profiles,
   triggerStyle,
   refresh,
   onSelect,
+  onCreate,
+  onManage,
 }: {
   selectedSlug: string;
-  catalog: readonly BrowserProfileCatalogEntry[];
+  profiles: readonly BrowserProfileEntry[];
   triggerStyle: (state: { hovered?: boolean; pressed?: boolean }) => StyleProp<ViewStyle>;
   refresh: () => void;
   onSelect: (slug: string) => void;
+  onCreate: (name: string) => Promise<string | null>;
+  onManage?: () => void;
 }): ReactElement {
   const { t } = useTranslation();
   const defaultName = t("workspace.browser.profiles.default");
-  const selected = useMemo(
-    () => resolveBrowserProfile(selectedSlug, catalog, defaultName),
-    [catalog, defaultName, selectedSlug],
-  );
-  const profiles = useMemo<BrowserProfileEntry[]>(
-    () => [{ slug: DEFAULT_BROWSER_PROFILE_SLUG, name: defaultName, color: null }, ...catalog],
-    [catalog, defaultName],
-  );
-  const nextColor = useMemo(() => pickNextBrowserProfileColor(catalog), [catalog]);
-
+  const selected = profiles.find((profile) => profile.slug === selectedSlug);
   const handleOpenChange = useCallback(
     (open: boolean) => {
       if (open) refresh();
     },
     [refresh],
-  );
-
-  const handleCreated = useCallback(
-    (profile: BrowserProfileCatalogEntry) => {
-      refresh();
-      onSelect(profile.slug);
-    },
-    [onSelect, refresh],
   );
 
   const pages = useMemo<readonly MenuPageDefinition[]>(
@@ -206,14 +139,14 @@ export function ProfileSelector({
         id: CREATE_PROFILE_PAGE_ID,
         title: t("workspace.browser.profiles.newProfile"),
         hoverIntent: false,
-        content: <CreateProfileMenuPage defaultColor={nextColor} onCreated={handleCreated} />,
+        content: <CreateProfileMenuPage onCreate={onCreate} />,
       },
     ],
-    [handleCreated, nextColor, t],
+    [onCreate, t],
   );
 
-  const accessibleLabel = t("workspace.browser.profiles.label", { profile: selected.name });
-
+  const selectedName = selected?.name ?? defaultName;
+  const accessibleLabel = t("workspace.browser.profiles.label", { profile: selectedName });
   return (
     <DropdownMenu onOpenChange={handleOpenChange}>
       <Tooltip delayDuration={0} enabledOnDesktop enabledOnMobile={false}>
@@ -224,13 +157,13 @@ export function ProfileSelector({
             testID="browser-profile-picker"
           >
             <View style={styles.trigger}>
-              <IdentityIconBadge icon={UserRound} color={selected.color} size="sm" />
+              <IdentityIconBadge icon={UserRound} color={selected?.color ?? null} size="sm" />
               <ThemedChevronDown size={12} uniProps={extraMutedIconColorMapping} />
             </View>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom" align="center" offset={8}>
-          <Text style={styles.tooltipText}>{selected.name}</Text>
+          <Text style={styles.tooltipText}>{selectedName}</Text>
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" scrollable maxHeight={360} pages={pages}>
@@ -238,7 +171,7 @@ export function ProfileSelector({
           <ProfileMenuRow
             key={profile.slug}
             profile={profile}
-            selected={profile.slug === selected.slug}
+            selected={profile.slug === selectedSlug}
             onPick={onSelect}
           />
         ))}
@@ -250,6 +183,7 @@ export function ProfileSelector({
         >
           {t("workspace.browser.profiles.newProfile")}
         </DropdownMenuSubTrigger>
+        {onManage ? <DropdownMenuItem onSelect={onManage}>Manage profiles</DropdownMenuItem> : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -260,12 +194,6 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[1],
-  },
-  // Matches WorkspaceLabelCreatePage: starts on the menu row label rail so field text,
-  // first swatch, and commit row share one left edge.
-  swatches: {
-    paddingHorizontal: menuRowContentInset(theme),
-    paddingVertical: theme.spacing[2],
   },
   tooltipText: {
     fontSize: theme.fontSize.sm,

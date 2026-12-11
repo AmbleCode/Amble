@@ -446,11 +446,8 @@ const desktopBridge = {
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
-    clearProfile: (input?: {
-      slug?: string;
-      legacyBrowserIds?: string[];
-      hostServerIds?: string[];
-    }) => ipcRenderer.invoke("paseo:browser:clear-profile", input),
+    clearProfile: (legacyBrowserIds: string[], hostServerIds?: string[]) =>
+      ipcRenderer.invoke("paseo:browser:clear-profile", legacyBrowserIds, hostServerIds),
     ensureHostProxy: (input: BrowserProxyEnsureInput) =>
       ipcRenderer.invoke(
         "paseo:browser-proxy:ensure-host",

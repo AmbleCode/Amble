@@ -1,9 +1,10 @@
 import { createElement, type ElementType } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { cleanup, render, waitFor, fireEvent } from "@testing-library/react";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { BrowserProfilesPanel } from "./panel";
+import { i18n } from "@/i18n/i18next";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import type {
   BrowserIdentity,
@@ -11,6 +12,10 @@ import type {
   BrowserProfilesRequest,
   BrowserProfilesResponse,
 } from "./contracts";
+
+beforeAll(async () => {
+  await i18n.changeLanguage("en");
+});
 
 const appearance = vi.hoisted(() => ({ mode: "dark" as "dark" | "light", compact: false }));
 const confirmations = vi.hoisted(() => ({
@@ -37,7 +42,8 @@ vi.mock("lucide-react-native", async () => {
     throw error;
   }
 });
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (original) => ({
+  ...(await original<typeof import("@/desktop/host")>()),
   getDesktopHost: () => null,
   isElectronRuntime: () => false,
   isElectronRuntimeMac: () => false,
@@ -429,3 +435,23 @@ it.each([720, 390] as const)(
     );
   },
 );
+
+const clearDataButton = <button type="button">Clear data</button>;
+
+it("keeps the default profile's action and menu on one line", async () => {
+  const test = fixture();
+  const view = render(
+    <BrowserProfilesPanel
+      bridge={test.bridge}
+      scopeKey="row-layout"
+      defaultAction={clearDataButton}
+    />,
+  );
+  const menu = await waitFor(() => view.getByTestId("browser-profile-menu-default"));
+  const action = view.getByRole("button", { name: "Clear data" }).getBoundingClientRect();
+  const trigger = menu.getBoundingClientRect();
+  expect(trigger.left).toBeGreaterThanOrEqual(action.right);
+  expect(
+    Math.abs(trigger.top + trigger.height / 2 - (action.top + action.height / 2)),
+  ).toBeLessThan(2);
+});

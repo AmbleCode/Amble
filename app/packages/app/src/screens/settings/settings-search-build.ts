@@ -10,6 +10,7 @@ import {
   APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED,
   APP_SECTION_ROW_META,
   HOST_SECTION_ROW_KEYS,
+  DESKTOP_BROWSER_ROW_KEYS,
 } from "./settings-search-index";
 
 interface SearchDestination {
@@ -27,6 +28,7 @@ export interface BuildSettingsSearchIndexInput {
   /** The computer whose sections the search should reveal; null matches app sections and hosts only. */
   hostServerId?: string | null;
   isNative: boolean;
+  isDesktopApp?: boolean;
   appScopeLabel: string;
   hostScopeLabel: string;
 }
@@ -46,6 +48,10 @@ const AI_TAB_DESTINATIONS: readonly { id: HostSectionSlug; labelKey: string }[] 
   { id: "amble-tools", labelKey: "settings.ambleTools.title" },
 ];
 
+function desktopBrowserKeysToExclude(isDesktopApp?: boolean): readonly string[] {
+  return isDesktopApp ? [] : DESKTOP_BROWSER_ROW_KEYS;
+}
+
 function hasCopy(t: TFunction, key: string): boolean {
   const text = t(key);
   return typeof text === "string" && text.length > 0 && text !== key;
@@ -60,6 +66,7 @@ export function buildSettingsSearchIndex(
   input: BuildSettingsSearchIndexInput,
 ): SettingsSearchIndex {
   const { t, isNative } = input;
+  const desktopOnly = desktopBrowserKeysToExclude(input.isDesktopApp);
   const nativeExcluded = isNative ? APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED : null;
   const rowTextBySection: Record<string, string[]> = {};
   const rowIconBySection: Record<string, Record<string, SettingsSearchResultIcon>> = {};
@@ -68,7 +75,9 @@ export function buildSettingsSearchIndex(
 
   for (const [sectionId, keys] of Object.entries(APP_SECTION_ROW_KEYS)) {
     const excluded = nativeExcluded?.[sectionId as SettingsSectionSlug] ?? [];
-    const available = (keys ?? []).filter((key) => !excluded.includes(key) && hasCopy(t, key));
+    const available = (keys ?? []).filter(
+      (key) => !excluded.includes(key) && !desktopOnly.includes(key) && hasCopy(t, key),
+    );
     rowTextBySection[sectionId] = available.map((key) => t(key));
     const meta = APP_SECTION_ROW_META[sectionId as SettingsSectionSlug] ?? {};
     const icons: Record<string, SettingsSearchResultIcon> = {};

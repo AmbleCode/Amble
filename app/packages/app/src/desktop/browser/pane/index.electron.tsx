@@ -52,7 +52,17 @@ import {
   EditingTextInput as TextInput,
   type EditingTextInputHandle,
 } from "@/components/ui/text-input";
-import { ArrowLeft, ArrowRight, Monitor, RotateCw, Wrench, X } from "lucide-react-native";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Camera,
+  Ellipsis,
+  Monitor,
+  MousePointer2,
+  RotateCw,
+  X,
+  Wrench,
+} from "lucide-react-native";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
@@ -686,7 +696,9 @@ function BrowserProxyStatusPanel({
 
 function BrowserToolsButton({
   style,
+  studio,
 }: {
+  studio: boolean;
   style: (state: { hovered?: boolean; pressed?: boolean }) => StyleProp<ViewStyle>;
 }) {
   const { theme } = useUnistyles();
@@ -699,7 +711,11 @@ function BrowserToolsButton({
             testID="studio-browser-tools"
             style={style}
           >
-            <Wrench size={ICON_SIZE.xs} color={theme.colors.foregroundMuted} />
+            {studio ? (
+              <Wrench size={ICON_SIZE.xs} color={theme.colors.foregroundMuted} />
+            ) : (
+              <Ellipsis size={16} color={theme.colors.foregroundMuted} />
+            )}
           </DropdownMenuTrigger>
         </View>
       </TooltipTrigger>
@@ -841,6 +857,7 @@ interface BrowserPaneChromeProps {
   baseIconButtonStyle: ComponentProps<typeof ToolbarButton>["style"];
   backIconButtonStyle: ComponentProps<typeof ToolbarButton>["style"];
   forwardIconButtonStyle: ComponentProps<typeof ToolbarButton>["style"];
+  profilePicker?: ReactNode;
   toolbarActions: ReactNode;
   serverId: string;
   workspaceId: string;
@@ -951,6 +968,67 @@ function PreviewNavigationHeader({
   );
 }
 
+function BrowserToolbarButtons({
+  visible,
+  baseIconButtonStyle,
+  handleOpenDevTools,
+  handleToggleElementSelector,
+  handleToggleScreenshot,
+  selectorMode,
+}: Pick<
+  BrowserPaneChromeProps,
+  | "baseIconButtonStyle"
+  | "handleOpenDevTools"
+  | "handleToggleElementSelector"
+  | "handleToggleScreenshot"
+  | "selectorMode"
+> & { visible: boolean }) {
+  const { t } = useTranslation();
+  const { theme } = useUnistyles();
+  if (!visible) return null;
+  return (
+    <>
+      <ToolbarButton
+        label={t("workspace.browser.controls.openDevTools")}
+        onPress={handleOpenDevTools}
+        style={baseIconButtonStyle}
+      >
+        <Wrench size={16} color={theme.colors.foregroundMuted} />
+      </ToolbarButton>
+      <ToolbarButton
+        label={
+          selectorMode === "annotate"
+            ? t("workspace.browser.controls.cancelSelector")
+            : t("workspace.browser.controls.annotateElement")
+        }
+        active={selectorMode === "annotate"}
+        onPress={handleToggleElementSelector}
+        style={baseIconButtonStyle}
+      >
+        <MousePointer2
+          size={16}
+          color={selectorMode === "annotate" ? theme.colors.accent : theme.colors.foregroundMuted}
+        />
+      </ToolbarButton>
+      <ToolbarButton
+        label={
+          selectorMode === "screenshot"
+            ? t("workspace.browser.controls.cancelSelector")
+            : t("workspace.browser.controls.screenshotElement")
+        }
+        active={selectorMode === "screenshot"}
+        onPress={handleToggleScreenshot}
+        style={baseIconButtonStyle}
+      >
+        <Camera
+          size={16}
+          color={selectorMode === "screenshot" ? theme.colors.accent : theme.colors.foregroundMuted}
+        />
+      </ToolbarButton>
+    </>
+  );
+}
+
 export function BrowserPaneChrome({
   browserId,
   active,
@@ -968,6 +1046,7 @@ export function BrowserPaneChrome({
   baseIconButtonStyle,
   backIconButtonStyle,
   forwardIconButtonStyle,
+  profilePicker,
   toolbarActions,
   serverId,
   workspaceId,
@@ -1015,8 +1094,8 @@ export function BrowserPaneChrome({
         onLayout={handleChromeLayout}
         style={[
           styles.chromeRow,
-          fitToPane && styles.previewChrome,
-          compact && styles.compactChrome,
+          fitToPane ? styles.previewChrome : styles.urlChrome,
+          (compact || !fitToPane) && styles.compactChrome,
         ]}
         testID={fitToPane ? "preview-controls" : undefined}
       >
@@ -1070,16 +1149,25 @@ export function BrowserPaneChrome({
             </View>
           </>
         ) : null}
+        {profilePicker}
         {!fitToPane ? (
           <DeviceSizeMenu dimensions={dimensions} onChange={handleViewportChange} />
         ) : null}
         <PreviewCustomDimensions dimensions={dimensions} onChange={handleViewportChange} />
-        <View style={[styles.chromeRight, compact && styles.compactChromeRight]}>
+        <View style={[styles.chromeRight, (compact || !fitToPane) && styles.compactChromeRight]}>
+          <BrowserToolbarButtons
+            visible={!privatePartition && !fitToPane}
+            baseIconButtonStyle={baseIconButtonStyle}
+            handleOpenDevTools={handleOpenDevTools}
+            handleToggleElementSelector={handleToggleElementSelector}
+            handleToggleScreenshot={handleToggleScreenshot}
+            selectorMode={selectorMode}
+          />
           {!privatePartition ? (
             <DropdownMenu>
-              <BrowserToolsButton style={baseIconButtonStyle} />
+              <BrowserToolsButton style={baseIconButtonStyle} studio={fitToPane} />
               <DropdownMenuContent align="end">
-                {!privatePartition ? (
+                {fitToPane && (
                   <>
                     <DropdownMenuItem onSelect={handleOpenDevTools}>
                       {t("workspace.browser.controls.openDevTools")}
@@ -1094,29 +1182,29 @@ export function BrowserPaneChrome({
                         ? t("workspace.browser.controls.cancelSelector")
                         : t("workspace.browser.controls.screenshotElement")}
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      testID="browser-tools-visual-controls"
-                      onSelect={handleOpenVisualControls}
-                    >
-                      {t("workspace.browser.controls.visualControls")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      testID="studio-verify"
-                      disabled={!verifyClient}
-                      onSelect={openCheckPreview}
-                    >
-                      Check preview
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      testID="studio-record-app-flow"
-                      disabled={!recordedChecks.available}
-                      description={recordedChecks.disabledReason ?? undefined}
-                      onSelect={recordedChecks.open}
-                    >
-                      Record app flow
-                    </DropdownMenuItem>
                   </>
-                ) : null}
+                )}
+                <DropdownMenuItem
+                  testID="browser-tools-visual-controls"
+                  onSelect={handleOpenVisualControls}
+                >
+                  {t("workspace.browser.controls.visualControls")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  testID="studio-verify"
+                  disabled={!verifyClient}
+                  onSelect={openCheckPreview}
+                >
+                  Check preview
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  testID="studio-record-app-flow"
+                  disabled={!recordedChecks.available}
+                  description={recordedChecks.disabledReason ?? undefined}
+                  onSelect={recordedChecks.open}
+                >
+                  Record app flow
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -2661,6 +2749,18 @@ export function BrowserPane({
       ),
     [proxyState, handleBrowseLocally],
   );
+  const profilePicker = useMemo(
+    () => (
+      <BrowserProfilesToolbarAction
+        browser={browser}
+        appControls={renderAppControls}
+        onOpen={openProfiles}
+        style={baseIconButtonStyle}
+        switchTarget={profileSwitchTarget}
+      />
+    ),
+    [browser, renderAppControls, openProfiles, baseIconButtonStyle, profileSwitchTarget],
+  );
   if (!isElectronRuntime()) {
     return (
       <View style={styles.unavailableState}>
@@ -2688,6 +2788,7 @@ export function BrowserPane({
       baseIconButtonStyle={baseIconButtonStyle}
       backIconButtonStyle={backIconButtonStyle}
       forwardIconButtonStyle={forwardIconButtonStyle}
+      profilePicker={profilePicker}
       toolbarActions={
         <>
           {proxyState.isRemoteHost && !keepsLocalSession ? (
@@ -2698,11 +2799,6 @@ export function BrowserPane({
               onToggle={handleToggleRoutingMode}
             />
           ) : null}
-          <BrowserProfilesToolbarAction
-            browser={browser}
-            appControls={renderAppControls}
-            onOpen={openProfiles}
-          />
           {toolbarActions}
         </>
       }
@@ -2920,6 +3016,8 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomColor: theme.colors.border,
     backgroundColor: theme.colors.surface0,
   },
+  // The URL-bar toolbar uses Paseo's spacing between its groups.
+  urlChrome: { gap: theme.spacing[2] },
   // The expanded Studio preview chrome has no URL bar, so it centers its whole control
   // group on the row instead of pinning the device picker left and the actions right.
   previewChrome: { minHeight: 44, flexWrap: "wrap", justifyContent: "center" },
