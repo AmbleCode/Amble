@@ -9445,6 +9445,7 @@ export class Session {
           hasAgent: Boolean(agentInput),
           hasPrompt: hasInitialCreationPrompt(agentInput),
           exists: this.creationResourceExists,
+          repeatableProvision: request.source.kind === "chat",
           provision: async (id) => {
             const descriptor = await this.createRequestedWorkspace(
               {
