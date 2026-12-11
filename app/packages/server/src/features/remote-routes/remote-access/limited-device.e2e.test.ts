@@ -273,6 +273,7 @@ test("only a Full Access device can create, list or change a limited device", as
   expect(await find({ includeToggles: true })).toMatchObject({ toggles: ["chats.read"] });
   // An app that does not ask is not sent a field it would reject.
   expect(await find({})).not.toHaveProperty("toggles");
+  expect((await find({})).label).toBe("Kitchen tablet (limited)");
 
   const change = {
     action: "set-toggles",

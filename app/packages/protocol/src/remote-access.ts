@@ -37,6 +37,25 @@ export const OwnerApprovalSchema = z
  * decides which it knows, so a newer name never breaks an older reader.
  * COMPAT(deviceToggles): added in v0.2.5, keep the fields optional until 2027-06-30.
  */
+/** What an owner can offer today, and what each one implies. The host enforces all of it. */
+export const DEVICE_TOGGLES = [
+  "chats.read",
+  "chats.send",
+  "files.read",
+  "files.write",
+  "terminal",
+] as const;
+export type DeviceToggle = (typeof DEVICE_TOGGLES)[number];
+export const DEVICE_TOGGLE_RULES: Record<
+  DeviceToggle,
+  { fullControl: boolean; requires?: DeviceToggle }
+> = {
+  "chats.read": { fullControl: false },
+  "chats.send": { fullControl: true, requires: "chats.read" },
+  "files.read": { fullControl: false },
+  "files.write": { fullControl: true, requires: "files.read" },
+  terminal: { fullControl: true },
+};
 export const DeviceTogglesSchema = z.array(z.string().min(1).max(40)).min(1).max(32);
 export const OwnerLimitedApprovalSchema = z
   .object({

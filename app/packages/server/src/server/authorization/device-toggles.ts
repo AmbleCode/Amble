@@ -3,25 +3,20 @@
 // anything added to the protocol later stays refused until it is added to a toggle.
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
+import {
+  DEVICE_TOGGLES,
+  DEVICE_TOGGLE_RULES,
+  type DeviceToggle,
+} from "@getpaseo/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 import type { DaemonPermission } from "./index.js";
 
 type In = SessionInboundMessage["type"];
 type Out = SessionOutboundMessage["type"];
 
-export const DEVICE_TOGGLES = [
-  "chats.read",
-  "chats.send",
-  "files.read",
-  "files.write",
-  "terminal",
-] as const;
-export type DeviceToggle = (typeof DEVICE_TOGGLES)[number];
+export { DEVICE_TOGGLES, type DeviceToggle };
 
 interface ToggleRule {
-  /** Reaches the whole computer, whatever else is off. The app must say so. */
-  fullControl: boolean;
-  requires?: DeviceToggle;
   /** What existing handlers check once a request has passed the lists. */
   permissions: readonly DaemonPermission[];
   inbound: readonly In[];
@@ -42,7 +37,6 @@ const BASE_OUTBOUND: ReadonlySet<Out> = new Set<Out>([
 
 export const TOGGLE_RULES: Record<DeviceToggle, ToggleRule> = {
   "chats.read": {
-    fullControl: false,
     permissions: ["workspace.read"],
     inbound: [
       "fetch_workspaces_request",
@@ -93,8 +87,6 @@ export const TOGGLE_RULES: Record<DeviceToggle, ToggleRule> = {
     ],
   },
   "chats.send": {
-    fullControl: true,
-    requires: "chats.read",
     permissions: ["workspace.write"],
     inbound: [
       "send_agent_message_request",
@@ -109,7 +101,6 @@ export const TOGGLE_RULES: Record<DeviceToggle, ToggleRule> = {
     ],
   },
   "files.read": {
-    fullControl: false,
     permissions: ["workspace.read"],
     inbound: [
       "fetch_workspaces_request",
@@ -135,14 +126,11 @@ export const TOGGLE_RULES: Record<DeviceToggle, ToggleRule> = {
     ],
   },
   "files.write": {
-    fullControl: true,
-    requires: "files.read",
     permissions: ["workspace.write"],
     inbound: ["fs.file.write.request"],
     outbound: ["fs.file.write.response"],
   },
   terminal: {
-    fullControl: true,
     permissions: ["workspace.read", "workspace.write"],
     inbound: [
       "fetch_workspaces_request",
@@ -179,7 +167,7 @@ const KNOWN: ReadonlySet<string> = new Set(DEVICE_TOGGLES);
 export function effectiveToggles(stored: readonly string[]): ReadonlySet<DeviceToggle> {
   const known = new Set(stored.filter((value): value is DeviceToggle => KNOWN.has(value)));
   for (const toggle of known) {
-    const needs = TOGGLE_RULES[toggle].requires;
+    const needs = DEVICE_TOGGLE_RULES[toggle].requires;
     if (needs && !known.has(needs)) known.delete(toggle);
   }
   return known;

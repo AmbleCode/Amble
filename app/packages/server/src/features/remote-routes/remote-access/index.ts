@@ -429,6 +429,8 @@ export class RemoteOwnerAdmission {
                   pairedAt?: number;
                   lastSeenAt?: number;
                 } = { id, label };
+                // An app that does not know limited devices must not read one as Full Access.
+                if (toggles && !input.includeToggles) item.label = `${label} (limited)`;
                 if (projectIds) item.projectIds = projectIds;
                 if (id === manager.principalId) item.self = true;
                 if (input.includeToggles && toggles) item.toggles = toggles;

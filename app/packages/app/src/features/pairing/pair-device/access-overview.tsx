@@ -38,22 +38,26 @@ export function OwnerDeviceInvitationForm({
   busy,
   issued,
   onApprove,
+  limited = false,
 }: {
   label: string;
   onLabel: (value: string) => void;
   busy: boolean;
   issued: boolean;
   onApprove: () => void;
+  /** A limited device (ADR-0426), whose access is what the switches above say. */
+  limited?: boolean;
 }) {
   return (
     <View style={styles.stack}>
       <Text style={styles.text}>
-        Owners can use every project, agent, file, terminal and computer setting. This grants full
-        access to this computer.
+        {limited
+          ? "This device gets only what is switched on above. You can change that later."
+          : "Owners can use every project, agent, file, terminal and computer setting. This grants full access to this computer."}
       </Text>
       <Text style={styles.heading}>2 · Name the device</Text>
       <EditingTextInput
-        accessibilityLabel="Full Access device name"
+        accessibilityLabel={limited ? "Limited device name" : "Full Access device name"}
         maxLength={80}
         editable={!busy}
         placeholder="e.g. Jon's laptop"

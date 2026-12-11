@@ -21,6 +21,7 @@ import {
   togglesAllowInbound,
   togglesAllowOutbound,
 } from "../../../server/authorization/device-toggles.js";
+import { DEVICE_TOGGLE_RULES } from "@getpaseo/protocol/remote-access";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { RemoteAccess } from "./access.js";
 
@@ -93,7 +94,7 @@ describe("what each toggle lets through", () => {
 
   test("one toggle opens its own requests and no other toggle's", () => {
     for (const toggle of DEVICE_TOGGLES) {
-      const granted = effectiveToggles([toggle, TOGGLE_RULES[toggle].requires ?? toggle]);
+      const granted = effectiveToggles([toggle, DEVICE_TOGGLE_RULES[toggle].requires ?? toggle]);
       const open = new Set([...granted].flatMap(listed));
       for (const type of everything)
         expect(togglesAllowInbound(granted, type), `${toggle} ${type}`).toBe(open.has(type));

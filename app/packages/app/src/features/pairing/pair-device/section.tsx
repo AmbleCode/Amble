@@ -36,6 +36,9 @@ import {
   type TeamStreamSourceState,
 } from "./use-team-access";
 import type { PairedEntry, UserTarget } from "./batch-access";
+import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
+import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
+import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { RemotePairDeviceAccessSection } from "./remote-management";
 import { usePairDeviceServices } from "./services";
@@ -44,7 +47,7 @@ import { usePanelVisible } from "@/components/settings/panel-visibility";
 const sectionStyle = { gap: 12 };
 const hostStyle = { gap: 12 };
 
-type AddMode = "owner" | "viewer" | null;
+type AddMode = "owner" | "limited" | "viewer" | null;
 type ViewerMode = "single" | "team";
 
 export function PairDeviceAccessSection({
@@ -153,9 +156,9 @@ export function LocalPairDeviceAccessSection({
   >([]);
   const [paired, setPaired] = useState<PairedEntry[]>([]);
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
-  const [ownerPermissions, setOwnerPermissions] = useState<
-    Parameters<NonNullable<typeof remoteOwner>["approve"]>[0]["permissions"]
-  >([]);
+  const [limitedToggles, setLimitedToggles] = useState<DeviceToggle[]>([]);
+  const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
+  const [ownerPermissions, setOwnerPermissions] = useState<DaemonPermission[]>([]);
   const negotiatedBuilds = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.localPublish === true,
   );
@@ -243,6 +246,7 @@ export function LocalPairDeviceAccessSection({
         label: principal.label,
         self: principal.id === services?.selfId,
         wakeOnLan: principal.wakeOnLan === true,
+        toggles: principal.toggles,
         pairedBy: principal.pairedBy,
         pairedAt: principal.pairedAt,
         lastSeenAt: principal.lastSeenAt,
@@ -310,15 +314,18 @@ export function LocalPairDeviceAccessSection({
       const permissions = ownerPermissions.length
         ? ownerPermissions
         : (await remoteOwner.hostState()).permissions;
-      const offer = await remoteOwner.approve({ label, permissions });
+      const offer = await remoteOwner.approve(
+        addMode === "limited" ? { label, toggles: limitedToggles } : { label, permissions },
+      );
       const baseline = new Set(paired.map((entry) => `${entry.kind}:${entry.id}`));
       publish(() => {
         pairingBaseline.current = baseline;
         setIssued(JSON.stringify(offer));
-        setStatus("Full Access pairing ready. Scan the QR code or open the pairing link.");
+        const kind = addMode === "limited" ? "Limited" : "Full Access";
+        setStatus(`${kind} pairing ready. Scan the QR code or open the pairing link.`);
       });
     });
-  }, [run, remoteOwner, ownerPermissions, paired, ownerLabel]);
+  }, [run, remoteOwner, ownerPermissions, paired, ownerLabel, addMode, limitedToggles]);
 
   const copyOwnerLink = useCallback(() => {
     void run(async (publish) => {
@@ -490,6 +497,17 @@ export function LocalPairDeviceAccessSection({
     setIssued("");
     setStatus("");
   }, []);
+  const selectLimited = useCallback(() => {
+    setAddMode("limited");
+    setIssued("");
+    setStatus("");
+  }, []);
+  // A new choice needs a new invitation, so the one on screen goes.
+  const changeLimitedToggles = useCallback((next: DeviceToggle[]) => {
+    setLimitedToggles(next);
+    setIssued("");
+    setStatus("");
+  }, []);
   const selectViewer = useCallback(() => {
     setAddMode("viewer");
     setIssued("");
@@ -569,6 +587,12 @@ export function LocalPairDeviceAccessSection({
             disabled={busy}
             onSelect={selectOwner}
           />
+          <LimitedChoice
+            visible={deviceToggles.supported}
+            selected={addMode === "limited"}
+            busy={busy}
+            onSelect={selectLimited}
+          />
           <AccessChoiceCard
             testID="pair-device-type-viewer"
             accessibilityLabel="Viewer — shared apps only"
@@ -591,6 +615,17 @@ export function LocalPairDeviceAccessSection({
               onApprove={approveOwner}
             />
           ) : null}
+
+          <LimitedStep
+            visible={addMode === "limited"}
+            selected={limitedToggles}
+            onSelected={changeLimitedToggles}
+            label={ownerLabel}
+            onLabel={setOwnerLabel}
+            busy={busy}
+            issued={!!issued}
+            onApprove={approveOwner}
+          />
 
           {addMode === "viewer" ? (
             <ViewerInviteBody
@@ -649,7 +684,7 @@ export function LocalPairDeviceAccessSection({
             </View>
           ) : null}
           <TeamShareResult teamResult={teamResult} busy={busy} onCopy={copyTeamLink} />
-          {(addMode === "owner" && !!issued) ||
+          {showsOwnerLink(addMode, issued) ||
           (addMode === "viewer" && (viewerInvitations.length > 0 || !!teamResult)) ? (
             <SelfHostedRemoteLink lead="Remote access without Amble's relay:" />
           ) : null}
@@ -668,6 +703,7 @@ export function LocalPairDeviceAccessSection({
         refresh={refresh}
         revoke={revoke}
         invite={inviteReplacement}
+        setToggles={deviceToggles.save}
         teams={teams}
         loadTeamMembers={loadTeamMembers}
         loadTeamBans={loadTeamBans}
@@ -684,6 +720,74 @@ export function LocalPairDeviceAccessSection({
   );
 }
 
+/** Full Access and limited devices pair with the same kind of link. */
+function showsOwnerLink(addMode: AddMode, issued: string) {
+  return !!issued && (addMode === "owner" || addMode === "limited");
+}
+
+function LimitedChoice({
+  visible,
+  selected,
+  busy,
+  onSelect,
+}: {
+  visible: boolean;
+  selected: boolean;
+  busy: boolean;
+  onSelect: () => void;
+}) {
+  if (!visible) return null;
+  return (
+    <AccessChoiceCard
+      testID="pair-device-type-limited"
+      accessibilityLabel="Choose what it can do"
+      title="Choose what it can do"
+      description="Switch on each thing this device may do."
+      can="Only what you switch on"
+      cannot="Add or change devices, or change computer settings"
+      iconKind="owner"
+      selected={selected}
+      disabled={busy}
+      onSelect={onSelect}
+    />
+  );
+}
+
+function LimitedStep({
+  visible,
+  selected,
+  onSelected,
+  label,
+  onLabel,
+  busy,
+  issued,
+  onApprove,
+}: {
+  visible: boolean;
+  selected: DeviceToggle[];
+  onSelected: (next: DeviceToggle[]) => void;
+  label: string;
+  onLabel: (value: string) => void;
+  busy: boolean;
+  issued: boolean;
+  onApprove: () => void;
+}) {
+  if (!visible) return null;
+  return (
+    <>
+      <DeviceTogglePicker selected={selected} disabled={busy} onChange={onSelected} />
+      <OwnerDeviceInvitationForm
+        limited
+        label={label}
+        onLabel={onLabel}
+        busy={busy || !selected.length}
+        issued={issued}
+        onApprove={onApprove}
+      />
+    </>
+  );
+}
+
 function DeviceInvitationResult({
   issued,
   addMode,
@@ -695,7 +799,7 @@ function DeviceInvitationResult({
   busy: boolean;
   onCopy: () => void;
 }) {
-  if (!issued || addMode !== "owner") return null;
+  if (!showsOwnerLink(addMode, issued)) return null;
   return (
     <View style={styles.group}>
       <View testID="pair-device-owner-qr" style={styles.qrWrap}>

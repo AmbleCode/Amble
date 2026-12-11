@@ -234,6 +234,7 @@ test.each([320, 390, 1100])(
       width: `${width - 32}px`,
       margin: "16px auto",
       fontFamily: "sans-serif",
+      background: darkTheme.colors.surface0,
     });
     document.body.append(container);
     const root = createRoot(container);
@@ -276,6 +277,10 @@ test.each([320, 390, 1100])(
         .filter((top) => top > 0);
       expect(accessOrder).toHaveLength(2);
       expect([...accessOrder].sort((a, b) => a - b)).toEqual(accessOrder);
+      await page.screenshot({
+        path: `../../../../.vitest-screenshots/add-device-${width}.png`,
+        element: container,
+      });
       await page.getByRole("button", { name: "Viewer — shared apps only", exact: true }).click();
       await expect
         .element(page.getByRole("checkbox", { name: "Stockroom", exact: true }))
@@ -539,6 +544,95 @@ test.each([320, 1100])(
       await act(async () => root.unmount());
       container.remove();
       store.clearSession("local-host");
+    }
+  },
+);
+
+test.each([390, 1100])(
+  "a limited device is offered, warned about, listed and edited at %ipx",
+  async (width) => {
+    vi.stubGlobal("React", React);
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.clearAllMocks();
+    fixture.mode = "dark";
+    fixture.hostState.mockResolvedValue({
+      principals: [
+        { id: "owner", label: "My Mac" },
+        { id: "tablet", label: "Kitchen tablet", toggles: ["chats.read"] },
+      ],
+      permissions: [],
+      targets: [],
+      devices: [],
+    });
+    const approve = vi.fn(async () => ({
+      kind: "lyre-owner-v1",
+      code: "123456",
+      permissions: ["workspace.read"],
+      offer: {
+        serverId: "local-host",
+        daemonPublicKeyB64: "key",
+        relayEndpoint: "relay.example:443",
+        relayUseTls: true,
+      },
+    }));
+    const setToggles = vi.fn(async () => ({ ok: true }));
+    Object.assign(fixture.owner, { approve, setToggles });
+    const store = useSessionStore.getState();
+    store.initializeSession("local-host", null);
+    store.updateSessionServerInfo("local-host", {
+      serverId: "local-host",
+      hostname: "host",
+      version: "0.2.5",
+      features: { deviceToggles: true },
+    } as never);
+    await page.viewport(width, 1400);
+    const container = document.createElement("div");
+    Object.assign(container.style, {
+      width: `${width - 32}px`,
+      margin: "16px auto",
+      fontFamily: "sans-serif",
+      background: darkTheme.colors.surface0,
+    });
+    document.body.append(container);
+    const root = createRoot(container);
+    const shot = (name: string) =>
+      page.screenshot({
+        path: `../../../../.vitest-screenshots/${name}-${width}.png`,
+        element: container,
+      });
+    try {
+      await act(async () => root.render(<PairDeviceAccessSection serverId="local-host" />));
+      await expect.element(page.getByRole("heading", { name: "Limited devices" })).toBeVisible();
+      await expect.element(page.getByText("Can: See chats")).toBeVisible();
+      await shot("limited-list");
+
+      await act(async () => requestAddDevice());
+      await page.getByRole("button", { name: "Choose what it can do", exact: true }).click();
+      const toggle = (name: string) => page.getByRole("switch", { name, exact: true });
+      expect(container.textContent).not.toContain("Full control of this computer");
+      // Sending needs reading, so it comes on with it, and the warning appears.
+      await toggle("Send to chats").click();
+      await expect.element(toggle("See chats")).toHaveAttribute("aria-checked", "true");
+      await expect.element(page.getByText("Full control of this computer")).toBeVisible();
+      await shot("limited-add");
+      // Taking reading away takes sending with it.
+      await toggle("See chats").click();
+      await expect.element(toggle("Send to chats")).toHaveAttribute("aria-checked", "false");
+      expect(container.textContent).not.toContain("Full control of this computer");
+      await toggle("See files").click();
+      await page.getByLabelText("Limited device name").fill("Hall tablet");
+      await page.getByRole("button", { name: "Create pairing link" }).click();
+      await expect
+        .poll(() => approve.mock.calls)
+        .toEqual([[{ label: "Hall tablet", toggles: ["files.read"] }]]);
+
+      await page.getByRole("button", { name: "Edit Kitchen tablet" }).click();
+      const dialog = page.getByRole("button", { name: "Save changes" });
+      await expect.element(dialog).toBeVisible();
+      expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
     }
   },
 );
