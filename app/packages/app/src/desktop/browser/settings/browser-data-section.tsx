@@ -1,15 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/contexts/toast-context";
 import { getDesktopHost } from "@/desktop/host";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { BrowserProfilesPanel } from "@/features/browser-access/browser-profiles";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
-import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 
 export function BrowserDataSection() {
@@ -56,38 +54,31 @@ export function BrowserDataSection() {
   }, [t, toast]);
   const clearButtonLabel = isClearing
     ? t("settings.general.browserData.clearing")
-    : t("settings.general.browserData.clear");
+    : t("settings.general.browserData.clearData");
 
+  const clearAction = useMemo(
+    () => (
+      <Button
+        variant="outline"
+        accessibilityLabel={t("settings.general.browserData.clear")}
+        loading={isClearing}
+        disabled={isClearing}
+        onPress={handleClear}
+        testID="settings-browser-profile-clear-default"
+      >
+        {clearButtonLabel}
+      </Button>
+    ),
+    [clearButtonLabel, handleClear, isClearing, t],
+  );
   return (
-    <>
-      <SettingsSection title={t("settings.general.browserData.title")}>
-        <View style={settingsStyles.card}>
-          <View style={settingsStyles.row}>
-            <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>
-                {t("settings.general.browserData.siteData")}
-              </Text>
-              <Text style={settingsStyles.rowHint}>
-                {t("settings.general.browserData.description")}
-              </Text>
-            </View>
-            <Button
-              variant="outline"
-              loading={isClearing}
-              disabled={isClearing}
-              onPress={handleClear}
-            >
-              {clearButtonLabel}
-            </Button>
-          </View>
-        </View>
-      </SettingsSection>
-      <View testID="settings-browser-profiles">
-        <BrowserProfilesPanel
-          bridge={getDesktopHost()?.browser?.profiles}
-          scopeKey="settings:browser-profiles"
-        />
-      </View>
-    </>
+    <View testID="settings-browser-profiles">
+      <BrowserProfilesPanel
+        bridge={getDesktopHost()?.browser?.profiles}
+        scopeKey="settings:browser-profiles"
+        info={t("settings.general.browserData.description")}
+        defaultAction={clearAction}
+      />
+    </View>
   );
 }

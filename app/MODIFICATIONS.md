@@ -539,6 +539,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/pane/index.electron.tsx`
 - `packages/app/src/desktop/browser/pane/index.tsx`
 - `packages/app/src/desktop/browser/pane/index.web.tsx`
+- `packages/app/src/desktop/browser/pane/profile-selector.electron.tsx`
 - `packages/app/src/desktop/browser/panel.tsx`
 - `packages/app/src/desktop/browser/proxy/internal/bridge.ts`
 - `packages/app/src/desktop/browser/proxy/internal/classify.test.ts`

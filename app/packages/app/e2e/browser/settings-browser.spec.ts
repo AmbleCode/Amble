@@ -100,21 +100,21 @@ for (const { width, largeText, name, mode } of [
     await gotoAppShell(page);
     await openDeviceSettings(page, width);
     await expect(visibleId(page, "settings-browser-service-urls")).toHaveCount(0);
-    await expect(visibleId(page, "settings-browser-data")).toHaveCount(0);
     await expect(visibleId(page, "settings-browser-profiles")).toHaveCount(0);
     if (width <= 800) await goBackInSettings(page);
     await openSettingsSection(page, "browser");
     const urls = visibleId(page, "settings-browser-service-urls");
     await expect(urls.getByRole("button")).toHaveText("External browser");
-    await expect(visibleId(page, "settings-browser-data")).toContainText("Cookies and site data");
     await expect(visibleId(page, "settings-browser-profiles")).toContainText("Browser profiles");
-    await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeVisible();
+    await expect(
+      visibleId(page, "settings-browser-profiles").getByRole("button", { name: "New profile" }),
+    ).toBeVisible();
     if (process.env.PASEO_QA_SCREENSHOT_DIR)
       await page.screenshot({
         path: path.join(process.env.PASEO_QA_SCREENSHOT_DIR, `browser-settings-${name}.png`),
       });
     if (width === 1440) {
-      const clear = visibleId(page, "settings-browser-data").getByRole("button", {
+      const clear = visibleId(page, "settings-browser-profiles").getByRole("button", {
         name: "Clear browser data",
         exact: true,
       });
@@ -141,13 +141,13 @@ for (const { width, largeText, name, mode } of [
       "In Amble",
     );
     for (const [query, anchor] of [
-      ["Cookies and site data", "settings-browser-data"],
       ["Browser profiles", "settings-browser-profiles"],
+      ["Clear browser data", "settings-browser-profiles"],
       ["Clicking a script's service URL", "settings-browser-service-urls"],
     ]) {
       if (width <= 800) await goBackInSettings(page);
       await visibleId(page, "settings-search-input").fill(query);
-      await visibleId(page, "settings-search-result-app-browser").click();
+      await visibleId(page, "settings-search-result-app-chat").click();
       await expect(visibleId(page, anchor)).toBeVisible();
       await expect
         .poll(() =>
@@ -166,5 +166,5 @@ test("ordinary web browser omits desktop Browser settings and search", async ({ 
     visibleId(page, "settings-sidebar").getByRole("button", { name: "Browser", exact: true }),
   ).toHaveCount(0);
   await visibleId(page, "settings-search-input").fill("Cookies and site data");
-  await expect(visibleId(page, "settings-search-result-app-browser")).toHaveCount(0);
+  await expect(visibleId(page, "settings-search-result-app-chat")).toHaveCount(0);
 });

@@ -1553,10 +1553,11 @@ function SettingsSidebar({
         })),
         hostServerId: activeHostServerId,
         isNative,
+        isDesktopApp,
         appScopeLabel: t("settings.groups.thisDevice"),
         hostScopeLabel: t("settings.groups.computer"),
       }),
-    [activeHostServerId, hostGroups, hostSectionItems, items, sortedHosts, t],
+    [activeHostServerId, hostGroups, hostSectionItems, isDesktopApp, items, sortedHosts, t],
   );
   const searchResults = useMemo(
     () => searchSettings(searchIndex, normalizedSearch),
