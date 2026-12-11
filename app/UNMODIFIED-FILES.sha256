@@ -4477,7 +4477,7 @@ fc8849497486fd3eb5e062ea0a04fd672eb56da7e1cd14914999d2f6a6d76e09  app/packages/s
 de53d56be14e3864fe101cddcb34ae167df34e54c412a84146374c6844fce64f  app/packages/server/src/server/agent/providers/claude/agent.request-journal.test.ts
 597f090e33ab389e26203251f255021211972d52d3245ee1d4ca2dc22a2ce9b7  app/packages/server/src/server/agent/providers/claude/agent.runtime-exit.test.ts
 5b8eab8f03d76460e92a3438c5775344e0e7a7124486e05bb686bc1a6f0bbc96  app/packages/server/src/server/agent/providers/claude/agent.runtime-info.test.ts
-af2faf7cd83e663565f43cd39665841a56676559c77701db1f436d842f339218  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts
+ee4ce89d4d72affdb3f4aac15956e6fb8722c60bb59f584d2c138311fdb33b31  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts
 109b078ac4c29591ddeeed4193f811824e72716db35acb520e0eba83333c66a0  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-sidechain.test.ts
 ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/server/src/server/agent/providers/claude/agent.subagent-handback.real.e2e.test.ts
 71601d900acae344ec60a47bdd9d7dc975f5834cc6b8bed2c5d3fecde99cfbf6  app/packages/server/src/server/agent/providers/claude/agent.subagent-interrupt.test.ts
@@ -4515,7 +4515,7 @@ d17d4fea8f336901af120e62f01b22805a95dfb9120433895d9b9413e3248df6  app/packages/s
 7ec63b2de196065a3b81c7acd226cd99fe3b4840ca9db490785149a5375e73d3  app/packages/server/src/server/agent/providers/claude/subagents/presentation.test.ts
 53b64122a0be437dff831018f560a35347139bfb320f19b4f3dabb9e6fa4e0ef  app/packages/server/src/server/agent/providers/claude/subagents/presentation.ts
 1beaaf4361903d554b9cb5d248bf4a05e12a0e3664e28e4b850d3e9bbfb20143  app/packages/server/src/server/agent/providers/claude/subagents/replay-source.test.ts
-af42463cf525b04ca9cf12c8d99b80cdd308b101f0dd6bdd15c18f1c9f4a0578  app/packages/server/src/server/agent/providers/claude/subagents/replay-source.ts
+c7cd67be0761d2260a1221ff598cd3898dff33a284183276120c4efbcf1ede4f  app/packages/server/src/server/agent/providers/claude/subagents/replay-source.ts
 50cbddd1691a56dfefe85ad02e2c754321d1350171d195f5f5d497c1380e956b  app/packages/server/src/server/agent/providers/claude/subagents/task-status.ts
 d10d411b1d6f2f150bef0904cdc6165d63127edbdcdfd4bbff8e7c3d23cc46c8  app/packages/server/src/server/agent/providers/claude/subagents/workflow-output.test.ts
 e423ea6a4084e3b2ac9d68bab84adfba55b7f550dc792a4a857a2d42ae252626  app/packages/server/src/server/agent/providers/claude/subagents/workflow-output.ts
