@@ -14,6 +14,7 @@ export type HostOnlyRunOption =
   | "durableLocalOwner"
   | "managedGoalContinuation"
   | "goalUserRequest"
+  | "personRequest"
   | "goalHandoffStart"
   | "goalHandoffSummary"
   | "goalHandoffSource"
@@ -46,6 +47,7 @@ export function providerRunOptions<T extends AgentRunOptions>(
     durableLocalOwner: _durableLocalOwner,
     managedGoalContinuation: _managedGoalContinuation,
     goalUserRequest: _goalUserRequest,
+    personRequest: _personRequest,
     goalHandoffStart: _goalHandoffStart,
     goalHandoffSummary: _goalHandoffSummary,
     goalHandoffSource: _goalHandoffSource,

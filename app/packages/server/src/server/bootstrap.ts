@@ -456,6 +456,11 @@ import { createAgentEngineeringSources } from "../features/agent-learning/agent-
 import { createAgentEngineeringToolService } from "../features/agent-learning/agent-engineering-tools/index.js";
 import type { EngineeringWorkspaceAccess } from "../features/agent-learning/agent-engineering-session/index.js";
 import { createAgentPublishHostPort } from "../features/store-publishing/agent-publish/index.js";
+import {
+  createPublishSetupApprovals,
+  createPublishSetupService,
+  publishSetupAttendance,
+} from "../features/store-publishing/publish-setup/index.js";
 import { createCredentialPool } from "../features/providers/credential-pool/index.js";
 import { createStoreReleaseEnvironment } from "./store-submission/session.js";
 import { createOwnerScriptReader } from "../features/store-publishing/store-submission/index.js";
@@ -3146,6 +3151,22 @@ async function assemblePaseoDaemon({
     },
   });
 
+  // The Publish assistant's tools: one project file per change, after a person approves the diff.
+  const publishSetupApprovals = createPublishSetupApprovals(agentManager);
+  const publishSetup = {
+    service: createPublishSetupService({
+      approvals: publishSetupApprovals,
+      environment: createStoreReleaseEnvironment(),
+      turn: (agentId) => agentManager.getTurnMarker(agentId),
+      attendance: async (agentId) =>
+        publishSetupAttendance({
+          agent: agentManager.getAgent(agentId),
+          personRequestTurn: agentManager.isPersonRequestTurn(agentId),
+        }),
+    }),
+    resolveAccess: agentPublish.resolveAccess,
+  };
+
   // The Calls gateway is a `/calls/*` route on the relay worker, so the daemon never holds the
   // Calls API token. `media.relay.*` is answered only after the gateway probe succeeds.
   const mediaRelay = createMediaRelayService(config);
@@ -3179,7 +3200,8 @@ async function assemblePaseoDaemon({
   emitAppAccessEvent = connectComputerUsePrompts({
     manager: agentManager,
     requests: computerUse.accessRequests,
-    otherwise: (agentId, requestId, response) =>
+    otherwise: async (agentId, requestId, response, responder) =>
+      (await publishSetupApprovals.respond(agentId, requestId, response, responder)) ??
       handleSitePromptResponse(
         { manager: agentManager, service: siteLogins },
         agentId,
@@ -3695,6 +3717,7 @@ async function assemblePaseoDaemon({
     semanticSearch,
     agentEngineering,
     agentPublish,
+    publishSetup,
     skillAuthoring: {
       service: skillAuthoring.service,
       resolveCaller: async (agentId) => {

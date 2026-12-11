@@ -309,6 +309,11 @@ export interface AgentRunOptions {
   goalAuthorityForAgent?: (agentId: string) => AgentRunOptions;
   /** Host-owned request source; automatic deliveries never acknowledge a user turn. */
   goalUserRequest?: boolean;
+  /**
+   * Host-owned: this turn answers a message a person sent from a client with Publish authority.
+   * Absent for schedules, agents, notifications and every other automatic delivery.
+   */
+  personRequest?: boolean;
   /** Host-owned context successor activation; durable intent is paused until acceptance. */
   goalHandoffStart?: { goalId: string; revision: number };
   /** The existing handoff owner requests a summary, without goal execution guidance. */

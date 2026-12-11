@@ -173,6 +173,8 @@ interface DirectPrompt {
 }
 /** The provider prompt a direct prompt became. Unchanged when nothing was queued. */
 interface JoinedPrompt {
+  /** Queued messages from the line were joined with this one. */
+  joinedOthers?: true;
   routingEntryBlocked?: boolean | undefined;
   prompt: AgentPromptInput;
   uploadedImages: readonly UploadedImage[];
@@ -1172,6 +1174,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         direct.routingEntryBlocked || queued.some((message) => message.routingEntryBlocked),
       uploadedImages: [...uploadedImagesOf(riders), ...(direct.uploadedImages ?? [])],
       messageId: own.messageId,
+      joinedOthers: true,
       sessionMode:
         direct.sessionMode ?? queued.findLast((message) => message.sessionMode)?.sessionMode,
       modeActor: direct.sessionMode

@@ -4816,6 +4816,15 @@ export class Session {
    * client-supplied `cwd` must be inside a registered project or workspace, so a client
    * cannot point publishing at an arbitrary directory (P43-SEC-02).
    */
+  /** The same authority the Publish screen needs, rechecked when a setup change is approved. */
+  private async allowsPublishApproval(cwd: string): Promise<boolean> {
+    return (
+      this.allowsAppAction("publish") &&
+      !this.developerPolicy &&
+      allowsPublishCwd(cwd, await this.publishRoots())
+    );
+  }
+
   private async publishRoots(): Promise<string[]> {
     const [projects, workspaces] = await Promise.all([
       this.projectRegistry.list(),
@@ -9211,6 +9220,7 @@ export class Session {
         runOptions: {
           ...runOptions,
           ...remoteRunOptions,
+          personRequest: this.allowsAppAction("publish"),
           assertCanRun: managerTurn.assertCanRun,
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
@@ -9688,6 +9698,7 @@ export class Session {
           routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
           routingEntryBlocked: !routingEntryOwner,
           unattended,
+          personRequest: !msg.callerAgentId && !unattended && this.allowsAppAction("publish"),
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
           resolveHarnessExperiment: !msg.callerAgentId
@@ -10707,6 +10718,8 @@ export class Session {
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
         owner: this.allowsOwnerAccountTransfer(),
+        person: answeredBy === "person",
+        mayPublish: (_projectId: string, cwd: string) => this.allowsPublishApproval(cwd),
       });
       if (sitePrompt) {
         // `sitePrompt` is the host's sanitized decision, never the client's `response`.
@@ -15389,6 +15402,7 @@ export class Session {
               goalAuthorityForAgent: (targetId) =>
                 this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
               goalUserRequest: !msg.sourceAgentId,
+              personRequest: !msg.sourceAgentId && this.allowsAppAction("publish"),
             },
             logger: this.sessionLogger,
           });

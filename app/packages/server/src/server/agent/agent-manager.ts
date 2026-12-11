@@ -2657,6 +2657,17 @@ export class AgentManager {
     });
   }
 
+  /** Whether the running turn answers a person's own message (see AgentRunOptions.personRequest). */
+  isPersonRequestTurn(agentId: string): boolean {
+    const pending = this.runs.getPendingRun(agentId);
+    return pending?.personRequest === true && !pending.settled;
+  }
+
+  /** Opaque identity of the running turn; only for same-turn comparisons. */
+  getTurnMarker(agentId: string): object | null {
+    return this.runs.getPendingRun(agentId) ?? null;
+  }
+
   /** Inert snapshot for trusted runtime cleanup; never resumes or fabricates a run. */
   getBotRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null {
     const run = this.runs.getRun(agentId);
@@ -7620,6 +7631,7 @@ export class AgentManager {
       ? [options.notificationSource]
       : [];
     pendingRun.suppressRoutineCompletion = options?.suppressRoutineCompletion === true;
+    pendingRun.personRequest = options?.personRequest === true;
     pendingRun.deferSystemNotifications = options?.deferSystemNotifications === true;
     return pendingRun;
   }
@@ -7983,6 +7995,8 @@ export class AgentManager {
         if (hasPromptImages(prompt)) this.assertImageSteerCurrent(agent, expectedTurnId);
         options?.assertCanRun?.();
         prompt = validated;
+        const running = this.runs.getPendingRun(agentId);
+        if (running && options?.personRequest !== true) running.personRequest = false;
         const deliver = async (providerOptions: AgentRunOptions | undefined) => {
           await this.admitSteerDelivery(agent, expectedTurnId, options);
           tracker.delivering = true;
