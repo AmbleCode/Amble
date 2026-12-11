@@ -1955,6 +1955,7 @@ export class VoiceAssistantWebSocketServer {
       browserDeviceEmulation: Boolean(this.browserToolsBroker),
       agentWorkflowNavigation: Boolean(this.browserToolsBroker),
       nativePreviewFrames: true,
+      nativePreviewDeviceInput: true,
       nativePreviewIdle: true,
       previewIdleSettings: true,
       nativeProjectSetup: true,

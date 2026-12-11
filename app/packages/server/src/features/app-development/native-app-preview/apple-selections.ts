@@ -5,7 +5,7 @@ import {
   type IosSchemeSelection,
 } from "./ios-selection.js";
 import { inspectXcodeSchemePlatform } from "./xcode-project-metadata.js";
-import type { IosDestination } from "./ios-destinations.js";
+import { isTablet, type IosDestination } from "./ios-destinations.js";
 import type { NativeProjectTarget } from "./types.js";
 
 export interface ApplePreviewSelection {
@@ -42,25 +42,32 @@ export async function listApplePreviewSelections(input: {
   destinations: IosDestination[];
   watchDestinations: IosDestination[];
 }): Promise<ApplePreviewSelection[]> {
-  const selections: ApplePreviewSelection[] = [];
+  const found: Array<{ target: NativeProjectTarget; scheme: IosSchemeSelection }> = [];
   for (const target of input.targets) {
     const schemes = await listIosSharedSchemes(input.gateway, {
       projectRoot: input.projectRoot,
       projectPath: target.projectPath,
       configuration: "Debug",
     });
-    for (const scheme of schemes) {
-      const family = input.includeWatchos
-        ? await inspectXcodeSchemePlatform(input.gateway, input.projectRoot, scheme)
-        : undefined;
-      const simulatorPlatform = family === "watchos" ? "watchos" : "ios";
-      const choices =
-        simulatorPlatform === "watchos" ? input.watchDestinations : input.destinations;
-      const companion = simulatorPlatform === "watchos" ? input.destinations[0] : undefined;
-      for (const destination of choices.length ? choices : [null]) {
-        if (selections.length >= 32) throw new Error("NATIVE_IOS_SELECTION_AMBIGUOUS");
-        selections.push(selection(target, scheme, destination, simulatorPlatform, companion));
-      }
+    for (const scheme of schemes) found.push({ target, scheme });
+  }
+  // iPads are listed after iPhones and are the first to go when the 32-entry list runs short.
+  const phones = input.destinations.filter((item) => !isTablet(item.deviceType));
+  const perScheme = Math.max(phones.length, Math.floor(32 / Math.max(1, found.length)));
+  const selections: ApplePreviewSelection[] = [];
+  for (const { target, scheme } of found) {
+    const family = input.includeWatchos
+      ? await inspectXcodeSchemePlatform(input.gateway, input.projectRoot, scheme)
+      : undefined;
+    const simulatorPlatform = family === "watchos" ? "watchos" : "ios";
+    const choices =
+      simulatorPlatform === "watchos"
+        ? input.watchDestinations
+        : input.destinations.slice(0, perScheme);
+    const companion = simulatorPlatform === "watchos" ? phones[0] : undefined;
+    for (const destination of choices.length ? choices : [null]) {
+      if (selections.length >= 32) throw new Error("NATIVE_IOS_SELECTION_AMBIGUOUS");
+      selections.push(selection(target, scheme, destination, simulatorPlatform, companion));
     }
   }
   return selections;

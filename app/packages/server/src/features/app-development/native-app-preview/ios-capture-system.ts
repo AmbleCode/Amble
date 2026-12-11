@@ -2,8 +2,9 @@ import { constants } from "node:fs";
 import { mkdtemp, open, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { runNativeCommand } from "./command.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
-const MAX_PNG_BYTES = 4 * 1024 * 1024;
+const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 export interface IosCaptureSystemOptions {
@@ -17,6 +18,8 @@ const INVALID = "IOS_CAPTURE_SYSTEM_INVALID";
 const FAILED = "IOS_CAPTURE_SYSTEM_FAILED";
 const CANCELED = "IOS_CAPTURE_SYSTEM_CANCELED";
 const CLEANUP = "IOS_CAPTURE_SYSTEM_CLEANUP_FAILED";
+// A device with two screens refuses a screenshot until one is named, and lists them.
+const PRIMARY_DISPLAY = /--display=([0-9]{1,4})\s+LCD \(primary\)/u;
 
 function validUuid(value: string): void {
   if (!UUID.test(value)) throw new Error(INVALID);
@@ -51,6 +54,49 @@ export async function createSystemIosCaptureOperations(options: IosCaptureSystem
     throw new Error(INVALID);
   }
   const runCommand = (injectedRunCommand ?? runNativeCommand).bind(null);
+  // An opened folding device lights its other screen, which is not the primary one.
+  async function activeDisplay(
+    simulatorId: string,
+    cwd: string,
+    signal: AbortSignal,
+    timeoutMs: number,
+  ): Promise<number | undefined> {
+    try {
+      const listed = await runCommand(
+        "xcrun",
+        ["devicectl", "device", "info", "displays", "--device", simulatorId, "--quiet", "-j", "-"],
+        { cwd, env: { ...env }, signal, timeoutMs, maxOutputBytes: 64 * 1024 },
+      );
+      if (listed.exitCode !== 0) return undefined;
+      const parsed = JSON.parse(listed.stdout) as {
+        result?: { displays?: Array<{ active?: unknown; displayId?: unknown }> };
+      };
+      const id = parsed.result?.displays?.find((display) => display.active === true)?.displayId;
+      return typeof id === "number" && Number.isSafeInteger(id) && id >= 0 ? id : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  async function captureDisplay(
+    simulatorId: string,
+    directory: string,
+    framePath: string,
+    { signal, timeoutMs }: { signal: AbortSignal; timeoutMs: number },
+  ) {
+    const capture = (display: readonly string[]) =>
+      runCommand(
+        "xcrun",
+        ["simctl", "io", simulatorId, "screenshot", "--type=png", ...display, framePath],
+        { cwd: directory, env: { ...env }, signal, timeoutMs, maxOutputBytes: 64 * 1024 },
+      );
+    let command = await capture([]);
+    const primary = command.exitCode !== 0 && PRIMARY_DISPLAY.exec(command.stderr)?.[1];
+    if (primary && !signal.aborted) {
+      const active = await activeDisplay(simulatorId, directory, signal, timeoutMs);
+      if (!signal.aborted) command = await capture([`--display=${active ?? primary}`]);
+    }
+    return command;
+  }
   return {
     async screenshot(simulatorId: string, request: { signal: AbortSignal; timeoutMs: number }) {
       const { signal, timeoutMs } = request;
@@ -70,11 +116,7 @@ export async function createSystemIosCaptureOperations(options: IosCaptureSystem
       let result: { exitCode: number; bytes: Uint8Array } | undefined;
       let operationError: Error | undefined;
       try {
-        const command = await runCommand(
-          "xcrun",
-          ["simctl", "io", simulatorId, "screenshot", "--type=png", framePath],
-          { cwd: directory, env: { ...env }, signal, timeoutMs, maxOutputBytes: 64 * 1024 },
-        );
+        const command = await captureDisplay(simulatorId, directory, framePath, request);
         if (signal.aborted) throw new Error(CANCELED);
         if (command.exitCode !== 0)
           result = { exitCode: command.exitCode, bytes: new Uint8Array() };

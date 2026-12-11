@@ -9,7 +9,7 @@ import type { NativeWorkspaceDriver } from "./workspace-host.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";
 import { createSystemIosPathGateway, createSystemIosSelectionGateway } from "./ios-filesystem.js";
-import { inspectIosDestinations } from "./ios-destinations.js";
+import { inspectIosDestinations, isTablet, offeredTablets } from "./ios-destinations.js";
 import { inspectNativeToolchains } from "./toolchains.js";
 import { resolveNativeArtifactLocation } from "./artifact-path.js";
 import type { NativeCommandResult } from "./types.js";
@@ -153,10 +153,14 @@ export function createSystemIosPreviewDriver(
     if (runtimeRequirement) {
       runtimeRequirement.status = destinations.length ? "ready" : "missing";
       runtimeRequirement.detail = destinations.length
-        ? "Compatible installed iPhone simulator destinations are available."
+        ? "Compatible installed iPhone and iPad simulator destinations are available."
         : "Install a compatible iOS runtime in Xcode Settings, then retry.";
     }
-    destinations = offeredPhones(destinations);
+    // Phones first: the first entry is the default selection and the watch companion.
+    destinations = [
+      ...offeredPhones(destinations.filter((item) => !isTablet(item.deviceType))),
+      ...offeredTablets(destinations),
+    ];
     const includeWatchos = options.watchEnabled && input.includeWatchos === true;
     const watchDestinations = includeWatchos
       ? (
@@ -255,7 +259,7 @@ export function createSystemIosPreviewDriver(
       const { selections, requirements } = await inventory(input);
       return {
         targets: selections.map(({ id, target, scheme, destination, simulatorPlatform }) => {
-          const entry: NativePreviewTarget & { buildSelectionKey: string } = {
+          const entry: NativePreviewTarget & { buildSelectionKey: string; optional?: true } = {
             id,
             buildSelectionKey: JSON.stringify([target.projectPath, scheme.scheme]),
             platform: simulatorPlatform,
@@ -267,7 +271,7 @@ export function createSystemIosPreviewDriver(
             variants: [],
             schemes: [scheme.scheme],
           };
-          if (simulatorPlatform === "watchos") entry.viewOnly = true;
+          if (destination && isTablet(destination.deviceType)) entry.optional = true;
           return entry;
         }),
         requirements,

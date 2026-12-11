@@ -223,6 +223,8 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
           "input",
         );
         return;
+      default:
+        throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
     }
   }
   function validCaptureRequest(request: AndroidInteractionCaptureRequest): boolean {

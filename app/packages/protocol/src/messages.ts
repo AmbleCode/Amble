@@ -6189,6 +6189,9 @@ export const ServerInfoStatusPayloadSchema = z
         // native preview framing (512 KiB records and unchanged-frame replies).
         // Clients keep v2 until this is present; remove the gate after 2027-09-20.
         nativePreviewFrames: z.boolean().optional(),
+        // COMPAT(nativePreviewDeviceInput): added 2026-12-10. The host accepts hardware
+        // button and watch crown input; remove the gate after 2027-12-10.
+        nativePreviewDeviceInput: z.boolean().optional(),
         nativePreviewIdle: z.boolean().optional(),
         nativePreviewLiveUpdates: z.boolean().optional(),
         // COMPAT(nativePreviewTabs): added 2026-10-01; retain legacy control until 2027-10-01.
