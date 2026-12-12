@@ -77,6 +77,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/assets/images/icon.png`
 - `packages/app/assets/images/notification-icon.png`
 - `packages/app/assets/images/splash-icon.png`
+- `packages/app/e2e/browser/acp-provider-catalog.spec.ts`
+- `packages/app/e2e/browser/add-changed-file-to-chat.spec.ts`
 - `packages/app/e2e/browser/add-project-flow.spec.ts`
 - `packages/app/e2e/browser/agent-message-submission.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-picker.spec.ts`
@@ -95,6 +97,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/chat-outline.spec.ts`
 - `packages/app/e2e/browser/claude-workflow-subagent.real.spec.ts`
 - `packages/app/e2e/browser/client-slash-commands.spec.ts`
+- `packages/app/e2e/browser/codex-speed.spec.ts`
 - `packages/app/e2e/browser/command-center-archive-directory-workspace.spec.ts`
 - `packages/app/e2e/browser/command-center-file-search.spec.ts`
 - `packages/app/e2e/browser/command-center-workspace-management.spec.ts`
@@ -107,6 +110,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
 - `packages/app/e2e/browser/context-window-meter.spec.ts`
 - `packages/app/e2e/browser/creation-idempotency.spec.ts`
+- `packages/app/e2e/browser/custom-model-removal.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
 - `packages/app/e2e/browser/explorer-surface-upgrade.spec.ts`
@@ -173,6 +177,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/terminal-protocol-query.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
+- `packages/app/e2e/browser/usage-modal.spec.ts`
+- `packages/app/e2e/browser/usage-settings.spec.ts`
+- `packages/app/e2e/browser/usage-sidebar-item.spec.ts`
 - `packages/app/e2e/browser/voice-settings.spec.ts`
 - `packages/app/e2e/browser/workspace-archive-undo.spec.ts`
 - `packages/app/e2e/browser/workspace-draft-thinking-preferences.spec.ts`
@@ -526,6 +533,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/draft/create-flow.test.ts`
 - `packages/app/src/composer/draft/create-flow.ts`
 - `packages/app/src/composer/draft/input-draft-core.ts`
+- `packages/app/src/composer/draft/input-draft.live.test.tsx`
 - `packages/app/src/composer/draft/input-draft.ts`
 - `packages/app/src/composer/draft/workspace-tab.tsx`
 - `packages/app/src/composer/halves-model.ts`
@@ -1775,6 +1783,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/orchestration.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/peer-message-permissions.test.ts`
 - `packages/server/src/server/daemon-e2e/relay-transport.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/terminal-worker-lifecycle.e2e.test.ts`
 - `packages/server/src/server/daemon-files.ts`
 - `packages/server/src/server/daemon-instance.test.ts`
 - `packages/server/src/server/daemon-instance.ts`

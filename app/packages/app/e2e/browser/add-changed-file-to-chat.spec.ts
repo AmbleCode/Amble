@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { gateNextAgentMessage } from "../support/helpers/agent-message-gate";
