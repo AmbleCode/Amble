@@ -1334,8 +1334,10 @@ const ukBase = {
       failed: "Помилка диктування: {{error}}",
       failedRetry: "Помилка диктування. Торкніться, щоб повторити.",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
-      liveDone_one: "Dictation added {{count}} word.",
-      liveDone_other: "Dictation added {{count}} words.",
+      liveDone_one: "Диктування додало {{count}} слово.",
+      liveDone_few: "Диктування додало {{count}} слова.",
+      liveDone_many: "Диктування додало {{count}} слів.",
+      liveDone_other: "Диктування додало {{count}} слова.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {

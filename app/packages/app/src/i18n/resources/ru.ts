@@ -453,8 +453,10 @@ export const ru: TranslationResources = {
       failed: "Диктовка не удалась: {{error}}",
       failedRetry: "Диктовка не удалась. Нажмите «Повторить».",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
-      liveDone_one: "Dictation added {{count}} word.",
-      liveDone_other: "Dictation added {{count}} words.",
+      liveDone_one: "Диктовка добавила {{count}} слово.",
+      liveDone_few: "Диктовка добавила {{count}} слова.",
+      liveDone_many: "Диктовка добавила {{count}} слов.",
+      liveDone_other: "Диктовка добавила {{count}} слова.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {

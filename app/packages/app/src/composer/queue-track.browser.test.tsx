@@ -44,6 +44,7 @@ async function withQueue(attachments: ComposerAttachment[], assert: (open: unkno
           onEdit={vi.fn()}
           onEditShared={vi.fn()}
           onSendNow={vi.fn()}
+          onMove={vi.fn()}
           onOpenAttachment={onOpenAttachment}
           editLabel="Edit"
           sendNowLabel="Send now"
