@@ -33,11 +33,21 @@ function routeGenerationToAmble(): void {
   } as never);
 }
 
+/** The language the bridge reports for this computer. */
+async function codesignLanguage(): Promise<string | undefined> {
+  const host = globalThis as unknown as {
+    codesign?: { locale: { getCurrent(): Promise<string> } };
+  };
+  return host.codesign?.locale.getCurrent();
+}
+
 export function CodesignApp() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     routeGenerationToAmble();
-    void initI18n("en").then(() => setReady(true));
+    void codesignLanguage()
+      .then(initI18n)
+      .then(() => setReady(true));
   }, []);
   return ready ? (
     <StrictMode>

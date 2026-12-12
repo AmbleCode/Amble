@@ -204,7 +204,11 @@ export function createSeam(backend: SeamBackend): Seam {
         designSystem: null,
       }),
     },
-    locale: { getSystem: async () => "en", getCurrent: async () => "en" },
+    // The interface picks its closest translation and falls back to English itself.
+    locale: {
+      getSystem: async () => backend.language,
+      getCurrent: async () => backend.language,
+    },
     preferences: {
       get: async () => preferences,
       update: async (patch: Partial<typeof preferences>) => Object.assign(preferences, patch),
