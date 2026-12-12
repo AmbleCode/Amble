@@ -979,3 +979,46 @@ it("reveals account Fork notices in history and live output only when requested"
   expect(tail).toEqual([hidden, error, unrelated]);
   expect(head).toHaveLength(1);
 });
+
+it("folds a completed turn whose plugin replaces every tool and reasoning row", () => {
+  const present = createStreamPresentation();
+  const timestamp = new Date();
+  const tail: StreamItem[] = [
+    { kind: "user_message", id: "prompt", text: "Work", timestamp },
+    { kind: "thought", id: "reasoning", text: "Plan", status: "ready", timestamp },
+    toolCall("one", "Bash"),
+    { kind: "assistant_message", id: "reply", text: "Done", timestamp },
+  ];
+  const toolPlugin = installedTransform(installProbe("tool_call"));
+  const reasoningPlugin = installedTransform(installProbe("reasoning"));
+  const input = {
+    ...presentationOptions,
+    tail,
+    head: [],
+    display: "collapseTurns" as const,
+    isTurnActive: false,
+  };
+  const transform: TimelineItemTransform = (item) =>
+    toolPlugin(item)?.flatMap((card) => [card, { ...card, id: `${card.id}/detail` }]) ??
+    reasoningPlugin(item);
+  const control = present({ ...input, transform: undefined });
+  expect(control.tail.map((item) => item.kind)).toEqual([
+    "user_message",
+    "turn_summary",
+    "assistant_message",
+  ]);
+  const closed = present({ ...input, transform });
+  expect(closed.tail.map((item) => item.kind)).toEqual(control.tail.map((item) => item.kind));
+  expect(closed.turns.summaryRowsByHostId.get("prompt")?.tools).toEqual(
+    control.turns.summaryRowsByHostId.get("prompt")?.tools,
+  );
+  const opened = present({ ...input, transform, expandedTurnHostIds: new Set(["prompt"]) });
+  expect(opened.tail.map((item) => item.kind)).toEqual([
+    "user_message",
+    "turn_summary",
+    "plugin",
+    "plugin",
+    "plugin",
+    "assistant_message",
+  ]);
+});

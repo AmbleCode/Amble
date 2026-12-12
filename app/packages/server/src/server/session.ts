@@ -170,11 +170,10 @@ import type {
 import type { TerminalSession } from "../terminal/terminal.js";
 import { TerminalSessionController } from "../terminal/terminal-session-controller.js";
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
-import type { BinaryFrame } from "@getpaseo/protocol/binary-frames/index";
 import {
+  type BinaryFrame,
   encodePluginEventFrame,
   encodePluginOutputFrame,
-  PluginFrameOpcode,
 } from "@getpaseo/protocol/binary-frames/index";
 import { CursorError } from "./pagination/cursor.js";
 import { SortablePager, type SortSpec } from "./pagination/sortable-pager.js";
@@ -285,6 +284,7 @@ import {
   buildAgentPrompt,
   resolveAgentPrompt,
   type ResolvedAgentPrompt,
+  type WorkspaceNamingContext,
 } from "./agent/prompt-attachments.js";
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import type { StructuredGenerationDaemonConfig } from "./agent/structured-generation-providers.js";
@@ -601,6 +601,7 @@ import {
 } from "../services/github-service.js";
 import type { ForgeService } from "../services/forge-service.js";
 import {
+  compareWorkspaceObservationPriority,
   resolveWorkspaceRootAgent,
   summarizeFetchWorkspacesEntries,
   workspaceIdsOnCheckout,
@@ -658,6 +659,7 @@ import {
   ProjectDirectoryRequestError,
 } from "./project-directory-service.js";
 import { runGitCommand } from "../utils/run-git-command.js";
+import { resolveRepositoryDefaultBranch } from "../utils/worktree-base-ref.js";
 import { CreateAgentLifecycleDispatch } from "./agent/create-agent-lifecycle-dispatch.js";
 import { resolveWorktreeSourceCwd } from "./workspace-source.js";
 import {
@@ -1236,6 +1238,13 @@ function resolveWorkspaceLabelService(
   service: WorkspaceLabelService | undefined,
 ): WorkspaceLabelService | null {
   return service ?? null;
+}
+
+function withInlineImageCount(
+  context: FirstAgentContext,
+  images: AgentCreateRequest["images"],
+): WorkspaceNamingContext {
+  return images?.length ? { ...context, imageCount: images.length } : context;
 }
 
 function hasInitialCreationPrompt(
@@ -2840,6 +2849,11 @@ export class Session {
     this.agentConfigSession = new AgentConfigSession({
       host: {
         emit: (msg) => this.emit(msg),
+        runAfterAgentUpdates: (agentId, action) =>
+          this.agentUpdates.runAfterUpdates(agentId, () => {
+            if (this.isCleanedUp) return;
+            action();
+          }),
       },
       operations: {
         ensureLoaded: async (agentId, mutationOptions) => {
@@ -3041,8 +3055,7 @@ export class Session {
       agentStorage: this.agentStorage,
       github: this.github,
       workspaceGitService: this.workspaceGitService,
-      createPaseoWorktreeWorkflow: (input, workflowOptions) =>
-        this.createPaseoWorktreeWorkflow(input, workflowOptions),
+      createPaseoWorktreeWorkflow: (input) => this.createPaseoWorktreeWorkflow(input),
       archiveAgentForClose: (agentId) => this.archiveAgentForClose(agentId),
       findWorkspaceIdForCwd: (cwd) => this.findWorkspaceIdForCwd(cwd),
       listActiveWorkspaces: () => this.listActiveWorkspaceRefs(),
@@ -5216,7 +5229,10 @@ export class Session {
           workspaces: this.workspaceRegistry,
           agents: this.agentManager,
           agentStorage: this.agentStorage,
-          git: this.workspaceGitService,
+          git: {
+            getSnapshot: (cwd, options) => this.workspaceGitService.getSnapshot(cwd, options),
+            resolveDefaultBranch: (cwd) => resolveRepositoryDefaultBranch(cwd),
+          },
           authority: context,
           supportsOriginReasons: () => this.supports(CLIENT_CAPS.workspaceCleanupOriginReasons),
           logger: this.sessionLogger,
@@ -8151,25 +8167,12 @@ export class Session {
     return this.sessionId;
   }
 
-  public async handleBinaryFrame(binaryFrame: BinaryFrame, source: object): Promise<void> {
+  public async handleBinaryFrame(
+    binaryFrame: Exclude<BinaryFrame, { kind: "plugin" }>,
+    source: object,
+  ): Promise<void> {
     if (binaryFrame.kind === "host_route") {
       this.connectedHostSession?.binary(binaryFrame.frame, source);
-      return;
-    }
-    if (binaryFrame.kind === "plugin") {
-      const frame = binaryFrame.frame;
-      // The binary form of plugin.rpc.invoke.request; it authorizes and replies like the JSON form.
-      if (frame.opcode !== PluginFrameOpcode.Input) return;
-      await this.handleMessage(
-        {
-          type: "plugin.rpc.invoke.request",
-          requestId: frame.requestId,
-          pluginId: frame.pluginId,
-          method: frame.method,
-          input: frame.payload,
-        },
-        source,
-      );
       return;
     }
     if (!this.authorization.allowsPermission("workspace.write")) {
@@ -9358,7 +9361,10 @@ export class Session {
               {
                 ...request,
                 firstAgentContext: agentInput
-                  ? { prompt: agentInput.initialPrompt, attachments: agentInput.attachments }
+                  ? {
+                      prompt: agentInput.initialPrompt?.trim() || undefined,
+                      attachments: agentInput.attachments,
+                    }
                   : request.firstAgentContext,
               },
               id,
@@ -9563,10 +9569,10 @@ export class Session {
         initialPrompt: trimmedPrompt,
       });
 
-      const firstAgentContext: FirstAgentContext = {
-        ...(trimmedPrompt ? { prompt: trimmedPrompt } : {}),
-        ...(attachments && attachments.length > 0 ? { attachments } : {}),
-      };
+      const firstAgentContext = withInlineImageCount(
+        { prompt: trimmedPrompt || undefined, attachments },
+        images,
+      );
       const workspacePromptTitle = resolveFirstAgentPromptTitle(firstAgentContext);
       const createdWorktree = await this.createAgentLifecycleDispatch.createWorktreeForRequest({
         cwd: config.cwd,
@@ -9658,7 +9664,7 @@ export class Session {
       await this.agentUpdates.forwardLiveAgent(
         this.agentManager.getAgent(snapshot.id) ?? liveSnapshot,
       );
-      if (resolvedIntent.createdDirectoryWorkspace && trimmedPrompt) {
+      if (resolvedIntent.createdDirectoryWorkspace && hasInitialCreationPrompt(msg)) {
         this.workspaceAutoName.scheduleForDirectory(
           {
             workspaceId: resolvedIntent.intent.workspaceId,
@@ -11694,17 +11700,11 @@ export class Session {
 
   private async createPaseoWorktree(
     input: CreatePaseoWorktreeInput,
-    options?: {
-      resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
-    },
   ): Promise<CreatePaseoWorktreeResult> {
     const result = await createPaseoWorktree(input, {
       lifecycle: this.pluginRuntime,
       worktreeManagers: this.pluginRuntime,
       github: this.github,
-      ...(options?.resolveDefaultBranch
-        ? { resolveDefaultBranch: options.resolveDefaultBranch }
-        : {}),
       workspaceGitService: this.workspaceGitService,
       workspaceProvisioning: this.workspaceProvisioning,
     });
@@ -12770,11 +12770,13 @@ export class Session {
     const all = this.wantsEvent("checkout_status_update")
       ? await this.workspaceDirectory.listObservationTargets()
       : [];
-    const entries = [...this.workspaceUpdatesSubscriptions.values()].flatMap((subscription) =>
-      [...subscription.lastEmittedByWorkspaceId.values()].flatMap((update) =>
-        update.kind === "upsert" ? [update.workspace] : [],
-      ),
-    );
+    const entries = [...this.workspaceUpdatesSubscriptions.values()]
+      .flatMap((subscription) =>
+        [...subscription.lastEmittedByWorkspaceId.values()].flatMap((update) =>
+          update.kind === "upsert" ? [update.workspace] : [],
+        ),
+      )
+      .sort(compareWorkspaceObservationPriority);
     this.workspaceGitObserver.reconcileObservers(
       this.wantsEvent("checkout_status_update") ? [...entries, ...all] : entries,
     );
@@ -12860,6 +12862,16 @@ export class Session {
       const { type, requestId, ...input } = request;
       const transformed = await this.pluginRuntime.before("workspace.create.before", input);
       creationRequest = { ...transformed, type, requestId };
+    }
+    if (creationRequest.firstAgentContext && request.agent?.images?.length) {
+      // Attach derived naming data after the public workspace hook has validated its result.
+      creationRequest = {
+        ...creationRequest,
+        firstAgentContext: withInlineImageCount(
+          creationRequest.firstAgentContext,
+          request.agent.images,
+        ),
+      };
     }
     return creationRequest.source.kind === "directory" || creationRequest.source.kind === "chat"
       ? this.handleWorkspaceCreateLocal(creationRequest, workspaceId)
@@ -12950,26 +12962,22 @@ export class Session {
 
     const sourceCwd = await resolveWorktreeSourceCwd(source, this.projectRegistry);
 
-    const result = await this.createPaseoWorktreeWorkflow(
-      {
-        cwd: sourceCwd,
-        workspaceId,
-        projectId: source.projectId,
-        worktreeSlug: source.worktreeSlug,
-        action: source.action,
-        refName: source.refName,
-        branchName: source.branchName,
-        checkoutSource: source.checkoutSource,
-        githubPrNumber: source.githubPrNumber,
-        firstAgentContext: request.firstAgentContext,
-        title: request.title,
-        metadata: request.metadata,
-        ...(await this.workspaceBackgroundIntent(request.background, request.callerAgentId)),
-      },
-      source.baseBranch
-        ? { resolveDefaultBranch: async () => source.baseBranch as string }
-        : undefined,
-    );
+    const result = await this.createPaseoWorktreeWorkflow({
+      cwd: sourceCwd,
+      workspaceId,
+      projectId: source.projectId,
+      worktreeSlug: source.worktreeSlug,
+      action: source.action,
+      refName: source.refName,
+      baseBranch: source.baseBranch,
+      branchName: source.branchName,
+      checkoutSource: source.checkoutSource,
+      githubPrNumber: source.githubPrNumber,
+      firstAgentContext: request.firstAgentContext,
+      title: request.title,
+      metadata: request.metadata,
+      ...(await this.workspaceBackgroundIntent(request.background, request.callerAgentId)),
+    });
 
     const descriptor = await this.describeCreatedWorktreeWorkspace(result);
     await this.emitCreatedWorkspaceUpdate(
@@ -13611,17 +13619,13 @@ export class Session {
 
   private async createPaseoWorktreeWorkflow(
     input: CreatePaseoWorktreeInput,
-    options?: {
-      resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
-    },
   ): Promise<CreatePaseoWorktreeWorkflowResult> {
     return createWorktreeWorkflow(
       {
         lifecycle: this.commandLifecycle,
         paseoHome: this.paseoHome,
         worktreesRoot: this.worktreesRoot,
-        createPaseoWorktree: (workflowInput, serviceOptions) =>
-          this.createPaseoWorktree(workflowInput, serviceOptions),
+        createPaseoWorktree: (workflowInput) => this.createPaseoWorktree(workflowInput),
         warmWorkspaceGitData: (workspace) => this.warmWorkspaceGitDataForWorkspace(workspace),
         autoNameWorkspaceBranchForFirstAgent: (autoNameInput) =>
           this.scheduleGitWorktreeAutoName(autoNameInput),
@@ -13647,7 +13651,6 @@ export class Session {
         },
       },
       input,
-      options,
     );
   }
 

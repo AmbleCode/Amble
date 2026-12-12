@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   createContext,
   useCallback,
@@ -24,6 +25,7 @@ import type { PanelIconProps } from "@/panels/panel-registry";
 import { getPanelRegistration } from "@/panels/panel-registry";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import { usePanelInstanceAttributes } from "@/panels/panel-instance-attributes";
 import { useWorkspaceDirectory } from "@/stores/session-store-hooks";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { WorkspacePaneContent } from "@/screens/workspace/workspace-pane-content";
@@ -81,6 +83,12 @@ export function SheetPane({ sheet, onClose, onBack, opener = null, isTop }: Shee
     workspaceId: host.workspaceId,
     tabId: tab.tabId,
   });
+  const attributes = usePanelInstanceAttributes({
+    serverId: host.serverId,
+    workspaceId: host.workspaceId,
+    tabId: tab.tabId,
+  });
+  const title = attributes.title ?? descriptor.label;
 
   const openTabInFront = useWorkspaceLayoutStore((state) => state.openTabInFront);
   const { workspaceKey } = host;
@@ -91,7 +99,7 @@ export function SheetPane({ sheet, onClose, onBack, opener = null, isTop }: Shee
   const filePath = tab.target.kind === "file" ? tab.target.path : null;
   const header = useMemo<SheetHeader>(
     () => ({
-      title: descriptor.label,
+      title,
       leading: <ThemedPanelIcon icon={descriptor.icon} size={16} />,
       back: onBack ? { onPress: onBack } : undefined,
       // The sheet is for looking; the full-screen glyph takes the tab out of the sheet and into
@@ -110,16 +118,7 @@ export function SheetPane({ sheet, onClose, onBack, opener = null, isTop }: Shee
         </>
       ),
     }),
-    [
-      descriptor.icon,
-      descriptor.label,
-      filePath,
-      handleOpenAsTab,
-      onBack,
-      onClose,
-      sheet.policy.openAsTab,
-      t,
-    ],
+    [descriptor.icon, title, filePath, handleOpenAsTab, onBack, onClose, sheet.policy.openAsTab, t],
   );
 
   const tabDescriptor = useMemo<WorkspaceTabDescriptor>(
@@ -155,7 +154,7 @@ export function SheetPane({ sheet, onClose, onBack, opener = null, isTop }: Shee
         <SheetBottomInset
           style={styles.body}
           role="dialog"
-          aria-label={descriptor.label}
+          aria-label={title}
           testID="sheet-tab-body"
         >
           <WorkspacePaneContent

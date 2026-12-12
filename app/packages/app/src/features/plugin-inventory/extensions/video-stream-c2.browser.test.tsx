@@ -20,6 +20,8 @@ import { animatableProperty } from "../../../../../../extensions/video-editor/sh
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream C2 (keyframes, easing, transitions, speed, reverse) UI cases. The RPC mock runs the
 // real shared reducer, and the media chunks are real PNG files drawn with a canvas, so the
 // pixels read back from the preview canvas prove the render stages, not just the controls.
@@ -255,6 +257,7 @@ async function mount(options: { dark: boolean; compact?: boolean } = { dark: tru
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />
