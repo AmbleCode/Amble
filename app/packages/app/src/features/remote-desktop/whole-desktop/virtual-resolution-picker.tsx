@@ -111,7 +111,12 @@ function ResolutionCard({
     [choice.selected, choice.wide, focused, busy],
   );
   const webProps = isWeb
-    ? { tabIndex: tabStop ? (0 as const) : (-1 as const), "aria-checked": choice.selected }
+    ? {
+        tabIndex: tabStop ? (0 as const) : (-1 as const),
+        "aria-checked": choice.selected,
+        // react-native-web ignores accessibilityState, so the web needs these spelled out.
+        "aria-selected": choice.selected,
+      }
     : {};
   return (
     <PressHighlight
@@ -343,6 +348,7 @@ export function CustomResolutionDisclosure({
         accessibilityRole="button"
         accessibilityLabel="Custom resolution / refresh rate"
         accessibilityState={state}
+        aria-expanded={open}
         disabled={busy}
         onPress={onToggle}
         style={headerStyle}
