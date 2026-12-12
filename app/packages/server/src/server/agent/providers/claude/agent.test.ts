@@ -2431,6 +2431,8 @@ describe("ClaudeAgentSession features", () => {
         queryFactory: mock.queryFactory,
         resolveBinary: async () => "/test/claude/bin",
       });
+      // The manager looks for an installed CLI before it creates an agent; this test has none.
+      vi.spyOn(client, "isAvailable").mockResolvedValue(true);
       return { ...mock, client };
     };
     const agentId = "00000000-0000-4000-8000-0000000000f1";
