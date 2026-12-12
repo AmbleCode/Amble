@@ -8,10 +8,20 @@ import {
 import { projectCoordinatorId, standaloneBots } from "./project-board/model";
 
 export type BoardEntry =
-  | { kind: "bot"; id: string; dot: Dot; latest: DotChat | null }
+  | {
+      kind: "bot";
+      id: string;
+      dot: Dot;
+      latest: DotChat | null;
+      /** Set when the row is listed as a member under this project's row. */
+      under?: string;
+      /** The Bot is already listed under an earlier project, so this row is a second listing. */
+      repeat?: boolean;
+    }
   | { kind: "project"; id: string; project: BotsProject; latest: DotChat | null };
 
 export function boardEntryKey(entry: BoardEntry): string {
+  if (entry.kind === "bot" && entry.under) return `member:${entry.under}:${entry.id}`;
   return botsMessageRowKey(entry.kind, entry.id);
 }
 
@@ -27,6 +37,44 @@ export interface BoardListOptions {
   hidden?: ReadonlySet<string>;
   /** Bots pinned to the top of the list on this device. */
   pinned?: ReadonlySet<string>;
+  /** Lists each project's Bots as rows under the project's row. */
+  team?: boolean;
+}
+
+/** The keys a saved device order may hold: member rows follow their project and are not saved. */
+export function savedBoardEntries(entries: readonly BoardEntry[]): BoardEntry[] {
+  return entries.filter((entry) => !(entry.kind === "bot" && entry.under));
+}
+
+function withTeams(
+  entries: readonly BoardEntry[],
+  data: DotsData,
+  pinned: ReadonlySet<string> | undefined,
+  hidden: ReadonlySet<string> | undefined,
+): BoardEntry[] {
+  const listed = new Map<string, Extract<BoardEntry, { kind: "bot" }>>();
+  for (const entry of entries) if (entry.kind === "bot") listed.set(entry.id, entry);
+  const placed = new Set<string>();
+  const members = (project: BotsProject) =>
+    project.dotIds.flatMap((id) => {
+      const entry = listed.get(id);
+      if (!entry || pinned?.has(id) || hidden?.has(id)) return [];
+      return [{ ...entry, under: project.id, repeat: placed.has(id) }];
+    });
+  const rows: BoardEntry[] = [];
+  const inProject = new Set((data.projects ?? []).flatMap((project) => project.dotIds));
+  for (const entry of entries) {
+    if (entry.kind === "bot") {
+      if (!inProject.has(entry.id) || pinned?.has(entry.id)) rows.push(entry);
+      continue;
+    }
+    rows.push(entry);
+    for (const member of members(entry.project)) {
+      rows.push(member);
+      placed.add(member.id);
+    }
+  }
+  return rows;
 }
 
 /**
@@ -34,6 +82,11 @@ export interface BoardListOptions {
  * recency order, so new bots and remotely added rows appear without a write.
  */
 export function boardEntries(data: DotsData, options: BoardListOptions = {}): BoardEntry[] {
+  const ordered = orderedEntries(data, options);
+  return options.team ? withTeams(ordered, data, options.pinned, options.hidden) : ordered;
+}
+
+function orderedEntries(data: DotsData, options: BoardListOptions): BoardEntry[] {
   const { coordinators, hidden, pinned } = options;
   const listed = (coordinators ? data.dots : standaloneBots(data)).filter(
     (dot) => !hidden?.has(dot.id),
