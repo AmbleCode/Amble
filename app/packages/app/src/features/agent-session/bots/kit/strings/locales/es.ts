@@ -387,7 +387,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Revisar lo que aprendió este Bot",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Un Bot aprende una habilidad proponiéndola, y a ti te toca aprobarla o rechazarla. Las propuestas se revisan junto con lo que aprendió el Bot.",
-  "{{name}}'s memories and research": "Recuerdos e investigación de {{name}}",
   Spaces: "Espacios",
   "Close Spaces": "Cerrar Espacios",
   Space: "Espacio",

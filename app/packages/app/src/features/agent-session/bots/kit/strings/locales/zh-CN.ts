@@ -368,7 +368,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "查看这个 Bot 学到的内容",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot 通过提出技能来学习，由你决定批准或拒绝。提案会与 Bot 学到的内容一起审阅。",
-  "{{name}}'s memories and research": "{{name}} 的记忆与研究",
   Spaces: "空间",
   "Close Spaces": "关闭空间",
   Space: "空间",

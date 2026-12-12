@@ -386,7 +386,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "この Bot が学んだことを確認",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
-  "{{name}}'s memories and research": "{{name}} の記憶とリサーチ",
   Spaces: "スペース",
   "Close Spaces": "スペースを閉じる",
   Space: "スペース",

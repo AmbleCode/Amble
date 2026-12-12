@@ -62,7 +62,7 @@ vi.mock("./draft-policy", () => ({
   saveBotDraftPolicy: vi.fn(),
 }));
 vi.mock("./creation-receipts", () => ({ prepareBotCreationDraft: vi.fn() }));
-vi.mock("./knowledge", () => ({ BotsKnowledgePanel: () => null }));
+vi.mock("./knowledge", () => ({ BotsKnowledgeModal: () => null }));
 vi.mock("./utility-pages/activity-page", () => ({ BotsActivityPage: () => null }));
 vi.mock("./connections", () => ({ BotsConnectionsPanel: () => null }));
 vi.mock("./computer", () => ({

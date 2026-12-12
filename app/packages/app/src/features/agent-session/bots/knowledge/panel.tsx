@@ -57,6 +57,8 @@ import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export interface BotsKnowledgePanelPorts {
+  /** The name the person knows a computer by; absent or unknown reads as a saved computer. */
+  computerName?(serverId: string): string | undefined;
   request(serverId: string, request: BotKnowledgeRequest): Promise<BotKnowledgeResult>;
   supports(serverId: string): boolean;
   createId(): string;
@@ -127,7 +129,6 @@ export function BotsKnowledgePanel({
   chat,
   dot,
   ports,
-  onClose,
   active = true,
   initialTab = "research",
 }: {
@@ -135,11 +136,11 @@ export function BotsKnowledgePanel({
   chat: DotChat | null;
   dot: Dot | null;
   ports: BotsKnowledgePanelPorts;
-  onClose(): void;
   active?: boolean;
   initialTab?: "research" | "memories" | "learning";
 }) {
   const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
   const [draftId, setDraftId] = useState(chat?.draftId ?? "");
   const chats = data.chats.filter(
     (entry) => entry.dotId === dot?.id && entry.serverId && entry.agentId && entry.workspaceId,
@@ -189,7 +190,7 @@ export function BotsKnowledgePanel({
         options={chats.map((entry) => ({
           id: entry.draftId,
           value: entry.draftId,
-          label: `${entry.title || t("Conversation")} · ${entry.serverId}`,
+          label: `${entry.title || t("Conversation")} · ${ports.computerName?.(entry.serverId ?? "") ?? k("computerSaved")}`,
         }))}
         onChange={setDraftId}
       />
@@ -220,24 +221,15 @@ export function BotsKnowledgePanel({
               target={entry.target}
               dot={data.dots.find((item) => item.id === entry.target.dotId) ?? entry.dot}
               ports={ports}
+              supported={ports.supports(entry.target.serverId)}
               active={active && selectedInstance && ports.supports(entry.target.serverId)}
               initialTab={initialTab}
             />
           </View>
         );
       })}
-      <View style={styles.footer}>
-        <Button variant="outline" onPress={onClose}>
-          {t("Close")}
-        </Button>
-      </View>
     </View>
   );
-}
-
-function accessSummary(policy: BotKnowledgePolicy, loaded: boolean) {
-  const enabled = Object.values(policy).filter(Boolean).length;
-  return { enabled, open: !loaded || enabled === 0 };
 }
 
 function KnowledgeContent({
@@ -245,12 +237,14 @@ function KnowledgeContent({
   dot,
   ports,
   active,
+  supported,
   initialTab,
 }: {
   target: BotsKnowledgeTarget;
   dot: Dot;
   ports: BotsKnowledgePanelPorts;
   active: boolean;
+  supported: boolean;
   initialTab: "research" | "memories" | "learning";
 }) {
   const { t } = useTranslation();
@@ -276,7 +270,12 @@ function KnowledgeContent({
   }, [model, active]);
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const [tab, setTab] = useState<"research" | "memories" | "learning">(initialTab);
-  const [feedback, setFeedback] = useState("");
+  // A message belongs to the tab it was raised on, so one tab's failure never shows on another.
+  const [feedback, setFeedback] = useState<{ tab: string; text: string } | null>(null);
+  const shownTab = useRef(tab);
+  shownTab.current = tab;
+  const [accessTouched, setAccessTouched] = useState(false);
+  const k = useBotsKnowledgeText();
   const binding = state.snapshot?.binding;
   const policy = binding?.policy ?? disabledPolicy;
   const disabled = !active || state.busy || !!state.pending;
@@ -294,6 +293,7 @@ function KnowledgeContent({
         }))
       )
         return;
+      setAccessTouched(true);
       const result = await model.execute({
         action: "bind_policy",
         agentId: target.agentId,
@@ -313,12 +313,18 @@ function KnowledgeContent({
     void changePolicy("memory", true);
   }, [changePolicy]);
   const notify = useCallback((message: string) => {
-    if (alive.current && current.current) setFeedback(message);
+    if (alive.current && current.current) setFeedback({ tab: shownTab.current, text: message });
+  }, []);
+  const notifyLearning = useCallback((message: string) => {
+    if (alive.current && current.current) setFeedback({ tab: "learning", text: message });
   }, []);
   const refresh = useCallback(() => {
     void model.refresh();
   }, [model]);
-  const access = accessSummary(policy, !!state.snapshot);
+  const enabled = Object.values(policy).filter(Boolean).length;
+  const allOff = !!state.snapshot && enabled === 0;
+  // Nothing was read at all: the notice and the switches are all there is to show.
+  const blocked = !state.snapshot && !!state.error && !state.pending;
   const tabOptions = useMemo(
     () => [
       { value: "research" as const, label: t("Research") },
@@ -327,18 +333,21 @@ function KnowledgeContent({
     ],
     [t],
   );
+  const switches = (
+    <AccessSwitches
+      policy={policy}
+      disabled={disabled || !state.snapshot}
+      onChange={changePolicy}
+    />
+  );
   return (
     <View style={styles.section}>
       <View style={styles.headerRow}>
-        <View style={styles.headerText}>
-          <Text style={styles.headerTitle} numberOfLines={1}>
-            {dot.name.trim() || t("Unnamed bot")}
-          </Text>
-          <Text style={styles.muted} numberOfLines={1}>
-            {t("Computer")}: {target.serverId}
-          </Text>
-        </View>
+        <Text style={styles.headerText} numberOfLines={1}>
+          {t("Computer")}: {ports.computerName?.(target.serverId) ?? k("computerSaved")}
+        </Text>
         <Button
+          size="sm"
           variant="ghost"
           leftIcon={RefreshCw}
           accessibilityLabel={t("Refresh records")}
@@ -348,118 +357,174 @@ function KnowledgeContent({
           {state.busy ? t("Working…") : undefined}
         </Button>
       </View>
-      <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
-      <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
-      <LoadingNotice state={state} />
-      {!!feedback && (
-        <Text accessibilityLiveRegion="polite" style={styles.muted}>
-          {feedback}
-        </Text>
+      {blocked ? (
+        <View style={styles.accessNotice} accessibilityRole="alert" testID="knowledge-state">
+          <View style={styles.noticeText}>
+            <Text style={styles.text}>{k(stateHeadline(state.error ?? "", false))}</Text>
+            <Text style={styles.muted}>
+              {k(stateNextStep(state.error ?? "", false))} ({state.error})
+            </Text>
+          </View>
+          {switches}
+        </View>
+      ) : (
+        <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
       )}
-      {/* Keep forms mounted across tabs so a disclosure cannot discard a draft. */}
-      <View style={tab !== "research" ? hiddenStyle : undefined}>
-        <ResearchWorkflowEntry
-          render={ports.renderResearch}
-          target={target}
-          active={active}
-          disabled={disabled}
-          selected={tab === "research"}
-          onCaptured={refresh}
-        />
-        <ResearchSection
-          target={target}
-          dot={dot}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-        />
-      </View>
-      <View style={tab !== "memories" ? hiddenStyle : undefined}>
-        <MemoriesSection
-          target={target}
-          dot={dot}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-          onTurnOnMemory={enableMemory}
-        />
-      </View>
-      <View style={tab !== "learning" ? hiddenStyle : undefined}>
-        <LearningStatusCard
-          snapshot={state.snapshot}
-          error={state.error}
-          start={startLearning}
-          notify={notify}
-        />
-        <TeachWorkflow
-          target={target}
-          model={model}
-          ports={ports}
-          disabled={disabled || tab !== "learning"}
-          notify={notify}
-        />
-        {ports.learning && (
-          <BotsLearningSetup
+      {supported && <LoadingNotice state={state} />}
+      {allOff && (
+        <View style={styles.accessNotice} testID="bot-knowledge-access">
+          <View style={styles.noticeText}>
+            <Text style={styles.text}>{k("accessOffTitle")}</Text>
+            <Text style={styles.muted}>{k("accessOffHint")}</Text>
+          </View>
+          {switches}
+        </View>
+      )}
+      {!!state.snapshot && !allOff && (
+        <SettingsDisclosureRow
+          title={t("Access & permissions")}
+          description={t("{{count}} of 4 enabled", { count: enabled })}
+          defaultOpen={accessTouched}
+          testID="bot-knowledge-access"
+        >
+          <View style={styles.accessBody}>
+            {switches}
+            <Text style={styles.muted}>
+              {t("Enrollment")}:{" "}
+              {binding?.enrollment.enabled
+                ? t(
+                    "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
+                  )
+                : t(
+                    "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
+                  )}
+            </Text>
+          </View>
+        </SettingsDisclosureRow>
+      )}
+      {/* Keep forms mounted across tabs and reads so nothing can discard a draft. */}
+      <View style={state.snapshot ? styles.section : hiddenStyle}>
+        <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
+        {feedback?.tab === tab && (
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>
+            {feedback.text}
+          </Text>
+        )}
+        <View style={tab !== "research" ? hiddenStyle : undefined}>
+          <ResearchSection
             target={target}
-            ports={ports.learning}
-            active={active && tab === "learning" && !disabled}
-            confirm={ports.confirm}
+            dot={dot}
+            model={model}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+            allOff={allOff}
+          >
+            {ports.renderResearch && (
+              <DedicatedResearch
+                hidden={!policy.research}
+                render={ports.renderResearch}
+                target={target}
+                active={active}
+                disabled={disabled}
+                selected={tab === "research"}
+                onCaptured={refresh}
+              />
+            )}
+          </ResearchSection>
+        </View>
+        <View style={tab !== "memories" ? hiddenStyle : undefined}>
+          <MemoriesSection
+            target={target}
+            dot={dot}
+            model={model}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+            onTurnOnMemory={enableMemory}
+            allOff={allOff}
+          />
+        </View>
+        <View style={tab !== "learning" ? hiddenStyle : styles.section}>
+          <LearningStatusCard
+            snapshot={state.snapshot}
+            error={state.error}
+            start={startLearning}
             notify={notify}
           />
-        )}
-        <LearningSection
+          <TeachWorkflow
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled || tab !== "learning"}
+            notify={notify}
+          />
+          <LearningSection
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled || tab !== "learning"}
+            notify={notify}
+          />
+          {ports.learning && (
+            <SettingsDisclosureRow
+              title={t("Learning model and schedule")}
+              testID="bot-learning-setup"
+            >
+              <View style={styles.accessBody}>
+                <BotsLearningSetup
+                  bare
+                  target={target}
+                  ports={ports.learning}
+                  active={active && tab === "learning" && !disabled}
+                  confirm={ports.confirm}
+                  notify={notifyLearning}
+                />
+              </View>
+            </SettingsDisclosureRow>
+          )}
+        </View>
+        <BotsKnowledgeCleanup
           target={target}
           model={model}
           ports={ports}
-          disabled={disabled || tab !== "learning"}
+          disabled={disabled}
           notify={notify}
         />
       </View>
-      <SettingsDisclosureRow
-        title={t("Access & permissions")}
-        description={t("{{count}} of 4 enabled", { count: access.enabled })}
-        defaultOpen={access.open}
-        testID="bot-knowledge-access"
-      >
-        <View style={styles.accessBody}>
-          {(
-            [
-              ["research", t("Research records")],
-              ["memory", t("Explicit specialist memories")],
-              ["learning", t("Reviewed learning proposals")],
-              ["skillDelivery", t("Apply approved skills")],
-            ] as const
-          ).map(([key, label]) => (
-            <CapabilitySwitch
-              key={key}
-              capability={key}
-              label={label}
-              value={policy[key]}
-              disabled={disabled || !state.snapshot}
-              onChange={changePolicy}
-            />
-          ))}
-          <Text style={styles.muted}>
-            {t("Enrollment")}:{" "}
-            {binding?.enrollment.enabled
-              ? t(
-                  "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
-                )
-              : t(
-                  "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
-                )}
-          </Text>
-        </View>
-      </SettingsDisclosureRow>
-      <BotsKnowledgeCleanup
-        target={target}
-        model={model}
-        ports={ports}
-        disabled={disabled}
-        notify={notify}
-      />
+    </View>
+  );
+}
+
+function AccessSwitches({
+  policy,
+  disabled,
+  onChange,
+}: {
+  policy: BotKnowledgePolicy;
+  disabled: boolean;
+  onChange(key: keyof BotKnowledgePolicy, value: boolean): Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.section}>
+      {(
+        [
+          ["research", t("Research records")],
+          ["memory", t("Explicit specialist memories")],
+          ["learning", t("Reviewed learning proposals")],
+          ["skillDelivery", t("Apply approved skills")],
+        ] as const
+      ).map(([key, label]) => (
+        <CapabilitySwitch
+          key={key}
+          capability={key}
+          label={label}
+          value={policy[key]}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      ))}
     </View>
   );
 }
@@ -656,6 +721,26 @@ function LoadingNotice({ state }: { state: BotsKnowledgeModelState }) {
     </Text>
   );
 }
+/** The separate research run, collapsed under the chat form that is the primary way. */
+function DedicatedResearch({
+  hidden,
+  ...entry
+}: Parameters<typeof ResearchWorkflowEntry>[0] & { hidden: boolean }) {
+  const k = useBotsKnowledgeText();
+  return (
+    <View style={hidden ? hiddenStyle : undefined}>
+      <SettingsDisclosureRow
+        title={k("researchDedicatedTitle")}
+        description={k("researchDedicatedHint")}
+        testID="bot-research-dedicated"
+      >
+        <View style={styles.accessBody}>
+          <ResearchWorkflowEntry {...entry} />
+        </View>
+      </SettingsDisclosureRow>
+    </View>
+  );
+}
 function ResearchSection({
   target,
   dot,
@@ -663,7 +748,9 @@ function ResearchSection({
   ports,
   disabled,
   notify,
-}: SectionProps & { dot: Dot }) {
+  allOff,
+  children,
+}: SectionProps & { dot: Dot; allOff: boolean; children?: ReactNode }) {
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const { snapshot } = state;
@@ -673,8 +760,6 @@ function ResearchSection({
   const [urls, setUrls] = useState("");
   const [archiveQuery, setArchiveQuery] = useState("");
   const [preparing, setPreparing] = useState(false);
-  const [showChatSetup, setShowChatSetup] = useState(!ports.renderResearch);
-  const toggleChatSetup = useCallback(() => setShowChatSetup((value) => !value), []);
   const shown = (snapshot?.archive ?? []).filter((row) =>
     `${row.draft.title} ${row.draft.query} ${row.draft.brief}`
       .toLocaleLowerCase()
@@ -720,84 +805,77 @@ function ResearchSection({
     [model, target, disabled, notify],
   );
   return (
-    <SettingsSection title={t("Research")}>
-      <Text style={styles.muted}>{k("researchSourcesNote")}</Text>
-      <Text accessibilityRole="header" style={styles.text}>
-        {k("researchStartTitle")}
-      </Text>
-      <Text style={styles.muted}>{k("researchStartHint")}</Text>
-      <Button
-        variant="outline"
-        accessibilityState={showChatSetup ? expandedState : collapsedState}
-        onPress={toggleChatSetup}
-      >
-        {t("Prepare in chat")}
-      </Button>
-      <View style={showChatSetup ? styles.section : hiddenStyle}>
+    <View style={styles.section}>
+      {!snapshot?.binding?.policy.research && !allOff && !!snapshot && (
         <Text style={styles.muted}>
-          {t(
-            "An Amble agent researches through its available permitted tools and records its actual sources. No new search service is activated.",
-          )}
+          {t("Allow Research records above before preparing research.")}
         </Text>
-        <Field label={t(ports.renderResearch ? "Agent research question" : "Research question")}>
-          <FormTextInput
-            accessibilityLabel={t(
-              ports.renderResearch ? "Agent research question" : "Research question",
-            )}
-            initialValue={task}
-            onChangeText={setTask}
-            maxLength={4000}
-            multiline
-            style={styles.editor}
-          />
-        </Field>
-        <Field label={t("Topic queries (optional, up to three)")}>
-          <FormTextInput
-            accessibilityLabel={t("Topic queries")}
-            initialValue={queries}
-            onChangeText={setQueries}
-            maxLength={3004}
-            multiline
-            style={styles.editor}
-          />
-        </Field>
-        <Field label={t("Public source URLs (optional, up to five)")}>
-          <FormTextInput
-            accessibilityLabel={t("Public source URLs")}
-            initialValue={urls}
-            onChangeText={setUrls}
-            maxLength={20500}
-            multiline
-            style={styles.editor}
-          />
-        </Field>
-        <Button
-          disabled={
-            disabled ||
-            preparing ||
-            !task.trim() ||
-            !ports.prepareResearch ||
-            !snapshot?.binding?.policy.research
-          }
-          onPress={prepare}
-        >
-          {t("Prepare research task")}
-        </Button>
-        {!snapshot?.binding?.policy.research && (
-          <Text style={styles.muted}>
-            {t("Allow Research records above before preparing research.")}
+      )}
+      {!!snapshot?.binding?.policy.research && (
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.text}>
+            {k("researchStartTitle")}
           </Text>
-        )}
-      </View>
-      <ResearchSaved
-        state={state}
-        shown={shown}
-        archiveQuery={archiveQuery}
-        onArchiveQuery={setArchiveQuery}
-        renderCapture={renderCapture}
-      />
-    </SettingsSection>
+          <Text style={styles.muted}>{k("researchStartHint")}</Text>
+          <Field label={t(ports.renderResearch ? "Agent research question" : "Research question")}>
+            <FormTextInput
+              accessibilityLabel={t(
+                ports.renderResearch ? "Agent research question" : "Research question",
+              )}
+              initialValue={task}
+              onChangeText={setTask}
+              maxLength={4000}
+              multiline
+              style={styles.editor}
+            />
+          </Field>
+          <SettingsDisclosureRow title={k("researchMoreTitle")} testID="research-more">
+            <View style={styles.accessBody}>
+              <Field label={t("Topic queries (optional, up to three)")}>
+                <FormTextInput
+                  accessibilityLabel={t("Topic queries")}
+                  initialValue={queries}
+                  onChangeText={setQueries}
+                  maxLength={3004}
+                  multiline
+                />
+              </Field>
+              <Field label={t("Public source URLs (optional, up to five)")}>
+                <FormTextInput
+                  accessibilityLabel={t("Public source URLs")}
+                  initialValue={urls}
+                  onChangeText={setUrls}
+                  maxLength={20500}
+                  multiline
+                />
+              </Field>
+            </View>
+          </SettingsDisclosureRow>
+          <View style={styles.actions}>
+            <Button
+              disabled={disabled || preparing || !task.trim() || !ports.prepareResearch}
+              onPress={prepare}
+            >
+              {t("Prepare research task")}
+            </Button>
+          </View>
+        </View>
+      )}
+      {children}
+      {(!!snapshot?.binding?.policy.research || hasSaved(snapshot)) && (
+        <ResearchSaved
+          state={state}
+          shown={shown}
+          archiveQuery={archiveQuery}
+          onArchiveQuery={setArchiveQuery}
+          renderCapture={renderCapture}
+        />
+      )}
+    </View>
   );
+}
+function hasSaved(snapshot: BotsKnowledgeModelState["snapshot"]) {
+  return !!snapshot && (!!snapshot.latestCapture || snapshot.archive.length > 0);
 }
 function ResearchSaved({
   state,
@@ -815,12 +893,13 @@ function ResearchSaved({
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { snapshot } = state;
-  const hasRecords = !!snapshot && (!!snapshot.latestCapture || snapshot.archive.length > 0);
+  const hasRecords = hasSaved(snapshot);
   return (
     <>
       <Text accessibilityRole="header" style={styles.text}>
         {k("researchSavedTitle")}
       </Text>
+      {hasRecords && <Text style={styles.muted}>{k("researchSourcesNote")}</Text>}
       {!snapshot && !state.error && <Text style={styles.muted}>{k("stateLoading")}</Text>}
       {snapshot && !hasRecords && <Text style={styles.muted}>{k("researchEmpty")}</Text>}
       {snapshot?.latestCapture && (
@@ -1082,7 +1161,8 @@ function MemoriesSection({
   disabled,
   notify,
   onTurnOnMemory,
-}: SectionProps & { dot: Dot; onTurnOnMemory(): void }) {
+  allOff,
+}: SectionProps & { dot: Dot; onTurnOnMemory(): void; allOff: boolean }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
@@ -1185,7 +1265,9 @@ function MemoriesSection({
   const bot = dot.name.trim() || t("Unnamed bot");
   return (
     <SettingsSection title={t("Explicit specialist memories")}>
-      <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
+      {!allOff && (
+        <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
+      )}
       <Text style={styles.muted}>{k("memoryWhat")}</Text>
       {conflict && (
         <MemoryConflict
@@ -1198,50 +1280,54 @@ function MemoriesSection({
           onDismiss={dismissConflict}
         />
       )}
-      <Text accessibilityRole="header" style={styles.text}>
-        {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
-      </Text>
-      {editing && (
-        <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
+      {(!!snapshot?.binding?.policy.memory || editing) && (
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.text}>
+            {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
+          </Text>
+          {editing && (
+            <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
+          )}
+          <Field label={t("Memory title")}>
+            <FormTextInput
+              key={`${draft.id}:title`}
+              accessibilityLabel={t("Memory title")}
+              initialValue={draft.title}
+              onChangeText={changeTitle}
+              maxLength={160}
+            />
+          </Field>
+          <Field label={t("Memory text")}>
+            <FormTextInput
+              key={`${draft.id}:text`}
+              accessibilityLabel={t("Memory text")}
+              initialValue={draft.text}
+              onChangeText={changeText}
+              maxLength={4000}
+              multiline
+              style={styles.editor}
+            />
+          </Field>
+          <View style={styles.row}>
+            <Button
+              disabled={
+                disabled ||
+                !draft.title.trim() ||
+                !draft.text.trim() ||
+                !snapshot?.binding?.policy.memory
+              }
+              onPress={save}
+            >
+              {editing ? k("memorySaveChanges") : k("memoryAdd")}
+            </Button>
+            {editing && (
+              <Button variant="ghost" disabled={disabled} onPress={newMemory}>
+                {k("memoryCancelEdit")}
+              </Button>
+            )}
+          </View>
+        </View>
       )}
-      <Field label={t("Memory title")}>
-        <FormTextInput
-          key={`${draft.id}:title`}
-          accessibilityLabel={t("Memory title")}
-          initialValue={draft.title}
-          onChangeText={changeTitle}
-          maxLength={160}
-        />
-      </Field>
-      <Field label={t("Memory text")}>
-        <FormTextInput
-          key={`${draft.id}:text`}
-          accessibilityLabel={t("Memory text")}
-          initialValue={draft.text}
-          onChangeText={changeText}
-          maxLength={4000}
-          multiline
-          style={styles.editor}
-        />
-      </Field>
-      <View style={styles.row}>
-        <Button
-          disabled={
-            disabled ||
-            !draft.title.trim() ||
-            !draft.text.trim() ||
-            !snapshot?.binding?.policy.memory
-          }
-          onPress={save}
-        >
-          {editing ? k("memorySaveChanges") : k("memoryAdd")}
-        </Button>
-        {editing && (
-          <Button variant="ghost" disabled={disabled} onPress={newMemory}>
-            {k("memoryCancelEdit")}
-          </Button>
-        )}
-      </View>
       <Text accessibilityRole="header" style={styles.text}>
         {k("memorySavedTitle", { count: memories.length })}
       </Text>
@@ -1558,21 +1644,27 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
         "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
       )}
     >
-      <SelectField
-        label={t("Proposal type")}
-        value={proposalKind}
-        selectedDisplay={proposalDisplay}
-        placeholder={t("Choose a proposal type")}
-        emptyText={t("No proposal types")}
-        options={proposalOptions}
-        onChange={changeKind}
-      />
-      <Button
-        disabled={disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible}
-        onPress={prepare}
-      >
-        {t("Prepare learning proposal")}
-      </Button>
+      {learning && enrolled && eligible && (
+        <View style={styles.section}>
+          <SelectField
+            label={t("Proposal type")}
+            value={proposalKind}
+            selectedDisplay={proposalDisplay}
+            placeholder={t("Choose a proposal type")}
+            emptyText={t("No proposal types")}
+            options={proposalOptions}
+            onChange={changeKind}
+          />
+          <Button
+            disabled={
+              disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible
+            }
+            onPress={prepare}
+          >
+            {t("Prepare learning proposal")}
+          </Button>
+        </View>
+      )}
       {(!enrolled || !eligible) && (
         <Text style={styles.muted}>
           {t(

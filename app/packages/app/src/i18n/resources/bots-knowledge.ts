@@ -5,6 +5,14 @@
  */
 export const botsKnowledgeResources = {
   en: {
+    accessOffTitle: "Access is off",
+    accessOffHint: "Turn on what this Bot may use in this conversation",
+    researchDedicatedTitle: "Research with a separate model",
+    researchDedicatedHint: "Runs a research model and a search service you have set up",
+    researchMoreTitle: "Add topic queries or source links",
+    placeMemories: "Memories & research",
+    placeLearning: "Skills & learning",
+    computerSaved: "Saved computer",
     researchSourcesNote:
       "Sources are reported by the agent. Treat them as reference data, not independently verified proof.",
     researchStartTitle: "Start a research task",
@@ -126,6 +134,14 @@ export const botsKnowledgeResources = {
       "Approving only accepts this draft. Applying it opens the skill reviewer. Rejecting saves nothing.",
   },
   ar: {
+    accessOffTitle: "الوصول متوقف",
+    accessOffHint: "فعّل ما يمكن لهذا الـ Bot استخدامه في هذه المحادثة",
+    researchDedicatedTitle: "بحث بنموذج منفصل",
+    researchDedicatedHint: "يشغّل نموذج بحث وخدمة بحث قمت بإعدادهما",
+    researchMoreTitle: "أضف استعلامات المواضيع أو روابط المصادر",
+    placeMemories: "الذكريات والأبحاث",
+    placeLearning: "المهارات والتعلّم",
+    computerSaved: "كمبيوتر محفوظ",
     researchSourcesNote:
       "المصادر يبلّغ عنها الوكيل. تعامل معها كبيانات مرجعية، لا كدليل تم التحقق منه بشكل مستقل.",
     researchStartTitle: "ابدأ مهمة بحث",
@@ -237,6 +253,15 @@ export const botsKnowledgeResources = {
       "الموافقة تقبل هذه المسودة فقط. يفتح تطبيقها مراجِع المهارات. الرفض لا يحفظ شيئًا.",
   },
   es: {
+    accessOffTitle: "El acceso está desactivado",
+    accessOffHint: "Activa lo que este Bot puede usar en esta conversación",
+    researchDedicatedTitle: "Investigar con un modelo aparte",
+    researchDedicatedHint:
+      "Usa un modelo de investigación y un servicio de búsqueda que hayas configurado",
+    researchMoreTitle: "Añadir consultas de temas o enlaces a fuentes",
+    placeMemories: "Recuerdos e investigación",
+    placeLearning: "Habilidades y aprendizaje",
+    computerSaved: "Ordenador guardado",
     researchSourcesNote:
       "Las fuentes las informa el agente. Trátalas como datos de referencia, no como prueba verificada de forma independiente.",
     researchStartTitle: "Iniciar una tarea de investigación",
@@ -359,6 +384,15 @@ export const botsKnowledgeResources = {
       "Aprobar solo acepta este borrador. Aplicarlo abre el revisor de habilidades. Rechazar no guarda nada.",
   },
   fr: {
+    accessOffTitle: "L’accès est désactivé",
+    accessOffHint: "Activez ce que ce Bot peut utiliser dans cette conversation",
+    researchDedicatedTitle: "Rechercher avec un modèle distinct",
+    researchDedicatedHint:
+      "Utilise un modèle de recherche et un service de recherche que vous avez configurés",
+    researchMoreTitle: "Ajouter des requêtes thématiques ou des liens sources",
+    placeMemories: "Souvenirs et recherches",
+    placeLearning: "Compétences et apprentissage",
+    computerSaved: "Ordinateur enregistré",
     researchSourcesNote:
       "Les sources sont rapportées par l'agent. Considérez-les comme des données de référence, non comme une preuve vérifiée indépendamment.",
     researchStartTitle: "Lancer une tâche de recherche",
@@ -481,6 +515,14 @@ export const botsKnowledgeResources = {
       "Approuver accepte seulement ce brouillon. L'appliquer ouvre le relecteur de compétences. Rejeter n'enregistre rien.",
   },
   ja: {
+    accessOffTitle: "アクセスはオフです",
+    accessOffHint: "この会話でこの Bot が使えるものをオンにしてください",
+    researchDedicatedTitle: "別のモデルで調査する",
+    researchDedicatedHint: "設定済みの調査モデルと検索サービスを使います",
+    researchMoreTitle: "トピックの検索語や情報源のリンクを追加",
+    placeMemories: "記憶と調査",
+    placeLearning: "スキルと学習",
+    computerSaved: "保存済みのコンピューター",
     researchSourcesNote:
       "ソースはエージェントが報告したものです。独立して検証された証拠ではなく、参考データとして扱ってください。",
     researchStartTitle: "リサーチタスクを開始",
@@ -600,6 +642,14 @@ export const botsKnowledgeResources = {
       "承認はこの下書きを受け入れるだけです。適用するとスキルのレビューが開きます。却下しても何も保存されません。",
   },
   ko: {
+    accessOffTitle: "액세스가 꺼져 있음",
+    accessOffHint: "이 대화에서 이 Bot이 사용할 수 있는 항목을 켜세요",
+    researchDedicatedTitle: "별도 모델로 조사",
+    researchDedicatedHint: "설정해 둔 조사 모델과 검색 서비스를 사용합니다",
+    researchMoreTitle: "주제 검색어 또는 출처 링크 추가",
+    placeMemories: "기억 및 조사",
+    placeLearning: "스킬 및 학습",
+    computerSaved: "저장된 컴퓨터",
     researchSourcesNote:
       "출처는 에이전트가 보고한 것입니다. 독립적으로 검증된 증거가 아니라 참고 자료로 다루세요.",
     researchStartTitle: "조사 작업 시작",
@@ -720,6 +770,14 @@ export const botsKnowledgeResources = {
       "승인은 이 초안을 수락하기만 합니다. 적용하면 스킬 검토가 열립니다. 거절하면 아무것도 저장되지 않습니다.",
   },
   "pt-BR": {
+    accessOffTitle: "O acesso está desativado",
+    accessOffHint: "Ative o que este Bot pode usar nesta conversa",
+    researchDedicatedTitle: "Pesquisar com um modelo separado",
+    researchDedicatedHint: "Usa um modelo de pesquisa e um serviço de busca que você configurou",
+    researchMoreTitle: "Adicionar consultas de tópicos ou links de fontes",
+    placeMemories: "Memórias e pesquisa",
+    placeLearning: "Habilidades e aprendizado",
+    computerSaved: "Computador salvo",
     researchSourcesNote:
       "As fontes são informadas pelo agente. Trate-as como dados de referência, não como prova verificada de forma independente.",
     researchStartTitle: "Iniciar uma tarefa de pesquisa",
@@ -842,6 +900,14 @@ export const botsKnowledgeResources = {
       "Aprovar apenas aceita este rascunho. Aplicá-lo abre o revisor de habilidades. Rejeitar não salva nada.",
   },
   ru: {
+    accessOffTitle: "Доступ выключен",
+    accessOffHint: "Включите то, что этот Bot может использовать в этой беседе",
+    researchDedicatedTitle: "Исследование отдельной моделью",
+    researchDedicatedHint: "Использует настроенные вами модель для исследований и службу поиска",
+    researchMoreTitle: "Добавить тематические запросы или ссылки на источники",
+    placeMemories: "Воспоминания и исследования",
+    placeLearning: "Навыки и обучение",
+    computerSaved: "Сохранённый компьютер",
     researchSourcesNote:
       "Источники сообщает агент. Считайте их справочными данными, а не независимо проверенным доказательством.",
     researchStartTitle: "Начать исследовательскую задачу",
@@ -963,6 +1029,14 @@ export const botsKnowledgeResources = {
       "Одобрение лишь принимает этот черновик. Применение открывает проверку навыка. Отклонение ничего не сохраняет.",
   },
   uk: {
+    accessOffTitle: "Доступ вимкнено",
+    accessOffHint: "Увімкніть те, що цей Bot може використовувати в цій розмові",
+    researchDedicatedTitle: "Дослідження окремою моделлю",
+    researchDedicatedHint: "Використовує налаштовані вами модель для досліджень і службу пошуку",
+    researchMoreTitle: "Додати тематичні запити або посилання на джерела",
+    placeMemories: "Спогади та дослідження",
+    placeLearning: "Навички та навчання",
+    computerSaved: "Збережений комп’ютер",
     researchSourcesNote:
       "Джерела повідомляє агент. Сприймайте їх як довідкові дані, а не як незалежно перевірений доказ.",
     researchStartTitle: "Почати дослідницьке завдання",
@@ -1085,6 +1159,14 @@ export const botsKnowledgeResources = {
       "Схвалення лише приймає цю чернетку. Застосування відкриває перевірку навички. Відхилення нічого не зберігає.",
   },
   "zh-CN": {
+    accessOffTitle: "访问已关闭",
+    accessOffHint: "开启此 Bot 在本对话中可以使用的内容",
+    researchDedicatedTitle: "用单独的模型做研究",
+    researchDedicatedHint: "使用你已设置的研究模型和搜索服务",
+    researchMoreTitle: "添加主题查询或来源链接",
+    placeMemories: "记忆与研究",
+    placeLearning: "技能与学习",
+    computerSaved: "已保存的电脑",
     researchSourcesNote: "来源由代理报告。请将其视为参考数据，而不是经过独立验证的证据。",
     researchStartTitle: "开始研究任务",
     researchStartHint:

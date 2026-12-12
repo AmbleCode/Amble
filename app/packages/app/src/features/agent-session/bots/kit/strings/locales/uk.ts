@@ -388,7 +388,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Переглянути, чого навчився цей бот",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Бот опановує навичку, пропонуючи її, а ви вирішуєте, прийняти чи відхилити. Пропозиції розглядаються разом із тим, чого навчився бот.",
-  "{{name}}'s memories and research": "Пам’ять і дослідження: {{name}}",
   Spaces: "Простори",
   "Close Spaces": "Закрити Простори",
   Space: "Простір",

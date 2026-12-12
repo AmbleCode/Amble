@@ -355,11 +355,13 @@ function useOverlay(
   const bot = overlay ? data.dots.find((dot) => dot.id === overlay.botId) : undefined;
   let body: ReactNode = null;
   let heading: string | null = null;
+  // Memories and research opens as a modal over the place, which stays as it was.
+  let modal: ReactNode = null;
   if (bot && overlay?.kind === "tools") {
     body = <ToolReview data={data} bot={bot} close={end} notify={props.notify} />;
     heading = t("{{name}}'s tools", { name: bot.name });
   } else if (bot && overlay?.kind === "knowledge") {
-    body = (
+    modal = (
       <KnowledgePlace
         data={data}
         bot={bot}
@@ -369,9 +371,8 @@ function useOverlay(
         startChat={props.startChat}
       />
     );
-    heading = t("{{name}}'s memories and research", { name: bot.name });
   }
-  return { body, heading, openTools, openLearning, openMemories };
+  return { body, heading, modal, openTools, openLearning, openMemories };
 }
 
 /** What sits under the place's body: the footer of the view being shown. */
@@ -460,6 +461,7 @@ export function UpkeepPlace({
         </Text>
       </View>
       <View style={styles.fill}>
+        {overlay.modal}
         {overlay.body ?? (
           <SharedBody
             top={top}
