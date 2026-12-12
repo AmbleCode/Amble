@@ -80,7 +80,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/acp-provider-catalog.spec.ts`
 - `packages/app/e2e/browser/add-changed-file-to-chat.spec.ts`
 - `packages/app/e2e/browser/add-project-flow.spec.ts`
-- `packages/app/e2e/browser/agent-consecutive-turns.spec.ts`
 - `packages/app/e2e/browser/agent-message-submission.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-picker.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-settings.spec.ts`

@@ -25,6 +25,10 @@ import {
   expectCodexReportedWindows,
   refreshLoginUsage,
   hoverUsageWindow,
+  passUsageRateLimitWait,
+  passUsageRefreshFloor,
+  usageClockAheadMs,
+  usageClockFile,
 } from "../support/helpers/usage-login";
 import {
   claudeAndCodexReports,
@@ -54,6 +58,7 @@ import {
 
 const emptyHome = path.join(tmpdir(), `paseo-usage-empty-${randomUUID()}`);
 test.use({
+  e2eUsageClockFile: usageClockFile,
   e2eDaemonEnvironment: {
     HOME: emptyHome,
     USERPROFILE: emptyHome,
@@ -871,6 +876,7 @@ for (const compact of [false, true]) {
       await expectLoginUsageFreshness(page, "Updated 1h ago", compact);
 
       await fixture.setReport({ status: "error", error: "Rate limited" });
+      await passUsageRefreshFloor();
       await refreshLoginUsage(page);
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
       await expectLoginUsageFreshness(page, "Last updated 1h ago", compact);
@@ -892,6 +898,7 @@ for (const compact of [false, true]) {
         status: "unavailable",
         problem: { kind: "no_quota", detail: "No active quota" },
       });
+      await passUsageRateLimitWait();
       await refreshLoginUsage(page);
       await expectRetainedLoginUsage(page, "Claude: No active quota");
       await expectLoginUsageFreshness(page, "Last updated 1h ago", compact);
@@ -902,7 +909,7 @@ for (const compact of [false, true]) {
         status: "available",
         windows: [{ id: "weekly", label: "Weekly", usedPct: 43 }],
       });
-      await page.clock.setFixedTime(new Date(Date.now() + 150_000));
+      await page.clock.setFixedTime(new Date(Date.now() + usageClockAheadMs() + 150_000));
       await refreshLoginUsage(page);
       await expectLoginUsageOnly(page, "43% used");
       await expectPinnedUsage(page, ["43% Weekly"]);
@@ -1016,6 +1023,7 @@ test("Refresh all keeps quota visible after a timeout and shows only reset detai
     await expectUsageRefreshError(page).toBeVisible();
 
     await login.setReport(usageReading(reading, 10));
+    await passUsageRefreshFloor();
     transport.releaseHeldClientRequest();
     await refreshAllUsage(page);
     await expectQuota(page, "10% used", null);
@@ -1035,6 +1043,7 @@ test("a card refresh timeout is visible alongside a newer quota forecast", async
 
     await delayCardRefreshResponse(page, transport);
     await login.setReport(usageReading(reading, 45));
+    await passUsageRefreshFloor();
     await refreshAllUsage(page);
     await expectQuota(page, "45% used", exhaustionClock);
 

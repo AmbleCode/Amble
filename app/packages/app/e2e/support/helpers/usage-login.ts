@@ -11,6 +11,33 @@ import { pluginRequirements } from "./plugin-fixture";
 /** A real store-backed plugin on the worker's isolated daemon. */
 type LoginReports = Array<{ harness: string; report: UsageReport }>;
 
+/** Set `e2eUsageClockFile` to this in a spec that calls `advanceDaemonUsageClock`. */
+export const usageClockFile = path.join(tmpdir(), `amble-e2e-usage-clock-${process.pid}`);
+
+// The daemon answers a refresh from a good report for a minute, and leaves a rate-limited
+// account alone for five. Past both without sleeping.
+const PAST_REFRESH_FLOOR_MS = 61_000;
+const PAST_RATE_LIMIT_WAIT_MS = 301_000;
+let daemonClockAheadMs = 0;
+
+async function setDaemonUsageClock(aheadMs: number) {
+  daemonClockAheadMs = aheadMs;
+  await writeFile(usageClockFile, String(aheadMs));
+}
+
+export async function passUsageRefreshFloor() {
+  await setDaemonUsageClock(daemonClockAheadMs + PAST_REFRESH_FLOOR_MS);
+}
+
+export async function passUsageRateLimitWait() {
+  await setDaemonUsageClock(daemonClockAheadMs + PAST_RATE_LIMIT_WAIT_MS);
+}
+
+/** How far ahead of the real time the daemon stamps a usage report fetched now. */
+export function usageClockAheadMs() {
+  return daemonClockAheadMs;
+}
+
 export async function installLoginUsage(initialReport: UsageReport | LoginReports) {
   const directory = await mkdtemp(path.join(tmpdir(), "usage-login-journey-"));
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
@@ -20,6 +47,8 @@ export async function installLoginUsage(initialReport: UsageReport | LoginReport
     writeFile(store, JSON.stringify(report));
   const cleanup = async () => {
     try {
+      // Removing the plugin drops its cached reports, so the next test starts on real time.
+      await setDaemonUsageClock(0);
       await client.removePlugin("login-journey");
       await client.patchDaemonConfig({ pluginsEnabled: previous.config.pluginsEnabled ?? false });
     } finally {

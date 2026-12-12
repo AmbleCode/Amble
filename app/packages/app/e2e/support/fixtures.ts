@@ -58,6 +58,7 @@ const daemonTest = metroTest.extend<
     e2eInjectPaseoTools: boolean;
     e2eGenuineEnrollment: boolean;
     e2eAgentMcpRoot: string | undefined;
+    e2eUsageClockFile: string | undefined;
     e2eWorker: E2EWorker;
     e2eWorkerClient: SeedDaemonClient;
   }
@@ -68,6 +69,7 @@ const daemonTest = metroTest.extend<
   e2eDaemonConfig: [undefined, { scope: "worker", option: true }],
   e2eDaemonEnvironment: [{}, { scope: "worker", option: true }],
   e2eAgentMcpRoot: [undefined, { scope: "worker", option: true }],
+  e2eUsageClockFile: [undefined, { scope: "worker", option: true }],
   e2eWorker: [
     async (
       {
@@ -77,6 +79,7 @@ const daemonTest = metroTest.extend<
         e2eInjectPaseoTools,
         e2eGenuineEnrollment,
         e2eAgentMcpRoot,
+        e2eUsageClockFile,
       },
       provide,
       workerInfo,
@@ -88,6 +91,7 @@ const daemonTest = metroTest.extend<
         injectPaseoTools: e2eInjectPaseoTools,
         genuineEnrollment: e2eGenuineEnrollment,
         agentMcpRoot: e2eAgentMcpRoot,
+        usageClockFile: e2eUsageClockFile,
       });
       try {
         await provide(worker);

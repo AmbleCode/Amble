@@ -60,10 +60,12 @@ export interface IsolatedHostDaemonOptions {
   preserveHome?: boolean;
   publishedVersion?: string;
   /**
-   * Runs the daemon from `agent-mcp-daemon.mts` with this root for agent MCP capabilities, so a
+   * Runs the daemon from `test-daemon.mts` with this root for agent MCP capabilities, so a
    * spec can call the MCP endpoint as an agent. Without a supervisor: no restart from inside it.
    */
   agentMcpRoot?: string;
+  /** Also `test-daemon.mts`: the usage cache's clock runs ahead by what this file holds. */
+  usageClockFile?: string;
 }
 
 async function getAvailablePort(): Promise<number> {
@@ -237,10 +239,11 @@ export async function startIsolatedHostDaemon(
   const serverDir = publishedPackageRoot
     ? path.join(publishedPackageRoot, "node_modules", "@getpaseo", "server")
     : path.resolve(__dirname, "../../../../server");
+  const testDaemon = Boolean(options.agentMcpRoot || options.usageClockFile);
   let child: ChildProcess | null = null;
   const stopDaemon = async (): Promise<void> => {
     // Without a supervisor there is no pid lock for the CLI to read.
-    if (options.agentMcpRoot) return killProcessTree(child);
+    if (testDaemon) return killProcessTree(child);
     // The CLI owns graceful shutdown, forced cleanup and detached terminal
     // reaping. Keep its ESM graph out of Playwright's transforming loader.
     await execFileAsync(
@@ -280,6 +283,7 @@ export async function startIsolatedHostDaemon(
           PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
           PASEO_NODE_ENV: "development",
           ...(options.agentMcpRoot ? { E2E_AGENT_MCP_ROOT: options.agentMcpRoot } : {}),
+          ...(options.usageClockFile ? { E2E_USAGE_CLOCK_FILE: options.usageClockFile } : {}),
         }),
         NODE_ENV: "development",
         // The built supervisor runs emitted JavaScript, so it must resolve the workspace
@@ -300,8 +304,8 @@ export async function startIsolatedHostDaemon(
             localSupervisorArguments(workerMode),
             spawnOptions,
           );
-    const spawned = options.agentMcpRoot
-      ? spawnTsx(path.resolve(__dirname, "agent-mcp-daemon.mts"), [], spawnOptions)
+    const spawned = testDaemon
+      ? spawnTsx(path.resolve(__dirname, "test-daemon.mts"), [], spawnOptions)
       : spawnSupervisor();
 
     child = spawned;
