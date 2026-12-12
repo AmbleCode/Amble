@@ -2,7 +2,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * Wide windows keep Settings, Help, search, history and import in the account menu of the Quick
- * Access Bar. Compact windows keep them in the sidebar itself, so these helpers cover both.
+ * Access Bar. Compact windows keep them in the sidebar itself, the narrowest behind the footer's
+ * caret, so these helpers cover all three.
  */
 
 function visibleTestId(page: Page, testId: string): Locator {
@@ -29,12 +30,16 @@ export async function chooseFromAccountMenu(page: Page, testId: string): Promise
 async function clickSidebarDestination(page: Page, testId: string): Promise<void> {
   const direct = visibleTestId(page, testId);
   const accountMenu = visibleTestId(page, "sidebar-account-menu");
-  await expect(direct.or(accountMenu).first()).toBeVisible({ timeout: 30_000 });
+  const footerOverflow = visibleTestId(page, "sidebar-footer-overflow");
+  await expect(direct.or(accountMenu).or(footerOverflow).first()).toBeVisible({ timeout: 30_000 });
   if (await direct.isVisible()) {
     await direct.click();
-    return;
+  } else if (await accountMenu.isVisible()) {
+    await chooseFromAccountMenu(page, testId);
+  } else {
+    await footerOverflow.click();
+    await direct.click();
   }
-  await chooseFromAccountMenu(page, testId);
 }
 
 export async function openSidebarSettings(page: Page): Promise<void> {
