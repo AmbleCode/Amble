@@ -1130,13 +1130,6 @@ export const jaLocalePorted = {
     updateHost: "安全に割り当てるには、このコンピューターのAmbleを更新してください。",
   },
   contextControls: {
-    compact: "今すぐ圧縮",
-    readOnly: "このワークスペースへの書き込み権限が必要です。",
-    offline: "コンテキスト操作にはこのコンピューターへの接続が必要です。",
-    inactive: "ワークスペース内の有効な会話を開いてください。",
-    busy: "現在のターンと権限の判断が終わるまでお待ちください。",
-    compactUnavailable: "このセッションはネイティブの圧縮コマンドを報告していません。",
-    failed: "圧縮に失敗しました。履歴と下書きは保持されています。(CONTEXT_CONTROL_FAILED)",
     restoreStopped:
       "復元を停止しました。下の版は以前の確認時のものです。現在のファイルは変わっている可能性があります。両方を保持し、現在のファイルを調べてから戻って再確認してください。(REWIND_REVIEW_REQUIRED)",
     coverage: "何が保護されますか？",

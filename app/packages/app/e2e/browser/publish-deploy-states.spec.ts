@@ -222,7 +222,7 @@ test.describe("Publish settled states (real theme)", () => {
     await expect(page.getByText("Project configuration", { exact: true })).toBeVisible();
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
     await expect(page.getByText("Provider account", { exact: true })).toBeVisible();
-    await expect(page.getByText("Project link", { exact: true })).toBeVisible();
+    await expect(page.getByText("Destination project", { exact: true })).toBeVisible();
     await expect(page.getByText("The project is ready to deploy.")).toBeVisible();
 
     const run = page.getByTestId("store-publish-web-run");
@@ -270,6 +270,8 @@ test.describe("Publish settled states (real theme)", () => {
   }) => {
     test.setTimeout(180_000);
     const workspace = await withWorkspace({ prefix: "publish-tools-" });
+    // An upload shows its settings only once the project has what the upload needs.
+    seedAndroidReview(workspace.repoPath);
     await workspace.navigateTo();
     await openPublish(page);
 

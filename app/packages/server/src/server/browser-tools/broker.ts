@@ -23,6 +23,8 @@ export interface BrowserHostClient {
   hostKind: string;
   label?: string;
   instanceId?: string;
+  /** The Amble client (one person's device) that registered this window. */
+  ownerKey?: string;
   supportedCommands: readonly BrowserAutomationCommandName[];
   sendBrowserAutomationRequest(request: BrowserAutomationExecuteRequest): void | Promise<void>;
 }
@@ -98,6 +100,8 @@ export interface BrowserToolsBrokerOptions {
   /** Host kind chosen for new tabs when several hosts are registered (cloud computers prefer
    * their own headless browser over a connected client's browser). */
   preferredHostKind?: string | undefined;
+  /** The agent that started this one, so a subagent opens tabs where its person is. */
+  resolveParentAgentId?: (agentId: string) => string | null | undefined;
   /**
    * Called when the set of commands the registered browser hosts can serve changes, including the
    * first host registering and the last one leaving. What the daemon advertises follows that set: the
@@ -125,6 +129,8 @@ const DEFAULT_BROWSER_TOOLS_TIMEOUT_MS = 15_000;
 export const DEFAULT_MAX_TABS_PER_WORKSPACE = 8;
 /** Tabs whose host left, remembered so the agent is told why rather than "not found". */
 const MAX_STRANDED_TABS = 512;
+/** Agents whose latest sender is remembered. */
+const MAX_REQUESTERS = 1024;
 
 function isWorkflowCommand(command: BrowserAutomationCommandName): boolean {
   return (
@@ -139,6 +145,9 @@ export class BrowserToolsBroker {
   private readonly createRequestId: () => string;
   private readonly resolveWorkflowAccess: BrowserToolsBrokerOptions["resolveWorkflowAccess"];
   private readonly preferredHostKind: string | undefined;
+  private readonly resolveParentAgentId: BrowserToolsBrokerOptions["resolveParentAgentId"];
+  /** agentId -> the client its latest person message came from. Bounded; oldest dropped. */
+  private readonly requesterByAgentId = new Map<string, string>();
   private readonly onAvailabilityChanged: ((available: boolean) => void) | undefined;
   private readonly clients = new Map<string, RegisteredBrowserHost>();
   private readonly pending = new Map<string, PendingBrowserToolsRequest>();
@@ -164,6 +173,7 @@ export class BrowserToolsBroker {
     this.createRequestId = options.createRequestId ?? (() => `browser_${randomUUID()}`);
     this.resolveWorkflowAccess = options.resolveWorkflowAccess;
     this.preferredHostKind = options.preferredHostKind;
+    this.resolveParentAgentId = options.resolveParentAgentId;
     this.onAvailabilityChanged = options.onAvailabilityChanged;
     this.maxTabsPerWorkspace = options.maxTabsPerWorkspace ?? 0;
     this.authorizeAgentTool = options.authorizeAgentTool;
@@ -283,6 +293,45 @@ export class BrowserToolsBroker {
     return this.clients.size;
   }
 
+  /** Records which client a person's message to this agent came from. */
+  public noteRequester(agentId: string, ownerKey: string): void {
+    this.requesterByAgentId.delete(agentId);
+    this.requesterByAgentId.set(agentId, ownerKey);
+    if (this.requesterByAgentId.size <= MAX_REQUESTERS) return;
+    const oldest = this.requesterByAgentId.keys().next().value;
+    if (oldest !== undefined) this.requesterByAgentId.delete(oldest);
+  }
+
+  /**
+   * The browser host on the computer the person asking this agent is using, when that computer can
+   * open tabs. A subagent follows the nearest parent a person has written to.
+   */
+  public requesterHostId(agentId: string | undefined): string | undefined {
+    const ownerKey = this.requesterOf(agentId);
+    if (ownerKey === undefined) return undefined;
+    return this.eligibleTabHosts()
+      .filter((host) => host.client.ownerKey === ownerKey)
+      .sort((left, right) => right.registeredAt - left.registeredAt)[0]?.target.browserHostId;
+  }
+
+  private requesterOf(agentId: string | undefined): string | undefined {
+    const visited = new Set<string>();
+    let current = agentId;
+    while (current && !visited.has(current)) {
+      const ownerKey = this.requesterByAgentId.get(current);
+      if (ownerKey !== undefined) return ownerKey;
+      visited.add(current);
+      current = this.resolveParentAgentId?.(current) ?? undefined;
+    }
+    return undefined;
+  }
+
+  private eligibleTabHosts(): RegisteredBrowserHost[] {
+    return Array.from(this.clients.values()).filter(
+      (host) => host.target.canOpenTabs && !isViewOnlyHost(host),
+    );
+  }
+
   public listBrowserHosts(): BrowserHostTarget[] {
     return Array.from(this.clients.values(), ({ target }) => target);
   }
@@ -384,7 +433,7 @@ export class BrowserToolsBroker {
       });
     }
 
-    const host = this.selectHostForCommand(request.data.command, requestId, input.browserHostId);
+    const host = this.selectHostForCommand(request.data.command, requestId, input);
     if (!host.ok) {
       return host.payload;
     }
@@ -813,9 +862,13 @@ export class BrowserToolsBroker {
   private selectHostForCommand(
     command: BrowserAutomationCommand,
     requestId: string,
-    browserHostId: string | undefined,
+    input: BrowserToolsExecuteInput,
   ): HostSelection {
-    if (command.command === "new_tab") return this.selectHostForNewTab(requestId, browserHostId);
+    if (command.command === "new_tab") {
+      // Only an agent's own tool call follows the person; Amble's own features choose their host.
+      const asked = input.source === "agent-tool" ? this.requesterHostId(input.agentId) : undefined;
+      return this.selectHostForNewTab(requestId, input.browserHostId ?? asked);
+    }
     const browserId = "browserId" in command.args ? command.args.browserId : undefined;
     if (browserId === undefined) {
       return { ok: false, payload: this.noBrowserHostFailure(requestId) };
@@ -840,9 +893,7 @@ export class BrowserToolsBroker {
 
     if (this.clients.size === 0)
       return { ok: false, payload: this.noBrowserHostFailure(requestId) };
-    const eligible = Array.from(this.clients.values()).filter(
-      (host) => host.target.canOpenTabs && !isViewOnlyHost(host),
-    );
+    const eligible = this.eligibleTabHosts();
     const preferred = eligible.filter((host) => host.client.hostKind === this.preferredHostKind);
     if (preferred.length > 0) {
       return {

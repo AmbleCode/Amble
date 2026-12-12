@@ -3,8 +3,8 @@
 Runtime diagnostics are shown in Project context → Inspect, together with the existing
 bounded metadata-only project discovery. The context-meter details no longer have an
 Inspect Context button (removed 2026-11-25); they show the token count beside the
-percentage used and the Compact now action directly (fork removed from the meter
-2026-11-27; it stays in the chat's message and turn actions). The panel consumes the
+percentage used and no actions (Compact now was removed 2026-12-12; fork stays in
+the chat's message and turn actions). The panel consumes the
 selected agent's authorized runtime snapshot. No provider starts for inspection.
 
 `inspectContext` binds the native report to the current provider/session through
@@ -29,13 +29,6 @@ compaction. Project-memory's integrated themed browser suite covers the reachabl
 Inspect tab and honest loading/discovery labels. Browser fixtures are source/UI
 evidence, not installed-provider or physical-device acceptance.
 
-Historical (October 29, before the button was removed): context-meter > **Inspect Context** revealed both
-the former Manage context actions and runtime diagnostics in one disclosure.
-Provider identity, compact/fork actions, unavailable reasons and checkpoint
-coverage remain in context-controls; diagnostics remain in this feature. Usage
-cards and Project context > Inspect retain their existing entry points. The
-context-controls browser suite exercises this shared composition at 320/1280 in
-light/dark, action-free inspection and chat-switch reset. Its controller unit
-suite retains permission denials and pending operations across disclosure toggles.
-The November 27 change keeps only Compact now in the meter; the fork and handoff
-copy, checkpoint coverage and provider heading are gone from that panel.
+The context meter's details hold no actions. Compaction is the provider's own `/compact`
+command, typed in the composer. Usage cards and Project context > Inspect keep their entry
+points.

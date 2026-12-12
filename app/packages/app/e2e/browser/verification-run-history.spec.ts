@@ -83,7 +83,11 @@ async function openReview(page: Page) {
   await expect(section).toBeVisible();
   if (!(await history(page).isVisible())) await section.click();
   await expect(history(page)).toBeVisible();
-  await expect(page.getByTestId("review-test-evidence")).toBeVisible();
+  // The test evidence is in its own Tests section, which opens the same way.
+  const evidence = page.getByTestId("review-test-evidence");
+  if (!(await evidence.isVisible()))
+    await page.getByTestId("review-section-tests-toggle").filter({ visible: true }).click();
+  await expect(evidence).toBeVisible();
   await expect(history(page)).toContainText("Saved on this device.");
 }
 

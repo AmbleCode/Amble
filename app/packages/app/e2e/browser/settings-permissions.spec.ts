@@ -55,7 +55,8 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId("host-page-identity")).toBeVisible();
     await expect(page.getByTestId("host-permissions-open")).toHaveCount(0);
     await expect(page.getByTestId("autoContextHandoff-switch")).toHaveCount(0);
-    await expect(page.getByTestId("host-permissions-page")).toBeVisible();
+    // The computer's own switches are on this page; the sharing permissions are in Tools & prompts.
+    await expect(page.getByTestId("host-options-settings")).toBeVisible();
     for (const capability of [
       "desktop",
       "desktopControl",
@@ -99,23 +100,21 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId("remote-models-section")).toBeVisible();
     await expect(page.getByTestId("host-permissions-open")).toBeVisible();
     await page.getByTestId("host-permissions-open").click();
-    if (width > 600) await expectSettingsHeader(page, "Permissions");
-    await expect(page.getByTestId("host-permissions-page")).toBeVisible();
+    if (width > 600) await expectSettingsHeader(page, "Tools & prompts");
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
 
     await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
     await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
-    await expect(page.getByTestId("host-permissions-page")).toHaveCount(0);
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     if (width > 600) {
-      await expectSettingsHeader(page, "Paired Devices");
+      await expectSettingsHeader(page, "Devices");
       await expect(
         page
           .getByTestId("settings-sidebar")
-          .getByRole("button", { name: "Permissions", exact: true }),
+          .getByRole("button", { name: "Tools & prompts", exact: true }),
       ).toBeVisible();
       await expect(
-        page
-          .getByTestId("settings-sidebar")
-          .getByRole("button", { name: "Paired Devices", exact: true }),
+        page.getByTestId("settings-sidebar").getByRole("button", { name: "Devices", exact: true }),
       ).toBeVisible();
     }
     await expect(page.getByTestId("remote-paired-device-access")).toBeVisible();

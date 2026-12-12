@@ -63,7 +63,7 @@ test("opens troubleshooting and support destinations", async ({ page }) => {
     await expect(page.getByText("Help", { exact: true })).toBeVisible();
     await expect(page.getByText("Report an issue", { exact: true })).toBeVisible();
     await expect(page.getByText("What's new", { exact: true })).toBeVisible();
-    await expect(page.getByTestId("sidebar-help-version")).toHaveCount(0);
+    await expect(page.getByTestId("sidebar-help-version")).toBeVisible();
 
     await page.getByTestId("sidebar-help-diagnostics").click();
     await expectDiagnosticReport(page);
@@ -245,7 +245,7 @@ test.describe("compact sidebar help", () => {
 
     await openCompactHelpMenu(page);
     await expect(page.getByTestId("sidebar-help-shortcuts")).toHaveCount(0);
-    await expect(page.getByTestId("sidebar-help-version")).toHaveCount(0);
+    await expect(page.getByTestId("sidebar-help-version")).toBeVisible();
     await page.getByTestId("sidebar-help-diagnostics").click();
     await expectDiagnosticReport(page);
   });
