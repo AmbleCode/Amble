@@ -206,6 +206,8 @@ export function createTimelineReplica(input: {
 }
 
 export interface TimelinePageResult {
+  /** The host answered with its saved snapshot; the current history is still owed. */
+  cached?: boolean;
   hasNewer: boolean;
   endCursor: { epoch: string; seq: number } | null;
 }
@@ -219,7 +221,7 @@ export function consumeForcedTimelineTailReplacement(
   payload: TimelineResponsePayload,
   replacements: Set<string>,
 ): TimelineResponsePayload {
-  if (payload.direction !== "tail") return payload;
+  if (payload.cached || payload.direction !== "tail") return payload;
   if (!replacements.delete(payload.agentId)) return payload;
   return { ...payload, reset: true };
 }
@@ -336,6 +338,7 @@ function applyAuthoritativeTimelineResponse(input: {
   const initKey = getInitKey(serverId, agentId);
   const session = useSessionStore.getState().sessions[serverId];
   const timeline = selectAgentTimelineState(session, agentId);
+  if (payload.cached && timeline.status === "synced") return false;
   const activeInitDeferred = getInitDeferred(initKey);
   const currentCursor =
     timeline.status === "synced" ? (timeline.range ?? undefined) : input.cachedCursor;
@@ -356,10 +359,13 @@ function applyAuthoritativeTimelineResponse(input: {
     return false;
   }
 
+  if (payload.cached && result.commit === "discard") return false;
+
   const synchronized = isTimelineResumeSnapshotAuthoritative({
     direction: payload.direction,
     hasNewer: payload.hasNewer,
     error: payload.error,
+    cached: payload.cached,
   });
   const settledResult = settleRecoveredTurn({ session, payload, result, synchronized });
   commitProcessedTimeline({
@@ -663,7 +669,8 @@ export function createViewedTimelineOwner(input: {
         cachedCursor: input.replica.readRange(payload.agentId),
         recoverGap: (agentId, cursor) => sync.recoverGap(agentId, cursor),
       });
-      if (accepted) input.replica.timelineUpdated(payload.agentId);
+      // The device keeps only history it can resume from, which a snapshot is not.
+      if (accepted && !payload.cached) input.replica.timelineUpdated(payload.agentId);
       return "applied";
     },
     applyStreamEvent(agentId, event) {
@@ -943,6 +950,14 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
     try {
       const page = await ports.fetchPage(agentId, request.page);
       if (!ownsCatchUp(agentId, generation)) return;
+      if (page.cached) {
+        if (request.page.direction !== "tail" || !request.page.preferCached) {
+          throw new Error(`Timeline page for ${agentId} is a snapshot nobody asked for`);
+        }
+        const current = { ...request, page: { ...request.page, preferCached: false } };
+        await fetchUntilCurrent(agentId, generation, current, false);
+        return;
+      }
       if (page.hasNewer && page.endCursor) {
         if (request.page.direction === "after" && fallbackToLatestTailOnOverflow) {
           await ports.fetchLatestTail(agentId);
