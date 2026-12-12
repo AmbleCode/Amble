@@ -3652,9 +3652,6 @@ export class VoiceAssistantWebSocketServer {
         ...this.olderRelayDeviceFeatures(session),
         usageSetting: true,
         usageSources: true,
-        // COMPAT(usageAgentScope): added in Amble 0.2.5. agentId on usage.list_reports is
-        // resolved here, including usage only the live session can report.
-        usageAgentScope: true,
         // COMPAT(daemonToolsConfig): added in v0.18.2, remove gate after 2027-06-01.
         daemonToolsConfig: true,
         providerInstallation: true,
