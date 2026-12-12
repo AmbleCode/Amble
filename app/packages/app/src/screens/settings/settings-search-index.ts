@@ -63,6 +63,7 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   ],
   appearance: [
     "settings.appearance.theme.title",
+    "settings.appearance.composerIndicator.title",
     "settings.general.showThinking.label",
     "settings.appearance.detailLevel.title",
     "settings.appearance.layout.contentWidth",
