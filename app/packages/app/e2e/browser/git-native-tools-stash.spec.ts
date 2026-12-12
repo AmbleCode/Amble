@@ -12,6 +12,7 @@ import {
 import { test, expect } from "../support/fixtures";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
 import { createReplayResponseWaiter } from "./git-native-tools-replay-waiter";
@@ -288,6 +289,14 @@ function expectStashDiff(
   expect(actual!.text).toContain("-Base index");
 }
 
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("Native stash immutable review and one guarded recovery preserve repository bytes and source object", async ({
   page,
 }) => {
@@ -367,6 +376,7 @@ test("Native stash immutable review and one guarded recovery preserve repository
     expect(before.lostUntrackedAbsent).toBe(true);
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await page.keyboard.press("Control+Shift+H");
     const panel = await tools(page, true);
     await panel.getByTestId("git-tools-summary").fill("Retain draft through stash recovery");
@@ -536,6 +546,7 @@ test("Native listed stash source retires after actual project removal without a 
     expect(before.lostUntrackedAbsent).toBe(true);
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     const repositoryLauncher = page.getByTestId("workspace-new-tab-repository");
     await expect(repositoryLauncher).toBeVisible();
     await expect(repositoryLauncher).toBeEnabled();

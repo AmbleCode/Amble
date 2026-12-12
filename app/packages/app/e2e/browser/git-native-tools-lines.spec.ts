@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 test.use({ actionTimeout: 10_000 });
 
@@ -47,6 +48,14 @@ async function selectPair(tools: Locator, line: number) {
   return [await selectHostLine(tools, "Deleted", line), await selectHostLine(tools, "Added", line)];
 }
 
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("Native host line actions preserve other index work and review working discard", async ({
   page,
 }) => {
@@ -82,6 +91,7 @@ test("Native host line actions preserve other index work and review working disc
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     const tools = await openTools(page);
     await expect(tools.getByTestId(`git-tools-file-working-${filename}`)).toBeVisible();
     await tools.getByTestId("git-tools-summary").fill("Preserve this staged commit draft");

@@ -4,6 +4,7 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
 function panel(page: Page) {
@@ -24,6 +25,14 @@ async function selectSection(page: Page, section: "gitTools" | "history") {
   await destination.or(picker).first().click();
   await destination.click();
 }
+
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
 
 test("Native Git commits only selected files and preserves drafts across History and compact navigation", async ({
   page,
@@ -52,6 +61,7 @@ test("Native Git commits only selected files and preserves drafts across History
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await selectSection(page, "gitTools");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();

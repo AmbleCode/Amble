@@ -5,6 +5,7 @@ import type { Locator, Page, WebSocket as BrowserSocket } from "@playwright/test
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import {
@@ -344,6 +345,14 @@ async function chooseStep(page: Page, row: Locator, kind: "Reword" | "Edit") {
   await page.getByText(kind, { exact: true }).filter({ visible: true }).click();
 }
 
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("Native guided replay reviews exact host plan, resolves a version without staging, and retains recovery", async ({
   page,
 }) => {
@@ -398,6 +407,7 @@ test("Native guided replay reviews exact host plan, resolves a version without s
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     const tools = await toolsPanel(page, true);
     await tools.getByTestId("git-tools-summary").fill("Keep this manual draft through replay");
     await tools.getByTestId("git-tools-view-tab-branches").click();

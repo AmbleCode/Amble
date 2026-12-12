@@ -6,6 +6,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 test.use({ actionTimeout: 10_000 });
@@ -42,6 +43,14 @@ async function fileMenu(scope: Locator, pathname: string, action: string) {
   await scope.getByRole("button", { name: `More \u00b7 ${pathname}`, exact: true }).click();
   await scope.page().getByText(action, { exact: true }).filter({ visible: true }).click();
 }
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("Native read workflows preserve repository bytes and selected historical work", async ({
   page,
 }) => {
@@ -155,6 +164,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await section(page, "gitTools");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
