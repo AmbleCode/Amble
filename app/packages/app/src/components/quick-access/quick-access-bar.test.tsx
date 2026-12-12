@@ -1,0 +1,78 @@
+/** @vitest-environment jsdom */
+import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { expect, test, vi } from "vitest";
+import type { SidebarNavItem } from "@/sidebar-nav/model";
+import { QuickAccessBar } from "./quick-access-bar";
+
+const state = vi.hoisted(() => ({ items: [] as unknown[] }));
+
+vi.mock("react-native", () => ({
+  View: ({ children, testID }: { children?: ReactNode; testID?: string }) => (
+    <div data-testid={testID}>{children}</div>
+  ),
+}));
+vi.mock("react-native-unistyles", () => ({
+  StyleSheet: { create: (styles: unknown) => (typeof styles === "function" ? {} : styles) },
+}));
+vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("expo-router", () => ({ router: { push: vi.fn() }, usePathname: () => "/" }));
+vi.mock("lucide-react-native", () => ({ CircleGauge: () => null, House: () => null }));
+vi.mock("@/components/desktop/titlebar-drag-region", () => ({ TitlebarDragRegion: () => null }));
+vi.mock("@/components/sidebar/sidebar-header-row", async () => {
+  const React = await import("react");
+  return {
+    SidebarRailContext: React.createContext(false),
+    SidebarHeaderRow: ({ testID }: { testID?: string }) => <div data-testid={testID} />,
+  };
+});
+vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
+  useSidebarNavActions: () => ({}),
+}));
+vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
+  useSharedAppsNavState: () => ({ available: false, count: 0 }),
+}));
+vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
+  useVisibleSidebarNavItems: () => state.items,
+}));
+vi.mock("@/plugins/sidebar-items", () => ({
+  PluginSidebarItem: ({ group }: { group: { pluginId: string; contributionId: string } }) => (
+    <div data-testid={`plugin-sidebar-${group.pluginId}-${group.contributionId}`} />
+  ),
+}));
+vi.mock("@/stores/panel-store", () => ({
+  usePanelStore: (select: (s: { showMobileAgent: () => void }) => unknown) =>
+    select({ showMobileAgent: () => {} }),
+}));
+vi.mock("@/usage/sidebar-item", () => ({
+  useOpenSidebarUsage: () => () => {},
+  useSidebarUsageOpen: () => false,
+  UsageSidebarRoot: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
+vi.mock("@/utils/desktop-window", () => ({ WindowChromeSafeArea: () => null }));
+vi.mock("./account-menu", () => ({ QuickAccessAccountMenu: () => null }));
+vi.mock("./computers-button", () => ({ QuickAccessComputers: () => null }));
+vi.mock("./use-new-chat-route", () => ({ useNewChatRoute: () => "/new" }));
+
+test("the rail shows every visible plugin header item exactly once", () => {
+  state.items = [
+    {
+      kind: "plugin",
+      key: "plugin:design:home",
+      visible: true,
+      group: { pluginId: "design", contributionId: "home" },
+    },
+    {
+      kind: "plugin",
+      key: "plugin:notes:inbox",
+      visible: true,
+      group: { pluginId: "notes", contributionId: "inbox" },
+    },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar />);
+  expect(screen.getAllByTestId("plugin-sidebar-design-home")).toHaveLength(1);
+  expect(screen.getAllByTestId("plugin-sidebar-notes-inbox")).toHaveLength(1);
+});
