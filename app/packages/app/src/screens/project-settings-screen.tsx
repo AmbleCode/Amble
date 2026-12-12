@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { ProjectPreviewSetup } from "@/features/app-development/app-preview/setup";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -786,6 +787,13 @@ function ProjectConfigForm({
           discovery={scriptDiscovery}
           selectedNames={draft.scripts.map((script) => script.name.trim())}
           onSelect={handleSelectDiscoveredScript}
+        />
+        <ProjectPreviewSetup
+          client={client}
+          repoRoot={repoRoot}
+          disabled={saveDisabled}
+          draft={draft}
+          setDraft={setDraft}
         />
       </SettingsGroup>
 

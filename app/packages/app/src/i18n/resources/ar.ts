@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
@@ -597,6 +598,7 @@ export const ar: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ar,
       filter: {
         placeholder: "البحث في الملفات",
         clear: "مسح البحث",

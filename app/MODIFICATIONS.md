@@ -415,6 +415,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/draft/create-flow.test.ts`
 - `packages/app/src/composer/draft/create-flow.ts`
 - `packages/app/src/composer/draft/input-draft-core.ts`
+- `packages/app/src/composer/draft/input-draft.ts`
 - `packages/app/src/composer/draft/workspace-tab.tsx`
 - `packages/app/src/composer/halves-model.ts`
 - `packages/app/src/composer/index.tsx`
@@ -542,6 +543,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/resolve.ts`
 - `packages/app/src/file-panels/settings/rows.test.ts`
 - `packages/app/src/file-panels/settings/rows.ts`
+- `packages/app/src/file-panels/source/panel.tsx`
 - `packages/app/src/git/actions-split-button.tsx`
 - `packages/app/src/git/check-presentation-copy.ts`
 - `packages/app/src/git/commits-section/commit-row.tsx`
@@ -789,6 +791,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/compact-workspace-header/index.tsx`
 - `packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx`
 - `packages/app/src/screens/workspace/explorer-sidebar.tsx`
+- `packages/app/src/screens/workspace/explorer-sidebar/frame-props.ts`
+- `packages/app/src/screens/workspace/explorer-sidebar/frame.tsx`
+- `packages/app/src/screens/workspace/explorer-sidebar/geometry-types.ts`
+- `packages/app/src/screens/workspace/explorer-sidebar/geometry.tsx`
+- `packages/app/src/screens/workspace/explorer-sidebar/geometry.web.tsx`
 - `packages/app/src/screens/workspace/scripts/use-workspace-script-actions.ts`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.browser.test.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.test.tsx`
@@ -800,6 +807,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-bulk-close.ts`
 - `packages/app/src/screens/workspace/workspace-deck-retention.ts`
 - `packages/app/src/screens/workspace/workspace-desktop-tabs-row.tsx`
+- `packages/app/src/screens/workspace/workspace-explorer-toggle.tsx`
 - `packages/app/src/screens/workspace/workspace-header-menu.tsx`
 - `packages/app/src/screens/workspace/workspace-header-project-row.tsx`
 - `packages/app/src/screens/workspace/workspace-new-tab-menu.tsx`

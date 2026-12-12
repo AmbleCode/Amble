@@ -7,6 +7,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useSessionStore } from "@/stores/session-store";
 import type { Theme } from "@/styles/theme";
 import { availableWorkspaceTools } from "./availability";
+import { WORKSPACE_TOOLS_SHOWN } from "./shown";
 
 const ThemedHammer = withUnistyles(Hammer);
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -31,6 +32,7 @@ export function WorkspaceToolsMenuItem({
     [router, serverId, workspaceId],
   );
   if (
+    !WORKSPACE_TOOLS_SHOWN ||
     !session?.workspaces.has(workspaceId) ||
     !availableWorkspaceTools(session.serverInfo?.features).length
   )
