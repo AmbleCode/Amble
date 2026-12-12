@@ -234,12 +234,12 @@ function editsOf(fields: Partial<BotFields>): Partial<HostBot> {
 }
 
 /**
- * A new Bot with the name, title line and instructions given; it has no access to anything. When
+ * A new Bot with the name, title line, instructions and look given; it has no access to anything. When
  * the frame started the Bot as New Bot opened, that Bot is named instead and no second one is made.
  */
 export async function createBot(
   _organizationId: string,
-  request: CreateBotRequest,
+  request: CreateBotRequest & { mascot?: string },
 ): Promise<BotResponse> {
   if (request.harness) throw notAvailable("A Bot built on another framework");
   const { identity, ...edits } = editsOf(
@@ -256,6 +256,7 @@ export async function createBot(
       name: edits.name ?? "",
       title: identity ?? "",
       instructions: edits.instructions ?? "",
+      ...(request.mascot ? { mascot: request.mascot } : {}),
     });
   }
   const bot: HostBot = {
@@ -264,6 +265,7 @@ export async function createBot(
     instructions: edits.instructions ?? "",
     spaceId: null,
     ...(identity ? { identity } : {}),
+    ...(request.mascot ? { mascot: request.mascot } : {}),
   };
   const document = await changeBotsDocument((current) => ({
     ...current,
@@ -284,6 +286,7 @@ async function nameStartedBot(
     instructions: named.instructions,
     spaceId: null,
     ...(named.title ? { identity: named.title } : {}),
+    ...(named.mascot ? { mascot: named.mascot } : {}),
   };
   return { bot: toBot(bot, { chats: [] }, await readRoster()) };
 }

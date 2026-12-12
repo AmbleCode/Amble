@@ -6,6 +6,7 @@ export { type AppState, AppStateIcon } from "./app-state";
 export { BotFace, BotOrb } from "./bot-face";
 export { BotGroup } from "./bot-group";
 export { BotIntro } from "./bot-intro";
+export { BotLookField } from "./bot-look-field";
 export {
   BotListArrangement,
   BotTile,

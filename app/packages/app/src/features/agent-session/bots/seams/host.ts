@@ -141,8 +141,8 @@ export interface SeamHost {
   confirmRoutineRun?: (routine: { id: string; name: string }) => Promise<boolean>;
   /**
    * Names the Bot the frame started when New Bot opened (an unnamed device Bot with no access).
-   * Only the name, the title line and the instructions are given; the Bot's access is not part of
-   * it. Without it a shared New Bot screen makes the Bot on the host as a whole Bots document.
+   * Only the name, the title line, the instructions and the look are given; the Bot's access is
+   * not part of it. Without it a shared New Bot screen makes the Bot on the host as a whole Bots document.
    */
   nameNewBot?: (fields: SeamNewBotFields) => Promise<SeamNamedBot>;
   /**
@@ -158,6 +158,8 @@ export interface SeamNewBotFields {
   /** What it does, in a line; empty when left out. */
   title: string;
   instructions: string;
+  /** The appearance picked; left out for the automatic one. */
+  mascot?: string;
 }
 
 /** The Bot New Bot named. */

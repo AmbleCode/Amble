@@ -11,17 +11,17 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { generateDraftId } from "@/stores/draft-keys";
 import { addBotsProject, editBotsProject } from "../actions";
 import { dotsRepository as repository } from "../device-store";
+import { ContentSizedScreen } from "../kit/components/screen";
 import { Text } from "../kit/components/text";
 import { SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
 import { useBotsStrings } from "../kit/strings";
 import { SHARED_SCREENS } from "./screens";
 
 const NEW_BOT: SharedLocation = { view: "new-bot", params: {} };
-const SNAP_POINTS = ["85%"];
 /** As many projects as one device holds. */
 export const PROJECT_LIMIT = 64;
 
-/** The shared New Bot form: a name, what it does and how it should work. */
+/** The shared New Bot form: a look, a name, what it does and how it should work. */
 export function NewBotModal({ close }: { close(): void }) {
   const { t } = useBotsStrings();
   const header = useMemo(() => ({ title: t("New Bot") }), [t]);
@@ -32,18 +32,15 @@ export function NewBotModal({ close }: { close(): void }) {
       onClose={close}
       header={header}
       desktopMaxWidth={520}
-      desktopHeight="80%"
-      snapPoints={SNAP_POINTS}
-      scrollable={false}
       testID="bots-next-new-bot"
     >
-      <View style={styles.screen}>
-        {Screen ? (
+      {Screen ? (
+        <ContentSizedScreen.Provider value>
           <SharedScreen location={NEW_BOT}>
             <Screen />
           </SharedScreen>
-        ) : null}
-      </View>
+        </ContentSizedScreen.Provider>
+      ) : null}
     </AdaptiveModalSheet>
   );
 }
@@ -122,7 +119,6 @@ export function NewProjectModal({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  screen: { flex: 1, minHeight: 0 },
   form: { gap: theme.spacing[3] },
   footer: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: theme.spacing[2] },
 }));
