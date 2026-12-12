@@ -5,6 +5,12 @@ export const styles = StyleSheet.create((theme) => ({
   virtualSlot: { width: "100%" },
   customFields: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   customField: { flexGrow: 1, flexBasis: 120, minWidth: 0 },
+  customActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
   advanced: { gap: theme.spacing[4] },
   feedback: {
     padding: theme.spacing[3],
