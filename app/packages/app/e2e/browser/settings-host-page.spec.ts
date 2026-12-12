@@ -70,7 +70,7 @@ test.describe("Settings host page", () => {
     });
     await test.step("providers section shows the providers card", async () => {
       await expectHostProvidersCard(page, serverId);
-      await expectSettingsHeader(page, "Providers");
+      await expectSettingsHeader(page, "AI & Agents");
     });
     await test.step("daemon section shows restart and client host shows remove", async () => {
       await openHostSection(page, serverId, "daemon");
