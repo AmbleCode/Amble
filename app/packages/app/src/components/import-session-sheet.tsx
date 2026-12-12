@@ -217,21 +217,36 @@ function buildSessionsQueriesConfig(args: {
   });
 }
 
+/** True from the first time something is shown until the sheet around it closes. */
+function useKeptOpen(active: boolean, visible: boolean): boolean {
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (!visible) setOpened(false);
+    else if (active) setOpened(true);
+  }, [active, visible]);
+  return active || (visible && opened);
+}
+
 function ConversationImportPanel({
   client,
+  kept,
   ...props
-}: Omit<ConversationHandoffFormProps, "client"> & { client?: ConversationHandoffClient | null }) {
+}: Omit<ConversationHandoffFormProps, "client"> & {
+  client?: ConversationHandoffClient | null;
+  /** Opened in this visit of the sheet: stays mounted, hidden, behind the other sources. */
+  kept: boolean;
+}) {
   const { t } = useTranslation();
-  if (client === undefined) return null;
+  if (!kept || client === undefined) return null;
   return (
-    <>
+    <View style={props.active ? styles.conversationPanel : styles.conversationHidden}>
       {/* Why web and app chats arrive as a file or text: Amble cannot read them itself. */}
       <Text style={styles.statusText} testID="import-session-web-chats-note">
         {t("importSession.webApps.chatgptUnavailable")}
       </Text>
       <Text style={styles.statusText}>{t("importSession.webApps.claudeUnavailable")}</Text>
       <ConversationHandoffForm {...props} client={client} />
-    </>
+    </View>
   );
 }
 
@@ -782,6 +797,8 @@ function SessionRows({
   onImportSession,
   sourceSwitcher,
   alternateBody,
+  children,
+  keepsChildren,
 }: {
   selectionMode: boolean;
   selectedKeys: ReadonlySet<string>;
@@ -790,6 +807,9 @@ function SessionRows({
   sourceSwitcher?: ReactNode;
   /** When set, replaces the individual-session list (apps history, archived chats). */
   alternateBody?: ReactNode;
+  /** Stays mounted across source changes, so what was typed into it is still there. */
+  children: ReactNode;
+  keepsChildren: boolean;
   visible: boolean;
   onClose: () => void;
   header: SheetHeader;
@@ -804,7 +824,11 @@ function SessionRows({
 }) {
   // Keep short results content-sized; only long lists need a bounded viewport.
   const virtualized =
-    alternateBody === undefined && ImportSessionList !== null && entries.length > 8;
+    // Virtualizing swaps the sheet's scroll owner, which would remount the kept panel.
+    alternateBody === undefined &&
+    !keepsChildren &&
+    ImportSessionList !== null &&
+    entries.length > 8;
   const renderSessionRow = useCallback(
     (entry: FetchRecentProviderSessionEntry) => {
       const key = getSessionRowKey(entry);
@@ -862,6 +886,7 @@ function SessionRows({
       contentStyle={virtualized ? styles.listBody : undefined}
     >
       {sourceSwitcher}
+      {children}
       {alternateBody !== undefined ? (
         alternateBody
       ) : ImportSessionList && virtualized ? (
@@ -1610,23 +1635,10 @@ export function ImportSessionSheet({
 
   const showArchived = Boolean(onOpenArchived && archiveClient);
   const scopeKey = conversationHandoffScopeKey(serverId, cwd, workspaceId);
+  const keepsConversation = useKeptOpen(source === "conversation", visible);
   let alternateBody: ReactNode | undefined;
   if (source === "conversation") {
-    alternateBody = (
-      <ConversationImportPanel
-        visible={visible}
-        active
-        scopeKey={scopeKey}
-        client={conversationClient}
-        providers={handoffProviders}
-        catalogStatus={conversationCatalogStatus(
-          requiresHostUpgrade,
-          snapshotEntries === undefined,
-        )}
-        targets={handoffTargets}
-        onCreated={handleConversationCreated}
-      />
-    );
+    alternateBody = null;
   } else if (source === "archived") {
     alternateBody = (
       <ImportSessionArchived
@@ -1673,7 +1685,23 @@ export function ImportSessionSheet({
       onImportSession={handleImportSession}
       sourceSwitcher={sourceSwitcher}
       alternateBody={alternateBody}
-    />
+      keepsChildren={keepsConversation}
+    >
+      <ConversationImportPanel
+        kept={keepsConversation}
+        visible={visible}
+        active={source === "conversation"}
+        scopeKey={scopeKey}
+        client={conversationClient}
+        providers={handoffProviders}
+        catalogStatus={conversationCatalogStatus(
+          requiresHostUpgrade,
+          snapshotEntries === undefined,
+        )}
+        targets={handoffTargets}
+        onCreated={handleConversationCreated}
+      />
+    </SessionRows>
   );
 }
 
@@ -1858,6 +1886,13 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
     paddingVertical: theme.spacing[2],
+  },
+  // Spaced like the sheet's other content, which this view stands in for.
+  conversationPanel: {
+    gap: theme.spacing[4],
+  },
+  conversationHidden: {
+    display: "none",
   },
   statusText: {
     color: theme.colors.foregroundMuted,
