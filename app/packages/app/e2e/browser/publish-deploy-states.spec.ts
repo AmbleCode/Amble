@@ -62,7 +62,9 @@ async function openPublish(page: Page) {
   await gotoAppShell(page);
   await page.getByTestId("workspace-explorer-toggle").first().click();
   await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
-  await expect(page.getByTestId("store-publish-panel")).toBeVisible({ timeout: 30_000 });
+  const panel = page.getByTestId("store-publish-panel");
+  await expect(panel).toBeVisible({ timeout: 30_000 });
+  return panel;
 }
 
 function seedAndroidReview(repoPath: string): void {
