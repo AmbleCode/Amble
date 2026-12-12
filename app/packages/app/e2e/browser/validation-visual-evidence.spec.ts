@@ -1,6 +1,6 @@
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
-import { buildSettingsSectionRoute } from "@/utils/host-routes";
+import { openAddHostFlow } from "../support/helpers/settings";
 
 /**
  * Real-app themed visual evidence for root review. It only navigates and captures settled
@@ -22,8 +22,8 @@ test("captures the real-theme Library and Connect methods at desktop", async ({ 
   await expect(page.getByTestId("library-screen")).toBeVisible({ timeout: 30_000 });
   await page.screenshot({ path: `${SHOTS}/library-real-desktop-1280.png`, fullPage: false });
 
-  await page.goto(buildSettingsSectionRoute("general"));
-  await page.getByTestId("settings-add-host").click();
+  await page.goto("/settings");
+  await openAddHostFlow(page);
   await expect(page.getByTestId("add-host-method-modal")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("add-host-method-direct")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/connect-real-desktop-1280.png`, fullPage: false });
@@ -36,8 +36,8 @@ test("captures the real-theme Library and Connect methods at 390px", async ({ pa
   await expect(page.getByTestId("library-screen")).toBeVisible({ timeout: 30_000 });
   await page.screenshot({ path: `${SHOTS}/library-real-390.png`, fullPage: false });
 
-  await page.goto(buildSettingsSectionRoute("general"));
-  await page.getByTestId("settings-add-host").click();
+  await page.goto("/settings");
+  await openAddHostFlow(page);
   await expect(page.getByTestId("add-host-method-modal")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("add-host-method-direct")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/connect-real-390.png`, fullPage: false });

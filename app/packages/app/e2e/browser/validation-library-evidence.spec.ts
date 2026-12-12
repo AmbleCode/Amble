@@ -8,8 +8,9 @@ import { buildHostWorkspaceRoute, buildSettingsAddHostRoute } from "@/utils/host
 
 /**
  * Populated real-theme Library and Connect evidence for root visual review. It seeds disposable
- * temp git repos through the existing seed client, opens the real workspace once so the Library
- * orders its project by real work activity, then captures settled desktop and 390 layouts.
+ * temp git repos through the existing seed client, opens one real workspace, then captures settled
+ * desktop and 390 layouts. The Library orders projects by real work activity, and opening a
+ * workspace is not work: the project whose workspace was created last comes first.
  *
  * Fixture repos only; no credentials, invitations or provider inference. The Share sheet is not
  * captured (no local-owner bridge in the browser fixture).
@@ -30,7 +31,6 @@ test("captures a populated real-theme Library at desktop and 390px", async ({ pa
     if (!first.workspace) throw new Error(first.error ?? "Failed to create workspace");
 
     await gotoAppShell(page);
-    // Open the workspace once so its project is the Library's most recently worked-on row.
     await page.goto(buildHostWorkspaceRoute(getServerId(), first.workspace.id));
     await waitForTabBar(page);
 
@@ -38,7 +38,8 @@ test("captures a populated real-theme Library at desktop and 390px", async ({ pa
     await page.goto("/open-project");
     await expect(page.getByTestId("library-screen")).toBeVisible({ timeout: 30_000 });
     const rows = page.getByTestId(/^library-project-row-/);
-    await expect(rows.first()).toContainText("library-populated-a");
+    await expect(rows.first()).toContainText("library-populated-b-with-a-longer-name");
+    await expect(rows.nth(1)).toContainText("library-populated-a");
     await page.screenshot({ path: `${SHOTS}/library-populated-desktop-1280.png`, fullPage: true });
 
     await page.setViewportSize({ width: 390, height: 844 });
