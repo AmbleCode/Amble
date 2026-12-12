@@ -45,7 +45,9 @@ test("sidebar collapse has one owner and compact keeps both distinct openers", a
   await expect(page.getByTestId("sidebar-close").filter({ visible: true })).toBeVisible();
   await page.getByTestId("sidebar-close").filter({ visible: true }).click();
   await explorerToggle.click();
-  await expect(page.getByTestId("explorer-header").filter({ visible: true })).toBeVisible();
+  const explorer = page.getByTestId("workspace-explorer-sidebar").filter({ visible: true });
+  await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
+  await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();
 });
 
 test("Files and Changes stay reachable with a saved replacement main pane", async ({

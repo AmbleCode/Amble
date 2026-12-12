@@ -100,8 +100,8 @@ vi.mock("@/plugins/registry", () => ({
   pluginRegistry: { getSnapshot: () => [], subscribe: () => () => undefined },
   useInstalledPlugins: () => [],
 }));
-vi.mock("@/features/file-previews/local-video-preview", () => ({
-  isAudioFilePath: () => false,
+vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/file-previews/local-video-preview")>()),
   isVideoFilePath: () => false,
   isImageFilePath: () => false,
   LocalVideoViewer: () => null,

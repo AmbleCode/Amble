@@ -127,6 +127,19 @@ jobs:
           || matrix.suite == 'vscode' || matrix.suite == 'desktop')
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
+      # The end-to-end suites start Metro on an empty transform cache, and compiling the web bundle
+      # from nothing takes as long as the warm-up allows one request to take, so whether a shard ran
+      # any test depended on runner speed. Metro keys entries by file content, so an older cache is
+      # safe to restore.
+      - name: Restore the web bundle cache
+        id: metro-cache
+        if: env.ACTIVE == 'true' && startsWith(matrix.suite, 'app-e2e')
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /tmp/metro-cache
+          key: metro-web-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-${{ matrix.suite }}-${{ github.sha }}
+          restore-keys: |
+            metro-web-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-
       - name: Run suite
         if: env.ACTIVE == 'true'
         shell: bash
@@ -191,8 +204,8 @@ jobs:
               fi ;;
             app-e2e-*)
               n=${SUITE##*-}
-              # A cold web bundle takes about two minutes on these runners, the default limit of each
-              # warm-up request, so some shards ran no tests (48008933790). This bounds setup only.
+              # Kept beside the bundle cache: a branch without a cache yet still compiles from nothing,
+              # which can outlast the default limit of one warm-up request. This bounds setup only.
               export E2E_METRO_WARMUP_TIMEOUT_MS=300000
               # Playwright's own sharding. Retries stay off: CI reports first-attempt results, so a
               # flaky spec is a failure to fix, not a pass on the second try.
@@ -218,6 +231,15 @@ jobs:
               done ;;
           esac
           exit "$failed"
+      # Saved even when tests fail. One shard saves; the others would store the same bundle.
+      - name: Save the web bundle cache
+        if: >-
+          always() && env.ACTIVE == 'true' && matrix.suite == 'app-e2e-1'
+          && steps.metro-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /tmp/metro-cache
+          key: ${{ steps.metro-cache.outputs.cache-primary-key }}
       - name: Upload reports
         if: always() && env.ACTIVE == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

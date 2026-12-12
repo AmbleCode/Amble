@@ -21,9 +21,9 @@ async function openRepository(page: Page) {
     await page.getByTestId("explorer-tab-github").filter({ visible: true }).click();
   } else {
     const explorer = await ensureExplorerSidebar(page);
-    await expect(explorer.getByTestId("explorer-sidebar-tab-files")).toBeVisible();
-    await expect(explorer.getByTestId("explorer-sidebar-tab-changes_tree")).toBeVisible();
-    await explorer.getByTestId("explorer-sidebar-tab-repository").click();
+    await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
+    await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();
+    await explorer.getByTestId("workspace-tab-repository").click();
   }
   await expect(repositoryPanel(page)).toBeVisible();
 }
@@ -631,7 +631,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await gotoWorkspace(page, workspace.workspaceId);
     await openRepository(page);
     await expect(
-      page.getByTestId("explorer-sidebar-tab-repository").filter({ visible: true }),
+      page.getByTestId("workspace-tab-repository").filter({ visible: true }),
     ).toContainText("GitHub");
     await expect(repositoryPanel(page).getByTestId("repository-retained-changes")).toBeVisible();
     await selectSection(page, "history");
@@ -697,7 +697,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await expect(
       page.getByTestId("workspace-pane-main").getByTestId("commit-diff-panel"),
     ).toBeVisible();
-    await page.getByTestId("explorer-sidebar-tab-repository").filter({ visible: true }).click();
+    await page.getByTestId("workspace-tab-repository").filter({ visible: true }).click();
 
     const created = await workspace.client.createWorkspace({
       source: {
@@ -767,7 +767,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       }).trim(),
     ).toBe("main");
 
-    await page.getByTestId("explorer-sidebar-tab-repository").click({ button: "right" });
+    await page.getByTestId("workspace-tab-repository").click({ button: "right" });
     await page.getByRole("menuitem", { name: "Move to main panel", exact: true }).click();
     await selectSection(page, "history");
     await expect(page.getByTestId("repository-commit-detail")).toBeVisible();
@@ -979,7 +979,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(summary).toHaveValue("Keep my main worktree draft");
       await expect(repositoryPanel(page).getByTestId("git-tools-diff")).toBeVisible();
 
-      await page.getByTestId("explorer-sidebar-tab-repository").click({ button: "right" });
+      await page.getByTestId("workspace-tab-repository").click({ button: "right" });
       await page.getByRole("menuitem", { name: "Move to main panel", exact: true }).click();
       await expect(
         repositoryPanel(page).getByTestId("git-tools-file-working-README.md"),

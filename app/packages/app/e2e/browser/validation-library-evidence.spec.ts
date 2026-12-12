@@ -50,7 +50,7 @@ test("captures a populated real-theme Library at desktop and 390px", async ({ pa
   }
 });
 
-test("captures the real-theme Connect intent modal at desktop and 390px", async ({ page }) => {
+test("captures the real-theme Connect methods at desktop and 390px", async ({ page }) => {
   test.setTimeout(120_000);
 
   async function captureConnect(width: number, height: number, name: string) {
@@ -61,11 +61,11 @@ test("captures the real-theme Connect intent modal at desktop and 390px", async 
     await page.goto(buildSettingsAddHostRoute(`capture-${width}`));
     const modal = page.getByTestId("add-host-method-modal");
     await expect(modal).toBeVisible({ timeout: 30_000 });
-    const intent = page.getByTestId("add-host-intent-my-computer");
-    await expect(intent).toBeVisible();
+    const direct = page.getByTestId("add-host-method-direct");
+    await expect(direct).toBeVisible();
     // The dialog itself must be settled inside the viewport, not merely attached.
     await expect(modal).toBeInViewport({ ratio: 0.9 });
-    await expect(intent).toBeInViewport({ ratio: 1 });
+    await expect(direct).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: `${SHOTS}/${name}` });
   }
 

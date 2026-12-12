@@ -140,7 +140,6 @@ d26432b05b1e276c29f4ba87b6187a2a709ba8bf6de3aa79ce6617522a7718c6  app/packages/a
 accde2b02dfa1b104cf15053f4edf7911b27ed2c3cd181f81b99e5a01481b4e2  app/packages/app/e2e/browser/new-workspace-navigation-guard.spec.ts
 3a1e5c3f7015c5a1c12c8f44c048686740ee3af113d14a7456477c85b1b867e8  app/packages/app/e2e/browser/new-workspace-preselect.spec.ts
 5d2fa35fdcc838dbc81065add7a080c937347a8230b1fe3b6322a5fec1ec75b0  app/packages/app/e2e/browser/offline-draft.spec.ts
-07c2873581da167a42615488d255c2ee00235e6429d9eeafd94752f7173d38e9  app/packages/app/e2e/browser/open-project-scroll.spec.ts
 abc45935268117bfe31286bd96c15f673965bbbc94eec5f71c5ef1dd58e576f6  app/packages/app/e2e/browser/opencode-model-switch.real.spec.ts
 dc5998844387bdf490fa28b929f3de700680304e7786a38159312922a59d99ec  app/packages/app/e2e/browser/out-of-band-command.codex.real.spec.ts
 6c9d5bbe2afa28f3f6d99d7c340ff3ca9f31314e357e6da613561197599b39e6  app/packages/app/e2e/browser/owned-subscriptions-old-daemon.spec.ts

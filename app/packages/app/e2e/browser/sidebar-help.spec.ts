@@ -122,7 +122,7 @@ test("renders the changelog in the app and links the website", async ({ page }) 
 
   await test.step("leads a release with its highlights and tucks the rest away", async () => {
     await expect(latest.getByText("March 4, 2026", { exact: true })).toBeVisible();
-    await expect(latest.getByText("Paseo now shows the tasks an agent is running.")).toBeVisible();
+    await expect(latest.getByText("Headline release note.")).toBeVisible();
     await expect(latest.getByText("Added a brand new thing")).toHaveCount(0);
     await expect(latest.getByText("Fixed a crash")).toHaveCount(0);
   });
@@ -137,7 +137,7 @@ test("renders the changelog in the app and links the website", async ({ page }) 
 
     await hideAllChanges(latest);
     await expect(latest.getByText("Added a brand new thing")).toHaveCount(0);
-    await expect(latest.getByText("Paseo now shows the tasks an agent is running.")).toBeVisible();
+    await expect(latest.getByText("Headline release note.")).toBeVisible();
   });
 
   await test.step("shows a release without highlights whole", async () => {

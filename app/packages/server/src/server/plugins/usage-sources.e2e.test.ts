@@ -146,7 +146,8 @@ test("lists built-in and subprocess usage; validates input and isolates fetch er
     const updates: string[] = [];
     await untilUsageCount(client, 4);
     const first = await client.listUsageReports({}, (report) => updates.push(report.id));
-    expect(updates).toEqual(first.reports.map((report) => report.id));
+    // The host streams each report as its source answers, in any order. Each arrives once.
+    expect([...updates].sort()).toEqual(first.reports.map((report) => report.id).sort());
     // Amble keeps the previous host contract for unknown/unresolvable agents (UsageSession
     // answers with no reports); the registry itself still rejects an unknown agent id.
     // This must never fall back to the computer-wide account list above.

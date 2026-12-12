@@ -43,6 +43,8 @@ export async function startOutdatedDaemon(options?: {
         E2E_DAEMON_STATUS_RPC_CAPABILITY: options?.daemonStatusRpcCapability === false ? "0" : "1",
         E2E_RELAY_CONFIG_CAPABILITY: options?.relayConfigCapability === false ? "0" : "1",
       },
+      // Not the app folder: tsx would read its tsconfig. See spawnTsx.
+      cwd: path.resolve(__dirname, "../../../../server"),
       execArgv: ["--import", "tsx"],
       stdio: ["ignore", "pipe", "pipe", "ipc"],
     },

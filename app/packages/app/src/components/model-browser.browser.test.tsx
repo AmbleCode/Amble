@@ -223,7 +223,8 @@ vi.mock("@/agent-profiles", () => ({
 }));
 
 // Connection creation retains its separate host permission/navigation owner.
-vi.mock("@/features/connections/direct-provider-connections", async () => ({
+vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/connections/direct-provider-connections")>()),
   ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
   // Pure source helpers the model entries read from the barrel.
   ...(await import("@/features/connections/direct-provider-connections/automatic/models")),

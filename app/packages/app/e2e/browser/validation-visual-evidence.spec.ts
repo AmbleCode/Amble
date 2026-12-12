@@ -15,7 +15,7 @@ import { buildSettingsSectionRoute } from "@/utils/host-routes";
 
 const SHOTS = "../../../output/ui-main-20260921/evidence/validation-screenshots";
 
-test("captures the real-theme Library and Connect intents at desktop", async ({ page }) => {
+test("captures the real-theme Library and Connect methods at desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await gotoAppShell(page);
   await page.goto("/open-project");
@@ -25,11 +25,11 @@ test("captures the real-theme Library and Connect intents at desktop", async ({ 
   await page.goto(buildSettingsSectionRoute("general"));
   await page.getByTestId("settings-add-host").click();
   await expect(page.getByTestId("add-host-method-modal")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId("add-host-intent-my-computer")).toBeVisible();
+  await expect(page.getByTestId("add-host-method-direct")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/connect-real-desktop-1280.png`, fullPage: false });
 });
 
-test("captures the real-theme Library and Connect intents at 390px", async ({ page }) => {
+test("captures the real-theme Library and Connect methods at 390px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoAppShell(page);
   await page.goto("/open-project");
@@ -39,6 +39,6 @@ test("captures the real-theme Library and Connect intents at 390px", async ({ pa
   await page.goto(buildSettingsSectionRoute("general"));
   await page.getByTestId("settings-add-host").click();
   await expect(page.getByTestId("add-host-method-modal")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId("add-host-intent-my-computer")).toBeVisible();
+  await expect(page.getByTestId("add-host-method-direct")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/connect-real-390.png`, fullPage: false });
 });
