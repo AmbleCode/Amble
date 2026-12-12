@@ -159,6 +159,8 @@ test("submitting a message leaves the composer ready for the next message", asyn
     await expectComposerFocused(page);
 
     await submitMessage(page, "First message");
+    // The box empties once the host accepts the send.
+    await expectComposerDraft(page, "");
     await expectComposerFocused(page);
 
     await typeIntoFocusedComposer(page, "Investigate: replace this. Thanks");
@@ -253,7 +255,7 @@ async function readSettledFrameBorder(page: Page): Promise<string> {
 
 // `borderAccent` at rest, `surface4` while focused: greys in both themes, never the accent.
 const FRAME_BORDERS = {
-  dark: { rest: "rgb(47, 53, 52)", focus: "rgb(89, 91, 91)" },
+  dark: { rest: "rgb(65, 73, 80)", focus: "rgb(74, 81, 88)" },
   light: { rest: "rgb(236, 236, 241)", focus: "rgb(212, 212, 216)" },
 } as const;
 
