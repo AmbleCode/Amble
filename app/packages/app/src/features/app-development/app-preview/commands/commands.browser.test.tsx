@@ -256,3 +256,14 @@ for (const [target, name] of [
     });
   }
 }
+
+test("the command arrow shows its tooltip on hover and on keyboard focus", async () => {
+  render(recordRuns());
+  const arrow = page.getByRole("button", { name: "Choose app command" });
+  await arrow.hover();
+  await expect.element(page.getByTestId("workspace-scripts-button-tooltip")).toBeVisible();
+  await page.getByRole("button", { name: "Open app: preview", exact: true }).hover();
+  await userEvent.keyboard("{Tab}");
+  await expect.element(arrow).toHaveFocus();
+  await expect.element(page.getByTestId("workspace-scripts-button-tooltip")).toBeVisible();
+});

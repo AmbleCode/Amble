@@ -81,14 +81,23 @@ export function WorkspaceCommandTrigger({
           <Text style={styles.tooltip}>{actionLabel}</Text>
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuTrigger
-        accessibilityRole="button"
-        accessibilityLabel="Choose app command"
-        testID="workspace-scripts-button"
-        style={arrowStyle}
-      >
-        <ThemedChevronDown size={16} uniProps={extraMutedIconColorMapping} />
-      </DropdownMenuTrigger>
+      <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
+        <TooltipTrigger asChild>
+          <View collapsable={false}>
+            <DropdownMenuTrigger
+              accessibilityRole="button"
+              accessibilityLabel="Choose app command"
+              testID="workspace-scripts-button"
+              style={arrowStyle}
+            >
+              <ThemedChevronDown size={16} uniProps={extraMutedIconColorMapping} />
+            </DropdownMenuTrigger>
+          </View>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" testID="workspace-scripts-button-tooltip">
+          <Text style={styles.tooltip}>Choose app command</Text>
+        </TooltipContent>
+      </Tooltip>
     </View>
   );
 }
