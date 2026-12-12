@@ -65,6 +65,8 @@ export const storePublishPtBr = {
     helpLabel: "Ajuda com {{label}}",
     next: "Próximo: {{fix}}",
     openGuide: "Abrir guia",
+    moreDetail: "Mais detalhes",
+    lessDetail: "Menos detalhes",
     installing: "Instalando...",
     back: "Voltar",
     whatIsNeeded: "O que é necessário",

@@ -174,9 +174,9 @@ test("capacity is permanent: retry stops, pending is kept, and a fresh edit stay
   await vi.advanceTimersByTimeAsync(300000);
   expect(f.exchange.mock.calls.length).toBe(calls);
   // Local work is still accepted and still pending.
-  f.edit(entries(chat("a", false), chat("b", false)));
+  f.edit(entries(chat("a", false), chat("b")));
   await vi.advanceTimersByTimeAsync(300);
-  expect(f.pending()).toEqual(entries(chat("a", false), chat("b", false)));
+  expect(f.pending()).toEqual(entries(chat("a", false), chat("b")));
   expect(f.exchange.mock.calls.length).toBe(calls);
   f.engine.close();
 });
@@ -190,7 +190,7 @@ test("a backlog past the wire budget is treated as permanent capacity, not a ret
   f.exchange.mockRejectedValue(new Error("ACCOUNT_SYNC_LIMIT"));
   const backlog = Object.fromEntries(
     Array.from({ length: 2049 }, (_, index) => {
-      const entry = { ...chat(`b${index}`), open: false, hidden: true, pinned: false };
+      const entry = chat(`b${index}`);
       return [accountListEntryKey(entry), entry];
     }),
   );
@@ -222,6 +222,42 @@ test("only a deliberate retry exchanges again after capacity, and success resume
   expect(f.status).toHaveBeenLastCalledWith("synced");
   expect(f.pending()).toEqual({});
   expect(f.engine.atCapacity).toBe(false);
+  f.engine.close();
+});
+
+test("closed chats that were never pinned are not sent to the account", async () => {
+  const f = fixture(entries(chat("a"), chat("closed", false)));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(f.exchange.mock.calls[0][0].seed).toEqual(entries(chat("a")));
+  f.edit(entries(chat("a"), chat("closed", false), chat("another", false)));
+  await vi.advanceTimersByTimeAsync(300);
+  expect(f.pending()).toEqual({});
+  const sent = JSON.stringify(f.exchange.mock.calls);
+  expect(sent).not.toContain('"agentId":"closed"');
+  expect(sent).not.toContain('"agentId":"another"');
+  f.engine.close();
+});
+
+test("unpinning a chat is still sent, so other devices unpin it too", async () => {
+  const f = fixture();
+  await vi.advanceTimersByTimeAsync(0);
+  f.edit(entries(chat("a", false)));
+  await vi.advanceTimersByTimeAsync(300);
+  expect(f.exchange.mock.calls[1][0].changes).toEqual(entries(chat("a", false)));
+  f.engine.close();
+});
+
+test("a saved backlog of closed chats is dropped, and syncing carries on", async () => {
+  const f = fixture();
+  await vi.advanceTimersByTimeAsync(0);
+  for (let index = 0; index < 2049; index += 1) {
+    const entry = chat(`old${index}`, false);
+    f.setPending(accountListEntryKey(entry), entry);
+  }
+  await f.engine.flush();
+  expect(f.exchange.mock.calls.at(-1)![0].changes).toEqual({});
+  expect(f.pending()).toEqual({});
+  expect(f.status).toHaveBeenLastCalledWith("synced");
   f.engine.close();
 });
 

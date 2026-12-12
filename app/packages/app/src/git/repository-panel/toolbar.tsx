@@ -1,12 +1,12 @@
 import { useCallback, useMemo, type ComponentType, type ReactNode } from "react";
 import {
-  Pressable,
   Text,
   View,
   type PressableStateCallbackType,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import {
   FolderGit2,
   FolderTree,

@@ -24,7 +24,7 @@ test("Find CLIs on the Terminals page adds a found command through the real host
   const find = page.getByTestId("find-cli-button");
   await expect(find).toHaveText("Find CLIs");
   await expect(page.getByTestId("terminal-profiles-add-button")).toBeVisible();
-  await expect(page.getByTestId("terminal-more-cli-connections")).toBeVisible();
+  await expect(page.getByTestId("terminal-more-cli-connections")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/terminals-desktop.png` });
 
   const lookupClient = await connectDaemonClient<DaemonClient>({

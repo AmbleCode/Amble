@@ -106,6 +106,25 @@ Existing Owner invitations and older-client parsing retain their compatibility.
 Connections without sharing permission render neither the Share app toolbar
 button nor its More menu entry, including selection-only developer connections.
 
+## App access screen and when Share app appears (2026-12-08)
+
+`remote-app-access.tsx` groups the host's records by project
+(`app-access-model.ts`). Each project card (`app-access-list.tsx`) lists the devices
+holding access, the app each one can open and Revoke beside it, with one Share
+action. A project with no devices is a single header row. One invitation covers one
+app, so a project with several apps asks which one before the ordinary share sheet
+opens. Grants whose app is no longer listed stay in a separate card so they can
+always be revoked. A device row shows Not responding or Unavailable from the
+workspace's script records and the host's `available` flag. The host reports no
+connection state for these devices and does not yet record `lastSeenAt`.
+
+The workspace Share app button, its More menu entry and the agent workflow target
+appear only while the computer is connected and the workspace reports at least one
+`service` script, which is the host's own rule for sharing choices
+(`hasShareableService`). Nothing renders before those records arrive. This gates the
+offer only: an open invitation sheet is not closed by a disconnect. App access
+offers Share only for apps the host marks available.
+
 ## Discovery responsiveness: 2026-10-03
 
 Electron queries every IPv4 adapter when it finishes binding, including at startup.

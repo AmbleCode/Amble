@@ -837,29 +837,6 @@ export const darkRoseTheme = buildDarkTheme(
   }),
 );
 
-export const darkAmberTheme = buildDarkTheme(
-  buildDarkSemanticColors({
-    surface0: "#1d1811",
-    surface1: "#282218",
-    surface2: "#362e21",
-    surface3: "#4a3e2b",
-    surface4: "#63533a",
-    surfaceDiffEmpty: "#30281d",
-    surfaceSidebar: "#18140e",
-    foreground: "#f7f3eb",
-    foregroundMuted: "#cec0a6",
-    foregroundExtraMuted: "#ac9c7e",
-    border: "#403624",
-    borderAccent: "#5d4d32",
-    accent: "#8c641f",
-    accentBright: "#e8c47b",
-    ring: "#e8c47b",
-    destructive: paseoDarkColors.destructive,
-    terminalBlack: "#918064",
-    terminalBrightBlack: "#bbae95",
-  }),
-);
-
 // Pure black — zero-luminance background with high-contrast surfaces. A control over the
 // workspace surface (`surface2` on `surface1`) steps by a contrast ratio of 1.12, the step Amble
 // dark has there; the old `#111111` gave half of it.
@@ -1000,13 +977,6 @@ export const THEME_OPTIONS = [
     unistylesName: "darkRose",
     theme: darkRoseTheme,
     swatch: "#e7a0b8",
-  },
-  {
-    name: "amber",
-    group: "variant",
-    unistylesName: "darkAmber",
-    theme: darkAmberTheme,
-    swatch: "#e8c47b",
   },
 ] as const;
 

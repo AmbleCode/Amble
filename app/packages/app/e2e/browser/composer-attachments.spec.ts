@@ -96,7 +96,9 @@ test.describe("Composer attachments", () => {
       await expectComposerVisible(page);
       await attachment.click();
       await expect(reader.getByText("First PDF page", { exact: true })).toBeVisible();
-      await expect(page.getByTestId("agent-artifact-upload-download")).toBeVisible();
+      // A PDF saves itself from the reader's own menu, not from a second button around it.
+      await reader.getByRole("button", { name: "Options", exact: true }).click();
+      await expect(reader.getByRole("menuitem", { name: "Download", exact: true })).toBeEnabled();
     } finally {
       await sender.close();
       await workspace.cleanup();
@@ -241,14 +243,6 @@ test.describe("Composer attachments", () => {
       await handle.cleanup();
       await ghRepo.cleanup();
     }
-  });
-
-  test.fixme("workspace-review pill suppresses on X-click and reappears after send", async () => {
-    // The review attachment is created via InlineReviewEditor in surface.tsx (addComment action).
-    // Automating this requires: a workspace with staged changes, navigating to the diff panel,
-    // hovering the gutter "+" button, typing a comment, and submitting. A dedicated
-    // helpers/review.ts with addInlineReviewComment(page, filePath, lineNumber, comment) is
-    // needed before this can be exercised end-to-end.
   });
 
   test("attaches files from the menu, clipboard, and drag and drop", async ({

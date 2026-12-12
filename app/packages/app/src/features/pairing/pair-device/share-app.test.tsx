@@ -9,6 +9,8 @@ void i18n;
 const fixture = vi.hoisted(() => ({
   localServerId: "local" as string | null,
   connected: true,
+  /** The host's script records per workspace; `undefined` while they have not arrived. */
+  scripts: undefined as { scriptName: string; type: "script" | "service" }[] | undefined,
   remoteOwnerAllowed: false,
   remoteSupported: false,
   shareAllowed: true,
@@ -41,10 +43,15 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.remote,
 }));
 vi.mock("@/stores/session-store", () => ({
-  useSessionStore: (select: (state: unknown) => unknown) =>
-    select({
+  useSessionStore: (select: (state: unknown) => unknown) => {
+    const workspaces = {
+      get: () => (fixture.scripts ? { scripts: fixture.scripts } : undefined),
+    };
+    return select({
       sessions: {
+        local: { workspaces },
         remote: {
+          workspaces,
           serverInfo: {
             permissions: [
               ...(fixture.remoteOwnerAllowed ? [fixture.remotePermission] : []),
@@ -58,7 +65,8 @@ vi.mock("@/stores/session-store", () => ({
           },
         },
       },
-    }),
+    });
+  },
 }));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => ({
@@ -239,6 +247,7 @@ beforeEach(() => {
   fixture.workflow = null;
   fixture.localServerId = "local";
   fixture.connected = true;
+  fixture.scripts = [{ scriptName: "web", type: "service" }];
   fixture.remoteOwnerAllowed = false;
   fixture.remoteSupported = false;
   fixture.shareAllowed = true;
@@ -311,6 +320,48 @@ it("does not reopen an in-flight invitation from an agent callback", async () =>
   await act(async () => {
     pending.resolve({ code: "one", offer: {} });
   });
+});
+
+it.each([
+  ["the workspace's records have not arrived", undefined, true],
+  ["the workspace has no scripts", [], true],
+  ["the workspace has only plain scripts", [{ scriptName: "test", type: "script" as const }], true],
+  ["the computer is offline", [{ scriptName: "web", type: "service" as const }], false],
+])("renders no Share app control while %s", (_name, scripts, connected) => {
+  fixture.scripts = scripts;
+  fixture.connected = connected;
+  const view = renderShare();
+  expect(view.queryByTestId("workspace-share-app-button")).toBeNull();
+  expect(fixture.preview.hostState).not.toHaveBeenCalled();
+});
+
+it("offers Share app once the host reports an app, without having rendered it before", () => {
+  fixture.scripts = undefined;
+  const view = renderShare();
+  expect(view.queryByTestId("workspace-share-app-button")).toBeNull();
+  fixture.scripts = [{ scriptName: "web", type: "service" }];
+  view.rerender(<ShareAppButton serverId="local" workspaceId="ws-1" label="Share app" />);
+  expect(view.getByTestId("workspace-share-app-button")).toBeTruthy();
+});
+
+it("reports no app to the menu and the agent target when there is nothing to share", () => {
+  fixture.scripts = [{ scriptName: "test", type: "script" }];
+  const { holder } = renderShareHook("ws-1", true);
+  expect(holder.current?.hasApp).toBe(false);
+  expect(fixture.workflow?.status).toBe("unavailable");
+  act(() => {
+    expect(fixture.workflow?.open()).toBe(false);
+  });
+});
+
+it("keeps an open invitation sheet when the connection drops", async () => {
+  const view = renderShare();
+  openShareSheet(view);
+  await waitFor(() => expect(view.getByTestId("sheet")).toBeTruthy());
+  fixture.connected = false;
+  view.rerender(<ShareAppButton serverId="local" workspaceId="ws-1" label="Share app" />);
+  expect(view.queryByTestId("workspace-share-app-button")).toBeNull();
+  expect(view.getByTestId("sheet")).toBeTruthy();
 });
 
 it("does not render Share app for a remote device that can select apps but has no sharing grant", () => {

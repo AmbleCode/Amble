@@ -12,8 +12,17 @@ import {
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { AccountUsageSection, refreshAccountUsage } from "@/features/account-billing/account-usage";
-import { BillingOverview, SubscriptionSection } from "@/features/account-billing/subscriptions";
+import {
+  BillingOverview,
+  SubscriptionSection,
+  useUpgrade,
+} from "@/features/account-billing/subscriptions";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
+import {
+  cloudCoverage,
+  CloudUsageSection,
+  type CloudUsageAccount,
+} from "@/features/cloud/cloud-usage";
 import { useHosts } from "@/runtime/host-runtime";
 import { buildSettingsHostSectionRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
 
@@ -45,10 +54,35 @@ function useAccountStatus(): AccountStatus | null {
   return status;
 }
 
+function cloudUsageAccount(account: AccountStatus | null): CloudUsageAccount {
+  // Without an account bridge there is no status to wait for.
+  if (!account) return getAccountBridge() ? "loading" : "unavailable";
+  if (account.phase === "connected") return "signed-in";
+  if (account.phase === "unconfigured" || account.phase === "unavailable") return "unavailable";
+  return "signed-out";
+}
+
+function BillingCloudUsage({ account }: { account: AccountStatus | null }) {
+  const router = useRouter();
+  const { status, currentTier } = useUpgrade();
+  const openCloud = useCallback(
+    () => router.push(buildSettingsSectionRoute("amble-cloud")),
+    [router],
+  );
+  return (
+    <CloudUsageSection
+      account={cloudUsageAccount(account)}
+      accountIdentity={account?.phase === "connected" ? account.userId : null}
+      coverage={cloudCoverage(status?.cloud?.state, currentTier)}
+      onOpenCloud={openCloud}
+    />
+  );
+}
+
 /**
  * Settings > Account > Billing. It owns the subscription and money surfaces that used to
  * sit on the Account page: the current plan and its portal link (invoices, payment method),
- * plan changes, cancellation, referrals and Hosted usage. Account keeps identity, sign-in
+ * plan changes, cancellation, referrals, Hosted usage and Amble Cloud usage. Account keeps identity, sign-in
  * and deletion. Every owner below is the same component the Account page composed, so
  * status polling, checkout and refresh behave as before.
  *
@@ -121,6 +155,7 @@ export function BillingSettingsPage() {
           onProviderUsage={usageServerId ? openProviderUsage : undefined}
         />
       </RetainedPanel>
+      <BillingCloudUsage account={account} />
     </>
   );
 }

@@ -175,6 +175,16 @@ async function mount(
   );
 }
 
+test("a build without account services explains itself and offers no sign-in", async () => {
+  fixture.bridge = { request: async () => ({ phase: "unconfigured", userId: null }) };
+  await mount(null);
+  await expect
+    .element(page.getByText("Hosted Amble Cloud isn't available in this build", { exact: true }))
+    .toBeVisible();
+  expect(document.querySelector('[data-testid="amble-cloud-sign-in"]')).toBeNull();
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+});
+
 for (const mode of ["dark", "light"]) {
   for (const width of [390, 1200]) {
     test(`truthful unconfigured cloud page at ${width}px in ${mode}`, async () => {

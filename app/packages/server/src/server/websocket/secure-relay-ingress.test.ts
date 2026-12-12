@@ -179,6 +179,20 @@ test("rejects a legacy client with a policy close when protected mode is require
   expect(socket.closes).toEqual([{ code: 1008, reason: "protected endpoint security required" }]);
 });
 
+test("reports a refused older client without saying anything about it", async () => {
+  const socket = new FakeIngressSocket();
+  const daemonKeyPair = generateKeyPair();
+  const onOlderPeerRefused = vi.fn();
+  const admitted = admitSecuredRelaySocket(
+    socket,
+    { daemonKeyPair, logger, requireProtectedMode: () => true, onOlderPeerRefused },
+    async () => undefined,
+  );
+  await openLegacyClientAgainst(socket, exportPublicKey(daemonKeyPair.publicKey));
+  await admitted;
+  expect(onOlderPeerRefused.mock.calls).toEqual([[]]);
+});
+
 test("reads the policy when the hello arrives, not when the socket was accepted", async () => {
   const socket = new FakeIngressSocket();
   const daemonKeyPair = generateKeyPair();

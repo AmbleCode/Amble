@@ -23,6 +23,11 @@ interface NpmChecked {
   name: string;
   packageName: string;
   binary: string;
+  /**
+   * The CLI replaces its own binary, or runs a newer download, and leaves the npm package's
+   * `package.json` behind. Its versions then differ on an npm install too.
+   */
+  selfUpdates?: boolean;
 }
 
 interface ParsedVersion {
@@ -38,7 +43,12 @@ type Decision = Awaited<ReturnType<SystemUpdatePath["available"]>>;
  */
 const NPM_CHECKED: Record<string, NpmChecked> = {
   opencode: { name: "OpenCode", packageName: "@opencode/cli", binary: "opencode" },
-  copilot: { name: "Copilot", packageName: "@github/copilot", binary: "copilot" },
+  copilot: {
+    name: "Copilot",
+    packageName: "@github/copilot",
+    binary: "copilot",
+    selfUpdates: true,
+  },
 };
 const LOOKUP_TIMEOUT_MS = 15_000;
 
@@ -166,9 +176,9 @@ export function createPaseoSystemUpdates(
     // OpenCode v1 keeps its fixed legacy recipe and is never moved to v2 here.
     if (provider === "opencode" && installed.major < 2) return "none";
     const fromPackage = versionOf(await deps.npmPackageVersion(npm.binary, npm.packageName));
-    if (fromPackage?.text !== installed.text)
+    if (!fromPackage || (!npm.selfUpdates && fromPackage.text !== installed.text))
       return {
-        blocked: `${npm.name} was not updated: it was not installed from the npm package ${npm.packageName}. Update it the way it was installed.`,
+        blocked: `${npm.name} left unchanged: Amble only updates copies installed from the npm package ${npm.packageName}. Keep this one current with the tool that installed it.`,
       };
     const latestText = await deps
       .lookupLatest(npm.packageName, AbortSignal.timeout(LOOKUP_TIMEOUT_MS))

@@ -106,3 +106,21 @@ test("selects AmbleCode's mobile service beside its backend", () => {
     ])[0]?.scriptName,
   ).toBe("mobile");
 });
+
+test("a service the host marks as not an app is neither a sharing choice nor the launcher app", () => {
+  const candidate = {
+    ...task,
+    scripts: [
+      { type: "service", scriptName: "backend", previewApp: false as const },
+      { type: "service", scriptName: "frontend" },
+    ],
+  };
+  expect(viewerScriptChoices([candidate]).map((choice) => choice.scriptName)).toEqual(["frontend"]);
+  expect(selectViewerApps([candidate]).map((app) => app.scriptName)).toEqual(["frontend"]);
+  // A host that sends no marker keeps listing every service.
+  const unmarked = { ...candidate, scripts: [{ type: "service", scriptName: "backend" }] };
+  expect(viewerScriptChoices([unmarked]).map((choice) => choice.scriptName)).toEqual(["backend"]);
+  const onlyBackend = { ...candidate, scripts: [candidate.scripts[0]] };
+  expect(viewerScriptChoices([onlyBackend])).toEqual([]);
+  expect(selectViewerApps([onlyBackend])).toEqual([]);
+});

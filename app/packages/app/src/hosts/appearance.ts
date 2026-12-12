@@ -144,12 +144,15 @@ export function selectHostBadges(input: {
   localHostResolutionPending?: boolean;
   detectedMachineKindByServerId?: ReadonlyMap<string, string | null>;
   enabled: boolean;
+  /** Only computers whose badge the person chose, where an automatic badge would say nothing. */
+  chosenOnly?: boolean;
 }): ReadonlyMap<string, HostBadgeModel> {
   const badges = new Map<string, HostBadgeModel>();
   if (!input.enabled) {
     return badges;
   }
   for (const host of input.hosts) {
+    if (input.chosenOnly && !host.appearance.badgeDisplay) continue;
     const display = resolveHostBadgeDisplay({
       appearance: host.appearance,
       isLocalHost: host.serverId === input.localServerId,

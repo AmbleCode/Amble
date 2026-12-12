@@ -784,7 +784,7 @@
               "type": "boolean"
             },
             "requireProtectedSecurity": {
-              "description": "Admit only relay clients that negotiate protected endpoint security (replay protection). Defaults to false; older clients still connect while it is off.",
+              "description": "Admit only relay clients that negotiate protected endpoint security (replay protection). Defaults to true; set to false to allow legacy relay clients.",
               "type": "boolean"
             },
             "endpoint": {
@@ -831,6 +831,11 @@
         "autoArchiveFinishedSubagents": {
           "type": "boolean"
         },
+        "chatArtifactRetentionDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650
+        },
         "loadOnlyVisibleChats": {
           "type": "boolean"
         },
@@ -855,6 +860,26 @@
         },
         "autoRestart": {
           "type": "boolean"
+        },
+        "whenUsageRunsOut": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "string",
+              "enum": ["wait", "switch-then-wait", "switch", "ask"]
+            },
+            "workspaces": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": ["wait", "switch-then-wait", "switch", "ask"]
+              }
+            }
+          }
         },
         "auth": {
           "type": "object",
@@ -903,6 +928,7 @@
               "autoUpdateProviderClis",
               "autoContextHandoff",
               "autoArchiveFinishedSubagents",
+              "chatArtifactRetentionDays",
               "loadOnlyVisibleChats",
               "botsBotsOnOwnComputer",
               "autoUnloadHiddenChats",
@@ -910,6 +936,7 @@
               "unloadChatsUnderMemoryPressure",
               "idleChatUnloadAfterMinutes",
               "autoRestart",
+              "whenUsageRunsOut",
               "auth"
             ]
           },
@@ -1018,6 +1045,9 @@
                 "minLength": 1
               },
               "enabled": {
+                "type": "boolean"
+              },
+              "trusted": {
                 "type": "boolean"
               }
             },

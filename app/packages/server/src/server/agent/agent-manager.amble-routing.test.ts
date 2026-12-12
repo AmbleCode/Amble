@@ -272,7 +272,7 @@ test("a different service is a Fork in the same chat with the interrupted reques
     usedServices: new Set([f.service("p0"), f.service("p2")]),
   });
   expect(await f.notices()).toContainEqual(
-    "info: LYRE_ROUTING_SWITCHED: Key 1 (GPT) failed: 500 upstream exploded. Switched to Key 2 (Claude Opus).",
+    "info: LYRE_ROUTING_SWITCHED: Key 1 (GPT) failed: 500 upstream exploded. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
   );
 });
 

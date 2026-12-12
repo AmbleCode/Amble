@@ -2,7 +2,7 @@
 // Amble owns authorization, lifecycle, persistence and import transactions.
 // Copyright (c) 2026 Lovecast Inc. MIT; full notice in legal/licenses/orca-6ed5a93-MIT.txt.
 import { randomUUID } from "node:crypto";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-profile.js";
+import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
 import {
   profileError,
   type BrowserIdentity,

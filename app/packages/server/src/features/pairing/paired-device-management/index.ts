@@ -124,9 +124,12 @@ export function createPairedDeviceManagement(deps: {
                   pairedAt,
                   lastSeenAt,
                   wakeOnLan,
+                  toggles,
                 }) => ({
                   id,
-                  label,
+                  // This reply has no field for toggles, and a limited device must not read as
+                  // Full Access. An app that knows them takes the name from the owner list.
+                  label: toggles ? `${label.slice(0, 70)} (limited)` : label,
                   permissions,
                   projectIds,
                   pairedBy,

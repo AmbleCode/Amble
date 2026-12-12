@@ -161,6 +161,7 @@ test.each([false, true])(
       botSourceRules: false,
       botsWireNames: true,
       scheduleAt: false,
+      scheduleAtReset: false,
       botRunTarget: false,
       botCreation: ownerAllowed,
       // Needs the page store too, and this session has none.

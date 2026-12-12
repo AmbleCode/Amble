@@ -39,6 +39,23 @@ function clearedEntry(entry: AccountListEntries[string] | undefined) {
   if (entry.kind === "chat") return { ...entry, open: false, hidden: true, pinned: false };
   return { ...entry, keys: [] };
 }
+/**
+ * What the account has a use for. Open and closed chats travel through the connected hosts, so the
+ * account only needs a chat while it is pinned, and once more to say it was unpinned. The service
+ * merges and never removes an entry, so every other chat sent would fill the account's budget for
+ * good. `known` holds the entries the account already has or is already waiting for.
+ */
+export function accountEntries(
+  entries: AccountListEntries,
+  ...known: AccountListEntries[]
+): AccountListEntries {
+  return Object.fromEntries(
+    Object.entries(entries).filter(
+      ([key, entry]) =>
+        entry.kind !== "chat" || entry.pinned || known.some((held) => Object.hasOwn(held, key)),
+    ),
+  );
+}
 export interface ListSyncDependencies {
   userId: string;
   current(): boolean;
@@ -62,7 +79,7 @@ export function startListSync(deps: ListSyncDependencies) {
   let failed = false;
   let capacity = false;
   let baseline = deps.read();
-  const seed = baseline;
+  const seed = accountEntries(baseline);
   let remote: AccountListEntries = deps.cached?.() ?? {};
   let hasRemote = deps.cached?.() !== undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -86,7 +103,16 @@ export function startListSync(deps: ListSyncDependencies) {
   async function flush() {
     if (!live() || inFlight) return;
     inFlight = true;
-    const sent = deps.pending();
+    let sent = deps.pending();
+    // A backlog saved by an earlier version may hold chats the account never had and has no use
+    // for. Once the account's own state is known, drop them instead of sending them.
+    if (hasRemote) {
+      const useful = accountEntries(sent, remote);
+      if (Object.keys(useful).length !== Object.keys(sent).length) {
+        sent = useful;
+        deps.savePending(sent);
+      }
+    }
     if (initial || Object.keys(sent).length) deps.status("syncing");
     try {
       const result = AccountListSyncResponseSchema.parse(
@@ -139,7 +165,13 @@ export function startListSync(deps: ListSyncDependencies) {
   const unsubscribe = deps.subscribe(() => {
     if (!live() || applying) return;
     const next = deps.read();
-    const changes = changedListEntries(baseline, next);
+    // A chat that was pinned a moment ago is "known" too, so its unpin is sent.
+    const changes = accountEntries(
+      changedListEntries(baseline, next),
+      accountEntries(baseline),
+      remote,
+      deps.pending(),
+    );
     baseline = next;
     if (Object.keys(changes).length) {
       deps.savePending({ ...deps.pending(), ...changes });

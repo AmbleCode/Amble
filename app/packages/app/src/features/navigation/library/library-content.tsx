@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import {
   Activity,
   CheckCircle2,

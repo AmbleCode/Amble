@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "releaseVersion": "0.2.4",
-  "inputSha256": "4b08c3016c2ce39e134449a51f982e38be4ea09e1a01bd788bcf676f1aa12a5f",
+  "inputSha256": "0525c9c9effbdb0c748182727edfbb157869be9f42b5bd2495d581d04af550df",
   "products": {
     "amble-teams": {
       "sha256": "babc45f6a88e64a07dba2a68f6b24d5b69231696d9df0be290d030855aaf76fe",

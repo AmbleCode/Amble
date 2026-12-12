@@ -29,8 +29,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import { resolveDesktopSidebarWidth } from "@/components/desktop-sidebar-layout";
+import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { isNative } from "@/constants/platform";
+import { hasSoftwareKeyboard } from "@/keyboard";
 import {
   usePanelStore,
   type MobilePanelSelection,
@@ -108,10 +109,10 @@ function useResolvedLeftPanelWidth(windowWidth: number): number {
   });
   if (isCompact) return windowWidth;
   return (
-    divisionLayout?.sidebarWidth ??
+    (divisionLayout ? divisionLayout.sidebarWidth - QUICK_ACCESS_BAR_WIDTH : null) ??
     resolveDesktopSidebarWidth({
       requestedWidth: sidebarWidth,
-      viewportWidth: windowWidth - insets.left - insets.right,
+      viewportWidth: windowWidth - insets.left - insets.right - QUICK_ACCESS_BAR_WIDTH,
     })
   );
 }
@@ -163,7 +164,7 @@ export function MobilePanelsProvider({ children }: { children: ReactNode }) {
       if (selection.revision !== revision || selection.target !== panel) {
         return;
       }
-      if (isNative && panel !== "agent") {
+      if (hasSoftwareKeyboard && panel !== "agent") {
         Keyboard.dismiss();
       }
       settledPanel.setState(panel);

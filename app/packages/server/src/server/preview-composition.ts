@@ -9,6 +9,21 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import type { Logger } from "pino";
 import type { Server } from "node:http";
+import {
+  mountStudioLocalPreview,
+  StudioLocalPreviewAuthorities,
+} from "../features/mobile-viewer/studio-local-preview/index.js";
+import {
+  LOCAL_PREVIEW_PATH,
+  mountLocalPreview,
+  mountRtcPreview,
+  RTC_PREVIEW_PATH,
+  type PreviewRtcSessions,
+} from "../features/mobile-viewer/client-preview/index.js";
+import {
+  STUDIO_LOCAL_AUTHORITY_PATH,
+  STUDIO_LOCAL_CHANNEL_PATH,
+} from "@getpaseo/protocol/studio-local-preview";
 import { Router } from "express";
 import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
 import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
@@ -36,6 +51,7 @@ import {
 import {
   NativeMediaEngineBridge,
   NativeMediaSessions,
+  LOCAL_NATIVE_PREVIEW_PATH,
   mountLocalNativePreview,
   androidCommandLineToolsManifest,
   createNativeViewerAuthorization,
@@ -133,6 +149,15 @@ export interface NativeMediaAttachment {
   reserveRelayClient?: (principalId: string) => () => void;
 }
 
+/** Upgrade paths `mountLocalPreviews` answers; the `/ws` listener must leave them alone. */
+export const LOCAL_PREVIEW_UPGRADE_PATHS: readonly string[] = [
+  LOCAL_PREVIEW_PATH,
+  RTC_PREVIEW_PATH,
+  STUDIO_LOCAL_AUTHORITY_PATH,
+  STUDIO_LOCAL_CHANNEL_PATH,
+  LOCAL_NATIVE_PREVIEW_PATH,
+];
+
 export interface PreviewComposition {
   privatePreview: PrivatePreviewHost;
   nativePreviews: ReturnType<typeof createNativeWorkspaceHost>;
@@ -154,8 +179,14 @@ export interface PreviewComposition {
   ownerRoutes: Router;
   /** The app viewers see, for sessions (`preview.viewer-app.*`). */
   viewerApps: ReturnType<typeof createViewerAppControl>;
-  /** Mounts the local-IPC native viewer on a server. Returns its disposer. */
-  mountLocalNativePreview(server: Server): () => void;
+  /**
+   * Mounts the local-IPC preview endpoints (private, RTC, Studio and native) on a server.
+   * Each admits only the OS socket with this host's identity. Returns one disposer.
+   */
+  mountLocalPreviews(
+    server: Server,
+    local: { rtc: PreviewRtcSessions; readLocalProof: () => string | null },
+  ): () => void;
   nativeTargets: () => Promise<ReturnType<ReturnType<typeof createNativeWorkspaceHost>["targets"]>>;
   previewLanSettings: PreviewLanSettings;
   /** COMPAT(previewOverlayDirect): true while an owner-overlay direct preview listener is live. */
@@ -228,6 +259,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
       idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
       inactivityRoute: (target, runtimeId) =>
         privatePreviewRef?.inactivityRoute(target, runtimeId) ?? "unknown",
+      retired: (target) => privatePreviewRef?.runtimeChanged(target),
     },
     // The lease/identity capacity bounds the number of viewers; this bounds one viewer's apps.
     { maxInstancesPerPrincipal: () => 5 },
@@ -342,7 +374,12 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   const nativeMediaEngine = new NativeMediaEngineBridge();
   let nativeMediaSessions: NativeMediaSessions | null = null;
 
+  const studioLocalAuthorities = new StudioLocalPreviewAuthorities();
   const privatePreview = new PrivatePreviewHost({
+    studioLocal: {
+      authenticate: (credential, target) => studioLocalAuthorities.authenticate(credential, target),
+      allows: (principalId, target) => studioLocalAuthorities.allows(principalId, target),
+    },
     native: nativePreviews.channel,
     nativeVideo: () => nativeMediaSessions,
     home: deps.paseoHome,
@@ -352,6 +389,8 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     admitExternal: deps.admitExternal,
     ...(deps.remoteAccessTime ? { remoteAccessTime: deps.remoteAccessTime } : {}),
     isConfiguredService: (target) => deps.scripts.isConfiguredService(target),
+    // Without this the host never marks a lease renewable, and every preview ends after 5 minutes.
+    idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
     ...(deps.appIdle
       ? createPreviewIdleCallbacks({
           registry: deps.appIdle.registry,
@@ -405,10 +444,25 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
           return false;
         }
       },
+      isOwnerDevice: (principalId) => {
+        try {
+          const principal = deps.remoteOwner.access.requirePrincipal(principalId);
+          return (
+            !principal.developer &&
+            !principal.viewer &&
+            principal.permissions.includes("daemon.manage")
+          );
+        } catch {
+          return false;
+        }
+      },
     },
   });
 
   privatePreviewRef = privatePreview;
+  const unsubscribeRuntimes = deps.scriptRuntimeStore.onChanged((target) =>
+    privatePreview.runtimeChanged(target),
+  );
   deps.appIdle?.useViewerRoute((target, runtimeId) =>
     privatePreview.inactivityRoute(target, runtimeId),
   );
@@ -557,11 +611,25 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     accessManagement,
     ownerRoutes,
     viewerApps,
-    mountLocalNativePreview: (server) =>
-      mountLocalNativePreview(server, nativePreviews.localOwnerChannel, {
-        serverId: deps.serverId,
-        daemonPublicKeyB64: deps.daemonPublicKeyB64,
-      }),
+    mountLocalPreviews: (server, local) => {
+      const identity = { serverId: deps.serverId, daemonPublicKeyB64: deps.daemonPublicKeyB64 };
+      const disposers = [
+        mountLocalPreview(server, privatePreview, identity),
+        mountRtcPreview(server, privatePreview, local.rtc, identity),
+        mountStudioLocalPreview(server, {
+          identity,
+          authorities: studioLocalAuthorities,
+          readLocalProof: local.readLocalProof,
+          isConfiguredTarget: (target) => deps.scripts.isConfiguredService(target),
+          offer: () => buildCurrentPreviewOffer(offerInput()),
+          host: privatePreview,
+        }),
+        mountLocalNativePreview(server, nativePreviews.localOwnerChannel, identity),
+      ];
+      return () => {
+        for (const dispose of disposers) dispose();
+      };
+    },
     nativePreviews,
     nativeDevelopment,
     connectedBuild,
@@ -597,6 +665,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     },
     dispose: async () => {
       unsubscribePreviewIdle();
+      unsubscribeRuntimes();
       await nativeMediaSessions?.closeAll();
       await connectedBuild.close();
       await nativePreviews.dispose();

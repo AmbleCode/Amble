@@ -39,8 +39,7 @@ function isPainted(element: Element): boolean {
 }
 
 /**
- * The box the image's pixels occupy. Before its natural size resolves, the lightbox shows the
- * image `contain`ed in the fitted area, so the element box is larger than what it paints.
+ * The box the image's pixels occupy when object fit leaves space inside the element.
  */
 function paintedBox(image: Element): DOMRect | null {
   const box = image.getBoundingClientRect();

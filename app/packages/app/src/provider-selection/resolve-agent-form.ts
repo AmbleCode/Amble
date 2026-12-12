@@ -14,6 +14,7 @@ import {
   isRetiredHostedProviderId,
   isRetiredHostedSelection,
 } from "@/features/models/retired-hosted-models";
+import { resolveModelRetirement } from "@getpaseo/protocol/model-retirement";
 import { findModelByReference } from "./model-catalog";
 import {
   resolveAutomaticDraftProvider,
@@ -165,6 +166,18 @@ function resolveCanonicalModelId(
   // COMPAT(default-model-id): added in v0.7.2, remove after 2026-12-06.
   // Older drafts used "default" before providers exposed concrete model IDs.
   return normalizedModelId === "default" ? resolveDefaultModelId(availableModels) : "";
+}
+
+/**
+ * A saved model the provider has retired is replaced by the catalogue's replacement. Without a
+ * usable replacement the reference is left as saved, so the person still sees what they chose.
+ */
+export function remapRetiredModelId(
+  availableModels: AgentModelDefinition[] | null,
+  modelId: string,
+): { modelId: string; from?: string } {
+  const retirement = resolveModelRetirement(availableModels, modelId);
+  return retirement?.to ? { modelId: retirement.to, from: retirement.from } : { modelId };
 }
 
 export function resolveEffectiveModel(
@@ -362,13 +375,19 @@ function resolveModelField(input: {
   if (initialModel) {
     return !availableModels
       ? initialModel
-      : resolveCanonicalModelId(availableModels, initialModel) || initialModel;
+      : remapRetiredModelId(
+          availableModels,
+          resolveCanonicalModelId(availableModels, initialModel) || initialModel,
+        ).modelId;
   }
   if (preferredModel) {
     return !availableModels?.length
       ? preferredModel
-      : resolveCanonicalModelId(availableModels, preferredModel) ||
-          resolveDefaultModelId(availableModels);
+      : remapRetiredModelId(
+          availableModels,
+          resolveCanonicalModelId(availableModels, preferredModel) ||
+            resolveDefaultModelId(availableModels),
+        ).modelId;
   }
   return "";
 }

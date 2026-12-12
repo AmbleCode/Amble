@@ -11,6 +11,8 @@ interface UseImportSessionOptions {
   serverId?: string;
   cwd?: string;
   workspaceId?: string;
+  /** Each import gets a fresh workspace instead of joining the one open at its directory. */
+  newWorkspace?: boolean;
 }
 
 interface UseImportSessionResult {
@@ -61,6 +63,7 @@ export function useImportSession({
   serverId,
   cwd,
   workspaceId,
+  newWorkspace,
 }: UseImportSessionOptions = {}): UseImportSessionResult {
   const { t } = useTranslation();
   const chooseHost = useHostChooser();
@@ -99,6 +102,7 @@ export function useImportSession({
         serverId={importServerId}
         cwd={cwd}
         workspaceId={workspaceId}
+        newWorkspace={newWorkspace}
         onClose={close}
         onImported={navigateToImportedAgent}
         onOpenArchived={navigateToArchivedAgent}

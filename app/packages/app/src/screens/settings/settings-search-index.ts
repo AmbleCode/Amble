@@ -12,6 +12,14 @@ const OPEN_LOCATION_ROW_KEYS = [
   "settings.layout.openInSidePane.sources.pullRequests.label",
 ] as const;
 
+export const DESKTOP_BROWSER_ROW_KEYS = [
+  "settings.general.serviceUrls.label",
+  "settings.general.serviceUrls.description",
+  "settings.general.browserData.profilesTitle",
+  "settings.general.browserData.siteData",
+  "settings.general.browserData.clear",
+] as const;
+
 /**
  * Search metadata for Settings rows and descriptions. This is not a row
  * registry: it renders nothing and owns no behavior. It lists the English i18n
@@ -28,6 +36,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   general: [
     "settings.general.language.label",
     "settings.general.setup.label",
+    "settings.general.botsLayout.label",
+    "settings.general.botsLayout.description",
     "settings.general.syncSection",
   ],
   watch: [
@@ -38,14 +48,12 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "watchCompanion.runtime.title",
     "watchCompanion.log.title",
   ],
+  "shared-chats": ["sharedChat.sectionTitle", "sharedChat.empty", "sharedChat.joinOption"],
   chat: [
     "settings.files.title",
     "settings.general.defaultSend.label",
     ...OPEN_LOCATION_ROW_KEYS,
-    "settings.general.serviceUrls.label",
-    "settings.general.browserData.title",
-    "settings.general.browserData.siteData",
-    "settings.general.browserData.clear",
+    ...DESKTOP_BROWSER_ROW_KEYS,
     "settings.editor.vimKeybindings",
     "settings.editor.vimHint",
     "settings.general.chatDisplay.label",
@@ -58,8 +66,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "settings.general.showThinking.label",
     "settings.appearance.detailLevel.title",
     "settings.appearance.layout.contentWidth",
-    "settings.appearance.fonts.title",
     "settings.appearance.fonts.interfaceFont",
+    "settings.appearance.fonts.title",
     "settings.appearance.fonts.interfaceSize",
     "settings.appearance.fonts.contentSize",
     "settings.appearance.fonts.codeFont",
@@ -185,7 +193,9 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.host.agents.idleRuntimeCleanup.title",
     "settings.host.daemon.restart.title",
     "dangerousCommands.title",
+    "agentProtections.title",
     "settings.hostSections.webAccess.label",
+    "browserAgentAccess.label",
     "settings.hostSections.lockedHost.label",
     "settings.host.wake.title",
     "settings.host.wake.allow",

@@ -19,6 +19,8 @@ import type {
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 const fixture = vi.hoisted(() => ({
   account: null as unknown as PluginPeopleAccount,
   workspaces: vi.fn(),
@@ -143,6 +145,7 @@ test("an unavailable service preserves input and another account cannot inherit 
           theme={toPluginTheme(lightTheme)}
           layout={compactLayout}
           host={fixtureHost}
+          openScreen={openScreen}
           params={screenParams}
         />
       </QueryClientProvider>,
@@ -270,6 +273,7 @@ test.each([390, 1100])(
             theme={toPluginTheme(width < 500 ? lightTheme : darkTheme)}
             layout={width < 500 ? compactLayout : desktopLayout}
             host={taskHost}
+            openScreen={openScreen}
             params={screenParams}
           />
         </QueryClientProvider>,

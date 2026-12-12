@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
@@ -31,6 +32,9 @@ import {
   readSharedStylesheetChanges,
   rememberSharedStylesheet,
 } from "../support/helpers/shared-stylesheet";
+import { openSidebarSettings } from "../support/helpers/quick-access";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 const GITHUB_REMOTE_URL = "https://github.com/test-owner/test-repo.git";
 
@@ -396,30 +400,6 @@ test.describe("Sidebar workspace list", () => {
     }
   });
 
-  test("project with GitHub remote shows its selected folder name in sidebar", async ({ page }) => {
-    const workspace = await seedWorkspace({
-      repoPrefix: "sidebar-remote-",
-      repo: { withRemote: true, originUrl: GITHUB_REMOTE_URL },
-    });
-
-    try {
-      const projectName = path.basename(workspace.repoPath);
-      await gotoAppShell(page);
-      await waitForSidebarProject(page, projectName);
-      await waitForSidebarWorkspace(page, workspace.workspaceId);
-
-      const projectRow = page
-        .locator('[data-testid^="sidebar-project-row-"]')
-        .filter({ hasText: projectName })
-        .first();
-
-      await expect(projectRow).toBeVisible({ timeout: 30_000 });
-      await expect(projectRow).not.toContainText("test-owner/test-repo");
-    } finally {
-      await workspace.cleanup();
-    }
-  });
-
   test("non-git project shows directory name", async ({ page }) => {
     const workspace = await seedWorkspace({ repoPrefix: "sidebar-directory-", git: false });
 
@@ -434,24 +414,28 @@ test.describe("Sidebar workspace list", () => {
     }
   });
 
-  test("workspace header uses the selected folder name instead of its GitHub remote", async ({
-    page,
-  }) => {
+  test("shows the selected folder name in the sidebar and workspace header", async ({ page }) => {
     const workspace = await seedWorkspace({
-      repoPrefix: "sidebar-header-",
+      repoPrefix: "sidebar-remote-",
       repo: { withRemote: true, originUrl: GITHUB_REMOTE_URL },
     });
 
     try {
       const projectName = path.basename(workspace.repoPath);
       await gotoAppShell(page);
-      await waitForSidebarProject(page, projectName);
-      await waitForSidebarWorkspace(page, workspace.workspaceId);
-      await openWorkspaceFromSidebar(page, workspace.workspaceId);
 
-      await expectWorkspaceHeader(page, {
-        title: workspace.workspaceName,
-        subtitle: projectName,
+      await test.step("find the GitHub project by its folder name in the sidebar", async () => {
+        const projectRow = await waitForSidebarProject(page, projectName);
+        await waitForSidebarWorkspace(page, workspace.workspaceId);
+        await expect(projectRow).not.toContainText("test-owner/test-repo");
+      });
+
+      await test.step("open the workspace and check the folder name in its header", async () => {
+        await openWorkspaceFromSidebar(page, workspace.workspaceId);
+        await expectWorkspaceHeader(page, {
+          title: workspace.workspaceName,
+          subtitle: projectName,
+        });
       });
     } finally {
       await workspace.cleanup();
@@ -761,11 +745,11 @@ test.describe("Half-screen desktop layout", () => {
 
   test("yields app navigation to the settings split", async ({ page }) => {
     await gotoAppShell(page);
-    await page.getByTestId("sidebar-settings").click();
+    await openSidebarSettings(page);
 
     await expect(page.getByTestId("settings-sidebar")).toBeVisible();
     await expect(page.getByTestId("settings-detail-pane")).toBeVisible();
-    await expect(page.getByTestId("sidebar-settings")).not.toBeVisible();
+    await expect(page.getByTestId("sidebar-account-menu")).not.toBeVisible();
   });
 
   test("yields app navigation to Explorer and restores it when Explorer closes", async ({
@@ -800,6 +784,39 @@ test.describe("Half-screen desktop layout", () => {
       );
       await expect(explorerToggle).toHaveAccessibleName("Open Explorer sidebar");
       await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+});
+
+test.describe("Wide touch layout", () => {
+  test.use({ viewport: { width: 1400, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("tapping a sidebar row opens its workspace without a hover card and shows the row menu", async ({
+    page,
+  }) => {
+    const workspace = await seedWorkspace({ repoPrefix: "sidebar-touch-tap-" });
+
+    try {
+      const created = await workspace.client.createWorkspace({
+        source: { kind: "directory", path: workspace.repoPath, projectId: workspace.projectId },
+        title: "Tapped workspace",
+      });
+      if (!created.workspace) throw new Error(created.error ?? "Failed to create a second row");
+      const tappedId = created.workspace.id;
+
+      await gotoAppShell(page);
+      const row = await waitForSidebarWorkspace(page, tappedId);
+      await expect(
+        page.getByTestId(`sidebar-workspace-kebab-${getServerId()}:${tappedId}`),
+      ).toBeVisible();
+
+      await row.tap();
+      await expect(page).toHaveURL(new RegExp(`/workspace/${escapeRegex(tappedId)}`), {
+        timeout: 30_000,
+      });
+      await expectWorkspaceHoverCardClosed(page);
     } finally {
       await workspace.cleanup();
     }

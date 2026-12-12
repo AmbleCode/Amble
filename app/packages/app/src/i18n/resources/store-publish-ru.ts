@@ -65,6 +65,8 @@ export const storePublishRu = {
     helpLabel: "Справка: {{label}}",
     next: "Далее: {{fix}}",
     openGuide: "Открыть руководство",
+    moreDetail: "Подробнее",
+    lessDetail: "Свернуть подробности",
     installing: "Установка...",
     back: "Назад",
     whatIsNeeded: "Что нужно",

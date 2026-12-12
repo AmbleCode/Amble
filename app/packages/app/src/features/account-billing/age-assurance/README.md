@@ -11,8 +11,8 @@ not replace host authentication, project/device grants or App-only restrictions.
 `useAgeAssuranceBlocked` and `createBackgroundAgeProbe`. The optional watch companion
 accepts no input while retained children are blocked, so external input cannot bypass
 an Apple recheck, and it removes what it shared once a check ends in a refusal. While
-the app is in the background it refreshes watch status only after the background probe
-reports an account outside the age rules; it never sends or approves from there.
+the app is in the background it refreshes watch status, and sends, approves or records for
+the watch, only after the background probe reports an account outside the age rules.
 
 The app root composes the gate around
 `RootProviders`, `RuntimeProviders` and `AppShell`, including both portal hosts. It leaves initial app

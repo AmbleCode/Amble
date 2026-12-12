@@ -7,10 +7,11 @@ import {
   type BotLookSource,
 } from "./bot-look";
 import { usePet } from "../use-pet";
+import { createPortalContext } from "../../portal-context";
 import type { LookPreference } from "./look-preference";
 
 const UNSET = readBotLook(null);
-const BotLookContext = createContext<BotLookReading>(UNSET);
+const [BotLookValue, useLookReading] = createPortalContext<BotLookReading>(UNSET);
 
 /**
  * Supplies the global look to every mascot beneath it. `value` is the saved id exactly as stored (or
@@ -25,7 +26,7 @@ export function BotLookProvider({
   children: ReactNode;
 }) {
   const reading = useMemo(() => readBotLook(value), [value]);
-  return <BotLookContext value={reading}>{children}</BotLookContext>;
+  return <BotLookValue value={reading}>{children}</BotLookValue>;
 }
 
 const NO_PREFERENCE: LookPreference = { look: null, set: () => undefined };
@@ -51,7 +52,7 @@ export function useLookPreference(): LookPreference {
 }
 
 export function useBotLook(): BotLookReading {
-  return useContext(BotLookContext);
+  return useLookReading();
 }
 
 /** What `DotMascot` draws for a Bot under the active look. Callers never learn about looks. */

@@ -130,7 +130,17 @@ describe("service connections", () => {
     ).toBe("oauth_not_configured");
   });
 
+  test("content readability is optional so older hosts still parse", () => {
+    expect(ServiceConnectionSummarySchema.parse(serviceConnection).contentReadable).toBeUndefined();
+    for (const contentReadable of [true, false])
+      expect(
+        ServiceConnectionSummarySchema.parse({ ...serviceConnection, contentReadable })
+          .contentReadable,
+      ).toBe(contentReadable);
+  });
+
   test.each([
+    { contentReadable: "yes" },
     { providerId: "" },
     { providerId: "p".repeat(65) },
     { displayName: "n".repeat(81) },

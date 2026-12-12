@@ -1,4 +1,4 @@
-# MLflow experiments for Amble (formerly Amble)
+# MLflow experiments for Amble
 
 An optional, installable directory plugin. It implements a native **Experiments**
 workspace/Explorer panel and **Open MLflow experiments** Command Center action.

@@ -32,7 +32,7 @@ export function createManagerPeerDoor(
     privateEvidence(
       payload: ManagerPeerPayload,
       result: ManagerPeerResult,
-    ): Promise<{ packet: unknown; assertCurrent(): void } | undefined>;
+    ): Promise<{ packet: unknown; assertCurrent(): void | Promise<void> } | undefined>;
   },
 ) {
   const sockets = new Map<ManagerPeerSocket, () => void>();
@@ -112,7 +112,9 @@ export function createManagerPeerDoor(
         Buffer.byteLength(JSON.stringify(evidence.packet)) > MANAGER_PEER_PRIVATE_EVIDENCE_BYTES
       )
         throw new Error("MANAGER_PEER_INVALID_REQUEST");
-      evidence?.assertCurrent();
+      // The final fence may be asynchronous (it can queue a settled timeline read); a rejection
+      // must deny the reply, so it is awaited rather than dropped.
+      await evidence?.assertCurrent();
       await send({
         type: "lyre.manager-peer.result",
         result,

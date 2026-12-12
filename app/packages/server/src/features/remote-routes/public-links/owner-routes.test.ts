@@ -130,3 +130,38 @@ it("denies TCP before JSON parsing and lets only local IPC change a service gran
     ]);
   }
 });
+
+it("refuses to enable a service with no route when its inventory entry never reached disk", async () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-public-owner-"));
+  homes.push(home);
+  const before = new PublicLinkStore(home, "https://services.example.com");
+  before.observeLegacyService("w", "dev");
+  // Read from disk in the same turn, as a restart after a crash would find it.
+  const store = new PublicLinkStore(home, "https://services.example.com");
+  const proxy = createServiceProxySubsystem({
+    logger: pino({ level: "silent" }),
+    publicBaseUrl: "https://services.example.com",
+    publicLinks: store,
+  });
+  const app = express();
+  app.use(express.json());
+  app.use("/api/public-links", createPublicLinkOwnerRoutes(store, proxy));
+  const ipc = http.createServer(app);
+  const socketPath =
+    process.platform === "win32"
+      ? `\\\\.\\pipe\\amble-public-owner-${randomUUID()}`
+      : path.join(home, "owner.sock");
+  await new Promise<void>((resolve) => ipc.listen(socketPath, resolve));
+  try {
+    const response = await request(
+      { socketPath, path: "/api/public-links" },
+      "POST",
+      JSON.stringify({ action: "enable", workspaceId: "w", scriptName: "dev" }),
+    );
+    expect(response.status).toBe(404);
+    expect(store.hasGrant("w", "dev")).toBe(false);
+  } finally {
+    await new Promise<void>((resolve) => ipc.close(() => resolve()));
+    before.dispose();
+  }
+});

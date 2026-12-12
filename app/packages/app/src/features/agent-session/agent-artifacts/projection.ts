@@ -33,6 +33,13 @@ export interface AgentArtifactUpload {
   byteSize?: number;
   path: string;
   capturedAt?: number;
+  /**
+   * Section for a file the host serves from its own copy: it reads through the upload
+   * route like a shared file, but stays listed where it was made.
+   */
+  section?: "generated" | "working" | "screenshot";
+  /** Recorded by the host, but neither the original nor a copy can be opened now. */
+  unavailable?: boolean;
 }
 
 export interface AgentArtifactSources {
@@ -111,8 +118,18 @@ export function projectAgentArtifacts(sources: AgentArtifactSources): AgentArtif
     recording: (sources.recordings ?? []).map((item) =>
       Object.assign({ kind: "recording" as const }, item),
     ),
-    file: (sources.files ?? []).map((item) => Object.assign({ kind: "file" as const }, item)),
+    file: [],
   };
+  const moved = new Set<AgentArtifactKind>();
+  for (const item of sources.files ?? []) {
+    const section = item.section ?? "file";
+    itemsByKind[section].push(Object.assign({ kind: "file" as const }, item));
+    if (item.section) moved.add(section);
+  }
+  // A section holding the host's copies keeps the order things were made in.
+  for (const section of moved) {
+    itemsByKind[section].sort((a, b) => (a.capturedAt ?? 0) - (b.capturedAt ?? 0));
+  }
   const buckets: AgentArtifactBucket[] = [];
   for (const kind of AGENT_ARTIFACT_KINDS) {
     const items = itemsByKind[kind];

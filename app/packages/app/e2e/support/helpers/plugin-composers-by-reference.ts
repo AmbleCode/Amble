@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -7,12 +8,14 @@ import { attachComposerTestImage, openImageLightbox } from "./composer";
 import {
   contextWindowDetails,
   pressContextWindowMeter,
+  saveContextOnlyIndicator,
   seedAgentWithContextWindow,
 } from "./context-window";
 import { gotoWorkspace } from "./launcher";
 import { openCommandCenter } from "./command-center";
 import { openAgentRoute, seedMockAgentWorkspace } from "./mock-agent";
 import { connectNewWorkspaceDaemonClient, openGlobalNewWorkspaceComposer } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 import { seedWorkspace } from "./seed-client";
 import {
@@ -29,6 +32,7 @@ import {
   dragTabIntoExplorer,
   ensureExplorerSidebar,
 } from "./workspace-tabs";
+import { openSidebarSettings } from "./quick-access";
 
 const WIDE = { width: 1440, height: 900 };
 const COMPACT = { width: 390, height: 844 };
@@ -86,6 +90,7 @@ export async function withComposerToolsExample(
     await client.installDirectoryPlugin(example.directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-controls-example"]);
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
     await run({
       openComposerToolsInExplorer: () =>
@@ -213,6 +218,7 @@ export async function withPluginWritingToAnotherWorkspace(
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-ref"]);
     await run({
       openTargetAgent: () =>
         test.step("open the agent the plugin will write to", async () => {
@@ -356,6 +362,7 @@ export default function contribute(client) {
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-focus"]);
     await run({
       openOtherAgent: () =>
         test.step("open another agent, so the target's tab is not showing", async () => {
@@ -479,6 +486,7 @@ export default function contribute(client) {
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["held-composer"]);
     await run({
       openNewWorkspace: () =>
         test.step("open the New workspace composer", async () => {
@@ -503,7 +511,7 @@ export default function contribute(client) {
         }),
       openSettings: () =>
         test.step("push Settings over the New workspace screen", async () => {
-          await page.getByTestId("sidebar-settings").filter({ visible: true }).click();
+          await openSidebarSettings(page);
           await expect(page.getByTestId("settings-sidebar")).toBeVisible();
         }),
       openThinkingPicker: () =>
@@ -596,6 +604,7 @@ export async function withPluginFocusingASubagent(
   try {
     await page.setViewportSize(COMPACT);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["focus-agent"]);
     await run({
       keepParentInExplorerOnCompactScreen: () =>
         test.step("move the parent into the Explorer, then narrow the window", async () => {
@@ -739,7 +748,10 @@ export async function withPluginFocusingAnAgentWithContextUsage(
   const plugin = await installFocusingPlugin(page);
   try {
     await page.setViewportSize(COMPACT);
+    // The meter's name also reads out account usage unless the composer shows context only.
+    await saveContextOnlyIndicator(page);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["focus-agent"]);
     await run({
       openContextUsageOnPhone: () =>
         test.step("open the agent's context usage on a phone", async () => {
@@ -757,5 +769,110 @@ export async function withPluginFocusingAnAgentWithContextUsage(
   } finally {
     await plugin.remove();
     await agent.cleanup();
+  }
+}
+
+export async function withPluginSettingsFromComposer(
+  page: Page,
+  viewport: typeof WIDE,
+  run: (flow: {
+    openModelSheet(): Promise<void>;
+    openPluginDialog(): Promise<void>;
+    openSettingsFromPlugin(): Promise<void>;
+    changeSetting(): Promise<void>;
+    returnToChat(): Promise<void>;
+  }) => Promise<void>,
+) {
+  const workspace = await seedWorkspace({ repoPrefix: "composer-settings-" });
+  const agent = await createMockAgent(workspace, "Composer settings agent");
+  const directory = await mkdtemp(path.join(tmpdir(), "paseo-composer-settings-"));
+  await writeFile(
+    path.join(directory, "paseo-plugin.json"),
+    JSON.stringify({ id: "composer-settings", requirements: pluginRequirements }),
+  );
+  await writeFile(
+    path.join(directory, "index.client.tsx"),
+    `import { useState } from "react";
+import { Pressable, Text } from "react-native";
+import { Action, Modal } from "@getpaseo/plugin/client/ui";
+
+function Button({ title, onPress }) {
+  return <Pressable accessibilityRole="button" onPress={onPress}><Text>{title}</Text></Pressable>;
+}
+
+export default function contribute(client) {
+  client.addSettingsScreen({
+    id: "preferences",
+    title: "Composer preferences",
+    icon: "SlidersHorizontal",
+    Component() {
+      const [saved, setSaved] = useState(false);
+      return <Button title={saved ? "Preference saved" : "Save preference"} onPress={() => setSaved(true)} />;
+    },
+  });
+  client.addComposerItem({
+    id: "preferences",
+    Component() {
+      const [open, setOpen] = useState(false);
+      return <>
+        <Action title="Composer preferences" icon="ListChecks" onPress={() => setOpen(true)} />
+        <Modal title="Composer preferences" open={open} onOpenChange={setOpen}>
+          <Modal.Content>
+            <Button title="Open plugin settings" onPress={() => {
+              setOpen(false);
+              client.openSettings("preferences");
+            }} />
+          </Modal.Content>
+        </Modal>
+      </>;
+    },
+  });
+  return () => {};
+}`,
+  );
+  const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
+  const previous = await client.getDaemonConfig();
+  const settingsButton = page.getByRole("button", { name: "Open plugin settings", exact: true });
+  try {
+    await client.patchDaemonConfig({ pluginsEnabled: true });
+    await client.installDirectoryPlugin(directory);
+    await page.setViewportSize(viewport);
+    await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-settings"]);
+    await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
+    await run({
+      openModelSheet: () =>
+        test.step("open Agent settings from the model button", () =>
+          page.getByRole("button", { name: /^Select model/ }).click()),
+      openPluginDialog: () =>
+        test.step("open the composer plugin's preferences dialog", async () => {
+          await page.getByRole("button", { name: "Composer preferences", exact: true }).click();
+          await expect(settingsButton).toBeVisible();
+        }),
+      openSettingsFromPlugin: () =>
+        test.step("navigate to Settings from the plugin dialog", () => settingsButton.click()),
+      changeSetting: () =>
+        test.step("save a preference in Settings", async () => {
+          await page
+            .getByRole("button", { name: "Save preference", exact: true })
+            .click({ timeout: 10_000 });
+          await expect(
+            page.getByRole("button", { name: "Preference saved", exact: true }),
+          ).toBeVisible();
+        }),
+      returnToChat: () =>
+        test.step("return to chat with the dialog and model sheet closed", async () => {
+          await page.goBack();
+          await expect(prompt(page)).toBeVisible();
+          await expect(settingsButton).toBeHidden();
+          await expect(page.getByText("Agent settings", { exact: true })).toBeHidden();
+        }),
+    });
+  } finally {
+    await client.removePlugin("composer-settings");
+    await client.patchDaemonConfig({ pluginsEnabled: previous.config.pluginsEnabled });
+    await client.close();
+    await rm(directory, { recursive: true, force: true });
+    await workspace.cleanup();
   }
 }

@@ -415,3 +415,131 @@ test("a move survives an unrelated change made on the computer at the same time"
   expect(order(server.read().document.projects)).toEqual(["b", "a"]);
   expect(server.read().document.projects.map((row) => row.name)).toEqual(["b", "Renamed there"]);
 });
+
+/** One device and its computer across restarts: the stored Bots and sync record survive. */
+async function restartable() {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const server = host({ ...emptyHostDocument(), bots: [bot("already-there")] });
+  const values = new Map([[DOTS_STORAGE_KEY, JSON.stringify(emptyDotsData())]]);
+  let cache: HostSyncCache | null = null;
+  const storage = {
+    getItem: async (key: string) => values.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: async (key: string) => {
+      values.delete(key);
+    },
+  };
+  const device = async () => {
+    const repository = createDotsRepository(storage);
+    await repository.load();
+    return repository;
+  };
+  const link = async (repository: Awaited<ReturnType<typeof device>>) => {
+    const controller = createHostSyncController({
+      repository,
+      serverId: "host",
+      owns: () => true,
+      current: () => true,
+      request: server.request,
+      load: async () => structuredClone(cache),
+      save: async (value) => {
+        cache = structuredClone(value);
+      },
+      backup: async () => {},
+    });
+    await controller.start();
+    return controller;
+  };
+  const add = async (repository: Awaited<ReturnType<typeof device>>, id: string) => {
+    repository.change((data) => ({ ...data, dots: [...data.dots, bot(id)] }));
+    await repository.flush();
+  };
+  const onComputer = () => server.read().document.bots.map((row) => row.id);
+  return { server, device, link, add, onComputer };
+}
+
+test("a Bot made just before a restart is still sent", async () => {
+  const f = await restartable();
+  const repository = await f.device();
+  const first = await f.link(repository);
+  await f.add(repository, "new-one");
+  first.close();
+  const second = await f.link(await f.device());
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(f.onComputer()).toEqual(["already-there", "new-one"]);
+  second.close();
+});
+
+test("a Bot made while no sync was running is sent at the next link", async () => {
+  const f = await restartable();
+  (await f.link(await f.device())).close();
+  await f.add(await f.device(), "made-offline");
+  const next = await f.link(await f.device());
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(f.onComputer()).toEqual(["already-there", "made-offline"]);
+  next.close();
+});
+
+test("a Bot removed on the computer while no sync was running stays removed", async () => {
+  const f = await restartable();
+  (await f.link(await f.device())).close();
+  f.server.change(emptyHostDocument());
+  const next = await f.link(await f.device());
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(f.onComputer()).toEqual([]);
+  next.close();
+});
+
+/** A computer that keeps a Space added to a Bot waiting for the Owner. */
+function holdingHost() {
+  const space = { id: "notes", name: "Notes", description: "" };
+  const start = { ...emptyHostDocument(), bots: [bot("scout")], spaces: [space] };
+  const server = host(start);
+  const inner = server.request.getMockImplementation()!;
+  server.request.mockImplementation(async (input) => {
+    if (input.action !== "save") return inner(input);
+    return inner({
+      ...input,
+      document: {
+        ...input.document,
+        bots: input.document.bots.map((row) => ({
+          ...row,
+          spaceId: null,
+          authorizedSpaceIds: [],
+        })),
+      },
+    });
+  });
+  return server;
+}
+
+test("a Space the computer keeps waiting is dropped here and not sent again", async () => {
+  const f = await fixture(holdingHost());
+  await f.controller.start();
+  const saves = () => f.server.request.mock.calls.filter(([input]) => input.action === "save");
+  f.repository.change((data) => ({
+    ...data,
+    dots: data.dots.map((dot) => ({ ...dot, spaceId: "notes", authorizedSpaceIds: ["notes"] })),
+  }));
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(saves()).toHaveLength(1);
+  expect(f.repository.getSnapshot().data.dots[0]).toMatchObject({
+    spaceId: null,
+    authorizedSpaceIds: [],
+  });
+  expect(f.controller.getSnapshot().phase).toBe("ready");
+
+  // The Owner approves on the computer: the next read brings the Space.
+  const approved = f.server.read().document;
+  f.server.change({
+    ...approved,
+    bots: [{ ...approved.bots[0]!, authorizedSpaceIds: ["notes"] }],
+  });
+  await f.controller.refresh();
+  expect(f.repository.getSnapshot().data.dots[0]?.authorizedSpaceIds).toEqual(["notes"]);
+});

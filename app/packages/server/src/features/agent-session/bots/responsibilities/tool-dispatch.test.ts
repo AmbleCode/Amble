@@ -24,6 +24,7 @@ function fixture(active: boolean) {
 }
 test.each([
   "create_heartbeat",
+  "schedule_message",
   "create_schedule",
   "update_schedule",
   "resume_schedule",

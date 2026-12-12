@@ -15,7 +15,7 @@ import React, {
 } from "react";
 import { TabContextMenuItem } from "./workspace-tab-context-menu-item";
 import { usePostRestoreRevealHold } from "./post-restore-reveal-holds";
-import { Pressable, Text, View, type LayoutChangeEvent, type ScrollView } from "react-native";
+import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useFilePanelOpenWithMenu } from "@/file-panels";
 import { useFileTabMenu } from "@/screens/workspace/use-file-tab-menu";
 import { Columns2, Rows2, Ellipsis, Maximize, Minimize, Plus, X } from "lucide-react-native";
@@ -30,6 +30,7 @@ import type {
 import { isNative, isWeb } from "@/constants/platform";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { supportsWindowTabDragging, useWindowTabDragSource } from "@/workspace-tabs";
+import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -45,6 +46,7 @@ import type { ShortcutKey } from "@/utils/format-shortcut";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useWorkspaceTabLayout } from "@/screens/workspace/use-workspace-tab-layout";
 import { retainWorkspaceTabMeasuredWidth } from "@/screens/workspace/workspace-tab-layout";
+import { useWorkspaceTabsScroll } from "@/screens/workspace/workspace-tabs-scroll";
 import {
   WorkspaceTabPresentationResolver,
   WorkspaceTabIcon,
@@ -75,6 +77,7 @@ import { buildWorkspaceKeyboardHandlerId } from "@/keyboard/handler-id";
 import { useConfirmedAgentArchive } from "@/features/agent-session/agent-archive";
 import { useUnloadAgent } from "@/features/conversations/chat-unloading";
 import type { KeyboardActionDefinition } from "@/keyboard/keyboard-action-dispatcher";
+import { OpenDocumentsButton } from "@/features/documents/open-documents";
 import { WorkspaceNewTabMenuContent } from "@/screens/workspace/workspace-new-tab-menu";
 import {
   paneContentToolbarIconSize,
@@ -748,7 +751,7 @@ function TabChip({
     middleClickRef,
     isWeb && supportsWindowTabDragging() && tab.target.kind !== "native_preview",
   );
-  const isCompact = useIsCompactFormFactor();
+  const revealsWithoutHover = useRevealsWithoutHover();
   const [hovered, setHovered] = useState(false);
   // An active tab in a pane that does not have focus stays legible but quiet: it keeps the fill of
   // a hovered chip and the muted label, so only one chip in the window reads as the live one.
@@ -761,7 +764,7 @@ function TabChip({
     isActiveFocused,
     isFilled,
   });
-  const showCloseControl = showCloseButton && (isHovered || isNative || isCompact || isClosingTab);
+  const showCloseControl = showCloseButton && (isHovered || revealsWithoutHover || isClosingTab);
   const closeButtonDragBlockers = isWeb
     ? ({
         onPointerDown: (event: { stopPropagation?: () => void }) => {
@@ -817,6 +820,29 @@ function TabChip({
       void onCloseTab(tab.tabId);
     },
     [onCloseTab, tab.tabId],
+  );
+
+  // The rename dialog opens over the chip and closes without a pointer-leave, so
+  // the chip would keep its hover state and its close control after the dialog.
+  const clearTabHover = useCallback(() => {
+    setHovered(false);
+    setHoveredCloseTabKey((current) => (current === tab.key ? null : current));
+  }, [setHoveredCloseTabKey, tab.key]);
+
+  const tabMenuEntries = useMemo(
+    () =>
+      menuEntries.map((entry) =>
+        entry.kind === "item" && entry.key === "rename"
+          ? {
+              ...entry,
+              onSelect: () => {
+                clearTabHover();
+                entry.onSelect();
+              },
+            }
+          : entry,
+      ),
+    [clearTabHover, menuEntries],
   );
 
   const tabAccessibilityState = useMemo(() => ({ selected: isActive }), [isActive]);
@@ -925,11 +951,11 @@ function TabChip({
 
         <ContextMenuContent
           align="start"
-          width={DROPDOWN_WIDTH}
+          minWidth={DROPDOWN_WIDTH}
           pages={openWith.pages}
           testID={contextMenuTestId}
         >
-          {menuEntries.map((entry) => {
+          {tabMenuEntries.map((entry) => {
             if (entry.kind === "separator") return <ContextMenuSeparator key={entry.key} />;
             if (entry.kind === "file-actions") {
               return <Fragment key={entry.key}>{fileMenu}</Fragment>;
@@ -1087,7 +1113,6 @@ function ResolvedWorkspaceDesktopTabsRow({
   const isCompact = useIsCompactFormFactor();
   const newTabKeys = useShortcutKeys("workspace-tab-new");
   const [tabsContainerWidth, setTabsContainerWidth] = useState<number>(0);
-  const tabsScrollRef = useRef<ScrollView>(null);
   const [exitFocusModeWidth, setExitFocusModeWidth] = useState<number>(0);
   const tabScrollBoundary = useHorizontalScrollBoundary();
   const measurementCache = useContext(TabMeasurementCache);
@@ -1258,13 +1283,22 @@ function ResolvedWorkspaceDesktopTabsRow({
     metrics: layoutMetrics,
     compact: isCompact,
   });
+  const activeTabKey = useMemo(() => {
+    const activeTab = displayedTabs.find((item) => item.isActive);
+    return activeTab ? tabKeyExtractor(activeTab) : null;
+  }, [displayedTabs]);
+  const tabsScrollRef = useWorkspaceTabsScroll(
+    layout.requiresHorizontalScrollFallback,
+    activeTabKey,
+  );
+
   // A scroll view keeps its offset when its content shrinks under the viewport, so a row that
   // stops scrolling would leave the tabs it had panned past out of view with no way back.
   useEffect(() => {
     if (!layout.requiresHorizontalScrollFallback) {
       tabsScrollRef.current?.scrollTo({ x: 0, animated: false });
     }
-  }, [layout.requiresHorizontalScrollFallback]);
+  }, [layout.requiresHorizontalScrollFallback, tabsScrollRef]);
 
   const handleDragEnd = useCallback(
     (nextTabs: ResolvedWorkspaceDesktopTabRowItem[]) => {
@@ -1461,6 +1495,7 @@ function ResolvedWorkspaceDesktopTabsRow({
           rightStyle={tabScrollBoundary.rightShadeStyle}
         />
       </View>
+      <OpenDocumentsButton serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
       <WorkspacePaneToolbarActions
         panePanelKinds={panePanelKinds}
         host={host}

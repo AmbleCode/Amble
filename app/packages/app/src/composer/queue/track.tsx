@@ -28,6 +28,7 @@ import { placeOfRow, rememberEditPlace } from "@/features/queueing/host-queue/ed
 import { QueuedImages } from "@/features/queueing/host-queue/images";
 import { QueueMessageText } from "@/features/queueing/host-queue/message";
 import { useSessionStore } from "@/stores/session-store";
+import { botSenderName, useBotsData } from "@/features/agent-session/bots/sender-name";
 import { ICON_SIZE } from "@/styles/theme";
 import {
   cancelQueuedMessage,
@@ -76,7 +77,8 @@ export function ComposerQueueTrack({
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const { model, queue } = useAgentQueue(serverId, agentId);
-  const titles = useSessionStore(useShallow(selectSenderTitles(queue.items, serverId)));
+  const bots = useBotsData();
+  const titles = useSessionStore(useShallow(selectSenderTitles(queue.items, serverId, bots)));
   const view = useMemo(
     () =>
       presentQueue(queue, {
@@ -162,15 +164,27 @@ function LineIcon({ children }: { children: ReactNode }): ReactElement {
   return <View style={styles.lineIcon}>{children}</View>;
 }
 
-function selectSenderTitles(items: readonly PaseoAgentQueueItem[], hostId: string) {
+/** What to call each queued sender: its Bot's name, else its chat title. */
+function selectSenderTitles(
+  items: readonly PaseoAgentQueueItem[],
+  hostId: string,
+  bots: ReturnType<typeof useBotsData>,
+) {
   return (state: ReturnType<typeof useSessionStore.getState>): Record<string, string> => {
     const titles: Record<string, string> = {};
     for (const { sender } of items) {
       if (sender.kind !== "agent_message" && sender.kind !== "agent_notification") continue;
-      const session = state.sessions[sender.serverId ?? hostId];
+      const host = sender.serverId ?? hostId;
+      const session = state.sessions[host];
       const agent =
         session?.agents.get(sender.agentId) ?? session?.agentDetails.get(sender.agentId);
-      if (agent?.title) titles[sender.agentId] = agent.title;
+      const name =
+        botSenderName(bots, {
+          agentId: sender.agentId,
+          serverId: host,
+          labels: agent?.labels,
+        }) ?? agent?.title;
+      if (name) titles[sender.agentId] = name;
     }
     return titles;
   };

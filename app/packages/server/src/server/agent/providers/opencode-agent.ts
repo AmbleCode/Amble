@@ -146,6 +146,7 @@ import {
   toDiagnosticErrorMessage,
 } from "./diagnostic-utils.js";
 import { OpenCodeServerExitError } from "./opencode/exit-diagnostic.js";
+import { readOpenCodeLimitSignal } from "./account-switching/limit-signal.js";
 import { runProviderTurn } from "./provider-runner.js";
 import { renderPromptAttachmentAsText } from "../prompt-attachments.js";
 import { composeSystemPromptParts } from "../system-prompt.js";
@@ -1925,6 +1926,12 @@ export class OpenCodeAgentClient implements AgentClient {
   ): Promise<void> {
     const permission = this.sourcePermissionRules(config);
     if (!permission) return;
+    // OpenCode appends updated rules to the session's list and applies the last matching rule,
+    // so a session whose list already ends with these rules is already governed by them.
+    const current = readOpenCodeRecord(
+      await client.session.get({ sessionID: sessionId, directory: config.cwd }),
+    );
+    if (endsWithPermissionRules(readOpenCodeRecord(current?.data)?.permission, permission)) return;
     const response = readOpenCodeRecord(
       await client.session.update({ sessionID: sessionId, directory: config.cwd, permission }),
     );
@@ -2616,6 +2623,20 @@ async function listOpenCodeCommandsFromSdk(
   }
 
   return Array.from(commandsByName.values());
+}
+
+/** Whether `current` ends with `rules`, compared rule by rule. */
+function endsWithPermissionRules(current: unknown, rules: OpenCodePermissionRule[]): boolean {
+  if (!Array.isArray(current) || current.length < rules.length) return false;
+  const tail = current.slice(current.length - rules.length);
+  return rules.every((rule, index) => {
+    const existing = readOpenCodeRecord(tail[index]);
+    return (
+      existing?.permission === rule.permission &&
+      existing.pattern === rule.pattern &&
+      existing.action === rule.action
+    );
+  });
 }
 
 function readOpenCodeRecord(value: unknown): Record<string, unknown> | null {
@@ -3688,10 +3709,12 @@ function appendOpenCodeSessionError(
       reason: "interrupted",
     });
   } else {
+    const limit = readOpenCodeLimitSignal(error) ?? undefined;
     events.push({
       type: "turn_failed",
       provider: "opencode",
       error: toDiagnosticErrorMessage(error),
+      ...(limit ? { limit } : {}),
     });
   }
 }
@@ -4682,11 +4705,13 @@ class OpenCodeAgentSession implements AgentSession {
             data: promptResponse.data,
           });
           if (promptResponse.error) {
+            const limit = readOpenCodeLimitSignal(promptResponse.error) ?? undefined;
             this.finishForegroundTurn(
               {
                 type: "turn_failed",
                 provider: "opencode",
                 error: toDiagnosticErrorMessage(promptResponse.error),
+                ...(limit ? { limit } : {}),
               },
               turnId,
             );
@@ -5034,6 +5059,12 @@ class OpenCodeAgentSession implements AgentSession {
       if (this.turnState.status === "stopping") return this.finishStoppingTurn(this.turnState.stop);
       const turnId = this.activeForegroundTurnId;
       if (turnId) {
+        const limit =
+          readOpenCodeLimitSignal(
+            input.error instanceof OpenCodeServerExitError
+              ? (input.error.diagnostic ?? input.error.message)
+              : input.error.message,
+          ) ?? undefined;
         this.finishForegroundTurn(
           {
             type: "turn_failed",
@@ -5042,6 +5073,7 @@ class OpenCodeAgentSession implements AgentSession {
             ...(input.error instanceof OpenCodeServerExitError && input.error.diagnostic
               ? { diagnostic: input.error.diagnostic }
               : {}),
+            ...(limit ? { limit } : {}),
           },
           turnId,
         );

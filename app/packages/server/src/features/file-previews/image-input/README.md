@@ -91,7 +91,9 @@ They use generated synthetic fixtures, one Job child at a time, and remove their
 owned temporary code/marker directory. Ordinary unit runs skip native probes.
 
 `InputImageStaging` owns temporary provider input files under the explicitly injected
-daemon home. The manager creates one lease for each validated image attempt. Codex
+daemon home. `createHostImageInputStaging` is that injection: daemon startup creates it
+for `<home>/image-input-staging` and closes it after providers stop. The manager creates
+one lease for each validated image attempt. Codex
 and the Pi/OMP text-model fallback receive a narrow file capability; direct image
 converters need no disk files. The capability accepts only the captured image bytes
 and MIME, checks live host authority and exposes a complete, content-hashed file

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import {
   applyProfileFromPicker,
@@ -29,6 +30,8 @@ import {
   expectWorkspaceAgentConfiguration,
   openCommandCenterForAgent,
 } from "../support/helpers/command-center-agent-controls";
+import { openSettingsWithShortcut } from "../support/helpers/app";
+import { clickSettingsBackToWorkspace } from "../support/helpers/settings";
 import { expectComposerVisible } from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
@@ -88,8 +91,8 @@ test.describe("Agent profiles in the model picker", () => {
     page,
   }) => {
     const seed = await seedAgentProfiles([PROFILE]);
-    // With only the mock provider enabled on this host, the picker opens
-    // directly into its models and shows its pinned profile.
+    // With only the mock provider enabled on this host, the picker lists it beside Amble Routing,
+    // opens on its models and offers the pinned profile.
     const workspace = await seedMockAgentWorkspace({
       repoPrefix: "agent-profiles-picker-",
       title: "Agent profiles picker",
@@ -105,10 +108,11 @@ test.describe("Agent profiles in the model picker", () => {
         await expectComposerMode(page, "Load test");
       });
 
-      await test.step("the single-provider picker lists Profiles above the agent's models without a rail", async () => {
+      await test.step("the picker opens on the agent's models and offers its Profiles", async () => {
         await openModelPicker(page);
         await expect(page.getByTestId("model-search-input").first()).toBeFocused();
-        await expect(page.getByTestId("model-picker-rail")).toHaveCount(0);
+        const rail = page.getByTestId("model-picker-rail");
+        await expect(rail.getByTestId("model-provider-mock")).toBeVisible();
         await expectModelRowSelected(page, { provider: "mock", modelId: "ten-second-stream" });
         await expectPickerProfile(page, {
           name: PROFILE.name,
@@ -290,6 +294,34 @@ test.describe("Agent profiles in the model picker", () => {
       await searchModelPicker(page, "release review");
       await expectProfileSearchResult(page, { name: "Release review 01" });
       await expectProfileReachableByScrolling(page, "Release review 12");
+    } finally {
+      await workspace.cleanup();
+      await seed.restore();
+    }
+  });
+
+  test("the composer profile editor reopens after visiting Settings", async ({ page }) => {
+    const seed = await seedAgentProfiles([PROFILE]);
+    const workspace = await seedMockAgentWorkspace({
+      repoPrefix: "agent-profiles-settings-return-",
+      title: "Agent profiles Settings return",
+      model: "ten-second-stream",
+      modeId: "load-test",
+    });
+    const model = { provider: PROFILE.provider, modelId: PROFILE.model };
+
+    try {
+      await openAgentRoute(page, workspace);
+      await expectComposerVisible(page);
+      await openModelPicker(page);
+      await openEditProfileFromModelRow(page, model);
+
+      await openSettingsWithShortcut(page);
+      await clickSettingsBackToWorkspace(page);
+      await expectComposerVisible(page);
+      await openModelPicker(page);
+      await openEditProfileFromModelRow(page, model);
+      await expectAgentProfileNameDraft(page, PROFILE.name);
     } finally {
       await workspace.cleanup();
       await seed.restore();

@@ -1,4 +1,4 @@
-// Amble-owned chat RPCs: message reactions and the desktop-control line with Stop.
+// Amble-owned chat RPCs: message reactions, chat artifacts and the desktop-control line with Stop.
 // DaemonClient extends this class through AmbleClientRpc.
 import { AmbleClientSettingsBotRpc } from "./rpc-settings-bot-tools.js";
 
@@ -22,6 +22,32 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     this.requireMessageReactions();
     return this.sendNamespacedCorrelatedSessionRequest<"agent.reactions.set.response">({
       message: { type: "agent.reactions.set.request", agentId, messageId, emoji },
+    });
+  }
+
+  private requireChatArtifacts(): void {
+    if (this.lastServerInfoMessage?.features?.chatArtifacts !== true) {
+      throw new Error("CHAT_ARTIFACTS_UNAVAILABLE");
+    }
+  }
+
+  /** The host's saved list of what this chat made or was given. */
+  async listChatArtifacts(agentId: string) {
+    this.requireChatArtifacts();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.artifacts.list.response">({
+      message: { type: "agent.artifacts.list.request", agentId },
+    });
+  }
+
+  /** Deletes one entry and the host's copy of it, or all of them. Project files stay. */
+  async deleteChatArtifacts(agentId: string, artifactId?: string) {
+    this.requireChatArtifacts();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.artifacts.delete.response">({
+      message: {
+        type: "agent.artifacts.delete.request",
+        agentId,
+        ...(artifactId ? { artifactId } : {}),
+      },
     });
   }
 

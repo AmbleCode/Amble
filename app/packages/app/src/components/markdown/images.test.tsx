@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
@@ -139,4 +140,15 @@ it("never calls client.readFile for UNC, remote file URI, or Windows device path
     expect(result.current.markdown).toBe("Unc SlashUnc Remote Pipe");
   });
   expect(files.reads).toEqual([]);
+});
+
+it("holds back web images and requests nothing for them when asked to", async () => {
+  const rendered = renderMarkdownSource("![chart](https://example.com/chart.png)", {
+    remoteImages: "block",
+    blockedImageLabel: "Remote image blocked",
+  });
+
+  expect(rendered.result.current.markdown).toBe("*Remote image blocked* chart");
+  expect(rendered.result.current.blockedRemoteImageCount).toBe(1);
+  expect(rendered.result.current.imageSources).toEqual({});
 });

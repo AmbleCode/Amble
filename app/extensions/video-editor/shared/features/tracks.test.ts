@@ -58,6 +58,15 @@ function media(
   } as VideoClip;
 }
 
+function onTrack(document: EditorDocument, clipId: string, trackId: string): EditorDocument {
+  return {
+    ...document,
+    clips: document.clips.map((clip) =>
+      clip.id === clipId ? { ...clip, trackId } : clip,
+    ) as VideoClip[],
+  };
+}
+
 /** V1: c1 0-4, c2 4-8, c3 10-13; A1: a1 0-6; T1: t1 2-4. */
 function project(): EditorDocument {
   return {
@@ -875,14 +884,9 @@ describe("adjustment layers", () => {
         trackId: "A1",
       }),
     ).toThrow("VIDEO_EDITOR_TRACK_KIND");
-    expect(() =>
-      validateEditorDocument({
-        ...withLayer,
-        clips: withLayer.clips.map((clip) =>
-          clip.id === layerId ? { ...clip, trackId: "A1" } : clip,
-        ) as VideoClip[],
-      }),
-    ).toThrow("VIDEO_EDITOR_TRACK_KIND");
+    expect(() => validateEditorDocument(onTrack(withLayer, layerId, "A1"))).toThrow(
+      "VIDEO_EDITOR_TRACK_KIND",
+    );
     // Split and ripple work as for any clip.
     expect(
       run(withLayer, { type: "split_clip", clipId: layerId, at: 21 }).document.clips.filter(

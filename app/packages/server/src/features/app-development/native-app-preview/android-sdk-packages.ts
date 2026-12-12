@@ -218,6 +218,115 @@ export const ANDROID_REVIEWED_SDK_PINS: readonly ReviewedAndroidSdkPin[] = [
     licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
     supportedHosts: [{ platform: "darwin", architecture: "arm64" }],
   },
+  {
+    packageId: "platforms;android-35",
+    revision: "2",
+    sourceUrl: "https://dl.google.com/android/repository/platform-35_r02.zip",
+    sizeBytes: 64273788,
+    sha256: "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+    archiveRoot: "android-35",
+    markerRelativePath: "android-35/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [
+      { platform: "win32", architecture: "x64" },
+      { platform: "darwin", architecture: "x64" },
+      { platform: "darwin", architecture: "arm64" },
+    ],
+  },
+  {
+    packageId: "platforms;android-34",
+    revision: "3",
+    sourceUrl: "https://dl.google.com/android/repository/platform-34-ext7_r03.zip",
+    sizeBytes: 63180081,
+    sha256: "16fdb74c55e59ae3ef52def135aec713508467bd56d7dabcd8c9be31fa8b20f3",
+    archiveRoot: "android-34",
+    markerRelativePath: "android-34/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [
+      { platform: "win32", architecture: "x64" },
+      { platform: "darwin", architecture: "x64" },
+      { platform: "darwin", architecture: "arm64" },
+    ],
+  },
+  {
+    packageId: "platforms;android-37.0",
+    revision: "2",
+    sourceUrl: "https://dl.google.com/android/repository/platform-37.0_r02.zip",
+    sizeBytes: 67281901,
+    sha256: "840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d",
+    archiveRoot: "android-37.0",
+    markerRelativePath: "android-37.0/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [
+      { platform: "win32", architecture: "x64" },
+      { platform: "darwin", architecture: "x64" },
+      { platform: "darwin", architecture: "arm64" },
+    ],
+  },
+  {
+    packageId: "build-tools;35.0.0",
+    revision: "35.0.0",
+    sourceUrl: "https://dl.google.com/android/repository/build-tools_r35_windows.zip",
+    sizeBytes: 59878107,
+    sha256: "5753c679a1b90bcf6fbc9945a2ce39dfb9e74f1df0831a1e1866ae5b594326f0",
+    archiveRoot: "android-15",
+    markerRelativePath: "android-15/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [{ platform: "win32", architecture: "x64" }],
+  },
+  {
+    packageId: "build-tools;35.0.0",
+    revision: "35.0.0",
+    sourceUrl: "https://dl.google.com/android/repository/build-tools_r35_macosx.zip",
+    sizeBytes: 76857898,
+    sha256: "530cdbd1ec315e1477624d7ed2f0f2962108d69f36eddba5894cef9ea2cedb48",
+    archiveRoot: "android-15",
+    markerRelativePath: "android-15/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [
+      { platform: "darwin", architecture: "x64" },
+      { platform: "darwin", architecture: "arm64" },
+    ],
+  },
+  {
+    packageId: "build-tools;34.0.0",
+    revision: "34.0.0",
+    sourceUrl: "https://dl.google.com/android/repository/build-tools_r34-windows.zip",
+    sizeBytes: 58253258,
+    sha256: "9be665ad74ef22bf0e489b37db465074484df79b95f26d759945d5c25a47b326",
+    archiveRoot: "android-14",
+    markerRelativePath: "android-14/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [{ platform: "win32", architecture: "x64" }],
+  },
+  {
+    packageId: "build-tools;34.0.0",
+    revision: "34.0.0",
+    sourceUrl: "https://dl.google.com/android/repository/build-tools_r34-macosx.zip",
+    sizeBytes: 76559180,
+    sha256: "76bf668fe037b1a69197e298ddae5633d4d7f0f41af7ed17e537c80c1ed8a6f3",
+    archiveRoot: "android-14",
+    markerRelativePath: "android-14/source.properties",
+    licenseId: "android-sdk-license",
+    licenseText: ANDROID_SDK_LICENSE_TEXT,
+    licenseTextDigest: createHash("sha256").update(ANDROID_SDK_LICENSE_TEXT).digest("hex"),
+    supportedHosts: [
+      { platform: "darwin", architecture: "x64" },
+      { platform: "darwin", architecture: "arm64" },
+    ],
+  },
 ];
 
 export class AndroidSdkPackageError extends Error {
@@ -246,6 +355,43 @@ const inside = (root: string, candidate: string): boolean => {
   return relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 };
 const sha256 = /^[a-f0-9]{64}$/u;
+/** Platforms Amble keeps in its managed SDK; the newest installs stay and the oldest are removed. */
+export const ANDROID_MANAGED_PLATFORM_LIMIT = 4;
+/** The platform the managed setup always offers first; eviction never removes it. */
+const BASELINE_PLATFORM = "platforms;android-36";
+
+async function evictOldPlatforms(
+  sdkRoot: string,
+  keep: string,
+  limit: number,
+): Promise<readonly string[]> {
+  const directory = path.join(sdkRoot, "platforms");
+  const entries: { id: string; name: string; at: number }[] = [];
+  for (const name of await readdir(directory).catch(() => [] as string[])) {
+    if (!/^android-[0-9]+(?:.[0-9]+)?$/u.test(name)) continue;
+    const candidate = path.join(directory, name);
+    try {
+      if ((await realpath(candidate)) !== candidate || !(await lstat(candidate)).isDirectory())
+        continue;
+      // Only packages Amble itself installed carry this receipt; anything else is the person's.
+      const receipt = path.join(candidate, ".amble-managed.json");
+      const at = (await lstat(receipt)).mtimeMs;
+      entries.push({ id: `platforms;${name}`, name, at });
+    } catch {
+      continue;
+    }
+  }
+  const removable = entries
+    .filter((entry) => entry.id !== keep && entry.id !== BASELINE_PLATFORM)
+    .sort((a, b) => a.at - b.at);
+  const surplus = Math.max(0, entries.length - limit);
+  const removed: string[] = [];
+  for (const entry of removable.slice(0, surplus)) {
+    await rm(path.join(directory, entry.name), { recursive: true, force: true });
+    removed.push(entry.id);
+  }
+  return removed;
+}
 const recognizedLicense = (
   selection: AndroidSdkPackageSelection,
   pin: ReviewedAndroidSdkPin,
@@ -388,7 +534,13 @@ export function createAndroidSdkPackageManager(options: {
   /** Host-specific reviewed pins; absence keeps acquisition blocked. */
   pins?: readonly ReviewedAndroidSdkPin[];
   prepare?: (input: Parameters<typeof prepareFixedArtifact>[0]) => Promise<PreparedFixedArtifact>;
+  /** Managed platforms kept before the oldest are removed; defaults to the shipped limit. */
+  platformLimit?: number;
 }) {
+  const platformLimit = Math.max(
+    2,
+    Math.min(options.platformLimit ?? ANDROID_MANAGED_PLATFORM_LIMIT, 8),
+  );
   if (
     !path.isAbsolute(options.sdkRoot) ||
     !path.isAbsolute(options.artifactRoot) ||
@@ -547,6 +699,7 @@ export function createAndroidSdkPackageManager(options: {
             { flag: "wx", mode: 0o600 },
           );
           await rename(staging, target);
+          if (id.startsWith("platforms;")) await evictOldPlatforms(sdkRoot, id, platformLimit);
         } finally {
           await rm(staging, { recursive: true, force: true });
           await prepared.discard();

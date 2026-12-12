@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "../support/fixtures";
 import { expectComposerVisible } from "../support/helpers/composer";
+import { saveContextOnlyIndicator } from "../support/helpers/context-window";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { installProviderUsageFixture } from "../support/helpers/provider-usage";
 
@@ -7,6 +8,8 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 };
 
 async function openMockAgent(page: Page) {
   await page.setViewportSize(MOBILE_VIEWPORT);
+  // These cases cover usage loaded when the details open, so they start from "context only".
+  await saveContextOnlyIndicator(page);
   const session = await seedMockAgentWorkspace({
     repoPrefix: "provider-usage-tooltip-",
     title: "Provider usage tooltip e2e",

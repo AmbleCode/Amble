@@ -2,6 +2,7 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { PairedDeviceOperation, PairedDeviceResult } from "@getpaseo/protocol/paired-devices";
 import type { PairDeviceServices } from "./services";
 import { managePairedOwnerHost } from "./owner-host-manager";
+import { useSessionStore } from "@/stores/session-store";
 
 /** Compose the original page with this selected host's authenticated operations. */
 export function createRemotePairDeviceServices(
@@ -22,6 +23,19 @@ export function createRemotePairDeviceServices(
     return result.value;
   }
   let selfId: string | undefined;
+  /** The owner list names what each limited device may do (ADR-0426). */
+  const withToggles = async <P extends { id: string; label: string }>(principals: P[]) => {
+    const features = useSessionStore.getState().sessions[serverId]?.serverInfo?.features;
+    if (features?.deviceToggles !== true) return principals;
+    const listed = await managePairedOwnerHost({ serverId, action: "list", includeToggles: true });
+    if (listed.action !== "list") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
+    return principals.map((principal) => {
+      const item = listed.principals.find((entry) => entry.id === principal.id);
+      return item?.toggles
+        ? Object.assign({}, principal, { label: item.label, toggles: item.toggles })
+        : principal;
+    });
+  };
   const state = async () => {
     const result = await call("state", {});
     if (result.serverId !== serverId) throw new Error("OWNER_CONNECTION_UNAVAILABLE");
@@ -46,18 +60,29 @@ export function createRemotePairDeviceServices(
       manageHost: (input) => managePairedOwnerHost({ ...input, serverId }),
       hostState: async () => {
         const value = await state();
-        return { ...value, principals: value.principals.filter((p) => !p.projectIds) };
+        const principals = value.principals.filter((p) => !p.projectIds);
+        return { ...value, principals: await withToggles(principals) };
       },
-      approve: async ({ label }) => {
+      approve: async (input) => {
         const result = await managePairedOwnerHost({
           serverId,
           action: "approve",
-          label: label?.trim() ?? "",
+          label: input.label?.trim() ?? "",
+          ...("toggles" in input ? { toggles: input.toggles } : {}),
         });
         if (result.action !== "approve") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
         return result.invitation;
       },
       revoke,
+      setToggles: async ({ principalId, toggles }) => {
+        const result = await managePairedOwnerHost({
+          serverId,
+          action: "set-toggles",
+          principalId,
+          toggles,
+        });
+        if (result.action !== "set-toggles") throw new Error("OWNER_CONNECTION_UNAVAILABLE");
+      },
       setWake: (input) => call("wake", input),
       lanState: async () => (await call("network-state", {})).owner,
       saveLan: async (owner) => (await call("network-save", { owner })).owner,

@@ -50,16 +50,17 @@ export async function patchTerminalProfiles(profiles: TerminalProfile[]): Promis
 /** The dropdown option that chooses chat, build, or terminal. */
 export function intentOption(page: Page, intent: "chat" | "build" | "terminal") {
   if (intent === "terminal") return launchOption(page, "blank");
-  return page.getByTestId(`new-workspace-intent-${intent}`);
+  // Build is a chat mode now; the launch control only chooses chat or a terminal.
+  return launchOption(page, intent === "build" ? "chat" : intent);
 }
 
 /** One selector owns Chat, Preview and the terminal profiles. */
 export function launchTrigger(page: Page) {
-  return page.getByTestId("new-workspace-intent-trigger");
+  return page.getByTestId("new-workspace-launch-trigger");
 }
 
 export function launchMenu(page: Page) {
-  return page.getByTestId("new-workspace-intent-menu");
+  return page.getByTestId("new-workspace-launch-menu");
 }
 
 export function launchOption(page: Page, optionId: string) {
@@ -104,12 +105,15 @@ export async function selectIntent(
   page: Page,
   intent: "chat" | "build" | "terminal",
 ): Promise<void> {
-  const trigger = page.getByTestId("new-workspace-intent-trigger");
+  const trigger = page.getByTestId("new-workspace-launch-trigger");
   await expect(trigger).toBeVisible({ timeout: 30_000 });
   await trigger.click();
   await intentOption(page, intent).click();
-  await expect(trigger).toHaveAttribute("data-new-workspace-intent", intent);
-  await expect(page.getByTestId("new-workspace-intent-menu")).toHaveCount(0);
+  // The shipped trigger labels the launch kind; Build is a chat mode now.
+  await expect(trigger).toContainText(intent === "terminal" ? "Terminal" : "Chat", {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId("new-workspace-launch-menu")).toHaveCount(0);
 }
 
 export async function openLaunchMenu(page: Page): Promise<void> {
@@ -169,10 +173,7 @@ export async function expectLaunchTriggerLabel(page: Page, label: string): Promi
 }
 
 export async function expectChatLaunchSelected(page: Page): Promise<void> {
-  await expect(page.getByTestId("new-workspace-intent-trigger")).toHaveAttribute(
-    "data-new-workspace-intent",
-    "chat",
-  );
+  await expectLaunchTriggerLabel(page, "Chat");
   await expectChatComposerActive(page);
 }
 
@@ -180,10 +181,7 @@ export async function expectTerminalLaunchSelected(
   page: Page,
   profileLabel: string,
 ): Promise<void> {
-  await expect(page.getByTestId("new-workspace-intent-trigger")).toHaveAttribute(
-    "data-new-workspace-intent",
-    "terminal",
-  );
+  await expectLaunchTriggerLabel(page, "Terminal");
   await expectLaunchTriggerLabel(page, profileLabel);
   await expectTerminalComposerActive(page);
 }

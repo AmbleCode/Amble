@@ -16,12 +16,14 @@ import { useSessionStore, type Agent } from "@/stores/session-store";
 import { useDraftStore } from "@/stores/draft-store";
 import { buildDraftStoreKey } from "@/stores/draft-keys";
 import { AGENT_GOAL_METADATA_KEY } from "@getpaseo/protocol/agent-goal";
+import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import type { ComposerTextSource } from "@/composer/text-source";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { lightTheme, darkTheme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@/contexts/toast-context";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { MobilePanelsProvider } from "@/mobile-panels/provider";
 import { DiffDocumentWorkspaceCacheProvider } from "@/git/diff-document/workspace-cache";
 import { SheetPaneHostProvider, type SheetPaneHost } from "@/screens/workspace/sheet-pane";
@@ -47,7 +49,9 @@ function GoalPanelFrame({
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <MobilePanelsProvider>{children}</MobilePanelsProvider>
+        <MobilePanelsProvider>
+          <CommandCenterProvider>{children}</CommandCenterProvider>
+        </MobilePanelsProvider>
       </ToastProvider>
     </QueryClientProvider>
   );
@@ -83,8 +87,8 @@ vi.mock("lucide-react-native", async () => {
   const { ChevronDown, ChevronUp, Pause, Play, Trash2 } = await import("lucide-react");
   return { ...original, ChevronDown, ChevronUp, Pause, Play, Trash2 };
 });
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => ({ sendAgentMessage: fixture.send }),
   useHostRuntimeConnectionStatus: () => "online",
   useHostRuntimeIsConnected: () => true,
@@ -212,11 +216,13 @@ vi.mock("@/panels/draft-panel-descriptor", async (importOriginal) => ({
 vi.mock("@/composer/workspace-diff-stat", () => ({ useWorkspaceHasDiffStat: () => false }));
 vi.mock("@/composer/diff-stat-pill", () => ({ WorkspaceDiffStatPill: () => null }));
 vi.mock("@/features/agent-session/agent-artifacts", () => ({
+  renderSentFileAttachment: () => null,
   useAgentArtifactsAvailable: () => false,
   AgentArtifactsPill: () => null,
   AgentArtifactPreview: () => null,
 }));
 vi.mock("@/plugins", () => ({
+  PluginComposerPillItems: () => null,
   useHasPluginComposerPills: () => false,
   PluginComposerPills: () => null,
 }));
@@ -276,7 +282,8 @@ function makeAgent(id: string, objective: string, parentAgentId: string | null =
     cwd: "/project",
     workspaceId: "workspace",
     model: null,
-    labels: {},
+    // Hosts record a child's parent in its labels, which is what the subagent list reads.
+    labels: parentAgentId ? { [PARENT_AGENT_ID_LABEL]: parentAgentId } : {},
     parentAgentId,
     runtimeInfo: {
       provider: "codex",

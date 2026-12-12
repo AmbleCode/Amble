@@ -2,6 +2,83 @@
 
 # Whole desktop
 
+## Docked key bar — 2026-12-06
+
+On phone and small-tablet widths, and on touch-first devices, the viewer docks the terminal's
+two-row key bar under the video whenever keyboard control is granted and the session is not view
+only. **Show keyboard tools** in Desktop options (Options > Interaction on a narrow web or
+Electron window) turns it off and on for that computer on this device; the choice is saved apart
+from the other viewing choices. On wide layouts with a mouse the bar stays an opt-in through the
+earlier "Show keyboard tools" choice, as before. The bar holds
+Esc, Tab, Ctrl, Up, Shift and a keyboard key above Alt, Paste, Left, Down, Right and
+Enter. It draws with the terminal's shared key bar component
+(`components/virtual-key-bar.tsx`) and starts from its row model
+(`terminal/runtime/terminal-virtual-keyboard.ts`), so both feel the same. Tablet widths use the
+terminal's single row.
+
+- **Same path as the sheet.** Every press goes through `createKeyboardToolsController`, bound to
+  the same admission (`keyboardToolsAdmitted`: connected, Control granted, desktop ready, same
+  session) as **Keyboard tools**. View only, a missing grant, a lost connection or a replaced
+  session leave every key disabled with the reason beside it, and send nothing. The bar is not
+  shown in full screen, so it never covers the video or the exit edges, and it sits in the page
+  flow below the video, never over its input area. No new input channel or write path exists.
+- **Sticky modifiers.** Ctrl, Alt, Shift and Meta apply to the next key only; the controller
+  consumes and releases them. A screen reader hears the modifier as selected, and a polite
+  region reads the pending chord.
+- **Meta.** The terminal has no Meta key and a remote desktop needs one, so the bar adds a
+  visible **Meta** key (the Windows key, or Command on a Mac) after Shift on the first row; below
+  360 px, or with large text, Meta and **More** move to a third row so no key is cramped.
+  A visible key was chosen over a long-press on Alt because long-press is not discoverable and is
+  awkward for screen readers.
+- **More.** The last key opens the existing **Keyboard tools** sheet for function keys, Home, End,
+  Delete, Backspace, Meta shortcuts, Select all, Copy and the rest. While the sheet is open the
+  bar is not drawn, so a half-chosen modifier is released and only one surface owns input.
+- **Paste.** Named "Paste on the computer": it sends the computer's paste shortcut so the
+  computer pastes its own clipboard, not this device's. The shortcut is Command+V when the host
+  is reported as macOS, Ctrl+V otherwise, or the modifiers already chosen (for example Meta). Moving the device's clipboard to the computer
+  stays the explicit **Send device clipboard** option.
+- **Keyboard key (phone).** Raises or lowers the system keyboard through the existing draft
+  field, whose text is still sent only by **Type**. The web viewer has no such field, so it omits
+  the key.
+- **Hardware keyboard.** After a bar key is sent, the web viewer returns focus to the video so
+  the hardware keyboard keeps its existing capture path; the bar and keyboard capture never both
+  send one press.
+
+Strings are in `i18n/resources/desktop-key-bar.ts` for every locale.
+
+## Chooser layout — 2026-12-04
+
+The "Open a screen or app" chooser (`source-chooser.tsx`) is one settings-style
+column in Amble's tokens and primitives:
+
+- **Header.** The computer's platform mark, its name, a Connected/Not connected
+  badge and the page's job as a subtitle. Callers pass `connected`; omitting it
+  hides the badge.
+- **Screens.** A wrapping grid of cards (`remote-app/tile-grid.ts`): up to three
+  per row, one column on narrow phones. The host shares no picture before capture
+  starts, and the chooser never starts capture, so each card draws the screen's
+  shape with its resolution instead of a live preview. **View** is the one action;
+  a lone screen's View is the page's primary button, labelled "View whole
+  desktop" for assistive technology. The drawing is a larger pointer target for
+  the same action and is hidden from assistive technology. The host status
+  (loading, denied, reconnecting) and the saved gateway sit in an empty-state
+  card in one stable slot, so a refresh never remounts the status request.
+- **Virtual screen.** A compact card with the Preview badge, a one-line work in
+  progress summary and **Learn more** for the longer explanation. A ready host
+  offers **Add virtual screen**, which opens the existing resolution and custom
+  controls with Cancel; with no other screen to view they start open. Windows
+  setup guidance is one actionable line. The card stays mounted, hidden, while a
+  status refresh is in flight, so choices, custom drafts and unapplied display
+  settings survive the refresh.
+- **Quick Access apps.** Saved apps are tiles in the same grid pattern (up to
+  four per row). Search shows when there are saved apps or installed-app
+  discovery to search. An empty computer-wide list shows an empty state whose
+  **Add apps** opens the existing Edit apps flow (`onAddApps`).
+- **Footer.** The disconnect note is a quiet info line.
+
+Labels are sentence case. Every action, grant and host check is unchanged; this
+is a presentation change.
+
 ## Direct input — 2026-11-26
 
 When the host advertises `directInput`, a controlling viewer asks for it at open and
@@ -406,7 +483,8 @@ source and app grant. Saved apps without a capturable window remain visible with
 their actual icon when the host can extract it and a disabled View action. The
 host refreshes capture matching while connected, and the chooser refreshes its
 list without losing the search. Edit apps returns to the host's existing target editor.
-Quick Access search remains available with no saved apps. For a connected Owner
+With no saved apps, Quick Access search remains available when installed-app
+discovery is offered; otherwise the list shows its Add apps empty state. For a connected Owner
 with installed-app discovery and contextual-launch capabilities, the same search
 also lists matching applications from the selected computer's installed catalog.
 Selecting an installed result asks for a project or worktree, then reuses the

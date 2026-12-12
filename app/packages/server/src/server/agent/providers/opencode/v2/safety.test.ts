@@ -160,7 +160,7 @@ describe("OpenCode v2 safety admission", () => {
     // The shape OpenCode 2.4.1's client gives for an unknown session.
     const missing = (status: number) =>
       new Error("Transport", {
-        cause: new OpenCodeHttpError("/api/session/ses_fixture", status, false),
+        cause: new OpenCodeHttpError({ operation: "read session", status, html: false }),
       });
     harness.sessionGetError = missing(404);
     await expect(resume()).rejects.toThrow(

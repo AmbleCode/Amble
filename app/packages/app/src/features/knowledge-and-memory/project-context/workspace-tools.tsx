@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { useDraftStore } from "@/stores/draft-store";
@@ -9,6 +9,7 @@ import {
 } from "@/attachments/workspace-attachments-store";
 import { attachAgentNote } from "@/features/app-development/app-preview";
 import { ReviewPacketSheet } from "@/features/review/review-packet";
+import { WorkspaceReviewProvider } from "@/features/review/review-packet/entry";
 import { useAgentWorkspaceActions } from "@/features/agent-session/agent-app-actions/workspace/index";
 import { collectLibraryArtifacts } from "@/features/agent-session/artifacts-library";
 import {
@@ -416,7 +417,13 @@ export function useWorkspaceContextTools(input: WorkspaceContextToolsInput) {
       />
     </>
   );
-  return { openProjectContext, openReviewPacket, reviewConversation, sheets };
+  // Message menus inside the workspace register their review targets against this conversation.
+  const withReviewEntry = (children: ReactNode) => (
+    <WorkspaceReviewProvider target={reviewConversation} active={active} onOpen={openReviewPacket}>
+      {children}
+    </WorkspaceReviewProvider>
+  );
+  return { openProjectContext, openReviewPacket, reviewConversation, sheets, withReviewEntry };
 }
 function resolveContextScope(input: WorkspaceContextToolsInput) {
   const cwd = input.cwd ?? "";

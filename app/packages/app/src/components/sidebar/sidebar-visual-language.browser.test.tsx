@@ -2,6 +2,9 @@
  * Appearance and behaviour of the whole left sidebar, mounted from the real `LeftSidebar` with
  * seeded stores. The screenshots (`.vitest-screenshots`) are what the owner compares against the
  * original Amble sidebar; the assertions pin the ordering, grouping and states they show.
+ *
+ * The phone sidebar carries the header rows and the full footer. A wide window keeps those in the
+ * Quick Access Bar and account menu, so its sidebar is New Chat, Projects and Add project.
  */
 import { createElement, type ElementType } from "react";
 import { flushSync } from "react-dom";
@@ -19,6 +22,7 @@ import { defaultHostAppearance } from "@/hosts/appearance";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { seedRuntimeWorkspaces } from "@/test/seed-session";
 import { LeftSidebar } from "@/components/left-sidebar";
+import { QuickAccessBar } from "@/components/quick-access/quick-access-bar";
 import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { ToastProvider } from "@/contexts/toast-context";
 import { SidebarModelProvider } from "@/components/sidebar/sidebar-model";
@@ -46,7 +50,10 @@ const fixture = vi.hoisted(() => ({
   sharedApps: { available: false, count: 0 },
 }));
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("lucide-react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lucide-react-native")>()),
+  ...(await import("lucide-react")),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");
   const theme = () => (fixture.theme === "dark" ? darkTheme : lightTheme);
@@ -117,9 +124,19 @@ vi.mock("@/mobile-panels/provider", () => ({
   useIsMobilePanelActive: () => true,
   useBlockMobilePanelOpenGestures: () => {},
 }));
-vi.mock("@/mobile-panels/gestures", () => ({
-  useCloseAgentListGesture: () => ({ gesture: {}, gestureRef: { current: null } }),
-}));
+vi.mock("@/mobile-panels/gestures", async () => {
+  const { createContext } = await import("react");
+  const gesture = () => ({ gesture: {}, gestureRef: { current: null } });
+  return {
+    useCloseAgentListGesture: gesture,
+    useOpenAgentListGesture: gesture,
+    useCloseFileExplorerGesture: gesture,
+    useOpenFileExplorerGesture: () => ({}),
+    usePanelAwareHorizontalScrollGesture: () => ({}),
+    useFileExplorerCloseGestureRef: () => null,
+    FileExplorerCloseGestureContext: createContext(null),
+  };
+});
 vi.mock("@/components/sidebar-callout-slot", () => ({ SidebarCalloutSlot: () => null }));
 vi.mock("@/hosts/add-host", () => ({ useAddHost: () => () => {} }));
 vi.mock("@/plugins/registry", { spy: true });
@@ -129,7 +146,10 @@ vi.mock("@/plugins/sidebar-view", () => ({
   SidebarViewPicker: () => null,
 }));
 vi.mock("@/hooks/use-shortcut-keys", () => ({ useShortcutKeys: () => null }));
-vi.mock("@/features/navigation/activity/hooks", () => ({
+vi.mock("@/features/navigation/activity/hooks", async () => ({
+  // The hooks module also passes the pure selectors through.
+  ...(await import("@/features/navigation/activity/session-selectors")),
+  useActivityItems: () => [],
   useActivityCounts: () => ({ total: fixture.activityTotal }),
 }));
 vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
@@ -249,6 +269,8 @@ async function render(width: number, theme: "dark" | "light") {
   await new Promise((resolve) => setTimeout(resolve, 400));
 }
 
+const PHONE = 390;
+
 function navOrder(): string[] {
   return [...container.querySelectorAll('[data-testid^="sidebar-"]')]
     .map((element) => element.getAttribute("data-testid") ?? "")
@@ -290,7 +312,7 @@ afterAll(() => {
 });
 
 test("the sidebar leads with Amble's navigation order and names", async () => {
-  await render(1440, "dark");
+  await render(PHONE, "dark");
   // First install leads with the short default set; the rest stay hidden until chosen.
   expect(navOrder()).toEqual([
     "sidebar-search",
@@ -311,30 +333,44 @@ test("the attention count rides the Activity row only, in the accent pill", asyn
     { key: "library", visible: true },
     { key: "activity", visible: true },
   ];
-  await render(1440, "dark");
+  await render(PHONE, "dark");
   await expect.element(page.getByTestId("sidebar-activity-badge")).toHaveTextContent("3");
   expect(page.getByTestId("sidebar-library-badge").query()).toBeNull();
 });
 
 test("footer keeps Add project, the computer card, Settings, More, Usage and Help reachable", async () => {
-  await render(1440, "dark");
+  await render(PHONE, "dark");
   for (const id of [
     "sidebar-add-project",
     "sidebar-hosts-trigger",
     "sidebar-settings",
     "sidebar-more",
-    "sidebar-usage-icon",
-    "sidebar-help",
   ]) {
     await expect.element(page.getByTestId(id)).toBeVisible();
   }
   await expect.element(page.getByTestId("sidebar-host-connection-status")).toBeVisible();
+  // Usage and Help sit behind the caret at this width.
+  await page.getByTestId("sidebar-footer-overflow").click();
+  await expect.element(page.getByRole("menuitem", { name: "Usage" })).toBeVisible();
+  await expect.element(page.getByRole("menuitem", { name: "Help and support" })).toBeVisible();
+});
+
+test("a wide window's sidebar is New Chat, Projects and Add project", async () => {
+  fixture.settings.sidebarNavItems = [{ key: "activity", visible: true }];
+  await render(1440, "dark");
+  expect(navOrder()).toEqual(["sidebar-global-new-workspace", "sidebar-library"]);
+  await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
+  expect(page.getByTestId("sidebar-library").element().getAttribute("aria-current")).toBe("page");
+  await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();
+  for (const id of ["sidebar-settings", "sidebar-hosts-trigger", "sidebar-more", "sidebar-help"]) {
+    expect(page.getByTestId(id).query()).toBeNull();
+  }
 });
 
 test("shared apps appear only when this device has saved some, with a quiet count", async () => {
   fixture.sharedApps = { available: true, count: 4 };
   fixture.settings.sidebarNavItems = [{ key: "shared-apps", visible: true }];
-  await render(1440, "dark");
+  await render(PHONE, "dark");
   await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("4");
   expect(page.getByTestId("sidebar-shared-apps-badge").query()).toBeNull();
 });
@@ -346,11 +382,77 @@ test("saved order and visibility keep working", async () => {
     { key: "library", visible: false },
     { key: "dots", visible: false },
   ];
-  await render(1440, "dark");
+  await render(PHONE, "dark");
   const order = navOrder();
   expect(order.slice(0, 2)).toEqual(["sidebar-sessions", "sidebar-search"]);
   expect(order).not.toContain("sidebar-library");
   expect(order).not.toContain("sidebar-dots");
+});
+
+async function renderBar() {
+  fixture.theme = "dark";
+  await page.viewport(1440, 900);
+  container.style.cssText = `height:900px;display:flex;background:${darkTheme.colors.surfaceSidebar};`;
+  flushSync(() =>
+    root.render(
+      <SafeAreaProvider>
+        <WindowLayoutProvider>
+          <QueryClientProvider client={queryClient}>
+            <KeyboardActionDispatcherProvider>
+              <ToastProvider>
+                <QuickAccessBar />
+              </ToastProvider>
+            </KeyboardActionDispatcherProvider>
+          </QueryClientProvider>
+        </WindowLayoutProvider>
+      </SafeAreaProvider>,
+    ),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 400));
+}
+
+async function openBarAccountMenu() {
+  await page.getByTestId("sidebar-account-menu").click();
+  await expect.element(page.getByTestId("quick-access-account-menu")).toBeVisible();
+}
+
+test("a wide window keeps computers, Usage, Settings and Help on the bar", async () => {
+  await renderBar();
+  await expect.element(page.getByTestId("sidebar-hosts-trigger")).toBeVisible();
+  await expect.element(page.getByTestId("sidebar-host-connection-status")).toBeVisible();
+  await expect.element(page.getByTestId("sidebar-usage-icon")).toBeVisible();
+  await openBarAccountMenu();
+  await expect.element(page.getByTestId("sidebar-settings")).toBeVisible();
+  await expect.element(page.getByTestId("sidebar-help")).toBeVisible();
+});
+
+test("a wide window marks work needing attention on the account button and counts it", async () => {
+  fixture.settings.sidebarNavItems = [{ key: "activity", visible: true }];
+  await renderBar();
+  await expect.element(page.getByTestId("sidebar-account-attention")).toBeVisible();
+  await openBarAccountMenu();
+  // A visible Activity row has its own button on the bar too; the count is in the account menu.
+  await expect
+    .element(page.getByTestId("quick-access-account-menu").getByTestId("sidebar-activity"))
+    .toHaveTextContent("3");
+});
+
+test("a wide window shows no attention mark with the Activity row off", async () => {
+  await renderBar();
+  expect(page.getByTestId("sidebar-account-attention").query()).toBeNull();
+});
+
+test("a wide window lists shared apps with their count only when some are saved", async () => {
+  fixture.sharedApps = { available: true, count: 4 };
+  await renderBar();
+  await openBarAccountMenu();
+  await expect.element(page.getByTestId("sidebar-shared-apps")).toHaveTextContent("4");
+
+  flushSync(() => root.render(null));
+  fixture.sharedApps = { available: false, count: 0 };
+  await renderBar();
+  await openBarAccountMenu();
+  expect(page.getByTestId("sidebar-shared-apps").query()).toBeNull();
 });
 
 for (const theme of ["dark", "light"] as const) {

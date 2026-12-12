@@ -104,6 +104,15 @@ function isMutation(payload: ManagerPeerPayload): boolean {
     "cancel",
   ].includes(payload.operation);
 }
+/**
+ * Finished, digest-bound content. The five-second issuer lease is dispatch liveness: it gates
+ * new work, mutation and reads of live state. A chunk of an already-finished deliverable is
+ * bound by its recorded revision and digest, which the evidence fences recheck, so it needs a
+ * current grant and target principal but not a live lease.
+ */
+function isFinishedContentRead(payload: ManagerPeerPayload): boolean {
+  return payload.operation === "outputBytes";
+}
 function assertChallengePayload(
   payload: ManagerPeerPayload,
   challenge: ManagerPeerChallenge,
@@ -286,6 +295,46 @@ export class ManagerPeerService<TrustedContext = unknown> {
     return execution;
   }
 
+  /**
+   * Admission for a read of finished, digest-bound content. It re-proves the target principal
+   * and the verified source execution frontier but neither installs nor requires an issuer
+   * lease, so a slow native read cannot make an already-finished output unreadable.
+   */
+  private async admitFinishedRead(
+    admission: AdmissionRecord,
+    grant: ManagerPeerGrant,
+  ): Promise<ManagerPeerCurrentAuthority> {
+    const { socket, challenge } = admission;
+    const grantId = challenge.binding.grantId;
+    const execution = challenge.execution;
+    if (!execution) throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
+    const assertFrontier = () => {
+      const frontier = this.sourceFrontiers.get(grantId);
+      if (
+        frontier &&
+        (execution.generation < frontier.generation ||
+          (execution.generation === frontier.generation &&
+            managerPeerDigest(execution) !== managerPeerDigest(frontier)))
+      )
+        throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
+    };
+    assertFrontier();
+    const target = await this.input.ports.currentTarget(grant);
+    this.assertOpen(socket);
+    this.currentGrant(challenge.binding);
+    assertFrontier();
+    target.assertCurrent();
+    return target;
+  }
+
+  /** Grant-level currency without the issuer lease; only for reads of finished, digest-bound content. */
+  assertFinishedReadCurrent(grantId: string): void {
+    this.assertOpen();
+    const grant = this.input.store.get(grantId);
+    if (!grant) throw new ManagerPeerError("MANAGER_PEER_REVOKED");
+    this.currentGrant(grant.binding);
+  }
+
   private async renewFromAdmission(observation: AdmissionRecord): Promise<void> {
     const { socket, challenge } = observation;
     const grantId = challenge.binding.grantId;
@@ -414,11 +463,16 @@ export class ManagerPeerService<TrustedContext = unknown> {
     assertManagerPeerPayloadScope(grant, payload);
     const mutation = isMutation(payload);
     this.assertAdapters(payload, mutation);
-    await this.renewFromAdmission(admission);
-    this.assertChallengeCurrent(socket, challenge);
-    this.assertContinuationCurrent(grant.binding.grantId);
+    const finishedTarget = isFinishedContentRead(payload)
+      ? await this.admitFinishedRead(admission, grant)
+      : undefined;
+    if (!finishedTarget) {
+      await this.renewFromAdmission(admission);
+      this.assertChallengeCurrent(socket, challenge);
+      this.assertContinuationCurrent(grant.binding.grantId);
+    }
     const capture = await this.parseCapture(grant, payload, privatePacket, challenge.execution);
-    this.assertChallengeCurrent(socket, challenge);
+    if (!finishedTarget) this.assertChallengeCurrent(socket, challenge);
     const { reservation, created } = this.input.store.reserve(
       grant.binding,
       challenge.requestId,
@@ -431,6 +485,7 @@ export class ManagerPeerService<TrustedContext = unknown> {
       socket,
       challenge,
       reservation,
+      finishedTarget,
     );
     const authority = await this.capturedAuthority(grant, capture, sourceAuthority);
     if (mutation && !created) {
@@ -442,7 +497,13 @@ export class ManagerPeerService<TrustedContext = unknown> {
         )
           throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
         if (reservation.result.evidence)
-          this.assertResultCurrent(grant, payload, reservation.result.evidence, authority, capture);
+          await this.assertResultCurrent(
+            grant,
+            payload,
+            reservation.result.evidence,
+            authority,
+            capture,
+          );
         return structuredClone(reservation.result);
       }
       return this.reconcile(grant, payload, authority, reservation, capture);
@@ -497,7 +558,24 @@ export class ManagerPeerService<TrustedContext = unknown> {
     socket: object,
     challenge: ManagerPeerChallenge,
     reservation: ManagerPeerReservation,
+    finishedTarget?: ManagerPeerCurrentAuthority,
   ): Promise<ManagerPeerAuthority> {
+    if (finishedTarget) {
+      const execution = challenge.execution;
+      if (!execution || (!payload.execution && execution.generation !== 0))
+        throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
+      return {
+        grant,
+        reservationId: reservation.id,
+        requestId: challenge.requestId,
+        finishedRead: true,
+        assertCurrent: () => {
+          this.assertOpen(socket);
+          this.assertFinishedReadCurrent(grant.binding.grantId);
+          finishedTarget.assertCurrent();
+        },
+      };
+    }
     const baseAuthority: ManagerPeerAuthority = {
       grant,
       reservationId: reservation.id,
@@ -624,9 +702,9 @@ export class ManagerPeerService<TrustedContext = unknown> {
       evidence,
       ...(capture.execution ? { execution: capture.execution } : {}),
     });
-    this.assertResultCurrent(grant, payload, evidence, authority, capture);
+    await this.assertResultCurrent(grant, payload, evidence, authority, capture);
     this.input.store.finish(reservation, result);
-    this.assertResultCurrent(grant, payload, evidence, authority, capture);
+    await this.assertResultCurrent(grant, payload, evidence, authority, capture);
     return structuredClone(result);
   }
 
@@ -680,9 +758,9 @@ export class ManagerPeerService<TrustedContext = unknown> {
         ...(capture.execution ? { execution: capture.execution } : {}),
       });
       // Last await has finished; current evidence and authority precede persistence and delivery.
-      this.assertResultCurrent(grant, payload, evidence, authority, capture);
+      await this.assertResultCurrent(grant, payload, evidence, authority, capture);
       this.input.store.finish(reservation, result);
-      this.assertResultCurrent(grant, payload, evidence, authority, capture);
+      await this.assertResultCurrent(grant, payload, evidence, authority, capture);
       return structuredClone(result);
     } catch (error) {
       this.input.store.finish(reservation);
@@ -695,17 +773,20 @@ export class ManagerPeerService<TrustedContext = unknown> {
     }
   }
 
-  private assertResultCurrent(
+  private async assertResultCurrent(
     grant: ManagerPeerGrant,
     payload: ManagerPeerPayload,
     evidence: ManagerPeerEvidence,
     authority: ManagerPeerAuthority,
     capture: OperationCapture = {},
-  ): void {
-    if (capture.reviewPacket)
-      this.input.ports.assertReviewCurrent!(grant, capture.reviewPacket, authority);
-    if (capture.executionPacket)
-      this.input.ports.assertExecutionCurrent!(grant, capture.executionPacket, authority);
+  ): Promise<void> {
+    const assertPackets = () => {
+      if (capture.reviewPacket)
+        this.input.ports.assertReviewCurrent!(grant, capture.reviewPacket, authority);
+      if (capture.executionPacket)
+        this.input.ports.assertExecutionCurrent!(grant, capture.executionPacket, authority);
+    };
+    assertPackets();
     if (
       payload.operation !== "acceptSubgraph" &&
       payload.operation !== "resumeSubgraph" &&
@@ -715,8 +796,11 @@ export class ManagerPeerService<TrustedContext = unknown> {
       payload.operation !== "retireDelegation" &&
       payload.operation !== "cancel" &&
       payload.operation !== "issuerLease"
-    )
-      this.input.ports.assertEvidenceCurrent!(grant, payload, evidence, authority);
+    ) {
+      await this.input.ports.assertEvidenceCurrent!(grant, payload, evidence, authority);
+      // The lane or a packet can be revoked while the evidence fence is awaited.
+      assertPackets();
+    }
     authority.assertCurrent();
   }
 

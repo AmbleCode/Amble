@@ -2,13 +2,16 @@
 import { z } from "zod";
 import type { Logger } from "pino";
 
-import type { AgentPermissionRequest } from "./agent-sdk-types.js";
+import {
+  AGENT_MODE_PERMISSION_TIERS,
+  type AgentPermissionRequest,
+  type AgentProvider,
+} from "./agent-sdk-types.js";
 import type { AgentManager, ManagedAgent, WaitForAgentResult } from "./agent-manager.js";
 import { curateAgentActivity } from "./activity-curator.js";
 import { selectItemsByProjectedLimit } from "./timeline-projection.js";
 import type { AgentStorage, StoredAgentRecord } from "./agent-storage.js";
 import { StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
-import type { AgentProvider } from "./agent-sdk-types.js";
 
 export const AgentProviderEnum = z.string();
 
@@ -21,6 +24,8 @@ export const ProviderModeSchema = z
     description: z.string().nullish(),
     icon: z.string().nullish(),
     colorTier: z.string().nullish(),
+    permissionTier: z.enum(AGENT_MODE_PERMISSION_TIERS).nullish(),
+    isUnattended: z.boolean().nullish(),
   })
   .passthrough();
 
@@ -54,6 +59,12 @@ export const AgentModelSchema = z
     metadata: z.record(z.string(), z.unknown()).nullish(),
     thinkingOptions: z.array(AgentSelectOptionSchema).nullish(),
     defaultThinkingOptionId: z.string().nullish(),
+    /** Relative price of a turn: "low", "standard" or "high". Absent when the provider did not say. */
+    costTier: z.string().nullish(),
+    /** ISO time after which the provider stops serving the model. */
+    retiresAt: z.string().nullish(),
+    /** Model id on the same provider that takes over at retirement. */
+    replacement: z.string().nullish(),
   })
   .passthrough();
 

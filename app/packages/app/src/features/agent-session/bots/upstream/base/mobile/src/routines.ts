@@ -1,0 +1,64 @@
+import { momentWhen } from "./when";
+
+/** Run history in the words the routine page uses: Running, Succeeded, Failed. */
+const RUN_LABELS: Record<string, string> = {
+  running: "Running",
+  succeeded: "Succeeded",
+  failed: "Failed",
+  skipped: "Skipped",
+  waiting: "Waiting for you",
+};
+/** A run's status as the tone its words are drawn in (`Text`'s `tone`). */
+export type RunTone = "default" | "muted" | "danger" | "success" | "warning";
+const RUN_TONES: Record<string, RunTone> = {
+  running: "default",
+  succeeded: "success",
+  failed: "danger",
+  skipped: "muted",
+  waiting: "warning",
+};
+
+/** A run's status in words. Null for one a newer server sends that this app doesn't know. */
+export function runLabel(status: string): string | null {
+  return RUN_LABELS[status] ?? null;
+}
+
+/** A run's status as a tone, muted for one this app doesn't know. */
+export function runTone(status: string | null | undefined): RunTone {
+  return (status && RUN_TONES[status]) || "muted";
+}
+
+/** The Bot screen's line about a routine's last run. Null when there is none, or its status is unknown. */
+export function lastRunLine(status: string | null | undefined): string | null {
+  const label = status ? runLabel(status) : null;
+  return label ? `Last run: ${label}` : null;
+}
+
+/** When a routine runs or ran, as a sentence reads it ("Tomorrow, 9:00 AM"); "Not yet" when it hasn't. */
+export const when = (iso: string | null | undefined) =>
+  momentWhen(iso) || "Not yet";
+/**
+ * What a routine's row says under its name: when it runs next (or that it is paused), and its last
+ * run only when that wasn't the usual success. A failed last run is the row's alert, in the color
+ * of what failed, so it doesn't read as one more gray line.
+ */
+export function routineLines(routine: {
+  enabled: boolean;
+  nextRunAt?: string | null;
+  lastRun?: { status: string | null } | null;
+}): { description: string; alert?: string } {
+  const status = routine.lastRun?.status;
+  const unusual =
+    status && status !== "succeeded" && status !== "failed"
+      ? lastRunLine(status)
+      : null;
+  return {
+    description: [
+      routine.enabled ? `Next run ${when(routine.nextRunAt)}` : "Paused",
+      unusual,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    alert: status === "failed" ? "Last run failed" : undefined,
+  };
+}

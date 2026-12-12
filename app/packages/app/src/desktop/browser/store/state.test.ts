@@ -2,11 +2,14 @@
 import { describe, expect, it } from "vitest";
 import {
   applyBrowserPatch,
+  applyPreviewSizeChoice,
   type BrowserIndexState,
   createFixedBrowserViewport,
   createBrowserRecord,
   normalizeBrowserIndexState,
   normalizeBrowserUrl,
+  previewSizeKey,
+  rememberedPreviewSize,
   removeBrowserFromIndex,
   resolveBrowserRoutingMode,
   sanitizeBrowsersForPersist,
@@ -310,4 +313,67 @@ it("restores legacy records on default and normalizes invalid profile slugs", ()
   expect(browsersById.a?.profileSlug).toBe("default");
   expect(browsersById.b?.profileSlug).toBe("work");
   expect(browsersById.c?.profileSlug).toBe("default");
+});
+
+describe("remembered preview sizes", () => {
+  const alpha = { key: previewSizeKey("host", "alpha") };
+  const empty: BrowserIndexState = { browsersById: {} };
+
+  it("persists each workspace's choice, without the private preview's record", () => {
+    const privateBrowser = {
+      ...createBrowserRecord({ browserId: "private", initialUrl: "https://private.test", now: 1 }),
+      profilePartition: "amble-private-test",
+    };
+    const chosen = applyPreviewSizeChoice(withRecords([privateBrowser]), alpha, {
+      viewport: createFixedBrowserViewport(412, 915),
+      presetId: "pixel-7",
+    });
+    const restored = normalizeBrowserIndexState(sanitizeBrowsersForPersist(chosen));
+    expect(restored.browsersById).toEqual({});
+    expect(rememberedPreviewSize(restored.previewSizesByKey, alpha)).toEqual({
+      viewport: { mode: "fixed", width: 412, height: 915 },
+      presetId: "pixel-7",
+    });
+    expect(
+      rememberedPreviewSize(restored.previewSizesByKey, { key: previewSizeKey("host", "beta") }),
+    ).toBeUndefined();
+  });
+
+  it("keeps the picked device name through a rotation", () => {
+    const picked = applyPreviewSizeChoice(empty, alpha, {
+      viewport: createFixedBrowserViewport(820, 1180),
+      presetId: "ipad",
+    });
+    const rotated = applyPreviewSizeChoice(picked, alpha, {
+      viewport: createFixedBrowserViewport(1180, 820),
+    });
+    expect(rememberedPreviewSize(rotated.previewSizesByKey, alpha)?.presetId).toBe("ipad");
+  });
+
+  it("lets an edited view's new size win over the earlier choice", () => {
+    const view = {
+      key: previewSizeKey("host", "alpha", "mobile"),
+      viewViewport: createFixedBrowserViewport(390, 844),
+    };
+    const chosen = applyPreviewSizeChoice(empty, view, { viewport: { mode: "responsive" } });
+    expect(rememberedPreviewSize(chosen.previewSizesByKey, view)?.viewport).toEqual({
+      mode: "responsive",
+    });
+    expect(
+      rememberedPreviewSize(chosen.previewSizesByKey, {
+        ...view,
+        viewViewport: createFixedBrowserViewport(430, 932),
+      }),
+    ).toBeUndefined();
+  });
+
+  it("keeps saved tabs when a stored preference is damaged", () => {
+    const ordinary = createBrowserRecord({ browserId: "ordinary", initialUrl: "a.test", now: 1 });
+    const restored = normalizeBrowserIndexState({
+      ...withRecords([ordinary]),
+      previewSizesByKey: { broken: { viewport: "wide" } },
+    });
+    expect(Object.keys(restored.browsersById)).toEqual(["ordinary"]);
+    expect(restored.previewSizesByKey).toBeUndefined();
+  });
 });

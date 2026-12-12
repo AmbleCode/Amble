@@ -22,6 +22,8 @@ import type { AssetUrls } from "../../../../../../extensions/video-editor/client
 import { storedAssetUrls } from "./video-asset-urls.test-support";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream D (audio) cases. Real Web Audio, no fakes: the offline mix renders tone clips with
 // fades and gain above 1 through an OfflineAudioContext and the samples are read back; the
 // preview engine plays a real media element through the stage chain into an analyser; the
@@ -620,6 +622,7 @@ async function mount(options: { dark: boolean } = { dark: true }) {
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: false, platform: "web" }}
           />

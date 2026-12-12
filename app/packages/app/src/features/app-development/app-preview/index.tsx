@@ -177,7 +177,6 @@ export {
 } from "./screen-transitions";
 
 export { StudioToolbar } from "./toolbar";
-export { PreviewFeedbackButton } from "./feedback-button";
 
 export { useAppDiagnosis } from "./diagnosis";
 export { attachViewportScreenshot, attachAgentNote } from "./screenshot";

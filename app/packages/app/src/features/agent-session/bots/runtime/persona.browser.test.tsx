@@ -313,6 +313,6 @@ test("activity not checked is a quiet icon with a tooltip and keeps the bot cent
   expect(
     Math.abs(mascotBounds.left + mascotBounds.width / 2 - bounds.left - bounds.width / 2),
   ).toBeLessThan(1);
-  await trigger.click();
+  await trigger.hover();
   await expect.element(page.getByRole("tooltip")).toHaveTextContent(ACTIVITY_NOT_CHECKED_LABEL);
 });

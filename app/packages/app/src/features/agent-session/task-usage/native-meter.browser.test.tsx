@@ -3,8 +3,14 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 const fixture = vi.hoisted(() => ({ refresh: vi.fn(), warning: vi.fn() }));
-vi.mock("@/constants/platform", () => ({ isNative: true }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => window.innerWidth < 600 }));
+vi.mock("@/constants/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/platform")>()),
+  isNative: true,
+}));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => window.innerWidth < 600,
+}));
 vi.mock("@/usage", () => ({ useHostReportsUsage: () => true }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/components/ui/tooltip", () => {
@@ -17,8 +23,8 @@ vi.mock("@/components/ui/hover-card", () => ({
   HoverCardTrigger: () => null,
   HoverCardContent: () => null,
 }));
-vi.mock("@/components/context-window-sheet", () => ({
-  ContextWindowSheet: ({
+vi.mock("@/components/details-sheet", () => ({
+  DetailsSheet: ({
     open,
     onClose,
     children,

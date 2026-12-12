@@ -56,6 +56,8 @@ function renderContact(contact: Record<string, unknown>): string {
   if (phones.length > 0) lines.push(`Phone: ${phones.join(", ")}`);
   const company = readString(contact, "companyName");
   if (company) lines.push(`Company: ${company}`);
+  const id = readString(contact, "id");
+  if (id) lines.push(`Id: ${id}`);
   return joinLines(lines);
 }
 
@@ -65,7 +67,7 @@ async function searchContacts(request: ContentRequest): Promise<ConnectionsReadO
   const payload = await graphGet(
     request,
     `/me/contacts?$search=${encodeURIComponent(doubleQuoted(query))}&$top=${limit}` +
-      "&$select=displayName,emailAddresses,phoneNumbers",
+      "&$select=id,displayName,emailAddresses,phoneNumbers",
   );
   const contacts = take(asCollection(payload), limit);
   const text =

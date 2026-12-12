@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ViewStyle } from "react-native";
@@ -579,6 +580,7 @@ export function DiffSurface(props: DiffSurfaceProps) {
       x,
       documentY,
       horizontalOffset: file ? (horizontalOffsetsRef.current.get(file.path) ?? 0) : 0,
+      scrollTop: scrollTopRef.current,
     });
   }, []);
   const pointHit = useCallback(

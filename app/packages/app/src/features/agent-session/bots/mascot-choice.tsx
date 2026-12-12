@@ -1,7 +1,8 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import type { Dot } from "./model";
+import { createPortalContext } from "./portal-context";
 
-const MascotChoiceContext = createContext<ReadonlyMap<string, string>>(new Map());
+const [MascotChoiceValue, useChoices] = createPortalContext<ReadonlyMap<string, string>>(new Map());
 
 /**
  * Supplies each bot's saved icon to every mascot beneath it, so the sidebar, headers, pages and
@@ -18,9 +19,9 @@ export function MascotChoiceProvider({
     () => new Map(dots.flatMap((dot) => (dot.mascot ? [[dot.id, dot.mascot] as const] : []))),
     [dots],
   );
-  return <MascotChoiceContext value={choices}>{children}</MascotChoiceContext>;
+  return <MascotChoiceValue value={choices}>{children}</MascotChoiceValue>;
 }
 
 export function useMascotChoice(identity: string): string | undefined {
-  return useContext(MascotChoiceContext).get(identity);
+  return useChoices().get(identity);
 }

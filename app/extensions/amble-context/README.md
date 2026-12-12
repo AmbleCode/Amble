@@ -1,4 +1,4 @@
-# Amble (formerly Amble) Context
+# Amble Context
 
 Review linked information from Slack, Microsoft Teams, Discord, Linear, GitHub and Notion. See the exact excerpt and its source, keep it in a workspace, and cite or attach it later.
 
@@ -40,4 +40,4 @@ Message counts describe recognized messages in the displayed excerpt. If the for
 
 ## Development and evidence
 
-Run TypeScript using the checkout's SDK dependencies, then the extension tests in `vitest.config.ts` and the host's plugin static check. The [plan](../../../docs/plan/amble-context/plan.md), [Opus UI/UX blueprint](../../../docs/design/amble-context/opus-blueprint.md) and implementation record distinguish concepts, browser evidence, source checks and installed/live-account acceptance.
+Run TypeScript using the checkout's SDK dependencies, then the extension tests in `vitest.config.ts` and the host's plugin static check. The plan, Opus UI/UX blueprint and implementation record distinguish concepts, browser evidence, source checks and installed/live-account acceptance.

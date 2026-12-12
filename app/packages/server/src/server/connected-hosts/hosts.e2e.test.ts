@@ -9,6 +9,7 @@ import { createPaseoApi } from "@getpaseo/client";
 import { createHostClient, createHostChannelTransport } from "@getpaseo/client/node";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
+import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { createServer as createTcpServer, type AddressInfo } from "node:net";
 import {
   decodeNetworkTunnelFrame,
@@ -16,6 +17,11 @@ import {
   type DecodedNetworkTunnelFrame,
   type NetworkTunnelFrame,
 } from "@getpaseo/protocol/network-tunnel";
+
+// The first client connection imports the outbound validator on demand, inside the client's
+// 15 s connect deadline, and Vite can take many seconds to transform it. Load it during
+// collection, which has no deadline. The daemons here run in this process and reuse it.
+await import("@getpaseo/protocol/validation/ws-outbound");
 
 const cleanup: (() => Promise<unknown>)[] = [];
 
@@ -1579,7 +1585,7 @@ test(
       source: { kind: "directory", path: a.staticDir },
     });
     const parent = await workspace.agents.create({
-      config: { provider: "claude/claude-test" },
+      config: { provider: "claude/claude-test", modeId: "bypassPermissions" },
       title: "Fleet parent",
     });
     const mcp = new Client({ name: "fleet-delegation", version: "1" });
@@ -2234,6 +2240,89 @@ test(
 );
 
 test(
+  "a constrained caller cannot use its own host's catalog to rank a remote agent's mode",
+  { timeout: 30000 },
+  async () => {
+    const withCarefulMode = (permissionTier?: "safe") => {
+      const clients = createTestAgentClients();
+      const catalog = clients.codex!.fetchCatalog.bind(clients.codex);
+      clients.codex!.fetchCatalog = async (options) => {
+        const listed = await catalog(options);
+        return {
+          ...listed,
+          modes: [...listed.modes, { id: "careful", label: "Careful", permissionTier }],
+        };
+      };
+      return clients;
+    };
+    // Only the caller's host gives "careful" a tier, and nothing has loaded that catalog yet.
+    const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
+    const b = await daemon({ agentClients: withCarefulMode() });
+    const origin = await api(a);
+    const destination = await api(b);
+    await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
+    const serverId = (await online(origin.paseo)).hosts[0]!.serverId!;
+    const workspace = await origin.paseo.workspaces.create({
+      source: { kind: "directory", path: a.staticDir },
+    });
+    const remoteWorkspace = await destination.paseo.workspaces.create({
+      source: { kind: "directory", path: b.staticDir },
+    });
+    const parent = await workspace.agents.create({
+      config: { provider: "claude/claude-test", modeId: "default" },
+      title: "Constrained parent",
+    });
+    const mcp = new Client({ name: "constrained-parent", version: "1" });
+    cleanup.push(() => mcp.close());
+    await mcp.connect(
+      new StreamableHTTPClientTransport(
+        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
+      ),
+    );
+    const refusal = (reason: string) => ({
+      isError: true,
+      content: [expect.objectContaining({ text: expect.stringContaining(reason) })],
+    });
+    const createRemote = (provider: string, modeId: string) =>
+      mcp.callTool({
+        name: "create_agent",
+        arguments: {
+          serverId,
+          workspaceId: remoteWorkspace.id,
+          provider,
+          title: "Remote child",
+          initialPrompt: "Reply with OK",
+          settings: { modeId },
+        },
+      });
+
+    // A create is refused before routing: the helper limit is given no catalog that could rank it.
+    expect(await createRemote("codex/gpt-5.4", "careful")).toMatchObject(
+      refusal("AGENT_MODE_ESCALATION_DENIED: An agent cannot grant 'careful'"),
+    );
+    expect((await destination.client.fetchAgents()).entries).toEqual([]);
+
+    const codexChild = await remoteWorkspace.agents.create({
+      config: { provider: "codex/gpt-5.4", modeId: "auto" },
+      title: "Remote codex",
+      labels: parentAddressLabels({
+        agentId: parent.id,
+        serverId: origin.client.getLastServerInfoMessage()!.serverId,
+      }),
+    });
+    expect(
+      await mcp.callTool({
+        name: "send_agent_prompt",
+        arguments: { serverId, agentId: codexChild.id, prompt: "Go", sessionMode: "careful" },
+      }),
+      // A mode change is ranked with the destination's catalog, which gives "careful" no tier.
+    ).toMatchObject(refusal("unclassified mode 'careful' (codex)"));
+    expect((await destination.client.fetchAgent(codexChild.id))?.agent.currentModeId).toBe("auto");
+  },
+);
+
+test(
   "remote finish observation survives a permission checkpoint until resumed completion",
   { timeout: 30000 },
   async () => {
@@ -2368,8 +2457,14 @@ test(
       arguments: { serverId, agentId: child.id, prompt: "Never sent" },
     });
     expect(response.isError).toBe(true);
-    const records = () =>
-      readFile(join(a.paseoHome, "finish-subscriptions.json"), "utf8").then(JSON.parse);
+    const records = async () => {
+      try {
+        return JSON.parse(await readFile(join(a.paseoHome, "finish-subscriptions.json"), "utf8"));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+        throw error;
+      }
+    };
     expect(await records()).toEqual([]);
     await origin.paseo.hosts.update(saved.registrationId, { enabled: true });
     await online(origin.paseo);
@@ -2975,3 +3070,80 @@ test("dropping the physical A to B link tears down B's active routed tunnel sess
   await expect.poll(() => target.closed(), { timeout: 10000 }).toBe(1);
   await tunnel.closed;
 });
+
+test(
+  "remote agent tools accept unique 7-char shortId prefixes and deliver finish notifications (#8556)",
+  { timeout: 30000 },
+  async () => {
+    const parentPrompts: string[] = [];
+    const a = await daemon({
+      agentClients: createTestAgentClients({
+        onStartTurn: (prompt, config) => {
+          if (config.title === "ShortId remote parent") parentPrompts.push(JSON.stringify(prompt));
+        },
+      }),
+    });
+    const b = await daemon();
+    const { paseo } = await api(a);
+    await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "ShortId B" });
+    const serverId = (await online(paseo)).hosts[0]!.serverId!;
+    const workspace = await paseo.workspaces.create({
+      source: { kind: "directory", path: a.staticDir },
+    });
+    const parent = await workspace.agents.create({
+      config: { provider: "claude/claude-test" },
+      title: "ShortId remote parent",
+    });
+    const destination = await api(b);
+    const remoteWorkspace = await destination.paseo.workspaces.create({
+      source: { kind: "directory", path: b.staticDir },
+    });
+    const child = await remoteWorkspace.agents.create({
+      config: { provider: "claude/claude-test", modeId: "full-access" },
+      title: "ShortId remote child",
+    });
+    const shortId = child.id.slice(0, 7);
+
+    const mcp = new Client({ name: "remote-shortid-caller", version: "1" });
+    cleanup.push(() => mcp.close());
+    await mcp.connect(
+      new StreamableHTTPClientTransport(
+        new URL(`http://127.0.0.1:${a.port}/mcp/agents?callerAgentId=${parent.id}`),
+        { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
+      ),
+    );
+
+    const status = await mcp.callTool({
+      name: "get_agent_status",
+      arguments: { serverId, agentId: shortId },
+    });
+    expect(status.isError, JSON.stringify(status)).not.toBe(true);
+    expect(status.structuredContent).toMatchObject({
+      serverId,
+      snapshot: { id: child.id, title: "ShortId remote child" },
+    });
+
+    const prompted = await mcp.callTool({
+      name: "send_agent_prompt",
+      arguments: { serverId, agentId: shortId, prompt: "REMOTE_SHORTID_MARKER" },
+    });
+    expect(prompted.isError, JSON.stringify(prompted)).not.toBe(true);
+    await destination.client.waitForFinish(child.id, 10000);
+
+    const activity = await mcp.callTool({
+      name: "get_agent_activity",
+      arguments: { serverId, agentId: shortId },
+    });
+    expect(activity.isError, JSON.stringify(activity)).not.toBe(true);
+    expect(activity.structuredContent).toMatchObject({
+      serverId,
+      agentId: child.id,
+      content: expect.stringContaining("REMOTE_SHORTID_MARKER"),
+    });
+
+    await expect
+      .poll(() => parentPrompts.join("\n"), { timeout: 10000 })
+      .toContain(`Agent ${child.id}`);
+    expect(parentPrompts.join("\n")).toContain(`Server: ${serverId}`);
+  },
+);

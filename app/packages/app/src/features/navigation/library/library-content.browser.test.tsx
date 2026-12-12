@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { page } from "vitest/browser";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { UnistylesRuntime } from "react-native-unistyles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -75,15 +75,16 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
 
 // The link uses branding's public constant; its unused logo/asset exports require
 // Expo's native asset registry, outside this rendered Library fixture.
-vi.mock("@/features/navigation/branding", () => ({
+vi.mock("@/features/navigation/branding", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/navigation/branding")>()),
   LYRE_WEBSITE_URL: "https://www.amblecode.com/",
   withReferralCode: (url: string) => url,
 }));
 
 // The connection notice reads the host runtime; the browser project supplies the real notice
 // chrome and fixes the status/error so a pairing failure is what the capture shows.
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [],
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,
@@ -265,6 +266,15 @@ function mount(props: LibraryContentProps): HTMLDivElement {
   mounted.push({ root, container });
   return container;
 }
+
+// Each test queries the whole page, so no earlier render may stay mounted.
+afterEach(() => {
+  for (const { root, container } of mounted.splice(0)) {
+    act(() => root.unmount());
+    container.remove();
+  }
+  document.body.style.zoom = "";
+});
 
 function rowBoxes(container: HTMLElement): DOMRect[] {
   return [...container.querySelectorAll<HTMLElement>('[data-testid^="library-project-row-"]')].map(
@@ -465,7 +475,8 @@ describe("first launch without a setup guide", () => {
           const box = action.element().getBoundingClientRect();
           expect(box.left).toBeGreaterThanOrEqual(0);
           expect(box.right).toBeLessThanOrEqual(width);
-          expect(box.height).toBeGreaterThanOrEqual(40);
+          // The default button of docs/design.md: 44px touch-sized, 32px under a pointer.
+          expect(box.height).toBe(width < 720 ? 44 : 32);
           expect(container.querySelector('[data-testid="library-search"]')).toBeNull();
           expect(container.querySelector('[data-testid="library-setup-add-project"]')).toBeNull();
           expect(container.querySelector('[data-testid="library-chat-composer"]') !== null).toBe(
@@ -797,7 +808,12 @@ describe("LibraryContent in a real browser", () => {
       const actions = container.querySelectorAll<HTMLElement>(
         '[data-testid="library-connection-notice-host-b"] [role="button"]',
       );
-      expect(actions).toHaveLength(2);
+      // Wake, Review and Details, all inside the notice.
+      expect([...actions].map((action) => action.getAttribute("data-testid"))).toEqual([
+        "library-connection-wake-host-b",
+        "library-connection-review-host-b",
+        "library-connection-details-host-b",
+      ]);
       for (const action of actions) {
         const bounds = action.getBoundingClientRect();
         expect(bounds.right).toBeLessThanOrEqual(notice.right);

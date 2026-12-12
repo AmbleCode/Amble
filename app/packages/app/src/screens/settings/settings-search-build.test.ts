@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { SERVICE_CONNECTIONS_COPY } from "@/i18n/resources/service-connections";
+import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { searchSettings } from "./settings-search";
 import { buildSettingsSearchIndex } from "./settings-search-build";
 import { APP_SECTION_ROW_KEYS, HOST_SECTION_ROW_KEYS } from "./settings-search-index";
@@ -18,6 +19,7 @@ function flatten(value: unknown, prefix = ""): Record<string, string> {
 const copy: Record<string, string> = {
   ...flatten(en),
   ...flatten({ serviceConnections: SERVICE_CONNECTIONS_COPY.en }),
+  ...flatten({ sharedChat: sharedChatResources.en }),
 };
 const t = ((key: string) => copy[key] ?? key) as unknown as Parameters<
   typeof buildSettingsSearchIndex
@@ -77,6 +79,22 @@ describe("settings search index", () => {
     expect(language[0]?.matchText).toBeTruthy();
   });
 
+  it("finds the Bots layout setting by its name, its choices and what it changes", () => {
+    for (const query of ["Bots layout", "redesigned", "previous layout"]) {
+      expect(searchSettings(build(), query)[0]).toMatchObject({ kind: "app", id: "general" });
+    }
+  });
+
+  it("finds browser profile settings only in the desktop app", () => {
+    const appDestinations = [{ id: "chat", labelKey: "settings.sections.chat" }];
+    const desktop = build({ appDestinations, isDesktopApp: true });
+    expect(searchSettings(desktop, "Browser profiles")[0]).toMatchObject({
+      kind: "app",
+      id: "chat",
+      matchText: "Browser profiles",
+    });
+    expect(searchSettings(build({ appDestinations }), "Browser profiles")).toEqual([]);
+  });
   it("scopes computer results to the selected computer", () => {
     const [first] = searchSettings(build(), "Overview");
     expect(first).toMatchObject({ kind: "host-section", id: "host", serverId: "s1" });
@@ -115,9 +133,11 @@ describe("settings search index", () => {
   it("finds Open location and sending rows under Chat on desktop and web, never on native", () => {
     const withChat = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+      isDesktopApp: true,
     });
     const withChatNative = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+      isDesktopApp: true,
       isNative: true,
     });
     for (const query of ["Open location", "pull request", "subagent"]) {
@@ -132,11 +152,15 @@ describe("settings search index", () => {
     );
   });
 
-  it("finds the service URL row under Chat", () => {
+  it("finds the opening links row under Chat", () => {
     const index = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+      isDesktopApp: true,
     });
-    expect(searchSettings(index, "service").some((result) => result.id === "chat")).toBe(true);
+    expect(searchSettings(index, "opening links").some((result) => result.id === "chat")).toBe(
+      true,
+    );
+    expect(searchSettings(index, "scripts").some((result) => result.id === "chat")).toBe(true);
   });
 
   it("finds the Apple Watch page's rows under its own destination", () => {
@@ -149,6 +173,18 @@ describe("settings search index", () => {
       matchText: en.watchCompanion.status.paired,
     });
     expect(searchSettings(build(), "paired")).toEqual([]);
+  });
+
+  it("finds saved shared chats under This device, by name, empty state and join entry", () => {
+    const index = build({
+      appDestinations: [{ id: "shared-chats", labelKey: "sharedChat.sectionTitle" }],
+    });
+    expect(searchSettings(index, "shared chats")[0]).toMatchObject({
+      kind: "app",
+      id: "shared-chats",
+    });
+    expect(searchSettings(index, "join").some((result) => result.id === "shared-chats")).toBe(true);
+    expect(searchSettings(index, "link").some((result) => result.kind === "host")).toBe(false);
   });
 
   it("never surfaces a raw i18n key", () => {

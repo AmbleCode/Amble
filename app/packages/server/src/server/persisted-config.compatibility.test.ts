@@ -101,6 +101,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "autoContextHandoff",
   "autoArchiveFinishedSubagents",
   "loadOnlyVisibleChats",
+  // How long a chat keeps its artifacts; it grants and restricts nothing about access.
+  "chatArtifactRetentionDays",
   "botsBotsOnOwnComputer",
   "chordsBotsOnOwnComputer",
   "chordsRunReflection",
@@ -113,6 +115,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "unloadChatsUnderMemoryPressure",
   "idleChatUnloadAfterMinutes",
   "autoRestart",
+  // What a chat does when a usage limit is hit; an older host may safely ignore it.
+  "whenUsageRunsOut",
   "appendSystemPrompt",
   "terminalProfiles",
   "agentProfiles",
@@ -131,6 +135,17 @@ test("every known daemon setting is classified and the authority rule covers the
   );
   for (const key of AUTHORITY_DAEMON_KEYS) expect(isAuthorityKey(key), key).toBe(true);
   for (const key of NON_AUTHORITY_DAEMON_KEYS) expect(isAuthorityKey(key), key).toBe(false);
+});
+
+test("a reader without the usage-limit choice keeps the file and the choice", () => {
+  // The same downgrade model: an older daemon shape under the shared fail-closed policy.
+  const olderReader = withFailClosedExtensions(z.object({ displayName: z.string().optional() }));
+  const daemon = {
+    displayName: "Studio",
+    whenUsageRunsOut: { default: "ask", workspaces: { "ws-1": "wait" } },
+  };
+  expect(PersistedConfigSchema.safeParse({ daemon }).success).toBe(true);
+  expect(olderReader.safeParse(daemon)).toEqual({ success: true, data: daemon });
 });
 
 test.each([false, true])(

@@ -1,6 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 import { expect, test as base, type Page } from "../fixtures";
 import { gotoAppShell, openSettings } from "./app";
@@ -16,6 +18,7 @@ import {
   pluginPageRoute,
   pluginRow,
   pluginsRoute,
+  selectInstalledTab,
   turnPluginOff,
   turnPluginOn,
 } from "./plugin-gallery";
@@ -99,16 +102,19 @@ export const test = base.extend<{ settingsPlugin: SettingsClient }>({
 
 export async function openDisplaySettings(page: Page) {
   await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["settings-example", TABBED_PLUGIN_ID]);
   await openSettings(page);
   await openSettingsExamplePage(page);
 }
 export async function openCompactDisplaySettings(page: Page) {
   await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["settings-example", TABBED_PLUGIN_ID]);
   await openCompactSettings(page, new URL(page.url()).pathname);
   await openSettingsExamplePage(page);
 }
 async function openSettingsExamplePage(page: Page) {
   await openHostSection(page, getServerId(), "plugins");
+  await selectInstalledTab(page);
   await openPluginPage(page, "settings-example");
   await expectSettingsExampleScreen(page);
 }
@@ -120,8 +126,10 @@ async function expectSettingsExampleScreen(page: Page) {
 }
 export async function openPluginsPage(page: Page) {
   await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["settings-example", TABBED_PLUGIN_ID]);
   await openSettings(page);
   await openHostSection(page, getServerId(), "plugins");
+  await selectInstalledTab(page);
 }
 /** The page's menu holds plugin actions only; its settings screens are on the page itself. */
 export async function expectActionsMenuWithoutSettings(page: Page) {
@@ -183,6 +191,7 @@ export async function expectSettingsTab(page: Page, title: "General" | "Advanced
 }
 export async function openTabbedSettingsLink(page: Page, title: "General" | "Advanced") {
   await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["settings-example", TABBED_PLUGIN_ID]);
   await page.goto(`${pluginPageRoute(TABBED_PLUGIN_ID)}/${title.toLowerCase()}`);
   await expectSettingsTab(page, title);
 }

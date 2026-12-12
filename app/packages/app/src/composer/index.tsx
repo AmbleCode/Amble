@@ -30,6 +30,7 @@ import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { resolveProviderLabel } from "@/utils/provider-definitions";
 import {
   View,
+  Pressable,
   Text,
   StyleSheet as RNStyleSheet,
   type PressableStateCallbackType,
@@ -65,6 +66,7 @@ import {
   toolbarSlot,
 } from "@/components/ui/control-geometry";
 import { usePanelStore, type MobilePanelView } from "@/stores/panel-store";
+import { hasSoftwareKeyboard } from "@/keyboard";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import { useShallow } from "zustand/shallow";
 import {
@@ -78,6 +80,7 @@ import {
   ClipboardPaste,
   Paperclip,
   History,
+  Timer,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { FOOTER_HEIGHT } from "@/constants/layout";
@@ -87,9 +90,13 @@ import {
   type DraftAgentControlsProps,
 } from "@/composer/agent-controls";
 import { UsageComposerPill } from "@/usage/composer-pill";
-import { ContextControls } from "@/features/retrieval/context-controls";
+import { useComposerSendLater } from "@/features/queueing/send-later/composer";
+import {
+  offersSendLater,
+  parseLaterCommand,
+  sendLaterRefusal,
+} from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
-import { useStableEvent } from "@/hooks/use-stable-event";
 import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
 import {
   selectAgentSentMessages,
@@ -244,7 +251,9 @@ import { readClipboardImage } from "./clipboard-image";
 import { normalizeNativePastedImages, type NativePastedFile } from "./native-pasted-image";
 import { PluginResourceAttachmentPill, usePluginAttachmentPicker } from "@/plugins";
 import { generateMessageId } from "@/types/stream";
+import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { SideAnswerCard } from "./side-answer-card";
+import { TagReceipts, useComposerTags } from "@/features/agent-session/bots/mentions";
 import { parseSideQuestionText, readSideAnswer } from "./side-question";
 import { keepSideAnswer, useSideAnswer } from "@/features/queueing/side-questions";
 import { expandHatchCommand } from "./hatch-command";
@@ -298,7 +307,7 @@ function resolveKeyboardPriority(isMessageInputFocused: boolean): number {
 }
 
 function resolveIsDesktopWebBreakpoint(isMobile: boolean): boolean {
-  return isWeb && !isMobile;
+  return !hasSoftwareKeyboard && !isMobile;
 }
 
 function resolveCompactLayout(override: boolean | undefined, formFactor: boolean): boolean {
@@ -1399,6 +1408,7 @@ function ComposerContentImpl({
   });
 
   const { settings: appSettings, updateSettings } = useAppSettings();
+  const offerSendLater = offersSendLater(appSettings.sendBehavior);
   // Task modes are removed (2026-11-15): there is no picker and no saved choice. Only a
   // Manager coordinator conversation keeps its role, which the host reads from the wire field.
   const managerCoordinator = useManagerConversationRole(serverId, agentId);
@@ -1472,6 +1482,11 @@ function ComposerContentImpl({
   const { finePointer: hasFinePointer } = usePointerCapabilities();
   const isDesktopLayout = resolveIsDesktopWebBreakpoint(isCompactLayout);
   const messagePlaceholder = resolveMessagePlaceholder(inputMode, isDesktopLayout, t, placeholder);
+  const hasText = useSyncExternalStore(
+    textSource.subscribe,
+    () => textSource.getSnapshot().trim().length > 0,
+    () => textSource.getSnapshot().trim().length > 0,
+  );
   const { commands: providerCommands } = useAgentCommandsQuery({
     serverId,
     agentId,
@@ -1548,6 +1563,8 @@ function ComposerContentImpl({
   const isFullscreen = useComposerFullscreen(editingSession);
   const [sendError, setSendError] = useState<string | null>(null);
   const sideAnswer = useSideAnswer(serverId, agentId);
+  const canTag = resolveComposerInputMode(inputMode).showAutocomplete;
+  const tags = useComposerTags({ serverId, agentId, enabled: canTag });
   const [isMessageInputFocused, setIsMessageInputFocused] = useState(false);
   const [isGithubPickerOpen, setIsGithubPickerOpen] = useState(false);
   const [githubSearchQuery, setGithubSearchQuery] = useState("");
@@ -1590,9 +1607,21 @@ function ComposerContentImpl({
   );
 
   const getTaskText = useCallback(
-    () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
+    () => messageInputRef.current?.getInputSnapshot().text ?? textSource.getSnapshot(),
     [textSource],
   );
+  // "Send later" keeps the draft as the message; the sheet only chooses when.
+  const sendLater = useComposerSendLater({
+    client,
+    agentId,
+    provider: liveAgentProvider ?? null,
+    getText: getTaskText,
+    clearDraft: () => {
+      clearDraft("sent");
+      replaceUserInput("");
+    },
+    notify: (message) => toast.show(message),
+  });
   // The Orchestrate sheet's "On this computer" mode submits through this composer's
   // send path. The ref carries the send implementation declared later.
   const submitOrchestrationRef = useRef<((run: OrchestrateLocalRun) => void) | null>(null);
@@ -2184,10 +2213,91 @@ function ComposerContentImpl({
     );
   };
 
+  // The mounted flag and the live target let a tagged message that outlives navigation consume
+  // only the draft it was started from.
+  const composerMounted = useRef(true);
+  useEffect(() => {
+    composerMounted.current = true;
+    return () => {
+      composerMounted.current = false;
+    };
+  }, []);
+  const submissionTargetRef = useRef({ serverId, agentId, textSource, attachments });
+  submissionTargetRef.current = { serverId, agentId, textSource, attachments };
+  const captureDraftAcceptance = useCallback(
+    (text: string, submitted: ComposerAttachment[]) => {
+      const isCurrent = () =>
+        composerMounted.current &&
+        submissionTargetRef.current.serverId === serverId &&
+        submissionTargetRef.current.agentId === agentId &&
+        submissionTargetRef.current.textSource === textSource;
+      return captureAcceptedComposerDraft({
+        owner: textSource,
+        // The editor trims the dispatch payload, while persistence owns the raw draft.
+        // Capture that exact raw value only when it represents the submitted text.
+        text: (() => {
+          const liveText = messageInputRef.current?.getText() ?? textSource.getSnapshot();
+          return liveText.trim() === text.trim() ? liveText : text;
+        })(),
+        attachments: composerWorkspaceAttachment.userAttachmentsOnly(submitted),
+        isCurrent,
+        readCurrentText: () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
+        readCurrentAttachments: () => submissionTargetRef.current.attachments,
+        clearDraft,
+        replaceText: replaceUserInput,
+        setAttachments: setSelectedAttachments,
+      });
+    },
+    [agentId, clearDraft, replaceUserInput, serverId, setSelectedAttachments, textSource],
+  );
+
+  // `@Name` goes to that Bot or worker instead of this chat. Only the person's Send and Queue
+  // pass through here, never text an agent produced.
+  const sendToTagged = useCallback(
+    (text: string, outgoingAttachments: ComposerAttachment[]) =>
+      tags.intercept({
+        text,
+        hasAttachments: outgoingAttachments.length > 0,
+        acceptDraft: captureDraftAcceptance(text, outgoingAttachments),
+        setError: setSendError,
+        setSending: setIsProcessing,
+      }),
+    [tags, captureDraftAcceptance],
+  );
+
   const handleSubmit = useCallback(
     (payload: MessagePayload) => {
       if (isSubmitDisabledByOwner) return;
       const outgoingAttachments = buildOutgoingAttachments(attachments);
+      // `/later <2h|9:30 pm|reset> <message>` queues this draft instead of sending it. A bare
+      // `/later` says how to use it rather than reaching the agent as text.
+      const later = parseLaterCommand(payload.text, Date.now());
+      // Outside Queue the command is not offered. Keep the draft rather than sending it now.
+      const laterRefusal = sendLaterRefusal(offerSendLater, payload.text);
+      if (laterRefusal) return setSendError(laterRefusal);
+      if (later) {
+        if (!hasAgent) {
+          setSendError("Open a chat before scheduling a message.");
+          return;
+        }
+        if (outgoingAttachments.length > 0) {
+          setSendError("Send later takes text only. Remove the attachments to schedule it.");
+          return;
+        }
+        setSendError(null);
+        void sendLater
+          .submit(later.when, later.message)
+          .catch((cause: unknown) =>
+            setSendError(cause instanceof Error ? cause.message : String(cause)),
+          );
+        return;
+      }
+      if (/^\/later\b/i.test(payload.text.trim())) {
+        setSendError(
+          "Use /later 2h, /later 9:30 pm, /later 2026-12-10 or /later reset, then the message.",
+        );
+        return;
+      }
       const clientSlashCommand = resolveClientSlashCommand({
         text: payload.text,
         hasAttachments: outgoingAttachments.length > 0,
@@ -2205,6 +2315,7 @@ function ComposerContentImpl({
       }
       const appRefusal = appCommands.refusal(payload.text);
       if (appRefusal) return setSendError(appRefusal);
+      if (sendToTagged(payload.text, outgoingAttachments)) return;
 
       if (parseSideQuestionText(payload.text) !== null) {
         if (outgoingAttachments.length > 0) {
@@ -2228,13 +2339,17 @@ function ComposerContentImpl({
     [
       isSubmitDisabledByOwner,
       appCommands,
+      sendToTagged,
       attachments,
       blurOnSubmit,
       buildOutgoingAttachments,
+      hasAgent,
       runClientSlashCommand,
       pluginClientSlashCommands,
       runPluginClientSlashCommand,
       isNativeControl,
+      offerSendLater,
+      sendLater,
       sendMessageWithContent,
     ],
   );
@@ -2370,6 +2485,13 @@ function ComposerContentImpl({
       }
     },
     [client, focusInput, isConnected, t, uploadSelectedFiles],
+  );
+  // A pasted file goes the same way as a dropped one.
+  const handlePasteFiles = useCallback(
+    (files: File[]) => {
+      void handleGenericFilesDropped(files.map((file) => ({ kind: "web-file" as const, file })));
+    },
+    [handleGenericFilesDropped],
   );
 
   const handleRemoveAttachment = useCallback(
@@ -2524,6 +2646,7 @@ function ComposerContentImpl({
       }
       const appRefusal = appCommands.refusal(payload.text);
       if (appRefusal) return setSendError(appRefusal);
+      if (sendToTagged(payload.text, outgoingAttachments)) return;
       if (parseSideQuestionText(payload.text) !== null) {
         handleSubmit(payload);
         return;
@@ -2542,6 +2665,7 @@ function ComposerContentImpl({
       serverId,
       runClientSlashCommand,
       runPluginClientSlashCommand,
+      sendToTagged,
     ],
   );
 
@@ -2643,20 +2767,6 @@ function ComposerContentImpl({
     [updateSettings],
   );
 
-  const compactContext = useStableEvent(async () => {
-    if (
-      readOnly ||
-      isSubmitDisabledByOwner ||
-      onSubmitMessageRef.current ||
-      !isConnected ||
-      isAgentRunning ||
-      hasPendingPermission ||
-      !sendAgentMessageRef.current
-    )
-      throw new Error("CONTEXT_CONTROL_UNAVAILABLE");
-    // Native command admission: the person's unsent draft and attachments stay untouched.
-    await sendAgentMessageRef.current(agentId, "/compact", [], "interrupt", taskModeRef.current);
-  });
   const usageContext = useMemo(
     () => ({
       maxTokens: agentState.contextWindowMaxTokens,
@@ -2665,30 +2775,14 @@ function ComposerContentImpl({
       sessionMetrics: agentState.sessionMetrics,
       pending: agentState.status === "initializing" || isAgentRunning,
       toolbarRing: TOOLBAR_RINGS[controlSizing],
-      contextControls:
-        !readOnly && !isSubmitDisabledByOwner && !onSubmitMessage ? (
-          <ContextControls
-            serverId={serverId}
-            agentId={agentId}
-            commands={providerCommands}
-            onCompact={compactContext}
-          />
-        ) : undefined,
     }),
     [
-      agentId,
       agentState.contextWindowMaxTokens,
       agentState.contextWindowUsedTokens,
       agentState.status,
       agentState.totalCostUsd,
-      compactContext,
       controlSizing,
       isAgentRunning,
-      isSubmitDisabledByOwner,
-      onSubmitMessage,
-      providerCommands,
-      readOnly,
-      serverId,
     ],
   );
 
@@ -2696,6 +2790,17 @@ function ComposerContentImpl({
     () =>
       hasAgent ? (
         <View style={styles.contextWindowMeterSlot}>
+          {offerSendLater && hasText && !readOnly ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("sendLater.open")}
+              testID="composer-send-later"
+              onPress={sendLater.open}
+              style={styles.sendLaterButton}
+            >
+              <ThemedTimer size={ICON_SIZE.sm} uniProps={iconForegroundMutedMapping} />
+            </Pressable>
+          ) : null}
           {mode.showAgentControls && !readOnly ? (
             <SendBehaviorSelector
               value={activeSendBehavior}
@@ -2711,6 +2816,9 @@ function ComposerContentImpl({
       ) : null,
     [
       hasAgent,
+      hasText,
+      offerSendLater,
+      sendLater.open,
       serverId,
       agentId,
       usageContext,
@@ -2719,6 +2827,7 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
+      t,
     ],
   );
 
@@ -3072,16 +3181,20 @@ function ComposerContentImpl({
       agentId,
       draft: commandDraft,
       canExecuteClientSlashCommand: buildOutgoingAttachments(attachments).length === 0,
+      offerSendLater,
       onClientSlashCommand: runClientSlashCommand,
       pluginClientSlashCommands: [...pluginClientSlashCommands, ...appCommands.menu],
+      tagging: canTag,
     }),
     [
+      canTag,
       replaceUserInput,
       serverId,
       agentId,
       commandDraft,
       buildOutgoingAttachments,
       attachments,
+      offerSendLater,
       runClientSlashCommand,
       pluginClientSlashCommands,
       appCommands.menu,
@@ -3200,6 +3313,7 @@ function ComposerContentImpl({
       >
         {taskModes.orchestrationSheet &&
           cloneElement(taskModes.orchestrationSheet, { attachmentContent: attachmentTray })}
+        {sendLater.sheet}
         <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
         {/* Input area */}
         <View
@@ -3240,6 +3354,7 @@ function ComposerContentImpl({
             {!isFullscreen && sideAnswer.value ? (
               <SideAnswerCard value={sideAnswer.value} onDismiss={sideAnswer.dismiss} />
             ) : null}
+            {!isFullscreen && <TagReceipts serverId={serverId} agentId={agentId} />}
 
             <ComposerAutocompleteBinding
               text={textSource}
@@ -3280,6 +3395,7 @@ function ComposerContentImpl({
                   attachmentMenuItems={attachmentMenuItems}
                   onAttachButtonRef={handleAttachButtonRef}
                   onAddImages={addImages}
+                  onPasteFiles={handlePasteFiles}
                   onPasteImages={handleNativePasteImages}
                   client={client}
                   isReadyForDictation={isDictationReady}
@@ -3428,6 +3544,12 @@ const styles = StyleSheet.create((theme: Theme) => ({
     alignItems: "center",
     gap: TOOLBAR_CONTROL_GAP,
   },
+  sendLaterButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: theme.spacing[1],
+    borderRadius: theme.borderRadius.base,
+  },
   contextWindowMeterRing: {
     ...toolbarSlot(),
     alignItems: "center",
@@ -3537,6 +3659,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
 
 const ThemedAttachmentSpinner = withUnistyles(LoadingSpinner);
 const ThemedArrowRightLeft = withUnistyles(ArrowRightLeft);
+const ThemedTimer = withUnistyles(Timer);
 const ThemedGitPullRequest = withUnistyles(GitPullRequest);
 const ThemedCircleDot = withUnistyles(CircleDot);
 const ThemedAudioLines = withUnistyles(AudioLines);

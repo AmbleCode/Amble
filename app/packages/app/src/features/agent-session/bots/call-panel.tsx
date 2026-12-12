@@ -16,9 +16,19 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
-import { Mic, MicOff, Phone, PhoneOff, Volume2, VolumeX } from "lucide-react-native";
+import {
+  ChevronDown,
+  ChevronUp,
+  Mic,
+  MicOff,
+  Phone,
+  PhoneOff,
+  Volume2,
+  VolumeX,
+} from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -95,40 +105,54 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
     ? liveCallVoiceNotice(voiceChoice, voice?.botVoiceStatus ?? "none")
     : null;
 
+  const [transcriptOpen, setTranscriptOpen] = useState(true);
+  const toggleTranscript = useCallback(() => setTranscriptOpen((open) => !open), []);
+  const statusSentence = t("{{name}}: {{status}}", { name, status });
+
   return (
     <View style={styles.root} testID="bot-call-panel" onLayout={onLayout}>
-      <View style={styles.stage}>
-        <CallOrb mode={mode} size={orbSize} dot={dot} />
-        <Text style={styles.name} numberOfLines={1}>
-          {name}
-        </Text>
-        <View style={styles.statusRow}>
-          <View style={[styles.statusDot, statusDotStyle(mode)]} />
-          <Text
-            style={styles.status}
+      <View style={styles.column}>
+        <View style={styles.stage}>
+          <CallOrb mode={mode} size={orbSize} dot={dot} />
+          <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
+            {name}
+          </Text>
+          <View
+            style={styles.statusRow}
             accessibilityLiveRegion="polite"
+            accessibilityLabel={statusSentence}
+            role="status"
             testID="bot-call-panel-status"
           >
-            {status}
-          </Text>
-          <Text style={styles.timer} testID="bot-call-panel-timer">
-            {duration}
-          </Text>
+            <StatusBadge label={status} variant={badgeVariant(mode)} />
+            <Text style={styles.timer} testID="bot-call-panel-timer">
+              {duration}
+            </Text>
+          </View>
+          <LevelBars mode={mode} />
         </View>
+        {voiceNote ? (
+          <Text style={styles.voiceNotice} testID="bot-call-panel-voice-notice">
+            {t(`botsLiveVoice.${voiceNote}`, {
+              defaultValue: botsLiveVoiceResources.en[voiceNote],
+            })}
+          </Text>
+        ) : null}
+        <CallTranscript
+          turns={turns}
+          name={name}
+          inCall={inCall}
+          open={transcriptOpen}
+          onToggle={toggleTranscript}
+        />
+        <CallDock
+          voice={voice}
+          voiceChoice={voiceChoice}
+          inCall={inCall}
+          onClose={onClose}
+          compact={width > 0 && width < 380}
+        />
       </View>
-      {voiceNote ? (
-        <Text style={styles.voiceNotice} testID="bot-call-panel-voice-notice">
-          {t(`botsLiveVoice.${voiceNote}`, { defaultValue: botsLiveVoiceResources.en[voiceNote] })}
-        </Text>
-      ) : null}
-      <CallTranscript turns={turns} name={name} inCall={inCall} />
-      <CallDock
-        voice={voice}
-        voiceChoice={voiceChoice}
-        inCall={inCall}
-        onClose={onClose}
-        compact={width > 0 && width < 380}
-      />
     </View>
   );
 }
@@ -139,10 +163,10 @@ function statusLine(t: (key: string) => string, voice: Voice | null, inCall: boo
   return t(phaseLabels[voice.phase]);
 }
 
-function statusDotStyle(mode: OrbMode) {
-  if (mode === "ended") return styles.dotIdle;
-  if (mode === "muted") return styles.dotMuted;
-  return styles.dotLive;
+function badgeVariant(mode: OrbMode): StatusBadgeVariant {
+  if (mode === "ended" || mode === "thinking") return "muted";
+  if (mode === "muted" || mode === "connecting") return "warning";
+  return "success";
 }
 
 /** The confirmed back-and-forth of the current call; a finished call stays readable until the next. */
@@ -247,7 +271,11 @@ function CallOrb({ mode, size, dot }: { mode: OrbMode; size: number; dot: Dot | 
   const halo = Math.round(size * 1.5);
   const ring = { width: size, height: size, borderRadius: size };
   return (
-    <View style={[styles.orbBox, { width: halo, height: halo }]} testID={`bot-call-orb-${mode}`}>
+    <View
+      style={[styles.orbBox, { width: halo, height: halo }]}
+      testID={`bot-call-orb-${mode}`}
+      dataSet={{ motion: reduceMotion ? "reduced" : "full" }}
+    >
       <Animated.View
         style={[styles.glow, { width: halo - 8, height: halo - 8, borderRadius: halo }, glow]}
       />
@@ -274,6 +302,41 @@ function rippleStyle(progress: number, offset: number) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Level bars
+// ---------------------------------------------------------------------------------------------
+
+const BAR_WEIGHTS = [0.55, 0.85, 1, 0.85, 0.55];
+
+/** A quiet five-bar level meter: it follows the voice level while someone is talking, rests otherwise. */
+function LevelBars({ mode }: { mode: OrbMode }) {
+  const reduceMotion = useReducedMotion();
+  const telemetry = useVoiceTelemetryOptional();
+  const live = !reduceMotion && (mode === "listening" || mode === "speaking");
+  const level = live ? Math.min(1, (telemetry?.volume ?? 0) * 1.6) : 0;
+  return (
+    <View
+      style={styles.bars}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
+      testID="bot-call-level"
+    >
+      {BAR_WEIGHTS.map((weight, index) => (
+        <View
+          // eslint-disable-next-line react/no-array-index-key -- Fixed five-bar meter.
+          key={index}
+          style={[
+            styles.bar,
+            mode === "ended" ? styles.barIdle : null,
+            { height: 4 + Math.round(level * weight * 16) },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // Transcript
 // ---------------------------------------------------------------------------------------------
 
@@ -281,17 +344,22 @@ function CallTranscript({
   turns,
   name,
   inCall,
+  open,
+  onToggle,
 }: {
   turns: CallTurn[];
   name: string;
   inCall: boolean;
+  open: boolean;
+  onToggle(): void;
 }) {
   const { t } = useTranslation();
   const scroll = useRef<NativeScrollView>(null);
-  const lastText = turns[turns.length - 1]?.text;
+  const lastTurn = turns[turns.length - 1];
+  const lastText = lastTurn?.text;
   useEffect(() => {
-    if (turns.length > 0) scroll.current?.scrollToEnd({ animated: true });
-  }, [turns.length, lastText]);
+    if (open && turns.length > 0) scroll.current?.scrollToEnd({ animated: true });
+  }, [open, turns.length, lastText]);
   let empty = null;
   if (turns.length === 0) {
     empty = (
@@ -300,35 +368,61 @@ function CallTranscript({
       </Text>
     );
   }
+  const toggleLabel = open ? t("Hide transcript") : t("Show transcript");
   return (
-    <View style={styles.transcriptWrap}>
-      <ScrollView
-        ref={scroll}
-        style={styles.transcript}
-        contentContainerStyle={styles.transcriptContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {empty}
-        {turns.map((turn) => (
-          <View
-            key={turn.id}
-            style={[styles.turn, turn.role === "you" ? styles.turnYou : styles.turnBot]}
-            testID={`bot-call-turn-${turn.role}`}
-          >
-            <Text style={styles.turnWho}>{turn.role === "you" ? t("You") : name}</Text>
-            <Text selectable style={styles.turnText}>
-              {turn.text}
+    <View style={[styles.transcriptWrap, open ? styles.transcriptOpen : null]}>
+      <View style={styles.transcriptHeader}>
+        <Text style={styles.transcriptTitle} accessibilityRole="header">
+          {t("Transcript")}
+        </Text>
+        <Button
+          size="sm"
+          variant="ghost"
+          leftIcon={open ? ChevronDown : ChevronUp}
+          accessibilityLabel={toggleLabel}
+          accessibilityState={{ expanded: open }}
+          onPress={onToggle}
+          testID="bot-call-transcript-toggle"
+        >
+          {toggleLabel}
+        </Button>
+      </View>
+      {open ? (
+        <ScrollView
+          ref={scroll}
+          style={styles.transcript}
+          contentContainerStyle={styles.transcriptContent}
+          showsVerticalScrollIndicator={false}
+          testID="bot-call-transcript"
+        >
+          {empty}
+          {turns.map((turn) => (
+            <View
+              key={turn.id}
+              style={[styles.turn, turn.role === "you" ? styles.turnYou : styles.turnBot]}
+              testID={`bot-call-turn-${turn.role}`}
+            >
+              <Text style={styles.turnWho}>{turn.role === "you" ? t("You") : name}</Text>
+              <Text selectable style={styles.turnText}>
+                {turn.text}
+              </Text>
+            </View>
+          ))}
+          {turns.length > 0 ? (
+            <Text style={styles.note}>
+              {t(
+                "Captions show confirmed text, not every sound. The full transcript stays in the chat.",
+              )}
             </Text>
-          </View>
-        ))}
-        {turns.length > 0 ? (
-          <Text style={styles.note}>
-            {t(
-              "Captions show confirmed text, not every sound. The full transcript stays in the chat.",
-            )}
-          </Text>
-        ) : null}
-      </ScrollView>
+          ) : null}
+        </ScrollView>
+      ) : (
+        <Text style={styles.lastHeard} numberOfLines={1} testID="bot-call-last-heard">
+          {lastTurn
+            ? `${lastTurn.role === "you" ? t("You") : name}: ${lastTurn.text}`
+            : t("Nothing heard yet.")}
+        </Text>
+      )}
     </View>
   );
 }
@@ -350,6 +444,7 @@ function CallDock({
   onClose(): void;
   compact: boolean;
 }) {
+  const { t } = useTranslation();
   const lastTarget = useRef<{ serverId: string; agentId: string } | null>(null);
   if (voice?.activeServerId && voice.activeAgentId)
     lastTarget.current = { serverId: voice.activeServerId, agentId: voice.activeAgentId };
@@ -363,7 +458,12 @@ function CallDock({
   }, [voice]);
   if (!inCall || !voice) {
     return (
-      <View style={styles.dock} testID="bot-call-panel-actions">
+      <View
+        style={styles.dock}
+        testID="bot-call-panel-actions"
+        role="toolbar"
+        aria-label={t("Call controls")}
+      >
         <DockButton
           label="Call again"
           icon={Phone}
@@ -378,13 +478,19 @@ function CallDock({
     );
   }
   return (
-    <View style={styles.dock} testID="bot-call-panel-actions">
+    <View
+      style={styles.dock}
+      testID="bot-call-panel-actions"
+      role="toolbar"
+      aria-label={t("Call controls")}
+    >
       <DockButton
         label={voice.isMuted ? "Unmute" : "Mute"}
         icon={voice.isMuted ? MicOff : Mic}
         variant={voice.isMuted ? "destructive" : "secondary"}
         compact={compact}
         disabled={voice.isVoiceSwitching}
+        pressed={voice.isMuted}
         onPress={voice.toggleMute}
       />
       <DockButton
@@ -402,6 +508,7 @@ function CallDock({
         variant={voice.isOutputMuted ? "outline" : "secondary"}
         compact={compact}
         disabled={voice.isVoiceSwitching}
+        pressed={voice.isOutputMuted}
         onPress={voice.toggleOutputMute}
       />
     </View>
@@ -415,9 +522,11 @@ function DockButton({
   wide = false,
   compact,
   disabled,
+  pressed,
   onPress,
 }: {
   label: string;
+  pressed?: boolean;
   icon?: React.ComponentProps<typeof Button>["leftIcon"];
   variant: "default" | "secondary" | "outline" | "ghost" | "destructive";
   wide?: boolean;
@@ -426,7 +535,7 @@ function DockButton({
   onPress(): void;
 }) {
   const { t } = useTranslation();
-  const diameter = compact ? 52 : 60;
+  const diameter = compact ? 48 : 56;
   const shape = useMemo(
     () =>
       wide
@@ -441,6 +550,7 @@ function DockButton({
         variant={variant}
         leftIcon={icon}
         accessibilityLabel={t(label)}
+        aria-pressed={pressed}
         disabled={disabled}
         onPress={onPress}
         style={shape}
@@ -453,8 +563,18 @@ function DockButton({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  root: { flex: 1, minHeight: 0, minWidth: 0, gap: theme.spacing[3] },
-  stage: { alignItems: "center", gap: theme.spacing[1], paddingTop: theme.spacing[2] },
+  root: { flex: 1, minHeight: 0, minWidth: 0, alignItems: "center" },
+  column: {
+    flex: 1,
+    minHeight: 0,
+    width: "100%",
+    maxWidth: 560,
+    gap: theme.spacing[3],
+  },
+  stage: { alignItems: "center", gap: theme.spacing[2], paddingTop: theme.spacing[2] },
+  bars: { flexDirection: "row", alignItems: "center", gap: 4, height: 20 },
+  bar: { width: 4, borderRadius: 2, backgroundColor: theme.colors.accent },
+  barIdle: { backgroundColor: theme.colors.foregroundMuted, opacity: 0.4 },
   orbBox: { alignItems: "center", justifyContent: "center" },
   glow: { position: "absolute", backgroundColor: theme.colors.accent, opacity: 0.2 },
   ripple: {
@@ -483,11 +603,6 @@ const styles = StyleSheet.create((theme) => ({
     maxWidth: "100%",
   },
   statusRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  statusDot: { width: 8, height: 8, borderRadius: 4 },
-  dotLive: { backgroundColor: theme.colors.statusSuccess },
-  dotMuted: { backgroundColor: theme.colors.statusWarning },
-  dotIdle: { backgroundColor: theme.colors.foregroundMuted },
-  status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   voiceNotice: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
@@ -500,13 +615,32 @@ const styles = StyleSheet.create((theme) => ({
     fontVariant: ["tabular-nums"],
   },
   transcriptWrap: {
-    flex: 1,
     minHeight: 0,
     borderRadius: theme.borderRadius.xl,
     backgroundColor: theme.colors.surface0,
     borderWidth: 1,
     borderColor: theme.colors.border,
     overflow: "hidden",
+  },
+  transcriptOpen: { flex: 1 },
+  transcriptHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingLeft: theme.spacing[3],
+    paddingRight: theme.spacing[1],
+    paddingVertical: theme.spacing[1],
+  },
+  transcriptTitle: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  lastHeard: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    paddingHorizontal: theme.spacing[3],
+    paddingBottom: theme.spacing[3],
   },
   transcript: { flex: 1, minHeight: 0 },
   transcriptContent: {
@@ -539,7 +673,13 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "flex-start",
     justifyContent: "center",
     gap: theme.spacing[4],
-    paddingBottom: theme.spacing[3],
+    marginBottom: theme.spacing[3],
+    paddingVertical: theme.spacing[3],
+    paddingHorizontal: theme.spacing[4],
+    borderRadius: theme.borderRadius["2xl"],
+    backgroundColor: theme.colors.surface1,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   dockItem: { alignItems: "center", gap: theme.spacing[1] },
   dockLabel: { fontSize: theme.fontSize.sm, color: theme.colors.foregroundMuted },

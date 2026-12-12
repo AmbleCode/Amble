@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useHosts } from "@/runtime/host-runtime";
@@ -13,8 +14,10 @@ import { useSessionStore } from "@/stores/session-store";
  */
 export function useHostBadges({
   enabled,
+  chosenOnly = false,
 }: {
   enabled: boolean;
+  chosenOnly?: boolean;
 }): ReadonlyMap<string, HostBadgeModel> {
   const hosts = useHosts();
   const localServerId = useLocalDaemonServerId();
@@ -38,6 +41,7 @@ export function useHostBadges({
       localHostResolutionPending: localDaemon.status !== "resolved",
       detectedMachineKindByServerId,
       enabled,
+      chosenOnly,
     });
-  }, [hosts, localDaemon.status, localServerId, detectedMachineKinds, enabled]);
+  }, [hosts, localDaemon.status, localServerId, detectedMachineKinds, enabled, chosenOnly]);
 }

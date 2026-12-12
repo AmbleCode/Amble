@@ -1,3 +1,5 @@
+import { CommandCenterProvider } from "@/command-center/provider";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
@@ -19,22 +21,12 @@ function createActions(repository: ReturnType<typeof createDotsRepository>) {
 }
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 // A lifecycle probe: unlike the production sheet, the marker remains mounted
-// while hidden, so leaving compact must actually unmount this owner.
-vi.mock("@/components/adaptive-modal-sheet", async (original) => {
-  const actual = await original<typeof import("@/components/adaptive-modal-sheet")>();
-  return {
-    ...actual,
-    AdaptiveModalSheet: ({
-      header,
-      visible,
-      children,
-    }: {
-      header: { title: string };
-      visible: boolean;
-      children: React.ReactNode;
-    }) => <div data-sheet-owner={header.title}>{visible ? children : null}</div>,
-  };
-});
+// while hidden, so a Bots navigation sheet would be seen even when closed.
+// Keep the real sheet exports without awaiting a manual mock during module evaluation.
+vi.mock("@/components/adaptive-modal-sheet", { spy: true });
+vi.mocked(AdaptiveModalSheet).mockImplementation(({ header, visible, children }) => (
+  <div data-sheet-owner={header?.title}>{visible ? children : null}</div>
+));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: nativeStyles } = await import("react-native");
@@ -72,7 +64,8 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
     t: (key: string, values: Record<string, string> = {}) =>
       key === "common.actions.close"
@@ -84,7 +77,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-test("compact Bots navigation unmounts on widening and retains the conversation draft", async () => {
+test("compact Bots menu returns to the overview without a sheet and keeps the draft across widening", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(440, 900);
   const repository = createDotsRepository({
@@ -106,28 +99,35 @@ test("compact Bots navigation unmounts on widening and retains the conversation 
   try {
     await act(async () =>
       root.render(
-        <DotsWorkspace
-          snapshot={repository.getSnapshot()}
-          actions={actions}
-          retry={noAction}
-          copyBackup={noAction}
-          reloadSaved={noAction}
-          conversationKey="saved-chat"
-          conversation={conversationDraft}
-        />,
+        <CommandCenterProvider>
+          <DotsWorkspace
+            snapshot={repository.getSnapshot()}
+            actions={actions}
+            retry={noAction}
+            copyBackup={noAction}
+            reloadSaved={noAction}
+            conversationKey="saved-chat"
+            conversation={conversationDraft}
+          />
+        </CommandCenterProvider>,
       ),
     );
+    const draft = page.getByRole("textbox", { name: "Conversation draft" });
+    await draft.fill("Kept on a phone");
+    const draftInput = draft.element() as HTMLInputElement;
+    // On a phone the menu button returns to the Bots overview; no navigation sheet mounts.
     await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-    expect(container.querySelector('[data-sheet-owner="Bots"]')).not.toBeNull();
+    const overview = page.getByTestId("bots-overview");
+    await expect.element(overview).toBeVisible();
+    expect(overview.element().textContent).toContain("Writer");
+    expect(container.querySelector('[data-sheet-owner="Bots"]')).toBeNull();
+    // Widening keeps the same conversation mounted, so the unsent draft survives.
     await page.viewport(1440, 900);
-    await expect.poll(() => container.querySelector('[data-sheet-owner="Bots"]')).toBeNull();
-    await page.getByRole("textbox", { name: "Conversation draft" }).fill("Continue typing");
     await expect
-      .element(page.getByRole("textbox", { name: "Conversation draft" }))
-      .toHaveValue("Continue typing");
-    await page.viewport(440, 900);
-    await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-    expect(container.querySelector('[data-sheet-owner="Bots"]')?.textContent).toContain("Writer");
+      .poll(() => container.querySelector('input[aria-label="Conversation draft"]'))
+      .toBe(draftInput);
+    expect(draftInput.value).toBe("Kept on a phone");
+    expect(container.querySelector('[data-sheet-owner="Bots"]')).toBeNull();
   } finally {
     await act(async () => root.unmount());
     container.remove();

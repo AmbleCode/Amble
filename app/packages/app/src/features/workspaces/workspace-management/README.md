@@ -1,5 +1,12 @@
 # Workspace tools composition
 
+**Currently hidden.** To offer it again, set `WORKSPACE_TOOLS_SHOWN` to `true` in `shown.ts`. That
+one switch adds **Workspace tools** to the workspace menu and lets the
+`/h/<serverId>/workspace-tools` route open; while it is off, the route returns to the workspace. The
+screen holds the board, environments and cleanup panels, so they are hidden with it.
+`WorkspaceToolsCatalog` is not mounted in Settings. The rest of this page describes the tools as
+they behave when shown.
+
 Public entry: `index.ts`. `WorkspaceToolsCatalog({ serverId })` embeds the existing
 native feature owners in Settings. It supplies its own independent query and
 expansion state to `ToolsCatalogDrawer`. The explicit Workspace selector reads only

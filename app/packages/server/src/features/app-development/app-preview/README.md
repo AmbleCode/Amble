@@ -57,7 +57,7 @@ remote access. Capacitor's web layer does not include native plugins.
 ## Heuristic readiness detection (no AI)
 
 Workspace script discovery now composes this detector for recognized web
-packages through [project-scripts](../project-scripts/README.md). It also links
+packages through project-scripts. It also links
 project commands from other task files to the existing Scripts menu without a
 configuration write. The detector honors a supported `packageManager`
 declaration before lockfile inference. Saved services remain authoritative.
@@ -97,7 +97,7 @@ commands. Flutter projects with contained `pubspec.yaml`, `web/index.html` and
 dependencies; marker inspection does not validate Dart code or native plugins.
 Custom Dart entrypoints require manual configuration. A detected `build/web/index.html`
 can also be served as static output when the default development target is absent.
-Static entrypoints propose the bundled `paseo preview serve <root> --port <port>`
+Static entrypoints propose the bundled `amble preview serve <root> --port <port>`
 command without installing dependencies. The explicit port matches the app and service proxy; generated commands bind to
 loopback. Review the proposal before using it: neither files nor processes are created.
 Existing project configuration, custom flags, compound commands and non-web surfaces require

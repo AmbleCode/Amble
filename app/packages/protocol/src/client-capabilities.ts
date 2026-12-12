@@ -7,6 +7,10 @@ export const CLIENT_CAPS = {
   botResponsibilities: "bot_responsibilities_v1",
   botConnectionsV2: "bot_connections_v2",
   botApprovalAnswers: "bot_approval_answers_v1",
+  // COMPAT(botSpaceGrantHold): added in 0.2.5. A Bots save never adds a Space to a Bot; the client
+  // understands the answer without it and `spaceGrant` on approval rows. Other clients are
+  // answered with the document they sent. Remove once the supported client floor is >= 0.2.5.
+  botSpaceGrantHold: "bot_space_grant_hold_v1",
   // COMPAT(botHostBrowser): older clients reject a bot document containing a host-browser
   // computer source, so hosts project it to no source for them. Retain while older peers are supported.
   botHostBrowser: "bot_host_browser_v1",
@@ -25,6 +29,10 @@ export const CLIENT_CAPS = {
   // them and the app never sends those actions to a host without the flag. Retain while older peers are supported.
   botTeachDrafts: "bot_teach_drafts_v1",
   scheduleAt: "schedule_at_v1",
+  // COMPAT(scheduleAtReset): added 2026-12-05. Older peers reject an `atReset` cadence, so the
+  // host omits those schedules from their list and refuses to create one for them. Retain while
+  // older peers are supported (remove after 2027-12-05).
+  scheduleAtReset: "schedule_at_reset_v1",
   // COMPAT(botRunTarget): added 2026-11-25. Older peers receive schedules without
   // `runOn` because they cannot show or preserve it. Remove after 2027-11-25 and
   // once the supported client floor advertises it.

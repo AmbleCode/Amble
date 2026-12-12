@@ -5,6 +5,11 @@ import type { Locator, Page, WebSocket as BrowserSocket } from "@playwright/test
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import {
@@ -328,21 +333,31 @@ async function toolsPanel(page: Page, requireComposer = false) {
   await page.keyboard.press("Control+Shift+H");
   const repository = page.getByTestId("repository-panel").filter({ visible: true });
   await expect(repository).toBeVisible({ timeout: remaining() });
-  const tab = repository.getByTestId("repository-section-gitTools").filter({ visible: true });
-  if (!(await tab.isVisible())) await repository.getByTestId("repository-section-trigger").click();
-  await tab.click();
+  // The lazy locator follows whichever of the two Git sections is showing.
   const tools = repository.getByTestId("git-tools-panel").filter({ visible: true });
-  await expect(tools).toBeVisible({ timeout: remaining() });
-  if (requireComposer)
+  if (requireComposer) {
+    // The commit composer, on Changes, shows that the host's Git state has loaded.
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary").filter({ visible: true })).toBeVisible({
       timeout: remaining(),
     });
+  }
+  await selectRepositorySection(page, "gitTools");
+  await expect(tools).toBeVisible({ timeout: remaining() });
   return tools;
 }
 async function chooseStep(page: Page, row: Locator, kind: "Reword" | "Edit") {
   await row.getByRole("button", { name: /^Replay action \(/u }).click();
   await page.getByText(kind, { exact: true }).filter({ visible: true }).click();
 }
+
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
 
 test("Native guided replay reviews exact host plan, resolves a version without staging, and retains recovery", async ({
   page,
@@ -398,8 +413,11 @@ test("Native guided replay reviews exact host plan, resolves a version without s
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     const tools = await toolsPanel(page, true);
+    await selectRepositorySection(page, "changes");
     await tools.getByTestId("git-tools-summary").fill("Keep this manual draft through replay");
+    await selectRepositorySection(page, "gitTools");
     await tools.getByTestId("git-tools-view-tab-branches").click();
     await tools.getByTestId("git-tools-branch-actions-replay-feature").click();
     const rewrite = page
@@ -476,7 +494,7 @@ test("Native guided replay reviews exact host plan, resolves a version without s
     expect(paused.plan?.revision).toBe(saved.plan?.revision);
     expect(paused.recovery).toBeDefined();
     expect(git(["rev-parse", paused.recovery!.name]).trim()).toBe(originalHead);
-    await tools.getByTestId("git-tools-view-tab-changes").click();
+    await selectRepositorySection(page, "changes");
     await tools.getByRole("button", { name: "More \u00b7 conflict.txt", exact: true }).click();
     await page.getByText("Compare versions", { exact: true }).filter({ visible: true }).click();
     const versions = page.getByTestId("git-conflict-versions").filter({ visible: true });
@@ -515,7 +533,7 @@ test("Native guided replay reviews exact host plan, resolves a version without s
       )
       .toBe("edit");
     await writeFile(editFile, "Edited staged content\n");
-    await tools.getByTestId("git-tools-refresh").click();
+    await page.getByTestId("repository-refresh").filter({ visible: true }).last().click();
     await replayStageAndInspect(wire, () =>
       tools.getByTestId("git-tools-stage-toggle-working-edit.txt").click(),
     );
@@ -567,7 +585,7 @@ test("Native guided replay reviews exact host plan, resolves a version without s
     expect(git(["rev-parse", paused.recovery!.name]).trim()).toBe(originalHead);
     await page.setViewportSize({ width: 390, height: 844 });
     const compact = await toolsPanel(page);
-    await compact.getByTestId("git-tools-view-tab-changes").click();
+    await selectRepositorySection(page, "changes");
     await expect(compact.getByTestId("git-tools-summary")).toHaveValue(
       "Keep this manual draft through replay",
     );

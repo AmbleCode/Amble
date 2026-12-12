@@ -56,6 +56,8 @@ function renderEvent(event: Record<string, unknown>): string {
     const names = attendees.map((attendee) => formatAddress(attendee));
     lines.push(`Attendees: ${names.join(", ")}`);
   }
+  const id = readString(event, "id");
+  if (id) lines.push(`Id: ${id}`);
   return joinLines(lines);
 }
 
@@ -66,7 +68,7 @@ async function listEvents(request: ContentRequest): Promise<ConnectionsReadOutco
     request,
     `/me/calendarView?startDateTime=${encodeURIComponent(startDateTime)}` +
       `&endDateTime=${encodeURIComponent(endDateTime)}&$top=${limit}` +
-      "&$select=subject,start,end,location,organizer&$orderby=start/dateTime",
+      "&$select=id,subject,start,end,location,organizer&$orderby=start/dateTime",
   );
   const events = take(asCollection(payload), limit);
   const text =

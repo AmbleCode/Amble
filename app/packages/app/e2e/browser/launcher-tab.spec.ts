@@ -6,7 +6,7 @@ import {
   assertNewTabMenuTriggerVisible,
   openNewTabMenuWithShortcut,
   clickNewChat,
-  clickNewTerminal,
+  openNewTerminalMenuItem,
   countTabsOfKind,
   waitForTabBar,
   pressNewTabShortcut,
@@ -18,7 +18,6 @@ import {
   terminalSurfaceLocator,
 } from "../support/helpers/launcher";
 import { expectComposerVisible, composerLocator } from "../support/helpers/composer";
-import { expectTerminalSurfaceVisible } from "../support/helpers/terminal-perf";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 import {
   expectTerminalOutputContains,
@@ -214,20 +213,26 @@ test.describe("Tab creation", () => {
 
   test("the Terminal menu creates a terminal within the visual budget", async ({ page }) => {
     test.setTimeout(45_000);
-    await gotoWorkspace(page, workspace.workspaceId);
+    // Its own workspace: a terminal left by an earlier test would satisfy the surface locator.
+    const terminalWorkspace = await seedWorkspace({ repoPrefix: "launcher-terminal-e2e-" });
 
-    const elapsed = await measureTileTransition(
-      page,
-      () => clickNewTerminal(page),
-      terminalSurfaceLocator(page),
-      20_000,
-    );
-    expect(elapsed).toBeLessThan(5_000);
-    await expectTerminalSurfaceVisible(page);
+    try {
+      await gotoWorkspace(page, terminalWorkspace.workspaceId);
+      const terminalItem = await openNewTerminalMenuItem(page);
 
-    const tabsAfter = await getTabTestIds(page);
-    const terminalTabs = tabsAfter.filter((id) => id.includes("terminal"));
-    expect(terminalTabs.length).toBeGreaterThanOrEqual(1);
+      const elapsed = await measureTileTransition(
+        page,
+        () => terminalItem.click(),
+        terminalSurfaceLocator(page),
+        20_000,
+      );
+      expect(elapsed).toBeLessThan(5_000);
+
+      const tabsAfter = await getTabTestIds(page);
+      expect(tabsAfter.filter((id) => id.includes("terminal"))).toHaveLength(1);
+    } finally {
+      await terminalWorkspace.cleanup();
+    }
   });
 
   test("launching a profile from the New tab menu drops its empty prompt argument", async ({
@@ -323,7 +328,14 @@ test.describe("Tab transitions (no flash)", () => {
   }) => {
     const isolatedWorkspace = await withWorkspace({ prefix: "launcher-no-flash-" });
     await isolatedWorkspace.navigateTo();
+    // A fresh workspace already shows a New tab panel, so count the tabs: sampling must not start
+    // until the shortcut's own tab is there.
+    const tabs = page
+      .locator('[data-testid^="workspace-tab-"][role="button"][aria-selected]')
+      .filter({ visible: true });
+    await expect(tabs).toHaveCount(1);
     await pressNewTabShortcut(page);
+    await expect(tabs).toHaveCount(2);
     await expect(
       page.getByTestId("workspace-new-tab-panel").filter({ visible: true }),
     ).toBeVisible();

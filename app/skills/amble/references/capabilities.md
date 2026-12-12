@@ -67,8 +67,8 @@ Do not assume those example tools are the built-in Activity/to-do owner.
 ## Publishing and releases
 
 For "publish", "ship to the App Store/Google Play", "TestFlight", "deploy my
-website" or "build an installer", start with the current workspace's **Publish**
-button, or **More > Publish** on compact layouts. Simplified and Full offer the
+website" or "build an installer", start with the **Publish** tab in the current
+workspace's Explorer sidebar. Simplified and Full offer the
 same host-supported destinations. Use known project/computer context, and ask for
 the destination only when it remains unclear.
 
@@ -240,7 +240,7 @@ host/project execution authority remain separate from this product reference.
 
 **Settings > AI & agents** owns model connections/accounts, agent software,
 routing and usage. Host/provider capabilities, configured profiles and user
-preferences decide availability. **Settings > Add-ons**, skills and plugins retain
+preferences decide availability. **Settings > Plugins**, skills and plugins retain
 installation, trust, compatibility and platform gates.
 Catalog-only Extensions are distinct from executable Plugins. Optional experiments
 are not automatically enabled. Use **amble-help** for setup and troubleshooting and

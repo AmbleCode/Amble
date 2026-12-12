@@ -4,11 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useDetectedPreviewLayout } from "./use-preview-layout";
 const fixture = vi.hoisted(() => ({
   readFile: vi.fn(),
+  listDirectory: vi.fn(),
   projectId: "project-a",
   directory: "/project",
   scripts: [] as { type: string }[],
 }));
-const client = { readFile: fixture.readFile };
+const client = { readFile: fixture.readFile, listDirectory: fixture.listDirectory };
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => client }));
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: () => ({ projectId: fixture.projectId, scripts: fixture.scripts }),
@@ -16,6 +17,8 @@ vi.mock("@/stores/session-store-hooks", () => ({
 }));
 beforeEach(() => {
   fixture.readFile.mockReset();
+  fixture.listDirectory.mockReset();
+  fixture.listDirectory.mockResolvedValue({ entries: [] });
   fixture.projectId = "project-a";
   fixture.scripts = [{ type: "service" }];
 });
@@ -62,4 +65,13 @@ it("keeps native-client detection disabled and handles denied reads without laun
   expect(fixture.readFile).not.toHaveBeenCalled();
   hook.rerender({ enabled: true });
   await waitFor(() => expect(hook.result.current.layout).toBe("script"));
+});
+it("shows Native for an Xcode project without a package manifest", async () => {
+  fixture.scripts = [];
+  fixture.readFile.mockRejectedValue(new Error("ENOENT"));
+  fixture.listDirectory.mockResolvedValue({ entries: [{ name: "Probe.xcodeproj" }] });
+  const hook = renderHook(() =>
+    useDetectedPreviewLayout({ serverId: "host-a", workspaceId: "workspace-a" }),
+  );
+  await waitFor(() => expect(hook.result.current.layout).toBe("native"));
 });

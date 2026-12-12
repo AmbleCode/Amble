@@ -693,10 +693,9 @@ test("a lost response is an unknown result, and Run waits for the destination", 
   await waitFor(() => expect(view.getByText("Result unknown")).toBeTruthy());
   expect(view.queryByText("Failed")).toBeNull();
 
-  const run = view.getByTestId("store-publish-action-android.supply") as HTMLButtonElement;
-  expect(run.disabled).toBe(true);
+  expect(view.queryByTestId("store-publish-action-android.supply")).toBeNull();
   fireEvent.click(view.getByTestId("store-publish-result-android.supply-recheck"));
-  await waitFor(() => expect(run.disabled).toBe(false));
+  await waitFor(() => expect(view.getByTestId("store-publish-action-android.supply")).toBeTruthy());
   expect(view.queryByText("Result unknown")).toBeNull();
 });
 
@@ -767,6 +766,66 @@ test("an action says what this project still needs before Run", async () => {
   await waitFor(() => expect(view.getByText("Not ready")).toBeTruthy());
   expect(view.getByTestId("store-publish-unmet-android.supply")).toBeTruthy();
   expect(view.getByText(/No signed Android bundle/)).toBeTruthy();
+  expect(view.queryByTestId("store-publish-action-android.supply")).toBeNull();
+  expect(view.queryByTestId("store-publish-parameter-android.supply-track")).toBeNull();
+});
+
+function blockedCatalog(actions: { id: string; unmet: string }[]) {
+  state.client.listStoreActions.mockResolvedValue({
+    registryVersion: 2,
+    actions: actions.map(({ id, unmet }) => ({
+      id,
+      targets: ["mobile"],
+      platform: "android",
+      group: "Quality checks",
+      label: id,
+      summary: "Checks the project.",
+      parameters: [],
+      requiredParameters: [],
+      risk: "reversible",
+      unmet,
+    })),
+    requestId: "blocked",
+  });
+}
+
+test("a requirement Setup resolves offers Open Setup", async () => {
+  blockedCatalog([
+    {
+      id: "android.validate_credentials",
+      unmet: "Connect the Google Play service-account key in Setup, then check again.",
+    },
+  ]);
+  const onBack = vi.fn();
+  const view = render(
+    <ReleaseToolsPage serverId="s1" cwd="/setup" platform="android" onBack={onBack} />,
+  );
+  const fix = await waitFor(() =>
+    view.getByTestId("store-publish-unmet-android.validate_credentials-fix"),
+  );
+  expect(fix.textContent).toBe("Open Setup");
+  fireEvent.click(fix);
+  expect(onBack).toHaveBeenCalledTimes(1);
+});
+
+test("actions waiting for the same thing share one notice and one re-check", async () => {
+  const unmet = "Start an Android emulator or connect and authorize a device, then check again.";
+  blockedCatalog([
+    { id: "android.validate_credentials", unmet },
+    { id: "android.track_version_codes", unmet },
+  ]);
+  const view = render(
+    <ReleaseToolsPage serverId="s1" cwd="/shared" platform="android" onBack={vi.fn()} />,
+  );
+  const fix = await waitFor(() => view.getByTestId("store-publish-unmet-group-fix"));
+  expect(view.getAllByText("Not ready")).toHaveLength(1);
+  expect(fix.textContent).toBe("Check again");
+  const checks = state.client.listStoreActions.mock.calls.length;
+  fireEvent.click(fix);
+  await waitFor(() =>
+    expect(state.client.listStoreActions.mock.calls.length).toBeGreaterThan(checks),
+  );
+  expect(state.client.runStoreAction).not.toHaveBeenCalled();
 });
 
 test("an action without host readiness claims nothing about being ready", async () => {

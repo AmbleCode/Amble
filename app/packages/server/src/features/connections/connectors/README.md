@@ -41,6 +41,21 @@ in both directions. The capability `server_info.features.connectors` gates the
 client; message schemas carry `COMPAT(connectors)` tags. Every
 refusal returns a `CONNECTOR_*` diagnostic code.
 
+`server_info.features.connectorOauthOptions` (`COMPAT(connectorOauthOptions)`) adds optional
+fields; an older client ignores them and a newer client sends them only when the flag is set:
+
+- `callbackPort` on connect: a fixed loopback return port, passed to the OAuth service.
+- `reuseClient` on connect: sign in with the client the OAuth service holds for this app and
+  server URL; with nothing held the answer is `CONNECTOR_OAUTH_CLIENT_REQUIRED`.
+- `clientId`, `clientReusable` and `callbackPort` on the account summary. The client ID is kept in
+  the account record; a secret never is. Disconnect (also the sheet's Cancel sign-in) and remove
+  clear them.
+
+`catalog-hints.ts` adds two optional presentation fields to catalogue entries: `featuredRank`
+(the Popular order; only listed apps carry one) and `consoleUrl` (where the vendor issues an OAuth
+client; https only, checked by the wire schema). Slack is hidden for now, so it has a console
+link and no rank.
+
 ## Agent apps (ADR-0333)
 
 `agent-apps.ts` answers `connectors.agent_apps.list`: the connected apps whose registry entry

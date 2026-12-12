@@ -12,6 +12,7 @@ import {
 import { loadConfig } from "./config.js";
 import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
 import { loadPersistedConfig } from "./persisted-config.js";
+import { resolveInitialOrchestrationConfig } from "./orchestration-config.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import type { PersistedConfig } from "./persisted-config.js";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
@@ -20,18 +21,26 @@ function usageEnabled(persisted: PersistedConfig): boolean {
   return persisted.daemon?.usage?.enabled !== false;
 }
 
+function relayConfig(
+  persisted: PersistedConfig,
+  options: { relayEnabledFallback?: boolean },
+): MutableDaemonConfig["relay"] {
+  const relay = persisted.daemon?.relay;
+  return {
+    enabled: relay?.enabled ?? options.relayEnabledFallback ?? true,
+    requireProtectedSecurity: relay?.requireProtectedSecurity ?? true,
+  };
+}
+
 function reloadableConfig(
   persisted: PersistedConfig,
   options: { relayEnabledFallback?: boolean } = {},
 ): MutableDaemonConfig {
   const daemon = persisted.daemon ?? {};
-  const relay = daemon.relay ?? {};
   const git = daemon.git ?? {};
   const agents = persisted.agents ?? {};
   return {
-    relay: {
-      enabled: relay.enabled ?? options.relayEnabledFallback ?? true,
-    },
+    relay: relayConfig(persisted, options),
     mcp: { enabled: true, injectIntoAgents: false },
     usage: { enabled: usageEnabled(persisted) },
     browserTools: { enabled: daemon.browserTools?.enabled ?? false },
@@ -210,6 +219,51 @@ describe("DaemonConfigStore", () => {
     expect(changes).toEqual([true]);
     expect(store.get().relay).toEqual({ enabled: true, requireProtectedSecurity: true });
     expect(loadPersistedConfig(paseoHome).daemon?.relay?.requireProtectedSecurity).toBe(true);
+
+    await store.patch({ relay: { requireProtectedSecurity: false } });
+
+    expect(changes).toEqual([true, false]);
+    expect(store.get().relay).toEqual({ enabled: true, requireProtectedSecurity: false });
+    expect(loadPersistedConfig(paseoHome).daemon?.relay?.requireProtectedSecurity).toBe(false);
+  });
+
+  test("reload defaults requireProtectedSecurity to true when omitted and applies explicit false", async () => {
+    const paseoHome = mkdtempSync(path.join(tmpdir(), "paseo-daemon-config-store-"));
+    tempDirs.push(paseoHome);
+    writeFileSync(
+      path.join(paseoHome, "config.json"),
+      JSON.stringify({ version: 1, daemon: { relay: { enabled: true } } }),
+    );
+    const persisted = loadPersistedConfig(paseoHome);
+    const store = new DaemonConfigStore(paseoHome, reloadableConfig(persisted), undefined, {
+      startupPersisted: persisted,
+      reloadSource: {
+        resolve: (nextPersisted) => ({
+          mutable: reloadableConfig(nextPersisted),
+          overrideControlledPaths: [],
+        }),
+      },
+    });
+    expect(store.get().relay?.requireProtectedSecurity).toBe(true);
+
+    writeFileSync(
+      path.join(paseoHome, "config.json"),
+      JSON.stringify({
+        version: 1,
+        daemon: { relay: { enabled: true, requireProtectedSecurity: false } },
+      }),
+    );
+    const optOutReload = await store.reload();
+    expect(optOutReload.appliedPaths).toContain("daemon.relay.requireProtectedSecurity");
+    expect(store.get().relay?.requireProtectedSecurity).toBe(false);
+
+    writeFileSync(
+      path.join(paseoHome, "config.json"),
+      JSON.stringify({ version: 1, daemon: { relay: { enabled: true } } }),
+    );
+    const defaultReload = await store.reload();
+    expect(defaultReload.appliedPaths).toContain("daemon.relay.requireProtectedSecurity");
+    expect(store.get().relay?.requireProtectedSecurity).toBe(true);
   });
 
   test("patch round-trips agent profiles through the strictly-parsed persisted config", async () => {
@@ -735,9 +789,14 @@ describe("DaemonConfigStore", () => {
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,
+      chatArtifactRetentionDays: 5,
     });
 
-    await store.patch({ loadOnlyVisibleChats: true, idleChatUnloadAfterMinutes: 0 });
+    await store.patch({
+      loadOnlyVisibleChats: true,
+      idleChatUnloadAfterMinutes: 0,
+      chatArtifactRetentionDays: 90,
+    });
     expect(store.get().loadOnlyVisibleChats).toBe(true);
     expect(loadPersistedConfig(paseoHome).daemon).toMatchObject({
       loadOnlyVisibleChats: true,
@@ -748,6 +807,7 @@ describe("DaemonConfigStore", () => {
     expect(restarted.get()).toMatchObject({
       loadOnlyVisibleChats: true,
       idleChatUnloadAfterMinutes: 0,
+      chatArtifactRetentionDays: 90,
     });
   });
 
@@ -2298,4 +2358,71 @@ test("usage policy persists across restart and live reload", async () => {
   } finally {
     rmSync(paseoHome, { recursive: true, force: true });
   }
+});
+
+describe("model orchestration settings", () => {
+  const homes: string[] = [];
+  afterEach(() => {
+    for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  });
+
+  function setup(home = mkdtempSync(path.join(tmpdir(), "paseo-orchestration-"))) {
+    homes.push(home);
+    const initial = {
+      ...reloadableConfig(loadPersistedConfig(home)),
+      orchestration: resolveInitialOrchestrationConfig(loadConfig(home, { env: {} })),
+    };
+    return { home, store: new DaemonConfigStore(home, initial, undefined) };
+  }
+  const saved = (home: string) => loadPersistedConfig(home).agents?.orchestration;
+  const codex = { provider: "codex", model: "gpt-5.4" };
+  const opus = { provider: "claude", model: "opus" };
+
+  test("turning it on is kept in the reply, on disk and after a restart", async () => {
+    const { home, store } = setup();
+    const next = await store.patch({ orchestration: { enabled: true } });
+    expect(next.orchestration).toMatchObject({ enabled: true, subAgents: [] });
+    expect(saved(home)).toMatchObject({ enabled: true });
+    expect(setup(home).store.get().orchestration?.enabled).toBe(true);
+  });
+
+  test("model choices and the worker limit survive the switch and a restart", async () => {
+    const { home, store } = setup();
+    await store.patch({ orchestration: { orchestrator: codex, subAgents: [opus] } });
+    await store.patch({ orchestration: { maxConcurrentWorkers: 3, autoSelectModels: true } });
+    await store.patch({ orchestration: { enabled: true } });
+    const expected = {
+      enabled: true,
+      orchestrator: codex,
+      subAgents: [opus],
+      maxConcurrentWorkers: 3,
+      autoSelectModels: true,
+    };
+    expect(saved(home)).toEqual(expected);
+    expect(setup(home).store.get().orchestration).toEqual(expected);
+  });
+
+  test("a choice made while off is saved with the switch, which earlier releases require", async () => {
+    const { home, store } = setup();
+    await store.patch({ orchestration: { orchestrator: codex } });
+    expect(saved(home)).toMatchObject({ enabled: false, orchestrator: codex });
+  });
+
+  test("the orchestrator can be cleared", async () => {
+    const { home, store } = setup();
+    await store.patch({ orchestration: { enabled: true, orchestrator: codex } });
+    const cleared = await store.patch({ orchestration: { orchestrator: null } });
+    expect(cleared.orchestration?.orchestrator).toBeNull();
+    expect(setup(home).store.get().orchestration?.orchestrator).toBeUndefined();
+  });
+
+  test("removing a provider drops its models from the choices", async () => {
+    const { home, store } = setup();
+    await store.patch({
+      orchestration: { enabled: true, orchestrator: codex, subAgents: [codex, opus] },
+    });
+    const next = await store.patch({ removeProviders: ["codex"] });
+    expect(next.orchestration).toMatchObject({ orchestrator: null, subAgents: [opus] });
+    expect(saved(home)).toMatchObject({ orchestrator: null, subAgents: [opus] });
+  });
 });

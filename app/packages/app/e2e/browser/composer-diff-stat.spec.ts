@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { CDPSession, Locator } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,6 +13,8 @@ import {
   attachFileFromMenu,
 } from "../support/helpers/composer";
 import { ensureExplorerSidebar, openFilesPanel } from "../support/helpers/workspace-tabs";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 const APP_SETTINGS_KEY = "@paseo:app-settings";
 

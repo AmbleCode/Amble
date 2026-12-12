@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BindingGenerations } from "./input-ownership.js";
-import { MAC_NAMED_KEYS, MAC_PHYSICAL_KEYS, canonicalMacKey } from "./input-macos.js";
+import {
+  MAC_NAMED_KEYS,
+  MAC_PHYSICAL_KEYS,
+  MAC_SYMBOL_KEYS,
+  canonicalMacKey,
+} from "./input-macos.js";
 
 /**
  * The macOS helper is Swift, which cannot be executed from this workspace. These
@@ -26,6 +31,73 @@ function swiftTable(name: string): Record<string, number> {
   }
   return entries;
 }
+
+/** `".": 47,` style entries of the Swift character table, escapes included. */
+function swiftCharacterTable(name: string): Record<string, number> {
+  const start = swift.indexOf(`let ${name}: [Character: CGKeyCode] = [`);
+  if (start < 0) throw new Error(`no Swift table ${name}`);
+  const body = swift.slice(start, swift.indexOf("\n]\n", start));
+  const entries: Record<string, number> = {};
+  for (const match of body.matchAll(/"(\\.|[^"\\])":\s*(\d+)/g))
+    entries[JSON.parse(`"${match[1]}"`) as string] = Number(match[2]);
+  return entries;
+}
+
+/** Carbon `kVK_ANSI_*` / `kVK_ISO_Section`, with each key's US-layout characters. */
+const PUNCTUATION = [
+  ["Period", 47, ".", ">"],
+  ["Slash", 44, "/", "?"],
+  ["Comma", 43, ",", "<"],
+  ["Semicolon", 41, ";", ":"],
+  ["Quote", 39, "'", '"'],
+  ["BracketLeft", 33, "[", "{"],
+  ["BracketRight", 30, "]", "}"],
+  ["Backslash", 42, "\\", "|"],
+  ["Minus", 27, "-", "_"],
+  ["Equal", 24, "=", "+"],
+  ["Backquote", 50, "`", "~"],
+] as const;
+const SHIFTED_DIGITS = ")!@#$%^&*(";
+
+describe("macOS punctuation", () => {
+  it.each(PUNCTUATION)("places %s, by code and by either character", (code, vk, plain, shifted) => {
+    expect(swiftTable("codes")[code]).toBe(vk);
+    expect(MAC_PHYSICAL_KEYS[code]).toBe(vk);
+    for (const key of [plain, shifted]) {
+      expect(canonicalMacKey({ key, code })).toBe(`vk:${vk}`);
+      // A key-name-only sender must hold the same key as a code sender.
+      expect(canonicalMacKey({ key })).toBe(`vk:${vk}`);
+    }
+  });
+
+  it("places the ISO section key", () => {
+    expect(swiftTable("codes").IntlBackslash).toBe(10);
+    expect(MAC_PHYSICAL_KEYS.IntlBackslash).toBe(10);
+  });
+
+  it("holds a shifted digit on its digit key", () => {
+    for (const [digit, key] of [...SHIFTED_DIGITS].entries())
+      expect(canonicalMacKey({ key })).toBe(canonicalMacKey({ key: String(digit) }));
+  });
+
+  it("mirrors the Swift character table, covering every printable US symbol", () => {
+    expect(swiftCharacterTable("symbolKeys")).toEqual(MAC_SYMBOL_KEYS);
+    const printable = Array.from({ length: 94 }, (_, index) => String.fromCharCode(33 + index));
+    for (const key of printable) expect(canonicalMacKey({ key })).toMatch(/^vk:\d+$/);
+  });
+
+  it("types a character with no key instead of dropping or holding it", () => {
+    // Virtual key 0 is "a", so holding such a character there would share its
+    // owner entry. It goes out as one committed character on the press.
+    expect(canonicalMacKey({ key: "é" })).toBe("unicode:é");
+    expect(swift).toContain('if down && isPrintable(name) { text(["text": name]) }');
+  });
+
+  it("sends a character string only for a single character", () => {
+    // A dead key reports "Dead" with a placed code; that word must not be typed.
+    expect(swift).toContain("if name.count == 1 && keys[name] == nil &&");
+  });
+});
 
 describe("macOS helper policy in the authored Swift", () => {
   it("serializes the focus-loss release with the stdin loop", () => {
@@ -171,7 +243,7 @@ describe("macOS code tables", () => {
   });
 
   it("no position is invented where Apple defines none", () => {
-    for (const unverified of ["IntlBackslash", "IntlRo", "IntlYen", "Convert", "NonConvert"]) {
+    for (const unverified of ["IntlRo", "IntlYen", "Convert", "NonConvert"]) {
       expect(MAC_PHYSICAL_KEYS[unverified]).toBeUndefined();
       expect(MAC_NAMED_KEYS[unverified]).toBeUndefined();
       expect(swift).not.toContain(`"${unverified}"`);

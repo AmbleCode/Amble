@@ -1,6 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample } from "./plugin-fixture";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { seedWorkspace } from "./seed-client";
@@ -33,6 +35,7 @@ export async function withSidebarViews(
     await client.installDirectoryPlugin(example.directory);
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await approveClientPluginsInUi(page, ["sidebar-views"]);
     await run(sidebarViews(page, workspace.workspaceId, client));
   } finally {
     await client.removePlugin("sidebar-views");
@@ -66,7 +69,7 @@ function sidebarViews(
     ).toBeVisible();
     await expect(builtinRow()).toHaveCount(0);
     await expect(visibleTestId(page, "sidebar-global-new-workspace")).toBeVisible();
-    await expect(visibleTestId(page, "sidebar-settings")).toBeVisible();
+    await expect(visibleTestId(page, "sidebar-account-menu")).toBeVisible();
   }
   return {
     expectDefault,

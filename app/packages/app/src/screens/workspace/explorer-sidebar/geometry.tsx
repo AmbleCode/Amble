@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { Gesture } from "react-native-gesture-handler";
 import {
@@ -25,11 +26,15 @@ import {
 import type { ExplorerGeometryInput, ExplorerGeometry } from "./geometry-types";
 export function useExplorerGeometry({
   width,
+  minWidth,
   containerWidth,
   overlay,
   resizeEnabled,
   onResize,
+  side,
 }: ExplorerGeometryInput): ExplorerGeometry {
+  // Dragging away from the dock's own edge makes it wider.
+  const direction = side === "left" ? -1 : 1;
   const insets = useSafeAreaInsets();
   const resizeWidth = useSharedValue(width);
   const startWidth = useSharedValue(width);
@@ -69,14 +74,15 @@ export function useExplorerGeometry({
             overlay,
             resizeEnabled,
           });
-          startWidth.value = currentWidth + event.translationX;
+          startWidth.value = currentWidth + direction * event.translationX;
           resizeWidth.value = currentWidth;
         })
         .onUpdate((event) => {
           if (!resize.value) return;
           resizeWidth.value = resolveExplorerSidebarWidth({
-            requestedWidth: startWidth.value - event.translationX,
+            requestedWidth: startWidth.value - direction * event.translationX,
             containerWidth,
+            minWidth,
           });
         })
         .onEnd((_event, success) => {
@@ -95,7 +101,9 @@ export function useExplorerGeometry({
     [
       resizeEnabled,
       onResize,
+      direction,
       containerWidth,
+      minWidth,
       hideResizeGrip,
       overlay,
       resize,
@@ -131,7 +139,7 @@ export function useExplorerGeometry({
     },
     resizeHandle: (
       <SidebarResizeHandle
-        edge="left"
+        edge={side === "left" ? "right" : "left"}
         gesture={resizeGesture}
         pressed={resizePressed}
         testID="native-explorer-sidebar-resize-handle"

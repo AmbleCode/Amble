@@ -25,25 +25,40 @@ class AmbleInput {
   static [System.Collections.Generic.List[string]]$Calls = [System.Collections.Generic.List[string]]::new()
   static [void] Record([string]$call) { [AmbleInput]::Calls.Add($call) }
   static [void] Key([int]$vk, [bool]$down, [bool]$extended) {
+    # Right Shift stands for Windows reporting success and delivering nothing.
+    if (-not $down -and $vk -ne 161 -and [AmbleInput]::LastX -ge 1000) { throw "refused" }
     [AmbleInput]::Record("key|$vk|$down|$extended")
   }
   static [void] Text([int[]]$plan) {
+    if ([AmbleInput]::LastX -ge 1000) { throw "partial input" }
     [AmbleInput]::Record("text|" + (($plan | ForEach-Object { "$_" }) -join ','))
   }
   static [void] MouseMove([int]$x, [int]$y) { [AmbleInput]::Record("move|$x|$y") }
-  static [void] MouseButton([int]$flags) { [AmbleInput]::Record("button|$flags") }
+  static [void] MouseButton([int]$flags) {
+    if ([AmbleInput]::LastX -ge 1000) { throw "refused" }
+    [AmbleInput]::Record("button|$flags")
+  }
   static [void] Mouse([int]$flags, [int]$x, [int]$y) {
     [AmbleInput]::Record("move|$x|$y")
     if ($flags -ne 0x0001) { [AmbleInput]::Record("button|$flags") }
   }
   static [void] Wheel([int]$dx, [int]$dy) { [AmbleInput]::Record("wheel|$dx|$dy") }
   static [bool] AppFocused([string]$windowId) { return $true }
+  # Windows protects the window at x >= 1000; a button press there is also refused.
+  static [int]$LastX = 0
+  static [bool]$Refuse = $false
+  static [bool] ProtectedAtPointer() { return [AmbleInput]::LastX -ge 1000 }
+  static [bool] ProtectedForeground() { return [AmbleInput]::LastX -ge 1000 }
   static [bool] NormalizedMouse([int]$flags, [string]$windowId, [int]$x, [int]$y) { return $true }
   static [bool] ScreenMouse([int]$flags, [int]$left, [int]$top, [int]$width, [int]$height, [int]$x, [int]$y) {
     $px = $left + [int][Math]::Round(([double]$x * ($width - 1)) / 16384.0)
     $py = $top + [int][Math]::Round(([double]$y * ($height - 1)) / 16384.0)
     [AmbleInput]::Record("move|$px|$py")
-    if ($flags -ne 0x0001) { [AmbleInput]::Record("button|$flags") }
+    [AmbleInput]::LastX = $px
+    if ($flags -ne 0x0001) {
+      if ([AmbleInput]::Refuse -or $py -ge 1000) { throw "refused" }
+      [AmbleInput]::Record("button|$flags")
+    }
     return $true
   }
 }
@@ -82,12 +97,27 @@ function runHelper(commands: object[]): string[] {
   );
   if (result.status !== 0) throw new Error(`helper failed: ${result.stderr || result.stdout}`);
   const printed = result.stdout.trim();
-  return printed ? printed.split("\n") : [];
+  return printed ? printed.split("\n").map((line) => line.trim()) : [];
 }
 
 const screen = { kind: "bind-screen", sessionId: "s1", x: 0, y: 0, width: 1920, height: 1080 };
 
 describe.skipIf(!windows)("authored Windows helper, executed with a stubbed OS", () => {
+  it("a character with no virtual key is typed on the press, not again on release", () => {
+    const press = { kind: "key", key: ".", code: "Period", down: true, sessionId: "s1" };
+    const calls = runHelper([
+      screen,
+      press,
+      { ...press, down: false },
+      // An auto-repeat is another press, so it types again. A sender that omits
+      // `down` means a press too.
+      { kind: "key", key: "/", sessionId: "s1" },
+      { kind: "key", key: "/", down: true, sessionId: "s1" },
+      { kind: "key", key: "/", down: false, sessionId: "s1" },
+    ]);
+    expect(calls).toEqual(["text|46", "text|47", "text|47"]);
+  });
+
   it("two sessions holding one key: the first to let go never lifts it", () => {
     const calls = runHelper([
       screen,
@@ -267,5 +297,165 @@ describe.skipIf(!windows)("authored Windows helper, executed with a stubbed OS",
   it("horizontal scroll is injected alongside vertical", () => {
     const calls = runHelper([screen, { kind: "wheel", dx: -2, dy: 3, sessionId: "s1" }]);
     expect(calls).toEqual(["wheel|-2|3"]);
+  });
+});
+
+describe.skipIf(!windows)("authored Windows helper, protected windows", () => {
+  const press = (x: number, y: number, action = "down") => ({
+    kind: "mouse",
+    action,
+    button: "left",
+    x,
+    y,
+    normalized: true,
+    sessionId: "s1",
+  });
+  const notices = (lines: string[]) => lines.filter((line) => /^(blocked|clear|failed)/.test(line));
+
+  it("says once that a press reached a protected window, then that it is over", () => {
+    const calls = runHelper([
+      screen,
+      press(16000, 100),
+      press(16000, 100, "up"),
+      press(16000, 100),
+      press(16000, 100, "up"),
+      press(100, 100),
+    ]);
+    expect(notices(calls)).toEqual(["blocked s1", "clear s1"]);
+  });
+
+  it("keeps control when Windows refuses input to a protected window", () => {
+    expect(notices(runHelper([screen, press(16000, 16000)]))).toEqual(["blocked s1"]);
+  });
+
+  it("still reports a refusal that no protected window explains", () => {
+    expect(notices(runHelper([screen, press(100, 16000)]))).toEqual(["failed"]);
+  });
+});
+
+describe.skipIf(!windows)("authored Windows helper, releases around protected windows", () => {
+  const move = (x: number) => ({
+    kind: "mouse",
+    action: "move",
+    button: "left",
+    x,
+    y: 100,
+    normalized: true,
+    sessionId: "s1",
+  });
+  const shift = (down: boolean) => ({
+    kind: "key",
+    key: "Shift",
+    code: "ShiftLeft",
+    down,
+    sessionId: "s1",
+  });
+  const keys = (lines: string[]) =>
+    lines.filter((line) => /^(key|blocked|clear|failed)/.test(line));
+
+  it("lets go of a refused key once the protected window is out of the way", () => {
+    const calls = runHelper([
+      screen,
+      shift(true),
+      move(16000),
+      shift(false),
+      move(16000),
+      move(100),
+      move(100),
+      move(100),
+    ]);
+    // Exactly one key-up: retried when it can arrive, then forgotten.
+    // Live notices print before the recorded calls, which the harness dumps at exit.
+    expect(keys(calls)).toEqual(["blocked s1", "key|160|True|False", "key|160|False|False"]);
+  });
+
+  it("repeats a release that Windows swallowed without saying so", () => {
+    const right = (down: boolean) => ({ ...shift(down), code: "ShiftRight" });
+    const calls = runHelper([
+      screen,
+      right(true),
+      move(16000),
+      right(false),
+      move(100),
+      move(100),
+      move(100),
+    ]);
+    expect(keys(calls)).toEqual([
+      "key|161|True|False",
+      "key|161|False|False",
+      "key|161|False|False",
+    ]);
+  });
+
+  it("keeps control and still owes the release when a session ends over one", () => {
+    const calls = runHelper([
+      screen,
+      shift(true),
+      move(16000),
+      { kind: "unbind", sessionId: "s1" },
+      { ...screen, sessionId: "s2" },
+      { ...move(100), sessionId: "s2" },
+      { ...move(100), sessionId: "s2" },
+    ]);
+    expect(keys(calls)).toEqual(["key|160|True|False", "key|160|False|False"]);
+  });
+
+  it("releases a refused button after the protected window is gone", () => {
+    const button = (x: number, action: string) => ({ ...move(x), action });
+    const calls = runHelper([
+      screen,
+      button(100, "down"),
+      move(16000),
+      { kind: "release", sessionId: "s1" },
+      move(100),
+      move(100),
+      move(100),
+    ]);
+    // 0x0002 down, then one 0x0004 up.
+    expect(calls.filter((line) => /^(button|failed)/.test(line))).toEqual(["button|2", "button|4"]);
+  });
+
+  it("still ends control after a partial batch, protected window or not", () => {
+    const calls = runHelper([
+      screen,
+      move(16000),
+      { kind: "text", text: "a", units: [97], sessionId: "s1" },
+    ]);
+    expect(calls.filter((line) => /^(blocked|failed)/.test(line))).toEqual(["failed"]);
+  });
+});
+
+describe.skipIf(!windows)("authored Windows helper, real class", () => {
+  const run = (expression: string) => {
+    const block = /Add-Type @"\n[\s\S]*?\n"@\n/.exec(WINDOWS_INPUT_HELPER_SCRIPT)?.[0];
+    const result = spawnSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        `$ErrorActionPreference = 'Stop'\n${block}${expression}`,
+      ],
+      { encoding: "utf8", timeout: 60_000 },
+    );
+    expect(result.stderr).toBe("");
+    return result.stdout.trim().split(/\r?\n/);
+  };
+
+  it("counts only a higher level, or an access refusal, as protected", () => {
+    const answers = run(
+      [
+        "[AmbleInput]::ProtectedWindow([IntPtr]::Zero)",
+        // A real OpenProcess that fails for a reason other than access.
+        "[AmbleInput]::ProcessIntegrity([uint32]4294967292)",
+        "[AmbleInput]::Withheld(-1, 0x2000)",
+        "[AmbleInput]::Withheld(-2, 0x2000)",
+        "[AmbleInput]::Withheld(-2, 0x3000)",
+        "[AmbleInput]::Withheld(0x200A, 0x2000)",
+        "[AmbleInput]::Withheld(0x2000, 0x2000)",
+        "[AmbleInput]::Withheld(0x3000, -1)",
+      ].join("\n"),
+    );
+    expect(answers).toEqual(["False", "-1", "False", "True", "False", "True", "False", "False"]);
   });
 });

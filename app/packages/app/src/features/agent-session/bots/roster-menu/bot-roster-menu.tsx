@@ -19,6 +19,31 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Dot } from "../model";
 import { RENAME_MAX_LENGTH, type BotRosterActions } from "./types";
 
+/** One project the bot can be added to or removed from. */
+function ProjectItem({
+  dotId,
+  project,
+  assignProject,
+}: {
+  dotId: string;
+  project: { id: string; name: string; dotIds: readonly string[] };
+  assignProject(dotId: string, projectId: string, assigned: boolean): void;
+}) {
+  const { t } = useTranslation();
+  const member = project.dotIds.includes(dotId);
+  const select = useCallback(
+    () => assignProject(dotId, project.id, !member),
+    [assignProject, dotId, project.id, member],
+  );
+  return (
+    <MenuItem onSelect={select} testID={`bot-roster-project-${dotId}-${project.id}`}>
+      {member
+        ? t("Remove from {{project}}", { project: project.name })
+        : t("Add to {{project}}", { project: project.name })}
+    </MenuItem>
+  );
+}
+
 function botLabel(dot: Dot, fallback: string): string {
   return dot.name.trim() || fallback;
 }
@@ -38,6 +63,14 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
   const changePet = useCallback(() => actions.changePet(dot.id), [actions, dot.id]);
   const exportBot = useCallback(() => actions.exportBot(dot.id), [actions, dot.id]);
   const remove = useCallback(() => actions.remove(dot.id), [actions, dot.id]);
+  const togglePin = useCallback(() => actions.togglePin?.(dot.id), [actions, dot.id]);
+  const hide = useCallback(() => actions.hide?.(dot.id), [actions, dot.id]);
+  const scheduleState = actions.setSchedulePaused ? (actions.schedule?.(dot.id) ?? null) : null;
+  const toggleSchedule = useCallback(
+    () => actions.setSchedulePaused?.(dot.id, scheduleState !== "paused"),
+    [actions, dot.id, scheduleState],
+  );
+  const { assignProject, projects } = actions;
   const saveName = useCallback(() => {
     const next = draftName.trim();
     if (!next) {
@@ -83,8 +116,38 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
     ],
     [t, draftName, name, dot.id, renameError, saveName],
   );
+  const allPages = useMemo<MenuPageDefinition[]>(
+    () =>
+      assignProject && projects?.length
+        ? [
+            ...pages,
+            {
+              id: "projects",
+              title: t("Projects"),
+              content: (
+                <>
+                  {projects.map((project) => (
+                    <ProjectItem
+                      key={project.id}
+                      dotId={dot.id}
+                      project={project}
+                      assignProject={assignProject}
+                    />
+                  ))}
+                </>
+              ),
+            },
+          ]
+        : pages,
+    [assignProject, dot.id, pages, projects, t],
+  );
   return (
-    <MenuSurface pages={pages} sheetTitle={name} width={240} testID={`bot-roster-menu-${dot.id}`}>
+    <MenuSurface
+      pages={allPages}
+      sheetTitle={name}
+      width={240}
+      testID={`bot-roster-menu-${dot.id}`}
+    >
       <MenuItem onSelect={open} testID={`bot-roster-open-${dot.id}`}>
         {t("Open")}
       </MenuItem>
@@ -100,6 +163,28 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
       <MenuItem onSelect={exportBot} testID={`bot-roster-export-${dot.id}`}>
         {t("Export bot package")}
       </MenuItem>
+      {actions.togglePin ? (
+        <MenuItem onSelect={togglePin} testID={`bot-roster-pin-${dot.id}`}>
+          {actions.isPinned?.(dot.id) ? t("Unpin") : t("Pin to top")}
+        </MenuItem>
+      ) : null}
+      {actions.hide ? (
+        <MenuItem onSelect={hide} testID={`bot-roster-hide-${dot.id}`}>
+          {t("Hide from list")}
+        </MenuItem>
+      ) : null}
+      {scheduleState ? (
+        <MenuItem onSelect={toggleSchedule} testID={`bot-roster-schedule-${dot.id}`}>
+          {scheduleState === "paused"
+            ? t("Resume {{name}}'s schedule", { name })
+            : t("Pause {{name}}'s schedule", { name })}
+        </MenuItem>
+      ) : null}
+      {assignProject && projects?.length ? (
+        <MenuSubTrigger id="projects" testID={`bot-roster-projects-${dot.id}`}>
+          {t("Projects for {{name}}", { name })}
+        </MenuSubTrigger>
+      ) : null}
       <MenuSeparator />
       <MenuItem destructive onSelect={remove} testID={`bot-roster-remove-${dot.id}`}>
         {t("Remove bot")}

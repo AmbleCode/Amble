@@ -7,7 +7,7 @@ import { RoutingChatStore } from "./chat-store.js";
 import { AmbleRoutingCoordinator } from "./coordinator.js";
 import { RoutingListStore } from "./list-store.js";
 import { createRoutingPolicy, type RoutingConnection } from "./policy.js";
-import { RoutingUsageStore } from "./usage-store.js";
+import { RoutingUsageStore, modelScopeKey } from "./usage-store.js";
 
 const connections: Record<string, RoutingConnection> = {
   "gpt-login": {
@@ -145,6 +145,25 @@ describe("accounts the credential pool holds (ADR-0341)", () => {
     // A reset on the pool entry means that account can run, so there is nothing to wait for.
     accounts.benches.delete("gpt-login");
     expect(coordinator.limitedAccounts(chat)).toBeNull();
+  });
+
+  test("keeps a monthly reset weeks ahead for Auto Restart", () => {
+    const { lists, coordinator } = build();
+    coordinator.withAccounts(pool());
+    lists.save({ entries: entries.slice(0, 2) });
+    const attempted = new Set<string>();
+    for (const entryId of ["k1", "k2"]) {
+      coordinator.planFailover({
+        chat: chatOn(entryId, "connections:codex"),
+        attempted,
+        failure: { message: "Monthly usage limit reached. Resets in 25d" },
+      });
+    }
+    const resetsAt = clock + 25 * 86_400_000;
+    expect(coordinator.limitedAccounts(chatOn("k2", "connections:codex"))).toEqual([
+      { name: "GPT", reason: "usage", resetsAt },
+      { name: "GPT key", reason: "usage", resetsAt },
+    ]);
   });
 });
 
@@ -284,7 +303,7 @@ describe("failover", () => {
       failure: { message: "You've hit your session limit · resets 3:40pm (America/Chicago)" },
     });
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_SWITCHED: Key 1 (GPT key) failed: usage limit reached, resets 3:40 PM. Switched to Key 2 (Claude Opus).",
+      "LYRE_ROUTING_SWITCHED: Key 1 (GPT key) failed: usage limit reached, resets 3:40 PM. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     );
   });
 
@@ -497,6 +516,111 @@ describe("snapshots", () => {
         observedAt: new Date(clock).toISOString(),
       },
       { entryId: "k3", providerId: "claude-key", status: "available" },
+    ]);
+  });
+
+  test("a connection's recorded share and back-at are readable for switch targets", () => {
+    const { usage, coordinator } = build();
+    usage.recordUsage("gpt-login", { remaining: 25, limit: 100 });
+    expect(coordinator.connectionUsageFor("gpt-login")).toEqual({
+      usedPct: 75,
+      backAt: null,
+      runsOutAt: null,
+    });
+    usage.recordFailure("gpt-login", {
+      reason: "usage",
+      resetsAt: clock + 60_000,
+      remaining: 5,
+      limit: 100,
+    });
+    expect(coordinator.connectionUsageFor("gpt-login")).toEqual({
+      usedPct: 95,
+      backAt: new Date(clock + 60_000).toISOString(),
+      runsOutAt: null,
+    });
+    expect(coordinator.connectionUsageFor("unknown")).toEqual({
+      usedPct: null,
+      backAt: null,
+      runsOutAt: null,
+    });
+  });
+
+  test("model-scoped readings keep the connection id and the model id", () => {
+    const { usage, coordinator } = build();
+    usage.recordFailure(modelScopeKey("gpt-login", "gpt-5"), {
+      reason: "usage",
+      resetsAt: clock + 60_000,
+      scope: { providerId: "gpt-login", modelId: "gpt-5" },
+    });
+    usage.recordUsage("gpt-login", { remaining: 40, limit: 100 });
+    expect(coordinator.connectionUsage()).toEqual([
+      {
+        providerId: "gpt-login",
+        usedPct: 60,
+        backAt: null,
+        runsOutAt: null,
+        observedAt: new Date(clock).toISOString(),
+      },
+      {
+        providerId: "gpt-login",
+        modelId: "gpt-5",
+        usedPct: null,
+        backAt: new Date(clock + 60_000).toISOString(),
+        runsOutAt: null,
+        observedAt: new Date(clock).toISOString(),
+      },
+    ]);
+  });
+
+  test("a live window adds the used share, a forecast, and back-at once it is full", () => {
+    const { usage, coordinator } = build();
+    const live = new Map([
+      [
+        "claude-login",
+        {
+          usedPct: 62.4,
+          resetsAt: clock + 3_600_000,
+          runsOutAt: clock + 1_800_000,
+          observedAt: clock,
+        },
+      ],
+    ]);
+    coordinator.withLiveUsage({
+      connections: () => [...live.keys()],
+      read: (id) => live.get(id) ?? null,
+    });
+    expect(coordinator.connectionUsageFor("claude-login")).toEqual({
+      usedPct: 62,
+      backAt: null,
+      runsOutAt: new Date(clock + 1_800_000).toISOString(),
+    });
+    live.set("claude-login", {
+      usedPct: 100,
+      resetsAt: clock + 3_600_000,
+      runsOutAt: null,
+      observedAt: clock,
+    });
+    expect(coordinator.connectionUsageFor("claude-login")).toEqual({
+      usedPct: 100,
+      backAt: new Date(clock + 3_600_000).toISOString(),
+      runsOutAt: null,
+    });
+    // A stored share wins over the live one; a stored cooldown hides the forecast.
+    usage.recordUsage("claude-login", { remaining: 10, limit: 100 });
+    live.set("claude-login", {
+      usedPct: 50,
+      resetsAt: clock + 3_600_000,
+      runsOutAt: clock + 600_000,
+      observedAt: clock,
+    });
+    expect(coordinator.connectionUsage()).toEqual([
+      {
+        providerId: "claude-login",
+        usedPct: 90,
+        backAt: null,
+        runsOutAt: new Date(clock + 600_000).toISOString(),
+        observedAt: new Date(clock).toISOString(),
+      },
     ]);
   });
 });
@@ -721,7 +845,7 @@ describe("missing previous entry (L1)", () => {
       failure: { message: "500 boom" },
     });
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_SWITCHED: The previous connection failed: 500 boom. Switched to Key 1 (Claude Opus).",
+      "LYRE_ROUTING_SWITCHED: The previous connection failed: 500 boom. Switched to Key 1 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     );
   });
 });
@@ -783,4 +907,37 @@ describe("health snapshot", () => {
     const { coordinator } = build();
     expect(coordinator.health().errorCode).toBe("LYRE_ROUTING_LIST_QUARANTINED");
   });
+});
+
+test("a Bot backup list narrows failover to its ids but not the starting list", () => {
+  const { lists, coordinator } = build();
+  lists.save({ entries, ...allowClaude });
+  const scoped: ChatRoutingState = {
+    ...chatOn("k1", "connections:codex"),
+    backupEntryIds: ["k3", "missing"],
+  };
+  const plan = coordinator.planFailover({
+    chat: scoped,
+    attempted: new Set(),
+    failure: { message: "429 rate limit" },
+  });
+  expect(plan.kind === "switch" && plan.target.entry.id).toBe("k3");
+  // The missing id names nothing the host saved; it adds no connection.
+  expect(plan.kind === "switch" && plan.target.entry.id).not.toBe("missing");
+
+  const start = coordinator.planRequestStart({ ...scoped, currentEntryId: null });
+  expect(start.kind === "switch" && start.target.entry.id).toBe("k1");
+});
+
+test("an empty or fully stale Bot backup list keeps the host list", () => {
+  const { lists, coordinator } = build();
+  lists.save({ entries, ...allowClaude });
+  for (const backupEntryIds of [[], ["gone"]]) {
+    const plan = coordinator.planFailover({
+      chat: { ...chatOn("k1", "connections:codex"), backupEntryIds },
+      attempted: new Set(),
+      failure: { message: "429 rate limit" },
+    });
+    expect(plan.kind === "switch" && plan.target.entry.id).toBe("k2");
+  }
 });

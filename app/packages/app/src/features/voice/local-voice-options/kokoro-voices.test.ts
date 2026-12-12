@@ -38,6 +38,16 @@ describe("kokoro voices", () => {
     expect(isSpeakerValidForModel("kokoro-en-v0_19", -1)).toBe(false);
   });
 
+  it("offers each int8 download the voices of its full-size model", () => {
+    for (const [compact, full] of [
+      ["kokoro-int8-en-v0_19", "kokoro-en-v0_19"],
+      ["kokoro-int8-multi-lang-v1_0", "kokoro-multi-lang-v1_0"],
+    ]) {
+      expect(kokoroVoicesFor(compact)).toEqual(kokoroVoicesFor(full));
+      expect(defaultSpeakerFor(compact)).toBe(defaultSpeakerFor(full));
+    }
+  });
+
   it("offers all 54 Kokoro 1.0 voices and flags the non-English ones", () => {
     const voices = kokoroVoicesFor("kokoro-multi-lang-v1_0");
     expect(voices.map((voice) => voice.speakerId)).toEqual(Array.from({ length: 54 }, (_, i) => i));

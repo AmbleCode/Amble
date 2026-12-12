@@ -1,18 +1,13 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSessionStore } from "@/stores/session-store";
 import type { Dot, DotChat } from "./model";
+import { createPortalContext } from "./portal-context";
 import { petStateForBot, type PetState } from "@/features/agent-session/bots/pets";
 
 const WAVE_MS = 1600;
-const MascotStatusContext = createContext<ReadonlyMap<string, PetState>>(new Map());
+const [MascotStatusValue, useStates] = createPortalContext<ReadonlyMap<string, PetState>>(
+  new Map(),
+);
 
 /** The newest chat of each bot that is attached to an agent. */
 function newestAgentChats(chats: readonly DotChat[]) {
@@ -97,14 +92,14 @@ export function MascotStatusProvider({
     for (const [id, beat] of beats) if (merged.get(id) === "idle") merged.set(id, beat);
     return merged;
   }, [steady, beats]);
-  return <MascotStatusContext value={states}>{children}</MascotStatusContext>;
+  return <MascotStatusValue value={states}>{children}</MascotStatusValue>;
 }
 
 /** Every bot's current state at once, for a view that groups bots by what they need. */
 export function useMascotStates(): ReadonlyMap<string, PetState> {
-  return useContext(MascotStatusContext);
+  return useStates();
 }
 
 export function useMascotState(identity: string): PetState {
-  return useContext(MascotStatusContext).get(identity) ?? "idle";
+  return useStates().get(identity) ?? "idle";
 }

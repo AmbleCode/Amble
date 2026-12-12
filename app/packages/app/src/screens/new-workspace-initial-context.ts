@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   canCreateWorkspaceForHostProject,
   filterWorkspaceProjectsForHost,
@@ -9,6 +10,8 @@ import type { HostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 export interface NewWorkspaceInitialServerInput {
   allServerIds: readonly string[];
   routeServerId: string | null | undefined;
+  /** The computer picked in the Quick Access Bar. */
+  preferredServerId?: string | null;
   lastActiveProject: HostProjectListItem | null;
   projects: readonly HostProjectListItem[];
   hostConnectionStatusByServerId: ReadonlyMap<string, HostRuntimeConnectionStatus>;
@@ -119,6 +122,11 @@ export function resolveNewWorkspaceInitialServerId(input: NewWorkspaceInitialSer
   const routeServerId = knownServerId(serverIds, input.routeServerId);
   if (routeServerId) {
     return routeServerId;
+  }
+
+  const preferredServerId = knownServerId(serverIds, input.preferredServerId);
+  if (preferredServerId) {
+    return preferredServerId;
   }
 
   const onlineServerIds = input.allServerIds.filter((serverId) =>

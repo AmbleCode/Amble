@@ -518,3 +518,44 @@ for (const scheme of ["light", "dark"] as const) {
     });
   }
 }
+
+/** The sidebar's own decision for one computer, drawn by the sidebar's badge. */
+function PreviewAndOneComputerSidebar({ host }: { host: HostProfile }) {
+  const badge = selectHostBadges({
+    hosts: [host],
+    localServerId: host.serverId,
+    enabled: true,
+    chosenOnly: true,
+  }).get(host.serverId);
+  return (
+    <>
+      <HostAppearanceSection host={host} />
+      <div data-testid="sidebar-example">{badge ? <HostBadge badge={badge} /> : null}</div>
+    </>
+  );
+}
+
+test.each([1440, 390])(
+  "a chosen badge shows for a single computer, and a hidden one says why at %ipx",
+  async (width) => {
+    await page.viewport(width, 900);
+    const sidebarBadge = () => container.querySelector('[data-testid="host-badge-host"]');
+    const note = page.getByTestId("host-appearance-preview-note");
+    const chosen = (badgeDisplay: "name" | "icon" | "hidden" | null) =>
+      show(
+        <PreviewAndOneComputerSidebar
+          host={appearanceHost({ appearance: { color: "teal", badgeDisplay } })}
+        />,
+      );
+    await chosen("name");
+    await expect.poll(sidebarBadge).not.toBeNull();
+    expect(note.query()).toBeNull();
+    await page.screenshot({ path: `../../../.vitest-screenshots/host-badge-name-${width}.png` });
+    await chosen("icon");
+    await expect.poll(sidebarBadge).not.toBeNull();
+    await chosen("hidden");
+    await expect.poll(sidebarBadge).toBeNull();
+    await expect.element(note).toHaveTextContent("Hidden: no badge in the sidebar.");
+    await page.screenshot({ path: `../../../.vitest-screenshots/host-badge-hidden-${width}.png` });
+  },
+);

@@ -20,6 +20,7 @@ vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightC
 // runtime. This suite renders the preview screen, so the runtime is stubbed.
 vi.mock("@/runtime/host-runtime", () => ({
   useHostMutations: () => ({ enrollDeveloperInvitation: vi.fn() }),
+  getHostRuntimeStore: () => ({ importConnectionLink: vi.fn() }),
 }));
 // Render the real RN-web controls with a product palette. Native registration is
 // a separate physical-device check, not simulated by this browser fixture.

@@ -12,6 +12,7 @@ import {
   type ConnectedBuildPreviewInput,
 } from "@/features/native-builds/connected-build";
 import { NativePreviewScreen } from "./native-preview-screen";
+import * as pairLinkIntake from "@/features/mobile-viewer/client-preview/pair-link-intake";
 import {
   NativeConnectedBuildTools,
   type NativeConnectedBuildToolsInput,
@@ -52,7 +53,8 @@ const fixture = vi.hoisted(() => ({
   client: null as unknown,
   nativeControl: vi.fn(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => fixture.runtime,
   useHostMutations: () => ({}),
   useHosts: () => [],
@@ -60,7 +62,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => fixture.client,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
   useHostFeature: (_id: string, feature: string) =>
     ["nativeBuildReadiness", "nativeArtifactExport", "fileDownloadTransport"].includes(feature),
   useHostFeatureAvailabilityMap: (hosts: string[]) => new Map(hosts.map((host) => [host, true])),
@@ -68,19 +71,56 @@ vi.mock("@/runtime/host-features", () => ({
 }));
 vi.mock("@/features/store-publishing/store-publish", () => ({ StorePublishSheet: () => null }));
 vi.mock("@/stores/workspace-layout-store", () => ({
+  DEFAULT_PANE_ID: "",
+  canDismissPaneInLayout: () => null,
+  collectAllPanes: () => null,
+  collectAllTabs: () => null,
+  createWorkspaceLayoutWithExplorerSidebar: () => null,
+  findPaneById: () => null,
+  findPaneContainingTab: () => null,
+  selectExplorerSidebarPaneId: () => null,
+  selectIsExplorerSidebarVisible: () => null,
   FOCUSED_PANE_PLACEMENT: "focused",
   useWorkspaceLayoutStore: { getState: () => ({ openTab: vi.fn(), focusTab: vi.fn() }) },
 }));
 vi.mock("./native-preview-toolbar", () => ({ NativePreviewToolbar: () => null }));
 vi.mock("@/features/mobile-viewer/client-preview", async () => ({
-  // The pair-link intake is the real hook; only the bridges are replaced.
-  ...(await import("@/features/mobile-viewer/client-preview/pair-link-intake")),
+  canCapturePreviewViewport: () => null,
+  capturePreviewViewport: () => null,
+  closeActivePreview: () => null,
+  createRemotePreviewSharing: () => null,
+  getPreviewDiagnostics: () => null,
+  openRemotePreview: () => null,
+  presentWorkspacePreview: () => null,
+  previewEnrollmentDiagnostic: () => null,
+  subscribePreviewDiagnostics: () => null,
+  subscribePreviewQuickAccessActions: () => null,
+  subscribePreviewWorkspaceRequests: () => null,
+  updatePreviewQuickAccess: () => null,
+  // The pair-link intake is the real hook; only the bridges are replaced. It imports this
+  // module back, so it is reached on call: loading it here would never finish.
+  ...(await import("@/features/mobile-viewer/client-preview/phone-v1")),
+  ...(await import("@/features/mobile-viewer/client-preview/invitation")),
+  isOwnerPairingLink: (raw: string) => pairLinkIntake.isOwnerPairingLink(raw),
+  usePairLinkIntake: (options: Parameters<typeof pairLinkIntake.usePairLinkIntake>[0]) =>
+    pairLinkIntake.usePairLinkIntake(options),
   getNativeSimulatorBridge: () => undefined,
   getClientPreviewBridge: () => undefined,
   connectSimulatorBridge: vi.fn(),
   SimulatorView: () => null,
 }));
 vi.mock("expo-router", () => ({
+  useFocusEffect: () => undefined,
+  useNavigation: () => ({
+    addListener: () => () => undefined,
+    setOptions: () => undefined,
+    isFocused: () => true,
+    goBack: () => undefined,
+    navigate: () => undefined,
+    dispatch: () => undefined,
+    canGoBack: () => false,
+    getState: () => undefined,
+  }),
   router: { push: vi.fn(), replace: vi.fn(), back: vi.fn() },
   useRouter: () => ({ push: vi.fn() }),
   useLocalSearchParams: () => ({}),

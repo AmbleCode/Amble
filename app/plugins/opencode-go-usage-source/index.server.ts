@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginServerContext } from "@getpaseo/plugin/server";
-import { inputSchema } from "./shared/input.js";
-import { discover, discoverSession, fetchUsage } from "./server/usage.js";
+import { sourceInputSchema } from "./shared/input.js";
+import { discover, discoverSession, fetchUsage, identify } from "./server/usage.js";
 
 export default function contribute(server: PluginServerContext) {
   server.registerUsageSource({
@@ -8,8 +9,9 @@ export default function contribute(server: PluginServerContext) {
     label: "OpenCode Go",
     icon: "icon.svg",
     providers: ["opencode"],
-    input: inputSchema,
+    input: sourceInputSchema,
     discover: (scope) => (scope.kind === "global" ? discover() : discoverSession(scope)),
+    identify,
     fetch: fetchUsage,
   });
   return () => {};

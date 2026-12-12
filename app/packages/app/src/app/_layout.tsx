@@ -42,12 +42,15 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { AppearanceProvider } from "@/appearance/provider";
 import { CommandCenter } from "@/command-center/command-center";
+import { WorkspaceSwitcherHud } from "@/workspace-switcher";
 import { CommandCenterRootActions } from "@/command-center/root-registration";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { CommandCenterWorkspaceActions } from "@/command-center/workspace-registration";
 import { PluginCommandCenterActions } from "@/plugins/command-center/registration";
 import { AddProjectFlowHost } from "@/components/add-project-flow-host";
 import { WorktreeSetupCalloutSource } from "@/components/worktree-setup-callout-source";
+import { RecoveredDatabaseCalloutSource } from "@/components/recovered-database-callout-source";
+import { OlderRelayDeviceCalloutSource } from "@/components/older-relay-device-callout-source";
 import { DownloadToast } from "@/components/download-toast";
 import { AccountListSyncWatch } from "@/features/account-billing/account-list-sync";
 import { DotsRuntime } from "@/features/agent-session/bots/lifecycle/index";
@@ -66,6 +69,9 @@ import {
   getClientPreviewBridge,
 } from "@/features/mobile-viewer/client-preview/shell/index";
 import { AgeAssuranceGate } from "@/features/account-billing/age-assurance";
+import { DesktopInvitationLinkListener } from "@/features/pairing/invitation-link";
+import { RendererHealthReporter } from "@/diagnostics/renderer-health";
+import { PublicLinkSheetHost } from "@/features/remote-routes/public-links/sheet-host";
 import { WorkspacePreviewIdleHost } from "@/screens/workspace/workspace-preview-idle-host";
 import { WorkspaceToolsModelsProvider } from "@/features/workspaces/workspace-management/shell/index";
 import { HostLockStateReporter } from "@/features/host-presence/locked-host";
@@ -102,6 +108,7 @@ import { WorkspaceShortcutTargetsSubscriber } from "@/components/workspace-short
 import { FloatingPanelPortalHost } from "@/components/ui/floating-panel-portal";
 import { HostChooserModal, useHostChooser } from "@/hosts/host-chooser";
 import { HostConfirmationSheet } from "@/hosts/host-confirmation-sheet";
+import { PluginExecutionApprovalSheet } from "@/plugins/execution-approval/sheet";
 import { HEADER_INNER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
 import {
   canDesktopAppSidebarShare,
@@ -112,6 +119,8 @@ import {
   resolveSidebarActivity,
   resolveLeftSidebarPresentation,
 } from "@/components/desktop-sidebar-layout";
+import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
+import { QuickAccessBar } from "@/components/quick-access/quick-access-bar";
 import { isNative, isWeb } from "@/constants/platform";
 import { HorizontalScrollProvider } from "@/contexts/horizontal-scroll-context";
 import { SessionProvider } from "@/contexts/session-context";
@@ -437,6 +446,26 @@ interface AppContainerProps {
 
 const WINDOW_SIDEBAR_TOGGLE_HORIZONTAL_PADDING = 12;
 
+/** The Quick Access Bar on the far left of wide layouts. */
+function QuickAccessRegion({
+  compact,
+  chromeEnabled,
+  focusMode,
+}: {
+  compact: boolean;
+  chromeEnabled: boolean;
+  focusMode: boolean;
+}) {
+  if (compact || !chromeEnabled || focusMode) return null;
+  return (
+    <WindowChromeRegion corners="top-left">
+      <AppearanceStyleBoundary>
+        <QuickAccessBar />
+      </AppearanceStyleBoundary>
+    </WindowChromeRegion>
+  );
+}
+
 function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppContainerProps) {
   const keyboardActionDispatcher = useKeyboardActionDispatcher();
   const daemons = useHosts();
@@ -524,7 +553,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
     canShare: canDesktopAppSidebarShare({
       contentMinimumWidth: appContentMinimumWidth,
       requestedSidebarWidth: sidebarWidth,
-      viewportWidth,
+      viewportWidth: viewportWidth - QUICK_ACCESS_BAR_WIDTH,
     }),
   });
   const { presentation: sidebarPresentation, visible: sidebarVisible } =
@@ -562,6 +591,11 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   const workspaceChrome = (
     <WindowLayoutSurface compact={isCompactLayout} style={rowStyle}>
       <WorkspaceLayoutModePublisher />
+      <QuickAccessRegion
+        compact={isCompactLayout}
+        chromeEnabled={chromeEnabled}
+        focusMode={isWorkspaceFocusModeEnabled}
+      />
       {!isCompactLayout ? (
         <WindowChromeRegion corners={appChromeLayout.sidebarCorners}>
           {themedSidebarChrome}
@@ -632,6 +666,8 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <HelpCenterHost />
         <LegacyAgentSkillsMigration />
         <WorktreeSetupCalloutSource />
+        <RecoveredDatabaseCalloutSource />
+        <OlderRelayDeviceCalloutSource />
         <CommandCenterRootActions />
         <CommandCenterWorkspaceActions />
         <PluginCommandCenterActions />
@@ -639,9 +675,11 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <WorkspaceRenameHost />
         <WorkspaceArchiveUndoShortcutHost />
         <CommandCenter />
+        <WorkspaceSwitcherHud />
         <AddProjectFlowHost />
         <HostChooserModal />
         <HostConfirmationSheet />
+        <PluginExecutionApprovalSheet />
         <ProviderSettingsHost />
         <WorkspaceSetupDialog />
         <KeyboardShortcutsDialog />
@@ -779,6 +817,9 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
       <VoiceProvider>
         <DesktopWindowControlsSync />
         <OfferLinkListener />
+        <DesktopInvitationLinkListener />
+        <RendererHealthReporter />
+        <PublicLinkSheetHost />
         <HostSessionManager />
         <HostLockStateReporter />
         {/* Registers this computer's capture engine with the daemon. Without it the host reports
@@ -1039,6 +1080,7 @@ function RootStack() {
         <Stack.Screen name="sessions" />
         <Stack.Screen name="activity" />
         <Stack.Screen name="schedules" />
+        <Stack.Screen name="waiting" />
         <Stack.Screen name="dots" />
         <Stack.Screen name="artifacts" />
         <Stack.Screen name="customize" />

@@ -185,5 +185,12 @@ test("profile: provider toggle in the real app shell", async ({ page }) => {
       JSON.stringify(summary, null, 2),
     );
     console.log(`PTF-E2E ${JSON.stringify({ ...summary, top: summary.top.slice(0, 10) })}`);
+    // Turning on a provider that still needs setup offers it, over the list. Close it as a
+    // person would before the next round.
+    const setup = page.getByRole("dialog", { name: /^Set up / });
+    if (await setup.isVisible()) {
+      await setup.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(setup).toHaveCount(0);
+    }
   }
 });

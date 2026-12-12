@@ -402,6 +402,8 @@ test("actual shared queue send installs an Owner recheck for delayed execution a
       agentStorage: {},
       sessionLogger: createTestLogger(),
       admitLockedHostPrompt: () => {},
+      // Follows the fixture principal, so a non-owner sender would still be blocked.
+      isRoutingEntryOwner: () => f.shell["principalId"] === "owner",
       prepareManagerHumanPrompt: async () => undefined,
       prepareAgentMessage: async () => {},
       imageValidationSignal: () => f.delivery.requestSignal,
@@ -1459,6 +1461,28 @@ test.each(["code-plan", "renamed-claude"] as const)(
         error: expect.stringContaining("REMOTE_MODEL_DENIED"),
       });
       expect(turn).not.toHaveBeenCalled();
+    } finally {
+      await f.close();
+    }
+  },
+);
+
+test.each(["code-plan", "renamed-claude"] as const)(
+  "a remote device that may not message a %s chat cannot stop it either",
+  async (provider) => {
+    const { f, id } = await restrictedChat(provider);
+    try {
+      const cancel = vi.spyOn(f.manager, "cancelAgentRun");
+      await f.session.handleMessage({
+        type: "cancel_agent_request",
+        requestId: "stop",
+        agentId: id,
+      });
+      expect(cancel).not.toHaveBeenCalled();
+      expect(f.messages.at(-1)).toMatchObject({
+        type: "cancel_agent_response",
+        payload: { requestId: "stop", error: expect.stringContaining("REMOTE_MODEL_DENIED") },
+      });
     } finally {
       await f.close();
     }

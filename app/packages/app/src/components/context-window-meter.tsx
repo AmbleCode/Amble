@@ -1,13 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: retain composable context indicators and details alongside the usage surfaces.
-import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useCallback, useMemo, useState } from "react";
+import { Keyboard, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { isNative } from "@/constants/platform";
+import { isNative, isWeb } from "@/constants/platform";
+import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import type { AgentMetric } from "@getpaseo/protocol/agent-types";
 import type { ToolbarRing } from "@/components/ui/control-geometry";
 import { useHostReportsUsage, type ComposerUsageTracking } from "@/usage";
@@ -36,7 +37,6 @@ export interface ContextWindowMeterProps {
   accountUsage?: { percentage: number | null; accessibilityLabel: string };
   indicatorMode?: ComposerIndicatorMode;
   tracking?: ComposerUsageTracking;
-  contextControls?: ReactNode;
 }
 
 const EMPTY_METRICS: AgentMetric[] = [];
@@ -288,7 +288,6 @@ export function ContextWindowMeter({
   accountUsage,
   indicatorMode = "usage",
   tracking,
-  contextControls,
   pending = false,
   presentation = "standalone",
 }: ContextWindowMeterProps) {
@@ -307,10 +306,16 @@ export function ContextWindowMeter({
     () => [styles.popoverScroll, { maxHeight: height * 0.8 }],
     [height],
   );
-  // Compact screens open the details in a sheet, which can hold a pressable Refresh.
+  // Compact screens and touch-first browsers open the details in a sheet, which can hold a
+  // pressable Refresh.
   const isCompact = useIsCompactFormFactor();
+  const { finePointer } = usePointerCapabilities();
+  const opensSheet = isCompact || (isWeb && !finePointer);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const openSheet = useCallback(() => setIsSheetOpen(true), []);
+  const openSheet = useCallback(() => {
+    if (isNative) Keyboard.dismiss();
+    setIsSheetOpen(true);
+  }, []);
   const closeSheet = useCallback(() => setIsSheetOpen(false), []);
   const percentage = getUsagePercentage(maxTokens, usedTokens);
   const { containerStyle, ring, percentageLabel } = useMeterIndicator({
@@ -338,8 +343,7 @@ export function ContextWindowMeter({
     contextAccessibilityLabel,
     accountUsage,
   );
-  const indicatorAvailable =
-    hasIndicatorData(percentage, pending, accountUsage) || Boolean(contextControls);
+  const indicatorAvailable = hasIndicatorData(percentage, pending, accountUsage);
 
   if (presentation === "indicator") {
     if (!indicatorAvailable) return null;
@@ -365,7 +369,7 @@ export function ContextWindowMeter({
   }
   if (!indicatorAvailable && !showsUsage) return null;
 
-  if (isCompact || isNative) {
+  if (opensSheet || isNative) {
     return (
       <>
         <Pressable
@@ -388,7 +392,6 @@ export function ContextWindowMeter({
             showTitle={false}
             refreshable
             tracking={tracking}
-            contextControls={contextControls}
           />
         </DetailsSheet>
       </>
@@ -433,7 +436,6 @@ export function ContextWindowMeter({
               showTitle
               refreshable
               tracking={tracking}
-              contextControls={contextControls}
             />
           </View>
         </ScrollView>

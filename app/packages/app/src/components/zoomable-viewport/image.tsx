@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image } from "expo-image";
-import { View, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { ViewportFitOptions, ViewportSize } from "./geometry";
 import { measureImage } from "./image-size";
@@ -66,31 +66,7 @@ export function ZoomableImage({
   // frames before the size arrives, then jumps to its fitted box. Then keep the viewport, toolbar
   // included, hidden until the image itself has loaded, so they appear together.
   if (!resolvedSize) {
-    // Match the fitted viewport exactly before the natural size resolves. A plain
-    // edge-to-edge `contain` here would paint larger than the measured viewport applies
-    // (`fit` padding and caps), so the image visibly shrank the moment its size landed.
-    return (
-      <View style={[styles.root, styles.placeholder, style]} testID={testID}>
-        <View style={[styles.fitPadding, fit ? { padding: fit.padding } : null]}>
-          <View
-            style={[
-              styles.fitBox,
-              fit ? { maxWidth: fit.maxWidth, maxHeight: fit.maxHeight } : null,
-            ]}
-          >
-            <Image
-              accessibilityLabel={accessibilityLabel}
-              accessibilityRole="image"
-              onError={onError}
-              resizeMode="contain"
-              source={source}
-              style={styles.image}
-              testID={`${testID}-image`}
-            />
-          </View>
-        </View>
-      </View>
-    );
+    return <View pointerEvents="none" style={[styles.root, style]} testID={testID} />;
   }
 
   return (
@@ -107,9 +83,14 @@ export function ZoomableImage({
       wheelActivation={wheelActivation}
     >
       <ViewportImage
+        // Expo Image leaves web draggable unset, so <img> starts a native browser drag that
+        // cancels pointer panning; disabling it here keeps pointer events intact for context menus.
+        draggable={false}
         // No transition, so the image appears together with its toolbar.
         transition={null}
-        contentFit="contain"
+        // The viewport already fits the image's aspect ratio. On Android, fill selects
+        // Expo Image's bitmap size cap while preserving detail below that cap for zoom.
+        contentFit={Platform.OS === "android" ? "fill" : "contain"}
         onError={onError}
         onLoad={handleLoad}
         source={source}
@@ -122,9 +103,6 @@ export function ZoomableImage({
 
 const styles = StyleSheet.create(() => ({
   root: { flex: 1, minHeight: 0 },
-  placeholder: { alignItems: "center", justifyContent: "center" },
-  fitPadding: { width: "100%", height: "100%", alignItems: "center", justifyContent: "center" },
-  fitBox: { width: "100%", height: "100%", alignItems: "center", justifyContent: "center" },
   image: { width: "100%", height: "100%" },
   loading: { opacity: 0 },
 }));

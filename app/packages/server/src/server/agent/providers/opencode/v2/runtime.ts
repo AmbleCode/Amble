@@ -15,6 +15,9 @@ import {
   type ProviderRuntimeSettings,
 } from "../../../provider-launch-config.js";
 import type { ManagedProcessRegistry } from "../../../../managed-processes/managed-processes.js";
+import { stopWithDaemon } from "../../../../managed-processes/exit-guard.js";
+import { findExecutable } from "../../../../../executable-resolution/executable-resolution.js";
+import { resolveOpenCodeShimTarget } from "../windows-shim.js";
 import { resolveOpenCodeHomeDir } from "../paths.js";
 import { openCodeAccountRuntimeError } from "../accounts.js";
 import { validateOpenCodeResponse } from "./http-response.js";
@@ -261,7 +264,8 @@ export class V2Runtime {
       ? configured
       : decorateOpenCodeV2Env(configured, plugin, bridge ? {} : { mode: "structured-only" });
     const args = [...launch.args, "serve", "--hostname", "127.0.0.1", "--port", "0"];
-    const process = spawnProcess(launch.command, args, {
+    const command = await resolveServerCommand(launch, settings);
+    const process = spawnProcess(command, args, {
       cwd,
       detached: globalThis.process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe"],
@@ -271,6 +275,7 @@ export class V2Runtime {
         overlays: [{ ...decorated, OPENCODE_PASSWORD: password }],
       }),
     });
+    stopWithDaemon(process);
     const processAbort = new AbortController();
     const exited = new Promise<Error>((resolve) =>
       process.once("exit", (code) => {
@@ -286,7 +291,7 @@ export class V2Runtime {
             .record({
               owner: { provider: "opencode", kind: "helper-server" },
               pid: process.pid,
-              command: launch.command,
+              command,
               args,
             })
             .catch((error: unknown) => {
@@ -296,7 +301,12 @@ export class V2Runtime {
         : Promise.resolve(null);
     const stop = () => {
       stopped ??= (async () => {
-        await terminateWithTreeKill(process, { gracefulTimeoutMs: 5_000, forceTimeoutMs: 1_000 });
+        await terminateWithTreeKill(process, {
+          gracefulTimeoutMs: 5_000,
+          forceTimeoutMs: 1_000,
+          // Reaches the server even after a launcher above it has exited.
+          ownsProcessGroup: globalThis.process.platform !== "win32",
+        });
         const entry = await record;
         if (entry) await managedProcesses?.remove(entry.id);
       })();
@@ -356,6 +366,11 @@ export class V2Runtime {
         }),
       };
       this.generations.add(generation);
+      void record
+        .then((entry) => (entry ? managedProcesses?.captureDescendants?.(entry.id) : undefined))
+        .catch((error: unknown) =>
+          logger.warn({ error }, "Could not record OpenCode server processes"),
+        );
       process.once("exit", () => {
         this.generations.delete(generation);
         void stop().catch((error: unknown) =>
@@ -368,4 +383,16 @@ export class V2Runtime {
       throw configured.LYRE_OPENCODE_ACCOUNT_HOME ? openCodeAccountRuntimeError(error) : error;
     }
   }
+}
+
+/** The default `opencode` command, without the Windows shim between it and the daemon. */
+async function resolveServerCommand(
+  launch: { command: string; source: string },
+  settings: ProviderRuntimeSettings | undefined,
+): Promise<string> {
+  const customPath = Object.keys(settings?.env ?? {}).some((key) => key.toUpperCase() === "PATH");
+  if (globalThis.process.platform !== "win32" || launch.source === "override" || customPath)
+    return launch.command;
+  const found = await findExecutable(launch.command);
+  return (found && (await resolveOpenCodeShimTarget(found))) || launch.command;
 }

@@ -37,8 +37,8 @@ logo from this folder, then the app's initial.
    you convert or change says so in a comment at its top and in the row's `modified` field.
    Set `paint` to `inherit` when it uses `currentColor` or has no fill at all, and `plate`
    to `light` or `dark` when it disappears on one colour scheme.
-2. Add a new source's licence text under `legal/licenses/`, register it in
-   `scripts/build-legal-notices.mjs` and `legal/third-party-notices.txt`, then
-   `pnpm legal:build`.
+2. Add a new source's licence text under `legal/licenses/` and name the source with its licence
+   in `legal/third-party-notices.txt`. `icons.test.ts` reads both: every source must record its
+   licence, pin and licence file, and the published notices must name it.
 3. Run `node packages/app/src/features/connections/connectors/icons/build-art.mjs` from `app/`
    and `icons.test.ts`.

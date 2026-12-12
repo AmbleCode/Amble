@@ -6,10 +6,9 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 
-export type ConversationImportSource = "apps" | "provider" | "archived" | "conversation";
+export type ConversationImportSource = "provider" | "archived" | "conversation";
 export function ImportSessionSources({
   enabled,
-  showApps = false,
   showArchived,
   showConversation,
   source,
@@ -17,8 +16,6 @@ export function ImportSessionSources({
   onChange,
 }: {
   enabled: boolean;
-  /** Adds the automatic app history tab in front of individual provider sessions. */
-  showApps?: boolean;
   showArchived: boolean;
   showConversation: boolean;
   source: ConversationImportSource;
@@ -29,16 +26,6 @@ export function ImportSessionSources({
   const compact = useIsCompactFormFactor();
   const options = useMemo(
     () => [
-      ...(showApps
-        ? [
-            {
-              value: "apps" as const,
-              label: t("importSession.apps.title"),
-              testID: "import-session-apps-tab",
-              disabled: pending,
-            },
-          ]
-        : []),
       {
         value: "provider" as const,
         label: t("importSession.providerSessions"),
@@ -66,7 +53,7 @@ export function ImportSessionSources({
           ]
         : []),
     ],
-    [pending, showApps, showArchived, showConversation, t],
+    [pending, showArchived, showConversation, t],
   );
   if (!enabled) return null;
   if (compact)

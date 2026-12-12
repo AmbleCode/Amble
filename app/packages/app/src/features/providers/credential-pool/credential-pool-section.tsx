@@ -45,7 +45,9 @@ export interface CredentialPoolSectionProps {
     onUnified(): void;
     /** A failure from one of the screen's flows. */
     notice?: string;
-    /** Shown under a provider's accounts, such as the caution about using several. */
+    /** Shown once above the first provider, such as the caution about using several accounts. */
+    header?: ReactNode;
+    /** Shown under a provider's accounts, such as a link to that provider's terms. */
     groupFooter?(provider: string): ReactNode;
   };
 }
@@ -198,6 +200,7 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
           state={state}
           error={error ?? screen?.notice ?? null}
           connections={connections}
+          header={unified ? screen?.header : undefined}
           groupFooter={unified ? screen?.groupFooter : undefined}
           onRetry={retry}
           onAction={onAction}
@@ -231,6 +234,7 @@ function Message({ title, body, retry }: { title: string; body?: string; retry?:
 }
 
 interface PoolBodyProps {
+  header?: ReactNode;
   groupFooter?: (provider: string) => ReactNode;
   connections?: PoolConnectionActions;
   connected: boolean;
@@ -243,6 +247,7 @@ interface PoolBodyProps {
 }
 
 function PoolBody({
+  header,
   groupFooter,
   connections,
   connected,
@@ -280,42 +285,45 @@ function PoolBody({
       {groups.length === 0 ? (
         <Message title={t("credentialPool.emptyTitle")} body={t("credentialPool.emptyBody")} />
       ) : (
-        groups.map((group) => (
-          <View
-            key={group.provider}
-            style={styles.group}
-            testID={`credential-pool-group-${group.provider}`}
-          >
-            <Text style={styles.groupTitle} accessibilityRole="header">
-              {group.title}
-            </Text>
-            <View style={settingsStyles.card}>
-              {group.entries.map((entry, index) => (
-                <View key={entry.id} style={index > 0 ? settingsStyles.rowBorder : undefined}>
-                  <PoolRow
-                    entry={entry}
-                    all={snapshot.entries}
-                    index={index}
-                    count={group.entries.length}
+        <>
+          {header}
+          {groups.map((group) => (
+            <View
+              key={group.provider}
+              style={styles.group}
+              testID={`credential-pool-group-${group.provider}`}
+            >
+              <Text style={styles.groupTitle} accessibilityRole="header">
+                {group.title}
+              </Text>
+              <View style={settingsStyles.card}>
+                {group.entries.map((entry, index) => (
+                  <View key={entry.id} style={index > 0 ? settingsStyles.rowBorder : undefined}>
+                    <PoolRow
+                      entry={entry}
+                      all={snapshot.entries}
+                      index={index}
+                      count={group.entries.length}
+                      disabled={busy}
+                      connections={connections}
+                      onAction={onAction}
+                    />
+                  </View>
+                ))}
+                {group.entries.length >= 2 ? (
+                  <RotationRow
+                    provider={group.provider}
+                    title={group.title}
+                    strategy={snapshot.strategies[group.provider] ?? "fill_first"}
                     disabled={busy}
-                    connections={connections}
-                    onAction={onAction}
+                    onChange={onStrategy}
                   />
-                </View>
-              ))}
-              {group.entries.length >= 2 ? (
-                <RotationRow
-                  provider={group.provider}
-                  title={group.title}
-                  strategy={snapshot.strategies[group.provider] ?? "fill_first"}
-                  disabled={busy}
-                  onChange={onStrategy}
-                />
-              ) : null}
+                ) : null}
+              </View>
+              {groupFooter?.(group.provider)}
             </View>
-            {groupFooter?.(group.provider)}
-          </View>
-        ))
+          ))}
+        </>
       )}
       {error ? (
         <Text style={styles.error} accessibilityRole="alert">

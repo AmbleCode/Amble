@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useState, useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -6,6 +7,7 @@ import type { AgentMessage } from "@getpaseo/protocol/agent-message";
 import { Button } from "@/components/ui/button";
 import { EdgeFade } from "@/components/ui/edge-fade";
 import { useProviderIcon } from "@/components/provider-icons";
+import { useBotSenderName } from "@/features/agent-session/bots/sender-name";
 import { useSessionStore } from "@/stores/session-store";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { isNative } from "@/constants/platform";
@@ -86,6 +88,7 @@ export function MessageSender({
     return session?.agents.get(sender.id) ?? session?.agentDetails.get(sender.id);
   });
   const ProviderIcon = useProviderIcon(agent?.provider ?? "", host);
+  const botName = useBotSenderName(sender.id, host);
   const renderProviderIcon = useCallback(
     (color: string) => <ProviderIcon size={16} color={color} />,
     [ProviderIcon],
@@ -104,7 +107,7 @@ export function MessageSender({
       disabled={!host}
       onPress={openSender}
     >
-      {t("turnSummary.sentBy", { name: agent?.title ?? sender.title ?? sender.id })}
+      {t("turnSummary.sentBy", { name: botName ?? agent?.title ?? sender.title ?? sender.id })}
     </Button>
   );
 }

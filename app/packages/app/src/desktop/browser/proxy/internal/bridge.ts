@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { BrowserProxyStatusSnapshotSchema } from "@getpaseo/protocol/browser-proxy-status";
 import { getIsElectron } from "@/constants/platform";
 import { DEFAULT_BROWSER_PROFILE_SLUG } from "@/desktop/browser/profiles";
 import {
@@ -57,16 +59,7 @@ function setCachedStatus(snapshot: DesktopBrowserProxyStatusSnapshot): void {
 }
 
 function isStatusSnapshot(value: unknown): value is DesktopBrowserProxyStatusSnapshot {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const record = value as Record<string, unknown>;
-  const profilePartitions = record.profilePartitions;
-  return (
-    typeof record.serverId === "string" &&
-    typeof profilePartitions === "object" &&
-    profilePartitions !== null &&
-    Object.values(profilePartitions).every((partition) => typeof partition === "string") &&
-    typeof record.status === "string"
-  );
+  return BrowserProxyStatusSnapshotSchema.safeParse(value).success;
 }
 
 function isTicketRequestEvent(value: unknown): value is DesktopBrowserProxyTicketRequestEvent {
@@ -288,7 +281,11 @@ export async function ensureHostBrowserProxy(input: {
   trackedHostIds.add(input.serverId);
   lastTunnelPathStatus.set(input.serverId, readTunnelPathStatus(input.serverId));
   lastSentTargetKey.set(input.serverId, JSON.stringify(input.target));
-  const snapshot = await ensureHostProxy(input);
+  const snapshot: unknown = await ensureHostProxy(input);
+  // The desktop shell is a separate build; never cache or render a reply we cannot read.
+  if (!isStatusSnapshot(snapshot)) {
+    throw new Error("The desktop app returned an unreadable browser proxy status.");
+  }
   setCachedStatus(snapshot);
   return snapshot;
 }

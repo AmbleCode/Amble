@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { DaemonClient as InternalDaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { expect, test as base, type Page } from "../fixtures";
 import { gotoAppShell, openSettings } from "./app";
 import { connectDaemonClient } from "./daemon-client-loader";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 import { getServerId } from "./server-id";
 import { leaveProviderDetail, openSettingsHostSection } from "./settings";
@@ -84,8 +86,14 @@ export const test = base.extend<{ providerUpdateFailure: ProviderUpdateFailure }
   },
 });
 
-export async function openProviderInstallation(page: Page): Promise<void> {
+export async function openProviderInstallation(
+  page: Page,
+  options?: { approvePlugin?: boolean },
+): Promise<void> {
   await gotoAppShell(page);
+  if (options?.approvePlugin) {
+    await approveClientPluginsInUi(page, [PLUGIN_ID]);
+  }
   await openSettings(page);
   await openSettingsHostSection(page, getServerId(), "providers");
   await page

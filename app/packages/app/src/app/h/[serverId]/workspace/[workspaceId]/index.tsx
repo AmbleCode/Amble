@@ -30,11 +30,11 @@ import {
   getWorkspaceSelectionKey,
   orderWorkspaceSelectionsForStableRender,
   reconcileRetainedWorkspaceSelections,
-  resolveWorkspaceDeckRetentionLimit,
   type RetainedWorkspaceSelection,
   resolveWorkspaceDeckEntries,
   shouldKeepWorkspaceDeckEntryMounted,
 } from "@/screens/workspace/workspace-deck-retention";
+import { workspaceDeckRetentionLimit } from "@/constants/resource-budget";
 import {
   decodeWorkspaceIdFromPathSegment,
   parseWorkspaceOpenIntent,
@@ -47,6 +47,7 @@ import {
 import { prepareWorkspaceTab } from "@/utils/prepare-workspace-tab";
 import { isNative, isWeb } from "@/constants/platform";
 import { RenderProfile } from "@/utils/render-profiler";
+import { useWorkspacePairDeck } from "@/screens/workspace/workspace-pair-deck";
 
 function getParamValue(value: string | string[] | undefined): string {
   if (typeof value === "string") {
@@ -196,6 +197,9 @@ function WorkspaceDeck() {
   "use no memo";
 
   const activeSelection = useActiveWorkspaceSelection();
+  // Amble: Open beside keeps a second workspace mounted and visible next to this one.
+  const pair = useWorkspacePairDeck(activeSelection);
+  const retainedSecondary = pair.retainedSecondary;
   const [retainedSelections, setRetainedSelections] = useState<RetainedWorkspaceSelection[]>(() =>
     activeSelection ? [{ selection: activeSelection, inactiveSince: null }] : [],
   );
@@ -211,10 +215,11 @@ function WorkspaceDeck() {
       reconcileRetainedWorkspaceSelections({
         currentEntries: retainedSelections,
         activeSelection,
+        secondarySelection: retainedSecondary,
         now: reconciliationNow,
-        maxMountedWorkspaces: resolveWorkspaceDeckRetentionLimit({ isNative }),
+        maxMountedWorkspaces: workspaceDeckRetentionLimit,
       }),
-    [activeSelection, reconciliationNow, retainedSelections],
+    [activeSelection, retainedSecondary, reconciliationNow, retainedSelections],
   );
   const renderedSelections = useMemo(
     () =>
@@ -238,6 +243,7 @@ function WorkspaceDeck() {
     const expirationDelay = getNextWorkspaceDeckExpirationDelay({
       entries: nextRetainedSelections,
       activeSelection,
+      secondarySelection: retainedSecondary,
       now: reconciliationNow,
     });
     if (expirationDelay === null) {
@@ -248,18 +254,29 @@ function WorkspaceDeck() {
         reconcileRetainedWorkspaceSelections({
           currentEntries: current,
           activeSelection,
+          secondarySelection: retainedSecondary,
           now: Date.now(),
-          maxMountedWorkspaces: resolveWorkspaceDeckRetentionLimit({ isNative }),
+          maxMountedWorkspaces: workspaceDeckRetentionLimit,
         }),
       );
     }, expirationDelay + 1);
     return () => clearTimeout(timeout);
-  }, [activeSelection, nextRetainedSelections, reconciliationNow]);
+  }, [activeSelection, retainedSecondary, nextRetainedSelections, reconciliationNow]);
 
   return (
     <RenderProfile id="WorkspaceDeck">
-      <View style={styles.deck}>
-        {renderedEntries.map(({ selection, active }) => {
+      <View
+        ref={pair.deckRef}
+        style={[styles.deck, pair.paired && styles.pairedDeck]}
+        onLayout={isNative ? undefined : pair.onLayout}
+      >
+        {pair.orderEntries(renderedEntries).map(({ selection, active }) => {
+          if (!isNative)
+            return pair.renderEntry({
+              selection,
+              active,
+              onUnmountInactive: unmountWorkspaceSelection,
+            });
           return (
             <WorkspaceDeckEntry
               key={getWorkspaceSelectionKey(selection)}
@@ -269,6 +286,7 @@ function WorkspaceDeck() {
             />
           );
         })}
+        {pair.overlay}
       </View>
     </RenderProfile>
   );
@@ -318,5 +336,10 @@ function WorkspaceDeckEntry({
 const styles = StyleSheet.create({
   deck: {
     flex: 1,
+    position: "relative",
+  },
+  pairedDeck: {
+    flexDirection: "row",
+    minWidth: 0,
   },
 });

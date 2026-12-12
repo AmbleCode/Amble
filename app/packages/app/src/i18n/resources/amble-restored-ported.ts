@@ -669,8 +669,9 @@ export const enRestored = {
         nativeHint: "Choose what Send does while the agent is running. Tap Send to submit.",
       },
       serviceUrls: {
-        label: "Clicking a script's service URL",
-        description: "Where to open URLs from running scripts",
+        label: "Opening links",
+        description:
+          "Where running scripts' URLs, and links that open a new window in an Amble browser tab, go",
       },
       terminalScrollback: {
         error: "Enter a whole number of lines from {{min}} to {{max}}.",
@@ -727,9 +728,6 @@ export const enRestored = {
         workspaceUnavailable: "Workspace unavailable",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Sync bundled skills to this host.",
         actions: {
           install: "Install",
@@ -1476,8 +1474,9 @@ export const arRestored = {
         nativeHint: "اختر ما يفعله زر الإرسال أثناء عمل الوكيل. اضغط إرسال لتقديم الرسالة.",
       },
       serviceUrls: {
-        label: "عناوين URL للخدمة",
-        description: "مكان فتح عناوين URL من تشغيل البرامج النصية",
+        label: "فتح الروابط",
+        description:
+          "مكان فتح عناوين URL للبرامج النصية الجارية والروابط التي تفتح نافذة جديدة من علامة تبويب متصفح Amble",
       },
       terminalScrollback: {
         error: "أدخل عددًا صحيحًا من الأسطر من {{min}} إلى {{max}}.",
@@ -1533,9 +1532,6 @@ export const arRestored = {
         workspaceUnavailable: "مساحة العمل غير متاحة",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "مزامنة المهارات المجمعة لجهازك.",
         actions: {
           install: "ثَبَّتَ",
@@ -2303,8 +2299,9 @@ export const esRestored = {
           "Elige qué hace Enviar mientras el agente trabaja. Toca Enviar para enviar el mensaje.",
       },
       serviceUrls: {
-        label: "URL de servicio",
-        description: "Dónde abrir URL desde scripts en ejecución",
+        label: "Abrir enlaces",
+        description:
+          "Dónde se abren las URL de scripts en ejecución y los enlaces que abren una ventana nueva desde una pestaña del navegador de Amble",
       },
       terminalScrollback: {
         error: "Introduce un número entero de líneas entre {{min}} y {{max}}.",
@@ -2362,9 +2359,6 @@ export const esRestored = {
         workspaceUnavailable: "Espacio de trabajo no disponible",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Sincronice las habilidades incluidas con su máquina.",
         actions: {
           install: "Instalar",
@@ -3138,8 +3132,9 @@ export const frRestored = {
           "Choisissez ce que fait Envoyer pendant que l’agent travaille. Touchez Envoyer pour envoyer.",
       },
       serviceUrls: {
-        label: "URL de services",
-        description: "Où ouvrir les URL à partir de scripts en cours d'exécution",
+        label: "Ouverture des liens",
+        description:
+          "Où ouvrir les URL des scripts en cours et les liens qui ouvrent une nouvelle fenêtre depuis un onglet du navigateur Amble",
       },
       terminalScrollback: {
         error: "Saisissez un nombre entier de lignes de {{min}} à {{max}}.",
@@ -3197,9 +3192,6 @@ export const frRestored = {
         workspaceUnavailable: "Espace de travail indisponible",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Synchronisez les skills fournis sur cet hôte.",
         actions: {
           install: "Installer",
@@ -3967,8 +3959,9 @@ export const jaRestored = {
           "エージェントの実行中に送信ボタンが何をするか選びます。送信するにはボタンをタップします。",
       },
       serviceUrls: {
-        label: "サービスURL",
-        description: "実行中のスクリプトからURLを開く場所",
+        label: "リンクを開く場所",
+        description:
+          "実行中のスクリプトの URL と、Amble のブラウザータブで新しいウィンドウを開くリンクの表示先",
       },
       terminalScrollback: {
         error: "行数を {{min}}〜{{max}} の整数で入力してください。",
@@ -4025,9 +4018,6 @@ export const jaRestored = {
         workspaceUnavailable: "ワークスペースを利用できません",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "バンドルされたスキルをマシンに同期します。",
         actions: {
           install: "インストール",
@@ -4787,8 +4777,8 @@ export const koRestored = {
           "에이전트가 작업 중일 때 보내기 버튼의 동작을 선택합니다. 제출하려면 보내기를 탭하세요.",
       },
       serviceUrls: {
-        label: "서비스 URL",
-        description: "실행 중인 스크립트의 URL을 열 위치",
+        label: "링크 열기",
+        description: "실행 중인 스크립트의 URL과 Amble 브라우저 탭에서 새 창을 여는 링크를 열 위치",
       },
       terminalScrollback: {
         error: "줄 수를 {{min}}~{{max}} 사이의 정수로 입력하세요.",
@@ -4845,9 +4835,6 @@ export const koRestored = {
         workspaceUnavailable: "작업 공간을 사용할 수 없음",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "번들된 스킬을 내 컴퓨터에 동기화합니다.",
         actions: {
           install: "설치",
@@ -5609,8 +5596,9 @@ export const ptBRRestored = {
           "Escolha o que Enviar faz enquanto o agente trabalha. Toque em Enviar para enviar.",
       },
       serviceUrls: {
-        label: "URLs de serviço",
-        description: "Onde abrir URLs de scripts em execução",
+        label: "Abertura de links",
+        description:
+          "Onde abrir URLs de scripts em execução e links que abrem uma nova janela em uma aba do navegador do Amble",
       },
       terminalScrollback: {
         error: "Insira um número inteiro de linhas de {{min}} a {{max}}.",
@@ -5668,9 +5656,6 @@ export const ptBRRestored = {
         workspaceUnavailable: "Espaço de trabalho indisponível",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Sincronize as skills incluídas com sua máquina.",
         actions: {
           install: "Instalar",
@@ -6433,8 +6418,9 @@ export const ruRestored = {
           "Выберите действие кнопки «Отправить», пока агент работает. Нажмите её, чтобы отправить сообщение.",
       },
       serviceUrls: {
-        label: "URL-адреса сервисов",
-        description: "Где открывать URL-адреса запущенных скриптов",
+        label: "Открытие ссылок",
+        description:
+          "Где открывать URL запущенных скриптов и ссылки, открывающие новое окно из вкладки браузера Amble",
       },
       terminalScrollback: {
         error: "Введите целое число строк от {{min}} до {{max}}.",
@@ -6491,9 +6477,6 @@ export const ruRestored = {
         workspaceUnavailable: "Workspace unavailable",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "Встроенные навыки будут синхронизированы с этим хостом.",
         actions: {
           install: "Установить",
@@ -7230,8 +7213,8 @@ export const zhCNRestored = {
         nativeHint: "选择代理运行时“发送”按钮的操作。轻点“发送”提交消息。",
       },
       serviceUrls: {
-        label: "服务 URL",
-        description: "运行脚本中的 URL 打开位置",
+        label: "打开链接",
+        description: "运行中脚本的 URL，以及在 Amble 浏览器标签页中打开新窗口的链接的打开位置",
       },
       terminalScrollback: {
         error: "请输入 {{min}} 到 {{max}} 之间的整数行数。",
@@ -7286,9 +7269,6 @@ export const zhCNRestored = {
         workspaceUnavailable: "工作区不可用",
       },
       skills: {
-        marketplace: {
-          rowMeta: "{{category}} · {{source}}",
-        },
         updateFallback: "将内置 skills 同步到你的机器。",
         actions: {
           install: "安装",

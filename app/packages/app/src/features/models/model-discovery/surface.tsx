@@ -30,6 +30,13 @@ export interface ModelDiscoverySectionProps {
   onChoose: (connection: LocalModelConnection) => void | Promise<void>;
   /** Refreshes the connected computer's local catalog alongside the explicit network scan. */
   onScan?: () => void | Promise<unknown>;
+  /** The host sheet already titles and describes this search, so only the controls show. */
+  bare?: boolean;
+}
+
+function scanLabelKey(scanning: boolean, phase: string): string {
+  if (scanning) return "modelDiscovery.searchingAction";
+  return phase === "idle" ? "modelDiscovery.search" : "modelDiscovery.scanAgain";
 }
 
 /** Bounded, opt-in LAN search composed inside the existing Local Models sheet. */
@@ -38,6 +45,7 @@ export function ModelDiscoverySection({
   client,
   onChoose,
   onScan,
+  bare = false,
 }: ModelDiscoverySectionProps) {
   const { t } = useTranslation();
   const supported = useHostFeature(serverId, "modelServerDiscovery");
@@ -92,19 +100,21 @@ export function ModelDiscoverySection({
 
   if (!supported || !discoverModelServers) return null;
   const scanning = state.phase === "scanning" || localScanPending;
-  let scanLabel = "modelDiscovery.scanAgain";
-  if (scanning) scanLabel = "modelDiscovery.searchingAction";
-  else if (state.phase === "idle") scanLabel = "modelDiscovery.search";
+  const scanLabel = scanLabelKey(scanning, state.phase);
   return (
     <View style={styles.section} testID="model-discovery-section">
-      <View style={styles.headingRow}>
-        <NetworkIcon size={ICON_SIZE.lg} />
-        <Text style={styles.heading}>{t("modelDiscovery.title")}</Text>
-      </View>
-      <Text style={styles.body}>{t("modelDiscovery.description")}</Text>
+      {bare ? null : (
+        <>
+          <View style={styles.headingRow}>
+            <NetworkIcon size={ICON_SIZE.lg} />
+            <Text style={styles.heading}>{t("modelDiscovery.title")}</Text>
+          </View>
+          <Text style={styles.body}>{t("modelDiscovery.description")}</Text>
+        </>
+      )}
       <Button
         style={styles.scan}
-        variant="default"
+        variant={bare ? "outline" : "default"}
         leftIcon={Search}
         disabled={scanning}
         onPress={scan}

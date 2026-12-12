@@ -162,23 +162,22 @@ describe("nativeKeyIntent", () => {
   });
 
   test.each([
-    "Enter",
-    "Tab",
-    "Escape",
-    "Backspace",
-    "Delete",
-    "ArrowUp",
-    "ArrowDown",
-    "ArrowLeft",
-    "ArrowRight",
-    "Home",
-    "End",
-    "PageUp",
-    "PageDown",
-    "F5",
-  ])("refuses %j by name because the host has no key operation", (value) => {
-    expect(nativeKeyIntent(keyEvent(value))).toEqual({ outcome: "unsupported", key: value });
+    ["Enter", "\n"],
+    ["Backspace", "\b"],
+    ["ArrowUp", "\uF700"],
+    ["ArrowDown", "\uF701"],
+    ["ArrowLeft", "\uF702"],
+    ["ArrowRight", "\uF703"],
+  ])("sends the editing key %s", (key, text) => {
+    expect(nativeKeyIntent(keyEvent(key))).toEqual({ outcome: "text", text });
   });
+
+  test.each(["Tab", "Escape", "Delete", "Home", "End", "PageUp", "PageDown", "F5"])(
+    "refuses %j by name because the host has no key operation",
+    (value) => {
+      expect(nativeKeyIntent(keyEvent(value))).toEqual({ outcome: "unsupported", key: value });
+    },
+  );
 
   test.each(["Shift", "Control", "Alt", "Meta", "CapsLock", "Dead", "Unidentified"])(
     "ignores the chord component %j",
@@ -214,4 +213,16 @@ describe("nativeTextRefusal", () => {
     expect(nativeTextRefusal("x".repeat(NATIVE_MAX_TEXT))).toBeNull();
     expect(nativeTextRefusal("x".repeat(NATIVE_MAX_TEXT + 1))).toBe("too-long");
   });
+});
+
+test("a still press held long enough is sent as a press and hold, not a tap", () => {
+  expect(nativeGestureInputs({ x: 100, y: 100 }, { x: 102, y: 101 }, 900)).toEqual([
+    { kind: "swipe", x1: 100, y1: 100, x2: 100, y2: 100, durationMs: 900 },
+  ]);
+});
+
+test("a wheel notch still scrolls when the device is far larger than its picture", () => {
+  const box = { left: 320, top: 154, width: 880, height: 522 };
+  const scrolled = nativeWheelInput(box, { width: 1170, height: 2532 }, 0, 300, false);
+  expect(scrolled?.input).toMatchObject({ kind: "swipe" });
 });

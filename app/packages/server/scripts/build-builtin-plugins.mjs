@@ -16,7 +16,6 @@ import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { stageBuiltinPluginDependencies } from "./builtin-plugin-dependencies.mjs";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.resolve(packageRoot, "..", "..", "plugins");
@@ -60,9 +59,4 @@ cpSync(source, target, {
     // sources would shadow a rebuild with the TypeScript the packager removes.
     return relative.endsWith(".d.ts") || !/\.[cm]?tsx?$/.test(relative);
   },
-});
-
-stageBuiltinPluginDependencies({
-  serverPackagePath: path.join(packageRoot, "package.json"),
-  targetDirectory: target,
 });

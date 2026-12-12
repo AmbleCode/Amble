@@ -200,6 +200,7 @@ class StartupAssertions {
 
   async expectsSidebarHidden(): Promise<this> {
     await expect(this.page.locator('[data-testid="sidebar-settings"]:visible')).toHaveCount(0);
+    await expect(this.page.locator('[data-testid="sidebar-account-menu"]:visible')).toHaveCount(0);
     await expect(this.page.locator('[data-testid="sidebar-project-list"]:visible')).toHaveCount(0);
     return this;
   }

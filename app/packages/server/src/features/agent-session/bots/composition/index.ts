@@ -27,10 +27,13 @@ import {
 import { createBotsPagesHost } from "../pages-host/index.js";
 import { cancelBotsAgentRun } from "./cancel-run.js";
 import {
+  BOTS_USAGE_HOLD_KIND,
   FileBotsRuntimePersistence,
+  FileBotsUsageHoldStore,
   BotsRuntimeService,
   BotsUsageHold,
   createBotsScheduleAdmission,
+  usageHoldDescription,
   type BotsRuntimeActiveOperation,
 } from "../runtime/index.js";
 import {
@@ -39,6 +42,7 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
+import { FileBotsSkillGrantsPersistence } from "../knowledge/index.js";
 import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
@@ -71,6 +75,7 @@ import {
 import { createBotsLiveBrowserWiring } from "../live-browser/index.js";
 import { createBotsScheduleRemoval } from "../removal/index.js";
 import { OwnerApprovalService, createBotsOwnerApprovalsRpc } from "../owner-approvals/index.js";
+import { createSpaceGrantHold } from "../bot-sync/space-grant-hold.js";
 import { createBotsRunAuditAsk, createBotsRunAuditRpc } from "../run-audit/index.js";
 import {
   BotsCheckpointsService,
@@ -114,6 +119,7 @@ import { createChordsMemoryBinding } from "../memory-binding/index.js";
 import {
   createFileReflectionLedger,
   createRunReflectionMount,
+  createUpkeepModelPort,
   createBotsRunReflectionRpc,
   type ReflectionMount,
   type ReflectionTurnSignal,
@@ -310,15 +316,17 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   });
   const readMessageAgent = async (agentId: string) =>
     agentManager.getAgent(agentId) ?? (await agentStorage.get(agentId));
-  const botsPageMembership = async (agentId: string) => {
+  const botsPageBindingsFor = async (agentId: string) => {
     const result = await botsPagesHost.service.execute(
       { ownerId: "owner", actor: "owner", authorize: async () => true },
       { action: "list_bindings" },
     );
-    return (
-      result.type === "bindings" && result.bindings.some((binding) => binding.agentId === agentId)
-    );
+    return result.type === "bindings"
+      ? result.bindings.filter((binding) => binding.agentId === agentId)
+      : [];
   };
+  const botsPageMembership = async (agentId: string) =>
+    (await botsPageBindingsFor(agentId)).length > 0;
   const botsAgentScope = async (agentId: string) => {
     const agent = await readMessageAgent(agentId);
     if (!agent) return null;
@@ -524,6 +532,16 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
     isBotAgent: async (ownerId, agentId): Promise<boolean> =>
       (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
+    recordedDotIds: async (_ownerId, agentId) => {
+      const saved = await botsBotsService.execute(
+        { actor: "owner", current: () => true },
+        { action: "get" },
+      );
+      const links = saved.type === "document" ? saved.document.chats : [];
+      return [...(await botsPageBindingsFor(agentId)), ...links]
+        .filter((row) => row.agentId === agentId)
+        .map((row) => row.dotId);
+    },
     activeOperations: async (ownerId) => {
       const rows: BotsRuntimeActiveOperation[] = [];
       for (const agent of agentManager.listAgents()) {
@@ -607,6 +625,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     skills: orchestrationSkills,
+    skillGrants: new FileBotsSkillGrantsPersistence(
+      path.join(config.paseoHome, "bot", "skill-grants"),
+    ),
     readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);
@@ -664,6 +685,18 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       authorizeAgent: botsPagesHost.authorizeAgent,
     }),
     learning: botsLearning,
+    grantedSkills: async (agentId) => {
+      const authorize = () => botsPagesHost.authorizeAgent(agentId);
+      return botsKnowledgeHost.service.readGrantedSkills(
+        {
+          ownerId: "owner",
+          actor: "owner",
+          authorize,
+          authorizeAgent: botsPagesHost.authorizeAgent,
+        },
+        agentId,
+      );
+    },
     appendContext: (prompt, context) =>
       typeof prompt === "string"
         ? `${prompt}\n\n${context}`
@@ -899,7 +932,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   );
   // Bots background-wake admission: a globally paused runtime or a provider out of usage defers
   // the wake without spending its due cursor or run budget. The observer learns how the run ended.
-  const botsUsageHold = new BotsUsageHold({
+  const botsUsageHold: BotsUsageHold = new BotsUsageHold({
     now: () => Date.now(),
     classify: classifyProviderAccountFailure,
     isBotAgent: (agentId) => botsRuntime.isBotAgent(agentId),
@@ -910,6 +943,32 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         provider: agent.provider,
         model: agent.runtimeInfo?.model ?? agent.config.model ?? null,
       };
+    },
+    // The failure's own time, else the account's live usage window or usage report.
+    resetsAt: async (_provider, _observedAt, { agentId, messages }) => {
+      for (const message of messages) {
+        const reset = await agentManager.resolveUsageReset(agentId, message);
+        if (reset !== null) return reset;
+      }
+      return null;
+    },
+    store: new FileBotsUsageHoldStore(config.paseoHome),
+    // Shown on the Bot's chat as background work; Stop lets the next wake try again now.
+    publish: (agentId, hold) => {
+      const key = { agentId, namespace: "usage-hold" as const, id: "provider" };
+      if (!hold) {
+        agentManager.removeDaemonBackgroundWork(key);
+        return;
+      }
+      agentManager.setDaemonBackgroundWork({
+        ...key,
+        kind: BOTS_USAGE_HOLD_KIND,
+        description: usageHoldDescription(hold, Date.now()),
+        startedAt: new Date().toISOString(),
+        countsAsRunning: false,
+        nextRunAt: new Date(hold.resumesAt).toISOString(),
+        stop: async () => botsUsageHold.release(agentId),
+      });
     },
     diagnostic: (code) => logger.info({ code }, "Bots provider usage held"),
   });
@@ -1620,6 +1679,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           if (result.disposition !== "turn_started")
             throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
+        // The Bot's own `lyre.upkeep.model`, for this one turn; its chosen model is put back after.
+        useUpkeepModel: createUpkeepModelPort({
+          getAgent: (agentId) => agentManager.getAgent(agentId),
+          listModels: (provider) => providerSnapshotManager.listModels({ provider, wait: false }),
+          setModel: (agentId, model) => agentManager.setAgentModel(agentId, model),
+        }),
         ledger: createFileReflectionLedger({
           directory: path.join(config.paseoHome, "bot", "run-reflection"),
           diagnostic: (code) => logger.warn({ code }, "Chords run reflection ledger"),
@@ -1755,7 +1820,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     (reply) => void botsReplyHandoff.onReply(reply),
   );
   const botsCapabilities: BotsSessionServices = {
-    bots: botsBotsService,
+    // Clients cannot widen a Bot's Spaces by saving; that is an Owner approval.
+    bots: createSpaceGrantHold(botsBotsService, {
+      approvals: chordsOwnerApprovals,
+      diagnose: (detail) => logger.warn(detail, "Bot Space request could not be raised"),
+    }),
     botLook: botsBotLookService,
     botRunSchedules: botsRunSchedules,
     roomTranscript: botsRoomTranscript,

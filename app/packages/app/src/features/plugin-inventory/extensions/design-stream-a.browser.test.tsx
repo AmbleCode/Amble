@@ -8,6 +8,8 @@ import { forgetSessions } from "../../../../../../extensions/amble-design/client
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream A (catalogue) cases: the create dialog with the full template catalogue.
 
 const fixture = vi.hoisted(() => ({
@@ -202,6 +204,7 @@ async function mount(options: {
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />

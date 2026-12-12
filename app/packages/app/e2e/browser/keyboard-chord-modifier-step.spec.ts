@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -14,7 +15,7 @@ async function rebindCommandCenter(page: Page, combo: string): Promise<void> {
     [OVERRIDE_STORAGE_KEY, COMMAND_CENTER_BINDING, combo] as const,
   );
   await gotoAppShell(page);
-  await expect(page.getByTestId("sidebar-search")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible({ timeout: 30_000 });
 }
 
 async function expectCommandCenterOpen(page: Page): Promise<void> {

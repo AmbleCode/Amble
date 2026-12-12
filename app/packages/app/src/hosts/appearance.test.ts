@@ -247,3 +247,26 @@ describe("selectHostBadges", () => {
     expect(badges.get("beta")?.icon).toBe("workstation");
   });
 });
+
+describe("selectHostBadges with one computer in view", () => {
+  const computer = (serverId: string, badgeDisplay: "name" | "icon" | "hidden" | null) => ({
+    serverId,
+    label: serverId,
+    appearance: { color: "none" as const, badgeDisplay },
+  });
+  const shown = (hosts: ReturnType<typeof computer>[]) => [
+    ...selectHostBadges({
+      hosts,
+      localServerId: "local",
+      enabled: true,
+      chosenOnly: true,
+    }).keys(),
+  ];
+
+  it("shows only a badge the person chose", () => {
+    expect(shown([computer("local", null), computer("remote", null)])).toEqual([]);
+    expect(shown([computer("local", "name")])).toEqual(["local"]);
+    expect(shown([computer("local", "icon")])).toEqual(["local"]);
+    expect(shown([computer("local", "hidden")])).toEqual([]);
+  });
+});

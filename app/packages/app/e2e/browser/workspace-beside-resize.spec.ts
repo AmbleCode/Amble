@@ -10,7 +10,12 @@ async function bounds(locator: Locator) {
 }
 
 async function expectHeaderFits(pane: Locator) {
-  const header = pane.getByTestId("screen-header-drag-row");
+  // A narrow pane uses the compact header, which has its own row.
+  const header = pane
+    .getByTestId("screen-header-drag-row")
+    .or(pane.getByTestId("compact-header-row"))
+    .filter({ visible: true })
+    .first();
   const row = await bounds(header);
   const buttons = await header.getByRole("button").filter({ visible: true }).all();
   let rightEdge = row.x;
@@ -21,6 +26,15 @@ async function expectHeaderFits(pane: Locator) {
     rightEdge = Math.max(rightEdge, box.x + box.width);
   }
   expect(row.x + row.width - rightEdge).toBeLessThanOrEqual(24);
+}
+
+async function expectInsideHeading(button: Locator, heading: Locator) {
+  const box = await bounds(button);
+  const row = await bounds(heading);
+  expect(box.x).toBeGreaterThanOrEqual(row.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width);
+  expect(box.y).toBeGreaterThanOrEqual(row.y);
+  expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height);
 }
 
 test("beside workspaces resize, retain drafts and keep their header actions reachable", async ({
@@ -49,18 +63,16 @@ test("beside workspaces resize, retain drafts and keep their header actions reac
   const secondHeading = page.getByTestId(
     `workspace-pair-heading-${serverId}:${secondary.workspaceId}`,
   );
-  await firstHeading.getByRole("button").click();
-  await expect(firstHeading.getByRole("button")).toHaveAttribute("aria-pressed", "true");
-  await secondHeading.getByRole("button").focus();
+  await firstHeading.getByRole("button").first().click();
+  await expect(firstHeading.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  await secondHeading.getByRole("button").first().focus();
   await page.keyboard.press("Enter");
-  await expect(secondHeading.getByRole("button")).toHaveAttribute("aria-pressed", "true");
-  const closeBeside = second.getByRole("button", { name: "Close workspace beside" });
+  await expect(secondHeading.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  const closeBeside = secondHeading.getByRole("button", { name: "Close workspace beside" });
   await expect(first.getByTestId("workspace-close-beside")).toHaveCount(0);
-  await expect(
-    second.getByTestId("screen-header-drag-row").getByTestId("workspace-close-beside"),
-  ).toBeVisible();
-  // The Windows caption controls occupy the first 36px; beside actions live below them.
-  expect((await bounds(closeBeside)).y).toBeGreaterThanOrEqual(36);
+  await expect(closeBeside).toBeVisible();
+  await expect(closeBeside).toHaveAttribute("data-testid", "workspace-close-beside");
+  await expectInsideHeading(closeBeside, secondHeading);
   const divider = page.getByRole("separator", { name: "Resize workspaces" });
   await expect(divider).toBeVisible();
   await expect
@@ -77,10 +89,13 @@ test("beside workspaces resize, retain drafts and keep their header actions reac
   await expect(secondDraft).toHaveValue("Keep my beside draft too");
   await expect(first.getByTestId("workspace-header-menu-trigger")).toBeInViewport({ ratio: 1 });
   await expect(second.getByTestId("workspace-header-menu-trigger")).toBeInViewport({ ratio: 1 });
+  // A narrowed beside pane must keep its close action.
+  await expect(closeBeside).toBeInViewport({ ratio: 1 });
   await expectHeaderFits(first);
   await expectHeaderFits(second);
   await first.getByTestId("workspace-header-menu-trigger").click();
-  await expect(page.getByTestId("changes-menu-pull")).toBeVisible();
+  // The header menu still opens from a resized pane.
+  await expect(page.getByTestId("workspace-header-menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.screenshot({ path: testInfo.outputPath("beside-resized-dark.png") });
 
@@ -90,8 +105,9 @@ test("beside workspaces resize, retain drafts and keep their header actions reac
   await page.keyboard.press("End");
   await expect.poll(async () => (await bounds(second)).width).toBeCloseTo(340, 0);
   await expect(second.getByTestId("workspace-header-menu-trigger")).toBeInViewport({ ratio: 1 });
+  await expect(closeBeside).toBeInViewport({ ratio: 1 });
   await expectHeaderFits(second);
-  const titleBounds = await bounds(secondHeading.getByRole("button"));
+  const titleBounds = await bounds(secondHeading.getByRole("button").first());
   const dragBounds = await bounds(secondHeading.getByTestId("workspace-pair-drag-space"));
   expect(dragBounds.width).toBeGreaterThanOrEqual(48);
   expect(titleBounds.x + titleBounds.width).toBeLessThanOrEqual(dragBounds.x);
@@ -114,6 +130,7 @@ test("beside workspaces resize, retain drafts and keep their header actions reac
   await closeBeside.focus();
   await page.keyboard.press("Enter");
   await expect(second).toBeHidden();
+  await expect(page.getByTestId("workspace-close-beside")).toHaveCount(0);
   await openWorkspaceContextMenu(page, secondary.workspaceId);
   await page.getByText("Open beside on left", { exact: true }).click();
   await expect(divider).toHaveAttribute("aria-valuenow", "45");
@@ -121,7 +138,7 @@ test("beside workspaces resize, retain drafts and keep their header actions reac
   await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
   await expect(secondDraft).toHaveValue("Keep my beside draft too");
   await expectHeaderFits(second);
-  expect((await bounds(closeBeside)).y).toBeGreaterThanOrEqual(36);
+  await expectInsideHeading(closeBeside, secondHeading);
   await page.screenshot({ path: testInfo.outputPath("beside-on-left.png") });
   await page.reload();
   await expect(divider).toHaveAttribute("aria-valuenow", "45", { timeout: 30_000 });
@@ -137,5 +154,69 @@ test("beside workspaces resize, retain drafts and keep their header actions reac
   await page.screenshot({ path: testInfo.outputPath("beside-close-focus-mode.png") });
   await closeBeside.click();
   await expect(second).toBeHidden();
+  await expect(page.getByTestId("workspace-close-beside")).toHaveCount(0);
   await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
+});
+
+test("dragging a sidebar workspace onto the deck edge opens it beside", async ({
+  page,
+  withWorkspace,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const primary = await withWorkspace({ prefix: "beside-drag-primary-" });
+  const secondary = await withWorkspace({ prefix: "beside-drag-secondary-" });
+  await primary.navigateTo();
+  const serverId = getServerId();
+  const first = page.getByTestId(`workspace-deck-entry-${serverId}:${primary.workspaceId}`);
+  const row = page.getByTestId(`sidebar-workspace-row-${serverId}:${secondary.workspaceId}`);
+  await expect(first).toBeVisible();
+
+  // The row body is a native HTML5 drag source; the deck accepts it on its outer 28%.
+  const deck = await bounds(first);
+  await row.dragTo(first, {
+    targetPosition: { x: deck.width - 20, y: deck.height / 2 },
+  });
+
+  await expect(
+    page.getByTestId(`workspace-pair-heading-${serverId}:${secondary.workspaceId}`),
+  ).toBeVisible();
+  await expect(
+    page.getByTestId(`workspace-pair-heading-${serverId}:${primary.workspaceId}`),
+  ).toBeVisible();
+  const second = page.getByTestId(`workspace-deck-entry-${serverId}:${secondary.workspaceId}`);
+  expect((await bounds(second)).x).toBeGreaterThan((await bounds(first)).x);
+});
+
+test("a wide browser that cannot hover keeps whole-row reorder and opens beside from the menu", async ({
+  page,
+  withWorkspace,
+}) => {
+  test.setTimeout(120_000);
+  // A tablet browser: wide web layout, no hovering pointer.
+  await page.addInitScript(() => {
+    const native = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => {
+      const list = native(query);
+      if (query === "(hover: hover) and (pointer: fine)") {
+        Object.defineProperty(list, "matches", { get: () => false });
+      }
+      return list;
+    };
+  });
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const primary = await withWorkspace({ prefix: "beside-touch-primary-" });
+  const secondary = await withWorkspace({ prefix: "beside-touch-secondary-" });
+  await primary.navigateTo();
+  const serverId = getServerId();
+  const row = page.getByTestId(`sidebar-workspace-row-${serverId}:${secondary.workspaceId}`);
+  await expect(row).toBeVisible();
+  await expect(page.getByTestId("sidebar-workspace-reorder-handle")).toHaveCount(0);
+  await expect(row.locator('xpath=ancestor-or-self::*[@draggable="true"]')).toHaveCount(0);
+
+  await row.click({ button: "right" });
+  await page.getByText("Open beside on right", { exact: true }).click();
+  await expect(
+    page.getByTestId(`workspace-pair-heading-${serverId}:${secondary.workspaceId}`),
+  ).toBeVisible();
 });

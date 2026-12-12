@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -5,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { gotoAppShell } from "./app";
 import { openAgentRoute } from "./mock-agent";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 import { seedWorkspace } from "./seed-client";
 
@@ -39,6 +41,7 @@ export async function withComposerControlsExample(
     await client.patchDaemonConfig({ pluginsEnabled: true });
     await client.installDirectoryPlugin(example.directory);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, [PLUGIN_ID]);
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
     await run({
       narrowTheWindow: () =>
@@ -217,6 +220,7 @@ async function withToolbarPlugin(
     await client.patchDaemonConfig({ pluginsEnabled: true });
     await client.installDirectoryPlugin(directory);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, [ONE_TOGGLE_PLUGIN_ID]);
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
     await expect(toolbar(page)).toBeVisible({ timeout: 30_000 });
     await run({

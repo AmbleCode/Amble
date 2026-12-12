@@ -49,7 +49,17 @@ const fileCheckpoint =
   vi.fn<
     (input: Omit<FileCheckpointRequest, "type" | "requestId">) => Promise<FileCheckpointResult>
   >();
-const client = { fileCheckpoint };
+const readFile = async () => ({
+  bytes: new TextEncoder().encode("current"),
+  mime: "text/plain",
+  size: 7,
+  encoding: "utf-8" as const,
+  kind: "text" as const,
+  path: "main.ts",
+  modifiedAt: "now",
+  revision: "current",
+});
+const client = { fileCheckpoint, readFile };
 const refresh = vi.fn();
 beforeEach(async () => {
   vi.useFakeTimers();
@@ -89,7 +99,7 @@ beforeEach(async () => {
         client={client}
         cwd="/project"
         path="main.ts"
-        model={model}
+        buffer={model}
         refresh={refresh}
       />,
     ),

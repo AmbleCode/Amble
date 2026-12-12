@@ -16,7 +16,7 @@ test("shows automatic provider updates in the computer Overview", async ({ page 
   await gotoAppShell(page);
   await openSettings(page);
   await openSettingsHost(page, getServerId());
-  await expectSettingsHeader(page, "Overview");
+  await expectSettingsHeader(page, "Daemon");
   const toggle = page.getByRole("switch", { name: "Automatically update provider CLIs" });
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeEnabled();
@@ -24,8 +24,11 @@ test("shows automatic provider updates in the computer Overview", async ({ page 
   const options = page.getByTestId("host-options-settings");
   await expect(options.getByTestId("locked-host-settings")).toBeVisible();
   await expect(options.getByTestId("web-access-settings")).toBeVisible();
+  // Provider updates sit with the other start-up and lifecycle settings, above the access options.
   await expect(
-    options.getByRole("switch", { name: "Automatically update provider CLIs" }),
+    page
+      .getByTestId("host-lifecycle-settings")
+      .getByRole("switch", { name: "Automatically update provider CLIs" }),
   ).toBeVisible();
   await toggle.scrollIntoViewIfNeeded();
   await page.screenshot({
@@ -40,11 +43,6 @@ test("shows automatic provider updates in the computer Overview", async ({ page 
   await toggle.scrollIntoViewIfNeeded();
   await page.screenshot({
     path: path.resolve("output/provider-auto-updates/overview-compact.png"),
-    animations: "disabled",
-  });
-  await page.getByTestId("network-advanced-details").scrollIntoViewIfNeeded();
-  await page.screenshot({
-    path: path.resolve("output/provider-auto-updates/overview-network-compact.png"),
     animations: "disabled",
   });
 });

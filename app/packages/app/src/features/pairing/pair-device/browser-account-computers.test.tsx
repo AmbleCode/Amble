@@ -125,6 +125,7 @@ test("lists account computers and enrolls only after selection", async () => {
         relayUseTls: offer.relayUseTls,
       },
       accessToken: "account-token",
+      hostname: "Office PC",
     }),
   );
   expect(saved).toHaveBeenCalledWith(expect.objectContaining({ serverId: "host-one" }));

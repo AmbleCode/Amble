@@ -50,6 +50,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private var voice: VoiceRun?
   private var foreground = false
   private var voiceStartedAt: Date?
+  /// The system microphone prompt is on screen, which makes the app inactive.
+  private var askingMicrophone = false
   private var problemBatches: Set<String> = []
   private var awaitedQueue: Set<String> = []
   private var startingCall = false
@@ -127,8 +129,9 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   }
 
   /// The app tells the client where it is. Wrist down leaves the app frontmost, so a call and a
-  /// recording made during it carry on; outside a call a recording stops. Leaving the screen
-  /// stops any recording, and ends the call and speech unless Run in background is on.
+  /// recording made during it carry on; outside a call the recording stops and is turned into
+  /// text for review. Nothing is sent from here. Leaving the screen ends the call and speech
+  /// unless Run in background is on.
   func sceneChanged(_ state: WatchSceneState) {
     foreground = state == .active
     onScreen = state != .background
@@ -136,7 +139,12 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       flushProblems()
       return
     }
-    if state == .background || call == nil { cancelVoice() }
+    switch watchVoiceSceneAction(voiceState, background: state == .background,
+                                 inCall: call != nil, askingMicrophone: askingMicrophone) {
+    case .keep: break
+    case .finish: finishVoice()
+    case .cancel: cancelVoice()
+    }
     guard state == .background else { return }
     if !backgroundEnabled {
       stopTalking()
@@ -186,7 +194,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private func handleAudio(_ event: WatchAudioEvent) {
     switch watchAudioRecovery(for: event) {
     case .stopAndPrompt(let text):
-      if voice != nil { abortVoice(code: "AUDIO_INTERRUPTED") } else { speaker.stop() }
+      // A finished recording waiting for its text no longer uses the microphone.
+      if voice != nil && voiceState != .sending { abortVoice(code: "AUDIO_INTERRUPTED") } else { speaker.stop() }
       audioNotice = text
       problem("failure", code: "AUDIO_INTERRUPTED")
     case .stop:
@@ -401,11 +410,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
-  /// Reading works from the last snapshot. Acting needs a fresh one and Amble in front on the
-  /// iPhone.
+  /// Reading works from the last snapshot. Acting needs a fresh one from a reachable iPhone.
   var canAct: Bool {
     guard reachable, let snapshot else { return false }
-    return snapshot.isFresh() && snapshot.phoneActive != false
+    return snapshot.isFresh() && snapshot.allowsActions
   }
 
   func send(to agent: WatchAgent, queueIfBusy: Bool = false) {
@@ -470,6 +478,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
             self.feedback[conversation] = watchRecovery(code)
           }
           self.problem("send", code: "DENIED")
+          // A reconnect on the iPhone renews targets; fetch them so the next tap can go.
+          if code == "WATCH_TARGET_UNAVAILABLE" { self.refresh() }
         } else { self.feedback[conversation] = watchRecovery("WATCH_DELIVERY_UNKNOWN") }
       }
       self.persistDrafts()
@@ -646,8 +656,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     voiceStartedAt = nil
     voiceState = .starting
     voiceConversation = agent.conversationId
+    askingMicrophone = true
     AVAudioApplication.requestRecordPermission { [weak self] granted in
       DispatchQueue.main.async {
+        self?.askingMicrophone = false
         guard let self, self.voiceState == .starting else { return }
         guard granted else {
           self.failVoice("Allow the microphone in Watch settings to dictate.", code: "MIC_DENIED")
@@ -666,6 +678,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       guard let reply, reply.ok else {
         let code = reply?.code ?? "WATCH_VOICE_UNAVAILABLE"
         self.failVoice(watchRecovery(code), code: code, notify: false)
+        if code == "WATCH_TARGET_UNAVAILABLE" { self.refresh() }
         return
       }
       do {
@@ -702,7 +715,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
-  /// Cancel and discard. Safe to call at any time, including when the app leaves the foreground.
+  /// Cancel and discard. Safe to call at any time.
   func cancelVoice() {
     guard voice != nil || voiceState.isBusy else { return }
     failVoice(nil)
@@ -820,6 +833,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
           self.approvalMessages[approval.id] = nil
           self.approvalFeedback[approval.id] = watchRecovery(code)
           self.problem("approval", code: "REFUSED")
+          if code == "WATCH_APPROVAL_UNAVAILABLE" { self.refresh() }
         } else {
           self.lockedApprovals.insert(approval.id)
           self.approvalFeedback[approval.id] = "Not confirmed. Check this request on your iPhone."
@@ -831,7 +845,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   private func request(_ value: [String: Any], completion: @escaping (WatchReply?) -> Void) {
     guard session.activationState == .activated, session.isReachable,
-          let data = try? JSONSerialization.data(withJSONObject: value),
+          // Escaped slashes can double a quiet audio chunk past the iPhone's message limit.
+          let data = try? JSONSerialization.data(withJSONObject: value, options: [.withoutEscapingSlashes]),
           let json = String(data: data, encoding: .utf8) else {
       completion(WatchReply(ok: false, snapshot: nil, messageId: nil, code: "WATCH_PHONE_UNAVAILABLE"))
       return

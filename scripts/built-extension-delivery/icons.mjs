@@ -1,4 +1,4 @@
-// Local package artwork derived from the existing Lucide icon system.
+// Original Amble artwork, rasterized from hand-authored SVG sources.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,43 +7,34 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const require = createRequire(path.join(root, 'app/package.json'));
-const React = require('react');
-const { renderToStaticMarkup } = require('react-dom/server');
-const lucide = require('lucide-react');
 const sharp = require('sharp');
 const products = JSON.parse(
   readFileSync(new URL('./inventory.json', import.meta.url), 'utf8'),
-).products;
-const icons = {
-  'amble-teams': 'UsersRound',
-  'terminal-appearance': 'SquareTerminal',
-  'github-panel': 'GitPullRequest',
-  'research-marimo': 'NotebookPen',
-  'video-editor': 'Clapperboard',
-};
-assert.deepEqual(Object.keys(icons).sort(), products.map((p) => p.id).sort());
+).products.filter((p) => p.id !== 'vscodium-ide');
+const icons = [
+  'amble-design',
+  'video-editor',
+  'amble-teams',
+  'terminal-appearance',
+  'github-panel',
+  'amble-notebooks',
+  'craft-anything',
+  'amble-organization',
+  'research-marimo',
+];
+assert.deepEqual(icons.slice().sort(), products.map((p) => p.id).sort());
 const assets = path.join(root, 'app/packages/app/src/features/plugin-inventory/extensions/assets');
-const license = readFileSync(
-  path.join(path.dirname(require.resolve('lucide-react/package.json')), 'LICENSE'),
+const sourceDir = path.join(root, 'scripts/built-extension-delivery/icons');
+const license = Buffer.from(
+  'Original Amble artwork. Copyright 2026 Amble Contributors. Licensed under Apache-2.0.\n',
 );
 writeFileSync(path.join(assets, 'ICONS-LICENSE.txt'), license);
 for (const product of products) {
-  const svg = renderToStaticMarkup(
-    React.createElement(lucide[icons[product.id]], {
-      xmlns: 'http://www.w3.org/2000/svg',
-      width: 128,
-      height: 128,
-      color: '#e7f1ec',
-      strokeWidth: 1.75,
-    }),
-  );
-  // Fixed padding and a quiet opaque backing keep the mark legible in both themes.
-  const glyph = await sharp(Buffer.from(svg)).resize(80, 80).png().toBuffer();
-  const png = await sharp({
-    create: { width: 128, height: 128, channels: 4, background: '#203a31' },
-  })
-    .composite([{ input: glyph, left: 24, top: 24 }])
-    .png()
+  assert(icons.includes(product.id), `Missing original SVG for ${product.id}`);
+  const svg = readFileSync(path.join(sourceDir, `${product.id}.svg`));
+  const png = await sharp(svg, { density: 96 })
+    .resize(128, 128, { fit: 'fill' })
+    .png({ compressionLevel: 9, adaptiveFiltering: false, palette: false, effort: 10 })
     .toBuffer();
   writeFileSync(path.join(assets, `${product.id}.png`), png);
   const packageAssets = path.join(root, product.directory, 'assets');
@@ -51,4 +42,4 @@ for (const product of products) {
   writeFileSync(path.join(packageAssets, 'icon.png'), png);
   writeFileSync(path.join(packageAssets, 'ICONS-LICENSE.txt'), license);
 }
-console.log(`Prepared ${products.length} local catalog and package icons.`);
+console.log(`Prepared ${products.length} original catalog and package icons.`);

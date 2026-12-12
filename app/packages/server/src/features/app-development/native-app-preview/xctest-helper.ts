@@ -24,7 +24,7 @@ export interface XCTestPreparedBuild {
 export interface XCTestHelperOptions {
   environment: NodeJS.ProcessEnv;
   ipcRoot: string;
-  prepare(signal: AbortSignal): Promise<XCTestPreparedBuild>;
+  prepare(signal: AbortSignal, family?: "ios" | "watchos"): Promise<XCTestPreparedBuild>;
   platform?: NodeJS.Platform;
   run?: typeof runNativeCommand;
   spawn?: typeof spawnOwnedPipedProcess;
@@ -177,7 +177,7 @@ export function createXCTestInputBridgeFactory(
     let ipcDirectory: string | undefined;
     let temporary: string | undefined;
     try {
-      const build = await options.prepare(input.signal);
+      const build = await options.prepare(input.signal, input.platform);
       await verifyAuthorizedTarget(input);
       const { root, testRunPath } = await resolvePreparedBuild(build);
       await mkdir(path.resolve(options.ipcRoot), { recursive: true });
@@ -216,7 +216,7 @@ export function createXCTestInputBridgeFactory(
           "-xctestrun",
           temporary,
           "-destination",
-          `platform=iOS Simulator,id=${input.simulatorId}`,
+          `platform=${input.platform === "watchos" ? "watchOS" : "iOS"} Simulator,id=${input.simulatorId}`,
           "-parallel-testing-enabled",
           "NO",
         ],
@@ -353,7 +353,8 @@ export function createXCTestInputBridgeFactory(
           signal: AbortSignal.any([input.session.signal, input.signal, resource.signal]),
         },
         filesystem,
-        viewport: input.viewport,
+        viewport: input.orientedViewport ?? input.viewport,
+        currentViewport: input.currentViewport,
         verifyTarget: input.verifyTarget,
         nextSequence: () => ++resource.sequence,
       });

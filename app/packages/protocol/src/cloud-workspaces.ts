@@ -225,6 +225,25 @@ export const CloudWorkspaceUsageSchema = z
     asOf: Instant,
   })
   .strict();
+const Amount = z.number().finite().nonnegative();
+/**
+ * The account's own paid-term meter over the control service's trailing allowance window. The
+ * window rolls with time, so there is no reset instant. Unknown keys are dropped, not refused,
+ * so a newer control service stays readable. `allowance` is absent when none is configured.
+ * COMPAT(cloudUsageMeter): added 2026-12-08; a client treats a refused read as unavailable.
+ */
+export const CloudWorkspaceMeterSchema = z.object({
+  periodStart: Instant,
+  periodEnd: Instant,
+  runningSeconds: Amount,
+  /** At least one interval had no confirmed end (including a computer running now). */
+  includesConservativeIntervals: z.boolean(),
+  retainedDisks: Amount,
+  retainedStorageGiB: Amount,
+  allowance: z.object({ runningSecondsPerMonth: Amount, storageGiB: Amount }).optional(),
+});
+export type CloudWorkspaceMeter = z.infer<typeof CloudWorkspaceMeterSchema>;
+
 export const CloudWorkspaceListSchema = z
   .object({
     computers: z.array(CloudComputerSchema).max(1000),
@@ -497,6 +516,7 @@ export const CloudExportStatusSchema = z.object({
 export const CloudWorkspaceBridgeRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("catalog") }).strict(),
   z.object({ action: z.literal("list") }).strict(),
+  z.object({ action: z.literal("meter") }).strict(),
   // COMPAT(cloud-sync-grant-probe): added in v0.2.0; retain until 2027-05-14
   // and the control floor supports durable grants. Previous controls receive only
   // this GET, never an unsupported automaticSync binding mutation.
@@ -590,6 +610,8 @@ export function cloudWorkspaceRequestRoute(request: CloudWorkspaceBridgeRequest)
       return { method: "GET", path: "/v1/cloud-workspaces/catalog" };
     case "list":
       return { method: "GET", path: "/v1/cloud-workspaces" };
+    case "meter":
+      return { method: "GET", path: "/v1/cloud-workspaces/meter" };
     case "checkpoint-grants":
       return { method: "GET", path: "/v1/cloud-workspaces/checkpoint-grants" };
     case "environments":
@@ -687,6 +709,8 @@ export function cloudWorkspaceResponseSchema(request: CloudWorkspaceBridgeReques
       return CloudEnvironmentSchema;
     case "list":
       return CloudWorkspaceListSchema;
+    case "meter":
+      return CloudWorkspaceMeterSchema;
     case "get":
       return CloudComputerSchema;
     case "snapshots":

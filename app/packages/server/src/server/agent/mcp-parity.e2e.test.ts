@@ -605,6 +605,7 @@ describe("Suite A: Core Fixes", () => {
               text: expect.stringContaining(`${childId} (Follow-up child) ${outcome}.`),
               icon: "bot",
             },
+            metadata: { senderAgentId: childId, senderServerId: expect.any(String) },
           },
         ]);
         expect(daemonHandle.daemon.agentManager.getAgent(childId)?.lifecycle).toBe(status);
@@ -702,7 +703,7 @@ describe("Suite A: Core Fixes", () => {
     try {
       agentId = await createTopLevelAgent({ settings: { features: { test_feature: true } } });
       const internalSnapshot = daemonHandle.daemon.agentManager.getAgent(agentId);
-      expect(internalSnapshot?.config.featureValues).toEqual({ test_feature: true });
+      expect(internalSnapshot?.config.providerOptions).toEqual({ test_feature: true });
 
       const status = await callToolStructured(topLevelClient, "get_agent_status", { agentId });
       const snapshot = z.record(z.string(), z.unknown()).parse(status.snapshot);
@@ -720,7 +721,7 @@ describe("Suite A: Core Fixes", () => {
         settings: { features: { test_feature: true } },
       });
       const internalSnapshot = daemonHandle.daemon.agentManager.getAgent(agentId);
-      expect(internalSnapshot?.config.featureValues).toEqual({ test_feature: true });
+      expect(internalSnapshot?.config.providerOptions).toEqual({ test_feature: true });
 
       const status = await callToolStructured(topLevelClient, "get_agent_status", { agentId });
       const snapshot = z.record(z.string(), z.unknown()).parse(status.snapshot);
@@ -740,7 +741,7 @@ describe("Suite A: Core Fixes", () => {
       });
       expect(updated.success).toBe(true);
       const internalSnapshot = daemonHandle.daemon.agentManager.getAgent(agentId);
-      expect(internalSnapshot?.config.featureValues).toEqual({ test_feature: true });
+      expect(internalSnapshot?.config.providerOptions).toEqual({ test_feature: true });
 
       const status = await callToolStructured(topLevelClient, "get_agent_status", { agentId });
       const snapshot = z.record(z.string(), z.unknown()).parse(status.snapshot);
@@ -1181,20 +1182,22 @@ describe("Suite E: Workspace Tools", () => {
       const file = path.join(cwd, "untracked.txt");
       await writeFile(file, "keep this file");
 
-      const result = await callToolStructured(topLevelClient, "archive_workspace", {
-        workspaceId: str(created.workspaceId),
-        ...(force ? { force } : {}),
-      });
-      expect(result.removedDirectory).toBe(force);
-      if (force) {
-        await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
-      } else {
-        expect(result.directoryLeftBehind).toEqual({
-          path: cwd,
-          reason: "The worktree has uncommitted changes.",
-        });
+      const workspaceId = str(created.workspaceId);
+      const args = { workspaceId, ...(force ? { force } : {}) };
+
+      if (!force) {
+        // Amble refuses before any side effect (archive-safety.ts), so the workspace stays too.
+        await expectToolError(topLevelClient, "archive_workspace", args, /1 uncommitted changes/);
         await expect(readFile(file, "utf8")).resolves.toBe("keep this file");
+        const remaining = await callToolStructured(topLevelClient, "list_workspaces", {});
+        expect(recordArr(remaining.workspaces)).toContainEqual(
+          expect.objectContaining({ workspaceId }),
+        );
+        return;
       }
+      const result = await callToolStructured(topLevelClient, "archive_workspace", args);
+      expect(result.removedDirectory).toBe(true);
+      await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     },
   );
 

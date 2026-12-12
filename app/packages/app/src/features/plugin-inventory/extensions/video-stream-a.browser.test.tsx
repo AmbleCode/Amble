@@ -13,6 +13,8 @@ import { fixtureDocument } from "../../../../../../extensions/video-editor/clien
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream A (timeline interaction): real pointer drags and key presses against the mounted
 // panel. The mocked host applies every operation with the real editor reducer, so the
 // timeline re-renders from what the project actually became. Move/trim are asserted both
@@ -126,6 +128,7 @@ async function mount(options: { dark?: boolean; compact?: boolean } = {}) {
             context="workspace"
             workspaceId={`ws-${workspaceCounter}`}
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" } as never}
           />
@@ -522,22 +525,28 @@ test("playback loops the in/out range", async () => {
   const base = fixtureDocument();
   serve({ ...base, range: { in: 1, out: 2 } });
   await mount();
-  await act(async () => {
-    await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await expect.poll(playheadSeconds).toBeGreaterThan(0.9);
+  const seen = [playheadSeconds()];
+  const playhead = allByLabelPrefix("Playhead ")[0]!;
+  const observer = new MutationObserver(() => {
+    const position = playheadSeconds();
+    if (position !== seen.at(-1)) seen.push(position);
   });
-  const seen: number[] = [];
-  for (let sample = 0; sample < 14; sample += 1) {
-    await settle(250);
-    seen.push(playheadSeconds());
+  observer.observe(playhead, { attributes: true, attributeFilter: ["aria-label"] });
+  try {
+    // Follow the actual playhead frames through a wrap instead of sampling by timer.
+    await expect
+      .poll(() => seen.some((value, index) => index > 0 && value < seen[index - 1]! - 0.3), {
+        timeout: 3500,
+      })
+      .toBe(true);
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    expect(Math.max(...seen)).toBeLessThan(2.5);
+    expect(Math.min(...seen)).toBeGreaterThan(0.9);
+  } finally {
+    observer.disconnect();
   }
-  await act(async () => {
-    await page.getByRole("button", { name: "Pause" }).click();
-  });
-  // Without looping the playhead would run on past 2 s; with it, it stays near [1, 2] and wraps.
-  expect(Math.max(...seen)).toBeLessThan(2.5);
-  expect(Math.min(...seen)).toBeGreaterThan(0.9);
-  const wraps = seen.filter((value, index) => index > 0 && value < seen[index - 1]! - 0.3).length;
-  expect(wraps).toBeGreaterThanOrEqual(1);
 });
 
 test("light theme and compact layout keep the toolbar and timeline usable", async () => {

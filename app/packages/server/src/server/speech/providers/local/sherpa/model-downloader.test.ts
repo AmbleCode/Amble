@@ -380,3 +380,24 @@ test("a download that matches its pinned SHA-256 reaches extraction", async () =
   );
   expect(spawnProcess).toHaveBeenCalledTimes(1);
 });
+
+test("a cached archive that does not match its pinned SHA-256 is discarded, not extracted", async () => {
+  const modelsDir = makeTmpDir();
+  const modelId = "whisper-base";
+  pins.set(modelId, "0".repeat(64));
+  const spec = getSherpaOnnxModelSpec(modelId);
+  const archive = path.join(
+    modelsDir,
+    ".downloads",
+    path.basename(new URL(spec.archiveUrl).pathname),
+  );
+  mkdirSync(path.dirname(archive), { recursive: true });
+  writeFileSync(archive, "cached archive fixture");
+  const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected network"));
+  await expect(ensureSherpaOnnxModel({ modelsDir, modelId, logger })).rejects.toThrow(
+    "SPEECH_MODEL_CHECKSUM_MISMATCH",
+  );
+  expect(existsSync(archive)).toBe(false);
+  expect(spawnProcess).not.toHaveBeenCalled();
+  expect(fetchSpy).not.toHaveBeenCalled();
+});

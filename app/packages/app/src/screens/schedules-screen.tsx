@@ -42,7 +42,7 @@ import {
   type ScheduleBucket,
   type ScheduleTargetAgent,
 } from "@/schedules/schedule-derivation";
-import { resolveSchedulesScreenBodyState } from "./schedules-screen-state";
+import { resolveSchedulesScreenBodyState, withoutWaiting } from "./schedules-screen-state";
 import {
   buildProjectNameByCwd,
   buildScheduleProjectTargets,
@@ -54,6 +54,7 @@ import {
   ScheduleCalendar,
   useScheduleDeepLink,
 } from "@/features/events-and-schedules/schedules-ux/index";
+import { useWaitingRows, WaitingSection } from "@/features/queueing/send-later";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { resolveScheduleTitle } from "@/utils/schedule-format";
 
@@ -75,6 +76,8 @@ const VIEW_MODE_OPTIONS: { value: ScheduleViewMode; label: string; testID: strin
 ];
 
 const EMPTY_SCHEDULES: AggregatedSchedule[] = [];
+/** The list is a snapshot; a due run disappears without an action of ours. */
+const REFRESH_MS = 15_000;
 
 export function SchedulesScreen(): ReactElement {
   const isFocused = useIsFocused();
@@ -96,6 +99,13 @@ function SchedulesScreenContent(): ReactElement {
     () => withoutBotsSchedules(loadedSchedules, botsAgentKeys),
     [loadedSchedules, botsAgentKeys],
   );
+  // Every one-time message waiting on a chat, a Bot's included.
+  const waiting = useWaitingRows(loadedSchedules);
+  useEffect(() => {
+    if (loadState.status !== "loaded") return undefined;
+    const timer = setInterval(refetch, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [loadState.status, refetch]);
   const { agents } = useAggregatedAgents({ includeArchived: true });
   const { projects } = useProjects();
   const hosts = useHosts();
@@ -213,12 +223,27 @@ function SchedulesScreenContent(): ReactElement {
 
   const showLoadError = isError && loadState.status !== "loaded";
   const showHostFilter = hosts.length > 1;
+  const hostWaiting = useMemo(
+    () =>
+      waiting.filter(
+        (row) => selectedHost === ALL_HOSTS_OPTION_ID || row.schedule.serverId === selectedHost,
+      ),
+    [waiting, selectedHost],
+  );
+  // The table leaves out what the Waiting section lists. A not-sent message stays under Ended,
+  // where it can be deleted.
+  const waitingKeys = useMemo(
+    () => new Set(waiting.filter((row) => row.kind === "waiting").map((row) => row.key)),
+    [waiting],
+  );
 
   return (
     <View style={styles.container}>
       <MenuHeader borderless compactTitle="Schedules" rightContent={compactCreateAction} />
       <SchedulesScreenBody
         rows={visibleRows}
+        waiting={hostWaiting}
+        waitingKeys={waitingKeys}
         loadState={loadState}
         hostWarnings={hostWarnings}
         showLoadError={showLoadError}
@@ -247,6 +272,8 @@ function SchedulesScreenContent(): ReactElement {
 
 function SchedulesScreenBody({
   rows,
+  waiting,
+  waitingKeys,
   loadState,
   hostWarnings,
   showLoadError,
@@ -262,6 +289,8 @@ function SchedulesScreenBody({
   onEdit,
 }: {
   rows: ScheduleRowView[];
+  waiting: ReturnType<typeof useWaitingRows>;
+  waitingKeys: ReadonlySet<string>;
   loadState: AggregateLoadState<AggregatedSchedule>;
   hostWarnings: ScheduleHostWarning[];
   showLoadError: boolean;
@@ -276,7 +305,10 @@ function SchedulesScreenBody({
   onTemplate: (template: ScheduleTemplate) => void;
   onEdit: (schedule: AggregatedSchedule) => void;
 }): ReactElement {
-  const bodyState = resolveSchedulesScreenBodyState({ loadState, showLoadError });
+  const bodyState = resolveSchedulesScreenBodyState({
+    loadState: withoutWaiting(loadState, waitingKeys),
+    showLoadError,
+  });
   const compact = useIsCompactFormFactor();
   const [viewMode, setViewMode] = useState<ScheduleViewMode>("table");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -290,7 +322,14 @@ function SchedulesScreenBody({
     ),
   );
 
-  let content: ReactElement;
+  const waitingShown = waiting.filter(({ schedule, title, serverName }) =>
+    [title, schedule.prompt, serverName].some((value) => value.toLocaleLowerCase().includes(query)),
+  );
+  const tableRows = searchedRows.filter(
+    ({ schedule }) => !waitingKeys.has(`${schedule.serverId}:${schedule.id}`),
+  );
+
+  let content: ReactElement | null;
   if (bodyState.kind === "loading") {
     content = (
       <View style={styles.centered}>
@@ -317,10 +356,13 @@ function SchedulesScreenBody({
         />
       </View>
     );
+  } else if (statusFilter === "runnable" && waitingShown.length > 0 && tableRows.length === 0) {
+    // The Waiting section is the active list: no "nothing here" under it.
+    content = null;
   } else {
     content = (
       <SchedulesFilteredList
-        rows={searchedRows}
+        rows={viewMode === "calendar" ? searchedRows : tableRows}
         query={query}
         statusFilter={statusFilter}
         viewMode={viewMode}
@@ -398,6 +440,7 @@ function SchedulesScreenBody({
         testID="schedules-list"
       >
         {hostWarnings.length > 0 ? <ScheduleHostWarningsBanner warnings={hostWarnings} /> : null}
+        <WaitingSection rows={waitingShown} onEdit={onEdit} />
         {content}
         {bodyState.kind === "empty" ? (
           <View style={styles.suggestions}>

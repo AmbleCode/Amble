@@ -105,9 +105,9 @@ export function createWorkspaceShareDoor(input: { service: Pick<WorkspaceShareSe
       handle.start();
     }
 
-    async function deliver(from: GuestHandle, text: string): Promise<void> {
+    async function deliver(submit: (text: string) => Promise<void>, text: string): Promise<void> {
       try {
-        await from.prompt(text);
+        await submit(text);
         send({ type: "amble.workspace-share.prompt_accepted" });
       } catch (error) {
         send({ type: "amble.workspace-share.prompt_rejected", code: workspaceShareCode(error) });
@@ -123,11 +123,16 @@ export function createWorkspaceShareDoor(input: { service: Pick<WorkspaceShareSe
           from.rename(frame.name);
           return;
         case "amble.workspace-share.prompt":
+          // A view-only guest has no send action: asking to send is not a message, it is a breach.
+          if (from.mode !== "send") {
+            finish(CODES.DENIED);
+            return;
+          }
           if (++pending > MAX_PENDING_PROMPTS) {
             finish(CODES.RATE_LIMITED);
             return;
           }
-          queue = queue.then(() => deliver(from, frame.text)).finally(() => (pending -= 1));
+          queue = queue.then(() => deliver(from.prompt, frame.text)).finally(() => (pending -= 1));
           return;
         default:
           finish(CODES.DENIED);

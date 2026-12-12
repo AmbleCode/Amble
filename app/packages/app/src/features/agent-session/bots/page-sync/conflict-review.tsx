@@ -32,6 +32,8 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
     gap: theme.spacing[2],
   },
+  footerButton: { maxWidth: "100%" },
+  footerLabel: { flexShrink: 1 },
 }));
 export function BotsPageConflictReview({
   visible,
@@ -114,6 +116,8 @@ export function BotsPageConflictReview({
             size="sm"
             disabled={!visible || !state.local}
             onPress={download}
+            style={styles.footerButton}
+            textStyle={styles.footerLabel}
           >
             {state.preservedDraft
               ? t("Download preserved device draft")
@@ -123,7 +127,12 @@ export function BotsPageConflictReview({
         <Button variant="outline" size="sm" disabled={state.status === "applying"} onPress={close}>
           {t("Cancel")}
         </Button>
-        <Button disabled={!visible || state.status !== "ready"} onPress={apply}>
+        <Button
+          disabled={!visible || state.status !== "ready"}
+          onPress={apply}
+          style={styles.footerButton}
+          textStyle={styles.footerLabel}
+        >
           {t("Load reviewed computer version")}
         </Button>
       </View>

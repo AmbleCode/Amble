@@ -36,7 +36,9 @@ export interface ServiceConnectionsCopy {
   categories: Record<"email" | "calendar" | "files" | "messaging" | "projects", string>;
   status: Record<"connected" | "needsReauth" | "notConnected" | "unavailable" | "waiting", string>;
   actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn", string>;
-  hints: Record<"account" | "needsReauth" | "remoteSignIn", string>;
+  hints: Record<"account" | "needsReauth", string>;
+  /** Shown when this app cannot receive the provider's redirect. */
+  remoteSignIn: Record<"title" | "relay" | "network" | "onComputer", string>;
   unavailableReasons: Record<"oauthNotConfigured" | "hostUnsupported" | "notImplemented", string>;
   /** Host-local OAuth client registration, entered by the person who owns the computer. */
   clientSetup: Record<
@@ -54,7 +56,15 @@ export interface ServiceConnectionsCopy {
   >;
   /** Manual path: a token the person obtained from the provider themselves. */
   tokenSetup: Record<
-    "hint" | "label" | "placeholder" | "save" | "saving" | "invalid" | "storageFailed" | "failed",
+    | "advanced"
+    | "hint"
+    | "label"
+    | "placeholder"
+    | "save"
+    | "saving"
+    | "invalid"
+    | "storageFailed"
+    | "failed",
     string
   >;
   oauth: Record<
@@ -157,7 +167,14 @@ const en: ServiceConnectionsCopy = {
   hints: {
     account: "Signed in as {{account}}",
     needsReauth: "The saved sign-in expired. Reconnect on this computer.",
-    remoteSignIn: "Sign-in must run on this computer.",
+  },
+  remoteSignIn: {
+    title: "Sign in on {{computer}}",
+    relay:
+      "This app is connected to it over relay, so the sign-in can't come back here. Open Amble on that computer and choose Connect.",
+    network:
+      "This app is connected to it over the network, so the sign-in can't come back here. Open Amble on that computer and choose Connect.",
+    onComputer: "This app is on {{computer}} but isn't using its local connection.",
   },
   unavailableReasons: {
     oauthNotConfigured: "OAuth credentials are missing on this computer.",
@@ -177,12 +194,14 @@ const en: ServiceConnectionsCopy = {
     failed: "Couldn't save the OAuth client.",
   },
   tokenSetup: {
+    advanced: "Advanced: use an access token",
     hint: "A pasted access token expires after about an hour. When reads stop working, add a new one. Use Amble sign-in for a connection that lasts.",
     label: "Access token",
     placeholder: "Paste the access token",
     save: "Use token",
     saving: "Saving...",
-    invalid: "That doesn't look like an access token.",
+    invalid:
+      "That isn't an access token. A client ID, application ID, secret or link won't work here.",
     storageFailed: "Couldn't save the token on this computer.",
     failed: "Couldn't save the token.",
   },
@@ -204,7 +223,11 @@ const en: ServiceConnectionsCopy = {
 
 const ar: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "متقدم: استخدام رمز وصول",
+    invalid: "هذا ليس رمز وصول. لن يعمل هنا معرّف العميل أو معرّف التطبيق أو السر أو الرابط.",
+  },
   title: "الاتصالات",
   description:
     "اربط الخدمات التي يستطيع هذا الكمبيوتر استخدامها للبريد والتقويم والملفات والمراسلة والمشاريع.",
@@ -296,7 +319,14 @@ const ar: ServiceConnectionsCopy = {
   hints: {
     account: "مسجّل الدخول باسم {{account}}",
     needsReauth: "انتهت صلاحية تسجيل الدخول المحفوظ. أعد الاتصال على هذا الكمبيوتر.",
-    remoteSignIn: "يجب أن يتم تسجيل الدخول على هذا الكمبيوتر.",
+  },
+  remoteSignIn: {
+    title: "سجّل الدخول على {{computer}}",
+    relay:
+      "هذا التطبيق متصل به عبر المُرحِّل، لذا لا يمكن أن يعود تسجيل الدخول إلى هنا. افتح Amble على ذلك الكمبيوتر واختر اتصال.",
+    network:
+      "هذا التطبيق متصل به عبر الشبكة، لذا لا يمكن أن يعود تسجيل الدخول إلى هنا. افتح Amble على ذلك الكمبيوتر واختر اتصال.",
+    onComputer: "هذا التطبيق موجود على {{computer}} لكنه لا يستخدم اتصاله المحلي.",
   },
   unavailableReasons: {
     oauthNotConfigured: "بيانات اعتماد OAuth مفقودة على هذا الكمبيوتر.",
@@ -321,7 +351,12 @@ const ar: ServiceConnectionsCopy = {
 
 const es: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "Avanzado: usar un token de acceso",
+    invalid:
+      "Eso no es un token de acceso. Un ID de cliente, un ID de aplicación, un secreto o un enlace no sirven aquí.",
+  },
   title: "Conexiones",
   description:
     "Conecta los servicios que este ordenador puede usar para correo, calendario, archivos, mensajería y proyectos.",
@@ -421,7 +456,14 @@ const es: ServiceConnectionsCopy = {
   hints: {
     account: "Sesión iniciada como {{account}}",
     needsReauth: "El inicio de sesión guardado caducó. Vuelve a conectar en este ordenador.",
-    remoteSignIn: "El inicio de sesión debe ejecutarse en este ordenador.",
+  },
+  remoteSignIn: {
+    title: "Inicia sesión en {{computer}}",
+    relay:
+      "Esta app está conectada a ese ordenador mediante el relé, así que el inicio de sesión no puede volver aquí. Abre Amble en ese ordenador y elige Conectar.",
+    network:
+      "Esta app está conectada a ese ordenador a través de la red, así que el inicio de sesión no puede volver aquí. Abre Amble en ese ordenador y elige Conectar.",
+    onComputer: "Esta app está en {{computer}}, pero no usa su conexión local.",
   },
   unavailableReasons: {
     oauthNotConfigured: "Faltan las credenciales OAuth en este ordenador.",
@@ -447,7 +489,12 @@ const es: ServiceConnectionsCopy = {
 
 const fr: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "Avancé : utiliser un jeton d’accès",
+    invalid:
+      "Ce n’est pas un jeton d’accès. Un ID client, un ID d’application, un secret ou un lien ne fonctionnent pas ici.",
+  },
   title: "Connexions",
   description:
     "Connectez les services que cet ordinateur peut utiliser pour l’e-mail, le calendrier, les fichiers, la messagerie et les projets.",
@@ -548,7 +595,14 @@ const fr: ServiceConnectionsCopy = {
   hints: {
     account: "Connecté en tant que {{account}}",
     needsReauth: "La connexion enregistrée a expiré. Reconnectez-vous sur cet ordinateur.",
-    remoteSignIn: "La connexion doit s’exécuter sur cet ordinateur.",
+  },
+  remoteSignIn: {
+    title: "Connectez-vous sur {{computer}}",
+    relay:
+      "Cette application est reliée à cet ordinateur par le relais : la connexion ne peut donc pas revenir ici. Ouvrez Amble sur cet ordinateur et choisissez Connecter.",
+    network:
+      "Cette application est reliée à cet ordinateur par le réseau : la connexion ne peut donc pas revenir ici. Ouvrez Amble sur cet ordinateur et choisissez Connecter.",
+    onComputer: "Cette application est sur {{computer}} mais n’utilise pas sa connexion locale.",
   },
   unavailableReasons: {
     oauthNotConfigured: "Les identifiants OAuth manquent sur cet ordinateur.",
@@ -574,7 +628,12 @@ const fr: ServiceConnectionsCopy = {
 
 const ja: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "詳細設定: アクセストークンを使用",
+    invalid:
+      "これはアクセストークンではありません。クライアント ID、アプリケーション ID、シークレット、リンクは使用できません。",
+  },
   title: "接続",
   description:
     "このコンピューターでメール、カレンダー、ファイル、メッセージ、プロジェクトに使うサービスを接続します。",
@@ -670,7 +729,14 @@ const ja: ServiceConnectionsCopy = {
   hints: {
     account: "{{account}} でサインイン中",
     needsReauth: "保存されたサインインの期限が切れました。このコンピューターで再接続してください。",
-    remoteSignIn: "サインインはこのコンピューターで実行する必要があります。",
+  },
+  remoteSignIn: {
+    title: "{{computer}} でサインインしてください",
+    relay:
+      "このアプリはリレー経由でそのコンピューターに接続しているため、サインインの結果はここに戻れません。そのコンピューターで Amble を開き、「接続」を選択してください。",
+    network:
+      "このアプリはネットワーク経由でそのコンピューターに接続しているため、サインインの結果はここに戻れません。そのコンピューターで Amble を開き、「接続」を選択してください。",
+    onComputer: "このアプリは {{computer}} 上で動作していますが、ローカル接続を使用していません。",
   },
   unavailableReasons: {
     oauthNotConfigured: "このコンピューターに OAuth 認証情報がありません。",
@@ -695,7 +761,12 @@ const ja: ServiceConnectionsCopy = {
 
 const ko: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "고급: 액세스 토큰 사용",
+    invalid:
+      "액세스 토큰이 아닙니다. 클라이언트 ID, 애플리케이션 ID, 시크릿 또는 링크는 여기에서 사용할 수 없습니다.",
+  },
   title: "연결",
   description: "이 컴퓨터에서 이메일, 캘린더, 파일, 메시지, 프로젝트에 사용할 서비스를 연결합니다.",
   signInOnComputer:
@@ -786,7 +857,14 @@ const ko: ServiceConnectionsCopy = {
   hints: {
     account: "{{account}}(으)로 로그인됨",
     needsReauth: "저장된 로그인이 만료되었습니다. 이 컴퓨터에서 다시 연결하세요.",
-    remoteSignIn: "로그인은 이 컴퓨터에서 실행해야 합니다.",
+  },
+  remoteSignIn: {
+    title: "{{computer}}에서 로그인하세요",
+    relay:
+      "이 앱은 릴레이를 통해 해당 컴퓨터에 연결되어 있어 로그인 결과가 여기로 돌아올 수 없습니다. 해당 컴퓨터에서 Amble을 열고 연결을 선택하세요.",
+    network:
+      "이 앱은 네트워크를 통해 해당 컴퓨터에 연결되어 있어 로그인 결과가 여기로 돌아올 수 없습니다. 해당 컴퓨터에서 Amble을 열고 연결을 선택하세요.",
+    onComputer: "이 앱은 {{computer}}에 있지만 로컬 연결을 사용하고 있지 않습니다.",
   },
   unavailableReasons: {
     oauthNotConfigured: "이 컴퓨터에 OAuth 자격 증명이 없습니다.",
@@ -811,7 +889,12 @@ const ko: ServiceConnectionsCopy = {
 
 const ptBR: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "Avançado: usar um token de acesso",
+    invalid:
+      "Isso não é um token de acesso. Um ID de cliente, ID de aplicativo, segredo ou link não funciona aqui.",
+  },
   title: "Conexões",
   description:
     "Conecte os serviços que este computador pode usar para e-mail, calendário, arquivos, mensagens e projetos.",
@@ -911,7 +994,14 @@ const ptBR: ServiceConnectionsCopy = {
   hints: {
     account: "Conectado como {{account}}",
     needsReauth: "A entrada salva expirou. Reconecte neste computador.",
-    remoteSignIn: "A entrada deve ser executada neste computador.",
+  },
+  remoteSignIn: {
+    title: "Entre em {{computer}}",
+    relay:
+      "Este app está conectado a esse computador pelo relay, então o login não consegue voltar para cá. Abra o Amble nesse computador e escolha Conectar.",
+    network:
+      "Este app está conectado a esse computador pela rede, então o login não consegue voltar para cá. Abra o Amble nesse computador e escolha Conectar.",
+    onComputer: "Este app está em {{computer}}, mas não está usando a conexão local.",
   },
   unavailableReasons: {
     oauthNotConfigured: "Faltam credenciais OAuth neste computador.",
@@ -937,7 +1027,12 @@ const ptBR: ServiceConnectionsCopy = {
 
 const ru: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "Дополнительно: использовать токен доступа",
+    invalid:
+      "Это не токен доступа. Идентификатор клиента, идентификатор приложения, секрет или ссылка здесь не подойдут.",
+  },
   title: "Подключения",
   description:
     "Подключите сервисы, которые этот компьютер может использовать для почты, календаря, файлов, сообщений и проектов.",
@@ -1036,7 +1131,15 @@ const ru: ServiceConnectionsCopy = {
   hints: {
     account: "Вход выполнен как {{account}}",
     needsReauth: "Срок сохранённого входа истёк. Переподключитесь на этом компьютере.",
-    remoteSignIn: "Вход должен выполняться на этом компьютере.",
+  },
+  remoteSignIn: {
+    title: "Войдите на компьютере {{computer}}",
+    relay:
+      "Это приложение подключено к нему через ретранслятор, поэтому результат входа не может вернуться сюда. Откройте Amble на том компьютере и нажмите «Подключить».",
+    network:
+      "Это приложение подключено к нему по сети, поэтому результат входа не может вернуться сюда. Откройте Amble на том компьютере и нажмите «Подключить».",
+    onComputer:
+      "Это приложение работает на компьютере {{computer}}, но не использует его локальное подключение.",
   },
   unavailableReasons: {
     oauthNotConfigured: "На этом компьютере отсутствуют учётные данные OAuth.",
@@ -1062,7 +1165,12 @@ const ru: ServiceConnectionsCopy = {
 
 const uk: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "Додатково: використати токен доступу",
+    invalid:
+      "Це не токен доступу. Ідентифікатор клієнта, ідентифікатор застосунку, секрет або посилання тут не підійдуть.",
+  },
   title: "Підключення",
   description:
     "Підключіть сервіси, які цей комп’ютер може використовувати для пошти, календаря, файлів, повідомлень і проєктів.",
@@ -1161,7 +1269,15 @@ const uk: ServiceConnectionsCopy = {
   hints: {
     account: "Вхід виконано як {{account}}",
     needsReauth: "Термін збереженого входу минув. Перепідключіться на цьому комп’ютері.",
-    remoteSignIn: "Вхід має виконуватися на цьому комп’ютері.",
+  },
+  remoteSignIn: {
+    title: "Увійдіть на комп’ютері {{computer}}",
+    relay:
+      "Цей застосунок під’єднано до нього через ретранслятор, тому результат входу не може повернутися сюди. Відкрийте Amble на тому комп’ютері й натисніть «Підключити».",
+    network:
+      "Цей застосунок під’єднано до нього через мережу, тому результат входу не може повернутися сюди. Відкрийте Amble на тому комп’ютері й натисніть «Підключити».",
+    onComputer:
+      "Цей застосунок працює на комп’ютері {{computer}}, але не використовує його локальне з’єднання.",
   },
   unavailableReasons: {
     oauthNotConfigured: "На цьому комп’ютері відсутні облікові дані OAuth.",
@@ -1187,7 +1303,11 @@ const uk: ServiceConnectionsCopy = {
 
 const zhCN: ServiceConnectionsCopy = {
   clientSetup: en.clientSetup,
-  tokenSetup: en.tokenSetup,
+  tokenSetup: {
+    ...en.tokenSetup,
+    advanced: "高级：使用访问令牌",
+    invalid: "这不是访问令牌。客户端 ID、应用程序 ID、密钥或链接在这里无效。",
+  },
   title: "连接",
   description: "连接此计算机可用于电子邮件、日历、文件、消息和项目的服务。",
   signInOnComputer: "登录在此计算机上运行，并通过本地回调返回。其他设备可以查看连接并断开连接。",
@@ -1276,7 +1396,14 @@ const zhCN: ServiceConnectionsCopy = {
   hints: {
     account: "已登录为 {{account}}",
     needsReauth: "保存的登录已过期。请在此计算机上重新连接。",
-    remoteSignIn: "登录必须在此计算机上运行。",
+  },
+  remoteSignIn: {
+    title: "请在 {{computer}} 上登录",
+    relay:
+      "此应用通过中继连接到该计算机，因此登录结果无法返回到这里。请在该计算机上打开 Amble，然后选择“连接”。",
+    network:
+      "此应用通过网络连接到该计算机，因此登录结果无法返回到这里。请在该计算机上打开 Amble，然后选择“连接”。",
+    onComputer: "此应用就在 {{computer}} 上，但未使用其本地连接。",
   },
   unavailableReasons: {
     oauthNotConfigured: "此计算机缺少 OAuth 凭据。",

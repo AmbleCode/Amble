@@ -18,6 +18,22 @@ const fixture = vi.hoisted(() => ({
   client: null as object | null,
   endpoint: null as string | null,
 }));
+// Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
+vi.mock("@/components/ui/menu/menu-surface", () => ({
+  MenuSurface: () => null,
+  useMenuSurface: () => null,
+  isSubPageOpen: () => false,
+}));
+vi.mock("@/components/ui/menu/menu-item", () => ({
+  MenuCheckboxItem: () => null,
+  MenuHint: () => null,
+  MenuItem: () => null,
+  MenuLabel: () => null,
+  MenuPage: () => null,
+  MenuSeparator: () => null,
+  MenuTextField: () => null,
+  menuRowContentInset: () => 0,
+}));
 vi.mock("./setup-client", async (original) => ({
   ...(await original<typeof import("./setup-client")>()),
   slackSetupEndpoint: () => fixture.endpoint,
@@ -41,7 +57,8 @@ vi.mock("@/runtime/host-runtime", () => ({
 }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn() }));
-vi.mock("@/constants/layout", () => ({
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => window.innerWidth < 600,
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
 }));
@@ -425,7 +442,11 @@ describe("Slack settings", () => {
         await expect.element(page.getByText("Connected", { exact: true })).toBeVisible();
         await expect.element(page.getByLabelText("Slack bot token")).toHaveValue("");
         await expect.element(page.getByLabelText("Slack app-level token")).toHaveValue("");
-        expect(document.body.textContent).not.toMatch(/xoxb-|xapp-1/);
+        // The field labels name the bare prefixes. Neither saved token, nor anything
+        // shaped like one, may appear in the page.
+        expect(document.body.innerHTML).not.toContain(BOT);
+        expect(document.body.innerHTML).not.toContain(APP);
+        expect(document.body.textContent).not.toMatch(/(xoxb|xapp)-[A-Za-z0-9]/);
         expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
         await userEvent.click(page.getByRole("button", { name: "Remove tokens" }));
         expect(promptApp.deps.set).toHaveBeenLastCalledWith("connection-1", null);

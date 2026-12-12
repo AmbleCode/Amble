@@ -5,6 +5,11 @@ the existing repository workspace, native controls and unsent conversation draft
 owner. Opening this destination performs no network request. Refresh reads the
 current github.com origin through the host's already signed-in GitHub CLI.
 
+Each failure has its own code and recovery text: GitHub CLI missing, not signed
+in, token scope, repository access, alerts disabled, archived, rate limit,
+network, unsupported origin and no reply from the host. The panel strings are in
+`i18n/resources/dependency-alerts.ts` for every supported language.
+
 The host owns Owner/project admission and final delivery. The optional
 `dependencyAlerts` capability leaves old hosts explicitly unavailable. Developer
 and App-only clients do not receive dependency findings. Nothing requests tokens,
@@ -29,5 +34,5 @@ Amble CLI process/authentication owners; no third-party source or dependency was
 imported. GitHub Enterprise, background polling, AI exploitability assertions,
 automatic fixes/dismissals and full repository security coverage are unsupported.
 
-Evidence: `output/kilo-next-20261024/dependency`. Themed renderer tests use a
+Evidence: `output/dependency-alerts/` at the repository root. Themed renderer tests use a
 controlled transport; they are not live GitHub or installed-device acceptance.

@@ -263,6 +263,8 @@ export function createTabUrlReader(broker: Pick<BrowserToolsBroker, "execute">) 
       agentId: input.agentId,
       cwd: input.cwd,
       ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
+      // Called from the agent's own request_code tool, so the owner's browser access policy applies.
+      source: "agent-tool",
       command: { command: "list_tabs", args: {} },
     });
     if (!payload.ok || payload.result.command !== "list_tabs") return null;

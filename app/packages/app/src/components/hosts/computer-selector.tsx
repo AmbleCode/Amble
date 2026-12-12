@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ReactElement } from "react";
-import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View, type PressableStateCallbackType } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ChevronDown, Monitor } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { CONTROL_HEIGHTS, type ControlSize } from "@/components/ui/control-geometry";

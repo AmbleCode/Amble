@@ -5,11 +5,11 @@
 Developer role choices are experimental and hidden by default. The Remote
 desktop card renders each capability as its on/off
 switch without a role selector. Enabling **Show Developer as a role** in
-Settings > Add-ons > Experiments restores the Owner/Developer thresholds. Saved
+Settings > Extend > Experiments restores the Owner/Developer thresholds. Saved
 Developer policies keep working while the choice is hidden and are named in the
 row instead of being rewritten. New defaults save Owner. The host still owns
 authorization and the one-capability patch path. See
-[the implementation record](../../../../../../docs/implementation/developer-role-experiment-20261026.md).
+the implementation record.
 
 ## Separate screen control permission - 2026-10-13
 
@@ -26,8 +26,8 @@ and web viewing remain available while Take control is disabled with an
 explanation. The host independently rejects control admission and retires active
 control sessions when the rule changes, while view-only sessions remain. The
 new strict settings key is projected out of older-client config replies and
-pushes. See [ADR-0068](../../../../../../docs/adr/0068-separate-desktop-control-permission.md)
-and the [implementation record](../../../../../../docs/implementation/desktop-control-permission-20261013.md).
+pushes. See ADR-0068
+and the implementation record.
 
 Desktop access is restricted to Owner and Developer (owner decision, 2026-10-12).
 Viewers may use explicitly shared apps and cannot remotely view or control a
@@ -36,7 +36,7 @@ computer screen, including in view-only mode. A legacy saved
 config write on read. Explicit desktop edits use the supported Owner/Developer
 roles. Legacy schema values and desktop grant fields remain parseable for older
 peers, while host admission denies Viewer use. See
-[ADR-0031](../../../../../../docs/adr/0031-whole-desktop-connection-access.md).
+ADR-0031.
 
 Share app and Publish add independent, default-Owner rows when `appActionPolicy`
 is advertised. Owners (including verified same-account connections) may opt into

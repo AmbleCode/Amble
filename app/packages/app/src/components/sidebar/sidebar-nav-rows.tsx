@@ -29,12 +29,6 @@ interface SidebarNavRowsProps extends SidebarNavRowProps {
   collapsed?: boolean;
 }
 
-/** The top-level items the user keeps visible, in display order. */
-export function useVisibleSidebarNavItems() {
-  const { items } = useSidebarNavItems("header");
-  return useMemo(() => items.filter((item) => item.visible), [items]);
-}
-
 /**
  * User-ordered navigation. Every item keeps its saved order and visibility. Shared apps keeps its
  * saved position like any other row; it is absent, not disabled, when this device has saved no
@@ -50,6 +44,7 @@ export function SidebarNavRows({
 }: SidebarNavRowsProps) {
   const { items } = useSidebarNavItems("header");
   const actions = useSidebarNavActions();
+  const { t } = useTranslation();
   // The same real Activity attention count as the project badge, from the shared selector.
   const counts = useActivityCounts();
   const sharedApps = useSharedAppsNavState();
@@ -94,7 +89,13 @@ export function SidebarNavRows({
   const [firstRow, ...remainingRows] = visibleItems.map(renderRow);
   const presentedFirstRow = renderFirstRow ? renderFirstRow(firstRow) : firstRow;
   return (
-    <View ref={groupRef} collapsable={false} style={style}>
+    <View
+      ref={groupRef}
+      collapsable={false}
+      style={style}
+      role="navigation"
+      accessibilityLabel={t("sidebar.actions.navigation")}
+    >
       {firstRowTrailing ? (
         <View style={styles.firstRow}>
           <View style={styles.firstRowItem}>{presentedFirstRow}</View>
@@ -120,7 +121,8 @@ function SidebarActionRow({
 }) {
   const { t } = useTranslation();
   const handlePress = useCallback(() => {
-    onBeforeNavigate?.();
+    // Search opens over the current screen, so canceling it returns to the open sidebar.
+    if (action.id !== "search") onBeforeNavigate?.();
     action.onPress();
   }, [action, onBeforeNavigate]);
   return (

@@ -588,6 +588,7 @@ async function sendPromptWithDelivery(
       source: await resolvePromptSource(source, params.agentManager, params.agentStorage),
       messageId,
       sessionMode: params.sessionMode,
+      routingEntryBlocked: params.runOptions?.routingEntryBlocked,
       modeActor: params.modeActor,
       activeTurnBehavior: params.activeTurnBehavior === "steer" ? "steer" : "interrupt",
       clearPendingPermissions: params.clearPendingPermissions,
@@ -607,6 +608,7 @@ async function sendPromptWithDelivery(
         unarchive: joined.unarchive,
         runOptions: {
           ...send.runOptions,
+          routingEntryBlocked: joined.routingEntryBlocked,
           goalUserRequest: goalRequestSource(send.runOptions, source),
           ...(send.taskMode ? { taskMode: send.taskMode } : {}),
           ...(assertMessageAuthority ? { assertAdmissionCurrent: assertMessageAuthority } : {}),

@@ -49,6 +49,16 @@ function visibleDefaults(): SidebarNavPreference[] {
 }
 
 describe("resolveSidebarNavItems", () => {
+  it("draws no Waiting row for a saved order that still lists it", () => {
+    const items = resolveSidebarNavItems({
+      section: "header",
+      pluginGroups: [],
+      preferences: [{ key: "waiting", visible: true }],
+    });
+    expect(items.map((item) => item.key)).not.toContain("waiting");
+    expect(items.map((item) => item.key)).toContain("schedules");
+  });
+
   it("first install shows Search, New, Projects, Schedules, Bots and hides the rest", () => {
     const items = resolveSidebarNavItems({
       section: "header",

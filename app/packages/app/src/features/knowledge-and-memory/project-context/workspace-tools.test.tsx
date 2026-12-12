@@ -3,6 +3,7 @@ import React from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useWorkspaceContextTools, type WorkspaceContextToolsInput } from "./workspace-tools";
+import { useWorkspaceReviewEntry } from "@/features/review/review-packet/entry";
 import type { ProjectContextSheetProps } from "./sheet";
 import type { ReviewPacketSheetProps } from "@/features/review/review-packet";
 import type { DesignContextSelection } from "@/features/knowledge-and-memory/design-context";
@@ -41,6 +42,7 @@ const fixtures = vi.hoisted(() => ({
   attach: vi.fn<(request: NoteRequest) => Promise<unknown>>(),
   linked: vi.fn<(items: readonly StreamItem[]) => { screenshots: unknown[] }>(),
   openShare: vi.fn(),
+  reviewEntry: null as ReturnType<typeof useWorkspaceReviewEntry>,
   canonicalArtifacts: vi.fn(() => []),
   client: {},
   runtime: {
@@ -568,4 +570,38 @@ it("review repair composition preserves host/workspace admission and rejects a c
   await expect(fixtures.review!.onRepair!("Another repair")).rejects.toThrow(
     "REVIEW_REPAIR_DRAFT_INACTIVE",
   );
+});
+
+function ReviewEntryProbe() {
+  const entry = useWorkspaceReviewEntry();
+  fixtures.reviewEntry = entry;
+  return null;
+}
+function ReviewEntryHarness({ input }: { input: WorkspaceContextToolsInput }) {
+  const tools = useWorkspaceContextTools(input);
+  return (
+    <>
+      {tools.withReviewEntry(<ReviewEntryProbe />)}
+      {tools.sheets}
+    </>
+  );
+}
+
+it("gives workspace message menus the review entry for the visible conversation", () => {
+  fixtures.sessions.host = {
+    serverInfo: { hostname: "Host" },
+    agents: new Map([["agent", { workspaceId: "workspace", cwd: "/project" }]]),
+    agentStreamHead: new Map(),
+    agentStreamTail: new Map(),
+  };
+  const view = render(<ReviewEntryHarness input={makeInput()} />);
+  expect(fixtures.reviewEntry?.target).toEqual({
+    serverId: "host",
+    workspaceId: "workspace",
+    agentId: "agent",
+  });
+  act(() => fixtures.reviewEntry!.open(fixtures.reviewEntry!.target));
+  expect(fixtures.review?.visible).toBe(true);
+  view.rerender(<ReviewEntryHarness input={makeInput({ active: false })} />);
+  expect(fixtures.reviewEntry).toBeNull();
 });

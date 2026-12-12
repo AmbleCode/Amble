@@ -1,4 +1,6 @@
-import { describe, expect, test } from "vitest";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { EventEmitter } from "node:events";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   createOsSocketOwnerVerifier,
   findDarwinLoopbackSocketUid,
@@ -84,5 +86,146 @@ describe("OS loopback socket owner verification", () => {
 
     verify.dispose?.();
     expect(disposedCount).toBe(1);
+  });
+});
+
+/** Stands in for the PowerShell worker: it reads nothing until the test says it has started. */
+function createFakeWorkerProcess() {
+  const written: string[] = [];
+  const stdout = new EventEmitter();
+  const proc = Object.assign(new EventEmitter(), {
+    killed: false,
+    exitCode: null as number | null,
+    kill: () => {
+      proc.killed = true;
+      return true;
+    },
+    stdin: Object.assign(new EventEmitter(), {
+      write: (line: string) => {
+        written.push(line);
+        return true;
+      },
+    }),
+    stdout,
+  });
+  return { proc, written, say: (line: string) => stdout.emit("data", `${line}\r\n`) };
+}
+
+describe("Windows owner lookup worker", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function start() {
+    const workers: Array<ReturnType<typeof createFakeWorkerProcess>> = [];
+    const verify = createOsSocketOwnerVerifier({
+      platform: "win32",
+      spawnWindowsWorkerProcess: () => {
+        const worker = createFakeWorkerProcess();
+        workers.push(worker);
+        return worker.proc;
+      },
+    });
+    const outcomes: boolean[] = [];
+    const lookup = (clientPort: number) => {
+      void verify({ clientPort, serverPort: 8080 }).then((allowed) => outcomes.push(allowed));
+    };
+    return { verify, workers, outcomes, lookup };
+  }
+
+  test("admits connections that arrive while a slow worker is still starting", async () => {
+    const { verify, workers, outcomes, lookup } = start();
+    lookup(50000);
+    lookup(50001);
+
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(outcomes).toEqual([]);
+    expect(workers).toHaveLength(1);
+
+    workers[0]!.say("ready");
+    expect(workers[0]!.written).toEqual(["50000 8080 50001 8080\n"]);
+    workers[0]!.say("11");
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(outcomes).toEqual([true, true]);
+    verify.dispose?.();
+  });
+
+  test("can be started before the first connection", () => {
+    const { verify, workers } = start();
+
+    verify.prepare?.();
+
+    expect(workers).toHaveLength(1);
+    verify.dispose?.();
+  });
+
+  test("rejects when a started worker does not answer in time", async () => {
+    const { verify, workers, outcomes, lookup } = start();
+    lookup(50000);
+    workers[0]!.say("ready");
+
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(outcomes).toEqual([false]);
+    expect(workers[0]!.proc.killed).toBe(true);
+    verify.dispose?.();
+  });
+
+  test("rejects every waiting connection when the worker never starts", async () => {
+    const { verify, outcomes, lookup, workers } = start();
+    lookup(50000);
+    lookup(50001);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(outcomes).toEqual([false, false]);
+    expect(workers[0]!.proc.killed).toBe(true);
+    verify.dispose?.();
+  });
+
+  test("answers a burst of connections together when each lookup is slow", async () => {
+    const { verify, workers, outcomes, lookup } = start();
+    verify.prepare?.();
+    workers[0]!.say("ready");
+    const ports = Array.from({ length: 40 }, (_, index) => 50000 + index);
+    ports.forEach(lookup);
+
+    // Two slow round trips: the first connection, then everything that queued behind it.
+    await vi.advanceTimersByTimeAsync(2_500);
+    workers[0]!.say("1");
+    await vi.advanceTimersByTimeAsync(2_500);
+    const queued = ports.slice(1);
+    expect(workers[0]!.written[1]).toBe(`${queued.map((port) => `${port} 8080`).join(" ")}\n`);
+    workers[0]!.say(`${"1".repeat(queued.length - 1)}0`);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(outcomes).toEqual([...Array<boolean>(39).fill(true), false]);
+    expect(workers).toHaveLength(1);
+    verify.dispose?.();
+  });
+
+  test("does not fail waiting connections against a replacement worker's start-up", async () => {
+    const { verify, workers, outcomes, lookup } = start();
+    verify.prepare?.();
+    workers[0]!.say("ready");
+    lookup(50000);
+    lookup(50001);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(outcomes).toEqual([false]);
+    expect(workers).toHaveLength(2);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(outcomes).toEqual([false]);
+    workers[1]!.say("ready");
+    workers[1]!.say("1");
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(outcomes).toEqual([false, true]);
+    verify.dispose?.();
   });
 });

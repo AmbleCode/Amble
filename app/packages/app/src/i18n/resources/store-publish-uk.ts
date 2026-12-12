@@ -65,6 +65,8 @@ export const storePublishUk = {
     helpLabel: "Довідка: {{label}}",
     next: "Далі: {{fix}}",
     openGuide: "Відкрити посібник",
+    moreDetail: "Докладніше",
+    lessDetail: "Згорнути подробиці",
     installing: "Встановлення...",
     back: "Назад",
     whatIsNeeded: "Що потрібно",

@@ -3,11 +3,7 @@ import { randomUUID } from "node:crypto";
 import { BrowserWindow, ipcMain, session as electronSession, type WebContents } from "electron";
 import log from "electron-log/main";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
-import {
-  getHostBrowserProxyPartition,
-  isHostBrowserProxyPartition,
-  PASEO_BROWSER_HOST_PARTITION_PREFIX,
-} from "./partition.js";
+import { installWebsitePermissions } from "../browser-access/website-permissions/index.js";
 import {
   createBrowserProxyManager,
   type BrowserProxyManager,
@@ -27,10 +23,7 @@ export type BrowserProxyTarget = HostTransportSpec;
 
 export {
   createBrowserProxyManager,
-  getHostBrowserProxyPartition,
-  isHostBrowserProxyPartition,
   parseBrowserProxyTarget,
-  PASEO_BROWSER_HOST_PARTITION_PREFIX,
   type BrowserProxyManager,
   type BrowserProxyStatus,
   type BrowserProxyStatusSnapshot,
@@ -127,7 +120,12 @@ export function createElectronBrowserProxyController(
     requestTicket: requestTicketFromRenderer,
     openTunnelWire: (input) =>
       openTunnelWireConnection({ ...input, localCredential: options.readLocalCredential }),
-    getSessionForPartition: (partition) => electronSession.fromPartition(partition),
+    getSessionForPartition: (partition) => {
+      const hostSession = electronSession.fromPartition(partition);
+      // Host-routed tabs are website sessions, like every other browser tab.
+      installWebsitePermissions(hostSession);
+      return hostSession;
+    },
     onStatusChange: broadcastStatus,
     ...(options.openTunnelWire ? { openTunnelWire: options.openTunnelWire } : {}),
     log: {
@@ -145,9 +143,13 @@ export function createElectronBrowserProxyController(
       if (!target) {
         throw new Error("Invalid browser proxy target");
       }
+      if (rawInput.profileSlug !== undefined && typeof rawInput.profileSlug !== "string") {
+        throw new Error("Invalid browser proxy profile");
+      }
       return await manager.ensureHostProxy({
         serverId: rawInput.serverId,
         target,
+        ...(rawInput.profileSlug !== undefined ? { profileSlug: rawInput.profileSlug } : {}),
         forceReconnect: rawInput.forceReconnect === true,
       });
     });
