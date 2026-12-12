@@ -148,8 +148,22 @@ export function usageModal(page: Page): Locator {
   return visible(page, "usage-modal-body");
 }
 
+/**
+ * Usage lists one collapsed drawer per account, and an account's card is mounted when its drawer
+ * first opens. Opens every drawer in the modal or the settings card.
+ */
+export async function openUsageAccounts(scope: Locator): Promise<void> {
+  const drawers = scope.locator('[data-testid^="usage-drawer-"]');
+  await expect(drawers.first()).toBeVisible({ timeout: 30_000 });
+  for (const drawer of await drawers.all()) {
+    if ((await drawer.getAttribute("aria-expanded")) !== "true") await drawer.click();
+    await expect(drawer).toHaveAttribute("aria-expanded", "true");
+  }
+}
+
 /** The Usage modal's cards, top to bottom, by report id. */
 export async function expectUsageCardOrder(page: Page, reportIds: string[]): Promise<void> {
+  await openUsageAccounts(usageModal(page));
   const cards = usageModal(page).locator('[data-testid^="usage-report-"]');
   await expect(cards).toHaveCount(reportIds.length);
   await expect

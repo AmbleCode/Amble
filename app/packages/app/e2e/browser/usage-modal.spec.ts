@@ -39,6 +39,7 @@ import {
   pickUsageHost,
   usageModalHost,
   dragUsageCardAbove,
+  openUsageAccounts,
   recordUsageCardPositionsAfterRelease,
   expectUsageCardOrder,
   expectUsageOptionsFitContent,
@@ -136,13 +137,14 @@ async function openUsageSummaryAtWidth(page: Page, width: number) {
   if (width === 390) await openCompactSidebar(page);
   await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
   await openUsageFromItem(page);
+  await openUsageAccounts(usageModal(page));
 }
 
 async function expectUsageProviderOrder(page: Page, summary: string[]) {
   const group = page.getByTestId(`usage-host-${getServerId()}`);
-  await expect(group.getByText(/^(opencode|openai) plan$/)).toHaveText([
-    "openai plan",
-    "opencode plan",
+  await expect(group.locator('[data-testid^="usage-drawer-"]')).toHaveText([
+    /^openai plan/,
+    /^opencode plan/,
   ]);
   await expectPinnedUsage(page, summary);
 }
@@ -196,11 +198,13 @@ test.describe("usage modal", () => {
     await usage.waitForListRequests(1);
 
     const group = page.getByTestId(`usage-host-${serverId}`);
-    await expect(group.getByText("Alpha plan", { exact: true })).toBeVisible({ timeout: 10_000 });
+    const alphaAccount = group.getByTestId("usage-drawer-alpha:a");
+    await expect(alphaAccount).toContainText("Alpha plan", { timeout: 10_000 });
     await expect(page.getByTestId("usage-modal-host")).toHaveCount(0);
+    await openUsageAccounts(group);
     await qaScreenshot(page, "usage-modal-one-host");
     await expect(group.getByText("31% used")).toBeVisible();
-    await expect(group.getByText("Beta plan", { exact: true })).toBeVisible();
+    await expect(group.getByTestId("usage-drawer-beta:b")).toContainText("Beta plan");
     await expect(group.getByText("Unavailable", { exact: true })).toBeVisible();
 
     await group.getByTestId("usage-refresh").first().hover();
@@ -416,6 +420,7 @@ test.describe("usage modal", () => {
     await gotoAppShell(page);
     await openUsageFromItem(page);
     const group = page.getByTestId(`usage-host-${serverId}`);
+    await openUsageAccounts(group);
     await expect(group.getByText("31% used")).toBeVisible({ timeout: 10_000 });
 
     const alphaRefresh = group.getByTestId("usage-refresh").first();
@@ -457,7 +462,10 @@ test.describe("usage modal", () => {
     await usage.waitForListRequests(1);
 
     const group = page.getByTestId(`usage-host-${serverId}`);
-    await expect(group.getByText("Alpha plan", { exact: true })).toBeVisible({ timeout: 10_000 });
+    await expect(group.getByTestId("usage-drawer-alpha:a")).toContainText("Alpha plan", {
+      timeout: 10_000,
+    });
+    await openUsageAccounts(group);
     await expect(group.getByTestId("usage-freshness")).toHaveText("Updated 2h ago");
   });
 
@@ -515,6 +523,7 @@ test.describe("usage modal", () => {
       await expect(page.getByTestId("usage-modal-body").getByText("31% used")).toHaveCount(0);
       await expect(usageModalHost(page)).toHaveText("Secondary box");
       secondaryReports.open();
+      await openUsageAccounts(secondaryBody);
       await expect(secondaryBody.getByText("12% used")).toBeVisible({ timeout: 30_000 });
       await qaScreenshot(page, "usage-modal-picked-host");
       await expectPinnedUsage(page, ["12% Weekly"]);
@@ -527,6 +536,7 @@ test.describe("usage modal", () => {
       });
       await expectPinnedUsage(page, ["12% Weekly"]);
       await openUsageFromItem(page);
+      await openUsageAccounts(page.getByTestId(`usage-host-${secondary.serverId}`));
       await expect(
         page.getByTestId(`usage-host-${secondary.serverId}`).getByText("12% used"),
       ).toBeVisible({ timeout: 30_000 });
@@ -560,6 +570,7 @@ test.describe("usage modal", () => {
       await pickUsageHost(page, secondary.serverId);
 
       // The sheet stays up once Settings has closed over it, showing the picked host's cards.
+      await openUsageAccounts(page.getByTestId(`usage-host-${secondary.serverId}`));
       await expect(
         page.getByTestId(`usage-host-${secondary.serverId}`).getByText("12% used"),
       ).toBeVisible({ timeout: 30_000 });
@@ -601,6 +612,7 @@ test("expired login refreshes to windows with visible pin toggles", async ({ pag
   try {
     await gotoAppShell(page);
     await openUsageFromIcon(page);
+    await openUsageAccounts(usageModal(page));
     await expect(
       page.getByText("Claude: Login expired 1h ago. Run claude to refresh it.", { exact: true }),
     ).toBeVisible();
@@ -648,6 +660,7 @@ test("compact usage rows always show the pin glyph", async ({ page }) => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
     await openUsageFromIcon(page);
+    await openUsageAccounts(usageModal(page));
     const card = page.getByTestId("usage-report-login-journey:account");
     await expect(card.getByTestId("usage-pin-glyph-pinned")).toHaveCount(2);
     await expect(card.getByTestId("usage-pin-glyph-pinned").nth(0)).toHaveCSS("opacity", "1");
@@ -695,6 +708,7 @@ for (const shape of ["seven-day-only", "Spark"] as const) {
       await gotoAppShell(page);
       await expect(usageItem(page)).toBeVisible();
       await openUsageFromItem(page);
+      await openUsageAccounts(usageModal(page));
       await qaScreenshot(page, `codex-${shape}-card-and-summary`);
       await expectCodexReportedWindows(page, shape);
       await qaScreenshot(page, `codex-${shape}-pins`);
@@ -724,7 +738,8 @@ for (const theme of ["light", "dark"] as const) {
       if (size === "compact") await openCompactSidebar(page);
       await openUsageFromIcon(page);
       const screen = page.getByTestId(`usage-host-${getServerId()}`);
-      await expect(screen.getByText("Claude", { exact: true })).toBeVisible({ timeout: 30_000 });
+      await openUsageAccounts(screen);
+      await expect(screen.getByTestId("usage-drawer-claude:default")).toContainText("Claude");
       const settings = page.getByTestId("usage-options-menu");
       await expect(settings).toHaveAccessibleName("Settings");
       await expect(page.getByTestId("usage-display-used")).toHaveCount(0);
@@ -785,6 +800,7 @@ test("an account with all logins failing shows each harness and remedy, then onl
   try {
     await gotoAppShell(page);
     await openUsageFromIcon(page);
+    await openUsageAccounts(usageModal(page));
     await expectLoginErrors(page, [
       "Codex: Usage API returned 500. Try again.",
       "OpenCode: Login rejected (HTTP 401). Run opencode to refresh it.",
@@ -832,6 +848,7 @@ for (const compact of [false, true]) {
       await gotoAppShell(page);
       if (compact) await openCompactSidebar(page);
       await openUsageFromIcon(page);
+      await openUsageAccounts(usageModal(page));
       await expectLoginErrors(page, ["Claude: Initial failure"]);
       await test.step("developer errors do not interrupt freshness inspection", async () => {
         await page.evaluate(() => console.error("E2E: developer toast while Usage is open"));
@@ -860,6 +877,7 @@ for (const compact of [false, true]) {
       await closeUsage(page);
       await qaScreenshot(page, `usage-error-summary-${compact ? "compact" : "desktop"}`, "summary");
       await openUsageFromItem(page);
+      await openUsageAccounts(usageModal(page));
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
 
       await refreshLoginUsage(page);
@@ -925,10 +943,12 @@ test("usage percentages state their meaning and follow the selected language", a
   try {
     await gotoAppShell(page);
     await openUsageFromIcon(page);
+    await openUsageAccounts(usageModal(page));
     await expect(page.getByText("70% used", { exact: true })).toBeVisible();
     await switchToJapanese(page);
     await expect(usageItem(page)).toHaveAccessibleName(/Claude セッション 70% 使用済み/);
     await openJapaneseUsage(page);
+    await openUsageAccounts(usageModal(page));
     await expect(page.getByText("70% 使用済み", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "すべて更新", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "設定", exact: true }).last().click();
@@ -1092,6 +1112,7 @@ async function openCompactUsageWithClock(page: Page, now: Date) {
   await gotoAppShell(page);
   await openCompactSidebar(page);
   await openUsageFromIcon(page);
+  await openUsageAccounts(usageModal(page));
 }
 
 async function advanceUsageClock(page: Page, milliseconds: number) {
