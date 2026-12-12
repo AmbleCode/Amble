@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: planning runs only after the existing known-project read boundary.
 import { inspectPreviewLaunch } from "../../../features/app-development/app-preview/inspect.js";
+import {
+  discoverProjectScripts,
+  selectDefaultProjectScripts,
+} from "../../../features/knowledge-and-memory/project-scripts/index.js";
 import { resolve } from "path";
 import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
@@ -10,6 +14,7 @@ import {
   resolveProjectConfigRoot,
   writePaseoConfigForEdit,
   type ProjectConfigRpcError,
+  type ReadPaseoConfigResult,
 } from "../../../utils/paseo-config-file.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 
@@ -68,6 +73,7 @@ export class ProjectConfigSession {
     }
 
     const setupCommitStatus = await this.readSetupCommitStatus(repoRoot, result.config);
+    const scriptDiscovery = this.readScriptDiscovery(repoRoot, result.config);
     const previewPlan =
       msg.previewPort === undefined
         ? undefined
@@ -80,6 +86,7 @@ export class ProjectConfigSession {
         repoRoot,
         ok: true,
         config: result.config,
+        ...(scriptDiscovery === undefined ? {} : { scriptDiscovery }),
         ...(previewPlan === undefined ? {} : { previewPlan }),
         revision: result.revision,
         ...(setupCommitStatus === null
@@ -145,6 +152,24 @@ export class ProjectConfigSession {
     } catch (error) {
       this.logger.debug({ repoRoot, error }, "Could not inspect committed worktree setup");
       return null;
+    }
+  }
+
+  /** What project settings can offer to add; nothing here is saved or run. */
+  private readScriptDiscovery(
+    repoRoot: string,
+    config: Extract<ReadPaseoConfigResult, { ok: true }>["config"],
+  ) {
+    try {
+      const allowPreview = !Object.values(config?.scripts ?? {}).some(
+        (entry) => entry.type === "service",
+      );
+      const scripts = discoverProjectScripts(repoRoot, { allowPreview });
+      if (Object.keys(scripts).length === 0) return undefined;
+      return { scripts, suggestedNames: Object.keys(selectDefaultProjectScripts(scripts)) };
+    } catch (error) {
+      this.logger.debug({ repoRoot, error }, "Could not discover project scripts");
+      return undefined;
     }
   }
 

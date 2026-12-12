@@ -4966,7 +4966,6 @@ dce5ab89c84c8005a8ea17fcfec9aa5f64334db30be42d664271508287216be6  app/packages/s
 af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/server/src/server/session/legacy-rewind-epoch/index.ts
 41104fd01f20abbf630203eda206805f8860989ef7e76f309bc6da53cec2fe5d  app/packages/server/src/server/session/owned-subscriptions/index.test.ts
 4041c1e3c447754979a87e07242a76a257b6de8c91a263fc5239176a3adad6e7  app/packages/server/src/server/session/owned-subscriptions/test-utils/memory-repro.ts
-4bd136deb00e342a22954f0c6c89adaa3fe3b7768751944866bc80c290eac283  app/packages/server/src/server/session/project-config/project-config-session.test.ts
 4e18f96f88fd95c3c4ab2b82eeb8229d46ef0d1be9bc12ae9c5d9f641b2c774a  app/packages/server/src/server/session/project-config/worktree-setup-commit-status.test.ts
 9e16db2a4809499acaaf8b2f60406b0a8b68d51fdc4bd1421862c96e4c08f185  app/packages/server/src/server/session/speech/speech-models-session.test.ts
 87216ae7b67d01f187382762d4b5d567a92ed8c1b7d89eed3eacccd4c2ea7547  app/packages/server/src/server/session/speech/speech-models-session.ts

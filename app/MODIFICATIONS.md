@@ -1938,6 +1938,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/git-mutation/git-mutation-service.ts`
 - `packages/server/src/server/session/owned-subscriptions/index.ts`
 - `packages/server/src/server/session/owned-subscriptions/replies.ts`
+- `packages/server/src/server/session/project-config/project-config-session.test.ts`
 - `packages/server/src/server/session/project-config/project-config-session.ts`
 - `packages/server/src/server/session/project-config/worktree-setup-commit-status.ts`
 - `packages/server/src/server/session/provider/provider-catalog-session.test.ts`
