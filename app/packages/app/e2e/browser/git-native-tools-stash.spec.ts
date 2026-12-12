@@ -233,13 +233,17 @@ async function tools(page: Page, first = false) {
   const deadline = Date.now() + 60000;
   const panel = page.getByTestId("repository-panel").filter({ visible: true });
   await expect(panel).toHaveCount(1, { timeout: Math.max(1, deadline - Date.now()) });
-  await selectRepositorySection(page, "gitTools");
-  const result = panel.getByTestId("git-tools-panel");
-  await expect(result).toBeVisible({ timeout: Math.max(1, deadline - Date.now()) });
-  if (first)
+  // The lazy locator follows whichever of the two Git sections is showing.
+  const result = panel.getByTestId("git-tools-panel").filter({ visible: true });
+  if (first) {
+    // The commit composer, on Changes, shows that the host's Git state has loaded.
+    await selectRepositorySection(page, "changes");
     await expect(result.getByTestId("git-tools-summary")).toBeVisible({
       timeout: Math.max(1, deadline - Date.now()),
     });
+  }
+  await selectRepositorySection(page, "gitTools");
+  await expect(result).toBeVisible({ timeout: Math.max(1, deadline - Date.now()) });
   return result;
 }
 function digest(bytes: Buffer) {
@@ -380,7 +384,9 @@ test("Native stash immutable review and one guarded recovery preserve repository
     await allowGithubPanel(page);
     await page.keyboard.press("Control+Shift+H");
     const panel = await tools(page, true);
+    await selectRepositorySection(page, "changes");
     await panel.getByTestId("git-tools-summary").fill("Retain draft through stash recovery");
+    await selectRepositorySection(page, "gitTools");
     await panel.getByTestId("git-tools-view-tab-stashes").click();
     await panel.getByRole("button", { name: "Actions for stash 0", exact: true }).click();
     const review = page.getByRole("menuitem", { name: "Review stash", exact: true });
@@ -451,11 +457,12 @@ test("Native stash immutable review and one guarded recovery preserve repository
     expect(git(["cat-file", "-t", droppedOid]).trim()).toBe("commit");
     await page.setViewportSize({ width: 390, height: 844 });
     const compact = await tools(page);
-    await compact.getByTestId("git-tools-view-tab-changes").click();
+    await selectRepositorySection(page, "changes");
     await expect(compact.getByTestId("git-tools-summary")).toHaveValue(
       "Retain draft through stash recovery",
       { timeout: 10000 },
     );
+    await selectRepositorySection(page, "gitTools");
     await compact.getByTestId("git-tools-view-tab-stashes").click();
     expect(await bytes()).toEqual(before);
     expect(wire.mutationDispatches).toEqual({
