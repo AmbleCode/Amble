@@ -225,6 +225,7 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
 }));
 
 vi.mock("@/components/settings/headings/settings-section", () => ({
+  SettingsBlock: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   SettingsSection: ({
     title,
     testID,

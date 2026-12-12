@@ -368,12 +368,15 @@ test("RTF uses one visible mode control and keeps the source way back after a fa
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await page.getByRole("button", { name: "Reading", exact: true }).click();
   await expect.element(page.getByText("A readable memo", { exact: true })).toBeVisible();
-  fixture.read.mockRejectedValue(new Error("Access denied"));
+  // Source is the editor and keeps what it holds; the reader reads again when Preview returns.
   await page.getByRole("button", { name: "Source", exact: true }).click();
+  await expect.element(page.getByTestId("file-panel-bar")).toBeVisible();
+  fixture.read.mockRejectedValue(new Error("Access denied"));
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect.element(page.getByText("Access denied", { exact: true })).toBeVisible();
   expect(visibleModes()).toBe(1);
-  await page.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect.element(page.getByRole("button", { name: "Source", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Source", exact: true }).click();
+  await expect.element(page.getByTestId("file-panel-bar")).toBeVisible();
 });
 
 test("Files document Download moves into More and stays reachable across hide and show", async () => {
