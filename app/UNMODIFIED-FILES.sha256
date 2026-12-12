@@ -151,8 +151,6 @@ da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/a
 4dce377d5dbf6ded2811f1743396bf75fce9eeb5dc0804de4912e5bb557b64de  app/packages/app/e2e/browser/pr-pane.spec.ts
 d5ff79db4f4731834bc8d4669efab8ef9c63e0ae624e9b27bb40d70b9b7c3b30  app/packages/app/e2e/browser/project-path-spaces.spec.ts
 caa84f7465efd65b87a7f473c3e836c499e103d0008ce62a5c16168ed817b089  app/packages/app/e2e/browser/project-status-badge.spec.ts
-12755d71852a15ae40f8dafb36587259b8762a9f753f2c9a607f446ddceaa4b2  app/packages/app/e2e/browser/provider-catalog-icons.spec.ts
-553c1f7b42a62062e2c4044c995c0f180db821664868ec66d8561f8f268704da  app/packages/app/e2e/browser/provider-page-in-flight.spec.ts
 9d67f011308fa22530b74962cffac9241ac51592b7e52d6637cec51894f66f01  app/packages/app/e2e/browser/provider-settings-refresh.spec.ts
 5b5c9fee43fa6c045c59c4a849dd1965f601174265e98d924e78fb799c09fab3  app/packages/app/e2e/browser/provider-subagents.real.spec.ts
 3c665b42371d5fc2bf2782f36d68d710ff9eceab2b898a75d988f9fdc3106f5f  app/packages/app/e2e/browser/provider-task-list.real.spec.ts

@@ -157,6 +157,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-workspace-panels.spec.ts`
 - `packages/app/e2e/browser/plugin-workspace-row-badges.spec.ts`
 - `packages/app/e2e/browser/projects-settings.spec.ts`
+- `packages/app/e2e/browser/provider-catalog-icons.spec.ts`
+- `packages/app/e2e/browser/provider-page-in-flight.spec.ts`
 - `packages/app/e2e/browser/provider-removal.spec.ts`
 - `packages/app/e2e/browser/provider-switching.spec.ts`
 - `packages/app/e2e/browser/provider-update-failure.spec.ts`
