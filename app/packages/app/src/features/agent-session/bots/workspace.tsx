@@ -914,140 +914,140 @@ export function DotsWorkspace({
     ],
   );
   const content = (
-    <MascotChoiceProvider dots={data.dots}>
-      <MascotStatusProvider dots={data.dots} chats={data.chats}>
-        <PetLibraryHosts />
-        <NotificationAvatarCopies dots={data.dots} ready={ready} />
-        <BotsHostSyncOwner repository={dotsRepository} />
-        <BotPetHost
-          dots={data.dots}
-          selectedDotId={data.tab === "dots" ? data.selectedDotId : null}
-        />
-        <PetCommandCenter
-          dot={
-            data.tab === "dots"
-              ? data.dots.find((entry) => entry.id === data.selectedDotId)
-              : undefined
-          }
-          setMascot={setBotMascot}
-        />
-        <BotSettingsSwipeSurface
-          enabled={compact && presentation.contentActive && !creatingBot && Boolean(botPane.dot)}
-          onOpen={botPane.toggle}
-        >
-          <View style={styles.root}>
-            {renderHeader ? (
-              renderHeader(header)
-            ) : (
-              <View style={styles.topbar}>
-                {header.navigation}
-                {header.breadcrumb}
-                {header.status}
-              </View>
-            )}
-            <BotsSaveRecovery
-              snapshot={snapshot}
-              retry={retry}
-              copyBackup={copyBackup}
-              reloadSaved={reloadSaved}
-            />
-            {/* Below the header, so nothing here is under the window controls. */}
-            <WindowChromeRegion corners="none">
-              <WorkspaceBody
-                ready={ready}
-                destination={destination}
-                workMounted={workMounted}
-                conversationContent={conversationContent}
-                active={presentation.contentActive}
-                restoring={restoring}
-                data={data}
-                actions={actions}
-                compact={width < 1200}
-                selectDot={handlers.selectDot}
-                newDot={handlers.newDot}
-                editDot={handlers.editDot}
-                editSpace={handlers.editSpace}
-                newSpace={handlers.newSpace}
-                selectSpace={handlers.selectSpace}
-                openProject={handlers.selectSpace}
-                openProjectRoom={handlers.openProjectRoom}
-                editProject={handlers.editProject}
-                openBotInProject={openBotInProject}
-                pagesProject={pagesProject}
-                projectPaneOpen={projectPaneOpen}
-                closeProjectPane={closeProjectPane}
-                botPane={botPane.docked}
-                botPaneGroup={botPane.group}
-                botPaneGroupKey={botPane.groupKey}
-                botPaneTools={botPaneTools}
-                renderCoordinatorChats={renderCoordinatorChats}
-                closeBotPane={botPane.close}
-                openProjectPage={handlers.openProjectPage}
-                newProjectPage={handlers.newProjectPage}
-                pendingProjectSettings={pendingProjectSettings}
-                clearPendingProjectSettings={clearPendingProjectSettings}
-                pages={pages}
-                pagesOpen={pagesOpen}
-                pagesBeside={pagesBeside}
-                utility={utilityProps}
-                navigationTools={navigationTools}
+    <>
+      <PetLibraryHosts />
+      <NotificationAvatarCopies dots={data.dots} ready={ready} />
+      <BotsHostSyncOwner repository={dotsRepository} />
+      <BotPetHost
+        dots={data.dots}
+        selectedDotId={data.tab === "dots" ? data.selectedDotId : null}
+      />
+      <PetCommandCenter
+        dot={
+          data.tab === "dots"
+            ? data.dots.find((entry) => entry.id === data.selectedDotId)
+            : undefined
+        }
+        setMascot={setBotMascot}
+      />
+      <BotSettingsSwipeSurface
+        enabled={compact && presentation.contentActive && !creatingBot && Boolean(botPane.dot)}
+        onOpen={botPane.toggle}
+      >
+        <View style={styles.root}>
+          {renderHeader ? (
+            renderHeader(header)
+          ) : (
+            <View style={styles.topbar}>
+              {header.navigation}
+              {header.breadcrumb}
+              {header.status}
+            </View>
+          )}
+          <BotsSaveRecovery
+            snapshot={snapshot}
+            retry={retry}
+            copyBackup={copyBackup}
+            reloadSaved={reloadSaved}
+          />
+          {/* Below the header, so nothing here is under the window controls. */}
+          <WindowChromeRegion corners="none">
+            <WorkspaceBody
+              ready={ready}
+              destination={destination}
+              workMounted={workMounted}
+              conversationContent={conversationContent}
+              active={presentation.contentActive}
+              restoring={restoring}
+              data={data}
+              actions={actions}
+              compact={width < 1200}
+              selectDot={handlers.selectDot}
+              newDot={handlers.newDot}
+              editDot={handlers.editDot}
+              editSpace={handlers.editSpace}
+              newSpace={handlers.newSpace}
+              selectSpace={handlers.selectSpace}
+              openProject={handlers.selectSpace}
+              openProjectRoom={handlers.openProjectRoom}
+              editProject={handlers.editProject}
+              openBotInProject={openBotInProject}
+              pagesProject={pagesProject}
+              projectPaneOpen={projectPaneOpen}
+              closeProjectPane={closeProjectPane}
+              botPane={botPane.docked}
+              botPaneGroup={botPane.group}
+              botPaneGroupKey={botPane.groupKey}
+              botPaneTools={botPaneTools}
+              renderCoordinatorChats={renderCoordinatorChats}
+              closeBotPane={botPane.close}
+              openProjectPage={handlers.openProjectPage}
+              newProjectPage={handlers.newProjectPage}
+              pendingProjectSettings={pendingProjectSettings}
+              clearPendingProjectSettings={clearPendingProjectSettings}
+              pages={pages}
+              pagesOpen={pagesOpen}
+              pagesBeside={pagesBeside}
+              utility={utilityProps}
+              navigationTools={navigationTools}
+            >
+              <BotsNavigationArea
+                compact={compact}
+                hidden={navHidden}
+                drawer={navigationDrawer}
+                onClose={closeDrawer}
               >
-                <BotsNavigationArea
-                  compact={compact}
-                  hidden={navHidden}
-                  drawer={navigationDrawer}
-                  onClose={closeDrawer}
-                >
-                  {navigation}
-                </BotsNavigationArea>
-              </WorkspaceBody>
-            </WindowChromeRegion>
-            <CreateBotSheet
-              key={createSession}
-              visible={active && creatingBot}
-              onClose={closeCreateBot}
-              create={createBot}
-              hosts={actions.hosts}
-              spaces={data.spaces}
-              defaultPolicy={data.policy}
+                {navigation}
+              </BotsNavigationArea>
+            </WorkspaceBody>
+          </WindowChromeRegion>
+          <CreateBotSheet
+            key={createSession}
+            visible={active && creatingBot}
+            onClose={closeCreateBot}
+            create={createBot}
+            hosts={actions.hosts}
+            spaces={data.spaces}
+            defaultPolicy={data.policy}
+          />
+          {editingDot && (
+            <DotSettings
+              key={editingDot.id}
+              dot={editingDot}
+              data={data}
+              actions={actions}
+              close={closeDotSettings}
+              visible={presentation.editingVisible}
+              initialGroup={editing?.group}
+              tools={editingTools}
             />
-            {editingDot && (
-              <DotSettings
-                key={editingDot.id}
-                dot={editingDot}
+          )}
+          <AdaptiveModalSheet
+            visible={presentation.editingVisible && !!editingSpace}
+            onClose={handlers.closeEditing}
+            header={presentation.editingHeader}
+          >
+            {editingSpace && (
+              <SpaceSettings
+                key={editingSpace.id}
+                space={editingSpace}
                 data={data}
                 actions={actions}
-                close={closeDotSettings}
-                visible={presentation.editingVisible}
-                initialGroup={editing?.group}
-                tools={editingTools}
+                close={handlers.closeEditing}
               />
             )}
-            <AdaptiveModalSheet
-              visible={presentation.editingVisible && !!editingSpace}
-              onClose={handlers.closeEditing}
-              header={presentation.editingHeader}
-            >
-              {editingSpace && (
-                <SpaceSettings
-                  key={editingSpace.id}
-                  space={editingSpace}
-                  data={data}
-                  actions={actions}
-                  close={handlers.closeEditing}
-                />
-              )}
-            </AdaptiveModalSheet>
-          </View>
-        </BotSettingsSwipeSurface>
-      </MascotStatusProvider>
-    </MascotChoiceProvider>
+          </AdaptiveModalSheet>
+        </View>
+      </BotSettingsSwipeSurface>
+    </>
   );
   return (
     <BotLookFrame
       look={{ host: lookHost, active }}
       preference={{ preference: lookPreference }}
       mention={{ router: mentionRouter }}
+      choice={{ dots: data.dots }}
+      status={{ dots: data.dots, chats: data.chats }}
     >
       {content}
     </BotLookFrame>
@@ -1058,17 +1058,25 @@ function BotLookFrame({
   look,
   preference,
   mention,
+  choice,
+  status,
   children,
 }: {
   look: Omit<ComponentProps<typeof HostBotLookProvider>, "children">;
   preference: Omit<ComponentProps<typeof LookPreferenceProvider>, "children">;
   mention: Omit<ComponentProps<typeof BotMentionProvider>, "children">;
+  choice: Omit<ComponentProps<typeof MascotChoiceProvider>, "children">;
+  status: Omit<ComponentProps<typeof MascotStatusProvider>, "children">;
   children: ReactNode;
 }) {
   return (
     <HostBotLookProvider {...look}>
       <LookPreferenceProvider {...preference}>
-        <BotMentionProvider {...mention}>{children}</BotMentionProvider>
+        <BotMentionProvider {...mention}>
+          <MascotChoiceProvider {...choice}>
+            <MascotStatusProvider {...status}>{children}</MascotStatusProvider>
+          </MascotChoiceProvider>
+        </BotMentionProvider>
       </LookPreferenceProvider>
     </HostBotLookProvider>
   );

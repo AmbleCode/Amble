@@ -197,7 +197,6 @@ function BotsColumn({
   /** On a phone the selector is the whole Bots tab. */
   full: boolean;
 }) {
-  const { t } = useBotsStrings();
   const selector = (open?: AmbleToolOpeners) => (
     <BotsSelector
       {...rest}

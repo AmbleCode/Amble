@@ -50,7 +50,7 @@ vi.mock("@/stores/panel-store", () => ({
 vi.mock("@/usage/sidebar-item", () => ({
   useOpenSidebarUsage: () => () => {},
   useSidebarUsageOpen: () => false,
-  UsageSidebarRoot: ({ children }: { children: ReactNode }) => <>{children}</>,
+  UsageSidebarRoot: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/utils/desktop-window", () => ({ WindowChromeSafeArea: () => null }));
 vi.mock("./account-menu", () => ({ QuickAccessAccountMenu: () => null }));

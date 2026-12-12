@@ -150,6 +150,71 @@ function RowMenu({
   );
 }
 
+function rowTestSuffix(entry: BoardEntry): string {
+  if (entry.kind === "bot" && entry.repeat) return `member-${entry.under}-${entry.id}`;
+  return `${entry.kind}-${entry.id}`;
+}
+
+function rowLabel(
+  entry: BoardEntry,
+  name: string,
+  memberStatus: string | null,
+  t: ReturnType<typeof useTranslation>["t"],
+): string {
+  if (entry.kind !== "bot") return t("Open project {{name}}", { name });
+  if (!memberStatus) return t("Open bot {{name}}", { name });
+  return t("Open bot {{name}}. {{status}}", { name, status: memberStatus });
+}
+
+/** The avatar, status dot, names and last-activity date inside a row. */
+function BoardRowContent({
+  entry,
+  name,
+  secondary,
+  avatar,
+  detail,
+  bucket,
+  selected,
+}: {
+  entry: BoardEntry;
+  name: ReturnType<typeof rowContent>["name"];
+  secondary: ReturnType<typeof rowContent>["secondary"];
+  avatar: ReturnType<typeof rowContent>["avatar"];
+  detail: BotTileDetail | undefined;
+  bucket: BotTileDetail["bucket"] | undefined;
+  selected: boolean;
+}) {
+  const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
+  const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
+  return (
+    <>
+      <View style={styles.avatarSlot}>
+        {avatar}
+        {bucket ? <View style={styles.dot(bucket)} testID={`bot-board-dot-${entry.id}`} /> : null}
+      </View>
+      <View style={styles.body}>
+        <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={styles.secondary} numberOfLines={1}>
+          {secondary}
+        </Text>
+        {role ? (
+          <Text style={styles.secondary} numberOfLines={1}>
+            {role}
+          </Text>
+        ) : null}
+        {detail?.extra ?? null}
+      </View>
+      {time && (
+        <Text style={styles.time} numberOfLines={1}>
+          {time}
+        </Text>
+      )}
+    </>
+  );
+}
+
 function BoardRow({
   entry,
   data,
@@ -192,13 +257,11 @@ function BoardRow({
   // A team row carries its Coordinator's status dot, as the Coordinator has no row of its own.
   const bucket =
     entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
-  const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
   const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail, Boolean(team));
   const member = entry.kind === "bot" && Boolean(entry.under);
   const memberStatus = member ? (detail?.status ?? secondary) : null;
-  const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
   const key = boardEntryKey(entry);
   const layout = useCallback(
     (event: LayoutChangeEvent) => onRowHeight(key, event.nativeEvent.layout.height),
@@ -207,13 +270,7 @@ function BoardRow({
   const rowButton = (
     <PressHighlight
       accessibilityRole="button"
-      accessibilityLabel={
-        entry.kind === "bot"
-          ? memberStatus
-            ? t("Open bot {{name}}. {{status}}", { name, status: memberStatus })
-            : t("Open bot {{name}}", { name })
-          : t("Open project {{name}}", { name })
-      }
+      accessibilityLabel={rowLabel(entry, name, memberStatus, t)}
       accessibilityState={accessibilityState}
       onPress={press}
       onLongPress={member ? undefined : drag}
@@ -221,35 +278,17 @@ function BoardRow({
       onHoverIn={enter}
       onHoverOut={leave}
       style={rowStyle}
-      testID={
-        entry.kind === "bot" && entry.repeat
-          ? `bot-board-member-${entry.under}-${entry.id}`
-          : `bot-board-${entry.kind}-${entry.id}`
-      }
+      testID={`bot-board-${rowTestSuffix(entry)}`}
     >
-      <View style={styles.avatarSlot}>
-        {avatar}
-        {bucket ? <View style={styles.dot(bucket)} testID={`bot-board-dot-${entry.id}`} /> : null}
-      </View>
-      <View style={styles.body}>
-        <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={styles.secondary} numberOfLines={1}>
-          {secondary}
-        </Text>
-        {role ? (
-          <Text style={styles.secondary} numberOfLines={1}>
-            {role}
-          </Text>
-        ) : null}
-        {detail?.extra ?? null}
-      </View>
-      {time && (
-        <Text style={styles.time} numberOfLines={1}>
-          {time}
-        </Text>
-      )}
+      <BoardRowContent
+        entry={entry}
+        name={name}
+        secondary={secondary}
+        avatar={avatar}
+        detail={detail}
+        bucket={bucket}
+        selected={selected}
+      />
     </PressHighlight>
   );
   return (
@@ -257,11 +296,7 @@ function BoardRow({
       onLayout={layout}
       style={[styles.cell, member && styles.memberCell]}
       role={team ? "listitem" : undefined}
-      testID={
-        entry.kind === "bot" && entry.repeat
-          ? `bot-board-row-member-${entry.under}-${entry.id}`
-          : `bot-board-row-${entry.kind}-${entry.id}`
-      }
+      testID={`bot-board-row-${rowTestSuffix(entry)}`}
     >
       <RowMenu entry={entry} frame={detail?.frame} roster={roster}>
         {rowButton}

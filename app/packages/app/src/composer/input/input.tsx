@@ -256,6 +256,29 @@ export interface MessageInputRef {
 const DEFAULT_MAX_INPUT_HEIGHT = 160;
 const MAX_INPUT_VIEWPORT_RATIO = 0.5;
 const MIN_INPUT_HEIGHT = composerMinInputHeight;
+
+function whenVoiceShown<T>(shown: boolean, value: T): T | undefined {
+  return shown ? value : undefined;
+}
+
+function isLiveDraftDocked(live: boolean, dictating: boolean, realtime: boolean): boolean {
+  return live && dictating && !realtime;
+}
+
+/** Announced politely to screen readers; the recognised words themselves are not. */
+function LiveDictationStatus({ shown, announcement }: { shown: boolean; announcement: string }) {
+  if (!shown) return null;
+  return (
+    <Text
+      accessibilityRole="text"
+      accessibilityLiveRegion="polite"
+      style={styles.liveAnnouncement}
+      testID="composer-live-dictation-status"
+    >
+      {announcement}
+    </Text>
+  );
+}
 type WebTextInputKeyPressEvent = NativeSyntheticEvent<
   TextInputKeyPressEventData & {
     metaKey?: boolean;
@@ -1636,9 +1659,9 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         const autoSend = sendAfterTranscriptRef.current;
         sendAfterTranscriptRef.current = false;
         // Live text already sits in the draft; the final transcript replaces it, not follows it.
-        const value = liveDraftRef.current?.settle(text) ?? valueRef.current;
+        const draft = liveDraftRef.current?.settle(text) ?? valueRef.current;
         applyDictationTranscript(text, {
-          value,
+          value: draft,
           defaultSendBehavior,
           isAgentRunning,
           onQueue,
@@ -1704,7 +1727,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       client,
       serverId: voiceServerId,
       onTranscript: handleDictationTranscript,
-      onPartialTranscript: mode.showVoice ? handlePartialTranscript : undefined,
+      onPartialTranscript: whenVoiceShown(mode.showVoice, handlePartialTranscript),
       onError: handleDictationError,
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
@@ -1755,7 +1778,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     const showOverlay = showDictationOverlay || showRealtimeOverlay;
     const surfacePresentation = resolveComposerSurfacePresentation(
       showOverlay,
-      liveDraft.isLive && showDictationOverlay && !showRealtimeOverlay,
+      isLiveDraftDocked(liveDraft.isLive, showDictationOverlay, showRealtimeOverlay),
     );
 
     useEffect(() => {
@@ -2557,16 +2580,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           onEnter={enterFullscreen}
           overlay={voiceOverlay}
         />
-        {mode.showVoice ? (
-          <Text
-            accessibilityRole="text"
-            accessibilityLiveRegion="polite"
-            style={styles.liveAnnouncement}
-            testID="composer-live-dictation-status"
-          >
-            {liveDraft.announcement}
-          </Text>
-        ) : null}
+        <LiveDictationStatus shown={mode.showVoice} announcement={liveDraft.announcement} />
       </View>
     );
   },

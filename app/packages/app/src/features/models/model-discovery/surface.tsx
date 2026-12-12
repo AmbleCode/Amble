@@ -34,6 +34,11 @@ export interface ModelDiscoverySectionProps {
   bare?: boolean;
 }
 
+function scanLabelKey(scanning: boolean, phase: string): string {
+  if (scanning) return "modelDiscovery.searchingAction";
+  return phase === "idle" ? "modelDiscovery.search" : "modelDiscovery.scanAgain";
+}
+
 /** Bounded, opt-in LAN search composed inside the existing Local Models sheet. */
 export function ModelDiscoverySection({
   serverId,
@@ -95,9 +100,7 @@ export function ModelDiscoverySection({
 
   if (!supported || !discoverModelServers) return null;
   const scanning = state.phase === "scanning" || localScanPending;
-  let scanLabel = "modelDiscovery.scanAgain";
-  if (scanning) scanLabel = "modelDiscovery.searchingAction";
-  else if (state.phase === "idle") scanLabel = "modelDiscovery.search";
+  const scanLabel = scanLabelKey(scanning, state.phase);
   return (
     <View style={styles.section} testID="model-discovery-section">
       {bare ? null : (
