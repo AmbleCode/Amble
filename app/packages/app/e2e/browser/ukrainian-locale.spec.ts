@@ -99,10 +99,12 @@ for (const { width, theme } of [
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 950 });
     await seedLocaleFixture(page, theme, "en-US");
-    await page.goto("/settings/general");
+    // Default send is on Chat; the language menu is on General.
+    await page.goto("/settings/chat");
     await expect(page.getByText("Default send", { exact: true }).first()).toBeVisible({
       timeout: 45_000,
     });
+    await page.goto("/settings/general");
     await page.getByRole("button", { name: "System", exact: true }).click();
     const ukrainian = page.getByRole("menuitem", {
       name: "Українська - Ukrainian",
@@ -110,9 +112,7 @@ for (const { width, theme } of [
     });
     await ukrainian.scrollIntoViewIfNeeded();
     await ukrainian.click();
-    await expect(
-      page.getByText("Надсилання за замовчуванням", { exact: true }).first(),
-    ).toBeVisible();
+    await expect(page.getByText("Мова застосунку", { exact: true })).toBeVisible();
     await expect
       .poll(() =>
         page.evaluate(
@@ -130,6 +130,12 @@ for (const { width, theme } of [
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
       ),
     ).toBe(true);
+    await page.goto("/settings/chat");
+    await expect(
+      page.getByText("Надсилання за замовчуванням", { exact: true }).first(),
+    ).toBeVisible({ timeout: 45_000 });
+    await page.goto("/settings/general");
+    await expect(page.getByRole("button", { name: "Українська", exact: true })).toBeVisible();
     await info.attach(`ukrainian-general-${width}-${theme}`, {
       body: await page.screenshot({
         path: info.outputPath(`ukrainian-general-${width}-${theme}.png`),
@@ -167,6 +173,7 @@ for (const { width, theme } of [
     await page.goto("/settings/general");
     await page.getByRole("button", { name: "Українська", exact: true }).click();
     await page.getByRole("menuitem", { name: "English - Англійська", exact: true }).click();
+    await page.goto("/settings/chat");
     await expect(page.getByText("Default send", { exact: true }).first()).toBeVisible();
   });
 }

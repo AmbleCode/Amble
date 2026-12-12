@@ -1,7 +1,7 @@
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
-import { openSettingsHost } from "../support/helpers/settings";
+import { openSettingsHost, openSettingsHostSection } from "../support/helpers/settings";
 
 // Test-only public metadata. No extension code or third-party images are loaded.
 const registry = {
@@ -51,7 +51,8 @@ test("Extensions keeps navigation, filtering, details and registry recovery at d
   await gotoAppShell(page);
   await openSettings(page);
   await openSettingsHost(page, getServerId());
-  await page.getByTestId("settings-host-section-extensions").click();
+  // Hosts that list extensions inside Plugins hide the Extensions row; its page stays linked.
+  await openSettingsHostSection(page, getServerId(), "extensions");
   await expect(page).toHaveURL(/\/settings\/hosts\/[^/]+\/extensions$/);
 
   for (const width of [1280, 390]) {

@@ -176,7 +176,8 @@ test("unsupported host asks for an update without writing Hoplite config", async
     await page.reload();
     await openSettings(page);
     await openSettingsHost(page, outdatedDaemon.serverId);
-    await openSettingsHostSection(page, outdatedDaemon.serverId, "providers");
+    // The AI & Agents row opens Providers without reloading, which keeps the saved older host.
+    await openSettingsHostSection(page, outdatedDaemon.serverId, "ai");
     await openAddProvider(page);
     await page.getByRole("button", { name: "Add Hoplite", exact: true }).click();
     const errorToast = page.getByTestId("app-toast-message");
@@ -255,7 +256,7 @@ test("adds goose through ACP on an older host", async ({ page, outdatedDaemon })
 async function addGooseFromSettings(page: import("@playwright/test").Page, serverId: string) {
   await openSettings(page);
   await openSettingsHost(page, serverId);
-  await openSettingsHostSection(page, serverId, "providers");
+  await openSettingsHostSection(page, serverId, "ai");
   await openAddProvider(page);
   await installAcpCatalogProvider(page, "goose");
   await expectProviderInstalledInSettings(page, "goose");

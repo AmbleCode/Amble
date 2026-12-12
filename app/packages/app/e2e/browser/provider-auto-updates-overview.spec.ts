@@ -16,7 +16,7 @@ test("shows automatic provider updates in the computer Overview", async ({ page 
   await gotoAppShell(page);
   await openSettings(page);
   await openSettingsHost(page, getServerId());
-  await expectSettingsHeader(page, "Overview");
+  await expectSettingsHeader(page, "Daemon");
   const toggle = page.getByRole("switch", { name: "Automatically update provider CLIs" });
   await expect(toggle).toBeVisible();
   await expect(toggle).toBeEnabled();
