@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { SERVICE_CONNECTIONS_COPY } from "@/i18n/resources/service-connections";
+import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { searchSettings } from "./settings-search";
 import { buildSettingsSearchIndex } from "./settings-search-build";
 import { APP_SECTION_ROW_KEYS, HOST_SECTION_ROW_KEYS } from "./settings-search-index";
@@ -18,6 +19,7 @@ function flatten(value: unknown, prefix = ""): Record<string, string> {
 const copy: Record<string, string> = {
   ...flatten(en),
   ...flatten({ serviceConnections: SERVICE_CONNECTIONS_COPY.en }),
+  ...flatten({ sharedChat: sharedChatResources.en }),
 };
 const t = ((key: string) => copy[key] ?? key) as unknown as Parameters<
   typeof buildSettingsSearchIndex
@@ -149,6 +151,18 @@ describe("settings search index", () => {
       matchText: en.watchCompanion.status.paired,
     });
     expect(searchSettings(build(), "paired")).toEqual([]);
+  });
+
+  it("finds saved shared chats under This device, by name, empty state and join entry", () => {
+    const index = build({
+      appDestinations: [{ id: "shared-chats", labelKey: "sharedChat.sectionTitle" }],
+    });
+    expect(searchSettings(index, "shared chats")[0]).toMatchObject({
+      kind: "app",
+      id: "shared-chats",
+    });
+    expect(searchSettings(index, "join").some((result) => result.id === "shared-chats")).toBe(true);
+    expect(searchSettings(index, "link").some((result) => result.kind === "host")).toBe(false);
   });
 
   it("never surfaces a raw i18n key", () => {

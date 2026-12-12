@@ -29,7 +29,6 @@ vi.mock("./internal/scan", () => ({ PairScanContent: () => null }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({ AdaptiveModalSheet: () => null }));
 vi.mock("@/features/pairing/pair-device", () => ({ BrowserAccountComputers: () => null }));
 vi.mock("@/features/conversations/workspace-share/intake", () => ({
-  useOpenSharedChats: () => () => {},
   useOpenJoinedChat: () => () => {},
 }));
 vi.mock("@/features/conversations/workspace-share/add-computer/index", () => ({
