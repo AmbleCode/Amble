@@ -6,7 +6,7 @@ import React, { act, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { buildDraftStoreKey, buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
 import { useDraftStore } from "@/stores/draft-store";
 import { emptyDotsData, type DotsData } from "../model";
@@ -234,6 +234,38 @@ describe("Spaces in the new layout", () => {
     expect(data().selectedPageId).toBeTruthy();
     await page.getByTestId("bots-next-space-new").click();
     await expect.poll(() => data().spaces.length).toBe(3);
+  });
+
+  it("keeps New Space and Close out of the Space tabs: buttons after the tabs, right of a divider", async () => {
+    await mount();
+    const tablist = document.querySelector<HTMLElement>('[role="tablist"]')!;
+    const tabs = [...tablist.querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(tabs.map((tab) => tab.textContent)).toEqual(
+      ["Notes", "Ideas"].map((n) => expect.stringContaining(n)),
+    );
+    const add = document.querySelector<HTMLElement>('[data-testid="bots-next-space-new"]')!;
+    const close = document.querySelector<HTMLElement>('[data-testid="bots-next-spaces-close"]')!;
+    for (const action of [add, close]) {
+      expect(action.getAttribute("role")).toBe("button");
+      expect(tablist.contains(action)).toBe(false);
+      expect(
+        tabs.every((tab) => tab.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING),
+      ).toBe(true);
+    }
+    expect(add.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tabs.filter((tab) => tab.getAttribute("aria-selected") === "true")).toHaveLength(1);
+    expect(add.getBoundingClientRect().left).toBeGreaterThan(
+      tabs[tabs.length - 1].getBoundingClientRect().right,
+    );
+    await expect.element(page.getByRole("button", { name: "Close Spaces" })).toBeVisible();
+  });
+
+  it("moves between Space tabs with the arrow keys", async () => {
+    await mount();
+    document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!.focus();
+    await page.getByRole("tab", { selected: true }).first().click();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => data().selectedSpaceId).not.toBe("notes");
   });
 
   async function askPageChat() {
