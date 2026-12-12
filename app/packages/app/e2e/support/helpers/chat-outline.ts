@@ -86,7 +86,7 @@ export async function splitCurrentPanelRight(page: Page): Promise<void> {
 export async function disableChatOutline(page: Page): Promise<void> {
   await openSettings(page);
   await openSettingsSection(page, "chat");
-  const outlineSwitch = page.getByRole("switch", { name: "Chat outline" });
+  const outlineSwitch = page.getByRole("switch", { name: "Chat Navigation" });
   await outlineSwitch.click();
   await expect(outlineSwitch).not.toBeChecked();
   await clickSettingsBackToWorkspace(page);
@@ -175,7 +175,7 @@ export async function expectOneActiveChatOutlinePrompt(page: Page): Promise<void
 
 export async function expectActiveChatOutlinePrompt(page: Page, position: number): Promise<void> {
   await expect(chatOutlineRail(page).getByRole("tab", { selected: true })).toHaveAccessibleName(
-    new RegExp(`^Chat Navigation, prompt ${position} of `),
+    new RegExp(`^${position} of \\d+: `),
   );
 }
 
@@ -186,7 +186,7 @@ export async function expectActiveChatOutlinePromptMovedFrom(
   const activePrompt = chatOutlineRail(page).getByRole("tab", { selected: true });
   await expect(activePrompt).toHaveCount(1);
   await expect(activePrompt).not.toHaveAccessibleName(
-    new RegExp(`^Chat Navigation, prompt ${position} of `),
+    new RegExp(`^${position} of \\d+: `),
   );
 }
 
