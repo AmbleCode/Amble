@@ -383,7 +383,7 @@ describe("the new Bots layout", () => {
   }
 
   for (const width of [1440, 390]) {
-    it(`${width}px: the Settings switch turns the new layout off and back on`, async () => {
+    it(`${width}px: the Settings control goes to Legacy and back to New, New first`, async () => {
       localStorage.clear();
       resetBotsLayoutForTests();
       const Row = layoutSetting.BotsLayoutSettingRow;
@@ -407,11 +407,14 @@ describe("the new Bots layout", () => {
           </>,
         ),
       );
-      const toggle = page.getByRole("switch", { name: "Preview the new Bots layout" });
+      const next = page.getByTestId("settings-bots-layout-next");
+      const legacy = page.getByTestId("settings-bots-layout-current");
       await expect.element(page.getByTestId("layout-state")).toHaveTextContent("true");
-      await toggle.click();
+      await expect.element(next).toHaveAttribute("aria-selected", "true");
+      await legacy.click();
       await expect.element(page.getByTestId("layout-state")).toHaveTextContent("false");
-      await toggle.click();
+      await expect.element(legacy).toHaveAttribute("aria-selected", "true");
+      await next.click();
       await expect.element(page.getByTestId("layout-state")).toHaveTextContent("true");
     });
   }

@@ -79,6 +79,12 @@ describe("settings search index", () => {
     expect(language[0]?.matchText).toBeTruthy();
   });
 
+  it("finds the Bots layout setting by its name, its choices and what it changes", () => {
+    for (const query of ["Bots layout", "redesigned", "previous layout"]) {
+      expect(searchSettings(build(), query)[0]).toMatchObject({ kind: "app", id: "general" });
+    }
+  });
+
   it("finds browser profile settings only in the desktop app", () => {
     const appDestinations = [{ id: "chat", labelKey: "settings.sections.chat" }];
     const desktop = build({ appDestinations, isDesktopApp: true });

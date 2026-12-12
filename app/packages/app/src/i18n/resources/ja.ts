@@ -2848,6 +2848,13 @@ export const ja: TranslationResources = {
           "外観、プロバイダー、プロジェクト、スマートフォンのペアリングをもう一度設定します",
         action: "セットアップを再表示",
       },
+      botsLayout: {
+        label: "Bot のレイアウト",
+        description:
+          "「新」はボード、タイル、スペース、ツールを備えた新しいデザインの Bot です。「旧」は以前のレイアウトです。このデバイスにすぐ反映されます。",
+        new: "新",
+        legacy: "旧",
+      },
       pluginExecutionBypass: {
         label: "確認せずにプラグインを実行",
         description:

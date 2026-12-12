@@ -195,6 +195,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the prompt before a computer's plugin code runs in the app (new groups only).
   "settings.plugins.clientExecution",
   "settings.general.pluginExecutionBypass",
+  // Added with the New / Legacy choice for the Bots layout.
+  "settings.general.botsLayout",
 ];
 
 interface Node {

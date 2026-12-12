@@ -2864,6 +2864,13 @@ export const ptBR: TranslationResources = {
         description: "Rever aparência, provedores, projetos e pareamento do celular",
         action: "Mostrar configuração novamente",
       },
+      botsLayout: {
+        label: "Layout dos Bots",
+        description:
+          "Novo é o Bots redesenhado, com quadros, blocos, espaços e ferramentas. Antigo é o layout anterior. Aplica-se na hora neste dispositivo.",
+        new: "Novo",
+        legacy: "Antigo",
+      },
       pluginExecutionBypass: {
         label: "Executar plugins sem perguntar",
         description:

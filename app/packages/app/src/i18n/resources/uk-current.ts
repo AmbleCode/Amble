@@ -214,6 +214,13 @@ export const ukCurrent = {
       network: "Мережа",
     },
     general: {
+      botsLayout: {
+        label: "Макет ботів",
+        description:
+          "«Новий» — перероблені боти з дошками, плитками, просторами та інструментами. «Старий» — попередній макет. Застосовується одразу на цьому пристрої.",
+        new: "Новий",
+        legacy: "Старий",
+      },
       pluginExecutionBypass: {
         label: "Запускати плагіни без запиту",
         description:

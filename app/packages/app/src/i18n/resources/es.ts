@@ -2880,6 +2880,13 @@ export const es: TranslationResources = {
           "Vuelve a recorrer apariencia, proveedores, proyectos y emparejamiento del teléfono",
         action: "Mostrar configuración de nuevo",
       },
+      botsLayout: {
+        label: "Diseño de Bots",
+        description:
+          "Nuevo es el Bots rediseñado, con tableros, mosaicos, espacios y herramientas. Clásico es el diseño anterior. Se aplica al momento en este dispositivo.",
+        new: "Nuevo",
+        legacy: "Clásico",
+      },
       pluginExecutionBypass: {
         label: "Ejecutar plugins sin preguntar",
         description:

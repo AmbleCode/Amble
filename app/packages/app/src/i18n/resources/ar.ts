@@ -2857,6 +2857,13 @@ export const ar: TranslationResources = {
         description: "أعد المرور على المظهر والمزوّدين والمشاريع وإقران الهاتف",
         action: "إظهار الإعداد مجددًا",
       },
+      botsLayout: {
+        label: "تخطيط Bots",
+        description:
+          "«الجديد» هو تصميم Bots المُعاد مع اللوحات والمربعات والمساحات والأدوات. «القديم» هو التخطيط السابق. يُطبَّق فورًا على هذا الجهاز.",
+        new: "الجديد",
+        legacy: "القديم",
+      },
       pluginExecutionBypass: {
         label: "تشغيل الإضافات دون سؤال",
         description:

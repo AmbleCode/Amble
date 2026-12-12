@@ -36,6 +36,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   general: [
     "settings.general.language.label",
     "settings.general.setup.label",
+    "settings.general.botsLayout.label",
+    "settings.general.botsLayout.description",
     "settings.general.syncSection",
   ],
   watch: [

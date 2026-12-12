@@ -2893,6 +2893,13 @@ export const ko: TranslationResources = {
         description: "모양, 제공자, 프로젝트, 휴대폰 페어링을 다시 진행합니다",
         action: "설정 다시 보기",
       },
+      botsLayout: {
+        label: "Bot 레이아웃",
+        description:
+          "새 버전은 보드, 타일, 스페이스, 도구를 갖춘 새 디자인의 Bot입니다. 이전 버전은 기존 레이아웃입니다. 이 기기에 바로 적용됩니다.",
+        new: "새 버전",
+        legacy: "이전 버전",
+      },
       pluginExecutionBypass: {
         label: "확인 없이 플러그인 실행",
         description:

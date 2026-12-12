@@ -1,13 +1,15 @@
 // "Preview the new Bots layout", saved on this device only: a row in Settings > General and one in
 // the current layout's Bots settings > Advanced.
 import { router } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "../kit/components/text";
 import { Toggle } from "../kit/components/toggle";
-import { SettingsSwitch } from "@/components/settings";
+import { useTranslation } from "react-i18next";
+import { SettingsRow } from "@/components/settings";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { setDeviceBotsLayout, useBotsLayoutPreference } from "./switch";
 
 function useBotsLayoutRow() {
@@ -34,21 +36,57 @@ function useBotsLayoutRow() {
   return { label, hint, on, disabled: !loaded || saving, change, problem };
 }
 
-/** The switch as a row of the app's own Settings, which everyone reaches on every screen size. */
+/** The layout choice as a row of the app's own Settings, which everyone reaches on every screen size. */
 export function BotsLayoutSettingRow() {
-  const { label, hint, on, disabled, change, problem } = useBotsLayoutRow();
+  const { t } = useTranslation();
+  const { on, loaded } = useBotsLayoutPreference();
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState("");
+  const change = useCallback(
+    (value: "next" | "current") => {
+      setSaving(true);
+      setProblem("");
+      void setDeviceBotsLayout(value)
+        // A `ui` link parameter would keep the layout it named; the saved choice now decides.
+        .then(() => router.setParams({ ui: undefined }))
+        .catch(() => setProblem(t("common.errors.unableToSave")))
+        .finally(() => setSaving(false));
+    },
+    [t],
+  );
+  const options = useMemo(
+    () => [
+      {
+        value: "next" as const,
+        label: t("settings.general.botsLayout.new"),
+        testID: "settings-bots-layout-next",
+      },
+      {
+        value: "current" as const,
+        label: t("settings.general.botsLayout.legacy"),
+        testID: "settings-bots-layout-current",
+      },
+    ],
+    [t],
+  );
   return (
-    <SettingsSwitch
-      label={label}
-      hint={hint}
-      value={on}
-      onValueChange={change}
-      disabled={disabled}
+    <SettingsRow
+      label={t("settings.general.botsLayout.label")}
+      hint={t("settings.general.botsLayout.description")}
       error={problem || undefined}
       testID="settings-bots-layout-row"
-    />
+    >
+      <SegmentedControl
+        value={loaded ? (on ? "next" : "current") : null}
+        onValueChange={saving ? noop : change}
+        options={options}
+        testID="settings-bots-layout"
+      />
+    </SettingsRow>
   );
 }
+
+function noop() {}
 
 export function BotsLayoutPreviewRow() {
   const { label, hint, on, disabled, change, problem } = useBotsLayoutRow();

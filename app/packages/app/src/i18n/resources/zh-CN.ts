@@ -2794,6 +2794,13 @@ export const zhCN: TranslationResources = {
         description: "重新设置外观、提供方、项目和手机配对",
         action: "再次显示设置",
       },
+      botsLayout: {
+        label: "Bot 布局",
+        description:
+          "“新版”是重新设计的 Bot，包含看板、磁贴、空间和工具。“旧版”是之前的布局。在此设备上立即生效。",
+        new: "新版",
+        legacy: "旧版",
+      },
       pluginExecutionBypass: {
         label: "无需询问直接运行插件",
         description: "任何已连接的主机都可以在 Amble 内运行插件代码，并访问您的其他主机",
