@@ -83,7 +83,7 @@ export function WorkspaceCommandTrigger({
       </Tooltip>
       <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
         <TooltipTrigger asChild>
-          <View collapsable={false}>
+          <View collapsable={false} style={styles.arrowSlot}>
             <DropdownMenuTrigger
               accessibilityRole="button"
               accessibilityLabel="Choose app command"
@@ -125,6 +125,8 @@ export function WorkspaceCommandOption({
 
 const styles = StyleSheet.create((theme) => ({
   split: { flexDirection: "row", alignItems: "stretch" },
+  // A row, so the arrow inside the tooltip's wrapper keeps the full height of the split button.
+  arrowSlot: { flexDirection: "row" },
   primary: {
     borderRadius: 0,
     height: mapLayout(HEADER_CONTROL_HEIGHT, (height) => height - 2),
