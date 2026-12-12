@@ -67,6 +67,13 @@ async function openPublish(page: Page) {
   return panel;
 }
 
+// Narrowing to a phone closes the desktop Explorer; a person opens it again there.
+async function showOnPhone(page: Page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
+}
+
 function seedAndroidReview(repoPath: string): void {
   mkdirSync(path.join(repoPath, "android/app/build/outputs/bundle/release"), { recursive: true });
   mkdirSync(path.join(repoPath, ".lyre/store"), { recursive: true });
@@ -128,7 +135,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-missing-setup-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByText(/Finish setup/)).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-missing-setup-390.png` });
   });
@@ -161,7 +168,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-android-review-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-public-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-android-review-390.png` });
   });
@@ -176,7 +183,7 @@ test.describe("Publish settled states (real theme)", () => {
     await workspace.navigateTo();
     const panel = await openPublish(page);
 
-    await panel.getByTestId("store-publish-target-web").click();
+    await panel.getByTestId("store-publish-target-web").filter({ visible: true }).click();
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
     // The Vercel CLI is installed but signed out. Netlify and Railway fail their version probes.
     const providerSelect = panel.getByTestId("store-publish-web-provider-select");
@@ -194,7 +201,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(providerSelect).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-390.png` });
   });
@@ -210,7 +217,7 @@ test.describe("Publish settled states (real theme)", () => {
     await workspace.navigateTo();
     const panel = await openPublish(page);
 
-    await panel.getByTestId("store-publish-target-web").click();
+    await panel.getByTestId("store-publish-target-web").filter({ visible: true }).click();
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Project configuration", { exact: true })).toBeVisible();
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
@@ -226,7 +233,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-ready-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-web-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-ready-390.png` });
   });
@@ -242,7 +249,7 @@ test.describe("Publish settled states (real theme)", () => {
     await workspace.navigateTo();
     const panel = await openPublish(page);
 
-    await panel.getByTestId("store-publish-target-desktop").click();
+    await panel.getByTestId("store-publish-target-desktop").filter({ visible: true }).click();
     await expect(page.getByTestId("store-publish-desktop")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId("store-publish-desktop-destination")).toBeVisible();
     await expect(page.getByTestId("store-publish-desktop-signing")).toBeVisible();
@@ -251,7 +258,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-desktop-options-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-desktop-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-desktop-options-390.png` });
   });
@@ -292,7 +299,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-tools-anchor-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-tools-page")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-tools-anchor-390.png` });
   });
