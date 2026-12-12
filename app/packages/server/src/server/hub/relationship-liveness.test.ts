@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer as createHttpServer } from "node:http";
 import { connect, createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -64,7 +65,7 @@ test("a silently lost Hub connection leaves connected state and reconnects when 
     paseoHome: home,
     hostname: "test-daemon",
     serverId: "server-1",
-    daemonPublicKey: "public-key",
+    daemonKeyFingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
     logger: pino({ level: "silent" }),
     remote: new DirectHubRelationshipRemote(),
     clock: {

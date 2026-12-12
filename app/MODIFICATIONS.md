@@ -492,10 +492,16 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/sidebar/sidebar-projection.ts`
 - `packages/app/src/components/sidebar/sidebar-status-list.tsx`
 - `packages/app/src/components/sidebar/sidebar-workspace-menu.tsx`
+- `packages/app/src/components/sidebar/sidebar-workspace-row-content.tsx`
+- `packages/app/src/components/sidebar/workspace-meta-row/index.tsx`
+- `packages/app/src/components/sidebar/workspace-meta-row/meta-items.test.ts`
+- `packages/app/src/components/sidebar/workspace-meta-row/meta-items.ts`
 - `packages/app/src/components/split-container.tsx`
 - `packages/app/src/components/split-drop-zone.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
+- `packages/app/src/components/toast-host.browser.test.tsx`
+- `packages/app/src/components/toast-host.tsx`
 - `packages/app/src/components/ui/autocomplete.tsx`
 - `packages/app/src/components/ui/button.tsx`
 - `packages/app/src/components/ui/choice-card.tsx`
@@ -1681,6 +1687,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.redesign.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.rewind-anchors.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.spawn.test.ts`
+- `packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.ts`
 - `packages/server/src/server/agent/providers/claude/agent.voice-history-regression.test.ts`
@@ -1690,6 +1697,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/rewind.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
+- `packages/server/src/server/agent/providers/claude/subagents/replay-source.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.test.ts`
@@ -1852,6 +1860,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-files.ts`
 - `packages/server/src/server/daemon-instance.test.ts`
 - `packages/server/src/server/daemon-instance.ts`
+- `packages/server/src/server/daemon-keypair.test.ts`
+- `packages/server/src/server/daemon-keypair.ts`
 - `packages/server/src/server/daemon-version.test.ts`
 - `packages/server/src/server/daemon-version.ts`
 - `packages/server/src/server/daemon-worker.ts`
@@ -1866,11 +1876,15 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/file-explorer/service.ts`
 - `packages/server/src/server/file-observer/internal/native-recursive.ts`
 - `packages/server/src/server/file-observer/internal/observation.ts`
+- `packages/server/src/server/file-upload/index.test.ts`
 - `packages/server/src/server/file-upload/index.ts`
 - `packages/server/src/server/host-name.ts`
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
 - `packages/server/src/server/hub/relationship-controller.test.ts`
+- `packages/server/src/server/hub/relationship-controller.ts`
+- `packages/server/src/server/hub/relationship-liveness.test.ts`
+- `packages/server/src/server/hub/relationship-remote.test.ts`
 - `packages/server/src/server/hub/relationship-remote.ts`
 - `packages/server/src/server/hub/test-utils/relationship-harness.ts`
 - `packages/server/src/server/listeners.ts`
@@ -2057,6 +2071,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-directory.ts`
+- `packages/server/src/server/workspace-git-service.observation.test.ts`
 - `packages/server/src/server/workspace-git-service.test.ts`
 - `packages/server/src/server/workspace-git-service.ts`
 - `packages/server/src/server/workspace-reconciliation-observation.test.ts`
