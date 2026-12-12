@@ -1141,14 +1141,6 @@ export const frLocalePorted = {
     updateHost: "Mettez Amble à jour sur cet ordinateur pour attribuer les retours en sécurité.",
   },
   contextControls: {
-    compact: "Compacter maintenant",
-    readOnly: "L’accès en écriture à cet espace de travail est requis.",
-    offline: "Connectez-vous à cet ordinateur pour agir sur le contexte.",
-    inactive: "Ouvrez une conversation active dans un espace de travail.",
-    busy: "Attendez la fin du tour et des décisions d’autorisation.",
-    compactUnavailable: "Cette session n’a pas signalé de commande native de compaction.",
-    failed:
-      "La compaction a échoué. L’historique et le brouillon sont conservés. (CONTEXT_CONTROL_FAILED)",
     restoreStopped:
       "Restauration arrêtée. Les versions ci-dessous viennent de la vérification précédente ; les fichiers actuels ont peut-être changé. Gardez les deux versions, inspectez les fichiers puis revenez pour une nouvelle vérification. (REWIND_REVIEW_REQUIRED)",
     coverage: "Qu’est-ce qui est protégé ?",

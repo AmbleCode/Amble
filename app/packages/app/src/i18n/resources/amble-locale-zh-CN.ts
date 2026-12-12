@@ -1091,13 +1091,6 @@ export const zhCNLocalePorted = {
     updateHost: "请更新此电脑上的 Amble，以安全地分配反馈。",
   },
   contextControls: {
-    compact: "立即压缩",
-    readOnly: "需要此工作区的写入权限。",
-    offline: "连接此电脑后才能使用上下文操作。",
-    inactive: "请在工作区中打开活跃的对话。",
-    busy: "请等待当前轮次和权限决策完成。",
-    compactUnavailable: "此会话尚未报告原生压缩命令。",
-    failed: "压缩失败。历史和草稿已保留。(CONTEXT_CONTROL_FAILED)",
     restoreStopped:
       "恢复已停止。以下版本来自之前的审查，当前文件可能已更改。请保留两个版本、检查当前文件，然后返回重新审查。(REWIND_REVIEW_REQUIRED)",
     coverage: "哪些内容受保护？",

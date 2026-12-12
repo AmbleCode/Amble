@@ -88,7 +88,6 @@ import {
   type DraftAgentControlsProps,
 } from "@/composer/agent-controls";
 import { UsageComposerPill } from "@/usage/composer-pill";
-import { ContextControls } from "@/features/retrieval/context-controls";
 import { useComposerSendLater } from "@/features/queueing/send-later/composer";
 import {
   offersSendLater,
@@ -96,7 +95,6 @@ import {
   sendLaterRefusal,
 } from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
-import { useStableEvent } from "@/hooks/use-stable-event";
 import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
 import {
   selectAgentSentMessages,
@@ -2851,20 +2849,6 @@ function ComposerContentImpl({
     [updateSettings],
   );
 
-  const compactContext = useStableEvent(async () => {
-    if (
-      readOnly ||
-      isSubmitDisabledByOwner ||
-      onSubmitMessageRef.current ||
-      !isConnected ||
-      isAgentRunning ||
-      hasPendingPermission ||
-      !sendAgentMessageRef.current
-    )
-      throw new Error("CONTEXT_CONTROL_UNAVAILABLE");
-    // Native command admission: the person's unsent draft and attachments stay untouched.
-    await sendAgentMessageRef.current(agentId, "/compact", [], "interrupt", taskModeRef.current);
-  });
   const usageContext = useMemo(
     () => ({
       maxTokens: agentState.contextWindowMaxTokens,
@@ -2873,30 +2857,14 @@ function ComposerContentImpl({
       sessionMetrics: agentState.sessionMetrics,
       pending: agentState.status === "initializing" || isAgentRunning,
       toolbarRing: TOOLBAR_RINGS[controlSizing],
-      contextControls:
-        !readOnly && !isSubmitDisabledByOwner && !onSubmitMessage ? (
-          <ContextControls
-            serverId={serverId}
-            agentId={agentId}
-            commands={providerCommands}
-            onCompact={compactContext}
-          />
-        ) : undefined,
     }),
     [
-      agentId,
       agentState.contextWindowMaxTokens,
       agentState.contextWindowUsedTokens,
       agentState.status,
       agentState.totalCostUsd,
-      compactContext,
       controlSizing,
       isAgentRunning,
-      isSubmitDisabledByOwner,
-      onSubmitMessage,
-      providerCommands,
-      readOnly,
-      serverId,
     ],
   );
 
