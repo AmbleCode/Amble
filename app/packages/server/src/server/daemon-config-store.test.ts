@@ -786,6 +786,7 @@ describe("DaemonConfigStore", () => {
 
     expect(store.get()).toMatchObject({
       autoArchiveFinishedSubagents: false,
+      autoContextHandoff: false,
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,
