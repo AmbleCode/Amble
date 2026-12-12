@@ -71,6 +71,11 @@ export async function getOpenCodeUsageReference(
   usageEnv: NodeJS.ProcessEnv,
 ): Promise<UsageReference | null> {
   if (!model?.startsWith("openai/") && !model?.startsWith("opencode-go/")) return null;
+  // A chat on an Amble-saved key spends that key, not the login stored by the CLI.
+  if (model.startsWith("opencode-go/") && usageEnv.LYRE_DIRECT_OPENCODE_PROVIDER) {
+    const apiKey = usageEnv[usageEnv.LYRE_DIRECT_OPENCODE_KEY_ENV ?? ""];
+    return apiKey ? { source: "opencode-go", input: { apiKey } } : null;
+  }
   const auth = await readOpenCodeUsageAuth(usageEnv);
   return resolveOpenCodeUsageReference(model, auth);
 }
