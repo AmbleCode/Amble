@@ -18,6 +18,14 @@ const patchedPackages = [
     nodeModulesPath: "node_modules/expo",
     patchPrefix: "expo+",
   },
+  // Wait 1000 ms (react-navigation#13217) instead of 100 ms for browser popstate after
+  // history.go(n), and track the target entry id + replacement path so a late popstate settles
+  // in place instead of triggering the user-Back resetRoot listener (#9189, expo/expo#50374).
+  // Remove when the installed expo-router includes this fix.
+  {
+    nodeModulesPath: "node_modules/expo-router",
+    patchPrefix: "expo-router+",
+  },
   // Backport for expo-modules-core 57.0.23: https://github.com/expo/expo/pull/49634.
   // Also retain in-flight picker callbacks across same-process Activity recreation (#7557).
   // Remove when the installed Expo SDK includes both Activity recreation fixes.
