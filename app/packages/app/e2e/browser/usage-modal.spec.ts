@@ -241,8 +241,7 @@ test.describe("usage modal", () => {
       ],
     });
     await gotoAppShell(page);
-    // Three Weekly labels overflow the summary, so it falls back to compact shorthands.
-    await expectPinnedUsage(page, ["31% wk", "20% wk", "12% wk"]);
+    await expectPinnedUsage(page, ["31% Weekly", "20% Weekly", "12% Weekly"]);
     await openUsageFromItem(page);
     await expectUsageCardOrder(page, ["alpha:a", "beta:home", "beta:work"]);
 
@@ -740,7 +739,11 @@ for (const theme of ["light", "dark"] as const) {
       await openUsageFromIcon(page);
       const screen = page.getByTestId(`usage-host-${getServerId()}`);
       await openUsageAccounts(screen);
-      await expect(screen.getByTestId("usage-drawer-claude:default")).toContainText("Claude");
+      // The provider heads its group; each drawer under it is named for the account.
+      await expect(screen.getByText("Claude", { exact: true }).first()).toBeVisible();
+      await expect(screen.getByTestId("usage-drawer-claude:default")).toContainText(
+        "dev@example.com",
+      );
       const settings = page.getByTestId("usage-options-menu");
       await expect(settings).toHaveAccessibleName("Settings");
       await expect(page.getByTestId("usage-display-used")).toHaveCount(0);

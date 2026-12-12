@@ -251,6 +251,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/spawn-node.ts`
 - `packages/app/e2e/support/helpers/startup-dsl.ts`
 - `packages/app/e2e/support/helpers/subagents.ts`
+- `packages/app/e2e/support/helpers/usage-login.ts`
 - `packages/app/e2e/support/helpers/usage-reports.ts`
 - `packages/app/e2e/support/helpers/usage-sidebar-item.ts`
 - `packages/app/e2e/support/helpers/with-workspace.ts`
