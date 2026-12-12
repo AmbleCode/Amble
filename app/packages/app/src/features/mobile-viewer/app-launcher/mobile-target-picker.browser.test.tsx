@@ -107,8 +107,7 @@ fixture.otherClient = {
   }),
 };
 
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: (id: string) => (id === "srv-other" ? fixture.otherClient : fixture.client),
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
