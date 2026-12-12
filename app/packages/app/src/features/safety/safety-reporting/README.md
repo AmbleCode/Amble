@@ -49,14 +49,14 @@ unreviewed expiry, so deployment requires the operator's inventory/review first.
 Backups, logs, exports, monitoring, historical cleanup and real scheduled execution
 remain acceptance gates. See the [backlog execution record](../../../../../../docs/implementation/v018-backlog-20261011.md).
 
-Retention map: About reporting section and response report button remain in their
-existing owners but render no entry while off; a directly mounted form is also
+Retention map: the response report button remains in its
+existing owner but renders no entry while off; a directly mounted form is also
 hidden without creating a transport. Other Settings/response content, navigation,
 draft lifecycle, account/token custody and retry IDs keep their existing owners.
 Enabled fixtures verify the dormant review, send, receipt and draft paths.
 
-The public `index.ts` exports `SafetyReportingSection` for Settings → About and
-`SafetyReportButton` for completed AI responses. The response footer supplies its
+The public `index.ts` exports `SafetyReportButton` for completed AI responses and
+Shared-app About. Settings → About no longer has a "Report a safety concern" section. The response footer supplies its
 existing response collector: only `assistant_message` text from that response,
 excluding tool results, user messages and unrelated turns. Nothing is submitted
 when the button opens. The editable form limits the excerpt to 8,000 characters,

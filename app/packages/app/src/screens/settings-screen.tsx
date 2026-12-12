@@ -131,7 +131,6 @@ import { AccountSettingsPage } from "@/screens/settings/account-page";
 import { BillingSettingsPage } from "@/screens/settings/billing-page";
 import { HostAiAgentsPage } from "@/screens/settings/ai-agents-page";
 import { aiAgentsTabForHostSection } from "@/screens/settings/ai-agents-tabs";
-import { SafetyReportingSection } from "@/features/safety/safety-reporting";
 import {
   hostDestinationSlug,
   renderAiAgentsSection,
@@ -2455,15 +2454,12 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
           );
         case "about":
           return (
-            <>
-              <AboutSection
-                appVersionText={appVersionText}
-                isDesktopApp={isDesktopApp}
-                serverId={activeHostServerId}
-                diagnostics={aboutDiagnostics}
-              />
-              <SafetyReportingSection />
-            </>
+            <AboutSection
+              appVersionText={appVersionText}
+              isDesktopApp={isDesktopApp}
+              serverId={activeHostServerId}
+              diagnostics={aboutDiagnostics}
+            />
           );
         default:
           return item.Content ? <item.Content /> : null;
