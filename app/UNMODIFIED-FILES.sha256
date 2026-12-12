@@ -429,7 +429,6 @@ fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/a
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
 66eff1a13b116455a84eb26ec693671d0c407f2a75e61f077877baf8bd04dc67  app/packages/app/e2e/support/helpers/workspace-tabs.ts
-ba17ce9f6bea6add3177d51197cae8bfbbae90676a54146ab6d617cdd994b8cc  app/packages/app/e2e/support/helpers/workspace-ui.ts
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
 6f15eba4c70563cba1d666406dd0455be4ac56eb4b0e67b4c68efbb828a9f8e5  app/packages/app/e2e/support/recovery-app.tsx
 60af96746398b86cc79a51b45b37cbd202cac9596eb58950772f6c35a0b852a8  app/packages/app/eslint.config.js

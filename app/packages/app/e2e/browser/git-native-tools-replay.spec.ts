@@ -5,7 +5,11 @@ import type { Locator, Page, WebSocket as BrowserSocket } from "@playwright/test
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
-import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import {
@@ -329,9 +333,7 @@ async function toolsPanel(page: Page, requireComposer = false) {
   await page.keyboard.press("Control+Shift+H");
   const repository = page.getByTestId("repository-panel").filter({ visible: true });
   await expect(repository).toBeVisible({ timeout: remaining() });
-  const tab = repository.getByTestId("repository-section-gitTools").filter({ visible: true });
-  if (!(await tab.isVisible())) await repository.getByTestId("repository-section-trigger").click();
-  await tab.click();
+  await selectRepositorySection(page, "gitTools");
   const tools = repository.getByTestId("git-tools-panel").filter({ visible: true });
   await expect(tools).toBeVisible({ timeout: remaining() });
   if (requireComposer)

@@ -12,7 +12,11 @@ import {
 import { test, expect } from "../support/fixtures";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { gotoWorkspace } from "../support/helpers/launcher";
-import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
 import { createReplayResponseWaiter } from "./git-native-tools-replay-waiter";
@@ -229,10 +233,7 @@ async function tools(page: Page, first = false) {
   const deadline = Date.now() + 60000;
   const panel = page.getByTestId("repository-panel").filter({ visible: true });
   await expect(panel).toHaveCount(1, { timeout: Math.max(1, deadline - Date.now()) });
-  const destination = panel.getByTestId("repository-section-gitTools").filter({ visible: true });
-  if (!(await destination.isVisible()))
-    await panel.getByTestId("repository-section-trigger").click();
-  await destination.click();
+  await selectRepositorySection(page, "gitTools");
   const result = panel.getByTestId("git-tools-panel");
   await expect(result).toBeVisible({ timeout: Math.max(1, deadline - Date.now()) });
   if (first)

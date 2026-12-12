@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { approveClientPluginsInUi } from "./plugin-execution-approval";
 
@@ -29,4 +29,24 @@ export async function installGithubPanel(): Promise<{ dispose: () => Promise<voi
 /** A computer's plugin code runs in the app only after the person allows it, once per browser. */
 export async function allowGithubPanel(page: Page): Promise<void> {
   await approveClientPluginsInUi(page, ["github-panel"]);
+}
+
+/**
+ * Opens a section of the repository panel. A wide panel keeps only Changes and History as tabs and
+ * the rest under its views menu; a narrow one lists them all in a picker.
+ */
+export async function selectRepositorySection(page: Page, section: string): Promise<void> {
+  const repository = page.getByTestId("repository-panel").filter({ visible: true }).last();
+  const destination = page
+    .getByTestId(`repository-section-${section}`)
+    .filter({ visible: true })
+    .last();
+  const picker = repository.getByTestId("repository-section-trigger").filter({ visible: true });
+  const menu = repository.getByTestId("repository-views-menu").filter({ visible: true });
+  await expect(destination.or(picker).or(menu).first()).toBeVisible();
+  if (!(await destination.isVisible())) {
+    if (await picker.isVisible()) await picker.click();
+    else await menu.click();
+  }
+  await destination.click();
 }

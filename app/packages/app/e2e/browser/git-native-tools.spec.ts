@@ -4,7 +4,11 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
-import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
 function panel(page: Page) {
@@ -14,16 +18,6 @@ function panel(page: Page) {
 async function openRepository(page: Page) {
   await page.keyboard.press("Control+Shift+H");
   await expect(panel(page)).toBeVisible();
-}
-
-async function selectSection(page: Page, section: "gitTools" | "history") {
-  const destination = page
-    .getByTestId(`repository-section-${section}`)
-    .filter({ visible: true })
-    .last();
-  const picker = panel(page).getByTestId("repository-section-trigger").filter({ visible: true });
-  await destination.or(picker).first().click();
-  await destination.click();
 }
 
 let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
@@ -63,7 +57,7 @@ test("Native Git commits only selected files and preserves drafts across History
     await gotoWorkspace(page, workspace.workspaceId);
     await allowGithubPanel(page);
     await openRepository(page);
-    await selectSection(page, "gitTools");
+    await selectRepositorySection(page, "gitTools");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
     // Metro compiles this lazy destination separately on its first request.
     await expect(tools).toBeVisible({ timeout: 60_000 });
@@ -74,8 +68,8 @@ test("Native Git commits only selected files and preserves drafts across History
     await tools.getByTestId("git-tools-summary").fill("Commit the selected app change");
     await tools.getByRole("button", { name: "Add description", exact: true }).click();
     await tools.getByTestId("git-tools-body").fill("Keep the other file as an uncommitted draft.");
-    await selectSection(page, "history");
-    await selectSection(page, "gitTools");
+    await selectRepositorySection(page, "history");
+    await selectRepositorySection(page, "gitTools");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Commit the selected app change",
     );

@@ -4,7 +4,11 @@ import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
-import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 test.use({ actionTimeout: 10_000 });
 
@@ -17,13 +21,7 @@ async function openTools(page: Page) {
   await page.keyboard.press("Control+Shift+H");
   const repository = page.getByTestId("repository-panel").filter({ visible: true }).last();
   await expect(repository).toBeVisible();
-  const destination = page
-    .getByTestId("repository-section-gitTools")
-    .filter({ visible: true })
-    .last();
-  const picker = repository.getByTestId("repository-section-trigger").filter({ visible: true });
-  await destination.or(picker).first().click();
-  await destination.click();
+  await selectRepositorySection(page, "gitTools");
   const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
   await expect(tools).toBeVisible({ timeout: 60_000 });
   return tools;

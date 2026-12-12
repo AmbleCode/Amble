@@ -254,6 +254,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/with-workspace.ts`
 - `packages/app/e2e/support/helpers/workspace-setup.ts`
 - `packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts`
+- `packages/app/e2e/support/helpers/workspace-ui.ts`
 - `packages/app/e2e/support/helpers/workspace.ts`
 - `packages/app/e2e/support/metro-warmup.mjs`
 - `packages/app/eas.json`
