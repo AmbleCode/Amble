@@ -615,6 +615,7 @@ export async function withButtonShowcase(
         test.step("compact workspace menu carries header buttons with their actions, menus, and content", async () => {
           await openCompactWorkspaceMenu(page);
           await expectWorkspaceMenuRows(page, [
+            "Open app or desktop",
             "Deploy application",
             "Header checks",
             "Header status",
