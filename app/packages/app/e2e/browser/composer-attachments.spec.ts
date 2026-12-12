@@ -96,7 +96,9 @@ test.describe("Composer attachments", () => {
       await expectComposerVisible(page);
       await attachment.click();
       await expect(reader.getByText("First PDF page", { exact: true })).toBeVisible();
-      await expect(page.getByTestId("agent-artifact-upload-download")).toBeVisible();
+      // A PDF saves itself from the reader's own menu, not from a second button around it.
+      await reader.getByRole("button", { name: "Options", exact: true }).click();
+      await expect(reader.getByRole("menuitem", { name: "Download", exact: true })).toBeEnabled();
     } finally {
       await sender.close();
       await workspace.cleanup();
