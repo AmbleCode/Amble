@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildSeededHost } from "../support/helpers/daemon-registry";
 import { submitMessage } from "../support/helpers/composer";
 import { writeFile } from "node:fs/promises";
@@ -6,6 +7,7 @@ import { expect, test, type Page } from "../support/fixtures";
 import { runWorkspaceActionFromCommandCenter } from "../support/helpers/command-center-workspace-actions";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { E2E_AGENT_MCP_ROOT } from "../support/helpers/agent-mcp";
 import {
   delegateFleetThroughMcp,
   expectManagedSubagentArchived,
@@ -13,7 +15,7 @@ import {
   seedParentWithSubagent,
 } from "../support/helpers/subagents";
 
-test.use({ e2eInjectPaseoTools: true });
+test.use({ e2eInjectPaseoTools: true, e2eAgentMcpRoot: E2E_AGENT_MCP_ROOT });
 
 const SETTINGS_KEY = "@paseo:app-settings";
 

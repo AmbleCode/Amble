@@ -25,6 +25,7 @@ export interface E2EWorkerOptions {
   injectPaseoTools?: boolean;
   daemonConfig?: Record<string, unknown>;
   environment?: Record<string, string>;
+  agentMcpRoot?: string;
 }
 
 export function createE2EWorkerCleanupError(
@@ -223,6 +224,7 @@ export async function startE2EWorker(
     }
     const daemon = await startIsolatedHostDaemon(serverId, {
       workerMode,
+      agentMcpRoot: options.agentMcpRoot,
       paseoHome,
       preserveHome,
       environment: {

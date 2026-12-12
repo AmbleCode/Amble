@@ -193,7 +193,6 @@ ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/a
 5bb726e0ef607ae78ecbf2cf958e2d4382d65e34fa102eeab969aab5e0f7bfaf  app/packages/app/e2e/browser/startup-loading.spec.ts
 230741bd9807c5d2251c3bae62013b1d5444e7886986f74a9ca6ebcade1365a8  app/packages/app/e2e/browser/streaming-markdown.spec.ts
 51aa5270a0c7382c0fac5f36c73659add4ea584b5fb8f688234924597adb8a86  app/packages/app/e2e/browser/subagent-detach.spec.ts
-3c75cd4ae87764a9ee940d2483003e012a20e5808f05c940b1875a4248e4da8e  app/packages/app/e2e/browser/subagent-origin-pane.spec.ts
 e2a93f454782dde7b29b19a67ca461ef5460382cfadf50ed368e89a40aefa6bc  app/packages/app/e2e/browser/terminal-activity-indicators.spec.ts
 72d2755f34ada5a0cd6bde6fc3abc843b4c3624311599676c0551abad2f891d0  app/packages/app/e2e/browser/terminal-alternate-screen.spec.ts
 1712cfef6dde84d7effa4579dd2783cd70a851f7a3fdcb58f80b167b1d9df83c  app/packages/app/e2e/browser/terminal-find.spec.ts

@@ -57,6 +57,7 @@ const daemonTest = metroTest.extend<
     e2eForkProviders: string[];
     e2eInjectPaseoTools: boolean;
     e2eGenuineEnrollment: boolean;
+    e2eAgentMcpRoot: string | undefined;
     e2eWorker: E2EWorker;
     e2eWorkerClient: SeedDaemonClient;
   }
@@ -66,6 +67,7 @@ const daemonTest = metroTest.extend<
   e2eGenuineEnrollment: [false, { scope: "worker", option: true }],
   e2eDaemonConfig: [undefined, { scope: "worker", option: true }],
   e2eDaemonEnvironment: [{}, { scope: "worker", option: true }],
+  e2eAgentMcpRoot: [undefined, { scope: "worker", option: true }],
   e2eWorker: [
     async (
       {
@@ -74,6 +76,7 @@ const daemonTest = metroTest.extend<
         e2eForkProviders,
         e2eInjectPaseoTools,
         e2eGenuineEnrollment,
+        e2eAgentMcpRoot,
       },
       provide,
       workerInfo,
@@ -84,6 +87,7 @@ const daemonTest = metroTest.extend<
         forkProviders: e2eForkProviders,
         injectPaseoTools: e2eInjectPaseoTools,
         genuineEnrollment: e2eGenuineEnrollment,
+        agentMcpRoot: e2eAgentMcpRoot,
       });
       try {
         await provide(worker);
