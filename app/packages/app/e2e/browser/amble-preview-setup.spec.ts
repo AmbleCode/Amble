@@ -37,18 +37,18 @@ test("preview proposal joins the existing draft and is saved only on request", a
     await editWorktreeSetup(page, ["echo preserve draft"]);
     await page.getByTestId("preview-detect").click();
     await expect(page.getByTestId("preview-proposal")).toContainText("--port 5173 --strictPort");
-    await expect(readFile(path.join(workspace.repoPath, "paseo.json"))).rejects.toMatchObject({
+    await expect(readFile(path.join(workspace.repoPath, "amble.json"))).rejects.toMatchObject({
       code: "ENOENT",
     });
     await page.getByTestId("preview-apply").click();
     await expect(page.getByTestId("scripts-list")).toContainText("preview");
-    await expect(readFile(path.join(workspace.repoPath, "paseo.json"))).rejects.toMatchObject({
+    await expect(readFile(path.join(workspace.repoPath, "amble.json"))).rejects.toMatchObject({
       code: "ENOENT",
     });
     await clickSaveProjectSettings(page);
     await expect
       .poll(async () =>
-        JSON.parse(await readFile(path.join(workspace.repoPath, "paseo.json"), "utf8")),
+        JSON.parse(await readFile(path.join(workspace.repoPath, "amble.json"), "utf8")),
       )
       .toMatchObject({
         worktree: { setup: "echo preserve draft" },
