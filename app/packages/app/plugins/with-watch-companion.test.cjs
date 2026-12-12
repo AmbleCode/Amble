@@ -476,3 +476,27 @@ test("keeps the word Apple out of every watch App Intent and App Shortcut string
     );
   }
 });
+
+test("keeps a full audio chunk inside the iPhone's message limit", () => {
+  const read = (...parts) => fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
+  const number = (text, pattern) => Number(pattern.exec(text)[1].replaceAll("_", ""));
+  const chunk = number(read("watchos", "WatchVoiceRecorder.swift"), /chunkBytes = ([\d_]+)/);
+  const limit = number(
+    read("modules", "amble-watch-companion", "ios", "AmbleWatchCompanionModule.swift"),
+    /request\.utf8\.count <= ([\d_]+)/,
+  );
+  // Without this option Swift writes "/" as two bytes, and quiet audio is mostly "/".
+  assert.match(read("watchos", "WatchClient.swift"), /options: \[\.withoutEscapingSlashes\]/);
+  const audio = Buffer.alloc(chunk, 0xff).toString("base64");
+  const message = JSON.stringify({
+    version: 1,
+    action: "voiceChunk",
+    sessionId: "00000000-0000-4000-8000-000000000000",
+    voiceId: "00000000-0000-4000-8000-000000000000",
+    seq: 149,
+    audio,
+  });
+  assert.ok(message.length <= limit);
+  const escaped = message.replaceAll("/", String.raw`\/`);
+  assert.ok(escaped.length > limit);
+});
