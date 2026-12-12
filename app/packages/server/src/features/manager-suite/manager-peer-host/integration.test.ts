@@ -2525,12 +2525,24 @@ describe("Receiving approved execution extensions with deterministic SDK native 
     );
     const completed = pair.source.host.store.getTask(task.id, "owner")!.task;
     const second = executionReceivingProducer(pair.target, originalTarget.task.id, "write", 1);
+    // Source applies the repaired plan once per record it keeps on the target: the plan-only
+    // projection, then the producer and the reviewer before each is dispatched. Applying a
+    // generation the target already has changes nothing there.
     const applied = plans.filter((packet) => packet.execution.generation === 1);
-    expect(applied).toHaveLength(1);
-    expect(applied[0]!.dependencies).toEqual([]);
-    expect(applied[0]!.stepIds).toEqual(["write"]);
-    expect(applied[0]!.sourceTask.proposal).toEqual(before.proposal);
-    expect(applied[0]!.association.coreTaskId).toBe(originalTarget.task.id);
+    expect(applied).toHaveLength(
+      pair.source.host.store.remote
+        .list(task.id)
+        .filter((record) => record.execution?.generation === 1).length,
+    );
+    expect(applied).toHaveLength(3);
+    for (const packet of applied) {
+      expect(packet.execution).toEqual(applied[0]!.execution);
+      expect(packet.plan).toEqual(applied[0]!.plan);
+      expect(packet.dependencies).toEqual([]);
+      expect(packet.stepIds).toEqual(["write"]);
+      expect(packet.sourceTask.proposal).toEqual(before.proposal);
+      expect(packet.association.coreTaskId).toBe(originalTarget.task.id);
+    }
     expect(second.graph.parentId).toBe(first.graph.parentId);
     expect(second.row.id).not.toBe(first.row.id);
     expect(pair.target.host.store.getTask(enrolled.binding.targetTaskId, "owner")!.task.id).toBe(
