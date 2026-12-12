@@ -95,7 +95,9 @@ test("keeps a file added from Changes when an earlier send fails", async ({ page
       page.getByRole("alert").filter({ hasText: "Requested mock prompt rejection" }),
     ).toBeVisible();
     await expectFollowUpAttachment(page);
-    await expectComposerDraft(page, "");
+    // The host refused the send, so the message stays for another try, and it went out once.
+    await expectComposerDraft(page, "Send this first.");
+    expect(gate.requestCount()).toBe(1);
   } finally {
     await workspace.cleanup();
   }
