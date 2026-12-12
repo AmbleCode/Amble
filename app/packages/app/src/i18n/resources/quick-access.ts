@@ -11,7 +11,7 @@ export const quickAccessResources = {
     signIn: "Sign in",
     accountSettings: "Account settings",
     moreDestinations: "More",
-    newChat: "New Chat",
+    newChat: "New",
     projects: "Projects",
   },
   ar: {
