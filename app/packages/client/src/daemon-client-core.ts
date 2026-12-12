@@ -26,6 +26,7 @@ import type { HostAdd, HostUpdate, HostDirectory } from "@getpaseo/protocol/host
 import type { DaemonClientsSnapshot, HelloClientInfo } from "@getpaseo/protocol/daemon-clients";
 import type { PluginListingDetail, PluginListingIndex } from "@getpaseo/protocol/plugin-registry";
 import { legacyUsageIcon } from "./legacy-usage-icons.js";
+import { sameUsageReport } from "./usage-report-replay.js";
 import { subscribeTimeline, type TimelineMessage } from "./timeline-subscription/index.js";
 import { ProviderSnapshotUpdates } from "./provider-snapshots/index.js";
 import {
@@ -7378,6 +7379,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const requestId = this.createRequestId(options?.requestId);
     const stream = features?.usageReportStreaming === true && onReport !== undefined;
     let active = true;
+    const streamed = new Map<string, UsageReportEntry>();
     const unsubscribe = stream
       ? this.subscribeRawMessages((message) => {
           if (
@@ -7392,7 +7394,10 @@ export class DaemonClientCore extends AmbleClientHost {
             active = false;
             return;
           }
-          if (message.type === "usage.list_reports.update") onReport?.(message.payload.report);
+          if (message.type === "usage.list_reports.update") {
+            streamed.set(message.payload.report.id, message.payload.report);
+            onReport?.(message.payload.report);
+          }
         })
       : () => {};
     try {
@@ -7415,8 +7420,13 @@ export class DaemonClientCore extends AmbleClientHost {
           report: normalizeUsageReportWire(entry.report),
         }),
       );
-      // The final response is authoritative, including saved account metadata.
-      for (const report of reports) onReport?.(report);
+      // The final response is authoritative, including saved account metadata. Report only
+      // what it adds or changes, so a streamed report is not delivered a second time.
+      for (const report of reports) {
+        const sent = streamed.get(report.id);
+        const same = sent && sameUsageReport(sent, report);
+        if (!same) onReport?.(report);
+      }
       return { requestId: payload.requestId, reports };
     } finally {
       active = false;
