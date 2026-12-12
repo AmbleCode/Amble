@@ -106,24 +106,12 @@ async function streamReports(input: {
   queryKey: QueryKey;
   serverId: string;
   agentId?: string;
-  /** False on a host that ignores `agentId`: the client resolves the agent's account first. */
-  agentScope?: boolean;
   forceRefresh?: boolean;
   /** Once aborted, reports still on their way are dropped instead of written. */
   signal?: AbortSignal;
 }): Promise<UsageReportEntry[]> {
   const { queryClient, queryKey, serverId, agentId, forceRefresh = false, signal } = input;
   const epoch = refreshEpoch(queryClient, serverId);
-  if (agentId !== undefined && input.agentScope === false) {
-    const report = await requireUsageClient(serverId).getAgentUsageReport({
-      agentId,
-      forceRefresh,
-    });
-    const scoped = report ? [report] : [];
-    if (!signal?.aborted && epoch === refreshEpoch(queryClient, serverId))
-      queryClient.setQueryData<UsageReportEntry[]>(queryKey, scoped);
-    return scoped;
-  }
   const { reports } = await requireUsageClient(serverId).listUsageReports(
     { agentId, forceRefresh },
     (report) => {
@@ -334,14 +322,12 @@ export function useAgentUsageDetails(
   const queryClient = useQueryClient();
   const canReport = useHostReportsUsage(serverId) && enabled;
   const usageScopeKey = useAgentUsageScopeKey(serverId, agentId);
-  const agentScope = useHostFeature(serverId, "usageAgentScope");
   const queryKey = agentUsageQueryKey(serverId, agentId, usageScopeKey);
   const query = useFetchQuery({
     queryKey,
     // Consuming the signal cancels the request when the details close, so a report still on its
     // way cannot land under a scope the agent has since left.
-    queryFn: ({ signal }) =>
-      streamReports({ queryClient, queryKey, serverId, agentId, agentScope, signal }),
+    queryFn: ({ signal }) => streamReports({ queryClient, queryKey, serverId, agentId, signal }),
     enabled: canReport,
     // Context-only must release this observer so closing details still cancels its scope.
     subscribed: enabled,
@@ -402,7 +388,6 @@ export function useReportRefresh(
 ): { refresh: () => void; refreshState: UsageRefresh } {
   const queryClient = useQueryClient();
   const usageScopeKey = useAgentUsageScopeKey(serverId, agentId);
-  const agentScope = useHostFeature(serverId, "usageAgentScope");
   const queryKey =
     agentId === undefined
       ? usageReportsQueryKey(serverId)
@@ -411,8 +396,7 @@ export function useReportRefresh(
     mutationKey: [...queryKey, "refresh", entry.id],
     mutationFn: async (attempted: UsageReportEntry) => {
       const epoch = refreshEpoch(queryClient, serverId);
-      const scopedAgentId = agentScope ? agentId : undefined;
-      return { report: await getReport(serverId, attempted.id, true, scopedAgentId), epoch };
+      return { report: await getReport(serverId, attempted.id, true, agentId), epoch };
     },
     onSuccess: ({ report, epoch }, attempted) => {
       if (epoch !== refreshEpoch(queryClient, serverId)) return;
