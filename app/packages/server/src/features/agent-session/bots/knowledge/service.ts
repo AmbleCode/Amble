@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { BotsMemoryMarksSchema, planMemoryMark, type BotsMemoryMarks } from "./memory-marks.js";
 import { rankMemories } from "./recall-rank.js";
 import {
   LEARNING_PENDING_CAP,
@@ -78,6 +79,11 @@ interface KnowledgeOperationContext {
 }
 
 /** Host metadata only. Research execution, canonical chat and skills retain their Amble owners. */
+/** Pinned memories sort first; the rest keep their order. */
+function pinnedFirst<T extends { id: string }>(rows: T[], pinned: ReadonlySet<string>): T[] {
+  return rows.toSorted((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+}
+
 export class BotsKnowledgeService {
   private tail: Promise<unknown> = Promise.resolve();
   private readonly now: () => number;
@@ -383,11 +389,14 @@ export class BotsKnowledgeService {
         binding: binding ?? null,
         latestCapture: captures.findLast((row) => row.origin.agentId === request.agentId) ?? null,
         archive: captures.filter((row) => row.archived),
-        memories: state.memories.filter(
-          (row) =>
-            row.origin.dotId === pageBinding.dotId &&
-            !row.deleted &&
-            (access.actor === "owner" || (binding?.policy.memory && row.enabled)),
+        memories: pinnedFirst(
+          state.memories.filter(
+            (row) =>
+              row.origin.dotId === pageBinding.dotId &&
+              !row.deleted &&
+              (access.actor === "owner" || (binding?.policy.memory && row.enabled)),
+          ),
+          await this.pinnedIds(access),
         ),
         proposals: state.proposals.filter(
           (row) =>
@@ -498,6 +507,7 @@ export class BotsKnowledgeService {
       updatedAt: this.now(),
       origin: previous?.origin ?? this.origin(access, approved),
     };
+    await this.unarchive(access, memory);
     this.invalidateDotBindings(state, memory.origin.dotId);
     if (previous) state.memories[state.memories.indexOf(previous)] = memory;
     else state.memories.push(memory);
@@ -532,6 +542,111 @@ export class BotsKnowledgeService {
       state.bindings.filter((row) => row.dotId === dotId).map((row) => row.agentId),
     ))
       this.ports.invalidateAgent?.(agentId);
+  }
+
+  private async loadMarks(access: BotsKnowledgeAccess): Promise<BotsMemoryMarks> {
+    const store = this.ports.memoryMarks;
+    if (!store) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    const parsed = BotsMemoryMarksSchema.safeParse(
+      (await store.load(access.ownerId)) ?? { version: 1, marks: [] },
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  /**
+   * Pins only order what is read, so marks that cannot be read cost the order and nothing else.
+   * Archiving never depends on them: an archived memory is switched off.
+   */
+  private async pinnedIds(access: BotsKnowledgeAccess): Promise<ReadonlySet<string>> {
+    if (!this.ports.memoryMarks) return new Set();
+    const marks = await this.loadMarks(access).catch(() => null);
+    return new Set(marks?.marks.filter((row) => row.pinned).map((row) => row.memoryId));
+  }
+
+  /** Switching an archived memory on takes it back into use. */
+  private async unarchive(
+    access: BotsKnowledgeAccess,
+    memory: { id: string; enabled: boolean },
+  ): Promise<void> {
+    if (!memory.enabled || !this.ports.memoryMarks) return;
+    const marks = await this.loadMarks(access).catch(() => null);
+    const mark = marks?.marks.find((row) => row.memoryId === memory.id);
+    if (!marks || !mark?.archived) return;
+    mark.archived = null;
+    await this.ports.memoryMarks.save(access.ownerId, marks);
+  }
+
+  private markList(
+    state: BotsKnowledgeState,
+    dotId: string,
+    marks: BotsMemoryMarks,
+  ): BotKnowledgeResult {
+    return {
+      type: "memory-marks",
+      marks: state.memories
+        .filter((row) => row.origin.dotId === dotId && !row.deleted)
+        .map((row) => {
+          const mark = marks.marks.find((entry) => entry.memoryId === row.id);
+          return {
+            memoryId: row.id,
+            pinned: mark?.pinned ?? false,
+            archived: !!mark?.archived && !row.enabled,
+          };
+        })
+        .filter((row) => row.pinned || row.archived),
+    };
+  }
+
+  private async operationListMemoryMarks(
+    context: KnowledgeOperationContext,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, pageBinding } = context;
+    this.owner(access);
+    return this.markList(state, pageBinding.dotId, await this.loadMarks(access));
+  }
+
+  private async operationSetMemoryMark(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "set_memory_mark" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, commit, currentScope, own, bound, pageBinding } = context;
+    this.owner(access);
+    this.requirePolicy(bound(), "memory");
+    const memory = own(state.memories.find((row) => row.id === request.memoryId));
+    if (memory.deleted) fail("BOT_KNOWLEDGE_NOT_FOUND");
+    const marks = await this.loadMarks(access);
+    const { mark, enabled, settled } = planMemoryMark(
+      marks.marks.find((row) => row.memoryId === memory.id),
+      memory,
+      request,
+    );
+    // An exact retry of a change that already landed returns it instead of conflicting.
+    if (settled && memory.revision === request.expectedRevision + 1)
+      return this.markList(state, pageBinding.dotId, marks);
+    if (memory.revision !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
+    if (mark.pinned && mark.archived) fail("BOT_KNOWLEDGE_INVALID");
+    if (settled) return this.markList(state, pageBinding.dotId, marks);
+    const live = new Set(state.memories.filter((row) => !row.deleted).map((row) => row.id));
+    const next: BotsMemoryMarks = {
+      version: 1,
+      marks: [
+        ...marks.marks.filter((row) => row.memoryId !== memory.id && live.has(row.memoryId)),
+        mark,
+      ].filter((row) => row.pinned || row.archived),
+    };
+    await currentScope();
+    // Marks first: if the second write fails, a memory still on never counts as archived.
+    await this.ports.memoryMarks!.save(access.ownerId, next);
+    if (enabled !== memory.enabled) {
+      this.invalidateDotBindings(state, memory.origin.dotId);
+      memory.enabled = enabled;
+      memory.revision++;
+      memory.updatedAt = this.now();
+    }
+    const result = this.markList(state, pageBinding.dotId, next);
+    // Only a change to whether it is used touches the knowledge file.
+    return memory.revision === request.expectedRevision ? result : commit(result);
   }
 
   private async operationDeleteMemory(
@@ -1016,6 +1131,7 @@ ${row.content}`) === key,
           ),
           request.query!,
           request.limit ?? DEFAULT_RECALL_LIMIT,
+          await this.pinnedIds(context.access),
         )
       : request.memoryIds!.map((id) => own(state.memories.find((row) => row.id === id)));
     if (selected.some((row) => row.deleted || !row.enabled)) fail("BOT_KNOWLEDGE_DENIED");
@@ -1139,6 +1255,10 @@ ${row.content}`) === key,
         return this.operationSaveMemory(context, request);
       case "delete_memory":
         return this.operationDeleteMemory(context, request);
+      case "list_memory_marks":
+        return this.operationListMemoryMarks(context);
+      case "set_memory_mark":
+        return this.operationSetMemoryMark(context, request);
       case "propose_learning":
         return this.operationProposeLearning(context, request);
       case "decide_proposal":

@@ -197,6 +197,18 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "你的 Bot 在为你工作时会使用这些信息。关闭某一条即可停止使用它，而无需删除。",
   "Edit or delete this memory": "编辑或删除这条记忆",
+  "All · {0}": "全部 · {0}",
+  "Pinned · {0}": "置顶 · {0}",
+  "Written by you · {0}": "你写的 · {0}",
+  "Learned · {0}": "学到的 · {0}",
+  "Archived · {0}": "归档 · {0}",
+  Pinned: "已置顶",
+  Archived: "已归档",
+  Pin: "置顶",
+  Unpin: "取消置顶",
+  Archive: "归档",
+  Restore: "恢复",
+  "No memories in this view.": "此视图中没有记忆。",
   "Not reviewed. Your Bots use it once you confirm it.":
     "尚未审阅。你确认后，你的 Bot 才会使用它。",
   Confirm: "确认",

@@ -207,6 +207,18 @@ export const es: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "Tus Bots usan estos datos cuando trabajan para ti. Desactiva uno para dejar de usarlo sin eliminarlo.",
   "Edit or delete this memory": "Editar o eliminar este recuerdo",
+  "All · {0}": "Todos · {0}",
+  "Pinned · {0}": "Fijados · {0}",
+  "Written by you · {0}": "Escritos por ti · {0}",
+  "Learned · {0}": "Aprendidos · {0}",
+  "Archived · {0}": "Archivados · {0}",
+  Pinned: "Fijado",
+  Archived: "Archivado",
+  Pin: "Fijar",
+  Unpin: "Dejar de fijar",
+  Archive: "Archivar",
+  Restore: "Restaurar",
+  "No memories in this view.": "No hay recuerdos en esta vista.",
   "Not reviewed. Your Bots use it once you confirm it.":
     "Sin revisar. Tus Bots lo usan cuando lo confirmes.",
   Confirm: "Confirmar",

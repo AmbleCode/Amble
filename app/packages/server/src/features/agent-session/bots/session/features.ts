@@ -26,6 +26,8 @@ export function botsSessionFeatureFlags(session: {
     botSpecialists: session.allowsBotCapability("specialists"),
     botAccountSpecialists: session.allowsBotCapability("accountSpecialists"),
     botKnowledge: session.allowsBotCapability("knowledge"),
+    // COMPAT(botMemoryCuration): the host keeps which memories are pinned and archived.
+    botMemoryCuration: session.allowsBotCapability("knowledge"),
     botRuntime: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),

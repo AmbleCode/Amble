@@ -208,6 +208,18 @@ export const uk: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "Ваші боти використовують ці відомості, коли працюють для вас. Вимкніть запис, щоб не використовувати його, але не видаляти.",
   "Edit or delete this memory": "Редагувати або видалити цей запис",
+  "All · {0}": "Усі · {0}",
+  "Pinned · {0}": "Закріплені · {0}",
+  "Written by you · {0}": "Написані вами · {0}",
+  "Learned · {0}": "Вивчені · {0}",
+  "Archived · {0}": "Архів · {0}",
+  Pinned: "Закріплено",
+  Archived: "В архіві",
+  Pin: "Закріпити",
+  Unpin: "Відкріпити",
+  Archive: "В архів",
+  Restore: "Відновити",
+  "No memories in this view.": "У цьому списку немає спогадів.",
   "Not reviewed. Your Bots use it once you confirm it.":
     "Не перевірено. Ваші боти використають це після вашого підтвердження.",
   Confirm: "Підтвердити",

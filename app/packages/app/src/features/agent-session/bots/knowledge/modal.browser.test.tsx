@@ -131,6 +131,7 @@ function portsFor(policy: BotKnowledgePolicy | "denied") {
   let id = 0;
   return {
     computerName: () => "Studio PC",
+    curates: () => true,
     request: computer(policy),
     supports: () => true,
     createId: () => `id-${++id}`,
@@ -228,6 +229,62 @@ describe("Memories and research as a modal", () => {
     await expect.element(notice.getByRole("switch", { name: "Research records" })).toBeDisabled();
     expect(page.getByRole("textbox").query()).toBeNull();
     expect(page.getByRole("button", { name: "Memories", exact: true }).query()).toBeNull();
+  });
+
+  it("pins and archives in the Memories tab, with a count on each view", async () => {
+    const ui = await mount(ON);
+    const memory = {
+      id: "m1",
+      title: "Tone",
+      text: "Keep replies short",
+      revision: 1,
+      enabled: true,
+      deleted: false,
+      origin: {
+        agentId: "agent",
+        dotId: "dot",
+        bindingRevision: 1,
+        pageBindingRevision: 1,
+        enrollmentId: "e",
+        createdAt: 1,
+        method: "explicit-save" as const,
+      },
+      updatedAt: 1,
+    };
+    let marks = [{ memoryId: "m1", pinned: true, archived: false }];
+    ui.ports.request.mockImplementation(async (_server, input) => {
+      if (input.action === "list_memory_marks") return { type: "memory-marks", marks };
+      if (input.action === "set_memory_mark") {
+        marks = [{ memoryId: "m1", pinned: false, archived: true }];
+        return { type: "memory-marks", marks };
+      }
+      return {
+        type: "snapshot",
+        snapshot: {
+          generation: 0,
+          binding: binding(ON),
+          latestCapture: null,
+          archive: [],
+          memories: [memory],
+          proposals: [],
+        },
+      };
+    });
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    // Reopening reads the computer again.
+    await ui.show(false);
+    await ui.show(true);
+    await button("Memories").click();
+    // A change reads everything again, pins included.
+    await button("Disable recall: Tone").click();
+    await expect.element(button("Pinned · 1")).toBeVisible();
+    await expect.element(button("Unpin: Tone")).toBeVisible();
+    await button("Archive: Tone").click();
+    await expect.element(button("Archived · 1")).toBeVisible();
+    await expect.element(button("All · 0")).toBeVisible();
+    await button("Archived · 1").click();
+    await expect.element(button("Restore: Tone")).toBeVisible();
+    expect(button("Disable recall: Tone").query()).toBeNull();
   });
 
   it("leads with one research form and keeps the separate-model run collapsed", async () => {

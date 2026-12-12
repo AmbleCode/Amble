@@ -52,6 +52,7 @@ import { botToolRef } from "../bot-tool-names";
 import { BotsSkillPublication } from "./skill-publication";
 import { BotsTeachSection } from "./teach";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
+import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
 import { MemoryConflict, MemoryConsent } from "./memory-notices";
 import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -61,6 +62,8 @@ export interface BotsKnowledgePanelPorts {
   computerName?(serverId: string): string | undefined;
   request(serverId: string, request: BotKnowledgeRequest): Promise<BotKnowledgeResult>;
   supports(serverId: string): boolean;
+  /** COMPAT(botMemoryCuration): whether that computer can pin and archive memories. */
+  curates?(serverId: string): boolean;
   createId(): string;
   confirm(input: {
     title: string;
@@ -257,6 +260,7 @@ function KnowledgeContent({
     createBotsKnowledgeModel(target, {
       request: (serverId, request) => latest.current.request(serverId, request),
       isCurrent: () => alive.current && current.current && latest.current.supports(target.serverId),
+      curates: (serverId) => !!latest.current.curates?.(serverId),
     }),
   );
   useEffect(() => {
@@ -1058,6 +1062,65 @@ function ResearchSource({
   );
 }
 
+const VIEW_LABELS = {
+  all: "memoryViewAll",
+  pinned: "memoryViewPinned",
+  written: "memoryViewWritten",
+  learned: "memoryViewLearned",
+  archived: "memoryViewArchived",
+} as const;
+function MemoryViews({
+  value,
+  counts,
+  curates,
+  onChange,
+}: {
+  value: MemoryView;
+  counts: Record<MemoryView, number>;
+  curates: boolean;
+  onChange(value: MemoryView): void;
+}) {
+  return (
+    <View style={styles.row} testID="memory-views">
+      {MEMORY_VIEWS.filter((name) => curates || (name !== "pinned" && name !== "archived")).map(
+        (name) => (
+          <MemoryViewButton
+            key={name}
+            name={name}
+            count={counts[name]}
+            selected={name === value}
+            onChange={onChange}
+          />
+        ),
+      )}
+    </View>
+  );
+}
+function MemoryViewButton({
+  name,
+  count,
+  selected,
+  onChange,
+}: {
+  name: MemoryView;
+  count: number;
+  selected: boolean;
+  onChange(value: MemoryView): void;
+}) {
+  const k = useBotsKnowledgeText();
+  const press = useCallback(() => onChange(name), [onChange, name]);
+  const state = useMemo(() => ({ selected }), [selected]);
+  return (
+    <Button
+      size="sm"
+      variant={selected ? "secondary" : "ghost"}
+      accessibilityState={state}
+      onPress={press}
+    >
+      {`${k(VIEW_LABELS[name])} · ${count}`}
+    </Button>
+  );
+}
 function MemoryFilter({
   count,
   value,
@@ -1175,6 +1238,7 @@ function MemoriesSection({
     enabled: true,
   }));
   const [filter, setFilter] = useState("");
+  const [view, setView] = useState<MemoryView>("all");
   const createId = ports.createId;
   const {
     conflict,
@@ -1184,7 +1248,20 @@ function MemoriesSection({
     dismiss: dismissConflict,
   } = useMemoryConflict({ state, model, setDraft, createId, notify });
   const memories = snapshot?.memories ?? [];
-  const shownMemories = filterMemories(memories, filter);
+  const marks = state.marks;
+  const markOf = (memory: BotSpecialistMemory) => marks?.find((row) => row.memoryId === memory.id);
+  // Without pins and archive (an older computer) those two views do not exist.
+  const shownView = !marks && (view === "pinned" || view === "archived") ? "all" : view;
+  const curated = curateMemories(
+    memories,
+    (memory) => ({
+      written: memory.origin.method === "explicit-save",
+      pinned: !!markOf(memory)?.pinned,
+      archived: !!markOf(memory)?.archived,
+    }),
+    shownView,
+  );
+  const shownMemories = filterMemories(curated.shown, filter);
   const [projectOpen, setProjectOpen] = useState(false);
   const [projectBusy, setProjectBusy] = useState(false);
   const legacyProjectMemory =
@@ -1331,6 +1408,14 @@ function MemoriesSection({
       <Text accessibilityRole="header" style={styles.text}>
         {k("memorySavedTitle", { count: memories.length })}
       </Text>
+      {memories.length > 0 && (
+        <MemoryViews
+          value={shownView}
+          counts={curated.counts}
+          curates={!!marks}
+          onChange={setView}
+        />
+      )}
       <MemoryFilter count={memories.length} value={filter} onChange={setFilter} />
       {shownMemories.map((memory) => (
         <MemoryCard
@@ -1347,6 +1432,9 @@ function MemoriesSection({
           projectBusy={projectBusy}
           canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
           canRecall={!!snapshot?.binding?.policy.memory}
+          curates={!!marks}
+          pinned={!!markOf(memory)?.pinned}
+          archived={!!markOf(memory)?.archived}
         />
       ))}
       <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
@@ -1376,6 +1464,9 @@ function MemoryCard({
   projectBusy,
   canReview,
   canRecall,
+  curates,
+  pinned,
+  archived,
 }: SectionProps & {
   memory: BotSpecialistMemory;
   bot: string;
@@ -1384,6 +1475,9 @@ function MemoryCard({
   projectBusy: boolean;
   canReview: boolean;
   canRecall: boolean;
+  curates: boolean;
+  pinned: boolean;
+  archived: boolean;
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
@@ -1440,10 +1534,7 @@ function MemoryCard({
         {memory.title}
       </Text>
       <View style={styles.row}>
-        <StatusBadge
-          label={memory.enabled ? t("Recall enabled") : t("Recall disabled")}
-          variant={memory.enabled ? "success" : "muted"}
-        />
+        <MemoryBadges enabled={memory.enabled} pinned={pinned} archived={archived} />
         <Text style={styles.muted}>{k("memoryScope", { bot })}</Text>
       </View>
       <Text selectable numberOfLines={3} style={styles.text}>
@@ -1462,14 +1553,27 @@ function MemoryCard({
         >
           {k("memoryEdit")}
         </Button>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
-          onPress={toggle}
-        >
-          {memory.enabled ? t("Disable recall") : t("Enable recall")}
-        </Button>
+        {/* An archived memory comes back with Restore, which puts its recall back as it was. */}
+        {!archived && (
+          <Button
+            variant="outline"
+            disabled={disabled}
+            accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
+            onPress={toggle}
+          >
+            {memory.enabled ? t("Disable recall") : t("Enable recall")}
+          </Button>
+        )}
+        {curates && (
+          <MemoryCurateButtons
+            memory={memory}
+            model={model}
+            target={target}
+            disabled={disabled || !canRecall}
+            pinned={pinned}
+            archived={archived}
+          />
+        )}
         <Button
           variant="outline"
           disabled={disabled || !memory.enabled || !ports.addContext || !canRecall}
@@ -1498,6 +1602,84 @@ function MemoryCard({
         </Button>
       </View>
     </View>
+  );
+}
+
+function MemoryBadges({
+  enabled,
+  pinned,
+  archived,
+}: {
+  enabled: boolean;
+  pinned: boolean;
+  archived: boolean;
+}) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  if (archived) return <StatusBadge label={k("memoryArchived")} variant="muted" />;
+  return (
+    <>
+      <StatusBadge
+        label={enabled ? t("Recall enabled") : t("Recall disabled")}
+        variant={enabled ? "success" : "muted"}
+      />
+      {pinned && <StatusBadge label={k("memoryPinned")} variant="success" />}
+    </>
+  );
+}
+
+function MemoryCurateButtons({
+  memory,
+  model,
+  target,
+  disabled,
+  pinned,
+  archived,
+}: {
+  memory: BotSpecialistMemory;
+  model: BotsKnowledgeModel;
+  target: BotsKnowledgeTarget;
+  disabled: boolean;
+  pinned: boolean;
+  archived: boolean;
+}) {
+  const k = useBotsKnowledgeText();
+  const mark = useCallback(
+    (change: { pinned?: boolean; archived?: boolean }) =>
+      void model.execute({
+        action: "set_memory_mark",
+        agentId: target.agentId,
+        memoryId: memory.id,
+        expectedRevision: memory.revision,
+        ...change,
+      }),
+    [model, target.agentId, memory.id, memory.revision],
+  );
+  const pin = useCallback(() => mark({ pinned: !pinned }), [mark, pinned]);
+  const archive = useCallback(() => mark({ archived: !archived }), [mark, archived]);
+  const pinLabel = pinned ? k("memoryUnpin") : k("memoryPin");
+  const archiveLabel = archived ? k("memoryRestore") : k("memoryArchive");
+  return (
+    <>
+      {!archived && (
+        <Button
+          variant="outline"
+          disabled={disabled}
+          accessibilityLabel={`${pinLabel}: ${memory.title}`}
+          onPress={pin}
+        >
+          {pinLabel}
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        disabled={disabled}
+        accessibilityLabel={`${archiveLabel}: ${memory.title}`}
+        onPress={archive}
+      >
+        {archiveLabel}
+      </Button>
+    </>
   );
 }
 
