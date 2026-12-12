@@ -388,7 +388,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Просмотреть, чему научился этот бот",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Бот осваивает навык, предлагая его, а вы решаете, принять или отклонить. Предложения рассматриваются вместе с тем, чему научился бот.",
-  "{{name}}'s memories and research": "Память и исследования: {{name}}",
   Spaces: "Пространства",
   "Close Spaces": "Закрыть Пространства",
   Space: "Пространство",

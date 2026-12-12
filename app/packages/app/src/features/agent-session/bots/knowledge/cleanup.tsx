@@ -8,6 +8,7 @@ import type { BotsKnowledgeModel, BotsKnowledgeTarget } from "./model";
 import type { BotsKnowledgePanelPorts } from "./panel";
 import { exportBotsKnowledge } from "./export";
 import { styles } from "./styles";
+import { useBotsKnowledgeText } from "./strings";
 
 /** Explicit metadata retirement. Project files/skills are never a cleanup destination. */
 export function BotsKnowledgeCleanup({
@@ -24,6 +25,8 @@ export function BotsKnowledgeCleanup({
   notify(message: string): void;
 }) {
   const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const computer = ports.computerName?.(target.serverId) ?? k("computerSaved");
   const [preview, setPreview] = useState<BotKnowledgeCleanupPreview | null>(null);
   const [details, setDetails] = useState(false);
   const total = preview
@@ -76,7 +79,7 @@ export function BotsKnowledgeCleanup({
       {preview && (
         <View style={styles.section}>
           <Text style={styles.muted}>
-            {t("Computer")}: {target.serverId} · {t("All your Bots specialists on this computer")} ·{" "}
+            {t("Computer")}: {computer} · {t("All your Bots specialists on this computer")} ·{" "}
             {t("Request generation")}: {preview.generation}
           </Text>
           <Text style={styles.text}>

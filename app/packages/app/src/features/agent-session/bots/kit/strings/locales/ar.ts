@@ -375,7 +375,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "مراجعة ما تعلّمه هذا الـ Bot",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "يتعلّم Bot مهارة بأن يقترحها، وأنت من يوافق أو يرفض. تُراجَع الاقتراحات مع ما تعلّمه Bot.",
-  "{{name}}'s memories and research": "ذكريات {{name}} وأبحاثه",
   Spaces: "المساحات",
   "Close Spaces": "إغلاق المساحات",
   Space: "مساحة",

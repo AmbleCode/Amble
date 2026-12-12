@@ -55,7 +55,7 @@ import { makeBotsDraftPolicy, saveBotsDraftPolicy, saveBotsDraftContext } from "
 import { archiveBotsChat } from "./chat-archive";
 import { deleteBotsChat } from "./chat-deletion";
 import { prepareBotsCreationDraft } from "./creation-receipts";
-import { BotsKnowledgePanel } from "./knowledge";
+import { BotsKnowledgeModal } from "./knowledge";
 import { useKnowledgeHost } from "./knowledge/host-ports";
 import { BotsPageFrame } from "./page-frame";
 import { BotsConnectionsPanel } from "./connections";
@@ -271,9 +271,15 @@ function DotsScreenContent() {
   const [visitedPanels, setVisitedPanels] = useState<VisitedBotsPanel[]>([]);
   const panelState = useRef(activePanel);
   panelState.current = activePanel;
+  // Memories and research opens as a modal; every other panel is a page.
+  const activePage = visitedPanels.some(
+    (panel) => panel.key === activePanel && isModalPanel(panel.kind),
+  )
+    ? null
+    : activePanel;
   // A bot panel opens beside the conversation on a wide screen, so the conversation stays live; on a
   // compact screen it still takes the whole view.
-  const mainActive = focused && (activePanel === null || !mobile);
+  const mainActive = focused && (activePage === null || !mobile);
   const hosts = useHosts();
   const hostIds = hosts.map((host) => host.serverId);
   const hostFeatures = useHostFeatureMap(hostIds, "botPages");
@@ -1464,7 +1470,7 @@ function DotsScreenContent() {
     },
     [conversation, conversationIsCurrent, saveBots, say],
   );
-  const pageBeside = activePanel !== null && !mobile;
+  const pageBeside = activePage !== null && !mobile;
   const closePageBeside = useCallback(() => setActivePanel(null), []);
   const besidePage = useMemo(
     () => ({ open: pageBeside, close: closePageBeside }),
@@ -1727,31 +1733,51 @@ function DotsScreenContent() {
             renderConversation={renderConversation}
             restoring={restoring}
             conversationKey={botsConversationKey(conversation)}
-            pagesOpen={panelPageOpen(focused, activePanel)}
+            pagesOpen={panelPageOpen(focused, activePage)}
             // Every panel, the room transcript included, opens beside the chat.
             pagesBeside={!mobile}
             sidePane={sidePane}
             pages={
               <>
-                {visitedPanels.map((panel) => (
-                  <RetainedBotsPanel
-                    key={panel.key}
-                    panel={panel}
-                    visible={focused && activePanel === panel.key}
-                    data={snapshot.data}
-                    panelState={panelState}
-                    setActivePanel={setActivePanel}
-                    openPanel={openPanel}
-                    addContext={addContext}
-                    saveBot={saveBots}
-                    say={say}
-                    knowledgeReviews={knowledgeReviews}
-                    startNewConversation={startNewConversation}
-                  />
-                ))}
+                {visitedPanels
+                  .filter((panel) => !isModalPanel(panel.kind))
+                  .map((panel) => (
+                    <RetainedBotsPanel
+                      key={panel.key}
+                      panel={panel}
+                      visible={focused && activePanel === panel.key}
+                      data={snapshot.data}
+                      panelState={panelState}
+                      setActivePanel={setActivePanel}
+                      openPanel={openPanel}
+                      addContext={addContext}
+                      saveBot={saveBots}
+                      say={say}
+                      knowledgeReviews={knowledgeReviews}
+                      startNewConversation={startNewConversation}
+                    />
+                  ))}
               </>
             }
           />
+          {visitedPanels
+            .filter((panel) => isModalPanel(panel.kind))
+            .map((panel) => (
+              <RetainedBotsPanel
+                key={panel.key}
+                panel={panel}
+                visible={focused && activePanel === panel.key}
+                data={snapshot.data}
+                panelState={panelState}
+                setActivePanel={setActivePanel}
+                openPanel={openPanel}
+                addContext={addContext}
+                saveBot={saveBots}
+                say={say}
+                knowledgeReviews={knowledgeReviews}
+                startNewConversation={startNewConversation}
+              />
+            ))}
           {knowledgeReviews.sheets}
         </View>
       </ChordsTheme>
@@ -1769,6 +1795,10 @@ function ManagedBotsConversationExportControl({
 }) {
   const manageSpaces = useCallback(() => controls.editDot(dotId, "spaces"), [controls, dotId]);
   return <BotsConversationExportControl {...props} manageSpaces={manageSpaces} />;
+}
+
+function isModalPanel(kind: BotsPanelKind): boolean {
+  return kind === "knowledge" || kind === "memories" || kind === "learning";
 }
 
 function knowledgeTab(kind: BotsPanelKind): "research" | "memories" | "learning" {
@@ -1932,18 +1962,6 @@ function RetainedBotsPanel({
         openSchedules={openManagedSchedules}
       />
     );
-  else if (panel.kind === "knowledge" || panel.kind === "memories" || panel.kind === "learning")
-    content = (
-      <BotsKnowledgePanel
-        data={data}
-        dot={dot}
-        chat={chat}
-        onClose={close}
-        active={visible}
-        ports={knowledgePorts}
-        initialTab={knowledgeTab(panel.kind)}
-      />
-    );
   else if (panel.kind === "schedules")
     content = (
       <BotsActivityPage
@@ -1968,6 +1986,21 @@ function RetainedBotsPanel({
         ports={connectionPorts}
         onResponsibilities={openResponsibilities}
       />
+    );
+  if (isModalPanel(panel.kind))
+    return (
+      <>
+        <BotsKnowledgeModal
+          data={data}
+          dot={dot}
+          chat={chat}
+          visible={visible}
+          onClose={close}
+          ports={knowledgePorts}
+          initialTab={knowledgeTab(panel.kind)}
+        />
+        {knowledge.learningSheet}
+      </>
     );
   return (
     <>

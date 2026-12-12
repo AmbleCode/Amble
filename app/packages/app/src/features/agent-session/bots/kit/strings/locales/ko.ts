@@ -381,7 +381,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "이 Bot이 학습한 내용 검토",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토합니다.",
-  "{{name}}'s memories and research": "{{name}}의 기억과 리서치",
   Spaces: "스페이스",
   "Close Spaces": "스페이스 닫기",
   Space: "스페이스",

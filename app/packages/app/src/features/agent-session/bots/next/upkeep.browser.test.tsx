@@ -426,12 +426,13 @@ describe("the Memory place", () => {
     });
   });
 
-  it("opens the review of what the Bot learned in place, not in the current layout", async () => {
+  it("opens the review of what the Bot learned over the place, not in the current layout", async () => {
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-review").click();
     await expect
       .element(page.getByTestId("bots-next-upkeep-heading"))
-      .toHaveTextContent("Writer's memories and research");
+      .toHaveTextContent("Writer's memory");
+    await expect.element(page.getByText(/^Writer · /)).toBeVisible();
     expect(openInCurrent).not.toHaveBeenCalled();
   });
 

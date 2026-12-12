@@ -4,11 +4,9 @@
 // fed by the same host requests, so a memory, a research source or a learned skill is reviewed and
 // kept exactly as it is everywhere else in Amble.
 import { useEffect, useMemo, useRef } from "react";
-import { ScrollView, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
 import { stageIntoUnsentMessage } from "../connections/host-ports";
 import { dotsRepository } from "../device-store";
-import { BotsKnowledgePanel } from "../knowledge";
+import { BotsKnowledgeModal } from "../knowledge";
 import { useKnowledgeHost } from "../knowledge/host-ports";
 import { useBotsKnowledgeReviews } from "../knowledge-reviews";
 import type { Dot, DotChat, DotsData } from "../model";
@@ -72,24 +70,17 @@ export function KnowledgePlace({ data, bot, tab, close, notify, startChat }: Kno
     startNewConversation: startChat,
   });
   return (
-    <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
-      <View testID="bots-next-knowledge">
-        <BotsKnowledgePanel
-          data={data}
-          dot={bot}
-          chat={newestLinkedChat(data, bot.id)}
-          ports={knowledge.ports}
-          onClose={close}
-          initialTab={tab}
-        />
-      </View>
+    <>
+      <BotsKnowledgeModal
+        data={data}
+        dot={bot}
+        chat={newestLinkedChat(data, bot.id)}
+        ports={knowledge.ports}
+        onClose={close}
+        initialTab={tab}
+      />
       {knowledge.learningSheet}
       {knowledgeReviews.sheets}
-    </ScrollView>
+    </>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  fill: { flex: 1, minHeight: 0 },
-  content: { padding: theme.spacing[3] },
-}));
