@@ -1050,7 +1050,7 @@ interface WorkspaceTerminalTabActions {
     terminalId: string;
     destination: TerminalTabDestination;
   }) => void;
-  handleScriptTerminalSelected: (terminalId: string) => void;
+  handleScriptTerminalSelected: (terminalId: string, background?: boolean) => void;
   handleWorkspacePathUnavailable: () => void;
   handleTerminalCreateQueued: () => void;
   handleTerminalCreateFailed: (reason: string) => void;
@@ -1084,8 +1084,17 @@ function useWorkspaceTerminalTabActions({
     [openWorkspaceTabFocused, persistenceKey, replaceWorkspaceTabTarget],
   );
   const handleScriptTerminalSelected = useCallback(
-    (terminalId: string) => {
+    (terminalId: string, background?: boolean) => {
       if (!persistenceKey) {
+        return;
+      }
+      // Output started for an app preview opens behind the preview, which keeps the selection.
+      if (background) {
+        useWorkspaceLayoutStore.getState().openTab({
+          workspaceKey: persistenceKey,
+          target: { kind: "terminal", terminalId },
+          intent: "background",
+        });
         return;
       }
       openWorkspaceTabFocused(
