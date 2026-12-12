@@ -85,7 +85,7 @@ export function HostIconGlyph({
   strokeWidth?: number;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
-  const ambleIcon = renderAmbleHostIcon(icon, { color, size, style });
+  const ambleIcon = renderAmbleHostIcon(icon, { color, size, densitySize, style });
   if (ambleIcon) return ambleIcon;
   const uniProps = densitySize
     ? DENSITY_HOST_ICON_MAPPINGS[densitySize][color]

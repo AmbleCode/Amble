@@ -1914,8 +1914,6 @@ d4150ef3093c0debea36bffa686706c0bb0d5cc8686de6bf44b4ec312375afe6  app/packages/a
 7e5a5e985c57bfb8b44f6b410994082cf42e7788cef17400029a01b00291fb8a  app/packages/app/src/hosts/host-badge.tsx
 636a648bac200d1286ce5906f45ac07924f7f88365479d6f567c6bc91888f149  app/packages/app/src/hosts/host-confirmation-sheet.tsx
 292254f967780c4f9138948f9c2d7ed12549d6d6eed704cbc2797ed43495a4bb  app/packages/app/src/hosts/host-icon.tsx
-70afe06573f82939fe4893d8ac78fd7c6d73ab9e89b8a948cdcc395e49d034fc  app/packages/app/src/hosts/host-status-icon.browser.test.tsx
-2bf330e4e766c81c53decb292458c6281ca57ecc24cb726019e711482f2da557  app/packages/app/src/hosts/host-status-icon.tsx
 4b0639708178f1e96c291f50a3d0fdcc33e24cab834f0f4ede52740e5f93ad9a  app/packages/app/src/hosts/use-host-badges.ts
 90869226a76e5946b6da84258c1df1b6a6025d0d2b9f0cb870e6e4c9863e6f9d  app/packages/app/src/i18n/i18next.startup.test.ts
 b7b7ca5054751f92d1411299cbcb02e07b5225aec52ea7a5fc565ba193af9c19  app/packages/app/src/i18n/init.test.ts
