@@ -24,8 +24,11 @@ test("shows automatic provider updates in the computer Overview", async ({ page 
   const options = page.getByTestId("host-options-settings");
   await expect(options.getByTestId("locked-host-settings")).toBeVisible();
   await expect(options.getByTestId("web-access-settings")).toBeVisible();
+  // Provider updates sit with the other start-up and lifecycle settings, above the access options.
   await expect(
-    options.getByRole("switch", { name: "Automatically update provider CLIs" }),
+    page
+      .getByTestId("host-lifecycle-settings")
+      .getByRole("switch", { name: "Automatically update provider CLIs" }),
   ).toBeVisible();
   await toggle.scrollIntoViewIfNeeded();
   await page.screenshot({
