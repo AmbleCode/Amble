@@ -1,6 +1,6 @@
 import { router, usePathname } from "expo-router";
 import { CircleGauge, House } from "lucide-react-native";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +12,12 @@ import {
   type SidebarNavAction,
 } from "@/components/sidebar/use-sidebar-nav-actions";
 import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
-import { builtinSidebarNavLabelKey, type BuiltinSidebarNavItem } from "@/sidebar-nav/model";
+import { PluginSidebarItem } from "@/plugins/sidebar-items";
+import {
+  builtinSidebarNavLabelKey,
+  type BuiltinSidebarNavItem,
+  type PluginSidebarNavItem,
+} from "@/sidebar-nav/model";
 import { useVisibleSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
 import { usePanelStore } from "@/stores/panel-store";
 import { useOpenSidebarUsage, useSidebarUsageOpen, UsageSidebarRoot } from "@/usage/sidebar-item";
@@ -87,6 +92,12 @@ export function QuickAccessBar() {
       ),
     [actions, navItems, sharedApps.available],
   );
+  // Plugin rows come from the same saved list, so the rail and the sidebar agree on what exists.
+  const pluginItems = useMemo(
+    () => navItems.filter((item): item is PluginSidebarNavItem => item.kind === "plugin"),
+    [navItems],
+  );
+  const upperGroupRef = useRef<View | null>(null);
   // An overlaid project sidebar closes when the bar takes the person elsewhere.
   const closeOverlay = usePanelStore((state) => state.showMobileAgent);
   const openHome = useCallback(() => {
@@ -110,7 +121,12 @@ export function QuickAccessBar() {
           <TitlebarDragRegion />
           <WindowChromeSafeArea placement="below" />
         </View>
-        <View style={styles.group} testID="quick-access-upper">
+        <View
+          ref={upperGroupRef}
+          collapsable={false}
+          style={styles.group}
+          testID="quick-access-upper"
+        >
           <SidebarHeaderRow
             icon={House}
             label={t("quickAccess.home")}
@@ -123,6 +139,15 @@ export function QuickAccessBar() {
             <DestinationButton
               key={item.key}
               action={actions[item.id]}
+              onBeforeNavigate={closeOverlay}
+            />
+          ))}
+          {pluginItems.map((item) => (
+            <PluginSidebarItem
+              key={item.key}
+              group={item.group}
+              section="header"
+              fallbackAnchorRef={upperGroupRef}
               onBeforeNavigate={closeOverlay}
             />
           ))}
