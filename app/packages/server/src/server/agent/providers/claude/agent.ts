@@ -4553,6 +4553,7 @@ class ClaudeAgentSession implements AgentSession {
 
   private async ensureQuery(launchMode: PermissionMode = this.currentMode): Promise<Query> {
     await this.ensureHistoryReady();
+    let endedLaunches = 0;
     for (;;) {
       if (this.closed) {
         throw new Error("Claude session is closed");
@@ -4572,7 +4573,13 @@ class ClaudeAgentSession implements AgentSession {
       //
       // Re-check after awaiting: if a model, thinking, or rewind change marked a restart while
       // this launch was preparing options, the loop retires the stale query and relaunches once.
-      await (this.queryStart ?? this.startQueryLaunch(launchMode));
+      const launched = await (this.queryStart ?? this.startQueryLaunch(launchMode));
+      // A process whose stream ends before it can be handed out is replaced once. Relaunching
+      // without a bound, when each one ends the same way, exhausts the daemon's memory.
+      const ended = !this.closed && !this.queryRestartNeeded && this.query !== launched;
+      if (ended && ++endedLaunches > 1) {
+        throw new Error("Claude stopped while starting");
+      }
     }
   }
 
