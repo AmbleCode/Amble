@@ -378,7 +378,6 @@ d7a24828bb064a8d210a2b68cce009ddcecabfc058ff7ce6406b0c207f7b9239  app/packages/a
 ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/app/e2e/support/helpers/paseo-home-fork.ts
 9777cb5e9f25d63bf89939f34ef8b2bd11eb44bc5a792dd0cd6e1d5fb4a78b84  app/packages/app/e2e/support/helpers/permissions.ts
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
-fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts
 0c03f00eb8f4f0823abfee99ad332ec6b42c72e10ed5c57ecd77a03438dab767  app/packages/app/e2e/support/helpers/pr-pane.ts
 539d27ad1d59a3d886376137894f67184d8de82453ec3f6c434610cf9766261b  app/packages/app/e2e/support/helpers/project-picker-fixture.ts
 55ebcb9895843b59b175c0bef750c0611302c8a8c10ece068916c94484f70dbc  app/packages/app/e2e/support/helpers/project-picker-ui.ts

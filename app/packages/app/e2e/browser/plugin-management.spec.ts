@@ -21,17 +21,17 @@ import {
   clearSearch,
   closePluginLogs,
   expectGalleryMenuWithoutSourceInstall,
+  expectNoPluginsSwitch,
   expectPluginActionPending,
   expectPluginFailed,
   expectPluginHealthy,
   expectPluginOff,
   expectPluginOn,
   expectPluginRemoved,
-  expectPluginsOff,
   expectPluginsOn,
   expectPluginsRoute,
   expectSourceInstallFailed,
-  expectSourceInstallTurnsPluginsOn,
+  expectSourceInstallWarnsWithoutSandbox,
   expectSourceInstalled,
   expectToast,
   expectUpdateAvailable,
@@ -47,9 +47,6 @@ import {
   selectInstalledTab,
   selectPluginPageAction,
   submitSourceInstall,
-  turnOffPluginsFromMenu,
-  turnOnPluginsFromAlert,
-  turnOnPluginsFromMenu,
   turnPluginOff,
   turnPluginOn,
   updatePlugin,
@@ -506,12 +503,9 @@ async function installLocalPluginWithStatusExamples(
   await catalog.waitForInitialFetch();
   await expectPluginFailed(page, "failed-preview-plugin");
 
-  // Plugins off on the host: the Installed tab says so and turns them back on.
+  // A saved off switch is not reported to the app, so nothing offers to turn add-ons back on.
   await client.patchDaemonConfig({ pluginsEnabled: false });
-  await expectPluginsOff(page);
-  await turnOnPluginsFromAlert(page);
-  await turnOffPluginsFromMenu(page);
-  await turnOnPluginsFromMenu(page);
+  await expectNoPluginsSwitch(page);
 
   await openSourceInstall(page);
   await expectPluginSourceDocsOpen(page);
@@ -640,7 +634,7 @@ async function prepareCompactGitInstall(page: Page, pluginEnvironment: PluginEnv
   await approveClientPluginsInUi(page, ["compact-plugin-with-a-realistically-long-name"]);
   await openCompactPluginSettings(page);
   await client.patchDaemonConfig({ pluginsEnabled: false });
-  await expectPluginsOff(page);
+  await expectPluginsOn(page);
 
   return { repository, missingSource };
 }
@@ -653,8 +647,7 @@ async function retryGitInstallAndInspectRows(
   const { repository, missingSource } = source;
 
   await openSourceInstall(page);
-  // Plugins are off, so the confirmation says installing turns them on.
-  await expectSourceInstallTurnsPluginsOn(page);
+  await expectSourceInstallWarnsWithoutSandbox(page);
   await submitSourceInstall(page, missingSource);
   await expectSourceInstallFailed(
     page,
