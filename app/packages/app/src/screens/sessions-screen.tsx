@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, useState, useCallback, useEffect, type ReactElement } from "react";
 import { View, Text } from "react-native";
 import { useIsFocused } from "expo-router/react-navigation";
@@ -10,6 +11,7 @@ import { MenuHeader } from "@/components/headers/menu-header";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { AgentList } from "@/components/agent-list";
+import { ConversationSearchCoverage } from "@/features/conversations/conversation-search";
 import { SearchField } from "@/components/ui/search-field";
 import { HostFilter } from "@/components/hosts/host-filter";
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker";
@@ -88,6 +90,7 @@ function SessionsScreenContent() {
     isSearchSupported,
     isSearchTruncated,
     hostErrors,
+    contentSearchHosts,
     loadMore,
     refreshAll,
   } = useAgentHistory({
@@ -176,6 +179,7 @@ function SessionsScreenContent() {
           ) : null}
         </View>
       ) : null}
+      <ConversationSearchCoverage hosts={contentSearchHosts} />
       {hostErrors.length > 0 ? <SessionHostErrorsBanner errors={hostErrors} t={t} /> : null}
       {isInitialLoad ? (
         <View style={styles.loadingContainer}>

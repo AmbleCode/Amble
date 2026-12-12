@@ -719,6 +719,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-agent-autocomplete.ts`
 - `packages/app/src/hooks/use-agent-commands-query.ts`
 - `packages/app/src/hooks/use-agent-form-state.ts`
+- `packages/app/src/hooks/use-agent-history.ts`
 - `packages/app/src/hooks/use-branch-switcher.ts`
 - `packages/app/src/hooks/use-client-activity.test.tsx`
 - `packages/app/src/hooks/use-client-activity.ts`
@@ -934,6 +935,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/schedules-screen-state.test.ts`
 - `packages/app/src/screens/schedules-screen-state.ts`
 - `packages/app/src/screens/schedules-screen.tsx`
+- `packages/app/src/screens/sessions-screen.tsx`
 - `packages/app/src/screens/settings-screen.tsx`
 - `packages/app/src/screens/settings/ai-agents-page.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-preview.tsx`

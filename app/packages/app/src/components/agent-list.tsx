@@ -24,12 +24,16 @@ import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { confirmSharedChatClose } from "@/features/conversations/workspace-share/close/index";
 import { HighlightedText } from "@/components/ui/highlighted-text";
+import {
+  ConversationSearchExcerpt,
+  type HistoryAgent,
+} from "@/features/conversations/conversation-search";
 import { ArchivedBadge } from "@/components/archived-badge";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";
 import { findHighlightRanges } from "@/components/ui/highlighted-text-segments";
 
 interface AgentListProps {
-  agents: AggregatedAgent[];
+  agents: HistoryAgent[];
   showCheckoutInfo?: boolean;
   isRefreshing?: boolean;
   onRefresh?: () => void;
@@ -55,7 +59,7 @@ const HISTORY_MATCH_OPTIONS = { typoTolerant: true } as const;
 
 type FlatListItem =
   | { type: "header"; key: string; section: DateSectionKey }
-  | { type: "agent"; key: string; agent: AggregatedAgent };
+  | { type: "agent"; key: string; agent: HistoryAgent };
 
 function deriveDateSectionKey(lastActivityAt: Date): DateSectionKey {
   const now = new Date();
@@ -159,6 +163,17 @@ function SessionRowTrailingAttention({
   );
 }
 
+/** The matched message, only while the query that found it is still on screen. */
+function SessionRowExcerpt({ agent, search }: { agent: HistoryAgent; search?: string }) {
+  if (!search || !agent.contentMatch) return null;
+  return (
+    <ConversationSearchExcerpt
+      match={agent.contentMatch}
+      testID={`agent-row-excerpt-${agent.serverId}-${agent.id}`}
+    />
+  );
+}
+
 function SessionRow({
   agent,
   search,
@@ -169,7 +184,7 @@ function SessionRow({
   onPress,
   onLongPress,
 }: {
-  agent: AggregatedAgent;
+  agent: HistoryAgent;
   search?: string;
   isMobile: boolean;
   selectedAgentId?: string;
@@ -288,6 +303,7 @@ function SessionRow({
             ) : null}
           </View>
         ) : null}
+        <SessionRowExcerpt agent={agent} search={search} />
       </View>
       {!isMobile ? (
         <View style={styles.rowColumns}>
@@ -415,7 +431,7 @@ export function AgentList({
   }, [actionAgent, actionClient, archiveAgent]);
 
   const flatItems = useMemo((): FlatListItem[] => {
-    const buckets = new Map<DateSectionKey, AggregatedAgent[]>();
+    const buckets = new Map<DateSectionKey, HistoryAgent[]>();
     for (const agent of agents) {
       const section = deriveDateSectionKey(agent.lastActivityAt);
       const existing = buckets.get(section) ?? [];

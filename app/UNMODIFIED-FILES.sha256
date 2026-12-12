@@ -1716,7 +1716,6 @@ a4326eaf19cf89d5f489d620b6bf7b30841f37745f195b9e0823fc74f7bde188  app/packages/a
 2c6bab7ac238d4fc32b3b48d9afb801d20e026c7aa9353364cdc0ff4c707991d  app/packages/app/src/hooks/use-active-worktree-new-action.ts
 31a8fc0e272644a1dd485e01d25c7a5dd5cfa978a4f930ae78c5ace3566a3b45  app/packages/app/src/hooks/use-agent-attention-clear.ts
 a89327a0bc759b14b7c901c159b3502cbca4f23df0c176bcaf64920c6a6b169a  app/packages/app/src/hooks/use-agent-history.test.ts
-773f05bda8a477a8137167dc2d2da24abec88f821c3b01e51c717283c52fd24c  app/packages/app/src/hooks/use-agent-history.ts
 1fa51e1e6f1aa9f4c427fac6df26ee719bc6e82bd619cba13892e309c87b9de8  app/packages/app/src/hooks/use-agent-initialization.test.ts
 87a241f1d9590eb8f75d612a4b64553f2510fce545d7fac317858d6f8dcbbbd1  app/packages/app/src/hooks/use-agent-initialization.ts
 8125f6e88d4a055203cc5b955b17dbde4da93f1f562014d56a7291b386587ce9  app/packages/app/src/hooks/use-agent-screen-state-machine.test.ts
@@ -2228,7 +2227,6 @@ ba6a4219cc84478953e405262ca896319622ff470c6553e54b75c6a61b668e60  app/packages/a
 5c6a2c61c1f7d6d376373c7dd5034ffae2c3c44299e23361e3b0ffc3e371a616  app/packages/app/src/screens/new-workspace/project-selection.test.ts
 3f06b9fcd712bb0816bf0815bd9c76d5d08dfc6339634d8b56f1000239870ca9  app/packages/app/src/screens/new-workspace/project-selection.ts
 e6dbcbe06b49629d1287c309f18e01f18d7f80f953455145c252845c020c5c96  app/packages/app/src/screens/new-workspace/setup-model.test.ts
-d411e77e585a1e052472924744db4e21e983f6b9654cc5343e043688b7e7038f  app/packages/app/src/screens/sessions-screen.tsx
 48e7f37555fdd7717a1ca62a235519c49d59485aa5efc9ced005018f1451da9f  app/packages/app/src/screens/settings/agent-tools-config.test.ts
 59d80224876a58cf65b9af281c5051fe7fcf638f5211fb1e49ebd55e4c86c25c  app/packages/app/src/screens/settings/agent-tools-config.ts
 ab23b6852fc2aad28c7642f375f4be0e32a55ee643e8e5043edbf099700c1b1a  app/packages/app/src/screens/settings/agent-tools-row.browser.test.tsx
