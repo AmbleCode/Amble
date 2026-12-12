@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useMemo, type ReactNode } from "react";
+import { Text, View, type AccessibilityState } from "react-native";
 import { ChevronDown, Globe, Play } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-color";
@@ -25,12 +25,18 @@ export function WorkspaceCommandTrigger({
   pending,
   onRun,
   hideLabels = false,
+  arrowState,
+  arrowAdornment,
 }: {
   selected: WorkspaceScriptPayload | undefined;
   disabled: boolean;
   pending: boolean;
   onRun(name: string): void;
   hideLabels?: boolean;
+  /** What the menu behind the arrow currently holds open, for assistive technology. */
+  arrowState?: AccessibilityState;
+  /** A mark shown beside the arrow's chevron. */
+  arrowAdornment?: ReactNode;
 }) {
   const run = useCallback(() => {
     if (selected && !disabled && !pending) onRun(selected.scriptName);
@@ -89,7 +95,9 @@ export function WorkspaceCommandTrigger({
               accessibilityLabel="Choose app command"
               testID="workspace-scripts-button"
               style={arrowStyle}
+              accessibilityState={arrowState}
             >
+              {arrowAdornment}
               <ThemedChevronDown size={16} uniProps={extraMutedIconColorMapping} />
             </DropdownMenuTrigger>
           </View>
