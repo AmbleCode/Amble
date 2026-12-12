@@ -610,7 +610,7 @@ const LEGACY_HOST_SECTION_SLUGS: Record<string, HostSectionSlug> = {
   "pair-device": "devices",
   agents: "tools",
   orchestration: "tools",
-  metadata: "workspaces",
+  metadata: "tools",
   host: "daemon",
   connections: "daemon",
 };
