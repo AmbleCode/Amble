@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { recordPreviewFailureForRating, recordPreviewSuccessForRating } from "./index";
+import { recordPreviewFailureForRating, recordPreviewSuccessForRating } from "./record";
 
 /** `pending` covers connecting and reconnecting; `closed` is a preview that was ended. */
 export type PreviewRatingOutcome = "pending" | "live" | "failed" | "closed";

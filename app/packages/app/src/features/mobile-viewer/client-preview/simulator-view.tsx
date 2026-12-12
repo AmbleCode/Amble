@@ -36,7 +36,7 @@ import type { NativeSimulatorChannel } from "./simulator-channel";
 import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { simulatorRatingOutcome } from "./viewer-rating-outcome";
-import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
+import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
 
 const MAX_INPUT_QUEUE = 8;
 const HIDDEN_FRAME_POLL_MS = 250;

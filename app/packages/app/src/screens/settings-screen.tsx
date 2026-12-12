@@ -74,8 +74,10 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
-import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
-import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
+import {
+  WatchSettingsSection,
+  watchCompanionModule,
+} from "@/features/mobile-viewer/watch-companion/settings/index";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
 import { useHosts, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import {

@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { AgentProvider, McpServerConfig } from "@getpaseo/protocol/agent-types";
 import type { ConnectorAgentApp, ConnectorAgentAppLaunch } from "@getpaseo/protocol/connectors";
-import type { ToolConnectionLaunch } from "../../diagnostics/tool-connection-diagnostics/types.js";
+import type { ToolConnectionLaunch } from "../../diagnostics/tool-connection-diagnostics/index.js";
 
 /**
  * What the host already knows about one agent's running conversation (ADR-0333). Every fact

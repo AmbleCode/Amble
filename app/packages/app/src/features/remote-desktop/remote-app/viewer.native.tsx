@@ -48,7 +48,7 @@ import { AppSizePicker } from "./app-size-picker";
 import { useAppSizeMetrics, useAppSizeSession } from "./app-size-session";
 import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
-import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
+import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
 import { remoteAppRatingOutcome } from "./rating-outcome";
 
 /**

@@ -118,6 +118,12 @@ const {
   hostRuntimeState: { connected: true },
 }));
 
+// The section takes one pure rule from the credential pool; its entry would also load the account UI.
+vi.mock(
+  "@/features/providers/credential-pool",
+  () => import("@/features/providers/credential-pool/missing-agent"),
+);
+
 vi.mock("react-native", () => ({
   Alert: { alert: alertMock },
   Platform: {
