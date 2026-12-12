@@ -70,7 +70,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
 
     await test.step("Providers shows the same provider list as Settings", async () => {
       await continueSetup(page);
-      await expectSetupStep(page, "Your providers");
+      await expectSetupStep(page, "Your agents");
       await expect(setupModal(page).getByTestId("host-page-providers-card")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("2-providers.png") });
     });
@@ -89,7 +89,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expectSheetCoversSetupCard(page, add);
       await page.keyboard.press("Escape");
       await expect(add).toHaveCount(0);
-      await expectSetupStep(page, "Your providers");
+      await expectSetupStep(page, "Your agents");
     });
 
     await test.step("a removed provider can be added back with Remove enabled", async () => {
@@ -128,7 +128,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expectSetupStep(page, "Let agents use Amble");
       await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
       await expect(
-        setupModal(page).getByRole("switch", { name: "Paseo skills", exact: true }),
+        setupModal(page).getByRole("switch", { name: "Amble skills", exact: true }),
       ).toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("4-orchestration.png") });
     });
@@ -198,7 +198,8 @@ test("changing the theme keeps the setup window in place on every step", async (
     ]) {
       if (title !== "Welcome to Amble") await continueSetup(page);
       await expectSetupStep(page, title);
-      const heading = setupModal(page).getByRole("heading", { name: title });
+      // The providers step titles the card and the list in it the same way; the card's comes first.
+      const heading = setupModal(page).getByRole("heading", { name: title }).first();
       const headingNode = await heading.elementHandle();
       const lightColor = await heading.evaluate((node) => getComputedStyle(node).color);
       await page.emulateMedia({ colorScheme: "dark" });
@@ -428,9 +429,9 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
   try {
     await setHostTools(host, { groups: { schedules: false, browser: true } });
     await openAppAsNewUser(page, host);
-    await expectSetupStep(page, "Welcome to Paseo");
+    await expectSetupStep(page, "Welcome to Amble");
     await goToSetupStep(page, "Orchestration");
-    await expectSetupStep(page, "Let agents use Paseo");
+    await expectSetupStep(page, "Let agents use Amble");
     await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
     // Setup offers only the main switch; tool groups live in Settings.
     await expect(
@@ -459,7 +460,7 @@ test("with no skills picked, skills read as off and Continue moves on", async ({
     await chooseCustomSkills(page, []);
     await saveSkillSelection(page);
     const skillsSwitch = setupModal(page).getByRole("switch", {
-      name: "Paseo skills",
+      name: "Amble skills",
       exact: true,
     });
     await expect(skillsSwitch).not.toBeChecked();
@@ -477,7 +478,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
   const gate = await installDaemonWebSocketGate(page, { port: host.port });
   // The compact sheet is the only surface on screen, and Orchestration is its last step.
   const step = (title: string) =>
-    expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({
+    expect(page.getByRole("heading", { name: title, exact: true }).first()).toBeVisible({
       timeout: 60_000,
     });
   const primary = (label: string) => page.getByRole("button", { name: label, exact: true });
@@ -487,7 +488,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await openAppAsNewUser(page, host);
     await step("Welcome to Amble");
     await primary("Continue").click();
-    await step("Your providers");
+    await step("Your agents");
     await primary("Continue").click();
     await step("Add your projects");
     await primary("Continue").click();
@@ -497,7 +498,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await step("Let agents use Amble");
     await expect(paseoToolsSwitch(page)).toBeChecked();
     // Skills are not installed, so leaving them off has nothing to apply.
-    const skillsSwitch = page.getByRole("switch", { name: "Paseo skills", exact: true });
+    const skillsSwitch = page.getByRole("switch", { name: "Amble skills", exact: true });
     await skillsSwitch.click();
     await expect(skillsSwitch).not.toBeChecked();
     gate.holdNextClientRequest("set_daemon_config_request");

@@ -104,9 +104,9 @@ export async function expectSheetCoversSetupCard(page: Page, sheet: Locator): Pr
 }
 
 export async function expectSetupStep(page: Page, title: string): Promise<void> {
-  await expect(setupModal(page).getByRole("heading", { name: title, exact: true })).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(
+    setupModal(page).getByRole("heading", { name: title, exact: true }).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 export async function pickTheme(page: Page, name: string): Promise<void> {
