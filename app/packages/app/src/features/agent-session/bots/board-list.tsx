@@ -246,6 +246,7 @@ export function BotsBoardList({
   onSnapOffsets,
   roster,
   listing,
+  openTools,
 }: {
   data: DotsData;
   /** Reports each row's top offset within the list so the scroller can settle on a row boundary. */
@@ -263,6 +264,8 @@ export function BotsBoardList({
   roster?: BotRosterActions;
   /** The new layout's changes to the list; the current layout passes none. */
   listing?: BoardListing;
+  /** Opens the Amble tools menu (projects, spaces, call, backups, settings). */
+  openTools?(): void;
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
@@ -362,7 +365,7 @@ export function BotsBoardList({
           <Text style={styles.heading}>{t("Messages")}</Text>
           {listing?.note ? <Text style={styles.note}>{listing.note}</Text> : null}
         </PressHighlight>
-        {(newBot || newProject) && (
+        {(newBot || newProject || openTools) && (
           <DropdownMenu>
             <DropdownMenuTrigger
               accessibilityRole="button"
@@ -381,6 +384,11 @@ export function BotsBoardList({
               {newProject && (
                 <DropdownMenuItem onSelect={newProject} testID="bot-board-new-project">
                   {t("New project")}
+                </DropdownMenuItem>
+              )}
+              {openTools && (
+                <DropdownMenuItem onSelect={openTools} testID="bots-next-open-amble-tools">
+                  {t("Amble tools")}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
