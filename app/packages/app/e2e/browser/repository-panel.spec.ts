@@ -4,6 +4,7 @@ import path from "node:path";
 import { type Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { ensureExplorerSidebar } from "../support/helpers/workspace-tabs";
 
@@ -251,6 +252,14 @@ async function expectToolbarRow(page: Page, theme: string) {
   );
 }
 
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("GitHub horizontal toolbar keeps one branch selector and reachable controls on desktop and compact screens", async ({
   page,
 }, testInfo) => {
@@ -278,6 +287,7 @@ test("GitHub horizontal toolbar keeps one branch selector and reachable controls
     await page.setViewportSize({ width: 1440, height: 900 });
     await setAppearance(page, "dark");
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await expect(repositoryPanel(page).getByTestId("repository-branch-switcher")).toContainText(
       "Detached HEAD",
@@ -434,6 +444,7 @@ test("GitHub horizontal toolbar Refresh replaces fresh branch suggestions after 
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     const primedAt = Date.now();
     await chooseBranch(page, branch);
@@ -521,6 +532,7 @@ test("GitHub horizontal toolbar branch selector preserves switch, stash and rest
     await setAppearance(page, "dark");
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     const cancelled = confirmNext(false);
     await chooseBranch(page, branch);
@@ -629,6 +641,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await setAppearance(page, "dark");
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await expect(
       page.getByTestId("workspace-tab-repository").filter({ visible: true }),
@@ -861,6 +874,7 @@ test("GitHub explains plain folders without duplicating Explorer at desktop and 
     await setAppearance(page, "light");
     await writeFile(path.join(workspace.repoPath, "example.txt"), "A local file\n");
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await expect(
       page.getByText("GitHub controls need a Git repository. Files remain available in Explorer.", {
@@ -896,6 +910,7 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     const panel = repositoryPanel(page);
     for (const section of ["changes", "history", "gitTools"]) {
@@ -958,6 +973,7 @@ for (const theme of ["dark", "light"] as const) {
       await setAppearance(page, theme);
       await page.setViewportSize({ width: 1440, height: 1000 });
       await gotoWorkspace(page, workspace.workspaceId);
+      await allowGithubPanel(page);
       await openRepository(page);
       await expect(repositoryPanel(page).getByTestId("repository-retained-changes")).toBeVisible();
       await expect(
