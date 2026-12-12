@@ -898,6 +898,13 @@ export interface DesktopHostBridge {
     }>;
     /** Host-owned "disconnect from the web" relay gate; host-local route only. */
     webAccess?(input?: { enabled: boolean }): Promise<{ enabled: boolean }>;
+    browserAccess?(input?: {
+      mode: "all" | "listed";
+      grants: Array<{ kind: "agent" | "workspace"; id: string }>;
+    }): Promise<{
+      mode: "all" | "listed";
+      grants: Array<{ kind: "agent" | "workspace"; id: string }>;
+    }>;
     computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
       enabled: boolean;
       appAllowlist: string[];

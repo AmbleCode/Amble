@@ -67,7 +67,13 @@ const BrowserWaitInputSchema = z
     message: "browser_wait requires exactly one of text or url",
   });
 
-export function registerBrowserTools(options: RegisterBrowserToolsOptions): void {
+export function registerBrowserTools(registration: RegisterBrowserToolsOptions): void {
+  // Every call from these tools is an agent's own, so the broker can apply the owner's access policy.
+  const broker: RegisterBrowserToolsOptions["broker"] = {
+    execute: (input) => registration.broker.execute({ ...input, source: "agent-tool" }),
+    listBrowserHosts: () => registration.broker.listBrowserHosts(),
+  };
+  const options: RegisterBrowserToolsOptions = { ...registration, broker };
   registerViewFocusTools(options);
   options.registerTool(
     "browser_list_hosts",
@@ -78,7 +84,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
       inputSchema: {},
     },
     async () => {
-      const browserHosts = options.broker.listBrowserHosts();
+      const browserHosts = broker.listBrowserHosts();
       const text =
         browserHosts.length > 0
           ? ["Connected browser hosts", ...browserHosts.map(formatBrowserHost)].join("\n")
@@ -101,7 +107,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
       if (missingWorkspace) {
         return missingWorkspace;
       }
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -138,7 +144,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
       if (missingWorkspace) {
         return missingWorkspace;
       }
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -164,7 +170,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -196,7 +202,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ ref, browserId, button, doubleClick, modifiers }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -230,7 +236,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ ref, value, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -258,7 +264,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ text, url, timeoutMs, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -292,7 +298,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ text, ref, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -324,7 +330,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ key, ref, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -352,7 +358,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ url, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -401,7 +407,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
       },
       async ({ browserId }) => {
         const context = resolveBrowserToolContext(options);
-        const payload = await options.broker.execute({
+        const payload = await broker.execute({
           agentId: context.agentId,
           cwd: context.cwd,
           ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -431,7 +437,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ browserId, fullPage }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -462,7 +468,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ ref, filePaths, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -498,7 +504,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
       },
       async ({ ref, browserId }) => {
         const context = resolveBrowserToolContext(options);
-        const payload = await options.broker.execute({
+        const payload = await broker.execute({
           agentId: context.agentId,
           cwd: context.cwd,
           ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -530,7 +536,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ ref, value, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -562,7 +568,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ sourceRef, targetRef, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -593,7 +599,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ maxEntries, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -624,7 +630,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ function: functionSource, ref, browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -657,7 +663,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ browserId, ref, deltaX, deltaY }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -690,7 +696,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ browserId, width, height }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),
@@ -720,7 +726,7 @@ export function registerBrowserTools(options: RegisterBrowserToolsOptions): void
     },
     async ({ browserId }) => {
       const context = resolveBrowserToolContext(options);
-      const payload = await options.broker.execute({
+      const payload = await broker.execute({
         agentId: context.agentId,
         cwd: context.cwd,
         ...(context.workspaceId ? { workspaceId: context.workspaceId } : {}),

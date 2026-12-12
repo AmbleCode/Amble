@@ -12,6 +12,7 @@ import type {
   BrowserAutomationResult,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { readAmbleEnv } from "../../utils/amble-env.js";
+import { isBlockedAddress, startEgressGuard } from "./egress-guard.js";
 import type { BrowserHostClient, BrowserToolsBroker } from "./broker.js";
 
 /** Host kind the broker prefers for new tabs when a headless host is registered. */
@@ -129,8 +130,8 @@ export function isBlockedHeadlessDestination(url: string): boolean {
   }
   const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (BLOCKED_HOSTNAMES.has(host)) return true;
-  // Link-local IPv4 (169.254.0.0/16) and IPv6 (fe80::/10).
-  return host.startsWith("169.254.") || /^fe[89ab][0-9a-f]:/i.test(host);
+  // A literal address. A name is checked where it is resolved: see `egress-guard.ts`.
+  return isBlockedAddress(host);
 }
 
 async function defaultLauncher(): Promise<{ browser: Browser; context: BrowserContext }> {
@@ -144,21 +145,42 @@ async function defaultLauncher(): Promise<{ browser: Browser; context: BrowserCo
     );
   }
   let browser: Browser;
+  // Every request goes through the egress guard, which validates the address it connects to. If it
+  // cannot start, the browser does not launch: failing open would drop the check.
+  const guard = await startEgressGuard().catch(() => undefined);
+  if (!guard) {
+    throw new HeadlessBrowserCommandError(
+      "browser_unsupported",
+      "The browser's network guard could not start.",
+      true,
+    );
+  }
   try {
     browser = await playwright.chromium.launch({
       headless: true,
+      proxy: guard.proxy,
       // The cloud VM is the isolation boundary and the container drops all capabilities, so the
       // Chromium user-namespace sandbox is unavailable there.
       chromiumSandbox: false,
-      args: ["--disable-dev-shm-usage", "--disable-gpu", "--no-first-run"],
+      args: [
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--no-first-run",
+        // WebRTC would otherwise open UDP paths that do not pass through the guard.
+        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+      ],
     });
   } catch {
+    await guard.close();
     throw new HeadlessBrowserCommandError(
       "browser_unsupported",
       "Chromium could not start on this computer.",
       true,
     );
   }
+  browser.on("disconnected", () => {
+    void guard.close();
+  });
   const context = await browser.newContext({
     viewport: DEFAULT_VIEWPORT,
     acceptDownloads: false,
