@@ -76,7 +76,7 @@ function runRow(page: Page, runId: string): Locator {
 async function openReview(page: Page) {
   await page.getByTestId("workspace-header-menu-trigger").filter({ visible: true }).first().click();
   const action = page.getByTestId("workspace-header-review-packet").filter({ visible: true });
-  await expect(action).toHaveText("Prepare a review");
+  await expect(action).toHaveText("Review result");
   await action.click();
   await expect(history(page)).toBeVisible();
   await expect(page.getByTestId("review-test-evidence")).toBeVisible();
