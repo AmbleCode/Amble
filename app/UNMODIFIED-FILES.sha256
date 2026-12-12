@@ -2319,7 +2319,6 @@ d16742f151a5758e9ff0275f2a3dc94453eef8125f87288af06f0aa3a9aa2e3b  app/packages/a
 246226e09dd4e8e610666d9f59038c6c34536fe934d9049ce16c3379e2dc4eb7  app/packages/app/src/screens/workspace/workspace-tabs-scroll.web.ts
 772eff5e67a0e2418af8450d03e1c32bdd5432689c53328fea63e3fa25a799bc  app/packages/app/src/screens/workspace/workspace-tabs-types.ts
 0705415a9aca9917a2149258d4f76aa0224ce65f9d31d9f689fa5b93ed986cd0  app/packages/app/src/screens/workspace/workspace-tabs-wheel-scroll-core.ts
-2d5b9df432898a56a6d8792115d208e8a2eb4ad960c400b2aa234135ff1f122b  app/packages/app/src/sidebar-nav/use-sidebar-nav-items.ts
 2de26f768af525af92d4bdcaa5cae30077549b5502d2aad9208e8bace576a38a  app/packages/app/src/sidebar-selection/index.ts
 bf6d6a85150ebc0bf9c127e45244eb8a9fbb3c5d993ae73ade471248a9cc3e3e  app/packages/app/src/sidebar-selection/internal/archive-selected.test.ts
 badf32e45e3af1434948ad5e0337d351b383f7ad8f4beed83af66ca27db5f1f8  app/packages/app/src/sidebar-selection/internal/archive-selected.ts
@@ -3646,7 +3645,6 @@ cd2d22d281dc072e1c0bc439a4c76e5e1dc2f099866780ab1a4134c5799d11ba  app/packages/r
 881d9f9b8b993744002b6ca513eb3fdd93233fa40549bcfd75ee07d2662d8fbb  app/packages/react-native-enriched-markdown/cpp/highlight/gen-registry.mjs
 2ce8a6eac17e26e64e9b63df0312ea1495242f8687c27e7ab9d909c14e3976fe  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_queries.h
 d052ab3bea7053b919ef62af97a5806ce530c05873af642c8d9441f37c42c414  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_registry.cpp
-cc1e582b0fee28e885dc29502b2576922249a9a13dd775f13ffcae9ac542e618  app/packages/react-native-enriched-markdown/cpp/md4c/md4c.c
 c03b2d722bf283ee4b520f449a85d8a96ba1575ee531917afbd713a6249ca7d9  app/packages/react-native-enriched-markdown/cpp/md4c/md4c.h
 9db26d15a386dfe909e1e8394f4ba45607ba8f35310f0f820e273a7412808abc  app/packages/react-native-enriched-markdown/cpp/parser/MD4CParser.cpp
 c13bf56a28a7af13266347c8c2f7f192266f6208bf14d89893a833230cb6054b  app/packages/react-native-enriched-markdown/cpp/parser/MD4CParser.hpp
@@ -5558,11 +5556,8 @@ a36828fa63e5d611a0a80f62991d26115c70cd54a24ceb8f5fe18f101017a84b  app/plugins/mu
 191175873713afc84e7e99ab6b1ba92105f522857dab830900071660b8127cc3  app/plugins/muse-provider/test/fixtures/unsafe-path.ndjson
 4afe7310020572b6b0ea50b6580dad514949b709d8bf02686a75e65d301002f3  app/plugins/muse-provider/test/provider.test.ts
 0c3337f139e5a3253271e5695af3123c1fe10d7960c9e3163204ce0458fa622d  app/plugins/opencode-go-usage-source/icon.svg
-5f2e6bad4ab3ce160807107aaa84f1e9cfbc62b83c82745911bb35f2b5316d7e  app/plugins/opencode-go-usage-source/index.server.ts
 9868df3ecc6fde34494df43532f623fe537cc6c5c4b730333ee8ada8692c0727  app/plugins/opencode-go-usage-source/server/console.ts
 dc8d34954d1852b6aaec927020e2f7bfbfb8867df36a9b193b3d4f581945bacd  app/plugins/opencode-go-usage-source/server/opencode.ts
-0b0fefa4aac6cf87b881243ed9160e1a9ab24c0761b1a92451179cabee071bfe  app/plugins/opencode-go-usage-source/server/usage.test.ts
-4ac6243c30411c14bc15fd8deb454f1f48bdc36632ec8d7c4eea00c0c0867099  app/plugins/opencode-go-usage-source/shared/input.ts
 e905b55b0a21a3599ee2a289dbdd7ed586a2ff0429cacd7ae3e5cec23fe22e76  app/plugins/openrouter-host-usage-source/LICENSE
 e0afc49fb3e7bf0c513ee624c08d125da842ea5b8e8c5c674f462eb746536773  app/plugins/openrouter-host-usage-source/icon.svg
 4f3d1aa7003af0a5618373b08011a52b157b8f09dd15826c4e0bd40b3324118b  app/plugins/openrouter-host-usage-source/index.server.ts

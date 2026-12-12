@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 /** `credentials` is OpenCode 2's own login listing with auth.json behind it; `file` is auth.json only. */
 /** What discovery returns. It never carries an API key. */

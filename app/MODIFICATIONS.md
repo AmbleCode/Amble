@@ -972,6 +972,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-tab-trailing-accessory.tsx`
 - `packages/app/src/sidebar-nav/model.test.ts`
 - `packages/app/src/sidebar-nav/model.ts`
+- `packages/app/src/sidebar-nav/use-sidebar-nav-items.ts`
 - `packages/app/src/sidebar-selection/internal/sidebar-selection-host.tsx`
 - `packages/app/src/sidebar-selection/internal/workspace-selection-toast.tsx`
 - `packages/app/src/stores/add-project-flow-store.ts`
@@ -1490,6 +1491,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
+- `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
 - `packages/react-native-enriched-markdown/vendor-grammars.mjs`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
@@ -2086,7 +2088,10 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
 - `plugins/muse-provider/server/catalog.ts`
+- `plugins/opencode-go-usage-source/index.server.ts`
+- `plugins/opencode-go-usage-source/server/usage.test.ts`
 - `plugins/opencode-go-usage-source/server/usage.ts`
+- `plugins/opencode-go-usage-source/shared/input.ts`
 - `plugins/package.json`
 - `plugins/tailscale-funnel/test/tailscale.test.ts`
 - `plugins/tsconfig.json`
