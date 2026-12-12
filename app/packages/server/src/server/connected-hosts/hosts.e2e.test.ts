@@ -2275,14 +2275,10 @@ test(
         { requestInit: { headers: { Authorization: a.mcpAuthorization(parent.id) } } },
       ),
     );
-    const refusal = {
+    const refusal = (reason: string) => ({
       isError: true,
-      content: [
-        expect.objectContaining({
-          text: expect.stringContaining("unclassified mode 'careful' (codex)"),
-        }),
-      ],
-    };
+      content: [expect.objectContaining({ text: expect.stringContaining(reason) })],
+    });
     const createRemote = (provider: string, modeId: string) =>
       mcp.callTool({
         name: "create_agent",
@@ -2296,7 +2292,11 @@ test(
         },
       });
 
-    expect(await createRemote("codex/gpt-5.4", "careful")).toMatchObject(refusal);
+    // A create is refused before routing: the helper limit is given no catalog that could rank it.
+    expect(await createRemote("codex/gpt-5.4", "careful")).toMatchObject(
+      refusal("AGENT_MODE_ESCALATION_DENIED: An agent cannot grant 'careful'"),
+    );
+    expect((await destination.client.fetchAgents()).entries).toEqual([]);
 
     const codexChild = await remoteWorkspace.agents.create({
       config: { provider: "codex/gpt-5.4", modeId: "auto" },
@@ -2311,7 +2311,9 @@ test(
         name: "send_agent_prompt",
         arguments: { serverId, agentId: codexChild.id, prompt: "Go", sessionMode: "careful" },
       }),
-    ).toMatchObject(refusal);
+      // A mode change is ranked with the destination's catalog, which gives "careful" no tier.
+    ).toMatchObject(refusal("unclassified mode 'careful' (codex)"));
+    expect((await destination.client.fetchAgent(codexChild.id))?.agent.currentModeId).toBe("auto");
   },
 );
 
