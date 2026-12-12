@@ -733,6 +733,17 @@ const AutomaticProviderUpdateStatusSchema = z
         }),
       )
       .max(10),
+    // CLIs deliberately left unchanged; `message` is a whole sentence saying why. Not a failure.
+    // COMPAT(automaticProviderUpdateSkipped): added 2026-12-12, optional for older hosts.
+    skipped: z
+      .array(
+        z.object({
+          provider: z.string().min(1).max(40),
+          message: z.string().max(200),
+        }),
+      )
+      .max(10)
+      .optional(),
   })
   .passthrough();
 

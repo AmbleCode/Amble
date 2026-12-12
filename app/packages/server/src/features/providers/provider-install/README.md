@@ -49,17 +49,21 @@ It uses two paths, chosen per installation:
   updates go forward to the provider's release, so they never downgrade a CLI that is newer
   than Amble's pin. Claude Code, Codex, Pi and Oh My Pi report a check. OpenCode (v2) and
   Copilot declare an update command but no check, so Amble checks for them: the CLI on PATH
-  must come from the npm package (`@opencode/cli`, `@github/copilot`, matched by its
-  `package.json` version), and the registry's `latest` must be newer with the same major.
-  Otherwise nothing runs and the status says why (other install method, unreadable version,
-  new major). After the update the version is read again; unchanged or a different major is
+  must come from the npm package (`@opencode/cli`, `@github/copilot`, found beside the
+  executable), and the registry's `latest` must be newer with the same major. OpenCode's
+  version must also match the package's `package.json`. Copilot's need not: its updater
+  replaces the native binary or runs a newer download and leaves `package.json` behind.
+  Otherwise nothing runs and the status lists the CLI as skipped, not failed (other install
+  method, unreadable version, new major). After the update the version is read again; unchanged or a different major is
   reported as a failure.
 - **Amble-managed installs (`managed`)**, including the managed Oh My Pi revision refresh, use
   the pinned recipe queue with download verification and rollback. The pin only moves
   forward. OpenCode v1 (managed or system) stays on its fixed legacy recipe and never moves to
   v2 automatically.
 
-Missing, disabled and custom installations, and providers with running sessions, are skipped.
+Missing, disabled and custom installations are left out. An available update waits while the
+CLI has a loaded session, including one of a custom provider that extends it, and is listed as
+skipped. Sessions started outside Amble cannot be seen.
 One update runs at a time: a pinned install or any core update delays the check by a minute.
 Consent is host state, so revoking an unrelated session does not stop it. Turning the setting
 off cancels a pinned job (a download still being prepared is discarded) and stops further

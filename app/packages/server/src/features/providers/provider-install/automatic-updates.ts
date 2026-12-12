@@ -29,7 +29,7 @@ export interface AutomaticUpdateOptions {
 export interface SystemUpdatePath {
   /**
    * `available` only when the provider can update and a check reports a newer version Amble
-   * accepts. `blocked` says why no update was started; it is shown in the status.
+   * accepts. `blocked` says why no update was started; the status lists it as skipped, not failed.
    */
   available(provider: string): Promise<"available" | "none" | { blocked: string }>;
   update(provider: string): Promise<{ status: "succeeded" | "failed"; message?: string }>;
@@ -38,6 +38,28 @@ export interface SystemUpdatePath {
 }
 
 type Recipe = ProviderInstallSnapshot["recipes"][number];
+type ProviderNote = AutomaticProviderUpdateStatus["failures"][number];
+type UpdateOutcome = "stop" | "updated" | { failed: string } | { skipped: string } | null;
+
+/**
+ * Whether a loaded session runs on this CLI. Custom providers that extend a built-in one run the
+ * same binary, and an idle session still has its process.
+ */
+export function hasLiveSessionsForProvider(
+  agents: ReadonlyArray<{ provider: string; lifecycle: string }>,
+  providers: Record<string, object> | undefined,
+  cliProvider: string,
+): boolean {
+  const baseOf = (provider: string) => {
+    const entry = providers?.[provider];
+    return entry && "extends" in entry ? entry.extends : undefined;
+  };
+  return agents.some(
+    (agent) =>
+      agent.lifecycle !== "closed" &&
+      (agent.provider === cliProvider || baseOf(agent.provider) === cliProvider),
+  );
+}
 
 /** The daemon owns consent, scheduling and disposal, independent of client sessions. */
 export class AutomaticProviderUpdates {
@@ -89,6 +111,7 @@ export class AutomaticProviderUpdates {
       .catch(() => null)
       .then((saved) => {
         if (this.closed || !this.enabled || generation !== this.generation) return;
+        if (saved?.status) this.restoreStatus(saved.status);
         const lastTime = saved ? new Date(saved.lastCheckedAt).getTime() : Number.NaN;
         const elapsed = this.now() - lastTime;
         this.schedule(
@@ -98,6 +121,15 @@ export class AutomaticProviderUpdates {
         );
         return undefined;
       });
+  }
+
+  /** Settings keeps showing the last completed check after a restart. */
+  private restoreStatus(status: AutomaticProviderUpdateStatus): void {
+    try {
+      this.options.reportStatus?.(status);
+    } catch {
+      this.options.onError("PROVIDER_AUTO_UPDATE_STATE_FAILED");
+    }
   }
 
   private schedule(delay: number): void {
@@ -118,12 +150,11 @@ export class AutomaticProviderUpdates {
     this.timer.unref?.();
   }
 
-  /** Custom commands, missing CLIs, disabled providers and busy providers stay unchanged. */
+  /** Custom commands, missing CLIs and disabled providers stay unchanged. */
   private isCandidate(recipe: Recipe): boolean {
     if (!recipe.installedVersion) return false;
     if (recipe.source !== "managed" && recipe.source !== "system") return false;
     if (this.options.config.get().providers?.[recipe.id]?.enabled === false) return false;
-    if (this.options.hasRunningSessionsForProvider?.(recipe.id)) return false;
     return true;
   }
 
@@ -143,16 +174,22 @@ export class AutomaticProviderUpdates {
     return this.options.installer.isBusy() || this.options.systemUpdates?.busy() === true;
   }
 
+  /** Why an available update waits, when the CLI has a session that must stay unchanged. */
+  private sessionHold(recipe: Recipe): string | null {
+    if (!this.options.hasRunningSessionsForProvider?.(recipe.id)) return null;
+    return `${recipe.label ?? recipe.id} left unchanged while it has an open chat. Amble tries again at the next check.`;
+  }
+
   /** The core update for a user-installed CLI, when its check allows one. */
-  private async runPaseoUpdate(
-    provider: string,
-    stopped: () => boolean,
-  ): Promise<"stop" | "updated" | { message: string } | null> {
+  private async runPaseoUpdate(recipe: Recipe, stopped: () => boolean): Promise<UpdateOutcome> {
+    const provider = recipe.id;
     const paseo = this.options.systemUpdates!;
     const decision = await paseo.available(provider).catch(() => "none" as const);
     if (stopped()) return "stop";
-    if (typeof decision === "object") return { message: decision.blocked.slice(0, 200) };
+    if (typeof decision === "object") return { skipped: decision.blocked };
     if (decision !== "available") return null;
+    const hold = this.sessionHold(recipe);
+    if (hold) return { skipped: hold };
     if (this.busy()) {
       this.schedule(BUSY_RETRY_MS);
       return "stop";
@@ -168,63 +205,72 @@ export class AutomaticProviderUpdates {
       return "updated";
     }
     this.options.onError("PROVIDER_AUTO_UPDATE_FAILED");
-    return { message: (result.message ?? "PROVIDER_AUTO_UPDATE_FAILED").slice(0, 200) };
+    return { failed: result.message ?? "PROVIDER_AUTO_UPDATE_FAILED" };
+  }
+
+  /** A managed or legacy CLI, through the pinned recipe. */
+  private async runPinnedUpdate(recipe: Recipe): Promise<UpdateOutcome> {
+    if (!recipe.updateAvailable) return null;
+    const hold = this.sessionHold(recipe);
+    if (hold) return { skipped: hold };
+    if (this.busy()) {
+      this.schedule(BUSY_RETRY_MS);
+      return "stop";
+    }
+    this.startUpdate(recipe.id, recipe.installedVersion!);
+    await this.options.installer.wait(AUTOMATIC_UPDATE_OWNER);
+    const outcome = await this.handleInstalledJob(recipe);
+    if (outcome === "cancelled") return "stop";
+    if (outcome === "updated" || !outcome) return outcome;
+    return { failed: outcome.reason ?? "PROVIDER_INSTALL_FAILED" };
   }
 
   private async check(generation: number): Promise<void> {
     const snapshot = await this.options.inspect();
     let checked = 0;
     const updated: string[] = [];
-    const failures: Array<{ provider: string; message: string }> = [];
+    const failures: ProviderNote[] = [];
+    const skipped: ProviderNote[] = [];
     const stopped = () => this.closed || !this.enabled || generation !== this.generation;
 
     for (const recipe of snapshot.recipes) {
       if (stopped()) return;
       if (!this.isCandidate(recipe)) continue;
-      checked += 1;
-      if (this.usesPaseoPath(recipe)) {
-        const outcome = await this.runPaseoUpdate(recipe.id, stopped);
-        if (outcome === "stop") return;
-        if (outcome === "updated") updated.push(recipe.id);
-        else if (outcome) failures.push({ provider: recipe.id, message: outcome.message });
+      const outcome = this.usesPaseoPath(recipe)
+        ? await this.runPaseoUpdate(recipe, stopped)
+        : await this.runPinnedUpdate(recipe);
+      if (outcome === "stop") return;
+      if (outcome && outcome !== "updated" && "skipped" in outcome) {
+        skipped.push({ provider: recipe.id, message: outcome.skipped.slice(0, 200) });
         continue;
       }
-      if (!recipe.updateAvailable) continue;
-      if (this.busy()) {
-        this.schedule(BUSY_RETRY_MS);
-        return;
-      }
-      this.startUpdate(recipe.id, recipe.installedVersion!);
-      await this.options.installer.wait(AUTOMATIC_UPDATE_OWNER);
-      const outcome = await this.handleInstalledJob(recipe);
-      if (outcome === "cancelled") return;
+      checked += 1;
       if (outcome === "updated") updated.push(recipe.id);
       else if (outcome)
-        failures.push({
-          provider: recipe.id,
-          message: outcome.reason ?? "PROVIDER_INSTALL_FAILED",
-        });
+        failures.push({ provider: recipe.id, message: outcome.failed.slice(0, 200) });
     }
 
     const checkTimestamp = new Date(this.now()).toISOString();
-    await this.options.stateStore
-      ?.recordCheck(checkTimestamp)
-      .catch(() => this.options.onError("PROVIDER_AUTO_UPDATE_STATE_FAILED"));
     let result: AutomaticProviderUpdateStatus["result"] = "up_to_date";
     if (failures.length > 0) result = "failed";
     else if (updated.length > 0) result = "updated";
-    this.options.reportStatus?.({
+    const status: AutomaticProviderUpdateStatus = {
       lastCheckedAt: checkTimestamp,
       result,
       checked: Math.min(checked, 10),
       updated: updated.slice(0, 10),
       failures: failures.slice(0, 10),
-    });
+      ...(skipped.length > 0 ? { skipped: skipped.slice(0, 10) } : {}),
+    };
+    await this.options.stateStore
+      ?.recordCheck(checkTimestamp, status)
+      .catch(() => this.options.onError("PROVIDER_AUTO_UPDATE_STATE_FAILED"));
+    this.options.reportStatus?.(status);
   }
 
   private async handleInstalledJob(
     recipe: Recipe,
-  ): Promise<"updated" | "cancelled" | { id: string; reason?: string } | null> {
+  ): Promise<"updated" | "cancelled" | { reason: string } | null> {
     const job = this.options.installer.get(AUTOMATIC_UPDATE_OWNER).job;
     if (job?.phase === "installed") {
       await this.options
@@ -235,7 +281,7 @@ export class AutomaticProviderUpdates {
     if (job?.phase === "error") {
       const reason = job.code ?? "PROVIDER_INSTALL_FAILED";
       this.options.onError(reason);
-      return { id: recipe.label ?? recipe.id, reason };
+      return { reason };
     }
     if (job?.phase === "cancelled") return "cancelled";
     return null;

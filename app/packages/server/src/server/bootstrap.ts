@@ -249,7 +249,10 @@ import {
 } from "../features/conversations/workspace-share/host/index.js";
 import { createDeferredBotChatCheck } from "../features/agent-session/bots/chat-membership/index.js";
 import { createUnloadAgentAuthorizer } from "../features/conversations/chat-unloading/index.js";
-import { HostProviderInstallation } from "../features/providers/provider-install/index.js";
+import {
+  hasLiveSessionsForProvider,
+  HostProviderInstallation,
+} from "../features/providers/provider-install/index.js";
 import { OwnerAccountTransferHost } from "../features/remote-routes/owner-account-transfer/index.js";
 import {
   createAmbleRouting,
@@ -4608,6 +4611,12 @@ async function assemblePaseoDaemon({
                 daemonConfigStore.reportAutomaticProviderUpdateStatus(status),
               onInstalled: (provider) =>
                 providerSnapshotManager.refreshSettingsSnapshot({ providers: [provider] }),
+              hasRunningSessionsForProvider: (provider) =>
+                hasLiveSessionsForProvider(
+                  agentManager.listAgents({ includeInternal: true }),
+                  daemonConfigStore.get().providers,
+                  provider,
+                ),
               onError: (code) =>
                 logger.warn({ code }, "Automatic provider CLI update could not finish"),
             });
