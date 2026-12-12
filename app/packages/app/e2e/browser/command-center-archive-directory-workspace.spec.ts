@@ -50,7 +50,7 @@ test.describe("Command center archive for a non-Git workspace", () => {
       await gotoAppShell(page);
       await openWorkspaceFromCommandCenter(page, seeded, title);
 
-      await page.getByTestId("menu-button").click();
+      await page.getByTestId("sidebar-close").click();
       await expect(page.getByTestId("sidebar-global-new-workspace")).toBeHidden({
         timeout: 10_000,
       });
