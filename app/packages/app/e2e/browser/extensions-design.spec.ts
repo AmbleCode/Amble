@@ -1,5 +1,6 @@
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
+import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
 import { getServerId } from "../support/helpers/server-id";
 import { openSettingsHost, openSettingsHostSection } from "../support/helpers/settings";
 
@@ -32,6 +33,14 @@ const registry = {
   ],
 };
 
+function withoutPluginKinds(message: string): string {
+  const envelope = JSON.parse(message);
+  const payload = envelope.message?.payload;
+  if (payload?.status !== "server_info") return message;
+  delete payload.features?.pluginKinds;
+  return JSON.stringify(envelope);
+}
+
 test("Extensions keeps navigation, filtering, details and registry recovery at desktop and compact widths", async ({
   page,
 }, testInfo) => {
@@ -47,6 +56,15 @@ test("Extensions keeps navigation, filtering, details and registry recovery at d
       });
     },
   );
+  // The Extensions catalogue is what hosts without typed plugin kinds show. Newer hosts
+  // show the Plugins gallery at this address, so present the host as an older one.
+  await page.routeWebSocket(daemonWsRoutePattern(), (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((message) => server.send(message));
+    server.onMessage((message) =>
+      ws.send(typeof message === "string" ? withoutPluginKinds(message) : message),
+    );
+  });
   await page.setViewportSize({ width: 1280, height: 1000 });
   await gotoAppShell(page);
   await openSettings(page);
