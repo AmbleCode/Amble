@@ -50,6 +50,7 @@ const PREVIEW_KEY = "amble-design:codesign-preview";
 interface BrowserGlobals {
   codesign?: unknown;
   codesignAmble?: AgentBridge;
+  navigator?: { language?: string };
   open(url: string, target: string, features: string): void;
   localStorage?: { getItem(k: string): string | null; setItem(k: string, v: string): void };
 }
@@ -303,6 +304,7 @@ function CodesignPreview(props: {
       workspaceName,
       rpc,
       starterHtml: designTemplate("blank").html,
+      language: browser().navigator?.language ?? "en",
       exportDesign: exportDesignFile,
       openExternal: (url) => browser().open(url, "_blank", "noopener,noreferrer"),
     });

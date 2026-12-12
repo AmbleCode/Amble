@@ -44,6 +44,8 @@ export interface SeamBackend {
   workspaceName: string;
   rpc: DesignRpc;
   starterHtml: string;
+  /** The computer's language tag, such as `es-MX`. */
+  language: string;
   exportDesign(format: string, designId: string, html: string): Promise<void>;
   openExternal(url: string): void;
 }
