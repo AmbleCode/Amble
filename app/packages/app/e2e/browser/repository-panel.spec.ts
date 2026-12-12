@@ -9,23 +9,22 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 import { ensureExplorerSidebar } from "../support/helpers/workspace-tabs";
 
 function repositoryPanel(page: Page) {
-  return (page.viewportSize()?.width ?? 1440) < 768
-    ? page.getByTestId("explorer-content-area").getByTestId("repository-panel")
-    : page.getByTestId("repository-panel").filter({ visible: true });
+  return page.getByTestId("repository-panel").filter({ visible: true });
 }
+/** The Explorer starts without a GitHub tab. Its tab menu adds one, which the workspace keeps. */
 async function openRepository(page: Page) {
-  if ((page.viewportSize()?.width ?? 1440) < 768) {
-    const opener = page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first();
-    await expect(opener).toBeVisible();
-    if (!(await page.getByTestId("explorer-tab-github").filter({ visible: true }).isVisible()))
-      await opener.click();
-    await page.getByTestId("explorer-tab-github").filter({ visible: true }).click();
-  } else {
-    const explorer = await ensureExplorerSidebar(page);
-    await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
-    await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();
-    await explorer.getByTestId("workspace-tab-repository").click();
+  const explorer = await ensureExplorerSidebar(page);
+  await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
+  await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();
+  const tab = explorer.getByTestId("workspace-tab-repository");
+  if ((await tab.count()) === 0) {
+    const rail = explorer.getByTestId("explorer-sidebar-tab-rail");
+    const box = (await rail.boundingBox())!;
+    // Blank rail space, outside each tab's own menu.
+    await rail.click({ button: "right", position: { x: box.width / 2, y: box.height - 2 } });
+    await page.getByRole("menuitem", { name: "GitHub", exact: true }).click();
   }
+  await tab.click();
   await expect(repositoryPanel(page)).toBeVisible();
 }
 async function selectSection(page: Page, section: string) {
@@ -858,7 +857,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await expect(search).toHaveValue("Initial");
     await history.getByRole("button", { name: "Open commit", exact: true }).click();
     await expect(page.getByTestId("commit-diff-panel").filter({ visible: true })).toBeVisible();
-    await expect(page.getByTestId("explorer-tab-github").filter({ visible: true })).toHaveCount(0);
+    // Opening a commit on a phone closes the Explorer over it.
+    await expect(
+      page.getByTestId("workspace-explorer-sidebar").filter({ visible: true }),
+    ).toHaveCount(0);
   } finally {
     if (worktreeId) await workspace.client.archiveWorkspace(worktreeId);
     await workspace.cleanup();
