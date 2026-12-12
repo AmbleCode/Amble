@@ -8,33 +8,24 @@ consumers supply Markdown and its scoped workspace or document location.
 
 ## Renderer owners
 
-| Owner                                                                         | Responsibility                                                                                                  |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `renderer.tsx`, `styles.ts`, `frame.tsx`                                      | The themed enriched renderer, native streaming head/tail, image lightbox and native link-action sheet           |
-| `source.ts`, `html.ts`, `images.ts`                                           | Literal-source adaptation, HTML normalization, image RPC resolution and occurrence-specific link context        |
-| `image-acquisition.ts`, `image-source.ts`                                     | Bounded image acquisition, pending/ready leases, cancellation and transient retry                               |
-| `renderers.web.tsx`, `renderers.tsx`                                          | Semantic web code blocks, tables, links and Mermaid composition; platform fallback exports                      |
-| `streaming.ts`                                                                | A conservative closed-head/growing-tail boundary over completed lines; document-context blocks stay together    |
-| `compatibility.ts`, `compatibility-rules.tsx`, `legacy-renderer.tsx`, `math/` | Existing Amble math, interactive details, explicitly sized/aligned HTML images and custom rule/parser consumers |
-| `fence/mermaid/`                                                              | The existing isolated diagram runtime, source, retry and fullscreen actions                                     |
+| Owner                                     | Responsibility                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `renderer.tsx`, `styles.ts`, `frame.tsx`  | The themed enriched renderer, native streaming head/tail, image lightbox and native link-action sheet        |
+| `source.ts`, `html.ts`, `images.ts`       | Literal-source adaptation, HTML normalization, image RPC resolution and occurrence-specific link context     |
+| `image-acquisition.ts`, `image-source.ts` | Bounded image acquisition, pending/ready leases, cancellation and transient retry                            |
+| `renderers.web.tsx`, `renderers.tsx`      | Semantic web code blocks, tables, links and Mermaid composition; platform fallback exports                   |
+| `streaming.ts`                            | A conservative closed-head/growing-tail boundary over completed lines; document-context blocks stay together |
+| `math/`                                   | Formulas: source rewrite, MathJax typesetting and the source fallback                                        |
+| `fence/mermaid/`                          | The existing isolated diagram runtime, source, retry and fullscreen actions                                  |
 
-`requiresAmbleMarkdownRenderer` selects the existing renderer for actual closed math
-tokens, `<details>`, and HTML images with explicit width, height or alignment.
-Explicit `rules`, `markdownit` or `enableHtmlish` props also retain their previous
-renderer owner. The enriched engine's `latexMath: false` setting does not remove
-Amble math support. Compatibility content retains its previous native selection
-boundaries; do not claim the enriched engine's whole-message selection for it.
-Detection uses actual math and HTML tokens. Fenced, indented and inline HTML examples
-keep the enriched renderer. Automatic compatibility content composes the existing
-file and inferred-code links, image lightbox and formatted-copy metadata.
+## Formulas
 
-Explicit legacy options (`rules`, `markdownit`, `enableHtmlish`, `allowedImageHandlers`,
-`topLevelMaxExceededItem` or `cacheInheritedStyles`) retain the original source,
-parser/rules and image acquisition owner. The shared image hook receives empty source
-for these consumers, preventing duplicate acquisition or rewritten custom image input.
-Known shared rules retain inherited-style caching by default; caller rules retain
-their previous opt-in default. A link callback returning `false` or `void` consumes
-the action; `true` continues through the existing scoped resolver.
+The enriched engine draws no formulas (`latexMath` stays off), but it lets the app draw links and
+code blocks. `math/source.ts` finds formulas with the rules below and leaves one of those in their
+place: a link for a formula inside a line, an `amble-math` fence for one on its own lines.
+`renderers.web.tsx` turns both into `math/formula.tsx`, which loads MathJax on first use and shows
+the source until it arrives, when it fails and for input it refuses. Native shows the source.
+A formula inside a link label also stays as source.
 
 ## Message identity, measurement and selection
 

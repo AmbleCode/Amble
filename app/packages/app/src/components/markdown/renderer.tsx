@@ -33,6 +33,7 @@ import { useMarkdownSource, type MarkdownImageContext } from "./images";
 import { RemoteImagesNotice } from "./remote-images-notice";
 import type { MarkdownRemoteImages } from "./image-source";
 import { useTranslation } from "react-i18next";
+import { MarkdownMathContext, replaceMarkdownMath } from "./math";
 
 import { MermaidFence, splitMermaidFences } from "./fence/mermaid";
 
@@ -232,6 +233,15 @@ const MarkdownPart = memo(function MarkdownPart({
       },
       imageOccurrence,
     );
+  // The engine draws no formulas: web hands each to a renderer below, native shows its source.
+  const math = useMemo(
+    () => replaceMarkdownMath(markdown, isWeb ? "placeholders" : "source", stabilizedText),
+    [markdown, stabilizedText],
+  );
+  const mathContext = useMemo(
+    () => ({ formulas: math.formulas, compact, muted }),
+    [math.formulas, compact, muted],
+  );
   const [image, setImage] = useState<ImageLightboxSource | null>(null);
   // What a link is, for pressing it and for its menu alike.
   const readLink = useStableEvent(({ url, sourceType }: LinkPressEvent): ReadMarkdownLink => {
@@ -279,41 +289,45 @@ const MarkdownPart = memo(function MarkdownPart({
   const closeImage = useStableEvent(() => setImage(null));
   const segments = useMemo(
     () =>
-      isWeb ? [{ kind: "markdown", id: "0", source: markdown }] : splitMermaidFences(markdown),
-    [markdown],
+      isWeb
+        ? [{ kind: "markdown", id: "0", source: math.markdown }]
+        : splitMermaidFences(math.markdown),
+    [math.markdown],
   );
   return (
     <MarkdownStreamingContext.Provider value={streaming}>
       {onLoadRemoteImages && blockedRemoteImageCount > 0 ? (
         <RemoteImagesNotice count={blockedRemoteImageCount} onLoad={onLoadRemoteImages} />
       ) : null}
-      <LinkMenu describeLink={describeLink}>
-        <MarkdownBlockStack imageSources={imageSources}>
-          {segments.map((segment) =>
-            segment.kind === "mermaid" ? (
-              <MermaidFence key={`${segment.kind}:${segment.id}`} code={segment.source} />
-            ) : (
-              <MarkdownText
-                key={`${segment.kind}:${segment.id}`}
-                markdown={segment.source}
-                uniProps={pickMarkdownStyle(compact, muted)}
-                flavor="github"
-                selectable={selectable}
-                md4cFlags={softBreaks === "join" ? JOINED_SOFT_BREAKS_MD4C_FLAGS : MD4C_FLAGS}
-                linkRecognition={linkRecognition}
-                enableTaskListItemToggle={false}
-                enableLinkPreview={false}
-                enableBlockContextMenu={false}
-                // JS reveal owns pacing; native fade animation is a separate experiment.
-                streamingAnimation={false}
-                onLinkPress={pressLink}
-                onImagePress={pressImage}
-                renderers={isWeb ? WEB_RENDERERS : undefined}
-              />
-            ),
-          )}
-        </MarkdownBlockStack>
-      </LinkMenu>
+      <MarkdownMathContext.Provider value={mathContext}>
+        <LinkMenu describeLink={describeLink}>
+          <MarkdownBlockStack imageSources={imageSources}>
+            {segments.map((segment) =>
+              segment.kind === "mermaid" ? (
+                <MermaidFence key={`${segment.kind}:${segment.id}`} code={segment.source} />
+              ) : (
+                <MarkdownText
+                  key={`${segment.kind}:${segment.id}`}
+                  markdown={segment.source}
+                  uniProps={pickMarkdownStyle(compact, muted)}
+                  flavor="github"
+                  selectable={selectable}
+                  md4cFlags={softBreaks === "join" ? JOINED_SOFT_BREAKS_MD4C_FLAGS : MD4C_FLAGS}
+                  linkRecognition={linkRecognition}
+                  enableTaskListItemToggle={false}
+                  enableLinkPreview={false}
+                  enableBlockContextMenu={false}
+                  // JS reveal owns pacing; native fade animation is a separate experiment.
+                  streamingAnimation={false}
+                  onLinkPress={pressLink}
+                  onImagePress={pressImage}
+                  renderers={isWeb ? WEB_RENDERERS : undefined}
+                />
+              ),
+            )}
+          </MarkdownBlockStack>
+        </LinkMenu>
+      </MarkdownMathContext.Provider>
       {image ? <AttachmentLightbox source={image} onClose={closeImage} /> : null}
     </MarkdownStreamingContext.Provider>
   );

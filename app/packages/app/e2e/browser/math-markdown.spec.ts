@@ -252,7 +252,7 @@ for (const width of [1100, 390])
         );
         const svg = inline.locator("svg");
         await expect(svg.locator("path").first()).toBeAttached();
-        const prose = messages.locator('[data-paseo-markdown-tag="strong"]').first();
+        const prose = messages.locator("strong").first();
         expect(await svg.evaluate((el) => getComputedStyle(el).color)).toBe(
           await prose.evaluate((el) => {
             // A non-leaf formatting wrapper has no inherited text style; the
@@ -262,7 +262,7 @@ for (const width of [1100, 390])
             return getComputedStyle(node.parentElement).color;
           }),
         );
-        const paragraph = messages.filter({ hasText: "Cost" }).first();
+        const paragraph = messages.locator("p").filter({ hasText: "Cost" }).first();
         await paragraph.scrollIntoViewIfNeeded();
         expect(await paragraph.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
         await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -283,7 +283,7 @@ for (const width of [1100, 390])
         for (const source of SCREENSHOT_FORMULAS) {
           await expect.poll(() => renderedMathSources(page)).toContain(source);
         }
-        await expect(messages.locator('[data-paseo-markdown-tag="h1"]')).toHaveCount(0);
+        await expect(messages.locator("h1")).toHaveCount(0);
         const matrixSource = SCREENSHOT_FORMULAS.at(-1)!;
         const matrix = messages
           .locator("[data-paseo-markdown-math-source]")
