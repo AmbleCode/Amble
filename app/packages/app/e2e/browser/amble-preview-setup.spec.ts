@@ -79,7 +79,8 @@ test("preview errors stay visible and the user can correct the port and retry", 
     await expect(page.getByTestId("preview-apply")).toHaveCount(0);
     await page.getByTestId("preview-port").fill("5174");
     await page.getByTestId("preview-detect").click();
-    await expect(page.getByTestId("preview-proposal")).toContainText("--port 5174");
+    // A framework with its own default port keeps it; the typed port is only a fallback.
+    await expect(page.getByTestId("preview-proposal")).toContainText("--port 5173 --strictPort");
     await expect(page.getByTestId("preview-error")).toHaveCount(0);
   } finally {
     await workspace.cleanup();
