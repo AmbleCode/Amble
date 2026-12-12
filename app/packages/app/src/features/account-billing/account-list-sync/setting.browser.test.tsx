@@ -128,7 +128,7 @@ for (const width of [320, 390, 1280])
       const described = host.querySelector('[role="switch"]')?.getAttribute("aria-describedby");
       expect(described).toBeTruthy();
       const description = document.getElementById(described!);
-      expect(description?.textContent).toContain("your signed-in account syncs pins");
+      expect(description?.textContent).toContain("Your account syncs pins and list order");
       // Normal states share one explanation, without repeated sign-in/off guidance.
       for (const phase of ["signed-out", "checking", "synced"] as const) {
         await act(async () => useAccountListSyncStore.setState({ phase }));
