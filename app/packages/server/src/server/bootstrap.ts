@@ -478,6 +478,7 @@ import {
 import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
 import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
+import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
@@ -1185,6 +1186,8 @@ async function assemblePaseoDaemon({
   await browserAccess.load();
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
+    resolveParentAgentId: (agentId) =>
+      getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels),
     maxTabsPerWorkspace: DEFAULT_MAX_TABS_PER_WORKSPACE,
     authorizeAgentTool: (caller, command) => browserAccess.decide(caller, command),
     onAvailabilityChanged: () => {
