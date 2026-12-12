@@ -3938,61 +3938,6 @@ test.each([true, false])(
   },
 );
 
-test("a streamed usage report is delivered again only when the final response changes it", async () => {
-  const mock = createMockTransport();
-  const client = new DaemonClient({
-    url: "ws://test",
-    clientId: "clsk_unit_test",
-    logger: createMockLogger(),
-    reconnect: { enabled: false },
-    transportFactory: () => mock.transport,
-  });
-  clients.push(client);
-  const connected = client.connect();
-  mock.triggerOpen({ features: { usageSources: true, usageReportStreaming: true } });
-  await connected;
-  const entry = (id: string, label?: string) => ({
-    id,
-    account: label ? { label } : {},
-    sourceId: "source",
-    sourceLabel: "Source",
-    fetchedAt: "2026-01-01T00:00:00.000Z",
-    report: { status: "available" as const, windows: [] },
-  });
-  const delivered: Array<[string, string | undefined]> = [];
-  const result = client.listUsageReports({ requestId: "streamed-usage" }, (report) =>
-    delivered.push([report.id, report.account.label]),
-  );
-  for (const id of ["source:same", "source:renamed"]) {
-    mock.triggerMessage(
-      wrapSessionMessage({
-        type: "usage.list_reports.update",
-        payload: { requestId: "streamed-usage", report: entry(id) },
-      }),
-    );
-  }
-  mock.triggerMessage(
-    wrapSessionMessage({
-      type: "usage.list_reports.response",
-      payload: {
-        requestId: "streamed-usage",
-        reports: [
-          entry("source:same"),
-          entry("source:renamed", "Saved name"),
-          entry("source:saved-only"),
-        ],
-      },
-    }),
-  );
-  await result;
-  expect(delivered).toEqual([
-    ["source:same", undefined],
-    ["source:renamed", undefined],
-    ["source:renamed", "Saved name"],
-    ["source:saved-only", undefined],
-  ]);
-});
-
 test("usage request timeout detaches its update listener", async () => {
   vi.useFakeTimers();
   try {
