@@ -316,18 +316,37 @@ describe("the new Bots layout", () => {
   }
 
   for (const width of [1440, 390]) {
-    it(`${width}px: Amble tools sit at the column's foot once Bots settings can be opened`, async () => {
+    it(`${width}px: the column's foot holds exactly Chats, Scheduled & activity and Memories & research`, async () => {
+      const showBotsSettings = vi.fn();
+      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
+      const foot = testId("bot-navigation-footer")!;
+      const entries = [...foot.querySelectorAll<HTMLElement>("button")];
+      expect(entries.map((node) => node.dataset.testid)).toEqual(
+        width < 600
+          ? ["bot-footer-schedules", "bot-footer-knowledge"]
+          : ["bot-footer-chats", "bot-footer-schedules", "bot-footer-knowledge"],
+      );
+      expect(entries.map((node) => node.getAttribute("aria-label"))).toEqual(
+        width < 600
+          ? ["Scheduled & activity", "Memories & research"]
+          : ["Chats", "Scheduled & activity", "Memories & research"],
+      );
+      expect(testId("bot-footer-settings")).toBeNull();
+      expect(foot.contains(testId("bots-next-open-amble-tools"))).toBe(false);
+    });
+
+    it(`${width}px: Amble tools open from the add menu once Bots settings can be opened`, async () => {
       await mount({ data: saved({ selectedDotId: "writer" }) }, width);
       expect(testId("bots-next-open-amble-tools")).toBeNull();
       await cleanup?.();
       cleanup = null;
       const showBotsSettings = vi.fn();
       await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
-      expect(testId("bots-next-column")!.contains(testId("bots-next-open-amble-tools"))).toBe(true);
+      await page.getByTestId("bot-board-add").click();
       // The list is a bottom sheet on a phone, which the test runner does not draw; the wide
       // window's list is.
-      if (width < 600) return;
       await page.getByTestId("bots-next-open-amble-tools").click();
+      if (width < 600) return;
       await page.getByTestId("bots-next-amble-tool-settings").click();
       expect(showBotsSettings).toHaveBeenCalledTimes(1);
     });

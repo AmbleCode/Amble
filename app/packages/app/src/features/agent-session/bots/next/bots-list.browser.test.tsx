@@ -687,7 +687,7 @@ describe("a page link in the new layout", () => {
 
   it("opens nothing for a Space this device does not hold", async () => {
     await mount(device(), 1440, { page: { spaceId: "gone" } });
-    await expect.element(page.getByTestId("bots-next-open-amble-tools")).toBeVisible();
+    await expect.element(page.getByTestId("bot-board-add")).toBeVisible();
     expect(document.querySelector('[data-testid="bots-next-amble-spaces"]')).toBeNull();
     expect(dotsRepository.getSnapshot().data.selectedSpaceId).not.toBe("gone");
   });
