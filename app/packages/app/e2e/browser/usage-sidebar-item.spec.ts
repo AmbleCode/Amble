@@ -370,7 +370,10 @@ test.describe("Usage item", () => {
       await openUsageFromItem(page);
       const sheet = usageModal(page);
       await openUsageAccounts(sheet);
-      await expect(sheet.getByTestId("usage-drawer-codex:default")).toContainText("Codex");
+      // A drawer is named by its account.
+      await expect(sheet.getByTestId("usage-drawer-codex:default")).toContainText(
+        "dev@example.com",
+      );
       await expect(sheet.getByText("88% left")).toBeVisible();
       await expect(pinRow(sheet, "Claude", "Session")).toBeChecked();
       await expect(pinRow(sheet, "Claude", "Weekly")).not.toBeChecked();
