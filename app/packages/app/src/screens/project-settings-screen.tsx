@@ -511,6 +511,8 @@ function ProjectConfigForm({
   const [draft, setDraft] = useState<ProjectConfigDraft>(() => configToDraft(baseConfig));
   const [writeError, setWriteError] = useState<ProjectConfigRpcError | null>(null);
   const [editingScriptId, setEditingScriptId] = useState<string | null>(null);
+  // A script picked from the discovered list is kept only once its editor is saved.
+  const pickedScriptIdRef = useRef<string | null>(null);
 
   const saveMutation = useMutation({
     mutationFn: async (input: {
@@ -633,6 +635,8 @@ function ProjectConfigForm({
           ? d
           : { ...d, scripts: [...d.scripts, script] },
       );
+      pickedScriptIdRef.current = script.id;
+      setEditingScriptId(script.id);
     },
     [updateDraft],
   );
@@ -659,13 +663,15 @@ function ProjectConfigForm({
         entry.commandText.trim().length === 0 &&
         entry.type.trim().length === 0 &&
         entry.portText.trim().length === 0;
-      if (!isEmpty) return d;
+      if (!isEmpty && editingScriptId !== pickedScriptIdRef.current) return d;
       return { ...d, scripts: d.scripts.filter((row) => row.id !== editingScriptId) };
     });
+    pickedScriptIdRef.current = null;
     setEditingScriptId(null);
   }, [editingScriptId, updateDraft]);
 
   const handleSaveEditing = useCallback(() => {
+    pickedScriptIdRef.current = null;
     setEditingScriptId(null);
   }, []);
 
