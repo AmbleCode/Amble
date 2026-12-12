@@ -44,6 +44,7 @@ const fixture = vi.hoisted(() => ({
   })),
 }));
 
+vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));

@@ -25,6 +25,7 @@ export {
   connectorStage,
   connectorStatus,
   connectorText,
+  permissionTextKey,
   filterConnectorRows,
   hasConnectorCopy,
   replaceConnectorRow,

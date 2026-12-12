@@ -191,6 +191,25 @@ function sourceLine(t: T, trigger: EventTriggerViewWire): string {
   });
 }
 
+/** A trigger in words, for places that list it without its controls. */
+export function describeEventTrigger(t: T, trigger: EventTriggerViewWire, limitsSenders: boolean) {
+  const { source } = trigger;
+  // Null for a generic webhook, which has no sender to name.
+  let who: string | null = null;
+  if (source.kind === "vendor") {
+    if (source.provider === "sentry") who = tx(t, "noSender");
+    else if (!limitsSenders) who = tx(t, "sendersUnsupported");
+    else who = audienceLine(t, trigger) ?? tx(t, "sendersMissing");
+  }
+  return {
+    source: sourceLine(t, trigger),
+    who,
+    mode: tx(t, `mode_${trigger.mode}`),
+    state: tx(t, STATE_KEY[trigger.state]),
+    tone: STATE_TONE[trigger.state],
+  };
+}
+
 function SecretReplaceForm({
   trigger,
   model,

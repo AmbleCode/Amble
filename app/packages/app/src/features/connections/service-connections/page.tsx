@@ -33,6 +33,7 @@ import {
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
+import { AccessOverview } from "./access-overview";
 import { SavedSignIns } from "./saved-sign-ins";
 import { PasswordManagers } from "./password-managers";
 import type { Theme } from "@/styles/theme";
@@ -1056,6 +1057,7 @@ function ServiceConnectionsGate({ serverId }: { serverId: string }) {
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
+      <AccessOverview serverId={serverId} connections={null} agentApps={agentApps} />
       <AppDirectory connections={NO_CONNECTIONS} agentApps={agentApps} />
     </View>
   );
@@ -1566,6 +1568,11 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
 
   return (
     <View testID="service-connections-page">
+      <AccessOverview
+        serverId={serverId}
+        connections={supported && !isLoading && !isError && isConnected ? all : null}
+        agentApps={agentApps}
+      />
       {accountState}
       <AppDirectory
         connections={accountState ? NO_CONNECTIONS : all}

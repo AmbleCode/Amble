@@ -122,3 +122,13 @@ need no host configuration beyond an updated host that advertises
 - Browser fixtures prove presentation and interaction against synthetic host data.
   They do not prove real OAuth consent, provider reads, installed desktop or
   physical-device acceptance.
+
+## Overview
+
+The top of the page lists what is connected with what agents may do with each app, then what can
+start an agent: event triggers, the Slack agent, chat apps and agent peers, with who may start each
+and what it can reach (`access-overview.tsx`, `access-model.ts`). It reads each list from the owner
+that already holds it (`use-access-overview.ts`) and stores nothing, changes nothing and moves no
+permission. A source that cannot be read is named as unchecked; "nothing can start an agent" is said
+only when every source was read, and "nothing is connected" only when both app lists were.
+Timed schedules and Bot responsibilities are not listed; the card says they are elsewhere.
