@@ -39,6 +39,25 @@ function getSessionMessage(message: WebSocketMessage): Record<string, unknown> |
   return maybeEnvelope.message as Record<string, unknown>;
 }
 
+/** One provider of a fixture as the usage report its host would list. */
+function toUsageReport(provider: ProviderUsage, fetchedAt: string) {
+  return {
+    id: provider.providerId,
+    sourceId: provider.providerId,
+    sourceLabel: provider.displayName,
+    account: {},
+    fetchedAt,
+    report: {
+      status: provider.status,
+      windows: provider.windows,
+      balances: provider.balances ?? undefined,
+      details: provider.details ?? undefined,
+      planLabel: provider.planLabel ?? undefined,
+      error: provider.error ?? undefined,
+    },
+  };
+}
+
 function withProviderUsageFeature(message: WebSocketMessage): string | null {
   const envelope = parseJson(message);
   if (!envelope || typeof envelope !== "object") {
@@ -130,11 +149,11 @@ export async function installProviderUsageFixture(
         );
         return;
       }
-      if (sessionMessage?.type === "provider.usage.list.request") {
+      if (sessionMessage?.type === "usage.list_reports.request") {
         requests += 1;
         const requestId = sessionMessage.requestId;
         if (typeof requestId !== "string") {
-          throw new Error("provider.usage.list.request missing requestId");
+          throw new Error("usage.list_reports.request missing requestId");
         }
         const payload = payloadForRequest();
         notifyWaiters();
@@ -142,11 +161,12 @@ export async function installProviderUsageFixture(
           JSON.stringify({
             type: "session",
             message: {
-              type: "provider.usage.list.response",
+              type: "usage.list_reports.response",
               payload: {
                 requestId,
-                fetchedAt: payload.fetchedAt,
-                providers: payload.providers,
+                reports: payload.providers.map((provider) =>
+                  toUsageReport(provider, payload.fetchedAt),
+                ),
               },
             },
           }),
