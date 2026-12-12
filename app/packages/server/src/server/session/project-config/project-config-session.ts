@@ -14,7 +14,6 @@ import {
   resolveProjectConfigRoot,
   writePaseoConfigForEdit,
   type ProjectConfigRpcError,
-  type ReadPaseoConfigResult,
 } from "../../../utils/paseo-config-file.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 
@@ -158,7 +157,7 @@ export class ProjectConfigSession {
   /** What project settings can offer to add; nothing here is saved or run. */
   private readScriptDiscovery(
     repoRoot: string,
-    config: Extract<ReadPaseoConfigResult, { ok: true }>["config"],
+    config: Parameters<typeof hasUncommittedWorktreeSetupChanges>[0]["currentConfig"],
   ) {
     try {
       const allowPreview = !Object.values(config?.scripts ?? {}).some(
