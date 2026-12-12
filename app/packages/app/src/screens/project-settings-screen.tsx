@@ -3,7 +3,7 @@ import { ProjectPreviewSetup } from "@/features/app-development/app-preview/setu
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router/react-navigation";
 import { StyleSheet } from "react-native-unistyles";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -766,22 +766,30 @@ function ProjectConfigForm({
         trailing={scriptsTrailing}
         testID="scripts-group"
       >
-        <View style={settingsStyles.card} testID="scripts-list">
-          {draft.scripts.length === 0 ? (
-            <View style={settingsStyles.row}>
-              <Text style={styles.emptyScripts}>{t("settings.project.scripts.empty")}</Text>
-            </View>
-          ) : (
-            draft.scripts.map((script, index) => (
-              <ScriptRow
-                key={script.id}
-                script={script}
-                isFirst={index === 0}
-                onEdit={handleEditScript}
-                onRemove={handleRemoveScript}
-              />
-            ))
-          )}
+        <View style={settingsStyles.card}>
+          {/* Bounded, so a long list leaves the rest of the settings in reach. */}
+          <ScrollView
+            style={styles.scriptsList}
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            testID="scripts-list"
+          >
+            {draft.scripts.length === 0 ? (
+              <View style={settingsStyles.row}>
+                <Text style={styles.emptyScripts}>{t("settings.project.scripts.empty")}</Text>
+              </View>
+            ) : (
+              draft.scripts.map((script, index) => (
+                <ScriptRow
+                  key={script.id}
+                  script={script}
+                  isFirst={index === 0}
+                  onEdit={handleEditScript}
+                  onRemove={handleRemoveScript}
+                />
+              ))
+            )}
+          </ScrollView>
         </View>
         <ScriptCatalog
           discovery={scriptDiscovery}
@@ -1178,6 +1186,7 @@ function ScriptEditModal({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  scriptsList: { maxHeight: 320, flexGrow: 0 },
   noTargetContainer: {
     padding: theme.spacing[4],
     alignItems: "flex-start",
