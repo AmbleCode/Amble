@@ -143,7 +143,7 @@ for (const { width, largeText, name, mode } of [
     for (const [query, anchor] of [
       ["Browser profiles", "settings-browser-profiles"],
       ["Clear browser data", "settings-browser-profiles"],
-      ["Clicking a script's service URL", "settings-browser-service-urls"],
+      ["Opening links", "settings-browser-service-urls"],
     ]) {
       if (width <= 800) await goBackInSettings(page);
       await visibleId(page, "settings-search-input").fill(query);

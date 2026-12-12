@@ -94,9 +94,7 @@ for (const { width, largeText, name } of [
     await openGeneral(page, width);
     await expect(visibleId(page, "settings-detail-scope-subtitle")).toHaveCount(0);
     const sync = visibleId(page, "settings-account-list-sync");
-    await expect(sync).toContainText(
-      "Project and workspace order, expanded sections, grouping and filters follow you between connected devices. Offline edits sync after reconnection. Requires the updated Host daemon.",
-    );
+    await expect(sync).toContainText("Syncs your chats, pins and sidebar layout across devices.");
     await sync.scrollIntoViewIfNeeded();
     if (process.env.PASEO_QA_SCREENSHOT_DIR)
       await page.screenshot({

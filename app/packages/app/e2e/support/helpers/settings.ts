@@ -139,7 +139,7 @@ export async function selectSettingsHostSectionsRapidly(page: Page): Promise<voi
   for (let selection = 0; selection < 5; selection += 1) {
     await page
       .getByRole("navigation", { name: "Settings" })
-      .getByRole("button", { name: "Providers", exact: true })
+      .getByRole("button", { name: "AI & Agents", exact: true })
       .click();
     await page
       .getByRole("navigation", { name: "Settings" })
@@ -339,7 +339,10 @@ export async function openCompactSettings(page: Page, expectedStartRoute: string
   await expectAppRoute(page, expectedStartRoute, { timeout: 15_000 });
   await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
-  await expect(settingsButton).toBeVisible();
+  // A footer too narrow for every action keeps the rest under its More actions caret.
+  const moreActions = page.locator('[data-testid="sidebar-footer-overflow"]:visible').first();
+  await expect(settingsButton.or(moreActions).first()).toBeVisible();
+  if (!(await settingsButton.isVisible())) await moreActions.click();
   await settingsButton.click();
   await expectAppRoute(page, buildSettingsRoute());
   await expect(page.getByTestId("settings-sidebar")).toBeVisible();
@@ -443,7 +446,8 @@ export async function removeCurrentHostFromSettings(page: Page): Promise<void> {
   await page.getByTestId("host-page-remove-host-button").click();
   await expect(page.getByTestId("remove-host-confirm-modal")).toBeVisible();
   await page.getByTestId("remove-host-confirm").click();
-  await expectAppRoute(page, buildSettingsRoute());
+  // Removing a computer returns to the list of this device's computers.
+  await expectAppRoute(page, buildSettingsSectionRoute("hosts"));
 }
 
 export async function expectSettingsBackButton(page: Page): Promise<void> {
@@ -575,7 +579,7 @@ export async function expectAboutContent(page: Page): Promise<void> {
 }
 
 export async function expectGeneralContent(page: Page): Promise<void> {
-  await expect(page.getByText("Default send", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Language", { exact: true }).first()).toBeVisible();
 }
 
 export async function expectAppearanceContent(page: Page): Promise<void> {
@@ -600,14 +604,9 @@ export async function expectHostLabelEditMode(page: Page, expectedLabel: string)
 export async function expectHostConnectionsCard(page: Page, port: string): Promise<void> {
   const card = page.getByTestId("host-page-connections-card");
   await expect(card).toBeVisible();
-  // "Connections" appears three times on this page: the sidebar section row, the
-  // detail header title, and the SettingsSection heading above the card. Match
-  // the first to keep the heading assertion without tripping Playwright strict
-  // mode.
-  await expect(page.getByText("Connections", { exact: true }).first()).toBeVisible();
-  await expect(
-    card.getByText(new RegExp(`TCP \\((localhost|127\\.0\\.0\\.1):${port}\\)`)),
-  ).toBeVisible();
+  await expect(page.getByText("How this device connects", { exact: true })).toBeVisible();
+  await expect(card.getByText("Direct", { exact: true })).toBeVisible();
+  await expect(card.getByText(new RegExp(`^(localhost|127\\.0\\.0\\.1):${port}$`))).toBeVisible();
 }
 
 export async function expectHostInjectMcpCard(page: Page): Promise<void> {
@@ -644,11 +643,12 @@ export async function openHostSection(
 }
 
 export async function expectHostActionCards(page: Page, serverId: string): Promise<void> {
-  // Restart + remove cards live on the Host section; providers moved to its
-  // own Providers section (asserted via expectHostProvidersCard).
+  // Restart lives on the computer's Daemon page; removing it is this device's choice,
+  // on the computer's entry under This device > Hosts.
   await openSettingsHostSection(page, serverId, "daemon");
   await expect(page.getByTestId("host-page-restart-card")).toBeVisible();
   await expect(page.getByTestId("host-page-restart-button")).toBeVisible();
+  await openClientHostSettings(page, serverId);
   await expect(page.getByTestId("host-page-remove-host-card")).toBeVisible();
   await expect(page.getByTestId("host-page-remove-host-button")).toBeVisible();
 }
@@ -784,27 +784,26 @@ export async function expectRetiredSidebarSectionsAbsent(page: Page): Promise<vo
 
   await ensureSettingsScopeOpen(page, "this-device");
   await ensureSettingsScopeOpen(page, "computer");
-  // App group rows remain top-level.
+  // Device rows remain top-level; Diagnostics is part of About.
   await expect(sidebar.getByRole("button", { name: "General", exact: true })).toBeVisible();
-  await expect(sidebar.getByRole("button", { name: "Diagnostics", exact: true })).toBeVisible();
   await expect(sidebar.getByRole("button", { name: "About", exact: true })).toBeVisible();
-  await expect(sidebar.getByRole("button", { name: "Daemon", exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole("button", { name: "Diagnostics", exact: true })).toHaveCount(0);
 
-  // Host group rows are now flat top-level sections (no drill-in).
-  await expect(sidebar.getByTestId("settings-host-section-connections")).toBeVisible();
-  await expect(sidebar.getByTestId("settings-host-section-projects")).toBeVisible();
-  await expect(sidebar.getByTestId("settings-host-section-agents")).toBeVisible();
-  await expect(sidebar.getByTestId("settings-host-section-workspaces")).toBeVisible();
-  await expect(sidebar.getByTestId("settings-host-section-providers")).toBeVisible();
-  await expect(sidebar.getByTestId("settings-host-section-usage")).toBeVisible();
-  await expect(sidebar.getByTestId("settings-host-section-host")).toBeVisible();
+  // Computer rows are flat (no drill-in), one per destination.
+  for (const section of ["daemon", "projects", "ai", "tools", "integrations", "plugins"]) {
+    await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toBeVisible();
+  }
+  // Rows that moved onto another page are not listed a second time.
+  for (const section of ["agents", "workspaces", "providers", "usage", "host"]) {
+    await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toHaveCount(0);
+  }
 
   // The old per-host entry rows are replaced by the host picker.
   await expect(sidebar.locator('[data-testid^="settings-host-entry-"]')).toHaveCount(0);
 }
 
 export async function expectHostPageVisible(page: Page, _serverId: string): Promise<void> {
-  await expect(page.getByTestId("host-page-connections-card")).toBeVisible();
+  await expect(page.getByTestId("host-page-restart-card")).toBeVisible();
 }
 
 export async function expectLocalHostEntryFirst(page: Page, _serverId: string): Promise<void> {
@@ -929,7 +928,7 @@ export async function changeSettingsTypography(page: Page): Promise<void> {
   await ensureSettingsScopeOpen(page, "computer");
   const navigation = page.getByRole("navigation", { name: "Settings" });
   await expect(navigation.getByText("Appearance", { exact: true })).toHaveCSS("font-size", "18px");
-  await expect(navigation.getByText("Providers", { exact: true })).toHaveCSS("font-size", "18px");
+  await expect(navigation.getByText("AI & Agents", { exact: true })).toHaveCSS("font-size", "18px");
   await expect(page.getByText("Dracula", { exact: true })).toHaveCSS("font-size", "18px");
   const familyInput = page.getByRole("textbox", { name: "Code font family", exact: true });
   await familyInput.fill("Courier New, Courier, monospace");

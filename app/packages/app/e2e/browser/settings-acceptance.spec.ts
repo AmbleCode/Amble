@@ -103,13 +103,13 @@ test.describe("Settings acceptance", () => {
     test.setTimeout(120_000);
     await openSettingsRoot(page, 1280, 900);
     await page.goto("/settings/general");
-    // Editor is its own page; selecting its Vim row navigates there and reveals
-    // the control. (Layout is Electron-only and correctly absent on web.)
+    // Editor options live on the Chat page; selecting the Vim row navigates there and
+    // reveals the control. (Layout is Electron-only and correctly absent on web.)
     await page.getByTestId("settings-search-input").fill("vim");
-    const editorResult = page.getByTestId("settings-search-result-app-editor");
+    const editorResult = page.getByTestId("settings-search-result-app-chat");
     await expect(editorResult).toHaveCount(1);
     await editorResult.click();
-    await expect(page).toHaveURL(/\/settings\/editor/);
+    await expect(page).toHaveURL(/\/settings\/chat/);
     const vim = page.getByRole("switch", { name: "Vim keybindings" });
     await expect(vim).toBeVisible();
     await expect(vim).toBeInViewport({ ratio: 1 });
@@ -213,7 +213,7 @@ test.describe("Settings acceptance", () => {
       page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     await expect.poll(documentFitsViewport).toBe(true);
     // A ready row with a long label + model count keeps its trailing control inside the viewport.
-    const row = page.getByText("OpenCode", { exact: false }).filter({ visible: true }).first();
+    const row = page.getByText("Mock Load Test").filter({ visible: true }).first();
     await expect(row).toBeInViewport();
     const box = await row.boundingBox();
     expect(box?.x ?? 0).toBeGreaterThanOrEqual(0);

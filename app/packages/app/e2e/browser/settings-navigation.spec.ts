@@ -93,7 +93,9 @@ async function openWorkspace(
   workspace: { workspaceId: string },
 ) {
   await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
-  await expect(page.getByTestId("menu-button")).toBeVisible();
+  // A wide window with its sidebar open has no header menu button, so wait for the tabs there.
+  const ready = page.getByTestId("menu-button").or(page.getByTestId("workspace-tabs-row"));
+  await expect(ready.filter({ visible: true }).first()).toBeVisible();
 }
 
 test("Settings never shows a blank frame before its content", async ({ page }) => {
@@ -183,7 +185,7 @@ test.describe("Settings sidebar scroll position", () => {
     await openSettingsSection(page, "appearance");
     await scrollSettingsSidebarToEnd(page);
     const offset = await changeSettingsInterfaceFontSizeKeepingSidebarPosition(page, 20);
-    await openSettingsHostSection(page, getServerId(), "providers");
+    await openSettingsHostSection(page, getServerId(), "ai");
     await expectSettingsSidebarScrollOffset(page, offset);
   });
 
@@ -195,7 +197,7 @@ test.describe("Settings sidebar scroll position", () => {
 
     await test.step("scrolls the sidebar and detail pane independently", async () => {
       const sidebarOffset = await scrollSettingsSidebarToEnd(page);
-      await openSettingsHostSection(page, getServerId(), "providers");
+      await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       const detailOffset = await scrollSettingsDetailDown(page);
       await expectSettingsSidebarScrollOffset(page, sidebarOffset);
@@ -216,18 +218,12 @@ test.describe("Settings sidebar scroll position", () => {
 
     await test.step("keeps the sidebar position when switching between app and host sections", async () => {
       const hostScrollTop = await scrollSettingsSidebarToEnd(page);
-      await expect(page.getByTestId("settings-host-section-providers")).toBeInViewport();
+      await expect(page.getByTestId("settings-host-section-ai")).toBeInViewport();
 
-      for (const section of [
-        "providers",
-        "terminals",
-        "providers",
-        "terminals",
-        "providers",
-      ] as const) {
+      for (const section of ["ai", "terminals", "ai", "terminals", "ai"] as const) {
         await openSettingsHostSection(page, getServerId(), section);
         await expect(page.getByTestId("page-title")).toHaveText(
-          section === "providers" ? "Providers" : "Terminals",
+          section === "ai" ? "AI & Agents" : "Terminals",
         );
         await expectSettingsSidebarScrollOffset(page, hostScrollTop);
       }
