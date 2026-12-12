@@ -20,7 +20,7 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { checksKeyCredentials } from "./key-sources";
-import { MultiAccountNotice } from "./multi-account-notice";
+import { MultiAccountCaution, ProviderGroupFooter } from "./multi-account-notice";
 import { AccountForm, NativeAccounts } from "./native-accounts";
 
 type Screen = NonNullable<ComponentProps<typeof CredentialPoolSection>["screen"]>;
@@ -178,8 +178,9 @@ export function useUnifiedAccounts({
 
   const groupFooter = useCallback((provider: string) => {
     const agent = noticeAgent(provider);
-    return agent ? <MultiAccountNotice provider={agent} /> : null;
+    return agent ? <ProviderGroupFooter provider={agent} /> : null;
   }, []);
+  const header = useMemo(() => <MultiAccountCaution />, []);
   const onUnified = useCallback(() => setUnifiedHost(serverId), [serverId]);
   const revision = useMemo(() => ({ keys, changes }), [keys, changes]);
   const screen = useCallback(
@@ -189,9 +190,10 @@ export function useUnifiedAccounts({
       revision,
       onUnified,
       notice: failure || error || undefined,
+      header,
       groupFooter,
     }),
-    [connections, failure, flows, groupFooter, onUnified, revision],
+    [connections, failure, flows, groupFooter, header, onUnified, revision],
   );
 
   const verify = useCallback(async () => {
