@@ -28,7 +28,7 @@ test.use({
 
 // The Speed icon highlights any explicit tier other than Normal.
 const ACTIVE_SPEED_COLOR = "rgb(251, 191, 36)";
-const NORMAL_SPEED_COLOR = "rgb(113, 113, 122)";
+const NORMAL_SPEED_COLOR = "rgb(98, 98, 94)";
 
 const COMPACT_SPEED_CONTROL = "agent-feature-service_tier";
 const COMPACT_SPEED_SECTION = `${COMPACT_SPEED_CONTROL}-section`;
