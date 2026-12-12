@@ -221,7 +221,7 @@ test.describe("Publish settled states (real theme)", () => {
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Project configuration", { exact: true })).toBeVisible();
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
-    await expect(page.getByText("Sign in", { exact: true })).toBeVisible();
+    await expect(page.getByText("Provider account", { exact: true })).toBeVisible();
     await expect(page.getByText("Project link", { exact: true })).toBeVisible();
     await expect(page.getByText("The project is ready to deploy.")).toBeVisible();
 
