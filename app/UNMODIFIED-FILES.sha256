@@ -2113,12 +2113,9 @@ c645573294d6d6f6359ad6aad3107d3e7fcd4d9e102174daf3af4394c268cbae  app/packages/a
 eb07a8741324cf99e2c9aa80c2f4bd085b50025641171094ea1a55ddf0e87db2  app/packages/app/src/plugins/gallery/funding-button.tsx
 3f5baf8d9e97ba08d591d86ff69715fde3408ca13ad9a9daf36f9f8b8797ffe2  app/packages/app/src/plugins/gallery/index.ts
 4b76da742790f28c564130d8712fde750e6f61dbbee70420b147c6db98888f0f  app/packages/app/src/plugins/gallery/install-control.tsx
-91c37492832811322fc2c7e9448e53e8170891aee3389fbcf841823cb3483f48  app/packages/app/src/plugins/gallery/installed-tab.tsx
 0da33d496c286124bb98409ef0971697822915c251566db1edb66614134bc39a  app/packages/app/src/plugins/gallery/listing.test.ts
 ca409016062f0708ab16fda2f3ae47dd12c2486e3c5c2cbdab904f1c0f3bdbda  app/packages/app/src/plugins/gallery/listing.ts
 4b9e9e686bdccade5d1fb363b221c7f42b0776e9fb8181fd6e507cb41dc68c6a  app/packages/app/src/plugins/gallery/operations.ts
-7c8a673ae9be38def9d4c140f9b6136dbdff29b77371314bf68991df9132f4c8  app/packages/app/src/plugins/gallery/plugin-page.tsx
-dea9c9d1e6ad0a6ed286a50d50796e72453e0000a2b163de98f3b5d7c412e8cc  app/packages/app/src/plugins/gallery/plugin-row.tsx
 0313a3455abd6bfd3b7ed73973685a95a26f45e3dc5731ac40967f28f5100fd2  app/packages/app/src/plugins/gallery/plugin-scorecard.tsx
 ce81088ccf6613658b3db8425687db127075fc0b6593d34fe395709adb00b713  app/packages/app/src/plugins/gallery/plugin-updates.tsx
 049e710a8da16b966ff482d63cc007c3378f306137c367779ad423c662290cfc  app/packages/app/src/plugins/gallery/plugins-off-alert.tsx
