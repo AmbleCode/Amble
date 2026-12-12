@@ -28,7 +28,7 @@ test("browser paired access retains local pairing and relay boundaries", async (
     // remain with the trusted desktop owner even when remote controls are supported.
     await expect(page.getByTestId("settings-host-section-devices")).toBeVisible();
     await page.getByTestId("settings-host-section-devices").click();
-    await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
+    await expect(page.getByTestId("remote-paired-device-access")).toBeVisible();
     await expect(page.getByTestId("pair-device-access-section")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Enable relay/i })).toHaveCount(0);
     await expect(page.getByText(/Enable relay/i)).toHaveCount(0);
