@@ -9,6 +9,7 @@ import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { Button } from "@/components/ui/button";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SearchField } from "@/components/ui/search-field";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { SelectField } from "@/components/ui/select-field";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
@@ -526,11 +527,12 @@ function BotPicker({
           {t("Done")}
         </Button>
       </View>
-      <FormTextInput
+      <SearchField
         size="md"
-        initialValue=""
+        fullWidth
+        value={query}
         placeholder={t("Search bots")}
-        accessibilityLabel={t("Search bots")}
+        clearAccessibilityLabel={t("Clear search")}
         editable={active}
         onChangeText={setQuery}
       />
