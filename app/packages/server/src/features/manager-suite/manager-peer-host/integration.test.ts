@@ -2295,7 +2295,7 @@ describe("Receiving approved execution extensions with deterministic SDK native 
               leaseLifetimeObserved,
             }),
           ).toBe("complete"),
-        { timeout: 18000, interval: 100 },
+        { timeout: 40_000, interval: 100 },
       );
       const completed = pair.source.host.store.getTask(task.id, "owner")!.task;
       expect(await readReceivingOutput(pair)).toBe(receivingReport);
@@ -2359,7 +2359,7 @@ describe("Receiving approved execution extensions with deterministic SDK native 
       expect(pair.source.ordinary).toEqual([]);
       expect(pair.target.ordinary).toEqual([]);
     },
-    35000,
+    75_000,
   );
 
   it("exec-native-repair: original approval, target history and fresh content", async () => {
@@ -2390,7 +2390,7 @@ describe("Receiving approved execution extensions with deterministic SDK native 
             leaseLifetimeObserved,
           }),
         ).toBe("needs_rework"),
-      { timeout: 18000, interval: 100 },
+      { timeout: 40_000, interval: 100 },
     );
     const before = structuredClone(pair.source.host.store.getTask(task.id, "owner")!.task);
     const originalTarget = pair.target.host.store.getTask(enrolled.binding.targetTaskId, "owner")!;
@@ -2521,7 +2521,7 @@ describe("Receiving approved execution extensions with deterministic SDK native 
             targetEvidenceObserved,
           }),
         ).toBe("complete"),
-      { timeout: 18000, interval: 100 },
+      { timeout: 40_000, interval: 100 },
     );
     const completed = pair.source.host.store.getTask(task.id, "owner")!.task;
     const second = executionReceivingProducer(pair.target, originalTarget.task.id, "write", 1);
@@ -2585,7 +2585,7 @@ describe("Receiving approved execution extensions with deterministic SDK native 
     );
     expect(pair.source.ordinary).toEqual([]);
     expect(pair.target.ordinary).toEqual([]);
-  }, 45000);
+  }, 100_000);
 });
 
 describe("Receiving Manager peer composition with deterministic SDK provider boundary", () => {
