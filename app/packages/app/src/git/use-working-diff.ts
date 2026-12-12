@@ -16,6 +16,7 @@ import { useCheckoutDiffQuery } from "@/git/use-diff-query";
 import { useCheckoutStatusQuery } from "@/git/use-status-query";
 import { useWorkingDiffComparison } from "@/git/working-diff-comparison";
 import { useReviewBaseSelection } from "@/features/review/review-base";
+import { useStructuredReview } from "@/git/use-structured-review";
 
 interface UseWorkingDiffOptions {
   serverId: string;
@@ -81,6 +82,7 @@ export function useWorkingDiff({
     payloadError: diffPayloadError,
     diffTooLarge,
     isLoading: isDiffLoading,
+    reviewContext,
   } = useCheckoutDiffQuery({
     serverId,
     cwd,
@@ -104,13 +106,37 @@ export function useWorkingDiff({
       }),
     [effectiveBaseRef, cwd, diffMode, ignoreWhitespace, serverId, workspaceId],
   );
-  const reviewActions = useInlineReviewController({ reviewDraftKey, presentation });
+  const structuredReview = useStructuredReview({
+    serverId,
+    workspaceId,
+    cwd,
+    mode: diffMode,
+    baseRef: effectiveBaseRef,
+    files,
+    context: reviewContext,
+    ignoreWhitespace,
+    incompleteBecause: [
+      !enabled,
+      !isGit,
+      isStatusLoading,
+      statusErrorMessage,
+      isDiffLoading,
+      diffPayloadError,
+      diffTooLarge,
+    ],
+  });
+  const reviewActions = useInlineReviewController({
+    reviewDraftKey,
+    presentation,
+    structuredSnapshot: structuredReview.snapshot,
+  });
   const reviewAttachment = useReviewAttachmentSnapshot({
     key: reviewDraftKey,
     diffFiles: files,
     cwd,
     mode: diffMode,
     baseRef: effectiveBaseRef,
+    structuredSnapshot: structuredReview.snapshot,
   });
 
   const reviewFeedback = useReviewFeedback({
@@ -141,6 +167,8 @@ export function useWorkingDiff({
     reviewActions,
     reviewAttachment,
     reviewFeedback,
+    reviewDraftKey,
+    structuredReview,
   };
 }
 

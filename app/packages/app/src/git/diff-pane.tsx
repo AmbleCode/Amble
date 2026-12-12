@@ -94,6 +94,7 @@ import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 import { isWeb } from "@/constants/platform";
 import { ReviewBaseSelector } from "@/features/review/review-base";
 import { usePublishWorkingDiffAttachment, useWorkingDiff } from "@/git/use-working-diff";
+import { WorkingDiffReview } from "@/git/working-diff-review";
 import type { CheckoutStatusPayload } from "@/git/use-status-query";
 import { DiffTooLargeState } from "@/git/diff-too-large-state";
 import { useWorkspaceFileActions } from "@/workspace/file-actions";
@@ -1606,6 +1607,8 @@ export function ChangesSurface({
     reviewActions,
     reviewAttachment,
     reviewFeedback,
+    reviewDraftKey,
+    structuredReview,
   } = useWorkingDiff({
     presentation,
     serverId,
@@ -1984,6 +1987,14 @@ export function ChangesSurface({
       ) : null}
 
       {prErrorMessage ? <Text style={styles.actionErrorText}>{prErrorMessage}</Text> : null}
+
+      <WorkingDiffReview
+        isGit={isGit}
+        enabled={enabled}
+        reviewDraftKey={reviewDraftKey}
+        review={structuredReview}
+        reviewActions={reviewActions}
+      />
 
       <View style={styles.diffContainer}>
         {bodyContent}
