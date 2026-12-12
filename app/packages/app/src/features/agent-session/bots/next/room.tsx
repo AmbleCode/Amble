@@ -171,6 +171,7 @@ export function RoomPane({
       selectSpace: showSpace,
       openProject: showSpace,
       openProjectRoom: openRoom,
+      spaceOpensOver: true,
     }),
     [actions, openRoom, showBot, showBotPanel, showSpace],
   );
