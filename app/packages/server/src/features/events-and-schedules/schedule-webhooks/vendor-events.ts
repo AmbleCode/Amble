@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { isUtf8 } from "node:buffer";
+import { EventTriggerSendersSchema } from "@getpaseo/protocol/event-triggers";
 import { z } from "zod";
 
 /**
@@ -33,6 +34,9 @@ export const VendorConfigSchema = z.strictObject({
   secret: z.string().min(8).max(256),
   events: z.array(EventName).min(1).max(16),
   filters: VendorFiltersSchema,
+  // COMPAT(eventTriggerSenders): added in 0.2.6. Optional so existing state files still load; a
+  // GitHub or Linear binding without it admits nobody.
+  senders: EventTriggerSendersSchema.optional(),
 });
 export type VendorConfig = z.infer<typeof VendorConfigSchema>;
 export type VendorFilters = z.infer<typeof VendorFiltersSchema>;
@@ -212,6 +216,80 @@ export function matchesTrigger(
     if (lower(str(run.conclusion)) !== conclusion.toLowerCase()) return false;
   }
   return true;
+}
+
+/** The GitHub events that carry an authored object, by the key it sits under in the payload. */
+const AUTHORED_OBJECT: Record<string, string> = {
+  issues: "issue",
+  pull_request: "pull_request",
+  issue_comment: "comment",
+  pull_request_review: "review",
+  pull_request_review_comment: "comment",
+};
+const resourceOf = (eventName: string) => eventName.split(".")[0]!;
+
+/**
+ * True while a GitHub or Linear binding has nobody it can admit, so the Owner has to choose. Sentry
+ * reports no person, so its signing secret alone decides, as it does for a generic webhook.
+ */
+export function needsSenders({
+  provider,
+  senders,
+}: Pick<VendorConfig, "provider" | "senders">): boolean {
+  if (provider === "sentry") return false;
+  if (senders?.users) return senders.users.length === 0;
+  return !senders?.associations;
+}
+
+/** Whether a sender rule can ever be answered by this provider and these events. */
+export function sendersFit({
+  provider,
+  events,
+  senders,
+}: Pick<VendorConfig, "provider" | "events" | "senders">): boolean {
+  if (!senders) return true;
+  if (provider === "sentry") return false;
+  if (!senders.associations) return true;
+  // A push and a workflow run name no authored object, so nobody would ever be admitted.
+  return provider === "github" && events.every((name) => resourceOf(name) in AUTHORED_OBJECT);
+}
+
+/** Only the fields a sender rule reads, so a waiting delivery keeps no more than this. */
+export interface VendorSender {
+  id: string | undefined;
+  /** Reported by GitHub for the author of the object, so only known when the sender wrote it. */
+  association: string | undefined;
+}
+export function senderOf(
+  provider: VendorProvider,
+  eventName: string,
+  payload: Record<string, unknown>,
+): VendorSender {
+  if (provider === "linear") return { id: str(obj(payload.actor).id), association: undefined };
+  if (provider === "sentry") return { id: undefined, association: undefined };
+  const login = str(obj(payload.sender).login);
+  const authored = obj(payload[AUTHORED_OBJECT[resourceOf(eventName)] ?? ""]);
+  const own = login !== undefined && str(obj(authored.user).login) === login;
+  return { id: login, association: own ? str(authored.author_association) : undefined };
+}
+
+/**
+ * Who may start the trigger. Each rule that is present narrows the audience; a binding with neither
+ * admits nobody.
+ */
+export function admitsSender(
+  config: Pick<VendorConfig, "provider" | "senders">,
+  sender: VendorSender,
+): boolean {
+  if (config.provider === "sentry") return true;
+  if (needsSenders(config)) return false;
+  const { users, associations } = config.senders!;
+  // GitHub logins ignore case; Linear ids are exact.
+  const key = (value: string) => (config.provider === "github" ? value.toLowerCase() : value);
+  const { id, association } = sender;
+  if (users && !users.includes("*") && !(id && users.some((user) => key(user) === key(id))))
+    return false;
+  return !associations || associations.some((allowed) => allowed === association);
 }
 
 const SECRET_SHAPES =
