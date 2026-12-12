@@ -293,13 +293,20 @@ const COMPACT_ICONS = new Set([
   "sidebar-more",
   "sidebar-footer-overflow",
 ]);
-const BAR_UPPER_CONTROLS = [
+/** The bar mirrors the fresh-install header rows under Home. */
+export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
-  "sidebar-artifacts",
+  "sidebar-search",
+  "quick-access-new-workspace",
+  "quick-access-library",
   "sidebar-schedules",
   "sidebar-dots",
 ];
-const BAR_LOWER_CONTROLS = ["sidebar-hosts-trigger", "sidebar-usage-icon", "sidebar-account-menu"];
+export const BAR_LOWER_CONTROLS = [
+  "sidebar-hosts-trigger",
+  "sidebar-usage-icon",
+  "sidebar-account-menu",
+];
 
 function footerBoxes(page: Page, selector: string) {
   // Read one browser-frame snapshot: the compact drawer can translate between separate RPCs.

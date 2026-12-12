@@ -6,6 +6,10 @@ import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
 import { openAccountMenu } from "../support/helpers/quick-access";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
+  BAR_LOWER_CONTROLS,
+  BAR_UPPER_CONTROLS,
+  FRESH_INSTALL_HIDDEN_ROWS,
+  FRESH_INSTALL_ROWS,
   footerScreenshot,
   seedSidebarNavPreferences,
 } from "../support/helpers/sidebar-nav-settings";
@@ -13,15 +17,7 @@ import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import { claudeAndCodexReports } from "../support/helpers/usage-sidebar-item";
 import { workspaceRow } from "../support/helpers/workspace-archive-undo";
 
-const BAR_CONTROLS = [
-  "quick-access-home",
-  "sidebar-artifacts",
-  "sidebar-schedules",
-  "sidebar-dots",
-  "sidebar-hosts-trigger",
-  "sidebar-usage-icon",
-  "sidebar-account-menu",
-];
+const BAR_CONTROLS = [...BAR_UPPER_CONTROLS, ...BAR_LOWER_CONTROLS];
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -59,6 +55,11 @@ test("Home and New Chat open the same flow", async ({ page }) => {
 test("the bar works with the sidebar collapsed, and reopening restores the project", async ({
   page,
 }) => {
+  // Artifacts is off on a first install; turn it on so the bar has a page of its own to open.
+  await seedSidebarNavPreferences(
+    page,
+    [...FRESH_INSTALL_ROWS, "artifacts"].map((key) => ({ key, visible: true })),
+  );
   const seeded = await openSeededWorkspace(page, "Fix the login redirect");
   try {
     const row = workspaceRow(page, seeded.workspaceId);
@@ -192,10 +193,9 @@ test("the bar gives way to the phone navigation below the breakpoint", async ({ 
   await expect(bar).toBeVisible();
 });
 
-// Settings > Sidebar on a wide window: the saved order sorts the account menu's destinations;
-// switching a built-in row off removes nothing, so no destination can be lost that way. Plugin
-// header rows and footer rows do follow both settings (their own specs).
-test("hiding built-in rows removes nothing from a wide window; their order sorts the menu", async ({
+// Settings > Sidebar on a wide window: a row switched off leaves the bar, and the account menu keeps
+// the destinations the bar gives no button of their own, in the saved order.
+test("hiding rows takes them off the bar; the account menu keeps its destinations in order", async ({
   page,
 }) => {
   await seedSidebarNavPreferences(
@@ -205,12 +205,21 @@ test("hiding built-in rows removes nothing from a wide window; their order sorts
     ),
   );
   const seeded = await openSeededWorkspace(page, "Fix the login redirect");
-  for (const testID of [...BAR_CONTROLS, "sidebar-global-new-workspace", "sidebar-library"]) {
+  const bar = page.getByTestId("quick-access-bar");
+  for (const testID of ["quick-access-home", ...BAR_LOWER_CONTROLS]) {
+    await expect(bar.getByTestId(testID)).toBeVisible();
+  }
+  for (const testID of [...BAR_UPPER_CONTROLS.slice(1), "sidebar-artifacts"]) {
+    await expect(bar.getByTestId(testID)).toHaveCount(0);
+  }
+  // The project sidebar's own New chat button and Projects heading are not rows; they stay.
+  for (const testID of ["sidebar-global-new-workspace", "sidebar-library"]) {
     await expect(page.getByTestId(testID).filter({ visible: true })).toBeVisible();
   }
   await openAccountMenu(page);
-  const history = (await page.getByTestId("sidebar-sessions").boundingBox())!;
-  const search = (await page.getByTestId("sidebar-search").boundingBox())!;
+  const menu = page.getByTestId("quick-access-account-menu");
+  const history = (await menu.getByTestId("sidebar-sessions").boundingBox())!;
+  const search = (await menu.getByTestId("sidebar-search").boundingBox())!;
   expect(history.y).toBeLessThan(search.y);
   await seeded.cleanup();
 });

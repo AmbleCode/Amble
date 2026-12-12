@@ -16,7 +16,13 @@ export async function openAccountMenu(page: Page): Promise<void> {
 
 export async function chooseFromAccountMenu(page: Page, testId: string): Promise<void> {
   await openAccountMenu(page);
-  await visibleTestId(page, testId).click();
+  // The bar can show the same destination behind the open menu, so look only inside the menu.
+  await page
+    .getByTestId("quick-access-account-menu")
+    .getByTestId(testId)
+    .filter({ visible: true })
+    .first()
+    .click();
 }
 
 /** Clicks a destination wherever this window keeps it. */
@@ -24,11 +30,11 @@ async function clickSidebarDestination(page: Page, testId: string): Promise<void
   const direct = visibleTestId(page, testId);
   const accountMenu = visibleTestId(page, "sidebar-account-menu");
   await expect(direct.or(accountMenu).first()).toBeVisible({ timeout: 30_000 });
-  if (await accountMenu.isVisible()) {
-    await chooseFromAccountMenu(page, testId);
+  if (await direct.isVisible()) {
+    await direct.click();
     return;
   }
-  await direct.click();
+  await chooseFromAccountMenu(page, testId);
 }
 
 export async function openSidebarSettings(page: Page): Promise<void> {

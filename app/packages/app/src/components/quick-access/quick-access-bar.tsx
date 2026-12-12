@@ -27,6 +27,13 @@ import { QuickAccessComputers } from "./computers-button";
 import { QUICK_ACCESS_BAR_WIDTH } from "./layout";
 import { useNewChatRoute } from "./use-new-chat-route";
 
+// The project sidebar beside the bar has its own New chat button and Projects heading under these
+// destinations' usual ids, so the bar's copies take their own.
+const BAR_TEST_IDS: Partial<Record<SidebarNavAction["id"], string>> = {
+  "new-workspace": "quick-access-new-workspace",
+  library: "quick-access-library",
+};
+
 function DestinationButton({
   action,
   onBeforeNavigate,
@@ -46,7 +53,7 @@ function DestinationButton({
       tooltip={t(`sidebar.tooltips.${action.id}`)}
       onPress={handlePress}
       isActive={action.isActive}
-      testID={action.testID}
+      testID={BAR_TEST_IDS[action.id] ?? action.testID}
       variant="compact"
     />
   );
