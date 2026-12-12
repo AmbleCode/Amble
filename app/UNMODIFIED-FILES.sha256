@@ -4061,7 +4061,6 @@ c0d67d5af6489719119b04613e7ca928c07c00d70df2c67bbeb810f2fcf222ea  app/packages/r
 4a72a5bd4f0492cac0575a549f49ebbf5c480b5424a7b6235b34483b49167d71  app/packages/react-native-enriched-markdown/lib/module/web/parseMarkdown.js.map
 69366653885fa981c91ad6a363eefae33b65b17d236ecbe1c1e2bc4bb7fee25a  app/packages/react-native-enriched-markdown/lib/module/web/recognizeTextLinks.js
 ccc1c364db8a835bda3c5edd648b254787038759848e5848a5abe4a8769e4602  app/packages/react-native-enriched-markdown/lib/module/web/recognizeTextLinks.js.map
-57b5dc7cd76ebe77c68e3b3609756df0aa1d5e32d7bac62efe7f70cb74380287  app/packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js
 61918d4de74d0e3926199ecd3b7910b049d8b472cf40ff1aa40005a4174a30d8  app/packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js.map
 0eabcc85ae3ecdcb9cabacc82e6237a086951b71f803db30cb94b3329bbd3313  app/packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js
 97b413983c96eb072bb5d47bdebc9cb464800e502b38be4a466e7d64c6a191ad  app/packages/react-native-enriched-markdown/lib/module/web/renderers/InlineRenderers.js.map
@@ -4217,7 +4216,6 @@ c00b22f8ce96646366e7489e0d31d38c0735f83d869f9e4ce45da21538a39761  app/packages/r
 1d3a0172cb1eaf88584ea87e7a4f573ccf2301adb4a910fcaf2295dc502d5a29  app/packages/react-native-enriched-markdown/src/web/nativeProps.ts
 ae976091d6e02be9dcab4a1ad09f2a300921b9af4b49b1f5c1469f2e8b88b804  app/packages/react-native-enriched-markdown/src/web/parseMarkdown.ts
 9f28e29cad28885c96cff15cabb88741d02e5b1bd88c7a2baaed0587917c0473  app/packages/react-native-enriched-markdown/src/web/recognizeTextLinks.ts
-2c021505157a019cac1f58045767a79958e135f05f0bd14762b3de73fece709d  app/packages/react-native-enriched-markdown/src/web/renderers/BlockRenderers.tsx
 3c2c1682b2fd690483174f421fb3ea3b5d4b083b04bf5b3bfc3848970aab3bac  app/packages/react-native-enriched-markdown/src/web/renderers/InlineRenderers.tsx
 e0179e7dedcb682a3512828f2c686b1beb4f5cd81e8485b8de7b4b9df357cd07  app/packages/react-native-enriched-markdown/src/web/renderers/KaTeXRenderer.tsx
 2692969ae72dd018bb82fe13480ed3e34f89eac7abca91bb43b6646896dca4f9  app/packages/react-native-enriched-markdown/src/web/renderers/ListRenderers.tsx

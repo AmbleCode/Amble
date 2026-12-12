@@ -1494,6 +1494,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/tsconfig.json`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
+- `packages/react-native-enriched-markdown/lib/module/web/renderers/BlockRenderers.js`
+- `packages/react-native-enriched-markdown/src/web/renderers/BlockRenderers.tsx`
 - `packages/react-native-enriched-markdown/vendor-grammars.mjs`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
