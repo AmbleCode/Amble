@@ -214,7 +214,15 @@ export async function expectHostInHostPicker(
   serverId: string,
   expected: "listed" | "not listed",
 ): Promise<void> {
-  // A device page opens with the computer scope, and its picker, collapsed.
+  // A device page opens with the computer scope, and its picker, collapsed. Wait for the page
+  // to draw first, or a collapsed scope is mistaken for none.
+  await expect(
+    page
+      .locator(
+        '[data-testid="settings-scope-computer"]:visible, [data-testid="settings-host-picker"]:visible',
+      )
+      .first(),
+  ).toBeVisible();
   await ensureSettingsScopeOpen(page, "computer");
   await page.getByTestId("settings-host-picker").click();
   await expect(page.getByTestId(`settings-host-picker-item-${serverId}`)).toHaveCount(

@@ -43,7 +43,11 @@ export async function selectRepositorySection(page: Page, section: string): Prom
     .last();
   const picker = repository.getByTestId("repository-section-trigger").filter({ visible: true });
   const menu = repository.getByTestId("repository-views-menu").filter({ visible: true });
-  await expect(destination.or(picker).or(menu).first()).toBeVisible();
+  // Changes and History are never under the views menu. A wide panel draws their tabs in the file
+  // rail, which can appear after the toolbar's menu, so only the tab or the picker will do.
+  const isMainSection = section === "changes" || section === "history";
+  const ready = isMainSection ? destination.or(picker) : destination.or(picker).or(menu);
+  await expect(ready.first()).toBeVisible({ timeout: 30_000 });
   if (!(await destination.isVisible())) {
     if (await picker.isVisible()) await picker.click();
     else await menu.click();
