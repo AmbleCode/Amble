@@ -96,6 +96,8 @@ function pickHostPreferencePatch(patch: MutableDaemonConfigPatch): HostPreferenc
   return picked as HostPreferences;
 }
 
+type OrchestrationConfigPatch = import("@getpaseo/protocol/messages").OrchestrationConfigPatch;
+
 interface SupportedMutableConfigPatch extends HostPreferences {
   displayName?: string;
   relay?: { enabled?: boolean; requireProtectedSecurity?: boolean };
@@ -126,6 +128,7 @@ interface SupportedMutableConfigPatch extends HostPreferences {
   agentProfiles?: MutableDaemonConfig["agentProfiles"];
   remoteDesktop?: Partial<NonNullable<MutableDaemonConfig["remoteDesktop"]>>;
   previewIdle?: Partial<NonNullable<MutableDaemonConfig["previewIdle"]>>;
+  orchestration?: OrchestrationConfigPatch;
   skills?: MutableDaemonConfig["skills"];
   pluginsEnabled?: boolean;
   plugins?: MutableDaemonConfig["plugins"];
@@ -226,6 +229,21 @@ function omitProvidersFromConfig<T extends { providers?: Record<string, unknown>
   }
 
   return changed ? ({ ...config, providers: nextProviders } as T) : config;
+}
+
+/** Drops a removed provider's models from the orchestration choices. */
+function omitOrchestrationProviders<T extends NonNullable<MutableDaemonConfig["orchestration"]>>(
+  orchestration: Partial<T> | undefined,
+  providers: readonly string[],
+): Partial<T> | undefined {
+  if (!orchestration || providers.length === 0) return orchestration;
+  const removed = new Set(providers);
+  const { orchestrator, subAgents } = orchestration;
+  return {
+    ...orchestration,
+    ...(orchestrator && removed.has(orchestrator.provider) ? { orchestrator: null } : {}),
+    ...(subAgents ? { subAgents: subAgents.filter((entry) => !removed.has(entry.provider)) } : {}),
+  };
 }
 
 function omitMetadataGenerationProvidersFromConfig<
@@ -425,6 +443,7 @@ const RELOADABLE_PATHS = [
   "agents.catalogRefreshTimeoutMs",
   "agents.metadataGeneration",
   "agents.skills.selection",
+  "agents.orchestration",
   "pluginsEnabled",
 ] as const;
 
@@ -472,6 +491,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["agents.catalogRefreshTimeoutMs", "catalogRefreshTimeoutMs"],
   ["agents.metadataGeneration", "metadataGeneration"],
   ["agents.skills.selection", "skills.selection"],
+  ["agents.orchestration", "orchestration"],
   ["pluginsEnabled", "pluginsEnabled"],
 ]);
 
@@ -664,6 +684,7 @@ function pickSupportedPatchFields(patch: MutableDaemonConfigPatch): SupportedMut
     ...(patch.agentProfiles !== undefined ? { agentProfiles: patch.agentProfiles } : {}),
     ...(patch.remoteDesktop !== undefined ? { remoteDesktop: patch.remoteDesktop } : {}),
     ...(patch.previewIdle !== undefined ? { previewIdle: patch.previewIdle } : {}),
+    ...(patch.orchestration !== undefined ? { orchestration: patch.orchestration } : {}),
     ...(patch.pluginsEnabled !== undefined ? { pluginsEnabled: patch.pluginsEnabled } : {}),
     ...(patch.plugins !== undefined ? { plugins: patch.plugins } : {}),
     ...pickFeaturesPatch(patch),
@@ -1135,7 +1156,15 @@ export class DaemonConfigStore {
     const next = MutableDaemonConfigSchema.parse(
       normalizeMetadataGeneration(
         omitMetadataGenerationProvidersFromConfig(
-          omitProvidersFromConfig(merged, removedProviders),
+          omitProvidersFromConfig(
+            merged.orchestration
+              ? {
+                  ...merged,
+                  orchestration: omitOrchestrationProviders(merged.orchestration, removedProviders),
+                }
+              : merged,
+            removedProviders,
+          ),
           removedProviders,
         ),
       ),
@@ -1583,6 +1612,7 @@ function mergeMutableAgentPatch(
     patch.providers === undefined &&
     patch.metadataGeneration === undefined &&
     patch.skills === undefined &&
+    patch.orchestration === undefined &&
     !hasRestartRecoveryPatch(patch) &&
     patch.idleRuntimeCleanup === undefined &&
     removeProviders.length === 0
@@ -1613,6 +1643,15 @@ function mergeMutableAgentPatch(
   if (patch.skills?.selection !== undefined) {
     next["skills"] = { selection: patch.skills.selection };
   }
+
+  const orchestration = omitOrchestrationProviders(
+    patch.orchestration
+      ? { ...persistedAgents?.orchestration, ...patch.orchestration }
+      : persistedAgents?.orchestration,
+    removeProviders,
+  );
+  // Earlier releases refuse to start on a saved block without `enabled`, so always write it.
+  if (orchestration) next["orchestration"] = { enabled: false, ...orchestration };
 
   Object.assign(next, restartRecoveryPatch(patch));
   if (patch.idleRuntimeCleanup !== undefined) {

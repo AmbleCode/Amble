@@ -7,6 +7,7 @@ import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
 import { HostLimitPolicySchema } from "@getpaseo/protocol/limit-policy";
+import { OrchestrationConfigPatchSchema } from "@getpaseo/protocol/orchestration-config";
 import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -615,10 +616,11 @@ export const PersistedConfigSchema = z
           .object({ selection: ConfigAgentSkillSelectionSchema.optional() })
           .strict()
           .optional(),
-        // COMPAT(lyre-0.1.x-agents-config): the 0.1.x line saved these two keys. They are read and kept
-        // so a home written by that line still starts; nothing in this build acts on them.
+        // COMPAT(lyre-0.1.x-agents-config): the 0.1.x line saved this key. It is read and kept so a
+        // home written by that line still starts; nothing in this build acts on it.
         removedProviders: z.array(z.string()).optional(),
-        orchestration: z.object({ enabled: z.boolean() }).passthrough().optional(),
+        // Model orchestration choices. Passthrough keeps keys a newer release adds.
+        orchestration: OrchestrationConfigPatchSchema.extend({ enabled: z.boolean() }).optional(),
       })
       .strict()
       .optional(),

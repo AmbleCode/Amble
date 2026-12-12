@@ -459,6 +459,7 @@ import {
   type ResolvedDaemonToolsConfig,
 } from "./tools-config.js";
 import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
+import { resolveInitialOrchestrationConfig } from "./orchestration-config.js";
 import { createOrchestrationSkills, resolveCatalogProject } from "./orchestration-skills/index.js";
 import { createPeerRuntime } from "./peer/runtime.js";
 import { createAgentEngineeringSources } from "../features/agent-learning/agent-engineering-sources/index.js";
@@ -740,6 +741,7 @@ export interface PaseoDaemonConfig {
   peerCoordination?: boolean;
   remoteAccess?: import("@getpaseo/protocol/messages").HostRemoteAccess;
   skillSelection?: AgentSkillSelection;
+  orchestration?: import("@getpaseo/protocol/messages").MutableDaemonConfig["orchestration"];
   pluginsEnabled?: boolean;
   plugins?: Record<string, PluginSource>;
   pluginRegistries?: PluginRegistries;
@@ -990,6 +992,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     pluginsEnabled: config.pluginsEnabled ?? false,
     plugins: config.plugins ?? {},
     skills: { selection: config.skillSelection },
+    orchestration: resolveInitialOrchestrationConfig(config),
   };
 
   if (config.terminalProfiles !== undefined) {
