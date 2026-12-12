@@ -205,7 +205,9 @@ jobs:
               (cd packages/app && PLAYWRIGHT_JSON_OUTPUT_NAME="$REPORTS/$SUITE.json"                 npx --no-install playwright test --project=browser "${selection[@]}"                 --retries=0 --reporter=list,json) || failed=1 ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
-              (cd packages/cli && npm run test:local) || failed=1 ;;
+              # The end-to-end runner builds the server again; its declaration build needs more than
+              # the default heap, as in the Build step.
+              (cd packages/cli && NODE_OPTIONS=--max-old-space-size=6144 npm run test:local) || failed=1 ;;
             desktop)
               (cd packages/desktop && npx --no-install install-electron) || true
               run desktop packages/desktop src --exclude 'e2e/**' --maxWorkers=2 ;;
