@@ -452,6 +452,12 @@ export const ru: TranslationResources = {
       insertAndSend: "Вставить транскрипцию и отправить",
       failed: "Диктовка не удалась: {{error}}",
       failedRetry: "Диктовка не удалась. Нажмите «Повторить».",
+      liveStarted: "Диктовка. Слова появляются в сообщении по мере распознавания.",
+      liveDone_one: "Диктовка добавила {{count}} слово.",
+      liveDone_few: "Диктовка добавила {{count}} слова.",
+      liveDone_many: "Диктовка добавила {{count}} слов.",
+      liveDone_other: "Диктовка добавила {{count}} слова.",
+      liveFailedKept: "Диктовка не удалась. Распознанные слова сохранены в сообщении.",
     },
     question: {
       responseFailed: "Не удалось отправить ответ. Попробуйте ещё раз.",
