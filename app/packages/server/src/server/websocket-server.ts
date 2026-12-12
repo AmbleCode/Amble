@@ -3791,6 +3791,8 @@ export class VoiceAssistantWebSocketServer {
         providersSnapshot: true,
         sharedPendingQueue: true,
         sharedPendingQueueMerge: true,
+        // COMPAT(sharedPendingQueueReorder): added in v0.2.5, remove gate after 2027-06-01.
+        sharedPendingQueueReorder: true,
         // COMPAT(sharedPendingQueueAttachments): remove after 2027-09-21 once the supported host
         // floor stages queued attachments.
         sharedPendingQueueAttachments: this.sharedQueueStaging.available,

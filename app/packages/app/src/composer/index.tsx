@@ -123,6 +123,7 @@ import {
   editQueuedComposerMessage,
   findForgeItemByOption,
   isAttachmentSelectedForForgeItem,
+  moveQueuedComposerMessage,
   openComposerAttachment,
   pickAndPersistImages,
   queueComposerMessage,
@@ -521,6 +522,7 @@ interface RenderQueueTrackArgs {
   handleEditSharedQueuedMessage: (entry: SharedQueueEntry) => void;
   handleSendQueuedNow: (id: string) => Promise<void>;
   handleOpenAttachment: (attachment: ComposerAttachment) => void;
+  handleMoveQueuedMessage: (id: string, offset: -1 | 1) => void;
   editLabel: string;
   sendNowLabel: string;
   openImageLabel: string;
@@ -535,6 +537,7 @@ function renderQueueTrack(args: RenderQueueTrackArgs): ReactElement {
       onEdit={args.handleEditQueuedMessage}
       onEditShared={args.handleEditSharedQueuedMessage}
       onSendNow={args.handleSendQueuedNow}
+      onMove={args.handleMoveQueuedMessage}
       onOpenAttachment={args.handleOpenAttachment}
       editLabel={args.editLabel}
       sendNowLabel={args.sendNowLabel}
@@ -2674,6 +2677,13 @@ function ComposerContentImpl({
     [adoptSharedEdit, agentId, replaceUserInput, serverId, setSelectedAttachments],
   );
 
+  const handleMoveQueuedMessage = useCallback(
+    (id: string, offset: -1 | 1) => {
+      moveQueuedComposerMessage({ agentId, messageId: id, offset, queue: queueWriter });
+    },
+    [agentId, queueWriter],
+  );
+
   const handleSendQueuedNow = useCallback(
     async (id: string) => {
       if (!sendAgentMessageRef.current && !onSubmitMessageRef.current) return;
@@ -3281,6 +3291,7 @@ function ComposerContentImpl({
         handleEditSharedQueuedMessage,
         handleSendQueuedNow,
         handleOpenAttachment,
+        handleMoveQueuedMessage,
         editLabel: t("composer.attachments.editQueuedMessage"),
         sendNowLabel: t("composer.attachments.sendQueuedMessageNow"),
         openImageLabel: t("composer.attachments.openImage"),
@@ -3291,6 +3302,7 @@ function ComposerContentImpl({
       handleEditSharedQueuedMessage,
       handleOpenAttachment,
       handleSendQueuedNow,
+      handleMoveQueuedMessage,
       queuedMessages,
       serverId,
       t,

@@ -6212,6 +6212,9 @@ export const ServerInfoStatusPayloadSchema = z
         sharedAgentProfilesCas: z.boolean().optional(),
         sharedPendingQueue: z.boolean().optional(),
         sharedPendingQueueMerge: z.boolean().optional(),
+        // COMPAT(sharedPendingQueueReorder): the host follows a publisher's queue order. Clients
+        // hide reorder controls on a sharing host without it. Remove after 2027-06-01.
+        sharedPendingQueueReorder: z.boolean().optional(),
         // COMPAT(sharedPendingQueueAttachments): added in Amble staging. Advertise only
         // when the host can stage a queued item's validated attachments and dispatch
         // them after the client disconnects. Remove the gate after 2027-09-21 once the

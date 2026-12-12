@@ -491,6 +491,27 @@ export function removeQueuedComposerMessage(
   return item;
 }
 
+/**
+ * Moves a queued message one place earlier (-1) or later (1). The queue sends from its head, so
+ * this is the send order. Returns false when there is nowhere to move it.
+ */
+export function moveQueuedComposerMessage(
+  input: EditQueuedComposerMessageInput & { offset: -1 | 1 },
+): boolean {
+  const current = input.queue.read(input.agentId);
+  const from = current.findIndex((queued) => queued.id === input.messageId);
+  const to = from + input.offset;
+  if (from < 0 || to < 0 || to >= current.length) return false;
+  input.queue.write((prev) => {
+    const next = new Map(prev);
+    const items = [...(prev.get(input.agentId) ?? [])];
+    [items[from], items[to]] = [items[to]!, items[from]!];
+    next.set(input.agentId, items);
+    return next;
+  });
+  return true;
+}
+
 export interface SendQueuedComposerMessageNowInput {
   agentId: string;
   messageId: string;

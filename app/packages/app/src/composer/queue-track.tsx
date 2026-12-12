@@ -66,6 +66,7 @@ export function ComposerQueueTrack({
   onEdit,
   onEditShared,
   onSendNow,
+  onMove,
   onOpenAttachment,
   editLabel,
   sendNowLabel,
@@ -77,6 +78,7 @@ export function ComposerQueueTrack({
   onEdit: (id: string) => void;
   onEditShared: (entry: SharedQueueEntry) => void;
   onSendNow: (id: string) => Promise<void>;
+  onMove: (id: string, offset: -1 | 1) => void;
   onOpenAttachment: (attachment: ComposerAttachment) => void;
   editLabel: string;
   sendNowLabel: string;
@@ -99,6 +101,7 @@ export function ComposerQueueTrack({
         renderQueuedImages(item.attachments, openImageLabel, onOpenAttachment)
       }
       onEditShared={onEditShared}
+      onMoveLocal={onMove}
     />
   );
 }
