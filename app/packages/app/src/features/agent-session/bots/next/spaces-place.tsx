@@ -5,6 +5,7 @@
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
+import { Plus, X } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { generateDraftId } from "@/stores/draft-keys";
@@ -65,16 +66,46 @@ function SpaceChip({
 }) {
   const { t } = useBotsStrings();
   const press = useCallback(() => select(space.id), [select, space.id]);
+  // Only the active tab is in the Tab order; the arrow keys move between tabs.
+  // React Native's Pressable props do not type `tabIndex`, but react-native-web passes it
+  // through to the DOM element, which is what a roving tab stop needs on the web.
+  const web = { tabIndex: active ? 0 : -1 } as unknown as React.ComponentProps<typeof Button>;
   return (
     <Button
+      {...web}
       size="sm"
       variant={active ? "secondary" : "ghost"}
       onPress={press}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
       testID={`bots-next-space-${space.id}`}
     >
       {space.name || t("Space")}
     </Button>
   );
+}
+
+/** Arrow, Home and End keys move between the Space tabs, as a tablist does. */
+function moveBetweenTabs(event: { key: string; currentTarget: unknown; preventDefault(): void }) {
+  const list = event.currentTarget as HTMLElement | null;
+  if (!list?.querySelectorAll) return;
+  const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
+  const at = tabs.findIndex((tab) => tab === document.activeElement);
+  if (at < 0 || tabs.length === 0) return;
+  const next =
+    event.key === "ArrowRight"
+      ? (at + 1) % tabs.length
+      : event.key === "ArrowLeft"
+        ? (at - 1 + tabs.length) % tabs.length
+        : event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? tabs.length - 1
+            : -1;
+  if (next < 0) return;
+  event.preventDefault();
+  tabs[next].focus();
+  tabs[next].click();
 }
 
 function SpaceBody({
@@ -225,15 +256,43 @@ export function SpacesPlace({ data, hosts, notify, openChat, close }: SpacesPlac
   return (
     <View style={local.root} testID="bots-next-spaces">
       <View style={local.bar}>
-        {data.spaces.map((entry) => (
-          <SpaceChip key={entry.id} space={entry} active={entry.id === space?.id} select={select} />
-        ))}
-        <Button size="sm" variant="ghost" onPress={create} testID="bots-next-space-new">
-          {t("New Space")}
-        </Button>
-        <Button size="sm" variant="ghost" onPress={close} testID="bots-next-spaces-close">
-          {t("Close")}
-        </Button>
+        <View
+          accessibilityRole="tablist"
+          accessibilityLabel={t("Spaces")}
+          style={local.tabs}
+          {...{ onKeyDown: moveBetweenTabs }}
+        >
+          {data.spaces.map((entry) => (
+            <SpaceChip
+              key={entry.id}
+              space={entry}
+              active={entry.id === space?.id}
+              select={select}
+            />
+          ))}
+        </View>
+        <View style={local.actions} testID="bots-next-space-actions">
+          <View style={local.divider} />
+          <Button
+            size="sm"
+            variant="outline"
+            leftIcon={Plus}
+            onPress={create}
+            testID="bots-next-space-new"
+          >
+            {t("New Space")}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            leftIcon={X}
+            onPress={close}
+            accessibilityLabel={t("Close Spaces")}
+            testID="bots-next-spaces-close"
+          >
+            {t("Close")}
+          </Button>
+        </View>
       </View>
       <ScrollView style={local.fill} contentContainerStyle={local.content}>
         {space ? (
@@ -261,10 +320,24 @@ const local = StyleSheet.create((theme) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: theme.spacing[1],
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
     padding: theme.spacing[2],
     borderBottomWidth: theme.borderWidth[1],
     borderBottomColor: botsColor(theme, "border"),
+  },
+  tabs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[1] },
+  // Right-aligned, and still right-aligned when it wraps below the tabs.
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    marginLeft: "auto",
+  },
+  divider: {
+    alignSelf: "stretch",
+    width: theme.borderWidth[1],
+    backgroundColor: botsColor(theme, "border"),
   },
   fill: { flex: 1, minHeight: 0 },
   content: { padding: theme.spacing[3] },
