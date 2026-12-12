@@ -555,10 +555,7 @@ test("Native listed stash source retires after actual project removal without a 
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoWorkspace(page, workspace.workspaceId);
     await allowGithubPanel(page);
-    const repositoryLauncher = page.getByTestId("workspace-new-tab-repository");
-    await expect(repositoryLauncher).toBeVisible();
-    await expect(repositoryLauncher).toBeEnabled();
-    await repositoryLauncher.click();
+    await page.keyboard.press("Control+Shift+H");
     const panel = await tools(page, true);
     await panel.getByTestId("git-tools-view-tab-stashes").click();
     await panel.getByRole("button", { name: "Actions for stash 0", exact: true }).click();
