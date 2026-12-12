@@ -169,11 +169,10 @@ import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
 import { isImmediateProviderCommand } from "./provider-commands";
 import {
-  PendingQueue,
   SharedQueueEditDetails,
   useSharedQueueComposerEdit,
 } from "@/features/queueing/shared-queue";
-import { QueueActionButtons } from "@/composer/queue-actions";
+import { ComposerQueueTrack } from "@/composer/queue-track";
 import type { SharedQueueEntry } from "@getpaseo/protocol/shared-queue";
 import {
   RecentPromptsPicker,
@@ -521,36 +520,25 @@ interface RenderQueueTrackArgs {
   handleEditQueuedMessage: (id: string) => void;
   handleEditSharedQueuedMessage: (entry: SharedQueueEntry) => void;
   handleSendQueuedNow: (id: string) => Promise<void>;
+  handleOpenAttachment: (attachment: ComposerAttachment) => void;
   editLabel: string;
   sendNowLabel: string;
+  openImageLabel: string;
 }
 
 function renderQueueTrack(args: RenderQueueTrackArgs): ReactElement {
-  const {
-    serverId,
-    agentId,
-    queuedMessages,
-    handleEditQueuedMessage,
-    handleEditSharedQueuedMessage,
-    handleSendQueuedNow,
-    editLabel,
-    sendNowLabel,
-  } = args;
-  // Queued messages from this device and from the person's other devices share one list.
   return (
-    <PendingQueue
-      serverId={serverId}
-      agentId={agentId}
-      local={queuedMessages}
-      renderLocalActions={(item) => (
-        <QueueActionButtons
-          onEdit={() => handleEditQueuedMessage(item.id)}
-          onSendNow={() => void handleSendQueuedNow(item.id)}
-          editLabel={editLabel}
-          sendNowLabel={sendNowLabel}
-        />
-      )}
-      onEditShared={handleEditSharedQueuedMessage}
+    <ComposerQueueTrack
+      serverId={args.serverId}
+      agentId={args.agentId}
+      queuedMessages={args.queuedMessages}
+      onEdit={args.handleEditQueuedMessage}
+      onEditShared={args.handleEditSharedQueuedMessage}
+      onSendNow={args.handleSendQueuedNow}
+      onOpenAttachment={args.handleOpenAttachment}
+      editLabel={args.editLabel}
+      sendNowLabel={args.sendNowLabel}
+      openImageLabel={args.openImageLabel}
     />
   );
 }
@@ -3292,13 +3280,16 @@ function ComposerContentImpl({
         handleEditQueuedMessage,
         handleEditSharedQueuedMessage,
         handleSendQueuedNow,
+        handleOpenAttachment,
         editLabel: t("composer.attachments.editQueuedMessage"),
         sendNowLabel: t("composer.attachments.sendQueuedMessageNow"),
+        openImageLabel: t("composer.attachments.openImage"),
       }),
     [
       agentId,
       handleEditQueuedMessage,
       handleEditSharedQueuedMessage,
+      handleOpenAttachment,
       handleSendQueuedNow,
       queuedMessages,
       serverId,
