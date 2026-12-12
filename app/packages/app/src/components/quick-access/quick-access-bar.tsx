@@ -78,9 +78,10 @@ function UsageButton() {
 
 /**
  * The icon-only bar on the far left of wide layouts. It stays when the project sidebar is
- * collapsed.
+ * collapsed. Plugin items have their own rows in the docked sidebar, so the bar carries them only
+ * while the sidebar is not docked.
  */
-export function QuickAccessBar() {
+export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -101,8 +102,11 @@ export function QuickAccessBar() {
   );
   // Plugin rows come from the same saved list, so the rail and the sidebar agree on what exists.
   const pluginItems = useMemo(
-    () => navItems.filter((item): item is PluginSidebarNavItem => item.kind === "plugin"),
-    [navItems],
+    () =>
+      sidebarDocked
+        ? []
+        : navItems.filter((item): item is PluginSidebarNavItem => item.kind === "plugin"),
+    [navItems, sidebarDocked],
   );
   const upperGroupRef = useRef<View | null>(null);
   // An overlaid project sidebar closes when the bar takes the person elsewhere.

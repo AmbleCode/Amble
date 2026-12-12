@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { SidebarNavItem } from "@/sidebar-nav/model";
 import { QuickAccessBar } from "./quick-access-bar";
 
@@ -57,6 +57,8 @@ vi.mock("./account-menu", () => ({ QuickAccessAccountMenu: () => null }));
 vi.mock("./computers-button", () => ({ QuickAccessComputers: () => null }));
 vi.mock("./use-new-chat-route", () => ({ useNewChatRoute: () => "/new" }));
 
+afterEach(cleanup);
+
 test("the rail shows every visible plugin header item exactly once", () => {
   state.items = [
     {
@@ -72,7 +74,20 @@ test("the rail shows every visible plugin header item exactly once", () => {
       group: { pluginId: "notes", contributionId: "inbox" },
     },
   ] satisfies unknown[] as SidebarNavItem<"header">[];
-  render(<QuickAccessBar />);
+  render(<QuickAccessBar sidebarDocked={false} />);
   expect(screen.getAllByTestId("plugin-sidebar-design-home")).toHaveLength(1);
   expect(screen.getAllByTestId("plugin-sidebar-notes-inbox")).toHaveLength(1);
+});
+
+test("the rail leaves plugin items to the docked sidebar's own rows", () => {
+  state.items = [
+    {
+      kind: "plugin",
+      key: "plugin:design:home",
+      visible: true,
+      group: { pluginId: "design", contributionId: "home" },
+    },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.queryByTestId("plugin-sidebar-design-home")).toBeNull();
 });
