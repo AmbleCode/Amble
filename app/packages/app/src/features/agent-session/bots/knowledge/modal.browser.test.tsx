@@ -214,6 +214,12 @@ describe("Memories and research as a modal", () => {
     await expect.element(notice.getByRole("switch", { name: "Research records" })).toBeVisible();
     expect(question().query()).toBeNull();
     await expect.element(page.getByTestId("bot-research-dedicated")).not.toBeVisible();
+    // The empty tab says what to turn on; housekeeping stays a closed row under it.
+    await expect
+      .element(page.getByText("Allow Research records above before preparing research."))
+      .toBeVisible();
+    await expect.element(page.getByTestId("bot-record-storage-toggle")).toBeVisible();
+    expect(page.getByText("Review closed-record cleanup").query()).toBeNull();
     await notice.getByRole("switch", { name: "Research records" }).click();
     // Once something is on, the same switches stay open under Access & permissions.
     await expect.element(question()).toBeVisible();
@@ -282,8 +288,11 @@ describe("Memories and research as a modal", () => {
     await button("Archive: Tone").click();
     await expect.element(button("Archived · 1")).toBeVisible();
     await expect.element(button("All · 0")).toBeVisible();
+    await expect.element(page.getByText("Saved memories (0)")).toBeVisible();
     await button("Archived · 1").click();
     await expect.element(button("Restore: Tone")).toBeVisible();
+    expect(document.body.textContent).toContain("Written by you ·");
+    expect(document.body.textContent).not.toContain("explicit-save");
     expect(button("Disable recall: Tone").query()).toBeNull();
   });
 
