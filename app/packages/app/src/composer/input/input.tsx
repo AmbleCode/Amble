@@ -59,6 +59,7 @@ import {
   showsInlineVoiceMode,
 } from "@/composer/input/voice-controls-fit";
 import { useDictation } from "@/hooks/use-dictation";
+import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft";
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
@@ -1623,12 +1624,21 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       };
     }, [onFocusChange]);
 
+    // The live draft needs the dictation state, which comes from the hook that needs these
+    // callbacks, so they reach it through a ref that is set right after `useDictation`.
+    const liveDraftRef = useRef<ReturnType<typeof useLiveDictationDraft> | null>(null);
+    const handlePartialTranscript = useCallback(
+      (partial: string) => liveDraftRef.current?.onPartialTranscript(partial),
+      [],
+    );
     const handleDictationTranscript = useCallback(
       (text: string, _meta: { requestId: string }) => {
         const autoSend = sendAfterTranscriptRef.current;
         sendAfterTranscriptRef.current = false;
+        // Live text already sits in the draft; the final transcript replaces it, not follows it.
+        const value = liveDraftRef.current?.settle(text) ?? valueRef.current;
         applyDictationTranscript(text, {
-          value: valueRef.current,
+          value,
           defaultSendBehavior,
           isAgentRunning,
           onQueue,
@@ -1686,19 +1696,50 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       clearStartError: clearDictationStartError,
       status: dictationStatus,
       startDictation,
-      cancelDictation,
+      cancelDictation: cancelDictationRecording,
       confirmDictation,
       retryFailedDictation,
-      discardFailedDictation,
+      discardFailedDictation: discardFailedRecordingAudio,
     } = useDictation({
       client,
       serverId: voiceServerId,
       onTranscript: handleDictationTranscript,
+      onPartialTranscript: mode.showVoice ? handlePartialTranscript : undefined,
       onError: handleDictationError,
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
       enableDuration: true,
     });
+
+    const liveMessages = useMemo(
+      () => ({
+        started: t("message.dictation.liveStarted"),
+        done: (count: number) => t("message.dictation.liveDone", { count }),
+        failedKept: t("message.dictation.liveFailedKept"),
+        failedNothing: t("message.dictation.failedRetry"),
+      }),
+      [t],
+    );
+    const liveDraft = useLiveDictationDraft({
+      enabled: mode.showVoice,
+      getDraft: () => valueRef.current,
+      replaceText,
+      isDictating,
+      isProcessing: isDictationProcessing,
+      status: dictationStatus,
+      messages: liveMessages,
+    });
+    liveDraftRef.current = liveDraft;
+    // Cancelling puts the draft back exactly as it was before recording.
+    const cancelDictation = useCallback(async () => {
+      liveDraft.cancel();
+      await cancelDictationRecording();
+    }, [cancelDictationRecording, liveDraft]);
+    // Discarding a failed recording drops the audio; what was recognised stays in the draft.
+    const discardFailedDictation = useCallback(() => {
+      liveDraft.keepText();
+      discardFailedRecordingAudio();
+    }, [discardFailedRecordingAudio, liveDraft]);
 
     const isRealtimeVoiceForCurrentAgent = computeIsRealtimeVoiceForAgent(
       voice,
@@ -1712,7 +1753,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     );
     const showRealtimeOverlay = isRealtimeVoiceForCurrentAgent;
     const showOverlay = showDictationOverlay || showRealtimeOverlay;
-    const surfacePresentation = resolveComposerSurfacePresentation(showOverlay);
+    const surfacePresentation = resolveComposerSurfacePresentation(
+      showOverlay,
+      liveDraft.isLive && showDictationOverlay && !showRealtimeOverlay,
+    );
 
     useEffect(() => {
       if (isDictating || isDictationProcessing) {
@@ -2147,8 +2191,12 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       [isPresentedSendDisabled],
     );
     const overlayContainerStyle = useMemo(
-      () => [styles.overlayContainer, { opacity: surfacePresentation.overlay.opacity }],
-      [surfacePresentation.overlay.opacity],
+      () => [
+        styles.overlayContainer,
+        surfacePresentation.overlayDocked && styles.overlayContainerDocked,
+        { opacity: surfacePresentation.overlay.opacity },
+      ],
+      [surfacePresentation.overlay.opacity, surfacePresentation.overlayDocked],
     );
 
     const renderAttachButtonIcon = useCallback(
@@ -2509,6 +2557,16 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           onEnter={enterFullscreen}
           overlay={voiceOverlay}
         />
+        {mode.showVoice ? (
+          <Text
+            accessibilityRole="text"
+            accessibilityLiveRegion="polite"
+            style={styles.liveAnnouncement}
+            testID="composer-live-dictation-status"
+          >
+            {liveDraft.announcement}
+          </Text>
+        ) : null}
       </View>
     );
   },
@@ -2735,6 +2793,19 @@ const styles = StyleSheet.create((theme: Theme) => ({
     height: "100%",
     right: 0,
     bottom: 0,
+  },
+  // Live dictation: only the controls strip, along the bottom, so the draft stays readable above.
+  overlayContainerDocked: {
+    top: "auto",
+    height: "auto",
+  },
+  // Announced politely to screen readers; the words themselves are not (see liveAnnouncement).
+  liveAnnouncement: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    opacity: 0,
   },
 })) as unknown as Record<string, object>;
 

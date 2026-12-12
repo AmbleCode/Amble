@@ -27,22 +27,36 @@ interface ComposerSurfaceState {
 export interface ComposerSurfacePresentation {
   input: ComposerSurfaceState;
   overlay: ComposerSurfaceState;
+  /** The overlay is a strip along the bottom edge and the input stays visible above it. */
+  overlayDocked: boolean;
 }
 
 const INPUT_PRESENTATION: ComposerSurfacePresentation = {
   input: { opacity: 1, pointerEvents: "auto" },
   overlay: { opacity: 0, pointerEvents: "none" },
+  overlayDocked: false,
 };
 
 const OVERLAY_PRESENTATION: ComposerSurfacePresentation = {
   input: { opacity: 0, pointerEvents: "none" },
   overlay: { opacity: 1, pointerEvents: "auto" },
+  overlayDocked: false,
+};
+
+// Live dictation: the words appear in the composer as they are recognised, so the input stays
+// visible and editable and the recording controls dock beneath it.
+const LIVE_PRESENTATION: ComposerSurfacePresentation = {
+  input: { opacity: 1, pointerEvents: "auto" },
+  overlay: { opacity: 1, pointerEvents: "auto" },
+  overlayDocked: true,
 };
 
 export function resolveComposerSurfacePresentation(
   showOverlay: boolean,
+  liveDictation = false,
 ): ComposerSurfacePresentation {
-  return showOverlay ? OVERLAY_PRESENTATION : INPUT_PRESENTATION;
+  if (!showOverlay) return INPUT_PRESENTATION;
+  return liveDictation ? LIVE_PRESENTATION : OVERLAY_PRESENTATION;
 }
 
 interface StopRealtimeVoiceContext {
