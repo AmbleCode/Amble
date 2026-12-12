@@ -341,13 +341,12 @@ test("a directly connected B opens and archives its MCP child from A's track", a
   }
 });
 
-test("an unavailable B child opens its cached workspace with existing reconnecting behavior", async ({
-  page,
-}) => {
+test("an offline B child leaves A's track and opens again once B is back", async ({ page }) => {
+  test.setTimeout(120_000);
   const fleet = await delegateFleetThroughMcp();
   try {
     await openFleetParentWithDirectB(page, fleet);
-    await fleet.destination.close();
+    await fleet.destination.stop();
     await expect
       .poll(() =>
         page.evaluate((serverId) => {
@@ -361,6 +360,12 @@ test("an unavailable B child opens its cached workspace with existing reconnecti
         serverId: fleet.remote.serverId,
         connectionStatus: expect.stringMatching(/^(offline|connecting|error)$/),
       });
+    // Children on computers that are not online are left out; the local child stays listed.
+    await expect(page.getByTestId(`subagents-track-row-${fleet.local.agentId}`)).toBeVisible();
+    const remoteRow = page.getByTestId(`subagents-track-row-${fleet.remote.agentId}`);
+    await expect(remoteRow).toHaveCount(0);
+    await fleet.destination.start();
+    await expect(remoteRow).toContainText("MCP child on B", { timeout: 45_000 });
     await openFleetChild(page, fleet);
     await expect(page.getByTestId("workspace-header-title").filter({ visible: true })).toHaveText(
       "B workspace",

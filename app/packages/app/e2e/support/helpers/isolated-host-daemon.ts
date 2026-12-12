@@ -43,6 +43,9 @@ export interface IsolatedHostDaemon {
   paseoHome: string;
   getPid(): number | undefined;
   restart(): Promise<void>;
+  /** Takes the computer offline and keeps its home, so `start` brings the same one back. */
+  stop(): Promise<void>;
+  start(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -365,6 +368,13 @@ export async function startIsolatedHostDaemon(
     restart: async () => {
       if (closed) throw new Error(`Cannot restart closed isolated daemon ${serverId}`);
       await stopDaemon();
+      await spawnDaemon();
+    },
+    stop: async () => {
+      await stopDaemon();
+    },
+    start: async () => {
+      if (closed) throw new Error(`Cannot start closed isolated daemon ${serverId}`);
       await spawnDaemon();
     },
     close: async () => {
