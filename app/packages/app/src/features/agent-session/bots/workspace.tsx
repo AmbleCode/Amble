@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useStableEvent } from "@/hooks/use-stable-event";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ArrowLeft, Menu, PanelLeft, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -317,6 +318,7 @@ export function DotsWorkspace({
   pages,
   pagesOpen = false,
   pagesBeside = false,
+  sidePane,
 }: {
   navigationDrawer?: boolean; // PROTOTYPE (phase A screenshots only)
   snapshot: DotsSnapshot;
@@ -334,6 +336,11 @@ export function DotsWorkspace({
   pagesOpen?: boolean;
   /** Show the pages beside the main area instead of replacing it (wide screens). */
   pagesBeside?: boolean;
+  /**
+   * What the caller shows on the right-hand side (the Computer pane, a page beside the chat). It
+   * and the Bot settings pane take turns: opening either one closes the other.
+   */
+  sidePane?: { open: boolean; close(): void };
   retry(): void;
   copyBackup(): void;
   reloadSaved(): void;
@@ -698,6 +705,18 @@ export function DotsWorkspace({
     closeProjectPane,
   });
   showBotPaneRef.current = botPane.show;
+  const sidePaneOpen = sidePane?.open ?? false;
+  // Stable, so the effect below runs only when the settings pane docks, not when the caller's
+  // side pane changes.
+  const closeSidePane = useStableEvent(() => sidePane?.close());
+  const closeBotSettingsPane = botPane.close;
+  useEffect(() => {
+    if (sidePaneOpen) closeBotSettingsPane();
+  }, [sidePaneOpen, closeBotSettingsPane]);
+  const dockedBotId = botPane.docked?.id;
+  useEffect(() => {
+    if (dockedBotId) closeSidePane();
+  }, [dockedBotId, closeSidePane]);
   useEffect(() => {
     // Wait until the requested Bot is the open one, so the bar (not the sheet) shows it.
     if (!active || !settingsRequest || botPane.dot?.id !== settingsRequest.dotId) return;

@@ -40,19 +40,38 @@ export function deviceBrowserFor(
 }
 
 /** Opens the bot's browser beside its own chat; it never takes the person to the workspace. */
-export function useBotsBrowserView(selection: { dotId: string; draftId: string } | null) {
+export function useBotsBrowserView(
+  selection: { dotId: string; draftId: string } | null,
+  /** A page shown beside the chat; it and the Computer pane take turns on that side. */
+  page?: { open: boolean; close(): void },
+) {
   const [browserDotId, setBrowserDotId] = useState<string | null>(null);
   useEffect(() => {
     setBrowserDotId(null);
   }, [selection?.draftId]);
-  const toggle = useCallback((dotId: string) => {
-    // Always a side panel in this chat: the live view where the host has one, otherwise the
-    // workspace's browser itself. Opening it never navigates away from the Bots tab. Callers only
-    // offer it when the bot has a browser or a terminal.
-    setBrowserDotId((current) => (current === dotId ? null : dotId));
-  }, []);
+  const pageOpen = page?.open ?? false;
+  const closePage = page?.close;
+  useEffect(() => {
+    if (pageOpen) setBrowserDotId(null);
+  }, [pageOpen]);
+  const toggle = useCallback(
+    (dotId: string) => {
+      closePage?.();
+      // Always a side panel in this chat: the live view where the host has one, otherwise the
+      // workspace's browser itself. Opening it never navigates away from the Bots tab. Callers only
+      // offer it when the bot has a browser or a terminal.
+      setBrowserDotId((current) => (current === dotId ? null : dotId));
+    },
+    [closePage],
+  );
   const close = useCallback(() => setBrowserDotId(null), []);
-  const show = useCallback((dotId: string) => setBrowserDotId(dotId), []);
+  const show = useCallback(
+    (dotId: string) => {
+      closePage?.();
+      setBrowserDotId(dotId);
+    },
+    [closePage],
+  );
   return { open: browserDotId === selection?.dotId, toggle, show, close };
 }
 

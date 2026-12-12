@@ -1,5 +1,5 @@
 import { withComposerTestDouble } from "./testing/composer-test-double";
-import React, { act, useState, useSyncExternalStore } from "react";
+import React, { type ComponentProps, act, useMemo, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -55,11 +55,14 @@ function centerOf(element: Element) {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 
+type SettingsRequest = NonNullable<ComponentProps<typeof DotsWorkspace>["settingsRequest"]>;
+
 async function mount(
   width: number,
   conversationKey: string | null = null,
   footerActions?: BotsScopedFooterActions,
   extraActions: Partial<DotsWorkspaceActions> = {},
+  useExtraProps: () => Partial<ComponentProps<typeof DotsWorkspace>> = () => ({}),
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(width, 800);
@@ -122,6 +125,7 @@ async function mount(
       }) as never,
   );
   function Fixture() {
+    const extraProps = useExtraProps();
     const snapshot = useSyncExternalStore(repository.subscribe, repository.getSnapshot);
     const [actions] = useState<DotsWorkspaceActions>(() =>
       withComposerTestDouble(
@@ -149,6 +153,7 @@ async function mount(
           conversation={conversationArea}
           conversationKey={conversationKey}
           footerActions={footerActions}
+          {...extraProps}
         />
       </CommandCenterProvider>
     );
@@ -582,3 +587,38 @@ vi.mock("react-i18next", () => ({
         : key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name]),
   }),
 }));
+
+test("the Bot settings pane takes turns with what else holds the right-hand side", async () => {
+  let openOther = () => undefined as void;
+  let openSettings = () => undefined as void;
+  const cleanup = await mount(1440, null, undefined, {}, () => {
+    const [otherOpen, setOtherOpen] = useState(false);
+    const [request, setRequest] = useState<SettingsRequest | null>(null);
+    openOther = () => setOtherOpen(true);
+    openSettings = () => setRequest({ key: "computer", dotId: "seo", group: "computer" });
+    const sidePane = useMemo(
+      () => ({ open: otherOpen, close: () => setOtherOpen(false) }),
+      [otherOpen],
+    );
+    return {
+      settingsRequest: request,
+      onSettingsRequestApplied: () => setRequest(null),
+      sidePane,
+      pagesOpen: otherOpen,
+      pagesBeside: true,
+      pages: <div>Live call</div>,
+    };
+  });
+  try {
+    await act(async () => openSettings());
+    await expect.element(page.getByTestId("bot-settings-pane")).toBeVisible();
+    await act(async () => openOther());
+    await expect.element(page.getByText("Live call", { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId("bot-settings-pane")).not.toBeInTheDocument();
+    await act(async () => openSettings());
+    await expect.element(page.getByTestId("bot-settings-pane")).toBeVisible();
+    await expect.element(page.getByText("Live call", { exact: true })).not.toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});

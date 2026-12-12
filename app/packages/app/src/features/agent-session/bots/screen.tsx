@@ -1464,7 +1464,25 @@ function DotsScreenContent() {
     },
     [conversation, conversationIsCurrent, saveBots, say],
   );
-  const botsBrowser = useBotsBrowserView(botsSelection(conversation));
+  const pageBeside = activePanel !== null && !mobile;
+  const closePageBeside = useCallback(() => setActivePanel(null), []);
+  const besidePage = useMemo(
+    () => ({ open: pageBeside, close: closePageBeside }),
+    [pageBeside, closePageBeside],
+  );
+  const botsBrowser = useBotsBrowserView(botsSelection(conversation), besidePage);
+  const closeBotsBrowser = botsBrowser.close;
+  const sidePaneOpen = botsBrowser.open || pageBeside;
+  const sidePane = useMemo(
+    () => ({
+      open: sidePaneOpen,
+      close: () => {
+        closeBotsBrowser();
+        if (!mobile) closePageBeside();
+      },
+    }),
+    [sidePaneOpen, closeBotsBrowser, mobile, closePageBeside],
+  );
   // A transcript card that needs the person in the Bot's browser opens the side pane in place.
   const showBotsBrowser = botsBrowser.show;
   const browserPanel = useMemo(
@@ -1712,6 +1730,7 @@ function DotsScreenContent() {
             pagesOpen={panelPageOpen(focused, activePanel)}
             // Every panel, the room transcript included, opens beside the chat.
             pagesBeside={!mobile}
+            sidePane={sidePane}
             pages={
               <>
                 {visitedPanels.map((panel) => (
