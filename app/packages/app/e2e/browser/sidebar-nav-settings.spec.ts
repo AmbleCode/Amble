@@ -238,10 +238,15 @@ test.describe("Sidebar items in Appearance settings", () => {
     });
     await expectSidebarOrder(page, []);
 
-    // Wide: nothing is left above the project list: no drag strip, no empty divider.
+    // Wide: New chat heads the project sidebar whatever the rows say, under the one strip that
+    // drags the window. No empty divider is left behind.
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
-    await expect(page.locator('[data-testid="sidebar-nav-drag-strip"]:visible')).toHaveCount(0);
+    const strip = page.locator('[data-testid="sidebar-nav-drag-strip"]:visible');
+    await expect(strip).toHaveCount(1);
+    const stripBox = (await strip.boundingBox())!;
+    const newChatBox = (await page.getByTestId("sidebar-global-new-workspace").boundingBox())!;
+    expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(newChatBox.y + 0.5);
     await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(0);
   });
 });
