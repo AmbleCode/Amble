@@ -4688,6 +4688,11 @@ export class Session {
     this.emit(message);
   }
 
+  /** Browser tabs open where the person is, so remember which client wrote to the agent. */
+  private noteBrowserRequester(agentId: string, fromAgentId?: string): void {
+    if (!fromAgentId) this.browserToolsBroker?.noteRequester(agentId, this.clientId);
+  }
+
   private async registerBrowserHost(
     request: Extract<SessionInboundMessage, { type: "browser.host.register.request" }>,
     respond = true,
@@ -4701,6 +4706,7 @@ export class Session {
         hostKind: request.hostKind,
         label: request.label,
         instanceId: request.instanceId,
+        ownerKey: this.clientId,
         supportedCommands: request.supportedCommands,
         sendBrowserAutomationRequest: (message) => owner.emit(message),
       });
@@ -9292,6 +9298,7 @@ export class Session {
 
     try {
       await this.assertRemoteMessageAllowed(agentId);
+      this.noteBrowserRequester(agentId);
       const remoteRunOptions = this.remoteTurnRunOptions(agentId, routingEntryBlocked);
       const taskMode = runOptions?.taskMode;
       const managerTurn = await prepareSessionManagerTurn(this.managerHostContext(this), {
@@ -9845,6 +9852,7 @@ export class Session {
         { agentId: snapshot.id, provider: snapshot.provider },
         "Created agent",
       );
+      this.noteBrowserRequester(snapshot.id, msg.callerAgentId);
       return { agent: await this.buildAgentPayload(liveSnapshot), initialPromptStarted };
     } catch (error) {
       await this.createAgentLifecycleDispatch.cleanupCreatedWorktreeAfterFailedAgentCreate({
@@ -15343,6 +15351,7 @@ export class Session {
       // opt-in is off, before building a prompt or touching a provider.
       this.admitLockedHostPrompt();
       await this.assertRemoteMessageAllowed(agentId);
+      this.noteBrowserRequester(agentId, msg.sourceAgentId);
       // A follow-up from another agent carries no mode actor on this host; refusing it here
       // tells the sender instead of dropping the queued message at dispatch.
       const modeRefusal = agentFollowupModeRefusal(msg);

@@ -459,6 +459,7 @@ import {
   type ResolvedDaemonToolsConfig,
 } from "./tools-config.js";
 import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
+import { resolveInitialOrchestrationConfig } from "./orchestration-config.js";
 import { createOrchestrationSkills, resolveCatalogProject } from "./orchestration-skills/index.js";
 import { createPeerRuntime } from "./peer/runtime.js";
 import { createAgentEngineeringSources } from "../features/agent-learning/agent-engineering-sources/index.js";
@@ -477,6 +478,7 @@ import {
 import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
 import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
+import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
@@ -740,6 +742,10 @@ export interface PaseoDaemonConfig {
   peerCoordination?: boolean;
   remoteAccess?: import("@getpaseo/protocol/messages").HostRemoteAccess;
   skillSelection?: AgentSkillSelection;
+  /** As saved: any part may be absent until startup fills it in. */
+  orchestration?: Partial<
+    NonNullable<import("@getpaseo/protocol/messages").MutableDaemonConfig["orchestration"]>
+  >;
   pluginsEnabled?: boolean;
   plugins?: Record<string, PluginSource>;
   pluginRegistries?: PluginRegistries;
@@ -990,6 +996,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     pluginsEnabled: config.pluginsEnabled ?? false,
     plugins: config.plugins ?? {},
     skills: { selection: config.skillSelection },
+    orchestration: resolveInitialOrchestrationConfig(config),
   };
 
   if (config.terminalProfiles !== undefined) {
@@ -1182,6 +1189,8 @@ async function assemblePaseoDaemon({
   await browserAccess.load();
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
+    resolveParentAgentId: (agentId) =>
+      getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels),
     maxTabsPerWorkspace: DEFAULT_MAX_TABS_PER_WORKSPACE,
     authorizeAgentTool: (caller, command) => browserAccess.decide(caller, command),
     onAvailabilityChanged: () => {

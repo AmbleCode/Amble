@@ -1124,13 +1124,6 @@ export const koLocalePorted = {
     updateHost: "안전하게 피드백을 할당하려면 이 컴퓨터의 Amble를 업데이트하세요.",
   },
   contextControls: {
-    compact: "지금 압축",
-    readOnly: "이 작업 공간에 쓰기 권한이 필요합니다.",
-    offline: "컨텍스트 작업을 사용하려면 이 컴퓨터에 연결하세요.",
-    inactive: "작업 공간에서 활성 대화를 여세요.",
-    busy: "현재 턴과 권한 결정이 끝날 때까지 기다리세요.",
-    compactUnavailable: "이 세션에서 기본 압축 명령을 보고하지 않았습니다.",
-    failed: "압축에 실패했습니다. 기록과 초안은 유지됩니다. (CONTEXT_CONTROL_FAILED)",
     restoreStopped:
       "복원이 중단되었습니다. 아래 버전은 이전 검토 당시의 것이며 현재 파일은 변경되었을 수 있습니다. 두 버전을 유지하고 현재 파일을 확인한 뒤 뒤로 가서 다시 검토하세요. (REWIND_REVIEW_REQUIRED)",
     coverage: "무엇이 보호되나요?",

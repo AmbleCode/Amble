@@ -1141,14 +1141,6 @@ export const esLocalePorted = {
     updateHost: "Actualiza Amble en este equipo para asignar comentarios con seguridad.",
   },
   contextControls: {
-    compact: "Compactar ahora",
-    readOnly: "Se necesita acceso de escritura a este espacio de trabajo.",
-    offline: "Conéctate a este equipo para usar las acciones de contexto.",
-    inactive: "Abre una conversación activa en un espacio de trabajo.",
-    busy: "Espera a que terminen el turno actual y las decisiones de permisos.",
-    compactUnavailable: "Esta sesión no ha informado de un comando nativo para compactar.",
-    failed:
-      "La compactación falló. Se conservan el historial y el borrador. (CONTEXT_CONTROL_FAILED)",
     restoreStopped:
       "Se detuvo la restauración. Las versiones de abajo son de la revisión anterior; los archivos actuales pueden haber cambiado. Conserva ambas versiones, inspecciona los archivos y vuelve Atrás para una nueva revisión. (REWIND_REVIEW_REQUIRED)",
     coverage: "¿Qué está protegido?",

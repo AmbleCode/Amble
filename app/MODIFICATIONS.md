@@ -233,6 +233,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/plugin-composer-items.ts`
 - `packages/app/e2e/support/helpers/plugin-composers-by-reference.ts`
 - `packages/app/e2e/support/helpers/plugin-directory.ts`
+- `packages/app/e2e/support/helpers/plugin-gallery.ts`
 - `packages/app/e2e/support/helpers/plugin-hosts.ts`
 - `packages/app/e2e/support/helpers/plugin-new-workspace-items.ts`
 - `packages/app/e2e/support/helpers/plugin-provider-icons.ts`

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: retain composable context indicators and details alongside the usage surfaces.
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Keyboard, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -37,7 +37,6 @@ export interface ContextWindowMeterProps {
   accountUsage?: { percentage: number | null; accessibilityLabel: string };
   indicatorMode?: ComposerIndicatorMode;
   tracking?: ComposerUsageTracking;
-  contextControls?: ReactNode;
 }
 
 const EMPTY_METRICS: AgentMetric[] = [];
@@ -289,7 +288,6 @@ export function ContextWindowMeter({
   accountUsage,
   indicatorMode = "usage",
   tracking,
-  contextControls,
   pending = false,
   presentation = "standalone",
 }: ContextWindowMeterProps) {
@@ -345,8 +343,7 @@ export function ContextWindowMeter({
     contextAccessibilityLabel,
     accountUsage,
   );
-  const indicatorAvailable =
-    hasIndicatorData(percentage, pending, accountUsage) || Boolean(contextControls);
+  const indicatorAvailable = hasIndicatorData(percentage, pending, accountUsage);
 
   if (presentation === "indicator") {
     if (!indicatorAvailable) return null;
@@ -395,7 +392,6 @@ export function ContextWindowMeter({
             showTitle={false}
             refreshable
             tracking={tracking}
-            contextControls={contextControls}
           />
         </DetailsSheet>
       </>
@@ -440,7 +436,6 @@ export function ContextWindowMeter({
               showTitle
               refreshable
               tracking={tracking}
-              contextControls={contextControls}
             />
           </View>
         </ScrollView>
