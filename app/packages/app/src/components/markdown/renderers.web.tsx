@@ -55,19 +55,20 @@ function placeholderFormula(math: MarkdownMath, index: string) {
 
 // A formula on its own lines has no paragraph around it to take its size and colour from.
 const mathBlockStyle = (compact: boolean, muted: boolean) => (theme: Theme) => ({
-  style: {
+  textStyle: {
     fontSize: compact ? theme.fontSize.base : theme.fontSize.content,
     color: muted ? theme.colors.foregroundMuted : theme.colors.foreground,
   },
 });
+// Not named `style`: the theming wrapper keeps that prop for itself and will not map it.
 const ThemedMathBlock = withUnistyles(function MathBlockText({
-  style,
+  textStyle,
   children,
 }: {
-  style?: CSSProperties;
+  textStyle?: CSSProperties;
   children: ReactNode;
 }) {
-  return <div style={style}>{children}</div>;
+  return <div style={textStyle}>{children}</div>;
 });
 
 function WebCodeBlock({ code, language }: CodeBlockRendererProps) {
