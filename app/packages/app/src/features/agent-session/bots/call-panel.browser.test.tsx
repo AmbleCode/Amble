@@ -23,6 +23,11 @@ const voiceState = vi.hoisted(() => ({
     toggleOutputMute: () => undefined,
   } as Record<string, unknown>,
 }));
+const motion = vi.hoisted(() => ({ reduced: false }));
+vi.mock("react-native-reanimated", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useReducedMotion: () => motion.reduced,
+}));
 vi.mock("@/contexts/voice-context", () => ({
   useVoiceOptional: () => voiceState.value,
   useVoiceTelemetryOptional: () => ({ volume: 0.4, isSpeaking: true, segmentDuration: 1 }),
@@ -255,17 +260,8 @@ test("an ended call keeps its length, offers Call again and Close, and has no En
 });
 
 test("reduced motion is honoured by the orb and the level meter", async () => {
-  const original = window.matchMedia;
-  window.matchMedia = ((query: string) => ({
-    matches: query.includes("prefers-reduced-motion"),
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-    addListener: () => undefined,
-    removeListener: () => undefined,
-    onchange: null,
-    dispatchEvent: () => false,
-  })) as typeof window.matchMedia;
+  // Reanimated reads the system setting once as it loads, so the preference is set on its hook.
+  motion.reduced = true;
   voiceState.value = {
     ...voiceState.value,
     phase: "playing",
@@ -282,7 +278,7 @@ test("reduced motion is honoured by the orb and the level meter", async () => {
     for (const bar of bars) expect(Math.round(bar.getBoundingClientRect().height)).toBe(4);
   } finally {
     view.cleanup();
-    window.matchMedia = original;
+    motion.reduced = false;
   }
 });
 

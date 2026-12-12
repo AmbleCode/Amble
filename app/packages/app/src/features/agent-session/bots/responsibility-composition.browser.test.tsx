@@ -596,7 +596,7 @@ test("an older host receives no new RPC and shows update guidance for its existi
   expect(a.fetchAgent).not.toHaveBeenCalled();
   expect(a.botResponsibilities).not.toHaveBeenCalled();
   expect(mounted.container.textContent).toContain(
-    "Quit and relaunch Amble on Test computer A to finish updating it.",
+    "Quit and relaunch Amble on Test computer A to finish the update.",
   );
   expect(mounted.container.textContent).not.toContain("Choose an existing Bots conversation");
 });

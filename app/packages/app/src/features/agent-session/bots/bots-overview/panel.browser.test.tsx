@@ -22,22 +22,31 @@ vi.mock("react-i18next", () => {
   };
 });
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("react-native-svg", async () => {
+vi.mock("react-native-svg", async (importOriginal) => {
   const react = await import("react");
-  const entries = ["Svg", "Path", "Circle", "G", "Line", "Rect", "Polyline", "Polygon"].map(
-    (name) => {
-      const tag = name.toLowerCase();
-      const Component = ({
-        children,
-        testID,
-        ...props
-      }: React.SVGProps<SVGSVGElement> & { testID?: string }) =>
-        react.createElement(tag, { ...props, "data-testid": testID }, children);
-      return [name, Component];
-    },
-  );
+  const entries = [
+    "Svg",
+    "SvgXml",
+    "Path",
+    "Circle",
+    "G",
+    "Line",
+    "Rect",
+    "Polyline",
+    "Polygon",
+  ].map((name) => {
+    const tag = name.toLowerCase();
+    const Component = ({
+      children,
+      testID,
+      ...props
+    }: React.SVGProps<SVGSVGElement> & { testID?: string }) =>
+      react.createElement(tag, { ...props, "data-testid": testID }, children);
+    return [name, Component];
+  });
   const components = Object.fromEntries(entries);
-  return { ...components, default: components.Svg };
+  // The stub covers the names this file does not draw.
+  return { ...(await importOriginal<object>()), ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -82,7 +91,8 @@ vi.mock("react-native-unistyles", async () => {
 
 vi.mock("../mascot", () => ({ DotMascot: () => <span /> }));
 vi.mock("../mascot-status", () => ({ useMascotStates: () => new Map() }));
-vi.mock("../extensions/index", () => ({
+vi.mock("../extensions/index", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ChordsBotBadges: () => null,
   useChordsTheme: () => null,
 }));

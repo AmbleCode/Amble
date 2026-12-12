@@ -614,7 +614,8 @@ describe("projects in the selector", () => {
     await expect.element(page.getByTestId("bot-board-project-launch")).toBeVisible();
     await expect.element(page.getByTestId("bot-board-project-ops")).toBeVisible();
     // The team is listed under its project; a Bot in a second project is listed there too.
-    expect(tileNames()).toEqual(["Scout", "Writer"]);
+    // A member's label gives its status after its name.
+    expect(tileNames()).toEqual(["Scout. Ready when you are", "Writer"]);
     await expect.element(page.getByTestId("bot-board-member-ops-scout")).toBeVisible();
   });
 
@@ -675,7 +676,8 @@ describe("projects in the selector", () => {
     await mount(device({ dots, projects }));
     await expect.element(page.getByTestId("bot-board-dot-launch")).toBeInTheDocument();
     expect(document.querySelector('[data-testid="bot-board-dot-ops"]')).toBeNull();
-    expect(tileNames()).toEqual(["Writer", "Scout"]);
+    // Project members come before the Bots outside any project.
+    expect(tileNames()).toEqual(["Scout. Ready when you are", "Writer"]);
   });
 });
 

@@ -297,7 +297,7 @@ describe("the Bot panel in the new layout", () => {
         await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
         await expect.element(page.getByLabelText("Specialist name")).toHaveValue("Writer");
         expect(testId("bots-next-bot-things")).toBeNull();
-        expect(places()).toEqual(["routines", "activity", "memory", "skills", "apps"]);
+        expect(places()).toEqual(["memory", "skills", "apps", "routines", "activity"]);
         // Chats come straight after who the Bot is, not at the foot of the form.
         const order = drawn();
         expect(order.indexOf("bot-settings-chats")).toBeGreaterThan(
