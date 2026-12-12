@@ -207,15 +207,35 @@ jobs:
               # Kept beside the bundle cache: a branch without a cache yet still compiles from nothing,
               # which can outlast the default limit of one warm-up request. This bounds setup only.
               export E2E_METRO_WARMUP_TIMEOUT_MS=300000
+              # The public conversation page needs the account variables in the bundle, and they
+              # change how every other page offers accounts. Its spec gets a Playwright run of its
+              # own, with fake public values, and stays out of the sharded run.
+              share_spec=e2e/browser/conversation-sharing.spec.ts
+              sharing() {
+                (cd packages/app && PLAYWRIGHT_JSON_OUTPUT_NAME="$REPORTS/$SUITE-sharing.json" \
+                  EXPO_PUBLIC_SUPABASE_URL=https://abcdefghijklmnopqrst.supabase.co \
+                  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture \
+                  npx --no-install playwright test --project=browser "$share_spec" \
+                  --output=test-results/conversation-sharing --retries=0 --reporter=list,json) || failed=1
+              }
               # Playwright's own sharding. Retries stay off: CI reports first-attempt results, so a
               # flaky spec is a failure to fix, not a pass on the second try.
+              main=true
               if [ -n "${E2E_SPEC:-}" ]; then
                 # Diagnostic: one spec alone, no shard.
                 selection=("$E2E_SPEC")
+                case "$E2E_SPEC" in *conversation-sharing*) main=false ;; esac
               else
-                selection=(--shard="$n/$APP_E2E_SHARDS")
+                selection=(--shard="$n/$APP_E2E_SHARDS" --grep-invert "standalone conversation route")
               fi
-              (cd packages/app && PLAYWRIGHT_JSON_OUTPUT_NAME="$REPORTS/$SUITE.json"                 npx --no-install playwright test --project=browser "${selection[@]}"                 --retries=0 --reporter=list,json) || failed=1 ;;
+              if [ "$main" = true ]; then
+                (cd packages/app && PLAYWRIGHT_JSON_OUTPUT_NAME="$REPORTS/$SUITE.json" \
+                  npx --no-install playwright test --project=browser "${selection[@]}" \
+                  --retries=0 --reporter=list,json) || failed=1
+              fi
+              if [ "$main" = false ] || { [ -z "${E2E_SPEC:-}" ] && [ "$n" = 1 ]; }; then
+                sharing
+              fi ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
               # The end-to-end runner builds the server again; its declaration build needs more than
