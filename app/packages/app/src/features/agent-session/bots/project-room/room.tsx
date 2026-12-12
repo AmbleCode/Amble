@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { PressHighlight } from "@/components/ui/press-highlight";
+import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import type { DotsData, BotsProject } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 import { DotMascot } from "../mascot";
@@ -76,31 +77,38 @@ export function BotsProjectRoom({
     : data.dots.some((dot) => dot.id === coordinatorId)
       ? [coordinatorId]
       : [];
+  const header = (
+    <View style={flush ? styles.flushHeader : styles.header} testID="bot-project-room-header">
+      <View style={styles.avatars} testID="bot-project-room-working">
+        {avatarIds.map((id, index) => (
+          <View key={id} style={index ? styles.avatarOverlap : undefined}>
+            <ProjectAvatar
+              dotId={id}
+              name={data.dots.find((dot) => dot.id === id)?.name.trim() || t("Unnamed bot")}
+              openBot={openBot}
+            />
+          </View>
+        ))}
+      </View>
+      <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
+        {project.name.trim() || t("Untitled project")}
+      </Text>
+      {taskLabel ? (
+        <Text style={styles.task} numberOfLines={1} testID="bot-project-room-task">
+          {taskLabel}
+        </Text>
+      ) : null}
+      {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+    </View>
+  );
+  // A room filling its place is the top of the window: its header keeps clear of the window
+  // controls, and nothing under the header needs to.
   return (
     <View style={flush ? styles.flushRoot : styles.root} testID="bot-project-room">
-      <View style={flush ? styles.flushHeader : styles.header} testID="bot-project-room-header">
-        <View style={styles.avatars} testID="bot-project-room-working">
-          {avatarIds.map((id, index) => (
-            <View key={id} style={index ? styles.avatarOverlap : undefined}>
-              <ProjectAvatar
-                dotId={id}
-                name={data.dots.find((dot) => dot.id === id)?.name.trim() || t("Unnamed bot")}
-                openBot={openBot}
-              />
-            </View>
-          ))}
-        </View>
-        <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
-          {project.name.trim() || t("Untitled project")}
-        </Text>
-        {taskLabel ? (
-          <Text style={styles.task} numberOfLines={1} testID="bot-project-room-task">
-            {taskLabel}
-          </Text>
-        ) : null}
-        {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+      {flush ? <WindowChromeSafeArea placement="inline">{header}</WindowChromeSafeArea> : header}
+      <View style={styles.space}>
+        {flush ? <WindowChromeRegion corners="none">{children}</WindowChromeRegion> : children}
       </View>
-      <View style={styles.space}>{children}</View>
     </View>
   );
 }
@@ -122,7 +130,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[3],
     paddingVertical: theme.spacing[1],
   },
-  trailing: { marginLeft: "auto", flexShrink: 0 },
+  trailing: { marginLeft: "auto", flexShrink: 1, minWidth: 0 },
   avatars: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
   avatar: { borderRadius: theme.borderRadius.full },
   avatarOverlap: { marginLeft: -theme.spacing[1] },
