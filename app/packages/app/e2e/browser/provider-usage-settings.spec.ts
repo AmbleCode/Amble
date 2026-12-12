@@ -137,10 +137,11 @@ test.describe("provider usage settings", () => {
     const card = page.getByTestId("usage-card");
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(card.getByText("Claude", { exact: true })).toBeVisible();
-      await expect(card.getByText("Codex", { exact: true })).toBeVisible();
+      await openUsageAccounts(card);
+      await expect(card.getByTestId("usage-provider-claude")).toBeVisible();
+      await expect(card.getByTestId("usage-provider-codex")).toBeVisible();
       await expect(card.getByText("Unavailable", { exact: true })).toBeVisible();
-      await expect(card.getByText("OpenCode Go", { exact: true })).toBeVisible();
+      await expect(card.getByTestId("usage-provider-opencode-go")).toBeVisible();
       await expect(card.getByText("Cursor", { exact: true })).toHaveCount(0);
       await expect(card.getByText("GitHub Copilot", { exact: true })).toHaveCount(0);
       await card.screenshot({ path: testInfo.outputPath(`enabled-providers-${width}.png`) });

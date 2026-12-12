@@ -39,9 +39,13 @@ function getSessionMessage(message: WebSocketMessage): Record<string, unknown> |
   return maybeEnvelope.message as Record<string, unknown>;
 }
 
-/** One provider of a fixture as the usage report its host would list. */
-function toUsageReport(provider: ProviderUsage, fetchedAt: string) {
+/**
+ * One provider of a fixture as the usage report its host would list. A host hides a switched-off
+ * provider's report by default.
+ */
+function toUsageReport(provider: ProviderUsage, fetchedAt: string, switchedOff: boolean) {
   return {
+    ...(switchedOff ? { defaultEnabled: false } : {}),
     id: provider.providerId,
     sourceId: provider.providerId,
     sourceLabel: provider.displayName,
@@ -106,6 +110,9 @@ export async function installProviderUsageFixture(
   ].map((provider) => ({ provider, enabled: true, status: "ready" })),
 ): Promise<ProviderUsageFixture> {
   let requests = 0;
+  const switchedOff = new Set<string>(
+    entries.filter((entry) => entry.enabled === false).map((entry) => entry.provider),
+  );
   const waiters: Array<{ count: number; resolve: () => void }> = [];
 
   function notifyWaiters() {
@@ -165,7 +172,7 @@ export async function installProviderUsageFixture(
               payload: {
                 requestId,
                 reports: payload.providers.map((provider) =>
-                  toUsageReport(provider, payload.fetchedAt),
+                  toUsageReport(provider, payload.fetchedAt, switchedOff.has(provider.providerId)),
                 ),
               },
             },
