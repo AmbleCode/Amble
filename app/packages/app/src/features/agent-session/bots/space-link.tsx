@@ -1,0 +1,89 @@
+import type { TFunction } from "i18next";
+import { useCallback, useState } from "react";
+import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import type { DotsWorkspaceActions } from "./dot-home";
+import { useChordsStyles } from "./styles";
+
+/**
+ * The question asked before a Space is linked. Space settings shows the chosen computer beside its
+ * button; elsewhere the caller passes `computer` so the question names the destination.
+ */
+export function confirmSpaceLink(
+  confirm: DotsWorkspaceActions["confirm"],
+  t: TFunction,
+  computer?: string,
+): Promise<boolean> {
+  const message = t(
+    "This sends the Space name and description to the selected computer. Existing pages stay on this device.",
+  );
+  return confirm({
+    title: t("Link Space to computer?"),
+    message: computer
+      ? `${message}\n\n${t("settings.host.skills.catalog.computerLabel", { computer })}`
+      : message,
+    confirmLabel: t("Link Space"),
+    destructive: false,
+  });
+}
+
+/**
+ * A ticked Space that has no computer yet. The Bot's chats can only reach pages of Spaces linked
+ * to the computer the Bot runs on, so the notice offers the link here as well as in Space settings.
+ * Pressing it asks first, naming that computer; the Space name and description are sent only after
+ * the person confirms. Without a computer it can name, the notice stays on its own.
+ */
+export function SpaceLinkRow({
+  spaceId,
+  serverId,
+  actions,
+}: {
+  spaceId: string;
+  serverId: string | null;
+  actions: DotsWorkspaceActions;
+}) {
+  const { t } = useTranslation();
+  const styles = useChordsStyles();
+  const [state, setState] = useState<"idle" | "linking" | "failed">("idle");
+  const { confirm, linkSpace, hosts } = actions;
+  const computer = hosts?.find((host) => host.serverId === serverId)?.label;
+  const handleLink = useCallback(async () => {
+    if (!linkSpace || !serverId || !computer) return;
+    if (!(await confirmSpaceLink(confirm, t, computer))) return;
+    setState("linking");
+    try {
+      await linkSpace(spaceId, serverId);
+      setState("idle");
+    } catch {
+      setState("failed");
+    }
+  }, [computer, confirm, linkSpace, serverId, spaceId, t]);
+  return (
+    <View style={styles.section}>
+      <Text style={styles.muted}>
+        {t("botsActions.spaceNotLinked", { code: "BOT_PAGES_SPACE_NOT_LINKED" })}
+      </Text>
+      {linkSpace && computer ? (
+        <View style={styles.between}>
+          <Button
+            loading={state === "linking"}
+            onPress={handleLink}
+            size="sm"
+            testID={`link-space-${spaceId}`}
+            variant="outline"
+          >
+            {t("Link Space")}
+          </Button>
+        </View>
+      ) : null}
+      {state === "failed" ? (
+        <Text style={styles.muted}>
+          {t(
+            "Could not link this Space. Check the computer connection and retry. DOTS_HOST_LINK_FAILED",
+          )}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
