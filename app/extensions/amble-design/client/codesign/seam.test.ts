@@ -100,7 +100,7 @@ describe("window.codesign", () => {
       () => api.pickInputFiles(),
       () => api.generate({}),
     ]) {
-      await expect(call()).rejects.toThrow("CODESIGN_HANDLED_BY_AMBLE");
+      await expect(call()).rejects.toThrow("Amble handles this");
     }
     expect(typeof api.settings.onSomething(() => {})).toBe("function");
   });

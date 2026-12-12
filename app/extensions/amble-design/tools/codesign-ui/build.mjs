@@ -36,6 +36,7 @@ const REPLACED = [
   ["App.tsx", "./hooks/useKeyboard", ui("scoped-keyboard.ts")],
   ["TopBar.tsx", "./ModelSwitcher", ui("stubs.tsx")],
   ["TopBar.tsx", "./LanguageToggle", ui("stubs.tsx")],
+  ["TopBar.tsx", "./ThemeToggle", ui("stubs.tsx")],
   ["store.ts", "./store/slices/theme", ui("scoped-theme.ts")],
 ];
 
@@ -49,14 +50,51 @@ function workspacePackage(specifier) {
   return path.join(directory, typeof target === "string" ? target : target.import);
 }
 
+/** Upstream's own name never reaches the screen; its licence credit stays in the notices. */
+const rename = (text) =>
+  text.replace(/Open ?CoDesign|open-codesign(?![:/])|\bCoDesign\b/g, "Amble Design");
+
+/** Small changes to upstream's source: Amble's shape and colours where upstream hardcodes them. */
+const REWRITES = {
+  "TopBar.tsx": [
+    ["`Open CoDesign v${__APP_VERSION__}`", '"Designs"'],
+    ["'1px solid oklch(0.22 0.025 50 / 0.08)'", "'1px solid var(--color-border)'"],
+    [/'oklch\(0\.22 0\.025 50 \/ 0\.2\)'/g, "'var(--color-text-muted)'"],
+  ],
+  "EmptyState.tsx": [['alt="Open CoDesign"', 'alt=""']],
+  "system-notifications.ts": [["'Open CoDesign'", "'Amble Design'"]],
+  "Button.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
+  "IconButton.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
+};
+
+function rewrite(file, source) {
+  return (REWRITES[path.basename(file)] ?? []).reduce((text, [from, to]) => {
+    const next = text.replace(from, to);
+    if (next === text) throw new Error(`${path.basename(file)} no longer contains ${from}`);
+    return next;
+  }, source);
+}
+
 const stylesheets = new Set([path.join(renderer, "index.css")]);
 
 const plugin = {
   name: "codesign-ui",
   setup(b) {
-    b.onResolve({ filter: /^@open-codesign\// }, (args) =>
-      args.path.endsWith(".css") ? null : { path: workspacePackage(args.path) },
-    );
+    b.onResolve({ filter: /^@open-codesign\// }, (args) => {
+      if (args.path.endsWith(".css")) return null;
+      if (args.path === "@open-codesign/ui" && path.basename(args.importer) === "TopBar.tsx") {
+        return { path: ui("topbar-ui.tsx") };
+      }
+      return { path: workspacePackage(args.path) };
+    });
+    b.onLoad({ filter: /[\\/]locales[\\/][\w-]+\.json$/ }, (args) => ({
+      contents: JSON.stringify(
+        JSON.parse(readFileSync(args.path, "utf8"), (_key, value) =>
+          typeof value === "string" ? rename(value) : value,
+        ),
+      ),
+      loader: "json",
+    }));
     b.onResolve({ filter: /^\.\.\/upstream\// }, (args) =>
       b.resolve(`./${args.path.slice("../upstream/".length)}`, {
         kind: args.kind,
@@ -88,13 +126,13 @@ const plugin = {
       contents: existsSync(args.path) ? readFileSync(args.path, "utf8") : "",
       loader: "text",
     }));
-    // Amble's boundary: a preview of untrusted design HTML never shares the app's origin.
-    b.onLoad({ filter: /\.tsx$/ }, (args) => {
+    b.onLoad({ filter: /(?:\.tsx|system-notifications\.ts)$/ }, (args) => {
       if (!args.path.startsWith(upstream)) return null;
-      const source = readFileSync(args.path, "utf8");
+      const source = rewrite(args.path, readFileSync(args.path, "utf8"));
       return {
+        // Keep untrusted design HTML on a separate origin.
         contents: source.replace(/sandbox="allow-[^"]*"/g, 'sandbox="allow-scripts allow-forms"'),
-        loader: "tsx",
+        loader: args.path.endsWith(".tsx") ? "tsx" : "ts",
       };
     });
     b.onResolve({ filter: /^codesign:styles$/ }, () => ({ path: "styles", namespace: "styles" }));
@@ -170,6 +208,7 @@ async function compileStyles() {
     ...[...stylesheets].map((file) =>
       readFileSync(file, "utf8").replace(/^@(import|source)\b[^;]*;/gm, ""),
     ),
+    readFileSync(ui("amble-look.css"), "utf8"),
   ].join("\n");
   const compiler = await compile(input, { base: here, onDependency: () => {} });
   const scanner = new Scanner({
@@ -178,27 +217,6 @@ async function compileStyles() {
     ),
   });
   return compiler.build(scanner.scan());
-}
-
-function fonts() {
-  const faces = [
-    ["Geist Variable", "geist", "100 900"],
-    ["Fraunces Variable", "fraunces", "100 900"],
-    ["JetBrains Mono Variable", "jetbrains-mono", "100 800"],
-  ];
-  return faces
-    .map(([family, name, weight]) => {
-      const file = path.join(
-        modules,
-        "@fontsource-variable",
-        name,
-        "files",
-        `${name}-latin-wght-normal.woff2`,
-      );
-      const data = readFileSync(file).toString("base64");
-      return `@font-face{font-family:"${family}";font-style:normal;font-display:swap;font-weight:${weight};src:url(data:font/woff2;base64,${data}) format("woff2")}`;
-    })
-    .join("\n");
 }
 
 const outfile = path.join(root, "client/codesign/generated/ui.cjs");
@@ -229,12 +247,7 @@ const result = await build({
 });
 /** The licence texts of everything inside the generated file travel beside it. */
 function notices(inputs) {
-  const packages = new Set([
-    path.join(modules, "tailwindcss"),
-    ...["geist", "fraunces", "jetbrains-mono"].map((name) =>
-      path.join(modules, "@fontsource-variable", name),
-    ),
-  ]);
+  const packages = new Set([path.join(modules, "tailwindcss")]);
   for (const input of Object.keys(inputs)) {
     const parts = path.resolve(input).split(path.sep);
     const at = parts.lastIndexOf("node_modules");
@@ -261,7 +274,7 @@ writeFileSync(
   path.join(path.dirname(outfile), "THIRD-PARTY-NOTICES.txt"),
   notices(result.metafile.inputs),
 );
-const css = `${fonts()}\n${scope(await compileStyles())}`;
+const css = scope(await compileStyles());
 const code = result.outputFiles[0].text.replace('"__CODESIGN_STYLES__"', () => JSON.stringify(css));
 if (code === result.outputFiles[0].text) throw new Error("Style placeholder was not found");
 if (
