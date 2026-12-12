@@ -42,6 +42,45 @@ function refreshRateError(
     : null;
 }
 
+const FAMILIAR_RATIOS: ReadonlyArray<readonly [number, number]> = [
+  [16, 9],
+  [16, 10],
+  [3, 2],
+  [4, 3],
+  [5, 4],
+  [21, 9],
+  [32, 9],
+  [2, 1],
+  [1, 1],
+];
+
+function greatestCommonDivisor(a: number, b: number): number {
+  return b === 0 ? a : greatestCommonDivisor(b, a % b);
+}
+
+/**
+ * The shape of a screen as people say it: "16:9", "3:2", or "2.39:1" for an unusual one.
+ * Landscape and portrait name the same shape the other way round ("9:16").
+ */
+export function aspectRatioLabel(width: number, height: number): string | null {
+  if (!(width > 0) || !(height > 0)) return null;
+  const portrait = height > width;
+  const long = portrait ? height : width;
+  const short = portrait ? width : height;
+  const ratio = long / short;
+  const familiar = FAMILIAR_RATIOS.find(([a, b]) => Math.abs(ratio - a / b) / (a / b) < 0.02);
+  let pair: readonly [number, number];
+  if (familiar) pair = familiar;
+  else {
+    const divisor = greatestCommonDivisor(long, short);
+    pair =
+      Number.isInteger(long) && Number.isInteger(short) && long / divisor <= 32
+        ? [long / divisor, short / divisor]
+        : [Math.round(ratio * 100) / 100, 1];
+  }
+  return portrait ? `${pair[1]}:${pair[0]}` : `${pair[0]}:${pair[1]}`;
+}
+
 /** Own raw edits, including partial/invalid values. Never return an older valid size. */
 export function openCustomResolutionModel({
   width,
@@ -59,6 +98,7 @@ export function openCustomResolutionModel({
   let rawWidth = String(width);
   let rawHeight = String(height);
   let rawRefresh = String(refreshHz);
+  const initial = { width: rawWidth, height: rawHeight, refreshHz: rawRefresh };
   let bounds = capability;
   let refreshBounds = refreshCapability;
   let revision = 0;
@@ -170,6 +210,15 @@ export function openCustomResolutionModel({
     setDimensions(nextWidth: number, nextHeight: number) {
       rawWidth = String(nextWidth);
       rawHeight = String(nextHeight);
+      revision += 1;
+      publish();
+    },
+    /** Put width, height and refresh rate back to what the form opened with. */
+    reset() {
+      rawWidth = initial.width;
+      rawHeight = initial.height;
+      rawRefresh = initial.refreshHz;
+      captureFailed = false;
       revision += 1;
       publish();
     },

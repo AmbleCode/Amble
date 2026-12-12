@@ -10,7 +10,6 @@ import {
 import type {
   StreamDesktopAvailability,
   StreamDesktopScreen,
-  StreamVirtualDisplayMode,
   StreamVirtualDisplaySelection,
 } from "@getpaseo/protocol/whole-desktop";
 import { Dimensions, Text, View, type ViewStyle } from "react-native";
@@ -28,6 +27,7 @@ import { settingsStyles } from "@/styles/settings";
 import { styles } from "./styles";
 import { VirtualDisplaySettings } from "./virtual-display-settings";
 import { CustomResolutionFields, useCustomResolutionModel } from "./custom-resolution-fields";
+import { CustomResolutionDisclosure, VirtualResolutionPicker } from "./virtual-resolution-picker";
 import { defaultVirtualDisplaySelection } from "./device-resolution";
 import { supportsVirtualMode } from "./virtual-display-actions";
 
@@ -68,34 +68,6 @@ function virtualDisplayStatus(
   }
 }
 
-function VirtualModeButton({
-  entry,
-  selected,
-  busy,
-  onSelect,
-}: {
-  entry: StreamVirtualDisplayMode;
-  selected: boolean;
-  busy: boolean;
-  onSelect(mode: StreamVirtualDisplayMode): void;
-}) {
-  const select = useCallback(() => onSelect(entry), [entry, onSelect]);
-  const accessibilityState = useMemo(() => ({ selected }), [selected]);
-  return (
-    <Button
-      size="sm"
-      variant={selected ? "secondary" : "outline"}
-      accessibilityRole="radio"
-      accessibilityState={accessibilityState}
-      accessibilityLabel={`${entry.width} by ${entry.height} at ${entry.refreshHz} hertz`}
-      disabled={busy}
-      onPress={select}
-    >
-      {entry.width} × {entry.height} · {entry.refreshHz} Hz
-    </Button>
-  );
-}
-
 const automaticSelection = { kind: "automatic" } as const;
 
 /** Preserve deliberate choices while the host still supports them. */
@@ -108,87 +80,6 @@ function resolveVirtualMode(
 }
 
 const previewBadge = <StatusBadge label="Preview" variant="warning" />;
-
-function VirtualResolutionPicker({
-  capability,
-  mode,
-  busy,
-  onSelect,
-  onSelectAutomatic,
-  customControl,
-  deviceMode,
-}: {
-  capability: NonNullable<StreamDesktopAvailability["virtualDisplay"]>;
-  mode: StreamVirtualDisplaySelection | undefined;
-  busy: boolean;
-  onSelect(mode: StreamVirtualDisplaySelection): void;
-  onSelectAutomatic(): void;
-  customControl?: ReactNode;
-  deviceMode?: StreamVirtualDisplaySelection;
-}) {
-  const automaticSelected = Boolean(mode && "kind" in mode && mode.kind === "automatic");
-  const automaticState = useMemo(() => ({ selected: automaticSelected }), [automaticSelected]);
-  const deviceSelected = Boolean(mode && "kind" in mode && mode.kind === "custom");
-  const deviceState = useMemo(() => ({ selected: deviceSelected }), [deviceSelected]);
-  const selectDevice = useCallback(() => {
-    if (deviceMode) onSelect(deviceMode);
-  }, [deviceMode, onSelect]);
-  return (
-    <>
-      <Text style={styles.sourceTitle}>Resolution</Text>
-      <View style={styles.virtualModes} accessibilityRole="radiogroup">
-        {deviceMode && "kind" in deviceMode && deviceMode.kind === "custom" && (
-          <Button
-            size="sm"
-            variant={deviceSelected ? "secondary" : "outline"}
-            accessibilityRole="radio"
-            accessibilityState={deviceState}
-            accessibilityLabel="Match this device's resolution"
-            disabled={busy}
-            onPress={selectDevice}
-          >
-            This device · {deviceMode.width} × {deviceMode.height}
-          </Button>
-        )}
-        {capability.automaticMode === true && (
-          <Button
-            size="sm"
-            variant={automaticSelected ? "secondary" : "outline"}
-            accessibilityRole="radio"
-            accessibilityState={automaticState}
-            accessibilityLabel="Automatic virtual screen size"
-            disabled={busy}
-            onPress={onSelectAutomatic}
-          >
-            Automatic · chosen by this computer
-          </Button>
-        )}
-        {capability.modes.map((entry) => {
-          const selected = Boolean(
-            mode &&
-            !("kind" in mode) &&
-            mode.width === entry.width &&
-            mode.height === entry.height &&
-            mode.refreshHz === entry.refreshHz,
-          );
-          return (
-            <VirtualModeButton
-              key={`${entry.width}x${entry.height}@${entry.refreshHz}`}
-              entry={entry}
-              selected={selected}
-              busy={busy}
-              onSelect={onSelect}
-            />
-          );
-        })}
-        {customControl}
-      </View>
-      {automaticSelected && (
-        <Text style={styles.note}>The screen size will appear after this computer creates it.</Text>
-      )}
-    </>
-  );
-}
 
 function VirtualRemoveControl({
   screenId,
@@ -277,20 +168,8 @@ function VirtualCreationControls({
     const current = customSelected ? customModel.getSubmission() : mode;
     if (current) onCreate?.(current);
   }, [mode, onCreate, customSelected, customModel]);
+  const toggleCustom = useCallback(() => setCustomSelected((open) => !open), []);
   const hasPresets = Boolean(defaultMode);
-  const customControl = useMemo(
-    () => (
-      <Button
-        size="sm"
-        variant={customSelected ? "secondary" : "outline"}
-        disabled={busy}
-        onPress={selectCustom}
-      >
-        Custom resolution / refresh rate
-      </Button>
-    ),
-    [customSelected, busy, selectCustom],
-  );
   if (capability.state !== "ready" || capability.activeScreenId) return null;
   return (
     <>
@@ -301,24 +180,22 @@ function VirtualCreationControls({
           busy={busy}
           onSelect={selectPreset}
           onSelectAutomatic={selectAutomatic}
-          customControl={customControl}
           deviceMode={defaultMode}
         />
       )}
-      {!hasPresets && customControl}
-      {customSelected && <CustomResolutionFields model={customModel} disabled={busy} />}
+      <CustomResolutionDisclosure open={customSelected} busy={busy} onToggle={toggleCustom}>
+        <CustomResolutionFields model={customModel} disabled={busy} resettable />
+      </CustomResolutionDisclosure>
       <View style={styles.virtualActions}>
-        {(mode || customSelected) && (
-          <Button
-            size="md"
-            variant="outline"
-            disabled={busy || !onCreate || !mode}
-            loading={busy}
-            onPress={create}
-          >
-            Create and view virtual screen
-          </Button>
-        )}
+        <Button
+          size="md"
+          variant="default"
+          disabled={busy || !onCreate || !mode}
+          loading={busy}
+          onPress={create}
+        >
+          Create and view virtual screen
+        </Button>
         {onCancel ? (
           <Button variant="ghost" disabled={busy} onPress={onCancel}>
             Cancel
@@ -329,8 +206,7 @@ function VirtualCreationControls({
   );
 }
 
-const VIRTUAL_SCREEN_SUMMARY =
-  "Work in progress, so it may fail on some systems. Your physical displays don't change.";
+const VIRTUAL_SCREEN_SUMMARY = "Work in progress, so it may fail on some systems.";
 const VIRTUAL_SCREEN_DETAILS =
   "A virtual screen adds a separate screen without changing your physical displays. It stays until you remove it or the connection that created it closes. Virtual screens are still being validated on each operating system, so creating or viewing one may fail.";
 
