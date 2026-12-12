@@ -1119,6 +1119,25 @@ export function DesktopReleasePanel({
   const [targets, setTargets] = useState<DesktopBuildTarget[]>([]);
   const [signing, setSigning] = useState<DesktopSigningMode>("sign");
   const [destination, setDestination] = useState<DesktopReleaseDestination>("upload");
+  const optionsSupportedRef = useRef(optionsSupported);
+  optionsSupportedRef.current = optionsSupported;
+  const defaultsAppliedRef = useRef<{
+    desktop: DesktopState;
+    optionsSupported: boolean;
+  } | null>(null);
+
+  const applyDefaultSelections = useCallback((result: DesktopState, withOptions: boolean) => {
+    defaultsAppliedRef.current = { desktop: result, optionsSupported: withOptions };
+    if (!withOptions || result.status !== "ready") return;
+    const supported = (result.targets ?? [])
+      .filter((target) => target.supported)
+      .map((target) => target.id);
+    const hostTarget = desktopTargetForHost(result.hostPlatform);
+    setTargets(hostTarget && supported.includes(hostTarget) ? [hostTarget] : supported.slice(0, 1));
+    setSigning("sign");
+    setDestination(canUploadToProvider(result) ? "upload" : "local");
+    setAck(false);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -1128,7 +1147,10 @@ export function DesktopReleasePanel({
     const load = async () => {
       try {
         const result = await client.inspectDesktopRelease({ cwd });
-        if (active) setDesktop(result);
+        if (active) {
+          setDesktop(result);
+          applyDefaultSelections(result, optionsSupportedRef.current);
+        }
       } catch (cause) {
         if (active) setError(errorMessage(cause));
       }
@@ -1137,19 +1159,16 @@ export function DesktopReleasePanel({
     return () => {
       active = false;
     };
-  }, [client, cwd, inspectAttempt]);
+  }, [client, cwd, inspectAttempt, applyDefaultSelections]);
 
   useEffect(() => {
-    if (!optionsSupported || !desktop || desktop.status !== "ready") return;
-    const supported = (desktop.targets ?? [])
-      .filter((target) => target.supported)
-      .map((target) => target.id);
-    const hostTarget = desktopTargetForHost(desktop.hostPlatform);
-    setTargets(hostTarget && supported.includes(hostTarget) ? [hostTarget] : supported.slice(0, 1));
-    setSigning("sign");
-    setDestination(canUploadToProvider(desktop) ? "upload" : "local");
-    setAck(false);
-  }, [desktop, optionsSupported]);
+    if (!desktop) return;
+    const applied = defaultsAppliedRef.current;
+    if (applied && applied.desktop === desktop && applied.optionsSupported === optionsSupported) {
+      return;
+    }
+    applyDefaultSelections(desktop, optionsSupported);
+  }, [desktop, optionsSupported, applyDefaultSelections]);
 
   const toggleAck = useCallback(() => setAck((value) => !value), []);
   const toggleTarget = useCallback((target: DesktopBuildTarget) => {
