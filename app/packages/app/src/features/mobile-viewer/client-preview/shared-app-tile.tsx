@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { MoreVertical, Pin, PinOff } from "lucide-react-native";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { isNative, isWeb } from "@/constants/platform";
 import { useIsCompactFormFactor } from "@/constants/layout";

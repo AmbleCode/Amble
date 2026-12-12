@@ -1,6 +1,7 @@
 import { useGitToolsCopy } from "./use-copy";
 import { useCallback, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ChevronDown, ChevronRight } from "lucide-react-native";
 import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
 import { Button } from "@/components/ui/button";

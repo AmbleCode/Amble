@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactElement } from "react";
-import { Image, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Image, Text, View, type PressableStateCallbackType } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { AppWindow } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

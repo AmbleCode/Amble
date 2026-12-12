@@ -1,6 +1,7 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { Download } from "lucide-react-native";
 import { AdaptiveModalSheet, SheetHeaderIconButton } from "@/components/adaptive-modal-sheet";
