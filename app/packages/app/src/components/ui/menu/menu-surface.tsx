@@ -52,6 +52,8 @@ import {
 } from "@/components/adaptive-modal-sheet";
 import { SPACING, type Theme } from "@/styles/theme";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useOverlayRegistration, type KeyboardInputEvent } from "@/keyboard";
+import { useOverlayLayer } from "@/lib/overlay-root";
 import { useMenuContext, MenuContextProvider } from "./menu-context";
 import { MenuPage } from "./menu-item";
 import { currentPageId, isSubPageOpen } from "./menu-navigation";
@@ -450,6 +452,26 @@ function MenuSheetSurface({
     onClose: handleClose,
     // Android Back steps back through the pages before it closes the sheet.
     onBack: menu.goBack,
+  });
+
+  // Escape leaves a pushed page first, then the sheet, as it does for the same menu as a popover.
+  const layer = useOverlayLayer("floating");
+  const handleKeyDown = useCallback(
+    (event: KeyboardInputEvent) => {
+      if (event.key !== "Escape") return false;
+      event.preventDefault();
+      event.stopPropagation();
+      if (menu.path.length > 0) menu.goBack();
+      else handleClose();
+      return true;
+    },
+    [menu, handleClose],
+  );
+  useOverlayRegistration({
+    keys: ["Escape"],
+    active: menu.open,
+    layer,
+    onKeyDown: handleKeyDown,
   });
 
   const safeAreaInsets = useSafeAreaInsets();
