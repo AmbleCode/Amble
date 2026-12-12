@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Download, type Page } from "@playwright/test";
 import { openFilesPanel } from "./workspace-tabs";
 
 function fileExplorerTree(page: Page) {
-  return page.getByTestId("file-explorer-tree-scroll");
+  // A retained workspace keeps its own tree mounted out of sight.
+  return page.getByTestId("file-explorer-tree-scroll").filter({ visible: true });
 }
 
 function fileExplorerEntry(page: Page, name: string) {

@@ -10,6 +10,7 @@ import { connectDaemonClient } from "./daemon-client-loader";
 import { getServerId } from "./server-id";
 import { withProjectOwnership } from "./project-ownership";
 import { switchWorkspaceViaSidebar } from "./workspace-ui";
+import { openMobileAgentSidebar } from "./sidebar";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 type WorkspaceSetupDaemonClient = Pick<
@@ -86,6 +87,10 @@ export function projectNameFromPath(repoPath: string): string {
 
 export async function openHomeWithProject(page: Page, repoPath: string): Promise<void> {
   await gotoAppShell(page);
+  // A phone starts with the sidebar in a closed drawer. Below 600 points is a phone.
+  if ((page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600) {
+    await openMobileAgentSidebar(page);
+  }
   await expect(
     page
       .locator('[data-testid^="sidebar-project-row-"]')

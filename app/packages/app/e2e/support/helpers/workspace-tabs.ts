@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
 
 export async function getWorkspaceTabTestIds(page: Page): Promise<string[]> {
@@ -89,7 +90,8 @@ async function selectWorkspaceTab(tab: Locator): Promise<void> {
 
 /** Reveal the Explorer sidebar without changing its selected view. */
 export async function ensureExplorerSidebar(page: Page): Promise<Locator> {
-  const toggle = page.getByTestId("workspace-explorer-toggle").first();
+  // A retained workspace keeps its own header, and toggle, mounted out of sight.
+  const toggle = visibleTestId(page, "workspace-explorer-toggle").first();
   await expect(toggle).toBeVisible({ timeout: 30_000 });
   // Decide from the toggle, which reports the open state. The sidebar's own visibility lags it:
   // a compact layout draws its closed Explorer for a frame before hiding it.

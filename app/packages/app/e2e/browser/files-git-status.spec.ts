@@ -15,6 +15,7 @@ import {
   openFileFromExplorer,
   expectFileTabOpen,
 } from "../support/helpers/file-explorer";
+import { closeSheet, sheet } from "../support/helpers/sheet";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
 import { openChangesTreePanel } from "../support/helpers/workspace-tabs";
 import { loadSessionMessageReaders } from "../support/helpers/new-workspace";
@@ -67,15 +68,17 @@ function editor(page: Page) {
 async function observeMetadataStates(page: Page) {
   const frames = await loadSessionMessageReaders();
   const states: string[] = [];
+  const subscriptionIds: unknown[] = [];
   page.on("websocket", (socket) =>
     socket.on("framereceived", ({ payload }) => {
       const message = frames.server(payload);
+      if (message?.type === bootstrapType) subscriptionIds.push(message.payload.subscriptionId);
       if (message?.type === bootstrapType || message?.type === "checkout.file_status.update") {
         states.push(message.payload.state);
       }
     }),
   );
-  return states;
+  return { states, subscriptionIds };
 }
 
 async function expectChanged(page: Page, count: number) {
@@ -106,6 +109,7 @@ for (const viewport of [
       page,
       withWorkspace,
     }, info) => {
+      const { subscriptionIds } = await observeMetadataStates(page);
       const gate = await installDaemonWebSocketGate(page);
       const workspace = await withWorkspace({ prefix: "files-git-live-" });
       await commitFiles(workspace.repoPath, {
@@ -142,13 +146,23 @@ for (const viewport of [
       await expect(openSelected).toContainText("2");
       await page.screenshot({ path: info.outputPath(`files-git-${viewport.name}-selected.png`) });
       await openSelected.click();
-      await expectFileTabOpen(page, "src/first.ts");
-      await expectFileTabOpen(page, "src/second.ts");
-      const released = gate.getClientRequestCount("checkout.file_status.unsubscribe.request");
+      if (viewport.name === "compact") {
+        // A phone shows the files in stacked sheets, the last one opened on top.
+        await closeSheet(page, "second.ts");
+        await expect(sheet(page, "first.ts")).toBeVisible();
+        await closeSheet(page, "first.ts");
+      } else {
+        await expectFileTabOpen(page, "src/first.ts");
+        await expectFileTabOpen(page, "src/second.ts");
+      }
+      // Hiding Files gives back the status subscription it holds, and only that counts here.
+      const released = () =>
+        gate
+          .getClientRequests("subscription.release.request")
+          .filter((request) => subscriptionIds.includes(request.subscriptionId)).length;
+      const releasedBefore = released();
       await openChangesTreePanel(page);
-      await expect
-        .poll(() => gate.getClientRequestCount("checkout.file_status.unsubscribe.request"))
-        .toBeGreaterThan(released);
+      await expect.poll(released).toBeGreaterThan(releasedBefore);
       await appendFile(path.join(workspace.repoPath, "README.md"), "edit while Files is hidden\n");
       const subscribed = gate.getClientRequestCount(subscribeType);
       await openFileExplorer(page);
@@ -245,7 +259,7 @@ for (const viewport of [
       page,
       withWorkspace,
     }, info) => {
-      const receivedStates = await observeMetadataStates(page);
+      const { states: receivedStates } = await observeMetadataStates(page);
       const gate = await installDaemonWebSocketGate(page);
       const workspace = await withWorkspace({ prefix: "files-git-unavailable-" });
       const cwd = workspace.repoPath;
@@ -301,7 +315,8 @@ for (const viewport of [
         await page.getByTestId("files-refresh").filter({ visible: true }).click();
         await expectChanged(page, 1);
         await openFileFromExplorer(page, "README.md");
-        await expectFileTabOpen(page, "README.md");
+        if (viewport.name === "compact") await expect(sheet(page, "README.md")).toBeVisible();
+        else await expectFileTabOpen(page, "README.md");
         expect(await readFile(indexPath)).toEqual(originalIndex);
         expect(git(cwd, ["rev-parse", "HEAD"])).toBe(head);
         expect(await readFile(path.join(cwd, "README.md"), "utf8")).toBe(
@@ -367,17 +382,22 @@ for (const viewport of [
         gate.releaseHeldServerMessage(bootstrapType);
         await expectChanged(page, 2);
         await expectBadge(page, "second.ts", "M", "Modified");
-        await openFileFromExplorer(page, "draft.ts");
+        // A phone's sheet stays over Files throughout, and closing it would discard the draft.
+        if (viewport.name === "desktop") await openFileFromExplorer(page, "draft.ts");
+        else await expect(sheet(page, "draft.ts")).toBeVisible();
         await expect(editor(page)).toContainText("const retainedDraft = 2;");
         await expect(
           page.getByTestId("file-conflict-alert").filter({ visible: true }),
         ).toBeVisible();
-        await expect(
-          page
-            .getByTestId("workspace-tab-modified-file_draft.ts")
-            .filter({ visible: true })
-            .first(),
-        ).toBeVisible();
+        // Only the tab row, which a phone does not draw, marks an unsaved tab.
+        if (viewport.name === "desktop") {
+          await expect(
+            page
+              .getByTestId("workspace-tab-modified-file_draft.ts")
+              .filter({ visible: true })
+              .first(),
+          ).toBeVisible();
+        }
         await page.screenshot({
           path: info.outputPath(`files-git-${viewport.name}-reconnected-draft.png`),
         });
