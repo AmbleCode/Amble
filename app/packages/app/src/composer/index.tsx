@@ -2505,6 +2505,13 @@ function ComposerContentImpl({
     [client, focusInput, isConnected, t, uploadSelectedFiles],
   );
 
+  const handlePasteFiles = useCallback(
+    (files: File[]) => {
+      void handleGenericFilesDropped(files.map((file) => ({ kind: "web-file", file })));
+    },
+    [handleGenericFilesDropped],
+  );
+
   const handleRemoveAttachment = useCallback(
     (index: number) => {
       forgeAutoAttachRef.current?.markForgeAttachmentRemoved(selectedAttachments[index]);
@@ -3410,6 +3417,7 @@ function ComposerContentImpl({
                   onAttachButtonRef={handleAttachButtonRef}
                   onAddImages={addImages}
                   onPasteImages={handleNativePasteImages}
+                  onPasteFiles={handlePasteFiles}
                   client={client}
                   isReadyForDictation={isDictationReady}
                   placeholder={messagePlaceholder}

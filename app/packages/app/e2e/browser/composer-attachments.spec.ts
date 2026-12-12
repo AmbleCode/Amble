@@ -251,6 +251,22 @@ test.describe("Composer attachments", () => {
     // needed before this can be exercised end-to-end.
   });
 
+  test("pasting a non-image file attaches it without replacing the draft", async ({
+    page,
+    withWorkspace,
+  }) => {
+    const workspace = await withWorkspace({ prefix: "attach-clipboard-file-" });
+    await workspace.navigateTo();
+    await clickNewChat(page);
+    await expectComposerVisible(page);
+    await fillComposerDraft(page, "Review this configuration");
+
+    const file = { ...TEST_JSON, name: "pasted-config.json" };
+    expect(await pasteFilesIntoComposer(page, [file])).toBe(true);
+    await expect(page.getByRole("button", { name: file.name, exact: true })).toHaveCount(1);
+    await expectComposerDraft(page, "Review this configuration");
+  });
+
   test("attaches files from the menu, clipboard, and drag and drop", async ({
     page,
     withWorkspace,

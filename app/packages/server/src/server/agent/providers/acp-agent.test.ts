@@ -55,12 +55,13 @@ import {
 } from "./copilot-acp-agent.js";
 import { GenericACPAgentClient } from "./generic-acp-agent.js";
 import { parseKiroExtensionCommands } from "./kiro-acp-agent.js";
-import type { AgentStreamEvent } from "../agent-sdk-types.js";
-import type {
-  AgentCapabilityFlags,
-  AgentPersistenceHandle,
-  AgentSession,
-  ProviderRefreshContext,
+import {
+  turnStoppedEarly,
+  type AgentStreamEvent,
+  type AgentCapabilityFlags,
+  type AgentPersistenceHandle,
+  type AgentSession,
+  type ProviderRefreshContext,
 } from "../agent-sdk-types.js";
 import { buildProviderRegistry } from "../provider-registry.js";
 import { reloadProviderHistory } from "../test-utils/provider-history-reload.js";
@@ -4109,6 +4110,26 @@ describe("ACPAgentSession", () => {
     });
     expect(asInternals<ACPSessionInternals>(session).activeForegroundTurnId).toBeNull();
   });
+
+  test.each(["end_turn", "max_turn_requests", "max_tokens", "refusal"] as const)(
+    "ACP %s settles interactively and preserves early stops for the daemon",
+    async (stopReason) => {
+      const session = createSession();
+      const events: AgentStreamEvent[] = [];
+      asInternals<ACPSessionInternals>(session).sessionId = "session-1";
+      asInternals<ACPSessionInternals>(session).connection = openPromptConnection(async () => ({
+        stopReason,
+      }));
+      session.subscribe((event) => events.push(event));
+
+      const { turnId } = await session.startTurn("hello");
+      const completed = () => events.find((event) => event.type === "turn_completed");
+      await vi.waitFor(() => expect(completed()).toMatchObject({ turnId }));
+      expect(completed()?.[turnStoppedEarly]).toBe(stopReason === "end_turn" ? undefined : true);
+      expect(events.some((event) => event.type === "turn_failed")).toBe(false);
+      expect(JSON.parse(JSON.stringify(completed()))).not.toHaveProperty("turnStoppedEarly");
+    },
+  );
 
   test("startTurn emits the submitted user message even when ACP does not echo it", async () => {
     const session = createSession();

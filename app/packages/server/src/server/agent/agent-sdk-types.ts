@@ -567,11 +567,15 @@ export type AgentTimelineItem =
   | PluginTimelineItem
   | ProviderSwitchTimelineItem;
 
+// The daemon uses this outcome for schedules. It stays out of serialized agent events.
+export const turnStoppedEarly = Symbol("turnStoppedEarly");
+
 export type AgentStreamEvent =
   | { type: "thread_started"; sessionId: string; provider: AgentProvider }
   | { type: "turn_started"; provider: AgentProvider; turnId?: string }
   | {
       type: "turn_completed";
+      [turnStoppedEarly]?: true;
       provider: AgentProvider;
       usage?: AgentUsage;
       turnId?: string;
@@ -721,6 +725,7 @@ export interface AgentRunResult {
   usage?: AgentUsage;
   timeline: AgentTimelineItem[];
   canceled?: boolean;
+  stoppedEarly?: true;
 }
 
 export interface AgentRuntimeInfo {

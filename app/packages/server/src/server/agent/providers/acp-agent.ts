@@ -81,6 +81,7 @@ import { z } from "zod";
 
 import {
   getAgentStreamEventTurnId,
+  turnStoppedEarly,
   type AgentCapabilityFlags,
   type AgentClient,
   type AgentCreateConfigUnattendedInput,
@@ -4142,18 +4143,20 @@ export class ACPAgentSession implements AgentSession, ACPClient {
           turnId,
         });
         break;
-      case "end_turn":
-      case "max_tokens":
-      case "max_turn_requests":
-      case "refusal":
-      default:
+      default: {
+        const stoppedEarly =
+          response.stopReason === "max_tokens" ||
+          response.stopReason === "max_turn_requests" ||
+          response.stopReason === "refusal";
         this.finishTurn({
           type: "turn_completed",
           provider: this.provider,
           usage: this.currentTurnUsage,
           turnId,
+          ...(stoppedEarly ? { [turnStoppedEarly]: true } : {}),
         });
         break;
+      }
     }
   }
 
