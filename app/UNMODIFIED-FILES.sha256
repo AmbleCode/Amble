@@ -120,7 +120,6 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 13837ab2b4f0fa090e6f97daf8b4a554979de657bb855ac6fbc8afc93f9b4da4  app/packages/app/e2e/browser/markdown-relative-links.spec.ts
 332a80637f14c35be20a7600ae0182d037c5c986b8ee1f2d71709c751d553f92  app/packages/app/e2e/browser/mermaid-fullscreen.spec.ts
 77ddfa7ba2da495adc0f64a3c55ad7f87e33aafeb42f9c91f5117cdc216c0f36  app/packages/app/e2e/browser/mermaid-streaming.spec.ts
-84bea5030ccdf82e6824ec507b4b248bd011b41e2ef62f219f0695b8dfacc151  app/packages/app/e2e/browser/model-search-across-providers.spec.ts
 42651b0cfbdb02022660025bd642854cb3f9c5fe72b0884232c3e63bd418172f  app/packages/app/e2e/browser/new-agent-draft-close.spec.ts
 5030d8377cc23d7d65a92b17e4d057e775ec56fb58fa1d50b770cff94316aa6a  app/packages/app/e2e/browser/new-tab-startup.spec.ts
 7c949c1ff6b04d24935256a9a9f3f7cb2a5cf2fcfd226135cf0990196b644d37  app/packages/app/e2e/browser/new-workspace-codex-mode-preferences.spec.ts

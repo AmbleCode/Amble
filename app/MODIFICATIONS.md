@@ -122,6 +122,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts`
 - `packages/app/e2e/browser/launcher-tab.spec.ts`
 - `packages/app/e2e/browser/metadata-generation-settings.spec.ts`
+- `packages/app/e2e/browser/model-search-across-providers.spec.ts`
 - `packages/app/e2e/browser/new-workspace-dictation-submit.spec.ts`
 - `packages/app/e2e/browser/new-workspace-host-project-preservation.spec.ts`
 - `packages/app/e2e/browser/new-workspace-launch-composer.spec.ts`
