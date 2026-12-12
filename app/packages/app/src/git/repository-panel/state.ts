@@ -87,3 +87,12 @@ export function isRepositoryWorkspace<
     !workspace.archivingAt
   );
 }
+
+/** A phone's Explorer hides the main pane behind it, but not a panel shown inside it. */
+export function isCoveredByExplorer(input: {
+  compact: boolean;
+  explorerOpen: boolean;
+  host: "main" | "explorer" | "sheet";
+}): boolean {
+  return input.compact && input.explorerOpen && input.host !== "explorer";
+}
