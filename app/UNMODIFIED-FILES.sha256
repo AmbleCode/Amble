@@ -2899,7 +2899,6 @@ b0db29681103ab35ed2fcb90e70ef7d6700fcc06541c88db631a304f248e2de7  app/packages/c
 a582fd94283db0408bf7ffb061bc910ea393f260072648640e602f78c8571d3c  app/packages/cli/tests/19-errors-utils.test.ts
 d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/cli/tests/21-run-output-schema-helper.test.ts
 bb18988a05bf2596a215906d93e412fa445abc084593f61e1aa5a2c211254607  app/packages/cli/tests/24-daemon-stop-ownership.test.ts
-0c31f660ea0e82c0d6f39fe3645b839afa85571aa3b70d126db5125141621055  app/packages/cli/tests/25-daemon-restart-supervisor.test.ts
 b7d4d99b8892ba9e78ac986d2f601b831dd6c344f801282e6d474d0aca7b6a80  app/packages/cli/tests/29-agent-id-resolution.test.ts
 c4151aadbbc5ace00396adb9e8512a44717b8f04ee3566f0cba31224ba16eb94  app/packages/cli/tests/30-cwd-filter-paths.test.ts
 2641505b728b470442bde0210610d33fae6089cf24b830427d281227bf93e69f  app/packages/cli/tests/32-open-project.test.ts
