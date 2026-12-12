@@ -54,10 +54,15 @@ export function LegalSection() {
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   return (
     <>
-      <Button variant="ghost" testID="open-third-party-licenses" onPress={show}>
-        {t("phoneAudit.legal.licenses")}
-      </Button>
-      <PrivacyPolicyLink />
+      <View style={styles.links}>
+        <Button variant="ghost" size="sm" testID="open-third-party-licenses" onPress={show}>
+          {t("phoneAudit.legal.licenses")}
+        </Button>
+        <Text style={styles.separator} accessible={false} importantForAccessibility="no">
+          ·
+        </Text>
+        <PrivacyPolicyLink />
+      </View>
       <AdaptiveModalSheet
         visible={visible}
         onClose={hide}
@@ -90,6 +95,13 @@ export function LegalSection() {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  links: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  separator: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   content: { gap: theme.spacing[3] },
   documents: { gap: theme.spacing[1], alignItems: "flex-start" },
   scope: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
