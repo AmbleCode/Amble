@@ -454,6 +454,7 @@ export const ja: TranslationResources = {
       failed: "音声入力に失敗しました: {{error}}",
       failedRetry: "音声入力に失敗しました。再試行をタップしてください。",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
       liveDone_other: "Dictation added {{count}} words.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",

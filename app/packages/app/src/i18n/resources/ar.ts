@@ -449,6 +449,7 @@ export const ar: TranslationResources = {
       failed: "فشل الإملاء:{{error}}",
       failedRetry: "فشل الإملاء. اضغط على إعادة المحاولة.",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
       liveDone_other: "Dictation added {{count}} words.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",

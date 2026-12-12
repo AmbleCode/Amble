@@ -390,6 +390,7 @@ export const uk: Readonly<Record<Source, string>> = {
     "Бот опановує навичку, пропонуючи її, а ви вирішуєте, прийняти чи відхилити. Пропозиції розглядаються разом із тим, чого навчився бот.",
   "{{name}}'s memories and research": "Пам’ять і дослідження: {{name}}",
   Spaces: "Простори",
+  "Close Spaces": "Закрити Простори",
   Space: "Простір",
   "New Space": "Новий простір",
   "More in the current layout": "Ще в поточному макеті",

@@ -454,6 +454,7 @@ export const es: TranslationResources = {
       failed: "Fallo en el dictado:{{error}}",
       failedRetry: "El dictado falló. Toca reintentar.",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
       liveDone_other: "Dictation added {{count}} words.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",

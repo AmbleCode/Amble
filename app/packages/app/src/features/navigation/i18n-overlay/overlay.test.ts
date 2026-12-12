@@ -71,9 +71,11 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-10 for the removed "Choose app" step of conversation import (owner request):
 // only that step's strings changed.
 // Re-pinned for the Quick Access bar strings (2026-12-10).
+// English re-pinned 2026-12-12 for one intended change: the Quick Access row reads "New" again, not
+// "New Chat". Restoring the old words reproduces the previous hash exactly.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "2d842cb162628d5be5577d90a7daf7220b61db07aab7164e3d13fd53db1c535b",
-  en: "52aa7b5a28cfd2646c4db431fe84ab50439da72a63f84be2bcd717349d1977cc",
+  en: "92064fc2392ad3527a39019ed3e6681629fd93496502f35f886ac32d0418ea84",
   es: "676d188e9a1de4c07b5a3e653f3adf2cf0076b929acd48f9fb59873d6dbcd784",
   fr: "e6b1f54630fcbcb62b068ed84f1f37ce3af6693c295531b11e509ff4cedfc98f",
   ja: "14afce75807174f20b1490915d1f01e718fd601b46bfc449c63782928620cc63",
@@ -197,6 +199,21 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.general.pluginExecutionBypass",
   // Added with the New / Legacy choice for the Bots layout.
   "settings.general.botsLayout",
+  // Added with live dictation, the pills position setting and the dependency alert reasons.
+  "dependencyAlerts",
+  "message.dictation.liveStarted",
+  "message.dictation.liveDone",
+  "message.dictation.liveDone_one",
+  "message.dictation.liveDone_few",
+  "message.dictation.liveDone_many",
+  "message.dictation.liveDone_other",
+  "message.dictation.liveFailedKept",
+  "settings.appearance.layout.pillsPosition",
+  "settings.appearance.layout.pillsPositionHint",
+  "settings.appearance.layout.pillsPositionBottom",
+  "settings.appearance.layout.pillsPositionTop",
+  "storePublish.prereq.moreDetail",
+  "storePublish.prereq.lessDetail",
 ];
 
 interface Node {

@@ -448,6 +448,7 @@ export const en = {
       failed: "Dictation failed: {{error}}",
       failedRetry: "Dictation failed. Tap retry.",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
       liveDone_other: "Dictation added {{count}} words.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",

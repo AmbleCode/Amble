@@ -44,7 +44,7 @@ describe("store publish locale composition", () => {
     const english = strings(storePublishResources.en);
     const englishBases = new Set(Object.keys(english).map(baseKey));
     expect(Object.keys(storePublishResources)).toHaveLength(10);
-    expect(Object.keys(english)).toHaveLength(288);
+    expect(Object.keys(english)).toHaveLength(290);
     for (const [locale, resource] of Object.entries(storePublishResources)) {
       const localized = strings(resource);
       expect(new Set(Object.keys(localized).map(baseKey)), locale).toEqual(englishBases);

@@ -348,6 +348,7 @@ export const SOURCES = [
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.",
   "{{name}}'s memories and research",
   "Spaces",
+  "Close Spaces",
   "Space",
   "New Space",
   "More in the current layout",

@@ -454,6 +454,7 @@ export const fr: TranslationResources = {
       failed: "Échec de la dictée : {{error}}",
       failedRetry: "La dictée a échoué. Appuyez sur Réessayer.",
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
       liveDone_other: "Dictation added {{count}} words.",
       liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",

@@ -65,6 +65,8 @@ export const storePublishJa = {
     helpLabel: "{{label}} のヘルプ",
     next: "次の手順: {{fix}}",
     openGuide: "ガイドを開く",
+    moreDetail: "詳細を表示",
+    lessDetail: "詳細を隠す",
     installing: "インストール中...",
     back: "戻る",
     whatIsNeeded: "必要なもの",
